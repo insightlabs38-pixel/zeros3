@@ -1,0 +1,36 @@
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/clean
+    ma2594_test.go:57: MA2594 mode=clean key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=clean key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop
+    ma2594_test.go:57: MA2594 mode=forward-drop key=a-first versions=3 same_etag=true exact=true
+    ma2594_test.go:62: a-first: one original plus one new version wanted, got 3
+    ma2594_test.go:57: MA2594 mode=forward-drop key=z-last versions=3 same_etag=true exact=true
+    ma2594_test.go:62: z-last: one original plus one new version wanted, got 3
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/drop-before
+    ma2594_test.go:57: MA2594 mode=drop-before key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=drop-before key=z-last versions=2 same_etag=true exact=true
+--- FAIL: TestMA2594SameETagAmbiguousDirectoryCommit (0.03s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/clean (0.01s)
+    --- FAIL: TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop (0.01s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/drop-before (0.01s)
+=== RUN   TestMA2597MutationDuringUploadFallback
+    ma2597_test.go:45: MA2597 attempts=7 synced=2 failed=0 a_len=0 a_versions=2 b_exact=true logical=262144 uploaded=278738 reused=-1 missing=6 chunks=5
+    ma2597_test.go:47: file changed after shared scan was committed or unaffected sibling failed: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:262144 TotalChunks:5 ChunksReused:-1 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:278738 BytesAvoided:-16594 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+    ma2597_test.go:50: inconsistent committed-files accounting: {LogicalBytes:262144 TotalChunks:5 ChunksReused:-1 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:278738 BytesAvoided:-16594 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}
+--- FAIL: TestMA2597MutationDuringUploadFallback (0.02s)
+=== RUN   TestMA2599UploadRecoveryKeepsDestinationGeneration
+    ma2599_test.go:40: recovery refreshed destination precondition: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:2359296 TotalChunks:40 ChunksReused:0 MissingChunkOccur:40 UniqueChunksUploaded:40 UploadedBytes:2359296 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+--- FAIL: TestMA2599UploadRecoveryKeepsDestinationGeneration (0.04s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+FAIL
+exit status 1
+FAIL	zeros3	0.185s
+MA2601 upstream_exit=1

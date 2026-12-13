@@ -1,0 +1,363 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57810,10 +57810,11 @@
+ 	AuthorityGzipBase bool      `json:"authority_gzip_base,omitempty"`
+ 	// CommitIfUnchanged: the commit honours syncCommitRequest.IfUnchanged
+ 	// (FB-02 M-A5).
+-	CommitIfUnchanged  bool `json:"commit_if_unchanged,omitempty"`
+-	NativeBatchVersion int  `json:"native_batch_version,omitempty"`
+-	MaxBatchObjects    int  `json:"max_batch_objects,omitempty"`
+-	NativeStream       bool `json:"native_stream,omitempty"`
++	CommitIfUnchanged     bool `json:"commit_if_unchanged,omitempty"`
++	CommitExpectedVersion bool `json:"commit_expected_version,omitempty"`
++	NativeBatchVersion    int  `json:"native_batch_version,omitempty"`
++	MaxBatchObjects       int  `json:"max_batch_objects,omitempty"`
++	NativeStream          bool `json:"native_stream,omitempty"`
+ }
+ 
+ // syncChunkDescriptor unambiguously identifies one expected chunk: its
+@@ -57884,16 +57885,17 @@
+ // conflict precondition (section 15's ExpectAbsent/ExpectedETag -- see
+ // commitObjectRootChecked).
+ type syncCommitRequest struct {
+-	Protocol     int                   `json:"protocol"`
+-	CDC          string                `json:"cdc"`
+-	Hash         string                `json:"hash"`
+-	Bucket       string                `json:"bucket"`
+-	Key          string                `json:"key"`
+-	ContentType  string                `json:"content_type"`
+-	Metadata     map[string]string     `json:"metadata"`
+-	Chunks       []syncChunkDescriptor `json:"chunks"`
+-	ExpectAbsent bool                  `json:"expect_absent"`
+-	ExpectedETag string                `json:"expected_etag"`
++	Protocol        int                   `json:"protocol"`
++	CDC             string                `json:"cdc"`
++	Hash            string                `json:"hash"`
++	Bucket          string                `json:"bucket"`
++	Key             string                `json:"key"`
++	ContentType     string                `json:"content_type"`
++	Metadata        map[string]string     `json:"metadata"`
++	Chunks          []syncChunkDescriptor `json:"chunks"`
++	ExpectAbsent    bool                  `json:"expect_absent"`
++	ExpectedETag    string                `json:"expected_etag"`
++	ExpectedVersion string                `json:"expected_version,omitempty"`
+ 	// IfUnchanged (FB-02 M-A5, additive) asks for the explicit idempotent
+ 	// commit: when the destination already holds a version equivalent to
+ 	// this one (syncIdentity), nothing is written and that version is
+@@ -58764,19 +58766,20 @@
+ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
+ 	authority := srv.store.AuthorityCaps()
+ 	d := syncDiscoveryResponse{
+-		Protocol:          zeros3SyncProtocolVersion,
+-		CDC:               zeros3SyncCDCFormat,
+-		Hash:              zeros3SyncHashAlgorithm,
+-		DeltaSync:         true,
+-		MaxHashesPerBatch: maxSyncBatchDescriptors,
+-		MaxBatchBytes:     maxSyncBatchBytes,
+-		MaxChunkBytes:     maxSyncChunkBytes,
+-		Implementation:    "zeros3",
+-		CoreS3Profile:     coreS3ProfileVersion,
+-		AuthorityExport:   &authority,
+-		AuthorityImport:   &authority,
+-		AuthorityGzipBase: true,
+-		CommitIfUnchanged: true,
++		Protocol:              zeros3SyncProtocolVersion,
++		CDC:                   zeros3SyncCDCFormat,
++		Hash:                  zeros3SyncHashAlgorithm,
++		DeltaSync:             true,
++		MaxHashesPerBatch:     maxSyncBatchDescriptors,
++		MaxBatchBytes:         maxSyncBatchBytes,
++		MaxChunkBytes:         maxSyncChunkBytes,
++		Implementation:        "zeros3",
++		CoreS3Profile:         coreS3ProfileVersion,
++		AuthorityExport:       &authority,
++		AuthorityImport:       &authority,
++		AuthorityGzipBase:     true,
++		CommitIfUnchanged:     true,
++		CommitExpectedVersion: true,
+ 	}
+ 	d.BulkProtocol, d.MaxBulkChunks, d.MaxBulkBytes = zeros3BulkProtocolVersion, maxBulkRecords, maxBulkBytes
+ 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
+@@ -59368,6 +59371,9 @@
+ 			}
+ 			return nil
+ 		}
++		if req.ExpectedVersion != "" && (!exists || cur.manifestUUID != req.ExpectedVersion) {
++			return errSyncConflict
++		}
+ 		if expectedETag != "" && (!exists || cur.etag != expectedETag) {
+ 			return errSyncConflict
+ 		}
+@@ -60698,9 +60704,10 @@
+ // syncPrecondition carries the safe-mode conflict precondition from
+ // headSyncDestination's observation through to commitSyncObject.
+ type syncPrecondition struct {
+-	expectAbsent bool
+-	expectedETag string
+-	ifUnchanged  bool // syncCommitRequest.IfUnchanged
++	expectAbsent    bool
++	expectedETag    string
++	expectedVersion string
++	ifUnchanged     bool // syncCommitRequest.IfUnchanged
+ }
+ 
+ // commitSyncObject performs A6's atomic commit: the complete ordered
+@@ -60719,7 +60726,7 @@
+ 	reqBody, err := json.Marshal(syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
+-		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
++		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, ExpectedVersion: pre.expectedVersion, IfUnchanged: pre.ifUnchanged,
+ 	})
+ 	if err != nil {
+ 		return syncCommitResponse{}, err
+@@ -60873,14 +60880,26 @@
+ 	}
+ 	plan := buildSyncPlan(chunks, total)
+ 
++	pre := syncPrecondition{expectAbsent: !exists, expectedETag: etag}
++	stats, _, err := finishScannedSyncFile(cfg, discovery, before, plan, func() error {
++		_, err := commitSyncObject(cfg, plan, pre)
++		return err
++	})
++	return stats, err
++}
++
++// finishScannedSyncFile completes the same plan whose descriptors were
++// negotiated. A directory upload retry must not rescan and then charge the
++// older plan's sent chunks to a different file version.
++func finishScannedSyncFile(cfg syncClientConfig, discovery syncDiscoveryResponse, before os.FileInfo, plan syncPlan, commit func() error) (syncStats, map[string]bool, error) {
+ 	missing, nerr := negotiateSyncMissing(cfg, discovery, plan.unique)
+ 	if nerr != nil {
+-		return syncStats{}, fmt.Errorf("sync: %w", nerr)
++		return syncStats{}, nil, fmt.Errorf("sync: %w", nerr)
+ 	}
+ 
+ 	uploadedBytes, uerr := transferMissingSyncChunks(cfg, discovery, plan, missing)
+ 	if uerr != nil {
+-		return syncStats{}, fmt.Errorf("sync: %w", uerr)
++		return syncStats{}, nil, fmt.Errorf("sync: %w", uerr)
+ 	}
+ 
+ 	// syncTestHookBeforeMutationCheck is nil (a no-op) in every real code
+@@ -60900,15 +60919,14 @@
+ 	// See STATUS.md.
+ 	after, aerr := os.Stat(cfg.LocalPath)
+ 	if aerr != nil {
+-		return syncStats{}, fmt.Errorf("%w: %v", errSyncLocalMutation, aerr)
++		return syncStats{}, nil, fmt.Errorf("%w: %v", errSyncLocalMutation, aerr)
+ 	}
+ 	if after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
+-		return syncStats{}, errSyncLocalMutation
++		return syncStats{}, nil, errSyncLocalMutation
+ 	}
+ 
+-	pre := syncPrecondition{expectAbsent: !exists, expectedETag: etag}
+-	if _, cerr := commitSyncObject(cfg, plan, pre); cerr != nil {
+-		return syncStats{}, fmt.Errorf("sync: %w", cerr)
++	if cerr := commit(); cerr != nil {
++		return syncStats{}, nil, fmt.Errorf("sync: %w", cerr)
+ 	}
+ 
+ 	missingOccur := 0
+@@ -60918,18 +60936,18 @@
+ 		}
+ 	}
+ 	stats := syncStats{
+-		LogicalBytes:         total,
++		LogicalBytes:         plan.logicalBytes,
+ 		TotalChunks:          len(plan.ordered),
+ 		MissingChunkOccur:    missingOccur,
+ 		ChunksReused:         len(plan.ordered) - missingOccur,
+ 		UniqueChunksUploaded: len(missing),
+ 		UploadedBytes:        uploadedBytes,
+-		BytesAvoided:         total - uploadedBytes,
++		BytesAvoided:         plan.logicalBytes - uploadedBytes,
+ 	}
+ 	if cfg.Out != nil {
+ 		printSyncStats(cfg.Out, stats)
+ 	}
+-	return stats, nil
++	return stats, missing, nil
+ }
+ 
+ // parseS3URI parses the "s3://bucket/key" destination form single-file
+@@ -62086,15 +62104,17 @@
+ // list, the destination precondition, and its outcome. A job lives only
+ // while its window does.
+ type dirSyncJob struct {
+-	cfg     syncClientConfig
+-	before  os.FileInfo
+-	ordered []syncLocalChunk // the scanned chunks, in file order (the commit's chunk list)
+-	logical int64
+-	pre     syncPrecondition
+-	solo    bool // synced alone through syncFile
+-	stats   syncStats
+-	err     error
+-	done    bool
++	cfg             syncClientConfig
++	before          os.FileInfo
++	ordered         []syncLocalChunk // the scanned chunks, in file order (the commit's chunk list)
++	logical         int64
++	pre             syncPrecondition
++	observedVersion string
++	expectedVersion string
++	solo            bool // synced alone through syncFile
++	stats           syncStats
++	err             error
++	done            bool
+ }
+ 
+ // Directory sync windows (DF86). A window closes at the server's batch
+@@ -62272,13 +62292,13 @@
+ 	go func() {
+ 		defer close(planned)
+ 		for w := range scanned {
+-			w.failed = planDirSyncWindow(w, caps)
++			w.failed = planDirSyncWindow(w, caps, disc.CommitExpectedVersion)
+ 			planned <- w
+ 		}
+ 	}()
+ 	var previous map[string]bool // chunks the previous window delivered after this one negotiated
+ 	for w := range planned {
+-		previous = runDirSyncWindow(w, caps, previous)
++		previous = runDirSyncWindow(w, disc, caps, previous)
+ 		w.release()
+ 		for _, job := range w.jobs {
+ 			fold(job.cfg, job.stats, job.err)
+@@ -62300,7 +62320,7 @@
+ // planDirSyncWindow captures each destination's precondition with one
+ // batched describe (the same identity a HEAD gives: absent, or present
+ // with its ETag) and negotiates the window's distinct chunks once.
+-func planDirSyncWindow(w *dirSyncWindow, caps bulkCaps) error {
++func planDirSyncWindow(w *dirSyncWindow, caps bulkCaps, versionGuard bool) error {
+ 	var live []*dirSyncJob
+ 	for _, job := range w.jobs {
+ 		if !job.done && !job.solo {
+@@ -62338,6 +62358,14 @@
+ 						continue
+ 					}
+ 					job.pre = syncPrecondition{expectedETag: desc.ETag}
++					job.observedVersion = desc.VersionID
++					if versionGuard {
++						if desc.VersionID == "" {
++							job.err, job.done = errors.New("sync: destination omitted its version"), true
++							continue
++						}
++						job.expectedVersion = desc.VersionID
++					}
+ 				case http.StatusNotFound:
+ 					job.pre = syncPrecondition{expectAbsent: true}
+ 				default:
+@@ -62383,34 +62411,45 @@
+ // otherwise someone else wrote it, and the file reports the conflict a
+ // per-file sync would. It returns nil when the file is committed.
+ func resolveDirSyncCommit(job *dirSyncJob, req syncCommitRequest) error {
+-	body, err := json.Marshal(req)
+-	if err != nil {
+-		return fmt.Errorf("sync: %w", err)
+-	}
+-	resp, out, err := job.cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
+-	if err != nil {
+-		return fmt.Errorf("sync: commit request failed: %w", err)
+-	}
+-	switch resp.StatusCode {
+-	case http.StatusOK:
+-		var cr syncCommitResponse
+-		if err := json.Unmarshal(out, &cr); err != nil {
+-			return fmt.Errorf("sync: commit response not understood: %w", err)
++	// For existing objects ETags are not unique version identifiers.
++	// An older peer does not promise to compare the original generation
++	// at its journal commit point, so do not replay an ambiguous write on
++	// that peer. A fresh descriptor can still prove the version advanced.
++	canReplay := req.ExpectAbsent || req.ExpectedVersion != ""
++	if canReplay {
++		body, err := json.Marshal(req)
++		if err != nil {
++			return fmt.Errorf("sync: %w", err)
++		}
++		resp, out, err := job.cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
++		if err != nil {
++			return fmt.Errorf("sync: commit request failed: %w", err)
++		}
++		switch resp.StatusCode {
++		case http.StatusOK:
++			var cr syncCommitResponse
++			if err := json.Unmarshal(out, &cr); err != nil || cr.Bucket != req.Bucket || cr.Key != req.Key || cr.VersionID == "" {
++				return errors.New("sync: commit response not understood")
++			}
++			return nil
++		case http.StatusPreconditionFailed:
++		default:
++			return fmt.Errorf("sync: commit failed: status %d: %s", resp.StatusCode, out)
+ 		}
+-		return nil
+-	case http.StatusPreconditionFailed:
+-	default:
+-		return fmt.Errorf("sync: commit failed: status %d: %s", resp.StatusCode, out)
+ 	}
+ 	obj := nativeBatchObject{Bucket: req.Bucket, Key: req.Key}
+ 	items, err := nativeBatchItems(job.cfg, nativeBatchDescribe, []nativeBatchObject{obj})
+ 	if err != nil {
+ 		return fmt.Errorf("sync: describe destination failed: %w", err)
+ 	}
+-	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.ContentType == req.ContentType &&
+-		maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
++	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.VersionID != "" &&
++		(req.ExpectAbsent || job.observedVersion != "" && desc.VersionID != job.observedVersion) &&
++		desc.ContentType == req.ContentType && maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
+ 		return nil
+ 	}
++	if !canReplay {
++		return errors.New("sync: existing destination commit outcome unknown; peer lacks version-checked replay")
++	}
+ 	return fmt.Errorf("sync: %w", errSyncRemoteConflict)
+ }
+ 
+@@ -62420,7 +62459,7 @@
+ // errDirSyncUploadStopped is a window's batch not started because another of its uploads failed.
+ var errDirSyncUploadStopped = errors.New("sync: upload not started after another batch failed")
+ 
+-func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool) map[string]bool {
++func runDirSyncWindow(w *dirSyncWindow, discovery syncDiscoveryResponse, caps bulkCaps, previous map[string]bool) map[string]bool {
+ 	for _, job := range w.jobs {
+ 		if !job.done && (job.solo || w.failed != nil) {
+ 			job.stats, job.err = syncFile(job.cfg)
+@@ -62582,13 +62621,25 @@
+ 			if job.done {
+ 				continue
+ 			}
+-			job.stats, job.err = syncFile(job.cfg)
+ 			job.done = true
+-			if job.err != nil || job.stats.FellBackToPlainPut {
++			now, err := os.Stat(job.cfg.LocalPath)
++			if err != nil || now.Size() != job.before.Size() || !now.ModTime().Equal(job.before.ModTime()) {
++				job.err = errSyncLocalMutation
++				continue
++			}
++			plan := buildSyncPlan(job.ordered, job.logical)
++			pre := job.pre
++			pre.expectedVersion = job.expectedVersion
++			var missingNow map[string]bool
++			job.stats, missingNow, job.err = finishScannedSyncFile(job.cfg, discovery, job.before, plan, func() error {
++				_, err := commitSyncObject(job.cfg, plan, pre)
++				return err
++			})
++			if job.err != nil {
+ 				continue
+ 			}
+ 			for _, c := range job.ordered {
+-				if !sent[c.SHA256] {
++				if !sent[c.SHA256] || missingNow[c.SHA256] {
+ 					continue
+ 				}
+ 				if credited[c.SHA256] == nil {
+@@ -62630,7 +62681,7 @@
+ 		commits = append(commits, syncCommitRequest{
+ 			Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 			Bucket: job.cfg.Bucket, Key: job.cfg.Key, ContentType: cmp.Or(job.cfg.ContentType, "application/octet-stream"),
+-			Metadata: job.cfg.Metadata, Chunks: job.commitChunks(), ExpectAbsent: job.pre.expectAbsent, ExpectedETag: job.pre.expectedETag,
++			Metadata: job.cfg.Metadata, Chunks: job.commitChunks(), ExpectAbsent: job.pre.expectAbsent, ExpectedETag: job.pre.expectedETag, ExpectedVersion: job.expectedVersion,
+ 		})
+ 		committing = append(committing, job)
+ 	}
