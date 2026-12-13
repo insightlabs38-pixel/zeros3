@@ -1,0 +1,30 @@
+=== RUN   TestMA2538ExactDescribeForms
+=== RUN   TestMA2538ExactDescribeForms/48
+    ma2538_test.go:74: MA2538 lane=48 rep=0 arm=0 ns=365181 bytes=242492 allocs=2273
+    ma2538_test.go:74: MA2538 lane=48 rep=0 arm=1 ns=354327 bytes=242501 allocs=2274
+    ma2538_test.go:74: MA2538 lane=48 rep=0 arm=2 ns=170075 bytes=129933 allocs=644
+    ma2538_test.go:74: MA2538 lane=48 rep=1 arm=1 ns=340854 bytes=242493 allocs=2273
+    ma2538_test.go:74: MA2538 lane=48 rep=1 arm=2 ns=164517 bytes=129922 allocs=644
+    ma2538_test.go:74: MA2538 lane=48 rep=1 arm=0 ns=347884 bytes=242486 allocs=2273
+    ma2538_test.go:74: MA2538 lane=48 rep=2 arm=2 ns=176437 bytes=129925 allocs=644
+    ma2538_test.go:74: MA2538 lane=48 rep=2 arm=0 ns=353658 bytes=242490 allocs=2273
+    ma2538_test.go:74: MA2538 lane=48 rep=2 arm=1 ns=353733 bytes=242479 allocs=2273
+=== RUN   TestMA2538ExactDescribeForms/512
+    ma2538_test.go:74: MA2538 lane=512 rep=0 arm=0 ns=3360559 bytes=2526625 allocs=23625
+    ma2538_test.go:74: MA2538 lane=512 rep=0 arm=1 ns=11423270 bytes=2526913 allocs=23627
+    ma2538_test.go:74: MA2538 lane=512 rep=0 arm=2 ns=6914569 bytes=1355956 allocs=6682
+    ma2538_test.go:74: MA2538 lane=512 rep=1 arm=1 ns=14436953 bytes=2526824 allocs=23627
+    ma2538_test.go:74: MA2538 lane=512 rep=1 arm=2 ns=10718221 bytes=1355964 allocs=6682
+    ma2538_test.go:74: MA2538 lane=512 rep=1 arm=0 ns=5029304 bytes=2526714 allocs=23626
+    ma2538_test.go:74: MA2538 lane=512 rep=2 arm=2 ns=1930347 bytes=1355705 allocs=6680
+    ma2538_test.go:74: MA2538 lane=512 rep=2 arm=0 ns=4391286 bytes=2526926 allocs=23627
+    ma2538_test.go:74: MA2538 lane=512 rep=2 arm=1 ns=4136081 bytes=2526668 allocs=23625
+--- PASS: TestMA2538ExactDescribeForms (1.38s)
+    --- PASS: TestMA2538ExactDescribeForms/48 (0.61s)
+    --- PASS: TestMA2538ExactDescribeForms/512 (0.75s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.30s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+PASS
+ok  	zeros3	1.708s

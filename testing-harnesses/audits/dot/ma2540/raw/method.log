@@ -1,0 +1,52 @@
+=== RUN   TestMA2540DigestExact
+    digest_test.go:57: MA2540 lane=lower count=658 rep=0 arm=0 ns=67188 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=0 arm=1 ns=72034 bytes=84229 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=0 arm=2 ns=43976 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=lower count=658 rep=0 arm=3 ns=52380 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=lower count=658 rep=1 arm=1 ns=75378 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=1 arm=2 ns=45043 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=lower count=658 rep=1 arm=3 ns=52974 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=lower count=658 rep=1 arm=0 ns=75642 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=2 arm=2 ns=44235 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=lower count=658 rep=2 arm=3 ns=49800 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=lower count=658 rep=2 arm=0 ns=71587 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=2 arm=1 ns=70911 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=3 arm=3 ns=48485 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=lower count=658 rep=3 arm=0 ns=71718 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=3 arm=1 ns=76597 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=lower count=658 rep=3 arm=2 ns=46785 bytes=0 allocs=0
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=0 arm=0 ns=77128 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=0 arm=1 ns=108555 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=0 arm=2 ns=92877 bytes=2688 allocs=42
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=0 arm=3 ns=101856 bytes=5376 allocs=84
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=1 arm=1 ns=81485 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=1 arm=2 ns=49186 bytes=2688 allocs=42
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=1 arm=3 ns=55959 bytes=5376 allocs=84
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=1 arm=0 ns=85676 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=2 arm=2 ns=53699 bytes=2688 allocs=42
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=2 arm=3 ns=55736 bytes=5376 allocs=84
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=2 arm=0 ns=68890 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=2 arm=1 ns=72338 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=3 arm=3 ns=52355 bytes=5376 allocs=84
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=3 arm=0 ns=70310 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=3 arm=1 ns=85715 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=mixed count=658 rep=3 arm=2 ns=45067 bytes=2688 allocs=42
+    digest_test.go:57: MA2540 lane=upper count=658 rep=0 arm=0 ns=70659 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=0 arm=1 ns=70772 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=0 arm=2 ns=63355 bytes=42112 allocs=658
+    digest_test.go:57: MA2540 lane=upper count=658 rep=0 arm=3 ns=72199 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=1 arm=1 ns=75557 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=1 arm=2 ns=54565 bytes=42112 allocs=658
+    digest_test.go:57: MA2540 lane=upper count=658 rep=1 arm=3 ns=68743 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=1 arm=0 ns=63701 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=2 arm=2 ns=55742 bytes=42112 allocs=658
+    digest_test.go:57: MA2540 lane=upper count=658 rep=2 arm=3 ns=67847 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=2 arm=0 ns=62596 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=2 arm=1 ns=67921 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=3 arm=3 ns=77198 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=3 arm=0 ns=67651 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=3 arm=1 ns=69064 bytes=84224 allocs=1316
+    digest_test.go:57: MA2540 lane=upper count=658 rep=3 arm=2 ns=57802 bytes=42112 allocs=658
+--- PASS: TestMA2540DigestExact (3.25s)
+PASS
+ok  	command-line-arguments	3.251s

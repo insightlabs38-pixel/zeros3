@@ -55,3 +55,9 @@ bandwidth-constrained source reply, [MA2536](ma2536/README.md) is an
 independent explicit gzip prototype over MA2527; no installed client is
 changed. The local throughput cost still argues against a default
 ([MA2534](ma2534/README.md)).
+
+[MA2541](ma2541/README.md) binds the preview tests to the official
+DF86/87 close: all 354 root Go/module inputs and the precise engine
+are unchanged. [MA2538](ma2538/README.md) qualifies the typed describe
+dispatch independently over MA2527, with exact signed bodies and much
+less allocation. These add-ons remain separate from research/next.
