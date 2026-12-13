@@ -16,3 +16,8 @@ fingerprints, file format, row validation and duplicate selection.
 - Next compare exact owner, identical owner placebo, and a small
   branchless layout on the same immutable native fixtures.
   No disk savings or product change established.
+- [MA2774](ma2774/README.md) used separate exact-owner and
+  candidate builds plus a byte-identical owner placebo.
+  The 24-byte branchless layout saved about 20% retained memory
+  and passed the gate; the original 20-byte layout failed the
+  large mixed-hit batch-CPU gate. Holdout qualification follows.
