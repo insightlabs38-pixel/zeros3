@@ -1,0 +1,45 @@
+=== RUN   TestMA2562ExistingNativeFixture
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=0 arm=0 ns=533804563 bytes=238068976 allocs=1011760
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=0 arm=1 ns=422828039 bytes=231939192 allocs=1011101
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=0 arm=2 ns=413990419 bytes=215962656 allocs=1011068
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=1 arm=1 ns=597136511 bytes=232101608 allocs=1011112
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=1 arm=2 ns=379275808 bytes=216016560 allocs=1011066
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=1 arm=0 ns=363716232 bytes=231881384 allocs=1011086
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=2 arm=2 ns=342057897 bytes=215743136 allocs=1011045
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=2 arm=0 ns=365097902 bytes=231991016 allocs=1011098
+    ma2562_test.go:47: MA2562 deep=true roots=120000 rep=2 arm=1 ns=669489663 bytes=232265608 allocs=1011126
+--- PASS: TestMA2562ExistingNativeFixture (4.34s)
+=== RUN   TestMA2562RepresentationJobReportIdentity
+--- PASS: TestMA2562RepresentationJobReportIdentity (0.94s)
+=== RUN   TestMA2562ListingFailure
+--- PASS: TestMA2562ListingFailure (0.34s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.33s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 21:03:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 21:03:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:03:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (5.02s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.39s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (1.43s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (0.96s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.63s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (1.58s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (1.05s)
+PASS
+ok  	zeros3	10.982s
