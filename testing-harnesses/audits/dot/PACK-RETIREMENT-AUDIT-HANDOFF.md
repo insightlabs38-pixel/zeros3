@@ -20,3 +20,7 @@ The pinned online default selects at most eight source packs. The
 - [MA2832](ma2832/PLAN.md): separately price the reload-side inventory
   scan when no retirement can be hidden. Do not infer reload latency
   from a preflight-only result.
+
+[MA2833](ma2833/PLAN.md) measures that preflight separately in real
+inventory reload, verifies every pack file identity, and compares
+signed reads after reopening.
