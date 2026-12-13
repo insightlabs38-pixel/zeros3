@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59902,6 +59902,57 @@
+ // chunk list plus ordinary object metadata and the conflict precondition.
+ // A 412 response is translated to errSyncRemoteConflict; every other
+ // non-200 becomes a plain error.
++func marshalSyncCommitRows(r syncCommitRequest) ([]byte, error) {
++	const rowStart = "{\"sha256\":\""
++	const rowMiddle = "\",\"length\":"
++
++	xs := r.Chunks
++	if len(xs) < 512 {
++		return json.Marshal(r)
++	}
++	for _, x := range xs {
++		h := x.SHA256
++		if len(h) != 64 || x.Length < 0 || x.Length > 999999999 {
++			return json.Marshal(r)
++		}
++		for i := range len(h) {
++			c := h[i]
++			if (c < '0' || c > '9') && ((c|32) < 'a' || (c|32) > 'f') {
++				return json.Marshal(r)
++			}
++		}
++	}
++	h := r
++	h.Chunks = []syncChunkDescriptor{}
++	prefix, e := json.Marshal(h)
++	if e != nil {
++		return nil, e
++	}
++	match := []byte("\"chunks\":[]")
++	at := bytes.Index(prefix, match)
++	if at < 0 || bytes.Index(prefix[at+len(match):], match) >= 0 {
++		return json.Marshal(r)
++	}
++	end := at + len(match) - 1
++	const budget = len(rowStart) + 64 + len(rowMiddle) + 9 + 2
++	if len(xs) > (math.MaxInt-len(prefix))/budget {
++		return json.Marshal(r)
++	}
++	raw := make([]byte, 0, len(prefix)+len(xs)*budget)
++	raw = append(raw, prefix[:end]...)
++	for i, x := range xs {
++		if i > 0 {
++			raw = append(raw, ',')
++		}
++		raw = append(raw, rowStart...)
++		raw = append(raw, x.SHA256...)
++		raw = append(raw, rowMiddle...)
++		raw = strconv.AppendInt(raw, x.Length, 10)
++		raw = append(raw, '}')
++	}
++	return append(raw, prefix[end:]...), nil
++}
++
+ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition) (syncCommitResponse, error) {
+ 	chunks := plan.ordered
+ 	if chunks == nil {
+@@ -59911,7 +59962,7 @@
+ 	if contentType == "" {
+ 		contentType = "application/octet-stream"
+ 	}
+-	reqBody, err := json.Marshal(syncCommitRequest{
++	reqBody, err := marshalSyncCommitRows(syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
+ 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
