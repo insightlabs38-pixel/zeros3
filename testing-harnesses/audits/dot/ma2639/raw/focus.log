@@ -1,0 +1,64 @@
+=== RUN   TestMA2639SignedCommitEnvelopeReuse
+=== RUN   TestMA2639SignedCommitEnvelopeReuse/curl
+    ma2639_test.go:76: MA2639 corpus=curl rep=0 arm=0 ns=37686698 alloc=21255776
+    ma2639_test.go:76: MA2639 corpus=curl rep=0 arm=1 ns=37098683 alloc=21188096
+    ma2639_test.go:76: MA2639 corpus=curl rep=0 arm=2 ns=36696842 alloc=21212408
+    ma2639_test.go:76: MA2639 corpus=curl rep=1 arm=1 ns=34493995 alloc=21318512
+    ma2639_test.go:76: MA2639 corpus=curl rep=1 arm=2 ns=45630089 alloc=21254232
+    ma2639_test.go:76: MA2639 corpus=curl rep=1 arm=0 ns=35381458 alloc=21291496
+    ma2639_test.go:76: MA2639 corpus=curl rep=2 arm=2 ns=41447961 alloc=21169928
+    ma2639_test.go:76: MA2639 corpus=curl rep=2 arm=0 ns=44943552 alloc=21317688
+    ma2639_test.go:76: MA2639 corpus=curl rep=2 arm=1 ns=35818963 alloc=21309192
+    ma2639_test.go:76: MA2639 corpus=curl rep=3 arm=0 ns=36504970 alloc=21513600
+    ma2639_test.go:76: MA2639 corpus=curl rep=3 arm=1 ns=36069027 alloc=21242992
+    ma2639_test.go:76: MA2639 corpus=curl rep=3 arm=2 ns=43347994 alloc=21214440
+    ma2639_test.go:76: MA2639 corpus=curl rep=4 arm=1 ns=39064891 alloc=21165368
+    ma2639_test.go:76: MA2639 corpus=curl rep=4 arm=2 ns=33957072 alloc=21273344
+    ma2639_test.go:76: MA2639 corpus=curl rep=4 arm=0 ns=35683891 alloc=21308080
+    ma2639_test.go:76: MA2639 corpus=curl rep=5 arm=2 ns=35744166 alloc=21173152
+    ma2639_test.go:76: MA2639 corpus=curl rep=5 arm=0 ns=33745351 alloc=21193928
+    ma2639_test.go:76: MA2639 corpus=curl rep=5 arm=1 ns=35020253 alloc=21262920
+    ma2639_test.go:76: MA2639 corpus=curl rep=6 arm=0 ns=36439030 alloc=21245928
+    ma2639_test.go:76: MA2639 corpus=curl rep=6 arm=1 ns=38515008 alloc=21308496
+    ma2639_test.go:76: MA2639 corpus=curl rep=6 arm=2 ns=44043575 alloc=21217472
+    ma2639_test.go:89: MA2639 corpus=curl encoding_bytes=31139
+=== RUN   TestMA2639SignedCommitEnvelopeReuse/cmake
+    ma2639_test.go:76: MA2639 corpus=cmake rep=0 arm=0 ns=108355314 alloc=58697624
+    ma2639_test.go:76: MA2639 corpus=cmake rep=0 arm=1 ns=109856115 alloc=58660664
+    ma2639_test.go:76: MA2639 corpus=cmake rep=0 arm=2 ns=99309377 alloc=58622144
+    ma2639_test.go:76: MA2639 corpus=cmake rep=1 arm=1 ns=102301310 alloc=58721256
+    ma2639_test.go:76: MA2639 corpus=cmake rep=1 arm=2 ns=89176480 alloc=58589728
+    ma2639_test.go:76: MA2639 corpus=cmake rep=1 arm=0 ns=93423215 alloc=58616280
+    ma2639_test.go:76: MA2639 corpus=cmake rep=2 arm=2 ns=334313228 alloc=58493544
+    ma2639_test.go:76: MA2639 corpus=cmake rep=2 arm=0 ns=107116139 alloc=58722584
+    ma2639_test.go:76: MA2639 corpus=cmake rep=2 arm=1 ns=91969368 alloc=58723888
+    ma2639_test.go:76: MA2639 corpus=cmake rep=3 arm=0 ns=90776815 alloc=58726496
+    ma2639_test.go:76: MA2639 corpus=cmake rep=3 arm=1 ns=90171920 alloc=58546944
+    ma2639_test.go:76: MA2639 corpus=cmake rep=3 arm=2 ns=86564762 alloc=58672032
+    ma2639_test.go:76: MA2639 corpus=cmake rep=4 arm=1 ns=85681781 alloc=58476840
+    ma2639_test.go:76: MA2639 corpus=cmake rep=4 arm=2 ns=85927479 alloc=58531936
+    ma2639_test.go:76: MA2639 corpus=cmake rep=4 arm=0 ns=86238419 alloc=58639528
+    ma2639_test.go:76: MA2639 corpus=cmake rep=5 arm=2 ns=88427209 alloc=58651888
+    ma2639_test.go:76: MA2639 corpus=cmake rep=5 arm=0 ns=84866576 alloc=58690208
+    ma2639_test.go:76: MA2639 corpus=cmake rep=5 arm=1 ns=89531351 alloc=58634184
+    ma2639_test.go:76: MA2639 corpus=cmake rep=6 arm=0 ns=91273419 alloc=58924488
+    ma2639_test.go:76: MA2639 corpus=cmake rep=6 arm=1 ns=85468557 alloc=58613216
+    ma2639_test.go:76: MA2639 corpus=cmake rep=6 arm=2 ns=82773149 alloc=58564360
+    ma2639_test.go:89: MA2639 corpus=cmake encoding_bytes=70299
+--- PASS: TestMA2639SignedCommitEnvelopeReuse (3.36s)
+    --- PASS: TestMA2639SignedCommitEnvelopeReuse/curl (0.89s)
+    --- PASS: TestMA2639SignedCommitEnvelopeReuse/cmake (2.47s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.03s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.05s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+PASS
+ok  	zeros3	3.445s
