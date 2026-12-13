@@ -1,3 +1,6 @@
 # LR742: test for a real decoded-cache tradeoff under a fixed allowance
 
 LR741 doubled down on actual storage traffic, but all its chosen splits decoded the same number of chunks. Apply the identical 16 MiB configured budget experiment and signed-loopback machinery over the previously pinned LR740 shifted nginx histories. One control has different leading segments, the other edits causally split its offsets across the object. Both are constructed, not natural workloads; their realistic bytes came from the public source archive. Require exact reports with every split and record fresh-read counts and physical returned bytes separately. No recommendation unless a useful effect survives real workloads.
+
+## Result
+All 30 complete reports matched. The 15/1 MiB split reduced median returned bytes 31.93→22.29 MB on prefix shifts (about 30%) and 34.22→25.65 MB on piecewise shifts (25%), versus stock duplicate 8/8 arms. Unlike LR741, it paid for that with more planned decodes: 211→307 and 201→278 respectively. The intermediate 12/4 split cut returned bytes 10% on the prefix and 6.6% on piecewise, with 13 extra planned reads on the prefix and none on piecewise. Loopback timing did not give the aggressive split a clear win. The tradeoff is measurable; keep defaults, preserve both knobs' evidence, and select neither from these constructed cohorts.

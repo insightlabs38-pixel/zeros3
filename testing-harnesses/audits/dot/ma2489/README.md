@@ -1,0 +1,3 @@
+# MA2489: exact large commit JSON row formatting
+
+After MA2473 removed rebuilt descriptor arrays, try formatting the existing run of validated hex rows into an owned output buffer. Use encoding/json for every ordinary header/metadata field and small or noncanonical rows. Require exact raw bytes versus Go's existing encoding (including Unicode, metadata that resembles fields, capitalization, empty arrays, unusual lengths and fallbacks). Compare stock A/A and prototype on a real CMake release roster plus the smaller/disjoint/repeated controls. This is codec-only evidence; no public protocol changes or network speed claims.

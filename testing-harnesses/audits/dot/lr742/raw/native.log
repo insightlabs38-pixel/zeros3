@@ -1,0 +1,48 @@
+=== RUN   TestLR742JointProofBudget
+=== RUN   TestLR742JointProofBudget/prefix
+2026/12/12 19:20:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr742_test.go:100: LR742 row lane=prefix rep=0 arm=0 pages=8 decoded=8 fresh=211 uses=381 gets=34 bytes=31927682 ns=71358649 phases=[[10 17743811 556] [10 17743811 556] [34 31927682 1424] [34 31927682 1424] [34 31927682 1424]]
+    lr742_test.go:100: LR742 row lane=prefix rep=0 arm=1 pages=8 decoded=8 fresh=211 uses=381 gets=34 bytes=31927682 ns=52028166 phases=[[10 17743811 556] [10 17743811 556] [34 31927682 1424] [34 31927682 1424] [34 31927682 1424]]
+    lr742_test.go:100: LR742 row lane=prefix rep=0 arm=2 pages=4 decoded=12 fresh=211 uses=381 gets=52 bytes=34745730 ns=52371055 phases=[[10 17743811 812] [10 17743811 812] [52 34745730 1853] [52 34745730 1853] [52 34745730 1853]]
+    lr742_test.go:100: LR742 row lane=prefix rep=0 arm=3 pages=12 decoded=4 fresh=224 uses=381 gets=35 bytes=27815298 ns=52559878 phases=[[10 17743811 300] [10 17743811 300] [35 27815298 915] [35 27815298 915] [35 27815298 915]]
+    lr742_test.go:100: LR742 row lane=prefix rep=0 arm=4 pages=15 decoded=1 fresh=307 uses=381 gets=31 bytes=22293890 ns=55097868 phases=[[10 17743811 108] [10 17743811 108] [31 22293890 386] [31 22293890 386] [31 22293890 386]]
+    lr742_test.go:100: LR742 row lane=prefix rep=1 arm=1 pages=8 decoded=8 fresh=211 uses=381 gets=34 bytes=31927682 ns=49398233 phases=[[10 17743811 556] [10 17743811 556] [34 31927682 1424] [34 31927682 1424] [34 31927682 1424]]
+    lr742_test.go:100: LR742 row lane=prefix rep=1 arm=2 pages=4 decoded=12 fresh=211 uses=381 gets=52 bytes=34745730 ns=51676733 phases=[[10 17743811 812] [10 17743811 812] [52 34745730 1853] [52 34745730 1853] [52 34745730 1853]]
+    lr742_test.go:100: LR742 row lane=prefix rep=1 arm=3 pages=12 decoded=4 fresh=224 uses=381 gets=32 bytes=28732802 ns=55238879 phases=[[10 17743811 300] [10 17743811 300] [32 28732802 971] [32 28732802 971] [32 28732802 971]]
+    lr742_test.go:100: LR742 row lane=prefix rep=1 arm=4 pages=15 decoded=1 fresh=307 uses=381 gets=37 bytes=22293890 ns=54532009 phases=[[10 17743811 108] [10 17743811 108] [37 22293890 386] [37 22293890 386] [37 22293890 386]]
+    lr742_test.go:100: LR742 row lane=prefix rep=1 arm=0 pages=8 decoded=8 fresh=211 uses=381 gets=36 bytes=31927682 ns=52493659 phases=[[10 17743811 556] [10 17743811 556] [36 31927682 1424] [36 31927682 1424] [36 31927682 1424]]
+    lr742_test.go:100: LR742 row lane=prefix rep=2 arm=2 pages=4 decoded=12 fresh=211 uses=381 gets=52 bytes=34745730 ns=51531054 phases=[[10 17743811 812] [10 17743811 812] [52 34745730 1853] [52 34745730 1853] [52 34745730 1853]]
+    lr742_test.go:100: LR742 row lane=prefix rep=2 arm=3 pages=12 decoded=4 fresh=224 uses=381 gets=30 bytes=28732802 ns=50679547 phases=[[10 17743811 300] [10 17743811 300] [30 28732802 971] [30 28732802 971] [30 28732802 971]]
+    lr742_test.go:100: LR742 row lane=prefix rep=2 arm=4 pages=15 decoded=1 fresh=307 uses=381 gets=36 bytes=22818178 ns=54632599 phases=[[10 17743811 108] [10 17743811 108] [36 22818178 418] [36 22818178 418] [36 22818178 418]]
+    lr742_test.go:100: LR742 row lane=prefix rep=2 arm=0 pages=8 decoded=8 fresh=211 uses=381 gets=34 bytes=31927682 ns=52917090 phases=[[10 17743811 556] [10 17743811 556] [34 31927682 1424] [34 31927682 1424] [34 31927682 1424]]
+    lr742_test.go:100: LR742 row lane=prefix rep=2 arm=1 pages=8 decoded=8 fresh=211 uses=381 gets=34 bytes=31927682 ns=47223334 phases=[[10 17743811 556] [10 17743811 556] [34 31927682 1424] [34 31927682 1424] [34 31927682 1424]]
+=== RUN   TestLR742JointProofBudget/piecewise
+2026/12/12 19:20:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:20:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr742_test.go:100: LR742 row lane=piecewise rep=0 arm=0 pages=8 decoded=8 fresh=201 uses=368 gets=36 bytes=34219668 ns=96726970 phases=[[10 18283856 589] [10 18283856 589] [36 34219668 1562] [36 34219668 1562] [36 34219668 1562]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=0 arm=1 pages=8 decoded=8 fresh=201 uses=368 gets=35 bytes=34219668 ns=53190145 phases=[[10 18283856 589] [10 18283856 589] [35 34219668 1562] [35 34219668 1562] [35 34219668 1562]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=0 arm=2 pages=4 decoded=12 fresh=201 uses=368 gets=49 bytes=35563156 ns=51051084 phases=[[10 18283856 845] [10 18283856 845] [49 35563156 1902] [49 35563156 1902] [49 35563156 1902]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=0 arm=3 pages=12 decoded=4 fresh=201 uses=368 gets=33 bytes=31975060 ns=58549748 phases=[[10 18283856 333] [10 18283856 333] [33 31975060 1169] [33 31975060 1169] [33 31975060 1169]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=0 arm=4 pages=15 decoded=1 fresh=278 uses=368 gets=35 bytes=27469460 ns=55680683 phases=[[10 18283856 141] [10 18283856 141] [35 27469460 702] [35 27469460 702] [35 27469460 702]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=1 arm=1 pages=8 decoded=8 fresh=201 uses=368 gets=35 bytes=34432660 ns=51649132 phases=[[10 18283856 589] [10 18283856 589] [35 34432660 1575] [35 34432660 1575] [35 34432660 1575]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=1 arm=2 pages=4 decoded=12 fresh=201 uses=368 gets=49 bytes=35563156 ns=53202062 phases=[[10 18283856 845] [10 18283856 845] [49 35563156 1902] [49 35563156 1902] [49 35563156 1902]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=1 arm=3 pages=12 decoded=4 fresh=201 uses=368 gets=31 bytes=31975060 ns=55132184 phases=[[10 18283856 333] [10 18283856 333] [31 31975060 1169] [31 31975060 1169] [31 31975060 1169]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=1 arm=4 pages=15 decoded=1 fresh=278 uses=368 gets=31 bytes=25650836 ns=52713926 phases=[[10 18283856 141] [10 18283856 141] [31 25650836 591] [31 25650836 591] [31 25650836 591]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=1 arm=0 pages=8 decoded=8 fresh=201 uses=368 gets=34 bytes=34956948 ns=53115063 phases=[[10 18283856 589] [10 18283856 589] [34 34956948 1607] [34 34956948 1607] [34 34956948 1607]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=2 arm=2 pages=4 decoded=12 fresh=201 uses=368 gets=49 bytes=35563156 ns=57581415 phases=[[10 18283856 845] [10 18283856 845] [49 35563156 1902] [49 35563156 1902] [49 35563156 1902]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=2 arm=3 pages=12 decoded=4 fresh=201 uses=368 gets=31 bytes=31975060 ns=52360670 phases=[[10 18283856 333] [10 18283856 333] [31 31975060 1169] [31 31975060 1169] [31 31975060 1169]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=2 arm=4 pages=15 decoded=1 fresh=278 uses=368 gets=30 bytes=25650836 ns=52178426 phases=[[10 18283856 141] [10 18283856 141] [30 25650836 591] [30 25650836 591] [30 25650836 591]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=2 arm=0 pages=8 decoded=8 fresh=201 uses=368 gets=34 bytes=34219668 ns=49314088 phases=[[10 18283856 589] [10 18283856 589] [34 34219668 1562] [34 34219668 1562] [34 34219668 1562]]
+    lr742_test.go:100: LR742 row lane=piecewise rep=2 arm=1 pages=8 decoded=8 fresh=201 uses=368 gets=34 bytes=34219668 ns=50150211 phases=[[10 18283856 589] [10 18283856 589] [34 34219668 1562] [34 34219668 1562] [34 34219668 1562]]
+--- PASS: TestLR742JointProofBudget (2.88s)
+    --- PASS: TestLR742JointProofBudget/prefix (1.12s)
+    --- PASS: TestLR742JointProofBudget/piecewise (1.75s)
+PASS
+ok  	zeros3	2.887s
