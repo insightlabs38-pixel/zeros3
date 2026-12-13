@@ -72300,7 +72300,8 @@ type bundleImporter struct {
 	haveSnap           bool
 	staged             []stagedManifest
 	// sink stages new chunks: the bundle's own records go into packs when the
-	// declared payload is one the store's ingest would pack (directPackMinBytes),
+	// store's write policy packs small objects (smallObjectSegments) and its
+	// ingest would pack a request of the declared payload (directPackMinBytes),
 	// else loose through casBatch. It is created at the first new chunk.
 	sink         importSink
 	payloadBytes int64
@@ -72334,7 +72335,7 @@ func (p packImportSink) putRecord(sum [32]byte, data, payload []byte, codec byte
 }
 
 func (im *bundleImporter) newSink() importSink {
-	if im.s.packFor(ingestOptions{size: im.payloadBytes}) {
+	if smallObjectSegments && im.s.packFor(ingestOptions{size: im.payloadBytes}) {
 		p := &packSink{s: im.s, pending: map[[32]byte]struct{}{}, sync: ingestAblate.syncPublish, flushMin: directPackFlushMin(im.payloadBytes)}
 		return packImportSink{p}
 	}
