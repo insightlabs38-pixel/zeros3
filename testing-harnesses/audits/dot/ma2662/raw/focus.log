@@ -1,0 +1,50 @@
+=== RUN   TestMA2575RootLeaseWaitsOnlyForOwnDrain
+--- PASS: TestMA2575RootLeaseWaitsOnlyForOwnDrain (0.00s)
+=== RUN   TestMA2662ReopenWaitsForOwnLastStoreClose
+    reopen_test.go:112: MA2662 independent_open=true own_waited=true new_client=true exact_objects=1
+--- PASS: TestMA2662ReopenWaitsForOwnLastStoreClose (0.16s)
+=== RUN   TestMA2575SharedReaderWhileClosingOtherHandle
+    shared_test.go:122: MA2575 arm=fixed gated_request_canceled=false initial_success=true error=<nil> subsequent_exact=true
+--- PASS: TestMA2575SharedReaderWhileClosingOtherHandle (0.16s)
+=== RUN   TestDF88CloseDrainsFillInFlight
+--- PASS: TestDF88CloseDrainsFillInFlight (0.06s)
+=== RUN   TestDF88CloseAdmissionInProgress
+--- PASS: TestDF88CloseAdmissionInProgress (0.06s)
+=== RUN   TestDF88CloseBoundsFailedRemote
+=== RUN   TestDF88CloseBoundsFailedRemote/block
+=== RUN   TestDF88CloseBoundsFailedRemote/500
+--- PASS: TestDF88CloseBoundsFailedRemote (0.21s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/block (0.10s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/500 (0.10s)
+=== RUN   TestDF88CloseAfterShortResponses
+--- PASS: TestDF88CloseAfterShortResponses (0.58s)
+=== RUN   TestDF88SettleAndCloseConcurrent
+--- PASS: TestDF88SettleAndCloseConcurrent (0.02s)
+=== RUN   TestDF88WarmRestartAfterReadahead
+--- PASS: TestDF88WarmRestartAfterReadahead (0.02s)
+=== RUN   TestMA2575RootLeaseWaitsOnlyForOwnDrain
+--- PASS: TestMA2575RootLeaseWaitsOnlyForOwnDrain (0.00s)
+=== RUN   TestMA2662ReopenWaitsForOwnLastStoreClose
+    reopen_test.go:112: MA2662 independent_open=true own_waited=true new_client=true exact_objects=1
+--- PASS: TestMA2662ReopenWaitsForOwnLastStoreClose (0.17s)
+=== RUN   TestMA2575SharedReaderWhileClosingOtherHandle
+    shared_test.go:122: MA2575 arm=fixed gated_request_canceled=false initial_success=true error=<nil> subsequent_exact=true
+--- PASS: TestMA2575SharedReaderWhileClosingOtherHandle (0.17s)
+=== RUN   TestDF88CloseDrainsFillInFlight
+--- PASS: TestDF88CloseDrainsFillInFlight (0.06s)
+=== RUN   TestDF88CloseAdmissionInProgress
+--- PASS: TestDF88CloseAdmissionInProgress (0.05s)
+=== RUN   TestDF88CloseBoundsFailedRemote
+=== RUN   TestDF88CloseBoundsFailedRemote/block
+=== RUN   TestDF88CloseBoundsFailedRemote/500
+--- PASS: TestDF88CloseBoundsFailedRemote (0.21s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/block (0.10s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/500 (0.11s)
+=== RUN   TestDF88CloseAfterShortResponses
+--- PASS: TestDF88CloseAfterShortResponses (0.52s)
+=== RUN   TestDF88SettleAndCloseConcurrent
+--- PASS: TestDF88SettleAndCloseConcurrent (0.03s)
+=== RUN   TestDF88WarmRestartAfterReadahead
+--- PASS: TestDF88WarmRestartAfterReadahead (0.04s)
+PASS
+ok  	zeros3	2.520s

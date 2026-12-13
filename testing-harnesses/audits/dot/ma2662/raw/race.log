@@ -1,0 +1,26 @@
+=== RUN   TestMA2575RootLeaseWaitsOnlyForOwnDrain
+--- PASS: TestMA2575RootLeaseWaitsOnlyForOwnDrain (0.00s)
+=== RUN   TestMA2662ReopenWaitsForOwnLastStoreClose
+    reopen_test.go:112: MA2662 independent_open=true own_waited=true new_client=true exact_objects=1
+--- PASS: TestMA2662ReopenWaitsForOwnLastStoreClose (0.87s)
+=== RUN   TestMA2575SharedReaderWhileClosingOtherHandle
+    shared_test.go:122: MA2575 arm=fixed gated_request_canceled=false initial_success=true error=<nil> subsequent_exact=true
+--- PASS: TestMA2575SharedReaderWhileClosingOtherHandle (1.18s)
+=== RUN   TestDF88CloseDrainsFillInFlight
+--- PASS: TestDF88CloseDrainsFillInFlight (0.08s)
+=== RUN   TestDF88CloseAdmissionInProgress
+--- PASS: TestDF88CloseAdmissionInProgress (0.07s)
+=== RUN   TestDF88CloseBoundsFailedRemote
+=== RUN   TestDF88CloseBoundsFailedRemote/block
+=== RUN   TestDF88CloseBoundsFailedRemote/500
+--- PASS: TestDF88CloseBoundsFailedRemote (0.24s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/block (0.12s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/500 (0.12s)
+=== RUN   TestDF88CloseAfterShortResponses
+--- PASS: TestDF88CloseAfterShortResponses (0.60s)
+=== RUN   TestDF88SettleAndCloseConcurrent
+--- PASS: TestDF88SettleAndCloseConcurrent (0.04s)
+=== RUN   TestDF88WarmRestartAfterReadahead
+--- PASS: TestDF88WarmRestartAfterReadahead (0.13s)
+PASS
+ok  	zeros3	4.257s
