@@ -27,3 +27,10 @@ descriptor visits. This does not price hashing, byte comparisons, lock
 latency, or physical bytes. Next measure a small-plan control and the
 cross-over in Go, then native concurrent read/retire with true pack
 snapshots. Do not change the bitmap format or merge until measured.
+
+Native follow-up: [MA2826](../ma2826/README.md) makes the cost of hashing
+visible at small plans. [MA2828](../ma2828/README.md) uses a tier-local
+list once per descriptor and performs better through the middle of the
+tested range. Neither changes stored visibility. The separately observed
+empty-swap invariant in [MA2829](../ma2829/PLAN.md) is a control-flow issue,
+not a justification for a new bitmap representation.
