@@ -1,0 +1,12 @@
+=== RUN   TestMA2783ReadPackBytes
+    lazy_read_test.go:128: MA2783 shape=large arm=stock pair=count count=true hit=0 requests=2048 checksum=0 levels=18432 rows=2 ns=72283207 cpu=77937000 alloc=754000
+    lazy_read_test.go:128: MA2783 shape=large arm=stock pair=count count=true hit=30 requests=2048 checksum=77958 levels=18432 rows=586 ns=121586347 cpu=73828000 alloc=787512
+    lazy_read_test.go:128: MA2783 shape=large arm=stock pair=count count=true hit=100 requests=2048 checksum=263783 levels=18432 rows=1996 ns=234678653 cpu=91882000 alloc=861408
+--- PASS: TestMA2783ReadPackBytes (0.82s)
+PASS
+=== RUN   TestMA2783ReadPackBytes
+    lazy_read_test.go:128: MA2783 shape=large arm=lazy pair=count count=true hit=0 requests=2048 checksum=0 levels=18432 rows=2 ns=4501151 cpu=4503000 alloc=753984
+    lazy_read_test.go:128: MA2783 shape=large arm=lazy pair=count count=true hit=30 requests=2048 checksum=77958 levels=14858 rows=584 ns=6078023 cpu=6338000 alloc=787368
+    lazy_read_test.go:128: MA2783 shape=large arm=lazy pair=count count=true hit=100 requests=2048 checksum=263783 levels=6109 rows=1995 ns=6620515 cpu=6660000 alloc=861344
+--- PASS: TestMA2783ReadPackBytes (0.05s)
+PASS
