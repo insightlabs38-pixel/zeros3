@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72131,12 +72131,10 @@
+ 	if sp.refs, err = bundleManifestRefs(sp.d); err != nil {
+ 		return sp, err
+ 	}
++	var h = packHandles{scratch: true}
++	defer h.close()
+ 	for _, r := range sp.refs {
+-		_, m, err := s.readBundleManifest(r)
+-		if err != nil {
+-			return sp, err
+-		}
+-		if sp.plan, err = appendManifestChunks(sp.plan, m); err != nil {
++		if _, err = s.readStoredBundleRows(r, &h, &sp.plan); err != nil {
+ 			return sp, err
+ 		}
+ 	}
+@@ -72150,16 +72148,65 @@
+ 	return sp, nil
+ }
+ 
++// readStoredBundleRows proves the same stored manifest as readBundleManifest,
++// but uses the raw binary chunk rows when a full manifest is not required.
++// Returned packed data may alias h's scratch and is valid until its next read.
++func (s *Store) readStoredBundleRows(ref bundleManifestRef, h *packHandles, plan *[]bundleChunkDesc) ([]byte, error) {
++	data, proven, err := s.loadManifestBytesV(ref.uuid, ref.sha, h)
++	if err != nil {
++		return nil, manifestUnavailable(err)
++	}
++	var m manifestV1
++	var rows []byte
++	wire := isBinaryManifest(data)
++	if wire {
++		m, rows, err = decodeBinaryManifestRows(data, false)
++	} else {
++		err = unmarshalManifest(data, &m)
++	}
++	if err != nil {
++		return nil, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", ref.uuid, err))
++	}
++	if len(data) > maxBundleManifest {
++		return nil, bundleErr("manifest %s of %d bytes is too large for a bundle", ref.uuid, len(data))
++	}
++	if !proven && sha256.Sum256(data) != ref.sha {
++		return nil, bundleErr("manifest %s does not match its recorded sha256", ref.uuid)
++	}
++	if !wire {
++		_, err = validateBundleManifestPlan(ref.uuid, m, plan)
++		return data, err
++	}
++	if m.ManifestUUID != ref.uuid {
++		return nil, bundleErr("manifest record %s contains manifest %s", ref.uuid, m.ManifestUUID)
++	}
++	if plan != nil {
++		if len(rows)/manifestBinChunk > maxBundleChunkOccurrences-len(*plan) {
++			return nil, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		p := *plan
++		for i := 0; i < len(rows); i += manifestBinChunk {
++			r := rows[i : i+manifestBinChunk]
++			p = append(p, bundleChunkDesc{sha: [32]byte(r[:sha256.Size]), length: binary.LittleEndian.Uint32(r[sha256.Size:])})
++		}
++		*plan = p
++	}
++	return data, nil
++}
++
+ // writeBundleManifestRecords writes refs' manifest records (UUID order),
+ // re-reading and re-validating each manifest. Full and delta bundles share
+ // this identical section.
+ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef) error {
++	var h = packHandles{scratch: true}
++	defer h.close()
++	rec := make([]byte, bundleManifestHdr)
+ 	for _, r := range refs {
+-		data, _, err := s.readBundleManifest(r)
++		data, err := s.readStoredBundleRows(r, &h, nil)
+ 		if err != nil {
+ 			return err
+ 		}
+-		rec := make([]byte, bundleManifestHdr)
++		clear(rec[:36])
+ 		copy(rec, r.uuid)
+ 		copy(rec[36:], r.sha[:])
+ 		binary.BigEndian.PutUint32(rec[68:], uint32(len(data)))

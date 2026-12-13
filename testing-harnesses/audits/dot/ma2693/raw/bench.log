@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2693ExportPlannerAndWriter/true/previous-2         	      57	   2846512 ns/op	  891248 B/op	    8834 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/previous-2         	      45	   2851214 ns/op	  891250 B/op	    8834 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/previous-2         	      61	   2750186 ns/op	  891262 B/op	    8834 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/previous-2         	      51	   2899870 ns/op	  891242 B/op	    8834 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/previous-2         	      58	   2823009 ns/op	  891259 B/op	    8834 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/typed-2            	     100	   1276800 ns/op	  441441 B/op	    2547 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/typed-2            	     100	   1274037 ns/op	  441433 B/op	    2547 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/typed-2            	     100	   3573337 ns/op	  441433 B/op	    2547 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/typed-2            	     100	   1254683 ns/op	  441433 B/op	    2547 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/true/typed-2            	     121	   1259685 ns/op	  441445 B/op	    2547 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/previous-2        	      39	   3835955 ns/op	 1482227 B/op	    9674 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/previous-2        	      40	   4044836 ns/op	 1482219 B/op	    9674 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/previous-2        	      37	   3935505 ns/op	 1482220 B/op	    9674 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/previous-2        	      39	   3917284 ns/op	 1482219 B/op	    9674 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/previous-2        	      34	   3867399 ns/op	 1482219 B/op	    9674 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/typed-2           	      40	   3793856 ns/op	 1374265 B/op	    7575 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/typed-2           	      43	   3562475 ns/op	 1374250 B/op	    7575 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/typed-2           	      38	   3639936 ns/op	 1374274 B/op	    7575 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/typed-2           	      40	   3606959 ns/op	 1374268 B/op	    7575 allocs/op
+BenchmarkMA2693ExportPlannerAndWriter/false/typed-2           	      38	   8203591 ns/op	 1374251 B/op	    7575 allocs/op
+PASS
+ok  	zeros3	3.711s
