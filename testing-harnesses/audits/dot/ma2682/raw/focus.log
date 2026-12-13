@@ -1,0 +1,76 @@
+=== RUN   TestMA2680SizedBranchReplyMatchesAppend
+--- PASS: TestMA2680SizedBranchReplyMatchesAppend (0.48s)
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants/false
+    bundle_buffers_test.go:102: MA2668 codec=false arm=stock exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=rawScratch exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=lazyLabels exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=both exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants/true
+    bundle_buffers_test.go:102: MA2668 codec=true arm=stock exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=rawScratch exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=lazyLabels exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=both exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+--- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants (0.62s)
+    --- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants/false (0.37s)
+    --- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants/true (0.26s)
+=== RUN   TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads
+    catalog_holdout_test.go:69: MA2676 catalog snapshots=21 page_references=231 distinct_pages=199 concurrent_fresh_proofs=4
+--- PASS: TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads (0.10s)
+=== RUN   TestMA2681SparseAndActualDenseProcessesReplicateExact
+    dense_process_test.go:81: MA2681 phase=initial published=20 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=unchanged published=0 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=after_edits published=2 exact_keys=21
+--- PASS: TestMA2681SparseAndActualDenseProcessesReplicateExact (0.05s)
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse/false
+    proof_buffers_test.go:84: MA2679 packed=false records_reused=242 exact_summary=true
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse/true
+    proof_buffers_test.go:84: MA2679 packed=true records_reused=242 exact_summary=true
+--- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse (1.14s)
+    --- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse/false (0.85s)
+    --- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse/true (0.30s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3583 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: F: 4126 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3583 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3599 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+--- PASS: TestDF45ProducerIdentity (5.94s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (2.37s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (0.93s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (0.49s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (0.50s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (0.45s)
+=== RUN   TestDF89RestorePipelineMatchesSequential
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=false
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=true
+--- PASS: TestDF89RestorePipelineMatchesSequential (1.48s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=false (0.99s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=true (0.49s)
+=== RUN   TestDF90ImportProofsRepairAndFailClosed
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/repair
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/base_fails_closed
+--- PASS: TestDF90ImportProofsRepairAndFailClosed (0.12s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/repair (0.05s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/base_fails_closed (0.04s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (0.36s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.02s)
+=== RUN   TestFB16ActualOlderPeer
+    zeros3_fb16_projection_test.go:472: older peer fallback preserved SHA-256 e369cf2019c7a1a58effe8190fbd3417437dd6db811474a1c5e299af17434320
+--- PASS: TestFB16ActualOlderPeer (0.03s)
+PASS
+ok  	zeros3	12.737s

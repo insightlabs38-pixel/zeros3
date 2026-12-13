@@ -1,0 +1,313 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    63223    Remote replication (`zeros3 replicate`)
+ //    64429    Peer-assisted corruption repair (`zeros3 repair`)
+ //    65131    Namespace (prefix/bucket) replication
+-//    67518    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67726    Snapshots and restore
+-//    69656    Structural diff and inspect (introspection)
+-//    72276    Portable snapshot bundles (`zeros3 bundle`)
+-//    74110    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74990    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94345    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106129    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113385    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114471    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115605    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116785    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117729    Verified decoded-window cache (B9)
+-//   120015    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121305    Windowed and estimated similarity deltas (extracted dcore)
+-//   123486    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131607    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137879    CLI dispatch, HTTP server/startup, and main
++//    67614    Copy-on-write namespace fork (`zeros3 fork`)
++//    67822    Snapshots and restore
++//    69752    Structural diff and inspect (introspection)
++//    72372    Portable snapshot bundles (`zeros3 bundle`)
++//    74236    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75116    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94471    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106255    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113511    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114597    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115731    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116911    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117855    Verified decoded-window cache (B9)
++//   120141    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121431    Windowed and estimated similarity deltas (extracted dcore)
++//   123612    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131733    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138005    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -65441,11 +65441,61 @@
+ 	return sha256.Sum256(buf[:])
+ }
+ 
++// projectionLevel stores wide levels in banks of sibling digests. An absent
++// bank is indistinguishable from sixteen zero digests on the wire. Higher
++// occupancy promotes once to the original contiguous representation.
++type projectionLevel struct {
++	dense [][32]byte
++	banks map[int]*[namespaceProjectionWidth][32]byte
++	size  int
++}
++
++// Never write this shared zero bank, including during dry folds.
++var projectionZeroBank [namespaceProjectionWidth][32]byte
++
++func (l *projectionLevel) bank(parent int) *[namespaceProjectionWidth][32]byte {
++	if l.dense != nil {
++		return (*[namespaceProjectionWidth][32]byte)(l.dense[parent*namespaceProjectionWidth:])
++	}
++	if row := l.banks[parent]; row != nil {
++		return row
++	}
++	return &projectionZeroBank
++}
++
++func (l *projectionLevel) put(id int, sum [32]byte) {
++	if l.dense != nil {
++		l.dense[id] = sum
++		return
++	}
++	parent := id / namespaceProjectionWidth
++	slot := id % namespaceProjectionWidth
++	bank := l.banks[parent]
++	if bank == nil {
++		if sum == ([32]byte{}) {
++			return
++		}
++		bank = new([namespaceProjectionWidth][32]byte)
++		l.banks[parent] = bank
++	}
++	bank[slot] = sum
++	if sum == ([32]byte{}) && *bank == projectionZeroBank {
++		delete(l.banks, parent)
++	}
++	if len(l.banks) > (l.size/namespaceProjectionWidth)*3/5 {
++		l.dense = make([][32]byte, l.size)
++		for id, b := range l.banks {
++			copy(l.dense[id*namespaceProjectionWidth:], b[:])
++		}
++		l.banks = nil
++	}
++}
++
+ // projectionTree keeps only the portable rows and at most 65,536 fixed
+ // leaf partitions. A changed key recomputes one leaf and four ancestors.
+ type projectionTree struct {
+ 	boundary [32]byte
+-	levels   [namespaceProjectionDepth + 1][][32]byte
++	levels   [namespaceProjectionDepth + 1]projectionLevel
+ 	leaves   map[int][]projectionRow
+ 	rows     int
+ }
+@@ -65459,8 +65509,31 @@
+ 		n := projectionLeafNumber(t.boundary, row.key)
+ 		t.leaves[n] = append(t.leaves[n], row)
+ 	}
+-	for level := range t.levels {
+-		t.levels[level] = make([][32]byte, 1<<(4*level))
++	// A keyed 16-child bank needs one bit. Measuring occupancy before
++	// writing avoids building a sparse array and copying it into a dense
++	// one during the same construction.
++	var lower [1 << (4 * (namespaceProjectionDepth - 1)) / 64]uint64
++	for leaf := range t.leaves {
++		bank := leaf / namespaceProjectionWidth
++		lower[bank/64] |= uint64(1) << uint(bank%64)
++	}
++	var groups [namespaceProjectionDepth + 1]int
++	for _, word := range lower {
++		groups[namespaceProjectionDepth] += bits.OnesCount64(word)
++		for shift := 0; shift < 64; shift += namespaceProjectionWidth {
++			if (word>>uint(shift))&0xffff != 0 {
++				groups[namespaceProjectionDepth-1]++
++			}
++		}
++	}
++	for depth := range t.levels {
++		level := &t.levels[depth]
++		level.size = 1 << (4 * depth)
++		if depth < 3 || groups[depth] > (level.size/namespaceProjectionWidth)*3/5 {
++			level.dense = make([][32]byte, level.size)
++		} else {
++			level.banks = make(map[int]*[namespaceProjectionWidth][32]byte)
++		}
+ 	}
+ 	for n, entries := range t.leaves {
+ 		slices.SortFunc(entries, func(a, b projectionRow) int { return cmp.Compare(a.key, b.key) })
+@@ -65469,19 +65542,26 @@
+ 				return nil, errProjectionProof
+ 			}
+ 		}
+-		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
++		t.levels[namespaceProjectionDepth].put(n, projectionLeaf(entries))
+ 	}
+ 	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+-		down := t.levels[level+1]
+-		for n := range t.levels[level] {
+-			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++		down := &t.levels[level+1]
++		up := &t.levels[level]
++		if down.dense != nil {
++			for n := range up.size {
++				up.put(n, projectionBranch(level, down.bank(n)))
++			}
++		} else {
++			for n, children := range down.banks {
++				up.put(n, projectionBranch(level, children))
++			}
+ 		}
+ 	}
+ 	t.rows = len(rows)
+ 	return t, nil
+ }
+ 
+-func (t *projectionTree) root() [32]byte { return t.levels[0][0] }
++func (t *projectionTree) root() [32]byte { return t.levels[0].dense[0] }
+ 
+ func (t *projectionTree) affected(edits []projectionEdit) (map[int][]projectionRow, []byte, int, error) {
+ 	leaves := make(map[int][]projectionRow)
+@@ -65551,7 +65631,7 @@
+ 	for {
+ 		if commit {
+ 			for id, sum := range changed {
+-				t.levels[lvl][id] = sum
++				t.levels[lvl].put(id, sum)
+ 			}
+ 		}
+ 		if lvl == 0 {
+@@ -65564,7 +65644,7 @@
+ 				continue
+ 			}
+ 			start := parent * namespaceProjectionWidth
+-			children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][start:])
++			children := *t.levels[lvl].bank(parent)
+ 			for i := range children {
+ 				if s, ok := changed[start+i]; ok {
+ 					children[i] = s
+@@ -65946,12 +66026,28 @@
+ 		if width != 4 && width != 32 {
+ 			return nil, errProjectionProof
+ 		}
+-		ids := projectionIDs(&r, len(t.levels[level]))
+-		out = make([]byte, 0, len(ids)*namespaceProjectionWidth*width)
+-		for _, id := range ids {
+-			children := t.levels[level+1][id*namespaceProjectionWidth : (id+1)*namespaceProjectionWidth]
+-			for _, child := range children {
+-				out = append(out, child[:width]...)
++		ids := projectionIDs(&r, t.levels[level].size)
++		childrenLevel := &t.levels[level+1]
++		if childrenLevel.dense != nil {
++			out = make([]byte, 0, len(ids)*namespaceProjectionWidth*width)
++			for _, id := range ids {
++				children := childrenLevel.dense[id*namespaceProjectionWidth : (id+1)*namespaceProjectionWidth]
++				for _, child := range children {
++					out = append(out, child[:width]...)
++				}
++			}
++			break
++		}
++		stride := namespaceProjectionWidth * width
++		out = make([]byte, len(ids)*stride)
++		for i, id := range ids {
++			children := t.levels[level+1].bank(id)
++			if children == &projectionZeroBank {
++				continue // the pre-zeroed reply already represents this bank
++			}
++			dst := out[i*stride : (i+1)*stride]
++			for j := range children {
++				copy(dst[j*width:(j+1)*width], children[j][:width])
+ 			}
+ 		}
+ 	case projectionHintsRequest:
+@@ -73578,8 +73674,10 @@
+ 	s := im.s
+ 	im.res.LogicalBytes += int64(len(data))
+ 	if _, serr := s.casStat(sum); serr == nil {
+-		d := slices.Clone(data)
+-		if err := im.proofs().submit(func(p *importProofs, h *packHandles) error {
++		pr := im.proofs()
++		d := pr.cloneRepairInput(data)
++		if err := pr.submit(func(p *importProofs, h *packHandles) error {
++			defer p.releaseRepairInput(d)
+ 			if _, rerr := s.casReadH(sum, nil, h); rerr == nil {
+ 				p.reused.Add(1)
+ 				return nil
+@@ -73594,6 +73692,7 @@
+ 			p.repaired.Add(1)
+ 			return nil
+ 		}); err != nil {
++			pr.releaseRepairInput(d)
+ 			return err
+ 		}
+ 	} else if !os.IsNotExist(serr) {
+@@ -73627,19 +73726,46 @@
+ // publishes nothing before wait has returned nil. After a failure, submit
+ // returns it, so a bad base fails the stream early.
+ type importProofs struct {
+-	jobs     chan func(*importProofs, *packHandles) error
+-	wg       sync.WaitGroup
+-	stopOnce sync.Once
+-	mu       sync.Mutex
+-	err      error
+-	pan      any // a recovered panic (test crash hooks), re-raised by wait
+-	failed   atomic.Bool
+-	reused   atomic.Int64
+-	repaired atomic.Int64
++	repairInputs chan []byte // private to one import; bounded warm copies
++	jobs         chan func(*importProofs, *packHandles) error
++	wg           sync.WaitGroup
++	stopOnce     sync.Once
++	mu           sync.Mutex
++	err          error
++	pan          any // a recovered panic (test crash hooks), re-raised by wait
++	failed       atomic.Bool
++	reused       atomic.Int64
++	repaired     atomic.Int64
+ }
+ 
+ const importProofWorkers = 4
+ 
++// The bundle reader reuses its record slots. Keep an independent copy
++// available for repair, but reuse the proof queue's bounded buffers.
++func (p *importProofs) cloneRepairInput(data []byte) []byte {
++	if p.repairInputs == nil {
++		p.repairInputs = make(chan []byte, importProofWorkers)
++	}
++	var dst []byte
++	select {
++	case dst = <-p.repairInputs:
++	default:
++	}
++	if cap(dst) < len(data) {
++		dst = make([]byte, len(data))
++	}
++	dst = dst[:len(data)]
++	copy(dst, data)
++	return dst
++}
++
++func (p *importProofs) releaseRepairInput(data []byte) {
++	select {
++	case p.repairInputs <- data[:0]:
++	default:
++	}
++}
++
+ func newImportProofs() *importProofs {
+ 	p := &importProofs{jobs: make(chan func(*importProofs, *packHandles) error, 2*importProofWorkers)}
+ 	for range max(1, min(runtime.GOMAXPROCS(0), importProofWorkers)) {
+@@ -111712,7 +111838,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "48a0b6ded3b0dff98d1d2010ff64814f7bada7cf9b024fefd5b5be627b433733"
++const rgProducerSource = "ad44c126a8b28592697508f2e262172f3561dd3cf1610698ab6e8d46af71e6ed"
+ 
+ // END rgProducerSource
+ 

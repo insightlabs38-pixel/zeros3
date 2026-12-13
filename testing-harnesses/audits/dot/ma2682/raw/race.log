@@ -1,0 +1,39 @@
+=== RUN   TestMA2680SizedBranchReplyMatchesAppend
+--- PASS: TestMA2680SizedBranchReplyMatchesAppend (5.17s)
+=== RUN   TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads
+    catalog_holdout_test.go:69: MA2676 catalog snapshots=21 page_references=210 distinct_pages=181 concurrent_fresh_proofs=4
+--- PASS: TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads (1.12s)
+=== RUN   TestMA2681SparseAndActualDenseProcessesReplicateExact
+    dense_process_test.go:81: MA2681 phase=initial published=20 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=unchanged published=0 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=after_edits published=2 exact_keys=21
+--- PASS: TestMA2681SparseAndActualDenseProcessesReplicateExact (0.13s)
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse/false
+    proof_buffers_test.go:84: MA2679 packed=false records_reused=242 exact_summary=true
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse/true
+    proof_buffers_test.go:84: MA2679 packed=true records_reused=242 exact_summary=true
+--- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse (5.78s)
+    --- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse/false (2.13s)
+    --- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse/true (3.64s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (9.75s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (2.51s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.26s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.54s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (2.44s)
+=== RUN   TestDF90ImportProofsRepairAndFailClosed
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/repair
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/base_fails_closed
+--- PASS: TestDF90ImportProofsRepairAndFailClosed (0.45s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/repair (0.17s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/base_fails_closed (0.13s)
+=== RUN   TestFB16ActualOlderPeer
+    zeros3_fb16_projection_test.go:472: older peer fallback preserved SHA-256 e369cf2019c7a1a58effe8190fbd3417437dd6db811474a1c5e299af17434320
+--- PASS: TestFB16ActualOlderPeer (0.03s)
+PASS
+ok  	zeros3	23.479s
