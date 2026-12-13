@@ -1,0 +1,7 @@
+TEXT zeros3.(*locRun).readRow(SB) zeros3.go
+  zeros3.go:6413	0x94b58f		e86ca7adff		CALL runtime.mallocgcSmallNoScanSC6(SB)		
+  zeros3.go:6415	0x94b5b9		e8e2cfffff		CALL zeros3.(*locRun).copyRow(SB)		
+  zeros3.go:6418	0x94b5ec		e84f88b8ff		CALL os.(*File).ReadAt(SB)			
+TEXT zeros3.(*locRun).readMappedStackRow(SB) zeros3.go
+  zeros3.go:6428	0x94b68d		e86ea6adff		CALL runtime.mallocgcSmallNoScanSC6(SB)		
+  zeros3.go:6429	0x94b6aa		e8f1ceffff		CALL zeros3.(*locRun).copyRow(SB)		
