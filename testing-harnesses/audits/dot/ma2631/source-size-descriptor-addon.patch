@@ -1,0 +1,122 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60518,13 +60518,27 @@
+ // server-side chunking of the same bytes would produce (A2's required
+ // equivalence -- proven directly by TestSync_CDCEquivalence). Memory use
+ // is bounded to one chunk (at most cdcMaxChunkSize bytes) at a time.
+-func scanLocalFileForSync(path string) (chunks []syncLocalChunk, total int64, err error) {
++func scanLocalFileForSync(path string) ([]syncLocalChunk, int64, error) {
++	return scanLocalFileForSyncSize(path, -1)
++}
++
++func scanLocalFileForSyncSize(path string, expected int64) ([]syncLocalChunk, int64, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+ 	defer f.Close()
+-	c := newCDCChunker(f)
++	return scanSyncReader(f, expected)
++}
++
++// A directory-window file's pre-scan size is its provisional charge.
++// Discover any size drift before retaining its expanded plan. The
++// extra byte distinguishes normal EOF from a growing source.
++func scanSyncReader(r io.Reader, expected int64) (chunks []syncLocalChunk, total int64, err error) {
++	if expected >= 0 && expected < math.MaxInt64 {
++		r = io.LimitReader(r, expected+1)
++	}
++	c := newCDCChunker(r)
+ 	defer c.release()
+ 	var offset int64
+ 	for {
+@@ -60535,10 +60549,16 @@
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
++		if expected >= 0 && int64(len(chunk)) > expected-offset {
++			return nil, 0, fmt.Errorf("%w: local file grew during scan", errSyncLocalMutation)
++		}
+ 		sum := sha256.Sum256(chunk)
+ 		chunks = append(chunks, syncLocalChunk{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk)), Offset: offset})
+ 		offset += int64(len(chunk))
+ 	}
++	if expected >= 0 && offset != expected {
++		return nil, 0, fmt.Errorf("%w: local file shrank during scan", errSyncLocalMutation)
++	}
+ 	return chunks, offset, nil
+ }
+ 
+@@ -62293,7 +62313,7 @@
+ 				if job.done || job.solo {
+ 					return
+ 				}
+-				chunks, total, err := scanLocalFileForSync(job.cfg.LocalPath)
++				chunks, total, err := scanLocalFileForSyncSize(job.cfg.LocalPath, job.before.Size())
+ 				if err != nil {
+ 					job.err, job.done = fmt.Errorf("sync: scanning local file: %w", err), true
+ 					return
+@@ -62478,6 +62498,33 @@
+ 	return fmt.Errorf("sync: %w", errSyncRemoteConflict)
+ }
+ 
++// dirSyncInput owns the one open source descriptor used by a transfer
++// worker. Its path is meaningful only while the descriptor is open.
++type dirSyncInput struct {
++	file *os.File
++	path string
++}
++
++func (in *dirSyncInput) close() {
++	if in.file != nil {
++		in.file.Close()
++	}
++	in.file, in.path = nil, ""
++}
++
++func (in *dirSyncInput) forPath(path string) (*os.File, error) {
++	if in.file != nil && in.path == path {
++		return in.file, nil
++	}
++	in.close()
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	in.file, in.path = f, path
++	return f, nil
++}
++
+ // runDirSyncWindow transfers, checks and commits one planned window and
+ // returns the chunks it delivered, which the next window (negotiated while
+ // this one transferred) need not send again.
+@@ -62556,24 +62603,12 @@
+ 			buf := getBulkFrame(size)
+ 			defer putBulkFrame(buf)
+ 			frame := appendBulkHeader(buf, bulkKindData, 0, 0)
+-			var open *os.File
+-			var openPath string
+-			defer func() {
+-				if open != nil {
+-					open.Close()
+-				}
+-			}()
++			var input dirSyncInput
++			defer input.close()
+ 			read := func(h dirSyncHolder, sum [32]byte, dst []byte) error {
+-				if openPath != h.job.cfg.LocalPath {
+-					if open != nil {
+-						open.Close()
+-						open = nil
+-					}
+-					f, err := os.Open(h.job.cfg.LocalPath)
+-					if err != nil {
+-						return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
+-					}
+-					open, openPath = f, h.job.cfg.LocalPath
++				open, err := input.forPath(h.job.cfg.LocalPath)
++				if err != nil {
++					return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
+ 				}
+ 				if _, err := open.ReadAt(dst, h.off); err != nil {
+ 					return fmt.Errorf("%w: re-reading chunk for upload: %v", errSyncLocalMutation, err)
