@@ -94,3 +94,10 @@ incoming alias-description limit in the targeted case,
 not the ordinary outgoing commit limit. [MA2654](ma2654/README.md)
 qualifies an exact local split on that lab base without
 changing either actual limit.
+
+**Compatible metadata bundle:** [MA2658](ma2658/README.md)
+applies after MA2634, with 16 focused, 8 race and both
+static Linux builds. It folds in destination projection,
+prefix hints, directory fallback reporting and safe
+preflight sizing. Source-roster and retry policies remain
+separate experiments.

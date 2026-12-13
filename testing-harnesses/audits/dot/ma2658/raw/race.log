@@ -1,0 +1,63 @@
+=== RUN   TestMA2627AtomicSourceReplacementWithSameTimestamp
+    ma2627_test.go:50: MA2627 directory=false hook=true retained=true versions=1
+    ma2627_test.go:50: MA2627 directory=true hook=true retained=true versions=1
+--- PASS: TestMA2627AtomicSourceReplacementWithSameTimestamp (0.04s)
+=== RUN   TestMA2634AuthorityImportRejectsRestoredGeneration
+    ma2634_test.go:55: MA2634 imports=[cur/c00 cur/c01 cur/c02] target_seen=true observed=3 restored=9 final=9
+--- PASS: TestMA2634AuthorityImportRejectsRestoredGeneration (0.87s)
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/clean
+    ma2637_test.go:99: MA2637 lane=clean held=true initial=2 intervening=0 final=3 result=6 failed=0
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/metadata
+    ma2637_test.go:99: MA2637 lane=metadata held=true initial=2 intervening=3 final=3 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/restore
+    ma2637_test.go:99: MA2637 lane=restore held=true initial=2 intervening=4 final=4 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata
+    ma2637_test.go:99: MA2637 lane=legacy_metadata held=true initial=2 intervening=3 final=5 result=6 failed=0
+--- PASS: TestMA2637NativeReplicaPreservesNewerGeneration (0.08s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/clean (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/metadata (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/restore (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata (0.02s)
+=== RUN   TestMA2643DirectoryFallbackReporting
+=== RUN   TestMA2643DirectoryFallbackReporting/all
+    ma2643_test.go:50: MA2643 report=all accepted=2 actual_fallbacks=2 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/mixed
+    ma2643_test.go:50: MA2643 report=mixed accepted=2 actual_fallbacks=1 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/none
+    ma2643_test.go:50: MA2643 report=none accepted=2 actual_fallbacks=0 notice_matches=false
+--- PASS: TestMA2643DirectoryFallbackReporting (0.02s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/all (0.01s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/mixed (0.01s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/none (0.01s)
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/legacy
+    ma2645_test.go:79: MA2645 mode=legacy described=3 oversized=1 destination_wire=18272653 commits=2 point=0 result=200
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/projected
+    ma2645_test.go:79: MA2645 mode=projected described=1 oversized=0 destination_wire=86319 commits=1 point=0 result=200
+--- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit (13.07s)
+    --- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/legacy (9.47s)
+    --- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/projected (3.47s)
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope/no_hint
+    ma2646_test.go:81: MA2646 mode=no_hint discovers=6 refused=1 fitting_prefix=183 commits=5 point=0 synced=420
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope/hint
+    ma2646_test.go:81: MA2646 mode=hint discovers=4 refused=1 fitting_prefix=183 commits=3 point=0 synced=420
+--- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope (33.50s)
+    --- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope/no_hint (16.95s)
+    --- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope/hint (16.37s)
+=== RUN   TestMA2647BothRealDescribeCapsUseNarrowerPrefix
+    ma2647_test.go:81: MA2647 source_prefix=183 destination_prefix=92 selected=92 prepared=92
+--- PASS: TestMA2647BothRealDescribeCapsUseNarrowerPrefix (17.78s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.39s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.18s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.06s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.05s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.04s)
+PASS
+ok  	zeros3	66.793s

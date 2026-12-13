@@ -1,0 +1,362 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    54205    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    56728    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    57686    Delta sync client, credentials, and parallel transfer
+-//    61067    Bulk logical-chunk transport (v2)
+-//    61981    Recursive directory sync
+-//    62968    Remote replication (`zeros3 replicate`)
+-//    64174    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64876    Namespace (prefix/bucket) replication
+-//    67183    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67391    Snapshots and restore
+-//    68883    Structural diff and inspect (introspection)
+-//    71503    Portable snapshot bundles (`zeros3 bundle`)
+-//    72754    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    73626    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    92981    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   104765    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112021    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113107    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   114241    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   115421    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   116365    Verified decoded-window cache (B9)
+-//   118651    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   119941    Windowed and estimated similarity deltas (extracted dcore)
+-//   122122    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   130243    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   136515    CLI dispatch, HTTP server/startup, and main
++//    61078    Bulk logical-chunk transport (v2)
++//    61992    Recursive directory sync
++//    62986    Remote replication (`zeros3 replicate`)
++//    64192    Peer-assisted corruption repair (`zeros3 repair`)
++//    64894    Namespace (prefix/bucket) replication
++//    67281    Copy-on-write namespace fork (`zeros3 fork`)
++//    67489    Snapshots and restore
++//    68981    Structural diff and inspect (introspection)
++//    71601    Portable snapshot bundles (`zeros3 bundle`)
++//    72852    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    73724    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    93079    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   104863    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   112119    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   113205    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   114339    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   115519    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   116463    Verified decoded-window cache (B9)
++//   118749    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120039    Windowed and estimated similarity deltas (extracted dcore)
++//   122220    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   130341    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   136613    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -57801,13 +57801,14 @@
+ // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
+ // version 1 capability set, deliberately small (per SYNC_PROTOCOL.md).
+ type syncDiscoveryResponse struct {
+-	Protocol          int    `json:"protocol"`
+-	CDC               string `json:"cdc"`
+-	Hash              string `json:"hash"`
+-	DeltaSync         bool   `json:"delta_sync"`
+-	MaxHashesPerBatch int    `json:"max_hashes_per_batch"`
+-	MaxBatchBytes     int64  `json:"max_batch_bytes"`
+-	MaxChunkBytes     int    `json:"max_chunk_bytes"`
++	NativeIdentityBatch bool   `json:"native_identity_batch,omitempty"`
++	Protocol            int    `json:"protocol"`
++	CDC                 string `json:"cdc"`
++	Hash                string `json:"hash"`
++	DeltaSync           bool   `json:"delta_sync"`
++	MaxHashesPerBatch   int    `json:"max_hashes_per_batch"`
++	MaxBatchBytes       int64  `json:"max_batch_bytes"`
++	MaxChunkBytes       int    `json:"max_chunk_bytes"`
+ 
+ 	// Additive identification: lets a client tell a ZeroS3 endpoint from a
+ 	// generic S3 one, and which Core Client Profile it serves (S3_COMPAT.md).
+@@ -57875,6 +57876,7 @@
+ // replicateObject's doc comment for the consistency semantics this
+ // enables).
+ type syncObjectDescriptor struct {
++	NativeIdentityOnly  bool                  `json:"native_identity_only,omitempty"`
+ 	Protocol            int                   `json:"protocol"`
+ 	CDC                 string                `json:"cdc"`
+ 	Hash                string                `json:"hash"`
+@@ -58014,6 +58016,7 @@
+ }
+ 
+ type nativeBatchObject struct {
++	IdentityOnly    bool   `json:"identity_only,omitempty"`
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+ 	RetainedVersion string `json:"retained_version,omitempty"`
+@@ -58101,11 +58104,17 @@
+ 				return
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
++			if item.IdentityOnly {
++				query.Set("native-identity-only", "1")
++			}
+ 			var captured nativeBatchWriter
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+-				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
++				writeSyncJSON(w, http.StatusRequestEntityTooLarge, nativeDescribeBatchLimitReply{
++					syncErrorBody: syncErrorBody{Code: "BatchTooLarge", Message: "split this batch to fit the descriptor response limit"},
++					FittingPrefix: i,
++				})
+ 				return
+ 			}
+ 			reply.Items[i] = captured.item
+@@ -58494,8 +58503,9 @@
+ 	}
+ 	// Identity and authority-hint callers never consume the full chunk list.
+ 	// Omit only when requested; existing clients still see the full descriptor.
++	projectBatch := r.URL.Query().Get("native-identity-only") == "1"
+ 	var chunks []syncChunkDescriptor
+-	if r.URL.Query().Get("identity-only") != "1" {
++	if r.URL.Query().Get("identity-only") != "1" && !projectBatch {
+ 		chunks = make([]syncChunkDescriptor, len(man.Chunks))
+ 		for i, c := range man.Chunks {
+ 			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+@@ -58556,7 +58566,7 @@
+ 		ObjectSHA256:    man.ObjectSHA256,
+ 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
+ 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
+-		Metadata: metadata, Chunks: chunks,
++		Metadata: metadata, Chunks: chunks, NativeIdentityOnly: projectBatch,
+ 	})
+ }
+ 
+@@ -58807,6 +58817,7 @@
+ 	d.BulkProtocol, d.MaxBulkChunks, d.MaxBulkBytes = zeros3BulkProtocolVersion, maxBulkRecords, maxBulkBytes
+ 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
+ 	d.NativeStream = true
++	d.NativeIdentityBatch = true
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+ 
+@@ -62043,13 +62054,14 @@
+ // persisted, and no persistent format changed to support it -- see
+ // STATUS.md.
+ type dirSyncResult struct {
+-	Discovered int // total files encountered below the root: Synced+Skipped+Failed
+-	Synced     int
+-	Skipped    int
+-	Failed     int
+-	Failures   []dirSyncFailure
+-	Skips      []dirSyncSkip
+-	Stats      syncStats
++	PlainFallbacks int
++	Discovered     int // total files encountered below the root: Synced+Skipped+Failed
++	Synced         int
++	Skipped        int
++	Failed         int
++	Failures       []dirSyncFailure
++	Skips          []dirSyncSkip
++	Stats          syncStats
+ }
+ 
+ // OK reports whether every discovered, eligible file synced successfully.
+@@ -62172,6 +62184,9 @@
+ 			return
+ 		}
+ 		result.Synced++
++		if stats.FellBackToPlainPut {
++			result.PlainFallbacks++
++		}
+ 		result.Stats.LogicalBytes += stats.LogicalBytes
+ 		result.Stats.TotalChunks += stats.TotalChunks
+ 		result.Stats.ChunksReused += stats.ChunksReused
+@@ -62867,6 +62882,9 @@
+ 	fmt.Fprintf(w, "Files synced:      %d\n", r.Synced)
+ 	fmt.Fprintf(w, "Files skipped:     %d\n", r.Skipped)
+ 	fmt.Fprintf(w, "Files failed:      %d\n", r.Failed)
++	if r.PlainFallbacks != 0 {
++		fmt.Fprintf(w, "Files synced using ordinary PutObject fallback: %d\n", r.PlainFallbacks)
++	}
+ 	fmt.Fprintln(w)
+ 	printSyncStats(w, r.Stats)
+ 	if len(r.Skips) > 0 {
+@@ -66539,6 +66557,24 @@
+ 
+ var errNativeBatchSize = errors.New("native batch exceeds the control message limit")
+ 
++type nativeDescribeBatchLimitReply struct {
++	syncErrorBody
++	FittingPrefix int `json:"fitting_prefix,omitempty"`
++}
++
++type nativeDescribeBatchSizeError struct{ prefix int }
++
++func (e *nativeDescribeBatchSizeError) Error() string { return errNativeBatchSize.Error() }
++func (e *nativeDescribeBatchSizeError) Unwrap() error { return errNativeBatchSize }
++
++func nativeDescribeRetryWidth(err error, n int) int {
++	var h *nativeDescribeBatchSizeError
++	if errors.As(err, &h) && h.prefix > 0 && h.prefix < n {
++		return h.prefix
++	}
++	return max(1, n/2)
++}
++
+ func nativeBatchCall[T, R any](cfg syncClientConfig, path string, items []T) (R, error) {
+ 	var output R
+ 	body, err := json.Marshal(nativeBatchEnvelope[T]{Version: nativeBatchVersion, Items: items})
+@@ -66554,6 +66590,13 @@
+ 		return output, err
+ 	}
+ 	if resp.StatusCode == http.StatusRequestEntityTooLarge {
++		if path == nativeBatchDescribe {
++			var hint nativeDescribeBatchLimitReply
++			if json.Unmarshal(reply, &hint) == nil && hint.Code == "BatchTooLarge" &&
++				hint.FittingPrefix > 0 && hint.FittingPrefix < len(items) {
++				return output, &nativeDescribeBatchSizeError{hint.FittingPrefix}
++			}
++		}
+ 		return output, errNativeBatchSize
+ 	}
+ 	if resp.StatusCode != http.StatusOK {
+@@ -66821,6 +66864,12 @@
+ 	if err := validateSyncProtocolFields(desc.Protocol, desc.CDC, desc.Hash); err != nil {
+ 		return desc, err
+ 	}
++	if desc.NativeIdentityOnly {
++		if !requested.IdentityOnly || desc.Chunks != nil || desc.Size < 0 {
++			return desc, errors.New("native identity descriptor does not match the requested projection")
++		}
++		return desc, nil
++	}
+ 	var bytes int64
+ 	for i := range desc.Chunks {
+ 		c := &desc.Chunks[i]
+@@ -66864,7 +66913,7 @@
+ 			w := &nativeReplWindow{objects: objects[start : start+n]}
+ 			w.err = planNativeReplWindow(cfg, dst, w)
+ 			if errors.Is(w.err, errNativeBatchSize) && n > 1 {
+-				width = n / 2
++				width = nativeDescribeRetryWidth(w.err, n)
+ 				continue
+ 			}
+ 			planned <- w
+@@ -66904,7 +66953,7 @@
+ 			_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+ 		}
+ 		if errors.Is(err, errNativeBatchSize) && n > 1 {
+-			width = n / 2
++			width = nativeDescribeRetryWidth(err, n)
+ 			continue
+ 		}
+ 		if err != nil {
+@@ -66939,6 +66988,39 @@
+ 
+ // planNativeReplWindow describes both sides of a window (concurrently),
+ // decides each object's commit or skip, and negotiates the distinct chunks.
++func nativeCommitTextBound(s string) uint64 {
++	var n uint64
++	for i := 0; i < len(s); i++ {
++		b := s[i]
++		switch {
++		case b == '"' || b == '\\':
++			n += 2
++		case b < 32 || b > 126 || b == '<' || b == '>' || b == '&':
++			n += 6
++		default:
++			n++
++		}
++	}
++	return n
++}
++
++// Upper bound for already validated native chunk descriptors (64 lowercase
++// hex bytes and a positive length at most 1 MiB). Strings/metadata can be
++// arbitrary. Generic or unvalidated descriptor input is not accepted.
++func nativeValidatedCommitBound(items []syncCommitRequest) uint64 {
++	const envelope = 64 // fixed version, items key, delimiters
++	const fields = 512  // row field names, commas, quotes, braces, bools and integers
++	const perChunk = 98 // two field keys, hex digest, bounded decimal, separators
++	var bound uint64 = envelope
++	for _, x := range items {
++		bound += fields + uint64(len(x.Chunks))*perChunk
++		bound += nativeCommitTextBound(x.CDC) + nativeCommitTextBound(x.Hash) + nativeCommitTextBound(x.Bucket) + nativeCommitTextBound(x.Key) + nativeCommitTextBound(x.ContentType) + nativeCommitTextBound(x.ExpectedETag) + nativeCommitTextBound(x.ExpectedVersion) + nativeCommitTextBound(x.ObjectSHA256)
++		for k, v := range x.Metadata {
++			bound += 8 + nativeCommitTextBound(k) + nativeCommitTextBound(v)
++		}
++	}
++	return bound
++}
+ func planNativeReplWindow(cfg namespaceReplicateConfig, dst syncDiscoveryResponse, w *nativeReplWindow) error {
+ 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+ 	for i, item := range w.objects {
+@@ -66949,15 +67031,27 @@
+ 		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key}
+ 	}
+ 	w.source, w.dest = source, dest
++	// Keep the true destination keys full-capability. Any later
++	// lost-reply settlement must ask for the ordered chunk list.
++	destView := dest
++	if dst.NativeIdentityBatch {
++		destView = slices.Clone(dest)
++		for i := range destView {
++			destView[i].IdentityOnly = true
++		}
++	}
+ 	var to []nativeBatchItem
+ 	var toErr error
+ 	described := make(chan struct{})
+ 	go func() {
+ 		defer close(described)
+-		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, dest)
++		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, destView)
+ 	}()
+ 	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
+ 	<-described
++	if errors.Is(err, errNativeBatchSize) && errors.Is(toErr, errNativeBatchSize) {
++		return &nativeDescribeBatchSizeError{min(nativeDescribeRetryWidth(err, len(source)), nativeDescribeRetryWidth(toErr, len(dest)))}
++	}
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -66981,7 +67075,7 @@
+ 			IfUnchanged: cfg.IfUnchanged, ExpectAbsent: to[i].Status == http.StatusNotFound,
+ 			ObjectSHA256: desc.ObjectSHA256}
+ 		if !commit.ExpectAbsent {
+-			previous, err := nativeObjectDescription(to[i], dest[i])
++			previous, err := nativeObjectDescription(to[i], destView[i])
+ 			if err != nil {
+ 				markFailure(i, err)
+ 				continue
+@@ -67020,12 +67114,16 @@
+ 		w.commitIndex = append(w.commitIndex, i)
+ 	}
+ 	// Bound the commit envelope before transferring any payload for this window.
+-	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
+-	if err != nil {
+-		return err
+-	}
+-	if len(control) > maxNativeBatchBytes {
+-		return errNativeBatchSize
++	if nativeValidatedCommitBound(w.commits) <= maxNativeBatchBytes {
++		// Already validated, canonical chunk descriptors have a safe bound.
++	} else {
++		control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
++		if err != nil {
++			return err
++		}
++		if len(control) > maxNativeBatchBytes {
++			return errNativeBatchSize
++		}
+ 	}
+ 	w.missing = make(map[string]bool)
+ 	for len(unique) != 0 {
+@@ -110348,7 +110446,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "79d2f80f12287cc462a6156033a0e409f904cd6cb937482f903944ee269f39aa"
++const rgProducerSource = "2322a5a6f2b1e45f16900d0167e5691549e64168fa3e983d361a613315c03322"
+ 
+ // END rgProducerSource
+ 

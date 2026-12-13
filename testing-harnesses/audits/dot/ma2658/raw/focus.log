@@ -1,0 +1,108 @@
+=== RUN   TestMA2600NativeDestinationProjection
+    ma2600_test.go:44: MA2600 bytes=68157440 refs=976 response_full=91344 response_projected=413
+--- PASS: TestMA2600NativeDestinationProjection (0.26s)
+=== RUN   TestMA2625RestoreWhileReplyIsLost
+    ma2625_test.go:41: MA2625 hit=true original_seq=2 restore_seq=5 final_seq=5 restore_current=true after_exact=true synced=1 failed=1
+--- PASS: TestMA2625RestoreWhileReplyIsLost (0.01s)
+=== RUN   TestMA2627AtomicSourceReplacementWithSameTimestamp
+    ma2627_test.go:50: MA2627 directory=false hook=true retained=true versions=1
+    ma2627_test.go:50: MA2627 directory=true hook=true retained=true versions=1
+--- PASS: TestMA2627AtomicSourceReplacementWithSameTimestamp (0.01s)
+=== RUN   TestMA2629PointRestorePrecondition
+=== RUN   TestMA2629PointRestorePrecondition/sync
+    ma2629_test.go:43: MA2629 mode=sync old_seq=2 restored_seq=4 observed_seq=4 error=sync: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2629PointRestorePrecondition/replicate
+    ma2629_test.go:43: MA2629 mode=replicate old_seq=2 restored_seq=4 observed_seq=4 error=replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+--- PASS: TestMA2629PointRestorePrecondition (0.01s)
+    --- PASS: TestMA2629PointRestorePrecondition/sync (0.00s)
+    --- PASS: TestMA2629PointRestorePrecondition/replicate (0.01s)
+=== RUN   TestMA2634AuthorityImportRejectsRestoredGeneration
+    ma2634_test.go:55: MA2634 imports=[cur/c00 cur/c01 cur/c02] target_seen=true observed=4 restored=9 final=9
+--- PASS: TestMA2634AuthorityImportRejectsRestoredGeneration (0.11s)
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/clean
+    ma2637_test.go:99: MA2637 lane=clean held=true initial=2 intervening=0 final=3 result=6 failed=0
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/metadata
+    ma2637_test.go:99: MA2637 lane=metadata held=true initial=2 intervening=3 final=3 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/restore
+    ma2637_test.go:99: MA2637 lane=restore held=true initial=2 intervening=4 final=4 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata
+    ma2637_test.go:99: MA2637 lane=legacy_metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+--- PASS: TestMA2637NativeReplicaPreservesNewerGeneration (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/clean (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/metadata (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/restore (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata (0.00s)
+=== RUN   TestMA2643DirectoryFallbackReporting
+=== RUN   TestMA2643DirectoryFallbackReporting/all
+    ma2643_test.go:50: MA2643 report=all accepted=2 actual_fallbacks=2 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/mixed
+    ma2643_test.go:50: MA2643 report=mixed accepted=2 actual_fallbacks=1 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/none
+    ma2643_test.go:50: MA2643 report=none accepted=2 actual_fallbacks=0 notice_matches=false
+--- PASS: TestMA2643DirectoryFallbackReporting (0.01s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/all (0.00s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/mixed (0.00s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/none (0.00s)
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/legacy
+    ma2645_test.go:79: MA2645 mode=legacy described=3 oversized=1 destination_wire=18272653 commits=2 point=0 result=200
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/projected
+    ma2645_test.go:79: MA2645 mode=projected described=1 oversized=0 destination_wire=86319 commits=1 point=0 result=200
+--- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit (1.22s)
+    --- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/legacy (0.68s)
+    --- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/projected (0.38s)
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope/no_hint
+    ma2646_test.go:81: MA2646 mode=no_hint discovers=6 refused=1 fitting_prefix=183 commits=5 point=0 synced=420
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope/hint
+    ma2646_test.go:81: MA2646 mode=hint discovers=4 refused=1 fitting_prefix=183 commits=3 point=0 synced=420
+--- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope (2.95s)
+    --- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope/no_hint (1.49s)
+    --- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope/hint (1.44s)
+=== RUN   TestMA2646InvalidPrefixFallsBackToHalf
+--- PASS: TestMA2646InvalidPrefixFallsBackToHalf (0.00s)
+=== RUN   TestMA2647BothRealDescribeCapsUseNarrowerPrefix
+    ma2647_test.go:81: MA2647 source_prefix=183 destination_prefix=92 selected=92 prepared=92
+--- PASS: TestMA2647BothRealDescribeCapsUseNarrowerPrefix (1.65s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3573 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3589 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3573 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4116 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+--- PASS: TestDF45ProducerIdentity (3.76s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.04s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+=== RUN   TestDF88BodyProofsWithinBudget
+=== RUN   TestDF88BodyProofsWithinBudget/none
+=== RUN   TestDF88BodyProofsWithinBudget/base-chunk
+--- PASS: TestDF88BodyProofsWithinBudget (0.35s)
+    --- PASS: TestDF88BodyProofsWithinBudget/none (0.19s)
+    --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.16s)
+PASS
+ok  	zeros3	10.517s
