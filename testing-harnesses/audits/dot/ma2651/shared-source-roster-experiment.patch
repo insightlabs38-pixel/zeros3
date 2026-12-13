@@ -1,0 +1,280 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57801,6 +57801,7 @@
+ // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
+ // version 1 capability set, deliberately small (per SYNC_PROTOCOL.md).
+ type syncDiscoveryResponse struct {
++	NativeSourceRosters bool   `json:"native_source_rosters,omitempty"`
+ 	NativeIdentityBatch bool   `json:"native_identity_batch,omitempty"`
+ 	Protocol            int    `json:"protocol"`
+ 	CDC                 string `json:"cdc"`
+@@ -57876,6 +57877,7 @@
+ // replicateObject's doc comment for the consistency semantics this
+ // enables).
+ type syncObjectDescriptor struct {
++	NativeRoster        int                   `json:"native_roster,omitempty"`
+ 	NativeIdentityOnly  bool                  `json:"native_identity_only,omitempty"`
+ 	Protocol            int                   `json:"protocol"`
+ 	CDC                 string                `json:"cdc"`
+@@ -58011,11 +58013,13 @@
+ )
+ 
+ type nativeBatchEnvelope[T any] struct {
+-	Version int `json:"version"`
+-	Items   []T `json:"items"`
++	Rosters []json.RawMessage `json:"rosters,omitempty"`
++	Version int               `json:"version"`
++	Items   []T               `json:"items"`
+ }
+ 
+ type nativeBatchObject struct {
++	WantRoster      bool   `json:"want_roster,omitempty"`
+ 	IdentityOnly    bool   `json:"identity_only,omitempty"`
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+@@ -58033,9 +58037,73 @@
+ 	Bits    []byte `json:"missing_bits"`
+ }
+ 
++type nativeRosterHint struct {
++	n      int
++	sample [3]syncChunkDescriptor
++}
++type nativeRosterAnchor struct {
++	slot, index int
++	full        syncObjectDescriptor
++}
++type nativeRosterRender struct {
++	seen map[nativeRosterHint][]*nativeRosterAnchor
++}
++
++// The three samples only restrict search. Equality of the full ordered
++// list is required; cap the comparisons even for skewed sample buckets.
++func (st *nativeRosterRender) row(reply *nativeBatchEnvelope[nativeBatchItem], i int,
++	d syncObjectDescriptor) (nativeBatchItem, int, error) {
++	const minLength = 32
++	var adjustment int
++	chunks := d.Chunks
++	if len(chunks) >= minLength {
++		if st.seen == nil {
++			st.seen = make(map[nativeRosterHint][]*nativeRosterAnchor)
++		}
++		k := nativeRosterHint{len(chunks), [3]syncChunkDescriptor{chunks[0], chunks[len(chunks)/2], chunks[len(chunks)-1]}}
++		anchors := st.seen[k]
++		var a *nativeRosterAnchor
++		for _, p := range anchors {
++			if slices.Equal(p.full.Chunks, chunks) {
++				a = p
++				break
++			}
++		}
++		if a == nil {
++			if len(anchors) < 4 {
++				st.seen[k] = append(anchors, &nativeRosterAnchor{slot: i, full: d})
++			}
++		} else {
++			if a.index == 0 {
++				wire, e := json.Marshal(chunks)
++				if e != nil {
++					return nativeBatchItem{}, 0, e
++				}
++				a.index = len(reply.Rosters) + 1
++				reply.Rosters = append(reply.Rosters, json.RawMessage(wire))
++				first := a.full
++				first.NativeRoster = a.index
++				first.Chunks = nil
++				replacement, e := json.Marshal(first)
++				if e != nil {
++					return nativeBatchItem{}, 0, e
++				}
++				adjustment = len(wire) + len(replacement) - len(reply.Items[a.slot].Body)
++				reply.Items[a.slot].Body = replacement
++			}
++			d.NativeRoster = a.index
++			d.Chunks = nil
++		}
++	}
++	wire, e := json.Marshal(d)
++	return nativeBatchItem{Status: http.StatusOK, Body: wire}, adjustment + len(wire), e
++}
++
+ type nativeBatchWriter struct {
+-	header http.Header
+-	item   nativeBatchItem
++	captureRoster bool
++	typedRoster   *syncObjectDescriptor
++	header        http.Header
++	item          nativeBatchItem
+ }
+ 
+ func (w *nativeBatchWriter) Header() http.Header {
+@@ -58098,6 +58166,7 @@
+ 			return
+ 		}
+ 		reply := nativeBatchEnvelope[nativeBatchItem]{Version: nativeBatchVersion, Items: make([]nativeBatchItem, len(items))}
++		var rosterOutput nativeRosterRender
+ 		budget := maxNativeBatchBytes - 1024 - 64*len(items)
+ 		for i, item := range items {
+ 			if r.Context().Err() != nil {
+@@ -58107,9 +58176,19 @@
+ 			if item.IdentityOnly {
+ 				query.Set("native-identity-only", "1")
+ 			}
+-			var captured nativeBatchWriter
++			captured := nativeBatchWriter{captureRoster: item.WantRoster && !item.IdentityOnly}
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+-			budget -= len(captured.item.Body)
++			if captured.typedRoster != nil {
++				row, cost, e := rosterOutput.row(&reply, i, *captured.typedRoster)
++				if e != nil {
++					writeSyncError(w, http.StatusInternalServerError, "EncodeError", "unable to encode the source roster")
++					return
++				}
++				captured.item = row
++				budget -= cost
++			} else {
++				budget -= len(captured.item.Body)
++			}
+ 			if budget < 0 {
+ 				writeSyncJSON(w, http.StatusRequestEntityTooLarge, nativeDescribeBatchLimitReply{
+ 					syncErrorBody: syncErrorBody{Code: "BatchTooLarge", Message: "split this batch to fit the descriptor response limit"},
+@@ -58559,7 +58638,7 @@
+ 			}
+ 		}
+ 	}
+-	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
++	descriptor := syncObjectDescriptor{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: bucket, Key: key, VersionID: entry.manifestUUID, PublicationSequence: entry.seq,
+ 		RetainedVersion: version,
+@@ -58567,7 +58646,12 @@
+ 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
+ 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
+ 		Metadata: metadata, Chunks: chunks, NativeIdentityOnly: projectBatch,
+-	})
++	}
++	if captured, ok := w.(*nativeBatchWriter); ok && captured.captureRoster {
++		captured.typedRoster = &descriptor
++		return
++	}
++	writeSyncJSON(w, http.StatusOK, descriptor)
+ }
+ 
+ // rootRef identifies one authoritative GC root -- exactly the same four
+@@ -58818,6 +58902,7 @@
+ 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
+ 	d.NativeStream = true
+ 	d.NativeIdentityBatch = true
++	d.NativeSourceRosters = true
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+ 
+@@ -66844,6 +66929,10 @@
+ }
+ 
+ func nativeObjectDescription(item nativeBatchItem, requested nativeBatchObject) (syncObjectDescriptor, error) {
++	return nativeObjectDescriptionWithRosters(item, requested, nil)
++}
++
++func nativeObjectDescriptionWithRosters(item nativeBatchItem, requested nativeBatchObject, rosters [][]syncChunkDescriptor) (syncObjectDescriptor, error) {
+ 	var desc syncObjectDescriptor
+ 	if item.Status != http.StatusOK {
+ 		return desc, fmt.Errorf("describe status %d: %s", item.Status, item.Body)
+@@ -66857,6 +66946,13 @@
+ 	if err := validateSyncProtocolFields(desc.Protocol, desc.CDC, desc.Hash); err != nil {
+ 		return desc, err
+ 	}
++	borrowed := desc.NativeRoster != 0
++	if borrowed {
++		if !requested.WantRoster || desc.NativeRoster < 1 || desc.NativeRoster > len(rosters) || desc.NativeIdentityOnly || desc.Chunks != nil {
++			return desc, errors.New("invalid shared source roster reference")
++		}
++		desc.Chunks = rosters[desc.NativeRoster-1]
++	}
+ 	if desc.NativeIdentityOnly {
+ 		if !requested.IdentityOnly || desc.Chunks != nil || desc.Size < 0 {
+ 			return desc, errors.New("native identity descriptor does not match the requested projection")
+@@ -66870,7 +66966,13 @@
+ 		if err != nil {
+ 			return desc, err
+ 		}
+-		c.SHA256 = digest
++		if borrowed {
++			if c.SHA256 != digest {
++				return desc, errors.New("noncanonical digest in shared source roster")
++			}
++		} else {
++			c.SHA256 = digest
++		}
+ 		bytes += c.Length
+ 	}
+ 	if bytes != desc.Size {
+@@ -66904,7 +67006,7 @@
+ 		for start := 0; start < len(objects); {
+ 			n := min(width, len(objects)-start)
+ 			w := &nativeReplWindow{objects: objects[start : start+n]}
+-			w.err = planNativeReplWindow(cfg, dst, w)
++			w.err = planNativeReplWindow(cfg, src, dst, w)
+ 			if errors.Is(w.err, errNativeBatchSize) && n > 1 {
+ 				width = nativeDescribeRetryWidth(w.err, n)
+ 				continue
+@@ -66941,7 +67043,7 @@
+ 		n := min(width, len(objects)-start)
+ 		w := &nativeReplWindow{objects: objects[start : start+n]}
+ 		window := *result
+-		err := planNativeReplWindow(cfg, dst, w)
++		err := planNativeReplWindow(cfg, src, dst, w)
+ 		if err == nil {
+ 			_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+ 		}
+@@ -66981,7 +67083,7 @@
+ 
+ // planNativeReplWindow describes both sides of a window (concurrently),
+ // decides each object's commit or skip, and negotiates the distinct chunks.
+-func planNativeReplWindow(cfg namespaceReplicateConfig, dst syncDiscoveryResponse, w *nativeReplWindow) error {
++func planNativeReplWindow(cfg namespaceReplicateConfig, srcInfo, dst syncDiscoveryResponse, w *nativeReplWindow) error {
+ 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+ 	for i, item := range w.objects {
+ 		key, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, item.Key)
+@@ -67007,7 +67109,31 @@
+ 		defer close(described)
+ 		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, destView)
+ 	}()
+-	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
++	var from []nativeBatchItem
++	var rosters [][]syncChunkDescriptor
++	var err error
++	if srcInfo.NativeSourceRosters && len(source) > 1 {
++		for i := range source {
++			source[i].WantRoster = true
++		}
++		var r nativeBatchEnvelope[nativeBatchItem]
++		r, err = nativeBatchCall[nativeBatchObject, nativeBatchEnvelope[nativeBatchItem]](cfg.Source, nativeBatchDescribe, source)
++		if err == nil && (r.Version != nativeBatchVersion || len(r.Items) != len(source) || len(r.Rosters) > len(source)/2) {
++			err = errors.New("invalid source roster envelope")
++		}
++		if err == nil {
++			from = r.Items
++			rosters = make([][]syncChunkDescriptor, len(r.Rosters))
++			for j, raw := range r.Rosters {
++				if e := json.Unmarshal(raw, &rosters[j]); e != nil || len(rosters[j]) == 0 {
++					err = errors.New("invalid shared source roster")
++					break
++				}
++			}
++		}
++	} else {
++		from, err = nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
++	}
+ 	<-described
+ 	if errors.Is(err, errNativeBatchSize) && errors.Is(toErr, errNativeBatchSize) {
+ 		return &nativeDescribeBatchSizeError{min(nativeDescribeRetryWidth(err, len(source)), nativeDescribeRetryWidth(toErr, len(dest)))}
+@@ -67024,7 +67150,7 @@
+ 	var unique []syncChunkDescriptor
+ 	seen := map[string]int64{}
+ 	for i, item := range from {
+-		desc, err := nativeObjectDescription(item, source[i])
++		desc, err := nativeObjectDescriptionWithRosters(item, source[i], rosters)
+ 		if err != nil {
+ 			markFailure(i, err)
+ 			continue

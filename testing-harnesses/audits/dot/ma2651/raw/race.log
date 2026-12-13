@@ -1,0 +1,21 @@
+=== RUN   TestMA2651SharedSourceRostersFitRealCap
+    ma2651_test.go:92: MA2651 cap_control=413 shared_wire=174295 rosters=1 prepared=200 ordered_chunks=976 commit_split=100
+--- PASS: TestMA2651SharedSourceRostersFitRealCap (5.88s)
+=== RUN   TestMA2651SmallAliasedSourceReplicationExact
+--- PASS: TestMA2651SmallAliasedSourceReplicationExact (1.17s)
+=== RUN   TestMA2651BadSharedReferenceRefused
+--- PASS: TestMA2651BadSharedReferenceRefused (0.00s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.08s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.20s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.05s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.04s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.04s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.03s)
+PASS
+ok  	zeros3	8.358s
