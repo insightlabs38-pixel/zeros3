@@ -1,0 +1,30 @@
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/ungrouped
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/only_unrelated
+    lr772_test.go:153: LR772 lane=only_unrelated profile=ungrouped checked_through=21 actual_before=22 final=23 suffix_bytes=108 error=<nil>
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/late_create_delete
+    lr772_test.go:153: LR772 lane=late_create_delete profile=ungrouped checked_through=21 actual_before=24 final=24 suffix_bytes=384 error=audit: exact key changed
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/too_many_new_records
+    lr772_test.go:153: LR772 lane=too_many_new_records profile=ungrouped checked_through=21 actual_before=33 final=33 suffix_bytes=1284 error=audit: journal proof unavailable: unavailable bounded suffix
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/proof_different_open
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/j2
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/j2/only_unrelated
+    lr772_test.go:153: LR772 lane=only_unrelated profile=j2 checked_through=21 actual_before=22 final=23 suffix_bytes=456 error=<nil>
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/j2/late_create_delete
+    lr772_test.go:153: LR772 lane=late_create_delete profile=j2 checked_through=21 actual_before=24 final=24 suffix_bytes=1262 error=audit: exact key changed
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/j2/too_many_new_records
+    lr772_test.go:153: LR772 lane=too_many_new_records profile=j2 checked_through=21 actual_before=33 final=33 suffix_bytes=5448 error=audit: journal proof unavailable: unavailable bounded suffix
+=== RUN   TestLR772GuardedPublicationThroughOrderedWriter/j2/proof_different_open
+--- PASS: TestLR772GuardedPublicationThroughOrderedWriter (0.01s)
+    --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/ungrouped (0.01s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/only_unrelated (0.00s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/late_create_delete (0.00s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/too_many_new_records (0.00s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/ungrouped/proof_different_open (0.00s)
+    --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/j2 (0.01s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/j2/only_unrelated (0.00s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/j2/late_create_delete (0.00s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/j2/too_many_new_records (0.00s)
+        --- PASS: TestLR772GuardedPublicationThroughOrderedWriter/j2/proof_different_open (0.00s)
+PASS
+ok  	zeros3	0.019s

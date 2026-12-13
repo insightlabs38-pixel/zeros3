@@ -73,3 +73,6 @@ descriptions. It deliberately does not include either
 conservative policy (MA2632/MA2635), new storage formats, or
 a journal-derived write fence. [LR771](lr771/README.md) sizes
 the bounded journal recheck and models verified cut advances.
+
+[Journal-recovery design notes](DF88-JOURNAL-RECOVERY-DESIGN.md)
+summarize the no-new-ledger work and its remaining limits.
