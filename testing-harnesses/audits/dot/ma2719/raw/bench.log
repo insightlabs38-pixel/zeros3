@@ -1,0 +1,62 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2719SourceLimit/256/32/varied/stock-2         	    1406	     87072 ns/op	   49155 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/256/32/varied/stock-2         	    1512	     86617 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/256/32/varied/stock-2         	    1552	     84868 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/256/32/varied/stock-2         	    1420	     86822 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/256/32/varied/top-2           	   10190	     13063 ns/op	   55808 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/256/32/varied/top-2           	   10376	     12851 ns/op	   55808 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/256/32/varied/top-2           	   10296	     35772 ns/op	   55808 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/256/32/varied/top-2           	    6477	     17990 ns/op	   55808 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/stock-2        	      86	   1508904 ns/op	  360448 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/stock-2        	     100	   1510698 ns/op	  360448 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/stock-2        	     100	   1550853 ns/op	  360448 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/stock-2        	     100	   1459643 ns/op	  360448 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/top-2          	    1587	     89676 ns/op	  367104 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/top-2          	    1677	     92235 ns/op	  367104 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/top-2          	    1627	     87464 ns/op	  367104 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/2048/32/varied/top-2          	    1936	     87687 ns/op	  367104 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/stock-2       	       2	  58430770 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/stock-2       	       3	 149429828 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/stock-2       	       4	  47498783 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/stock-2       	       3	  43768652 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/top-2         	     100	   1888875 ns/op	 5780481 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/top-2         	      66	   2088580 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/top-2         	      72	   1949858 ns/op	 5780483 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/varied/top-2         	      82	   2189685 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/stock-2        	       5	  23786785 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/stock-2        	       6	  62698405 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/stock-2        	       1	 150601264 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/stock-2        	       5	  31331614 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/top-2          	      58	   2310295 ns/op	 5865472 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/top-2          	      58	   2860713 ns/op	 5865472 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/top-2          	      38	   3062817 ns/op	 5865472 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/512/ties/top-2          	      64	   2907968 ns/op	 5865472 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/stock-2      	      69	   2007601 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/stock-2      	     100	   7439496 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/stock-2      	      91	   3089527 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/stock-2      	     100	   2779086 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/top-2        	     100	   1883884 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/top-2        	      81	   1695697 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/top-2        	      72	   2031401 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/ordered/top-2        	      84	   1904571 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/stock-2      	       8	  19992226 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/stock-2      	      10	  17458044 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/stock-2      	       1	 240274527 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/stock-2      	       8	  20381436 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/top-2        	     100	   2636499 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/top-2        	      43	   3254975 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/top-2        	      44	   3215928 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/64/reverse/top-2        	      44	   3180941 ns/op	 5780480 B/op	       3 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/stock-2       	       4	  35085320 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/stock-2       	       6	  26766841 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/stock-2       	       6	  26374886 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/stock-2       	       6	  25366112 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/top-2         	       7	  50391560 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/top-2         	       4	  31355532 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/top-2         	       7	  29800737 ns/op	 5767168 B/op	       1 allocs/op
+BenchmarkMA2719SourceLimit/32768/8192/ties/top-2         	       6	  35752090 ns/op	 5767168 B/op	       1 allocs/op
+PASS
+ok  	zeros3	13.776s

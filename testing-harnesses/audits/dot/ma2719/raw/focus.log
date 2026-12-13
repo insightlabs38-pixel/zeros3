@@ -1,0 +1,34 @@
+=== RUN   TestMA2719StableRepackSelection
+    select_packs_test.go:68: descriptor footprint=176
+--- PASS: TestMA2719StableRepackSelection (0.23s)
+=== RUN   TestMA2719WideRepackAppliesExactly
+    select_packs_test.go:130: MA2719 eligible=270 selected=12 deferred=258 survivors=180
+--- PASS: TestMA2719WideRepackAppliesExactly (0.05s)
+=== RUN   TestDF20RepackMinBenefit
+--- PASS: TestDF20RepackMinBenefit (0.12s)
+=== RUN   TestDF72RepackRawMinBenefit
+=== RUN   TestDF72RepackRawMinBenefit/text
+=== RUN   TestDF72RepackRawMinBenefit/text-off
+=== RUN   TestDF72RepackRawMinBenefit/entropy
+--- PASS: TestDF72RepackRawMinBenefit (0.06s)
+    --- PASS: TestDF72RepackRawMinBenefit/text (0.04s)
+    --- PASS: TestDF72RepackRawMinBenefit/text-off (0.01s)
+    --- PASS: TestDF72RepackRawMinBenefit/entropy (0.01s)
+=== RUN   TestRepack_ControlledUtilizationMatrix
+=== RUN   TestRepack_ControlledUtilizationMatrix/completely_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/half_live_borderline
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_dead
+=== RUN   TestRepack_ControlledUtilizationMatrix/mixed_with_one_dead_pack
+=== RUN   TestRepack_ControlledUtilizationMatrix/only_dead_packs
+--- PASS: TestRepack_ControlledUtilizationMatrix (0.05s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/completely_live (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mostly_live (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/half_live_borderline (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mostly_dead (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mixed_with_one_dead_pack (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/only_dead_packs (0.01s)
+=== RUN   TestRepack_SourcePackLimitAcrossReopen
+--- PASS: TestRepack_SourcePackLimitAcrossReopen (0.01s)
+PASS
+ok  	zeros3	0.530s

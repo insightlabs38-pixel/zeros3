@@ -2,6 +2,11 @@
 
 ## Production-shape bookkeeping candidates
 
+- [MA2719](ma2719/README.md) preserves stable source-pack ranking
+  under a small count quota. Physical 270-pack dry/apply selection
+  and reopened survivor bytes are exact; wide isolated rank time
+  falls from about 53 to 2 ms at 32,768 candidates and limit 64.
+
 - [MA2720](ma2720/README.md) copies indices rather than pack descriptors
   into consolidation tier shortlists. Exact report and selected bytes;
   a 32,768-pack control roughly halves allocation. This patch does not
