@@ -1,0 +1,42 @@
+# DF86 batch transport: second-pass choices
+
+Audit base: exact intermediate integration b51a46e774bd71e13486f32218390466a57d5fce.
+Do not apply to a different engine without checking all affected source regions.
+Earlier consolidated Verify, sync metadata and snapshot candidate:
+[MA2510](ma2510/README.md), separately sealed and cross-built.
+
+## Best independent candidates
+
+- [MA2515](ma2515/README.md): keep exact immutable transfer membership and
+  allocate filtered copies only if adjacent windows intersect. Three focused
+  and two race groups, with precise disjoint/sparse/full/warm signed windows.
+  No wire changes. MA2513 is the isolated allocation evidence.
+- [MA2516](ma2516/README.md): directory destination ETag projection. The actual
+  native signed response shrank from 26,206 to 989 bytes on two release objects
+  plus an empty object and error controls. No source or retained descriptor
+  changes. The [legacy-binary receipt](ma2518/README.md) confirms old-peer fallback.
+- [MA2519](ma2519/README.md): encoding method for full descriptions. It preserves
+  the JSON bytes and avoids reprocessing the typed response envelope. The native
+  [signed and budget checks](ma2521/README.md) are independent from destination projection.
+
+## Do not select on current evidence
+
+- [MA2511](ma2511/README.md): bounded reuse of a preflight control saves about
+  12% wall time in the 384-key lane, but keeps an extra 303 KB per prepared
+  window. Not a default without a two-window heap holdout.
+- [MA2512](ma2512/README.md): source-owner index saved only a few percent vs
+  the faster control. [MA2517](ma2517/README.md) and [MA2520](ma2520/README.md)
+  found no uniform capacity policy for fused directory scans.
+- [LR743](lr743/README.md): keep native window allowance; current 512-file
+  comparison tolerates per-call delay much better than 32, while clear
+  advantage vs 128 disappears without added delay. Unchanged default cap.
+- [LR745](lr745/README.md) and [LR746](lr746/README.md): keep default locality.
+  Its whole-pack deletion beat the alternative digest layout plus hypothetical
+  discard on the measured curl release histories. Current snapshot reachability
+  correctly pinned every old record despite pruning ordinary history.
+
+[MA2522](ma2522/README.md) extends optional projection to namespace
+destination comparison; it still compares complete identity and metadata
+when IfUnchanged is enabled. Exact native 37,599→2,873 bytes for the
+richer response, with two equivalent skips and metadata-only changes
+correctly retained. This is independent of the unchanged-wire choices.

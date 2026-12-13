@@ -1,0 +1,51 @@
+=== RUN   TestMA2521TypedDescribeExact
+=== RUN   TestMA2521TypedDescribeExact/small
+    ma2521_test.go:86: MA2521 lane=small rep=0 arm=0 wire=62937 ns=1345081 bytes=1026978 allocs=6495
+    ma2521_test.go:86: MA2521 lane=small rep=0 arm=1 wire=62937 ns=1338815 bytes=1026965 allocs=6495
+    ma2521_test.go:86: MA2521 lane=small rep=0 arm=2 wire=62937 ns=2439607 bytes=626139 allocs=5955
+    ma2521_test.go:86: MA2521 lane=small rep=1 arm=1 wire=62937 ns=1844909 bytes=1027054 allocs=6496
+    ma2521_test.go:86: MA2521 lane=small rep=1 arm=2 wire=62937 ns=991233 bytes=626033 allocs=5955
+    ma2521_test.go:86: MA2521 lane=small rep=1 arm=0 wire=62937 ns=1534387 bytes=1027078 allocs=6496
+    ma2521_test.go:86: MA2521 lane=small rep=2 arm=2 wire=62937 ns=991085 bytes=626044 allocs=5955
+    ma2521_test.go:86: MA2521 lane=small rep=2 arm=0 wire=62937 ns=1409498 bytes=1027075 allocs=6496
+    ma2521_test.go:86: MA2521 lane=small rep=2 arm=1 wire=62937 ns=1418960 bytes=1027023 allocs=6495
+=== RUN   TestMA2521TypedDescribeExact/curl
+    ma2521_test.go:86: MA2521 lane=curl rep=0 arm=0 wire=31621 ns=338566 bytes=362498 allocs=923
+    ma2521_test.go:86: MA2521 lane=curl rep=0 arm=1 wire=31621 ns=265735 bytes=362325 allocs=923
+    ma2521_test.go:86: MA2521 lane=curl rep=0 arm=2 wire=31621 ns=181641 bytes=173784 allocs=881
+    ma2521_test.go:86: MA2521 lane=curl rep=1 arm=1 wire=31621 ns=342856 bytes=357048 allocs=923
+    ma2521_test.go:86: MA2521 lane=curl rep=1 arm=2 wire=31621 ns=192990 bytes=174315 allocs=882
+    ma2521_test.go:86: MA2521 lane=curl rep=1 arm=0 wire=31621 ns=354886 bytes=359122 allocs=923
+    ma2521_test.go:86: MA2521 lane=curl rep=2 arm=2 wire=31621 ns=191841 bytes=174268 allocs=882
+    ma2521_test.go:86: MA2521 lane=curl rep=2 arm=0 wire=31621 ns=349242 bytes=360446 allocs=923
+    ma2521_test.go:86: MA2521 lane=curl rep=2 arm=1 wire=31621 ns=361417 bytes=357358 allocs=923
+=== RUN   TestMA2521TypedDescribeExact/cmake
+    ma2521_test.go:86: MA2521 lane=cmake rep=0 arm=0 wire=70789 ns=992623 bytes=732226 allocs=1767
+    ma2521_test.go:86: MA2521 lane=cmake rep=0 arm=1 wire=70789 ns=898847 bytes=728069 allocs=1766
+    ma2521_test.go:86: MA2521 lane=cmake rep=0 arm=2 wire=70789 ns=356803 bytes=378110 allocs=1723
+    ma2521_test.go:86: MA2521 lane=cmake rep=1 arm=1 wire=70789 ns=669358 bytes=731548 allocs=1767
+    ma2521_test.go:86: MA2521 lane=cmake rep=1 arm=2 wire=70789 ns=446768 bytes=381048 allocs=1723
+    ma2521_test.go:86: MA2521 lane=cmake rep=1 arm=0 wire=70789 ns=982252 bytes=710771 allocs=1766
+    ma2521_test.go:86: MA2521 lane=cmake rep=2 arm=2 wire=70789 ns=514819 bytes=382556 allocs=1724
+    ma2521_test.go:86: MA2521 lane=cmake rep=2 arm=0 wire=70789 ns=4594167 bytes=731556 allocs=1767
+    ma2521_test.go:86: MA2521 lane=cmake rep=2 arm=1 wire=70789 ns=1110395 bytes=732366 allocs=1767
+--- PASS: TestMA2521TypedDescribeExact (3.10s)
+    --- PASS: TestMA2521TypedDescribeExact/small (0.97s)
+    --- PASS: TestMA2521TypedDescribeExact/curl (0.82s)
+    --- PASS: TestMA2521TypedDescribeExact/cmake (1.30s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.31s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.58s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.03s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.51s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.02s)
+=== RUN   TestDF86DirSyncWindowsShareDeliveredChunks
+--- PASS: TestDF86DirSyncWindowsShareDeliveredChunks (0.26s)
+PASS
+ok  	zeros3	4.263s
