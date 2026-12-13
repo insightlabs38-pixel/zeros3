@@ -1,0 +1,16 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2669DeliveredDigestRetention/old_all-2         	       3	  28646541 ns/op	    131072 peak-digests	13979576 B/op	    1043 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/old_all-2         	       3	  28553624 ns/op	    131072 peak-digests	13979576 B/op	    1043 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/old_all-2         	       3	  34202237 ns/op	    131072 peak-digests	13979613 B/op	    1043 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/old_all-2         	       1	 215763352 ns/op	    131072 peak-digests	13979576 B/op	    1043 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/old_all-2         	       4	  25331046 ns/op	    131072 peak-digests	13979576 B/op	    1043 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/window-2          	       7	  11753471 ns/op	       256.0 peak-digests	   34920 B/op	      61 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/window-2          	       7	  11764686 ns/op	       256.0 peak-digests	   34920 B/op	      61 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/window-2          	       7	  12313331 ns/op	       256.0 peak-digests	   34920 B/op	      61 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/window-2          	       7	  12665900 ns/op	       256.0 peak-digests	   34920 B/op	      61 allocs/op
+BenchmarkMA2669DeliveredDigestRetention/window-2          	       7	  12014963 ns/op	       256.0 peak-digests	   34920 B/op	      61 allocs/op
+PASS
+ok  	zeros3	1.564s

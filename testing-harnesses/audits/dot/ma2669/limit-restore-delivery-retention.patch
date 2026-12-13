@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68930,14 +68930,14 @@
+ // commit relays the chunks the destination lacked and publishes the entry with the precondition its
+ // preparation observed. delivered (nil outside a namespace restore) holds the chunks earlier entries of
+ // this run relayed: the destination has them, as a sequential run's negotiation would have found.
+-func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]bool) (syncStats, error) {
++func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered *restoreDeliveryWindow) (syncStats, error) {
+ 	plan, desc := p.plan, p.desc
+ 	// restoreObject's transfer is deliberately sequential (M8H-B3.3): one worker, bulk or not.
+ 	var relayedBytes int64
+ 	var want []syncChunkDescriptor
+ 	relay := map[string]bool{}
+ 	for _, d := range plan.unique {
+-		if p.missing[d.SHA256] && !delivered[d.SHA256] {
++		if p.missing[d.SHA256] && !delivered.contains(d.SHA256) {
+ 			want = append(want, d)
+ 			relay[d.SHA256] = true
+ 			relayedBytes += d.Length
+@@ -68948,7 +68948,7 @@
+ 	}
+ 	if delivered != nil {
+ 		for _, d := range want {
+-			delivered[d.SHA256] = true
++			delivered.add(d.SHA256)
+ 		}
+ 	}
+ 
+@@ -69061,8 +69061,9 @@
+ 	for j := 0; j < min(width, n); j++ {
+ 		launch(j, 0)
+ 	}
+-	delivered := map[string]bool{}
++	delivered := newRestoreDeliveryWindow(min(width, n))
+ 	for k, st := range steps {
++		delivered.begin(k)
+ 		<-st.ready
+ 		err := st.err
+ 		if err == nil && st.issued < k {
+@@ -69097,6 +69098,41 @@
+ 	return result, nil
+ }
+ 
++// restoreDeliveryWindow tracks payload uploaded after the earliest in-flight
++// plan could have negotiated. When entry k is committed, k-width finished
++// before entry k was launched, so its uploads are already visible to k's
++// negotiation. Do not retain the entire snapshot's distinct digests.
++type restoreDeliveryWindow struct {
++	have map[string]bool
++	turn [][]string
++	slot int
++}
++
++func newRestoreDeliveryWindow(width int) *restoreDeliveryWindow {
++	return &restoreDeliveryWindow{have: make(map[string]bool), turn: make([][]string, width)}
++}
++
++func (w *restoreDeliveryWindow) begin(k int) {
++	w.slot = k % len(w.turn)
++	t := w.turn[w.slot]
++	for _, sha := range t {
++		delete(w.have, sha)
++	}
++	clear(t)
++	w.turn[w.slot] = t[:0]
++}
++
++func (w *restoreDeliveryWindow) contains(sha string) bool {
++	return w != nil && w.have[sha]
++}
++
++func (w *restoreDeliveryWindow) add(sha string) {
++	if !w.have[sha] {
++		w.have[sha] = true
++		w.turn[w.slot] = append(w.turn[w.slot], sha)
++	}
++}
++
+ // restoreStep is one entry of a pipelined namespace restore.
+ type restoreStep struct {
+ 	key, dst  string
