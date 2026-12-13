@@ -1,0 +1,20 @@
+=== RUN   TestMA2585CompletedWindowPlanLifetime
+    ma2585_test.go:70: MA2585 width=12 stock=true windows=10 completed=116 peak_retained_entries=663
+    ma2585_test.go:70: MA2585 width=12 stock=false windows=10 completed=116 peak_retained_entries=0
+    ma2585_test.go:70: MA2585 width=32 stock=true windows=4 completed=116 peak_retained_entries=663
+    ma2585_test.go:70: MA2585 width=32 stock=false windows=4 completed=116 peak_retained_entries=0
+    ma2585_test.go:70: MA2585 width=64 stock=true windows=2 completed=116 peak_retained_entries=663
+    ma2585_test.go:70: MA2585 width=64 stock=false windows=2 completed=116 peak_retained_entries=0
+--- PASS: TestMA2585CompletedWindowPlanLifetime (2.76s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.91s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.11s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.11s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.53s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.11s)
+PASS
+ok  	zeros3	4.731s

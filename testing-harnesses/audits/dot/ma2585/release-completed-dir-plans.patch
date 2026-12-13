@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61933,6 +61933,12 @@
+ 	var previous map[string]bool // chunks the previous window delivered after this one negotiated
+ 	for w := range planned {
+ 		previous = runDirSyncWindow(w, caps, previous)
++		// A completed job needs only its result and reporting identity.
++		// Its scanner and transfer readers have finished at this point.
++		for _, job := range w.jobs {
++			job.plan = syncPlan{}
++			job.before = nil
++		}
+ 	}
+ }
+ 
