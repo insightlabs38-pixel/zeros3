@@ -1,0 +1,20 @@
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=1
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=2
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=4
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=8
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=16
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=32
+--- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats (0.85s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=1 (0.14s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=2 (0.14s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=4 (0.13s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=8 (0.15s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=16 (0.15s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=32 (0.14s)
+=== RUN   TestSync_LocalMutationDuringConcurrentUploadStillDetected
+--- PASS: TestSync_LocalMutationDuringConcurrentUploadStillDetected (0.12s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.66s)
+PASS
+ok  	zeros3	2.653s

@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59726,26 +59726,41 @@
+ // transferring), and offsetBySHA lets uploadMissingSyncChunks re-read any
+ // unique chunk's bytes by digest.
+ type syncPlan struct {
+-	ordered      []syncLocalChunk
++	ordered      []syncChunkDescriptor
+ 	unique       []syncChunkDescriptor
+ 	offsetBySHA  map[string]int64
+ 	logicalBytes int64
+ }
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+-	plan := syncPlan{ordered: chunks, offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
+-	seen := make(map[string]bool, len(chunks))
+-	for _, c := range chunks {
+-		if seen[c.SHA256] {
++	plan := syncPlan{ordered: make([]syncChunkDescriptor, len(chunks)), offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
++	for i, c := range chunks {
++		d := syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		plan.ordered[i] = d
++		if _, ok := plan.offsetBySHA[c.SHA256]; ok {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+-		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
++		plan.unique = append(plan.unique, d)
+ 		plan.offsetBySHA[c.SHA256] = c.Offset
+ 	}
+ 	return plan
+ }
+ 
++// buildDescriptorSyncPlan borrows the immutable remote manifest rows.
++// Remote relay addresses bodies by digest, not by local-file offsets.
++func buildDescriptorSyncPlan(chunks []syncChunkDescriptor, total int64) syncPlan {
++	plan := syncPlan{ordered: chunks, logicalBytes: total}
++	seen := make(map[string]struct{}, len(chunks))
++	for _, c := range chunks {
++		if _, ok := seen[c.SHA256]; ok {
++			continue
++		}
++		seen[c.SHA256] = struct{}{}
++		plan.unique = append(plan.unique, c)
++	}
++	return plan
++}
++
+ // negotiateSyncMissing runs A4's bounded missing-chunk negotiation: the
+ // unique digest list is split into batches no larger than the server's
+ // declared max_hashes_per_batch (clamped to this build's own
+@@ -59888,9 +59903,9 @@
+ // A 412 response is translated to errSyncRemoteConflict; every other
+ // non-200 becomes a plain error.
+ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition) (syncCommitResponse, error) {
+-	chunks := make([]syncChunkDescriptor, len(plan.ordered))
+-	for i, c := range plan.ordered {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	chunks := plan.ordered
++	if chunks == nil {
++		chunks = []syncChunkDescriptor{} // preserve [] rather than null on the wire
+ 	}
+ 	contentType := cfg.ContentType
+ 	if contentType == "" {
+@@ -61702,11 +61717,7 @@
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
++	plan := buildDescriptorSyncPlan(desc.Chunks, desc.Size)
+ 
+ 	// A skipped object transfers nothing, so there is nothing to negotiate.
+ 	missing := map[string]bool{}
+@@ -66718,11 +66729,7 @@
+ 		return syncStats{}, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
+ 	}
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
++	plan := buildDescriptorSyncPlan(desc.Chunks, desc.Size)
+ 
+ 	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
+ 	if err != nil {
