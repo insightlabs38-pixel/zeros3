@@ -1,0 +1,3 @@
+# MA2499: avoid keeping decoded snapshot descriptors in the page sweeper
+
+The offline snapshot-page sweep needs page reachability and validation issues, but the shared scanner builds and sorts the full list of decoded snapshots before the result is discarded. Test discarding each descriptor after the exact same validation, only for this consumer. The fixture contains 8,192 actual objects, 12 paged versions and a known subset of deletions, not synthetic page names. Run duplicate stock and candidate dry-runs against the same layout; measure separate post-GC scanner lifetime, exact report and totals, and verify controlled fail-closed behavior and physical page cleanup only in the disposable store. No change to locks, root validation, file format or protected branch.
