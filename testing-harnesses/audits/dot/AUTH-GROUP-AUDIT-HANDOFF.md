@@ -99,3 +99,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2771](ma2771/README.md) seals the reload-only allocation
   improvement separately from MA2770. It keeps the format,
   checks and per-file verification path unchanged.
+- [MA2772](ma2772/README.md) established material whole-verify
+  allocation savings on a real 56,832-frame history:
+  about 15% shallow and 17% deep, exact across all runs.
