@@ -40,3 +40,10 @@ destination comparison; it still compares complete identity and metadata
 when IfUnchanged is enabled. Exact native 37,599→2,873 bytes for the
 richer response, with two equivalent skips and metadata-only changes
 correctly retained. This is independent of the unchanged-wire choices.
+
+The reordered work is available without a protocol change: [MA2524](ma2524/README.md)
+qualified the clean combined code, and [MA2527](ma2527/README.md) sealed it as
+a byte-for-byte add-on over MA2510. Apply those two sealed artifacts in that
+order. The wire projection is separate. [MA2526](ma2526/README.md) explains
+why destination projection helps shared and asymmetric links but does not
+remove the full-source critical path on equal independent links.

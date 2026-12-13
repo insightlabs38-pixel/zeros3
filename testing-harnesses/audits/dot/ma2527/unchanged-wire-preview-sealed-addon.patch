@@ -1,0 +1,217 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    54059    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    56582    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    57540    Delta sync client, credentials, and parallel transfer
+-//    60890    Bulk logical-chunk transport (v2)
+-//    61804    Recursive directory sync
+-//    62528    Remote replication (`zeros3 replicate`)
+-//    63638    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64340    Namespace (prefix/bucket) replication
+-//    66477    Copy-on-write namespace fork (`zeros3 fork`)
+-//    66685    Snapshots and restore
+-//    68208    Structural diff and inspect (introspection)
+-//    70828    Portable snapshot bundles (`zeros3 bundle`)
+-//    72079    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    72951    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    92306    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   103985    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   111241    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   112327    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   113461    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   114641    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   115585    Verified decoded-window cache (B9)
+-//   117871    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   119161    Windowed and estimated similarity deltas (extracted dcore)
+-//   121342    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   129463    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   135735    CLI dispatch, HTTP server/startup, and main
++//    60940    Bulk logical-chunk transport (v2)
++//    61854    Recursive directory sync
++//    62578    Remote replication (`zeros3 replicate`)
++//    63688    Peer-assisted corruption repair (`zeros3 repair`)
++//    64390    Namespace (prefix/bucket) replication
++//    66541    Copy-on-write namespace fork (`zeros3 fork`)
++//    66749    Snapshots and restore
++//    68272    Structural diff and inspect (introspection)
++//    70892    Portable snapshot bundles (`zeros3 bundle`)
++//    72143    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    73015    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    92370    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   104049    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   111305    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   112391    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   113525    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   114705    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   115649    Verified decoded-window cache (B9)
++//   117935    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   119225    Windowed and estimated similarity deltas (extracted dcore)
++//   121406    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   129527    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   135799    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -57832,6 +57832,12 @@
+ 		w.WriteHeader(http.StatusInternalServerError)
+ 		return
+ 	}
++	if capture, ok := w.(*nativeDescribeWriter); ok && capture.item.Status == 0 && len(data) <= maxNativeBatchBytes {
++		// data is fresh, owned, and canonical from json.Marshal above.
++		capture.item = nativeBatchItem{Status: status, Body: data}
++		capture.canonical = true
++		return
++	}
+ 	w.Header().Set("Content-Type", "application/json")
+ 	w.WriteHeader(status)
+ 	_, _ = w.Write(data)
+@@ -57908,6 +57914,66 @@
+ 	return len(body), nil
+ }
+ 
++// nativeDescribeWriter accepts the ownership-transfer shortcut only for
++// bytes produced by writeSyncJSON. General ResponseWriter calls keep the
++// generic envelope's existing validation path.
++type nativeDescribeWriter struct {
++	nativeBatchWriter
++	canonical bool
++}
++
++func (w *nativeDescribeWriter) Write(b []byte) (int, error) {
++	w.canonical = false
++	return w.nativeBatchWriter.Write(b)
++}
++
++func (srv *Server) writeNativeBatchDescribe(w http.ResponseWriter, r *http.Request, rows []nativeBatchObject) {
++	reply := nativeBatchEnvelope[nativeBatchItem]{Version: nativeBatchVersion, Items: make([]nativeBatchItem, len(rows))}
++	budget := maxNativeBatchBytes - 1024 - 64*len(rows)
++	var bodyBytes int
++	canonical := true
++	for i, item := range rows {
++		if r.Context().Err() != nil {
++			return
++		}
++		query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
++		req := &http.Request{URL: &url.URL{RawQuery: query.Encode()}}
++		var captured nativeDescribeWriter
++		srv.handleSyncDescribeObject(&captured, req)
++		canonical = canonical && captured.canonical
++		reply.Items[i] = captured.item
++		bodyBytes += len(reply.Items[i].Body)
++		if bodyBytes > budget {
++			writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
++			return
++		}
++	}
++	if !canonical {
++		writeSyncJSON(w, http.StatusOK, reply)
++		return
++	}
++	// Only locally marshaled body values use this builder. Neither wire nor
++	// unchecked RawMessage values can enter the exact fast path.
++	out := make([]byte, 0, bodyBytes+32*len(rows)+64)
++	out = append(out, `{"version":`...)
++	out = strconv.AppendInt(out, int64(reply.Version), 10)
++	out = append(out, `,"items":[`...)
++	for i, item := range reply.Items {
++		if i != 0 {
++			out = append(out, ',')
++		}
++		out = append(out, `{"status":`...)
++		out = strconv.AppendInt(out, int64(item.Status), 10)
++		out = append(out, `,"body":`...)
++		out = append(out, item.Body...)
++		out = append(out, '}')
++	}
++	out = append(out, ']', '}')
++	w.Header().Set("Content-Type", "application/json")
++	w.WriteHeader(http.StatusOK)
++	_, _ = w.Write(out)
++}
++
+ func decodeNativeBatch[T any](body []byte, limit int) ([]T, error) {
+ 	var envelope nativeBatchEnvelope[T]
+ 	if err := json.Unmarshal(body, &envelope); err != nil {
+@@ -57943,23 +58009,7 @@
+ 			writeSyncError(w, http.StatusBadRequest, "InvalidBatch", err.Error())
+ 			return
+ 		}
+-		reply := nativeBatchEnvelope[nativeBatchItem]{Version: nativeBatchVersion, Items: make([]nativeBatchItem, len(items))}
+-		budget := maxNativeBatchBytes - 1024 - 64*len(items)
+-		for i, item := range items {
+-			if r.Context().Err() != nil {
+-				return
+-			}
+-			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
+-			var captured nativeBatchWriter
+-			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+-			budget -= len(captured.item.Body)
+-			if budget < 0 {
+-				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
+-				return
+-			}
+-			reply.Items[i] = captured.item
+-		}
+-		writeSyncJSON(w, http.StatusOK, reply)
++		srv.writeNativeBatchDescribe(w, r, items)
+ 	case nativeBatchNegotiate:
+ 		items, err := decodeNativeBatch[syncChunkDescriptor](body, maxSyncBatchDescriptors)
+ 		if err != nil {
+@@ -66349,13 +66399,27 @@
+ // it and returns the chunks it delivered.
+ func runNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers int, w *nativeReplWindow, previous map[string]bool, result *nsReplicateResult) (map[string]bool, error) {
+ 	want, missing := w.want, w.missing
+-	if len(previous) != 0 { // what a sequential negotiation would have found present
+-		want, missing = make([]syncChunkDescriptor, 0, len(w.want)), make(map[string]bool, len(w.missing))
+-		for _, chunk := range w.want {
++	if len(previous) != 0 {
++		for i, chunk := range want {
+ 			if !previous[chunk.SHA256] {
+-				want = append(want, chunk)
+-				missing[chunk.SHA256] = true
++				continue
+ 			}
++			// No allocation when the previous window is disjoint. At the
++			// first intersection copy the intact prefix then filter the tail.
++			filtered := make([]syncChunkDescriptor, 0, len(want)-1)
++			filtered = append(filtered, want[:i]...)
++			missing = make(map[string]bool, len(want)-1)
++			for _, kept := range filtered {
++				missing[kept.SHA256] = true
++			}
++			for _, tail := range want[i+1:] {
++				if !previous[tail.SHA256] {
++					filtered = append(filtered, tail)
++					missing[tail.SHA256] = true
++				}
++			}
++			want = filtered
++			break
+ 		}
+ 	}
+ 	failures := w.failures
+@@ -66373,10 +66437,10 @@
+ 	if transferErr != nil {
+ 		return nil, transferErr
+ 	}
+-	delivered := make(map[string]bool, len(want))
+-	for _, chunk := range want {
+-		delivered[chunk.SHA256] = true
+-	}
++	// The planner deduplicates want and records the same keys in missing.
++	// Transfer success makes that exact membership the delivered set. Both
++	// this window's accounting and the next window read it without mutation.
++	delivered := missing
+ 	if len(w.commits) != 0 {
+ 		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
+ 		if err != nil {
+@@ -109568,7 +109632,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7a71952251b8c345e514dd4cd7a2096ff401d9f893a657745ffff2e19b86109"
++const rgProducerSource = "ffd8c84cdedd38c96586a2035704f879686a5809d3c5762237613db88aa02290"
+ 
+ // END rgProducerSource
+ 
