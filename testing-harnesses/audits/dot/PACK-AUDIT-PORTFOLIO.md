@@ -40,3 +40,7 @@ generated stamps. Use a tested combination where available.
   [MA2847](ma2847/README.md) rejected the word-decode gain after an
   applied identical-path placebo.
   [Recovery kit](recovery-pack-audit/README.md) restores exact inputs.
+
+[MA2850](ma2850/README.md) confirmed the descriptor-column CPU gain
+in real serial publication, but it is still held for the independent
+[retirement snapshot lifetime check](ma2851/PLAN.md).
