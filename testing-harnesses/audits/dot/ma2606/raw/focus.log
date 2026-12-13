@@ -1,0 +1,22 @@
+=== RUN   TestMA2606BodyProofChargeInventory
+=== RUN   TestMA2606BodyProofChargeInventory/ordinary
+    ma2606_test.go:62: MA2606 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437
+    ma2606_test.go:62: MA2606 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198
+    ma2606_test.go:62: MA2606 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886
+    ma2606_test.go:62: MA2606 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0
+=== RUN   TestMA2606BodyProofChargeInventory/edits-96
+    ma2606_test.go:62: MA2606 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386
+    ma2606_test.go:62: MA2606 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597
+    ma2606_test.go:62: MA2606 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716
+    ma2606_test.go:62: MA2606 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0
+=== RUN   TestMA2606BodyProofChargeInventory/edits-1536
+    ma2606_test.go:62: MA2606 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108
+    ma2606_test.go:62: MA2606 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088
+    ma2606_test.go:62: MA2606 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329
+    ma2606_test.go:62: MA2606 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208
+--- PASS: TestMA2606BodyProofChargeInventory (2.12s)
+    --- PASS: TestMA2606BodyProofChargeInventory/ordinary (0.30s)
+    --- PASS: TestMA2606BodyProofChargeInventory/edits-96 (0.71s)
+    --- PASS: TestMA2606BodyProofChargeInventory/edits-1536 (1.11s)
+PASS
+ok  	zeros3	2.140s
