@@ -1,0 +1,60 @@
+=== RUN   TestMA2531EnvelopeCoding
+=== RUN   TestMA2531EnvelopeCoding/cmake-repeated
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=0 arm=0 plain=1484399 coded=624274 enc-ns=8143338 dec-ns=8475965 enc-alloc=0 dec-alloc=3296030
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=0 arm=1 plain=1484399 coded=853735 enc-ns=2041350 dec-ns=11839558 enc-alloc=0 dec-alloc=3286020
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=0 arm=2 plain=1484399 coded=619474 enc-ns=13185983 dec-ns=8159057 enc-alloc=0 dec-alloc=3286746
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=0 arm=3 plain=1484399 coded=624274 enc-ns=8132852 dec-ns=7210238 enc-alloc=813856 dec-alloc=3296024
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=1 arm=1 plain=1484399 coded=853735 enc-ns=2134706 dec-ns=11426226 enc-alloc=0 dec-alloc=3285992
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=1 arm=2 plain=1484399 coded=619474 enc-ns=16420318 dec-ns=15430737 enc-alloc=0 dec-alloc=3286728
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=1 arm=3 plain=1484399 coded=624274 enc-ns=8980521 dec-ns=6916359 enc-alloc=813856 dec-alloc=3296024
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=1 arm=0 plain=1484399 coded=624274 enc-ns=9413393 dec-ns=10347833 enc-alloc=0 dec-alloc=3296024
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=2 arm=2 plain=1484399 coded=619474 enc-ns=11840232 dec-ns=10268846 enc-alloc=0 dec-alloc=3286728
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=2 arm=3 plain=1484399 coded=624274 enc-ns=8072453 dec-ns=7962981 enc-alloc=813856 dec-alloc=3296024
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=2 arm=0 plain=1484399 coded=624274 enc-ns=7585097 dec-ns=7724557 enc-alloc=0 dec-alloc=3296024
+    envelope_test.go:68: MA2531 lane=cmake-repeated rep=2 arm=1 plain=1484399 coded=853735 enc-ns=2058324 dec-ns=14098305 enc-alloc=0 dec-alloc=3285992
+=== RUN   TestMA2531EnvelopeCoding/curl-repeated
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=0 arm=0 plain=487727 coded=46032 enc-ns=694103 dec-ns=1193695 enc-alloc=0 dec-alloc=1079642
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=0 arm=1 plain=487727 coded=281202 enc-ns=673703 dec-ns=3343815 enc-alloc=0 dec-alloc=1073800
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=0 arm=2 plain=487727 coded=12670 enc-ns=394553 dec-ns=782898 enc-alloc=0 dec-alloc=1075162
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=0 arm=3 plain=487727 coded=46032 enc-ns=964767 dec-ns=1047803 enc-alloc=813856 dec-alloc=1079640
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=1 arm=1 plain=487727 coded=281202 enc-ns=2210672 dec-ns=37034944 enc-alloc=0 dec-alloc=1073800
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=1 arm=2 plain=487727 coded=12670 enc-ns=425169 dec-ns=915240 enc-alloc=0 dec-alloc=1075160
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=1 arm=3 plain=487727 coded=46032 enc-ns=1179153 dec-ns=1532991 enc-alloc=813856 dec-alloc=1079641
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=1 arm=0 plain=487727 coded=46032 enc-ns=571763 dec-ns=1639435 enc-alloc=0 dec-alloc=1079640
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=2 arm=2 plain=487727 coded=12670 enc-ns=412313 dec-ns=1099494 enc-alloc=0 dec-alloc=1075165
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=2 arm=3 plain=487727 coded=46032 enc-ns=1032330 dec-ns=1267015 enc-alloc=813862 dec-alloc=1079648
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=2 arm=0 plain=487727 coded=46032 enc-ns=576076 dec-ns=1159490 enc-alloc=0 dec-alloc=1079647
+    envelope_test.go:68: MA2531 lane=curl-repeated rep=2 arm=1 plain=487727 coded=281202 enc-ns=675683 dec-ns=3387977 enc-alloc=0 dec-alloc=1073800
+=== RUN   TestMA2531EnvelopeCoding/nonoverlapping
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=0 arm=0 plain=61379 coded=23491 enc-ns=219689 dec-ns=440880 enc-alloc=0 dec-alloc=180776
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=0 arm=1 plain=61379 coded=36384 enc-ns=89682 dec-ns=467653 enc-alloc=0 dec-alloc=179656
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=0 arm=2 plain=61379 coded=23362 enc-ns=334019 dec-ns=301192 enc-alloc=0 dec-alloc=180520
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=0 arm=3 plain=61379 coded=23491 enc-ns=558449 dec-ns=385040 enc-alloc=813856 dec-alloc=180776
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=1 arm=1 plain=61379 coded=36384 enc-ns=90458 dec-ns=434428 enc-alloc=0 dec-alloc=179656
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=1 arm=2 plain=61379 coded=23362 enc-ns=348376 dec-ns=381523 enc-alloc=0 dec-alloc=180520
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=1 arm=3 plain=61379 coded=23491 enc-ns=627493 dec-ns=284598 enc-alloc=813856 dec-alloc=180776
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=1 arm=0 plain=61379 coded=23491 enc-ns=214142 dec-ns=294272 enc-alloc=0 dec-alloc=180776
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=2 arm=2 plain=61379 coded=23362 enc-ns=334885 dec-ns=348104 enc-alloc=0 dec-alloc=180520
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=2 arm=3 plain=61379 coded=23491 enc-ns=480266 dec-ns=286400 enc-alloc=813856 dec-alloc=180776
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=2 arm=0 plain=61379 coded=23491 enc-ns=244584 dec-ns=283063 enc-alloc=0 dec-alloc=180776
+    envelope_test.go:68: MA2531 lane=nonoverlapping rep=2 arm=1 plain=61379 coded=36384 enc-ns=85768 dec-ns=600744 enc-alloc=0 dec-alloc=179656
+=== RUN   TestMA2531EnvelopeCoding/tiny-mixed
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=0 arm=0 plain=85035 coded=8126 enc-ns=215480 dec-ns=1551499 enc-alloc=0 dec-alloc=246224
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=0 arm=1 plain=85035 coded=51666 enc-ns=131711 dec-ns=676728 enc-alloc=0 dec-alloc=244936
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=0 arm=2 plain=85035 coded=7986 enc-ns=139991 dec-ns=143615 enc-alloc=0 dec-alloc=245704
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=0 arm=3 plain=85035 coded=8126 enc-ns=427354 dec-ns=169930 enc-alloc=813856 dec-alloc=246224
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=1 arm=1 plain=85035 coded=51666 enc-ns=125739 dec-ns=686248 enc-alloc=0 dec-alloc=244936
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=1 arm=2 plain=85035 coded=7986 enc-ns=139790 dec-ns=202313 enc-alloc=0 dec-alloc=245704
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=1 arm=3 plain=85035 coded=8126 enc-ns=400012 dec-ns=250021 enc-alloc=813856 dec-alloc=246224
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=1 arm=0 plain=85035 coded=8126 enc-ns=79995 dec-ns=167302 enc-alloc=0 dec-alloc=246224
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=2 arm=2 plain=85035 coded=7986 enc-ns=136248 dec-ns=147803 enc-alloc=0 dec-alloc=245704
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=2 arm=3 plain=85035 coded=8126 enc-ns=291745 dec-ns=163598 enc-alloc=813856 dec-alloc=246224
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=2 arm=0 plain=85035 coded=8126 enc-ns=80037 dec-ns=147869 enc-alloc=0 dec-alloc=246224
+    envelope_test.go:68: MA2531 lane=tiny-mixed rep=2 arm=1 plain=85035 coded=51666 enc-ns=126639 dec-ns=503985 enc-alloc=0 dec-alloc=244936
+--- PASS: TestMA2531EnvelopeCoding (5.44s)
+    --- PASS: TestMA2531EnvelopeCoding/cmake-repeated (1.49s)
+    --- PASS: TestMA2531EnvelopeCoding/curl-repeated (1.48s)
+    --- PASS: TestMA2531EnvelopeCoding/nonoverlapping (1.18s)
+    --- PASS: TestMA2531EnvelopeCoding/tiny-mixed (1.28s)
+PASS
+ok  	command-line-arguments	5.452s
