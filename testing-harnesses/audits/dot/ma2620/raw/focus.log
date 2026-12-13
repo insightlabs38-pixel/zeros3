@@ -1,0 +1,40 @@
+=== RUN   TestMA2620IndependentAuthorityOverlap
+=== RUN   TestMA2620IndependentAuthorityOverlap/0-0
+    ma2620_test.go:88: MA2620 rep=0 arm=0 early_unrelated=true source_exports=3 ns=116525140
+=== RUN   TestMA2620IndependentAuthorityOverlap/0-1
+    ma2620_test.go:88: MA2620 rep=0 arm=1 early_unrelated=true source_exports=3 ns=115260185
+=== RUN   TestMA2620IndependentAuthorityOverlap/0-2
+    ma2620_test.go:88: MA2620 rep=0 arm=2 early_unrelated=false source_exports=3 ns=172443685
+=== RUN   TestMA2620IndependentAuthorityOverlap/1-1
+    ma2620_test.go:88: MA2620 rep=1 arm=1 early_unrelated=true source_exports=3 ns=116138996
+=== RUN   TestMA2620IndependentAuthorityOverlap/1-2
+    ma2620_test.go:88: MA2620 rep=1 arm=2 early_unrelated=false source_exports=3 ns=172802632
+=== RUN   TestMA2620IndependentAuthorityOverlap/1-0
+    ma2620_test.go:88: MA2620 rep=1 arm=0 early_unrelated=true source_exports=3 ns=115447131
+=== RUN   TestMA2620IndependentAuthorityOverlap/2-2
+    ma2620_test.go:88: MA2620 rep=2 arm=2 early_unrelated=false source_exports=3 ns=171316612
+=== RUN   TestMA2620IndependentAuthorityOverlap/2-0
+    ma2620_test.go:88: MA2620 rep=2 arm=0 early_unrelated=true source_exports=3 ns=116755074
+=== RUN   TestMA2620IndependentAuthorityOverlap/2-1
+    ma2620_test.go:88: MA2620 rep=2 arm=1 early_unrelated=true source_exports=3 ns=115112424
+=== RUN   TestMA2620IndependentAuthorityOverlap/3-0
+    ma2620_test.go:88: MA2620 rep=3 arm=0 early_unrelated=true source_exports=3 ns=213570895
+=== RUN   TestMA2620IndependentAuthorityOverlap/3-1
+    ma2620_test.go:88: MA2620 rep=3 arm=1 early_unrelated=true source_exports=3 ns=121823598
+=== RUN   TestMA2620IndependentAuthorityOverlap/3-2
+    ma2620_test.go:88: MA2620 rep=3 arm=2 early_unrelated=false source_exports=3 ns=171529360
+--- PASS: TestMA2620IndependentAuthorityOverlap (2.06s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/0-0 (0.14s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/0-1 (0.13s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/0-2 (0.19s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/1-1 (0.13s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/1-2 (0.19s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/1-0 (0.13s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/2-2 (0.19s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/2-0 (0.13s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/2-1 (0.13s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/3-0 (0.26s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/3-1 (0.16s)
+    --- PASS: TestMA2620IndependentAuthorityOverlap/3-2 (0.19s)
+PASS
+ok  	zeros3	2.071s
