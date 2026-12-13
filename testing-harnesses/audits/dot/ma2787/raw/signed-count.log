@@ -1,0 +1,27 @@
+=== RUN   TestMA2787SignedBodyCache
+    native_cache_test.go:77: MA2787 budget=0 phase=0 count=true requests=96 result_bytes=334880 levels=27145 windows=0 cache_hits=0 cache_misses=0 wall=59186013 cpu=72286000 alloc=10937672
+    native_cache_test.go:77: MA2787 budget=0 phase=1 count=true requests=96 result_bytes=334880 levels=27105 windows=0 cache_hits=0 cache_misses=0 wall=23360963 cpu=41637000 alloc=10703072
+    native_cache_test.go:77: MA2787 budget=0 phase=2 count=true requests=96 result_bytes=334880 levels=27105 windows=0 cache_hits=0 cache_misses=0 wall=36661792 cpu=62718000 alloc=10700352
+    native_cache_test.go:77: MA2787 budget=0 phase=3 count=true requests=96 result_bytes=334880 levels=27105 windows=0 cache_hits=0 cache_misses=0 wall=38541989 cpu=67704000 alloc=10700176
+    native_cache_test.go:77: MA2787 budget=0 phase=4 count=true requests=96 result_bytes=334880 levels=27105 windows=0 cache_hits=0 cache_misses=0 wall=31687103 cpu=54609000 alloc=10699744
+    native_cache_test.go:77: MA2787 budget=0 phase=5 count=true requests=96 result_bytes=334880 levels=27105 windows=0 cache_hits=0 cache_misses=0 wall=26713400 cpu=46726000 alloc=10700704
+--- PASS: TestMA2787SignedBodyCache (0.27s)
+PASS
+=== RUN   TestMA2787SignedBodyCache
+    native_cache_test.go:77: MA2787 budget=2 phase=0 count=true requests=96 result_bytes=334880 levels=16955 windows=0 cache_hits=1954 cache_misses=3342 wall=24529006 cpu=42837000 alloc=9864768
+    native_cache_test.go:77: MA2787 budget=2 phase=1 count=true requests=96 result_bytes=334880 levels=6310 windows=0 cache_hits=4037 cache_misses=1259 wall=12855911 cpu=21493000 alloc=8031384
+    native_cache_test.go:77: MA2787 budget=2 phase=2 count=true requests=96 result_bytes=334880 levels=4580 windows=0 cache_hits=4382 cache_misses=914 wall=14078809 cpu=21754000 alloc=7818688
+    native_cache_test.go:77: MA2787 budget=2 phase=3 count=true requests=96 result_bytes=334880 levels=3540 windows=0 cache_hits=4590 cache_misses=706 wall=20236166 cpu=28889000 alloc=7664704
+    native_cache_test.go:77: MA2787 budget=2 phase=4 count=true requests=96 result_bytes=334880 levels=3150 windows=0 cache_hits=4668 cache_misses=628 wall=13343937 cpu=19638000 alloc=7605968
+    native_cache_test.go:77: MA2787 budget=2 phase=5 count=true requests=96 result_bytes=334880 levels=2695 windows=0 cache_hits=4757 cache_misses=539 wall=13117318 cpu=18690000 alloc=7537320
+--- PASS: TestMA2787SignedBodyCache (0.14s)
+PASS
+=== RUN   TestMA2787SignedBodyCache
+    native_cache_test.go:77: MA2787 budget=32 phase=0 count=true requests=96 result_bytes=334880 levels=15060 windows=0 cache_hits=2320 cache_misses=2976 wall=26193751 cpu=45263000 alloc=9650736
+    native_cache_test.go:77: MA2787 budget=32 phase=1 count=true requests=96 result_bytes=334880 levels=3545 windows=0 cache_hits=4588 cache_misses=708 wall=11368255 cpu=17534000 alloc=7707984
+    native_cache_test.go:77: MA2787 budget=32 phase=2 count=true requests=96 result_bytes=334880 levels=1990 windows=0 cache_hits=4898 cache_misses=398 wall=15154552 cpu=20232000 alloc=7462992
+    native_cache_test.go:77: MA2787 budget=32 phase=3 count=true requests=96 result_bytes=334880 levels=1365 windows=0 cache_hits=5023 cache_misses=273 wall=11980688 cpu=15979000 alloc=7378408
+    native_cache_test.go:77: MA2787 budget=32 phase=4 count=true requests=96 result_bytes=334880 levels=1155 windows=0 cache_hits=5065 cache_misses=231 wall=9588089 cpu=12198000 alloc=7332968
+    native_cache_test.go:77: MA2787 budget=32 phase=5 count=true requests=96 result_bytes=334880 levels=955 windows=0 cache_hits=5105 cache_misses=191 wall=11581631 cpu=15986000 alloc=7302936
+--- PASS: TestMA2787SignedBodyCache (0.13s)
+PASS
