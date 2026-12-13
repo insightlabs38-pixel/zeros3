@@ -1,0 +1,28 @@
+# F31 post-hoc addendum (committed after the training verdicts, before any post-hoc or held-out run)
+
+Why: in training, the frozen MEM2 ledger lent idle nominal budget to the caches (hard cap 4x nominal while
+roomy). That raised the Go footprint where no memory limit was set (R3-300 opt) and, under the 400 MiB
+cgroup, pushed page cache out and produced 200-480 ms read stalls aligned with pressure-driven cache cuts
+(MT-300 maint). MEM2's frozen verdict stands as recorded in `raw/verdicts_training.md`.
+
+## Post-hoc arm MEM3 (`ZEROS3_F31_MEM=3`, labelled post-hoc everywhere)
+Same ledger, accounts and pressure signal as MEM2, three differences only:
+1. never lend: each cache's hard cap is its incumbent budget at all times;
+2. no marginal-benefit share shifting between the two caches (ghost hits are still measured and reported);
+3. as MEM2: planning-source caches sized min(incumbent, GOMEMLIMIT/8) (floor 24 MiB) and scaled by
+   pressure^2; windowed pools get the remainder.
+Source change vs the frozen diff: 4 conditions (`mode == 2` -> `mode >= 2` / `mode == 3`) plus gofmt of one
+struct comment; modes 0-2 are byte-for-byte the same logic. Binary `zeros3lab` rebuilt from that tree and
+swapped in after the training queue finished; INC/GOV/MEM2 behaviour is unchanged by the rebuild.
+Test: `TestF31MemGovMode3NoLending` (grants never above incumbent; unpressured caps stay at incumbent).
+
+## Post-hoc decision for MEM3 (same bounds as MEM2, labelled post-hoc, confirmatory only on held-out)
+Training cells (seeds 1-3, mix W; ratios against the training INC medians): MT-300 opt live-peak ratio
+<= 0.80, read-p99 <= 1.10, slice-time <= 1.25; R3-300 opt read-p99 <= 1.10; additionally reported:
+MT-300 maint and MT-300 verifydeep read-p99 (no bound, regression check).
+Held-out (mix H, seeds 101-103, MT-300 opt, against INC on H): same three bounds.
+
+## Held-out plan (`code/plan_heldout.txt`, run exactly once)
+INC and GOV on H x {R3-600, Q15-150} x {verifydeep, opt}; INC and MEM2 on H x MT-300 opt; seeds 101-103.
+Post-hoc plan: `code/plan_posthoc.txt`. Scale curve (`code/plan_scale.txt`) and multi-store
+(`code/plan_multi.txt`) are descriptive: no decision rule.
