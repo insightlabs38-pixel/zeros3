@@ -23,6 +23,12 @@
   tested variants while the all-large timing control is repeated
   in independent processes and the physical mixed-tier case runs.
 
+- [MA2726](ma2726/README.md) uses capped views of finalized candidates
+  rather than copying each batch; 24 staged wire pairs match and
+  seven focused/seven race groups passed. The one-million-record
+  planner fixture drops 163 MB of allocation to 59 KB. A physical
+  paired full-repack comparison is separate.
+
 ## Placement and policy are separate
 
 - [LR802](lr802/README.md): paying for extra open heads can favor a

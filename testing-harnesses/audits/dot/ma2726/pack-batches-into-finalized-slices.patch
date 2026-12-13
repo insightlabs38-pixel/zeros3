@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41116,24 +41116,27 @@
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
++	// Batches are views into the caller's finalized candidate order.
++	// Cap views at their end so append cannot run into a neighbor.
++	var start, previous int
+ 	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
+-		curBytes += c.size + packRecordHeaderSize
++	for i := range cands {
++		curBytes += cands[i].size + packRecordHeaderSize
+ 		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
++			end := i + 1
++			batches = append(batches, cands[start:end:end])
++			previous, start, curBytes = start, end, 0
+ 		}
+ 	}
++	end := len(cands)
+ 	switch {
+-	case len(cur) == 0:
++	case start == end:
+ 	case curBytes >= min:
+-		batches = append(batches, cur)
++		batches = append(batches, cands[start:end:end])
+ 	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
++		batches[len(batches)-1] = cands[previous:end:end]
+ 	default:
+-		deferred = cur
++		deferred = cands[start:end:end]
+ 	}
+ 	return batches, deferred
+ }
+@@ -44072,7 +44075,9 @@
+ 	var plans []tierBatches
+ 	for t := range numTiers {
+ 		req := required[t]
+-		var tneed []compactCandidate
++		// All readers finish their probe before the loop compacts this
++		// tier's candidates forward. The original view is then unused.
++		tneed := req[:0]
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))

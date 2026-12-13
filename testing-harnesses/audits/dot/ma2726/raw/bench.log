@@ -1,0 +1,70 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2726PackBatchViews/128/4194304/stock-2         	   33525	      3665 ns/op	   12264 B/op	       9 allocs/op
+BenchmarkMA2726PackBatchViews/128/4194304/stock-2         	   39331	      3285 ns/op	   12264 B/op	       9 allocs/op
+BenchmarkMA2726PackBatchViews/128/4194304/stock-2         	   32233	      3952 ns/op	   12264 B/op	       9 allocs/op
+BenchmarkMA2726PackBatchViews/128/4194304/stock-2         	   41365	     12466 ns/op	   12264 B/op	       9 allocs/op
+BenchmarkMA2726PackBatchViews/128/4194304/views-2         	 1200144	       115.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2726PackBatchViews/128/4194304/views-2         	 1000000	       153.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2726PackBatchViews/128/4194304/views-2         	 1277402	       111.9 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2726PackBatchViews/128/4194304/views-2         	 1295424	       110.4 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/stock-2        	   34899	      3667 ns/op	   12240 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/stock-2        	   41612	      3569 ns/op	   12240 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/stock-2        	   30536	      4218 ns/op	   12240 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/stock-2        	   32090	      3790 ns/op	   12240 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/views-2        	 1671165	        88.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/views-2        	 1361430	       101.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/views-2        	 1604912	        85.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726PackBatchViews/128/33554432/views-2        	 1641153	        83.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/stock-2       	      80	   1946900 ns/op	 4184112 B/op	    2181 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/stock-2       	      96	   1210249 ns/op	 4184112 B/op	    2181 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/stock-2       	      80	   1540797 ns/op	 4184112 B/op	    2181 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/stock-2       	      98	   1503676 ns/op	 4184112 B/op	    2181 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/views-2       	    3820	     30929 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/views-2       	    4189	     33703 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/views-2       	    3879	     35340 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/32768/4194304/views-2       	    4088	     33628 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/stock-2      	      75	   7756855 ns/op	 5070880 B/op	     400 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/stock-2      	      90	   1706873 ns/op	 5070880 B/op	     400 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/stock-2      	      96	   1354174 ns/op	 5070884 B/op	     400 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/stock-2      	     115	   1269791 ns/op	 5070885 B/op	     400 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/views-2      	    4893	     25124 ns/op	    1616 B/op	       5 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/views-2      	    5145	     25467 ns/op	    1616 B/op	       5 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/views-2      	    5803	     25753 ns/op	    1616 B/op	       5 allocs/op
+BenchmarkMA2726PackBatchViews/32768/33554432/views-2      	    5701	     25915 ns/op	    1616 B/op	       5 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/stock-2      	      18	  10524048 ns/op	33486784 B/op	   17369 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/stock-2      	      15	   8394702 ns/op	33486784 B/op	   17369 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/stock-2      	      18	   8111546 ns/op	33486784 B/op	   17369 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/stock-2      	      15	  36129989 ns/op	33486784 B/op	   17369 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/views-2      	     536	    237971 ns/op	  157648 B/op	      12 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/views-2      	     556	    233378 ns/op	  157648 B/op	      12 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/views-2      	     576	    239084 ns/op	  157648 B/op	      12 allocs/op
+BenchmarkMA2726PackBatchViews/262144/4194304/views-2      	     582	    226535 ns/op	  157648 B/op	      12 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/stock-2     	      16	   7775813 ns/op	40807424 B/op	    3161 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/stock-2     	      18	   8385783 ns/op	40807424 B/op	    3161 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/stock-2     	      20	   8882055 ns/op	40807424 B/op	    3161 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/stock-2     	      18	   7976534 ns/op	40807424 B/op	    3161 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/views-2     	     700	    186093 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/views-2     	     738	    187442 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/views-2     	     691	    187499 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/262144/33554432/views-2     	     733	    849723 ns/op	   15696 B/op	       8 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/stock-2     	       3	  39088953 ns/op	134068208 B/op	   69435 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/stock-2     	       4	  33345998 ns/op	134068208 B/op	   69435 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/stock-2     	       4	  36397854 ns/op	134068208 B/op	   69435 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/stock-2     	       3	  40901430 ns/op	134068208 B/op	   69435 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/views-2     	      70	   2011826 ns/op	  714704 B/op	      16 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/views-2     	      70	   1960492 ns/op	  714704 B/op	      16 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/views-2     	      70	   1902482 ns/op	  714704 B/op	      16 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/4194304/views-2     	      62	   9439193 ns/op	  714704 B/op	      16 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/stock-2    	       4	  38292049 ns/op	163218208 B/op	   12597 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/stock-2    	       5	  28887263 ns/op	163218208 B/op	   12597 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/stock-2    	       4	  47070296 ns/op	163218208 B/op	   12597 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/stock-2    	       4	  34677183 ns/op	163218208 B/op	   12597 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/views-2    	      61	   2000049 ns/op	   59344 B/op	      10 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/views-2    	      51	   8592467 ns/op	   59344 B/op	      10 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/views-2    	      76	   2387669 ns/op	   59344 B/op	      10 allocs/op
+BenchmarkMA2726PackBatchViews/1048576/33554432/views-2    	      63	   2328711 ns/op	   59344 B/op	      10 allocs/op
+PASS
+ok  	zeros3	15.744s
