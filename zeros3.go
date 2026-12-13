@@ -39627,6 +39627,16 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 		s.verifyWholeObjects(&rr, &res)
 		s.verifyRepresentationsDeep(rr, &res)
 		s.verifyBodiesDeep(rr, &res)
+		// The deep passes read offloaded packs on several workers, and their
+		// reads start prefetch fills (read-ahead, planned windows) that can
+		// outlive them while a faulty remote is retried: verify returns only
+		// once the fills it started have finished, holding no fan-out slot
+		// (DF55's invariant; DF87).
+		if remoteBodyCount.Load() > 0 {
+			if rs, err := remoteStoreFor(s.root); err == nil {
+				rs.fills.settle()
+			}
+		}
 	}
 
 	// --- Unreachable/reclaimable accounting (informational, not a failure) ---
@@ -50362,6 +50372,58 @@ type RemoteStatsSnapshot struct {
 	DiskBytes     int64   `json:"disk_bytes"`
 }
 
+// remoteFills counts background prefetch fills by the epoch they started in,
+// so settle can wait for the fills already started without waiting for those
+// that later readers start (DF87).
+type remoteFills struct {
+	mu     sync.Mutex
+	cond   *sync.Cond
+	epoch  uint64
+	active map[uint64]int
+}
+
+func (f *remoteFills) start() uint64 {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.active == nil {
+		f.active = map[uint64]int{}
+	}
+	f.active[f.epoch]++
+	return f.epoch
+}
+
+func (f *remoteFills) done(e uint64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.active[e]--; f.active[e] == 0 {
+		delete(f.active, e)
+	}
+	if f.cond != nil {
+		f.cond.Broadcast()
+	}
+}
+
+// settle returns once every fill started before the call has finished.
+func (f *remoteFills) settle() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.cond == nil {
+		f.cond = sync.NewCond(&f.mu)
+	}
+	e := f.epoch
+	f.epoch++
+	for {
+		pending := false
+		for k := range f.active {
+			pending = pending || k <= e
+		}
+		if !pending {
+			return
+		}
+		f.cond.Wait()
+	}
+}
+
 // remoteStore is one store's remote bucket: a signed client, a fan-out bound
 // shared by every request, and the page cache.
 type remoteStore struct {
@@ -50374,6 +50436,7 @@ type remoteStore struct {
 	// waits on a miss (DF80; Patterson et al. forward prefetches only while
 	// fewer than two requests are outstanding, to keep demand ahead).
 	bg    chan struct{}
+	fills remoteFills // background prefetch fills in flight
 	stats remoteStats
 	link  remoteLink
 	disk  *remoteDiskCache // nil: memory cache only
@@ -51202,7 +51265,9 @@ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
 		}
 		pages, owned := r.acquire(key, first, last)
 		r.stats.PrefetchPages.Add(int64(len(owned)))
+		e := r.fills.start()
 		go func() {
+			defer r.fills.done(e)
 			defer r.ahead.Add(-bytes)
 			if len(owned) > 0 {
 				r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
@@ -96419,13 +96484,13 @@ func (a *authReachCtx) finish() {
 // verifyBodiesDeep reconstructs every live body through the production
 // resolver (no store cache) and compares length and SHA-256.
 //
-// Each body is proved by its own context, sized as the publication proof sizes
-// one (DF87: the 2 MiB scan context re-read each windowed base ~3x). Bodies run
-// on the maintenance workers, at most half of them windowed at once (a windowed
-// proof keeps up to 48 MiB), and findings are reported in the order of
-// rr.AuthLive. Dependents of one base are visited together, and a chunk one
-// body read and checked during this pass serves the others from an
-// authPiecePool of half verifyReuseBudget; a failed read is never kept.
+// Each body is proved by its own context, with the publication proof's window
+// and frame caches (DF87: the scan context re-decoded each windowed base ~3x).
+// Bodies run on the maintenance workers, at most half of them windowed at once,
+// and findings are reported in the order of rr.AuthLive. Dependents of one base
+// are visited together, and a chunk one body read and checked during this pass
+// serves the others from an authPiecePool of half verifyReuseBudget, which
+// stands in for each context's piece cache; a failed read is never kept.
 func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	n := len(rr.AuthLive)
 	type job struct {
