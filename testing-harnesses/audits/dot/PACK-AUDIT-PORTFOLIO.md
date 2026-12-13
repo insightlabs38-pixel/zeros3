@@ -34,7 +34,8 @@ generated stamps. Use a tested combination where available.
   retrieval and full locator results do not support format adoption.
 - [MA2833](ma2833/README.md) held the reload-only speedup; the full
   workload did not reproduce the isolated no-op scan win.
-- Current follow-through: [MA2848](ma2848/PLAN.md) descriptor lookup amortization.
+- Current follow-through: [MA2848](ma2848/README.md) descriptor lookup amortization and
+  [MA2849](ma2849/PLAN.md) snapshot ownership.
   [MA2847](ma2847/README.md) rejected the word-decode gain after an
   applied identical-path placebo.
   [Recovery kit](recovery-pack-audit/README.md) restores exact inputs.
