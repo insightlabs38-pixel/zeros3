@@ -90,3 +90,6 @@ a separate remote-tier holdout are not implied.
   and unique fixtures were 10% and 19% slower on their paired medians.
   Preserve the code; do not promote the first combined patch unchanged.
   Isolate the planner and parallel-only buffer first.
+- [MA2722](ma2722/README.md) confirms remote-tier fault detection
+  and disk-cache seeding on the sealed bundle: five focused and
+  two race controls. This does not resolve the serial timing gate.
