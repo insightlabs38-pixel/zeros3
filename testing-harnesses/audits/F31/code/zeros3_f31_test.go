@@ -7,10 +7,11 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"fmt"
+	"math"
 	"math/rand/v2"
+	"runtime/debug"
 	"sync"
 	"sync/atomic"
-	"runtime/debug"
 	"testing"
 	"time"
 )
@@ -350,4 +351,60 @@ func TestF31MemGovPlanCache(t *testing.T) {
 		t.Fatalf("budget %d not restored", c.budget)
 	}
 	t.Logf("pressure ticks %d, shrunk to %d MiB", memGov.PressureTicks.Load(), b>>20)
+}
+
+// Post-hoc mode 3: the cache grants never exceed the incumbent caps (no lending), even when ghosts
+// show one cache would benefit, and an unpressured store keeps its incumbent caps.
+func TestF31MemGovMode3NoLending(t *testing.T) {
+	if memGov.on.Load() {
+		t.Skip("on")
+	}
+	defer func(d time.Duration) { memGovTick = d }(memGovTick)
+	memGovTick = 10 * time.Millisecond
+	old := debug.SetMemoryLimit(math.MaxInt64)
+	defer debug.SetMemoryLimit(old)
+	s := newTestStore(t)
+	if s.ccache == nil || s.mcache == nil {
+		t.Skip("caches off")
+	}
+	enableMemGov(s, 3)
+	cb, mb := s.ccache.budget, s.mcache.budget
+	// overfill the chunk cache, then re-probe evicted keys so its ghosts report a high marginal benefit
+	for r := 0; r < 3; r++ {
+		for i := 0; i < 3000; i++ {
+			k := f31Key(i)
+			data := bytes.Repeat([]byte{byte(i)}, 32<<10)
+			s.ccache.offer(&k, data, s.ccache.epoch.Load())
+			s.ccache.offer(&k, data, s.ccache.epoch.Load())
+			s.ccache.get(&k)
+		}
+		time.Sleep(120 * time.Millisecond)
+	}
+	var maxC, maxM int64
+	for i := 0; i < 30; i++ {
+		maxC = max(maxC, memGov.Grant[memChunk].Load())
+		maxM = max(maxM, memGov.Grant[memManifest].Load())
+		time.Sleep(10 * time.Millisecond)
+	}
+	if maxC > cb || maxM > mb {
+		t.Fatalf("lent: chunk grant %d > %d or manifest grant %d > %d", maxC, cb, maxM, mb)
+	}
+	if maxC < cb*9/10 {
+		t.Fatalf("unpressured chunk grant %d fell below incumbent %d", maxC, cb)
+	}
+	for i := range s.ccache.shards {
+		sh := &s.ccache.shards[i]
+		sh.mu.RLock()
+		over := sh.bytes > cb/chunkCacheShards+(32<<10+128)
+		sh.mu.RUnlock()
+		if over {
+			t.Fatalf("shard %d over the incumbent cap", i)
+		}
+	}
+	memGov.dropStore(s)
+	s.Close()
+	if memGov.on.Load() {
+		t.Fatal("still on")
+	}
+	t.Logf("chunk grant max %d MiB (incumbent %d), ghost hits %d", maxC>>20, cb>>20, memGov.GhostHits[memChunk].Load())
 }

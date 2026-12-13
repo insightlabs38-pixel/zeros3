@@ -1,0 +1,1044 @@
+diff --git a/zeros3.go b/zeros3.go
+index 534f2779a..b072901cd 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18380,7 +18380,8 @@ type clockShard[V any] struct {
+ 	hand  int
+ 	bytes int64
+ 	cap   int64
+-	gen   uint64 // bumped by purge: inserts prepared before it are refused
++	gen   uint64    // bumped by purge: inserts prepared before it are refused
++	ghost *memGhost // F31 research (memGov): recently capacity-evicted keys; nil when off
+ }
+ 
+ type clockEntry[V any] struct {
+@@ -18445,6 +18446,9 @@ func (sh *clockShard[V]) insertLocked(key [32]byte, val V, cost int64, gen uint6
+ 			sh.hand++
+ 			continue
+ 		}
++		if sh.ghost != nil {
++			sh.ghost.add(e.key, e.cost)
++		}
+ 		sh.removeLocked(e)
+ 		evicted++
+ 	}
+@@ -18527,6 +18531,9 @@ func (c *manifestCache) get(sha [32]byte, id string, load func() (*servedManifes
+ 	}
+ 	sh.mu.RUnlock()
+ 	sh.misses.Add(1)
++	if sh.ghost != nil {
++		sh.ghost.probe(sha)
++	}
+ 
+ 	sh.mu.Lock()
+ 	if e := sh.getLocked(sha); e != nil && e.val.man.ManifestUUID == id {
+@@ -27732,6 +27739,8 @@ func (s *Store) archiveVersionLocked(bucket, key string, seq uint64, p journalAr
+ // Close releases the store's open file handles.
+ func (s *Store) Close() error {
+ 	s.stopMaintenance()
++	bgGov.dropStore(s) // F31 research: a closed store leaves the governors (no-ops when off)
++	memGov.dropStore(s)
+ 	s.graphClosed.Store(true)
+ 	if s.maintMu.TryLock() {
+ 		s.graphDrop()
+@@ -37129,7 +37138,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan
+ 	}
+ 	nc := len(changes)
+ 	changes = append(changes, flips...)
+-	parallelForState(len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForStateC(bgClassMaint, len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h) })
+ 	rep.GraphReads += len(changes)
+ 	changes, flips = changes[:nc], changes[nc:]
+@@ -37312,7 +37321,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan
+ 		res.JournalRootCount++
+ 		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID})
+ 	}
+-	parallelForState(len(jr), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForStateC(bgClassMaint, len(jr), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) { jr[k].v = s.analyzeManifest(jr[k].id, jr[k].sha, h) })
+ 	rep.GraphReads += len(jr)
+ 	trBodies := map[[32]byte]bool{}
+@@ -37482,7 +37491,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan
+ 		}
+ 	}
+ 	g.mu.RUnlock()
+-	parallelForState(len(aud), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForStateC(bgClassMaint, len(aud), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) { aud[k].v = s.analyzeManifest(aud[k].id, aud[k].sha, h) })
+ 	rep.GraphReads += len(aud)
+ 	res.ManifestsChecked = len(changes) + len(jr) + len(aud)
+@@ -37994,7 +38003,7 @@ func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]
+ 			ws = append(ws, want{id: u, sha: sha})
+ 		}
+ 	}
+-	parallelForState(len(ws), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForStateC(bgClassMaint, len(ws), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) { ws[k].v = s.analyzeManifest(ws[k].id, ws[k].sha, h) })
+ 	gr.reads += len(ws)
+ 	for _, w := range ws {
+@@ -38533,7 +38542,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 				return cmp.Or(cmp.Compare(where[int(a)-ub].pack, where[int(b)-ub].pack), cmp.Compare(where[int(a)-ub].off, where[int(b)-ub].off), cmp.Compare(a, b))
+ 			})
+ 		}
+-		parallelForState(len(visit), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++		parallelForStateC(bgClassMaint, len(visit), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 			func(h *packHandles, k int) {
+ 				i := visit[k]
+ 				st := &steps[uniq[i]]
+@@ -38823,7 +38832,7 @@ func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure,
+ 	}
+ 	// A deep check verifies each record and drops its bytes: reads reuse the
+ 	// handles' buffers (DF88: they were most of a deep scan's allocation).
+-	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{scratch: true} }, (*packHandles).close,
++	parallelForStateC(bgClassVerify, n, maintWorkers(), block, func() *packHandles { return &packHandles{scratch: true} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			i := order[k]
+ 			if proven != nil && proven[i] {
+@@ -39175,6 +39184,15 @@ func parallelForState[T any](n, workers, block int, newState func() T, done func
+ 	wg.Wait()
+ }
+ 
++// parallelForStateC is parallelForState with each item admitted as one
++// background quantum of class (F31 research, bgGov; a no-op admission when off).
++func parallelForStateC[T any](class, n, workers, block int, newState func() T, done func(T), fn func(st T, i int)) {
++	parallelForState(n, workers, block, newState, done, func(st T, i int) {
++		defer bgAdmit(class)()
++		fn(st, i)
++	})
++}
++
+ // parallelFor calls fn(i) for every i in [0, n) on at most workers goroutines,
+ // handing out blocks of block consecutive indices. It returns when all calls
+ // have returned. Small inputs run on the calling goroutine.
+@@ -40295,7 +40313,9 @@ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, worke
+ 				claimed++
+ 				fire(r) // under mu: a later read is not issued before this read's hooks ran
+ 				mu.Unlock()
++				rel := bgAdmit(bgClassVerify)
+ 				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
++				rel()
+ 				mu.Lock()
+ 				data[r], errs[r], ready[r] = d, err, true
+ 				cond.Broadcast()
+@@ -41976,6 +41996,7 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
+ 				stageCompressors.Put(c)
+ 			}
+ 		}, func(comp *packCompressor, k int) {
++			defer bgAdmit(bgClassMaint)()
+ 			r := &out[k]
+ 			if payload, logical, codec, ok := comp.carried(batch[lo+k].sum); ok {
+ 				r.payload, r.codec, r.logical = payload, codec, logical
+@@ -56893,6 +56914,9 @@ func (c *chunkCache) get(sum *[32]byte) ([]byte, bool) {
+ 		e = nil
+ 	}
+ 	if e == nil {
++		if sh.ghost != nil {
++			sh.ghost.probe(*sum)
++		}
+ 		if sh.misses.Add(1)+sh.hits.Load() >= sh.snapLooks.Load()+chunkAdaptEvery {
+ 			sh.adapt()
+ 		}
+@@ -70448,6 +70472,9 @@ func runScrub(args []string) {
+ 	}
+ }
+ 
++// f31LabHook is F31 lab instrumentation: a sampler and control endpoint (research tree only).
++var f31LabHook func(*Store)
++
+ func runServe(args []string) {
+ 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
+ 	namespaceProjection := fs.Bool("namespace-projection", false, "enable authenticated incremental namespace comparison")
+@@ -70628,6 +70655,16 @@ func runServe(args []string) {
+ 		}
+ 		log.Printf("zeros3: online maintenance %s every %s", *maintMode, *maintEvery)
+ 	}
++	if f31LabHook != nil { // F31 lab instrumentation (research tree only)
++		f31LabHook(store)
++	}
++	// F31 research prototypes (off unless set)
++	if os.Getenv("ZEROS3_F31_GOV") == "1" {
++		enableBGGov(store)
++	}
++	if m := os.Getenv("ZEROS3_F31_MEM"); m == "1" || m == "2" || m == "3" {
++		enableMemGov(store, int(m[0]-'0'))
++	}
+ 	// A long journal suffix (or no checkpoint at all) is folded and published
+ 	// now rather than at the next write, so the next start is a checkpoint load.
+ 	store.nsKick()
+@@ -97737,6 +97774,7 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
+ 	bufs := sync.Pool{New: func() any { b := make([]byte, authReadPiece); return &b }}
+ 	errs := make([]error, n)
+ 	forEachBounded(n, workers, func(k int) error {
++		defer bgAdmit(bgClassVerify)()
+ 		i := order[k]
+ 		ctx := s.newAuthScanCtx()
+ 		defer ctx.close()
+@@ -98320,11 +98358,14 @@ func (s *Store) contentPrice(sum [32]byte, fallback int64) int64 {
+ 			return v
+ 		}
+ 	}
++	rel := bgAdmit(bgClassOpt)
+ 	data, err := s.casRead(sum) // SHA-256 verified
+ 	if err != nil {
++		rel()
+ 		return fallback
+ 	}
+ 	v := packPriceLen(data)
++	rel()
+ 	if chunkPriceMemoEntries > 0 {
+ 		m.mu.Lock()
+ 		m.putLocked(sum, v)
+@@ -106732,6 +106773,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
+ 	s, pol := g.s, g.pol
+ 	if g.wc == nil {
+ 		g.wc = newAuthWinCache(g.planSourceBudget())
++		memGov.addPlan(g.wc)
+ 	}
+ 	m := &authMigrator{ctx: ctx, s: s, pol: pol.AuthPolicy, wc: g.wc, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
+ 		objs: map[[32]byte]*authObj{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}, index: map[uint64][]int{}, sketch: map[int][]uint64{}}
+@@ -107839,6 +107881,7 @@ func (g *rgGraph) source(ctx context.Context, nd *rgNode) (io.ReaderAt, func(),
+ 	p.stat(func(st *WindowedStats) { st.Streamed++ })
+ 	if g.wc == nil {
+ 		g.wc = newAuthWinCache(authPlanWinCacheMax)
++		memGov.addPlan(g.wc)
+ 	}
+ 	r := g.s.newAuthObjAtC(man, g.wc)
+ 	r.ctx = ctx
+@@ -107924,6 +107967,7 @@ type rgWinPool struct {
+ 	tick   uint64
+ 	m      map[rgWinKey]*rgWinEnt
+ 	st     WindowedStats
++	noFit  int64 // F31 research (memGov): bytes refused for want of budget
+ }
+ 
+ func (g *rgGraph) winPool() *rgWinPool {
+@@ -107934,6 +107978,7 @@ func (g *rgGraph) winPool() *rgWinPool {
+ 		}
+ 		g.wpool = &rgWinPool{budget: b, m: map[rgWinKey]*rgWinEnt{}}
+ 		g.wpool.st.Budget = b
++		memGov.addPool(g.wpool)
+ 	}
+ 	return g.wpool
+ }
+@@ -107968,6 +108013,7 @@ func (p *rgWinPool) acquire(k rgWinKey, cost int64, fit bool, build func() ([]by
+ 	}
+ 	p.evictLocked(cost)
+ 	if fit && p.used+cost > p.budget {
++		p.noFit += cost
+ 		p.mu.Unlock()
+ 		return nil, errRGWinNoFit
+ 	}
+@@ -108116,6 +108162,7 @@ func (p *rgWinPool) close() {
+ 	if p == nil {
+ 		return
+ 	}
++	memGov.dropPool(p)
+ 	p.mu.Lock()
+ 	n := 0
+ 	for k, e := range p.m {
+@@ -113488,6 +113535,7 @@ func (g *rgGraph) canonOrderOK(v, u int32) bool {
+ // close drops the planning streams.
+ func (g *rgGraph) close() {
+ 	g.wpool.close()
++	memGov.dropPlan(g.wc)
+ 	for _, nd := range g.nodes {
+ 		if nd.canon != nil {
+ 			g.s.canon.set(nd.sha, nil)
+@@ -155372,3 +155420,796 @@ func repManagedReadGroup(c *repCall, id [32]byte) ([]byte, error) {
+ 	}
+ 	return c.get(id)
+ }
++
++// ---- F31 research: coupled background CPU admission (bgGov) ----
++//
++// Background work units (repack/recompress records, maintenance mark scans,
++// deep-verify reads and bodies, optimizer pricing) take a token before a
++// bounded quantum of work. One controller goroutine sizes the token count from
++// foreground pressure every bgGovTick: the scheduler-latency p99 of the window
++// and cgroup CPU throttling. Decrease is multiplicative after two overloaded
++// windows, increase additive after bgGovIncEvery of calm (hysteresis). While
++// requests are in flight one CPU of the effective quota is reserved for them;
++// with no request for bgGovQuiet the cap returns to the whole quota. A token
++// is never waited for longer than bgGovMaxWait (starvation bound; also makes
++// accidental nesting deadlock-free). Commit, proofs and ingest never take a
++// token. Off unless ZEROS3_F31_GOV=1: the incumbent paths are unchanged.
++const (
++	bgClassMaint = iota
++	bgClassVerify
++	bgClassOpt
++	bgClasses
++)
++
++var (
++	bgGovTick     = 50 * time.Millisecond
++	bgGovIncEvery = 200 * time.Millisecond
++	bgGovQuiet    = 500 * time.Millisecond
++	bgGovMaxWait  = 200 * time.Millisecond
++	bgGovTarget   = 1 * time.Millisecond // scheduler-latency p99 above this is pressure
++)
++
++type bgGovernor struct {
++	on       atomic.Bool
++	gen      atomic.Int64 // a controller runs while its generation is current
++	capN     atomic.Int32
++	inflight atomic.Int32
++	waiters  atomic.Int32
++	paused   atomic.Bool
++	mu       sync.Mutex
++	cond     *sync.Cond
++	stores   []*Store
++
++	Admits, Waited, Forced [bgClasses]atomic.Int64
++	WaitNs                 [bgClasses]atomic.Int64
++	Ticks, Decs, Incs      atomic.Int64
++	PausedTicks, CapSum    atomic.Int64
++	TickNs, OverTicks      atomic.Int64
++}
++
++var bgGov bgGovernor
++
++func bgNoop() {}
++
++// bgAdmit takes a background token for one work quantum; call the result when
++// the quantum ends. It returns at once when the governor is off.
++func bgAdmit(class int) func() {
++	g := &bgGov
++	if !g.on.Load() {
++		return bgNoop
++	}
++	if g.tryTake() {
++		g.Admits[class].Add(1)
++		return g.release
++	}
++	t0 := time.Now()
++	deadline := t0.Add(bgGovMaxWait)
++	g.mu.Lock()
++	g.waiters.Add(1)
++	for !g.tryTake() {
++		if time.Now().After(deadline) {
++			g.inflight.Add(1) // bounded wait: admit over the cap
++			g.Forced[class].Add(1)
++			break
++		}
++		g.mu.Unlock()
++		// a timed wait without a timer per waiter: wake on release or tick, or poll
++		g.waitShort()
++		g.mu.Lock()
++	}
++	g.waiters.Add(-1)
++	g.mu.Unlock()
++	g.Admits[class].Add(1)
++	g.Waited[class].Add(1)
++	g.WaitNs[class].Add(int64(time.Since(t0)))
++	return g.release
++}
++
++func (g *bgGovernor) tryTake() bool {
++	for {
++		n := g.inflight.Load()
++		if g.paused.Load() || n >= g.capN.Load() {
++			return false
++		}
++		if g.inflight.CompareAndSwap(n, n+1) {
++			return true
++		}
++	}
++}
++
++var bgGovWake = make(chan struct{}, 64)
++
++func (g *bgGovernor) waitShort() {
++	select {
++	case <-bgGovWake:
++	case <-time.After(5 * time.Millisecond):
++	}
++}
++
++func (g *bgGovernor) release() {
++	g.inflight.Add(-1)
++	if g.waiters.Load() > 0 {
++		select {
++		case bgGovWake <- struct{}{}:
++		default:
++		}
++	}
++}
++
++func (g *bgGovernor) wakeAll() {
++	for i := 0; i < int(g.waiters.Load()); i++ {
++		select {
++		case bgGovWake <- struct{}{}:
++		default:
++		}
++	}
++}
++
++// bgGovEffCPU is the CPU the process may use: the cgroup quota when set (v2 cpu.max or v1 cfs), else GOMAXPROCS.
++func bgGovEffCPU() float64 {
++	eff := float64(runtime.GOMAXPROCS(0))
++	if b, err := os.ReadFile("/sys/fs/cgroup/cpu.max"); err == nil {
++		f := strings.Fields(string(b))
++		if len(f) == 2 && f[0] != "max" {
++			q, _ := strconv.ParseFloat(f[0], 64)
++			p, _ := strconv.ParseFloat(f[1], 64)
++			if q > 0 && p > 0 {
++				eff = min(eff, q/p)
++			}
++		}
++		return eff
++	}
++	if dir := bgGovCgroupV1("cpu"); dir != "" {
++		q, e1 := os.ReadFile(dir + "/cpu.cfs_quota_us")
++		p, e2 := os.ReadFile(dir + "/cpu.cfs_period_us")
++		if e1 == nil && e2 == nil {
++			qv, _ := strconv.ParseFloat(strings.TrimSpace(string(q)), 64)
++			pv, _ := strconv.ParseFloat(strings.TrimSpace(string(p)), 64)
++			if qv > 0 && pv > 0 {
++				eff = min(eff, qv/pv)
++			}
++		}
++	}
++	return eff
++}
++
++func bgGovCgroupV1(ctrl string) string {
++	b, _ := os.ReadFile("/proc/self/cgroup")
++	for _, ln := range strings.Split(string(b), "\n") {
++		f := strings.SplitN(ln, ":", 3)
++		if len(f) == 3 && strings.Contains(","+f[1]+",", ","+ctrl+",") {
++			return "/sys/fs/cgroup/" + ctrl + f[2]
++		}
++	}
++	return ""
++}
++
++func bgGovThrottled(path string) int64 {
++	b, err := os.ReadFile(path)
++	if err != nil {
++		return 0
++	}
++	for _, ln := range strings.Split(string(b), "\n") {
++		if f := strings.Fields(ln); len(f) == 2 && (f[0] == "throttled_time" || f[0] == "throttled_usec") {
++			v, _ := strconv.ParseInt(f[1], 10, 64)
++			return v
++		}
++	}
++	return 0
++}
++
++// enableBGGov attaches a store and starts the controller once per process.
++func enableBGGov(s *Store) {
++	g := &bgGov
++	g.mu.Lock()
++	g.stores = append(g.stores, s)
++	first := !g.on.Load()
++	if first {
++		g.cond = sync.NewCond(&g.mu)
++		g.capN.Store(int32(max(1, int(math.Ceil(bgGovEffCPU())))))
++		g.on.Store(true)
++	}
++	g.mu.Unlock()
++	if first {
++		go g.loop(g.gen.Add(1))
++	}
++}
++
++func (g *bgGovernor) fgSeen() uint64 {
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	var n uint64
++	for _, s := range g.stores {
++		n += s.fg.seen.Load() + uint64(max(0, s.fg.n.Load()))
++	}
++	return n
++}
++
++func (g *bgGovernor) loop(gen int64) {
++	samp := []metrics.Sample{{Name: "/sched/latencies:seconds"}}
++	var prev []uint64
++	thrPath := ""
++	if b, err := os.ReadFile("/sys/fs/cgroup/cpu.stat"); err == nil && len(b) > 0 {
++		thrPath = "/sys/fs/cgroup/cpu.stat"
++	} else if d := bgGovCgroupV1("cpu"); d != "" {
++		thrPath = d + "/cpu.stat"
++	}
++	prevThr := bgGovThrottled(thrPath)
++	eff := bgGovEffCPU()
++	lastFg, lastFgAt, lastInc := g.fgSeen(), time.Now(), time.Now()
++	bad, hot := 0, 0
++	t := time.NewTicker(bgGovTick)
++	defer t.Stop()
++	for k := 0; ; k++ {
++		now := <-t.C
++		if !g.on.Load() || g.gen.Load() != gen {
++			return
++		}
++		t0 := time.Now()
++		if k%100 == 0 {
++			eff = bgGovEffCPU()
++		}
++		metrics.Read(samp)
++		over := false
++		if samp[0].Value.Kind() == metrics.KindFloat64Histogram {
++			h := samp[0].Value.Float64Histogram()
++			if prev != nil {
++				var tot, acc uint64
++				for i := range h.Counts {
++					tot += h.Counts[i] - prev[i]
++				}
++				for i := range h.Counts {
++					acc += h.Counts[i] - prev[i]
++					if tot > 0 && acc*100 >= tot*99 {
++						over = h.Buckets[i+1] > bgGovTarget.Seconds()
++						break
++					}
++				}
++			}
++			prev = append(prev[:0], h.Counts...)
++		}
++		if thr := bgGovThrottled(thrPath); thr > prevThr {
++			over = true
++			prevThr = thr
++		}
++		if over {
++			g.OverTicks.Add(1)
++		}
++		if fg := g.fgSeen(); fg != lastFg {
++			lastFg, lastFgAt = fg, now
++		}
++		full := int32(max(1, int(math.Ceil(eff))))
++		c := g.capN.Load()
++		switch {
++		case now.Sub(lastFgAt) > bgGovQuiet: // no requests: the whole quota
++			c, bad, hot = full, 0, 0
++			g.paused.Store(false)
++		default:
++			ceil := int32(max(1, int(math.Floor(eff))-1)) // one CPU reserved for requests
++			if over {
++				bad++
++				hot++
++			} else {
++				bad, hot = 0, 0
++			}
++			switch {
++			case bad >= 2:
++				c, bad = max(1, min(c, ceil)/2), 0
++				g.Decs.Add(1)
++			case !over && now.Sub(lastInc) >= bgGovIncEvery && c < ceil:
++				c++
++				lastInc = now
++				g.Incs.Add(1)
++			}
++			c = min(c, ceil)
++			// quota-aware duty: at one token and still overloaded, hold work every other tick
++			g.paused.Store(c == 1 && hot >= 4 && k%2 == 0)
++		}
++		if g.paused.Load() {
++			g.PausedTicks.Add(1)
++		}
++		if old := g.capN.Swap(c); c > old || !g.paused.Load() {
++			g.wakeAll()
++		}
++		g.Ticks.Add(1)
++		g.CapSum.Add(int64(c))
++		g.TickNs.Add(int64(time.Since(t0)))
++	}
++}
++
++// ---- F31 research: shared byte ledger (memGov) ----
++//
++// One byte pool spans three real consumers that size themselves independently
++// in the incumbent: the chunk cache and manifest cache (revocable, cached
++// state) and every live windowed pool of the optimizer (rgWinPool: entries
++// constructing, borrowed or retained). A controller every memGovTick reads each
++// account (no hot-path atomics), estimates each cache's marginal benefit per
++// byte from ghost hits (misses a recently capacity-evicted key would have
++// served, per ghost byte), and re-grants: the windowed pools first (their held
++// bytes plus recently refused bytes), the caches split the rest by marginal
++// benefit within [floor, hard] and are shrunk eagerly when revoked. Mode 2
++// (pressure) also scales the pool down while the Go heap nears GOMEMLIMIT or
++// the kernel reports memory stalls (PSI), and back up when calm. Off unless
++// ZEROS3_F31_MEM=1 (shared), 2 (pressure) or 3 (post-hoc: pressure with hard incumbent caps, no lending): incumbent budgets are unchanged.
++const (
++	memChunk = iota
++	memManifest
++	memRGWin
++	memPlan // the optimizer's decoded planning sources (authWinCache of an rgGraph)
++	memAccts
++)
++
++var memGovTick = 100 * time.Millisecond
++
++type memGovernor struct {
++	on    atomic.Bool
++	gen   atomic.Int64
++	mode  int
++	mu    sync.Mutex
++	s     []*Store
++	pools map[*rgWinPool]struct{}
++	plans map[*authWinCache]int64 // incumbent budget of each live planning cache
++
++	Total, Base   atomic.Int64 // the pool now, and as configured (sum of incumbent budgets)
++	Grant, Used   [memAccts]atomic.Int64
++	Peak          [memAccts]atomic.Int64
++	GhostHits     [memAccts]atomic.Int64
++	Marginal      [memAccts]atomic.Int64 // ghost hits per ghost MiB per minute (last window)
++	Constructing  atomic.Int64
++	Borrowed      atomic.Int64
++	Retained      atomic.Int64
++	NoFit         atomic.Int64 // windowed bytes refused (cumulative)
++	Revoked       atomic.Int64 // bytes evicted by revocation
++	PressureTicks atomic.Int64
++	Ticks, TickNs atomic.Int64
++	ScalePermil   atomic.Int64
++}
++
++var memGov memGovernor
++
++const memGhostSlots = 4096
++
++// ghost tables live in the shards (nil while memGov is off)
++type memGhost struct {
++	fp    []atomic.Uint64
++	cost  []int64
++	bytes int64 // under the shard lock
++	hits  atomic.Int64
++}
++
++func newMemGhost() *memGhost {
++	return &memGhost{fp: make([]atomic.Uint64, memGhostSlots), cost: make([]int64, memGhostSlots)}
++}
++
++func memGhostFP(key [32]byte) uint64 { return binary.LittleEndian.Uint64(key[16:24]) | 1 }
++
++// add records a capacity eviction (shard lock held).
++func (g *memGhost) add(key [32]byte, cost int64) {
++	fp := memGhostFP(key)
++	i := fp % memGhostSlots
++	g.bytes += cost - g.cost[i]
++	g.cost[i] = cost
++	g.fp[i].Store(fp)
++}
++
++// probe counts a miss that a ghost would have served (any lock or none).
++func (g *memGhost) probe(key [32]byte) {
++	fp := memGhostFP(key)
++	if g.fp[fp%memGhostSlots].CompareAndSwap(fp, 0) {
++		g.hits.Add(1)
++	}
++}
++
++// shrinkLocked evicts by the clock until the shard fits its cap; it returns entries evicted and bytes freed.
++func (sh *clockShard[V]) shrinkLocked() (n, freed int64) {
++	for sh.bytes > sh.cap && len(sh.ring) > 0 {
++		if sh.hand >= len(sh.ring) {
++			sh.hand = 0
++		}
++		e := sh.ring[sh.hand]
++		if e.ref.Swap(false) {
++			sh.hand++
++			continue
++		}
++		if sh.ghost != nil {
++			sh.ghost.add(e.key, e.cost)
++		}
++		freed += e.cost
++		sh.removeLocked(e)
++		n++
++	}
++	return
++}
++
++func memGovCacheStats(s *Store) (cb, cg, ch, mb, mg, mh int64) {
++	if c := s.ccache; c != nil {
++		for i := range c.shards {
++			sh := &c.shards[i]
++			sh.mu.RLock()
++			cb += sh.bytes
++			if sh.ghost != nil {
++				cg += sh.ghost.bytes
++				ch += sh.ghost.hits.Load()
++			}
++			sh.mu.RUnlock()
++		}
++	}
++	if c := s.mcache; c != nil {
++		for i := range c.shards {
++			sh := &c.shards[i]
++			sh.mu.RLock()
++			mb += sh.bytes
++			if sh.ghost != nil {
++				mg += sh.ghost.bytes
++				mh += sh.ghost.hits.Load()
++			}
++			sh.mu.RUnlock()
++		}
++	}
++	return
++}
++
++// setCaches re-caps every shard of both caches and evicts down eagerly.
++func (s *Store) memGovSetCaches(chunk, man int64) (revoked int64) {
++	if c := s.ccache; c != nil && c.budget > 0 {
++		for i := range c.shards {
++			sh := &c.shards[i]
++			sh.mu.Lock()
++			sh.cap = chunk / chunkCacheShards
++			n, freed := sh.shrinkLocked()
++			sh.mu.Unlock()
++			sh.evictions.Add(n)
++			revoked += freed
++		}
++	}
++	if c := s.mcache; c != nil && c.budget > 0 {
++		for i := range c.shards {
++			sh := &c.shards[i]
++			sh.mu.Lock()
++			sh.cap = man / manifestCacheShards
++			n, freed := sh.shrinkLocked()
++			sh.mu.Unlock()
++			sh.evictions.Add(n)
++			revoked += freed
++		}
++	}
++	return
++}
++
++func enableMemGov(s *Store, mode int) {
++	g := &memGov
++	g.mu.Lock()
++	first := !g.on.Load()
++	if first {
++		g.mode = mode
++		g.pools = map[*rgWinPool]struct{}{}
++		g.plans = map[*authWinCache]int64{}
++	}
++	g.s = append(g.s, s)
++	if c := s.ccache; c != nil {
++		for i := range c.shards {
++			c.shards[i].mu.Lock()
++			c.shards[i].ghost = newMemGhost()
++			c.shards[i].mu.Unlock()
++		}
++	}
++	if c := s.mcache; c != nil {
++		for i := range c.shards {
++			c.shards[i].mu.Lock()
++			c.shards[i].ghost = newMemGhost()
++			c.shards[i].mu.Unlock()
++		}
++	}
++	g.on.Store(true)
++	g.mu.Unlock()
++	if first {
++		go g.loop(g.gen.Add(1))
++	}
++}
++
++// memGovWinBudget is the windowed pools' incumbent budget.
++func memGovWinBudget() int64 {
++	b := rgWinBudget
++	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
++		b = min(b, lim/4)
++	}
++	return b
++}
++
++func (g *memGovernor) addPool(p *rgWinPool) {
++	if !g.on.Load() {
++		return
++	}
++	g.mu.Lock()
++	g.pools[p] = struct{}{}
++	if gr := g.Grant[memRGWin].Load(); gr > 0 {
++		p.budget = gr
++	}
++	g.mu.Unlock()
++}
++
++func (g *memGovernor) dropPool(p *rgWinPool) {
++	if !g.on.Load() {
++		return
++	}
++	g.mu.Lock()
++	delete(g.pools, p)
++	g.mu.Unlock()
++}
++
++func (g *memGovernor) addPlan(c *authWinCache) {
++	if !g.on.Load() || c == nil {
++		return
++	}
++	g.mu.Lock()
++	c.mu.Lock()
++	if lim := debug.SetMemoryLimit(-1); g.mode >= 2 && lim > 0 && lim < math.MaxInt64 {
++		c.budget = max(rgPlanSrcCacheMin/2, min(c.budget, lim/8)) // as verify sizes its reuse budget (DF87)
++	}
++	g.plans[c] = c.budget
++	if gr := g.Grant[memPlan].Load(); gr > 0 {
++		c.budget = max(rgPlanSrcCacheMin/2, min(c.budget, gr))
++	}
++	c.mu.Unlock()
++	g.mu.Unlock()
++}
++
++func (g *memGovernor) dropPlan(c *authWinCache) {
++	if !g.on.Load() || c == nil {
++		return
++	}
++	g.mu.Lock()
++	delete(g.plans, c)
++	g.mu.Unlock()
++}
++
++// shrinkLocked drops least recently used windows until the cache fits its budget; it returns bytes freed.
++func (c *authWinCache) shrinkLocked() (freed int64) {
++	for c.used > c.budget && c.tail != nil {
++		old := c.tail
++		c.unlink(old)
++		delete(c.m, old.k)
++		c.used -= int64(len(old.data))
++		freed += int64(len(old.data))
++		c.evicted.Add(1)
++	}
++	return
++}
++
++func memPSI() int64 {
++	b, _ := os.ReadFile("/proc/pressure/memory")
++	for _, ln := range strings.Split(string(b), "\n") {
++		if strings.HasPrefix(ln, "some") {
++			if i := strings.Index(ln, "total="); i >= 0 {
++				v, _ := strconv.ParseInt(strings.TrimSpace(ln[i+6:]), 10, 64)
++				return v
++			}
++		}
++	}
++	return 0
++}
++
++func (g *memGovernor) loop(gen int64) {
++	samp := []metrics.Sample{{Name: "/memory/classes/total:bytes"}, {Name: "/memory/classes/heap/released:bytes"}}
++	var share [2]float64 // the chunk and manifest caches' shares of cache space
++	var lastGH [2]int64
++	var lastNoFit int64
++	demandHold := int64(0)
++	prevPSI := memPSI()
++	scale := 1.0
++	t := time.NewTicker(memGovTick)
++	defer t.Stop()
++	for k := 0; ; k++ {
++		<-t.C
++		if !g.on.Load() || g.gen.Load() != gen {
++			return
++		}
++		t0 := time.Now()
++		g.mu.Lock()
++		stores := append([]*Store(nil), g.s...)
++		var winUsed, cons, borr, ret, nofit, planUsed, planBase int64
++		for c, b := range g.plans {
++			c.mu.Lock()
++			planUsed += c.used
++			c.mu.Unlock()
++			planBase += b
++		}
++		for p := range g.pools {
++			p.mu.Lock()
++			winUsed += p.used
++			nofit += p.noFit
++			for _, e := range p.m {
++				select {
++				case <-e.ready:
++					if e.refs > 0 {
++						borr += e.cost
++					} else {
++						ret += e.cost
++					}
++				default:
++					cons += e.cost
++				}
++			}
++			p.mu.Unlock()
++		}
++		g.mu.Unlock()
++		var cb, cgb, ch, mb, mgb, mh, cBase, mBase int64
++		for _, s := range stores {
++			a, b, c, d, e, f := memGovCacheStats(s)
++			cb, cgb, ch, mb, mgb, mh = cb+a, cgb+b, ch+c, mb+d, mgb+e, mh+f
++			if s.ccache != nil {
++				cBase += s.ccache.budget
++			}
++			if s.mcache != nil {
++				mBase += s.mcache.budget
++			}
++		}
++		wBase := memGovWinBudget()
++		base := cBase + mBase + wBase
++		if share[0]+share[1] == 0 && base > 0 {
++			share[0], share[1] = float64(cBase)/float64(cBase+mBase), float64(mBase)/float64(cBase+mBase)
++		}
++		// pressure (mode 2): the Go-runtime footprint against GOMEMLIMIT, and kernel memory stalls
++		pressured, roomy := false, true
++		if g.mode >= 2 {
++			metrics.Read(samp)
++			goMem := int64(samp[0].Value.Uint64() - samp[1].Value.Uint64())
++			if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
++				pressured = goMem > lim*9/10
++				roomy = goMem < lim*6/10
++			}
++			if p := memPSI(); p-prevPSI > int64(memGovTick/time.Microsecond)/20 { // stalled >5% of the tick
++				pressured = true
++				prevPSI = p
++			} else {
++				prevPSI = p
++			}
++			if pressured {
++				scale = max(0.25, scale*0.8)
++				g.PressureTicks.Add(1)
++			} else {
++				scale = min(1, scale*1.02)
++			}
++		}
++		total := int64(float64(base) * scale)
++		// windowed demand: what the pools hold plus what they were refused lately (held for 1 s)
++		if d := nofit - lastNoFit; d > 0 {
++			demandHold = max(demandHold, d)
++		} else if k%10 == 0 {
++			demandHold /= 2
++		}
++		lastNoFit = nofit
++		floor := [2]int64{max(cBase/4, 1<<20), max(mBase/4, 1<<20)}
++		hard := [2]int64{4 * cBase, 4 * mBase}
++		if g.mode == 2 && !roomy || g.mode == 3 {
++			hard = [2]int64{cBase, mBase} // no lending without headroom (mode 3: never): idle budget is not retained as cache
++		}
++		cacheSpace := max(floor[0]+floor[1], total-(winUsed+demandHold+min(planUsed, planBase)))
++		// marginal benefit per byte: ghost hits per ghost MiB this window; move 1/16 of the space per second
++		gh := [2]int64{ch - lastGH[0], mh - lastGH[1]}
++		lastGH = [2]int64{ch, mh}
++		gb := [2]int64{max(cgb, 1<<20), max(mgb, 1<<20)}
++		mg := [2]float64{float64(gh[0]) / float64(gb[0]>>20), float64(gh[1]) / float64(gb[1]>>20)}
++		if g.mode == 3 {
++			// mode 3: shares stay at the incumbent split; only pressure moves the caps (ghosts are still measured)
++			share[0], share[1] = float64(cBase)/float64(max(1, cBase+mBase)), float64(mBase)/float64(max(1, cBase+mBase))
++		} else if k%10 == 0 && (mg[0] > 0 || mg[1] > 0) {
++			step := 1.0 / 16
++			if mg[0] > mg[1] {
++				share[0], share[1] = min(1, share[0]+step), max(0, share[1]-step)
++			} else {
++				share[0], share[1] = max(0, share[0]-step), min(1, share[1]+step)
++			}
++		}
++		grant := [2]int64{}
++		for i := range grant {
++			grant[i] = min(hard[i], max(floor[i], int64(share[i]*float64(cacheSpace))))
++		}
++		var revoked int64
++		for _, s := range stores {
++			n := int64(len(stores))
++			revoked += s.memGovSetCaches(grant[0]/n, grant[1]/n)
++		}
++		// background planning sources: their incumbent budget, scaled down twice as fast under pressure
++		pGrant := int64(float64(planBase) * scale * scale)
++		// the windowed pools get the rest of the pool: never below their incumbent budget scaled down
++		wGrant := max(int64(float64(wBase)*scale)/2, total-(min(cb, grant[0])+min(mb, grant[1])+min(planUsed, pGrant)))
++		g.mu.Lock()
++		for c, b := range g.plans {
++			c.mu.Lock()
++			c.budget = max(rgPlanSrcCacheMin/2, min(b, pGrant*b/max(1, planBase)))
++			revoked += c.shrinkLocked()
++			c.mu.Unlock()
++		}
++		np := int64(max(1, len(g.pools)))
++		for p := range g.pools {
++			p.mu.Lock()
++			p.budget = wGrant / np
++			p.evictLocked(0)
++			p.mu.Unlock()
++		}
++		g.mu.Unlock()
++		g.Revoked.Add(revoked)
++		g.Grant[memPlan].Store(pGrant)
++		g.Total.Store(total + planBase)
++		g.Base.Store(base)
++		g.ScalePermil.Store(int64(scale * 1000))
++		g.Grant[memChunk].Store(grant[0])
++		g.Grant[memManifest].Store(grant[1])
++		g.Grant[memRGWin].Store(wGrant)
++		for i, u := range [memAccts]int64{cb, mb, winUsed, planUsed} {
++			g.Used[i].Store(u)
++			if u > g.Peak[i].Load() {
++				g.Peak[i].Store(u)
++			}
++		}
++		g.GhostHits[memChunk].Store(ch)
++		g.GhostHits[memManifest].Store(mh)
++		g.Marginal[memChunk].Store(int64(mg[0] * 600))
++		g.Marginal[memManifest].Store(int64(mg[1] * 600))
++		g.Constructing.Store(cons)
++		g.Borrowed.Store(borr)
++		g.Retained.Store(ret)
++		g.NoFit.Store(nofit)
++		g.Ticks.Add(1)
++		g.TickNs.Add(int64(time.Since(t0)))
++	}
++}
++
++// dropStore detaches a closing store; the controller stops with the last one.
++func (g *bgGovernor) dropStore(s *Store) {
++	if !g.on.Load() {
++		return
++	}
++	g.mu.Lock()
++	g.stores = slices.DeleteFunc(g.stores, func(x *Store) bool { return x == s })
++	if len(g.stores) == 0 {
++		g.on.Store(false)
++	}
++	g.mu.Unlock()
++	g.wakeAll()
++}
++
++// dropStore detaches a closing store and returns its caches to their incumbent caps.
++func (g *memGovernor) dropStore(s *Store) {
++	if !g.on.Load() {
++		return
++	}
++	g.mu.Lock()
++	g.s = slices.DeleteFunc(g.s, func(x *Store) bool { return x == s })
++	last := len(g.s) == 0
++	if last {
++		g.on.Store(false)
++		for p := range g.pools {
++			p.mu.Lock()
++			p.budget = memGovWinBudget()
++			p.mu.Unlock()
++		}
++		g.pools = map[*rgWinPool]struct{}{}
++		for c, b := range g.plans {
++			c.mu.Lock()
++			c.budget = b
++			c.mu.Unlock()
++		}
++		g.plans = map[*authWinCache]int64{}
++	}
++	g.mu.Unlock()
++	if c := s.ccache; c != nil {
++		for i := range c.shards {
++			sh := &c.shards[i]
++			sh.mu.Lock()
++			sh.cap, sh.ghost = c.budget/chunkCacheShards, nil
++			sh.shrinkLocked()
++			sh.mu.Unlock()
++		}
++	}
++	if c := s.mcache; c != nil {
++		for i := range c.shards {
++			sh := &c.shards[i]
++			sh.mu.Lock()
++			sh.cap, sh.ghost = c.budget/manifestCacheShards, nil
++			sh.shrinkLocked()
++			sh.mu.Unlock()
++		}
++	}
++}

@@ -1,9 +1,10 @@
 # F31 post-hoc addendum (drafted during training, final before any post-hoc or held-out run)
 
-Why: in training, the frozen MEM2 ledger lent idle nominal budget to the caches (hard cap 4x nominal while
-roomy). That raised the Go footprint where no memory limit was set (R3-300 opt) and, under the 400 MiB
-cgroup, pushed page cache out and produced 200-480 ms read stalls aligned with pressure-driven cache cuts
-(MT-300 maint). MEM2's frozen verdict stands as recorded in `raw/verdicts_training.md`.
+Why: in training, the frozen MEM2 ledger passed its own bounds but is a trade-off (`raw/verdicts_training.md`):
+it lends idle nominal budget to the caches (hard cap 4x nominal while roomy), which raised RSS on R3-300 opt
+(709 vs 524 MiB) and live heap on MT-300 verifydeep (1.51x); under the 400 MiB cgroup the extra heap displaces
+page cache and pressure-driven cache cuts line up with 200-480 ms read stalls (MT-300 maint, read p99 1.20,
+pooled 3.54). MEM2's frozen verdict stands as recorded.
 
 ## Post-hoc arm MEM3 (`ZEROS3_F31_MEM=3`, labelled post-hoc everywhere)
 Same ledger, accounts and pressure signal as MEM2, three differences only:
@@ -24,5 +25,7 @@ Held-out (mix H, seeds 101-103, MT-300 opt, against INC on H): same three bounds
 
 ## Held-out plan (`code/plan_heldout.txt`, run exactly once)
 INC and GOV on H x {R3-600, Q15-150} x {verifydeep, opt}; INC and MEM2 on H x MT-300 opt; seeds 101-103.
+GOV failed its training rule, so its held-out runs are descriptive (the frontier under a workload shift),
+not a confirmation; MEM2 held-out is the frozen confirmation step.
 Post-hoc plan: `code/plan_posthoc.txt`. Scale curve (`code/plan_scale.txt`) and multi-store
 (`code/plan_multi.txt`) are descriptive: no decision rule.

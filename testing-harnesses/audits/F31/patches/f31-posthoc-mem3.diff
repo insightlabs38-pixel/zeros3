@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70662,7 +70662,7 @@
+ 	if os.Getenv("ZEROS3_F31_GOV") == "1" {
+ 		enableBGGov(store)
+ 	}
+-	if m := os.Getenv("ZEROS3_F31_MEM"); m == "1" || m == "2" {
++	if m := os.Getenv("ZEROS3_F31_MEM"); m == "1" || m == "2" || m == "3" {
+ 		enableMemGov(store, int(m[0]-'0'))
+ 	}
+ 	// A long journal suffix (or no checkpoint at all) is folded and published
+@@ -155730,7 +155730,7 @@
+ // benefit within [floor, hard] and are shrunk eagerly when revoked. Mode 2
+ // (pressure) also scales the pool down while the Go heap nears GOMEMLIMIT or
+ // the kernel reports memory stalls (PSI), and back up when calm. Off unless
+-// ZEROS3_F31_MEM=1 (shared) or 2 (pressure): incumbent budgets are unchanged.
++// ZEROS3_F31_MEM=1 (shared), 2 (pressure) or 3 (post-hoc: pressure with hard incumbent caps, no lending): incumbent budgets are unchanged.
+ const (
+ 	memChunk = iota
+ 	memManifest
+@@ -155943,7 +155943,7 @@
+ 	}
+ 	g.mu.Lock()
+ 	c.mu.Lock()
+-	if lim := debug.SetMemoryLimit(-1); g.mode == 2 && lim > 0 && lim < math.MaxInt64 {
++	if lim := debug.SetMemoryLimit(-1); g.mode >= 2 && lim > 0 && lim < math.MaxInt64 {
+ 		c.budget = max(rgPlanSrcCacheMin/2, min(c.budget, lim/8)) // as verify sizes its reuse budget (DF87)
+ 	}
+ 	g.plans[c] = c.budget
+@@ -156051,7 +156051,7 @@
+ 		}
+ 		// pressure (mode 2): the Go-runtime footprint against GOMEMLIMIT, and kernel memory stalls
+ 		pressured, roomy := false, true
+-		if g.mode == 2 {
++		if g.mode >= 2 {
+ 			metrics.Read(samp)
+ 			goMem := int64(samp[0].Value.Uint64() - samp[1].Value.Uint64())
+ 			if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
+@@ -156081,8 +156081,8 @@
+ 		lastNoFit = nofit
+ 		floor := [2]int64{max(cBase/4, 1<<20), max(mBase/4, 1<<20)}
+ 		hard := [2]int64{4 * cBase, 4 * mBase}
+-		if g.mode == 2 && !roomy {
+-			hard = [2]int64{cBase, mBase} // no lending without headroom: idle budget is not retained as cache
++		if g.mode == 2 && !roomy || g.mode == 3 {
++			hard = [2]int64{cBase, mBase} // no lending without headroom (mode 3: never): idle budget is not retained as cache
+ 		}
+ 		cacheSpace := max(floor[0]+floor[1], total-(winUsed+demandHold+min(planUsed, planBase)))
+ 		// marginal benefit per byte: ghost hits per ghost MiB this window; move 1/16 of the space per second
+@@ -156090,7 +156090,10 @@
+ 		lastGH = [2]int64{ch, mh}
+ 		gb := [2]int64{max(cgb, 1<<20), max(mgb, 1<<20)}
+ 		mg := [2]float64{float64(gh[0]) / float64(gb[0]>>20), float64(gh[1]) / float64(gb[1]>>20)}
+-		if k%10 == 0 && (mg[0] > 0 || mg[1] > 0) {
++		if g.mode == 3 {
++			// mode 3: shares stay at the incumbent split; only pressure moves the caps (ghosts are still measured)
++			share[0], share[1] = float64(cBase)/float64(max(1, cBase+mBase)), float64(mBase)/float64(max(1, cBase+mBase))
++		} else if k%10 == 0 && (mg[0] > 0 || mg[1] > 0) {
+ 			step := 1.0 / 16
+ 			if mg[0] > mg[1] {
+ 				share[0], share[1] = min(1, share[0]+step), max(0, share[1]-step)
