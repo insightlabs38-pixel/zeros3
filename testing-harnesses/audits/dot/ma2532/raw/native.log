@@ -1,0 +1,16 @@
+=== RUN   TestMA2532ObserveRegistryCadence
+=== RUN   TestMA2532ObserveRegistryCadence/1-0s
+    ma2532_test.go:135: MA2532 groups=1 delay_ms=0 objects=36 negotiates=9 streams=9 nonidle=8 maxactive=1 exposed=8 median_appearances=1 max_appearances=1
+=== RUN   TestMA2532ObserveRegistryCadence/4-0s
+    ma2532_test.go:135: MA2532 groups=4 delay_ms=0 objects=96 negotiates=24 streams=24 nonidle=20 maxactive=3 exposed=16 median_appearances=2 max_appearances=4
+=== RUN   TestMA2532ObserveRegistryCadence/8-0s
+    ma2532_test.go:135: MA2532 groups=8 delay_ms=0 objects=128 negotiates=32 streams=32 nonidle=19 maxactive=6 exposed=23 median_appearances=1 max_appearances=6
+=== RUN   TestMA2532ObserveRegistryCadence/8-1ms
+    ma2532_test.go:135: MA2532 groups=8 delay_ms=1 objects=128 negotiates=32 streams=32 nonidle=25 maxactive=7 exposed=28 median_appearances=5 max_appearances=9
+--- PASS: TestMA2532ObserveRegistryCadence (0.37s)
+    --- PASS: TestMA2532ObserveRegistryCadence/1-0s (0.05s)
+    --- PASS: TestMA2532ObserveRegistryCadence/4-0s (0.08s)
+    --- PASS: TestMA2532ObserveRegistryCadence/8-0s (0.12s)
+    --- PASS: TestMA2532ObserveRegistryCadence/8-1ms (0.12s)
+PASS
+ok  	zeros3	0.376s
