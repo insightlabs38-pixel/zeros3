@@ -1,0 +1,44 @@
+=== RUN   TestLR788ExactLocalPackRanges
+=== RUN   TestLR788ExactLocalPackRanges/curl
+    pack_locality_test.go:132: LR788 stock cohort=curl ordered_plan=904 packed=904 stored_bytes=3308749
+    pack_locality_test.go:149: LR788 curl window=32 gap=0 read_count=903 bytes=3308749 max_records_per_read=2 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=32 gap=4096 read_count=838 bytes=3418523 max_records_per_read=3 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=32 gap=16384 read_count=713 bytes=4703835 max_records_per_read=5 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=64 gap=0 read_count=903 bytes=3308749 max_records_per_read=2 first_group_records=1
+    pack_locality_test.go:187: LR788 curl validated=904 window=64 gap=0 byte_exact=true
+    pack_locality_test.go:149: LR788 curl window=64 gap=4096 read_count=771 bytes=3544507 max_records_per_read=4 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=64 gap=16384 read_count=557 bytes=5646119 max_records_per_read=9 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=128 gap=0 read_count=903 bytes=3308749 max_records_per_read=2 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=128 gap=4096 read_count=654 bytes=3690295 max_records_per_read=6 first_group_records=1
+    pack_locality_test.go:187: LR788 curl validated=904 window=128 gap=4096 byte_exact=true
+    pack_locality_test.go:149: LR788 curl window=128 gap=16384 read_count=353 bytes=6405588 max_records_per_read=23 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=512 gap=0 read_count=902 bytes=3308749 max_records_per_read=2 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=512 gap=4096 read_count=236 bytes=4020905 max_records_per_read=34 first_group_records=2
+    pack_locality_test.go:149: LR788 curl window=512 gap=16384 read_count=49 bytes=5446225 max_records_per_read=188 first_group_records=15
+    pack_locality_test.go:149: LR788 curl window=904 gap=0 read_count=900 bytes=3308749 max_records_per_read=2 first_group_records=1
+    pack_locality_test.go:149: LR788 curl window=904 gap=4096 read_count=4 bytes=3643636 max_records_per_read=402 first_group_records=89
+    pack_locality_test.go:149: LR788 curl window=904 gap=16384 read_count=4 bytes=3643636 max_records_per_read=402 first_group_records=89
+=== RUN   TestLR788ExactLocalPackRanges/cmake
+    pack_locality_test.go:132: LR788 stock cohort=cmake ordered_plan=2848 packed=2848 stored_bytes=5541185
+    pack_locality_test.go:149: LR788 cmake window=32 gap=0 read_count=2848 bytes=5541185 max_records_per_read=1 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=32 gap=4096 read_count=2721 bytes=5790100 max_records_per_read=3 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=32 gap=16384 read_count=2433 bytes=8784403 max_records_per_read=7 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=64 gap=0 read_count=2848 bytes=5541185 max_records_per_read=1 first_group_records=1
+    pack_locality_test.go:187: LR788 cmake validated=2848 window=64 gap=0 byte_exact=true
+    pack_locality_test.go:149: LR788 cmake window=64 gap=4096 read_count=2586 bytes=6065115 max_records_per_read=4 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=64 gap=16384 read_count=2105 bytes=10898683 max_records_per_read=11 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=128 gap=0 read_count=2848 bytes=5541185 max_records_per_read=1 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=128 gap=4096 read_count=2345 bytes=6492378 max_records_per_read=5 first_group_records=1
+    pack_locality_test.go:187: LR788 cmake validated=2848 window=128 gap=4096 byte_exact=true
+    pack_locality_test.go:149: LR788 cmake window=128 gap=16384 read_count=1565 bytes=13923590 max_records_per_read=21 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=512 gap=0 read_count=2848 bytes=5541185 max_records_per_read=1 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=512 gap=4096 read_count=1400 bytes=7879294 max_records_per_read=20 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=512 gap=16384 read_count=475 bytes=15620761 max_records_per_read=70 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=2848 gap=0 read_count=2841 bytes=5541185 max_records_per_read=2 first_group_records=1
+    pack_locality_test.go:149: LR788 cmake window=2848 gap=4096 read_count=13 bytes=6633647 max_records_per_read=878 first_group_records=184
+    pack_locality_test.go:149: LR788 cmake window=2848 gap=16384 read_count=7 bytes=6683343 max_records_per_read=786 first_group_records=184
+--- PASS: TestLR788ExactLocalPackRanges (0.26s)
+    --- PASS: TestLR788ExactLocalPackRanges/curl (0.08s)
+    --- PASS: TestLR788ExactLocalPackRanges/cmake (0.18s)
+PASS
+ok  	zeros3	0.267s
