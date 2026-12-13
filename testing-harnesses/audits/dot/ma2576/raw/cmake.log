@@ -1,0 +1,13 @@
+=== RUN   TestMA2576PresetWorkspaceNative
+    ma2576_test.go:151: MA2576 arm=0 rep=0 packs=12 presets=7559 pack_bytes=7118848 alloc=98344240 encode_ns=960302212 retained=0
+    ma2576_test.go:151: MA2576 arm=1 rep=0 packs=12 presets=7559 pack_bytes=7118848 alloc=98322944 encode_ns=886779396 retained=0
+    ma2576_test.go:151: MA2576 arm=2 rep=0 packs=12 presets=7559 pack_bytes=7118848 alloc=46564672 encode_ns=791292084 retained=5162406
+    ma2576_test.go:151: MA2576 arm=1 rep=1 packs=12 presets=7559 pack_bytes=7118848 alloc=98240664 encode_ns=1110944109 retained=0
+    ma2576_test.go:151: MA2576 arm=2 rep=1 packs=12 presets=7559 pack_bytes=7118848 alloc=44054504 encode_ns=790041051 retained=5162406
+    ma2576_test.go:151: MA2576 arm=0 rep=1 packs=12 presets=7559 pack_bytes=7118848 alloc=95724672 encode_ns=1173182987 retained=0
+    ma2576_test.go:151: MA2576 arm=2 rep=2 packs=12 presets=7559 pack_bytes=7118848 alloc=45090744 encode_ns=797696823 retained=5162406
+    ma2576_test.go:151: MA2576 arm=0 rep=2 packs=12 presets=7559 pack_bytes=7118848 alloc=95993632 encode_ns=1208110539 retained=0
+    ma2576_test.go:151: MA2576 arm=1 rep=2 packs=12 presets=7559 pack_bytes=7118848 alloc=96585008 encode_ns=816035438 retained=0
+--- PASS: TestMA2576PresetWorkspaceNative (10.29s)
+PASS
+ok  	zeros3	10.303s

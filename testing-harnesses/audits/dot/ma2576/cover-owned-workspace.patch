@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13254,8 +13254,9 @@
+ // incompressible chunks stay raw and cost little. The flate state is reused
+ // across records.
+ type packCompressor struct {
+-	fw  *flate.Writer
+-	out packCompressorBuf
++	presetWork *coverWorkspace // optional, owned by the serial pack-build scope
++	fw         *flate.Writer
++	out        packCompressorBuf
+ 	// blockLog > 0 writes records longer than one block as restartable records
+ 	// primed with blk, the dictionary of the pack being staged (nil: none).
+ 	blockLog uint8
+@@ -14283,6 +14284,15 @@
+ // strongest strings sit nearest the data and every suffix is itself a
+ // dictionary of the strongest segments. Deterministic; nil under 1 KiB.
+ func coverPackDict(recs [][]byte, budget int) []byte {
++	return coverPackDictOwned(recs, budget, nil, false)
++}
++
++type coverWorkspace struct {
++	freq, last []uint16
++	joined     []byte
++}
++
++func coverPackDictOwned(recs [][]byte, budget int, scratch *coverWorkspace, reuseJoined bool) []byte {
+ 	const k, d = 1024, 8
+ 	hbits := 20
+ 	if budget > packDictMaxBytes {
+@@ -14301,9 +14311,27 @@
+ 	if n < k || budget < 1<<10 {
+ 		return nil
+ 	}
+-	freq := make([]uint16, 1<<hbits) // records holding the d-mer (a record counts once)
+-	last := make([]uint16, 1<<hbits) // last record to count it, plus one
+-	buf := make([]byte, 0, n)
++	var freq, last []uint16
++	if scratch != nil && hbits == 20 && n <= 1<<20 {
++		if scratch.freq == nil {
++			scratch.freq, scratch.last = make([]uint16, 1<<hbits), make([]uint16, 1<<hbits)
++		} else {
++			clear(scratch.freq)
++			clear(scratch.last)
++		}
++		freq, last = scratch.freq, scratch.last
++	} else {
++		freq, last = make([]uint16, 1<<hbits), make([]uint16, 1<<hbits)
++	}
++	var buf []byte
++	if scratch != nil && reuseJoined && n <= 1<<20 {
++		if cap(scratch.joined) < n {
++			scratch.joined = make([]byte, 0, n)
++		}
++		buf = scratch.joined[:0]
++	} else {
++		buf = make([]byte, 0, n)
++	}
+ 	for ri, r := range recs {
+ 		for i := 0; i+d <= len(r); i++ {
+ 			if h := hash(r[i:]); last[h] != uint16(ri+1) {
+@@ -41636,7 +41664,13 @@
+ 		}
+ 		return out
+ 	}
+-	data := coverPackDict(sample(train, smallContextSample), smallContextBytes)
++	samples := sample(train, smallContextSample)
++	var data []byte
++	if comp.presetWork != nil {
++		data = coverPackDictOwned(samples, smallContextBytes, comp.presetWork, true)
++	} else {
++		data = coverPackDict(samples, smallContextBytes)
++	}
+ 	if data == nil {
+ 		return nil
+ 	}
