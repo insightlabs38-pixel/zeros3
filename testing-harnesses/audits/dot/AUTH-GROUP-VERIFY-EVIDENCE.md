@@ -40,3 +40,6 @@ Current reusable patches: [grouped audit handoff](AUTH-GROUP-AUDIT-HANDOFF.md).
   replays: whole-history allocation decreased 30–35%, and both
   clean forms passed the light and signed gate. Seal the combined
   path instead of the generic decoder trial.
+- [MA2782](ma2782/README.md) independently seals extent and
+  streaming seal comparison together. Both reads and full
+  validation stay. Use the bundle instead of MA2775.

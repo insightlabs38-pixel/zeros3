@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   116309    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117253    Verified decoded-window cache (B9)
++//   119539    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120829    Windowed and estimated similarity deltas (extracted dcore)
++//   123010    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131131    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137403    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111207,7 +111207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "2f918f678a2e1a9b30aa55a7bde58c8534dfd3eeddf6818b4f35a8bd09d72e56"
+ 
+ // END rgProducerSource
+ 
+@@ -115268,6 +115268,10 @@
+ 
+ // agReadSeal returns the frames a sealed group's index lists, or ok false (the caller scans instead).
+ func agReadSeal(f *os.File, seq uint64, size int64) (ents []agEnt, end int64, ok bool) {
++	return agReadSealCompare(f, seq, size, nil)
++}
++
++func agReadSealCompare(f *os.File, seq uint64, size int64, expected *[]agEnt) (ents []agEnt, end int64, ok bool) {
+ 	if size < agHeaderLen+agFrameOver+agTrailerLen {
+ 		return nil, 0, false
+ 	}
+@@ -115292,6 +115296,9 @@
+ 		return nil, 0, false
+ 	}
+ 	p = p[k:]
++	if expected != nil && uint64(len(*expected)) != cnt {
++		return nil, 0, false
++	}
+ 	prev := int64(agHeaderLen)
+ 	for i := uint64(0); i < cnt; i++ {
+ 		if len(p) < 33 {
+@@ -115314,7 +115321,11 @@
+ 			return nil, 0, false
+ 		}
+ 		prev = e.loc.off + e.loc.n
+-		ents = append(ents, e)
++		if expected == nil {
++			ents = append(ents, e)
++		} else if (*expected)[i] != e {
++			return nil, 0, false
++		}
+ 	}
+ 	return ents, so + n + agTrailerLen, len(p) == 0
+ }
+@@ -116245,12 +116256,30 @@
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
+ 	defer x.mu.RUnlock()
++	var scratch []byte
+ 	for _, q := range slices.Sorted(maps.Keys(x.groups)) {
+ 		g := x.groups[q]
+ 		for _, d := range g.damaged {
+ 			res.addIssue("corrupt", "authority groups", d)
+ 		}
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		var b []byte
++		var err error
++		if g.end > 0 && g.end <= 2<<20 {
++			size := int(g.end)
++			if cap(scratch) < size {
++				scratch = make([]byte, size)
++			}
++			var n int
++			n, err = g.f.ReadAt(scratch[:size], 0)
++			b = scratch[:n]
++			// Like the old io.ReadAll, let the existing frame and seal
++			// checks see a shortened read when the backing file hits EOF.
++			if err == io.EOF {
++				err = nil
++			}
++		} else {
++			b, err = io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		}
+ 		if err != nil {
+ 			res.addIssue("corrupt", fmt.Sprintf("authority group %016x", q), err.Error())
+ 			continue
+@@ -116269,7 +116298,7 @@
+ 			}
+ 		}
+ 		if g.sealed {
+-			if se, _, ok := agReadSeal(g.f, q, g.size); !ok || !slices.Equal(se, ents) {
++			if _, _, ok := agReadSealCompare(g.f, q, g.size, &ents); !ok {
+ 				res.addIssue("corrupt", fmt.Sprintf("authority group %016x", q), "seal index disagrees with the frames")
+ 			}
+ 		}

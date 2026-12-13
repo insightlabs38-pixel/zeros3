@@ -12,6 +12,7 @@ and rerun focused checks. Do not stack an overlay with its components.
 | [MA2770 six-change grouped overlay](ma2770/README.md) | 24 exact whole/range and deep-reopen replays, 3.4–6.6% less allocation, no sustained timing loss; signed checks, races and both Linux builds. |
 | [MA2771 grouped reload only](ma2771/README.md) | Independent patch. 21–28% less allocation in the placebo-controlled reload study, exact signed/race/build checks. |
 | [MA2775 group verifier extents only](ma2775/README.md) | Independent patch. Actual 56,832-frame history used ~15% less shallow and 17% less deep verify allocation. Scope is history-heavy. |
+| [MA2782 optional combined verifier](ma2782/README.md) | In place of MA2775. The valid history used 30–35% less allocation; exact light/signed controls, races and both Linux builds passed. |
 
 MA2770 includes [append buffers](ma2748/README.md),
 [survivor buffers](ma2749/README.md), [all-live rewrite guard](ma2754/README.md),
