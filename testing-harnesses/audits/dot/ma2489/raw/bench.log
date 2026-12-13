@@ -1,0 +1,52 @@
+=== RUN   TestMA2489Method
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=0 arm=0 wire=3336 ns=7472 bytes=3907 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=0 arm=1 wire=3336 ns=7339 bytes=3904 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=0 arm=2 wire=3336 ns=7488 bytes=3904 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=1 arm=1 wire=3336 ns=7322 bytes=3906 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=1 arm=2 wire=3336 ns=7071 bytes=3905 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=1 arm=0 wire=3336 ns=7095 bytes=3905 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=2 arm=2 wire=3336 ns=15661 bytes=3905 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=2 arm=0 wire=3336 ns=11156 bytes=3907 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=2 arm=1 wire=3336 ns=10806 bytes=3904 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=3 arm=0 wire=3336 ns=10461 bytes=3904 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=3 arm=1 wire=3336 ns=7983 bytes=3906 allocs=9
+    wire_test.go:149: MA2489 row shape=tiny refs=32 rep=3 arm=2 wire=3336 ns=8040 bytes=3906 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=0 arm=0 wire=61877 ns=133800 bytes=66393 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=0 arm=1 wire=61877 ns=121917 bytes=66339 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=0 arm=2 wire=61877 ns=79911 bytes=66350 allocs=10
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=1 arm=1 wire=61877 ns=123337 bytes=66333 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=1 arm=2 wire=61877 ns=64186 bytes=66351 allocs=10
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=1 arm=0 wire=61877 ns=116900 bytes=66315 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=2 arm=2 wire=61877 ns=60391 bytes=66350 allocs=10
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=2 arm=0 wire=61877 ns=116069 bytes=66327 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=2 arm=1 wire=61877 ns=117137 bytes=65994 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=3 arm=0 wire=61877 ns=116281 bytes=65994 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=3 arm=1 wire=61877 ns=116830 bytes=65994 allocs=9
+    wire_test.go:149: MA2489 row shape=release refs=658 rep=3 arm=2 wire=61877 ns=60700 bytes=66352 allocs=10
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=0 arm=0 wire=3069015 ns=8678581 bytes=4751980 allocs=15
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=0 arm=1 wire=3069015 ns=5881824 bytes=3072616 allocs=10
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=0 arm=2 wire=3069015 ns=1582951 bytes=3187898 allocs=13
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=1 arm=1 wire=3069015 ns=30182780 bytes=5171797 allocs=16
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=1 arm=2 wire=3069015 ns=11408280 bytes=3187941 allocs=13
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=1 arm=0 wire=3069015 ns=7804285 bytes=4471940 allocs=13
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=2 arm=2 wire=3069015 ns=1826434 bytes=3187918 allocs=13
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=2 arm=0 wire=3069015 ns=6552453 bytes=4364458 allocs=14
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=2 arm=1 wire=3069015 ns=7455101 bytes=4472081 allocs=14
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=3 arm=0 wire=3069015 ns=7624044 bytes=4472029 allocs=14
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=3 arm=1 wire=3069015 ns=6269784 bytes=4272140 allocs=13
+    wire_test.go:149: MA2489 row shape=unique refs=32768 rep=3 arm=2 wire=3069015 ns=1745249 bytes=3187988 allocs=13
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=0 arm=0 wire=12220876 ns=85047862 bytes=77693320 allocs=64
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=0 arm=1 wire=12220876 ns=64290873 bytes=44958428 allocs=39
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=0 arm=2 wire=12220876 ns=9651552 bytes=12723269 allocs=12
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=1 arm=1 wire=12220876 ns=34092473 bytes=34046501 allocs=28
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=1 arm=2 wire=12220876 ns=7341315 bytes=12723508 allocs=14
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=1 arm=0 wire=12220876 ns=35500891 bytes=34046501 allocs=28
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=2 arm=2 wire=12220876 ns=7730899 bytes=12723354 allocs=12
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=2 arm=0 wire=12220876 ns=42946532 bytes=44958296 allocs=38
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=2 arm=1 wire=12220876 ns=24003904 bytes=12223202 allocs=11
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=3 arm=0 wire=12220876 ns=28455930 bytes=34046650 allocs=29
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=3 arm=1 wire=12220876 ns=22580643 bytes=12223202 allocs=11
+    wire_test.go:149: MA2489 row shape=repeat refs=131072 rep=3 arm=2 wire=12220876 ns=29395777 bytes=12723532 allocs=14
+--- PASS: TestMA2489Method (5.48s)
+PASS
+ok  	command-line-arguments	5.490s

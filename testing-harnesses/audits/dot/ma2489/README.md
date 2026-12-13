@@ -1,3 +1,6 @@
 # MA2489: exact large commit JSON row formatting
 
 After MA2473 removed rebuilt descriptor arrays, try formatting the existing run of validated hex rows into an owned output buffer. Use encoding/json for every ordinary header/metadata field and small or noncanonical rows. Require exact raw bytes versus Go's existing encoding (including Unicode, metadata that resembles fields, capitalization, empty arrays, unusual lengths and fallbacks). Compare stock A/A and prototype on a real CMake release roster plus the smaller/disjoint/repeated controls. This is codec-only evidence; no public protocol changes or network speed claims.
+
+## Result
+All crafted bytes matched stock exactly and the CMake release wire size stayed 61,877 bytes. Its median encoding time was 62 µs versus stock 117/120 µs, with effectively equal allocation. At 32,768 disjoint rows, 3.07 MB output stayed exact, 1.79 vs 6.86/7.71 ms, and allocated bytes 3.19 vs 4.37/4.47 MB. At 131,072 repeated rows 12.22 MB output stayed exact, 8.69 versus 29.05/39.22 ms; the A/A allocation difference was large (23.13/39.50 MB), but both exceeded the candidate's 12.72 MB. Small requests took the stock path. This is serialization cost only; the actual signed commit path is MA2491.
