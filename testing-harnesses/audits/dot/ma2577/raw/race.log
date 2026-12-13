@@ -1,0 +1,16 @@
+=== RUN   TestDF88CloseAdmissionInProgress
+--- PASS: TestDF88CloseAdmissionInProgress (0.07s)
+=== RUN   TestDF88CloseBoundsFailedRemote
+=== RUN   TestDF88CloseBoundsFailedRemote/block
+=== RUN   TestDF88CloseBoundsFailedRemote/500
+--- PASS: TestDF88CloseBoundsFailedRemote (0.24s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/block (0.12s)
+    --- PASS: TestDF88CloseBoundsFailedRemote/500 (0.12s)
+=== RUN   TestDF88CloseAfterShortResponses
+--- PASS: TestDF88CloseAfterShortResponses (0.57s)
+=== RUN   TestDF88SettleAndCloseConcurrent
+--- PASS: TestDF88SettleAndCloseConcurrent (0.04s)
+=== RUN   TestDF88WarmRestartAfterReadahead
+--- PASS: TestDF88WarmRestartAfterReadahead (0.13s)
+PASS
+ok  	zeros3	2.093s

@@ -37,3 +37,8 @@ client across nonfinal handle close and leaves the final tracked
 drain in place. In the exact preview, the peer's cached signed read
 finished with the correct bytes in both focus rounds and under the
 race detector; disk restart and targeted fault checks passed.
+
+The [MA2577 follow-up](ma2577/README.md) ran the seven unchanged
+section-1 owner tests and five targeted races against the
+independent lifetime patch; all passed. It does not qualify the
+rest of DF88 or replace either mandatory release validation lane.
