@@ -73,7 +73,7 @@ allocated filesystem blocks or remote request latency.
 
 - [MA2729](ma2729/README.md): exact owner-base four-patch composite,
   15 focused checks, nine race checks and both Linux builds.
-  [MA2732](ma2732/README.md) verified 72 exact report/pack pairs,
+  [MA2732](ma2732/README.md) verified exact reports and packs across 72 runs,
   but serial raw pricing missed the performance gate (9.6% elapsed
   and 9.4% CPU slower in five of six pairs). Do not land the bundle
   as-is. Preserve and qualify its independent changes.

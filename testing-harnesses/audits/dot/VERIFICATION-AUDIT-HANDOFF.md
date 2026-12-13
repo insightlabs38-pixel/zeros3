@@ -106,3 +106,7 @@ a separate remote-tier holdout are not implied.
   though it bypasses the ring. Keep the candidate unselected and use
   identical-executable controls to distinguish timing noise or binary
   layout from a changed algorithm.
+  [MA2733](ma2733/README.md) completed the placebo/toggle check.
+  Neither libarchive lane executed the ring, and the one
+  eligible unique lane's timing changes were within placebo
+  variation. Leave the verifier unchanged.
