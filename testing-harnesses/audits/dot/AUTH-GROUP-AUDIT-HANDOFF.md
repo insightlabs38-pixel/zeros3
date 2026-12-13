@@ -90,3 +90,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2769](ma2769/README.md): 108 exact stock, combined and
   placebo replays confirmed a 21–28% grouped-reload allocation
   saving; larger controls improved beyond the placebo.
+- [MA2766](ma2766/README.md): scratch reuse saved 23–30% within
+  group verification, but at most 2.6% on the real whole-store
+  controls. Check whole verification at realistic group widths.
