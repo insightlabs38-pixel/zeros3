@@ -1,0 +1,3 @@
+# MA2497: does faster commit-row formatting transfer to signed replication?
+
+Use MA2473's descriptor plan and MA2491's exact formatter, comparing duplicate stock against the candidate in one native process. Prime only the payload chunk, then replicate to fresh keys, so each transaction really negotiates and commits metadata but reuses the same payload. 320 descriptors provide a fallback-path control; 8,192 short repeated descriptors deliberately stress metadata. Verify all final bodies and public stats, measure encoding separately from total signed loopback and keep allocation counts. Never claim ordinary transfer throughput from this fixture.
