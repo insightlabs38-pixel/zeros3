@@ -13,9 +13,9 @@ fi
 test "$(git hash-object "$base/zeros3.go")" = d42ae0ca56927c81a366ded9c79a9429061e8f04
 test "$(git hash-object "$base/zeros3_df87_test.go")" = 0fef08f529373fc581c89e74a506a94ccadacca6
 for f in "$base"/{go.mod,*_test.go}; do ln -sf "$f" ma2480/src/; done
-rm -f ma2480/src/zeros3.go
+rm -f ma2480/src/{zeros3,exact-preview}.go
 test "$(git hash-object ma2478/tmp/exact-preview.go)" = bd00a1b7e54c63f347d2d1427cdc979eb1b2876b
-cp ma2478/tmp/exact-preview.go ma2480/src/
+cp ma2478/tmp/exact-preview.go ma2480/src/zeros3.go
 cp ma2480/ma2480_test.go ma2480/src/
 python3 ma2467/generate.py ma2480/src/zeros3.go
 python3 ma2467/phases.py ma2480/src/zeros3.go

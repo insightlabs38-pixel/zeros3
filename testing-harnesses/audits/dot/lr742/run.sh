@@ -21,8 +21,7 @@ gofmt -w lr742/src/{zeros3,lr742_test}.go
 cd lr742/src
 export LR740_ROOT="$PWD/../../lr740/tmp"
 (cd ../..; sha256sum -c lr740/raw/inputs.sha256)
-AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum ../../lr740/raw/inputs.sha256)"
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go lr742_test.go "$LR631_CORPUS"/checks-2328.sha256);$GOMAXPROCS"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go lr742_test.go ../../lr740/raw/inputs.sha256);$GOMAXPROCS"
 run_phase full ../raw/native.log go test -short -v -run '^TestLR742JointProofBudget$' -count=1 -timeout=185s
 test "$(grep -c 'LR742 row' ../raw/native.log)" = 30
 grep -q '^--- PASS: TestLR742JointProofBudget' ../raw/native.log
