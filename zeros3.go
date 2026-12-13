@@ -126,27 +126,27 @@ import (
 //    56852    Delta sync client, credentials, and parallel transfer
 //    60136    Bulk logical-chunk transport (v2)
 //    61050    Recursive directory sync
-//    61355    Remote replication (`zeros3 replicate`)
-//    62466    Peer-assisted corruption repair (`zeros3 repair`)
-//    63168    Namespace (prefix/bucket) replication
-//    65207    Copy-on-write namespace fork (`zeros3 fork`)
-//    65415    Snapshots and restore
-//    66907    Structural diff and inspect (introspection)
-//    69527    Portable snapshot bundles (`zeros3 bundle`)
-//    70778    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    71650    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    90992    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   102537    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   109793    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   110879    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   112013    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   113193    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   114137    Verified decoded-window cache (B9)
-//   116423    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   117713    Windowed and estimated similarity deltas (extracted dcore)
-//   119894    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   128015    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   134287    CLI dispatch, HTTP server/startup, and main
+//    61774    Remote replication (`zeros3 replicate`)
+//    62885    Peer-assisted corruption repair (`zeros3 repair`)
+//    63587    Namespace (prefix/bucket) replication
+//    65724    Copy-on-write namespace fork (`zeros3 fork`)
+//    65932    Snapshots and restore
+//    67424    Structural diff and inspect (introspection)
+//    70044    Portable snapshot bundles (`zeros3 bundle`)
+//    71295    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    72167    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    91509    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   103054    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   110310    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   111396    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   112530    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   113710    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   114654    Verified decoded-window cache (B9)
+//   116940    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   118230    Windowed and estimated similarity deltas (extracted dcore)
+//   120411    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   128532    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   134804    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -61201,14 +61201,19 @@ func discoverSyncFiles(root string) (files []string, skips []dirSyncSkip, err er
 	return files, skips, err
 }
 
-// syncDirectory is M6C's entire new orchestration logic: walk once
-// (discoverSyncFiles), map each eligible file to a destination key
-// (joinSyncKey), and call the unmodified syncFile primitive for each one
-// in turn. Processing continues past an individual file's failure (C6):
-// a conflict, a vanished/mutated source, or a network error on one file
-// never stops, rolls back, or revisits any other file. baseCfg supplies
-// every field syncFile needs except LocalPath/Bucket/Key, which are set
-// per file below.
+// syncDirectory is M6C's orchestration: walk once (discoverSyncFiles), map
+// each eligible file to a destination key (joinSyncKey) and sync every file
+// with syncFile's per-file contract. Processing continues past an
+// individual file's failure (C6): a conflict, a vanished/mutated source, or
+// a network error on one file never stops, rolls back, or revisits any
+// other file. baseCfg supplies every field syncFile needs except
+// LocalPath/Bucket/Key, which are set per file below.
+//
+// DF86: against an endpoint that advertises native batches and bulk
+// transport, files move in bounded windows (syncDirectoryWindows) so a
+// window of up to a thousand files costs a handful of round trips instead
+// of four or five per file. Any other endpoint, and any window whose shared
+// requests fail, takes syncFile one file at a time, as before.
 func syncDirectory(root, bucket, prefix string, baseCfg syncClientConfig) (dirSyncResult, error) {
 	files, skips, werr := discoverSyncFiles(root)
 	if werr != nil {
@@ -61216,22 +61221,32 @@ func syncDirectory(root, bucket, prefix string, baseCfg syncClientConfig) (dirSy
 	}
 
 	result := dirSyncResult{Discovered: len(files) + len(skips), Skipped: len(skips), Skips: skips}
-	for _, rel := range files {
+	jobs := make([]dirSyncJob, len(files))
+	for i, rel := range files {
 		key := joinSyncKey(prefix, rel)
 		cfg := baseCfg
 		cfg.LocalPath = filepath.Join(root, filepath.FromSlash(rel))
 		cfg.Bucket = bucket
 		cfg.Key = key
 		cfg.Out = nil // per-file stats are never individually printed; see printDirSyncSummary
-
-		stats, err := syncFile(cfg)
-		if err != nil {
+		jobs[i].cfg = cfg
+	}
+	if disc, ok := dirSyncWindowCaps(baseCfg, len(jobs)); ok {
+		syncDirectoryWindows(jobs, disc)
+	} else {
+		for i := range jobs {
+			jobs[i].stats, jobs[i].err = syncFile(jobs[i].cfg)
+		}
+	}
+	for _, job := range jobs {
+		if job.err != nil {
 			result.Failed++
 			result.Failures = append(result.Failures, dirSyncFailure{
-				LocalPath: cfg.LocalPath, Dest: "s3://" + bucket + "/" + key, Err: err,
+				LocalPath: job.cfg.LocalPath, Dest: "s3://" + bucket + "/" + job.cfg.Key, Err: job.err,
 			})
 			continue
 		}
+		stats := job.stats
 		result.Synced++
 		result.Stats.LogicalBytes += stats.LogicalBytes
 		result.Stats.TotalChunks += stats.TotalChunks
@@ -61242,6 +61257,410 @@ func syncDirectory(root, bucket, prefix string, baseCfg syncClientConfig) (dirSy
 		result.Stats.BytesAvoided += stats.BytesAvoided
 	}
 	return result, nil
+}
+
+// dirSyncJob is one file of a directory sync: its config, the stat seen
+// before its scan (the mutation check's reference), its scanned plan, the
+// destination precondition, and its outcome.
+type dirSyncJob struct {
+	cfg    syncClientConfig
+	before os.FileInfo
+	plan   syncPlan
+	pre    syncPrecondition
+	solo   bool // synced alone through syncFile
+	stats  syncStats
+	err    error
+	done   bool
+}
+
+// Directory sync windows (DF86). A window closes at the server's batch
+// object limit or at dirSyncWindowBytes of scanned source; a file larger
+// than dirSyncSoloBytes is synced alone, so a window's commit envelope
+// stays far below maxNativeBatchBytes (at most ~64k descriptors).
+const dirSyncWindowBytes = 64 << 20
+
+var dirSyncSoloBytes int64 = 1 << 30 // a variable only so tests can reach the solo path
+
+// dirSyncWindowCaps reports whether the destination can take windows: a
+// valid worker count and an endpoint that advertises native batches and
+// bulk transport. One discovery serves the whole run.
+func dirSyncWindowCaps(cfg syncClientConfig, files int) (syncDiscoveryResponse, bool) {
+	if files == 0 {
+		return syncDiscoveryResponse{}, false
+	}
+	if _, err := resolveTransferWorkers(cfg.Workers); err != nil {
+		return syncDiscoveryResponse{}, false
+	}
+	disc, err := discoverZeroS3Sync(cfg)
+	if err != nil || disc.NativeBatchVersion != nativeBatchVersion || disc.MaxBatchObjects <= 0 {
+		return disc, false
+	}
+	_, bulk := bulkCapsOf(disc)
+	return disc, bulk
+}
+
+// dirSyncWindow is one bounded group of consecutive files.
+type dirSyncWindow struct {
+	jobs    []*dirSyncJob
+	missing map[string]bool
+	failed  error // a shared request failed: every remaining file takes syncFile
+}
+
+// syncDirectoryWindows runs three stages joined by unbuffered hand-offs
+// (SEDA-style bounded queues): scan the next window while the window
+// before it is described and negotiated, while the one before that
+// transfers, checks and commits. At most three windows of descriptors are
+// alive at once; file contents are read one chunk at a time, as in
+// syncFile. Every file keeps syncFile's checks: stat before its scan,
+// destination precondition, re-read and re-hash of every chunk it uploads,
+// the test hook and a fresh stat just before its commit, and its own
+// commit status.
+func syncDirectoryWindows(jobs []dirSyncJob, disc syncDiscoveryResponse) {
+	width := min(disc.MaxBatchObjects, maxNativeBatchObjects)
+	caps, _ := bulkCapsOf(disc)
+	scanned := make(chan *dirSyncWindow)
+	planned := make(chan *dirSyncWindow)
+	go func() {
+		defer close(scanned)
+		for start := 0; start < len(jobs); {
+			w := &dirSyncWindow{}
+			var bytes int64
+			for start < len(jobs) && len(w.jobs) < width && bytes < dirSyncWindowBytes {
+				job := &jobs[start]
+				start++
+				w.jobs = append(w.jobs, job)
+				before, err := os.Stat(job.cfg.LocalPath)
+				if err != nil {
+					job.err, job.done = fmt.Errorf("sync: %w", err), true
+					continue
+				}
+				job.before = before
+				job.solo = before.Size() > dirSyncSoloBytes
+				if !job.solo {
+					bytes += before.Size()
+				}
+			}
+			parallelFor(len(w.jobs), runtime.GOMAXPROCS(0), 1, func(i int) {
+				job := w.jobs[i]
+				if job.done || job.solo {
+					return
+				}
+				chunks, total, err := scanLocalFileForSync(job.cfg.LocalPath)
+				if err != nil {
+					job.err, job.done = fmt.Errorf("sync: scanning local file: %w", err), true
+					return
+				}
+				job.plan = buildSyncPlan(chunks, total)
+			})
+			scanned <- w
+		}
+	}()
+	go func() {
+		defer close(planned)
+		for w := range scanned {
+			w.failed = planDirSyncWindow(w, caps)
+			planned <- w
+		}
+	}()
+	var previous map[string]bool // chunks the previous window delivered after this one negotiated
+	for w := range planned {
+		previous = runDirSyncWindow(w, caps, previous)
+	}
+}
+
+// planDirSyncWindow captures each destination's precondition with one
+// batched describe (the same identity a HEAD gives: absent, or present
+// with its ETag) and negotiates the window's distinct chunks once.
+func planDirSyncWindow(w *dirSyncWindow, caps bulkCaps) error {
+	var live []*dirSyncJob
+	for _, job := range w.jobs {
+		if !job.done && !job.solo {
+			live = append(live, job)
+		}
+	}
+	if len(live) == 0 {
+		return nil
+	}
+	cfg := live[0].cfg
+	for start := 0; start < len(live); {
+		n := len(live) - start
+		var items []nativeBatchItem
+		for {
+			objects := make([]nativeBatchObject, n)
+			for i, job := range live[start : start+n] {
+				objects[i] = nativeBatchObject{Bucket: job.cfg.Bucket, Key: job.cfg.Key}
+			}
+			var err error
+			items, err = nativeBatchItems(cfg, nativeBatchDescribe, objects)
+			if errors.Is(err, errNativeBatchSize) && n > 1 {
+				n /= 2
+				continue
+			}
+			if err != nil {
+				return fmt.Errorf("describe destinations: %w", err)
+			}
+			for i, item := range items {
+				job := live[start+i]
+				switch item.Status {
+				case http.StatusOK:
+					desc, err := nativeObjectDescription(item, objects[i])
+					if err != nil {
+						job.err, job.done = fmt.Errorf("sync: describe destination failed: %w", err), true
+						continue
+					}
+					job.pre = syncPrecondition{expectedETag: desc.ETag}
+				case http.StatusNotFound:
+					job.pre = syncPrecondition{expectAbsent: true}
+				default:
+					job.err, job.done = fmt.Errorf("sync: describe destination failed: status %d: %s", item.Status, item.Body), true
+				}
+			}
+			break
+		}
+		start += n
+	}
+	var unique []syncChunkDescriptor
+	seen := make(map[string]bool)
+	for _, job := range live {
+		if job.done {
+			continue
+		}
+		for _, d := range job.plan.unique {
+			if !seen[d.SHA256] {
+				seen[d.SHA256] = true
+				unique = append(unique, d)
+			}
+		}
+	}
+	missing, err := negotiateBulkMissing(cfg, caps, unique)
+	if err != nil {
+		return err
+	}
+	w.missing = missing
+	return nil
+}
+
+// runDirSyncWindow transfers, checks and commits one planned window and
+// returns the chunks it delivered, which the next window (negotiated while
+// this one transferred) need not send again.
+func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool) map[string]bool {
+	for _, job := range w.jobs {
+		if !job.done && (job.solo || w.failed != nil) {
+			job.stats, job.err = syncFile(job.cfg)
+			job.done = true
+		}
+	}
+	var live []*dirSyncJob
+	for _, job := range w.jobs {
+		if !job.done {
+			live = append(live, job)
+		}
+	}
+	if len(live) == 0 {
+		return nil
+	}
+	cfg := live[0].cfg
+	workers, _ := resolveTransferWorkers(cfg.Workers)
+	var want []syncChunkDescriptor
+	queued := make(map[string]bool)
+	for _, job := range live {
+		for _, d := range job.plan.unique {
+			if w.missing[d.SHA256] && !previous[d.SHA256] && !queued[d.SHA256] {
+				queued[d.SHA256] = true
+				want = append(want, d)
+			}
+		}
+	}
+	// A chunk is read from the first live file holding it; a file whose
+	// bytes no longer match its scan fails alone, and the chunk is read
+	// from the next file holding it.
+	var mu sync.Mutex
+	dropped := make(map[string]bool)
+	fail := func(job *dirSyncJob, err error) {
+		mu.Lock()
+		if !job.done {
+			job.err, job.done = fmt.Errorf("sync: %w", err), true
+		}
+		mu.Unlock()
+	}
+	alive := func(job *dirSyncJob) bool {
+		mu.Lock()
+		defer mu.Unlock()
+		return !job.done
+	}
+	var items []transferWork
+	for _, batch := range planBulkBatches(want, bulkPolicyFor(caps)) {
+		items = append(items, transferWork{SHA256: batch[0].SHA256, Length: bulkDescriptorBytes(batch), Do: func(ctx context.Context) error {
+			size := bulkFrameSize(bulkKindData, batch)
+			release, err := bulkBudget.acquire(ctx, size)
+			if err != nil {
+				return err
+			}
+			defer release()
+			buf := getBulkFrame(size)
+			defer putBulkFrame(buf)
+			frame := appendBulkHeader(buf, bulkKindData, 0, 0)
+			var open *os.File
+			var openPath string
+			defer func() {
+				if open != nil {
+					open.Close()
+				}
+			}()
+			read := func(job *dirSyncJob, d syncChunkDescriptor, sum [32]byte, dst []byte) error {
+				if openPath != job.cfg.LocalPath {
+					if open != nil {
+						open.Close()
+						open = nil
+					}
+					f, err := os.Open(job.cfg.LocalPath)
+					if err != nil {
+						return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
+					}
+					open, openPath = f, job.cfg.LocalPath
+				}
+				offset := job.plan.offsetBySHA[d.SHA256]
+				if _, err := open.ReadAt(dst, offset); err != nil {
+					return fmt.Errorf("%w: re-reading chunk for upload: %v", errSyncLocalMutation, err)
+				}
+				if sha256.Sum256(dst) != sum {
+					return fmt.Errorf("%w: chunk at offset %d no longer matches its scanned digest", errSyncLocalMutation, offset)
+				}
+				return nil
+			}
+			var count int
+			var total int64
+			for _, d := range batch {
+				sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
+				if err != nil {
+					return err
+				}
+				at := len(frame)
+				frame = appendBulkDesc(frame, sum, int(d.Length))
+				frame = frame[:len(frame)+int(d.Length)]
+				placed := false
+				for _, job := range live {
+					if _, ok := job.plan.offsetBySHA[d.SHA256]; !ok || !alive(job) {
+						continue
+					}
+					if err := read(job, d, sum, frame[at+bulkDescLen:]); err != nil {
+						fail(job, err)
+						continue
+					}
+					placed = true
+					break
+				}
+				if !placed { // every file holding it failed: no commit needs it
+					frame = frame[:at]
+					mu.Lock()
+					dropped[d.SHA256] = true
+					mu.Unlock()
+					continue
+				}
+				count++
+				total += d.Length
+			}
+			if count == 0 {
+				return nil
+			}
+			binary.BigEndian.PutUint32(frame[8:], uint32(count))
+			binary.BigEndian.PutUint64(frame[12:], uint64(total))
+			return uploadBulkFrame(ctx, cfg, frame)
+		}})
+	}
+	if err := firstTransferError(runTransferWorkers(context.Background(), bulkWorkers(workers), items, true)); err != nil {
+		// A shared upload failed: retry every remaining file on its own.
+		for _, job := range live {
+			if !job.done {
+				job.stats, job.err = syncFile(job.cfg)
+				job.done = true
+			}
+		}
+		return nil
+	}
+	delivered := queued
+	for sum := range dropped {
+		delete(delivered, sum)
+	}
+	var commits []syncCommitRequest
+	var committing []*dirSyncJob
+	for _, job := range live {
+		if job.done {
+			continue
+		}
+		if syncTestHookBeforeMutationCheck != nil {
+			syncTestHookBeforeMutationCheck(job.cfg)
+		}
+		after, err := os.Stat(job.cfg.LocalPath)
+		if err != nil { // the errors syncFile reports
+			job.err, job.done = fmt.Errorf("%w: %v", errSyncLocalMutation, err), true
+			continue
+		}
+		if after.Size() != job.before.Size() || !after.ModTime().Equal(job.before.ModTime()) {
+			job.err, job.done = errSyncLocalMutation, true
+			continue
+		}
+		chunks := make([]syncChunkDescriptor, len(job.plan.ordered))
+		for i, c := range job.plan.ordered {
+			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+		}
+		commits = append(commits, syncCommitRequest{
+			Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+			Bucket: job.cfg.Bucket, Key: job.cfg.Key, ContentType: cmp.Or(job.cfg.ContentType, "application/octet-stream"),
+			Metadata: job.cfg.Metadata, Chunks: chunks, ExpectAbsent: job.pre.expectAbsent, ExpectedETag: job.pre.expectedETag,
+		})
+		committing = append(committing, job)
+	}
+	if len(commits) == 0 {
+		return delivered
+	}
+	replies, err := nativeBatchItems(cfg, nativeBatchCommit, commits)
+	if err != nil {
+		for _, job := range committing {
+			job.stats, job.err = syncFile(job.cfg)
+			job.done = true
+		}
+		return delivered
+	}
+	credited := make(map[string]*dirSyncJob)
+	for i, reply := range replies {
+		job := committing[i]
+		job.done = true
+		switch reply.Status {
+		case http.StatusOK:
+			var committed syncCommitResponse
+			if err := json.Unmarshal(reply.Body, &committed); err != nil || committed.Bucket != job.cfg.Bucket || committed.Key != job.cfg.Key {
+				job.err = errors.New("sync: commit acknowledged another object")
+				continue
+			}
+		case http.StatusPreconditionFailed:
+			job.err = fmt.Errorf("sync: %w", errSyncRemoteConflict)
+			continue
+		default:
+			job.err = fmt.Errorf("sync: commit failed: status %d: %s", reply.Status, reply.Body)
+			continue
+		}
+		// Accounting as sequential per-file syncs would report it: a chunk
+		// this window sent belongs to the first committed file holding it,
+		// and is reused by every later one.
+		stats := syncStats{LogicalBytes: job.plan.logicalBytes, TotalChunks: len(job.plan.ordered)}
+		for _, d := range job.plan.unique {
+			if delivered[d.SHA256] && credited[d.SHA256] == nil {
+				credited[d.SHA256] = job
+				stats.UniqueChunksUploaded++
+				stats.UploadedBytes += d.Length
+			}
+		}
+		for _, c := range job.plan.ordered {
+			if credited[c.SHA256] == job {
+				stats.MissingChunkOccur++
+			}
+		}
+		stats.ChunksReused = stats.TotalChunks - stats.MissingChunkOccur
+		stats.BytesAvoided = stats.LogicalBytes - stats.UploadedBytes
+		job.stats = stats
+	}
+	return delivered
 }
 
 // printDirSyncSummary is directory sync's judge-friendly report (see
@@ -64984,51 +65403,125 @@ func replicateNativeNamespace(cfg namespaceReplicateConfig, src, dst syncDiscove
 	if err != nil {
 		return err
 	}
+	// Window N+1 is described and negotiated while window N transfers and
+	// commits (DF86); commits stay in listing order. A namespace that may
+	// read its own destination keeps the strictly sequential order.
+	if cfg.Source.Endpoint == cfg.Dest.Endpoint && cfg.Source.Bucket == cfg.Dest.Bucket &&
+		forkNamespacesOverlap(cfg.SourcePrefix, cfg.DestPrefix) {
+		replicateNativeWindows(cfg, src, dst, workers, width, objects, result, session)
+		return nil
+	}
+	planned := make(chan *nativeReplWindow)
+	go func() {
+		defer close(planned)
+		for start := 0; start < len(objects); {
+			n := min(width, len(objects)-start)
+			w := &nativeReplWindow{objects: objects[start : start+n]}
+			w.err = planNativeReplWindow(cfg, w)
+			if errors.Is(w.err, errNativeBatchSize) && n > 1 {
+				width = n / 2
+				continue
+			}
+			planned <- w
+			start += n
+		}
+	}()
+	var previous map[string]bool // chunks the previous window delivered after this one negotiated
+	for w := range planned {
+		window := *result
+		var delivered map[string]bool
+		err := w.err
+		if err == nil {
+			delivered, err = runNativeReplWindow(cfg, src, dst, workers, w, previous, &window)
+		}
+		previous = delivered
+		switch {
+		case err == nil:
+			*result = window
+		case errors.Is(err, errNativeBatchSize) && len(w.objects) > 1:
+			replicateNativeWindows(cfg, src, dst, workers, len(w.objects)/2, w.objects, result, session)
+		default:
+			replicateNativeFallback(cfg, session, w.objects, result, err)
+		}
+	}
+	return nil
+}
+
+// replicateNativeWindows replicates objects one window after another,
+// halving the window when a peer rejects a batch's size.
+func replicateNativeWindows(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers, width int, objects []xmlContent, result *nsReplicateResult, session *syncSession) {
 	for start := 0; start < len(objects); {
 		n := min(width, len(objects)-start)
+		w := &nativeReplWindow{objects: objects[start : start+n]}
 		window := *result
-		err := replicateNativeWindow(cfg, src, dst, workers, objects[start:start+n], &window)
+		err := planNativeReplWindow(cfg, w)
+		if err == nil {
+			_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+		}
 		if errors.Is(err, errNativeBatchSize) && n > 1 {
 			width = n / 2
 			continue
 		}
 		if err != nil {
-			if cfg.Out != nil {
-				fmt.Fprintf(cfg.Out, "native batch of %d objects failed (%v); replicating them one at a time\n", n, err)
-			}
-			replicateEach(cfg, session, objects[start:start+n], result)
+			replicateNativeFallback(cfg, session, w.objects, result, err)
 		} else {
 			*result = window
 		}
 		start += n
 	}
-	return nil
 }
 
-func replicateNativeWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers int, objects []xmlContent, result *nsReplicateResult) error {
-	source, dest := make([]nativeBatchObject, len(objects)), make([]nativeBatchObject, len(objects))
-	for i, item := range objects {
+func replicateNativeFallback(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult, err error) {
+	if cfg.Out != nil {
+		fmt.Fprintf(cfg.Out, "native batch of %d objects failed (%v); replicating them one at a time\n", len(objects), err)
+	}
+	replicateEach(cfg, session, objects, result)
+}
+
+// nativeReplWindow is one window of namespace replication: what its
+// describes and negotiation decided, before any payload moves.
+type nativeReplWindow struct {
+	objects      []xmlContent
+	source, dest []nativeBatchObject
+	commits      []syncCommitRequest
+	commitIndex  []int
+	want         []syncChunkDescriptor
+	missing      map[string]bool
+	skipped      []syncObjectDescriptor
+	failures     []nsReplicateFailure
+	err          error
+}
+
+// planNativeReplWindow describes both sides of a window (concurrently),
+// decides each object's commit or skip, and negotiates the distinct chunks.
+func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) error {
+	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+	for i, item := range w.objects {
 		key, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, item.Key)
 		if err != nil {
 			return err
 		}
 		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key}
 	}
+	w.source, w.dest = source, dest
+	var to []nativeBatchItem
+	var toErr error
+	described := make(chan struct{})
+	go func() {
+		defer close(described)
+		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, dest)
+	}()
 	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
+	<-described
 	if err != nil {
 		return err
 	}
-	to, err := nativeBatchItems(cfg.Dest, nativeBatchDescribe, dest)
-	if err != nil {
-		return err
+	if toErr != nil {
+		return toErr
 	}
-	var failures []nsReplicateFailure
 	markFailure := func(i int, err error) {
-		failures = append(failures, nsReplicateFailure{Key: source[i].Key, Dest: dest[i].Key, Err: err})
+		w.failures = append(w.failures, nsReplicateFailure{Key: source[i].Key, Dest: dest[i].Key, Err: err})
 	}
-	skipped := make([]syncObjectDescriptor, 0)
-	var commits []syncCommitRequest
-	var commitIndex []int
 	var unique []syncChunkDescriptor
 	seen := map[string]int64{}
 	for i, item := range from {
@@ -65049,7 +65542,7 @@ func replicateNativeWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryR
 				continue
 			}
 			if same, _ := descriptorIdentity(desc).match(descriptorIdentity(previous)); cfg.IfUnchanged && same {
-				skipped = append(skipped, desc)
+				w.skipped = append(w.skipped, desc)
 				continue
 			}
 			commit.ExpectedETag = previous.ETag
@@ -65064,19 +65557,18 @@ func replicateNativeWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryR
 			seen[chunk.SHA256] = chunk.Length
 			unique = append(unique, chunk)
 		}
-		commits = append(commits, commit)
-		commitIndex = append(commitIndex, i)
+		w.commits = append(w.commits, commit)
+		w.commitIndex = append(w.commitIndex, i)
 	}
 	// Bound the commit envelope before transferring any payload for this window.
-	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: commits})
+	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
 	if err != nil {
 		return err
 	}
 	if len(control) > maxNativeBatchBytes {
 		return errNativeBatchSize
 	}
-	missing := make(map[string]bool)
-	var want []syncChunkDescriptor
+	w.missing = make(map[string]bool)
 	for len(unique) != 0 {
 		n := min(len(unique), maxSyncBatchDescriptors)
 		part := unique[:n]
@@ -65090,11 +65582,32 @@ func replicateNativeWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryR
 		}
 		for i, chunk := range part {
 			if reply.Bits[i/8]&(1<<uint(i%8)) != 0 {
+				w.want = append(w.want, chunk)
+				w.missing[chunk.SHA256] = true
+			}
+		}
+		unique = unique[n:]
+	}
+	return nil
+}
+
+// runNativeReplWindow relays a planned window's missing chunks, except
+// those the previous window delivered after this one negotiated, commits
+// it and returns the chunks it delivered.
+func runNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers int, w *nativeReplWindow, previous map[string]bool, result *nsReplicateResult) (map[string]bool, error) {
+	want, missing := w.want, w.missing
+	if len(previous) != 0 { // what a sequential negotiation would have found present
+		want, missing = make([]syncChunkDescriptor, 0, len(w.want)), make(map[string]bool, len(w.missing))
+		for _, chunk := range w.want {
+			if !previous[chunk.SHA256] {
 				want = append(want, chunk)
 				missing[chunk.SHA256] = true
 			}
 		}
-		unique = unique[n:]
+	}
+	failures := w.failures
+	markFailure := func(i int, err error) {
+		failures = append(failures, nsReplicateFailure{Key: w.source[i].Key, Dest: w.dest[i].Key, Err: err})
 	}
 	var transferErr error
 	if dst.NativeStream {
@@ -65105,26 +65618,30 @@ func replicateNativeWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryR
 		transferErr = relayMissingChunks(workers, cfg.Source, cfg.Dest, src, dst, want, "native replication")
 	}
 	if transferErr != nil {
-		return transferErr
+		return nil, transferErr
 	}
-	if len(commits) != 0 {
-		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, commits)
+	delivered := make(map[string]bool, len(want))
+	for _, chunk := range want {
+		delivered[chunk.SHA256] = true
+	}
+	if len(w.commits) != 0 {
+		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
 		if err != nil {
-			return err
+			return delivered, err
 		}
 		credited := make(map[string]bool)
 		for i, reply := range replies {
 			if reply.Status != http.StatusOK {
-				markFailure(commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
+				markFailure(w.commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
 				continue
 			}
 			var committed syncCommitResponse
 			if err := json.Unmarshal(reply.Body, &committed); err != nil {
-				return err
+				return delivered, err
 			}
-			request := commits[i]
+			request := w.commits[i]
 			if committed.Bucket != request.Bucket || committed.Key != request.Key {
-				return errors.New("native commit acknowledged another object")
+				return delivered, errors.New("native commit acknowledged another object")
 			}
 			result.Replicated++
 			result.Stats.LogicalBytes += committed.Size
@@ -65144,7 +65661,7 @@ func replicateNativeWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryR
 			}
 		}
 	}
-	for _, desc := range skipped {
+	for _, desc := range w.skipped {
 		result.Replicated++
 		result.Stats.LogicalBytes += desc.Size
 		result.Stats.TotalChunks += len(desc.Chunks)
@@ -65154,7 +65671,7 @@ func replicateNativeWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryR
 	result.Failed += len(failures)
 	result.Failures = append(result.Failures, failures...)
 	result.Stats.BytesAvoided = result.Stats.LogicalBytes - result.Stats.UploadedBytes
-	return nil
+	return delivered, nil
 }
 
 // printNsReplicateSummary is namespace replication's judge-friendly
@@ -108120,7 +108637,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
+const rgProducerSource = "937c8068e7b7f6f57696fccf3a38f13944f6e6bf6a3a49ee2b2d80f7cb8f5016"
 
 // END rgProducerSource
 
