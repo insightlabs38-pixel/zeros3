@@ -1,0 +1,52 @@
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/clean
+    ma2594_test.go:57: MA2594 mode=clean key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=clean key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop
+    ma2594_test.go:57: MA2594 mode=forward-drop key=a-first versions=3 same_etag=true exact=true
+    ma2594_test.go:62: a-first: one original plus one new version wanted, got 3
+    ma2594_test.go:57: MA2594 mode=forward-drop key=z-last versions=3 same_etag=true exact=true
+    ma2594_test.go:62: z-last: one original plus one new version wanted, got 3
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/drop-before
+    ma2594_test.go:57: MA2594 mode=drop-before key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=drop-before key=z-last versions=2 same_etag=true exact=true
+--- FAIL: TestMA2594SameETagAmbiguousDirectoryCommit (0.03s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/clean (0.01s)
+    --- FAIL: TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop (0.01s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/drop-before (0.01s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.09s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.03s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.03s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/clean
+    ma2594_test.go:57: MA2594 mode=clean key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=clean key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop
+    ma2594_test.go:57: MA2594 mode=forward-drop key=a-first versions=3 same_etag=true exact=true
+    ma2594_test.go:62: a-first: one original plus one new version wanted, got 3
+    ma2594_test.go:57: MA2594 mode=forward-drop key=z-last versions=3 same_etag=true exact=true
+    ma2594_test.go:62: z-last: one original plus one new version wanted, got 3
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/drop-before
+    ma2594_test.go:57: MA2594 mode=drop-before key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=drop-before key=z-last versions=2 same_etag=true exact=true
+--- FAIL: TestMA2594SameETagAmbiguousDirectoryCommit (0.03s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/clean (0.01s)
+    --- FAIL: TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop (0.01s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/drop-before (0.01s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.09s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.03s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.03s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+FAIL
+exit status 1
+FAIL	zeros3	0.256s
+MA2594 test_exit=1
