@@ -28,10 +28,15 @@ cd /new/parent/run
 bash ma2820/run.sh
 ```
 
-Preparation checks the queue's 37 blob inputs, the archived fixture digests
+Preparation checks the queue's 38 blob inputs, the archived fixture digests
 and the pinned Go source tree; it neither runs tests nor restores old
 passing markers into the new workspace. Reuse a surviving native phase's
 marker only with the input key and final log intact. When only published
 receipts remain, read them instead of rerunning those phases. The smoke
 receipt covers preparation, idempotence and divergent input refusal,
 not a fresh engine validation.
+
+When disk space gets tight, the guarded helper only ages out files matching
+Go's compiler-cache layout in this audit's dedicated cache. It never
+touches source, fixtures, stored native receipts or Git. Use it at a
+serialized boundary; `--dry-run` reports what it would reclaim.
