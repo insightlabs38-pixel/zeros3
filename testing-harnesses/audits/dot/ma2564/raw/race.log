@@ -1,0 +1,119 @@
+=== RUN   TestMA2564ReadPlacement
+=== RUN   TestMA2564ReadPlacement/loose
+2026/12/12 21:19:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=0 arm=0 ns=659160 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=0 arm=1 ns=427922 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=0 arm=2 ns=215915 bytes=25696 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=1 arm=1 ns=336205 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=1 arm=2 ns=333080 bytes=25696 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=1 arm=0 ns=238538 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=2 arm=2 ns=220461 bytes=25696 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=2 arm=0 ns=250466 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=2 arm=1 ns=239029 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=0 arm=0 ns=313430 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=0 arm=1 ns=304648 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=0 arm=2 ns=310125 bytes=20832 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=1 arm=1 ns=292440 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=1 arm=2 ns=302274 bytes=20832 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=1 arm=0 ns=314552 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=2 arm=2 ns=439079 bytes=20832 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=2 arm=0 ns=464398 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=2 arm=1 ns=310125 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=0 arm=0 ns=311508 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=0 arm=1 ns=277727 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=0 arm=2 ns=270977 bytes=20832 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=1 arm=1 ns=295053 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=1 arm=2 ns=303035 bytes=20832 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=1 arm=0 ns=270436 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=2 arm=2 ns=286089 bytes=20832 locs=11 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=2 arm=0 ns=268753 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=2 arm=1 ns=264657 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=0 arm=0 ns=88448720 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=0 arm=1 ns=93169308 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=0 arm=2 ns=129210194 bytes=5687056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=1 arm=1 ns=91832975 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=1 arm=2 ns=87635837 bytes=5687056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=1 arm=0 ns=86362680 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=2 arm=2 ns=95410532 bytes=5687056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=2 arm=0 ns=85444640 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=2 arm=1 ns=88843771 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=0 arm=0 ns=96115192 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=0 arm=1 ns=101549198 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=0 arm=2 ns=259918102 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=1 arm=1 ns=117693231 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=1 arm=2 ns=114732718 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=1 arm=0 ns=94982647 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=2 arm=2 ns=108296896 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=2 arm=0 ns=96242403 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=2 arm=1 ns=99426781 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=0 arm=0 ns=96430653 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=0 arm=1 ns=118006525 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=0 arm=2 ns=101731754 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=1 arm=1 ns=96626297 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=1 arm=2 ns=97453723 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=1 arm=0 ns=235352899 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=2 arm=2 ns=126388465 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=2 arm=0 ns=108975675 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=2 arm=1 ns=99852489 bytes=1816208 locs=0 packed=0
+=== RUN   TestMA2564ReadPlacement/production
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=0 arm=0 ns=211167 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=0 arm=1 ns=744598 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=0 arm=2 ns=230456 bytes=25696 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=1 arm=1 ns=275143 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=1 arm=2 ns=232950 bytes=25696 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=1 arm=0 ns=220872 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=2 arm=2 ns=331788 bytes=25696 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=2 arm=0 ns=214221 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=0 roots=11 rep=2 arm=1 ns=211908 bytes=25984 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=0 arm=0 ns=318418 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=0 arm=1 ns=378578 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=0 arm=2 ns=288213 bytes=20832 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=1 arm=1 ns=290546 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=1 arm=2 ns=296034 bytes=20832 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=1 arm=0 ns=852239 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=2 arm=2 ns=299409 bytes=20832 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=2 arm=0 ns=290977 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=307200 roots=11 rep=2 arm=1 ns=301242 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=0 arm=0 ns=305108 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=0 arm=1 ns=349735 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=0 arm=2 ns=279980 bytes=20832 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=1 arm=1 ns=421172 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=1 arm=2 ns=297938 bytes=20832 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=1 arm=0 ns=288012 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=2 arm=2 ns=308383 bytes=20832 locs=11 packed=11
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=2 arm=0 ns=323306 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=native budget=67108864 roots=11 rep=2 arm=1 ns=282744 bytes=21120 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=0 arm=0 ns=93502700 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=0 arm=1 ns=87111547 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=0 arm=2 ns=91242928 bytes=5687056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=1 arm=1 ns=137269860 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=1 arm=2 ns=94446977 bytes=5687056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=1 arm=0 ns=93577042 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=2 arm=2 ns=87253050 bytes=5687056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=2 arm=0 ns=93790248 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=0 roots=2048 rep=2 arm=1 ns=93072513 bytes=5736208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=0 arm=0 ns=95468645 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=0 arm=1 ns=99966225 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=0 arm=2 ns=97391621 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=1 arm=1 ns=101423588 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=1 arm=2 ns=233273600 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=1 arm=0 ns=103163853 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=2 arm=2 ns=98602563 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=2 arm=0 ns=109689874 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=307200 roots=2048 rep=2 arm=1 ns=94461744 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=0 arm=0 ns=99866957 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=0 arm=1 ns=95129664 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=0 arm=2 ns=93491661 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=1 arm=1 ns=97365159 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=1 arm=2 ns=97501894 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=1 arm=0 ns=93325978 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=2 arm=2 ns=95261392 bytes=1767056 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=2 arm=0 ns=340155532 bytes=1816208 locs=0 packed=0
+    ma2564_test.go:70: MA2564 lane=same-group budget=67108864 roots=2048 rep=2 arm=1 ns=109058384 bytes=1816208 locs=0 packed=0
+--- PASS: TestMA2564ReadPlacement (13.13s)
+    --- PASS: TestMA2564ReadPlacement/loose (6.60s)
+    --- PASS: TestMA2564ReadPlacement/production (6.53s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (1.24s)
+PASS
+ok  	zeros3	15.402s
