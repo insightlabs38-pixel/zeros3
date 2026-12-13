@@ -1,0 +1,3 @@
+# LR742: test for a real decoded-cache tradeoff under a fixed allowance
+
+LR741 doubled down on actual storage traffic, but all its chosen splits decoded the same number of chunks. Apply the identical 16 MiB configured budget experiment and signed-loopback machinery over the previously pinned LR740 shifted nginx histories. One control has different leading segments, the other edits causally split its offsets across the object. Both are constructed, not natural workloads; their realistic bytes came from the public source archive. Require exact reports with every split and record fresh-read counts and physical returned bytes separately. No recommendation unless a useful effect survives real workloads.

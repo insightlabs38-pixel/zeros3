@@ -1,0 +1,3 @@
+# MA2482: use observed unique keys, not a sample, to grow sync rosters
+
+MA2477 rejected generic capped and sampled initial sizes because of all-unique/slanted controls. Add an early progressive variant: begin with at most 4,096 entries; after processing the first sixteenth, switch to a full hint if at least three-quarters of those actual keys are unique. Copy only known membership, never alter descriptor order or first-use semantics. Compare duplicate stock and the prior controls, including an intentionally unrepresentative sample and delayed-distinct data. Preserve raw method outcomes even if the full reserve remains the best general default.
