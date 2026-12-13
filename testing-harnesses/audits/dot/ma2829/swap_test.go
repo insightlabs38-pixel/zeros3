@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -54,7 +55,7 @@ func TestMA2829NoPhysicalRetirement(t *testing.T) {
 					t.Fatalf("no-op lost clean locator fast path: %v", err)
 				}
 			} else {
-				if before == after || after.gone == nil || after.isGone(0) || err == nil {
+				if before == after || after.gone == nil || after.isGone(0) || err == nil || !strings.Contains(err.Error(), "requires a clean, fully indexed sealed inventory") {
 					t.Fatalf("owner did not reproduce an all-zero retirement map: %v", err)
 				}
 			}

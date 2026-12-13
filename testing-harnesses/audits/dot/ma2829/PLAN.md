@@ -12,3 +12,8 @@ Reproduce both cases with a native clean packed store, verify exact
 signed ranges and deep content, and test real retirement/old-reader
 behavior normally and under race. The empty/cancel setup controls
 reachability of the swap state; it is not a frequency estimate.
+
+The older `retireSet.hide` path already returns its original snapshot
+when it has no ordinal to mark. The online swap should keep the same
+canonical clean-locator invariant without changing the retire set's
+own `swapped` bookkeeping or the later unlink/old-reader gates.
