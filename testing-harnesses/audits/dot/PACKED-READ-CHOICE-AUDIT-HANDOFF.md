@@ -30,3 +30,9 @@ Audit artifacts only on `audit/dot`; no format or checksum change.
 - [MA2786](ma2786/README.md): independent opt-in window selector
   patch sealed, with 4,608 exact native signed comparisons, tier
   controls, race detector, and both Linux builds. No default change.
+- [MA2789](ma2789/README.md) seals an independent generic lazy-read
+  patch while leaving the eager collector intact. Exact cold/large
+  payloads, fallback/tier controls, races and two Linux builds passed.
+- [MA2788](ma2788/README.md) ruled out the broader pointer-return
+  shortcut on tested wide reads. [LR818](lr818/README.md) separates
+  real locator geometry from modeled read-window sizing.
