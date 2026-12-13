@@ -11,7 +11,7 @@ Audit artifacts only on `audit/dot`; no format or checksum change.
 - Existing windowed serving reads only use the first hot
   location. Test direct primary selection independently,
   with signed exact reads plus live and retired tier controls.
-- Production selection remains pending exact-owner qualification.
+- No default or format change has been selected.
 - [MA2784](ma2784/README.md) matched 6,144 signed native whole
   and range responses. Default lazy reduced locator visits
   27,145→13,911 and opt-in direct primary 27,145→665; payload
@@ -27,3 +27,6 @@ Audit artifacts only on `audit/dot`; no format or checksum change.
 - LR817 and MA2787: the existing default body cache removed 85% of
   native routing visits across 576 signed requests after a cold start;
   96% by phase six. No separate location cache selected for this lane.
+- [MA2786](ma2786/README.md): independent opt-in window selector
+  patch sealed, with 4,608 exact native signed comparisons, tier
+  controls, race detector, and both Linux builds. No default change.
