@@ -44,5 +44,12 @@
   only six decisions out of 411 in these priced traces. Keep current
   defaults rather than generalizing from small copy-budget gains.
 
+- [LR804](lr804/README.md) checks final layouts as real ext4 pack
+  files. Two archive inputs saved 9.3% and 3.3% allocated pack
+  blocks, while the libarchive member tree used 4.5% more, touched
+  three more packs, and still reconstructed all 4,803 files.
+  Earlier rewrite costs are still modeled. Do not assume pinning
+  alone selects a favorable policy.
+
 Neither modeled pack length nor record footprint is a claim about
 allocated filesystem blocks or remote request latency.

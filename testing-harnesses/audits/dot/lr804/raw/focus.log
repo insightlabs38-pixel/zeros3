@@ -1,0 +1,30 @@
+=== RUN   TestLR804DeadExtentCeiling
+--- PASS: TestLR804DeadExtentCeiling (0.00s)
+=== RUN   TestLR804ActualFinalPackLayouts
+=== RUN   TestLR804ActualFinalPackLayouts/curl-true
+=== RUN   TestLR804ActualFinalPackLayouts/curl-true/fifo
+    actual_layout_test.go:274: LR804 curl/true fifo file_bytes=15500365 alloc_bytes=15511552 packs=4 root_touches=10 exact_objects=3 modeled_rewrites=434618 block_bytes=4096 dead_body_bytes=1452659 fully_dead_blocks_bytes=1441792
+=== RUN   TestLR804ActualFinalPackLayouts/curl-true/fixed
+    actual_layout_test.go:274: LR804 curl/true fixed file_bytes=14044566 alloc_bytes=14065664 packs=7 root_touches=10 exact_objects=3 modeled_rewrites=126511 block_bytes=4096 dead_body_bytes=0 fully_dead_blocks_bytes=0
+=== RUN   TestLR804ActualFinalPackLayouts/libarchive-false
+=== RUN   TestLR804ActualFinalPackLayouts/libarchive-false/fifo
+    actual_layout_test.go:274: LR804 libarchive/false fifo file_bytes=27640652 alloc_bytes=27660288 packs=7 root_touches=9 exact_objects=3 modeled_rewrites=240902 block_bytes=4096 dead_body_bytes=918800 fully_dead_blocks_bytes=913408
+=== RUN   TestLR804ActualFinalPackLayouts/libarchive-false/fixed
+    actual_layout_test.go:274: LR804 libarchive/false fixed file_bytes=26721336 alloc_bytes=26734592 packs=9 root_touches=9 exact_objects=3 modeled_rewrites=0 block_bytes=4096 dead_body_bytes=0 fully_dead_blocks_bytes=0
+=== RUN   TestLR804ActualFinalPackLayouts/libarchive-tree
+=== RUN   TestLR804ActualFinalPackLayouts/libarchive-tree/fifo
+    actual_layout_test.go:274: LR804 libarchive/tree fifo file_bytes=16088008 alloc_bytes=16097280 packs=4 root_touches=11 exact_objects=4803 modeled_rewrites=2812692 block_bytes=4096 dead_body_bytes=40009 fully_dead_blocks_bytes=24576
+=== RUN   TestLR804ActualFinalPackLayouts/libarchive-tree/fixed
+    actual_layout_test.go:274: LR804 libarchive/tree fixed file_bytes=16806321 alloc_bytes=16818176 packs=6 root_touches=14 exact_objects=4803 modeled_rewrites=884866 block_bytes=4096 dead_body_bytes=754782 fully_dead_blocks_bytes=749568
+--- PASS: TestLR804ActualFinalPackLayouts (7.09s)
+    --- PASS: TestLR804ActualFinalPackLayouts/curl-true (3.66s)
+        --- PASS: TestLR804ActualFinalPackLayouts/curl-true/fifo (0.97s)
+        --- PASS: TestLR804ActualFinalPackLayouts/curl-true/fixed (1.21s)
+    --- PASS: TestLR804ActualFinalPackLayouts/libarchive-false (0.35s)
+        --- PASS: TestLR804ActualFinalPackLayouts/libarchive-false/fifo (0.09s)
+        --- PASS: TestLR804ActualFinalPackLayouts/libarchive-false/fixed (0.08s)
+    --- PASS: TestLR804ActualFinalPackLayouts/libarchive-tree (3.08s)
+        --- PASS: TestLR804ActualFinalPackLayouts/libarchive-tree/fifo (0.73s)
+        --- PASS: TestLR804ActualFinalPackLayouts/libarchive-tree/fixed (0.76s)
+PASS
+ok  	zeros3	7.111s
