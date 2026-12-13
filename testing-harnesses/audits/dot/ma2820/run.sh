@@ -29,4 +29,12 @@ for kind in archive replicated-widths spare-cap;do
   done
  done
 done'
+run_phase applied ma2820/raw/applied.log bash -c '
+set -euo pipefail
+for i in {0..5};do
+ if ((i%2));then arms=(views stock);else arms=(stock views);fi
+ for a in "${arms[@]}";do
+  env MA2820_APPLY=1 MA2820_PAIR="$i" MA2820_MODE="$a" ma2820/tmp/runner -test.v -test.run "^TestMA2820Applied$" -test.timeout=100s
+ done
+done'
 printf '0\n' >ma2820/run.exit
