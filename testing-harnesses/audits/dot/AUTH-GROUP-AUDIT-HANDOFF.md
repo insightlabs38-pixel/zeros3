@@ -106,3 +106,9 @@ These are independent patches and studies, not a merged AG bundle.
   independent; together they cut historical whole-verify
   allocation 26–31%. Smaller real whole-verify gains remain
   about 1%; decoder-only is not recommended.
+- [MA2775](ma2775/README.md) seals bounded whole-verify extent
+  reuse independently. Exact default-width historical report,
+  signed reader, race and both Linux builds passed.
+- [LR816](lr816/README.md): a CRC residue shortcut saves only
+  about 0.53 ms off the history's checksum-only budget. Keep both
+  production checks rather than adding another verifier path.

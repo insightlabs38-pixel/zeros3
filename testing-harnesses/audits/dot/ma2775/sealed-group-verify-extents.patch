@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   116298    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117242    Verified decoded-window cache (B9)
++//   119528    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120818    Windowed and estimated similarity deltas (extracted dcore)
++//   122999    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137392    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111207,7 +111207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "66e4deb92a184a13505647840b8fe1a98debbf6363e2cb4686e19d8a40db50e6"
+ 
+ // END rgProducerSource
+ 
+@@ -116245,12 +116245,30 @@
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
+ 	defer x.mu.RUnlock()
++	var scratch []byte
+ 	for _, q := range slices.Sorted(maps.Keys(x.groups)) {
+ 		g := x.groups[q]
+ 		for _, d := range g.damaged {
+ 			res.addIssue("corrupt", "authority groups", d)
+ 		}
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		var b []byte
++		var err error
++		if g.end > 0 && g.end <= 2<<20 {
++			size := int(g.end)
++			if cap(scratch) < size {
++				scratch = make([]byte, size)
++			}
++			var n int
++			n, err = g.f.ReadAt(scratch[:size], 0)
++			b = scratch[:n]
++			// Like the old io.ReadAll, let the existing frame and seal
++			// checks see a shortened read when the backing file hits EOF.
++			if err == io.EOF {
++				err = nil
++			}
++		} else {
++			b, err = io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		}
+ 		if err != nil {
+ 			res.addIssue("corrupt", fmt.Sprintf("authority group %016x", q), err.Error())
+ 			continue
