@@ -29,6 +29,9 @@ def summarize(d):
     out['fds_max'] = max(x.get('fds', 0) for x in W); out['threads_max'] = max(x['threads'] for x in W)
     out['io_r_mb'] = (b['io_r'] - a['io_r']) >> 20; out['io_w_mb'] = (b['io_w'] - a['io_w']) >> 20
     out['majflt'] = b['majflt'] - a['majflt']
+    if 'fsync_n' in b:  # sync study (zeros3lab.sync): every engine fsync counted and timed; dirSync coalescing
+        out['fsync_n'] = b['fsync_n'] - a['fsync_n']; out['fsync_s'] = round((b['fsync_ns'] - a['fsync_ns']) / 1e9, 2)
+        out['dsync_req'] = b['dsync_req'] - a['dsync_req']; out['dsync_exec'] = b['dsync_exec'] - a['dsync_exec']
     out['store_gb_start'] = round(a['store_bytes'] / 2**30, 3); out['store_gb_load_end'] = round(b['store_bytes'] / 2**30, 3)
     bt = sum((W[i]['t'] - W[i - 1]['t']) * W[i]['store_bytes'] for i in range(1, len(W)))
     out['byte_time_gbs'] = round(bt / 2**30, 1)

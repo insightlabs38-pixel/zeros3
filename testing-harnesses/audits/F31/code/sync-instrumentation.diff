@@ -1,0 +1,396 @@
+--- ../eng/zeros3.go	2026-12-13 08:50:25.021036803 +0000
++++ zeros3.go	2026-12-13 11:55:40.445697537 +0000
+@@ -411,7 +411,7 @@
+ 		return err
+ 	}
+ 	defer d.Close()
+-	return d.Sync()
++	return f31Sync(d)
+ }
+ 
+ // writeFileDurable writes data to a new immutable file at finalPath by
+@@ -431,7 +431,7 @@
+ 		os.Remove(tmpName)
+ 		return err
+ 	}
+-	if err := tmp.Sync(); err != nil {
++	if err := f31Sync(tmp); err != nil {
+ 		tmp.Close()
+ 		os.Remove(tmpName)
+ 		return err
+@@ -972,7 +972,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		f.Close()
+ 		return err
+ 	}
+@@ -3846,7 +3846,7 @@
+ 	if _, err := io.CopyN(staged, io.NewSectionReader(src, end, info.size-end), info.size-end); err != nil {
+ 		return 0, 0, err
+ 	}
+-	if err := staged.Sync(); err != nil {
++	if err := f31Sync(staged); err != nil {
+ 		return 0, 0, err
+ 	}
+ 	if err := staged.Close(); err != nil {
+@@ -4444,7 +4444,7 @@
+ 	defer os.Remove(tmp.Name())
+ 	report, err := produce(tmp)
+ 	if err == nil {
+-		err = tmp.Sync()
++		err = f31Sync(tmp)
+ 	}
+ 	if err := errors.Join(err, tmp.Close()); err != nil {
+ 		return report, err
+@@ -6196,7 +6196,7 @@
+ 	if _, err := w.f.WriteAt(hdr[:], 0); err != nil {
+ 		return nil, err
+ 	}
+-	if err := w.f.Sync(); err != nil {
++	if err := f31Sync(w.f); err != nil {
+ 		return nil, err
+ 	}
+ 	size, err := w.f.Seek(0, io.SeekEnd)
+@@ -6814,7 +6814,7 @@
+ 		f.Close()
+ 		return err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		f.Close()
+ 		return err
+ 	}
+@@ -7872,7 +7872,7 @@
+ 		_, _, err := verifyPackFile(file.path)
+ 		return 0, err
+ 	}
+-	if err := stage.Sync(); err != nil {
++	if err := f31Sync(stage); err != nil {
+ 		return 0, err
+ 	}
+ 	if err := stage.Close(); err != nil {
+@@ -8348,7 +8348,7 @@
+ 	if err := w.Flush(); err != nil {
+ 		return err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return err
+ 	}
+ 	if err := f.Close(); err != nil {
+@@ -8998,7 +8998,7 @@
+ 			return 0, err
+ 		}
+ 	}
+-	if err := errors.Join(w.Flush(), f.Sync(), f.Close()); err != nil {
++	if err := errors.Join(w.Flush(), f31Sync(f), f.Close()); err != nil {
+ 		return 0, err
+ 	}
+ 	updated, err := listPackInventory(root, format.StoreFormatVersion)
+@@ -14768,7 +14768,7 @@
+ 
+ 	// Test seams for deterministic fault injection of the two data barriers.
+ 	segWriteAt = func(f *os.File, b []byte, off int64) (int, error) { return f.WriteAt(b, off) }
+-	segSync    = func(f *os.File) error { return f.Sync() }
++	segSync    = func(f *os.File) error { return f31Sync(f) }
+ )
+ 
+ func init() {
+@@ -16122,7 +16122,7 @@
+ 				f.Close()
+ 				return err
+ 			}
+-			if err := f.Sync(); err != nil {
++			if err := f31Sync(f); err != nil {
+ 				f.Close()
+ 				return err
+ 			}
+@@ -16841,7 +16841,7 @@
+ 	if err := f.Truncate(u.off + int64(len(chain))); err != nil {
+ 		return 0, err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return 0, err
+ 	}
+ 	fireTestHook(hookTxnRedone)
+@@ -19937,7 +19937,7 @@
+ 	} else if j.recovered == nil {
+ 		// A complete group visible after a process exit may have missed its
+ 		// sync. Persist what this owner is about to expose on reopen.
+-		if err := f.Sync(); err != nil {
++		if err := f31Sync(f); err != nil {
+ 			return fail(err)
+ 		}
+ 	}
+@@ -20188,7 +20188,7 @@
+ 	if err := injectJournalFault(faultJournalSync); err != nil {
+ 		return err
+ 	}
+-	return j.f.Sync()
++	return f31Sync(j.f)
+ }
+ 
+ // rollback cuts whatever a failed append left past writeOffset, so the journal
+@@ -20203,7 +20203,7 @@
+ 		err = j.f.Truncate(j.writeOffset)
+ 	}
+ 	if err == nil {
+-		err = j.f.Sync()
++		err = f31Sync(j.f)
+ 	}
+ 	if err != nil {
+ 		return fmt.Errorf("%w; rolling back up to %d bytes written past offset %d also failed, so they may remain on disk: %w", cause, written, j.writeOffset, err), false
+@@ -20424,7 +20424,7 @@
+ 		}
+ 		ww := &watermarkWriter{f: f, path: path, sync: syncEach, last: *prev}
+ 		ww.last.PID = base.PID // the next slot records this process
+-		if err := f.Sync(); err != nil {
++		if err := f31Sync(f); err != nil {
+ 			f.Close()
+ 			return nil, err
+ 		}
+@@ -20475,7 +20475,7 @@
+ 		return err
+ 	}
+ 	if durable || ww.sync {
+-		if err := ww.f.Sync(); err != nil {
++		if err := f31Sync(ww.f); err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -20648,7 +20648,7 @@
+ 		return nil, err
+ 	}
+ 	if _, err := out.Write(tail); err == nil {
+-		err = out.Sync()
++		err = f31Sync(out)
+ 	}
+ 	if cerr := out.Close(); err == nil {
+ 		err = cerr
+@@ -20674,7 +20674,7 @@
+ 	if err := f.Truncate(d.Offset); err != nil {
+ 		return nil, err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return nil, err
+ 	}
+ 	return rec, nil
+@@ -21385,7 +21385,7 @@
+ 	}
+ 	// The first slot of this open covers only durable bytes, so sync what an
+ 	// earlier process in this boot may have left in the page cache.
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return fail(fmt.Errorf("journal: sync failed: %w", err))
+ 	}
+ 	frameOff := sc.LastStart
+@@ -23871,7 +23871,7 @@
+ 	if _, err := f.Write(key[:]); err != nil {
+ 		return key, err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return key, err
+ 	}
+ 	if err := f.Close(); err != nil {
+@@ -23946,7 +23946,7 @@
+ 	if err := w.Flush(); err != nil {
+ 		return err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return err
+ 	}
+ 	if err := f.Close(); err != nil {
+@@ -24317,7 +24317,7 @@
+ 	if err := out.bw.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return fail(err)
+ 	}
+ 	g := &nsGen{f: f, id: nsGenIDs.Add(1), cache: s.ns.cache, strs: dict.strs, meta: meta, private: !snap.publish}
+@@ -26067,7 +26067,7 @@
+ 	if _, err := tmp.Write(h.Sum(nil)); err != nil {
+ 		return m, err
+ 	}
+-	if err := tmp.Sync(); err != nil {
++	if err := f31Sync(tmp); err != nil {
+ 		return m, err
+ 	}
+ 	m.Size = size + 32
+@@ -31609,7 +31609,7 @@
+ 			_, err = f.Write(zero)
+ 		}
+ 		if err == nil {
+-			err = f.Sync()
++			err = f31Sync(f)
+ 		}
+ 		if cerr := f.Close(); err == nil {
+ 			err = cerr
+@@ -41274,7 +41274,7 @@
+ 	go func() {
+ 		defer w.syncExit.Done()
+ 		for range w.syncCh {
+-			if err := w.f.Sync(); err != nil {
++			if err := f31Sync(w.f); err != nil {
+ 				w.setErr(err)
+ 			}
+ 			w.syncing.Done()
+@@ -41535,7 +41535,7 @@
+ 		return fail(err)
+ 	}
+ 	fireTestHook(hookPackBeforeSync)
+-	if err := b.f.Sync(); err != nil {
++	if err := f31Sync(b.f); err != nil {
+ 		return fail(err)
+ 	}
+ 	fireTestHook(hookPackAfterSync)
+@@ -48783,7 +48783,7 @@
+ 		}
+ 	}
+ 	fireTestHook(hookMoveBeforeSync)
+-	if err := out.Sync(); err != nil {
++	if err := f31Sync(out); err != nil {
+ 		return fail(err)
+ 	}
+ 	fireTestHook(hookMoveAfterSync)
+@@ -53487,7 +53487,7 @@
+ 	if _, err := io.Copy(io.NewOffsetWriter(f, side.IndexOffset), tail); err != nil {
+ 		return fail(err)
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return fail(err)
+ 	}
+ 	if err := f.Close(); err != nil {
+@@ -53747,7 +53747,7 @@
+ 	if err == nil {
+ 		_, err = io.Copy(out, in)
+ 		if err == nil {
+-			err = out.Sync()
++			err = f31Sync(out)
+ 		}
+ 		if cerr := out.Close(); err == nil {
+ 			err = cerr
+@@ -55359,7 +55359,7 @@
+ 	}
+ 	err = copySparse(out, in, fi.Size(), h)
+ 	if err == nil {
+-		err = out.Sync()
++		err = f31Sync(out)
+ 	}
+ 	if cerr := out.Close(); err == nil {
+ 		err = cerr
+@@ -55984,7 +55984,7 @@
+ 		err = bw.Flush()
+ 	}
+ 	if err == nil {
+-		err = invFile.Sync()
++		err = f31Sync(invFile)
+ 	}
+ 	if cerr := invFile.Close(); err == nil {
+ 		err = cerr
+@@ -70086,7 +70086,7 @@
+ 		err = out.Truncate(n)
+ 	}
+ 	if err == nil {
+-		err = out.Sync()
++		err = f31Sync(out)
+ 	}
+ 	if cerr := out.Close(); err == nil {
+ 		err = cerr
+@@ -70108,7 +70108,7 @@
+ 		out.Close()
+ 		return err
+ 	}
+-	if err := out.Sync(); err != nil {
++	if err := f31Sync(out); err != nil {
+ 		out.Close()
+ 		return err
+ 	}
+@@ -71764,7 +71764,7 @@
+ 	if err = bw.Flush(); err != nil {
+ 		return BundleStats{}, err
+ 	}
+-	if err = tmp.Sync(); err != nil {
++	if err = f31Sync(tmp); err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	if err = tmp.Close(); err != nil {
+@@ -75576,7 +75576,7 @@
+ 		return fail(err)
+ 	}
+ 	fireTestHook(hookRepRootWritten)
+-	if err := tmp.Sync(); err != nil {
++	if err := f31Sync(tmp); err != nil {
+ 		return fail(err)
+ 	}
+ 	if err := tmp.Close(); err != nil {
+@@ -95010,7 +95010,7 @@
+ 		return fail(err)
+ 	}
+ 	fireTestHook(hookAuthRecordWritten)
+-	if err := tmp.Sync(); err != nil {
++	if err := f31Sync(tmp); err != nil {
+ 		return fail(err)
+ 	}
+ 	if err := tmp.Close(); err != nil {
+@@ -103251,7 +103251,7 @@
+ 	if err := out.Flush(); err != nil {
+ 		return report, err
+ 	}
+-	if err := catalog.Sync(); err != nil {
++	if err := f31Sync(catalog); err != nil {
+ 		return report, err
+ 	}
+ 	if err := catalog.Close(); err != nil {
+@@ -103299,7 +103299,7 @@
+ 	if err := writeAuthSimilarityRun(f, generation, entries); err != nil {
+ 		return authSimilarityStageRun{}, err
+ 	}
+-	if err := f.Sync(); err != nil {
++	if err := f31Sync(f); err != nil {
+ 		return authSimilarityStageRun{}, err
+ 	}
+ 	st, err := f.Stat()
+@@ -114080,7 +114080,7 @@
+ 	agCompactLive       = 0.75
+ 	// agWanted makes publication raise "recgroup" and group records (ZEROS3_RECORD_GROUPS=1).
+ 	agWanted = os.Getenv("ZEROS3_RECORD_GROUPS") == "1"
+-	agSync   = func(f *os.File) error { return f.Sync() }
++	agSync   = func(f *os.File) error { return f31Sync(f) }
+ 	errAG    = errors.New("authority groups: invalid group file")
+ )
+ 
+--- ../eng/zeros3_f31lab.go	2026-12-13 08:16:59.987864295 +0000
++++ zeros3_f31lab.go	2026-12-13 11:55:40.485302779 +0000
+@@ -269,6 +269,7 @@
+ 		rec["mc_bytes"], rec["mc_hits"], rec["mc_miss"], rec["mc_evict"] = mc.Bytes, mc.Hits, mc.Misses, mc.Evictions
+ 		rec["fg_n"], rec["fg_seen"] = s.fg.n.Load(), s.fg.seen.Load()
+ 		rec["ingest_waits"], rec["ingest_shed"] = s.ingestSlots.waits.Load(), s.ingestSlots.shed.Load()
++		rec["fsync_n"], rec["fsync_ns"], rec["dsync_req"], rec["dsync_exec"] = f31SyncN.Load(), f31SyncNs.Load(), dirSyncRequested.Load(), dirSyncExecuted.Load()
+ 		mst := s.maintenanceStatus()
+ 		rec["maint_running"], rec["maint_passes"], rec["maint_cont"] = mst.Running, mst.Passes, mst.Continued
+ 		if mst.Optimize != nil {
+@@ -316,3 +317,14 @@
+ 		k++
+ 	}
+ }
++
++// f31Sync counts and times every file/directory fsync the engine issues (sync-study instrumentation only).
++var f31SyncN, f31SyncNs atomic.Int64
++
++func f31Sync(f interface{ Sync() error }) error {
++	t := time.Now()
++	err := f.Sync()
++	f31SyncN.Add(1)
++	f31SyncNs.Add(int64(time.Since(t)))
++	return err
++}
