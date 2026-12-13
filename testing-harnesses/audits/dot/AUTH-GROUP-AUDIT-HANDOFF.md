@@ -96,3 +96,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2767](ma2767/README.md): per-shard sort removal and quicker
   legacy digest checks matched lists but did not hold native
   performance. Keep stock listing.
+- [MA2771](ma2771/README.md) seals the reload-only allocation
+  improvement separately from MA2770. It keeps the format,
+  checks and per-file verification path unchanged.
