@@ -1,0 +1,28 @@
+=== RUN   TestMA2602SignedResyncOverBodyLimit
+    ma2602_test.go:31: MA2602 total=68157440 upload_first=1098549 upload_again=0 chunks=976 versions=2
+--- PASS: TestMA2602SignedResyncOverBodyLimit (3.67s)
+=== RUN   TestMA2629PointRestorePrecondition
+=== RUN   TestMA2629PointRestorePrecondition/sync
+    ma2629_test.go:68: MA2629 mode=sync old_seq=2 restored_seq=4 observed_seq=4 error=sync: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2629PointRestorePrecondition/replicate
+    ma2629_test.go:68: MA2629 mode=replicate old_seq=2 restored_seq=4 observed_seq=4 error=replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+--- PASS: TestMA2629PointRestorePrecondition (0.05s)
+    --- PASS: TestMA2629PointRestorePrecondition/sync (0.02s)
+    --- PASS: TestMA2629PointRestorePrecondition/replicate (0.03s)
+=== RUN   TestAuthoritySyncIntoBodyOnlyDestination
+    zeros3_authority_test.go:2116: uploaded 979712 of 1004182 logical bytes (shared chunks recognised via bodies)
+--- PASS: TestAuthoritySyncIntoBodyOnlyDestination (1.96s)
+=== RUN   TestDF88AuthorityPipelineEquivalent
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=true
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=false
+--- PASS: TestDF88AuthorityPipelineEquivalent (2.16s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=true (0.35s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=false (0.17s)
+=== RUN   TestDF88AuthorityPipelineLegacyDestination
+--- PASS: TestDF88AuthorityPipelineLegacyDestination (1.35s)
+=== RUN   TestSync_ConflictUnchangedDestinationCommitsCleanly
+--- PASS: TestSync_ConflictUnchangedDestinationCommitsCleanly (0.01s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.01s)
+PASS
+ok  	zeros3	10.421s

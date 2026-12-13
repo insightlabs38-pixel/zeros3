@@ -1,0 +1,207 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57824,12 +57824,12 @@
+ 	AuthorityGzipBase bool      `json:"authority_gzip_base,omitempty"`
+ 	// CommitIfUnchanged: the commit honours syncCommitRequest.IfUnchanged
+ 	// (FB-02 M-A5).
+-	CommitIfUnchanged     bool `json:"commit_if_unchanged,omitempty"`
+-	CommitExpectedVersion bool `json:"commit_expected_version,omitempty"`
++	CommitIfUnchanged         bool `json:"commit_if_unchanged,omitempty"`
++	CommitExpectedVersion     bool `json:"commit_expected_version,omitempty"`
+ 	CommitExpectedPublication bool `json:"commit_expected_publication,omitempty"`
+-	NativeBatchVersion    int  `json:"native_batch_version,omitempty"`
+-	MaxBatchObjects       int  `json:"max_batch_objects,omitempty"`
+-	NativeStream          bool `json:"native_stream,omitempty"`
++	NativeBatchVersion        int  `json:"native_batch_version,omitempty"`
++	MaxBatchObjects           int  `json:"max_batch_objects,omitempty"`
++	NativeStream              bool `json:"native_stream,omitempty"`
+ }
+ 
+ // syncChunkDescriptor unambiguously identifies one expected chunk: its
+@@ -57880,7 +57880,7 @@
+ 	Hash                string                `json:"hash"`
+ 	Bucket              string                `json:"bucket"`
+ 	Key                 string                `json:"key"`
+-	PublicationSequence uint64 `json:"publication_sequence,string,omitempty"`
++	PublicationSequence uint64                `json:"publication_sequence,string,omitempty"`
+ 	VersionID           string                `json:"version_id"`
+ 	RetainedVersion     string                `json:"retained_version,omitempty"`
+ 	ObjectSHA256        string                `json:"object_sha256,omitempty"`
+@@ -57901,18 +57901,18 @@
+ // conflict precondition (section 15's ExpectAbsent/ExpectedETag -- see
+ // commitObjectRootChecked).
+ type syncCommitRequest struct {
+-	Protocol        int                   `json:"protocol"`
+-	CDC             string                `json:"cdc"`
+-	Hash            string                `json:"hash"`
+-	Bucket          string                `json:"bucket"`
+-	Key             string                `json:"key"`
+-	ContentType     string                `json:"content_type"`
+-	Metadata        map[string]string     `json:"metadata"`
+-	Chunks          []syncChunkDescriptor `json:"chunks"`
+-	ExpectAbsent    bool                  `json:"expect_absent"`
+-	ExpectedETag    string                `json:"expected_etag"`
+-	ExpectedVersion string                `json:"expected_version,omitempty"`
+-	ExpectedPublication uint64 `json:"expected_publication,string,omitempty"`
++	Protocol            int                   `json:"protocol"`
++	CDC                 string                `json:"cdc"`
++	Hash                string                `json:"hash"`
++	Bucket              string                `json:"bucket"`
++	Key                 string                `json:"key"`
++	ContentType         string                `json:"content_type"`
++	Metadata            map[string]string     `json:"metadata"`
++	Chunks              []syncChunkDescriptor `json:"chunks"`
++	ExpectAbsent        bool                  `json:"expect_absent"`
++	ExpectedETag        string                `json:"expected_etag"`
++	ExpectedVersion     string                `json:"expected_version,omitempty"`
++	ExpectedPublication uint64                `json:"expected_publication,string,omitempty"`
+ 	// IfUnchanged (FB-02 M-A5, additive) asks for the explicit idempotent
+ 	// commit: when the destination already holds a version equivalent to
+ 	// this one (syncIdentity), nothing is written and that version is
+@@ -58788,20 +58788,20 @@
+ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
+ 	authority := srv.store.AuthorityCaps()
+ 	d := syncDiscoveryResponse{
+-		Protocol:              zeros3SyncProtocolVersion,
+-		CDC:                   zeros3SyncCDCFormat,
+-		Hash:                  zeros3SyncHashAlgorithm,
+-		DeltaSync:             true,
+-		MaxHashesPerBatch:     maxSyncBatchDescriptors,
+-		MaxBatchBytes:         maxSyncBatchBytes,
+-		MaxChunkBytes:         maxSyncChunkBytes,
+-		Implementation:        "zeros3",
+-		CoreS3Profile:         coreS3ProfileVersion,
+-		AuthorityExport:       &authority,
+-		AuthorityImport:       &authority,
+-		AuthorityGzipBase:     true,
+-		CommitIfUnchanged:     true,
+-		CommitExpectedVersion: true,
++		Protocol:                  zeros3SyncProtocolVersion,
++		CDC:                       zeros3SyncCDCFormat,
++		Hash:                      zeros3SyncHashAlgorithm,
++		DeltaSync:                 true,
++		MaxHashesPerBatch:         maxSyncBatchDescriptors,
++		MaxBatchBytes:             maxSyncBatchBytes,
++		MaxChunkBytes:             maxSyncChunkBytes,
++		Implementation:            "zeros3",
++		CoreS3Profile:             coreS3ProfileVersion,
++		AuthorityExport:           &authority,
++		AuthorityImport:           &authority,
++		AuthorityGzipBase:         true,
++		CommitIfUnchanged:         true,
++		CommitExpectedVersion:     true,
+ 		CommitExpectedPublication: true,
+ 	}
+ 	d.BulkProtocol, d.MaxBulkChunks, d.MaxBulkBytes = zeros3BulkProtocolVersion, maxBulkRecords, maxBulkBytes
+@@ -60485,8 +60485,8 @@
+ // pointSyncPrecondition leaves ordinary S3 HEAD/If-Match and old peer
+ // semantics alone. A peer explicitly advertising the native generation
+ // check can expose its existing manifest ID through signed native describe.
+-func pointSyncPrecondition(cfg syncClientConfig, versionGuard bool) (syncPrecondition, error) {
+-	if !versionGuard {
++func pointSyncPrecondition(cfg syncClientConfig, versionGuard, publicationGuard bool) (syncPrecondition, error) {
++	if !versionGuard && !publicationGuard {
+ 		exists, etag, err := headSyncDestination(cfg)
+ 		return syncPrecondition{expectAbsent: !exists, expectedETag: etag}, err
+ 	}
+@@ -60494,10 +60494,20 @@
+ 	if err != nil {
+ 		return syncPrecondition{}, err
+ 	}
+-	if exists && d.VersionID == "" {
+-		return syncPrecondition{}, errors.New("describe destination: peer omitted its version")
++	pre := syncPrecondition{expectAbsent: !exists, expectedETag: d.ETag}
++	if exists && versionGuard {
++		if d.VersionID == "" {
++			return syncPrecondition{}, errors.New("describe destination: peer omitted its version")
++		}
++		pre.expectedVersion = d.VersionID
++	}
++	if exists && publicationGuard {
++		if d.PublicationSequence == 0 {
++			return syncPrecondition{}, errors.New("describe destination: peer omitted its publication sequence")
++		}
++		pre.expectedPublication = d.PublicationSequence
+ 	}
+-	return syncPrecondition{expectAbsent: !exists, expectedETag: d.ETag, expectedVersion: d.VersionID}, nil
++	return pre, nil
+ }
+ 
+ // syncObjectPath returns the request-target path for an ordinary S3
+@@ -60760,11 +60770,11 @@
+ // syncPrecondition carries the safe-mode conflict precondition from
+ // headSyncDestination's observation through to commitSyncObject.
+ type syncPrecondition struct {
+-	expectAbsent    bool
+-	expectedETag    string
+-	expectedVersion string
++	expectAbsent        bool
++	expectedETag        string
++	expectedVersion     string
+ 	expectedPublication uint64
+-	ifUnchanged     bool // syncCommitRequest.IfUnchanged
++	ifUnchanged         bool // syncCommitRequest.IfUnchanged
+ }
+ 
+ // commitSyncObject performs A6's atomic commit: the complete ordered
+@@ -60926,7 +60936,7 @@
+ 		return doPlainPutFallback(cfg)
+ 	}
+ 
+-	pre, herr := pointSyncPrecondition(cfg, discovery.CommitExpectedVersion)
++	pre, herr := pointSyncPrecondition(cfg, discovery.CommitExpectedVersion, discovery.CommitExpectedPublication)
+ 	if herr != nil {
+ 		return syncStats{}, fmt.Errorf("sync: %w", herr)
+ 	}
+@@ -62160,18 +62170,18 @@
+ // list, the destination precondition, and its outcome. A job lives only
+ // while its window does.
+ type dirSyncJob struct {
+-	cfg             syncClientConfig
+-	before          os.FileInfo
+-	ordered         []syncLocalChunk // the scanned chunks, in file order (the commit's chunk list)
+-	logical         int64
+-	pre             syncPrecondition
+-	observedVersion string
+-	expectedVersion string
++	cfg                 syncClientConfig
++	before              os.FileInfo
++	ordered             []syncLocalChunk // the scanned chunks, in file order (the commit's chunk list)
++	logical             int64
++	pre                 syncPrecondition
++	observedVersion     string
++	expectedVersion     string
+ 	expectedPublication uint64
+-	solo            bool // synced alone through syncFile
+-	stats           syncStats
+-	err             error
+-	done            bool
++	solo                bool // synced alone through syncFile
++	stats               syncStats
++	err                 error
++	done                bool
+ }
+ 
+ // Directory sync windows (DF86). A window closes at the server's batch
+@@ -63281,6 +63291,12 @@
+ 	if exists && !pre.expectAbsent && destDiscovery.CommitExpectedVersion {
+ 		pre.expectedVersion = dst.VersionID
+ 	}
++	if exists && !pre.expectAbsent && destDiscovery.CommitExpectedPublication {
++		if dst.PublicationSequence == 0 {
++			return replicationPlan{}, errors.New("replicate: destination omitted its publication sequence")
++		}
++		pre.expectedPublication = dst.PublicationSequence
++	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+ 	chunks := make([]syncLocalChunk, len(desc.Chunks))
+@@ -63435,7 +63451,7 @@
+ 	commit := authImportRequest{Version: authXferVersion, SHA256: p.desc.ObjectSHA256, syncCommitRequest: syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: p.cfg.Dest.Bucket, Key: p.cfg.Dest.Key, ContentType: p.desc.ContentType, Metadata: p.desc.Metadata,
+-		Chunks: p.desc.Chunks, ExpectAbsent: p.pre.expectAbsent, ExpectedETag: p.pre.expectedETag, ExpectedVersion: p.pre.expectedVersion, IfUnchanged: p.pre.ifUnchanged,
++		Chunks: p.desc.Chunks, ExpectAbsent: p.pre.expectAbsent, ExpectedETag: p.pre.expectedETag, ExpectedVersion: p.pre.expectedVersion, ExpectedPublication: p.pre.expectedPublication, IfUnchanged: p.pre.ifUnchanged,
+ 	}}
+ 	if key := p.cfg.AuthorityBaseKey; key != "" && key != p.cfg.Dest.Key {
+ 		base := p.cfg.Dest
