@@ -1,0 +1,29 @@
+=== RUN   TestMA2600NativeDestinationProjection
+    ma2600_test.go:27: MA2600 bytes=68157440 refs=976 response_full=91344 response_projected=413
+--- PASS: TestMA2600NativeDestinationProjection (0.29s)
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/clean
+    ma2637_test.go:63: MA2637 lane=clean held=true initial=2 intervening=0 final=3 result=6 failed=0
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/metadata
+    ma2637_test.go:63: MA2637 lane=metadata held=true initial=2 intervening=3 final=3 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/restore
+    ma2637_test.go:63: MA2637 lane=restore held=true initial=2 intervening=4 final=4 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata
+    ma2637_test.go:63: MA2637 lane=legacy_metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+--- PASS: TestMA2637NativeReplicaPreservesNewerGeneration (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/clean (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/metadata (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/restore (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata (0.01s)
+=== RUN   TestMA2644InitialProjectionNeverEntersReplyRecovery
+=== RUN   TestMA2644InitialProjectionNeverEntersReplyRecovery/modern
+    ma2644_test.go:120: MA2644 mode=modern initial_wire=883 recovery_wire=35325 fully_settled=2
+=== RUN   TestMA2644InitialProjectionNeverEntersReplyRecovery/legacy
+    ma2644_test.go:120: MA2644 mode=legacy initial_wire=35295 recovery_wire=35325 fully_settled=2
+--- PASS: TestMA2644InitialProjectionNeverEntersReplyRecovery (0.53s)
+    --- PASS: TestMA2644InitialProjectionNeverEntersReplyRecovery/modern (0.22s)
+    --- PASS: TestMA2644InitialProjectionNeverEntersReplyRecovery/legacy (0.30s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+PASS
+ok  	zeros3	0.873s

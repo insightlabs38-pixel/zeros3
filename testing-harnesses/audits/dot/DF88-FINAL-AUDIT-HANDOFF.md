@@ -76,3 +76,9 @@ the bounded journal recheck and models verified cut advances.
 
 [Journal-recovery design notes](DF88-JOURNAL-RECOVERY-DESIGN.md)
 summarize the no-new-ledger work and its remaining limits.
+
+[MA2644](ma2644/README.md) independently adds negotiated
+namespace destination projection after MA2634, with no
+change to the currently selected replay policy. Its
+separate combined lab build keeps full descriptors for
+MA2635's acknowledgement recovery.

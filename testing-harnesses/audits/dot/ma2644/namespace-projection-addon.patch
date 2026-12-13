@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57801,13 +57801,14 @@
+ // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
+ // version 1 capability set, deliberately small (per SYNC_PROTOCOL.md).
+ type syncDiscoveryResponse struct {
+-	Protocol          int    `json:"protocol"`
+-	CDC               string `json:"cdc"`
+-	Hash              string `json:"hash"`
+-	DeltaSync         bool   `json:"delta_sync"`
+-	MaxHashesPerBatch int    `json:"max_hashes_per_batch"`
+-	MaxBatchBytes     int64  `json:"max_batch_bytes"`
+-	MaxChunkBytes     int    `json:"max_chunk_bytes"`
++	NativeIdentityBatch bool   `json:"native_identity_batch,omitempty"`
++	Protocol            int    `json:"protocol"`
++	CDC                 string `json:"cdc"`
++	Hash                string `json:"hash"`
++	DeltaSync           bool   `json:"delta_sync"`
++	MaxHashesPerBatch   int    `json:"max_hashes_per_batch"`
++	MaxBatchBytes       int64  `json:"max_batch_bytes"`
++	MaxChunkBytes       int    `json:"max_chunk_bytes"`
+ 
+ 	// Additive identification: lets a client tell a ZeroS3 endpoint from a
+ 	// generic S3 one, and which Core Client Profile it serves (S3_COMPAT.md).
+@@ -57875,6 +57876,7 @@
+ // replicateObject's doc comment for the consistency semantics this
+ // enables).
+ type syncObjectDescriptor struct {
++	NativeIdentityOnly  bool                  `json:"native_identity_only,omitempty"`
+ 	Protocol            int                   `json:"protocol"`
+ 	CDC                 string                `json:"cdc"`
+ 	Hash                string                `json:"hash"`
+@@ -58014,6 +58016,7 @@
+ }
+ 
+ type nativeBatchObject struct {
++	IdentityOnly    bool   `json:"identity_only,omitempty"`
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+ 	RetainedVersion string `json:"retained_version,omitempty"`
+@@ -58101,6 +58104,9 @@
+ 				return
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
++			if item.IdentityOnly {
++				query.Set("native-identity-only", "1")
++			}
+ 			var captured nativeBatchWriter
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+ 			budget -= len(captured.item.Body)
+@@ -58494,8 +58500,9 @@
+ 	}
+ 	// Identity and authority-hint callers never consume the full chunk list.
+ 	// Omit only when requested; existing clients still see the full descriptor.
++	projectBatch := r.URL.Query().Get("native-identity-only") == "1"
+ 	var chunks []syncChunkDescriptor
+-	if r.URL.Query().Get("identity-only") != "1" {
++	if r.URL.Query().Get("identity-only") != "1" && !projectBatch {
+ 		chunks = make([]syncChunkDescriptor, len(man.Chunks))
+ 		for i, c := range man.Chunks {
+ 			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+@@ -58556,7 +58563,7 @@
+ 		ObjectSHA256:    man.ObjectSHA256,
+ 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
+ 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
+-		Metadata: metadata, Chunks: chunks,
++		Metadata: metadata, Chunks: chunks, NativeIdentityOnly: projectBatch,
+ 	})
+ }
+ 
+@@ -58807,6 +58814,7 @@
+ 	d.BulkProtocol, d.MaxBulkChunks, d.MaxBulkBytes = zeros3BulkProtocolVersion, maxBulkRecords, maxBulkBytes
+ 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
+ 	d.NativeStream = true
++	d.NativeIdentityBatch = true
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+ 
+@@ -66821,6 +66829,12 @@
+ 	if err := validateSyncProtocolFields(desc.Protocol, desc.CDC, desc.Hash); err != nil {
+ 		return desc, err
+ 	}
++	if desc.NativeIdentityOnly {
++		if !requested.IdentityOnly || desc.Chunks != nil || desc.Size < 0 {
++			return desc, errors.New("native identity descriptor does not match the requested projection")
++		}
++		return desc, nil
++	}
+ 	var bytes int64
+ 	for i := range desc.Chunks {
+ 		c := &desc.Chunks[i]
+@@ -66949,12 +66963,21 @@
+ 		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key}
+ 	}
+ 	w.source, w.dest = source, dest
++	// Keep the true destination keys full-capability. Any later
++	// lost-reply settlement must ask for the ordered chunk list.
++	destView := dest
++	if dst.NativeIdentityBatch {
++		destView = slices.Clone(dest)
++		for i := range destView {
++			destView[i].IdentityOnly = true
++		}
++	}
+ 	var to []nativeBatchItem
+ 	var toErr error
+ 	described := make(chan struct{})
+ 	go func() {
+ 		defer close(described)
+-		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, dest)
++		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, destView)
+ 	}()
+ 	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
+ 	<-described
+@@ -66981,7 +67004,7 @@
+ 			IfUnchanged: cfg.IfUnchanged, ExpectAbsent: to[i].Status == http.StatusNotFound,
+ 			ObjectSHA256: desc.ObjectSHA256}
+ 		if !commit.ExpectAbsent {
+-			previous, err := nativeObjectDescription(to[i], dest[i])
++			previous, err := nativeObjectDescription(to[i], destView[i])
+ 			if err != nil {
+ 				markFailure(i, err)
+ 				continue
