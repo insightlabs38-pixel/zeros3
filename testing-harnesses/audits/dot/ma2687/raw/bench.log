@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2687StoredManifestVerification/packed/stock-2         	      96	   1472494 ns/op	  595451 B/op	    5880 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/stock-2         	     100	   1498800 ns/op	  595450 B/op	    5880 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/stock-2         	     100	   1629133 ns/op	  595441 B/op	    5880 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/stock-2         	      86	   1489216 ns/op	  595447 B/op	    5880 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/stock-2         	      63	   2022899 ns/op	  595461 B/op	    5880 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/once-2          	     129	   1129512 ns/op	  390216 B/op	    4200 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/once-2          	     100	   4705981 ns/op	  390216 B/op	    4200 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/once-2          	     100	   1322030 ns/op	  390216 B/op	    4200 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/once-2          	     100	   1346601 ns/op	  390216 B/op	    4200 allocs/op
+BenchmarkMA2687StoredManifestVerification/packed/once-2          	     100	   1346949 ns/op	  390227 B/op	    4200 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/stock-2          	      61	   2227570 ns/op	  897688 B/op	    6300 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/stock-2          	      55	   2401998 ns/op	  897652 B/op	    6300 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/stock-2          	      73	   2121244 ns/op	  897648 B/op	    6300 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/stock-2          	      86	   2061178 ns/op	  897648 B/op	    6300 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/stock-2          	      82	   2522164 ns/op	  897648 B/op	    6300 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/once-2           	      72	   2056976 ns/op	  692424 B/op	    4620 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/once-2           	      91	   2912903 ns/op	  692424 B/op	    4620 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/once-2           	      62	   2547897 ns/op	  692424 B/op	    4620 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/once-2           	      74	   2045992 ns/op	  692424 B/op	    4620 allocs/op
+BenchmarkMA2687StoredManifestVerification/loose/once-2           	      92	   2002726 ns/op	  692424 B/op	    4620 allocs/op
+PASS
+ok  	zeros3	4.480s

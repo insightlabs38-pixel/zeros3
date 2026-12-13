@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71948,6 +71948,10 @@
+ 	if err := unmarshalManifest(data, &m); err != nil {
+ 		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
+ 	}
++	return validateBundleManifestPlan(uuid, m, plan)
++}
++
++func validateBundleManifestPlan(uuid string, m manifestV1, plan *[]bundleChunkDesc) (manifestV1, error) {
+ 	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
+ 		return m, bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
+ 	}
+@@ -72077,14 +72081,22 @@
+ // readBundleManifest reads one manifest the snapshot references and fully
+ // validates it (identity, schema, chunk bounds, length sum).
+ func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
+-	m, data, err := s.readManifestSHA(r.uuid, r.sha)
++	data, proven, err := s.loadManifestBytesV(r.uuid, r.sha, nil)
++	var m manifestV1
+ 	if err != nil {
+ 		return nil, m, manifestUnavailable(err)
+ 	}
++	if err := unmarshalManifest(data, &m); err != nil {
++		return nil, manifestV1{}, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err))
++	}
+ 	if len(data) > maxBundleManifest {
+ 		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
+ 	}
+-	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++	// The pack reader already checked the digest; loose fallback has not.
++	if !proven && sha256.Sum256(data) != r.sha {
++		return nil, m, bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++	}
++	if _, err := validateBundleManifestPlan(r.uuid, m, nil); err != nil {
+ 		return nil, m, err
+ 	}
+ 	return data, m, nil

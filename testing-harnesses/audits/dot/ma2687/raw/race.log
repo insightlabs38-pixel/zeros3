@@ -1,0 +1,22 @@
+=== RUN   TestMA2687StoredManifestVerificationExact
+=== RUN   TestMA2687StoredManifestVerificationExact/packed
+    store_manifest_test.go:123: MA2687 packed 420 exact stored records
+=== RUN   TestMA2687StoredManifestVerificationExact/loose
+    store_manifest_test.go:123: MA2687 loose 420 exact stored records
+--- PASS: TestMA2687StoredManifestVerificationExact (0.65s)
+    --- PASS: TestMA2687StoredManifestVerificationExact/packed (0.33s)
+    --- PASS: TestMA2687StoredManifestVerificationExact/loose (0.32s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (11.08s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (2.59s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.76s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.70s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (3.02s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (2.89s)
+PASS
+ok  	zeros3	15.648s
