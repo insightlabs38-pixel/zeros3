@@ -1,0 +1,8 @@
+=== RUN   TestMA2661CompareExistingIncrementalOnWarmRerun
+    incremental_control_test.go:88: MA2661 comparator=ordinary requests_excl_discovery=3 response_body=102576 describe=2 projection=0 discovered=12 unchanged=12 alloc=2714808 wall=54.198064ms
+    incremental_control_test.go:88: MA2661 comparator=identity requests_excl_discovery=3 response_body=13872 describe=2 projection=0 discovered=12 unchanged=12 alloc=911664 wall=16.675041ms
+    incremental_control_test.go:88: MA2661 comparator=incremental_first requests_excl_discovery=2 response_body=164 describe=0 projection=2 discovered=0 unchanged=0 alloc=4852200 wall=44.316104ms
+    incremental_control_test.go:88: MA2661 comparator=incremental_repeat requests_excl_discovery=2 response_body=164 describe=0 projection=2 discovered=0 unchanged=0 alloc=117136 wall=881.223µs
+--- PASS: TestMA2661CompareExistingIncrementalOnWarmRerun (2.57s)
+PASS
+ok  	zeros3	3.605s
