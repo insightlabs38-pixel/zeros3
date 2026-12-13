@@ -21,3 +21,7 @@ fingerprints, file format, row validation and duplicate selection.
   The 24-byte branchless layout saved about 20% retained memory
   and passed the gate; the original 20-byte layout failed the
   large mixed-hit batch-CPU gate. Holdout qualification follows.
+- [MA2777](ma2777/README.md) confirms the direct constructor
+  lowers opening allocations and saves ~20% retained memory,
+  including on an untouched archive-derived holdout. The large
+  30%-hit batch CPU gate still misses. No default selection.
