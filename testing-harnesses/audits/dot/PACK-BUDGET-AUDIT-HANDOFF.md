@@ -18,6 +18,11 @@
   49.2 KB instead of 1.868 MB. Small timing is mixed; this does not
   change the estimated compression policy or actual encoded bytes.
 
+- [MA2723](ma2723/README.md) reserves exact output positions and
+  improves the wide consolidation fixture beyond MA2720. Keep both
+  tested variants while the all-large timing control is repeated
+  in independent processes and the physical mixed-tier case runs.
+
 ## Placement and policy are separate
 
 - [LR802](lr802/README.md): paying for extra open heads can favor a

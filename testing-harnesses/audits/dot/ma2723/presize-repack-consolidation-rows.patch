@@ -1,0 +1,82 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42798,29 +42798,63 @@
+ // about log_minCount(below / pack size) times before its pack is large
+ // enough to stay. Fully dead packs are left to the ordinary selection.
+ func consolidateSmallPacks(us, sel []packUsage, below int64, minCount int, res *RepackResult) []packUsage {
+-	chosen := map[int32]bool{}
+-	for _, u := range sel {
+-		chosen[u.idx] = true
+-	}
+-	small := map[tier][]packUsage{}
+-	for _, u := range us {
++	// Count every small live pack, including those already selected.
++	// tier is a uint8; index by tier to preserve its stable ordering.
++	var count [256]int
++	for i := range us {
++		u := &us[i]
+ 		if u.Size < below && u.LiveRecords > 0 {
+-			small[u.tier] = append(small[u.tier], u)
++			count[u.tier]++
++		}
++	}
++	var active [256]bool
++	any := false
++	for t, n := range count {
++		if n > 0 && n >= minCount {
++			active[t], any = true, true
++		} else {
++			count[t] = 0
+ 		}
+ 	}
+-	for _, t := range slices.Sorted(maps.Keys(small)) {
+-		if len(small[t]) < minCount {
+-			continue
++	if !any {
++		return sel
++	}
++	// Reserve output positions only for packs not already chosen by
++	// another selector. An empty selection needs no second count pass.
++	var chosen map[int32]bool
++	if len(sel) != 0 {
++		chosen = make(map[int32]bool, len(sel))
++		for i := range sel {
++			chosen[sel[i].idx] = true
+ 		}
+-		for _, u := range small[t] {
+-			if !chosen[u.idx] {
+-				sel = append(sel, u)
+-				res.ConsolidatedPacks++
+-				res.ConsolidatedBytes += u.Size
++		for i := range us {
++			u := &us[i]
++			if active[u.tier] && u.Size < below && u.LiveRecords > 0 && chosen[u.idx] {
++				count[u.tier]--
+ 			}
+ 		}
+ 	}
+-	return sel
++	n := len(sel)
++	for t, c := range count {
++		count[t] = n
++		n += c
++	}
++	if n == len(sel) {
++		return sel
++	}
++	res.ConsolidatedPacks += n - len(sel)
++	out := make([]packUsage, n)
++	copy(out, sel)
++	for i := range us {
++		u := &us[i]
++		if active[u.tier] && u.Size < below && u.LiveRecords > 0 && !chosen[u.idx] {
++			at := count[u.tier]
++			out[at] = *u
++			count[u.tier]++
++			res.ConsolidatedBytes += u.Size
++		}
++	}
++	return out
+ }
+ 
+ // Raw compression screen (DF72). Ingest writes raw records on the plan that
