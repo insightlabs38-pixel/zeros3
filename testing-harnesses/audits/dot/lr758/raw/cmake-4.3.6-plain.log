@@ -1,0 +1,29 @@
+=== RUN   TestLR758File
+    stream_test.go:201: LR758 mode=plain rep=0 arm=0 logical=84152320 chunks=658 elapsed_ns=91855617 cpu_ns=92340000 alloc=615096
+    stream_test.go:201: LR758 mode=plain rep=0 arm=1 logical=84152320 chunks=658 elapsed_ns=86851587 cpu_ns=87207000 alloc=615112
+    stream_test.go:201: LR758 mode=plain rep=0 arm=2 logical=84152320 chunks=658 elapsed_ns=96312155 cpu_ns=135587000 alloc=4381288
+    stream_test.go:201: LR758 mode=plain rep=0 arm=3 logical=84152320 chunks=658 elapsed_ns=68173610 cpu_ns=148669000 alloc=4391000
+    stream_test.go:201: LR758 mode=plain rep=0 arm=4 logical=84152320 chunks=658 elapsed_ns=70533484 cpu_ns=144225000 alloc=8563536
+    stream_test.go:201: LR758 mode=plain rep=1 arm=1 logical=84152320 chunks=658 elapsed_ns=86938899 cpu_ns=88241000 alloc=615128
+    stream_test.go:201: LR758 mode=plain rep=1 arm=2 logical=84152320 chunks=658 elapsed_ns=89449813 cpu_ns=138800000 alloc=4374648
+    stream_test.go:201: LR758 mode=plain rep=1 arm=3 logical=84152320 chunks=658 elapsed_ns=61551539 cpu_ns=132963000 alloc=4381848
+    stream_test.go:201: LR758 mode=plain rep=1 arm=4 logical=84152320 chunks=658 elapsed_ns=186903099 cpu_ns=326117000 alloc=8562096
+    stream_test.go:201: LR758 mode=plain rep=1 arm=0 logical=84152320 chunks=658 elapsed_ns=178786895 cpu_ns=182169000 alloc=615096
+    stream_test.go:201: LR758 mode=plain rep=2 arm=2 logical=84152320 chunks=658 elapsed_ns=128634323 cpu_ns=172862000 alloc=4369368
+    stream_test.go:201: LR758 mode=plain rep=2 arm=3 logical=84152320 chunks=658 elapsed_ns=90127575 cpu_ns=172931000 alloc=4376424
+    stream_test.go:201: LR758 mode=plain rep=2 arm=4 logical=84152320 chunks=658 elapsed_ns=77400013 cpu_ns=151726000 alloc=8563536
+    stream_test.go:201: LR758 mode=plain rep=2 arm=0 logical=84152320 chunks=658 elapsed_ns=87859738 cpu_ns=91539000 alloc=615096
+    stream_test.go:201: LR758 mode=plain rep=2 arm=1 logical=84152320 chunks=658 elapsed_ns=90440702 cpu_ns=93707000 alloc=90784
+    stream_test.go:201: LR758 mode=plain rep=3 arm=3 logical=84152320 chunks=658 elapsed_ns=78511325 cpu_ns=150588000 alloc=4374408
+    stream_test.go:201: LR758 mode=plain rep=3 arm=4 logical=84152320 chunks=658 elapsed_ns=122303111 cpu_ns=200891000 alloc=8562112
+    stream_test.go:201: LR758 mode=plain rep=3 arm=0 logical=84152320 chunks=658 elapsed_ns=90706654 cpu_ns=91727000 alloc=615096
+    stream_test.go:201: LR758 mode=plain rep=3 arm=1 logical=84152320 chunks=658 elapsed_ns=92950429 cpu_ns=97082000 alloc=615096
+    stream_test.go:201: LR758 mode=plain rep=3 arm=2 logical=84152320 chunks=658 elapsed_ns=103035159 cpu_ns=142629000 alloc=4370696
+    stream_test.go:201: LR758 mode=plain rep=4 arm=4 logical=84152320 chunks=658 elapsed_ns=66744383 cpu_ns=145420000 alloc=8562912
+    stream_test.go:201: LR758 mode=plain rep=4 arm=0 logical=84152320 chunks=658 elapsed_ns=89817162 cpu_ns=90158000 alloc=615096
+    stream_test.go:201: LR758 mode=plain rep=4 arm=1 logical=84152320 chunks=658 elapsed_ns=89951884 cpu_ns=91965000 alloc=90784
+    stream_test.go:201: LR758 mode=plain rep=4 arm=2 logical=84152320 chunks=658 elapsed_ns=100939061 cpu_ns=146383000 alloc=4368584
+    stream_test.go:201: LR758 mode=plain rep=4 arm=3 logical=84152320 chunks=658 elapsed_ns=68626508 cpu_ns=148957000 alloc=4388472
+--- PASS: TestLR758File (2.56s)
+PASS
+ok  	command-line-arguments	2.565s

@@ -1,0 +1,13 @@
+=== RUN   TestMA2592AuthoritySharedDiscovery
+    ma2592_test.go:155: MA2592 rep=0 mode=serial objects=12 stale=0 total_ns=934543679 repair_ns=0 source_exports=2 imports=2 actual_import=32320 dest_describe=24
+    ma2592_test.go:155: MA2592 rep=0 mode=naive objects=12 stale=2 total_ns=361129456 repair_ns=132282425 source_exports=4 imports=4 actual_import=64640 dest_describe=28
+    ma2592_test.go:155: MA2592 rep=0 mode=cohorts objects=12 stale=0 total_ns=289688062 repair_ns=0 source_exports=2 imports=2 actual_import=32320 dest_describe=24
+    ma2592_test.go:155: MA2592 rep=1 mode=naive objects=12 stale=1 total_ns=348874624 repair_ns=65705905 source_exports=4 imports=4 actual_import=64640 dest_describe=26
+    ma2592_test.go:155: MA2592 rep=1 mode=cohorts objects=12 stale=0 total_ns=290012107 repair_ns=0 source_exports=2 imports=2 actual_import=32320 dest_describe=24
+    ma2592_test.go:155: MA2592 rep=1 mode=serial objects=12 stale=0 total_ns=827187640 repair_ns=0 source_exports=2 imports=2 actual_import=32320 dest_describe=24
+    ma2592_test.go:155: MA2592 rep=2 mode=cohorts objects=12 stale=0 total_ns=283103996 repair_ns=0 source_exports=2 imports=2 actual_import=32320 dest_describe=24
+    ma2592_test.go:155: MA2592 rep=2 mode=serial objects=12 stale=0 total_ns=1035562713 repair_ns=0 source_exports=2 imports=2 actual_import=32320 dest_describe=24
+    ma2592_test.go:155: MA2592 rep=2 mode=naive objects=12 stale=1 total_ns=301444547 repair_ns=66459076 source_exports=4 imports=4 actual_import=64640 dest_describe=26
+--- PASS: TestMA2592AuthoritySharedDiscovery (6.14s)
+PASS
+ok  	zeros3	6.154s
