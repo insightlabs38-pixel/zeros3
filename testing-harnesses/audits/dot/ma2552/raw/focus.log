@@ -1,0 +1,50 @@
+=== RUN   TestMA2552NativeOneUseRing
+2026/12/12 20:48:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2552_test.go:99: MA2552 lane=healthy workers=1 reads=862 slots=1 issues=0
+    ma2552_test.go:99: MA2552 lane=healthy workers=3 reads=862 slots=6 issues=0
+    ma2552_test.go:99: MA2552 lane=logical-mismatch workers=1 reads=862 slots=1 issues=1
+    ma2552_test.go:99: MA2552 lane=logical-mismatch workers=3 reads=862 slots=6 issues=1
+    ma2552_test.go:99: MA2552 lane=late-removal workers=1 reads=862 slots=1 issues=2
+    ma2552_test.go:99: MA2552 lane=late-removal workers=3 reads=862 slots=6 issues=2
+--- PASS: TestMA2552NativeOneUseRing (1.27s)
+=== RUN   TestMA2552ReusedScheduleControl
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=0 arm=0 ns=67771208 bytes=646360
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=0 arm=1 ns=71546308 bytes=646360
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=0 arm=2 ns=108396536 bytes=646136
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=1 arm=1 ns=79866579 bytes=646064
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=1 arm=2 ns=67101569 bytes=646912
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=1 arm=0 ns=73225074 bytes=646064
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=2 arm=2 ns=70587410 bytes=646136
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=2 arm=0 ns=66480509 bytes=646360
+    ma2552_test.go:157: MA2552 reuse-control refs=3080 reads=8 rep=2 arm=1 ns=67835800 bytes=646064
+--- PASS: TestMA2552ReusedScheduleControl (0.79s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.48s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 20:48:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 20:48:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:48:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.36s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.12s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (0.93s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (1.19s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.24s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (0.88s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (1.36s)
+PASS
+ok  	zeros3	6.910s

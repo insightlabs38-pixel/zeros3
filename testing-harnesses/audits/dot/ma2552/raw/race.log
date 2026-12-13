@@ -1,0 +1,13 @@
+=== RUN   TestMA2552NativeOneUseRing
+2026/12/12 20:49:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2552_test.go:99: MA2552 lane=healthy workers=1 reads=862 slots=1 issues=0
+    ma2552_test.go:99: MA2552 lane=healthy workers=3 reads=862 slots=6 issues=0
+    ma2552_test.go:99: MA2552 lane=logical-mismatch workers=1 reads=862 slots=1 issues=1
+    ma2552_test.go:99: MA2552 lane=logical-mismatch workers=3 reads=862 slots=6 issues=1
+    ma2552_test.go:99: MA2552 lane=late-removal workers=1 reads=862 slots=1 issues=2
+    ma2552_test.go:99: MA2552 lane=late-removal workers=3 reads=862 slots=6 issues=2
+--- PASS: TestMA2552NativeOneUseRing (4.87s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (1.40s)
+PASS
+ok  	zeros3	7.298s
