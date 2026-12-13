@@ -1,0 +1,22 @@
+=== RUN   TestMA2597MutationDuringUploadFallback
+    ma2597_test.go:45: MA2597 attempts=7 synced=1 failed=1 a_len=17 a_versions=1 b_exact=true logical=262144 uploaded=262144 reused=0 missing=5 chunks=5
+--- PASS: TestMA2597MutationDuringUploadFallback (0.09s)
+=== RUN   TestMA2602SignedResyncOverBodyLimit
+    ma2602_test.go:51: MA2602 total=68157440 upload_first=1098549 upload_again=0 chunks=976 versions=2
+--- PASS: TestMA2602SignedResyncOverBodyLimit (3.52s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (1.00s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.86s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.11s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.11s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.54s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.08s)
+=== RUN   TestDF88DirSyncUploadFailureAccounting
+--- PASS: TestDF88DirSyncUploadFailureAccounting (0.20s)
+PASS
+ok  	zeros3	6.714s

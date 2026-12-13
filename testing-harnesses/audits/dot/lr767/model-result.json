@@ -1,0 +1,71 @@
+{
+  "maxExternalEvents": 6,
+  "results": {
+    "manifest": {
+      "attempts": 118894,
+      "firstAlreadyCommitted": 70468,
+      "unexpectedWrite": 22254,
+      "unknownOrConflict": 96386,
+      "returnedOriginalReceipt": 0,
+      "cleanRetryWrites": 254,
+      "witness": {
+        "initiallyPresent": false,
+        "committedBeforeLoss": true,
+        "externalSteps": "delete",
+        "length": 1,
+        "expired": false,
+        "changedIntent": false
+      }
+    },
+    "current-sequence": {
+      "attempts": 118894,
+      "firstAlreadyCommitted": 70468,
+      "unexpectedWrite": 10615,
+      "unknownOrConflict": 108025,
+      "returnedOriginalReceipt": 0,
+      "cleanRetryWrites": 254,
+      "witness": {
+        "initiallyPresent": false,
+        "committedBeforeLoss": true,
+        "externalSteps": "delete",
+        "length": 1,
+        "expired": false,
+        "changedIntent": false
+      }
+    },
+    "retained-history": {
+      "attempts": 118894,
+      "firstAlreadyCommitted": 70468,
+      "unexpectedWrite": 2311,
+      "unknownOrConflict": 116329,
+      "returnedOriginalReceipt": 0,
+      "cleanRetryWrites": 254,
+      "witness": {
+        "initiallyPresent": false,
+        "committedBeforeLoss": true,
+        "externalSteps": "delete, prune",
+        "length": 2,
+        "expired": false,
+        "changedIntent": false
+      }
+    },
+    "durable-key-fence": {
+      "attempts": 118894,
+      "firstAlreadyCommitted": 70468,
+      "unexpectedWrite": 0,
+      "unknownOrConflict": 118640,
+      "returnedOriginalReceipt": 0,
+      "cleanRetryWrites": 254,
+      "witness": null
+    },
+    "receipt-and-fence": {
+      "attempts": 259830,
+      "firstAlreadyCommitted": 211404,
+      "unexpectedWrite": 0,
+      "unknownOrConflict": 189108,
+      "returnedOriginalReceipt": 70468,
+      "cleanRetryWrites": 254,
+      "witness": null
+    }
+  }
+}
