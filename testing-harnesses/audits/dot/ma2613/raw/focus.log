@@ -1,0 +1,40 @@
+=== RUN   TestMA2613AuthorityActualSourceWire
+=== RUN   TestMA2613AuthorityActualSourceWire/basefalse/0/0
+    ma2613_test.go:124: MA2613 bases=false rep=0 width=1 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=17388909
+=== RUN   TestMA2613AuthorityActualSourceWire/basefalse/0/1
+    ma2613_test.go:124: MA2613 bases=false rep=0 width=4 exports=6 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=12770401
+=== RUN   TestMA2613AuthorityActualSourceWire/basefalse/1/1
+    ma2613_test.go:124: MA2613 bases=false rep=1 width=4 exports=6 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=14630142
+=== RUN   TestMA2613AuthorityActualSourceWire/basefalse/1/0
+    ma2613_test.go:124: MA2613 bases=false rep=1 width=1 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=15411603
+=== RUN   TestMA2613AuthorityActualSourceWire/basefalse/2/0
+    ma2613_test.go:124: MA2613 bases=false rep=2 width=1 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=15267808
+=== RUN   TestMA2613AuthorityActualSourceWire/basefalse/2/1
+    ma2613_test.go:124: MA2613 bases=false rep=2 width=4 exports=6 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=12290089
+=== RUN   TestMA2613AuthorityActualSourceWire/basetrue/0/0
+    ma2613_test.go:124: MA2613 bases=true rep=0 width=1 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=14946048
+=== RUN   TestMA2613AuthorityActualSourceWire/basetrue/0/1
+    ma2613_test.go:124: MA2613 bases=true rep=0 width=4 exports=6 export_ok=6 source_bytes=33204 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=21341116
+=== RUN   TestMA2613AuthorityActualSourceWire/basetrue/1/1
+    ma2613_test.go:124: MA2613 bases=true rep=1 width=4 exports=6 export_ok=6 source_bytes=33204 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=10881389
+=== RUN   TestMA2613AuthorityActualSourceWire/basetrue/1/0
+    ma2613_test.go:124: MA2613 bases=true rep=1 width=1 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=14930896
+=== RUN   TestMA2613AuthorityActualSourceWire/basetrue/2/0
+    ma2613_test.go:124: MA2613 bases=true rep=2 width=1 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=13905657
+=== RUN   TestMA2613AuthorityActualSourceWire/basetrue/2/1
+    ma2613_test.go:124: MA2613 bases=true rep=2 width=4 exports=6 export_ok=6 source_bytes=33204 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=9759577
+--- PASS: TestMA2613AuthorityActualSourceWire (0.44s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basefalse/0/0 (0.02s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basefalse/0/1 (0.02s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basefalse/1/1 (0.02s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basefalse/1/0 (0.02s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basefalse/2/0 (0.02s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basefalse/2/1 (0.01s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basetrue/0/0 (0.04s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basetrue/0/1 (0.04s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basetrue/1/1 (0.03s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basetrue/1/0 (0.04s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basetrue/2/0 (0.04s)
+    --- PASS: TestMA2613AuthorityActualSourceWire/basetrue/2/1 (0.03s)
+PASS
+ok  	zeros3	0.448s
