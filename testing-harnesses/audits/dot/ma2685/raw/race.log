@@ -1,0 +1,13 @@
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/json
+    wide_manifest_test.go:97: MA2685 mode=json manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/binary
+    wide_manifest_test.go:97: MA2685 mode=binary manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/compact
+    wide_manifest_test.go:97: MA2685 mode=compact manifests=4 digest_occurrences=16384 exact=true
+--- PASS: TestMA2685WideManifestProjectionKeepsExactOrder (1.63s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/json (0.69s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/binary (0.32s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/compact (0.62s)
+PASS
+ok  	zeros3	2.670s
