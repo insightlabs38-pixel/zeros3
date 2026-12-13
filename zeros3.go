@@ -68247,12 +68247,21 @@ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, 
 		}
 		return snapshotDescriptorV1{}, nil, nil, err
 	}
-	d, legacy, err := s.decodeStoredSnapshot(data, nil)
+	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+	var pages [][32]byte
+	d, legacy, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
+		if paged {
+			pages = append(pages, sum)
+		}
+	})
 	if err != nil {
 		return snapshotDescriptorV1{}, nil, nil, err
 	}
 	if d.SnapshotID != id {
 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+	}
+	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
+		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
 	}
 	fireTestHook(hookSnapshotDecoded)
 	return d, legacy, fi, nil
@@ -68681,7 +68690,9 @@ func fetchSnapshotObjectDescriptorIn(cfg syncClientConfig, snapshotID, key, sess
 		return syncObjectDescriptor{}, fmt.Errorf("snapshot object descriptor request failed: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return syncObjectDescriptor{}, fmt.Errorf("snapshot object descriptor failed: status %d: %s", resp.StatusCode, body)
+		var eb syncErrorBody
+		_ = json.Unmarshal(body, &eb)
+		return syncObjectDescriptor{}, &snapshotDescribeError{status: resp.StatusCode, code: eb.Code, body: string(body)}
 	}
 	var d syncObjectDescriptor
 	if err := json.Unmarshal(body, &d); err != nil {
@@ -68691,6 +68702,26 @@ func fetchSnapshotObjectDescriptorIn(cfg syncClientConfig, snapshotID, key, sess
 		return syncObjectDescriptor{}, fmt.Errorf("snapshot object descriptor incompatible: %w", err)
 	}
 	return d, nil
+}
+
+// snapshotDescribeError is a snapshot descriptor request the server answered with an error.
+type snapshotDescribeError struct {
+	status     int
+	code, body string
+}
+
+func (e *snapshotDescribeError) Error() string {
+	return fmt.Sprintf("snapshot object descriptor failed: status %d: %s", e.status, e.body)
+}
+
+// snapshotWide reports whether the answer is about the snapshot itself (gone, unreadable, or an invalid
+// ID) rather than about the one key asked for.
+func (e *snapshotDescribeError) snapshotWide() bool {
+	switch e.code {
+	case "NoSuchSnapshot", "SnapshotCorrupt", "InvalidArgument":
+		return true
+	}
+	return false
 }
 
 // openSnapshotSession asks the snapshot store to decode snapshotID once for
@@ -68737,18 +68768,43 @@ type restoreObjectConfig struct {
 // and why it is a parallel function rather than a thin wrapper around
 // replicateObject.
 func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
+	p, err := prepareRestoreObject(cfg, nil)
+	if err != nil {
+		return syncStats{}, err
+	}
+	return p.commit(cfg, nil)
+}
+
+// restorePrepared is what one entry's read-only prefix decided: its snapshot descriptor, the
+// destination precondition it observed, its plan and the chunks the destination lacked.
+type restorePrepared struct {
+	srcDiscovery, destDiscovery syncDiscoveryResponse
+	desc                        syncObjectDescriptor
+	pre                         syncPrecondition
+	plan                        syncPlan
+	missing                     map[string]bool
+}
+
+// prepareRestoreObject is restoreObject up to, not including, any write: discovery, the snapshot
+// descriptor, the destination's state and precondition, and negotiation. It reads only the snapshot
+// (immutable) and this entry's own destination key.
+func prepareRestoreObject(cfg restoreObjectConfig, described func(error)) (*restorePrepared, error) {
+	if described == nil {
+		described = func(error) {}
+	}
 	srcDiscovery, err := cfg.session.discover(cfg.Snapshot)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: snapshot store capability discovery failed: %w", err)
+		return nil, fmt.Errorf("restore: snapshot store capability discovery failed: %w", err)
 	}
 	destDiscovery, err := cfg.session.discover(cfg.Dest)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: destination capability discovery failed: %w", err)
+		return nil, fmt.Errorf("restore: destination capability discovery failed: %w", err)
 	}
 
 	desc, err := fetchSnapshotObjectDescriptorIn(cfg.Snapshot, cfg.SnapshotID, cfg.Key, cfg.snapshot)
+	described(err)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: %w", err)
+		return nil, fmt.Errorf("restore: %w", err)
 	}
 
 	// B4: create-only, with the one resume-safe carve-out of a
@@ -68758,7 +68814,7 @@ func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
 	// M-A5); with an identity unknown the destination decides.
 	exists, etag, destID, err := describeSyncDestination(cfg.Dest)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: %w", err)
+		return nil, fmt.Errorf("restore: %w", err)
 	}
 	equivalent, known := descriptorIdentity(desc).match(destID)
 	var pre syncPrecondition
@@ -68770,7 +68826,7 @@ func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
 	case !known:
 		pre = syncPrecondition{expectAbsent: true, ifUnchanged: true}
 	default:
-		return syncStats{}, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
+		return nil, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
 	}
 
 	chunks := make([]syncLocalChunk, len(desc.Chunks))
@@ -68781,43 +68837,57 @@ func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
 
 	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: %w", err)
+		return nil, fmt.Errorf("restore: %w", err)
 	}
+	return &restorePrepared{srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, desc: desc, pre: pre, plan: plan, missing: missing}, nil
+}
 
-	// restoreObject is deliberately left sequential (M8H-B3.3: "do not
-	// parallelize snapshot restoration in M8H"): one worker, bulk or not.
+// commit relays the chunks the destination lacked and publishes the entry with the precondition its
+// preparation observed. delivered (nil outside a namespace restore) holds the chunks earlier entries of
+// this run relayed: the destination has them, as a sequential run's negotiation would have found.
+func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]bool) (syncStats, error) {
+	plan, desc := p.plan, p.desc
+	// restoreObject's transfer is deliberately sequential (M8H-B3.3): one worker, bulk or not.
 	var relayedBytes int64
 	var want []syncChunkDescriptor
+	relay := map[string]bool{}
 	for _, d := range plan.unique {
-		if missing[d.SHA256] {
+		if p.missing[d.SHA256] && !delivered[d.SHA256] {
 			want = append(want, d)
+			relay[d.SHA256] = true
 			relayedBytes += d.Length
 		}
 	}
-	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, srcDiscovery, destDiscovery, want, "restore"); err != nil {
+	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, p.srcDiscovery, p.destDiscovery, want, "restore"); err != nil {
 		return syncStats{}, err
+	}
+	if delivered != nil {
+		for _, d := range want {
+			delivered[d.SHA256] = true
+		}
 	}
 
 	destCommitCfg := cfg.Dest
 	destCommitCfg.ContentType = desc.ContentType
 	destCommitCfg.Metadata = desc.Metadata
-	committed, err := commitSyncObject(destCommitCfg, plan, pre)
+	committed, err := commitSyncObject(destCommitCfg, plan, p.pre)
 	if err != nil {
 		return syncStats{}, fmt.Errorf("restore: %w", err)
 	}
 
 	missingOccur := 0
 	for _, c := range plan.ordered {
-		if missing[c.SHA256] {
+		if relay[c.SHA256] {
 			missingOccur++
 		}
 	}
+	missing := len(want)
 	return syncStats{
 		LogicalBytes:         desc.Size,
 		TotalChunks:          len(plan.ordered),
 		MissingChunkOccur:    missingOccur,
 		ChunksReused:         len(plan.ordered) - missingOccur,
-		UniqueChunksUploaded: len(missing),
+		UniqueChunksUploaded: missing,
 		UploadedBytes:        relayedBytes,
 		BytesAvoided:         desc.Size - relayedBytes,
 		Unchanged:            btoi(committed.Unchanged),
@@ -68833,15 +68903,31 @@ type restoreNamespaceConfig struct {
 	Out        io.Writer
 }
 
+// restoreLookahead bounds a namespace restore's pipeline (DF89): how many entries run their read-only
+// prefix (snapshot describe, destination describe, negotiate: three round trips) ahead of the relay and
+// commit, which stay one at a time in snapshot order. 1 is the sequential loop.
+var restoreLookahead = 8
+
 // restoreNamespace is M8E-B's complete orchestration: fetch the
 // snapshot's full entry list once (showSnapshotRemote with entries=1) ->
 // for each entry, map it to a destination key (namespaceDestKey,
-// unmodified) and call restoreObject -> aggregate into the exact same
+// unmodified) and restore it -> aggregate into the exact same
 // nsReplicateResult/nsReplicateFailure shape replicateNamespace/fork
 // already report through (section 15f/15g), so `snapshot restore`'s
 // partial-failure/OK() semantics are identical: one entry's failure is
 // recorded and the loop continues, never aborting the whole run, and the
 // overall command exits nonzero iff anything failed.
+//
+// DF89: each entry's read-only prefix reads only the immutable snapshot and that entry's own
+// destination key, which no other entry of the run writes (namespaceDestKey maps distinct keys to
+// distinct keys), so up to restoreLookahead entries prepare concurrently while relays and commits --
+// every write -- stay strictly one at a time in snapshot order (M8H-B: transport may become concurrent,
+// object publication must not). Each commit carries the precondition its entry observed, checked by the
+// destination at commit. The sequential loop described entry k only after entry k-1 finished, so a
+// snapshot deleted (or damaged) after entry k-1 failed every later entry; entry k is therefore committed
+// only once a snapshot describe issued after entry k-1 finished has seen the snapshot: the describe of
+// the entry that k-1's completion admitted to the window, or else entry k's own describe, repeated.
+// Outcomes are recorded per entry in snapshot order. No wire change: every request is the per-object one.
 func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 	show, err := showSnapshotRemote(cfg.Snapshot, cfg.SnapshotID, true)
 	if err != nil {
@@ -68854,39 +68940,112 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 	if len(show.Entries) > 0 {
 		snapSession = openSnapshotSession(cfg.Snapshot, cfg.SnapshotID)
 		defer closeSnapshotSession(cfg.Snapshot, snapSession)
+		// Discover both peers once, before concurrent preparations would each miss the session's cache; a
+		// failure here is reported by each entry's own preparation, as on the sequential path.
+		session.discover(cfg.Snapshot)
+		session.discover(cfg.Dest)
 	}
-	for _, e := range show.Entries {
-		dstKey, err := namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
-		if err != nil {
-			result.Failed++
-			result.Failures = append(result.Failures, nsReplicateFailure{Key: e.Key, Err: err})
-			continue
+	n, width := len(show.Entries), max(1, restoreLookahead)
+	steps := make([]*restoreStep, n)
+	launch := func(j, finished int) {
+		e := show.Entries[j]
+		st := &restoreStep{key: e.Key, issued: finished, described: make(chan struct{}), ready: make(chan struct{})}
+		steps[j] = st
+		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+		if st.err != nil {
+			st.descErr = st.err
+			close(st.described)
+			close(st.ready)
+			return
 		}
-
-		objCfg := restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: e.Key, Dest: cfg.Dest, session: session, snapshot: snapSession}
-		objCfg.Dest.Key = dstKey
-
-		stats, err := restoreObject(objCfg)
-		if err != nil {
-			result.Failed++
-			result.Failures = append(result.Failures, nsReplicateFailure{Key: e.Key, Dest: dstKey, Err: err})
-			continue
+		st.cfg = restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: e.Key, Dest: cfg.Dest, session: session, snapshot: snapSession}
+		st.cfg.Dest.Key = st.dst
+		go func() {
+			defer close(st.ready)
+			once := false
+			st.prep, st.err = prepareRestoreObject(st.cfg, func(err error) {
+				st.descErr, once = err, true
+				close(st.described)
+			})
+			if !once {
+				st.descErr = st.err
+				close(st.described)
+			}
+		}()
+	}
+	for j := 0; j < min(width, n); j++ {
+		launch(j, 0)
+	}
+	delivered := map[string]bool{}
+	for k, st := range steps {
+		<-st.ready
+		err := st.err
+		if err == nil && st.issued < k {
+			err = restoreWitness(steps[k:], k, width, func() error {
+				// A summary read is answered from the snapshot store's memo of the bytes it validated.
+				if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
+					return nil
+				}
+				_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
+				return derr
+			})
 		}
-		result.Replicated++
-		result.Stats.LogicalBytes += stats.LogicalBytes
-		result.Stats.TotalChunks += stats.TotalChunks
-		result.Stats.ChunksReused += stats.ChunksReused
-		result.Stats.MissingChunkOccur += stats.MissingChunkOccur
-		result.Stats.UniqueChunksUploaded += stats.UniqueChunksUploaded
-		result.Stats.UploadedBytes += stats.UploadedBytes
-		result.Stats.BytesAvoided += stats.BytesAvoided
-		result.Stats.Unchanged += stats.Unchanged
+		var stats syncStats
+		if err == nil {
+			stats, err = st.prep.commit(st.cfg, delivered)
+		}
+		if st.dst == "" && err != nil {
+			result.Failed++
+			result.Failures = append(result.Failures, nsReplicateFailure{Key: st.key, Err: err})
+		} else {
+			result.add(st.key, st.dst, stats, err)
+		}
+		steps[k] = nil
+		if j := k + width; j < n {
+			launch(j, k+1)
+		}
 	}
 
 	if cfg.Out != nil {
 		printRestoreSummary(cfg.Out, result)
 	}
 	return result, nil
+}
+
+// restoreStep is one entry of a pipelined namespace restore.
+type restoreStep struct {
+	key, dst  string
+	cfg       restoreObjectConfig
+	issued    int // entries finished when its snapshot describe was issued
+	prep      *restorePrepared
+	err       error
+	descErr   error         // its snapshot describe's outcome, once described is closed
+	described chan struct{} // closed once its snapshot describe answered (or was never sent)
+	ready     chan struct{} // closed once its preparation finished
+}
+
+// restoreWitness decides whether entry k of a pipelined restore may commit: the snapshot must have been
+// readable after entry k-1 finished. ahead are the steps from k on; the one entry k-1's completion
+// launched (k-1+width) was described after it. Its success admits k; a snapshot-wide failure (the
+// snapshot gone, unreadable or invalid) is k's outcome, as k's own sequential describe would have been;
+// anything else (a failure about that entry's own key, a transport error, or no such step at the end of
+// the snapshot) is settled by again: a summary read of the snapshot, else describing k again.
+func restoreWitness(ahead []*restoreStep, k, width int, again func() error) error {
+	if i := width - 1; i < len(ahead) && ahead[i] != nil && ahead[i].issued >= k {
+		w := ahead[i]
+		<-w.described
+		var de *snapshotDescribeError
+		switch {
+		case w.descErr == nil:
+			return nil
+		case errors.As(w.descErr, &de) && de.snapshotWide():
+			return fmt.Errorf("restore: %w", w.descErr)
+		}
+	}
+	if err := again(); err != nil {
+		return fmt.Errorf("restore: %w", err)
+	}
+	return nil
 }
 
 // printRestoreSummary reports restore's own operation-local statistics,
