@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73115,8 +73115,10 @@
+ 	s := im.s
+ 	im.res.LogicalBytes += int64(len(data))
+ 	if _, serr := s.casStat(sum); serr == nil {
+-		d := slices.Clone(data)
+-		if err := im.proofs().submit(func(p *importProofs, h *packHandles) error {
++		pr := im.proofs()
++		d := pr.cloneRepairInput(data)
++		if err := pr.submit(func(p *importProofs, h *packHandles) error {
++			defer p.releaseRepairInput(d)
+ 			if _, rerr := s.casReadH(sum, nil, h); rerr == nil {
+ 				p.reused.Add(1)
+ 				return nil
+@@ -73131,6 +73133,7 @@
+ 			p.repaired.Add(1)
+ 			return nil
+ 		}); err != nil {
++			pr.releaseRepairInput(d)
+ 			return err
+ 		}
+ 	} else if !os.IsNotExist(serr) {
+@@ -73164,19 +73167,46 @@
+ // publishes nothing before wait has returned nil. After a failure, submit
+ // returns it, so a bad base fails the stream early.
+ type importProofs struct {
+-	jobs     chan func(*importProofs, *packHandles) error
+-	wg       sync.WaitGroup
+-	stopOnce sync.Once
+-	mu       sync.Mutex
+-	err      error
+-	pan      any // a recovered panic (test crash hooks), re-raised by wait
+-	failed   atomic.Bool
+-	reused   atomic.Int64
+-	repaired atomic.Int64
++	repairInputs chan []byte // private to one import; bounded warm copies
++	jobs         chan func(*importProofs, *packHandles) error
++	wg           sync.WaitGroup
++	stopOnce     sync.Once
++	mu           sync.Mutex
++	err          error
++	pan          any // a recovered panic (test crash hooks), re-raised by wait
++	failed       atomic.Bool
++	reused       atomic.Int64
++	repaired     atomic.Int64
+ }
+ 
+ const importProofWorkers = 4
+ 
++// The bundle reader reuses its record slots. Keep an independent copy
++// available for repair, but reuse the proof queue's bounded buffers.
++func (p *importProofs) cloneRepairInput(data []byte) []byte {
++	if p.repairInputs == nil {
++		p.repairInputs = make(chan []byte, importProofWorkers)
++	}
++	var dst []byte
++	select {
++	case dst = <-p.repairInputs:
++	default:
++	}
++	if cap(dst) < len(data) {
++		dst = make([]byte, len(data))
++	}
++	dst = dst[:len(data)]
++	copy(dst, data)
++	return dst
++}
++
++func (p *importProofs) releaseRepairInput(data []byte) {
++	select {
++	case p.repairInputs <- data[:0]:
++	default:
++	}
++}
++
+ func newImportProofs() *importProofs {
+ 	p := &importProofs{jobs: make(chan func(*importProofs, *packHandles) error, 2*importProofWorkers)}
+ 	for range max(1, min(runtime.GOMAXPROCS(0), importProofWorkers)) {
