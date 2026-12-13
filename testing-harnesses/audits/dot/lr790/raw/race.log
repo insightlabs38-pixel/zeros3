@@ -1,0 +1,28 @@
+=== RUN   TestLR790RealVerificationSchedules
+=== RUN   TestLR790RealVerificationSchedules/CURL-packed-input-false
+    real_policy_test.go:152: LR790 CURL compressed=false refs=424 unique=414 not_packed=0
+    real_policy_test.go:174: LR790 CURL compressed=false budget=262144 arm=stock reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=262144 arm=count reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=262144 arm=stored-bytes reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=1048576 arm=stock reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=1048576 arm=count reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=1048576 arm=stored-bytes reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=4194304 arm=stock reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=4194304 arm=count reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+    real_policy_test.go:174: LR790 CURL compressed=false budget=4194304 arm=stored-bytes reads=414 logical_bytes=51419582 stored_est=51426206 keep_peak=149630
+=== RUN   TestLR790RealVerificationSchedules/CURL-packed-input-true
+    real_policy_test.go:152: LR790 CURL compressed=true refs=145 unique=145 not_packed=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=262144 arm=stock reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=262144 arm=count reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=262144 arm=stored-bytes reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=1048576 arm=stock reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=1048576 arm=count reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=1048576 arm=stored-bytes reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=4194304 arm=stock reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=4194304 arm=count reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+    real_policy_test.go:174: LR790 CURL compressed=true budget=4194304 arm=stored-bytes reads=145 logical_bytes=8999304 stored_est=9001624 keep_peak=0
+--- PASS: TestLR790RealVerificationSchedules (5.83s)
+    --- PASS: TestLR790RealVerificationSchedules/CURL-packed-input-false (5.46s)
+    --- PASS: TestLR790RealVerificationSchedules/CURL-packed-input-true (0.37s)
+PASS
+ok  	zeros3	6.888s
