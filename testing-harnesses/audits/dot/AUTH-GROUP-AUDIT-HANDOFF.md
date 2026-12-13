@@ -112,3 +112,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [LR816](lr816/README.md): a CRC residue shortcut saves only
   about 0.53 ms off the history's checksum-only budget. Keep both
   production checks rather than adding another verifier path.
+- [MA2776](ma2776/README.md) confirms the large-history
+  combined allocation win but misses the light libarchive
+  whole-verify gate. Retain MA2775 alone; repeat with placebo.
