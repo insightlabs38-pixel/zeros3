@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    72615    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    73487    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    92842    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   104589    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   111845    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   112931    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   114065    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   115245    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   116189    Verified decoded-window cache (B9)
+-//   118475    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   119765    Windowed and estimated similarity deltas (extracted dcore)
+-//   121946    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   130067    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   136339    CLI dispatch, HTTP server/startup, and main
++//   104626    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   111882    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   112968    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   114102    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   115282    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   116226    Verified decoded-window cache (B9)
++//   118512    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   119802    Windowed and estimated similarity deltas (extracted dcore)
++//   121983    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   130104    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   136376    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95213,7 +95213,10 @@
+ 	// frameCap is how many decoded frames each in-memory delta body keeps (0: 16); a proof or a planning reader
+ 	// walking a chain of deltas revisits the frames of its bases.
+ 	frameCap int
+-	st       authReadStats
++	// Proof frame retention is budgeted across all bodies in this
++	// context; nil preserves the planner and served-read policies.
++	proofFrames *authProofFrameBudget
++	st          authReadStats
+ 	// cc, when set, is the store's chunk cache: served reads share the verified chunks their dependencies
+ 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
+ 	cc *chunkCache
+@@ -95240,6 +95243,18 @@
+ 	trace func(kind byte, sha [32]byte, off, n int64)
+ }
+ 
++type authProofFrameBudget struct {
++	mu          sync.Mutex
++	limit, used int64
++}
++
++func proofFrameLimit(rec *authRecord) int64 {
++	if len(rec.Bases) == 0 {
++		return 0
++	}
++	return min(authProofFrames*authSegmentSize, rec.Size)
++}
++
+ // authReadStats counts the reconstruction work of one context (pricing, tests and traces).
+ type authReadStats struct {
+ 	pieceReads, pieceBytes atomic.Int64 // CAS chunk reads that missed the context cache, repeats after eviction included
+@@ -96532,16 +96547,37 @@
+ // retainFrame caches a decoded frame's operations in the body.
+ func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
+ 	f := d.hdr.frames[i]
+-	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
+-	// at most authServedFrameBytes.
+ 	n := xdFrameBytes(f, ops)
++	g := d.c.proofFrames
++	if g != nil {
++		if n > g.limit {
++			return // decoded for the caller only; cannot retain this frame
++		}
++		g.mu.Lock()
++		defer g.mu.Unlock()
++	}
++	// In addition to the existing per-body count/serve limits, a
++	// deep proof charges all of its bodies against one byte budget.
++	// Evict only from this body so another body never has its cache
++	// changed from the side while it is being read.
+ 	for len(d.order) > 0 && (d.c.frameCap > 0 && len(d.order) >= d.c.frameCap ||
+-		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes) {
++		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes ||
++		g != nil && g.used+n > g.limit) {
+ 		old := d.order[0]
+-		d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		freed := xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		d.held -= freed
++		if g != nil {
++			g.used -= freed
++		}
+ 		delete(d.frames, old)
+ 		d.order = d.order[1:]
+ 	}
++	if g != nil {
++		if g.used+n > g.limit {
++			return
++		}
++		g.used += n
++	}
+ 	d.frames[i] = ops
+ 	d.order = append(d.order, i)
+ 	d.held += n
+@@ -97823,6 +97859,9 @@
+ 		if rec != nil {
+ 			ctx.sizeForProof(rec.Size)
+ 			ctx.pieceCap = authScanPieceBytes
++			if limit := proofFrameLimit(rec); limit > 0 {
++				ctx.proofFrames = &authProofFrameBudget{limit: limit}
++			}
+ 		}
+ 		buf := bufs.Get().(*[]byte)
+ 		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha, *buf)
+@@ -97849,9 +97888,7 @@
+ // read buffer.
+ func bodyProofBytes(rec *authRecord) int64 {
+ 	n := min(int64(authScanPieceBytes), rec.Size)
+-	if len(rec.Bases) > 0 {
+-		n += min(authProofFrames*authSegmentSize, rec.Size)
+-	}
++	n += proofFrameLimit(rec)
+ 	if rec.Size > authWindowMin {
+ 		n += authProofWinBytes + 2<<20
+ 	}
+@@ -110172,7 +110209,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ee74365baa8ab065182bee23a9051a67aae7d6d76e327c2c2f0d88d864f26e60"
++const rgProducerSource = "6c1a1e4049750f55be1685c6bd2735f9fb853d952d8d4bcd02b967f8d5adbd09"
+ 
+ // END rgProducerSource
+ 

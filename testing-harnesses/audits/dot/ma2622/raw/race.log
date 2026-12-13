@@ -1,0 +1,37 @@
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/clean
+    ma2594_test.go:57: MA2594 mode=clean key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=clean key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop
+    ma2594_test.go:57: MA2594 mode=forward-drop key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=forward-drop key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/drop-before
+    ma2594_test.go:57: MA2594 mode=drop-before key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=drop-before key=z-last versions=2 same_etag=true exact=true
+--- PASS: TestMA2594SameETagAmbiguousDirectoryCommit (0.13s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/clean (0.04s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop (0.05s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/drop-before (0.04s)
+=== RUN   TestMA2597MutationDuringUploadFallback
+    ma2597_test.go:45: MA2597 attempts=7 synced=1 failed=1 a_len=17 a_versions=1 b_exact=true logical=262144 uploaded=262144 reused=0 missing=5 chunks=5
+--- PASS: TestMA2597MutationDuringUploadFallback (0.10s)
+=== RUN   TestMA2599UploadRecoveryKeepsDestinationGeneration
+--- PASS: TestMA2599UploadRecoveryKeepsDestinationGeneration (0.37s)
+=== RUN   TestMA2602SignedResyncOverBodyLimit
+    ma2602_test.go:31: MA2602 total=68157440 upload_first=1098549 upload_again=0 chunks=976 versions=2
+--- PASS: TestMA2602SignedResyncOverBodyLimit (4.50s)
+=== RUN   TestDF88WholeWindowsEqualOnePlan
+=== RUN   TestDF88WholeWindowsEqualOnePlan/loose
+2026/12/13 03:08:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeWindowsEqualOnePlan/production
+--- PASS: TestDF88WholeWindowsEqualOnePlan (4.07s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/loose (2.00s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/production (2.06s)
+=== RUN   TestDF88BodyProofsWithinBudget
+=== RUN   TestDF88BodyProofsWithinBudget/none
+=== RUN   TestDF88BodyProofsWithinBudget/base-chunk
+--- PASS: TestDF88BodyProofsWithinBudget (3.17s)
+    --- PASS: TestDF88BodyProofsWithinBudget/none (1.54s)
+    --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (1.63s)
+PASS
+ok  	zeros3	13.382s
