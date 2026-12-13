@@ -47,3 +47,8 @@ Native follow-up: [MA2836](../ma2836/README.md) found a better direct
 layout for all-raw rows, while [MA2837](../ma2837/README.md) confirmed
 5.7–9.0% fewer allocated blocks in synced lab files but slower direct
 file probes. No on-disk ZeroS3 format change is selected.
+
+[MA2838](../ma2838/README.md) controlled window locality on both native
+cohorts. Fewer warm metadata calls did not make raw40 faster in the
+clustered direct-file workload. The production locator remains an
+independent consumer to test; no format has been adopted.
