@@ -1,5 +1,15 @@
 # Audit checkpoint
 
+## Active recovery · MA2814, then MA2815–MA2817
+
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T22:32:54+00:00; expires 2026-12-13T23:17:54+00:00.
+- Read-only base: `research/next` at `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`, engine `fdb3c553890488ad1c9da2f38c94a96513e60944`. Publish only to `audit/dot`.
+- Cloud workspace resumed from an older snapshot. Restored and hash-checked pinned engine/tests, the exact three-release corpus, and the published MA2811 outcome. Unpublished qualification receipts did not survive. Only those missing native phases are being recovered; the published MA2811 matrix and MA2813 comparison stand.
+- Current: validate the independent segment footer reservation with native V1/V2 signed file identities, focused regressions, race, existing seal recovery and Linux builds. See [write handoff](PACK-WRITE-AUDIT-HANDOFF.md).
+
+<details><summary>Earlier checkpoint history</summary>
+
+
 ## Current checkpoint · DF79
 
 - Read-only development pin: `research/next` at `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`, engine blob `5823528b8c2670ef6a7b602fae92f91b3bad5fd9`. Publication artifacts only on `audit/dot`.
@@ -232,3 +242,5 @@ Pinned `research/next` `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, engine `649a7
 ### Follow-on: remote planning, retention and sidecar work
 
 [Updated remote handoff](DF82-83-REMOTE-HANDOFF.md) records the immutable DF82/83 pin and evidence. MA2344/MA2347 are qualified independent read/write improvements; MA2357/MA2368 qualify binary/sparse planning with a semantic-equivalent dense fallback. MA2364 demonstrated stale negative offload hints after manifest retention. MA2365 separated needless whole-record planning queries from required native dictionary lookups. Current clean-candidate and follow-up states are in the handoff.
+
+</details>
