@@ -41,6 +41,12 @@ in source and by tests:
   frame at the very end of an unsealed group cannot be told apart from a torn append, and the next appender cuts it.
   Every case fails closed.
 
+**Defect repaired (exposed by the default).** maintDropBrokenRevived (online maintenance, DF39) held `pubMu` and
+retired a grouped revived record through authRetireMany, which locks `pubMu` again: a self-deadlock reachable only
+in the grouped layout (the legacy branch unlinks the file). It now calls authRetireManyLocked.
+TestDF39OrphanBodyReusedDuringPass/maint-swapped hung on the first frozen candidate (a76bc21b, validate.sh fast
+timeout, raw/final-validate-fast-a76bc21b.txt); it passes in both layouts, under the retire-all lane and -race.
+
 **The 11 legacy-pinned tests** (B10-0 pinned them with authLegacyLayout). Behavioral tests now run as subtests
 `grouped` (native default) and `legacy` (one-file fixture) through authEachLayout. The mutations act on whichever
 layout holds the record: authDropRecord (unlink / tomb frame), authSetRecord (rewrite / superseding frame) and

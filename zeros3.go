@@ -47435,8 +47435,8 @@ func (s *Store) maintDropBrokenRevived(ep *maintEpoch, kept []doomedFile, dirs m
 			var err error
 			if !held {
 				fireTestHook(hookMaintBeforeFileUnlink)
-				if f.kind == fileAuthGrouped {
-					err = s.authRetireMany([][32]byte{f.sha}, true)
+				if f.kind == fileAuthGrouped { // pubMu is held: authRetireMany would lock it again (DF91)
+					err = s.authRetireManyLocked([][32]byte{f.sha}, true)
 				} else if err = os.Remove(f.path); err == nil || os.IsNotExist(err) {
 					err = nil
 					dirs[filepath.Dir(f.path)] = true
@@ -111213,7 +111213,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d4a225177f0150d533f320375a4fd9da9e8867824c0526712baf933b7a8d6b42"
+const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
 
 // END rgProducerSource
 
