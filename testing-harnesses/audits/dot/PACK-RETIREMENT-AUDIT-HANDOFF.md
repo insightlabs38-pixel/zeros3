@@ -24,3 +24,6 @@ The pinned online default selects at most eight source packs. The
 [MA2833](ma2833/PLAN.md) measures that preflight separately in real
 inventory reload, verifies every pack file identity, and compares
 signed reads after reopening.
+
+[MA2834](ma2834/README.md) is the combined source-stamped online artifact.
+It composes MA2830/31 without including the reload experiment.
