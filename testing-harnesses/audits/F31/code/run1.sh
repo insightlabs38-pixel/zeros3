@@ -19,7 +19,7 @@ case ${BG:-none} in
   verify|verifydeep) MF="-maintenance off";;
 esac
 GML=""; [ -n "${GOMEMLIM:-}" ] && GML="GOMEMLIMIT=${GOMEMLIM}MiB"
-sh -c "echo \$\$ > $CG/cpuset/f31srv/tasks; echo \$\$ > $CG/cpu/f31srv/tasks; echo \$\$ > $CG/memory/f31srv/tasks; exec env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN F31_LAB_OUT=$RUN/srv.jsonl F31_LAB_CTL=127.0.0.1:19401 $GML ${SRVENV:-} $BIN/zeros3lab serve -addr 127.0.0.1:19400 -access-key AKIAZEROS3EXAMPLE01 -secret-key zeros3exampleSecretKeyForM1TestingOnly01 -store $RUN/store $MF ${EXTRA:-}" > $RUN/srv.log 2>&1 &
+sh -c "echo \$\$ > $CG/cpuset/f31srv/tasks; echo \$\$ > $CG/cpu/f31srv/tasks; echo \$\$ > $CG/memory/f31srv/tasks; exec env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN F31_LAB_OUT=$RUN/srv.jsonl F31_LAB_CTL=127.0.0.1:19401 $GML ${SRVENV:-} $BIN/${ZBIN:-zeros3lab} serve -addr 127.0.0.1:19400 -access-key AKIAZEROS3EXAMPLE01 -secret-key zeros3exampleSecretKeyForM1TestingOnly01 -store $RUN/store $MF ${EXTRA:-}" > $RUN/srv.log 2>&1 &
 SPID=$!
 for i in $(seq 1 300); do curl -s -o /dev/null 127.0.0.1:19401/status && break; sleep 0.1; done
 LG() { sh -c "echo \$\$ > $CG/cpuset/f31cli/tasks; exec $BIN/f31load $*"; }

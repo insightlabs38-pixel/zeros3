@@ -3,7 +3,7 @@
 import json, sys, statistics as st, collections
 R = [json.loads(l) for l in open(sys.argv[1] if len(sys.argv) > 1 else '/home/user/f31/stage/raw/results.jsonl')]
 mix = sys.argv[2] if len(sys.argv) > 2 else 'W'
-R = [r for r in R if r.get('mix', 'W') == mix]
+R = [r for r in R if r.get('mix', 'W') == mix and not r['run'].startswith('SC_')]  # scale-curve runs are summarized separately
 def prog(r):
     if r['bg'] == 'maint': return r.get('maint_reclaim_mb_s')
     if r['bg'] == 'opt': return r.get('opt_slice_s')

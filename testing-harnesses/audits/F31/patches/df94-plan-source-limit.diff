@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99012,7 +99012,7 @@
+ 		}
+ 	}
+ 	if largest > 0 {
+-		m.wc.setBudget(min(max(4*largest, authPlanSrcCacheMin), authPlanWinCacheMax))
++		m.wc.setBudget(planSrcLimitCap(min(max(4*largest, authPlanSrcCacheMin), authPlanWinCacheMax)))
+ 	}
+ 	if pol.AllowRep {
+ 		if err := m.planRepGroups(); err != nil {
+@@ -106724,7 +106724,16 @@
+ 			largest = max(largest, nd.size)
+ 		}
+ 	}
+-	return min(max(4*largest, rgPlanSrcCacheMin), authPlanWinCacheMax)
++	return planSrcLimitCap(min(max(4*largest, rgPlanSrcCacheMin), authPlanWinCacheMax))
++}
++
++// planSrcLimitCap bounds a planning pass's decoded-source budget by the process memory limit, as verify sizes its
++// reuse budget (DF87): at most GOMEMLIMIT/8, never below half the planning floor. Without a limit it is unchanged.
++func planSrcLimitCap(b int64) int64 {
++	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
++		return max(rgPlanSrcCacheMin/2, min(b, lim/8))
++	}
++	return b
+ }
+ 
+ // generate adds delta (and representation) options for every eligible live node.
+@@ -107838,7 +107847,7 @@
+ 	}
+ 	p.stat(func(st *WindowedStats) { st.Streamed++ })
+ 	if g.wc == nil {
+-		g.wc = newAuthWinCache(authPlanWinCacheMax)
++		g.wc = newAuthWinCache(planSrcLimitCap(authPlanWinCacheMax))
+ 	}
+ 	r := g.s.newAuthObjAtC(man, g.wc)
+ 	r.ctx = ctx

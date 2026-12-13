@@ -8,7 +8,7 @@ mix = sys.argv[2] if len(sys.argv) > 2 else 'W'
 def q(v, p): v = sorted(v); return v[min(len(v) - 1, int(p * len(v)))]
 C = collections.defaultdict(list)
 for r in R:
-    if r.get('mix', 'W') != mix: continue
+    if r.get('mix', 'W') != mix or r['run'].startswith('SC_'): continue
     C[(r['bg'], r['reg'], r['arm'] + ('_aa' if r['run'].endswith('_aa') else ''))].append(r)
 P = {}
 for k, rs in sorted(C.items()):

@@ -29,3 +29,14 @@ GOV failed its training rule, so its held-out runs are descriptive (the frontier
 not a confirmation; MEM2 held-out is the frozen confirmation step.
 Post-hoc plan: `code/plan_posthoc.txt`. Scale curve (`code/plan_scale.txt`) and multi-store
 (`code/plan_multi.txt`) are descriptive: no decision rule.
+
+## Post-hoc arm PLIM (added 10:25Z, before any PLIM run; labelled post-hoc)
+The smallest engine change that isolates the ledger's one plausible win: `planSrcLimitCap` bounds the optimizer's
+decoded-source cache by GOMEMLIMIT/8 (floor 24 MiB), as verify already sizes its reuse budget (DF87); no ledger,
+no governor. Exact engine patch: `patches/df94-plan-source-limit.diff` (pin-relative, 3 call sites); lab binary
+`zeros3lab.plim` = the lab tree plus that patch. Tests: `TestDF94PlanSrcLimitCap`, `TestDF94PlanSrcLimitOutcomeExact`
+(identical optimize outcome with and without the cap; the capped arm was checked to evict: 63 vs 51 evictions).
+Decision (same bounds as MEM2/MEM3 on MT-300 opt): live-peak ratio <= 0.80, read-p99 <= 1.10, slice-time <= 1.25
+on training seeds 1-3 against training INC, then on held-out H seeds 101-103 against H INC.
+Without GOMEMLIMIT the patch is a no-op by construction (not run).
+Plan: `code/plan_plim.txt`, run by `code/queue3.sh` (adds the per-arm binary choice `ZBIN` to `run1.sh`).
