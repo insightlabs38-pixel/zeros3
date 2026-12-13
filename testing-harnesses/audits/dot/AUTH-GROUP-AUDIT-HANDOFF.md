@@ -47,3 +47,10 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2757](ma2757/README.md) exact native inventory/regroup
   projections cut allocations without changing files. The two
   changes are separate candidates, not part of MA2755.
+- [MA2761](ma2761/README.md) confirms the all-live guard on real
+  64-byte objects with one-piece pins: 394,800→0 bytes copied;
+  retirement still worked, with 64% less copying and identical
+  final bytes. All 900 signed ranges and reopened verifies passed.
+- [LR812](lr812/README.md): packing seal offsets/kinds saves
+  0.97–1.42% logical group bytes and zero projected 4 KiB
+  blocks on three native fixtures. No format change.
