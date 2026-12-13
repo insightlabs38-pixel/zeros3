@@ -1,0 +1,16 @@
+=== RUN   TestMA2573RepeatedCover
+    cover_test.go:83: MA2573 arm=0 rep=0 n=12 ns=30713401 bytes=52543520 retained=0
+    cover_test.go:83: MA2573 arm=1 rep=0 n=12 ns=31052437 bytes=52543488 retained=0
+    cover_test.go:83: MA2573 arm=2 rep=0 n=12 ns=23609956 bytes=6406144 retained=4194304
+    cover_test.go:83: MA2573 arm=3 rep=0 n=12 ns=22797418 bytes=5398528 retained=4476546
+    cover_test.go:83: MA2573 arm=1 rep=1 n=12 ns=28773186 bytes=52543488 retained=0
+    cover_test.go:83: MA2573 arm=2 rep=1 n=12 ns=23676515 bytes=6406144 retained=4194304
+    cover_test.go:83: MA2573 arm=3 rep=1 n=12 ns=23766100 bytes=5398528 retained=4476546
+    cover_test.go:83: MA2573 arm=0 rep=1 n=12 ns=33567803 bytes=52543488 retained=0
+    cover_test.go:83: MA2573 arm=2 rep=2 n=12 ns=23690756 bytes=6406144 retained=4194304
+    cover_test.go:83: MA2573 arm=3 rep=2 n=12 ns=23086423 bytes=5398528 retained=4476546
+    cover_test.go:83: MA2573 arm=0 rep=2 n=12 ns=32627395 bytes=52543488 retained=0
+    cover_test.go:83: MA2573 arm=1 rep=2 n=12 ns=30913862 bytes=52543488 retained=0
+--- PASS: TestMA2573RepeatedCover (0.39s)
+PASS
+ok  	command-line-arguments	0.397s

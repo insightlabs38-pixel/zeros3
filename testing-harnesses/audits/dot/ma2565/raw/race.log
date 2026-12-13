@@ -1,0 +1,36 @@
+=== RUN   TestMA2565EpochWaits
+=== RUN   TestMA2565EpochWaits/stock-a
+    fills_test.go:38: MA2565 arm=stock-a fills=1 partial_wakes=0 total_wakes=3
+    fills_test.go:38: MA2565 arm=stock-a fills=128 partial_wakes=248 total_wakes=251
+    fills_test.go:38: MA2565 arm=stock-a fills=8192 partial_wakes=15181 total_wakes=15184
+=== RUN   TestMA2565EpochWaits/stock-b
+    fills_test.go:38: MA2565 arm=stock-b fills=1 partial_wakes=0 total_wakes=3
+    fills_test.go:38: MA2565 arm=stock-b fills=128 partial_wakes=220 total_wakes=223
+    fills_test.go:38: MA2565 arm=stock-b fills=8192 partial_wakes=15366 total_wakes=15368
+=== RUN   TestMA2565EpochWaits/candidate
+    fills_test.go:38: MA2565 arm=candidate fills=1 partial_wakes=0 total_wakes=3
+    fills_test.go:38: MA2565 arm=candidate fills=128 partial_wakes=0 total_wakes=3
+    fills_test.go:38: MA2565 arm=candidate fills=8192 partial_wakes=0 total_wakes=3
+--- PASS: TestMA2565EpochWaits (0.13s)
+    --- PASS: TestMA2565EpochWaits/stock-a (0.03s)
+    --- PASS: TestMA2565EpochWaits/stock-b (0.04s)
+    --- PASS: TestMA2565EpochWaits/candidate (0.04s)
+=== RUN   TestMA2565EpochWaits
+=== RUN   TestMA2565EpochWaits/stock-a
+    fills_test.go:38: MA2565 arm=stock-a fills=1 partial_wakes=0 total_wakes=3
+    fills_test.go:38: MA2565 arm=stock-a fills=128 partial_wakes=111 total_wakes=114
+    fills_test.go:38: MA2565 arm=stock-a fills=8192 partial_wakes=13748 total_wakes=13752
+=== RUN   TestMA2565EpochWaits/stock-b
+    fills_test.go:38: MA2565 arm=stock-b fills=1 partial_wakes=0 total_wakes=3
+    fills_test.go:38: MA2565 arm=stock-b fills=128 partial_wakes=185 total_wakes=188
+    fills_test.go:38: MA2565 arm=stock-b fills=8192 partial_wakes=13848 total_wakes=13850
+=== RUN   TestMA2565EpochWaits/candidate
+    fills_test.go:38: MA2565 arm=candidate fills=1 partial_wakes=0 total_wakes=3
+    fills_test.go:38: MA2565 arm=candidate fills=128 partial_wakes=0 total_wakes=2
+    fills_test.go:38: MA2565 arm=candidate fills=8192 partial_wakes=0 total_wakes=3
+--- PASS: TestMA2565EpochWaits (0.23s)
+    --- PASS: TestMA2565EpochWaits/stock-a (0.16s)
+    --- PASS: TestMA2565EpochWaits/stock-b (0.05s)
+    --- PASS: TestMA2565EpochWaits/candidate (0.01s)
+PASS
+ok  	command-line-arguments	1.389s

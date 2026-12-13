@@ -1,0 +1,12 @@
+=== RUN   TestMA2572NativePresetPackGrouping
+    ma2572_test.go:159: MA2572 mode=independent pack_budget=2097152 rows=5465 packs=8 preset_rows=0 dict_records=0 dict_stored=0 logical_pack_bytes=5244357 physical_pack_bytes=5263360 encode_ns=131269103 total_ns=199828825
+    ma2572_test.go:159: MA2572 mode=global pack_budget=2097152 rows=5465 packs=8 preset_rows=5376 dict_records=14 dict_stored=229404 logical_pack_bytes=4056087 physical_pack_bytes=4067328 encode_ns=445444760 total_ns=495119543
+    ma2572_test.go:159: MA2572 mode=parent pack_budget=2097152 rows=5465 packs=14 preset_rows=5190 dict_records=16 dict_stored=262176 logical_pack_bytes=4102376 physical_pack_bytes=4132864 encode_ns=443157947 total_ns=509475973
+    ma2572_test.go:159: MA2572 mode=ext pack_budget=2097152 rows=5465 packs=24 preset_rows=4935 dict_records=16 dict_stored=262176 logical_pack_bytes=4104646 physical_pack_bytes=4153344 encode_ns=437097537 total_ns=488075304
+    ma2572_test.go:159: MA2572 mode=independent pack_budget=8388608 rows=5465 packs=2 preset_rows=0 dict_records=0 dict_stored=0 logical_pack_bytes=5243877 physical_pack_bytes=5246976 encode_ns=251087238 total_ns=381268693
+    ma2572_test.go:159: MA2572 mode=global pack_budget=8388608 rows=5465 packs=2 preset_rows=5464 dict_records=4 dict_stored=65544 logical_pack_bytes=4120420 physical_pack_bytes=4124672 encode_ns=316779329 total_ns=368763232
+    ma2572_test.go:159: MA2572 mode=parent pack_budget=8388608 rows=5465 packs=10 preset_rows=5332 dict_records=10 dict_stored=163860 logical_pack_bytes=4052699 physical_pack_bytes=4075520 encode_ns=366056270 total_ns=417036685
+    ma2572_test.go:159: MA2572 mode=ext pack_budget=8388608 rows=5465 packs=20 preset_rows=5032 dict_records=10 dict_stored=163860 logical_pack_bytes=4068267 physical_pack_bytes=4108288 encode_ns=343571735 total_ns=393219580
+--- PASS: TestMA2572NativePresetPackGrouping (3.92s)
+PASS
+ok  	zeros3	3.931s

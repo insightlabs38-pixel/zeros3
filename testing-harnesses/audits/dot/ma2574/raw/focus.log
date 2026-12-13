@@ -1,0 +1,53 @@
+=== RUN   TestMA2574MixedDrainObservers
+=== RUN   TestMA2574MixedDrainObservers/stock-a
+    epoch_test.go:113: MA2574 arm=stock-a per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=stock-a per_type=64 partial_wakes=124 total_wakes=127
+    epoch_test.go:113: MA2574 arm=stock-a per_type=2048 partial_wakes=3929 total_wakes=3932
+=== RUN   TestMA2574MixedDrainObservers/stock-b
+    epoch_test.go:113: MA2574 arm=stock-b per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=stock-b per_type=64 partial_wakes=124 total_wakes=127
+    epoch_test.go:113: MA2574 arm=stock-b per_type=2048 partial_wakes=3916 total_wakes=3919
+=== RUN   TestMA2574MixedDrainObservers/bounded-wakes
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=64 partial_wakes=0 total_wakes=2
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=2048 partial_wakes=0 total_wakes=3
+--- PASS: TestMA2574MixedDrainObservers (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/stock-a (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/stock-b (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/bounded-wakes (0.00s)
+=== RUN   TestMA2574MixedDrainObservers
+=== RUN   TestMA2574MixedDrainObservers/stock-a
+    epoch_test.go:113: MA2574 arm=stock-a per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=stock-a per_type=64 partial_wakes=124 total_wakes=127
+    epoch_test.go:113: MA2574 arm=stock-a per_type=2048 partial_wakes=3926 total_wakes=3929
+=== RUN   TestMA2574MixedDrainObservers/stock-b
+    epoch_test.go:113: MA2574 arm=stock-b per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=stock-b per_type=64 partial_wakes=122 total_wakes=124
+    epoch_test.go:113: MA2574 arm=stock-b per_type=2048 partial_wakes=3924 total_wakes=3927
+=== RUN   TestMA2574MixedDrainObservers/bounded-wakes
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=1 partial_wakes=0 total_wakes=2
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=64 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=2048 partial_wakes=0 total_wakes=3
+--- PASS: TestMA2574MixedDrainObservers (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/stock-a (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/stock-b (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/bounded-wakes (0.00s)
+=== RUN   TestMA2574MixedDrainObservers
+=== RUN   TestMA2574MixedDrainObservers/stock-a
+    epoch_test.go:113: MA2574 arm=stock-a per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=stock-a per_type=64 partial_wakes=122 total_wakes=124
+    epoch_test.go:113: MA2574 arm=stock-a per_type=2048 partial_wakes=3953 total_wakes=3956
+=== RUN   TestMA2574MixedDrainObservers/stock-b
+    epoch_test.go:113: MA2574 arm=stock-b per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=stock-b per_type=64 partial_wakes=122 total_wakes=124
+    epoch_test.go:113: MA2574 arm=stock-b per_type=2048 partial_wakes=3942 total_wakes=3945
+=== RUN   TestMA2574MixedDrainObservers/bounded-wakes
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=1 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=64 partial_wakes=0 total_wakes=3
+    epoch_test.go:113: MA2574 arm=bounded-wakes per_type=2048 partial_wakes=0 total_wakes=3
+--- PASS: TestMA2574MixedDrainObservers (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/stock-a (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/stock-b (0.00s)
+    --- PASS: TestMA2574MixedDrainObservers/bounded-wakes (0.00s)
+PASS
+ok  	command-line-arguments	0.011s
