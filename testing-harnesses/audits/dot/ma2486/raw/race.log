@@ -1,0 +1,18 @@
+=== RUN   TestMA2483CleanWarmAndColdPrefetch
+2026/12/12 19:17:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:17:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:17:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:17:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:17:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2483_test.go:43: MA2483 method rep=0 mode=2 ns=12752673 bytes=131072 allocs=4096
+    ma2483_test.go:50: MA2483 full rep=0 mode=2 ns=140089511 gets=36 bytes=4465871
+    ma2483_test.go:43: MA2483 method rep=1 mode=2 ns=14688681 bytes=131072 allocs=4096
+    ma2483_test.go:50: MA2483 full rep=1 mode=2 ns=80014927 gets=36 bytes=4465871
+--- PASS: TestMA2483CleanWarmAndColdPrefetch (0.87s)
+=== RUN   TestMA2484CleanMixedRootProof
+--- PASS: TestMA2484CleanMixedRootProof (0.17s)
+=== RUN   TestP4DeepVerifyParallelEqualsSerial
+2026/12/12 19:17:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.70s)
+PASS
+ok  	zeros3	3.799s

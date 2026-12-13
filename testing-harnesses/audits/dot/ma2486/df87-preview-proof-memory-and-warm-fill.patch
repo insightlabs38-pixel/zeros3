@@ -1,0 +1,285 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38318,6 +38318,7 @@
+ 	// keepManifests retains the decoded manifest of every live root in the result
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
++	keepWholeOnly bool
+ 	// dependencies classifies components by whether any root needs them
+ 	// directly, in addition to collecting the normal transitive live set.
+ 	dependencies bool
+@@ -38568,6 +38569,7 @@
+ 			obs(scope, bucket, key, refs)
+ 		}
+ 	}
++	retainedWhole := 0
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+ 			st := &steps[si]
+@@ -38662,8 +38664,12 @@
+ 				})
+ 			}
+ 			if st.kind == stepManifest {
+-				if refs[st.aux]--; refs[st.aux] == 0 && !o.keepManifests {
+-					verdicts[st.aux] = nil // the last root naming this manifest has been merged
++				if refs[st.aux]--; refs[st.aux] == 0 {
++					if !o.keepManifests || o.keepWholeOnly && !needsRetainedWholeProof(verdicts[st.aux]) {
++						verdicts[st.aux] = nil // its last root has merged
++					} else if o.keepWholeOnly {
++						retainedWhole++
++					}
+ 				}
+ 			}
+ 		}
+@@ -38683,10 +38689,16 @@
+ 	rctx.finish()
+ 	actx.finish()
+ 	if o.keepManifests {
+-		res.manifests = make(map[string]*reachManifest, len(res.ReferencedManifests))
++		capacity := len(res.ReferencedManifests)
++		if o.keepWholeOnly {
++			capacity = retainedWhole
++		}
++		res.manifests = make(map[string]*reachManifest, capacity)
+ 		for i := range steps {
+ 			if st := &steps[i]; st.kind == stepManifest && res.ReferencedManifests[st.uuid] {
+-				res.manifests[st.uuid] = verdicts[st.aux]
++				if v := verdicts[st.aux]; v != nil {
++					res.manifests[st.uuid] = v
++				}
+ 			}
+ 		}
+ 	}
+@@ -39578,6 +39590,24 @@
+ // failure (e.g. the journal file can't be opened at all); ordinary
+ // integrity problems are reported as Issues in the result, which the
+ // caller inspects via VerifyResult.OK().
++
++func needsRetainedWholeProof(v *reachManifest) bool {
++	if v == nil || !v.loaded || !v.ok {
++		return false
++	} // the merge recorded its findings
++	if len(v.ends) > 1 {
++		return true
++	}
++	wanted, err := decodeHexSHA256(v.objSHA)
++	if err != nil {
++		return true
++	} // later pass records its own invalid-digest result
++	if len(v.ends) == 1 {
++		return [32]byte(v.sums[:32]) != wanted
++	}
++	return v.total != 0 || wanted != sha256.Sum256(nil)
++}
++
+ func (s *Store) Verify(deep bool) (VerifyResult, error) {
+ 	// Verify reads the real bytes (it never uses served manifests); dropping the
+ 	// cache around it makes the next read after a finding load from storage too.
+@@ -39592,7 +39622,7 @@
+ 		res.addIssue("invalid", "FORMAT.json", "unsupported store/CDC format version or hash algorithm")
+ 	}
+ 
+-	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
++	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep, keepWholeOnly: deep && testHook == nil})
+ 	if err != nil {
+ 		return res, fmt.Errorf("verify: %w", err)
+ 	}
+@@ -39843,29 +39873,56 @@
+ 			}
+ 		}
+ 	}
+-	// group members by root; a group sorts at its earliest first chunk
+-	groups := map[int32][]int32{}
++	// Flatten groups in root order. The per-root cursor doubles as the
++	// exclusive end after filling, so only two int32 arrays are needed.
++	end := make([]int32, len(ms))
++	members := make([]int32, len(ms))
+ 	for j := range ms {
+ 		r := root(int32(j))
+-		groups[r] = append(groups[r], int32(j))
++		parent[j] = r
++		end[r]++
+ 	}
+-	keys := slices.Collect(maps.Keys(groups))
+-	first := func(g []int32) packLoc {
+-		b := at[g[0]]
+-		for _, j := range g[1:] {
+-			if a := at[j]; a.pack < b.pack || a.pack == b.pack && a.off < b.off {
+-				b = a
+-			}
++	type group struct {
++		r     int32
++		start int32
++		pack  int32
++		off   uint64
++	}
++	var ordered []group
++	var n int32
++	for r, count := range end {
++		if count == 0 {
++			continue
++		}
++		// Root is the group's minimum member, hence its first observed
++		// position in the stock loop before the comparison pass.
++		ordered = append(ordered, group{int32(r), n, at[r].pack, at[r].off})
++		end[r] = n
++		n += count
++	}
++	if len(ordered) > 1 {
++		// The active group ordinal is a temporary per-root lookup.
++		keys := make([]int32, len(ms))
++		for j, g := range ordered {
++			keys[g.r] = int32(j)
++		}
++		for j, r := range parent {
++			members[end[r]] = int32(j)
++			end[r]++
++			g := &ordered[keys[r]]
++			if l := at[j]; l.pack < g.pack || l.pack == g.pack && l.off < g.off {
++				g.pack, g.off = l.pack, l.off
++			}
++		}
++	} else if len(ordered) == 1 {
++		g := &ordered[0]
++		for j := range members {
++			members[j] = int32(j)
+ 		}
+-		return b
+-	}
+-	pos := make(map[int32]packLoc, len(keys))
+-	for _, r := range keys {
+-		pos[r] = first(groups[r])
++		end[g.r] = int32(len(members))
+ 	}
+-	slices.SortFunc(keys, func(a, b int32) int {
+-		pa, pb := pos[a], pos[b]
+-		return cmp.Or(cmp.Compare(pa.pack, pb.pack), cmp.Compare(pa.off, pb.off), cmp.Compare(a, b))
++	slices.SortFunc(ordered, func(a, b group) int {
++		return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), cmp.Compare(a.r, b.r))
+ 	})
+ 	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
+ 	seqC := make([]uint32, 0, nrefs)
+@@ -39892,9 +39949,9 @@
+ 			i = l
+ 		}
+ 	}
+-	for _, r := range keys {
++	for _, g := range ordered {
+ 		h = h[:0]
+-		for _, j := range groups[r] {
++		for _, j := range members[g.start:end[g.r]] {
+ 			h = append(h, cur{0, j, 0})
+ 		}
+ 		for i := len(h)/2 - 1; i >= 0; i-- {
+@@ -39954,14 +40011,15 @@
+ 			}
+ 		case kept[c] >= 0:
+ 			keptNext[c] = nu
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.push(wholeFarEnt{nu, c})
++			far.prune(keptNext)
+ 		case tbl.lens[c] <= budget:
+ 			kept[c] = r
+ 			keptNext[c] = nu
+ 			used += tbl.lens[c]
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.push(wholeFarEnt{nu, c})
+ 			for used > budget {
+-				e := heap.Pop(&far).(wholeFarEnt)
++				e := far.pop()
+ 				if kept[e.c] < 0 || keptNext[e.c] != e.next {
+ 					continue // stale
+ 				}
+@@ -39970,6 +40028,7 @@
+ 				used -= tbl.lens[e.c]
+ 			}
+ 			p.peak = max(p.peak, used)
++			far.prune(keptNext)
+ 		}
+ 	}
+ 	return p
+@@ -39994,6 +40053,65 @@
+ 	return e
+ }
+ 
++func (f *wholeFar) push(e wholeFarEnt) {
++	h := append(*f, e)
++	i := len(h) - 1
++	for i > 0 {
++		parent := (i - 1) / 2
++		if h[parent].next >= e.next {
++			break
++		}
++		h[i] = h[parent]
++		i = parent
++	}
++	h[i] = e
++	*f = h
++}
++
++func (f *wholeFar) pop() wholeFarEnt {
++	h := *f
++	e, z := h[0], h[len(h)-1]
++	h = h[:len(h)-1]
++	if len(h) > 0 {
++		i := 0
++		for {
++			l := 2*i + 1
++			if l >= len(h) {
++				break
++			}
++			if r := l + 1; r < len(h) && h[r].next > h[l].next {
++				l = r
++			}
++			if h[l].next <= z.next {
++				break
++			}
++			h[i] = h[l]
++			i = l
++		}
++		h[i] = z
++	}
++	*f = h
++	return e
++}
++
++// There is one current future position per resident, even if nothing
++// exceeds the byte budget. Rebuild only when stale entries dominate.
++func (f *wholeFar) prune(next map[uint32]int32) {
++	h := *f
++	if len(h) <= 512 || len(h)-len(next) <= len(next) {
++		return
++	}
++	n := 0
++	for _, e := range h {
++		if next[e.c] == e.next {
++			h[n] = e
++			n++
++		}
++	}
++	*f = h[:n]
++	heap.Init(f)
++}
++
+ // wholePrefetch tells the remote page cache which offloaded records the plan
+ // reads next (DF87). The pass reads chunks out of any one object's order (a
+ // kept chunk is skipped, readers run ahead in parallel), so the sequential
+@@ -51265,13 +51383,15 @@
+ 		}
+ 		pages, owned := r.acquire(key, first, last)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
++		if len(owned) == 0 {
++			r.ahead.Add(-bytes)
++			continue
++		}
+ 		e := r.fills.start()
+ 		go func() {
+ 			defer r.fills.done(e)
+ 			defer r.ahead.Add(-bytes)
+-			if len(owned) > 0 {
+-				r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
+-			}
++			r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
+ 		}()
+ 	}
+ }

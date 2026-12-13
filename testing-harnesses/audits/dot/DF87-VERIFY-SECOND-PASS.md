@@ -6,7 +6,7 @@ Exact source for this pass: active DF87 checkpoint cbc3466097ca86c7c0b1ba9d7381d
 
 - **Warm reservations:** [MA2483](ma2483/README.md) applies only when prefetch owns no pages. Cold reads and their epoch joins remain untouched. On the warm method, 4,096 invocations used 131 KB/4,096 allocations instead of 590 KB/8,192; full native fixture retained all 36 GETs and exact reports. It is a CPU/allocation microarchitecture change, not a reduction in full-run network requests.
 - **Retained manifest verdicts:** [MA2481](ma2481/README.md) dropped valid single-chunk/equivalent-digest and empty verdicts after their last root merged, not their existing proof checks. 32,768-small-root boundary live heap was 39.23→25.16 MB after GC, and 16,384-distinct-small-root 21.81→14.78 MB. The multi-chunk control retained all 96 and did not regress materially. [MA2484](ma2484/README.md) is standalone validation and [MA2485](ma2485/README.md) is the separate history/snapshot holdout.
-- **Planner:** MA2478 reproduced the active source and statically reapplied all four earlier independent diffs. MA2486 is a clean compositional test for the typed heap/flat groups plus the two above, not evidence of additive timing.
+- **Planner:** MA2478 reproduced the active source and statically reapplied all four earlier independent diffs. [MA2486](ma2486/README.md) combines the typed heap/flat groups plus the two above and passed nine focused and three race checks, not evidence of additive timing.
 
 ## Not defaults
 
