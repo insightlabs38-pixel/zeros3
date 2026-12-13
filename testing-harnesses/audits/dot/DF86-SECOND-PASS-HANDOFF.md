@@ -47,3 +47,11 @@ a byte-for-byte add-on over MA2510. Apply those two sealed artifacts in that
 order. The wire projection is separate. [MA2526](ma2526/README.md) explains
 why destination projection helps shared and asymmetric links but does not
 remove the full-source critical path on equal independent links.
+
+[MA2525](ma2525/README.md) preserves a stateless, independently qualified
+registry optimization. [MA2532](ma2532/README.md) did not justify a
+persistent reverse index for the ordinary tested occupancy. For a
+bandwidth-constrained source reply, [MA2536](ma2536/README.md) is an
+independent explicit gzip prototype over MA2527; no installed client is
+changed. The local throughput cost still argues against a default
+([MA2534](ma2534/README.md)).

@@ -1,0 +1,12 @@
+=== RUN   TestMA2536OptInSignedRoutes
+=== RUN   TestMA2536OptInSignedRoutes/curl-8.24.0
+    ma2536_test.go:84: MA2536 archive=curl-8.24.0 verified_plain=187439 concurrent=12 decoded_limit_kept=true
+=== RUN   TestMA2536OptInSignedRoutes/cmake-4.3.6
+    ma2536_test.go:84: MA2536 archive=cmake-4.3.6 verified_plain=422423 concurrent=12 decoded_limit_kept=true
+--- PASS: TestMA2536OptInSignedRoutes (6.24s)
+    --- PASS: TestMA2536OptInSignedRoutes/curl-8.24.0 (1.48s)
+    --- PASS: TestMA2536OptInSignedRoutes/cmake-4.3.6 (4.76s)
+=== RUN   TestDF86DirSyncFailuresMatchPerFile
+--- PASS: TestDF86DirSyncFailuresMatchPerFile (0.03s)
+PASS
+ok  	zeros3	7.295s

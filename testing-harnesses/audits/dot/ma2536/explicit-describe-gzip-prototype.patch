@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57970,10 +57970,32 @@
+ 	}
+ 	out = append(out, ']', '}')
+ 	w.Header().Set("Content-Type", "application/json")
++	// An ordinary client may advertise gzip automatically. Do not change
++	// its behavior unless it also requests this experiment explicitly.
++	if len(out) >= 128<<10 && r.Header.Get("X-ZeroS3-Describe-Encoding") == "gzip" &&
++		r.Header.Get("Accept-Encoding") == "gzip" {
++		w.Header().Set("Content-Encoding", "gzip")
++		w.Header().Add("Vary", "Accept-Encoding, X-ZeroS3-Describe-Encoding")
++		w.WriteHeader(http.StatusOK)
++		zw := nativeDescribeGzipWriters.Get().(*gzip.Writer)
++		zw.Reset(w)
++		_, err := zw.Write(out)
++		cerr := zw.Close()
++		zw.Reset(io.Discard)
++		if err == nil && cerr == nil {
++			nativeDescribeGzipWriters.Put(zw)
++		}
++		return
++	}
+ 	w.WriteHeader(http.StatusOK)
+ 	_, _ = w.Write(out)
+ }
+ 
++var nativeDescribeGzipWriters = sync.Pool{New: func() any {
++	zw, _ := gzip.NewWriterLevel(io.Discard, 3)
++	return zw
++}}
++
+ func decodeNativeBatch[T any](body []byte, limit int) ([]T, error) {
+ 	var envelope nativeBatchEnvelope[T]
+ 	if err := json.Unmarshal(body, &envelope); err != nil {
