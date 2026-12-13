@@ -1,0 +1,131 @@
+[
+  {
+    "s": [
+      {
+        "need": 1,
+        "limit": 1
+      },
+      {
+        "need": 1,
+        "limit": 1
+      },
+      {
+        "need": 1,
+        "limit": 1
+      }
+    ],
+    "legacy": {
+      "states": 86,
+      "edges": 141,
+      "terminals": 7,
+      "over": [
+        "0 admit",
+        "1 add then wait to refund"
+      ],
+      "inaccurate": [
+        "0 admit",
+        "1 add then wait to refund"
+      ],
+      "differed": [
+        "0 admit",
+        "1 add then wait to refund",
+        "0 release",
+        "2 add then wait to refund"
+      ]
+    },
+    "guard": {
+      "states": 93,
+      "edges": 162,
+      "terminals": 7,
+      "over": null,
+      "inaccurate": null,
+      "differed": null
+    }
+  },
+  {
+    "s": [
+      {
+        "need": 2,
+        "limit": 3
+      },
+      {
+        "need": 1,
+        "limit": 3
+      },
+      {
+        "need": 2,
+        "limit": 2
+      },
+      {
+        "need": 1,
+        "limit": 1
+      }
+    ],
+    "legacy": {
+      "states": 451,
+      "edges": 1014,
+      "terminals": 15,
+      "over": [
+        "0 admit",
+        "2 add then wait to refund"
+      ],
+      "inaccurate": [
+        "0 admit",
+        "2 add then wait to refund"
+      ],
+      "differed": [
+        "0 admit",
+        "2 add then wait to refund",
+        "1 add then wait to refund"
+      ]
+    },
+    "guard": {
+      "states": 590,
+      "edges": 1492,
+      "terminals": 9,
+      "over": null,
+      "inaccurate": null,
+      "differed": null
+    }
+  },
+  {
+    "s": [
+      {
+        "need": 2,
+        "limit": 1
+      },
+      {
+        "need": 2,
+        "limit": 2
+      },
+      {
+        "need": 3,
+        "limit": 3
+      }
+    ],
+    "legacy": {
+      "states": 64,
+      "edges": 114,
+      "terminals": 4,
+      "over": [
+        "0 add then wait to refund",
+        "1 add then wait to refund"
+      ],
+      "inaccurate": [
+        "0 add then wait to refund"
+      ],
+      "differed": [
+        "0 add then wait to refund",
+        "1 add then wait to refund"
+      ]
+    },
+    "guard": {
+      "states": 38,
+      "edges": 67,
+      "terminals": 3,
+      "over": null,
+      "inaccurate": null,
+      "differed": null
+    }
+  }
+]
