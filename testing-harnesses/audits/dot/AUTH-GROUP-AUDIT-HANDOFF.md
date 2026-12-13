@@ -74,3 +74,6 @@ These are independent patches and studies, not a merged AG bundle.
   focused race checks, exact mixed/legacy controls and both builds.
 - [Follow-up evidence](AG-FOLLOWUP-EVIDENCE.md) records open
   tradeoffs and ideas that are not patch recommendations.
+- [MA2760](ma2760/README.md): no-victim sort skip cut healthy
+  maintenance allocation, but all six dense-rewrite elapsed
+  pairs were slower. Retain the existing traversal.
