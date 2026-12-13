@@ -1,0 +1,599 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111,42 +111,42 @@
+ //    33322    CopyObject
+ //    33608    Multipart upload
+ //    35493    Stats and reachability scanning
+-//    39509    Verify
+-//    40238    Store locking and safe offline GC
+-//    40570    Offline compaction (`zeros3 compact`)
+-//    42218    Pack reclamation and repacking (`zeros3 repack`)
+-//    44325    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    44785    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    47864    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48376    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    48889    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50101    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    53939    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56462    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57420    Delta sync client, credentials, and parallel transfer
+-//    60704    Bulk logical-chunk transport (v2)
+-//    61618    Recursive directory sync
+-//    62342    Remote replication (`zeros3 replicate`)
+-//    63453    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64155    Namespace (prefix/bucket) replication
+-//    66292    Copy-on-write namespace fork (`zeros3 fork`)
+-//    66500    Snapshots and restore
+-//    67992    Structural diff and inspect (introspection)
+-//    70612    Portable snapshot bundles (`zeros3 bundle`)
+-//    71863    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    72735    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    92090    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   103769    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   111025    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   112111    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   113245    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   114425    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   115369    Verified decoded-window cache (B9)
+-//   117655    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   118945    Windowed and estimated similarity deltas (extracted dcore)
+-//   121126    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   129247    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   135519    CLI dispatch, HTTP server/startup, and main
++//    39521    Verify
++//    40356    Store locking and safe offline GC
++//    40688    Offline compaction (`zeros3 compact`)
++//    42336    Pack reclamation and repacking (`zeros3 repack`)
++//    44443    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    44903    Online maintenance: epochs, pins, live GC and repack (B4)
++//    47982    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48494    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49007    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50219    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54059    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    56582    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57540    Delta sync client, credentials, and parallel transfer
++//    60890    Bulk logical-chunk transport (v2)
++//    61804    Recursive directory sync
++//    62528    Remote replication (`zeros3 replicate`)
++//    63638    Peer-assisted corruption repair (`zeros3 repair`)
++//    64340    Namespace (prefix/bucket) replication
++//    66477    Copy-on-write namespace fork (`zeros3 fork`)
++//    66685    Snapshots and restore
++//    68208    Structural diff and inspect (introspection)
++//    70828    Portable snapshot bundles (`zeros3 bundle`)
++//    72079    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    72951    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    92306    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   103985    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   111241    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   112327    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   113461    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   114641    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   115585    Verified decoded-window cache (B9)
++//   117871    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   119161    Windowed and estimated similarity deltas (extracted dcore)
++//   121342    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   129463    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   135735    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -38318,6 +38318,7 @@
+ 	// keepManifests retains the decoded manifest of every live root in the result
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
++	keepWholeOnly bool
+ 	// dependencies classifies components by whether any root needs them
+ 	// directly, in addition to collecting the normal transitive live set.
+ 	dependencies bool
+@@ -38568,6 +38569,7 @@
+ 			obs(scope, bucket, key, refs)
+ 		}
+ 	}
++	retainedWhole := 0
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+ 			st := &steps[si]
+@@ -38662,8 +38664,12 @@
+ 				})
+ 			}
+ 			if st.kind == stepManifest {
+-				if refs[st.aux]--; refs[st.aux] == 0 && !o.keepManifests {
+-					verdicts[st.aux] = nil // the last root naming this manifest has been merged
++				if refs[st.aux]--; refs[st.aux] == 0 {
++					if !o.keepManifests || o.keepWholeOnly && !needsRetainedWholeProof(verdicts[st.aux]) {
++						verdicts[st.aux] = nil // its last root has merged
++					} else if o.keepWholeOnly {
++						retainedWhole++
++					}
+ 				}
+ 			}
+ 		}
+@@ -38683,10 +38689,16 @@
+ 	rctx.finish()
+ 	actx.finish()
+ 	if o.keepManifests {
+-		res.manifests = make(map[string]*reachManifest, len(res.ReferencedManifests))
++		capacity := len(res.ReferencedManifests)
++		if o.keepWholeOnly {
++			capacity = retainedWhole
++		}
++		res.manifests = make(map[string]*reachManifest, capacity)
+ 		for i := range steps {
+ 			if st := &steps[i]; st.kind == stepManifest && res.ReferencedManifests[st.uuid] {
+-				res.manifests[st.uuid] = verdicts[st.aux]
++				if v := verdicts[st.aux]; v != nil {
++					res.manifests[st.uuid] = v
++				}
+ 			}
+ 		}
+ 	}
+@@ -39578,6 +39590,24 @@
+ // failure (e.g. the journal file can't be opened at all); ordinary
+ // integrity problems are reported as Issues in the result, which the
+ // caller inspects via VerifyResult.OK().
++
++func needsRetainedWholeProof(v *reachManifest) bool {
++	if v == nil || !v.loaded || !v.ok {
++		return false
++	} // the merge recorded its findings
++	if len(v.ends) > 1 {
++		return true
++	}
++	wanted, err := decodeHexSHA256(v.objSHA)
++	if err != nil {
++		return true
++	} // later pass records its own invalid-digest result
++	if len(v.ends) == 1 {
++		return [32]byte(v.sums[:32]) != wanted
++	}
++	return v.total != 0 || wanted != sha256.Sum256(nil)
++}
++
+ func (s *Store) Verify(deep bool) (VerifyResult, error) {
+ 	// Verify reads the real bytes (it never uses served manifests); dropping the
+ 	// cache around it makes the next read after a finding load from storage too.
+@@ -39592,7 +39622,7 @@
+ 		res.addIssue("invalid", "FORMAT.json", "unsupported store/CDC format version or hash algorithm")
+ 	}
+ 
+-	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
++	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep, keepWholeOnly: deep && testHook == nil})
+ 	if err != nil {
+ 		return res, fmt.Errorf("verify: %w", err)
+ 	}
+@@ -39843,29 +39873,56 @@
+ 			}
+ 		}
+ 	}
+-	// group members by root; a group sorts at its earliest first chunk
+-	groups := map[int32][]int32{}
++	// Flatten groups in root order. The per-root cursor doubles as the
++	// exclusive end after filling, so only two int32 arrays are needed.
++	end := make([]int32, len(ms))
++	members := make([]int32, len(ms))
+ 	for j := range ms {
+ 		r := root(int32(j))
+-		groups[r] = append(groups[r], int32(j))
++		parent[j] = r
++		end[r]++
+ 	}
+-	keys := slices.Collect(maps.Keys(groups))
+-	first := func(g []int32) packLoc {
+-		b := at[g[0]]
+-		for _, j := range g[1:] {
+-			if a := at[j]; a.pack < b.pack || a.pack == b.pack && a.off < b.off {
+-				b = a
+-			}
++	type group struct {
++		r     int32
++		start int32
++		pack  int32
++		off   uint64
++	}
++	var ordered []group
++	var n int32
++	for r, count := range end {
++		if count == 0 {
++			continue
++		}
++		// Root is the group's minimum member, hence its first observed
++		// position in the stock loop before the comparison pass.
++		ordered = append(ordered, group{int32(r), n, at[r].pack, at[r].off})
++		end[r] = n
++		n += count
++	}
++	if len(ordered) > 1 {
++		// The active group ordinal is a temporary per-root lookup.
++		keys := make([]int32, len(ms))
++		for j, g := range ordered {
++			keys[g.r] = int32(j)
++		}
++		for j, r := range parent {
++			members[end[r]] = int32(j)
++			end[r]++
++			g := &ordered[keys[r]]
++			if l := at[j]; l.pack < g.pack || l.pack == g.pack && l.off < g.off {
++				g.pack, g.off = l.pack, l.off
++			}
++		}
++	} else if len(ordered) == 1 {
++		g := &ordered[0]
++		for j := range members {
++			members[j] = int32(j)
+ 		}
+-		return b
++		end[g.r] = int32(len(members))
+ 	}
+-	pos := make(map[int32]packLoc, len(keys))
+-	for _, r := range keys {
+-		pos[r] = first(groups[r])
+-	}
+-	slices.SortFunc(keys, func(a, b int32) int {
+-		pa, pb := pos[a], pos[b]
+-		return cmp.Or(cmp.Compare(pa.pack, pb.pack), cmp.Compare(pa.off, pb.off), cmp.Compare(a, b))
++	slices.SortFunc(ordered, func(a, b group) int {
++		return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), cmp.Compare(a.r, b.r))
+ 	})
+ 	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
+ 	seqC := make([]uint32, 0, nrefs)
+@@ -39892,9 +39949,9 @@
+ 			i = l
+ 		}
+ 	}
+-	for _, r := range keys {
++	for _, g := range ordered {
+ 		h = h[:0]
+-		for _, j := range groups[r] {
++		for _, j := range members[g.start:end[g.r]] {
+ 			h = append(h, cur{0, j, 0})
+ 		}
+ 		for i := len(h)/2 - 1; i >= 0; i-- {
+@@ -39954,14 +40011,15 @@
+ 			}
+ 		case kept[c] >= 0:
+ 			keptNext[c] = nu
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.push(wholeFarEnt{nu, c})
++			far.prune(keptNext)
+ 		case tbl.lens[c] <= budget:
+ 			kept[c] = r
+ 			keptNext[c] = nu
+ 			used += tbl.lens[c]
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.push(wholeFarEnt{nu, c})
+ 			for used > budget {
+-				e := heap.Pop(&far).(wholeFarEnt)
++				e := far.pop()
+ 				if kept[e.c] < 0 || keptNext[e.c] != e.next {
+ 					continue // stale
+ 				}
+@@ -39970,6 +40028,7 @@
+ 				used -= tbl.lens[e.c]
+ 			}
+ 			p.peak = max(p.peak, used)
++			far.prune(keptNext)
+ 		}
+ 	}
+ 	return p
+@@ -39994,6 +40053,65 @@
+ 	return e
+ }
+ 
++func (f *wholeFar) push(e wholeFarEnt) {
++	h := append(*f, e)
++	i := len(h) - 1
++	for i > 0 {
++		parent := (i - 1) / 2
++		if h[parent].next >= e.next {
++			break
++		}
++		h[i] = h[parent]
++		i = parent
++	}
++	h[i] = e
++	*f = h
++}
++
++func (f *wholeFar) pop() wholeFarEnt {
++	h := *f
++	e, z := h[0], h[len(h)-1]
++	h = h[:len(h)-1]
++	if len(h) > 0 {
++		i := 0
++		for {
++			l := 2*i + 1
++			if l >= len(h) {
++				break
++			}
++			if r := l + 1; r < len(h) && h[r].next > h[l].next {
++				l = r
++			}
++			if h[l].next <= z.next {
++				break
++			}
++			h[i] = h[l]
++			i = l
++		}
++		h[i] = z
++	}
++	*f = h
++	return e
++}
++
++// There is one current future position per resident, even if nothing
++// exceeds the byte budget. Rebuild only when stale entries dominate.
++func (f *wholeFar) prune(next map[uint32]int32) {
++	h := *f
++	if len(h) <= 512 || len(h)-len(next) <= len(next) {
++		return
++	}
++	n := 0
++	for _, e := range h {
++		if next[e.c] == e.next {
++			h[n] = e
++			n++
++		}
++	}
++	*f = h[:n]
++	heap.Init(f)
++}
++
+ // wholePrefetch tells the remote page cache which offloaded records the plan
+ // reads next (DF87). The pass reads chunks out of any one object's order (a
+ // kept chunk is skipped, readers run ahead in parallel), so the sequential
+@@ -51265,13 +51383,15 @@
+ 		}
+ 		pages, owned := r.acquire(key, first, last)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
++		if len(owned) == 0 {
++			r.ahead.Add(-bytes)
++			continue
++		}
+ 		e := r.fills.start()
+ 		go func() {
+ 			defer r.fills.done(e)
+ 			defer r.ahead.Add(-bytes)
+-			if len(owned) > 0 {
+-				r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
+-			}
++			r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
+ 		}()
+ 	}
+ }
+@@ -60294,26 +60414,41 @@
+ // transferring), and offsetBySHA lets uploadMissingSyncChunks re-read any
+ // unique chunk's bytes by digest.
+ type syncPlan struct {
+-	ordered      []syncLocalChunk
++	ordered      []syncChunkDescriptor
+ 	unique       []syncChunkDescriptor
+ 	offsetBySHA  map[string]int64
+ 	logicalBytes int64
+ }
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+-	plan := syncPlan{ordered: chunks, offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
+-	seen := make(map[string]bool, len(chunks))
+-	for _, c := range chunks {
+-		if seen[c.SHA256] {
++	plan := syncPlan{ordered: make([]syncChunkDescriptor, len(chunks)), offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
++	for i, c := range chunks {
++		d := syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		plan.ordered[i] = d
++		if _, ok := plan.offsetBySHA[c.SHA256]; ok {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+-		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
++		plan.unique = append(plan.unique, d)
+ 		plan.offsetBySHA[c.SHA256] = c.Offset
+ 	}
+ 	return plan
+ }
+ 
++// buildDescriptorSyncPlan borrows the immutable remote manifest rows.
++// Remote relay addresses bodies by digest, not by local-file offsets.
++func buildDescriptorSyncPlan(chunks []syncChunkDescriptor, total int64) syncPlan {
++	plan := syncPlan{ordered: chunks, logicalBytes: total}
++	seen := make(map[string]struct{}, len(chunks))
++	for _, c := range chunks {
++		if _, ok := seen[c.SHA256]; ok {
++			continue
++		}
++		seen[c.SHA256] = struct{}{}
++		plan.unique = append(plan.unique, c)
++	}
++	return plan
++}
++
+ // negotiateSyncMissing runs A4's bounded missing-chunk negotiation: the
+ // unique digest list is split into batches no larger than the server's
+ // declared max_hashes_per_batch (clamped to this build's own
+@@ -60455,16 +60590,67 @@
+ // chunk list plus ordinary object metadata and the conflict precondition.
+ // A 412 response is translated to errSyncRemoteConflict; every other
+ // non-200 becomes a plain error.
++func marshalSyncCommitRows(r syncCommitRequest) ([]byte, error) {
++	const rowStart = "{\"sha256\":\""
++	const rowMiddle = "\",\"length\":"
++
++	xs := r.Chunks
++	if len(xs) < 512 {
++		return json.Marshal(r)
++	}
++	for _, x := range xs {
++		h := x.SHA256
++		if len(h) != 64 || x.Length < 0 || x.Length > 999999999 {
++			return json.Marshal(r)
++		}
++		for i := range len(h) {
++			c := h[i]
++			if (c < '0' || c > '9') && ((c|32) < 'a' || (c|32) > 'f') {
++				return json.Marshal(r)
++			}
++		}
++	}
++	h := r
++	h.Chunks = []syncChunkDescriptor{}
++	prefix, e := json.Marshal(h)
++	if e != nil {
++		return nil, e
++	}
++	match := []byte("\"chunks\":[]")
++	at := bytes.Index(prefix, match)
++	if at < 0 || bytes.Index(prefix[at+len(match):], match) >= 0 {
++		return json.Marshal(r)
++	}
++	end := at + len(match) - 1
++	const budget = len(rowStart) + 64 + len(rowMiddle) + 9 + 2
++	if len(xs) > (math.MaxInt-len(prefix))/budget {
++		return json.Marshal(r)
++	}
++	raw := make([]byte, 0, len(prefix)+len(xs)*budget)
++	raw = append(raw, prefix[:end]...)
++	for i, x := range xs {
++		if i > 0 {
++			raw = append(raw, ',')
++		}
++		raw = append(raw, rowStart...)
++		raw = append(raw, x.SHA256...)
++		raw = append(raw, rowMiddle...)
++		raw = strconv.AppendInt(raw, x.Length, 10)
++		raw = append(raw, '}')
++	}
++	return append(raw, prefix[end:]...), nil
++}
++
+ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition) (syncCommitResponse, error) {
+-	chunks := make([]syncChunkDescriptor, len(plan.ordered))
+-	for i, c := range plan.ordered {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	chunks := plan.ordered
++	if chunks == nil {
++		chunks = []syncChunkDescriptor{} // preserve [] rather than null on the wire
+ 	}
+ 	contentType := cfg.ContentType
+ 	if contentType == "" {
+ 		contentType = "application/octet-stream"
+ 	}
+-	reqBody, err := json.Marshal(syncCommitRequest{
++	reqBody, err := marshalSyncCommitRows(syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
+ 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
+@@ -62688,20 +62874,19 @@
+ 		}
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
++	if skip {
++		// The ordered rows are sufficient for the skipped operation's stats.
++		return replicationPlan{
++			cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery,
++			plan: syncPlan{ordered: desc.Chunks, logicalBytes: desc.Size}, missing: map[string]bool{}, pre: pre,
++			destExists: exists, destETag: etag, action: action, skip: true,
++		}, nil
++	}
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
+-
+-	// A skipped object transfers nothing, so there is nothing to negotiate.
+-	missing := map[string]bool{}
+-	if !skip {
+-		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
+-		if err != nil {
+-			return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+-		}
++	plan := buildDescriptorSyncPlan(desc.Chunks, desc.Size)
++	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
++	if err != nil {
++		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 
+ 	// wouldTransferBytes sums plan.unique (already de-duplicated to one
+@@ -66996,7 +67181,35 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
++// Hash the exact legacy frame without making a second copy of its JSON payload.
++func snapshotPortableIdentityHash(d snapshotDescriptorV1) ([32]byte, error) {
++	var sum [32]byte
++	payload, err := json.Marshal(d)
++	if err != nil {
++		return sum, err
++	}
++	if len(payload) > maxSnapshotPayload {
++		return sum, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
++	}
++	var head [snapshotHeaderSize]byte
++	copy(head[0:4], snapshotMagic)
++	binary.BigEndian.PutUint16(head[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(head[6:10], uint32(len(payload)))
++	crc := crc32.Update(crc32.Update(0, castagnoliTable, head[:]), castagnoliTable, payload)
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc)
++	h := sha256.New()
++	h.Write(head[:])
++	h.Write(payload)
++	h.Write(tail[:])
++	_ = h.Sum(sum[:0])
++	return sum, nil
++}
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotMode(data, notePage, true)
++}
++
++func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), needPortable bool) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -67030,6 +67243,13 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if !needPortable {
++		sum, err := snapshotPortableIdentityHash(d)
++		if err != nil || sum != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -67109,7 +67329,7 @@
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+ 		}
+-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
++		d, _, derr := s.decodeStoredSnapshotMode(data, notePage, false)
+ 		if derr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+ 			continue
+@@ -67803,11 +68023,7 @@
+ 		return syncStats{}, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
+ 	}
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
++	plan := buildDescriptorSyncPlan(desc.Chunks, desc.Size)
+ 
+ 	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
+ 	if err != nil {
+@@ -109352,7 +109568,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1a30b48106a87a9de52512bf37b0cbae5bfa76290bc8cb925683f56738b04264"
++const rgProducerSource = "b7a71952251b8c345e514dd4cd7a2096ff401d9f893a657745ffff2e19b86109"
+ 
+ // END rgProducerSource
+ 
