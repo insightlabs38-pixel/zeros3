@@ -1,0 +1,16 @@
+=== RUN   TestMA2724RepackEstimateVersusPhysical
+=== RUN   TestMA2724RepackEstimateVersusPhysical/compressed-logical-target
+    estimate_vs_apply_test.go:95: MA2724 compressed-logical-target selected=8 predicted_packs=1 actual_packs=4 predicted_records=8 actual_records=8 predicted_written=1064 actual_written=1304 survivors=8
+=== RUN   TestMA2724RepackEstimateVersusPhysical/three-tiers
+    estimate_vs_apply_test.go:95: MA2724 three-tiers selected=3 predicted_packs=1 actual_packs=3 predicted_records=3 actual_records=3 predicted_written=12956 actual_written=13116 survivors=3
+=== RUN   TestMA2724RepackEstimateVersusPhysical/surviving-duplicate
+    estimate_vs_apply_test.go:95: MA2724 surviving-duplicate selected=1 predicted_packs=1 actual_packs=0 predicted_records=1 actual_records=0 predicted_written=4244 actual_written=0 survivors=1
+=== RUN   TestMA2724RepackEstimateVersusPhysical/raw-control
+    estimate_vs_apply_test.go:95: MA2724 raw-control selected=4 predicted_packs=1 actual_packs=1 predicted_records=4 actual_records=4 predicted_written=17120 actual_written=17120 survivors=4
+--- PASS: TestMA2724RepackEstimateVersusPhysical (0.14s)
+    --- PASS: TestMA2724RepackEstimateVersusPhysical/compressed-logical-target (0.13s)
+    --- PASS: TestMA2724RepackEstimateVersusPhysical/three-tiers (0.01s)
+    --- PASS: TestMA2724RepackEstimateVersusPhysical/surviving-duplicate (0.00s)
+    --- PASS: TestMA2724RepackEstimateVersusPhysical/raw-control (0.00s)
+PASS
+ok  	zeros3	0.244s

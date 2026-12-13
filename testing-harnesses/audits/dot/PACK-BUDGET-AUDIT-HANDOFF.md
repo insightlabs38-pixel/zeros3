@@ -57,3 +57,10 @@
 
 Neither modeled pack length nor record footprint is a claim about
 allocated filesystem blocks or remote request latency.
+
+- [MA2724](ma2724/README.md) measures the incumbent dry-run estimator.
+  Stored aggregate size predicts one output where logical or tier
+  batching writes four or three; a healthy outside copy can make
+  one predicted write unnecessary. Reopen preserves every survivor.
+  Run an actual physical holdout instead of treating the cheap
+  estimate as a staging guarantee.
