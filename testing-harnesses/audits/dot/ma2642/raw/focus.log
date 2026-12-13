@@ -1,0 +1,36 @@
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/native
+    ma2642_test.go:65: MA2642 lane=native discovery=1 ordinary=0 native=1 versions=2 other_current=true fallback_notice=false
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/unsupported_404
+    ma2642_test.go:65: MA2642 lane=unsupported_404 discovery=1 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/http_503
+    ma2642_test.go:65: MA2642 lane=http_503 discovery=1 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/connection_lost
+    ma2642_test.go:65: MA2642 lane=connection_lost discovery=2 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/malformed_200
+    ma2642_test.go:65: MA2642 lane=malformed_200 discovery=1 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+--- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT (0.02s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/native (0.01s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/unsupported_404 (0.00s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/http_503 (0.00s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/connection_lost (0.00s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/malformed_200 (0.00s)
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/native
+    ma2642_test.go:65: MA2642 lane=native discovery=1 ordinary=0 native=1 versions=2 other_current=true fallback_notice=false
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/unsupported_404
+    ma2642_test.go:65: MA2642 lane=unsupported_404 discovery=1 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/http_503
+    ma2642_test.go:65: MA2642 lane=http_503 discovery=1 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/connection_lost
+    ma2642_test.go:65: MA2642 lane=connection_lost discovery=2 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+=== RUN   TestMA2642DiscoveryFailuresChooseOrdinaryPUT/malformed_200
+    ma2642_test.go:65: MA2642 lane=malformed_200 discovery=1 ordinary=1 native=0 versions=3 other_current=false fallback_notice=true
+--- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT (0.02s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/native (0.00s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/unsupported_404 (0.00s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/http_503 (0.00s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/connection_lost (0.00s)
+    --- PASS: TestMA2642DiscoveryFailuresChooseOrdinaryPUT/malformed_200 (0.00s)
+PASS
+ok  	zeros3	0.047s
