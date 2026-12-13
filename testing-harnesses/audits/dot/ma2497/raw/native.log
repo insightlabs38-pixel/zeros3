@@ -1,0 +1,34 @@
+=== RUN   TestMA2497SignedMetadataHeavyReplication
+    ma2497_test.go:72: MA2497 row refs=320 rep=0 mode=0 ns=3818220 encode_ns=438040 allocated=1298488 allocs=4487
+    ma2497_test.go:72: MA2497 row refs=320 rep=0 mode=1 ns=3892569 encode_ns=49115 allocated=1152712 allocs=4531
+    ma2497_test.go:72: MA2497 row refs=320 rep=0 mode=2 ns=3304111 encode_ns=245893 allocated=1308552 allocs=4546
+    ma2497_test.go:72: MA2497 row refs=320 rep=1 mode=1 ns=4093984 encode_ns=254186 allocated=1305432 allocs=4553
+    ma2497_test.go:72: MA2497 row refs=320 rep=1 mode=2 ns=4047824 encode_ns=102786 allocated=1156544 allocs=4524
+    ma2497_test.go:72: MA2497 row refs=320 rep=1 mode=0 ns=3537399 encode_ns=312053 allocated=1297368 allocs=4526
+    ma2497_test.go:72: MA2497 row refs=320 rep=2 mode=2 ns=3794875 encode_ns=173379 allocated=1305520 allocs=4569
+    ma2497_test.go:72: MA2497 row refs=320 rep=2 mode=0 ns=3663902 encode_ns=104989 allocated=1191408 allocs=4521
+    ma2497_test.go:72: MA2497 row refs=320 rep=2 mode=1 ns=3787840 encode_ns=269158 allocated=1301504 allocs=4535
+    ma2497_test.go:72: MA2497 row refs=320 rep=3 mode=0 ns=4901951 encode_ns=213894 allocated=1303240 allocs=4557
+    ma2497_test.go:72: MA2497 row refs=320 rep=3 mode=1 ns=3929194 encode_ns=240365 allocated=1303960 allocs=4530
+    ma2497_test.go:72: MA2497 row refs=320 rep=3 mode=2 ns=3866780 encode_ns=250841 allocated=1310928 allocs=4556
+    ma2497_test.go:72: MA2497 row refs=320 rep=4 mode=1 ns=3960552 encode_ns=677984 allocated=1344112 allocs=4540
+    ma2497_test.go:72: MA2497 row refs=320 rep=4 mode=2 ns=5458145 encode_ns=93472 allocated=1301104 allocs=4532
+    ma2497_test.go:72: MA2497 row refs=320 rep=4 mode=0 ns=3425419 encode_ns=84649 allocated=1146488 allocs=4518
+    ma2497_test.go:72: MA2497 row refs=8192 rep=0 mode=0 ns=51867482 encode_ns=2282995 allocated=27939384 allocs=83462
+    ma2497_test.go:72: MA2497 row refs=8192 rep=0 mode=1 ns=51240761 encode_ns=2646017 allocated=27946504 allocs=83485
+    ma2497_test.go:72: MA2497 row refs=8192 rep=0 mode=2 ns=229524833 encode_ns=1676795 allocated=23898744 allocs=83421
+    ma2497_test.go:72: MA2497 row refs=8192 rep=1 mode=1 ns=114375267 encode_ns=1307164 allocated=23841648 allocs=83423
+    ma2497_test.go:72: MA2497 row refs=8192 rep=1 mode=2 ns=50225370 encode_ns=636075 allocated=23905720 allocs=83468
+    ma2497_test.go:72: MA2497 row refs=8192 rep=1 mode=0 ns=54474209 encode_ns=3443748 allocated=27987456 allocs=83503
+    ma2497_test.go:72: MA2497 row refs=8192 rep=2 mode=2 ns=45511154 encode_ns=789449 allocated=23910032 allocs=83485
+    ma2497_test.go:72: MA2497 row refs=8192 rep=2 mode=0 ns=72488219 encode_ns=10565488 allocated=27932024 allocs=83429
+    ma2497_test.go:72: MA2497 row refs=8192 rep=2 mode=1 ns=60656258 encode_ns=2080944 allocated=27937784 allocs=83463
+    ma2497_test.go:72: MA2497 row refs=8192 rep=3 mode=0 ns=52635904 encode_ns=3316625 allocated=27977144 allocs=83452
+    ma2497_test.go:72: MA2497 row refs=8192 rep=3 mode=1 ns=49639045 encode_ns=3040866 allocated=27971320 allocs=83449
+    ma2497_test.go:72: MA2497 row refs=8192 rep=3 mode=2 ns=45298015 encode_ns=667704 allocated=23901696 allocs=83454
+    ma2497_test.go:72: MA2497 row refs=8192 rep=4 mode=1 ns=47790163 encode_ns=2656548 allocated=27923712 allocs=83409
+    ma2497_test.go:72: MA2497 row refs=8192 rep=4 mode=2 ns=43478468 encode_ns=658900 allocated=23888112 allocs=83372
+    ma2497_test.go:72: MA2497 row refs=8192 rep=4 mode=0 ns=48158181 encode_ns=2332520 allocated=27924480 allocs=83405
+--- PASS: TestMA2497SignedMetadataHeavyReplication (1.58s)
+PASS
+ok  	zeros3	1.590s
