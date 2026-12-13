@@ -1,0 +1,40 @@
+=== RUN   TestMA2533GenuineEnvelopes
+=== RUN   TestMA2533GenuineEnvelopes/curl
+    ma2533_test.go:174: MA2533 lane=curl keys=24 unique=1 wire=188401 gzip=5706 table=17470 table_gzip=4308
+    ma2533_test.go:192: MA2533 cpu lane=curl kind=0 rep=0 ns=194499 alloc=3369
+    ma2533_test.go:192: MA2533 cpu lane=curl kind=0 rep=1 ns=196123 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=curl kind=0 rep=2 ns=188337 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=curl kind=1 rep=0 ns=62707 alloc=1168
+    ma2533_test.go:192: MA2533 cpu lane=curl kind=1 rep=1 ns=62467 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=curl kind=1 rep=2 ns=62810 alloc=0
+=== RUN   TestMA2533GenuineEnvelopes/cmake
+    ma2533_test.go:174: MA2533 lane=cmake keys=24 unique=1 wire=423433 gzip=20397 table=27332 table_gzip=8463
+    ma2533_test.go:192: MA2533 cpu lane=cmake kind=0 rep=0 ns=511549 alloc=9087
+    ma2533_test.go:192: MA2533 cpu lane=cmake kind=0 rep=1 ns=547832 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=cmake kind=0 rep=2 ns=522543 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=cmake kind=1 rep=0 ns=122038 alloc=2197
+    ma2533_test.go:192: MA2533 cpu lane=cmake kind=1 rep=1 ns=122481 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=cmake kind=1 rep=2 ns=121684 alloc=0
+=== RUN   TestMA2533GenuineEnvelopes/wide-raw
+    ma2533_test.go:174: MA2533 lane=wide-raw keys=4 unique=1 wire=247973 gzip=103967 table=63435 table_gzip=26346
+    ma2533_test.go:192: MA2533 cpu lane=wide-raw kind=0 rep=0 ns=2120189 alloc=44511
+    ma2533_test.go:192: MA2533 cpu lane=wide-raw kind=0 rep=1 ns=2042612 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=wide-raw kind=0 rep=2 ns=2103796 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=wide-raw kind=1 rep=0 ns=477229 alloc=8481
+    ma2533_test.go:192: MA2533 cpu lane=wide-raw kind=1 rep=1 ns=450549 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=wide-raw kind=1 rep=2 ns=488302 alloc=0
+=== RUN   TestMA2533GenuineEnvelopes/distinct-small
+    ma2533_test.go:174: MA2533 lane=distinct-small keys=128 unique=128 wire=64601 gzip=11524 table=66809 table_gzip=14102
+    ma2533_test.go:192: MA2533 cpu lane=distinct-small kind=0 rep=0 ns=174962 alloc=3349
+    ma2533_test.go:192: MA2533 cpu lane=distinct-small kind=0 rep=1 ns=162996 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=distinct-small kind=0 rep=2 ns=176353 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=distinct-small kind=1 rep=0 ns=226614 alloc=4259
+    ma2533_test.go:192: MA2533 cpu lane=distinct-small kind=1 rep=1 ns=219317 alloc=0
+    ma2533_test.go:192: MA2533 cpu lane=distinct-small kind=1 rep=2 ns=231955 alloc=0
+--- PASS: TestMA2533GenuineEnvelopes (4.57s)
+    --- PASS: TestMA2533GenuineEnvelopes/curl (0.61s)
+    --- PASS: TestMA2533GenuineEnvelopes/cmake (0.95s)
+    --- PASS: TestMA2533GenuineEnvelopes/wide-raw (1.52s)
+    --- PASS: TestMA2533GenuineEnvelopes/distinct-small (0.45s)
+PASS
+ok  	zeros3	4.581s
