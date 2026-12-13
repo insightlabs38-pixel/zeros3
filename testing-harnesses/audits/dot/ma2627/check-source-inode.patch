@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60906,6 +60906,13 @@
+ 	return stats, err
+ }
+ 
++// sameSyncLocalFile supplements the exact size/time check with an
++// identity check, so a replacement at the same path that carries
++// the same timestamp is not mistaken for the original file.
++func sameSyncLocalFile(before, after os.FileInfo) bool {
++	return os.SameFile(before, after) && before.Size() == after.Size() && before.ModTime().Equal(after.ModTime())
++}
++
+ // finishScannedSyncFile completes the same plan whose descriptors were
+ // negotiated. A directory upload retry must not rescan and then charge the
+ // older plan's sent chunks to a different file version.
+@@ -60939,7 +60946,7 @@
+ 	if aerr != nil {
+ 		return syncStats{}, nil, fmt.Errorf("%w: %v", errSyncLocalMutation, aerr)
+ 	}
+-	if after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
++	if !sameSyncLocalFile(before, after) {
+ 		return syncStats{}, nil, errSyncLocalMutation
+ 	}
+ 
+@@ -62641,7 +62648,7 @@
+ 			}
+ 			job.done = true
+ 			now, err := os.Stat(job.cfg.LocalPath)
+-			if err != nil || now.Size() != job.before.Size() || !now.ModTime().Equal(job.before.ModTime()) {
++			if err != nil || !sameSyncLocalFile(job.before, now) {
+ 				job.err = errSyncLocalMutation
+ 				continue
+ 			}
+@@ -62692,7 +62699,7 @@
+ 			job.err, job.done = fmt.Errorf("%w: %v", errSyncLocalMutation, err), true
+ 			continue
+ 		}
+-		if after.Size() != job.before.Size() || !after.ModTime().Equal(job.before.ModTime()) {
++		if !sameSyncLocalFile(job.before, after) {
+ 			job.err, job.done = errSyncLocalMutation, true
+ 			continue
+ 		}

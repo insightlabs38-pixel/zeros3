@@ -1,0 +1,12 @@
+=== RUN   TestMA2627AtomicSourceReplacementWithSameTimestamp
+    ma2627_test.go:61: MA2627 directory=false hook=true retained=true versions=1
+    ma2627_test.go:61: MA2627 directory=true hook=true retained=true versions=1
+--- PASS: TestMA2627AtomicSourceReplacementWithSameTimestamp (0.06s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.77s)
+=== RUN   TestDF86DirSyncMutationFailsOnlyThatFile
+--- PASS: TestDF86DirSyncMutationFailsOnlyThatFile (0.01s)
+=== RUN   TestSync_ConflictUnchangedDestinationCommitsCleanly
+--- PASS: TestSync_ConflictUnchangedDestinationCommitsCleanly (0.01s)
+PASS
+ok  	zeros3	1.886s
