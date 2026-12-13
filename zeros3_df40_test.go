@@ -705,8 +705,11 @@ func TestDF40Compat(t *testing.T) {
 	if rep := df40Seal(t, s); rep.Reason != "not sealable" {
 		t.Fatalf("sealed a store without the marker: %+v", rep)
 	}
-	if c, _ := df40PutPayloads(t, df40Raw(t, s)); c != 0 || len(s.formatSnapshot().Features) != 0 {
-		t.Fatal("DF40 upgraded a marker-free store implicitly")
+	// No feature is raised, but "recgroup" when the retire-everything lane's hook published (grouped) records:
+	// that one describes the authority record layout, not the journal shape (DF39 reads it).
+	feats := slices.DeleteFunc(slices.Clone(s.formatSnapshot().Features), func(f string) bool { return f == agFeature && authCommitHook != nil })
+	if c, _ := df40PutPayloads(t, df40Raw(t, s)); c != 0 || len(feats) != 0 {
+		t.Fatalf("DF40 upgraded a marker-free store implicitly: features %v", s.formatSnapshot().Features)
 	}
 	mustOK(t, s.Close())
 	if out, errOut, code := runZeros3CLI(t, df39, "verify", "-store", dir); code != 0 {

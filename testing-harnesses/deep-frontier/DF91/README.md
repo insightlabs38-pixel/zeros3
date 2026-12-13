@@ -59,7 +59,9 @@ authGarbleRecord (junk file / flipped frame byte with a frame after it). All are
 | TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds | an older build refuses naming exactly the tested feature, store untouched; revert -all clears it | compatibility: legacy fixture where the older build predates recgroup (4 cases); the zw3 case (older build DF29 reads groups) runs grouped and asserts recgroup |
 | TestB9MixedLegacyAndGrouped | record files from before grouping read beside groups; a grouped generation supersedes its file; repack regroups | physical/legacy compatibility: explicit legacy fixture kept |
 The default also affected TestFB12WindowedDryAllocationMatchesPublication (record priced as a group entry: both
-layouts) and TestDF87BodiesEqualIncumbent/base-record (tomb; plus a base-record-file legacy variant). runHelper
+layouts) and TestDF87BodiesEqualIncumbent/base-record (tomb; plus a base-record-file legacy variant). TestDF40Compat
+(marker-free store) still requires no feature at all, except `recgroup` when the retire-everything lane's hook
+published records (layout, not journal shape). runHelper
 children now inherit the parent's pinned layout. TestDF91GroupedDefault covers the default directly: publication,
 reopen, lookup, negative lookup, gc/repack/compaction, verify, and the legacy-store path.
 
