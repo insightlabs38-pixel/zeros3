@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39659,6 +39659,26 @@
+ 	return res, nil
+ }
+ 
++type wholeProofInvalid []uint64
++
++func makeWholeProofInvalid(n int, invalid []uint32) wholeProofInvalid {
++	if len(invalid) == 0 {
++		return nil
++	}
++	bits := make(wholeProofInvalid, (n-1)/64+1)
++	for _, i := range invalid {
++		if int64(i) >= int64(n) {
++			panic("invalid whole proof digest index")
++		}
++		bits[i>>6] |= uint64(1) << uint(i&63)
++	}
++	return bits
++}
++
++func (bad wholeProofInvalid) has(i int) bool {
++	return len(bad) != 0 && bad[i>>6]&(uint64(1)<<uint(i&63)) != 0
++}
++
+ // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
+ // logical order, into one streaming SHA-256 per manifest -- never buffering the
+ // reconstructed object -- and compares the result (and the streamed byte count,
+@@ -39686,10 +39706,7 @@
+ // reference planned on it reports the failure.
+ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
+ 	uuids := slices.Sorted(maps.Keys(rr.manifests))
+-	bad := make([]bool, rr.tbl.len())
+-	for _, i := range rr.invalidChunks {
+-		bad[i] = true
+-	}
++	bad := makeWholeProofInvalid(rr.tbl.len(), rr.invalidChunks)
+ 	found := make([][]VerifyIssue, len(uuids))
+ 	if testHook != nil {
+ 		for range uuids { // once per manifest, before any read
+@@ -39727,7 +39744,7 @@
+ 
+ // wholeCollect appends manifest id (position k) to ms when the whole-object
+ // pass must hash it, or records in *found what metadata alone settles.
+-func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
++func (s *Store) wholeCollect(rr *reachabilityResult, bad wholeProofInvalid, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
+ 	m := rr.manifests[id]
+ 	wantSum, herr := decodeHexSHA256(m.objSHA)
+ 	if herr != nil {
+@@ -39742,7 +39759,7 @@
+ 	skip := false
+ 	for i := 0; i < n; i++ {
+ 		idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32]))
+-		if idx < 0 || bad[idx] {
++		if idx < 0 || bad.has(idx) {
+ 			skip = true
+ 			break
+ 		}
