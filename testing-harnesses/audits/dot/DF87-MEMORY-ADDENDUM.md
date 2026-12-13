@@ -42,3 +42,10 @@ passed all seven focus groups and three race groups in [MA2556](ma2556/README.md
 MA2557 refreshed only generated metadata and passed compiled producer
 identity and both Linux builds. [MA2554](ma2554/README.md) is a separate
 optional ring for sparse reused reads backed by native late-error tests.
+
+**Optional second sealed add-on:** [MA2567](ma2567/README.md) applies
+over MA2557. On the native 120k-object store, [MA2566](ma2566/README.md)
+measured 232.2→195.2 MB cumulative allocations across complete deep
+Verify with identical reports, six focus and five race groups.
+The checksum and index-removal layers do not replace any physical
+proof. An isolated process peak follow-up is separate.
