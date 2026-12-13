@@ -1,0 +1,16 @@
+=== RUN   TestMA2604AuthorityLookaheadDefersLargeClosures
+    ma2604_test.go:29: MA2604 cap=16777216 imports=5 bytes=33414 objects=6
+    ma2604_test.go:29: MA2604 cap=32 imports=5 bytes=33414 objects=6
+--- PASS: TestMA2604AuthorityLookaheadDefersLargeClosures (0.24s)
+=== RUN   TestDF88AuthorityPipelineEquivalent
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=true
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=false
+--- PASS: TestDF88AuthorityPipelineEquivalent (0.53s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=true (0.29s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=false (0.08s)
+=== RUN   TestDF88AuthorityPipelineLegacyDestination
+--- PASS: TestDF88AuthorityPipelineLegacyDestination (0.18s)
+=== RUN   TestDF88AuthorityPipelineConflictAndFailure
+--- PASS: TestDF88AuthorityPipelineConflictAndFailure (0.23s)
+PASS
+ok  	zeros3	1.191s

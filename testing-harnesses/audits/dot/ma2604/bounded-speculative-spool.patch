@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63268,7 +63268,18 @@
+ // prepareAuthorityReplication runs tryReplicateAuthority up to the import: it either finishes (used and
+ // no closure: the destination already holds the object; or not used, with probe stats) or returns the
+ // spooled closure, which the caller imports with commit and then closes.
+-func prepareAuthorityReplication(p replicationPlan) (prep *authPrepared, stats syncStats, used bool, err error) {
++func prepareAuthorityReplication(p replicationPlan) (*authPrepared, syncStats, bool, error) {
++	return prepareAuthorityReplicationBounded(p, 0)
++}
++
++var errAuthorityLookaheadDeferred = errors.New("replicate: authority closure not staged ahead of its commit")
++
++// The order head may still transfer any compatible native closure. Only
++// speculative files use this extra cap; count-bounded lookahead otherwise
++// permits multiple multi-GiB spools even though only one can be imported.
++var authLookaheadSpoolCap int64 = 16 << 20
++
++func prepareAuthorityReplicationBounded(p replicationPlan, staged int64) (prep *authPrepared, stats syncStats, used bool, err error) {
+ 	srcCaps, dstCaps := p.srcDiscovery.AuthorityExport, p.destDiscovery.AuthorityImport
+ 	if !p.cfg.PreferAuthority || !p.desc.Authoritative || srcCaps == nil || dstCaps == nil ||
+ 		srcCaps.Version != authXferVersion || dstCaps.Version != authXferVersion || p.action == destActionConflict {
+@@ -63365,6 +63376,15 @@
+ 		}
+ 		return nil, stats, false, fmt.Errorf("replicate: authority export status %d: %s", response.StatusCode, body)
+ 	}
++	// The exporter normally provides an exact byte length. Unknown or
++	// larger bodies still work, but only at the head of the ordered queue.
++	if staged > 0 {
++		room := staged - int64(len(header)) - 4
++		if response.ContentLength < 0 || response.ContentLength > room {
++			return nil, stats, false, errAuthorityLookaheadDeferred
++		}
++	}
++
+ 	// Signing needs the whole request digest before the import starts.
+ 	// Keep a bounded, definite-size closure in memory and spool others.
+ 	const closureMemoryLimit = 1 << 20
+@@ -63372,6 +63392,9 @@
+ 	var buffer *bytes.Buffer
+ 	var staging io.Writer
+ 	limit := budget + 1
++	if staged > 0 {
++		limit = min(limit, staged-int64(len(header))-4+1)
++	}
+ 	if n := response.ContentLength; n >= 0 && n <= closureMemoryLimit-int64(len(header))-5 {
+ 		buffer = bytes.NewBuffer(make([]byte, 0, int(n)+len(header)+5))
+ 		staging = buffer
+@@ -63403,6 +63426,9 @@
+ 	if err != nil {
+ 		return nil, stats, false, err
+ 	}
++	if staged > 0 && n > staged-int64(len(header))-4 {
++		return nil, stats, false, errAuthorityLookaheadDeferred
++	}
+ 	if n >= budget {
+ 		stats.AuthorityProbeBytes = n
+ 		return nil, stats, false, nil
+@@ -66204,15 +66230,16 @@
+ 
+ // authReplStep is one object of replicateAuthorityPipelined.
+ type authReplStep struct {
+-	key, dstKey string
+-	p           replicationPlan
+-	prep        *authPrepared
+-	native      syncStats // probe cost of a declined authority attempt
+-	final       bool      // stats/err are the outcome
+-	stats       syncStats
+-	err         error
+-	epoch       int // objects finished before this one's plan was made
+-	ready       chan struct{}
++	key, dstKey  string
++	p            replicationPlan
++	deferClosure bool
++	prep         *authPrepared
++	native       syncStats // probe cost of a declined authority attempt
++	final        bool      // stats/err are the outcome
++	stats        syncStats
++	err          error
++	epoch        int // objects finished before this one's plan was made
++	ready        chan struct{}
+ }
+ 
+ // replicateAuthorityPipelined is replicateEach for -authority namespaces whose destination cannot be
+@@ -66292,8 +66319,10 @@
+ 		st.final = st.err != nil
+ 		return
+ 	}
+-	prep, stats, used, err := prepareAuthorityReplication(st.p)
++	prep, stats, used, err := prepareAuthorityReplicationBounded(st.p, authLookaheadSpoolCap)
+ 	switch {
++	case errors.Is(err, errAuthorityLookaheadDeferred):
++		st.deferClosure, st.final = true, false
+ 	case err != nil:
+ 		st.err = err
+ 	case prep == nil && used:
+@@ -66312,7 +66341,7 @@
+ 	if st.final {
+ 		return
+ 	}
+-	defer st.prep.close()
++	defer func() { st.prep.close() }()
+ 	if st.p.skip {
+ 		st.stats, st.err = executeReplicationPlan(st.p)
+ 		return
+@@ -66332,6 +66361,14 @@
+ 			}
+ 		}
+ 	}
++	if st.deferClosure {
++		prep, stats, used, err := prepareAuthorityReplication(st.p)
++		if err != nil || used {
++			st.stats, st.err = stats, err
++			return
++		}
++		st.prep, st.native = prep, stats
++	}
+ 	if st.prep != nil {
+ 		stats, used, err := st.prep.commit(st.p)
+ 		if err != nil || used {
