@@ -1,0 +1,3 @@
+# MA2506: guarded shared local descriptor in real v1 sync
+
+Take the MA2504 method through actual signed v1 sync on the immutable integrated source. Open lazily only for a real missing read, check the current path's identity before using the handle, and fall back to the original per-read routine on any guard or positional-read failure. Continue to rehash every chunk and retain the existing commit mutation checks. Compare duplicate stock with the candidate on fresh destinations, exact real curl-archive bytes and public stats, while counting actual opens and guarded reads. No bulk change or rollout claim.
