@@ -1,0 +1,28 @@
+=== RUN   TestLR807RawStageForecastOnRepack
+=== RUN   TestLR807RawStageForecastOnRepack/curl/raw-source/unique
+    stage_pressure_test.go:277: LR807 curl/raw-source/unique stock=14/72/1366309 meta=12/72/1366149 proof=12/72/1366149 stage_logical=1366149 stage_allocated=1396736 survivors=72 ns=108854/436388/294975
+=== RUN   TestLR807RawStageForecastOnRepack/curl/raw-source/outside-copy
+    stage_pressure_test.go:277: LR807 curl/raw-source/outside-copy stock=14/72/1366309 meta=12/72/1366149 proof=11/60/1142396 stage_logical=1142396 stage_allocated=1163264 survivors=72 ns=49014/143066/362386
+=== RUN   TestLR807RawStageForecastOnRepack/curl/compressed-source/unique
+    stage_pressure_test.go:277: LR807 curl/compressed-source/unique stock=3/72/279886 meta=12/72/1366149 proof=12/72/1366149 stage_logical=1366149 stage_allocated=1396736 survivors=72 ns=84847/164909/208384
+=== RUN   TestLR807RawStageForecastOnRepack/curl/compressed-source/outside-copy
+    stage_pressure_test.go:277: LR807 curl/compressed-source/outside-copy stock=3/72/279886 meta=12/72/1366149 proof=11/60/1142396 stage_logical=1142396 stage_allocated=1163264 survivors=72 ns=54843/152119/341354
+=== RUN   TestLR807RawStageForecastOnRepack/libarchive/raw-source/unique
+    stage_pressure_test.go:277: LR807 libarchive/raw-source/unique stock=8/72/724907 meta=9/72/724987 proof=9/72/724987 stage_logical=724987 stage_allocated=745472 survivors=72 ns=114653/202174/124237
+=== RUN   TestLR807RawStageForecastOnRepack/libarchive/raw-source/outside-copy
+    stage_pressure_test.go:277: LR807 libarchive/raw-source/outside-copy stock=8/72/724907 meta=9/72/724987 proof=7/60/627056 stage_logical=627056 stage_allocated=638976 survivors=72 ns=128694/301284/315165
+=== RUN   TestLR807RawStageForecastOnRepack/libarchive/compressed-source/unique
+    stage_pressure_test.go:277: LR807 libarchive/compressed-source/unique stock=3/72/229017 meta=9/72/724987 proof=9/72/724987 stage_logical=724987 stage_allocated=745472 survivors=72 ns=1245748/1818421/606614
+=== RUN   TestLR807RawStageForecastOnRepack/libarchive/compressed-source/outside-copy
+    stage_pressure_test.go:277: LR807 libarchive/compressed-source/outside-copy stock=3/72/229017 meta=9/72/724987 proof=7/60/627056 stage_logical=627056 stage_allocated=638976 survivors=72 ns=3166929/1483784/2069787
+--- PASS: TestLR807RawStageForecastOnRepack (0.96s)
+    --- PASS: TestLR807RawStageForecastOnRepack/curl/raw-source/unique (0.04s)
+    --- PASS: TestLR807RawStageForecastOnRepack/curl/raw-source/outside-copy (0.03s)
+    --- PASS: TestLR807RawStageForecastOnRepack/curl/compressed-source/unique (0.05s)
+    --- PASS: TestLR807RawStageForecastOnRepack/curl/compressed-source/outside-copy (0.05s)
+    --- PASS: TestLR807RawStageForecastOnRepack/libarchive/raw-source/unique (0.02s)
+    --- PASS: TestLR807RawStageForecastOnRepack/libarchive/raw-source/outside-copy (0.02s)
+    --- PASS: TestLR807RawStageForecastOnRepack/libarchive/compressed-source/unique (0.16s)
+    --- PASS: TestLR807RawStageForecastOnRepack/libarchive/compressed-source/outside-copy (0.58s)
+PASS
+ok  	zeros3	0.975s

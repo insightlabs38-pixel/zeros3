@@ -85,3 +85,8 @@ allocated filesystem blocks or remote request latency.
   scans and suffix copies before the existing readback gate. Real
   apply preserved 14 identical packs, replaced 14 changed packs and
   reopened all 56 exact payloads; isolated speedup is not a whole-pass claim.
+- [LR807](lr807/README.md) confirms raw-repack staging on eight native
+  release-derived cases. The current aggregate estimator can understate
+  compressed-to-raw staging by 3–5×. Per-tier index and optional exact
+  outside-copy verification predict synced file bytes in scope; do not
+  conflate that with filesystem allocation or promise a general budget.
