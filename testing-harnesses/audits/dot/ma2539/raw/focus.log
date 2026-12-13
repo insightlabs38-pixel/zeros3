@@ -1,0 +1,54 @@
+=== RUN   TestMA2539SingleRosterExact
+=== RUN   TestMA2539SingleRosterExact/empty
+    ma2539_test.go:77: MA2539 lane=empty rep=0 arm=0 ns=3031 bytes=2616 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=0 arm=1 ns=3220 bytes=2617 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=0 arm=2 ns=3256 bytes=2617 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=1 arm=1 ns=3321 bytes=2616 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=1 arm=2 ns=3270 bytes=2617 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=1 arm=0 ns=3376 bytes=2617 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=2 arm=2 ns=3077 bytes=2616 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=2 arm=0 ns=3474 bytes=2617 allocs=17
+    ma2539_test.go:77: MA2539 lane=empty rep=2 arm=1 ns=3608 bytes=2617 allocs=17
+=== RUN   TestMA2539SingleRosterExact/small
+    ma2539_test.go:77: MA2539 lane=small rep=0 arm=0 ns=3241 bytes=2985 allocs=21
+    ma2539_test.go:77: MA2539 lane=small rep=0 arm=1 ns=3215 bytes=2985 allocs=21
+    ma2539_test.go:77: MA2539 lane=small rep=0 arm=2 ns=3134 bytes=2960 allocs=20
+    ma2539_test.go:77: MA2539 lane=small rep=1 arm=1 ns=3289 bytes=2985 allocs=21
+    ma2539_test.go:77: MA2539 lane=small rep=1 arm=2 ns=3134 bytes=2961 allocs=20
+    ma2539_test.go:77: MA2539 lane=small rep=1 arm=0 ns=3206 bytes=2985 allocs=21
+    ma2539_test.go:77: MA2539 lane=small rep=2 arm=2 ns=3354 bytes=2961 allocs=20
+    ma2539_test.go:77: MA2539 lane=small rep=2 arm=0 ns=3406 bytes=2985 allocs=21
+    ma2539_test.go:77: MA2539 lane=small rep=2 arm=1 ns=3247 bytes=2985 allocs=21
+=== RUN   TestMA2539SingleRosterExact/curl
+    ma2539_test.go:77: MA2539 lane=curl rep=0 arm=0 ns=27190 bytes=32673 allocs=179
+    ma2539_test.go:77: MA2539 lane=curl rep=0 arm=1 ns=26879 bytes=32714 allocs=179
+    ma2539_test.go:77: MA2539 lane=curl rep=0 arm=2 ns=25927 bytes=30693 allocs=178
+    ma2539_test.go:77: MA2539 lane=curl rep=1 arm=1 ns=27202 bytes=32720 allocs=179
+    ma2539_test.go:77: MA2539 lane=curl rep=1 arm=2 ns=25516 bytes=30651 allocs=178
+    ma2539_test.go:77: MA2539 lane=curl rep=1 arm=0 ns=27160 bytes=32703 allocs=179
+    ma2539_test.go:77: MA2539 lane=curl rep=2 arm=2 ns=27140 bytes=30633 allocs=178
+    ma2539_test.go:77: MA2539 lane=curl rep=2 arm=0 ns=27259 bytes=32739 allocs=179
+    ma2539_test.go:77: MA2539 lane=curl rep=2 arm=1 ns=26394 bytes=32636 allocs=179
+=== RUN   TestMA2539SingleRosterExact/cmake
+    ma2539_test.go:77: MA2539 lane=cmake rep=0 arm=0 ns=91077 bytes=73216 allocs=389
+    ma2539_test.go:77: MA2539 lane=cmake rep=0 arm=1 ns=78317 bytes=73420 allocs=389
+    ma2539_test.go:77: MA2539 lane=cmake rep=0 arm=2 ns=67756 bytes=68354 allocs=388
+    ma2539_test.go:77: MA2539 lane=cmake rep=1 arm=1 ns=72401 bytes=73399 allocs=389
+    ma2539_test.go:77: MA2539 lane=cmake rep=1 arm=2 ns=71076 bytes=68368 allocs=388
+    ma2539_test.go:77: MA2539 lane=cmake rep=1 arm=0 ns=69162 bytes=73345 allocs=389
+    ma2539_test.go:77: MA2539 lane=cmake rep=2 arm=2 ns=71685 bytes=68433 allocs=388
+    ma2539_test.go:77: MA2539 lane=cmake rep=2 arm=0 ns=72944 bytes=73499 allocs=389
+    ma2539_test.go:77: MA2539 lane=cmake rep=2 arm=1 ns=71683 bytes=73433 allocs=389
+--- PASS: TestMA2539SingleRosterExact (2.79s)
+    --- PASS: TestMA2539SingleRosterExact/empty (0.60s)
+    --- PASS: TestMA2539SingleRosterExact/small (0.60s)
+    --- PASS: TestMA2539SingleRosterExact/curl (0.62s)
+    --- PASS: TestMA2539SingleRosterExact/cmake (0.96s)
+=== RUN   TestAuthorityClosureSyncExport
+--- PASS: TestAuthorityClosureSyncExport (0.24s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.17s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+PASS
+ok  	zeros3	3.242s

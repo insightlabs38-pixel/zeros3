@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58378,7 +58378,19 @@
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+ 		return
+ 	}
+-	entry, man, err := srv.store.headReplicaVersion(bucket, key, version)
++	var entry *objectEntry
++	var man manifestV1
++	var served *servedManifest
++	var err error
++	if version == "" && !wantComponents {
++		// Same verified lookup as HeadObject, but we only need one roster.
++		entry, served, err = srv.store.headServed(bucket, key)
++		if err == nil {
++			man = served.man
++		}
++	} else {
++		entry, man, err = srv.store.headReplicaVersion(bucket, key, version)
++	}
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errNoSuchBucket):
+@@ -58392,9 +58404,19 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	var chunks []syncChunkDescriptor
++	if served != nil {
++		chunks = make([]syncChunkDescriptor, served.chunkCount())
++		for i := range chunks {
++			chunks[i] = syncChunkDescriptor{
++				SHA256: hex.EncodeToString(served.sums[i*32 : i*32+32]), Length: served.length(i),
++			}
++		}
++	} else {
++		chunks = make([]syncChunkDescriptor, len(man.Chunks))
++		for i, c := range man.Chunks {
++			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
