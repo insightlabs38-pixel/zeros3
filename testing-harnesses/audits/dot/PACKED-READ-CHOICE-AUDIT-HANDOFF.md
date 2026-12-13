@@ -36,3 +36,6 @@ Audit artifacts only on `audit/dot`; no format or checksum change.
 - [MA2788](ma2788/README.md) ruled out the broader pointer-return
   shortcut on tested wide reads. [LR818](lr818/README.md) separates
   real locator geometry from modeled read-window sizing.
+- [MA2800](ma2800/README.md): standalone small-piece prefetch
+  patch guarded by remote registration, exact signed and race
+  checks, native remote smoke, and both Linux builds.
