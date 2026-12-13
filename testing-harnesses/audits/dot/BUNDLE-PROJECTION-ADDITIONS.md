@@ -53,3 +53,6 @@ retain the exact comparison commands and experimental limits.
 
 The portable source check reproduced all four published engine hashes.
 Separate native receipts cover their tests and builds.
+
+The portable runner's sealed mode also passed 11 focused tests using
+materialized exact input files, including both actual compatibility peers.
