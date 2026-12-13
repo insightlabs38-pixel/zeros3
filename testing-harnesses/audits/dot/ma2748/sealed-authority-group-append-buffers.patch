@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   116301    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117245    Verified decoded-window cache (B9)
++//   119531    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120821    Windowed and estimated similarity deltas (extracted dcore)
++//   123002    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131123    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137395    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111207,7 +111207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "d7f7ae23184e261b7d3b8e2f3c5fa8644e090fea4f178a1aae56c64e4e6ee4f8"
+ 
+ // END rgProducerSource
+ 
+@@ -115645,6 +115645,20 @@
+ 	return s.agAppendHooks(frames, check, false)
+ }
+ 
++// agAppendCapacity returns a capacity hint for validated framed bytes.
++// The append loop still parses input and decides all boundaries itself.
++func agAppendCapacity(frames [][]byte, off, target int64) (rows, size int) {
++	for _, frame := range frames {
++		if rows > 0 && off+int64(len(frame)) > target {
++			break
++		}
++		rows++
++		size += len(frame)
++		off += int64(len(frame))
++	}
++	return
++}
++
+ // agAppendHooks is agAppend; pub fires the record-file publication hooks and faults at the equivalent
+ // points (frame written, fsynced, indexed) so the record crash matrices cover grouped publication.
+ func (s *Store) agAppendHooks(frames [][]byte, check func() error, pub bool) error {
+@@ -115673,14 +115687,21 @@
+ 		}
+ 	}
+ 	x := &s.auth.ag
++	// agWrite is synchronous and apply copies entries into its own
++	// index. Retain owned backing arrays across groups in this append.
++	var buf []byte
++	var ents []agEnt
+ 	for len(frames) > 0 {
+ 		g, err := s.agActive()
+ 		if err != nil {
+ 			return err
+ 		}
+-		var buf []byte
+-		var ents []agEnt
++		buf, ents = buf[:0], ents[:0]
+ 		off := g.end
++		if len(frames) > 1 {
++			rows, size := agAppendCapacity(frames, off, agTargetBytes)
++			buf, ents = slices.Grow(buf, size), slices.Grow(ents, rows)
++		}
+ 		for len(frames) > 0 && (len(ents) == 0 || off+int64(len(frames[0])) <= agTargetBytes) {
+ 			fr := frames[0]
+ 			kind, p, n, _ := agParse(fr)
