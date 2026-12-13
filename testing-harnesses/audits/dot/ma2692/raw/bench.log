@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/json/stock-2         	      10	  13998338 ns/op	 161.71 MB/s	     24576 occurrences	 9470214 B/op	    3584 allocs/op
+BenchmarkMA2685WideManifests/json/stock-2         	      10	  13885596 ns/op	 163.02 MB/s	     24576 occurrences	 9468076 B/op	    3573 allocs/op
+BenchmarkMA2685WideManifests/json/stock-2         	      10	  13993988 ns/op	 161.76 MB/s	     24576 occurrences	 9470932 B/op	    3588 allocs/op
+BenchmarkMA2685WideManifests/json/stock-2         	      10	  13759871 ns/op	 164.51 MB/s	     24576 occurrences	 9473700 B/op	    3602 allocs/op
+BenchmarkMA2685WideManifests/json/stock-2         	      10	  13528232 ns/op	 167.33 MB/s	     24576 occurrences	 9468767 B/op	    3576 allocs/op
+BenchmarkMA2685WideManifests/json/one-pass-2      	      13	  11669354 ns/op	 193.98 MB/s	     24576 occurrences	 9468182 B/op	    3573 allocs/op
+BenchmarkMA2685WideManifests/json/one-pass-2      	      12	  11949756 ns/op	 189.43 MB/s	     24576 occurrences	 9468763 B/op	    3576 allocs/op
+BenchmarkMA2685WideManifests/json/one-pass-2      	      12	  51118551 ns/op	  44.28 MB/s	     24576 occurrences	 9467499 B/op	    3569 allocs/op
+BenchmarkMA2685WideManifests/json/one-pass-2      	      13	  11847258 ns/op	 191.07 MB/s	     24576 occurrences	 9468705 B/op	    3576 allocs/op
+BenchmarkMA2685WideManifests/json/one-pass-2      	      12	  11701170 ns/op	 193.46 MB/s	     24576 occurrences	 9469872 B/op	    3581 allocs/op
+BenchmarkMA2685WideManifests/binary/stock-2       	      19	   6832419 ns/op	 129.70 MB/s	     24576 occurrences	 7906976 B/op	      91 allocs/op
+BenchmarkMA2685WideManifests/binary/stock-2       	      24	   6551188 ns/op	 135.27 MB/s	     24576 occurrences	 7906978 B/op	      91 allocs/op
+BenchmarkMA2685WideManifests/binary/stock-2       	      24	   6137736 ns/op	 144.38 MB/s	     24576 occurrences	 7906978 B/op	      91 allocs/op
+BenchmarkMA2685WideManifests/binary/stock-2       	      21	   6572132 ns/op	 134.84 MB/s	     24576 occurrences	 7906976 B/op	      91 allocs/op
+BenchmarkMA2685WideManifests/binary/stock-2       	      24	   6188398 ns/op	 143.20 MB/s	     24576 occurrences	 7906976 B/op	      91 allocs/op
+BenchmarkMA2685WideManifests/binary/one-pass-2    	      49	  10236587 ns/op	  86.57 MB/s	     24576 occurrences	 5743042 B/op	      73 allocs/op
+BenchmarkMA2685WideManifests/binary/one-pass-2    	      51	   2680307 ns/op	 330.62 MB/s	     24576 occurrences	 5743048 B/op	      73 allocs/op
+BenchmarkMA2685WideManifests/binary/one-pass-2    	      51	   2622332 ns/op	 337.93 MB/s	     24576 occurrences	 5743040 B/op	      73 allocs/op
+BenchmarkMA2685WideManifests/binary/one-pass-2    	      60	   2678271 ns/op	 330.88 MB/s	     24576 occurrences	 5743040 B/op	      73 allocs/op
+BenchmarkMA2685WideManifests/binary/one-pass-2    	      49	   2620008 ns/op	 338.23 MB/s	     24576 occurrences	 5743040 B/op	      73 allocs/op
+BenchmarkMA2685WideManifests/compact/stock-2      	      24	   5538423 ns/op	 159.91 MB/s	     24576 occurrences	 7905680 B/op	      67 allocs/op
+BenchmarkMA2685WideManifests/compact/stock-2      	      26	   5428838 ns/op	 163.14 MB/s	     24576 occurrences	 7905680 B/op	      67 allocs/op
+BenchmarkMA2685WideManifests/compact/stock-2      	      28	   5689495 ns/op	 155.66 MB/s	     24576 occurrences	 7905680 B/op	      67 allocs/op
+BenchmarkMA2685WideManifests/compact/stock-2      	      26	   5748936 ns/op	 154.06 MB/s	     24576 occurrences	 7905680 B/op	      67 allocs/op
+BenchmarkMA2685WideManifests/compact/stock-2      	      27	   6031639 ns/op	 146.83 MB/s	     24576 occurrences	 7905680 B/op	      67 allocs/op
+BenchmarkMA2685WideManifests/compact/one-pass-2   	      48	  11516612 ns/op	  76.90 MB/s	     24576 occurrences	 5741746 B/op	      49 allocs/op
+BenchmarkMA2685WideManifests/compact/one-pass-2   	      63	   2620689 ns/op	 337.95 MB/s	     24576 occurrences	 5741744 B/op	      49 allocs/op
+BenchmarkMA2685WideManifests/compact/one-pass-2   	      51	   2581672 ns/op	 343.05 MB/s	     24576 occurrences	 5741746 B/op	      49 allocs/op
+BenchmarkMA2685WideManifests/compact/one-pass-2   	      63	   2683952 ns/op	 329.98 MB/s	     24576 occurrences	 5741744 B/op	      49 allocs/op
+BenchmarkMA2685WideManifests/compact/one-pass-2   	      67	   2556504 ns/op	 346.43 MB/s	     24576 occurrences	 5741744 B/op	      49 allocs/op
+PASS
+ok  	zeros3	8.005s
