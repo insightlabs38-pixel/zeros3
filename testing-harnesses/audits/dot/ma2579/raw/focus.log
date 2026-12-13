@@ -1,0 +1,66 @@
+=== RUN   TestMA2579NativeNarrowMembers
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=0 arm=0 ns=27352 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=0 arm=1 ns=63959 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=0 arm=2 ns=30427 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=1 arm=1 ns=33502 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=1 arm=2 ns=57629 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=1 arm=0 ns=31278 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=2 arm=2 ns=30287 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=2 arm=0 ns=43797 bytes=18008
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=2 arm=1 ns=29836 bytes=18008
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=0 arm=0 ns=1319207 bytes=289752
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=0 arm=1 ns=1222958 bytes=289752
+    ma2579_test.go:95: MA2579 lane=narrow8 width=8 roots=256 refs=14848 rep=0 arm=2 ns=1321350 bytes=240600
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=1 arm=1 ns=1192061 bytes=289752
+    ma2579_test.go:95: MA2579 lane=narrow8 width=8 roots=256 refs=14848 rep=1 arm=2 ns=1154594 bytes=240600
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=1 arm=0 ns=1172251 bytes=289752
+    ma2579_test.go:95: MA2579 lane=narrow8 width=8 roots=256 refs=14848 rep=2 arm=2 ns=1172841 bytes=240600
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=2 arm=0 ns=1228046 bytes=289752
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=2 arm=1 ns=1438530 bytes=289752
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=0 arm=0 ns=1955994 bytes=397784
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=0 arm=1 ns=1987093 bytes=397784
+    ma2579_test.go:95: MA2579 lane=narrow16 width=16 roots=384 refs=22272 rep=0 arm=2 ns=2845211 bytes=356824
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=1 arm=1 ns=1946920 bytes=397784
+    ma2579_test.go:95: MA2579 lane=narrow16 width=16 roots=384 refs=22272 rep=1 arm=2 ns=2224197 bytes=356824
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=1 arm=0 ns=2110181 bytes=397784
+    ma2579_test.go:95: MA2579 lane=narrow16 width=16 roots=384 refs=22272 rep=2 arm=2 ns=1901742 bytes=356824
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=2 arm=0 ns=1989076 bytes=397784
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=2 arm=1 ns=1882222 bytes=397784
+--- PASS: TestMA2579NativeNarrowMembers (1.06s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/12 21:31:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (1.08s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (0.33s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (0.74s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.33s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 21:31:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 21:31:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:31:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.09s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.10s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (0.89s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (1.21s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (1.99s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (0.93s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (1.06s)
+PASS
+ok  	zeros3	6.569s

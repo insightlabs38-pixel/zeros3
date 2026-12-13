@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39865,6 +39865,8 @@
+ // (member and the read whose bytes it hashes) and the fresh reads, numbered in
+ // order of first use.
+ type wholePlan struct {
++	member8          []uint8
++	member16         []uint16
+ 	seqM             []uint32 // per reference: member
+ 	seqR             []int32  // per reference: read
+ 	reads            []uint32 // per read: digest-table position
+@@ -39873,6 +39875,26 @@
+ 	implicitOrdinals bool     // one fresh read per event, in event order
+ }
+ 
++func (p *wholePlan) eventCount() int {
++	if p.member8 != nil {
++		return len(p.member8)
++	}
++	if p.member16 != nil {
++		return len(p.member16)
++	}
++	return len(p.seqM)
++}
++
++func (p *wholePlan) memberAt(q int) uint32 {
++	if p.member8 != nil {
++		return uint32(p.member8[q])
++	}
++	if p.member16 != nil {
++		return uint32(p.member16[q])
++	}
++	return p.seqM[q]
++}
++
+ func (p *wholePlan) readOrdinal(q int) int32 {
+ 	if p.implicitOrdinals {
+ 		return int32(q)
+@@ -39984,7 +40006,15 @@
+ 	slices.SortFunc(ordered, func(a, b group) int {
+ 		return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), cmp.Compare(a.r, b.r))
+ 	})
+-	p := &wholePlan{seqM: make([]uint32, 0, nrefs)}
++	p := &wholePlan{}
++	switch {
++	case compact && nrefs >= 4096 && len(ms) <= 1<<8:
++		p.member8 = make([]uint8, 0, nrefs)
++	case compact && nrefs >= 4096 && len(ms) <= 1<<16:
++		p.member16 = make([]uint16, 0, nrefs)
++	default:
++		p.seqM = make([]uint32, 0, nrefs)
++	}
+ 	seqC := make([]uint32, 0, nrefs)
+ 	type cur struct {
+ 		off int64
+@@ -40021,7 +40051,14 @@
+ 			c := &h[0]
+ 			m := &ms[c.j]
+ 			ci := m.refs[c.i]
+-			p.seqM = append(p.seqM, uint32(c.j))
++			switch {
++			case p.member8 != nil:
++				p.member8 = append(p.member8, uint8(c.j))
++			case p.member16 != nil:
++				p.member16 = append(p.member16, uint16(c.j))
++			default:
++				p.seqM = append(p.seqM, uint32(c.j))
++			}
+ 			seqC = append(seqC, ci)
+ 			c.off += tbl.lens[ci]
+ 			if c.i++; int(c.i) == len(m.refs) {
+@@ -40357,7 +40394,8 @@
+ 		h := &packHandles{}
+ 		defer h.close()
+ 		next := int32(0)
+-		for q, j := range p.seqM {
++		for q := range p.eventCount() {
++			j := p.memberAt(q)
+ 			r := p.readOrdinal(q)
+ 			k := slotOf(r)
+ 			if r == next {
+@@ -40428,7 +40466,8 @@
+ 		}(chans[w])
+ 	}
+ 	next := int32(0)
+-	for q, j := range p.seqM {
++	for q := range p.eventCount() {
++		j := p.memberAt(q)
+ 		r := p.readOrdinal(q)
+ 		k := slotOf(r)
+ 		var item job

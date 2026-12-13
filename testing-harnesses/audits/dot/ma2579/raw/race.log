@@ -1,0 +1,33 @@
+=== RUN   TestMA2579NativeNarrowMembers
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=0 arm=0 ns=241366 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=0 arm=1 ns=268207 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=0 arm=2 ns=258122 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=1 arm=1 ns=362701 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=1 arm=2 ns=335900 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=1 arm=0 ns=273295 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=2 arm=2 ns=309980 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=2 arm=0 ns=263520 bytes=18096
+    ma2579_test.go:95: MA2579 lane=small width=32 roots=8 refs=464 rep=2 arm=1 ns=342670 bytes=18096
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=0 arm=0 ns=11665901 bytes=289840
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=0 arm=1 ns=11727134 bytes=289840
+    ma2579_test.go:95: MA2579 lane=narrow8 width=8 roots=256 refs=14848 rep=0 arm=2 ns=12345334 bytes=240688
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=1 arm=1 ns=11796590 bytes=289840
+    ma2579_test.go:95: MA2579 lane=narrow8 width=8 roots=256 refs=14848 rep=1 arm=2 ns=13084626 bytes=240688
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=1 arm=0 ns=12264170 bytes=289840
+    ma2579_test.go:95: MA2579 lane=narrow8 width=8 roots=256 refs=14848 rep=2 arm=2 ns=17630002 bytes=240688
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=2 arm=0 ns=12020780 bytes=289840
+    ma2579_test.go:95: MA2579 lane=narrow8 width=32 roots=256 refs=14848 rep=2 arm=1 ns=11835018 bytes=289840
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=0 arm=0 ns=18286149 bytes=397872
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=0 arm=1 ns=19087205 bytes=397872
+    ma2579_test.go:95: MA2579 lane=narrow16 width=16 roots=384 refs=22272 rep=0 arm=2 ns=18731605 bytes=356912
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=1 arm=1 ns=23791246 bytes=397872
+    ma2579_test.go:95: MA2579 lane=narrow16 width=16 roots=384 refs=22272 rep=1 arm=2 ns=19512381 bytes=356912
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=1 arm=0 ns=21078380 bytes=397872
+    ma2579_test.go:95: MA2579 lane=narrow16 width=16 roots=384 refs=22272 rep=2 arm=2 ns=20612422 bytes=356912
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=2 arm=0 ns=19080925 bytes=397872
+    ma2579_test.go:95: MA2579 lane=narrow16 width=32 roots=384 refs=22272 rep=2 arm=1 ns=19049638 bytes=397872
+--- PASS: TestMA2579NativeNarrowMembers (1.93s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (1.31s)
+PASS
+ok  	zeros3	4.283s
