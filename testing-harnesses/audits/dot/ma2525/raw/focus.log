@@ -1,0 +1,51 @@
+=== RUN   TestMA2525ExactRegistry
+--- PASS: TestMA2525ExactRegistry (0.00s)
+=== RUN   TestMA2525IdleAndPressure
+=== RUN   TestMA2525IdleAndPressure/idle
+    ma2525_test.go:110: MA2525 lane=idle rep=0 arm=0 ns=19 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=0 arm=1 ns=18 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=0 arm=2 ns=20 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=1 arm=1 ns=19 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=1 arm=2 ns=15 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=1 arm=0 ns=20 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=2 arm=2 ns=15 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=2 arm=0 ns=20 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=idle rep=2 arm=1 ns=22 allocs=0 bytes=0
+=== RUN   TestMA2525IdleAndPressure/few
+    ma2525_test.go:110: MA2525 lane=few rep=0 arm=0 ns=354 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=0 arm=1 ns=368 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=0 arm=2 ns=128 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=1 arm=1 ns=398 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=1 arm=2 ns=200 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=1 arm=0 ns=351 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=2 arm=2 ns=198 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=2 arm=0 ns=434 allocs=0 bytes=0
+    ma2525_test.go:110: MA2525 lane=few rep=2 arm=1 ns=380 allocs=0 bytes=0
+=== RUN   TestMA2525IdleAndPressure/wide
+    ma2525_test.go:110: MA2525 lane=wide rep=0 arm=0 ns=35521 allocs=3 bytes=18474
+    ma2525_test.go:110: MA2525 lane=wide rep=0 arm=1 ns=29749 allocs=3 bytes=18472
+    ma2525_test.go:110: MA2525 lane=wide rep=0 arm=2 ns=18565 allocs=3 bytes=18472
+    ma2525_test.go:110: MA2525 lane=wide rep=1 arm=1 ns=26683 allocs=3 bytes=18472
+    ma2525_test.go:110: MA2525 lane=wide rep=1 arm=2 ns=13967 allocs=3 bytes=18472
+    ma2525_test.go:110: MA2525 lane=wide rep=1 arm=0 ns=24291 allocs=3 bytes=18472
+    ma2525_test.go:110: MA2525 lane=wide rep=2 arm=2 ns=14611 allocs=3 bytes=18472
+    ma2525_test.go:110: MA2525 lane=wide rep=2 arm=0 ns=24171 allocs=3 bytes=18472
+    ma2525_test.go:110: MA2525 lane=wide rep=2 arm=1 ns=25733 allocs=3 bytes=18472
+--- PASS: TestMA2525IdleAndPressure (2.24s)
+    --- PASS: TestMA2525IdleAndPressure/idle (0.74s)
+    --- PASS: TestMA2525IdleAndPressure/few (0.65s)
+    --- PASS: TestMA2525IdleAndPressure/wide (0.84s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.08s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.06s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.02s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+PASS
+ok  	zeros3	2.396s

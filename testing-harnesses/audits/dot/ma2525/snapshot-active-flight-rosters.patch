@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57917,10 +57917,13 @@
+ 	active map[chan struct{}][]nativeStreamRecord
+ }
+ 
++const maxNativeStreamFlights = 32
++
++// start retains records as immutable until any observer of this flight returns.
+ func (f *nativeStreamFlights) start(records []nativeStreamRecord) (func(), bool) {
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+-	if len(f.active) >= 32 {
++	if len(f.active) >= maxNativeStreamFlights {
+ 		return nil, false
+ 	}
+ 	if f.active == nil {
+@@ -57942,23 +57945,50 @@
+ 		f.mu.Unlock()
+ 		return nil
+ 	}
+-	want := make(map[[32]byte]bool, len(sums))
+-	for _, sum := range sums {
+-		want[sum] = true
+-	}
+-	var waits []chan struct{}
++	return f.awaitActiveLocked(ctx, sums)
++}
++
++type nativeStreamFlightSnapshot struct {
++	done chan struct{}
++	records []nativeStreamRecord
++}
++
++// awaitActiveLocked snapshots the immutable record rosters at the original
++// lock boundary, then releases the lock before intersecting digest sets.
++func (f *nativeStreamFlights) awaitActiveLocked(ctx context.Context, sums [][32]byte) error {
++	var snapshot [maxNativeStreamFlights]nativeStreamFlightSnapshot
++	n := 0
+ 	for done, records := range f.active {
+-		if slices.ContainsFunc(records, func(record nativeStreamRecord) bool { return want[record.sum] }) {
+-			waits = append(waits, done)
+-		}
++		snapshot[n] = nativeStreamFlightSnapshot{done, records}
++		n++
+ 	}
+ 	f.mu.Unlock()
+-	if len(waits) == 0 {
++	var want map[[32]byte]bool
++	if len(sums) > 4 {
++		want = make(map[[32]byte]bool, len(sums))
++		for _, sum := range sums {
++			want[sum] = true
++		}
++	}
++	var waits [maxNativeStreamFlights]chan struct{}
++	waitN := 0
++	for _, flight := range snapshot[:n] {
++		if slices.ContainsFunc(flight.records, func(record nativeStreamRecord) bool {
++			if want == nil {
++				return slices.Contains(sums, record.sum)
++			}
++			return want[record.sum]
++		}) {
++			waits[waitN] = flight.done
++			waitN++
++		}
++	}
++	if waitN == 0 {
+ 		return nil
+ 	}
+ 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+ 	defer cancel()
+-	for _, done := range waits {
++	for _, done := range waits[:waitN] {
+ 		select {
+ 		case <-done:
+ 		case <-ctx.Done():
