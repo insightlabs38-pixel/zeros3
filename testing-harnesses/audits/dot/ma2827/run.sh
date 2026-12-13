@@ -7,8 +7,8 @@ test ! -f ma2827/run.exit || exit 0
 test ! -f run-tools/cache-reclaim.py || python3 run-tools/cache-reclaim.py "$d/cache"
 tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$r/ma2827/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false" ZEROS3_LOCATOR_RESIDENT=32768 ZEROS3_PACK_WINDOWS=0
-export MA2777_ARCHIVES="$r/lr803/fixture"
-sha256sum -c ma2777/raw/archive-input.sha256 ZEROS3_CHUNK_CACHE_MIB=0
+export MA2777_ARCHIVES="$r/lr803/fixture" ZEROS3_CHUNK_CACHE_MIB=0
+sha256sum -c ma2777/raw/archive-input.sha256
 owner="$r/ma2667/stage/baseline.go"
 map="$r/ma2510/tmp/srcmap.py";updater="$r/ma2567/tmp/official-updater"
 test "$(git hash-object "$owner")" = fdb3c553890488ad1c9da2f38c94a96513e60944
