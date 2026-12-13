@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39690,7 +39690,11 @@
+ 	for _, i := range rr.invalidChunks {
+ 		bad[i] = true
+ 	}
+-	found := make([][]VerifyIssue, len(uuids))
++	// Most verified stores have no issue to hold. Both worker phases use
++	// disjoint indexed slots after synchronized first allocation.
++	var found [][]VerifyIssue
++	var foundOnce sync.Once
++	ensureFound := func() { found = make([][]VerifyIssue, len(uuids)) }
+ 	if testHook != nil {
+ 		for range uuids { // once per manifest, before any read
+ 			fireTestHook(hookVerifyWholeObj)
+@@ -39703,7 +39707,12 @@
+ 	forEachBounded(len(parts), maintWorkers(), func(b int) error {
+ 		var refBuf []uint32
+ 		for k := b * blk; k < min(len(uuids), (b+1)*blk); k++ {
+-			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &found[k], parts[b])
++			var issues []VerifyIssue
++			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &issues, parts[b])
++			if len(issues) != 0 {
++				foundOnce.Do(ensureFound)
++				found[k] = issues
++			}
+ 		}
+ 		return nil
+ 	})
+@@ -39715,6 +39724,7 @@
+ 		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget())
+ 		s.runWhole(rr.tbl, ms, p, maintWorkers(), func(j int, kind, detail string) {
+ 			k := ms[j].k
++			foundOnce.Do(ensureFound)
+ 			found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
+ 		})
+ 	}
