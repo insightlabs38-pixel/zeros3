@@ -1,0 +1,50 @@
+=== RUN   TestMA2656SignedReplicaPlanningBound
+=== RUN   TestMA2656SignedReplicaPlanningBound/curl
+    ma2656_test.go:54: MA2656 corpus=curl rep=0 arm=0 bypass=0 alloc=14554680 ns=15147459
+    ma2656_test.go:54: MA2656 corpus=curl rep=0 arm=1 bypass=0 alloc=18741752 ns=15860767
+    ma2656_test.go:54: MA2656 corpus=curl rep=0 arm=2 bypass=1 alloc=13776064 ns=13025170
+    ma2656_test.go:54: MA2656 corpus=curl rep=1 arm=1 bypass=0 alloc=18742376 ns=14681401
+    ma2656_test.go:54: MA2656 corpus=curl rep=1 arm=2 bypass=1 alloc=13850312 ns=18001172
+    ma2656_test.go:54: MA2656 corpus=curl rep=1 arm=0 bypass=0 alloc=18708704 ns=16639063
+    ma2656_test.go:54: MA2656 corpus=curl rep=2 arm=2 bypass=1 alloc=13813216 ns=14215823
+    ma2656_test.go:54: MA2656 corpus=curl rep=2 arm=0 bypass=0 alloc=18718096 ns=16351823
+    ma2656_test.go:54: MA2656 corpus=curl rep=2 arm=1 bypass=0 alloc=19110160 ns=15594699
+    ma2656_test.go:54: MA2656 corpus=curl rep=3 arm=0 bypass=0 alloc=18690784 ns=15947737
+    ma2656_test.go:54: MA2656 corpus=curl rep=3 arm=1 bypass=0 alloc=18732240 ns=16233035
+    ma2656_test.go:54: MA2656 corpus=curl rep=3 arm=2 bypass=1 alloc=14237296 ns=14662532
+    ma2656_test.go:54: MA2656 corpus=curl rep=4 arm=1 bypass=0 alloc=14587152 ns=17375816
+    ma2656_test.go:54: MA2656 corpus=curl rep=4 arm=2 bypass=1 alloc=13874792 ns=13606656
+    ma2656_test.go:54: MA2656 corpus=curl rep=4 arm=0 bypass=0 alloc=18707544 ns=18023527
+=== RUN   TestMA2656SignedReplicaPlanningBound/cmake
+    ma2656_test.go:54: MA2656 corpus=cmake rep=0 arm=0 bypass=0 alloc=39759152 ns=40011822
+    ma2656_test.go:54: MA2656 corpus=cmake rep=0 arm=1 bypass=0 alloc=41322920 ns=38702641
+    ma2656_test.go:54: MA2656 corpus=cmake rep=0 arm=2 bypass=1 alloc=29734112 ns=29983371
+    ma2656_test.go:54: MA2656 corpus=cmake rep=1 arm=1 bypass=0 alloc=41289720 ns=32636624
+    ma2656_test.go:54: MA2656 corpus=cmake rep=1 arm=2 bypass=1 alloc=29683944 ns=24689511
+    ma2656_test.go:54: MA2656 corpus=cmake rep=1 arm=0 bypass=0 alloc=41341656 ns=39180166
+    ma2656_test.go:54: MA2656 corpus=cmake rep=2 arm=2 bypass=1 alloc=31222456 ns=31669627
+    ma2656_test.go:54: MA2656 corpus=cmake rep=2 arm=0 bypass=0 alloc=41317248 ns=43436441
+    ma2656_test.go:54: MA2656 corpus=cmake rep=2 arm=1 bypass=0 alloc=39758552 ns=33411195
+    ma2656_test.go:54: MA2656 corpus=cmake rep=3 arm=0 bypass=0 alloc=41321800 ns=43297493
+    ma2656_test.go:54: MA2656 corpus=cmake rep=3 arm=1 bypass=0 alloc=41359104 ns=40694335
+    ma2656_test.go:54: MA2656 corpus=cmake rep=3 arm=2 bypass=1 alloc=29684704 ns=37159999
+    ma2656_test.go:54: MA2656 corpus=cmake rep=4 arm=1 bypass=0 alloc=41348864 ns=44829418
+    ma2656_test.go:54: MA2656 corpus=cmake rep=4 arm=2 bypass=1 alloc=29735352 ns=31103354
+    ma2656_test.go:54: MA2656 corpus=cmake rep=4 arm=0 bypass=0 alloc=41171232 ns=44256660
+--- PASS: TestMA2656SignedReplicaPlanningBound (0.97s)
+    --- PASS: TestMA2656SignedReplicaPlanningBound/curl (0.30s)
+    --- PASS: TestMA2656SignedReplicaPlanningBound/cmake (0.67s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.05s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+PASS
+ok  	zeros3	1.052s

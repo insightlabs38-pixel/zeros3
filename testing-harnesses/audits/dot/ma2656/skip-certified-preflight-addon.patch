@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66981,6 +66981,39 @@
+ 
+ // planNativeReplWindow describes both sides of a window (concurrently),
+ // decides each object's commit or skip, and negotiates the distinct chunks.
++func nativeCommitTextBound(s string) uint64 {
++	var n uint64
++	for i := 0; i < len(s); i++ {
++		b := s[i]
++		switch {
++		case b == '"' || b == '\\':
++			n += 2
++		case b < 32 || b > 126 || b == '<' || b == '>' || b == '&':
++			n += 6
++		default:
++			n++
++		}
++	}
++	return n
++}
++
++// Upper bound for already validated native chunk descriptors (64 lowercase
++// hex bytes and a positive length at most 1 MiB). Strings/metadata can be
++// arbitrary. Generic or unvalidated descriptor input is not accepted.
++func nativeValidatedCommitBound(items []syncCommitRequest) uint64 {
++	const envelope = 64 // fixed version, items key, delimiters
++	const fields = 512  // row field names, commas, quotes, braces, bools and integers
++	const perChunk = 98 // two field keys, hex digest, bounded decimal, separators
++	var bound uint64 = envelope
++	for _, x := range items {
++		bound += fields + uint64(len(x.Chunks))*perChunk
++		bound += nativeCommitTextBound(x.CDC) + nativeCommitTextBound(x.Hash) + nativeCommitTextBound(x.Bucket) + nativeCommitTextBound(x.Key) + nativeCommitTextBound(x.ContentType) + nativeCommitTextBound(x.ExpectedETag) + nativeCommitTextBound(x.ExpectedVersion) + nativeCommitTextBound(x.ObjectSHA256)
++		for k, v := range x.Metadata {
++			bound += 8 + nativeCommitTextBound(k) + nativeCommitTextBound(v)
++		}
++	}
++	return bound
++}
+ func planNativeReplWindow(cfg namespaceReplicateConfig, dst syncDiscoveryResponse, w *nativeReplWindow) error {
+ 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+ 	for i, item := range w.objects {
+@@ -67074,12 +67107,16 @@
+ 		w.commitIndex = append(w.commitIndex, i)
+ 	}
+ 	// Bound the commit envelope before transferring any payload for this window.
+-	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
+-	if err != nil {
+-		return err
+-	}
+-	if len(control) > maxNativeBatchBytes {
+-		return errNativeBatchSize
++	if nativeValidatedCommitBound(w.commits) <= maxNativeBatchBytes {
++		// Already validated, canonical chunk descriptors have a safe bound.
++	} else {
++		control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
++		if err != nil {
++			return err
++		}
++		if len(control) > maxNativeBatchBytes {
++			return errNativeBatchSize
++		}
+ 	}
+ 	w.missing = make(map[string]bool)
+ 	for len(unique) != 0 {
