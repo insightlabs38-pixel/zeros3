@@ -1,0 +1,17 @@
+=== RUN   TestMA2665CrossRootLocalReadsDontCreateRemoteClient
+    local_probe_test.go:89: MA2665 arm=trial exact_signed=96 config_reads_ranges=0 config_reads_verify=0 elapsed=99.166319ms
+--- PASS: TestMA2665CrossRootLocalReadsDontCreateRemoteClient (1.74s)
+=== RUN   TestDF55DeepVerifyIndependentOfRemoteCache
+    zeros3_df55_remote_test.go:45: verify -deep: ok=false corrupt=12 chunks=105; remote GETs 73, disk hits 2
+--- PASS: TestDF55DeepVerifyIndependentOfRemoteCache (1.32s)
+=== RUN   TestDF88WarmRestartAfterReadahead
+--- PASS: TestDF88WarmRestartAfterReadahead (0.14s)
+=== RUN   TestDF88WholeWindowsEqualOnePlan
+=== RUN   TestDF88WholeWindowsEqualOnePlan/loose
+2026/12/13 04:58:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeWindowsEqualOnePlan/production
+--- PASS: TestDF88WholeWindowsEqualOnePlan (5.06s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/loose (2.79s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/production (2.27s)
+PASS
+ok  	zeros3	9.286s

@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39649,10 +39649,8 @@
+ 		// outlive them while a faulty remote is retried: verify returns only
+ 		// once the fills it started have finished, holding no fan-out slot
+ 		// (DF55's invariant; DF87).
+-		if remoteBodyCount.Load() > 0 {
+-			if rs, err := remoteStoreFor(s.root); err == nil {
+-				rs.fills.settle()
+-			}
++		if rs := remoteStoreIfOpen(s.root); rs != nil {
++			rs.fills.settle()
+ 		}
+ 	}
+ 
+@@ -40125,7 +40123,7 @@
+ 		return nil // planned prefetch is read-ahead: off under its control
+ 	}
+ 	f := &wholePrefetch{s: s, st: s.packSnap(), ahead: remoteAheadBytes, pages: map[wholePage]struct{}{}}
+-	if rs, err := remoteStoreFor(s.root); err == nil {
++	if rs := remoteStoreIfOpen(s.root); rs != nil {
+ 		f.ahead = rs.aheadBytes()
+ 	}
+ 	// remoteStore.prefetch drops ranges past half the cache; with the window
+@@ -50713,6 +50711,16 @@
+ 	return r
+ }
+ 
++// remoteStoreIfOpen lets planning read link estimates without opening a
++// client. A newly created client would have no samples and use the default
++// window. An existing fill always belongs to a published remote client.
++func remoteStoreIfOpen(root string) *remoteStore {
++	if v, ok := remoteStores.Load(filepath.Clean(root)); ok {
++		return v.(*remoteStore)
++	}
++	return nil
++}
++
+ // remoteStoreFor returns the store root's remote client, built once from its
+ // REMOTE.json and the environment.
+ func remoteStoreFor(root string) (*remoteStore, error) {
+@@ -57538,7 +57546,7 @@
+ 	j, half := max(i, m.ahead), -1
+ 	var planned int64
+ 	ahead := remoteAheadBytes
+-	if rs, err := remoteStoreFor(m.s.root); err == nil {
++	if rs := remoteStoreIfOpen(m.s.root); rs != nil {
+ 		ahead = rs.aheadBytes()
+ 	}
+ 	for ; j < m.m.chunkCount() && m.m.start(j) <= m.rng.end && planned < ahead; j++ {
