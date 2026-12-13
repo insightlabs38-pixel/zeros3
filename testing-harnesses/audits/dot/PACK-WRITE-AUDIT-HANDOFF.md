@@ -21,6 +21,9 @@ Audit artifacts only; no pack format or persisted byte changes.
 - [MA2811](ma2811/README.md): reserve 64 bytes of footer capacity
   in the existing index allocation, preserving single write/sync.
   At 65,536 rows this saved 4.26 MB (44%) with exact sealed bytes.
+- [MA2814](ma2814/README.md) is the standalone confirmed patch.
+  Exact V1/V2 sealed bytes, focused race checks, five recovery cut
+  points, and both Linux builds passed.
 - The segmented write variant saved more memory but changed write
   granularity. Its diagnostic is archived, not selected; it must
   separately qualify partial-tail recovery before broad use.
