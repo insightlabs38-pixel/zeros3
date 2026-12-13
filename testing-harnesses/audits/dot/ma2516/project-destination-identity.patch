@@ -1,0 +1,151 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57746,6 +57746,18 @@
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+ 	RetainedVersion string `json:"retained_version,omitempty"`
++	IdentityOnly    bool   `json:"identity_only,omitempty"`
++}
++
++type nativeBatchIdentity struct {
++	IdentityOnly bool   `json:"identity_only"`
++	Protocol     int    `json:"protocol"`
++	CDC          string `json:"cdc"`
++	Hash         string `json:"hash"`
++	Bucket       string `json:"bucket"`
++	Key          string `json:"key"`
++	VersionID    string `json:"version_id"`
++	ETag         string `json:"etag"`
+ }
+ 
+ type nativeBatchItem struct {
+@@ -57831,7 +57843,9 @@
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
+ 			var captured nativeBatchWriter
+-			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
++			if !item.IdentityOnly || !srv.handleNativeBatchIdentity(&captured, item) {
++				srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
++			}
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+ 				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
+@@ -58209,16 +58223,7 @@
+ 	}
+ 	entry, man, err := srv.store.headReplicaVersion(bucket, key, version)
+ 	if err != nil {
+-		switch {
+-		case errors.Is(err, errNoSuchBucket):
+-			writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
+-		case errors.Is(err, errNoSuchKey):
+-			writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key does not exist")
+-		case errors.Is(err, errNoSuchVersion):
+-			writeSyncError(w, http.StatusNotFound, "NoSuchVersion", "the specified retained version does not exist")
+-		default:
+-			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+-		}
++		writeSyncDescribeError(w, err)
+ 		return
+ 	}
+ 	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+@@ -58284,6 +58289,47 @@
+ 	})
+ }
+ 
++func writeSyncDescribeError(w http.ResponseWriter, err error) {
++	switch {
++	case errors.Is(err, errNoSuchBucket):
++		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
++	case errors.Is(err, errNoSuchKey):
++		writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key does not exist")
++	case errors.Is(err, errNoSuchVersion):
++		writeSyncError(w, http.StatusNotFound, "NoSuchVersion", "the specified retained version does not exist")
++	default:
++		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
++	}
++}
++
++// A destination only needs its ETag. A cached served manifest has already
++// decoded the identities; check the same total and length constraints before
++// omitting them. Unusual inputs still take the ordinary descriptor path.
++func (srv *Server) handleNativeBatchIdentity(w http.ResponseWriter, item nativeBatchObject) bool {
++	if item.Bucket == "" || item.Key == "" || item.RetainedVersion != "" {
++		return false
++	}
++	entry, manifest, err := srv.store.headServed(item.Bucket, item.Key)
++	if err != nil {
++		writeSyncDescribeError(w, err)
++		return true
++	}
++	if entry.size != manifest.man.TotalLength || entry.etag == "" {
++		return false
++	}
++	for i := 0; i < manifest.chunkCount(); i++ {
++		if n := manifest.length(i); n <= 0 || n > maxSyncChunkBytes {
++			return false
++		}
++	}
++	writeSyncJSON(w, http.StatusOK, nativeBatchIdentity{
++		IdentityOnly: true, Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat,
++		Hash: zeros3SyncHashAlgorithm, Bucket: item.Bucket, Key: item.Key,
++		VersionID: entry.manifestUUID, ETag: entry.etag,
++	})
++	return true
++}
++
+ // rootRef identifies one authoritative GC root -- exactly the same four
+ // categories computeReachability already enumerates (current objects,
+ // retained historical versions, active multipart uploads, durable
+@@ -61956,7 +62002,7 @@
+ 		for {
+ 			objects := make([]nativeBatchObject, n)
+ 			for i, job := range live[start : start+n] {
+-				objects[i] = nativeBatchObject{Bucket: job.cfg.Bucket, Key: job.cfg.Key}
++				objects[i] = nativeBatchObject{Bucket: job.cfg.Bucket, Key: job.cfg.Key, IdentityOnly: true}
+ 			}
+ 			var err error
+ 			items, err = nativeBatchItems(cfg, nativeBatchDescribe, objects)
+@@ -61971,12 +62017,12 @@
+ 				job := live[start+i]
+ 				switch item.Status {
+ 				case http.StatusOK:
+-					desc, err := nativeObjectDescription(item, objects[i])
++					etag, err := nativeDestinationETag(item, objects[i])
+ 					if err != nil {
+ 						job.err, job.done = fmt.Errorf("sync: describe destination failed: %w", err), true
+ 						continue
+ 					}
+-					job.pre = syncPrecondition{expectedETag: desc.ETag}
++					job.pre = syncPrecondition{expectedETag: etag}
+ 				case http.StatusNotFound:
+ 					job.pre = syncPrecondition{expectAbsent: true}
+ 				default:
+@@ -65930,6 +65976,28 @@
+ 	return wireBytes.Load(), err
+ }
+ 
++// A legacy v3 peer ignores the additive request flag and returns a full
++// descriptor; retain its original validation. Only the directory
++// destination path requests or consumes a projected response.
++func nativeDestinationETag(item nativeBatchItem, requested nativeBatchObject) (string, error) {
++	var d nativeBatchIdentity
++	if err := json.Unmarshal(item.Body, &d); err != nil {
++		return "", err
++	}
++	if !d.IdentityOnly {
++		desc, err := nativeObjectDescription(item, requested)
++		return desc.ETag, err
++	}
++	if item.Status != http.StatusOK || !requested.IdentityOnly || requested.RetainedVersion != "" ||
++		d.Bucket != requested.Bucket || d.Key != requested.Key || d.ETag == "" {
++		return "", errors.New("native identity does not describe the requested destination")
++	}
++	if err := validateSyncProtocolFields(d.Protocol, d.CDC, d.Hash); err != nil {
++		return "", err
++	}
++	return d.ETag, nil
++}
++
+ func nativeObjectDescription(item nativeBatchItem, requested nativeBatchObject) (syncObjectDescriptor, error) {
+ 	var desc syncObjectDescriptor
+ 	if item.Status != http.StatusOK {

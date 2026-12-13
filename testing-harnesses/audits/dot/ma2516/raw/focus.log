@@ -1,0 +1,19 @@
+=== RUN   TestMA2516SignedProjectedAndLegacy
+    ma2516_test.go:81: MA2516 full-wire=26206 project-wire=989
+--- PASS: TestMA2516SignedProjectedAndLegacy (0.16s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.17s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.59s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.51s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.02s)
+=== RUN   TestDF86DirSyncWindowsShareDeliveredChunks
+--- PASS: TestDF86DirSyncWindowsShareDeliveredChunks (0.28s)
+PASS
+ok  	zeros3	1.209s
