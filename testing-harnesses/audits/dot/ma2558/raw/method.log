@@ -1,0 +1,40 @@
+=== RUN   TestMA2558PerWorkerHashReuse
+    state_test.go:47: MA2558 width=1 roots=8192 rep=0 arm=0 ns=5845437 bytes=1048867 allocs=8194
+    state_test.go:47: MA2558 width=1 roots=8192 rep=0 arm=1 ns=3677099 bytes=1048880 allocs=8194
+    state_test.go:47: MA2558 width=1 roots=8192 rep=0 arm=2 ns=3183409 bytes=416 allocs=3
+    state_test.go:47: MA2558 width=1 roots=8192 rep=1 arm=1 ns=4195929 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=1 roots=8192 rep=1 arm=2 ns=3413106 bytes=416 allocs=3
+    state_test.go:47: MA2558 width=1 roots=8192 rep=1 arm=0 ns=3851434 bytes=1048871 allocs=8194
+    state_test.go:47: MA2558 width=1 roots=8192 rep=2 arm=2 ns=3583846 bytes=416 allocs=3
+    state_test.go:47: MA2558 width=1 roots=8192 rep=2 arm=0 ns=3711420 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=1 roots=8192 rep=2 arm=1 ns=3746107 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=4 roots=8192 rep=0 arm=0 ns=4100441 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=4 roots=8192 rep=0 arm=1 ns=3608242 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=4 roots=8192 rep=0 arm=2 ns=3686869 bytes=786848 allocs=6147
+    state_test.go:47: MA2558 width=4 roots=8192 rep=1 arm=1 ns=4159340 bytes=1048872 allocs=8194
+    state_test.go:47: MA2558 width=4 roots=8192 rep=1 arm=2 ns=3581930 bytes=786848 allocs=6147
+    state_test.go:47: MA2558 width=4 roots=8192 rep=1 arm=0 ns=3642095 bytes=1048871 allocs=8194
+    state_test.go:47: MA2558 width=4 roots=8192 rep=2 arm=2 ns=3488491 bytes=786854 allocs=6147
+    state_test.go:47: MA2558 width=4 roots=8192 rep=2 arm=0 ns=3568251 bytes=1048878 allocs=8194
+    state_test.go:47: MA2558 width=4 roots=8192 rep=2 arm=1 ns=3584046 bytes=1048871 allocs=8194
+    state_test.go:47: MA2558 width=32 roots=8192 rep=0 arm=0 ns=3601139 bytes=1048880 allocs=8194
+    state_test.go:47: MA2558 width=32 roots=8192 rep=0 arm=1 ns=3822142 bytes=1048878 allocs=8194
+    state_test.go:47: MA2558 width=32 roots=8192 rep=0 arm=2 ns=3644819 bytes=1016586 allocs=7939
+    state_test.go:47: MA2558 width=32 roots=8192 rep=1 arm=1 ns=3795089 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=32 roots=8192 rep=1 arm=2 ns=3914634 bytes=1016224 allocs=7939
+    state_test.go:47: MA2558 width=32 roots=8192 rep=1 arm=0 ns=3601444 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=32 roots=8192 rep=2 arm=2 ns=3636473 bytes=1016231 allocs=7939
+    state_test.go:47: MA2558 width=32 roots=8192 rep=2 arm=0 ns=3521556 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=32 roots=8192 rep=2 arm=1 ns=3849051 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=0 arm=0 ns=3714564 bytes=1048878 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=0 arm=1 ns=3719737 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=0 arm=2 ns=3863125 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=1 arm=1 ns=3732254 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=1 arm=2 ns=3742519 bytes=1048871 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=1 arm=0 ns=4258880 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=2 arm=2 ns=4080208 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=2 arm=0 ns=6574479 bytes=1048864 allocs=8194
+    state_test.go:47: MA2558 width=8192 roots=8192 rep=2 arm=1 ns=9141611 bytes=1048864 allocs=8194
+--- PASS: TestMA2558PerWorkerHashReuse (2.23s)
+PASS
+ok  	command-line-arguments	2.250s
