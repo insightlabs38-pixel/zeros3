@@ -1,0 +1,149 @@
+{
+  "burst": {
+    "alloc": {
+      "coalesce": 11573660.0,
+      "ratio": 0.9838826237132289,
+      "stock": 11761988.0,
+      "wins": 6
+    },
+    "append_ns": {
+      "coalesce": 23035373.5,
+      "ratio": 1.0339544965587697,
+      "stock": 24169905.5,
+      "wins": 3
+    },
+    "cap_bytes": {
+      "coalesce": 3496.0,
+      "ratio": 0.035563151041666664,
+      "stock": 98304.0,
+      "wins": 6
+    },
+    "compact_ns": {
+      "coalesce": 4363510.5,
+      "ratio": 0.6311272743695455,
+      "stock": 6026153.5,
+      "wins": 6
+    },
+    "cpu_ns": {
+      "coalesce": 15641500.0,
+      "ratio": 1.1101935120001885,
+      "stock": 14280000.0,
+      "wins": 3
+    },
+    "exact": {
+      "distinct": "437",
+      "keys": "384",
+      "sha256": "a5769fe28016da44239019486e507daf43e34accf4b927d6e12656cf9a4f23e3"
+    },
+    "refs": {
+      "coalesce": 437.0,
+      "ratio": 0.04917294925171599,
+      "stock": 8887.0,
+      "wins": 6
+    },
+    "reload_cap": {
+      "coalesce": 3496.0,
+      "ratio": 0.035563151041666664,
+      "stock": 98304.0,
+      "wins": 6
+    }
+  },
+  "stripe": {
+    "alloc": {
+      "coalesce": 11163144.0,
+      "ratio": 0.9870962856641505,
+      "stock": 11302368.0,
+      "wins": 6
+    },
+    "append_ns": {
+      "coalesce": 26035537.0,
+      "ratio": 0.9112975229619489,
+      "stock": 26636499.0,
+      "wins": 4
+    },
+    "cap_bytes": {
+      "coalesce": 24576.0,
+      "ratio": 0.25,
+      "stock": 98304.0,
+      "wins": 6
+    },
+    "compact_ns": {
+      "coalesce": 5224961.5,
+      "ratio": 0.7444574774072774,
+      "stock": 6300598.0,
+      "wins": 5
+    },
+    "cpu_ns": {
+      "coalesce": 12804500.0,
+      "ratio": 1.004792212250848,
+      "stock": 13528000.0,
+      "wins": 3
+    },
+    "exact": {
+      "distinct": "2343",
+      "keys": "384",
+      "sha256": "c4ea4677c941df3f5a67754b2c2757dd84b62cfab7db0746e2075ceab2d2327c"
+    },
+    "refs": {
+      "coalesce": 2343.0,
+      "ratio": 0.2636435242489029,
+      "stock": 8887.0,
+      "wins": 6
+    },
+    "reload_cap": {
+      "coalesce": 24576.0,
+      "ratio": 0.25,
+      "stock": 98304.0,
+      "wins": 6
+    }
+  },
+  "wave": {
+    "alloc": {
+      "coalesce": 11262540.0,
+      "ratio": 0.9998487371941628,
+      "stock": 11265440.0,
+      "wins": 5
+    },
+    "append_ns": {
+      "coalesce": 31867829.5,
+      "ratio": 1.0521563037696309,
+      "stock": 31203193.0,
+      "wins": 3
+    },
+    "cap_bytes": {
+      "coalesce": 98304.0,
+      "ratio": 1.0,
+      "stock": 98304.0,
+      "wins": 0
+    },
+    "compact_ns": {
+      "coalesce": 6725474.5,
+      "ratio": 0.9851031151654841,
+      "stock": 6393408.5,
+      "wins": 3
+    },
+    "cpu_ns": {
+      "coalesce": 21676500.0,
+      "ratio": 1.0214172574596798,
+      "stock": 19597000.0,
+      "wins": 3
+    },
+    "exact": {
+      "distinct": "8887",
+      "keys": "384",
+      "sha256": "a8f126d7bfc68a2fe75e1340cca0d6762f5009e2f98736416940ef0e4bf05114"
+    },
+    "refs": {
+      "coalesce": 8887.0,
+      "ratio": 1.0,
+      "stock": 8887.0,
+      "wins": 0
+    },
+    "reload_cap": {
+      "coalesce": 98304.0,
+      "ratio": 1.0,
+      "stock": 98304.0,
+      "wins": 0
+    }
+  }
+}

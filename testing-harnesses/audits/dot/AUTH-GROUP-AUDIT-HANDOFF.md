@@ -15,3 +15,7 @@ These are independent patches and studies, not a merged AG bundle.
   rewritten because the denominator included seal/index overhead.
   MA2750 is testing the default group size and growth/tomb controls
   before recommending an exact narrower guard.
+- [LR811](lr811/README.md) confirms that consecutive repetitions of an
+  older group ID are not consumed by the tomb proof. Slice capacity
+  98.3 KB→3.50 KB on key-local bursts, to 24.6 KB on stripes,
+  unchanged for separated waves; exact native group bytes and reopens.
