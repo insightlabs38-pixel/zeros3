@@ -4,6 +4,8 @@ Pinned source: `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`.
 These artifacts preserve actual retirement membership, the existing
 generation bitmap, lock order, and old-reader behavior. No change to
 pack layout or liveness rules; no full-maintenance throughput claim.
+The pinned online default selects at most eight source packs. The
+128-target benchmarks are stress controls, not default-size passes.
 
 - [LR805](lr805/README.md) separates pack visibility from the cost of
   finding pack ordinals under the swap locks.

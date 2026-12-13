@@ -11,3 +11,8 @@ targets. The shaped dense fixture exercises the selected path; native
 B4 old-reader and concurrent-workload checks cover the real lifecycle.
 Race, independent source stamping and both Linux builds are required.
 The measured comparison was an isolated kernel, not live lock latency.
+
+The pinned online default has eight source packs, so the selected path
+is relevant there only on sufficiently large inventories with enough
+still-active targets. Highly customized unbounded plans are not
+represented by the 128-target ceiling in the measurements.

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
 	"fmt"
 	"os"
 	"runtime"
@@ -19,11 +21,15 @@ func TestMA2832GenerationHide(t *testing.T) {
 	}
 	st := &packState{packs: make([]packInfo, n)}
 	for i := range st.packs {
-		st.packs[i] = packInfo{id: fmt.Sprintf("pack-%08x", i), tier: tier(i % 3)}
+		var seed [8]byte
+		binary.LittleEndian.PutUint64(seed[:], uint64(i))
+		st.packs[i] = packInfo{id: fmt.Sprintf("%x", sha256.Sum256(seed[:])), tier: tier(i % 3)}
 	}
 	rt := &retireSet{}
 	switch shape {
-	case "tiny-empty", "empty":
+	case "tiny-empty":
+		rt.m = make(map[[2]string]*retireEnt)
+	case "empty":
 	case "pending", "mixed":
 		rt.m = make(map[[2]string]*retireEnt)
 		for i := 0; i < 16; i++ {
