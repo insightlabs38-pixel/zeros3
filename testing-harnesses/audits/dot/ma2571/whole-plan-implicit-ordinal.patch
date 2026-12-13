@@ -1,0 +1,136 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39765,7 +39765,7 @@
+ 	})
+ 	ms := concatWholeMembers(parts)
+ 	if len(ms) > 0 {
+-		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget())
++		p := planWholeOrdinals(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget(), true)
+ 		s.runWhole(rr.tbl, ms, p, maintWorkers(), func(j int, kind, detail string) {
+ 			k := ms[j].k
+ 			foundOnce.Do(ensureFound)
+@@ -39865,11 +39865,19 @@
+ // (member and the read whose bytes it hashes) and the fresh reads, numbered in
+ // order of first use.
+ type wholePlan struct {
+-	seqM  []uint32 // per reference: member
+-	seqR  []int32  // per reference: read
+-	reads []uint32 // per read: digest-table position
+-	uses  []int32  // per read: references it serves
+-	peak  int64    // most bytes kept between uses
++	seqM             []uint32 // per reference: member
++	seqR             []int32  // per reference: read
++	reads            []uint32 // per read: digest-table position
++	uses             []int32  // per read: references it serves
++	peak             int64    // most bytes kept between uses
++	implicitOrdinals bool     // one fresh read per event, in event order
++}
++
++func (p *wholePlan) readOrdinal(q int) int32 {
++	if p.implicitOrdinals {
++		return int32(q)
++	}
++	return p.seqR[q]
+ }
+ 
+ // wholeOrder gives each member the physical position of its first chunk, so
+@@ -39891,6 +39899,10 @@
+ // references by logical offset, and decides with a byte budget which reads are
+ // kept for their next use.
+ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *wholePlan {
++	return planWholeOrdinals(tbl, ms, at, budget, false)
++}
++
++func planWholeOrdinals(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64, compact bool) *wholePlan {
+ 	parent := make([]int32, len(ms))
+ 	for j := range parent {
+ 		parent[j] = int32(j)
+@@ -39907,14 +39919,17 @@
+ 	for i := range owner {
+ 		owner[i] = -1
+ 	}
+-	nrefs := 0
++	nrefs, repeated := 0, false
+ 	for j := range ms {
+ 		nrefs += len(ms[j].refs)
+ 		for _, c := range ms[j].refs {
+ 			if o := owner[c]; o < 0 {
+ 				owner[c] = int32(j)
+-			} else if a, b := root(o), root(int32(j)); a != b {
+-				parent[max(a, b)] = min(a, b)
++			} else {
++				repeated = true
++				if a, b := root(o), root(int32(j)); a != b {
++					parent[max(a, b)] = min(a, b)
++				}
+ 			}
+ 		}
+ 	}
+@@ -39969,7 +39984,7 @@
+ 	slices.SortFunc(ordered, func(a, b group) int {
+ 		return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), cmp.Compare(a.r, b.r))
+ 	})
+-	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
++	p := &wholePlan{seqM: make([]uint32, 0, nrefs)}
+ 	seqC := make([]uint32, 0, nrefs)
+ 	type cur struct {
+ 		off int64
+@@ -40016,6 +40031,15 @@
+ 			down(0)
+ 		}
+ 	}
++	// With no repeated chunk, event order already gives the full list
++	// of fresh reads; the exact ordinal and count arrays are identities.
++	// Small plans still use normal slots and keep their explicit counts.
++	if compact && !repeated && nrefs >= wholeMinRingReads {
++		p.reads = seqC
++		p.implicitOrdinals = true
++		return p
++	}
++	p.seqR = make([]int32, 0, nrefs)
+ 	// next use of the same chunk, for each reference
+ 	const never = math.MaxInt32
+ 	next := make([]int32, len(seqC))
+@@ -40258,15 +40282,19 @@
+ // called by the member's hasher, at most once per member.
+ // wholeRunReadSlots selects bounded storage only for a strictly ordered
+ // one-use schedule. Reused reads or small schedules keep the old arrays.
++const wholeMinRingReads = 256
++
+ func wholeRunReadSlots(p *wholePlan, workers int) (int, bool) {
+ 	n := len(p.reads)
+-	if n < 256 || n != len(p.seqR) {
+-		return n, false
+-	}
+-	for i, r := range p.seqR {
+-		if int(r) != i {
++	if !p.implicitOrdinals {
++		if n < wholeMinRingReads || n != len(p.seqR) {
+ 			return n, false
+ 		}
++		for i, r := range p.seqR {
++			if int(r) != i {
++				return n, false
++			}
++		}
+ 	}
+ 	if workers <= 1 {
+ 		return 1, true
+@@ -40330,7 +40358,7 @@
+ 		defer h.close()
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+-			r := p.seqR[q]
++			r := p.readOrdinal(q)
+ 			k := slotOf(r)
+ 			if r == next {
+ 				pre.at(tbl, p, int(r))
+@@ -40401,7 +40429,7 @@
+ 	}
+ 	next := int32(0)
+ 	for q, j := range p.seqM {
+-		r := p.seqR[q]
++		r := p.readOrdinal(q)
+ 		k := slotOf(r)
+ 		var item job
+ 		if r == next {

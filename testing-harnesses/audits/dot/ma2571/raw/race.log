@@ -1,0 +1,61 @@
+=== RUN   TestMA2571NativeOrdinalEncoding
+2026/12/12 21:24:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=0 arm=0 implicit=false ns=203734 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=0 arm=1 implicit=false ns=223053 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=0 arm=2 implicit=true ns=125578 bytes=18152
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=1 arm=1 implicit=false ns=1123678 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=1 arm=2 implicit=true ns=126378 bytes=18152
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=1 arm=0 implicit=false ns=249552 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=2 arm=2 implicit=true ns=131436 bytes=18152
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=2 arm=0 implicit=false ns=257835 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=2 arm=1 implicit=false ns=252607 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=0 arm=0 implicit=false ns=209213 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=0 arm=1 implicit=false ns=226188 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=0 arm=2 implicit=true ns=127481 bytes=18152
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=1 arm=1 implicit=false ns=579766 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=1 arm=2 implicit=true ns=195442 bytes=18152
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=1 arm=0 implicit=false ns=258937 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=2 arm=2 implicit=true ns=178727 bytes=18152
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=2 arm=0 implicit=false ns=2001578 bytes=40192
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=2 arm=1 implicit=false ns=600757 bytes=40192
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=0 arm=0 implicit=false ns=660516 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=0 arm=1 implicit=false ns=239818 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=0 arm=2 implicit=false ns=381429 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=1 arm=1 implicit=false ns=420778 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=1 arm=2 implicit=false ns=543932 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=1 arm=0 implicit=false ns=220279 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=2 arm=2 implicit=false ns=217384 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=2 arm=0 implicit=false ns=318075 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=2 arm=1 implicit=false ns=218026 bytes=40352
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=0 arm=0 implicit=false ns=225797 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=0 arm=1 implicit=false ns=224986 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=0 arm=2 implicit=false ns=220800 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=1 arm=1 implicit=false ns=223604 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=1 arm=2 implicit=false ns=223353 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=1 arm=0 implicit=false ns=244174 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=2 arm=2 implicit=false ns=226508 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=2 arm=0 implicit=false ns=222752 bytes=40608
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=2 arm=1 implicit=false ns=224125 bytes=40608
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=0 arm=0 implicit=false ns=22674 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=0 arm=1 implicit=false ns=21042 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=0 arm=2 implicit=false ns=21732 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=1 arm=1 implicit=false ns=21823 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=1 arm=2 implicit=false ns=20461 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=1 arm=0 implicit=false ns=19609 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=2 arm=2 implicit=false ns=19349 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=2 arm=0 implicit=false ns=19539 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=2 arm=1 implicit=false ns=22083 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=0 arm=0 implicit=false ns=22053 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=0 arm=1 implicit=false ns=20520 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=0 arm=2 implicit=false ns=20901 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=1 arm=1 implicit=false ns=21432 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=1 arm=2 implicit=false ns=19169 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=1 arm=0 implicit=false ns=20290 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=2 arm=2 implicit=false ns=22824 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=2 arm=0 implicit=false ns=21152 bytes=4080
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=2 arm=1 implicit=false ns=19158 bytes=4080
+--- PASS: TestMA2571NativeOrdinalEncoding (5.97s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (1.22s)
+PASS
+ok  	zeros3	8.231s

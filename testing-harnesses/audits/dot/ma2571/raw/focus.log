@@ -1,0 +1,94 @@
+=== RUN   TestMA2571NativeOrdinalEncoding
+2026/12/12 21:23:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=0 arm=0 implicit=false ns=25628 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=0 arm=1 implicit=false ns=28312 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=0 arm=2 implicit=true ns=19208 bytes=18112
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=1 arm=1 implicit=false ns=144165 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=1 arm=2 implicit=true ns=15122 bytes=18112
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=1 arm=0 implicit=false ns=53019 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=2 arm=2 implicit=true ns=20831 bytes=18112
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=2 arm=0 implicit=false ns=32829 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=0 rep=2 arm=1 implicit=false ns=25568 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=0 arm=0 implicit=false ns=34612 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=0 arm=1 implicit=false ns=38267 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=0 arm=2 implicit=true ns=30125 bytes=18112
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=1 arm=1 implicit=false ns=39439 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=1 arm=2 implicit=true ns=17827 bytes=18112
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=1 arm=0 implicit=false ns=33760 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=2 arm=2 implicit=true ns=35503 bytes=18112
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=2 arm=0 implicit=false ns=61422 bytes=40136
+    ma2571_test.go:95: MA2571 lane=unique refs=837 budget=67108864 rep=2 arm=1 implicit=false ns=38297 bytes=40136
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=0 arm=0 implicit=false ns=27942 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=0 arm=1 implicit=false ns=31828 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=0 arm=2 implicit=false ns=44226 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=1 arm=1 implicit=false ns=30545 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=1 arm=2 implicit=false ns=25338 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=1 arm=0 implicit=false ns=22384 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=2 arm=2 implicit=false ns=50064 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=2 arm=0 implicit=false ns=24276 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=0 rep=2 arm=1 implicit=false ns=23846 bytes=40264
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=0 arm=0 implicit=false ns=31808 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=0 arm=1 implicit=false ns=69894 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=0 arm=2 implicit=false ns=47180 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=1 arm=1 implicit=false ns=34661 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=1 arm=2 implicit=false ns=28523 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=1 arm=0 implicit=false ns=63244 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=2 arm=2 implicit=false ns=26229 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=2 arm=0 implicit=false ns=37075 bytes=40520
+    ma2571_test.go:95: MA2571 lane=reused refs=846 budget=67108864 rep=2 arm=1 implicit=false ns=24696 bytes=40520
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=0 arm=0 implicit=false ns=9764 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=0 arm=1 implicit=false ns=6850 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=0 arm=2 implicit=false ns=6680 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=1 arm=1 implicit=false ns=6710 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=1 arm=2 implicit=false ns=6229 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=1 arm=0 implicit=false ns=8182 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=2 arm=2 implicit=false ns=6420 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=2 arm=0 implicit=false ns=8363 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=0 rep=2 arm=1 implicit=false ns=7271 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=0 arm=0 implicit=false ns=5638 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=0 arm=1 implicit=false ns=7491 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=0 arm=2 implicit=false ns=7902 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=1 arm=1 implicit=false ns=5428 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=1 arm=2 implicit=false ns=5689 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=1 arm=0 implicit=false ns=8883 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=2 arm=2 implicit=false ns=7331 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=2 arm=0 implicit=false ns=7201 bytes=4024
+    ma2571_test.go:95: MA2571 lane=small refs=9 budget=67108864 rep=2 arm=1 implicit=false ns=6720 bytes=4024
+--- PASS: TestMA2571NativeOrdinalEncoding (1.98s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/12 21:23:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (0.61s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (0.31s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (0.30s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.43s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 21:23:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 21:23:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:23:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.62s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.33s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (1.37s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (0.96s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.29s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (1.40s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (0.89s)
+PASS
+ok  	zeros3	7.662s
