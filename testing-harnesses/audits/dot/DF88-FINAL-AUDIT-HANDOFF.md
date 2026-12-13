@@ -28,5 +28,7 @@ stamps and validate focused, race, and both Linux builds on the
 combined engine. [MA2615](ma2615/README.md) is the sealed, built
 correctness bundle. Its lost-reply tests cover new versions, not the
 restore of the same manifest ID. The latter can advance the journal
-sequence while retaining both manifest ID and ETag, and is under
-separate qualification. No persisted-format change is proposed here.
+sequence while retaining both manifest ID and ETag. [MA2625](ma2625/README.md)
+reproduced the overwrite on the sealed base, and the [MA2626 add-on](ma2626/README.md)
+preserved the restore in focused and race tests. An initially absent
+key still needs separate recovery coverage. No persisted-format change is proposed here.

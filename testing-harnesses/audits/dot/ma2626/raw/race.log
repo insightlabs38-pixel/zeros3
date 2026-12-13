@@ -1,0 +1,36 @@
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/clean
+    ma2594_test.go:57: MA2594 mode=clean key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=clean key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop
+    ma2594_test.go:57: MA2594 mode=forward-drop key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=forward-drop key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/drop-before
+    ma2594_test.go:57: MA2594 mode=drop-before key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=drop-before key=z-last versions=2 same_etag=true exact=true
+--- PASS: TestMA2594SameETagAmbiguousDirectoryCommit (0.12s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/clean (0.03s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop (0.04s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/drop-before (0.04s)
+=== RUN   TestMA2596LegacyAmbiguousDirectoryCommit
+--- PASS: TestMA2596LegacyAmbiguousDirectoryCommit (0.13s)
+=== RUN   TestMA2596DirectorySameETagDifferentMetadata
+--- PASS: TestMA2596DirectorySameETagDifferentMetadata (0.04s)
+=== RUN   TestMA2597MutationDuringUploadFallback
+    ma2597_test.go:45: MA2597 attempts=7 synced=1 failed=1 a_len=17 a_versions=1 b_exact=true logical=262144 uploaded=262144 reused=0 missing=5 chunks=5
+--- PASS: TestMA2597MutationDuringUploadFallback (0.11s)
+=== RUN   TestMA2599UploadRecoveryKeepsDestinationGeneration
+--- PASS: TestMA2599UploadRecoveryKeepsDestinationGeneration (0.15s)
+=== RUN   TestMA2625RestoreWhileReplyIsLost
+    ma2625_test.go:65: MA2625 hit=true original_seq=2 restore_seq=5 final_seq=5 restore_current=true after_exact=true synced=1 failed=1
+--- PASS: TestMA2625RestoreWhileReplyIsLost (0.05s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.33s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.10s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.09s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.08s)
+PASS
+ok  	zeros3	1.964s
