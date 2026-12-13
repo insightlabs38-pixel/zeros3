@@ -87,3 +87,6 @@ These are independent patches and studies, not a merged AG bundle.
   tested together on exact libarchive/history, short-pin
   retirement, signed shared refresh, races and both Linux builds.
   Use the overlay in place of its component patches, not atop them.
+- [MA2769](ma2769/README.md): 108 exact stock, combined and
+  placebo replays confirmed a 21–28% grouped-reload allocation
+  saving; larger controls improved beyond the placebo.
