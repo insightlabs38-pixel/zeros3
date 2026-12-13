@@ -1,0 +1,22 @@
+=== RUN   TestMA2653ExactPrefixFromLocalControlJSON
+    prefix_test.go:102: MA2653 rep=0 arm=0 input=25881263 limit=16777216 prefix=272 alloc=17944160 ns=28270905
+    prefix_test.go:102: MA2653 rep=0 arm=1 input=25881263 limit=16777216 prefix=272 alloc=18009696 ns=27557599
+    prefix_test.go:102: MA2653 rep=0 arm=2 input=25881263 limit=16777216 prefix=272 alloc=0 ns=25554366
+    prefix_test.go:102: MA2653 rep=1 arm=1 input=25881263 limit=16777216 prefix=272 alloc=18009432 ns=28382873
+    prefix_test.go:102: MA2653 rep=1 arm=2 input=25881263 limit=16777216 prefix=272 alloc=0 ns=26657064
+    prefix_test.go:102: MA2653 rep=1 arm=0 input=25881263 limit=16777216 prefix=272 alloc=18009432 ns=28661219
+    prefix_test.go:102: MA2653 rep=2 arm=2 input=25881263 limit=16777216 prefix=272 alloc=0 ns=31857536
+    prefix_test.go:102: MA2653 rep=2 arm=0 input=25881263 limit=16777216 prefix=272 alloc=18009432 ns=29686110
+    prefix_test.go:102: MA2653 rep=2 arm=1 input=25881263 limit=16777216 prefix=272 alloc=18009696 ns=27937442
+    prefix_test.go:102: MA2653 rep=3 arm=0 input=25881263 limit=16777216 prefix=272 alloc=18009432 ns=26654380
+    prefix_test.go:102: MA2653 rep=3 arm=1 input=25881263 limit=16777216 prefix=272 alloc=18009432 ns=26942481
+    prefix_test.go:102: MA2653 rep=3 arm=2 input=25881263 limit=16777216 prefix=272 alloc=0 ns=24668793
+    prefix_test.go:102: MA2653 rep=4 arm=1 input=25881263 limit=16777216 prefix=272 alloc=18009432 ns=26813989
+    prefix_test.go:102: MA2653 rep=4 arm=2 input=25881263 limit=16777216 prefix=272 alloc=0 ns=24478349
+    prefix_test.go:102: MA2653 rep=4 arm=0 input=25881263 limit=16777216 prefix=272 alloc=18229672 ns=26943493
+    prefix_test.go:102: MA2653 rep=5 arm=2 input=25881263 limit=16777216 prefix=272 alloc=0 ns=25099457
+    prefix_test.go:102: MA2653 rep=5 arm=0 input=25881263 limit=16777216 prefix=272 alloc=18009696 ns=28566662
+    prefix_test.go:102: MA2653 rep=5 arm=1 input=25881263 limit=16777216 prefix=272 alloc=18009696 ns=27592607
+--- PASS: TestMA2653ExactPrefixFromLocalControlJSON (1.89s)
+PASS
+ok  	command-line-arguments	1.892s

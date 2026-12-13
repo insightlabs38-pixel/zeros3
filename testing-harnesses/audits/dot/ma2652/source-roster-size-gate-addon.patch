@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -67112,9 +67112,18 @@
+ 	var from []nativeBatchItem
+ 	var rosters [][]syncChunkDescriptor
+ 	var err error
+-	if srcInfo.NativeSourceRosters && len(source) > 1 {
++	const minRosterObjectBytes = 1 << 20
++	large := 0
++	if srcInfo.NativeSourceRosters {
++		for _, row := range w.objects {
++			if row.Size >= minRosterObjectBytes {
++				large++
++			}
++		}
++	}
++	if large > 1 {
+ 		for i := range source {
+-			source[i].WantRoster = true
++			source[i].WantRoster = w.objects[i].Size >= minRosterObjectBytes
+ 		}
+ 		var r nativeBatchEnvelope[nativeBatchItem]
+ 		r, err = nativeBatchCall[nativeBatchObject, nativeBatchEnvelope[nativeBatchItem]](cfg.Source, nativeBatchDescribe, source)
