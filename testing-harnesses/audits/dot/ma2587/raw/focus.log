@@ -1,0 +1,18 @@
+=== RUN   TestMA2587ProvisionalSourceSizeBoundsScan
+--- PASS: TestMA2587ProvisionalSourceSizeBoundsScan (0.02s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.19s)
+=== RUN   TestDF86DirSyncMutationFailsOnlyThatFile
+--- PASS: TestDF86DirSyncMutationFailsOnlyThatFile (0.01s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.59s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.03s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.03s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.51s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.02s)
+PASS
+ok  	zeros3	0.810s

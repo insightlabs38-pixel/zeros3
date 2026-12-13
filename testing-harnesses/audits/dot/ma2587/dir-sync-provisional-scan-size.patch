@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60242,13 +60242,27 @@
+ // server-side chunking of the same bytes would produce (A2's required
+ // equivalence -- proven directly by TestSync_CDCEquivalence). Memory use
+ // is bounded to one chunk (at most cdcMaxChunkSize bytes) at a time.
+-func scanLocalFileForSync(path string) (chunks []syncLocalChunk, total int64, err error) {
++func scanLocalFileForSync(path string) ([]syncLocalChunk, int64, error) {
++	return scanLocalFileForSyncSize(path, -1)
++}
++
++func scanLocalFileForSyncSize(path string, expected int64) ([]syncLocalChunk, int64, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+ 	defer f.Close()
+-	c := newCDCChunker(f)
++	return scanSyncReader(f, expected)
++}
++
++// A directory-window file's pre-scan size is its provisional charge.
++// Discover any size drift before retaining its expanded plan. The
++// extra byte distinguishes normal EOF from a growing source.
++func scanSyncReader(r io.Reader, expected int64) (chunks []syncLocalChunk, total int64, err error) {
++	if expected >= 0 && expected < math.MaxInt64 {
++		r = io.LimitReader(r, expected+1)
++	}
++	c := newCDCChunker(r)
+ 	defer c.release()
+ 	var offset int64
+ 	for {
+@@ -60259,10 +60273,16 @@
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
++		if expected >= 0 && int64(len(chunk)) > expected-offset {
++			return nil, 0, fmt.Errorf("%w: local file grew during scan", errSyncLocalMutation)
++		}
+ 		sum := sha256.Sum256(chunk)
+ 		chunks = append(chunks, syncLocalChunk{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk)), Offset: offset})
+ 		offset += int64(len(chunk))
+ 	}
++	if expected >= 0 && offset != expected {
++		return nil, 0, fmt.Errorf("%w: local file shrank during scan", errSyncLocalMutation)
++	}
+ 	return chunks, offset, nil
+ }
+ 
+@@ -61913,7 +61933,7 @@
+ 				if job.done || job.solo {
+ 					return
+ 				}
+-				chunks, total, err := scanLocalFileForSync(job.cfg.LocalPath)
++				chunks, total, err := scanLocalFileForSyncSize(job.cfg.LocalPath, job.before.Size())
+ 				if err != nil {
+ 					job.err, job.done = fmt.Errorf("sync: scanning local file: %w", err), true
+ 					return
