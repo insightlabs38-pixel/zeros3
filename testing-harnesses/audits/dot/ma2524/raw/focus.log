@@ -1,0 +1,34 @@
+=== RUN   TestMA2484CleanMixedRootProof
+--- PASS: TestMA2484CleanMixedRootProof (0.04s)
+=== RUN   TestMA2491LargeSignedCommitExactEncoding
+--- PASS: TestMA2491LargeSignedCommitExactEncoding (0.15s)
+=== RUN   TestMA2515SameSetContracts
+=== RUN   TestMA2515SameSetContracts/disjoint
+    ma2515_test.go:52: MA2515 lane=disjoint prev=10 second=12 transferred=12
+=== RUN   TestMA2515SameSetContracts/one-overlap
+    ma2515_test.go:52: MA2515 lane=one-overlap prev=10 second=12 transferred=11
+=== RUN   TestMA2515SameSetContracts/all-overlap
+    ma2515_test.go:52: MA2515 lane=all-overlap prev=12 second=12 transferred=0
+=== RUN   TestMA2515SameSetContracts/all-warm
+    ma2515_test.go:52: MA2515 lane=all-warm prev=12 second=0 transferred=0
+--- PASS: TestMA2515SameSetContracts (0.05s)
+    --- PASS: TestMA2515SameSetContracts/disjoint (0.01s)
+    --- PASS: TestMA2515SameSetContracts/one-overlap (0.01s)
+    --- PASS: TestMA2515SameSetContracts/all-overlap (0.01s)
+    --- PASS: TestMA2515SameSetContracts/all-warm (0.02s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.16s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.05s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+PASS
+ok  	zeros3	0.482s
