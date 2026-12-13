@@ -591,6 +591,67 @@ func TestDF90ImportFormatEffects(t *testing.T) {
 	}
 }
 
+// TestDF90ImportProofsRepairAndFailClosed: existing-copy checks and base
+// proofs run on the proof workers. Several rotted existing copies are all
+// repaired from the verified records; several rotted base references fail the
+// delta closed; the workers settle either way.
+func TestDF90ImportProofsRepairAndFailClosed(t *testing.T) {
+	g1CDCSpecific(t, "corruption")
+	useProductionLayout(t)
+	v1, v2 := deltaV1V2()
+	src, snaps := deltaChain(t, v1, v2)
+	full1, full2 := mustBundle(t, src, snaps[0]), mustBundle(t, src, snaps[1])
+	delta, _ := deltaExportT(t, src, snaps[0], snaps[1], true)
+	victims := df90Sums(t, src, "b", "a")[:4]
+	rot := func(dir string) {
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		for _, v := range victims {
+			corruptChunkAnyLayout(t, s, v)
+		}
+	}
+	settle := func(base int) {
+		t.Helper()
+		deadline := time.Now().Add(5 * time.Second)
+		for runtime.NumGoroutine() > base {
+			if time.Now().After(deadline) {
+				t.Fatalf("goroutines %d > %d after import", runtime.NumGoroutine(), base)
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+	t.Run("repair", func(t *testing.T) {
+		dst := t.TempDir()
+		bundleImportT(t, dst, full1)
+		rot(dst)
+		base := runtime.NumGoroutine()
+		res := bundleImportT(t, dst, full2)
+		settle(base)
+		if res.ChunksRepaired != int64(len(victims)) || res.ChunksReused == 0 {
+			t.Fatalf("import = %+v", res)
+		}
+		bundleRestoreCheckTo(t, dst, snaps[0], "r1", v1)
+		bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
+	})
+	t.Run("base fails closed", func(t *testing.T) {
+		dst := t.TempDir()
+		bundleImportT(t, dst, full1)
+		rot(dst)
+		base := runtime.NumGoroutine()
+		deltaImportFails(t, dst, delta, snaps[1], "unreadable")
+		settle(base)
+		if res := bundleImportT(t, dst, full1); res.ChunksRepaired != int64(len(victims)) {
+			t.Fatalf("base repair = %+v", res)
+		}
+		bundleImportT(t, dst, delta)
+		bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
+	})
+}
+
 // ---- export ----------------------------------------------------------------
 
 // df90Maintain compresses a store's packed and loose chunks the way

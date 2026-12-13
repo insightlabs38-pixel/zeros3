@@ -72370,6 +72370,7 @@ type bundleImporter struct {
 	inline      []segRecord
 	inlineBytes int
 	inlined     int
+	pr          *importProofs // started at the first existing or base-referenced chunk
 }
 
 // bundleManifestBatchBytes bounds the inline manifest records an import keeps
@@ -72412,6 +72413,9 @@ func (im *bundleImporter) newSink() importSink {
 
 // close discards uncommitted batch state and unpublished staged manifests.
 func (im *bundleImporter) close() {
+	if im.pr != nil {
+		im.pr.stop()
+	}
 	if !im.committed && im.sink != nil {
 		im.sink.Abort()
 	}
@@ -72501,17 +72505,23 @@ func (im *bundleImporter) record(sum [32]byte, data, payload []byte, codec byte)
 	s := im.s
 	im.res.LogicalBytes += int64(len(data))
 	if _, serr := s.casStat(sum); serr == nil {
-		if _, rerr := s.casRead(sum); rerr == nil {
-			im.res.ChunksReused++
-		} else {
+		d := slices.Clone(data)
+		if err := im.proofs().submit(func(p *importProofs, h *packHandles) error {
+			if _, rerr := s.casReadH(sum, nil, h); rerr == nil {
+				p.reused.Add(1)
+				return nil
+			}
 			// Every existing copy is corrupt: add a verified loose copy.
-			if perr := s.casRepairPublish(sum, data); perr != nil {
+			if perr := s.casRepairPublish(sum, d); perr != nil {
 				return perr
 			}
 			if _, rerr := s.casRead(sum); rerr != nil {
 				return fmt.Errorf("bundle import: chunk %x is still unreadable after repair: %w", sum, rerr)
 			}
-			im.res.ChunksRepaired++
+			p.repaired.Add(1)
+			return nil
+		}); err != nil {
+			return err
 		}
 	} else if !os.IsNotExist(serr) {
 		return serr
@@ -72529,6 +72539,101 @@ func (im *bundleImporter) record(sum [32]byte, data, payload []byte, codec byte)
 }
 
 func (im *bundleImporter) setPayload(n int64) { im.payloadBytes = n }
+
+func (im *bundleImporter) proofs() *importProofs {
+	if im.pr == nil {
+		im.pr = newImportProofs()
+	}
+	return im.pr
+}
+
+// importProofs verifies, off the stream goroutine, what an import relies on
+// but does not write: the existing copies of bundle chunks (repaired from the
+// verified record when every copy is unreadable) and a delta's base-referenced
+// chunks. The queue is bounded; wait returns the first failure, and an import
+// publishes nothing before wait has returned nil. After a failure, submit
+// returns it, so a bad base fails the stream early.
+type importProofs struct {
+	jobs     chan func(*importProofs, *packHandles) error
+	wg       sync.WaitGroup
+	stopOnce sync.Once
+	mu       sync.Mutex
+	err      error
+	pan      any // a recovered panic (test crash hooks), re-raised by wait
+	failed   atomic.Bool
+	reused   atomic.Int64
+	repaired atomic.Int64
+}
+
+const importProofWorkers = 4
+
+func newImportProofs() *importProofs {
+	p := &importProofs{jobs: make(chan func(*importProofs, *packHandles) error, 2*importProofWorkers)}
+	for range max(1, min(runtime.GOMAXPROCS(0), importProofWorkers)) {
+		p.wg.Add(1)
+		go p.work()
+	}
+	return p
+}
+
+func (p *importProofs) work() {
+	defer p.wg.Done()
+	h := &packHandles{scratch: true}
+	defer h.close()
+	for job := range p.jobs {
+		if p.failed.Load() {
+			continue
+		}
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					p.fail(nil, r)
+				}
+			}()
+			if err := job(p, h); err != nil {
+				p.fail(err, nil)
+			}
+		}()
+	}
+}
+
+func (p *importProofs) fail(err error, pan any) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.err == nil && p.pan == nil {
+		p.err, p.pan = err, pan
+	}
+	p.failed.Store(true)
+}
+
+func (p *importProofs) submit(job func(*importProofs, *packHandles) error) error {
+	if p.failed.Load() {
+		return p.wait()
+	}
+	p.jobs <- job
+	return nil
+}
+
+// wait finishes every queued proof and returns the first failure; a panic
+// raised by a proof is re-raised here, on the importing goroutine.
+func (p *importProofs) wait() error {
+	p.stop()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.pan != nil {
+		pan := p.pan
+		p.pan = nil
+		panic(pan)
+	}
+	return p.err
+}
+
+func (p *importProofs) stop() {
+	p.stopOnce.Do(func() {
+		close(p.jobs)
+		p.wg.Wait()
+	})
+}
 
 // commitInline makes the queued inline manifest records durable and visible
 // as one segment batch. The store records the manifest features first, so no
@@ -72573,6 +72678,14 @@ func (im *bundleImporter) ensureFeatures() error {
 // -- last and atomically -- the snapshot descriptor.
 func (im *bundleImporter) publish() (BundleImportResult, error) {
 	s, res := im.s, &im.res
+	if im.pr != nil {
+		err := im.pr.wait()
+		res.ChunksReused += im.pr.reused.Load()
+		res.ChunksRepaired += im.pr.repaired.Load()
+		if err != nil {
+			return *res, err
+		}
+	}
 	if err := im.ensureFeatures(); err != nil {
 		return *res, err
 	}
@@ -73213,7 +73326,12 @@ func (s *Store) resolveDeltaBase(h deltaHeader) (bundleSnapshotPlan, error) {
 // verifies the digest of whichever copy it serves, so a locator entry whose
 // every physical copy is missing or corrupt fails here.
 func (s *Store) checkBaseRef(sum [32]byte, length uint32) error {
-	data, _, err := s.casReadOrVirtual(sum)
+	return s.checkBaseRefH(sum, length, nil)
+}
+
+// checkBaseRefH is checkBaseRef reading packed copies through h.
+func (s *Store) checkBaseRefH(sum [32]byte, length uint32, h *packHandles) error {
+	data, _, err := s.casReadOrVirtualH(sum, h)
 	if err != nil {
 		return fmt.Errorf("base chunk %x is declared by the base snapshot but unreadable (a delta carries no payload to repair it): %w", sum, err)
 	}
@@ -73709,7 +73827,7 @@ func (s *Store) importDeltaBundle(r io.Reader) (BundleImportResult, error) {
 		payload:      im.setPayload,
 		baseManifest: s.readBundleManifest,
 		baseRef: func(sum [32]byte, n uint32) error {
-			if err := s.checkBaseRef(sum, n); err != nil {
+			if err := im.proofs().submit(func(_ *importProofs, h *packHandles) error { return s.checkBaseRefH(sum, n, h) }); err != nil {
 				return err
 			}
 			im.res.BaseRefChunks++
