@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66259,15 +66259,63 @@
+ 	session.discover(cfg.Dest)
+ 	slots := make(chan struct{}, authReplLookahead)
+ 	order := make(chan *authReplStep, authReplLookahead)
++	type admission struct {
++		st      *authReplStep
++		planned chan bool
++		seq     int
++	}
++	planned := make(chan admission, authReplLookahead)
+ 	var finished atomic.Int64
+ 	go func() {
+-		for _, obj := range objects {
++		defer close(planned)
++		for i, obj := range objects {
+ 			slots <- struct{}{}
+ 			st := &authReplStep{key: obj.Key, epoch: int(finished.Load()), ready: make(chan struct{})}
+-			go func() {
+-				defer close(st.ready)
+-				st.prepare(cfg, session)
+-			}()
++			entry := admission{st, make(chan bool, 1), i}
++			go func() { entry.planned <- st.planPrefix(cfg, session) }()
++			planned <- entry
++		}
++	}()
++	go func() {
++		// Observe verified source descriptors in listing order, but launch
++		// independent exports as soon as their predecessors are admitted.
++		// A sibling digest planned before its predecessor settled waits for
++		// ordered publication, which re-prices it after any delivered chunks.
++		type priorRoot struct {
++			root string
++			seq  int
++		}
++		roots := make([]priorRoot, authReplLookahead)
++		for entry := range planned {
++			st := entry.st
++			ok := <-entry.planned
++			pos := entry.seq % len(roots)
++			if !ok {
++				roots[pos] = priorRoot{}
++				close(st.ready)
++			} else {
++				root := ""
++				if st.p.desc.Authoritative && st.p.wouldTransferBytes > 0 {
++					root = st.p.desc.ObjectSHA256
++				}
++				same := false
++				for _, prior := range roots {
++					if root != "" && prior.root == root && prior.seq >= st.epoch {
++						same = true
++						break
++					}
++				}
++				roots[pos] = priorRoot{root, entry.seq}
++				if same {
++					st.deferClosure, st.final = true, false
++					close(st.ready)
++				} else {
++					go func() {
++						defer close(st.ready)
++						st.prepareClosure()
++					}()
++				}
++			}
+ 			order <- st
+ 		}
+ 	}()
+@@ -66303,13 +66351,13 @@
+ 	return false
+ }
+ 
+-// prepare runs the reading prefix of one object's replication.
+-func (st *authReplStep) prepare(cfg namespaceReplicateConfig, session *syncSession) {
++// planPrefix runs the independent discovery, descriptor and negotiation stage.
++func (st *authReplStep) planPrefix(cfg namespaceReplicateConfig, session *syncSession) bool {
+ 	st.final = true
+ 	st.dstKey, st.err = namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, st.key)
+ 	if st.err != nil {
+ 		st.dstKey = ""
+-		return
++		return false
+ 	}
+ 	objCfg := replicateConfig{Source: cfg.Source, Dest: cfg.Dest, DestMustBeAbsent: cfg.DestMustBeAbsent, Workers: cfg.Workers,
+ 		PreferAuthority: cfg.PreferAuthority, IfUnchanged: cfg.IfUnchanged, session: session}
+@@ -66317,8 +66365,12 @@
+ 	objCfg.Dest.Key = st.dstKey
+ 	if st.p, st.err = planReplication(objCfg); st.err != nil || st.p.skip {
+ 		st.final = st.err != nil
+-		return
++		return false
+ 	}
++	return true
++}
++
++func (st *authReplStep) prepareClosure() {
+ 	prep, stats, used, err := prepareAuthorityReplicationBounded(st.p, authLookaheadSpoolCap)
+ 	switch {
+ 	case errors.Is(err, errAuthorityLookaheadDeferred):

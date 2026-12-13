@@ -1,0 +1,50 @@
+=== RUN   TestMA2619AuthorityActualSourceWire
+=== RUN   TestMA2619AuthorityActualSourceWire/basefalse/0/0
+    ma2619_test.go:126: MA2619 bases=false rep=0 width=1 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=21490083
+=== RUN   TestMA2619AuthorityActualSourceWire/basefalse/0/1
+    ma2619_test.go:126: MA2619 bases=false rep=0 width=4 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=13430924
+=== RUN   TestMA2619AuthorityActualSourceWire/basefalse/1/1
+    ma2619_test.go:126: MA2619 bases=false rep=1 width=4 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=13498566
+=== RUN   TestMA2619AuthorityActualSourceWire/basefalse/1/0
+    ma2619_test.go:126: MA2619 bases=false rep=1 width=1 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=14082657
+=== RUN   TestMA2619AuthorityActualSourceWire/basefalse/2/0
+    ma2619_test.go:126: MA2619 bases=false rep=2 width=1 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=15548649
+=== RUN   TestMA2619AuthorityActualSourceWire/basefalse/2/1
+    ma2619_test.go:126: MA2619 bases=false rep=2 width=4 exports=3 export_ok=0 source_bytes=0 imports=0 import_bytes=0 reported_probe=0 elapsed_ns=13793020
+=== RUN   TestMA2619AuthorityActualSourceWire/basetrue/0/0
+    ma2619_test.go:126: MA2619 bases=true rep=0 width=1 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=18018285
+=== RUN   TestMA2619AuthorityActualSourceWire/basetrue/0/1
+    ma2619_test.go:126: MA2619 bases=true rep=0 width=4 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=94677606
+=== RUN   TestMA2619AuthorityActualSourceWire/basetrue/1/1
+    ma2619_test.go:126: MA2619 bases=true rep=1 width=4 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=111415082
+=== RUN   TestMA2619AuthorityActualSourceWire/basetrue/1/0
+    ma2619_test.go:126: MA2619 bases=true rep=1 width=1 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=23708883
+=== RUN   TestMA2619AuthorityActualSourceWire/basetrue/2/0
+    ma2619_test.go:126: MA2619 bases=true rep=2 width=1 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=14055865
+=== RUN   TestMA2619AuthorityActualSourceWire/basetrue/2/1
+    ma2619_test.go:126: MA2619 bases=true rep=2 width=4 exports=3 export_ok=3 source_bytes=17004 imports=3 import_bytes=19094 reported_probe=0 elapsed_ns=11957504
+--- PASS: TestMA2619AuthorityActualSourceWire (0.72s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basefalse/0/0 (0.03s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basefalse/0/1 (0.02s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basefalse/1/1 (0.02s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basefalse/1/0 (0.02s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basefalse/2/0 (0.02s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basefalse/2/1 (0.02s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basetrue/0/0 (0.04s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basetrue/0/1 (0.15s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basetrue/1/1 (0.19s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basetrue/1/0 (0.05s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basetrue/2/0 (0.04s)
+    --- PASS: TestMA2619AuthorityActualSourceWire/basetrue/2/1 (0.04s)
+=== RUN   TestDF88AuthorityPipelineEquivalent
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=true
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=false
+--- PASS: TestDF88AuthorityPipelineEquivalent (0.32s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=true (0.10s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=false (0.05s)
+=== RUN   TestDF88AuthorityPipelineLegacyDestination
+--- PASS: TestDF88AuthorityPipelineLegacyDestination (0.15s)
+=== RUN   TestDF88AuthorityPipelineConflictAndFailure
+--- PASS: TestDF88AuthorityPipelineConflictAndFailure (0.20s)
+PASS
+ok  	zeros3	1.409s
