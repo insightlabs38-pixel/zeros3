@@ -1,0 +1,37 @@
+=== RUN   TestMA2490ReleaseWholeProofScratch
+=== RUN   TestMA2490ReleaseWholeProofScratch/default
+2026/12/12 19:24:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:24:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2490_test.go:83: MA2490 row lane=default rep=0 arm=0 ns=71953464 alloc_bytes=107265872 allocs=2097 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=0 arm=1 ns=69275845 alloc_bytes=107264440 allocs=2088 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=0 arm=2 ns=70590759 alloc_bytes=107277832 allocs=2095 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=1 arm=1 ns=69175760 alloc_bytes=107264440 allocs=2088 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=1 arm=2 ns=69256836 alloc_bytes=107264040 allocs=2086 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=1 arm=0 ns=68810974 alloc_bytes=107272768 allocs=2091 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=2 arm=2 ns=67902008 alloc_bytes=107272256 allocs=2088 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=2 arm=0 ns=71707551 alloc_bytes=107272768 allocs=2091 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=2 arm=1 ns=68779201 alloc_bytes=107273728 allocs=2093 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=3 arm=0 ns=64623683 alloc_bytes=107264472 allocs=2085 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=3 arm=1 ns=66720674 alloc_bytes=107265880 allocs=2091 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=default rep=3 arm=2 ns=67778697 alloc_bytes=107273920 allocs=2093 stored_reused=0
+=== RUN   TestMA2490ReleaseWholeProofScratch/recompressed
+2026/12/12 19:24:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:24:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:24:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=0 arm=0 ns=118027485 alloc_bytes=129691480 allocs=3340 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=0 arm=1 ns=116311145 alloc_bytes=129691120 allocs=3334 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=0 arm=2 ns=116722362 alloc_bytes=119621536 allocs=2929 stored_reused=9370476
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=1 arm=1 ns=120298185 alloc_bytes=129691488 allocs=3338 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=1 arm=2 ns=113764491 alloc_bytes=119654480 allocs=2932 stored_reused=9370476
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=1 arm=0 ns=130903792 alloc_bytes=129691120 allocs=3334 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=2 arm=2 ns=120165015 alloc_bytes=119662696 allocs=2934 stored_reused=9370476
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=2 arm=0 ns=120752721 alloc_bytes=129724256 allocs=3339 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=2 arm=1 ns=126113339 alloc_bytes=129725072 allocs=3339 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=3 arm=0 ns=120462731 alloc_bytes=129724544 allocs=3338 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=3 arm=1 ns=121225444 alloc_bytes=129692096 allocs=3336 stored_reused=0
+    ma2490_test.go:83: MA2490 row lane=recompressed rep=3 arm=2 ns=203599463 alloc_bytes=119654960 allocs=2937 stored_reused=9370476
+--- PASS: TestMA2490ReleaseWholeProofScratch (3.76s)
+    --- PASS: TestMA2490ReleaseWholeProofScratch/default (0.97s)
+    --- PASS: TestMA2490ReleaseWholeProofScratch/recompressed (2.47s)
+PASS
+ok  	zeros3	3.797s
