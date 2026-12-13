@@ -1,0 +1,249 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57801,14 +57801,15 @@
+ // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
+ // version 1 capability set, deliberately small (per SYNC_PROTOCOL.md).
+ type syncDiscoveryResponse struct {
+-	NativeIdentityBatch bool   `json:"native_identity_batch,omitempty"`
+-	Protocol            int    `json:"protocol"`
+-	CDC                 string `json:"cdc"`
+-	Hash                string `json:"hash"`
+-	DeltaSync           bool   `json:"delta_sync"`
+-	MaxHashesPerBatch   int    `json:"max_hashes_per_batch"`
+-	MaxBatchBytes       int64  `json:"max_batch_bytes"`
+-	MaxChunkBytes       int    `json:"max_chunk_bytes"`
++	NativeIdentityBatch  bool   `json:"native_identity_batch,omitempty"`
++	NativeIdentityCounts bool   `json:"native_identity_counts,omitempty"`
++	Protocol             int    `json:"protocol"`
++	CDC                  string `json:"cdc"`
++	Hash                 string `json:"hash"`
++	DeltaSync            bool   `json:"delta_sync"`
++	MaxHashesPerBatch    int    `json:"max_hashes_per_batch"`
++	MaxBatchBytes        int64  `json:"max_batch_bytes"`
++	MaxChunkBytes        int    `json:"max_chunk_bytes"`
+ 
+ 	// Additive identification: lets a client tell a ZeroS3 endpoint from a
+ 	// generic S3 one, and which Core Client Profile it serves (S3_COMPAT.md).
+@@ -57876,6 +57877,7 @@
+ // replicateObject's doc comment for the consistency semantics this
+ // enables).
+ type syncObjectDescriptor struct {
++	NativeChunkCount    *int                  `json:"native_chunk_count,omitempty"`
+ 	NativeIdentityOnly  bool                  `json:"native_identity_only,omitempty"`
+ 	Protocol            int                   `json:"protocol"`
+ 	CDC                 string                `json:"cdc"`
+@@ -58559,8 +58561,14 @@
+ 			}
+ 		}
+ 	}
++	var nativeCount *int
++	if projectBatch {
++		n := len(man.Chunks)
++		nativeCount = &n
++	}
+ 	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
+-		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
++		NativeChunkCount: nativeCount,
++		Protocol:         zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: bucket, Key: key, VersionID: entry.manifestUUID, PublicationSequence: entry.seq,
+ 		RetainedVersion: version,
+ 		ObjectSHA256:    man.ObjectSHA256,
+@@ -58818,6 +58826,7 @@
+ 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
+ 	d.NativeStream = true
+ 	d.NativeIdentityBatch = true
++	d.NativeIdentityCounts = true
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+ 
+@@ -66281,16 +66290,17 @@
+ // DestPrefix are trimmed of leading/trailing '/', exactly the shape
+ // parseS3DirURI already returns ("" for a whole bucket).
+ type namespaceReplicateConfig struct {
+-	Incremental     bool
+-	Mirror          bool
+-	PreferAuthority bool
+-	NativeBatch     bool
+-	NativeWireMbit  int
+-	Source          syncClientConfig
+-	SourcePrefix    string
+-	Dest            syncClientConfig
+-	DestPrefix      string
+-	Out             io.Writer
++	PreferSourceIdentity bool // experimental: optimize mostly unchanged reruns only
++	Incremental          bool
++	Mirror               bool
++	PreferAuthority      bool
++	NativeBatch          bool
++	NativeWireMbit       int
++	Source               syncClientConfig
++	SourcePrefix         string
++	Dest                 syncClientConfig
++	DestPrefix           string
++	Out                  io.Writer
+ 
+ 	// DestMustBeAbsent is forwarded, per object, to replicateConfig's own
+ 	// field of the same name (see its doc comment) -- M8C's own
+@@ -66911,7 +66921,7 @@
+ 		for start := 0; start < len(objects); {
+ 			n := min(width, len(objects)-start)
+ 			w := &nativeReplWindow{objects: objects[start : start+n]}
+-			w.err = planNativeReplWindow(cfg, dst, w)
++			w.err = planNativeReplWindow(cfg, src, dst, w)
+ 			if errors.Is(w.err, errNativeBatchSize) && n > 1 {
+ 				width = nativeDescribeRetryWidth(w.err, n)
+ 				continue
+@@ -66948,7 +66958,7 @@
+ 		n := min(width, len(objects)-start)
+ 		w := &nativeReplWindow{objects: objects[start : start+n]}
+ 		window := *result
+-		err := planNativeReplWindow(cfg, dst, w)
++		err := planNativeReplWindow(cfg, src, dst, w)
+ 		if err == nil {
+ 			_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+ 		}
+@@ -67021,7 +67031,30 @@
+ 	}
+ 	return bound
+ }
+-func planNativeReplWindow(cfg namespaceReplicateConfig, dst syncDiscoveryResponse, w *nativeReplWindow) error {
++
++// nativeSourceIdentityWidth maps the first changed row that did not fit
++// back to its original position, including intervening unchanged rows.
++func nativeSourceIdentityWidth(err error, positions []int, window int) error {
++	var h *nativeDescribeBatchSizeError
++	if errors.As(err, &h) && h.prefix > 0 && h.prefix < len(positions) {
++		if n := positions[h.prefix]; n > 0 && n < window {
++			return &nativeDescribeBatchSizeError{n}
++		}
++	}
++	return errNativeBatchSize
++}
++
++func sameProjectedNativeSource(projected, full syncObjectDescriptor) bool {
++	if projected.VersionID == "" || projected.PublicationSequence == 0 ||
++		projected.VersionID != full.VersionID || projected.PublicationSequence != full.PublicationSequence ||
++		projected.NativeChunkCount == nil || *projected.NativeChunkCount != len(full.Chunks) {
++		return false
++	}
++	same, _ := descriptorIdentity(projected).match(descriptorIdentity(full))
++	return same
++}
++
++func planNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, w *nativeReplWindow) error {
+ 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+ 	for i, item := range w.objects {
+ 		key, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, item.Key)
+@@ -67040,6 +67073,13 @@
+ 			destView[i].IdentityOnly = true
+ 		}
+ 	}
++	sourceView := source
++	if cfg.PreferSourceIdentity && cfg.IfUnchanged && src.NativeIdentityBatch && src.NativeIdentityCounts {
++		sourceView = slices.Clone(source)
++		for i := range sourceView {
++			sourceView[i].IdentityOnly = true
++		}
++	}
+ 	var to []nativeBatchItem
+ 	var toErr error
+ 	described := make(chan struct{})
+@@ -67047,7 +67087,7 @@
+ 		defer close(described)
+ 		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, destView)
+ 	}()
+-	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
++	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, sourceView)
+ 	<-described
+ 	if errors.Is(err, errNativeBatchSize) && errors.Is(toErr, errNativeBatchSize) {
+ 		return &nativeDescribeBatchSizeError{min(nativeDescribeRetryWidth(err, len(source)), nativeDescribeRetryWidth(toErr, len(dest)))}
+@@ -67061,10 +67101,73 @@
+ 	markFailure := func(i int, err error) {
+ 		w.failures = append(w.failures, nsReplicateFailure{Key: source[i].Key, Dest: dest[i].Key, Err: err})
+ 	}
++	var projected []syncObjectDescriptor
++	var projectionErrs []error
++	if len(sourceView) > 0 && sourceView[0].IdentityOnly {
++		projected = make([]syncObjectDescriptor, len(source))
++		projectionErrs = make([]error, len(source))
++		var positions []int
++		var fullView []nativeBatchObject
++		for i, item := range from {
++			p, err := nativeObjectDescription(item, sourceView[i])
++			if err != nil {
++				projectionErrs[i] = err
++				continue
++			}
++			if !p.NativeIdentityOnly {
++				// A version-compatible peer may return a full descriptor.
++				sourceView[i] = source[i]
++				continue
++			}
++			if p.NativeChunkCount == nil || *p.NativeChunkCount < 0 ||
++				p.VersionID == "" || p.PublicationSequence == 0 || !descriptorIdentity(p).known ||
++				(p.Size == 0) != (*p.NativeChunkCount == 0) || uint64(*p.NativeChunkCount) > uint64(p.Size) {
++				projectionErrs[i] = errors.New("native source projection omitted valid count or publication")
++				continue
++			}
++			projected[i] = p
++			if to[i].Status != http.StatusNotFound {
++				previous, err := nativeObjectDescription(to[i], destView[i])
++				if err != nil {
++					projectionErrs[i] = err
++					continue
++				}
++				if same, _ := descriptorIdentity(p).match(descriptorIdentity(previous)); same {
++					continue
++				}
++			}
++			positions = append(positions, i)
++			fullView = append(fullView, source[i])
++		}
++		if len(fullView) != 0 {
++			full, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, fullView)
++			if errors.Is(err, errNativeBatchSize) {
++				return nativeSourceIdentityWidth(err, positions, len(source))
++			}
++			if err != nil {
++				return err
++			}
++			for j, item := range full {
++				i := positions[j]
++				desc, err := nativeObjectDescription(item, source[i])
++				if err == nil && !sameProjectedNativeSource(projected[i], desc) {
++					err = errors.New("native source changed between identity and full description")
++				}
++				projectionErrs[i] = err
++				projected[i] = desc
++			}
++		}
++	}
+ 	var unique []syncChunkDescriptor
+ 	seen := map[string]int64{}
+ 	for i, item := range from {
+-		desc, err := nativeObjectDescription(item, source[i])
++		var desc syncObjectDescriptor
++		var err error
++		if projected != nil && (sourceView[i].IdentityOnly || projectionErrs[i] != nil) {
++			desc, err = projected[i], projectionErrs[i]
++		} else {
++			desc, err = nativeObjectDescription(item, source[i])
++		}
+ 		if err != nil {
+ 			markFailure(i, err)
+ 			continue
+@@ -67221,8 +67324,12 @@
+ 	for _, desc := range w.skipped {
+ 		result.Replicated++
+ 		result.Stats.LogicalBytes += desc.Size
+-		result.Stats.TotalChunks += len(desc.Chunks)
+-		result.Stats.ChunksReused += len(desc.Chunks)
++		n := len(desc.Chunks)
++		if desc.NativeIdentityOnly && desc.NativeChunkCount != nil {
++			n = *desc.NativeChunkCount
++		}
++		result.Stats.TotalChunks += n
++		result.Stats.ChunksReused += n
+ 		result.Stats.Unchanged++
+ 	}
+ 	result.Failed += len(failures)

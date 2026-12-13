@@ -1,0 +1,66 @@
+=== RUN   TestMA2661NativeIdentityWidthFromChangedSubset
+--- PASS: TestMA2661NativeIdentityWidthFromChangedSubset (0.00s)
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/warm_stock
+    e2e_test.go:150: MA2661 warm_stock requests=1 source_wire=335712 unchanged=20 uploaded=0 failed=0 chunks=3515 reused=3515
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/warm_projected
+    e2e_test.go:150: MA2661 warm_projected requests=1 source_wire=9326 unchanged=20 uploaded=0 failed=0 chunks=3515 reused=3515
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/mixed_stock
+    e2e_test.go:150: MA2661 mixed_stock requests=1 source_wire=336550 unchanged=15 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/mixed_projected
+    e2e_test.go:150: MA2661 mixed_projected requests=2 source_wire=98417 unchanged=15 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/changed_stock
+    e2e_test.go:150: MA2661 changed_stock requests=1 source_wire=336550 unchanged=0 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/changed_projected
+    e2e_test.go:150: MA2661 changed_projected requests=2 source_wire=345876 unchanged=0 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/legacy
+    e2e_test.go:150: MA2661 legacy requests=1 source_wire=336550 unchanged=15 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/drift
+    e2e_test.go:150: MA2661 drift requests=2 source_wire=98429 unchanged=15 uploaded=553655 failed=1 chunks=3339 reused=3329
+--- PASS: TestMA2661SelectiveSourceWaveNativePublication (14.91s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/warm_stock (1.94s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/warm_projected (1.99s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/mixed_stock (1.68s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/mixed_projected (1.66s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/changed_stock (1.99s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/changed_projected (2.04s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/legacy (1.88s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/drift (1.73s)
+=== RUN   TestMA2659NativeProjectionReportsKnownEmptyCount
+--- PASS: TestMA2659NativeProjectionReportsKnownEmptyCount (0.00s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.03s)
+=== RUN   TestMA2661NativeIdentityWidthFromChangedSubset
+--- PASS: TestMA2661NativeIdentityWidthFromChangedSubset (0.00s)
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/warm_stock
+    e2e_test.go:150: MA2661 warm_stock requests=1 source_wire=335712 unchanged=20 uploaded=0 failed=0 chunks=3515 reused=3515
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/warm_projected
+    e2e_test.go:150: MA2661 warm_projected requests=1 source_wire=9326 unchanged=20 uploaded=0 failed=0 chunks=3515 reused=3515
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/mixed_stock
+    e2e_test.go:150: MA2661 mixed_stock requests=1 source_wire=336550 unchanged=15 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/mixed_projected
+    e2e_test.go:150: MA2661 mixed_projected requests=2 source_wire=98417 unchanged=15 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/changed_stock
+    e2e_test.go:150: MA2661 changed_stock requests=1 source_wire=336550 unchanged=0 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/changed_projected
+    e2e_test.go:150: MA2661 changed_projected requests=2 source_wire=345876 unchanged=0 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/legacy
+    e2e_test.go:150: MA2661 legacy requests=1 source_wire=336550 unchanged=15 uploaded=553655 failed=0 chunks=3524 reused=3514
+=== RUN   TestMA2661SelectiveSourceWaveNativePublication/drift
+    e2e_test.go:150: MA2661 drift requests=2 source_wire=98429 unchanged=15 uploaded=553655 failed=1 chunks=3339 reused=3329
+--- PASS: TestMA2661SelectiveSourceWaveNativePublication (13.70s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/warm_stock (1.66s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/warm_projected (1.55s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/mixed_stock (1.67s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/mixed_projected (1.75s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/changed_stock (2.03s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/changed_projected (1.77s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/legacy (1.69s)
+    --- PASS: TestMA2661SelectiveSourceWaveNativePublication/drift (1.59s)
+=== RUN   TestMA2659NativeProjectionReportsKnownEmptyCount
+--- PASS: TestMA2659NativeProjectionReportsKnownEmptyCount (0.00s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.03s)
+PASS
+ok  	zeros3	28.683s
