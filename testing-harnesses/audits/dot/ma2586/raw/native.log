@@ -1,0 +1,22 @@
+=== RUN   TestMA2586AuthorityLeaderPilot
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=0 mode=serial workers=1 objects=12 first_ns=61273843 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=0 mode=naive workers=4 objects=12 first_ns=34311541 serial_repair_ns=4783519 stale=1 export=4 import=4 authority=47913 probe=0 upload=47913 source_describe=13 dest_describe=26 measured_import=63884
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=0 mode=leader workers=4 objects=12 first_ns=32486417 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=1 mode=naive workers=4 objects=12 first_ns=33545342 serial_repair_ns=4162478 stale=1 export=4 import=4 authority=47913 probe=0 upload=47913 source_describe=13 dest_describe=26 measured_import=63884
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=1 mode=leader workers=4 objects=12 first_ns=36275708 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=1 mode=serial workers=1 objects=12 first_ns=60502548 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=2 mode=leader workers=4 objects=12 first_ns=45453215 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=2 mode=serial workers=1 objects=12 first_ns=57523281 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=0 rep=2 mode=naive workers=4 objects=12 first_ns=33744920 serial_repair_ns=13052368 stale=3 export=4 import=4 authority=15971 probe=0 upload=15971 source_describe=15 dest_describe=30 measured_import=63884
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=0 mode=serial workers=1 objects=12 first_ns=1416594624 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=0 mode=naive workers=4 objects=12 first_ns=302704732 serial_repair_ns=91366019 stale=1 export=4 import=4 authority=47913 probe=0 upload=47913 source_describe=13 dest_describe=26 measured_import=63884
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=0 mode=leader workers=4 objects=12 first_ns=459386656 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=1 mode=naive workers=4 objects=12 first_ns=309514638 serial_repair_ns=90713029 stale=1 export=4 import=4 authority=47913 probe=0 upload=47913 source_describe=13 dest_describe=26 measured_import=63884
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=1 mode=leader workers=4 objects=12 first_ns=391628372 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=1 mode=serial workers=1 objects=12 first_ns=1213760434 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=2 mode=leader workers=4 objects=12 first_ns=396283277 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=2 mode=serial workers=1 objects=12 first_ns=1102607607 serial_repair_ns=0 stale=0 export=1 import=1 authority=15971 probe=0 upload=15971 source_describe=12 dest_describe=24 measured_import=15971
+    ma2586_test.go:161: MA2586 rtt_ms=12 rep=2 mode=naive workers=4 objects=12 first_ns=447020169 serial_repair_ns=285902603 stale=3 export=4 import=4 authority=15971 probe=0 upload=15971 source_describe=15 dest_describe=30 measured_import=63884
+--- PASS: TestMA2586AuthorityLeaderPilot (8.92s)
+PASS
+ok  	zeros3	8.932s
