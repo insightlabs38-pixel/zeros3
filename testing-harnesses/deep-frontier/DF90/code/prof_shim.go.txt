@@ -1,0 +1,27 @@
+package main
+
+// DF90 profiling shim: DF90_CPUPROF=file profiles the whole process; DF90_MEMPROF=file writes an
+// allocation profile (alloc_space/alloc_objects, default sampling rate) at exit. Both are written only
+// when main returns normally (bundle commands return; failures exit without profiles).
+import (
+	"os"
+	"runtime"
+	"runtime/pprof"
+)
+
+func main() {
+	if f := os.Getenv("DF90_CPUPROF"); f != "" {
+		out, _ := os.Create(f)
+		pprof.StartCPUProfile(out)
+		defer pprof.StopCPUProfile()
+	}
+	if f := os.Getenv("DF90_MEMPROF"); f != "" {
+		defer func() {
+			out, _ := os.Create(f)
+			runtime.GC()
+			pprof.Lookup("allocs").WriteTo(out, 0)
+			out.Close()
+		}()
+	}
+	zeros3Main()
+}

@@ -1,0 +1,89 @@
+//go:build df90lab
+
+package main
+
+// DF90 lab (copy to the root as zeros3_df90lab_test.go; go test -tags df90lab -run TestDF90LabBuild).
+// DF90_STORE=DIR DF90_VERSIONS=dir1:dir2:... builds one store whose bucket "b" holds each version's tree in
+// turn (keys absent from the next version are deleted) and snapshots it after each version. Snapshot IDs
+// are written one per line to DIR/../<base>.snaps. DF90_MAXFILE bounds file size (default 64 MiB).
+
+import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestDF90LabBuild(t *testing.T) {
+	dir, vers := os.Getenv("DF90_STORE"), os.Getenv("DF90_VERSIONS")
+	if dir == "" || vers == "" {
+		t.Skip("DF90_STORE and DF90_VERSIONS are required")
+	}
+	maxFile := int64(64 << 20)
+	if v, err := strconv.ParseInt(os.Getenv("DF90_MAXFILE"), 10, 64); err == nil {
+		maxFile = v
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	var snaps []string
+	live := map[string]bool{}
+	for _, root := range strings.Split(vers, ":") {
+		seen := map[string]bool{}
+		t0 := time.Now()
+		n := 0
+		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || !d.Type().IsRegular() {
+				return nil
+			}
+			info, err := d.Info()
+			if err != nil || info.Size() > maxFile {
+				return nil
+			}
+			rel, _ := filepath.Rel(root, p)
+			key := filepath.ToSlash(rel)
+			data, err := os.ReadFile(p)
+			if err != nil {
+				return nil
+			}
+			if _, err := s.PutObject("b", key, data, "application/octet-stream", nil); err != nil {
+				return err
+			}
+			seen[key], n = true, n+1
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for k := range live {
+			if !seen[k] {
+				if err := s.DeleteObject("b", k); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		live = seen
+		entries, err := s.captureSnapshotEntries("b", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		id := newUUIDv7()
+		if err := s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id,
+			CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}); err != nil {
+			t.Fatal(err)
+		}
+		snaps = append(snaps, id)
+		t.Logf("%s: %d files, %d entries, %v", root, n, len(entries), time.Since(t0))
+	}
+	if err := os.WriteFile(filepath.Clean(dir)+".snaps", []byte(strings.Join(snaps, "\n")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
