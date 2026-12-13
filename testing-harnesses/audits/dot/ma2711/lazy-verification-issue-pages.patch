@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39823,6 +39823,41 @@
+ 	return res, nil
+ }
+ 
++const wholeIssuePageSize = 1024
++
++// wholeIssuePages keeps report order without reserving a slice header for
++// each healthy root. The metadata workers own separate pages. The hashers
++// can report different roots on the same page, so a page is published once
++// by compare-and-swap before writing their independently owned slots.
++type wholeIssuePage [][]VerifyIssue
++
++type wholeIssuePages struct {
++	n     int
++	pages []atomic.Pointer[wholeIssuePage]
++}
++
++func newWholeIssuePages(n int) wholeIssuePages {
++	return wholeIssuePages{n: n, pages: make([]atomic.Pointer[wholeIssuePage], (n+wholeIssuePageSize-1)/wholeIssuePageSize)}
++}
++
++func (p wholeIssuePages) add(k int, issues ...VerifyIssue) {
++	if len(issues) == 0 {
++		return
++	}
++	b, i := k/wholeIssuePageSize, k%wholeIssuePageSize
++	cell := &p.pages[b]
++	page := cell.Load()
++	if page == nil {
++		candidate := make(wholeIssuePage, min(wholeIssuePageSize, p.n-b*wholeIssuePageSize))
++		if cell.CompareAndSwap(nil, &candidate) {
++			page = &candidate
++		} else {
++			page = cell.Load() // no deletion, the winner always remains visible
++		}
++	}
++	(*page)[i] = append((*page)[i], issues...)
++}
++
+ // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
+ // logical order, into one streaming SHA-256 per manifest -- never buffering the
+ // reconstructed object -- and compares the result (and the streamed byte count,
+@@ -39857,15 +39892,17 @@
+ 			bad[i] = true
+ 		}
+ 	}
+-	found := make([][]VerifyIssue, len(uuids))
++	found := newWholeIssuePages(len(uuids))
+ 	// Members are collected from metadata in blocks on the workers, then
+ 	// joined in manifest order.
+-	const blk = 1024
++	const blk = wholeIssuePageSize
+ 	parts := make([][]wholeMember, (len(uuids)+blk-1)/blk)
+ 	forEachBounded(len(parts), maintWorkers(), func(b int) error {
+ 		var refBuf []uint32
+ 		for k := b * blk; k < min(len(uuids), (b+1)*blk); k++ {
+-			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &found[k], parts[b])
++			var issues []VerifyIssue
++			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &issues, parts[b])
++			found.add(k, issues...)
+ 		}
+ 		return nil
+ 	})
+@@ -39910,14 +39947,20 @@
+ 			p := planWholeGroups(rr.tbl, win, wg, budget, scratch)
+ 			s.runWhole(rr.tbl, win, p, workers, func(j int, kind, detail string) {
+ 				k := win[j].k
+-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
++				found.add(int(k), VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
+ 			})
+ 			start = end
+ 		}
+ 	}
+-	for _, fs := range found {
+-		for _, iss := range fs {
+-			res.addIssue(iss.Kind, iss.Subject, iss.Detail)
++	for i := range found.pages {
++		page := found.pages[i].Load()
++		if page == nil {
++			continue
++		}
++		for _, fs := range *page {
++			for _, iss := range fs {
++				res.addIssue(iss.Kind, iss.Subject, iss.Detail)
++			}
+ 		}
+ 	}
+ }
