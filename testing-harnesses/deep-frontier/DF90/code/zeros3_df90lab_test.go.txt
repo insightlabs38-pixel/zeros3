@@ -8,6 +8,8 @@ package main
 // are written one per line to DIR/../<base>.snaps. DF90_MAXFILE bounds file size (default 64 MiB).
 
 import (
+	"bytes"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -86,4 +88,66 @@ func TestDF90LabBuild(t *testing.T) {
 	if err := os.WriteFile(filepath.Clean(dir)+".snaps", []byte(strings.Join(snaps, "\n")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// TestDF90LabReuse: for the last snapshot of DF90_STORE, the codec of every planned chunk's first packed
+// copy, and for DEFLATE records whether the stored payload equals the bundle exporter's own coding.
+func TestDF90LabReuse(t *testing.T) {
+	dir := os.Getenv("DF90_STORE")
+	if dir == "" {
+		t.Skip("DF90_STORE is required")
+	}
+	snaps, _ := os.ReadFile(filepath.Clean(dir) + ".snaps")
+	ids := strings.Fields(string(snaps))
+	s, err := OpenStoreShared(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	sp, err := s.planBundleSnapshot(ids[len(ids)-1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	comp := newCompressor(true)
+	st := s.packSnap()
+	counts := map[string]int{}
+	var bytesSame, bytesAll int64
+	for _, c := range sp.plan {
+		var locs [4]packLoc
+		l := st.appendLocs(locs[:0], c.sha)
+		if len(l) == 0 {
+			counts["loose"]++
+			continue
+		}
+		loc := l[0]
+		counts[fmt.Sprintf("codec%d", loc.codec)]++
+		if loc.codec != packCodecDeflate {
+			continue
+		}
+		e := st.locEntry(c.sha, loc)
+		f, err := os.Open(st.packs[loc.pack].path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		buf := make([]byte, loc.stored)
+		_, err = f.ReadAt(buf, int64(loc.off))
+		f.Close()
+		_ = e
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := s.casRead(c.sha)
+		if err != nil {
+			t.Fatal(err)
+		}
+		payload, codec := comp.encode(data)
+		bytesAll += int64(len(buf))
+		if codec == packCodecDeflate && bytes.Equal(payload, buf) {
+			counts["deflate_identical"]++
+			bytesSame += int64(len(buf))
+		} else {
+			counts[fmt.Sprintf("deflate_differs_codec%d", codec)]++
+		}
+	}
+	t.Logf("plan %d chunks: %v; identical stored bytes %d of %d deflate bytes", len(sp.plan), counts, bytesSame, bytesAll)
 }
