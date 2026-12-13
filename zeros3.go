@@ -601,6 +601,7 @@ const (
 	// Bundle import crash points (section 16b).
 	hookBundleChunk             = "bundle-chunk"
 	hookBundleChunksDone        = "bundle-chunks-done"
+	hookBundleExportReused      = "bundle-export-reused" // DF90: a record carried in its stored DEFLATE coding
 	hookBundleManifestPublished = "bundle-manifest-published"
 	hookBundleManifestsDone     = "bundle-manifests-done"
 	hookBundleBeforeSnapshot    = "bundle-before-snapshot"
@@ -71656,7 +71657,6 @@ var errBundleExportStopped = errors.New("bundle export stopped")
 type bundleCodedChunk struct {
 	payload []byte
 	codec   byte
-	reused  bool // carried in its stored DEFLATE coding
 }
 
 // codeBundleChunk reads c through h, verifies it and returns its record
@@ -71666,8 +71666,10 @@ func (s *Store) codeBundleChunk(c bundleChunkDesc, comp *packCompressor, h *pack
 		st := s.packSnap()
 		var locs [4]packLoc
 		if l := st.appendLocs(locs[:0], c.sha); len(l) > 0 && l[0].codec == packCodecDeflate && l[0].logical == c.length {
-			if data, payload, err := st.readPackedRecordP(c.sha, l[0], h, s.packTrace, false); err == nil && len(data) == int(c.length) {
-				return bundleCodedChunk{payload: append(buf[:0], payload...), codec: bundleCodecDeflate, reused: true}, nil
+			if data, payload, err := st.readPackedRecordP(c.sha, l[0], h, s.packTrace, false); err == nil && len(data) == int(c.length) &&
+				len(payload) > 0 && len(payload) < len(data) {
+				fireTestHook(hookBundleExportReused)
+				return bundleCodedChunk{payload: append(buf[:0], payload...), codec: bundleCodecDeflate}, nil
 			}
 		}
 	}

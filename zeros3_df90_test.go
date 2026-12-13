@@ -1,0 +1,590 @@
+package main
+
+// DF90: bundle import staged into packs with the bundle's verified codings,
+// and parallel export that carries verified stored DEFLATE records. These are
+// the production-layout twins of the bundle tests pinned to the loose layout
+// (their reasons name the twin) plus the export failure and reuse checks.
+
+import (
+	"bytes"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+// df90PackCensus counts the live packs of every tier and their chunk records.
+func df90PackCensus(t *testing.T, dir string) (packs, records int) {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if !st.isGone(uint32(i)) {
+			packs++
+			records += p.records - p.dicts
+		}
+	}
+	return
+}
+
+// df90PackedOnly fails unless every digest is held by a readable pack record
+// and has no loose copy.
+func df90PackedOnly(t *testing.T, dir string, sums [][32]byte) {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for _, sum := range sums {
+		if _, ok := s.packLookup(sum); !ok {
+			t.Fatalf("chunk %x is not packed", sum[:6])
+		}
+		h := hex.EncodeToString(sum[:])
+		if _, err := os.Stat(filepath.Join(dir, "chunks", h[:2], h[2:4], h)); err == nil {
+			t.Fatalf("chunk %x has a loose copy beside its pack record", sum[:6])
+		}
+		if _, err := s.casRead(sum); err != nil {
+			t.Fatalf("chunk %x: %v", sum[:6], err)
+		}
+	}
+}
+
+func df90Sums(t *testing.T, dir, bucket, key string) [][32]byte {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	return manifestSums(t, s, bucket, key)
+}
+
+// ---- import ----------------------------------------------------------------
+
+func TestDF90ImportPacksOnlyMissingContent(t *testing.T) {
+	g1CDCSpecific(t, "revive")
+	useProductionLayout(t)
+	bodies := map[string][]byte{}
+	for i := 0; i < 5; i++ {
+		bodies[fmt.Sprintf("o%d", i)] = genRandomBytes(int64(300+i), 250_000)
+	}
+	src, snap := bundleFixture(t, bodies)
+	path, ex := bundleExportT(t, src, snap, true)
+
+	dst := t.TempDir()
+	put := func(keys ...string) {
+		s, err := OpenStore(dst)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		s.CreateBucket("pre")
+		for _, k := range keys {
+			if _, err := s.PutObject("pre", k, bodies[k], "x/y", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	put("o0")
+	tierCompactTo(t, dst, tierWarm)
+	put("o1")
+	tierCompactTo(t, dst, tierCold)
+	put("o2")
+	tierCompactTo(t, dst, tierHot)
+	put("o3")
+	looseBefore := casLooseChunks(t, dst)
+	packsBefore, recordsBefore := df90PackCensus(t, dst)
+	missing := df90Sums(t, src, "b", "o4")
+
+	res := bundleImportT(t, dst, path)
+	want := int64(len(missing))
+	if res.ChunksImported != want || res.ChunksReused != ex.UniqueChunks-want {
+		t.Fatalf("imported %d reused %d, want imported %d of %d: %+v", res.ChunksImported, res.ChunksReused, want, ex.UniqueChunks, res)
+	}
+	if got := casLooseChunks(t, dst); !maps.Equal(got, looseBefore) {
+		t.Fatalf("import changed the loose chunks: %d -> %d", len(looseBefore), len(got))
+	}
+	packs, records := df90PackCensus(t, dst)
+	if packs != packsBefore+1 || int64(records) != int64(recordsBefore)+want {
+		t.Fatalf("packs %d->%d records %d->%d, want one new pack of exactly the %d missing chunks", packsBefore, packs, recordsBefore, records, want)
+	}
+	df90PackedOnly(t, dst, missing)
+	bundleRestoreCheck(t, dst, snap, bodies)
+}
+
+// TestDF90ImportPublishesPacks: a bundle whose payload reaches the direct
+// pack size stages its new chunks into packs, carrying each record's verified
+// coding (no loose files, no recompression); a small one stays loose.
+func TestDF90ImportPublishesPacks(t *testing.T) {
+	useProductionLayout(t)
+	t.Run("full", func(t *testing.T) {
+		text := bytes.Repeat([]byte("zeros3 bundle pack import keeps the stored coding\n"), 200_000)
+		bodies := map[string][]byte{"big": genRandomBytes(500, 12<<20), "text": text}
+		src, snap := bundleFixture(t, bodies)
+		path, ex := bundleExportT(t, src, snap, true)
+		if ex.CompressedRecords == 0 || ex.UniqueChunks < 100 {
+			t.Fatalf("fixture: %+v", ex)
+		}
+		dst := t.TempDir()
+		c := countCASHooks(t, nil)
+		res := bundleImportT(t, dst, path)
+		testHook = nil
+		if res.ChunksImported != ex.UniqueChunks {
+			t.Fatalf("import = %+v", res)
+		}
+		if n := c.count(hookCASAfterFlush); n != 0 {
+			t.Fatalf("%d loose flushes", n)
+		}
+		if n := c.count(hookPackPublished); n == 0 || int64(n)*8 > ex.UniqueChunks {
+			t.Fatalf("%d chunks were published in %d packs", ex.UniqueChunks, n)
+		}
+		if got := casLooseChunks(t, dst); len(got) != 0 {
+			t.Fatalf("%d loose chunks", len(got))
+		}
+		_, records := df90PackCensus(t, dst)
+		if int64(records) != ex.UniqueChunks {
+			t.Fatalf("pack records %d, want %d", records, ex.UniqueChunks)
+		}
+		// The packs hold the bundle's codings: their payload is the bundle's
+		// stored payload, well below the logical size of the compressible text.
+		var packBytes int64
+		for _, tr := range []tier{tierHot, tierWarm, tierCold} {
+			ents, _ := os.ReadDir(tierPackDir(dst, tr))
+			for _, e := range ents {
+				if isPackFileName(e.Name()) {
+					fi, _ := e.Info()
+					packBytes += fi.Size()
+				}
+			}
+		}
+		if packBytes > ex.StoredPayloadBytes+ex.UniqueChunks*64+64<<10 {
+			t.Fatalf("packs hold %d bytes for %d stored payload bytes (%d logical)", packBytes, ex.StoredPayloadBytes, ex.UniqueLogicalBytes)
+		}
+		bundleRestoreCheck(t, dst, snap, bodies)
+		// An exported store re-exports the same artifact.
+		again, _ := bundleExportT(t, dst, snap, true)
+		if !bytes.Equal(fileBytes(t, path), fileBytes(t, again)) {
+			t.Fatal("re-export of the imported snapshot differs")
+		}
+	})
+	t.Run("delta", func(t *testing.T) {
+		v1 := map[string][]byte{"s": genRandomBytes(970, 50_000)}
+		v2 := map[string][]byte{"s": v1["s"], "big": genRandomBytes(971, 12<<20)}
+		src, snaps := deltaChain(t, v1, v2)
+		path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
+		dst := t.TempDir()
+		bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
+		looseBefore := casLooseChunks(t, dst)
+		c := countCASHooks(t, nil)
+		res := bundleImportT(t, dst, path)
+		testHook = nil
+		if res.ChunksImported != ex.PayloadChunks || ex.PayloadChunks < 100 || res.BaseRefChunks == 0 {
+			t.Fatalf("fixture: %+v %+v", res, ex)
+		}
+		if c.count(hookCASAfterFlush) != 0 || c.count(hookPackPublished) == 0 {
+			t.Fatalf("flushes %d packs %d", c.count(hookCASAfterFlush), c.count(hookPackPublished))
+		}
+		if got := casLooseChunks(t, dst); !maps.Equal(got, looseBefore) {
+			t.Fatal("delta import wrote loose chunks")
+		}
+		df90PackedOnly(t, dst, df90Sums(t, src, "b", "big"))
+		bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
+	})
+	t.Run("small stays loose", func(t *testing.T) {
+		bodies := map[string][]byte{"s": genRandomBytes(501, 100_000)}
+		src, snap := bundleFixture(t, bodies)
+		path, ex := bundleExportT(t, src, snap, true)
+		dst := t.TempDir()
+		c := countCASHooks(t, nil)
+		res := bundleImportT(t, dst, path)
+		testHook = nil
+		if c.count(hookPackPublished) != 0 || int64(len(casLooseChunks(t, dst))) != res.ChunksImported || res.ChunksImported != ex.UniqueChunks {
+			t.Fatalf("small bundle: packs %d loose %d %+v", c.count(hookPackPublished), len(casLooseChunks(t, dst)), res)
+		}
+		bundleRestoreCheck(t, dst, snap, bodies)
+	})
+}
+
+func TestDF90ImportCrashMatrix(t *testing.T) {
+	useProductionLayout(t)
+	oldTarget := directPackTarget
+	directPackTarget = 256 << 10 // several packs per import
+	t.Cleanup(func() { directPackTarget = oldTarget })
+
+	bodies := map[string][]byte{}
+	for i := 0; i < 6; i++ {
+		bodies[fmt.Sprintf("k%d", i)] = genRandomBytes(int64(400+i), 180_000)
+	}
+	src, snap := bundleFixture(t, bodies)
+	full, _ := bundleExportT(t, src, snap, true)
+
+	v1 := map[string][]byte{"base": genRandomBytes(950, 120_000)}
+	v2 := maps.Clone(v1)
+	for i := 0; i < 6; i++ {
+		v2[fmt.Sprintf("n%d", i)] = genRandomBytes(int64(960+i), 180_000)
+	}
+	dsrc, snaps := deltaChain(t, v1, v2)
+	delta, dex := deltaExportT(t, dsrc, snaps[0], snaps[1], true)
+	base := mustBundle(t, dsrc, snaps[0])
+	if dex.PayloadChunks < 8 || dex.BaseReusedChunks == 0 {
+		t.Fatalf("fixture too small: %+v", dex)
+	}
+
+	points := []struct {
+		point   string
+		nth     int
+		visible bool
+	}{
+		{hookBundleChunk, 2, false},
+		{hookPackRecordWritten, 3, false},
+		{hookPackAfterSync, 1, false},
+		{hookPackAfterRename, 1, false},
+		{hookPackPublished, 2, false},
+		{hookBundleChunksDone, 1, false},
+		{hookBundleManifestPublished, 2, false},
+		{hookBundleManifestsDone, 1, false},
+		{hookBundleBeforeSnapshot, 1, false},
+		{hookBundleSnapshotWritten, 1, true},
+		{hookBundleSnapshotPublished, 1, true},
+	}
+	for _, kind := range []string{"full", "delta"} {
+		for _, pt := range points {
+			t.Run(kind+"/"+pt.point, func(t *testing.T) {
+				dst := t.TempDir()
+				path, roots := full, 0
+				if kind == "delta" {
+					bundleImportT(t, dst, base)
+					path, roots = delta, 1
+				}
+				f, _ := os.Open(path)
+				defer f.Close()
+				s, err := OpenStore(dst)
+				if err != nil {
+					t.Fatal(err)
+				}
+				c := countCASHooks(t, func(p string, nth int) {
+					if p == pt.point && nth == pt.nth {
+						panic(simulatedCrash{point: p})
+					}
+				})
+				runExpectingSimulatedCrash(t, func() {
+					if kind == "delta" {
+						s.importDeltaBundle(f)
+					} else {
+						s.importBundle(f)
+					}
+				})
+				testHook = nil
+				s.Close()
+				if c.count(hookPackPublished) == 0 && pt.point != hookBundleChunk && pt.point != hookPackRecordWritten &&
+					pt.point != hookPackAfterSync && pt.point != hookPackAfterRename {
+					t.Fatal("the import did not stage packs")
+				}
+
+				want := roots
+				if pt.visible {
+					want++
+				}
+				if got := bundleSnapshotFiles(t, dst); len(got) != want {
+					t.Fatalf("snapshot files after crash at %s: %v, want %d", pt.point, got, want)
+				}
+				bundleVerifyOK(t, dst)
+				if res, err := gcCollect(dst, false); err != nil || !res.LiveSetOK {
+					t.Fatalf("gc after crash: %v %+v", err, res)
+				}
+				res := bundleImportT(t, dst, path)
+				if res.SnapshotReused != pt.visible {
+					t.Fatalf("SnapshotReused = %v after crash at %s", res.SnapshotReused, pt.point)
+				}
+				if kind == "delta" {
+					bundleRestoreCheckTo(t, dst, snaps[0], "r1", v1)
+					bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
+				} else {
+					bundleRestoreCheck(t, dst, snap, bodies)
+				}
+				if got := bundleSnapshotFiles(t, dst); len(got) != roots+1 {
+					t.Fatalf("roots after retry: %v", got)
+				}
+			})
+		}
+	}
+}
+
+func TestDF90RealProcessKillDuringPackedImport(t *testing.T) {
+	useProductionLayout(t)
+	bodies := map[string][]byte{"big": genRandomBytes(800, 192<<20)}
+	src, snap := bundleFixture(t, bodies)
+	path, _ := bundleExportT(t, src, snap, false)
+	bin := buildZeros3Binary(t)
+	dst := t.TempDir()
+	cmd := exec.Command(bin, "bundle", "import", "-store", dst, "-in", path)
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	published := func() bool {
+		ents, _ := os.ReadDir(tierPackDir(dst, tierHot))
+		for _, e := range ents {
+			if isPackFileName(e.Name()) {
+				return true
+			}
+		}
+		return false
+	}
+	deadline := time.Now().Add(60 * time.Second)
+	for !published() {
+		select {
+		case <-done:
+			t.Skip("import finished before it could be killed")
+		default:
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("import never published a pack")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	cmd.Process.Kill()
+	<-done
+	if len(bundleSnapshotFiles(t, dst)) != 0 {
+		t.Skip("import finished before it could be killed")
+	}
+	s, err := OpenStore(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list, err := s.listSnapshots(); err != nil || len(list) != 0 {
+		t.Fatalf("interrupted import exposed a snapshot: %v %v", list, err)
+	}
+	s.Close()
+	if res, err := gcCollect(dst, false); err != nil || !res.LiveSetOK {
+		t.Fatalf("store after kill: %v %+v", err, res)
+	}
+	bundleVerifyOK(t, dst)
+	res := bundleImportT(t, dst, path)
+	if res.ChunksReused == 0 {
+		t.Fatalf("retry did not reuse the packed chunks the killed import published: %+v", res)
+	}
+	bundleRestoreCheck(t, dst, snap, bodies)
+}
+
+func TestDF90DeltaCorruptPackedBaseReference(t *testing.T) {
+	useProductionLayout(t)
+	v1, v2 := deltaV1V2()
+	src, snaps := deltaChain(t, v1, v2)
+	path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
+	full1 := mustBundle(t, src, snaps[0])
+	dst := t.TempDir()
+	bundleImportT(t, dst, full1)
+
+	victim := df90Sums(t, src, "b", "a")[0]
+	df90PackedOnly(t, dst, [][32]byte{victim}) // the base import packed it
+	s, _ := OpenStore(dst)
+	corruptPackedChunk(t, s, hex.EncodeToString(victim[:]))
+	s.Close()
+
+	deltaImportFails(t, dst, path, snaps[1], "unreadable")
+	if _, err := verifyDeltaFile(path, dst); err == nil {
+		t.Fatal("verify accepted a base whose referenced packed chunk is corrupt")
+	}
+	if res := bundleImportT(t, dst, full1); res.ChunksRepaired != 1 {
+		t.Fatalf("base repair = %+v", res)
+	}
+	res := bundleImportT(t, dst, path)
+	if res.ChunksImported != ex.PayloadChunks {
+		t.Fatalf("converged import = %+v", res)
+	}
+	bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
+}
+
+// ---- export ----------------------------------------------------------------
+
+// df90Maintain compresses a store's packed and loose chunks the way
+// `compact -compression auto` and `repack -compression auto -recompress` do.
+func df90Maintain(t *testing.T, dir string) {
+	t.Helper()
+	opt := packTestOpt
+	opt.Compress = true
+	if _, err := compactStore(dir, opt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repackStore(dir, repackOptions{TargetBytes: 256 << 10, MaxLivePercent: 100, Compress: true, Recompress: true}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestDF90ExportCarriesStoredDeflateRecords: stored DEFLATE records are
+// carried verified and uncoded, and the artifacts stay byte-identical to the
+// ones exported before maintenance compressed the store.
+func TestDF90ExportCarriesStoredDeflateRecords(t *testing.T) {
+	g1CDCSpecific(t, "reuse")
+	site := func(v int) map[string][]byte {
+		b := bundleSiteBodies(1)
+		if v == 2 {
+			b["js/app.js"] = append(bytes.Repeat([]byte("export const g=(x)=>x+1;\n"), 4000), b["js/app.js"]...)
+			delete(b, "css/main.css")
+		}
+		return b
+	}
+	src, snaps := deltaChain(t, site(1), site(2))
+	type art struct{ full, thin, changes []byte }
+	exportAll := func() (art, int) {
+		c := countCASHooks(t, nil)
+		defer func() { testHook = nil }()
+		var a art
+		p, _ := bundleExportT(t, src, snaps[1], true)
+		a.full = fileBytes(t, p)
+		p, _ = deltaExportT(t, src, snaps[0], snaps[1], true)
+		a.thin = fileBytes(t, p)
+		out := filepath.Join(t.TempDir(), "c.zs3d")
+		if _, err := exportDeltaFileMode(src, snaps[0], snaps[1], out, true, true); err != nil {
+			t.Fatal(err)
+		}
+		a.changes = fileBytes(t, out)
+		return a, c.count(hookBundleExportReused)
+	}
+	before, _ := exportAll()
+	df90Maintain(t, src)
+	after, reused := exportAll()
+	if reused == 0 {
+		t.Fatal("no stored DEFLATE record was carried")
+	}
+	if !bytes.Equal(before.full, after.full) || !bytes.Equal(before.thin, after.thin) || !bytes.Equal(before.changes, after.changes) {
+		t.Fatal("artifacts changed after maintenance compressed the store")
+	}
+	// The carried artifacts import and restore on their own.
+	dst := t.TempDir()
+	bundleImportT(t, dst, writeTemp(t, after.full))
+	bundleRestoreCheckTo(t, dst, snaps[1], "r2", site(2))
+}
+
+func writeTemp(t *testing.T, b []byte) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "a.zs3b")
+	if err := os.WriteFile(p, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// TestDF90ExportCorruptStoredRecordFailsClosed: a stored DEFLATE record that
+// does not decode to its digest is never carried; with no other copy the
+// export fails and leaves no artifact.
+func TestDF90ExportCorruptStoredRecordFailsClosed(t *testing.T) {
+	g1CDCSpecific(t, "corruption")
+	src, snap := bundleFixture(t, bundleSiteBodies(1))
+	df90Maintain(t, src)
+	s, _ := OpenStore(src)
+	var victim string
+	for _, sum := range manifestSums(t, s, "b", "index.html") {
+		if loc, ok := s.packLookup(sum); ok && loc.codec == packCodecDeflate {
+			victim = hex.EncodeToString(sum[:])
+			break
+		}
+	}
+	if victim == "" {
+		s.Close()
+		t.Fatal("no stored DEFLATE record to corrupt")
+	}
+	corruptPackedChunk(t, s, victim)
+	s.Close()
+	out := filepath.Join(t.TempDir(), "x.zs3b")
+	_, err := exportBundleFile(src, snap, out, true)
+	if err == nil || !strings.Contains(err.Error(), victim) {
+		t.Fatalf("export of a corrupt record: %v", err)
+	}
+	if _, serr := os.Stat(out); !os.IsNotExist(serr) {
+		t.Fatal("failed export left an artifact")
+	}
+	ents, _ := os.ReadDir(filepath.Dir(out))
+	if len(ents) != 0 {
+		t.Fatalf("failed export left files: %v", ents)
+	}
+}
+
+type df90FailWriter struct {
+	n, after int
+}
+
+var errDF90Write = errors.New("df90: writer failed")
+
+func (w *df90FailWriter) Write(p []byte) (int, error) {
+	if w.n+len(p) > w.after {
+		k := max(w.after-w.n, 0)
+		w.n += k
+		return k, errDF90Write
+	}
+	w.n += len(p)
+	return len(p), nil
+}
+
+// TestDF90ExportWriterFailureStopsWorkers: a writer failing at any point ends
+// the export with its error and every coding worker settles.
+func TestDF90ExportWriterFailureStopsWorkers(t *testing.T) {
+	bodies := map[string][]byte{"big": genRandomBytes(990, 6<<20), "text": bytes.Repeat([]byte("worker stop "), 300_000)}
+	v2 := maps.Clone(bodies)
+	v2["more"] = genRandomBytes(991, 3<<20)
+	src, snaps := deltaChain(t, bodies, v2)
+	p, _ := bundleExportT(t, src, snaps[1], true)
+	s, err := OpenStore(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	settle := func(base int) {
+		t.Helper()
+		deadline := time.Now().Add(5 * time.Second)
+		for runtime.NumGoroutine() > base {
+			if time.Now().After(deadline) {
+				buf := make([]byte, 1<<20)
+				t.Fatalf("goroutines %d > %d after a failed export:\n%s", runtime.NumGoroutine(), base, buf[:runtime.Stack(buf, true)])
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+	exports := map[string]func(w io.Writer, compress bool) error{
+		"full": func(w io.Writer, compress bool) error { _, err := s.exportBundle(snaps[1], w, compress); return err },
+		"thin": func(w io.Writer, compress bool) error {
+			_, err := s.exportDeltaMode(snaps[0], snaps[1], w, compress, false)
+			return err
+		},
+		"changes": func(w io.Writer, compress bool) error {
+			_, err := s.exportDeltaMode(snaps[0], snaps[1], w, compress, true)
+			return err
+		},
+	}
+	for name, export := range exports {
+		for _, compress := range []bool{false, true} {
+			var whole bytes.Buffer
+			if err := export(&whole, compress); err != nil {
+				t.Fatal(err)
+			}
+			n := whole.Len()
+			for _, after := range []int{0, 40, 4096, n / 3, n / 2, n - 70, n - 1} {
+				base := runtime.NumGoroutine()
+				if err := export(&df90FailWriter{after: after}, compress); !errors.Is(err, errDF90Write) {
+					t.Fatalf("%s export (compress %v, %d bytes) failing at %d: %v", name, compress, n, after, err)
+				}
+				settle(base)
+			}
+		}
+	}
+	// Success after failures: the same store still exports the same bytes.
+	again, _ := bundleExportT(t, src, snaps[1], true)
+	if !bytes.Equal(fileBytes(t, p), fileBytes(t, again)) {
+		t.Fatal("export differs after failed exports")
+	}
+}
