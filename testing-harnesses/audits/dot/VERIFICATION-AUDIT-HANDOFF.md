@@ -54,3 +54,7 @@ Patch only the matching blobs; none of this changes an owner branch.
   original release tars. Controlled duplicate keys and deliberate
   common prefixes bound potential hashing savings, not observed CPU.
   Read identities and exact full SHA semantics remain required.
+- [LR800](lr800/README.md) exercised the per-group gate in a mixed
+  window. None of the original release pairs or 200 CMake roots
+  qualified. The deliberate rotation still cut reads and stayed exact
+  alongside an unchanged neighbor. Do not enable it by default.

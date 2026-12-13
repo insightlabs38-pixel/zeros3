@@ -1,0 +1,19 @@
+=== RUN   TestLR800NaturalVerificationCoverage
+=== RUN   TestLR800NaturalVerificationCoverage/natural-release-tars
+    natural_verify_test.go:251: LR800 natural-release-tars budget=1048576 roots=4 groups=2 selected=0 reads=1663/1663 stored_est=215566957/215566957 reasons=map[little-reuse-pressure:2]
+    natural_verify_test.go:251: LR800 natural-release-tars budget=8388608 roots=4 groups=2 selected=0 reads=1663/1663 stored_est=215566957/215566957 reasons=map[little-reuse-pressure:2]
+    natural_verify_test.go:251: LR800 natural-release-tars budget=67108864 roots=4 groups=2 selected=0 reads=1663/1663 stored_est=215566957/215566957 reasons=map[little-reuse-pressure:2]
+=== RUN   TestLR800NaturalVerificationCoverage/natural-cmake-large-members
+    natural_verify_test.go:251: LR800 natural-cmake-large-members budget=1048576 roots=200 groups=100 selected=0 reads=203/203 stored_est=14300257/14300257 reasons=map[shape:100]
+    natural_verify_test.go:251: LR800 natural-cmake-large-members budget=8388608 roots=200 groups=100 selected=0 reads=203/203 stored_est=14300257/14300257 reasons=map[shape:100]
+    natural_verify_test.go:251: LR800 natural-cmake-large-members budget=67108864 roots=200 groups=100 selected=0 reads=203/203 stored_est=14300257/14300257 reasons=map[shape:100]
+=== RUN   TestLR800NaturalVerificationCoverage/controlled-cmake-rotation-plus-curl
+    natural_verify_test.go:251: LR800 controlled-cmake-rotation-plus-curl budget=1048576 roots=4 groups=2 selected=1 reads=2895/2358 stored_est=378667037/302388240 reasons=map[little-reuse-pressure:1 selected:1]
+    natural_verify_test.go:251: LR800 controlled-cmake-rotation-plus-curl budget=8388608 roots=4 groups=2 selected=1 reads=2823/2214 stored_est=371414235/291701855 reasons=map[little-reuse-pressure:1 selected:1]
+    natural_verify_test.go:251: LR800 controlled-cmake-rotation-plus-curl budget=67108864 roots=4 groups=2 selected=1 reads=2335/1799 stored_est=312684862/233026770 reasons=map[little-reuse-pressure:1 selected:1]
+--- PASS: TestLR800NaturalVerificationCoverage (4.26s)
+    --- PASS: TestLR800NaturalVerificationCoverage/natural-release-tars (0.66s)
+    --- PASS: TestLR800NaturalVerificationCoverage/natural-cmake-large-members (0.12s)
+    --- PASS: TestLR800NaturalVerificationCoverage/controlled-cmake-rotation-plus-curl (1.75s)
+PASS
+ok  	zeros3	4.289s
