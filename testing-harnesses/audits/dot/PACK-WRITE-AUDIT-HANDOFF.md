@@ -44,3 +44,7 @@ additive timing claim.
 found repeatable fewer allocations but inconsistent publication
 timing, including one fresh-input loss that did not reproduce.
 Use a larger exact workload before choosing either scratch design.
+
+[MA2815](ma2815/README.md) completed the larger 65,536-row matrix on the
+original locator files. Scoped scratch saves ~0.83 MB at 30% hits and
+~3.02 MB at full hits, but is retained only as a bulk memory candidate.

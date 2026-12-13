@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5424,6 +5424,8 @@
+ 	var keys [locBatch]*[32]byte
+ 	var which [locBatch]int
+ 	var got [locBatch]*locRec
++	var scratch *[locRunRow]byte
++	seenSingle := false
+ 	for base := 0; base < len(sums); base += locBatch {
+ 		n := min(locBatch, len(sums)-base)
+ 		best := out[base : base+n]
+@@ -5450,7 +5452,21 @@
+ 					if spans && lo[q] == end[q] {
+ 						continue // no fingerprint matches: certainly absent
+ 					}
+-					if r := st.runFind(ix.run, keys[q]); r != nil {
++					var r *locRec
++					if spans && end[q]-lo[q] == 1 {
++						if seenSingle {
++							if scratch == nil {
++								scratch = new([locRunRow]byte)
++							}
++							r = st.oneRunRow(ix.run, keys[q], lo[q], scratch)
++						} else {
++							seenSingle = true
++							r = st.runFind(ix.run, keys[q])
++						}
++					} else {
++						r = st.runFind(ix.run, keys[q])
++					}
++					if r != nil {
+ 						if k := which[q]; best[k] == nil || r.tier() < best[k].tier() {
+ 							best[k] = r
+ 						}
+@@ -6422,6 +6438,21 @@
+ 	return r.checkRow(i, rec)
+ }
+ 
++func (r *locRun) readSingletonRow(i uint32, rec *locRec, row *[locRunRow]byte) error {
++	if r.rows != nil {
++		if err := r.copyRow(row[:], i); err != nil {
++			return err
++		}
++	} else if _, err := r.f.ReadAt(row[:], locRunHeader+int64(i)*locRunRow); err != nil {
++		return err
++	}
++	r.stats.RowsRead.Add(1)
++	if err := getLocRunRow(row[:], rec); err != nil {
++		return err
++	}
++	return r.checkRow(i, rec)
++}
++
+ func (r *locRun) checkRow(i uint32, rec *locRec) error {
+ 	b, fp := locRunSplit(&rec.sum, r.nb)
+ 	if i >= uint32(r.count) || r.fps[i] != fp || i < r.tbl[b] || i >= r.tbl[b+1] {
+@@ -6577,6 +6608,23 @@
+ 	return nil
+ }
+ 
++// oneRunRow uses the one candidate that spanN already identified. The
++// general point and multi-candidate scanners are unchanged.
++func (st *packState) oneRunRow(lv *locRunLevel, key *[32]byte, i uint32, scratch *[locRunRow]byte) *locRec {
++	if fb := lv.fallback.Load(); fb != nil {
++		return st.find(fb, key)
++	}
++	var v locRec
++	if e := lv.run.readSingletonRow(i, &v, scratch); e != nil {
++		return st.find(lv.rebuild(e), key)
++	}
++	if v.sum != *key || !lv.rebind(&v) || !st.recLive(&v) {
++		return nil
++	}
++	result := v
++	return &result
++}
++
+ // runCursor streams a run level's bound rows in digest order for a merge or
+ // a primaries scan; rows of one digest come out in preference order.
+ type runCursor struct {
