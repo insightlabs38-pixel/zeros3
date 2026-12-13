@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR796PlannerOnly/sparse/false-2         	      28	   5389548 ns/op	18055168 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/sparse/false-2         	      38	  14319757 ns/op	18055168 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/sparse/false-2         	      28	   5133197 ns/op	18055168 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/sparse/false-2         	      28	   5451583 ns/op	18055168 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/sparse/false-2         	      34	   6293534 ns/op	18055174 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/sparse/true-2          	     880	    188465 ns/op	  194929 B/op	    1517 allocs/op
+BenchmarkLR796PlannerOnly/sparse/true-2          	     837	    182781 ns/op	  194929 B/op	    1517 allocs/op
+BenchmarkLR796PlannerOnly/sparse/true-2          	     920	    180134 ns/op	  194936 B/op	    1517 allocs/op
+BenchmarkLR796PlannerOnly/sparse/true-2          	     942	    189392 ns/op	  194930 B/op	    1517 allocs/op
+BenchmarkLR796PlannerOnly/sparse/true-2          	     885	    188365 ns/op	  194930 B/op	    1517 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/false-2   	     110	   3872789 ns/op	 5149441 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/false-2   	     138	   1260439 ns/op	 5149440 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/false-2   	     116	   1301455 ns/op	 5149440 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/false-2   	     135	   1139017 ns/op	 5149440 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/false-2   	     145	   1221973 ns/op	 5149440 B/op	       3 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/true-2    	     208	    699378 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/true-2    	     259	    628289 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/true-2    	     267	    650473 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/true-2    	     156	   2449067 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR796PlannerOnly/dense-repeat/true-2    	     246	    710549 ns/op	 1137554 B/op	     279 allocs/op
+PASS
+ok  	zeros3	5.752s

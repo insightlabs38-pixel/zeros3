@@ -1,0 +1,78 @@
+=== RUN   TestLR796ExactSparseSolver
+    sparse_align_test.go:118: LR796 sparse n=1 repeats=false pairs=1 predecessor_nodes=2 matched_cost=230854
+    sparse_align_test.go:118: LR796 sparse n=1 repeats=true pairs=1 predecessor_nodes=2 matched_cost=230854
+    sparse_align_test.go:118: LR796 sparse n=64 repeats=false pairs=64 predecessor_nodes=65 matched_cost=4576512
+    sparse_align_test.go:118: LR796 sparse n=64 repeats=true pairs=106 predecessor_nodes=107 matched_cost=6358124
+    sparse_align_test.go:118: LR796 sparse n=800 repeats=false pairs=800 predecessor_nodes=801 matched_cost=55336601
+    sparse_align_test.go:118: LR796 sparse n=800 repeats=true pairs=14894 predecessor_nodes=8218 matched_cost=106612578
+    sparse_align_test.go:118: LR796 sparse n=1500 repeats=false pairs=1500 predecessor_nodes=1501 matched_cost=101350369
+    sparse_align_test.go:118: LR796 sparse n=1500 repeats=true pairs=52330 predecessor_nodes=27642 matched_cost=203601976
+--- PASS: TestLR796ExactSparseSolver (0.03s)
+=== RUN   TestLR796SparseArchiveSchedules
+=== RUN   TestLR796SparseArchiveSchedules/rotated-2
+    sparse_archives_test.go:104: LR796 rotated-2 sparse_pairs=1446 sparse_nodes=1433 dense_cells=1731856
+    sparse_archives_test.go:105: LR796 rotated-2 refs=2630 unique=1251 nonpacked=3 matched_weight=84081422 table_cells=1731856
+    sparse_archives_test.go:132: LR796 rotated-2 budget=8388608 policy=stock reads=2409 stored_plan_bytes=319988029 peak=8388399
+    sparse_archives_test.go:132: LR796 rotated-2 budget=8388608 policy=aligned reads=1800 stored_plan_bytes=240275649 peak=8388219
+    sparse_archives_test.go:132: LR796 rotated-2 budget=8388608 policy=sparse reads=1800 stored_plan_bytes=240275649 peak=8388219
+    sparse_archives_test.go:132: LR796 rotated-2 budget=33554432 policy=stock reads=2187 stored_plan_bytes=294819416 peak=33553525
+    sparse_archives_test.go:132: LR796 rotated-2 budget=33554432 policy=aligned reads=1592 stored_plan_bytes=215181259 peak=33553659
+    sparse_archives_test.go:132: LR796 rotated-2 budget=33554432 policy=sparse reads=1592 stored_plan_bytes=215181259 peak=33553659
+    sparse_archives_test.go:132: LR796 rotated-2 budget=67108864 policy=stock reads=1921 stored_plan_bytes=261258656 peak=67107878
+    sparse_archives_test.go:132: LR796 rotated-2 budget=67108864 policy=aligned reads=1385 stored_plan_bytes=181600564 peak=67105228
+    sparse_archives_test.go:132: LR796 rotated-2 budget=67108864 policy=sparse reads=1385 stored_plan_bytes=181600564 peak=67105228
+    sparse_archives_test.go:132: LR796 rotated-2 budget=134217728 policy=stock reads=1489 stored_plan_bytes=194062444 peak=134215319
+    sparse_archives_test.go:132: LR796 rotated-2 budget=134217728 policy=aligned reads=1251 stored_plan_bytes=164297891 peak=84318222
+    sparse_archives_test.go:132: LR796 rotated-2 budget=134217728 policy=sparse reads=1251 stored_plan_bytes=164297891 peak=84318222
+=== RUN   TestLR796SparseArchiveSchedules/rotated-3-blocks
+    sparse_archives_test.go:104: LR796 rotated-3-blocks sparse_pairs=1659 sparse_nodes=1593 dense_cells=2337841
+    sparse_archives_test.go:105: LR796 rotated-3-blocks refs=3056 unique=1464 nonpacked=3 matched_weight=168223774 table_cells=2337841
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=8388608 policy=stock reads=2558 stored_plan_bytes=330584378 peak=8387855
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=8388608 policy=aligned reads=1632 stored_plan_bytes=212818138 peak=8384109
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=8388608 policy=sparse reads=1632 stored_plan_bytes=212818138 peak=8384109
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=33554432 policy=stock reads=1630 stored_plan_bytes=212360823 peak=33554035
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=33554432 policy=aligned reads=1464 stored_plan_bytes=190612931 peak=30446463
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=33554432 policy=sparse reads=1464 stored_plan_bytes=190612931 peak=30446463
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=67108864 policy=stock reads=1464 stored_plan_bytes=190612931 peak=55254828
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=67108864 policy=aligned reads=1464 stored_plan_bytes=190612931 peak=30446463
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=67108864 policy=sparse reads=1464 stored_plan_bytes=190612931 peak=30446463
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=134217728 policy=stock reads=1464 stored_plan_bytes=190612931 peak=55254828
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=134217728 policy=aligned reads=1464 stored_plan_bytes=190612931 peak=30446463
+    sparse_archives_test.go:132: LR796 rotated-3-blocks budget=134217728 policy=sparse reads=1464 stored_plan_bytes=190612931 peak=30446463
+=== RUN   TestLR796SparseArchiveSchedules/aligned-control
+    sparse_archives_test.go:104: LR796 aligned-control sparse_pairs=1449 sparse_nodes=1383 dense_cells=1731856
+    sparse_archives_test.go:105: LR796 aligned-control refs=2630 unique=1248 nonpacked=0 matched_weight=168305200 table_cells=1731856
+    sparse_archives_test.go:132: LR796 aligned-control budget=8388608 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=8388608 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=8388608 policy=sparse reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=33554432 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=33554432 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=33554432 policy=sparse reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=67108864 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=67108864 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=67108864 policy=sparse reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=134217728 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=134217728 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+    sparse_archives_test.go:132: LR796 aligned-control budget=134217728 policy=sparse reads=1248 stored_plan_bytes=164140735 peak=4425537
+=== RUN   TestLR796SparseArchiveSchedules/prefix-shift
+    sparse_archives_test.go:104: LR796 prefix-shift sparse_pairs=1448 sparse_nodes=1382 dense_cells=2012164
+    sparse_archives_test.go:105: LR796 prefix-shift refs=2843 unique=1462 nonpacked=0 matched_weight=168283193 table_cells=2012164
+    sparse_archives_test.go:132: LR796 prefix-shift budget=8388608 policy=stock reads=2345 stored_plan_bytes=304376858 peak=8386777
+    sparse_archives_test.go:132: LR796 prefix-shift budget=8388608 policy=aligned reads=1462 stored_plan_bytes=190370310 peak=4425537
+    sparse_archives_test.go:132: LR796 prefix-shift budget=8388608 policy=sparse reads=1462 stored_plan_bytes=190370310 peak=4425537
+    sparse_archives_test.go:132: LR796 prefix-shift budget=33554432 policy=stock reads=1462 stored_plan_bytes=190370310 peak=29233902
+    sparse_archives_test.go:132: LR796 prefix-shift budget=33554432 policy=aligned reads=1462 stored_plan_bytes=190370310 peak=4425537
+    sparse_archives_test.go:132: LR796 prefix-shift budget=33554432 policy=sparse reads=1462 stored_plan_bytes=190370310 peak=4425537
+    sparse_archives_test.go:132: LR796 prefix-shift budget=67108864 policy=stock reads=1462 stored_plan_bytes=190370310 peak=29233902
+    sparse_archives_test.go:132: LR796 prefix-shift budget=67108864 policy=aligned reads=1462 stored_plan_bytes=190370310 peak=4425537
+    sparse_archives_test.go:132: LR796 prefix-shift budget=67108864 policy=sparse reads=1462 stored_plan_bytes=190370310 peak=4425537
+    sparse_archives_test.go:132: LR796 prefix-shift budget=134217728 policy=stock reads=1462 stored_plan_bytes=190370310 peak=29233902
+    sparse_archives_test.go:132: LR796 prefix-shift budget=134217728 policy=aligned reads=1462 stored_plan_bytes=190370310 peak=4425537
+    sparse_archives_test.go:132: LR796 prefix-shift budget=134217728 policy=sparse reads=1462 stored_plan_bytes=190370310 peak=4425537
+--- PASS: TestLR796SparseArchiveSchedules (7.31s)
+    --- PASS: TestLR796SparseArchiveSchedules/rotated-2 (1.64s)
+    --- PASS: TestLR796SparseArchiveSchedules/rotated-3-blocks (1.90s)
+    --- PASS: TestLR796SparseArchiveSchedules/aligned-control (1.41s)
+    --- PASS: TestLR796SparseArchiveSchedules/prefix-shift (1.48s)
+PASS
+ok  	zeros3	7.404s
