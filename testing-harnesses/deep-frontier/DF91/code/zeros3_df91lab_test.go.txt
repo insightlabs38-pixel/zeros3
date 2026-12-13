@@ -192,7 +192,7 @@ func TestDF91Lab(t *testing.T) {
 		st.end("")
 		h1 := df91Heap()
 		x := &s.auth.ag
-		fmt.Printf("DF91 phase=%s-index heap_delta=%d win=%d older=%d heap_per_record=%.1f\n", phase, int64(h1)-int64(h0), len(x.win), len(x.older), float64(int64(h1)-int64(h0))/float64(max(len(x.win), 1)))
+		fmt.Printf("DF91 phase=%s-index heap_delta=%d win=%d older=%d heap_per_record=%.1f\n", phase, int64(h1)-int64(h0), x.decided(), len(x.older), float64(int64(h1)-int64(h0))/float64(max(x.decided(), 1)))
 		r := rand.New(rand.NewPCG(7, uint64(len(live))))
 		const k = 20000
 		var hit, miss []time.Duration

@@ -140,13 +140,13 @@ import (
 //   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
 //   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
 //   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   117224    Verified decoded-window cache (B9)
-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   120800    Windowed and estimated similarity deltas (extracted dcore)
-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   137374    CLI dispatch, HTTP server/startup, and main
+//   116325    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   117269    Verified decoded-window cache (B9)
+//   119555    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   120845    Windowed and estimated similarity deltas (extracted dcore)
+//   123026    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   131147    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   137419    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -111207,7 +111207,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
+const rgProducerSource = "2572d1de823e99c6aaca371a73276c5d94418a067a173f7005ed769f34bee512"
 
 // END rgProducerSource
 
@@ -115188,8 +115188,53 @@ type agLog struct {
 	appending bool // an in-process append is between its write and its index update
 	groups    map[uint64]*agGroup
 	last      uint64
-	win       map[[32]byte]agLoc
-	older     map[[32]byte][]uint64 // groups holding superseded frames of a content (with multiplicity)
+	// The deciding frame of every content the log mentions: packed 16-byte slots (DF91: half the
+	// value bytes of an agLoc, ~20% of the resident index), and the exact agLoc of the rare frame
+	// whose group sequence or offset does not fit 32 bits. A content is in at most one of the two.
+	win   map[[32]byte]agSlot
+	wide  map[[32]byte]agLoc
+	older map[[32]byte][]uint64 // groups holding superseded frames of a content (with multiplicity)
+}
+
+// agSlot is an agLoc packed for the resident index.
+type agSlot struct {
+	seq, off, n uint32
+	kind        byte
+}
+
+func (x *agLog) get(sha [32]byte) (agLoc, bool) {
+	if v, ok := x.win[sha]; ok {
+		return agLoc{seq: uint64(v.seq), off: int64(v.off), n: int64(v.n), kind: v.kind}, true
+	}
+	l, ok := x.wide[sha]
+	return l, ok
+}
+
+func (x *agLog) put(sha [32]byte, l agLoc) {
+	if l.seq <= math.MaxUint32 && l.off >= 0 && l.off <= math.MaxUint32 && l.n >= 0 && l.n <= math.MaxUint32 {
+		x.win[sha] = agSlot{uint32(l.seq), uint32(l.off), uint32(l.n), l.kind}
+		delete(x.wide, sha)
+		return
+	}
+	delete(x.win, sha)
+	x.wide[sha] = l
+}
+
+func (x *agLog) decided() int { return len(x.win) + len(x.wide) }
+
+// each calls f for every deciding frame; f may delete the content it is given.
+func (x *agLog) each(f func(sha [32]byte, l agLoc)) {
+	for sha, v := range x.win {
+		f(sha, agLoc{seq: uint64(v.seq), off: int64(v.off), n: int64(v.n), kind: v.kind})
+	}
+	for sha, l := range x.wide {
+		f(sha, l)
+	}
+}
+
+func (x *agLog) del(sha [32]byte) {
+	delete(x.win, sha)
+	delete(x.wide, sha)
 }
 
 func (s *Store) agDir() string { return filepath.Join(s.authDir(), agDirName) }
@@ -115387,13 +115432,13 @@ func agOpenGroup(path string, seq uint64) (*agGroup, error) {
 // apply makes frames the latest of their contents (caller holds mu for writing).
 func (x *agLog) apply(g *agGroup, ents []agEnt) {
 	for _, e := range ents {
-		if prev, ok := x.win[e.sha]; ok {
+		if prev, ok := x.get(e.sha); ok {
 			if pg := x.groups[prev.seq]; pg != nil {
 				pg.live -= prev.n
 			}
 			x.older[e.sha] = append(x.older[e.sha], prev.seq)
 		}
-		x.win[e.sha] = e.loc
+		x.put(e.sha, e.loc)
 		g.live += e.loc.n
 	}
 	if !g.sealed {
@@ -115413,7 +115458,7 @@ func (x *agLog) reset() {
 	for _, g := range x.groups {
 		g.f.Close()
 	}
-	x.groups, x.win, x.older, x.last, x.loaded = map[uint64]*agGroup{}, map[[32]byte]agLoc{}, map[[32]byte][]uint64{}, 0, false
+	x.groups, x.win, x.wide, x.older, x.last, x.loaded = map[uint64]*agGroup{}, map[[32]byte]agSlot{}, map[[32]byte]agLoc{}, map[[32]byte][]uint64{}, 0, false
 }
 
 // agReload rebuilds the index from the group files (caller holds mu for writing).
@@ -115537,7 +115582,7 @@ func (s *Store) agLookup(sha [32]byte) (loc agLoc, known bool, err error) {
 	}
 	x := &s.auth.ag
 	x.mu.RLock()
-	loc, known = x.win[sha]
+	loc, known = x.get(sha)
 	x.mu.RUnlock()
 	return loc, known, nil
 }
@@ -115595,13 +115640,13 @@ func (s *Store) agLive() (live, decided map[[32]byte]bool, err error) {
 	x := &s.auth.ag
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	live, decided = map[[32]byte]bool{}, make(map[[32]byte]bool, len(x.win))
-	for sha, l := range x.win {
+	live, decided = map[[32]byte]bool{}, make(map[[32]byte]bool, x.decided())
+	x.each(func(sha [32]byte, l agLoc) {
 		decided[sha] = true
 		if l.kind == agRecordFrame {
 			live[sha] = true
 		}
-	}
+	})
 	return live, decided, nil
 }
 
@@ -115610,7 +115655,7 @@ func (s *Store) agFrameBytes(sha [32]byte) int64 {
 	x := &s.auth.ag
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	if l, ok := x.win[sha]; ok && l.kind == agRecordFrame {
+	if l, ok := x.get(sha); ok && l.kind == agRecordFrame {
 		return l.n
 	}
 	return 0
@@ -116058,7 +116103,7 @@ func (s *Store) agRewrite(victims []*agGroup, rep *AGReport) error {
 		}
 		for _, e := range ents {
 			x.mu.RLock()
-			w := x.win[e.sha]
+			w, _ := x.get(e.sha)
 			outside := slices.ContainsFunc(x.older[e.sha], func(q uint64) bool { return !in[q] })
 			x.mu.RUnlock()
 			if w != e.loc {
@@ -116100,11 +116145,11 @@ func (s *Store) agRewrite(victims []*agGroup, rep *AGReport) error {
 			x.older[sha] = qs
 		}
 	}
-	for sha, l := range x.win {
+	x.each(func(sha [32]byte, l agLoc) {
 		if in[l.seq] {
-			delete(x.win, sha) // a dropped tomb whose content nothing else names
+			x.del(sha) // a dropped tomb whose content nothing else names
 		}
-	}
+	})
 	x.mu.Unlock()
 	for _, g := range victims {
 		if err := os.Remove(s.agPath(g.seq)); err != nil && !os.IsNotExist(err) {

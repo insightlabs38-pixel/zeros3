@@ -220,7 +220,7 @@ func TestB10GroupStaleViews(t *testing.T) {
 			t.Fatal("a frame of an unlinked group still read through the index")
 		}
 		x.mu.Lock()
-		x.win[f] = lo // the view a lookup taken before compaction holds
+		x.put(f, lo) // the view a lookup taken before compaction holds
 		x.mu.Unlock()
 		r, err := l.s.authLoad(f)
 		if err != nil || r == nil || r.SHA != f {
@@ -286,7 +286,7 @@ func TestB10GroupStaleViews(t *testing.T) {
 			r, err := unmarshalAuthRecord(p)
 			mustOK(t, err)
 			if pick(r) {
-				ax.win[f] = lo
+				ax.put(f, lo)
 				n++
 			}
 		}

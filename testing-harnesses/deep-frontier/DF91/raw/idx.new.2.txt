@@ -1,0 +1,15 @@
+DF91 phase=put wall_ms=28981.27 cpu_ms=23308.45 syscr=6525 syscw=300153 wbytes=2172645376 syncs=0 n=100000
+DF91 phase=publish wall_ms=11872.96 cpu_ms=7729.41 syscr=200002 syscw=100021 wbytes=423124992 syncs=100019 records=100000 record_bytes=8531202 pub_p50_us=100 pub_p99_us=268
+DF91 phase=footprint-published alloc=13426688 apparent=13382790 files=10 dirs=2 alloc_per_record=134.3
+DF91 phase=published-reopen wall_ms=112.02 cpu_ms=155.06 syscr=339 syscw=2 wbytes=4096 syncs=0
+DF91 phase=published-index heap_delta=47153976 win=100000 older=0 heap_per_record=471.5
+DF91 phase=published-lookups wall_ms=134.97 cpu_ms=128.75 syscr=20002 syscw=0 wbytes=0 syncs=0 lookups=40000 hit_p50_us=1.50 hit_p99_us=5.56 miss_p50_us=3.12 miss_p99_us=10.39
+DF91 phase=retire0 wall_ms=132.03 cpu_ms=132.85 syscr=20087 syscw=83 wbytes=1933312 syncs=83
+DF91 phase=footprint-retired0 alloc=15024128 apparent=14981530 files=11 dirs=2 alloc_per_record=150.2
+DF91 phase=compact0 wall_ms=172.69 cpu_ms=202.88 syscr=212 syscw=29 wbytes=10862592 syncs=29 groups=8 compacted=10 frames_copied=79915 bytes_copied=7856985 reclaimed=14712460 tombs_dropped=14236
+DF91 phase=footprint-compacted0 alloc=11030528 apparent=11003358 files=8 dirs=2 alloc_per_record=110.3
+DF91 phase=cycle0-reopen wall_ms=125.77 cpu_ms=176.03 syscr=337 syscw=5 wbytes=0 syncs=0
+DF91 phase=cycle0-index heap_delta=47405136 win=85764 older=0 heap_per_record=552.7
+DF91 phase=cycle0-lookups wall_ms=136.43 cpu_ms=147.06 syscr=16020 syscw=0 wbytes=0 syncs=0 lookups=40000 hit_p50_us=1.50 hit_p99_us=6.68 miss_p50_us=3.04 miss_p99_us=12.58
+DF91 phase=verify-deep wall_ms=2483.24 cpu_ms=6918.68 syscr=529853 syscw=12 wbytes=8192 syncs=0
+PASS
