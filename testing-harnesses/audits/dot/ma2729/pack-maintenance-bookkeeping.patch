@@ -1,0 +1,378 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114,39 +114,39 @@
+ //    39658    Verify
+ //    40487    Store locking and safe offline GC
+ //    40819    Offline compaction (`zeros3 compact`)
+-//    42479    Pack reclamation and repacking (`zeros3 repack`)
+-//    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45046    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57816    Delta sync client, credentials, and parallel transfer
+-//    61101    Bulk logical-chunk transport (v2)
+-//    62015    Recursive directory sync
+-//    62945    Remote replication (`zeros3 replicate`)
+-//    64125    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64827    Namespace (prefix/bucket) replication
+-//    67120    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67328    Snapshots and restore
+-//    69206    Structural diff and inspect (introspection)
+-//    71826    Portable snapshot bundles (`zeros3 bundle`)
+-//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//    42482    Pack reclamation and repacking (`zeros3 repack`)
++//    44727    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45187    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48266    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48778    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49291    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50503    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54476    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    56999    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57957    Delta sync client, credentials, and parallel transfer
++//    61242    Bulk logical-chunk transport (v2)
++//    62156    Recursive directory sync
++//    63086    Remote replication (`zeros3 replicate`)
++//    64266    Peer-assisted corruption repair (`zeros3 repair`)
++//    64968    Namespace (prefix/bucket) replication
++//    67261    Copy-on-write namespace fork (`zeros3 fork`)
++//    67469    Snapshots and restore
++//    69347    Structural diff and inspect (introspection)
++//    71967    Portable snapshot bundles (`zeros3 bundle`)
++//    73788    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74668    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94023    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   105765    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113021    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114107    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115241    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116421    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117365    Verified decoded-window cache (B9)
++//   119651    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120941    Windowed and estimated similarity deltas (extracted dcore)
++//   123122    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131243    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137515    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -41031,24 +41031,27 @@
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
++	// Batches are views into the caller's finalized candidate order.
++	// Cap views at their end so append cannot run into a neighbor.
++	var start, previous int
+ 	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
+-		curBytes += c.size + packRecordHeaderSize
++	for i := range cands {
++		curBytes += cands[i].size + packRecordHeaderSize
+ 		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
++			end := i + 1
++			batches = append(batches, cands[start:end:end])
++			previous, start, curBytes = start, end, 0
+ 		}
+ 	}
++	end := len(cands)
+ 	switch {
+-	case len(cur) == 0:
++	case start == end:
+ 	case curBytes >= min:
+-		batches = append(batches, cur)
++		batches = append(batches, cands[start:end:end])
+ 	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
++		batches[len(batches)-1] = cands[previous:end:end]
+ 	default:
+-		deferred = cur
++		deferred = cands[start:end:end]
+ 	}
+ 	return batches, deferred
+ }
+@@ -42707,35 +42710,126 @@
+ 	return sel
+ }
+ 
++// selectRepackTop keeps the exact stable benefit order. For a small
++// quota in a wide inventory, rank only the winners and copy out their
++// descriptors so the result does not retain the original wide slice.
++// The caller supplies 0 < limit < len(in).
++func selectRepackTop(in []packUsage, limit int) []packUsage {
++	if len(in) < 256 || limit > len(in)/8 {
++		slices.SortStableFunc(in, func(a, b packUsage) int { return cmp.Compare(b.benefit(), a.benefit()) })
++		return in[:limit]
++	}
++	type rank struct {
++		i int
++		b int64
++	}
++	less := func(a, b rank) bool { return a.b < b.b || a.b == b.b && a.i > b.i }
++	h := make([]rank, limit)
++	for i := range h {
++		h[i] = rank{i, in[i].benefit()}
++	}
++	down := func(i int) {
++		for {
++			l := 2*i + 1
++			if l >= len(h) {
++				return
++			}
++			if l+1 < len(h) && less(h[l+1], h[l]) {
++				l++
++			}
++			if !less(h[l], h[i]) {
++				return
++			}
++			h[l], h[i] = h[i], h[l]
++			i = l
++		}
++	}
++	for i := len(h)/2 - 1; i >= 0; i-- {
++		down(i)
++	}
++	for i := limit; i < len(in); i++ {
++		if b := in[i].benefit(); b > h[0].b {
++			// A later equal score cannot beat an earlier one.
++			h[0] = rank{i, b}
++			down(0)
++		}
++	}
++	slices.SortFunc(h, func(a, b rank) int {
++		if a.b != b.b {
++			return cmp.Compare(b.b, a.b)
++		}
++		return cmp.Compare(a.i, b.i)
++	})
++	out := make([]packUsage, len(h))
++	for i, r := range h {
++		out[i] = in[r.i]
++	}
++	return out
++}
++
+ // consolidateSmallPacks adds to sel, tier by tier, every live pack smaller
+ // than below once the tier holds at least minCount such packs (counting those
+ // already selected): a tiered merge, so a byte of a small pack is rewritten
+ // about log_minCount(below / pack size) times before its pack is large
+ // enough to stay. Fully dead packs are left to the ordinary selection.
+ func consolidateSmallPacks(us, sel []packUsage, below int64, minCount int, res *RepackResult) []packUsage {
+-	chosen := map[int32]bool{}
+-	for _, u := range sel {
+-		chosen[u.idx] = true
+-	}
+-	small := map[tier][]packUsage{}
+-	for _, u := range us {
++	// Count every small live pack, including those already selected.
++	// tier is a uint8; index by tier to preserve its stable ordering.
++	var count [256]int
++	for i := range us {
++		u := &us[i]
+ 		if u.Size < below && u.LiveRecords > 0 {
+-			small[u.tier] = append(small[u.tier], u)
++			count[u.tier]++
+ 		}
+ 	}
+-	for _, t := range slices.Sorted(maps.Keys(small)) {
+-		if len(small[t]) < minCount {
+-			continue
++	var active [256]bool
++	any := false
++	for t, n := range count {
++		if n > 0 && n >= minCount {
++			active[t], any = true, true
++		} else {
++			count[t] = 0
+ 		}
+-		for _, u := range small[t] {
+-			if !chosen[u.idx] {
+-				sel = append(sel, u)
+-				res.ConsolidatedPacks++
+-				res.ConsolidatedBytes += u.Size
++	}
++	if !any {
++		return sel
++	}
++	// Reserve output positions only for packs not already chosen by
++	// another selector. An empty selection needs no second count pass.
++	var chosen map[int32]bool
++	if len(sel) != 0 {
++		chosen = make(map[int32]bool, len(sel))
++		for i := range sel {
++			chosen[sel[i].idx] = true
++		}
++		for i := range us {
++			u := &us[i]
++			if active[u.tier] && u.Size < below && u.LiveRecords > 0 && chosen[u.idx] {
++				count[u.tier]--
+ 			}
+ 		}
+ 	}
+-	return sel
++	n := len(sel)
++	for t, c := range count {
++		count[t] = n
++		n += c
++	}
++	if n == len(sel) {
++		return sel
++	}
++	res.ConsolidatedPacks += n - len(sel)
++	out := make([]packUsage, n)
++	copy(out, sel)
++	for i := range us {
++		u := &us[i]
++		if active[u.tier] && u.Size < below && u.LiveRecords > 0 && !chosen[u.idx] {
++			at := count[u.tier]
++			out[at] = *u
++			count[u.tier]++
++			res.ConsolidatedBytes += u.Size
++		}
++	}
++	return out
+ }
+ 
+ // Raw compression screen (DF72). Ingest writes raw records on the plan that
+@@ -42800,16 +42894,68 @@
+ 	return r.savingOf(u, es, limit)
+ }
+ 
++// rawSampleIndices maps the original seeded byte strata to entries without
++// copying or compacting the entries or keeping one offset per record.
++// Groups with no sampled bytes are not visited on the second pass.
++func rawSampleIndices(es []packEntry, live *liveSet, seed uint64) (indices [rawSampleStrata]int, total int64) {
++	const block = 128
++	count := (len(es) + block - 1) / block
++	var ends []int64
++	var marked []uint64
++	for b := range count {
++		for i := b * block; i < min(len(es), (b+1)*block); i++ {
++			e := &es[i]
++			if e.logical != 0 && !isPackDict(e.codec) && live.has(e.sha) {
++				if ends == nil {
++					ends = make([]int64, count)
++					marked = make([]uint64, (len(es)+63)/64)
++				}
++				total += int64(e.logical)
++				marked[i/64] |= uint64(1) << (i % 64)
++			}
++		}
++		if ends != nil {
++			ends[b] = total
++		}
++	}
++	if total == 0 {
++		return
++	}
++	type point struct {
++		at    int64
++		order int
++	}
++	var points [rawSampleStrata]point
++	rng := rand.New(rand.NewPCG(seed, uint64(total)))
++	for i, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		points[i] = point{lo + rng.Int64N(max(1, hi-lo)), i}
++	}
++	slices.SortFunc(points[:], func(a, b point) int { return cmp.Compare(a.at, b.at) })
++	for p := 0; p < len(points); {
++		b, _ := slices.BinarySearch(ends, points[p].at+1)
++		var end int64
++		if b > 0 {
++			end = ends[b-1]
++		}
++		for j := b * block; j < min(len(es), (b+1)*block) && p < len(points) && points[p].at < ends[b]; j++ {
++			if marked[j/64]&(uint64(1)<<(j%64)) == 0 {
++				continue
++			}
++			end += int64(es[j].logical)
++			for p < len(points) && points[p].at < end {
++				indices[points[p].order] = j
++				p++
++			}
++		}
++	}
++	return
++}
++
+ // savingOf is saving over the given records of u's pack (an open segment's
+ // entries, which have no index to load: DF85).
+ func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
+-	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+-	ends := make([]int64, len(es)) // cumulative live logical bytes
+-	var total int64
+-	for i, e := range es {
+-		total += int64(e.logical)
+-		ends[i] = total
+-	}
++	indices, total := rawSampleIndices(es, r.live, sealedPackKey(u.tier, u.ID))
+ 	if total == 0 {
+ 		return 0, nil
+ 	}
+@@ -42817,11 +42963,7 @@
+ 	var sum float64
+ 	var n int
+ 	var read int64
+-	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
+-	for _, k := range rawSampleOrder {
+-		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
+-		at := lo + rng.Int64N(max(1, hi-lo))
+-		i, _ := slices.BinarySearch(ends, at+1)
++	for _, i := range indices {
+ 		f, ok := got[i]
+ 		if !ok {
+ 			if read >= rawSamplePackBytes {
+@@ -43987,7 +44129,9 @@
+ 	var plans []tierBatches
+ 	for t := range numTiers {
+ 		req := required[t]
+-		var tneed []compactCandidate
++		// All readers finish their probe before the loop compacts this
++		// tier's candidates forward. The original view is then unused.
++		tneed := req[:0]
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))
+@@ -44394,11 +44538,8 @@
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+ 		// A fully live, incompressible pack can be selected repeatedly by
+ 		// -recompress. Prefer expected freed bytes when bounding a pass.
+-		slices.SortStableFunc(sel, func(a, b packUsage) int {
+-			return cmp.Compare(b.benefit(), a.benefit())
+-		})
+ 		res.PacksDeferred = len(sel) - opt.MaxSourcePacks
+-		sel = sel[:opt.MaxSourcePacks]
++		sel = selectRepackTop(sel, opt.MaxSourcePacks)
+ 	}
+ 	res.Selected = sel
+ 	res.PacksSelected = len(sel)
+@@ -111207,7 +111348,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "0bd8e862b5675aa2507ffc806fa23a0c5213a25d5afd159958613666a850d8ec"
+ 
+ // END rgProducerSource
+ 
