@@ -17,7 +17,7 @@ The pinned online default selects at most eight source packs. The
 - [MA2829](ma2829/README.md): independent no-op snapshot issue.
   An empty or cancelled retirement must not look like a dirty generation.
   [MA2831](ma2831/README.md) qualifies the independent guard.
-- [MA2832](ma2832/PLAN.md): separately price the reload-side inventory
+- [MA2832](ma2832/README.md): measured the reload-side inventory
   scan when no retirement can be hidden. Do not infer reload latency
   from a preflight-only result.
 
