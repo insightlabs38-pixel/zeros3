@@ -95,3 +95,8 @@ a separate remote-tier holdout are not implied.
 - [MA2722](ma2722/README.md) confirms remote-tier fault detection
   and disk-cache seeding on the sealed bundle: five focused and
   two race controls. This does not resolve the serial timing gate.
+- [MA2727](ma2727/README.md): all 192 four-arm reports matched.
+  Planner-only, full, and restored-serial variants each failed
+  the performance gate in a different lane. The original serial
+  failure did not repeat for the full bundle; attribution remains
+  unresolved. Keep the incumbent and test the parallel ring alone.
