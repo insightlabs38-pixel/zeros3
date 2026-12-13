@@ -1,0 +1,11 @@
+=== RUN   TestMA2792SignedTiny
+    tiny_test.go:86: MA2792 shape=tiny arm=flight budget=0 pair=race phase=0 requests=96 bytes=334880 trace=true readats=0 stored=0 winreads=96 winbytes=12582912 opens=0 wall=123369245 cpu=189587000 alloc=22002848
+    tiny_test.go:86: MA2792 shape=tiny arm=flight budget=0 pair=race phase=1 requests=96 bytes=334880 trace=true readats=0 stored=0 winreads=96 winbytes=12582912 opens=0 wall=114584866 cpu=180607000 alloc=21690256
+    tiny_test.go:86: MA2792 shape=tiny arm=flight budget=0 pair=race phase=2 requests=96 bytes=334880 trace=true readats=0 stored=0 winreads=96 winbytes=12582912 opens=0 wall=110142917 cpu=171089000 alloc=21684784
+--- PASS: TestMA2792SignedTiny (0.95s)
+=== RUN   TestMA2792WindowFlight
+    window_test.go:71: MA2792 window diagnostic same=true readats=1 bytes=131072 requests=4
+    window_test.go:71: MA2792 window diagnostic same=false readats=2 bytes=262144 requests=4
+--- PASS: TestMA2792WindowFlight (0.01s)
+PASS
+ok  	zeros3	1.985s
