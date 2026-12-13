@@ -1,0 +1,26 @@
+=== RUN   TestMA2542NativeNormalize
+=== RUN   TestMA2542NativeNormalize/curl-8.24.0
+=== RUN   TestMA2542NativeNormalize/cmake-4.3.6
+--- PASS: TestMA2542NativeNormalize (0.06s)
+    --- PASS: TestMA2542NativeNormalize/curl-8.24.0 (0.02s)
+    --- PASS: TestMA2542NativeNormalize/cmake-4.3.6 (0.04s)
+=== RUN   TestAuthorityClosureSyncExport
+--- PASS: TestAuthorityClosureSyncExport (0.20s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.17s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.06s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.02s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.33s)
+PASS
+ok  	zeros3	0.880s

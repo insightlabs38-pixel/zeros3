@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57936,10 +57936,8 @@
+ 		if r.Context().Err() != nil {
+ 			return
+ 		}
+-		query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
+-		req := &http.Request{URL: &url.URL{RawQuery: query.Encode()}}
+ 		var captured nativeDescribeWriter
+-		srv.handleSyncDescribeObject(&captured, req)
++		srv.writeSyncObjectDescriptor(&captured, item.Bucket, item.Key, item.RetainedVersion, false, false)
+ 		canonical = canonical && captured.canonical
+ 		reply.Items[i] = captured.item
+ 		bodyBytes += len(reply.Items[i].Body)
+@@ -58300,7 +58298,12 @@
+ 	if length <= 0 || length > maxSyncChunkBytes {
+ 		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
+-	return sum, hex.EncodeToString(sum[:]), nil
++	var canonical [64]byte
++	hex.Encode(canonical[:], sum[:])
++	if bytes.Equal([]byte(hexDigest), canonical[:]) {
++		return sum, hexDigest, nil
++	}
++	return sum, string(canonical[:]), nil
+ }
+ 
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+@@ -58370,14 +58373,29 @@
+ // doc comment): a multi-GiB object legitimately has far more than 1024
+ // chunks, and that per-batch negotiate limit doesn't apply here.
+ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request) {
+-	bucket := r.URL.Query().Get("bucket")
+-	key := r.URL.Query().Get("key")
+-	version := r.URL.Query().Get("retained-version")
++	q := r.URL.Query()
++	srv.writeSyncObjectDescriptor(w, q.Get("bucket"), q.Get("key"), q.Get("retained-version"),
++		q.Get("closure") == "1", q.Get("closure-bases") == "1")
++}
++
++func (srv *Server) writeSyncObjectDescriptor(w http.ResponseWriter, bucket, key, version string, wantComponents, wantBases bool) {
+ 	if bucket == "" || key == "" {
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+ 		return
+ 	}
+-	entry, man, err := srv.store.headReplicaVersion(bucket, key, version)
++	var entry *objectEntry
++	var man manifestV1
++	var served *servedManifest
++	var err error
++	if version == "" && !wantComponents {
++		// Same verified lookup as HeadObject, but we only need one roster.
++		entry, served, err = srv.store.headServed(bucket, key)
++		if err == nil {
++			man = served.man
++		}
++	} else {
++		entry, man, err = srv.store.headReplicaVersion(bucket, key, version)
++	}
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errNoSuchBucket):
+@@ -58391,9 +58409,19 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	var chunks []syncChunkDescriptor
++	if served != nil {
++		chunks = make([]syncChunkDescriptor, served.chunkCount())
++		for i := range chunks {
++			chunks[i] = syncChunkDescriptor{
++				SHA256: hex.EncodeToString(served.sums[i*32 : i*32+32]), Length: served.length(i),
++			}
++		}
++	} else {
++		chunks = make([]syncChunkDescriptor, len(man.Chunks))
++		for i, c := range man.Chunks {
++			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+@@ -58401,7 +58429,6 @@
+ 	}
+ 	var authoritative *authRecord
+ 	components := man.Chunks
+-	wantComponents := r.URL.Query().Get("closure") == "1"
+ 	if srv.store.authMay() {
+ 		if digest, err := decodeHexSHA256(man.ObjectSHA256); err == nil {
+ 			rec, err := srv.store.authLoad(digest)
+@@ -58414,7 +58441,7 @@
+ 		}
+ 	}
+ 	var bases []string
+-	if authoritative != nil && wantComponents && r.URL.Query().Get("closure-bases") == "1" {
++	if authoritative != nil && wantComponents && wantBases {
+ 		// The walk starts at this authenticated, named object. The request
+ 		// provides neither an arbitrary digest nor a store-wide query.
+ 		queue := slices.Clone(authoritative.Bases)
