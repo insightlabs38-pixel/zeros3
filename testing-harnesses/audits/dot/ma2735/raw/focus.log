@@ -1,0 +1,29 @@
+=== RUN   TestMA2735ExactSwapBitmap
+--- PASS: TestMA2735ExactSwapBitmap (0.23s)
+=== RUN   TestMA2735OnlineWideRetirement
+2026/12/13 08:24:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 08:24:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    pack_swap_test.go:110: MA2735 original_pack_rows=74 retired=66 survivors=24 swap_us=26 freeze_us=32
+--- PASS: TestMA2735OnlineWideRetirement (0.09s)
+=== RUN   TestB4PinTableCondemnReviveHold
+--- PASS: TestB4PinTableCondemnReviveHold (0.02s)
+=== RUN   TestB4DeadDigestReusedDuringPass
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-reconciled
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-condemned
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-swapped
+--- PASS: TestB4DeadDigestReusedDuringPass (0.14s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-reconciled (0.05s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-condemned (0.05s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-swapped (0.05s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.18s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.04s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.14s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.67s)
+=== RUN   TestB4SharedReaderProcessDefersUnlink
+--- PASS: TestB4SharedReaderProcessDefersUnlink (0.09s)
+PASS
+ok  	zeros3	1.438s

@@ -90,3 +90,8 @@ allocated filesystem blocks or remote request latency.
   compressed-to-raw staging by 3–5×. Per-tier index and optional exact
   outside-copy verification predict synced file bytes in scope; do not
   conflate that with filesystem allocation or promise a general budget.
+- [MA2735](ma2735/README.md) changes large online swap bookkeeping
+  from repeated locator scans to one pass. 700 exact transitions,
+  seven focused and seven race controls; native pass retires 66 packs
+  and deep-verifies reopen. Isolated 65K/2K 662→2.84 ms, not a
+  foreground p99 claim. Independent of MA2729.

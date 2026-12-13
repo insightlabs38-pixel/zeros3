@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2735SwapPackIndices/256/4/fast_false-2         	   67725	      2090 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/256/4/fast_false-2         	   41067	      3408 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/256/4/fast_false-2         	   50184	      2306 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/256/4/fast_false-2         	   67927	      2118 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/256/4/fast_true-2          	   78211	      1989 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/256/4/fast_true-2          	   62742	      1824 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/256/4/fast_true-2          	   76764	      1761 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/256/4/fast_true-2          	   68078	      1833 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_false-2       	     790	    180189 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_false-2       	     752	    167692 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_false-2       	     774	    189218 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_false-2       	     876	    163750 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_true-2        	    1192	    126013 ns/op	    1368 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_true-2        	    1204	    117979 ns/op	    1368 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_true-2        	    1119	    284909 ns/op	    1368 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/4096/16/fast_true-2        	    1090	    127188 ns/op	    1368 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_false-2     	       4	  35763316 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_false-2     	       3	  39308950 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_false-2     	       3	  38048916 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_false-2     	       3	  38814665 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_true-2      	     122	    972236 ns/op	   21544 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_true-2      	     136	    957300 ns/op	   21544 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_true-2      	     135	    996671 ns/op	   21544 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/32768/256/fast_true-2      	     100	   5406215 ns/op	   21544 B/op	       5 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_false-2    	       1	 677306245 ns/op	   33344 B/op	      10 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_false-2    	       1	 647420001 ns/op	   33344 B/op	      10 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_false-2    	       1	1151093447 ns/op	   33344 B/op	      10 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_false-2    	       1	 646603409 ns/op	   33344 B/op	      10 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_true-2     	      44	   3781683 ns/op	  182432 B/op	      11 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_true-2     	      52	   3037318 ns/op	  182432 B/op	      11 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_true-2     	      55	   2636021 ns/op	  182432 B/op	      11 allocs/op
+BenchmarkMA2735SwapPackIndices/65536/2048/fast_true-2     	      54	   2558230 ns/op	  182432 B/op	      11 allocs/op
+PASS
+ok  	zeros3	9.100s
