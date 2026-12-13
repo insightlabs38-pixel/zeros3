@@ -13,7 +13,7 @@ import (
 func TestMA2855EmptyNativeLoad(t *testing.T) {
  root:=os.Getenv("MA2855_FIXTURE")
  if root==""{t.Skip("native release fixture absent")}
- files,e:=listPackInventory(root,storeFormatVersionTiers);mustOK(t,e)
+ files,e:=listPackInventory(root,storeFormatVersionTiers-1);mustOK(t,e)
  if len(files)!=32 {t.Fatal("wrong archive packs", len(files))}
  raw:=ma2777SourceCorpus(t,os.Getenv("MA2777_ARCHIVES"))
  probe:=func(x,y *packState){

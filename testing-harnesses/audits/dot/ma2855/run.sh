@@ -10,6 +10,7 @@ export TMPDIR="$r/ma2855/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cach
 export MA2777_ARCHIVES="$r/lr803/fixture" ZEROS3_CHUNK_CACHE_MIB=0
 export MA2855_FIXTURE="$r/ma2777/tmp/archive-fixture"
 sha256sum -c ma2777/raw/archive-input.sha256
+(cd "$MA2855_FIXTURE"; grep "  packs/" "$r/ma2777/raw/input-archive-store.sha256" | sha256sum -c)
 base=ma2667/stage/baseline.go
 test "$(git hash-object "$base")" = fdb3c553890488ad1c9da2f38c94a96513e60944
 for f in "$r"/ma2729/src/{go.mod,zeros3*_test.go};do ln -sf "$f" ma2855/src/;done

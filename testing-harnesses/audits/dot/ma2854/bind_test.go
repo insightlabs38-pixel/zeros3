@@ -39,7 +39,7 @@ func TestMA2854NativeBind(t *testing.T) {
   mustOK(t,os.Rename(f,filepath.Join(dst,fmt.Sprintf("%x",b.sum)+packFileSuffix)))
  }
  mustOK(t,s.Close())
- all,e:=listPackInventory(root,storeFormatVersionTiers);mustOK(t,e)
+ all,e:=listPackInventory(root,storeFormatVersionTiers-1);mustOK(t,e)
  if len(all)!=n{t.Fatal("wrong inventory",len(all))}
  for i:=range all{all[i].hint=1}
  for _,lane:=range []struct{name string; coverage int}{{"dense",n},{"sparse",128},{"empty",0}}{

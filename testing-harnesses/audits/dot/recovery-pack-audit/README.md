@@ -28,7 +28,7 @@ cd /new/parent/run
 bash ma2820/run.sh
 ```
 
-Preparation checks the queue's 123 blob inputs, the archived fixture digests
+Preparation checks the queue's 131 blob inputs, the archived fixture digests
 and the pinned Go source tree; it neither runs tests nor restores old
 passing markers into the new workspace. Reuse a surviving native phase's
 marker only with the input key and final log intact. When only published
@@ -47,3 +47,5 @@ pair, verifies only that whole pair is repeated, and verifies a changed
 fixture key invalidates reuse. Preserve the native run cohort and use a
 real placebo control; receipt recovery alone does not make timing across
 different machines comparable.
+
+MA2855 additionally uses the exact MA2777 native pack fixture. Reuse a verified copy or regenerate the MA2777 native seed and match its 32 pack SHA-256s before the reload comparison.
