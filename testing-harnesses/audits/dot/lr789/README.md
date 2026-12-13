@@ -5,7 +5,7 @@ farthest-next-use eviction respects bytes but does not minimize reads
 or bytes when chunk sizes differ. The separate MA2698 work preserves
 that policy exactly while testing bounded priority-queue bookkeeping.
 
-References: [Berger, Beckmann and Harchol-Balter, SIGMETRICS 2018](https://www.cs.cmu.edu/~dberger1/pdf/2018PracticalBound_SIGMETRICS.pdf) formulates byte-budget bounds with flows; [Wang et al., TPDS 2024](https://ranger.uta.edu/~jiang/publication/Journals/2024/IEEE-TPDS%28Beyond-Belady-Yu%20Liu%29.pdf) distinguishes byte from object misses; [Tanvir and Kesidis, October 2026 preprint](https://arxiv.org/html/2610.21035v1) evaluates causal size-aware policies; [Lee et al., Google Research, June 2026](https://research.google/blog/optimizing-cloud-economics-with-linear-elastic-caching/) motivates distinguishing memory-time from heterogeneous miss costs. These are distinct objectives and systems, not evidence of a ZeroS3 speedup.
+References: [Berger, Beckmann and Harchol-Balter, SIGMETRICS 2018](https://www.cs.cmu.edu/~dberger1/pdf/2018PracticalBound_SIGMETRICS.pdf) formulates byte-budget bounds with flows; [Wang et al., TPDS 2024](https://ranger.uta.edu/~jiang/publication/Journals/2024/IEEE-TPDS%28Beyond-Belady-Yu%20Liu%29.pdf) distinguishes byte from object misses; [Tanvir and Kesidis, October 2026 preprint](https://arxiv.org/html/2610.21035v1) evaluates causal size-aware policies; [Kumar et al., CIDR 2025](https://www.vldb.org/cidrdb/papers/2025/p22-kumar.pdf) motivates distinguishing memory-time from heterogeneous miss costs. These are distinct objectives and systems, not evidence of a ZeroS3 speedup.
 
 `node model.mjs` computes separate exact finite-horizon optima by
 enumerating cache states for tiny traces. It compares the existing logic
