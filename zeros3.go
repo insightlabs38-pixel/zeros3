@@ -50505,10 +50505,10 @@ type remoteStore struct {
 	life     context.Context
 	lifeStop context.CancelFunc
 	bgCtx    context.Context
-	stats remoteStats
-	link  remoteLink
-	disk  *remoteDiskCache // nil: memory cache only
-	names sync.Map         // object key -> disk cache file name (remoteDiskName)
+	stats    remoteStats
+	link     remoteLink
+	disk     *remoteDiskCache // nil: memory cache only
+	names    sync.Map         // object key -> disk cache file name (remoteDiskName)
 
 	mu    sync.Mutex
 	pages map[remotePageKey]*remotePage
