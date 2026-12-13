@@ -1,3 +1,6 @@
 # MA2479: do not register background work that owns no pages
 
 The active DF87 cbc3466 preview tracks prefetch fills by epoch before deep Verify returns. When the page cache reports that a prefetch owns no pages, the incumbent launches a goroutine that does not perform any I/O; it only releases its speculative-byte reservation and fills registration. Test releasing precisely those reservations inline, leaving real reads and their join unchanged. Separately verify cold and warm behavior against a real signed loopback layout, use small batches below the speculative budget and retain duplicate stock arms. Compare complete native Verify reports and GETs, including its new settlement barrier. This does not change the protected branch or infer benefit to all end-to-end workloads.
+
+## Result
+All 12 complete reports matched and every cold arm served its four pages with one GET, with no outstanding work. Across 4,096 cache-hit prefetch calls, inline settlement used 131 KB and 4,096 allocations instead of about 590 KB and 8,192 allocations. Method medians were about 0.56 ms versus 3.3–3.9 ms across the two stock arms. Full Verify used 36 backend GETs and 4,465,871 bytes in every arm, with noisy local timing. This is a hot-control scheduler saving, not an end-to-end request reduction. MA2483 checks the clean patch independently.

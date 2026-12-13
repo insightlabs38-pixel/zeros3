@@ -1,0 +1,33 @@
+=== RUN   TestMA2479WarmAndColdPrefetch
+2026/12/12 19:09:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:09:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:09:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:09:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:09:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2479_test.go:105: MA2479 method rep=0 mode=0 ns=3215937 bytes=622912 allocs=8264 inline=0
+    ma2479_test.go:125: MA2479 full rep=0 mode=0 ns=19221768 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=0 mode=1 ns=3385572 bytes=589824 allocs=8192 inline=0
+    ma2479_test.go:125: MA2479 full rep=0 mode=1 ns=13615307 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=0 mode=2 ns=545519 bytes=131072 allocs=4096 inline=4096
+    ma2479_test.go:125: MA2479 full rep=0 mode=2 ns=11210589 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=1 mode=1 ns=2376267 bytes=589824 allocs=8192 inline=0
+    ma2479_test.go:125: MA2479 full rep=1 mode=1 ns=10232960 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=1 mode=2 ns=545920 bytes=131072 allocs=4096 inline=4096
+    ma2479_test.go:125: MA2479 full rep=1 mode=2 ns=12607004 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=1 mode=0 ns=2656187 bytes=589824 allocs=8192 inline=0
+    ma2479_test.go:125: MA2479 full rep=1 mode=0 ns=25707842 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=2 mode=2 ns=581874 bytes=131072 allocs=4096 inline=4096
+    ma2479_test.go:125: MA2479 full rep=2 mode=2 ns=12139786 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=2 mode=0 ns=4822158 bytes=590608 allocs=8199 inline=0
+    ma2479_test.go:125: MA2479 full rep=2 mode=0 ns=12030234 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=2 mode=1 ns=3194434 bytes=589824 allocs=8192 inline=0
+    ma2479_test.go:125: MA2479 full rep=2 mode=1 ns=12026206 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=3 mode=0 ns=4546130 bytes=589824 allocs=8192 inline=0
+    ma2479_test.go:125: MA2479 full rep=3 mode=0 ns=12246333 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=3 mode=1 ns=4322628 bytes=589824 allocs=8192 inline=0
+    ma2479_test.go:125: MA2479 full rep=3 mode=1 ns=12599758 gets=36 bytes=4465871
+    ma2479_test.go:105: MA2479 method rep=3 mode=2 ns=567942 bytes=131072 allocs=4096 inline=4096
+    ma2479_test.go:125: MA2479 full rep=3 mode=2 ns=11791389 gets=36 bytes=4465871
+--- PASS: TestMA2479WarmAndColdPrefetch (0.33s)
+PASS
+ok  	zeros3	0.340s
