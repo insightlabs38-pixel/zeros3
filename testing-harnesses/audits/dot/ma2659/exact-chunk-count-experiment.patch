@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57876,6 +57876,7 @@
+ // replicateObject's doc comment for the consistency semantics this
+ // enables).
+ type syncObjectDescriptor struct {
++	NativeChunkCount    *int                  `json:"native_chunk_count,omitempty"`
+ 	NativeIdentityOnly  bool                  `json:"native_identity_only,omitempty"`
+ 	Protocol            int                   `json:"protocol"`
+ 	CDC                 string                `json:"cdc"`
+@@ -58559,8 +58560,14 @@
+ 			}
+ 		}
+ 	}
++	var nativeCount *int
++	if projectBatch {
++		n := len(man.Chunks)
++		nativeCount = &n
++	}
+ 	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
+-		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
++		NativeChunkCount: nativeCount,
++		Protocol:         zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: bucket, Key: key, VersionID: entry.manifestUUID, PublicationSequence: entry.seq,
+ 		RetainedVersion: version,
+ 		ObjectSHA256:    man.ObjectSHA256,

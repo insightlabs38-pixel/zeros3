@@ -1,0 +1,16 @@
+=== RUN   TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift
+=== RUN   TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/all_unchanged
+    ma2659_test.go:146: MA2659 scene=all_unchanged plain_requests=1 preflight_requests=1 full_wire=352955 selective_wire=9335 skips=20 reuse_chunks=3700 changed=0 drift=0
+=== RUN   TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/mixed
+    ma2659_test.go:146: MA2659 scene=mixed plain_requests=1 preflight_requests=2 full_wire=352955 selective_wire=97588 skips=15 reuse_chunks=2775 changed=5 drift=0
+=== RUN   TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/all_changed
+    ma2659_test.go:146: MA2659 scene=all_changed plain_requests=1 preflight_requests=2 full_wire=352955 selective_wire=362290 skips=0 reuse_chunks=0 changed=20 drift=0
+=== RUN   TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/changed_source
+    ma2659_test.go:146: MA2659 scene=changed_source plain_requests=1 preflight_requests=2 full_wire=352955 selective_wire=27014 skips=19 reuse_chunks=3515 changed=0 drift=1
+--- PASS: TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift (4.80s)
+    --- PASS: TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/all_unchanged (1.65s)
+    --- PASS: TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/mixed (1.12s)
+    --- PASS: TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/all_changed (0.87s)
+    --- PASS: TestMA2659IdentityFirstPricesWarmRerunsAndRejectsSourceDrift/changed_source (1.16s)
+PASS
+ok  	zeros3	4.810s
