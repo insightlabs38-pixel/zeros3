@@ -47,3 +47,9 @@ deleted target without a new visibility row, and reported
 unknown after an actual same-directory reopen. This validates
 one safe writer placement, not the native batch throughput or
 a remotely transferable token.
+
+[LR773](lr773/README.md) adds actual contention in each
+layout: one of eight callers won a common key, while all
+eight independent keys could advance from a shared cut.
+The existing proof did not inherit the coarse model's
+sibling false conflicts.

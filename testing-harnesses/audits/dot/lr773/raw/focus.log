@@ -1,0 +1,20 @@
+=== RUN   TestLR773CompetingProofsAtOneCommittedCut
+=== RUN   TestLR773CompetingProofsAtOneCommittedCut/ungrouped
+=== RUN   TestLR773CompetingProofsAtOneCommittedCut/ungrouped/same_key
+    lr773_test.go:66: LR773 profile=ungrouped shape=same_key workers=8 accepted=1 conflicts=7
+=== RUN   TestLR773CompetingProofsAtOneCommittedCut/ungrouped/distinct_keys
+    lr773_test.go:66: LR773 profile=ungrouped shape=distinct_keys workers=8 accepted=8 conflicts=0
+=== RUN   TestLR773CompetingProofsAtOneCommittedCut/j2
+=== RUN   TestLR773CompetingProofsAtOneCommittedCut/j2/same_key
+    lr773_test.go:66: LR773 profile=j2 shape=same_key workers=8 accepted=1 conflicts=7
+=== RUN   TestLR773CompetingProofsAtOneCommittedCut/j2/distinct_keys
+    lr773_test.go:66: LR773 profile=j2 shape=distinct_keys workers=8 accepted=8 conflicts=0
+--- PASS: TestLR773CompetingProofsAtOneCommittedCut (0.01s)
+    --- PASS: TestLR773CompetingProofsAtOneCommittedCut/ungrouped (0.00s)
+        --- PASS: TestLR773CompetingProofsAtOneCommittedCut/ungrouped/same_key (0.00s)
+        --- PASS: TestLR773CompetingProofsAtOneCommittedCut/ungrouped/distinct_keys (0.00s)
+    --- PASS: TestLR773CompetingProofsAtOneCommittedCut/j2 (0.01s)
+        --- PASS: TestLR773CompetingProofsAtOneCommittedCut/j2/same_key (0.00s)
+        --- PASS: TestLR773CompetingProofsAtOneCommittedCut/j2/distinct_keys (0.00s)
+PASS
+ok  	zeros3	0.019s
