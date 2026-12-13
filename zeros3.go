@@ -72068,6 +72068,153 @@ func deliverBundleChunk(record func([32]byte, []byte, []byte, byte) error, chunk
 	return nil
 }
 
+// bundleRecordPipe decodes and checks chunk records on worker goroutines while
+// the reader goes on reading the stream. Records are delivered strictly in
+// stream order and a failure is reported for the earliest record that has
+// one, so sinks and callers see exactly what a serial reader shows: the
+// reader calls fail with a stream error only after every earlier record has
+// been delivered. A sink's data and payload slices are valid only during its
+// call, as before.
+type bundleRecordPipe struct {
+	slots   []bundleRecordSlot
+	work    chan *bundleRecordSlot
+	wg      sync.WaitGroup
+	head    int // oldest undelivered record
+	tail    int // next record to read
+	bytes   int // stored+logical bytes of the records in flight
+	started bool
+	closed  bool
+	deliver func(r *bundleRecordSlot) error
+}
+
+type bundleRecordSlot struct {
+	sum     [32]byte
+	logical uint32
+	codec   byte
+	ref     bool   // a base reference: nothing to decode
+	size    int    // bytes it holds in flight (0 for a base reference)
+	payload []byte // stored bytes, read by the reader
+	buf     []byte // decode buffer
+	data    []byte
+	err     error
+	done    chan struct{}
+}
+
+const (
+	bundleRecordInflight      = 32
+	bundleRecordInflightBytes = 16 << 20
+	bundleRecordWorkers       = 4
+)
+
+func newBundleRecordPipe(deliver func(r *bundleRecordSlot) error) *bundleRecordPipe {
+	p := &bundleRecordPipe{slots: make([]bundleRecordSlot, bundleRecordInflight), deliver: deliver}
+	for i := range p.slots {
+		p.slots[i].done = make(chan struct{}, 1)
+	}
+	return p
+}
+
+func (p *bundleRecordPipe) start() {
+	p.started = true
+	p.work = make(chan *bundleRecordSlot, bundleRecordInflight)
+	for range max(1, min(runtime.GOMAXPROCS(0)-1, bundleRecordWorkers)) {
+		p.wg.Add(1)
+		go func() {
+			defer p.wg.Done()
+			for r := range p.work {
+				func() {
+					defer func() {
+						if v := recover(); v != nil {
+							r.data, r.err = nil, fmt.Errorf("chunk %x: decoder panic: %v", r.sum, v)
+						}
+						r.done <- struct{}{}
+					}()
+					r.data, r.err = decodePackPayload(r.codec, r.payload, r.logical, r.sum, r.buf)
+				}()
+			}
+		}()
+	}
+}
+
+// slot returns the slot for the next record, sized for stored bytes, first
+// delivering the oldest records while the pipe is full.
+func (p *bundleRecordPipe) slot(stored, logical uint32) (*bundleRecordSlot, error) {
+	for p.tail-p.head >= len(p.slots) || p.tail > p.head && p.bytes+int(stored)+int(logical) > bundleRecordInflightBytes {
+		if err := p.deliverHead(); err != nil {
+			return nil, err
+		}
+	}
+	r := &p.slots[p.tail%len(p.slots)]
+	if cap(r.payload) < int(stored) {
+		r.payload = make([]byte, stored, max(stored, 64<<10))
+	}
+	r.payload = r.payload[:stored]
+	if cap(r.buf) < int(logical) {
+		r.buf = make([]byte, 0, max(logical, 64<<10))
+	}
+	return r, nil
+}
+
+// submit queues the slot returned by the last call to slot, filled.
+func (p *bundleRecordPipe) submit(r *bundleRecordSlot) {
+	p.tail++
+	r.size = 0
+	if !r.ref {
+		r.size = len(r.payload) + int(r.logical)
+	}
+	p.bytes += r.size
+	if r.ref {
+		r.done <- struct{}{}
+		return
+	}
+	if !p.started {
+		p.start()
+	}
+	p.work <- r
+}
+
+func (p *bundleRecordPipe) deliverHead() error {
+	r := &p.slots[p.head%len(p.slots)]
+	<-r.done
+	p.head++
+	p.bytes -= r.size
+	if r.err != nil {
+		return bundleErr("%v", r.err)
+	}
+	return p.deliver(r)
+}
+
+// flush delivers every record read so far.
+func (p *bundleRecordPipe) flush() error {
+	for p.head < p.tail {
+		if err := p.deliverHead(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fail returns the error of the earliest undelivered record if there is one,
+// else delivers them all and returns err (a stream error found after them).
+func (p *bundleRecordPipe) fail(err error) error {
+	if ferr := p.flush(); ferr != nil {
+		return ferr
+	}
+	return err
+}
+
+// close stops the workers once the records in flight are decoded.
+func (p *bundleRecordPipe) close() {
+	if p.closed {
+		return
+	}
+	p.closed = true
+	if p.started {
+		close(p.work)
+		p.wg.Wait()
+	}
+}
+
 // readBundleManifests reads exactly refs' manifest records (in UUID order),
 // verifying each, hands each verified manifest to emit (may be nil) and
 // returns the chunk occurrences they require. Shared by full and delta
@@ -72179,47 +72326,51 @@ func readBundle(r io.Reader, sink bundleSink) (BundleStats, error) {
 	}
 
 	crec := make([]byte, bundleChunkHdr)
-	payload := make([]byte, cdcMaxChunkSize)
-	decoded := make([]byte, cdcMaxChunkSize)
+	pipe := newBundleRecordPipe(func(r *bundleRecordSlot) error {
+		return deliverBundleChunk(sink.record, sink.chunk, r.sum, r.data, r.payload, r.codec)
+	})
+	defer pipe.close()
 	for i, want := range plan {
 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
-			return BundleStats{}, err
+			return BundleStats{}, pipe.fail(err)
 		}
 		sum := [32]byte(crec[:32])
 		if sum != want.sha {
 			if i > 0 && sum == plan[i-1].sha {
-				return BundleStats{}, bundleErr("duplicate chunk record %x", sum)
+				return BundleStats{}, pipe.fail(bundleErr("duplicate chunk record %x", sum))
 			}
 			if _, ok := slices.BinarySearchFunc(plan, sum, func(c bundleChunkDesc, s [32]byte) int { return bytes.Compare(c.sha[:], s[:]) }); !ok {
-				return BundleStats{}, bundleErr("chunk %x is not required by any manifest", sum)
+				return BundleStats{}, pipe.fail(bundleErr("chunk %x is not required by any manifest", sum))
 			}
-			return BundleStats{}, bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha)
+			return BundleStats{}, pipe.fail(bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha))
 		}
 		logical := binary.BigEndian.Uint32(crec[32:])
 		stored := binary.BigEndian.Uint32(crec[36:])
 		codec := crec[40]
 		if logical != want.length {
-			return BundleStats{}, bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length))
 		}
 		if err := checkPackLengths(codec, stored, logical); err != nil {
-			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x: %v", sum, err))
 		}
-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+		r, err := pipe.slot(stored, logical)
+		if err != nil {
 			return BundleStats{}, err
 		}
-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
-		if err != nil {
-			return BundleStats{}, bundleErr("%v", err)
+		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
+			return BundleStats{}, pipe.fail(err)
 		}
+		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+		pipe.submit(r)
 		st.StoredPayloadBytes += int64(stored)
 		if codec == bundleCodecDeflate {
 			st.CompressedRecords++
 		} else {
 			st.RawRecords++
 		}
-		if err := deliverBundleChunk(sink.record, sink.chunk, sum, data, payload[:stored], codec); err != nil {
-			return BundleStats{}, err
-		}
+	}
+	if err := pipe.flush(); err != nil {
+		return BundleStats{}, err
 	}
 
 	foot := make([]byte, 32)
@@ -73601,15 +73752,26 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 	}
 
 	crec := make([]byte, bundleChunkHdr)
-	payload := make([]byte, cdcMaxChunkSize)
-	decoded := make([]byte, cdcMaxChunkSize)
 	base := bp.plan
+	pipe := newBundleRecordPipe(func(r *bundleRecordSlot) error {
+		if r.ref {
+			if sink.baseRef != nil {
+				return sink.baseRef(r.sum, r.logical)
+			}
+			return nil
+		}
+		return deliverBundleChunk(sink.record, sink.chunk, r.sum, r.data, r.payload, r.codec)
+	})
+	defer pipe.close()
 	reuse := func(sum [32]byte, logical uint32) error {
 		st.BaseReusedChunks++
 		st.BaseReusedLogicalBytes += int64(logical)
-		if sink.baseRef != nil {
-			return sink.baseRef(sum, logical)
+		r, err := pipe.slot(0, 0)
+		if err != nil {
+			return err
 		}
+		r.sum, r.logical, r.codec, r.ref, r.data, r.err = sum, logical, deltaCodecBaseRef, true, nil, nil
+		pipe.submit(r)
 		return nil
 	}
 	j := 0
@@ -73619,7 +73781,7 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 		}
 		inBase := j < len(base) && base[j].sha == want.sha
 		if inBase && base[j].length != want.length {
-			return BundleStats{}, bundleErr("chunk %x has length %d in the delta but %d in the base snapshot", want.sha, want.length, base[j].length)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x has length %d in the delta but %d in the base snapshot", want.sha, want.length, base[j].length))
 		}
 		if inBase && hdr.version == deltaChangesVersion {
 			if err := reuse(want.sha, want.length); err != nil {
@@ -73628,30 +73790,30 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 			continue
 		}
 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
-			return BundleStats{}, err
+			return BundleStats{}, pipe.fail(err)
 		}
 		sum := [32]byte(crec[:32])
 		if sum != want.sha {
 			if i > 0 && sum == plan[i-1].sha {
-				return BundleStats{}, bundleErr("duplicate chunk record %x", sum)
+				return BundleStats{}, pipe.fail(bundleErr("duplicate chunk record %x", sum))
 			}
 			if _, ok := slices.BinarySearchFunc(plan, sum, func(c bundleChunkDesc, s [32]byte) int { return bytes.Compare(c.sha[:], s[:]) }); !ok {
-				return BundleStats{}, bundleErr("chunk %x is not required by any manifest", sum)
+				return BundleStats{}, pipe.fail(bundleErr("chunk %x is not required by any manifest", sum))
 			}
-			return BundleStats{}, bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha)
+			return BundleStats{}, pipe.fail(bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha))
 		}
 		logical := binary.BigEndian.Uint32(crec[32:])
 		stored := binary.BigEndian.Uint32(crec[36:])
 		codec := crec[40]
 		if logical != want.length {
-			return BundleStats{}, bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length))
 		}
 		if err := checkDeltaLengths(codec, stored, logical); err != nil {
-			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x: %v", sum, err))
 		}
 		if codec == deltaCodecBaseRef {
 			if !inBase {
-				return BundleStats{}, bundleErr("chunk %x is a base reference but the base snapshot does not hold it", sum)
+				return BundleStats{}, pipe.fail(bundleErr("chunk %x is a base reference but the base snapshot does not hold it", sum))
 			}
 			if err := reuse(sum, logical); err != nil {
 				return BundleStats{}, err
@@ -73659,15 +73821,17 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 			continue
 		}
 		if inBase {
-			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x is held by the base snapshot but carried as payload", sum))
 		}
-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+		r, err := pipe.slot(stored, logical)
+		if err != nil {
 			return BundleStats{}, err
 		}
-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
-		if err != nil {
-			return BundleStats{}, bundleErr("%v", err)
+		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
+			return BundleStats{}, pipe.fail(err)
 		}
+		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+		pipe.submit(r)
 		st.StoredPayloadBytes += int64(stored)
 		st.PayloadChunks++
 		st.PayloadLogicalBytes += int64(logical)
@@ -73676,9 +73840,9 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 		} else {
 			st.RawRecords++
 		}
-		if err := deliverBundleChunk(sink.record, sink.chunk, sum, data, payload[:stored], codec); err != nil {
-			return BundleStats{}, err
-		}
+	}
+	if err := pipe.flush(); err != nil {
+		return BundleStats{}, err
 	}
 	if uint64(st.PayloadChunks) != hdr.payloadChunks || uint64(st.PayloadLogicalBytes) != hdr.payloadBytes {
 		return BundleStats{}, bundleErr("header declares %d payload chunks / %d bytes but the records carry %d / %d",

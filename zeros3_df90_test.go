@@ -7,6 +7,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -650,6 +651,56 @@ func TestDF90ImportProofsRepairAndFailClosed(t *testing.T) {
 		bundleImportT(t, dst, delta)
 		bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
 	})
+}
+
+// TestDF90ReaderPipelineOrderAndErrorPrecedence: records decoded on the
+// reader's workers reach the sink in stream order with their verified bytes,
+// and a damaged record is reported ahead of a later stream error (here a
+// truncated footer), exactly as a serial reader reports it.
+func TestDF90ReaderPipelineOrderAndErrorPrecedence(t *testing.T) {
+	bodies := map[string][]byte{"text": bytes.Repeat([]byte("pipeline order\n"), 300_000), "rand": genRandomBytes(540, 4<<20)}
+	src, snap := bundleFixture(t, bodies)
+	path, ex := bundleExportT(t, src, snap, true)
+	good := fileBytes(t, path)
+	read := func(b []byte) (sums [][32]byte, err error) {
+		_, err = readBundle(bytes.NewReader(b), bundleSink{chunk: func(sum [32]byte, data []byte) error {
+			if sha256.Sum256(data) != sum {
+				t.Fatalf("chunk %x delivered with other bytes", sum[:6])
+			}
+			sums = append(sums, sum)
+			return nil
+		}})
+		return
+	}
+	sums, err := read(good)
+	if err != nil || int64(len(sums)) != ex.UniqueChunks || ex.UniqueChunks < 64 {
+		t.Fatalf("read %d of %d: %v", len(sums), ex.UniqueChunks, err)
+	}
+	if !slices.IsSortedFunc(sums, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }) {
+		t.Fatal("records delivered out of stream order")
+	}
+	// Damage a payload byte well inside the chunk section, then cut the footer.
+	bad := slices.Clone(good[:len(good)-40])
+	bad[len(good)*3/4] ^= 0x5a
+	got, err := read(bad)
+	if err == nil || strings.Contains(err.Error(), "footer") || strings.Contains(err.Error(), "EOF") || strings.Contains(err.Error(), "truncated") {
+		t.Fatalf("damaged record not reported first: %v", err)
+	}
+	if len(got) == 0 || len(got) >= len(sums) || !slices.Equal(got, sums[:len(got)]) {
+		t.Fatalf("delivered %d records before the damaged one, not a prefix of the stream", len(got))
+	}
+	// A sink error stops delivery at that record.
+	n := 0
+	stop := errors.New("df90: sink stop")
+	_, err = readBundle(bytes.NewReader(good), bundleSink{chunk: func([32]byte, []byte) error {
+		if n++; n == 10 {
+			return stop
+		}
+		return nil
+	}})
+	if !errors.Is(err, stop) || n != 10 {
+		t.Fatalf("sink error: %v after %d", err, n)
+	}
 }
 
 // ---- export ----------------------------------------------------------------
