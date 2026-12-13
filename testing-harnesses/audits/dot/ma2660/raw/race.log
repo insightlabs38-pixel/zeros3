@@ -1,0 +1,23 @@
+=== RUN   TestMA2587ProvisionalSourceSizeBoundsScan
+--- PASS: TestMA2587ProvisionalSourceSizeBoundsScan (0.06s)
+=== RUN   TestMA2660PointScanRejectsSizeDriftBeforeUpload
+=== RUN   TestMA2660PointScanRejectsSizeDriftBeforeUpload/clean
+    point_scan_test.go:89: MA2660 mode=clean negotiate=1 commit=1 upload_body=8248 logical=8192
+=== RUN   TestMA2660PointScanRejectsSizeDriftBeforeUpload/empty
+    point_scan_test.go:89: MA2660 mode=empty negotiate=0 commit=1 upload_body=0 logical=0
+=== RUN   TestMA2660PointScanRejectsSizeDriftBeforeUpload/growth
+    point_scan_test.go:89: MA2660 mode=growth negotiate=0 commit=0 upload_body=0 logical=0
+=== RUN   TestMA2660PointScanRejectsSizeDriftBeforeUpload/shrink
+    point_scan_test.go:89: MA2660 mode=shrink negotiate=0 commit=0 upload_body=0 logical=0
+=== RUN   TestMA2660PointScanRejectsSizeDriftBeforeUpload/replacement
+    point_scan_test.go:89: MA2660 mode=replacement negotiate=0 commit=0 upload_body=0 logical=0
+--- PASS: TestMA2660PointScanRejectsSizeDriftBeforeUpload (0.13s)
+    --- PASS: TestMA2660PointScanRejectsSizeDriftBeforeUpload/clean (0.02s)
+    --- PASS: TestMA2660PointScanRejectsSizeDriftBeforeUpload/empty (0.01s)
+    --- PASS: TestMA2660PointScanRejectsSizeDriftBeforeUpload/growth (0.08s)
+    --- PASS: TestMA2660PointScanRejectsSizeDriftBeforeUpload/shrink (0.02s)
+    --- PASS: TestMA2660PointScanRejectsSizeDriftBeforeUpload/replacement (0.01s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.87s)
+PASS
+ok  	zeros3	2.086s

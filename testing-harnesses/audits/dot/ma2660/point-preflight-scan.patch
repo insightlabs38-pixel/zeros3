@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60946,6 +60946,24 @@
+ 	return stats, nil
+ }
+ 
++// scanObservedSyncSource binds the native point scan to the file observed
++// before discovery and bounds the scan even if that file grows after open.
++func scanObservedSyncSource(path string, before os.FileInfo) ([]syncLocalChunk, int64, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, 0, fmt.Errorf("%w: opening source: %v", errSyncLocalMutation, err)
++	}
++	defer f.Close()
++	seen, err := f.Stat()
++	if err != nil {
++		return nil, 0, fmt.Errorf("%w: stat open source: %v", errSyncLocalMutation, err)
++	}
++	if !sameSyncLocalFile(before, seen) {
++		return nil, 0, errSyncLocalMutation
++	}
++	return scanSyncReader(f, before.Size())
++}
++
+ // syncFile is the complete M6A/M6B client pipeline: discover (A1, falling
+ // back per B5 on failure) -> HEAD destination for the conflict
+ // precondition (B2) -> local CDC scan (A2/A3) -> negotiate (A4) -> upload
+@@ -60972,7 +60990,7 @@
+ 		return syncStats{}, fmt.Errorf("sync: %w", herr)
+ 	}
+ 
+-	chunks, total, serr := scanLocalFileForSync(cfg.LocalPath)
++	chunks, total, serr := scanObservedSyncSource(cfg.LocalPath, before)
+ 	if serr != nil {
+ 		return syncStats{}, fmt.Errorf("sync: scanning local file: %w", serr)
+ 	}
