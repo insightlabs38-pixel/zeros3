@@ -1,0 +1,28 @@
+=== RUN   TestLR745ReleaseBlindExtentCeiling
+=== RUN   TestLR745ReleaseBlindExtentCeiling/curl
+2026/12/12 20:01:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr745_test.go:224: LR745 lane=curl compress=false keep=1 partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr745_test.go:224: LR745 lane=curl compress=false keep=0 partial-packs=1 full-packs=3 dead=1240824 partial-record-bytes=80471 fully-dead-allocated=1175552 partial-aligned-ceiling=73728 shadow-reclaimed=73728
+2026/12/12 20:01:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr745_test.go:224: LR745 lane=curl compress=true keep=1 partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr745_test.go:224: LR745 lane=curl compress=true keep=0 partial-packs=1 full-packs=3 dead=395167 partial-record-bytes=24084 fully-dead-allocated=389120 partial-aligned-ceiling=16384 shadow-reclaimed=16384
+=== RUN   TestLR745ReleaseBlindExtentCeiling/cmake
+2026/12/12 20:01:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr745_test.go:224: LR745 lane=cmake compress=false keep=1 partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr745_test.go:224: LR745 lane=cmake compress=false keep=0 partial-packs=1 full-packs=0 dead=11668 partial-record-bytes=11668 fully-dead-allocated=0 partial-aligned-ceiling=8192 shadow-reclaimed=8192
+2026/12/12 20:01:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:01:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr745_test.go:224: LR745 lane=cmake compress=true keep=1 partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr745_test.go:224: LR745 lane=cmake compress=true keep=0 partial-packs=1 full-packs=0 dead=4137 partial-record-bytes=4137 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+--- PASS: TestLR745ReleaseBlindExtentCeiling (1.96s)
+    --- PASS: TestLR745ReleaseBlindExtentCeiling/curl (0.56s)
+    --- PASS: TestLR745ReleaseBlindExtentCeiling/cmake (1.39s)
+PASS
+ok  	zeros3	1.968s
