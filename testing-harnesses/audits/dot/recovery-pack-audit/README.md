@@ -28,7 +28,7 @@ cd /new/parent/run
 bash ma2820/run.sh
 ```
 
-Preparation checks the queue's 68 blob inputs, the archived fixture digests
+Preparation checks the queue's 71 blob inputs, the archived fixture digests
 and the pinned Go source tree; it neither runs tests nor restores old
 passing markers into the new workspace. Reuse a surviving native phase's
 marker only with the input key and final log intact. When only published
