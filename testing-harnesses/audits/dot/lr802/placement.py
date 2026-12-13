@@ -35,7 +35,7 @@ def read_history(paths):
     return sizes, versions
 
 
-def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overhead=0, capture=None):
+def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overhead=0, capture=None, choose=None):
     resident, active, rec_age, rec_class = {}, {}, {}, {}
     uses, packs, heads = Counter(), {}, {}
     lifetime = defaultdict(list)
@@ -148,6 +148,9 @@ def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overh
         # Preserve practical byte limit. Prefer wholly dead, then lower
         # live ratio, with byte and stable ID tie-breaks.
         eligible.sort(key=lambda x:(x[0]/x[1],-x[1],x[2]))
+        if choose is not None:
+            selected=choose(tuple(eligible),cap)
+            eligible=[x for x in eligible if x[2] in selected]
         copied=0
         for live,size,i in eligible:
             if copied+live>cap:
