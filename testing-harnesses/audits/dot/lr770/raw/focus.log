@@ -1,0 +1,10 @@
+=== RUN   TestLR770BoundarySurvivesSealButMustBeCurrent
+=== RUN   TestLR770BoundarySurvivesSealButMustBeCurrent/put
+    lr770_test.go:76: LR770 mode=put first=1 seal=204 cut=205 latest=207 first_bytes=25077 increment_bytes=534 punched=true
+=== RUN   TestLR770BoundarySurvivesSealButMustBeCurrent/auto
+    lr770_test.go:76: LR770 mode=auto first=1 seal=204 cut=205 latest=207 first_bytes=22784 increment_bytes=251 punched=true
+--- PASS: TestLR770BoundarySurvivesSealButMustBeCurrent (0.01s)
+    --- PASS: TestLR770BoundarySurvivesSealButMustBeCurrent/put (0.01s)
+    --- PASS: TestLR770BoundarySurvivesSealButMustBeCurrent/auto (0.01s)
+PASS
+ok  	zeros3	0.019s
