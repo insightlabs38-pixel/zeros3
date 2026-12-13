@@ -80,3 +80,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2764](ma2764/README.md): grouping default-size input buffers
   and sizing entries saved 21–27% allocation together. The
   individual timing controls are mixed; repeat before selecting.
+- [MA2765](ma2765/README.md) seals the append suffix as an
+  independent patch. It passed 288 signed requests, 96 visible
+  record updates, 33 process-kill cuts and both Linux builds.

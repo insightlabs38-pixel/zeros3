@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   116304    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117248    Verified decoded-window cache (B9)
++//   119534    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120824    Windowed and estimated similarity deltas (extracted dcore)
++//   123005    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131126    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137398    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111207,7 +111207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "6d92c6ede66ac29b72fbb8fa1c7673261dbb02803b12df9f2d6207290198118b"
+ 
+ // END rgProducerSource
+ 
+@@ -115322,7 +115322,16 @@
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+ func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
+-	off := from
++	if from >= int64(len(b)) {
++		return nil, from, false, nil
++	}
++	return agScanWindow(b[from:], seq, from)
++}
++
++// agScanWindow scans a buffer whose first byte is at the absolute group
++// offset base. Its returned locations and damage ranges stay absolute.
++func agScanWindow(b []byte, seq uint64, base int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	off := int64(0)
+ 	for off < int64(len(b)) {
+ 		kind, p, n, ok := agParse(b[off:])
+ 		if !ok {
+@@ -115339,19 +115348,19 @@
+ 				i += int64(j) + 1
+ 			}
+ 			if next < 0 {
+-				return ents, off, false, damaged
++				return ents, base + off, false, damaged
+ 			}
+-			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, off, next))
++			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, base+off, base+next))
+ 			off = next
+ 			continue
+ 		}
+ 		if kind == agSealFrame {
+-			return ents, off + n, true, damaged
++			return ents, base + off + n, true, damaged
+ 		}
+-		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off, n, kind}})
++		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, base + off, n, kind}})
+ 		off += n
+ 	}
+-	return ents, off, false, damaged
++	return ents, base + off, false, damaged
+ }
+ 
+ // agOpenGroup indexes one group file.
+@@ -115495,12 +115504,27 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			// The indexed prefix is unchanged on ordinary append. Use the
++			// last valid frame, not the observed size: an earlier read may
++			// have ended in an incomplete frame. Keep the old scan on shrink.
++			var from int64
++			if fi.Size() >= g.size && g.end >= agHeaderLen && g.end <= fi.Size() {
++				from = g.end
++			}
++			b, err := io.ReadAll(io.NewSectionReader(g.f, from, fi.Size()-from))
+ 			if err != nil {
+ 				return err
+ 			}
+ 			g.size = fi.Size()
+-			ents, end, sealed, dmg := agScan(b, g.seq, g.end)
++			var ents []agEnt
++			var end int64
++			var sealed bool
++			var dmg []string
++			if from != 0 {
++				ents, end, sealed, dmg = agScanWindow(b, g.seq, from)
++			} else {
++				ents, end, sealed, dmg = agScan(b, g.seq, g.end)
++			}
+ 			g.end, g.damaged = end, append(g.damaged, dmg...)
+ 			x.apply(g, ents)
+ 			if sealed {
