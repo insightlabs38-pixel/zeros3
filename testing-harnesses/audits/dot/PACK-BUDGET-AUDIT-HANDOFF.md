@@ -121,3 +121,7 @@ allocated filesystem blocks or remote request latency.
   25% lower per-publication p95, all six better. Inventories and
   reopened bytes exact. Small control did not fail; first/max
   timings motivate isolating cold hint construction.
+- [LR810](lr810/README.md) cut destination directory syncs from 96
+  to 1–3 in a native isolated namespace test, but saved only
+  about 0.22–0.24 ms per cohort on this ext4 fixture. No new
+  production publication protocol or power-loss claim.
