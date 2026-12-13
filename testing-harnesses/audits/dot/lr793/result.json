@@ -1,0 +1,422 @@
+[
+  {
+    "name": "disjoint",
+    "budget": 1048576,
+    "before": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "after": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "matched": 0
+  },
+  {
+    "name": "disjoint",
+    "budget": 8388608,
+    "before": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "after": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "matched": 0
+  },
+  {
+    "name": "disjoint",
+    "budget": 33554432,
+    "before": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "after": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "matched": 0
+  },
+  {
+    "name": "disjoint",
+    "budget": 67108864,
+    "before": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "after": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 0
+    },
+    "matched": 0
+  },
+  {
+    "name": "identical",
+    "budget": 1048576,
+    "before": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "after": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "matched": 33243056
+  },
+  {
+    "name": "identical",
+    "budget": 8388608,
+    "before": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "after": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "matched": 33243056
+  },
+  {
+    "name": "identical",
+    "budget": 33554432,
+    "before": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "after": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "matched": 33243056
+  },
+  {
+    "name": "identical",
+    "budget": 67108864,
+    "before": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "after": {
+      "reads": 320,
+      "bytes": 33243056,
+      "peak": 262128
+    },
+    "matched": 33243056
+  },
+  {
+    "name": "rotated",
+    "budget": 1048576,
+    "before": {
+      "reads": 1267,
+      "bytes": 134121580,
+      "peak": 1045726
+    },
+    "after": {
+      "reads": 955,
+      "bytes": 100448230,
+      "peak": 1042606
+    },
+    "matched": 34487141
+  },
+  {
+    "name": "rotated",
+    "budget": 8388608,
+    "before": {
+      "reads": 1211,
+      "bytes": 128529200,
+      "peak": 8385685
+    },
+    "after": {
+      "reads": 902,
+      "bytes": 95194520,
+      "peak": 8387205
+    },
+    "matched": 34487141
+  },
+  {
+    "name": "rotated",
+    "budget": 33554432,
+    "before": {
+      "reads": 1029,
+      "bytes": 109738720,
+      "peak": 33543658
+    },
+    "after": {
+      "reads": 713,
+      "bytes": 75954926,
+      "peak": 33547070
+    },
+    "matched": 34487141
+  },
+  {
+    "name": "rotated",
+    "budget": 67108864,
+    "before": {
+      "reads": 780,
+      "bytes": 83914776,
+      "peak": 67108037
+    },
+    "after": {
+      "reads": 640,
+      "bytes": 67730197,
+      "peak": 44253424
+    },
+    "matched": 34487141
+  },
+  {
+    "name": "three-block-rotation",
+    "budget": 1048576,
+    "before": {
+      "reads": 1896,
+      "bytes": 203194892,
+      "peak": 1046095
+    },
+    "after": {
+      "reads": 1275,
+      "bytes": 136602835,
+      "peak": 1032896
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "three-block-rotation",
+    "budget": 8388608,
+    "before": {
+      "reads": 1794,
+      "bytes": 192105818,
+      "peak": 8387510
+    },
+    "after": {
+      "reads": 1229,
+      "bytes": 130980549,
+      "peak": 8375089
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "three-block-rotation",
+    "budget": 33554432,
+    "before": {
+      "reads": 1425,
+      "bytes": 153592789,
+      "peak": 33553224
+    },
+    "after": {
+      "reads": 1046,
+      "bytes": 112032359,
+      "peak": 33550826
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "three-block-rotation",
+    "budget": 67108864,
+    "before": {
+      "reads": 1132,
+      "bytes": 120985018,
+      "peak": 67107187
+    },
+    "after": {
+      "reads": 960,
+      "bytes": 102442593,
+      "peak": 45734005
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "displaced",
+    "budget": 1048576,
+    "before": {
+      "reads": 1555,
+      "bytes": 165182710,
+      "peak": 1047896
+    },
+    "after": {
+      "reads": 960,
+      "bytes": 100826426,
+      "peak": 262128
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "displaced",
+    "budget": 8388608,
+    "before": {
+      "reads": 1385,
+      "bytes": 147471280,
+      "peak": 8387205
+    },
+    "after": {
+      "reads": 960,
+      "bytes": 100826426,
+      "peak": 262128
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "displaced",
+    "budget": 33554432,
+    "before": {
+      "reads": 1019,
+      "bytes": 108220382,
+      "peak": 33553544
+    },
+    "after": {
+      "reads": 960,
+      "bytes": 100826426,
+      "peak": 262128
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "displaced",
+    "budget": 67108864,
+    "before": {
+      "reads": 960,
+      "bytes": 100826426,
+      "peak": 42963073
+    },
+    "after": {
+      "reads": 960,
+      "bytes": 100826426,
+      "peak": 262128
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "scattered-edits",
+    "budget": 1048576,
+    "before": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 884522
+    },
+    "after": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 262128
+    },
+    "matched": 62160710
+  },
+  {
+    "name": "scattered-edits",
+    "budget": 8388608,
+    "before": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 884522
+    },
+    "after": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 262128
+    },
+    "matched": 62160710
+  },
+  {
+    "name": "scattered-edits",
+    "budget": 33554432,
+    "before": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 884522
+    },
+    "after": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 262128
+    },
+    "matched": 62160710
+  },
+  {
+    "name": "scattered-edits",
+    "budget": 67108864,
+    "before": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 884522
+    },
+    "after": {
+      "reads": 690,
+      "bytes": 73065028,
+      "peak": 262128
+    },
+    "matched": 62160710
+  },
+  {
+    "name": "repeated-blocks",
+    "budget": 1048576,
+    "before": {
+      "reads": 1899,
+      "bytes": 201152479,
+      "peak": 1048174
+    },
+    "after": {
+      "reads": 1272,
+      "bytes": 134730486,
+      "peak": 1047752
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "repeated-blocks",
+    "budget": 8388608,
+    "before": {
+      "reads": 1788,
+      "bytes": 190099023,
+      "peak": 8387229
+    },
+    "after": {
+      "reads": 1219,
+      "bytes": 129273028,
+      "peak": 8388350
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "repeated-blocks",
+    "budget": 33554432,
+    "before": {
+      "reads": 1422,
+      "bytes": 152398642,
+      "peak": 33550070
+    },
+    "after": {
+      "reads": 1031,
+      "bytes": 110285768,
+      "peak": 33554292
+    },
+    "matched": 67730197
+  },
+  {
+    "name": "repeated-blocks",
+    "budget": 67108864,
+    "before": {
+      "reads": 926,
+      "bytes": 100814277,
+      "peak": 67108037
+    },
+    "after": {
+      "reads": 789,
+      "bytes": 84579099,
+      "peak": 67107176
+    },
+    "matched": 67730197
+  }
+]
