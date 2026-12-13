@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66932,7 +66932,31 @@
+ 	return nativeObjectDescriptionWithRosters(item, requested, nil)
+ }
+ 
++type nativeApprovedRoster struct {
++	logical int64
++	err     error
++}
++
++func nativeApproveSourceRosters(rosters [][]syncChunkDescriptor) []nativeApprovedRoster {
++	out := make([]nativeApprovedRoster, len(rosters))
++	for i, list := range rosters {
++		x := &out[i]
++		for _, c := range list {
++			_, norm, e := normalizedSyncDigest(c.SHA256, c.Length)
++			if e != nil || c.SHA256 != norm {
++				x.err = errors.New("invalid shared source roster chunk")
++				break
++			}
++			x.logical += c.Length
++		}
++	}
++	return out
++}
++
+ func nativeObjectDescriptionWithRosters(item nativeBatchItem, requested nativeBatchObject, rosters [][]syncChunkDescriptor) (syncObjectDescriptor, error) {
++	return nativeObjectDescriptionUsingApproved(item, requested, rosters, nil)
++}
++func nativeObjectDescriptionUsingApproved(item nativeBatchItem, requested nativeBatchObject, rosters [][]syncChunkDescriptor, approved []nativeApprovedRoster) (syncObjectDescriptor, error) {
+ 	var desc syncObjectDescriptor
+ 	if item.Status != http.StatusOK {
+ 		return desc, fmt.Errorf("describe status %d: %s", item.Status, item.Body)
+@@ -66951,7 +66975,21 @@
+ 		if !requested.WantRoster || desc.NativeRoster < 1 || desc.NativeRoster > len(rosters) || desc.NativeIdentityOnly || desc.Chunks != nil {
+ 			return desc, errors.New("invalid shared source roster reference")
+ 		}
+-		desc.Chunks = rosters[desc.NativeRoster-1]
++		slot := desc.NativeRoster - 1
++		desc.Chunks = rosters[slot]
++		if approved != nil {
++			if slot >= len(approved) {
++				return desc, errors.New("incomplete shared source roster validation")
++			}
++			p := approved[slot]
++			if p.err != nil {
++				return desc, p.err
++			}
++			if p.logical != desc.Size {
++				return desc, errors.New("shared source roster lengths disagree with object size")
++			}
++			return desc, nil
++		}
+ 	}
+ 	if desc.NativeIdentityOnly {
+ 		if !requested.IdentityOnly || desc.Chunks != nil || desc.Size < 0 {
+@@ -67158,8 +67196,12 @@
+ 	}
+ 	var unique []syncChunkDescriptor
+ 	seen := map[string]int64{}
++	var approved []nativeApprovedRoster
++	if len(rosters) > 0 {
++		approved = nativeApproveSourceRosters(rosters)
++	}
+ 	for i, item := range from {
+-		desc, err := nativeObjectDescriptionWithRosters(item, source[i], rosters)
++		desc, err := nativeObjectDescriptionUsingApproved(item, source[i], rosters, approved)
+ 		if err != nil {
+ 			markFailure(i, err)
+ 			continue

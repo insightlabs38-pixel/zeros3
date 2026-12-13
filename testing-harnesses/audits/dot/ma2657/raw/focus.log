@@ -1,0 +1,23 @@
+=== RUN   TestMA2657SignedAliasPlanningApprovesRosterOnce
+    ma2657_test.go:54: MA2657 rep=0 arm=0 prepared=160 chunks=976 ns=164425280 alloc=148092208
+    ma2657_test.go:54: MA2657 rep=0 arm=1 prepared=160 chunks=976 ns=131577113 alloc=148092208
+    ma2657_test.go:54: MA2657 rep=0 arm=2 prepared=160 chunks=976 ns=145165132 alloc=128230520
+    ma2657_test.go:54: MA2657 rep=1 arm=1 prepared=160 chunks=976 ns=184763796 alloc=147967744
+    ma2657_test.go:54: MA2657 rep=1 arm=2 prepared=160 chunks=976 ns=64792439 alloc=128226992
+    ma2657_test.go:54: MA2657 rep=1 arm=0 prepared=160 chunks=976 ns=148399515 alloc=148298128
+    ma2657_test.go:54: MA2657 rep=2 arm=2 prepared=160 chunks=976 ns=148151764 alloc=128436800
+    ma2657_test.go:54: MA2657 rep=2 arm=0 prepared=160 chunks=976 ns=174356570 alloc=148306456
+    ma2657_test.go:54: MA2657 rep=2 arm=1 prepared=160 chunks=976 ns=155208260 alloc=148300720
+    ma2657_test.go:54: MA2657 rep=3 arm=0 prepared=160 chunks=976 ns=256766682 alloc=148303464
+    ma2657_test.go:54: MA2657 rep=3 arm=1 prepared=160 chunks=976 ns=147605321 alloc=148100008
+    ma2657_test.go:54: MA2657 rep=3 arm=2 prepared=160 chunks=976 ns=124538134 alloc=128369240
+    ma2657_test.go:54: MA2657 rep=4 arm=1 prepared=160 chunks=976 ns=132654075 alloc=148087888
+    ma2657_test.go:54: MA2657 rep=4 arm=2 prepared=160 chunks=976 ns=129298549 alloc=128069456
+    ma2657_test.go:54: MA2657 rep=4 arm=0 prepared=160 chunks=976 ns=116154582 alloc=148258152
+--- PASS: TestMA2657SignedAliasPlanningApprovesRosterOnce (3.13s)
+=== RUN   TestMA2657BadRosterOrPerKeySizeStillRefused
+--- PASS: TestMA2657BadRosterOrPerKeySizeStillRefused (0.00s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+PASS
+ok  	zeros3	3.159s
