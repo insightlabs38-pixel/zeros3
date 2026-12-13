@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58111,7 +58111,10 @@
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+-				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
++				writeSyncJSON(w, http.StatusRequestEntityTooLarge, nativeDescribeBatchLimitReply{
++					syncErrorBody: syncErrorBody{Code: "BatchTooLarge", Message: "split this batch to fit the descriptor response limit"},
++					FittingPrefix: i,
++				})
+ 				return
+ 			}
+ 			reply.Items[i] = captured.item
+@@ -66547,6 +66550,24 @@
+ 
+ var errNativeBatchSize = errors.New("native batch exceeds the control message limit")
+ 
++type nativeDescribeBatchLimitReply struct {
++	syncErrorBody
++	FittingPrefix int `json:"fitting_prefix,omitempty"`
++}
++
++type nativeDescribeBatchSizeError struct{ prefix int }
++
++func (e *nativeDescribeBatchSizeError) Error() string { return errNativeBatchSize.Error() }
++func (e *nativeDescribeBatchSizeError) Unwrap() error { return errNativeBatchSize }
++
++func nativeDescribeRetryWidth(err error, n int) int {
++	var h *nativeDescribeBatchSizeError
++	if errors.As(err, &h) && h.prefix > 0 && h.prefix < n {
++		return h.prefix
++	}
++	return max(1, n/2)
++}
++
+ func nativeBatchCall[T, R any](cfg syncClientConfig, path string, items []T) (R, error) {
+ 	var output R
+ 	body, err := json.Marshal(nativeBatchEnvelope[T]{Version: nativeBatchVersion, Items: items})
+@@ -66562,6 +66583,13 @@
+ 		return output, err
+ 	}
+ 	if resp.StatusCode == http.StatusRequestEntityTooLarge {
++		if path == nativeBatchDescribe {
++			var hint nativeDescribeBatchLimitReply
++			if json.Unmarshal(reply, &hint) == nil && hint.Code == "BatchTooLarge" &&
++				hint.FittingPrefix > 0 && hint.FittingPrefix < len(items) {
++				return output, &nativeDescribeBatchSizeError{hint.FittingPrefix}
++			}
++		}
+ 		return output, errNativeBatchSize
+ 	}
+ 	if resp.StatusCode != http.StatusOK {
+@@ -66878,7 +66906,7 @@
+ 			w := &nativeReplWindow{objects: objects[start : start+n]}
+ 			w.err = planNativeReplWindow(cfg, dst, w)
+ 			if errors.Is(w.err, errNativeBatchSize) && n > 1 {
+-				width = n / 2
++				width = nativeDescribeRetryWidth(w.err, n)
+ 				continue
+ 			}
+ 			planned <- w
+@@ -66918,7 +66946,7 @@
+ 			_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+ 		}
+ 		if errors.Is(err, errNativeBatchSize) && n > 1 {
+-			width = n / 2
++			width = nativeDescribeRetryWidth(err, n)
+ 			continue
+ 		}
+ 		if err != nil {
+@@ -66981,6 +67009,9 @@
+ 	}()
+ 	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
+ 	<-described
++	if errors.Is(err, errNativeBatchSize) && errors.Is(toErr, errNativeBatchSize) {
++		return &nativeDescribeBatchSizeError{min(nativeDescribeRetryWidth(err, len(source)), nativeDescribeRetryWidth(toErr, len(dest)))}
++	}
+ 	if err != nil {
+ 		return err
+ 	}

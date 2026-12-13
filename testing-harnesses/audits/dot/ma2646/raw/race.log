@@ -1,0 +1,24 @@
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope/no_hint
+    ma2646_test.go:81: MA2646 mode=no_hint discovers=6 refused=1 fitting_prefix=183 commits=5 point=0 synced=420
+=== RUN   TestMA2646DescriptorPrefixHintFitsActualEnvelope/hint
+    ma2646_test.go:81: MA2646 mode=hint discovers=4 refused=1 fitting_prefix=183 commits=3 point=0 synced=420
+--- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope (33.18s)
+    --- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope/no_hint (16.13s)
+    --- PASS: TestMA2646DescriptorPrefixHintFitsActualEnvelope/hint (16.91s)
+=== RUN   TestMA2646InvalidPrefixFallsBackToHalf
+--- PASS: TestMA2646InvalidPrefixFallsBackToHalf (0.00s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.09s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.20s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.04s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.04s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.04s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.03s)
+PASS
+ok  	zeros3	34.536s
