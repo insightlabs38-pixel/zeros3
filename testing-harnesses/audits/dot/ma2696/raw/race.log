@@ -1,0 +1,18 @@
+=== RUN   TestMA2681SparseAndActualDenseProcessesReplicateExact
+    dense_process_test.go:81: MA2681 phase=initial published=20 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=unchanged published=0 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=after_edits published=2 exact_keys=21
+--- PASS: TestMA2681SparseAndActualDenseProcessesReplicateExact (0.10s)
+=== RUN   TestMA2696HintMultisetsAndOrderingExact
+    hint_positions_test.go:107: MA2696 width=4 leaves=3693 positions=12970 exact
+    hint_positions_test.go:107: MA2696 width=32 leaves=3693 positions=12866 exact
+--- PASS: TestMA2696HintMultisetsAndOrderingExact (5.21s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.78s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.08s)
+=== RUN   TestFB16ActualOlderPeer
+    zeros3_fb16_projection_test.go:472: older peer fallback preserved SHA-256 e369cf2019c7a1a58effe8190fbd3417437dd6db811474a1c5e299af17434320
+--- PASS: TestFB16ActualOlderPeer (0.03s)
+PASS
+ok  	zeros3	7.266s

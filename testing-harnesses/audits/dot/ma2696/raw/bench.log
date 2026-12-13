@@ -1,0 +1,46 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2696HintPositions/4/authentic/false-2         	     262	    438852 ns/op	  332051 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/false-2         	     267	    527966 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/false-2         	     256	    464766 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/false-2         	     285	    450824 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/false-2         	     277	    489795 ns/op	  332057 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/true-2          	     760	    665391 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/true-2          	     676	    151763 ns/op	  259313 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/true-2          	     792	    186254 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/true-2          	     816	    122780 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/4/authentic/true-2          	    1015	    115596 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/false-2    	      13	   9020046 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/false-2    	      15	   7735023 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/false-2    	      15	   7804162 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/false-2    	      12	   8335550 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/false-2    	      14	   7983930 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/true-2     	      18	  29313920 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/true-2     	      20	   9059422 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/true-2     	      16	   6855274 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/true-2     	      19	   7505561 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/4/larger-control/true-2     	      16	   6958480 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/false-2        	     274	    452733 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/false-2        	     243	    486070 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/false-2        	     258	    484968 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/false-2        	     252	    453767 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/false-2        	     302	    470041 ns/op	  332048 B/op	    4476 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/true-2         	     865	    515126 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/true-2         	     783	    148307 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/true-2         	     906	    156791 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/true-2         	     842	    158729 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/32/authentic/true-2         	     699	    156105 ns/op	  259312 B/op	      16 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/false-2   	      13	   8231885 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/false-2   	      19	   5984551 ns/op	11406645 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/false-2   	      19	   5397482 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/false-2   	      19	   6510280 ns/op	11406592 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/false-2   	      19	  30071131 ns/op	11406633 B/op	   27157 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/true-2    	      22	   6681485 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/true-2    	      24	   5100058 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/true-2    	      24	   4923292 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/true-2    	      25	   5587573 ns/op	 8781280 B/op	   11349 allocs/op
+BenchmarkMA2696HintPositions/32/larger-control/true-2    	      28	   5038262 ns/op	 8781280 B/op	   11349 allocs/op
+PASS
+ok  	zeros3	9.695s
