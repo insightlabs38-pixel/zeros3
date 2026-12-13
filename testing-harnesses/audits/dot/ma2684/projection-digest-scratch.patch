@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65053,7 +65053,9 @@
+ 	if !id.known || id.size < 0 {
+ 		return [32]byte{}, errProjectionUnavailable
+ 	}
+-	b := append([]byte("zeros3/projection/content/v1\x00"), id.sha[:]...)
++	var local [256]byte
++	b := append(local[:0], "zeros3/projection/content/v1\x00"...)
++	b = append(b, id.sha[:]...)
+ 	b = binary.AppendUvarint(b, uint64(id.size))
+ 	b = appendManifestString(b, id.contentType)
+ 	b = binary.AppendUvarint(b, uint64(len(id.metadata)))
+@@ -65096,7 +65098,9 @@
+ }
+ 
+ func projectionEntryDigest(boundary [32]byte, key string, sum [32]byte) [32]byte {
+-	buf := append([]byte("zeros3/projection/entry/v1\x00"), boundary[:]...)
++	var local [256]byte
++	buf := append(local[:0], "zeros3/projection/entry/v1\x00"...)
++	buf = append(buf, boundary[:]...)
+ 	buf = appendManifestString(buf, key)
+ 	return sha256.Sum256(append(buf, sum[:]...))
+ }

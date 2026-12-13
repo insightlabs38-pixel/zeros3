@@ -1,0 +1,56 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2684ProjectionDigest/12/stock-2         	  128740	       617.1 ns/op	     384 B/op	       4 allocs/op
+BenchmarkMA2684ProjectionDigest/12/stock-2         	  170844	       494.3 ns/op	     384 B/op	       4 allocs/op
+BenchmarkMA2684ProjectionDigest/12/stock-2         	  141807	       556.9 ns/op	     384 B/op	       4 allocs/op
+BenchmarkMA2684ProjectionDigest/12/stock-2         	  167854	       529.4 ns/op	     384 B/op	       4 allocs/op
+BenchmarkMA2684ProjectionDigest/12/stock-2         	  161638	       555.3 ns/op	     384 B/op	       4 allocs/op
+BenchmarkMA2684ProjectionDigest/12/scratch-2       	  253646	       346.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/12/scratch-2       	  255877	       398.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/12/scratch-2       	  240862	       371.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/12/scratch-2       	  247923	       365.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/12/scratch-2       	  264897	       359.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/48/stock-2         	  117824	       819.0 ns/op	     896 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/48/stock-2         	  103941	       823.2 ns/op	     896 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/48/stock-2         	  105374	       814.0 ns/op	     896 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/48/stock-2         	  106296	       802.6 ns/op	     896 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/48/stock-2         	  109896	       869.9 ns/op	     896 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/48/scratch-2       	  230437	       428.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/48/scratch-2       	  217134	       414.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/48/scratch-2       	  231578	       396.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/48/scratch-2       	  144744	       707.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/48/scratch-2       	  210208	       535.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2684ProjectionDigest/156/stock-2        	   50864	      2290 ns/op	    1216 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/156/stock-2        	   60384	      1324 ns/op	    1216 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/156/stock-2        	   75411	      1184 ns/op	    1216 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/156/stock-2        	   80245	      1105 ns/op	    1216 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/156/stock-2        	   86696	      1118 ns/op	    1216 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/156/scratch-2      	  116006	       776.9 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2684ProjectionDigest/156/scratch-2      	  118611	       765.5 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2684ProjectionDigest/156/scratch-2      	  118364	       780.0 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2684ProjectionDigest/156/scratch-2      	  117068	       791.1 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2684ProjectionDigest/156/scratch-2      	  123250	       827.9 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2684ProjectionDigest/180/stock-2        	   68856	      1294 ns/op	    1344 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/180/stock-2        	   76802	      1175 ns/op	    1344 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/180/stock-2        	   78859	      1236 ns/op	    1344 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/180/stock-2        	   69840	      1244 ns/op	    1344 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/180/stock-2        	   71448	      1253 ns/op	    1344 B/op	       6 allocs/op
+BenchmarkMA2684ProjectionDigest/180/scratch-2      	   77017	      1097 ns/op	    1024 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/180/scratch-2      	   75706	      1044 ns/op	    1024 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/180/scratch-2      	  100258	      3983 ns/op	    1024 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/180/scratch-2      	   80533	      1505 ns/op	    1024 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/180/scratch-2      	   94645	       904.0 ns/op	    1024 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/stock-2       	    8901	      9465 ns/op	    9984 B/op	       5 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/stock-2       	   10000	      8650 ns/op	    9984 B/op	       5 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/stock-2       	   10000	      7569 ns/op	    9984 B/op	       5 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/stock-2       	   10000	      7701 ns/op	    9984 B/op	       5 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/stock-2       	   11659	      7717 ns/op	    9984 B/op	       5 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/scratch-2     	   10000	      7506 ns/op	    9728 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/scratch-2     	   10578	      7510 ns/op	    9728 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/scratch-2     	   10000	      9071 ns/op	    9728 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/scratch-2     	    9943	      8229 ns/op	    9728 B/op	       2 allocs/op
+BenchmarkMA2684ProjectionDigest/4096/scratch-2     	   10000	      8026 ns/op	    9728 B/op	       2 allocs/op
+PASS
+ok  	zeros3	5.723s
