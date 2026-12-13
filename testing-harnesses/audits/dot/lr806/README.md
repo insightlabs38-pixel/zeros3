@@ -42,3 +42,8 @@ and 14.9%, because the prefix and selected tuple can cross pages.
 Clustered access improved for both encodings. These are modeled
 metadata windows, not observed HTTP requests. [MA2835](../ma2835/README.md)
 separately measured cached CPU and found a large anchored point penalty.
+
+Native follow-up: [MA2836](../ma2836/README.md) found a better direct
+layout for all-raw rows, while [MA2837](../ma2837/README.md) confirmed
+5.7–9.0% fewer allocated blocks in synced lab files but slower direct
+file probes. No on-disk ZeroS3 format change is selected.
