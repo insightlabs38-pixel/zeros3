@@ -1,0 +1,28 @@
+=== RUN   TestMA2633NamespaceLostAcknowledgement
+=== RUN   TestMA2633NamespaceLostAcknowledgement/unchanged_destination
+    ma2633_test.go:62: MA2633 lane=unchanged_destination completed=true point_posts=4 history_rows=1 target_is_writer=false target_is_source=true replicated=6 failed=0
+    ma2633_test.go:70: fresh fallback added a second publication
+=== RUN   TestMA2633NamespaceLostAcknowledgement/intervening_writer
+    ma2633_test.go:62: MA2633 lane=intervening_writer completed=true point_posts=4 history_rows=2 target_is_writer=false target_is_source=true replicated=6 failed=0
+    ma2633_test.go:67: fresh fallback superseded an intervening operator write
+--- FAIL: TestMA2633NamespaceLostAcknowledgement (0.02s)
+    --- FAIL: TestMA2633NamespaceLostAcknowledgement/unchanged_destination (0.01s)
+    --- FAIL: TestMA2633NamespaceLostAcknowledgement/intervening_writer (0.01s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.03s)
+=== RUN   TestMA2633NamespaceLostAcknowledgement
+=== RUN   TestMA2633NamespaceLostAcknowledgement/unchanged_destination
+    ma2633_test.go:62: MA2633 lane=unchanged_destination completed=true point_posts=4 history_rows=1 target_is_writer=false target_is_source=true replicated=6 failed=0
+    ma2633_test.go:70: fresh fallback added a second publication
+=== RUN   TestMA2633NamespaceLostAcknowledgement/intervening_writer
+    ma2633_test.go:62: MA2633 lane=intervening_writer completed=true point_posts=4 history_rows=2 target_is_writer=false target_is_source=true replicated=6 failed=0
+    ma2633_test.go:67: fresh fallback superseded an intervening operator write
+--- FAIL: TestMA2633NamespaceLostAcknowledgement (0.02s)
+    --- FAIL: TestMA2633NamespaceLostAcknowledgement/unchanged_destination (0.01s)
+    --- FAIL: TestMA2633NamespaceLostAcknowledgement/intervening_writer (0.01s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.03s)
+FAIL
+exit status 1
+FAIL	zeros3	0.109s
+MA2633 test_exit=1
