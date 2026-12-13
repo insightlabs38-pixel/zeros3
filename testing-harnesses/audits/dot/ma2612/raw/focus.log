@@ -1,0 +1,10 @@
+=== RUN   TestMA2612RealSpoolCaps
+=== RUN   TestMA2612RealSpoolCaps/cap16777216
+    ma2612_test.go:117: MA2612 cap=16777216 imports=3 wire=9525084 staged=3 head=0 observed_peak_files=3 observed_peak_bytes=9525084 largest_file=3176487 elapsed_ns=207280978
+=== RUN   TestMA2612RealSpoolCaps/cap1048576
+    ma2612_test.go:117: MA2612 cap=1048576 imports=3 wire=9525084 staged=0 head=3 observed_peak_files=1 observed_peak_bytes=3176487 largest_file=3176487 elapsed_ns=217959316
+--- PASS: TestMA2612RealSpoolCaps (4.08s)
+    --- PASS: TestMA2612RealSpoolCaps/cap16777216 (0.77s)
+    --- PASS: TestMA2612RealSpoolCaps/cap1048576 (0.64s)
+PASS
+ok  	zeros3	4.089s

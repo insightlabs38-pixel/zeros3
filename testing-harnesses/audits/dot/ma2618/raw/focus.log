@@ -1,0 +1,22 @@
+=== RUN   TestMA2618SameETagNativePointWrites
+=== RUN   TestMA2618SameETagNativePointWrites/sync/none
+    ma2618_test.go:59: MA2618 mode=sync changed=none same_etag=false apply=true writer_current=false versions=2 error=<nil>
+=== RUN   TestMA2618SameETagNativePointWrites/sync/body
+    ma2618_test.go:59: MA2618 mode=sync changed=body same_etag=false apply=false writer_current=true versions=2 error=sync: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2618SameETagNativePointWrites/sync/metadata
+    ma2618_test.go:59: MA2618 mode=sync changed=metadata same_etag=true apply=true writer_current=false versions=3 error=<nil>
+=== RUN   TestMA2618SameETagNativePointWrites/replicate/none
+    ma2618_test.go:59: MA2618 mode=replicate changed=none same_etag=false apply=true writer_current=false versions=2 error=<nil>
+=== RUN   TestMA2618SameETagNativePointWrites/replicate/body
+    ma2618_test.go:59: MA2618 mode=replicate changed=body same_etag=false apply=false writer_current=true versions=2 error=replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2618SameETagNativePointWrites/replicate/metadata
+    ma2618_test.go:59: MA2618 mode=replicate changed=metadata same_etag=true apply=true writer_current=false versions=3 error=<nil>
+--- PASS: TestMA2618SameETagNativePointWrites (0.05s)
+    --- PASS: TestMA2618SameETagNativePointWrites/sync/none (0.01s)
+    --- PASS: TestMA2618SameETagNativePointWrites/sync/body (0.01s)
+    --- PASS: TestMA2618SameETagNativePointWrites/sync/metadata (0.01s)
+    --- PASS: TestMA2618SameETagNativePointWrites/replicate/none (0.01s)
+    --- PASS: TestMA2618SameETagNativePointWrites/replicate/body (0.01s)
+    --- PASS: TestMA2618SameETagNativePointWrites/replicate/metadata (0.01s)
+PASS
+ok  	zeros3	0.055s
