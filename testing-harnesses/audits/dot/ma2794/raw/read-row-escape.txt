@@ -1,0 +1,4 @@
+TEXT zeros3.(*locRun).readRow(SB) zeros3.go
+  zeros3.go:6444	0x94b851		e8aaa4adff		CALL runtime.mallocgcSmallNoScanSC6(SB)	
+  zeros3.go:6446	0x94b880		e8fbcfffff		CALL zeros3.(*locRun).copyRow(SB)	
+  zeros3.go:6449	0x94b8b1		e88a85b8ff		CALL os.(*File).ReadAt(SB)		
