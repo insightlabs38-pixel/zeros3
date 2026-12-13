@@ -1,0 +1,57 @@
+=== RUN   TestMA2481RetainedVerdictKinds
+--- PASS: TestMA2481RetainedVerdictKinds (0.00s)
+=== RUN   TestMA2481FullStoreVerdicts
+=== RUN   TestMA2481FullStoreVerdicts/shared-small
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=0 mode=0 kept=32768 ns=140484911 bytes=89517104 allocs=263850
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=0 mode=1 kept=32768 ns=110971884 bytes=87800392 allocs=263662
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=0 mode=2 kept=0 ns=105368133 bytes=82101624 allocs=263472
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=1 mode=1 kept=32768 ns=120701461 bytes=87800872 allocs=263663
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=1 mode=2 kept=0 ns=105998037 bytes=82100872 allocs=263470
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=1 mode=0 kept=32768 ns=106757049 bytes=87800408 allocs=263662
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=2 mode=2 kept=0 ns=282951597 bytes=82101352 allocs=263474
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=2 mode=0 kept=32768 ns=282170788 bytes=87800840 allocs=263666
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=2 mode=1 kept=32768 ns=118748319 bytes=87800408 allocs=263662
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=3 mode=0 kept=32768 ns=114827880 bytes=87801352 allocs=263664
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=3 mode=1 kept=32768 ns=126201391 bytes=87801352 allocs=263664
+    ma2481_test.go:91: MA2481 row shape=shared-small rep=3 mode=2 kept=0 ns=102397477 bytes=82100888 allocs=263470
+    ma2481_test.go:111: MA2481 retention shape=shared-small mode=0 kept=32768 live_heap=39229752
+    ma2481_test.go:111: MA2481 retention shape=shared-small mode=1 kept=0 live_heap=25161512
+=== RUN   TestMA2481FullStoreVerdicts/distinct-small
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=0 mode=0 kept=16384 ns=75134680 bytes=52566136 allocs=164919
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=0 mode=1 kept=16384 ns=63679187 bytes=51749952 allocs=164824
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=0 mode=2 kept=0 ns=68525187 bytes=49029104 allocs=164710
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=1 mode=1 kept=16384 ns=75947298 bytes=51749936 allocs=164824
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=1 mode=2 kept=0 ns=61463449 bytes=49029552 allocs=164714
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=1 mode=0 kept=16384 ns=64488580 bytes=51749008 allocs=164819
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=2 mode=2 kept=0 ns=65801267 bytes=49029568 allocs=164714
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=2 mode=0 kept=16384 ns=80235142 bytes=51749024 allocs=164819
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=2 mode=1 kept=16384 ns=69486082 bytes=51749472 allocs=164823
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=3 mode=0 kept=16384 ns=235833623 bytes=51749472 allocs=164823
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=3 mode=1 kept=16384 ns=229482723 bytes=51749896 allocs=164827
+    ma2481_test.go:91: MA2481 row shape=distinct-small rep=3 mode=2 kept=0 ns=65732944 bytes=49029552 allocs=164714
+    ma2481_test.go:111: MA2481 retention shape=distinct-small mode=0 kept=16384 live_heap=21810216
+    ma2481_test.go:111: MA2481 retention shape=distinct-small mode=1 kept=0 live_heap=14776088
+=== RUN   TestMA2481FullStoreVerdicts/multi-control
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=0 mode=0 kept=96 ns=137361714 bytes=107628072 allocs=4794
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=0 mode=1 kept=96 ns=130198619 bytes=107608920 allocs=4782
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=0 mode=2 kept=96 ns=134527457 bytes=107619304 allocs=4793
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=1 mode=1 kept=96 ns=138606930 bytes=107618728 allocs=4791
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=1 mode=2 kept=96 ns=138404429 bytes=107608880 allocs=4781
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=1 mode=0 kept=96 ns=133774793 bytes=107609552 allocs=4781
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=2 mode=2 kept=96 ns=138012580 bytes=107617896 allocs=4787
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=2 mode=0 kept=96 ns=138295354 bytes=107608992 allocs=4782
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=2 mode=1 kept=96 ns=137910378 bytes=107618072 allocs=4785
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=3 mode=0 kept=96 ns=162351190 bytes=107618040 allocs=4785
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=3 mode=1 kept=96 ns=406820199 bytes=107609792 allocs=4786
+    ma2481_test.go:91: MA2481 row shape=multi-control rep=3 mode=2 kept=96 ns=141619332 bytes=107608600 allocs=4779
+    ma2481_test.go:111: MA2481 retention shape=multi-control mode=0 kept=96 live_heap=1547600
+    ma2481_test.go:111: MA2481 retention shape=multi-control mode=1 kept=96 live_heap=1556280
+--- PASS: TestMA2481FullStoreVerdicts (7.06s)
+    --- PASS: TestMA2481FullStoreVerdicts/shared-small (2.73s)
+    --- PASS: TestMA2481FullStoreVerdicts/distinct-small (1.69s)
+    --- PASS: TestMA2481FullStoreVerdicts/multi-control (2.64s)
+=== RUN   TestMA2481NativeParallelReportControl
+2026/12/12 19:10:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestMA2481NativeParallelReportControl (0.33s)
+PASS
+ok  	zeros3	7.406s
