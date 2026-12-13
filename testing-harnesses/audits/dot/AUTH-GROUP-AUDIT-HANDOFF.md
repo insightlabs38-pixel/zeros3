@@ -83,3 +83,7 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2765](ma2765/README.md) seals the append suffix as an
   independent patch. It passed 288 signed requests, 96 visible
   record updates, 33 process-kill cuts and both Linux builds.
+- [MA2770](ma2770/README.md) is the optional six-change overlay,
+  tested together on exact libarchive/history, short-pin
+  retirement, signed shared refresh, races and both Linux builds.
+  Use the overlay in place of its component patches, not atop them.
