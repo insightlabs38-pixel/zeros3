@@ -1,0 +1,157 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58489,9 +58489,14 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	// Identity and authority-hint callers never consume the full chunk list.
++	// Omit only when requested; existing clients still see the full descriptor.
++	var chunks []syncChunkDescriptor
++	if r.URL.Query().Get("identity-only") != "1" {
++		chunks = make([]syncChunkDescriptor, len(man.Chunks))
++		for i, c := range man.Chunks {
++			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+@@ -60449,17 +60454,43 @@
+ // describe a source gets, its object SHA-256, size, content type and
+ // metadata (FB-02 M-A5). It replaces a HEAD, so it costs no extra request.
+ func describeSyncDestination(cfg syncClientConfig) (exists bool, etag string, id syncIdentity, err error) {
+-	d, err := requestSyncDescriptor(cfg, false, false, "")
++	d, exists, err := readSyncDestinationIdentity(cfg)
++	if err != nil || !exists {
++		return false, "", syncIdentity{}, err
++	}
++	return true, d.ETag, descriptorIdentity(d), nil
++}
++
++func readSyncDestinationIdentity(cfg syncClientConfig) (d syncObjectDescriptor, exists bool, err error) {
++	d, err = requestSyncIdentityDescriptor(cfg, false, false)
+ 	if errors.Is(err, errSyncDescriptorMissing) {
+-		return false, "", syncIdentity{}, nil
++		return syncObjectDescriptor{}, false, nil
+ 	}
+ 	if err != nil {
+-		return false, "", syncIdentity{}, fmt.Errorf("describe destination failed: %w", err)
++		return syncObjectDescriptor{}, false, fmt.Errorf("describe destination failed: %w", err)
+ 	}
+ 	if d.Bucket != cfg.Bucket || d.Key != cfg.Key {
+-		return false, "", syncIdentity{}, errors.New("describe destination: descriptor names another object")
++		return syncObjectDescriptor{}, false, errors.New("describe destination: descriptor names another object")
+ 	}
+-	return true, d.ETag, descriptorIdentity(d), nil
++	return d, true, nil
++}
++
++// pointSyncPrecondition leaves ordinary S3 HEAD/If-Match and old peer
++// semantics alone. A peer explicitly advertising the native generation
++// check can expose its existing manifest ID through signed native describe.
++func pointSyncPrecondition(cfg syncClientConfig, versionGuard bool) (syncPrecondition, error) {
++	if !versionGuard {
++		exists, etag, err := headSyncDestination(cfg)
++		return syncPrecondition{expectAbsent: !exists, expectedETag: etag}, err
++	}
++	d, exists, err := readSyncDestinationIdentity(cfg)
++	if err != nil {
++		return syncPrecondition{}, err
++	}
++	if exists && d.VersionID == "" {
++		return syncPrecondition{}, errors.New("describe destination: peer omitted its version")
++	}
++	return syncPrecondition{expectAbsent: !exists, expectedETag: d.ETag, expectedVersion: d.VersionID}, nil
+ }
+ 
+ // syncObjectPath returns the request-target path for an ordinary S3
+@@ -60887,7 +60918,7 @@
+ 		return doPlainPutFallback(cfg)
+ 	}
+ 
+-	exists, etag, herr := headSyncDestination(cfg)
++	pre, herr := pointSyncPrecondition(cfg, discovery.CommitExpectedVersion)
+ 	if herr != nil {
+ 		return syncStats{}, fmt.Errorf("sync: %w", herr)
+ 	}
+@@ -60898,7 +60929,6 @@
+ 	}
+ 	plan := buildSyncPlan(chunks, total)
+ 
+-	pre := syncPrecondition{expectAbsent: !exists, expectedETag: etag}
+ 	stats, _, err := finishScannedSyncFile(cfg, discovery, before, plan, func() error {
+ 		_, err := commitSyncObject(cfg, plan, pre)
+ 		return err
+@@ -62965,7 +62995,20 @@
+ }
+ 
+ func requestSyncDescriptorContext(ctx context.Context, cfg syncClientConfig, components, bases bool, version string) (syncObjectDescriptor, error) {
++	return requestSyncDescriptorView(ctx, cfg, components, bases, version, false)
++}
++
++func requestSyncIdentityDescriptor(cfg syncClientConfig, components, bases bool) (syncObjectDescriptor, error) {
++	// Old peers may ignore the query flag and reply with the full list.
++	// The ordinary decoder accepts either response.
++	return requestSyncDescriptorView(context.Background(), cfg, components, bases, "", true)
++}
++
++func requestSyncDescriptorView(ctx context.Context, cfg syncClientConfig, components, bases bool, version string, identityOnly bool) (syncObjectDescriptor, error) {
+ 	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}}
++	if identityOnly {
++		q.Set("identity-only", "1")
++	}
+ 	if components {
+ 		q.Set("closure", "1")
+ 	}
+@@ -63177,10 +63220,14 @@
+ 		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 
+-	exists, etag, destID, err := describeSyncDestination(cfg.Dest)
++	dst, exists, err := readSyncDestinationIdentity(cfg.Dest)
+ 	if err != nil {
+ 		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
++	if exists && destDiscovery.CommitExpectedVersion && dst.VersionID == "" {
++		return replicationPlan{}, errors.New("replicate: destination omitted its version")
++	}
++	etag, destID := dst.ETag, descriptorIdentity(dst)
+ 
+ 	// pre/action classify the observed state. Equivalence is syncIdentity
+ 	// (FB-02 M-A5), never the ETag: the ETag only serves as the "unchanged
+@@ -63214,6 +63261,9 @@
+ 			action = destActionEquivalent
+ 		}
+ 	}
++	if exists && !pre.expectAbsent && destDiscovery.CommitExpectedVersion {
++		pre.expectedVersion = dst.VersionID
++	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+ 	chunks := make([]syncLocalChunk, len(desc.Chunks))
+@@ -63350,7 +63400,7 @@
+ 	var derived *authBaseIdentity
+ 	canDerive := p.cfg.DeriveAuthorityBase && p.destDiscovery.AuthorityGzipBase && p.wouldTransferBytes > 0
+ 	if p.destExists {
+-		dst, err := requestSyncDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key, "")
++		dst, err := requestSyncIdentityDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key)
+ 		if err != nil {
+ 			return nil, stats, false, err
+ 		}
+@@ -63368,12 +63418,12 @@
+ 	commit := authImportRequest{Version: authXferVersion, SHA256: p.desc.ObjectSHA256, syncCommitRequest: syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: p.cfg.Dest.Bucket, Key: p.cfg.Dest.Key, ContentType: p.desc.ContentType, Metadata: p.desc.Metadata,
+-		Chunks: p.desc.Chunks, ExpectAbsent: p.pre.expectAbsent, ExpectedETag: p.pre.expectedETag, IfUnchanged: p.pre.ifUnchanged,
++		Chunks: p.desc.Chunks, ExpectAbsent: p.pre.expectAbsent, ExpectedETag: p.pre.expectedETag, ExpectedVersion: p.pre.expectedVersion, IfUnchanged: p.pre.ifUnchanged,
+ 	}}
+ 	if key := p.cfg.AuthorityBaseKey; key != "" && key != p.cfg.Dest.Key {
+ 		base := p.cfg.Dest
+ 		base.Key = key
+-		hint, err := requestSyncDescriptor(base, true, true, "")
++		hint, err := requestSyncIdentityDescriptor(base, true, true)
+ 		if err != nil && !errors.Is(err, errSyncDescriptorMissing) {
+ 			return nil, stats, false, err
+ 		}

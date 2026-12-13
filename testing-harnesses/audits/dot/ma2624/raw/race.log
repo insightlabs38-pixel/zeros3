@@ -1,0 +1,40 @@
+=== RUN   TestMA2602SignedResyncOverBodyLimit
+    ma2602_test.go:31: MA2602 total=68157440 upload_first=1098549 upload_again=0 chunks=976 versions=2
+--- PASS: TestMA2602SignedResyncOverBodyLimit (3.97s)
+=== RUN   TestMA2624SameETagNativePointWrites
+=== RUN   TestMA2624SameETagNativePointWrites/sync/none
+    ma2624_test.go:59: MA2624 mode=sync changed=none same_etag=false apply=true writer_current=false versions=2 error=<nil>
+=== RUN   TestMA2624SameETagNativePointWrites/sync/body
+    ma2624_test.go:59: MA2624 mode=sync changed=body same_etag=false apply=false writer_current=true versions=2 error=sync: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2624SameETagNativePointWrites/sync/metadata
+    ma2624_test.go:59: MA2624 mode=sync changed=metadata same_etag=true apply=false writer_current=true versions=2 error=sync: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2624SameETagNativePointWrites/replicate/none
+    ma2624_test.go:59: MA2624 mode=replicate changed=none same_etag=false apply=true writer_current=false versions=2 error=<nil>
+=== RUN   TestMA2624SameETagNativePointWrites/replicate/body
+    ma2624_test.go:59: MA2624 mode=replicate changed=body same_etag=false apply=false writer_current=true versions=2 error=replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2624SameETagNativePointWrites/replicate/metadata
+    ma2624_test.go:59: MA2624 mode=replicate changed=metadata same_etag=true apply=false writer_current=true versions=2 error=replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+--- PASS: TestMA2624SameETagNativePointWrites (0.18s)
+    --- PASS: TestMA2624SameETagNativePointWrites/sync/none (0.02s)
+    --- PASS: TestMA2624SameETagNativePointWrites/sync/body (0.02s)
+    --- PASS: TestMA2624SameETagNativePointWrites/sync/metadata (0.03s)
+    --- PASS: TestMA2624SameETagNativePointWrites/replicate/none (0.03s)
+    --- PASS: TestMA2624SameETagNativePointWrites/replicate/body (0.03s)
+    --- PASS: TestMA2624SameETagNativePointWrites/replicate/metadata (0.05s)
+=== RUN   TestAuthoritySyncIntoBodyOnlyDestination
+    zeros3_authority_test.go:2116: uploaded 979712 of 1004182 logical bytes (shared chunks recognised via bodies)
+--- PASS: TestAuthoritySyncIntoBodyOnlyDestination (2.02s)
+=== RUN   TestDF88AuthorityPipelineEquivalent
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=true
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=false
+--- PASS: TestDF88AuthorityPipelineEquivalent (2.16s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=true (0.34s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=false (0.17s)
+=== RUN   TestDF88AuthorityPipelineLegacyDestination
+--- PASS: TestDF88AuthorityPipelineLegacyDestination (0.97s)
+=== RUN   TestSync_ConflictUnchangedDestinationCommitsCleanly
+--- PASS: TestSync_ConflictUnchangedDestinationCommitsCleanly (0.01s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.02s)
+PASS
+ok  	zeros3	10.361s
