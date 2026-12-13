@@ -82,3 +82,11 @@ a separate remote-tier holdout are not implied.
   reports. Healthy tables drop 25.17 MB to 9.5 KB; sparse reports
   across every page also improve. Separate from the first sealed
   verification bundle pending composition and build checks.
+
+## Whole-command gate
+
+- [MA2718](ma2718/README.md): 84 identical reports. The four-worker
+  unique fixture improved about 9% elapsed, but one-worker CMake
+  and unique fixtures were 10% and 19% slower on their paired medians.
+  Preserve the code; do not promote the first combined patch unchanged.
+  Isolate the planner and parallel-only buffer first.
