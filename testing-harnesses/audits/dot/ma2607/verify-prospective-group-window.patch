@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39739,31 +39739,24 @@
+ 		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
+ 		scratch := wholeScratch(rr.tbl)
+ 		budget, workers := verifyReuseBudget(), maintWorkers()
+-		var win []wholeMember
+-		var wg [][]int32
+-		refs := 0
+-		flush := func() {
++		for start := 0; start < len(groups); {
++			end := wholeGroupWindowEnd(ms, groups, start, wholePlanRefs)
++			var win []wholeMember
++			wg := make([][]int32, 0, end-start)
++			for _, g := range groups[start:end] {
++				local := make([]int32, len(g))
++				for i, j := range g {
++					local[i] = int32(len(win))
++					win = append(win, ms[j])
++				}
++				wg = append(wg, local)
++			}
+ 			p := planWholeGroups(rr.tbl, win, wg, budget, scratch)
+ 			s.runWhole(rr.tbl, win, p, workers, func(j int, kind, detail string) {
+ 				k := win[j].k
+ 				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
+ 			})
+-			win, wg, refs = nil, nil, 0
+-		}
+-		for _, g := range groups {
+-			local := make([]int32, len(g))
+-			for i, j := range g {
+-				local[i] = int32(len(win))
+-				win = append(win, ms[j])
+-				refs += len(ms[j].refs)
+-			}
+-			wg = append(wg, local)
+-			if refs >= wholePlanRefs {
+-				flush()
+-			}
+-		}
+-		if len(win) > 0 {
+-			flush()
++			start = end
+ 		}
+ 	}
+ 	for _, fs := range found {
+@@ -39773,6 +39766,27 @@
+ 	}
+ }
+ 
++// wholeGroupWindowEnd admits complete groups prospectively. A group
++// larger than the limit still runs, but alone, with no smaller neighbors.
++func wholeGroupWindowEnd(ms []wholeMember, groups [][]int32, start, limit int) int {
++	end, refs := start, 0
++	for ; end < len(groups); end++ {
++		n := 0
++		for _, j := range groups[end] {
++			n += len(ms[j].refs)
++		}
++		if end > start && n > limit-refs {
++			break
++		}
++		refs += n
++		if refs >= limit {
++			end++
++			break
++		}
++	}
++	return end
++}
++
+ // wholeCollect appends manifest id (position k) to ms when the whole-object
+ // pass must hash it, or records in *found what metadata alone settles.
+ func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
