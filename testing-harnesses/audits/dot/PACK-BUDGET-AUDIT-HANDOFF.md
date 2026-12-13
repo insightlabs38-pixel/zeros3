@@ -113,3 +113,6 @@ allocated filesystem blocks or remote request latency.
   eight actual two-worker windows in each light run, exact outputs,
   but only four of six paired wall wins met the threshold. Keep
   the stock optional fan-out policy.
+- [MA2739](ma2739/README.md) repeated the stage bound at 96 KiB.
+  The compressed input lane safely deferred at 128 KiB input and
+  converged at 64 KiB with every retained object intact.
