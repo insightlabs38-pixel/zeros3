@@ -1,0 +1,94 @@
+=== RUN   TestMA2487FullVerifyIdenticalProofShares
+=== RUN   TestMA2487FullVerifyIdenticalProofShares/identical
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=0 mode=0 aliased=0 fresh=768 ns=66790408 bytes=71794856
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=0 mode=1 aliased=0 fresh=768 ns=66820024 bytes=71784384
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=0 mode=2 aliased=0 fresh=768 ns=69528256 bytes=71776712
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=1 mode=1 aliased=0 fresh=768 ns=68187045 bytes=71776712
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=1 mode=2 aliased=0 fresh=768 ns=71686429 bytes=71783520
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=1 mode=0 aliased=0 fresh=768 ns=67841253 bytes=71783088
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=2 mode=2 aliased=0 fresh=768 ns=68803929 bytes=71783536
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=2 mode=0 aliased=0 fresh=768 ns=63598759 bytes=71774872
+    ma2487_test.go:87: MA2487 row shape=identical budget=0 rep=2 mode=1 aliased=0 fresh=768 ns=76359959 bytes=71783536
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=0 mode=0 aliased=0 fresh=12 ns=25013095 bytes=3023840
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=0 mode=1 aliased=0 fresh=12 ns=25139882 bytes=3024288
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=0 mode=2 aliased=63 fresh=12 ns=3594218 bytes=3015384
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=1 mode=1 aliased=0 fresh=12 ns=25253188 bytes=3015624
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=1 mode=2 aliased=63 fresh=12 ns=3507131 bytes=3016344
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=1 mode=0 aliased=0 fresh=12 ns=24723895 bytes=3016584
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=2 mode=2 aliased=63 fresh=12 ns=3266789 bytes=3015864
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=2 mode=0 aliased=0 fresh=12 ns=25730933 bytes=3024800
+    ma2487_test.go:87: MA2487 row shape=identical budget=67108864 rep=2 mode=1 aliased=0 fresh=12 ns=25976693 bytes=3024768
+=== RUN   TestMA2487FullVerifyIdenticalProofShares/near
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=0 mode=0 aliased=0 fresh=768 ns=96809244 bytes=81523520
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=0 mode=1 aliased=0 fresh=768 ns=91226972 bytes=81511904
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=0 mode=2 aliased=0 fresh=768 ns=73840365 bytes=81520776
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=1 mode=1 aliased=0 fresh=768 ns=72910303 bytes=81521224
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=1 mode=2 aliased=0 fresh=768 ns=71535216 bytes=81511896
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=1 mode=0 aliased=0 fresh=768 ns=85569879 bytes=81511776
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=2 mode=2 aliased=0 fresh=768 ns=78611596 bytes=81519432
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=2 mode=0 aliased=0 fresh=768 ns=75978087 bytes=81519880
+    ma2487_test.go:87: MA2487 row shape=near budget=0 rep=2 mode=1 aliased=0 fresh=768 ns=76946347 bytes=81512016
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=0 mode=0 aliased=0 fresh=76 ns=40275656 bytes=21867760
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=0 mode=1 aliased=0 fresh=76 ns=37738341 bytes=21875528
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=0 mode=2 aliased=0 fresh=76 ns=41305543 bytes=21884448
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=1 mode=1 aliased=0 fresh=76 ns=41335743 bytes=21875976
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=1 mode=2 aliased=0 fresh=76 ns=39713558 bytes=21877600
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=1 mode=0 aliased=0 fresh=76 ns=40351824 bytes=21866968
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=2 mode=2 aliased=0 fresh=76 ns=41122276 bytes=21885160
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=2 mode=0 aliased=0 fresh=76 ns=41101284 bytes=21867640
+    ma2487_test.go:87: MA2487 row shape=near budget=67108864 rep=2 mode=1 aliased=0 fresh=76 ns=38360668 bytes=21866280
+=== RUN   TestMA2487FullVerifyIdenticalProofShares/distinct
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=0 mode=0 aliased=0 fresh=1056 ns=129756214 bytes=159599448
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=0 mode=1 aliased=0 fresh=1056 ns=545002188 bytes=159587192
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=0 mode=2 aliased=0 fresh=1056 ns=151317595 bytes=159585504
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=1 mode=1 aliased=0 fresh=1056 ns=129886797 bytes=159587536
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=1 mode=2 aliased=0 fresh=1056 ns=127405423 bytes=159586568
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=1 mode=0 aliased=0 fresh=1056 ns=128279710 bytes=159595392
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=2 mode=2 aliased=0 fresh=1056 ns=125240559 bytes=159597312
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=2 mode=0 aliased=0 fresh=1056 ns=128460843 bytes=159597912
+    ma2487_test.go:87: MA2487 row shape=distinct budget=0 rep=2 mode=1 aliased=0 fresh=1056 ns=126982444 bytes=159593952
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=0 mode=0 aliased=0 fresh=1056 ns=126362663 bytes=159587536
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=0 mode=1 aliased=0 fresh=1056 ns=126700971 bytes=159586000
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=0 mode=2 aliased=0 fresh=1056 ns=126969328 bytes=159596064
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=1 mode=1 aliased=0 fresh=1056 ns=124853482 bytes=159595632
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=1 mode=2 aliased=0 fresh=1056 ns=130868759 bytes=159586576
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=1 mode=0 aliased=0 fresh=1056 ns=131884230 bytes=159595512
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=2 mode=2 aliased=0 fresh=1056 ns=124762000 bytes=159587296
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=2 mode=0 aliased=0 fresh=1056 ns=125968112 bytes=159585856
+    ma2487_test.go:87: MA2487 row shape=distinct budget=67108864 rep=2 mode=1 aliased=0 fresh=1056 ns=541888835 bytes=159591400
+--- PASS: TestMA2487FullVerifyIdenticalProofShares (6.42s)
+    --- PASS: TestMA2487FullVerifyIdenticalProofShares/identical (0.99s)
+    --- PASS: TestMA2487FullVerifyIdenticalProofShares/near (1.76s)
+    --- PASS: TestMA2487FullVerifyIdenticalProofShares/distinct (3.66s)
+=== RUN   TestMA2487NegativeReportControl
+=== RUN   TestMA2487NegativeReportControl/logical
+=== RUN   TestMA2487NegativeReportControl/reread
+=== RUN   TestMA2487NegativeReportControl/reread/corrupt
+=== RUN   TestMA2487NegativeReportControl/reread/corrupt/loose
+2026/12/12 19:18:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2487NegativeReportControl/reread/corrupt/production
+=== RUN   TestMA2487NegativeReportControl/reread/remove
+=== RUN   TestMA2487NegativeReportControl/reread/remove/loose
+2026/12/12 19:18:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:18:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2487NegativeReportControl/reread/remove/production
+--- PASS: TestMA2487NegativeReportControl (4.94s)
+    --- PASS: TestMA2487NegativeReportControl/logical (0.36s)
+    --- PASS: TestMA2487NegativeReportControl/reread (4.58s)
+        --- PASS: TestMA2487NegativeReportControl/reread/corrupt (2.23s)
+            --- PASS: TestMA2487NegativeReportControl/reread/corrupt/loose (0.86s)
+            --- PASS: TestMA2487NegativeReportControl/reread/corrupt/production (1.37s)
+        --- PASS: TestMA2487NegativeReportControl/reread/remove (2.35s)
+            --- PASS: TestMA2487NegativeReportControl/reread/remove/loose (1.00s)
+            --- PASS: TestMA2487NegativeReportControl/reread/remove/production (1.36s)
+PASS
+ok  	zeros3	11.370s

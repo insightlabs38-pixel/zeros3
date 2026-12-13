@@ -1,0 +1,3 @@
+# MA2488: qualify identical proof sharing independently
+
+Build a clean candidate from MA2487 on exact active cbc3466, with no benchmark counters or output changes. Keep the original read plan, and share a reconstructed digest only for identical ordered chunks, digest and length when the original physical read identities already coincide. Validate a real mixed set of identical and edited files across serial/parallel and zero/tight/ample reuse, plus the existing fault/report comparison and independent race coverage. Treat the CPU gain as specific to duplicate bodies with fully shared reads; no claim about actual GETs, final owner integration or near-edited defaults.
