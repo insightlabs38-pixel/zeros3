@@ -36,3 +36,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2753](ma2753/README.md): sorting selected scalar IDs reduces
   the held selector but not total native sparse/dense rewrite time.
   Keep stock ordering with actual victims; test a no-victim fast path.
+- [MA2756](ma2756/README.md) moved fused seals into native writes:
+  exact files and 15.8% less allocation on short metadata frames,
+  but mixed or worse whole timing. Not in the qualified patch set.
