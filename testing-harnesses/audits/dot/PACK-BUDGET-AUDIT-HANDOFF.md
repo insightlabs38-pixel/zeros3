@@ -1,0 +1,27 @@
+# Pack maintenance and retention audit
+
+## Production-shape bookkeeping candidates
+
+- [MA2720](ma2720/README.md) copies indices rather than pack descriptors
+  into consolidation tier shortlists. Exact report and selected bytes;
+  a 32,768-pack control roughly halves allocation. This patch does not
+  adjust the threshold or choose new packs. A direct exact-sized
+  destination ablation is separate.
+
+## Placement and policy are separate
+
+- [LR802](lr802/README.md): paying for extra open heads can favor a
+  retention policy in the model. Equal-head-budget trials and
+  ordinary-history controls are required.
+- [LR803](lr803/README.md): ZeroS3-native encoded record prices on curl
+  and independent libarchive releases show gains for some archive
+  layouts and higher write/space costs for several file-tree layouts.
+  Later pins do not dominate FIFO in matched-cap controls.
+- [LR805](lr805/README.md): causal novelty gates avoid the late-alias
+  regressions but lose wins or retain expensive tree behavior.
+- [LR806](lr806/README.md): exact per-epoch victim selection changes
+  only six decisions out of 411 in these priced traces. Keep current
+  defaults rather than generalizing from small copy-budget gains.
+
+Neither modeled pack length nor record footprint is a claim about
+allocated filesystem blocks or remote request latency.

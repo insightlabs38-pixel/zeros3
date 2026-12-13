@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42802,19 +42802,23 @@
+ 	for _, u := range sel {
+ 		chosen[u.idx] = true
+ 	}
+-	small := map[tier][]packUsage{}
+-	for _, u := range us {
++	// Tier lists only need positions. Copy a usage record when it
++	// actually joins the result, not while collecting candidates.
++	small := map[tier][]int{}
++	for i := range us {
++		u := &us[i]
+ 		if u.Size < below && u.LiveRecords > 0 {
+-			small[u.tier] = append(small[u.tier], u)
++			small[u.tier] = append(small[u.tier], i)
+ 		}
+ 	}
+ 	for _, t := range slices.Sorted(maps.Keys(small)) {
+ 		if len(small[t]) < minCount {
+ 			continue
+ 		}
+-		for _, u := range small[t] {
++		for _, i := range small[t] {
++			u := &us[i]
+ 			if !chosen[u.idx] {
+-				sel = append(sel, u)
++				sel = append(sel, *u)
+ 				res.ConsolidatedPacks++
+ 				res.ConsolidatedBytes += u.Size
+ 			}

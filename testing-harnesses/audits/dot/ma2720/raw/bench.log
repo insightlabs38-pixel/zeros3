@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/stock-2         	    5191	     32828 ns/op	   97016 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/stock-2         	    3254	     41251 ns/op	   97017 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/stock-2         	    3840	     35077 ns/op	   97016 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/stock-2         	    4395	     36427 ns/op	   97016 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/indices-2       	    7044	     20976 ns/op	   50145 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/indices-2       	    6560	     19138 ns/op	   50144 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/indices-2       	    5536	     23216 ns/op	   50144 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/128/1/8/dense-small/indices-2       	    6584	     32068 ns/op	   50144 B/op	      18 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/stock-2       	       1	 393035841 ns/op	50899520 B/op	      70 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/stock-2       	       5	  24568649 ns/op	50899520 B/op	      70 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/stock-2       	       6	  25181422 ns/op	50899520 B/op	      70 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/stock-2       	       6	  24666594 ns/op	50899520 B/op	      70 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/indices-2     	      12	  12378709 ns/op	26345520 B/op	      69 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/indices-2     	      10	  14356340 ns/op	26345520 B/op	      69 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/indices-2     	      10	  14510028 ns/op	26345520 B/op	      69 allocs/op
+BenchmarkMA2720TierConsolidation/32768/1/8/dense-small/indices-2     	      12	  10712925 ns/op	26345520 B/op	      69 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/stock-2       	       7	  83125800 ns/op	52955232 B/op	     106 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/stock-2       	       5	  24277527 ns/op	52955232 B/op	     106 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/stock-2       	       6	  21102704 ns/op	52955232 B/op	     106 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/stock-2       	       7	  19561280 ns/op	52955232 B/op	     106 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/indices-2     	      13	  12625490 ns/op	26257952 B/op	     103 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/indices-2     	       8	  15059676 ns/op	26257952 B/op	     103 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/indices-2     	      12	  11110250 ns/op	26257952 B/op	     103 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/dense-small/indices-2     	      13	  13557872 ns/op	26257952 B/op	     103 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/stock-2    	      12	  42499810 ns/op	22817056 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/stock-2    	      18	  11681768 ns/op	22818140 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/stock-2    	      15	   9676985 ns/op	22819658 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/stock-2    	      16	  10457570 ns/op	22817056 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/indices-2  	      22	   6418669 ns/op	11605315 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/indices-2  	      20	   7787905 ns/op	11603627 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/indices-2  	      21	   6697389 ns/op	11603584 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/1024/many-chosen/indices-2  	      22	   6427974 ns/op	11605312 B/op	     202 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/stock-2             	     468	    306597 ns/op	  420608 B/op	      33 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/stock-2             	     391	    305305 ns/op	  420648 B/op	      34 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/stock-2             	     417	    301133 ns/op	  420603 B/op	      33 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/stock-2             	     373	   1121898 ns/op	  420648 B/op	      34 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/indices-2           	     459	    287191 ns/op	  420648 B/op	      34 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/indices-2           	     393	    332912 ns/op	  420600 B/op	      33 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/indices-2           	     548	    263883 ns/op	  420648 B/op	      34 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/8/large/indices-2           	     553	    252631 ns/op	  420579 B/op	      33 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/stock-2   	      14	  10097681 ns/op	28190816 B/op	      95 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/stock-2   	      15	   8268491 ns/op	28190816 B/op	      95 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/stock-2   	      19	   9047392 ns/op	28190816 B/op	      95 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/stock-2   	      14	  10346099 ns/op	28190816 B/op	      95 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/indices-2 	     124	   1068074 ns/op	 1493536 B/op	      92 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/indices-2 	     100	   4720006 ns/op	 1493531 B/op	      92 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/indices-2 	     121	   1239907 ns/op	 1493530 B/op	      92 allocs/op
+BenchmarkMA2720TierConsolidation/32768/3/32768/dense-small/indices-2 	     100	   1179963 ns/op	 1493531 B/op	      92 allocs/op
+PASS
+ok  	zeros3	11.906s

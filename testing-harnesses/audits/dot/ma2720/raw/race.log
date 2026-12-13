@@ -1,0 +1,22 @@
+=== RUN   TestMA2720TierConsolidationExact
+--- PASS: TestMA2720TierConsolidationExact (1.51s)
+=== RUN   TestDF21ConsolidateSmallPacks
+--- PASS: TestDF21ConsolidateSmallPacks (0.00s)
+=== RUN   TestRepack_ControlledUtilizationMatrix
+=== RUN   TestRepack_ControlledUtilizationMatrix/completely_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/half_live_borderline
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_dead
+=== RUN   TestRepack_ControlledUtilizationMatrix/mixed_with_one_dead_pack
+=== RUN   TestRepack_ControlledUtilizationMatrix/only_dead_packs
+--- PASS: TestRepack_ControlledUtilizationMatrix (0.20s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/completely_live (0.04s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mostly_live (0.03s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/half_live_borderline (0.03s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mostly_dead (0.04s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mixed_with_one_dead_pack (0.03s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/only_dead_packs (0.03s)
+=== RUN   TestRepack_SourcePackLimitAcrossReopen
+--- PASS: TestRepack_SourcePackLimitAcrossReopen (0.05s)
+PASS
+ok  	zeros3	2.792s
