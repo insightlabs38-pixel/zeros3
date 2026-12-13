@@ -1,0 +1,48 @@
+=== RUN   TestLR741JointProofBudget
+=== RUN   TestLR741JointProofBudget/curl-edited
+2026/12/12 19:08:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr741_test.go:123: LR741 row lane=curl-edited rep=0 arm=0 pages=8 decoded=8 fresh=195 uses=336 gets=56 bytes=44343507 ns=85532524 phases=[[18 23001927 864] [18 23001927 864] [56 44343507 2171] [56 44343507 2171] [56 44343507 2171]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=0 arm=1 pages=8 decoded=8 fresh=195 uses=336 gets=51 bytes=44343507 ns=66726424 phases=[[18 23001927 864] [18 23001927 864] [51 44343507 2171] [51 44343507 2171] [51 44343507 2171]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=0 arm=2 pages=4 decoded=12 fresh=195 uses=336 gets=71 bytes=45719763 ns=70935125 phases=[[18 23001927 1120] [18 23001927 1120] [71 45719763 2513] [71 45719763 2513] [71 45719763 2513]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=0 arm=3 pages=12 decoded=4 fresh=195 uses=336 gets=52 bytes=43409619 ns=71584205 phases=[[18 23001927 608] [18 23001927 608] [52 43409619 1857] [52 43409619 1857] [52 43409619 1857]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=0 arm=4 pages=15 decoded=1 fresh=195 uses=336 gets=51 bytes=41623763 ns=60638282 phases=[[18 23001927 416] [18 23001927 416] [51 41623763 1555] [51 41623763 1555] [51 41623763 1555]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=1 arm=1 pages=8 decoded=8 fresh=195 uses=336 gets=57 bytes=44343507 ns=618603950 phases=[[18 23001927 864] [18 23001927 864] [57 44343507 2171] [57 44343507 2171] [57 44343507 2171]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=1 arm=2 pages=4 decoded=12 fresh=195 uses=336 gets=66 bytes=45916371 ns=75000300 phases=[[18 23001927 1120] [18 23001927 1120] [66 45916371 2525] [66 45916371 2525] [66 45916371 2525]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=1 arm=3 pages=12 decoded=4 fresh=195 uses=336 gets=49 bytes=43409619 ns=64098062 phases=[[18 23001927 608] [18 23001927 608] [49 43409619 1857] [49 43409619 1857] [49 43409619 1857]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=1 arm=4 pages=15 decoded=1 fresh=195 uses=336 gets=48 bytes=42344659 ns=62764593 phases=[[18 23001927 416] [18 23001927 416] [48 42344659 1599] [48 42344659 1599] [48 42344659 1599]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=1 arm=0 pages=8 decoded=8 fresh=195 uses=336 gets=50 bytes=44343507 ns=59070645 phases=[[18 23001927 864] [18 23001927 864] [50 44343507 2171] [50 44343507 2171] [50 44343507 2171]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=2 arm=2 pages=4 decoded=12 fresh=195 uses=336 gets=69 bytes=45916371 ns=66322773 phases=[[18 23001927 1120] [18 23001927 1120] [69 45916371 2525] [69 45916371 2525] [69 45916371 2525]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=2 arm=3 pages=12 decoded=4 fresh=195 uses=336 gets=49 bytes=44277971 ns=67616052 phases=[[18 23001927 608] [18 23001927 608] [49 44277971 1910] [49 44277971 1910] [49 44277971 1910]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=2 arm=4 pages=15 decoded=1 fresh=195 uses=336 gets=48 bytes=41050323 ns=62332848 phases=[[18 23001927 416] [18 23001927 416] [48 41050323 1520] [48 41050323 1520] [48 41050323 1520]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=2 arm=0 pages=8 decoded=8 fresh=195 uses=336 gets=50 bytes=44343507 ns=61967578 phases=[[18 23001927 864] [18 23001927 864] [50 44343507 2171] [50 44343507 2171] [50 44343507 2171]]
+    lr741_test.go:123: LR741 row lane=curl-edited rep=2 arm=1 pages=8 decoded=8 fresh=195 uses=336 gets=53 bytes=44343507 ns=64470142 phases=[[18 23001927 864] [18 23001927 864] [53 44343507 2171] [53 44343507 2171] [53 44343507 2171]]
+=== RUN   TestLR741JointProofBudget/generated-disjoint
+2026/12/12 19:08:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:08:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=0 arm=0 pages=8 decoded=8 fresh=278 uses=278 gets=34 bytes=37773048 ns=60708026 phases=[[12 18878816 622] [12 18878816 622] [34 37773048 1778] [34 37773048 1778] [34 37773048 1778]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=0 arm=1 pages=8 decoded=8 fresh=278 uses=278 gets=34 bytes=37773048 ns=53538378 phases=[[12 18878816 622] [12 18878816 622] [34 37773048 1778] [34 37773048 1778] [34 37773048 1778]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=0 arm=2 pages=4 decoded=12 fresh=278 uses=278 gets=53 bytes=37773048 ns=56814442 phases=[[12 18878816 878] [12 18878816 878] [53 37773048 2035] [53 37773048 2035] [53 37773048 2035]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=0 arm=3 pages=12 decoded=4 fresh=278 uses=278 gets=33 bytes=36806392 ns=57787856 phases=[[12 18878816 366] [12 18878816 366] [33 36806392 1462] [33 36806392 1462] [33 36806392 1462]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=0 arm=4 pages=15 decoded=1 fresh=278 uses=278 gets=35 bytes=30105336 ns=50773822 phases=[[12 18878816 174] [12 18878816 174] [35 30105336 861] [35 30105336 861] [35 30105336 861]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=1 arm=1 pages=8 decoded=8 fresh=278 uses=278 gets=36 bytes=37396216 ns=54032800 phases=[[12 18878816 622] [12 18878816 622] [36 37396216 1755] [36 37396216 1755] [36 37396216 1755]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=1 arm=2 pages=4 decoded=12 fresh=278 uses=278 gets=50 bytes=37773048 ns=56068566 phases=[[12 18878816 878] [12 18878816 878] [50 37773048 2035] [50 37773048 2035] [50 37773048 2035]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=1 arm=3 pages=12 decoded=4 fresh=278 uses=278 gets=35 bytes=36806392 ns=52561625 phases=[[12 18878816 366] [12 18878816 366] [35 36806392 1462] [35 36806392 1462] [35 36806392 1462]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=1 arm=4 pages=15 decoded=1 fresh=278 uses=278 gets=36 bytes=29089528 ns=49910322 phases=[[12 18878816 174] [12 18878816 174] [36 29089528 799] [36 29089528 799] [36 29089528 799]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=1 arm=0 pages=8 decoded=8 fresh=278 uses=278 gets=36 bytes=37396216 ns=55004754 phases=[[12 18878816 622] [12 18878816 622] [36 37396216 1755] [36 37396216 1755] [36 37396216 1755]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=2 arm=2 pages=4 decoded=12 fresh=278 uses=278 gets=49 bytes=37773048 ns=55643556 phases=[[12 18878816 878] [12 18878816 878] [49 37773048 2035] [49 37773048 2035] [49 37773048 2035]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=2 arm=3 pages=12 decoded=4 fresh=278 uses=278 gets=33 bytes=36806392 ns=52063955 phases=[[12 18878816 366] [12 18878816 366] [33 36806392 1462] [33 36806392 1462] [33 36806392 1462]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=2 arm=4 pages=15 decoded=1 fresh=278 uses=278 gets=37 bytes=30105336 ns=49411060 phases=[[12 18878816 174] [12 18878816 174] [37 30105336 861] [37 30105336 861] [37 30105336 861]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=2 arm=0 pages=8 decoded=8 fresh=278 uses=278 gets=35 bytes=37396216 ns=51625795 phases=[[12 18878816 622] [12 18878816 622] [35 37396216 1755] [35 37396216 1755] [35 37396216 1755]]
+    lr741_test.go:123: LR741 row lane=generated-disjoint rep=2 arm=1 pages=8 decoded=8 fresh=278 uses=278 gets=35 bytes=37396216 ns=53562012 phases=[[12 18878816 622] [12 18878816 622] [35 37396216 1755] [35 37396216 1755] [35 37396216 1755]]
+--- PASS: TestLR741JointProofBudget (3.15s)
+    --- PASS: TestLR741JointProofBudget/curl-edited (1.95s)
+    --- PASS: TestLR741JointProofBudget/generated-disjoint (1.14s)
+PASS
+ok  	zeros3	3.159s
