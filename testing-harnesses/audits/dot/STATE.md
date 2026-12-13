@@ -1,9 +1,10 @@
 # Audit checkpoint
 
-## Active pack audit · MA2853 guarded descriptor qualification
+## Active pack audit · MA2853 qualification and MA2854 locator binding
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T23:36:26+00:00; expires 2026-12-14T00:21:26+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
+- [MA2854](ma2854/PLAN.md) stages the inventory-ordinal locator binding probe with exact native dense/sparse/empty and stale/duplicate inventory controls. No patch selected.
 - Read-only base: `research/next` at `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`, engine `fdb3c553890488ad1c9da2f38c94a96513e60944`. Publish only to `audit/dot`.
 - [MA2814](ma2814/README.md) sealed the independent patch. The [recovery kit](recovery-pack-audit/README.md) reconciles an older cloud snapshot with the exact Git tree and verified archive fixtures.
 - [MA2816](ma2816/README.md) held the CRC reuse optimization after native tests: both formats exact, no consistent CPU benefit. [LR804](lr804/README.md) bounds unpublished-stage restart economics without replacing a native or integrity test.
