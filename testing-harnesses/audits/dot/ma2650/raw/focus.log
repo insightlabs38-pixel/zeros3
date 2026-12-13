@@ -1,0 +1,55 @@
+=== RUN   TestMA2650SignedNativeDescribeCompression
+=== RUN   TestMA2650SignedNativeDescribeCompression/distinct_releases
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=0 arm=0 wire=50467 decoded=50467 alloc=492992 ns=542281
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=0 arm=1 wire=50467 decoded=50467 alloc=669000 ns=623418
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=0 arm=2 wire=21412 decoded=50467 alloc=1450008 ns=1136256
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=1 arm=1 wire=50467 decoded=50467 alloc=450760 ns=541645
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=1 arm=2 wire=21412 decoded=50467 alloc=586680 ns=1048047
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=1 arm=0 wire=50467 decoded=50467 alloc=450760 ns=444960
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=2 arm=2 wire=21412 decoded=50467 alloc=628960 ns=1438505
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=2 arm=0 wire=50467 decoded=50467 alloc=451912 ns=557144
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=2 arm=1 wire=50467 decoded=50467 alloc=450872 ns=694366
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=3 arm=0 wire=50467 decoded=50467 alloc=450760 ns=924062
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=3 arm=1 wire=50467 decoded=50467 alloc=450760 ns=514850
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=3 arm=2 wire=21412 decoded=50467 alloc=586680 ns=1046610
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=4 arm=1 wire=50467 decoded=50467 alloc=450760 ns=477028
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=4 arm=2 wire=21412 decoded=50467 alloc=587984 ns=1966545
+    ma2650_test.go:120: MA2650 cohort=distinct_releases rep=4 arm=0 wire=50467 decoded=50467 alloc=451912 ns=483442
+=== RUN   TestMA2650SignedNativeDescribeCompression/cmake_aliases
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=0 arm=0 wire=140963 decoded=140963 alloc=1694424 ns=1584165
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=0 arm=1 wire=140963 decoded=140963 alloc=1931040 ns=2096265
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=0 arm=2 wire=24025 decoded=140963 alloc=2884328 ns=1889355
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=1 arm=1 wire=140963 decoded=140963 alloc=1729632 ns=2338424
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=1 arm=2 wire=24025 decoded=140963 alloc=2307344 ns=2722453
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=1 arm=0 wire=140963 decoded=140963 alloc=1738832 ns=2330979
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=2 arm=2 wire=24025 decoded=140963 alloc=1657688 ns=2797882
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=2 arm=0 wire=140963 decoded=140963 alloc=1742152 ns=1951042
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=2 arm=1 wire=140963 decoded=140963 alloc=1916616 ns=1611912
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=3 arm=0 wire=140963 decoded=140963 alloc=1742448 ns=1861231
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=3 arm=1 wire=140963 decoded=140963 alloc=1713192 ns=1830155
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=3 arm=2 wire=24025 decoded=140963 alloc=2074208 ns=2134494
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=4 arm=1 wire=140963 decoded=140963 alloc=1746240 ns=2250754
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=4 arm=2 wire=24025 decoded=140963 alloc=2263080 ns=2514260
+    ma2650_test.go:120: MA2650 cohort=cmake_aliases rep=4 arm=0 wire=140963 decoded=140963 alloc=1743144 ns=1509352
+=== RUN   TestMA2650SignedNativeDescribeCompression/wide_aliases
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=0 arm=0 wire=730755 decoded=730755 alloc=6432960 ns=22655297
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=0 arm=1 wire=730755 decoded=730755 alloc=9749800 ns=17767371
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=0 arm=2 wire=16173 decoded=730755 alloc=11693568 ns=15913958
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=1 arm=1 wire=730755 decoded=730755 alloc=10268264 ns=9601870
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=1 arm=2 wire=16173 decoded=730755 alloc=11315176 ns=8294687
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=1 arm=0 wire=730755 decoded=730755 alloc=9799784 ns=9299440
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=2 arm=2 wire=16173 decoded=730755 alloc=10929872 ns=8409309
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=2 arm=0 wire=730755 decoded=730755 alloc=10183704 ns=8510036
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=2 arm=1 wire=730755 decoded=730755 alloc=9799256 ns=8142198
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=3 arm=0 wire=730755 decoded=730755 alloc=9804056 ns=8682377
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=3 arm=1 wire=730755 decoded=730755 alloc=10185488 ns=6413705
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=3 arm=2 wire=16173 decoded=730755 alloc=11311960 ns=9761104
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=4 arm=1 wire=730755 decoded=730755 alloc=10185648 ns=7403440
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=4 arm=2 wire=16173 decoded=730755 alloc=11315552 ns=8651240
+    ma2650_test.go:120: MA2650 cohort=wide_aliases rep=4 arm=0 wire=730755 decoded=730755 alloc=10183816 ns=7699356
+--- PASS: TestMA2650SignedNativeDescribeCompression (0.75s)
+    --- PASS: TestMA2650SignedNativeDescribeCompression/distinct_releases (0.12s)
+    --- PASS: TestMA2650SignedNativeDescribeCompression/cmake_aliases (0.08s)
+    --- PASS: TestMA2650SignedNativeDescribeCompression/wide_aliases (0.55s)
+PASS
+ok  	zeros3	0.756s
