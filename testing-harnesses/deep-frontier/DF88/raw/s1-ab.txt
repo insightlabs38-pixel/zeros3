@@ -1,0 +1,21 @@
+# DF88 section 1 A/B (code/zeros3_df88ab_test.go.txt, tag df88ab; 3 runs per tree; pin 3031590e vs DF88 candidate)
+## Scan budget (TestDF88ABScanCounter: 8x verifyPackFile per remote pack, window = budget = 256 KiB, continuous sampler)
+pin:       max observed 524288 in all 3 runs; samples over budget 255 / 181 / 199; final 0
+candidate: max observed 262144 in all 3 runs; samples over budget 0 / 0 / 0; final 0
+Mechanism confirmed: startWindow's Add-then-refund publishes budget+window (exactly TestDF55ScanBudgetBounded's 524288)
+to any reader between the two adds; no extra window was allocated (granted sum stayed <= budget), but the counter was
+dishonest and concurrent fitting reservations were refused meanwhile. Same pattern in remoteStore.prefetch (r.ahead).
+Repair: reserveBudget (one CAS against the counter it bounds) for both.
+
+## Close with a fill in flight (TestDF88ABCloseWithFillInFlight: prefetch of 4 pages held by the origin, close, origin
+## answers 100 ms later; a new client on the same disk cache repeats the prefetch and reads the range)
+pin:       close waited 0s; warm restart GETs 1; pages persisted: false   (3/3 runs)
+candidate: close waited 101ms; warm restart GETs 0; pages persisted: true (3/3 runs)
+Mechanism confirmed: close released the disk cache under an admitted fill; the fill's put after close is dropped, so a
+warm restart refetches (TestDF23DiskCacheRestart's "Gets:1"). Pre-existing (close unchanged since DF23); DF87's
+remoteFills counted fills but was not a fence (admission after page acquisition, settle by epoch only).
+Exposure in TestDF23DiskCacheRestart itself is rare: a probe at shut saw 0 admitted fills in 9 uncontended and 144
+8-way-contended closes (the trailing, non-demanded pages of the last prefetch run must still be arriving when
+Store.Close reaches closeRemoteStore). Other candidate causes checked and refuted for this fixture: prefetch gap
+width differing between the adaptive pass 1 and the sample-less pass 2 (lab: pass-1 gaps 16/64/256 KiB all give
+pass-2 GETs 0; the fixture is 149 pages in 3 GETs either way); free-space floor (512 MiB, 59 GiB free).

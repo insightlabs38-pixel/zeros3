@@ -50372,38 +50372,71 @@ type RemoteStatsSnapshot struct {
 	DiskBytes     int64   `json:"disk_bytes"`
 }
 
-// remoteFills counts background prefetch fills by the epoch they started in,
+// remoteFills is the lifetime of the work that writes a remote store's page
+// caches. Background prefetch fills are counted by the epoch they started in,
 // so settle can wait for the fills already started without waiting for those
-// that later readers start (DF87).
+// that later readers start (DF87); demand fills and scan-window seeds are
+// counted together. A fill is admitted (startBG, startDemand) before it
+// acquires a page; once shut has begun nothing is admitted, so no page is
+// acquired by work that close would not wait for, and shut returns only when
+// every admitted fill has published or failed its pages (DF88).
 type remoteFills struct {
 	mu     sync.Mutex
 	cond   *sync.Cond
 	epoch  uint64
-	active map[uint64]int
+	active map[uint64]int // background fills by start epoch
+	demand int            // admitted demand fills and seeds
+	closed bool           // shut has begun: admit nothing
 }
 
-func (f *remoteFills) start() uint64 {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.active == nil {
-		f.active = map[uint64]int{}
-	}
-	f.active[f.epoch]++
-	return f.epoch
-}
-
-func (f *remoteFills) done(e uint64) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.active[e]--; f.active[e] == 0 {
-		delete(f.active, e)
-	}
+func (f *remoteFills) wake() {
 	if f.cond != nil {
 		f.cond.Broadcast()
 	}
 }
 
-// settle returns once every fill started before the call has finished.
+// startBG admits a background fill and returns its epoch; false once shut began.
+func (f *remoteFills) startBG() (uint64, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed {
+		return 0, false
+	}
+	if f.active == nil {
+		f.active = map[uint64]int{}
+	}
+	f.active[f.epoch]++
+	return f.epoch, true
+}
+
+func (f *remoteFills) doneBG(e uint64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.active[e]--; f.active[e] == 0 {
+		delete(f.active, e)
+	}
+	f.wake()
+}
+
+// startDemand admits a demand fill or seed; false once shut began.
+func (f *remoteFills) startDemand() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed {
+		return false
+	}
+	f.demand++
+	return true
+}
+
+func (f *remoteFills) doneDemand() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.demand--
+	f.wake()
+}
+
+// settle returns once every background fill started before the call has finished.
 func (f *remoteFills) settle() {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -50424,6 +50457,36 @@ func (f *remoteFills) settle() {
 	}
 }
 
+// shut stops admission and waits for every admitted fill. Fills that have
+// not finished after grace are cancelled (cancel ends their requests and
+// retry back-offs, failing their pages), so a failed or stalled remote delays
+// a close by about grace, never by the full retry budget.
+func (f *remoteFills) shut(grace time.Duration, cancel context.CancelFunc) {
+	f.mu.Lock()
+	if f.cond == nil {
+		f.cond = sync.NewCond(&f.mu)
+	}
+	f.closed = true
+	if remoteShutHook != nil {
+		remoteShutHook()
+	}
+	t := time.AfterFunc(grace, cancel)
+	for len(f.active) > 0 || f.demand > 0 {
+		f.cond.Wait()
+	}
+	f.mu.Unlock()
+	t.Stop()
+}
+
+// remoteShutHook runs in shut once admission is closed, before the wait;
+// remoteAdmitHook between a prefetch's admission and its page acquisition (tests).
+var remoteShutHook, remoteAdmitHook func()
+
+// remoteCloseGrace is how long close lets admitted fills finish before
+// cancelling them. A fill that finishes persists its pages to the disk cache,
+// which a warm restart reads instead of the remote (DF23).
+var remoteCloseGrace = 5 * time.Second
+
 // remoteStore is one store's remote bucket: a signed client, a fan-out bound
 // shared by every request, and the page cache.
 type remoteStore struct {
@@ -50436,7 +50499,12 @@ type remoteStore struct {
 	// waits on a miss (DF80; Patterson et al. forward prefetches only while
 	// fewer than two requests are outstanding, to keep demand ahead).
 	bg    chan struct{}
-	fills remoteFills // background prefetch fills in flight
+	fills remoteFills // fills in flight and close's admission fence
+	// life ends the store's fills once close has waited remoteCloseGrace;
+	// bgCtx is life marked background (remoteBackgroundKey).
+	life     context.Context
+	lifeStop context.CancelFunc
+	bgCtx    context.Context
 	stats remoteStats
 	link  remoteLink
 	disk  *remoteDiskCache // nil: memory cache only
@@ -50508,6 +50576,8 @@ func newRemoteStore(cfg remoteConfig) *remoteStore {
 		bg:    make(chan struct{}, max(1, remoteFanout-remoteDemandSlots)),
 		pages: map[remotePageKey]*remotePage{},
 	}
+	r.life, r.lifeStop = context.WithCancel(context.Background())
+	r.bgCtx = context.WithValue(r.life, remoteBackgroundKey{}, true)
 	r.lru.next, r.lru.prev = &r.lru, &r.lru
 	return r
 }
@@ -50534,16 +50604,27 @@ func remoteStoreFor(root string) (*remoteStore, error) {
 	return v.(*remoteStore), nil
 }
 
-// closeRemoteStore forgets the store root's remote client and releases its
-// disk cache files and idle connections; a request still running on it
-// finishes, bypassing the closed disk cache.
+// closeRemoteStore closes the store root's remote client, then forgets it,
+// so the next remoteStoreFor opens a fresh one. Until it is forgotten a
+// reader still gets the closing client, which serves it without the caches'
+// fills; the disk cache directory is never open twice.
 func closeRemoteStore(root string) {
-	if v, ok := remoteStores.LoadAndDelete(filepath.Clean(root)); ok {
+	root = filepath.Clean(root)
+	if v, ok := remoteStores.Load(root); ok {
 		v.(*remoteStore).close()
+		remoteStores.CompareAndDelete(root, v)
 	}
 }
 
+// close stops admitting fills, waits for the admitted ones (cancelling them
+// after remoteCloseGrace), and only then releases the disk cache and idle
+// connections: a fill never writes to a closed cache, a waiter on a pending
+// page is always woken, and a page a finished fill fetched is persisted for
+// a warm restart. A request started afterwards (an uncached read, or a demand
+// read on a client a reader obtained before close) runs without the disk cache.
 func (r *remoteStore) close() {
+	r.fills.shut(remoteCloseGrace, r.lifeStop)
+	r.lifeStop()
 	r.disk.close()
 	r.http.CloseIdleConnections()
 }
@@ -50989,6 +51070,10 @@ func (r *remoteStore) seed(key string, size, off int64, data []byte) {
 	if last < first {
 		return
 	}
+	if !r.fills.startDemand() {
+		return // closing: the bytes still serve the scan; the caches take nothing
+	}
+	defer r.fills.doneDemand()
 	pages, owned := r.acquire(key, first, last)
 	name := r.diskName(key)
 	var done []*remotePage
@@ -51033,11 +51118,16 @@ func (r *remoteStore) settle(pages []*remotePage, err error) {
 }
 
 // fill fetches the owned pages of key, one GET per run of consecutive pages
-// (at most remoteMaxGetBytes), runs concurrently.
-func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []*remotePage, owned []int64, first int64) {
+// (at most remoteMaxGetBytes), runs concurrently. Every owned page is
+// published or failed before it returns. Only an admitted fill uses the disk
+// cache (disk true).
+func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []*remotePage, owned []int64, first int64, disk bool) {
 	var wg sync.WaitGroup
 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
-	name := r.diskName(key)
+	name := ""
+	if disk {
+		name = r.diskName(key)
+	}
 	if name != "" {
 		// Pages the disk cache holds intact are published without a request.
 		kept := owned[:0]
@@ -51126,7 +51216,13 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 		r.readahead(key, size, off, off+int64(len(p)), len(owned) > 0)
 	}
 	if len(owned) > 0 {
-		r.fill(context.Background(), key, size, pages, owned, first)
+		if r.fills.startDemand() {
+			r.fill(r.life, key, size, pages, owned, first, true)
+			r.fills.doneDemand()
+		} else {
+			// A client closed under its reader: fetch without the caches' disk.
+			r.fill(context.Background(), key, size, pages, owned, first, false)
+		}
 	}
 	for _, pg := range pages {
 		<-pg.ready
@@ -51259,19 +51355,30 @@ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
 		}
 		first, last := lo/remotePageBytes, (hi-1)/remotePageBytes
 		bytes := (last - first + 1) * remotePageBytes
-		if r.ahead.Add(bytes) > remoteCacheBytes/2 {
+		if !reserveBudget(&r.ahead, bytes, remoteCacheBytes/2) {
+			return
+		}
+		// Admitted before any page is acquired: a closing store takes no new
+		// fill, and every page acquired here is owned by a fill close waits for.
+		e, ok := r.fills.startBG()
+		if !ok {
 			r.ahead.Add(-bytes)
 			return
 		}
+		if remoteAdmitHook != nil {
+			remoteAdmitHook()
+		}
 		pages, owned := r.acquire(key, first, last)
 		r.stats.PrefetchPages.Add(int64(len(owned)))
-		e := r.fills.start()
+		if len(owned) == 0 {
+			r.ahead.Add(-bytes)
+			r.fills.doneBG(e)
+			continue
+		}
 		go func() {
-			defer r.fills.done(e)
+			defer r.fills.doneBG(e)
 			defer r.ahead.Add(-bytes)
-			if len(owned) > 0 {
-				r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
-			}
+			r.fill(r.bgCtx, key, size, pages, owned, first, true)
 		}()
 	}
 }
@@ -51922,6 +52029,35 @@ var (
 	remoteScanBufs sync.Pool    // *[]byte of cap remoteScanWindow
 )
 
+// reserveBudget adds n to the counter c when the sum stays within limit and
+// reports whether it did. Admission is one compare-and-swap of the counter
+// it bounds, so it is linearizable: the counter never exceeds the limit of
+// the reservation that set it, and a reservation that fits is never refused
+// because a concurrent one that does not fit was briefly counted. Add-then-
+// refund (before DF88) showed budget+window to any reader between the two
+// adds and refused fitting reservations meanwhile. Callers may pass
+// different limits (a scan's first window may take the whole budget, its
+// later ones half); each is checked against the counter's current total.
+// The release is a plain Add(-n) by the holder, exactly once.
+func reserveBudget(c *atomic.Int64, n, limit int64) bool {
+	for {
+		cur := c.Load()
+		if n > limit-cur {
+			return false
+		}
+		if reserveBudgetHook != nil {
+			reserveBudgetHook()
+		}
+		if c.CompareAndSwap(cur, cur+n) {
+			return true
+		}
+	}
+}
+
+// reserveBudgetHook runs between reserveBudget's load and its swap (tests: a
+// controlled interleaving of competing reservations).
+var reserveBudgetHook func()
+
 type scanWindow struct {
 	charge int64 // budget bytes this window holds
 	off    int64
@@ -51969,8 +52105,7 @@ func (f *packFile) startWindow(off, limit int64) *scanWindow {
 	if size <= 0 {
 		return nil
 	}
-	if remoteScanHeld.Add(win) > limit {
-		remoteScanHeld.Add(-win)
+	if !reserveBudget(&remoteScanHeld, win, limit) {
 		return nil
 	}
 	buf, _ := remoteScanBufs.Get().(*[]byte)
