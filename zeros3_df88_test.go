@@ -813,8 +813,9 @@ func df88ReplicateCur(t *testing.T, src, dst *authLab, lookahead int, intercept 
 	var mu sync.Mutex
 	var imports []string
 	dts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		key := ""
-		if r.URL.Path == zeros3AuthImportPath {
+		key := "" // the object a publishing request (closure import or chunk-path commit) is for
+		switch r.URL.Path {
+		case zeros3AuthImportPath:
 			body, err := io.ReadAll(r.Body)
 			mustOK(t, err)
 			var head authImportRequest
@@ -823,6 +824,13 @@ func df88ReplicateCur(t *testing.T, src, dst *authLab, lookahead int, intercept 
 			mu.Lock()
 			imports = append(imports, key)
 			mu.Unlock()
+			r.Body = io.NopCloser(bytes.NewReader(body))
+		case zeros3SyncCommitPath:
+			body, err := io.ReadAll(r.Body)
+			mustOK(t, err)
+			var req syncCommitRequest
+			mustOK(t, json.Unmarshal(body, &req))
+			key = req.Key
 			r.Body = io.NopCloser(bytes.NewReader(body))
 		}
 		if intercept != nil && intercept(w, r, key) {
@@ -861,7 +869,9 @@ func TestDF88AuthorityPipelineEquivalent(t *testing.T) {
 				if !res.OK() || res.Replicated != len(keys) {
 					t.Fatalf("lookahead %d: %+v", la, res)
 				}
-				if base && res.Stats.AuthorityBytes == 0 || !base && res.Stats.UniqueChunksUploaded == 0 {
+				// Natively the bases make closures win; with every manifest retired (ZEROS3_G1_RETIRE_ALL)
+				// the source descriptors differ and objects go by chunks: equivalence is checked either way.
+				if base && authCommitHook == nil && res.Stats.AuthorityBytes == 0 || !base && res.Stats.UniqueChunksUploaded == 0 {
 					t.Fatalf("lookahead %d did not take the intended path: %+v", la, res.Stats)
 				}
 				if !slices.IsSorted(imports) {
@@ -877,7 +887,7 @@ func TestDF88AuthorityPipelineEquivalent(t *testing.T) {
 				}
 				want[i] = res
 				again, _ := df88ReplicateCur(t, src, dst, la, nil)
-				if !again.OK() || again.Stats.Unchanged != len(keys) && base {
+				if !again.OK() || again.Stats.Unchanged != len(keys) && base && authCommitHook == nil {
 					t.Fatalf("lookahead %d rerun: %+v", la, again)
 				}
 			}
@@ -923,14 +933,14 @@ func TestDF88AuthorityPipelineLegacyDestination(t *testing.T) {
 }
 
 // TestDF88AuthorityPipelineConflictAndFailure: another writer replaces a destination key after the
-// pipeline observed it, and one import fails. The changed key reports a conflict and keeps the other
+// pipeline observed it, and one object's publishing request (import, or commit on the chunk path) fails. The changed key reports a conflict and keeps the other
 // writer's version; the failed key reports its error; every other key replicates; failures are in
 // listing order.
 func TestDF88AuthorityPipelineConflictAndFailure(t *testing.T) {
 	src, cur, newDest := df88AuthNamespace(t, 5)
 	dst := newDest(true)
 	keys := slices.Sorted(maps.Keys(cur))
-	changed, broken := "cur/c01", "cur/c03" // both import a closure
+	changed, broken := "cur/c01", "cur/c03" // both publish (natively by a closure import)
 	res, _ := df88ReplicateCur(t, src, dst, 4, func(w http.ResponseWriter, r *http.Request, key string) bool {
 		switch key {
 		case changed:
@@ -949,6 +959,9 @@ func TestDF88AuthorityPipelineConflictAndFailure(t *testing.T) {
 	}
 	for _, k := range keys {
 		_, got, err := dst.s.GetObject("b", k)
+		if k == broken && errors.Is(err, errNoSuchKey) { // no base was placed there: still not replicated
+			continue
+		}
 		mustOK(t, err)
 		switch k {
 		case changed:
