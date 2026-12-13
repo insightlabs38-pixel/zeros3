@@ -2263,7 +2263,7 @@ func (p *packSink) put(sum [32]byte, chunk, payload []byte, codec byte) error {
 		p.cur = b
 	}
 	if payload != nil {
-		p.cur.addEncoded(sum, len(chunk), payload, codec)
+		p.cur.addVerified(sum, len(chunk), payload, codec)
 	} else {
 		p.cur.Add(sum, chunk)
 	}
@@ -2312,6 +2312,16 @@ func (p *packSink) publish() error {
 func (p *packSink) finishPack(b *packBuilder) error {
 	path, entries, err := b.Finish()
 	if err != nil {
+		return err
+	}
+	if !b.decodeVerify && !ingestAblate.fullVerify && !allRawEntries(entries) {
+		// Every encoded record was proven before it was written.
+		info, verr := verifyPackStaged(path, entries, b.sum, packVerifyBody)
+		if verr != nil {
+			os.Remove(path)
+			return fmt.Errorf("staged pack failed validation: %w", verr)
+		}
+		_, err = p.s.publishCheckedPack(tierHot, path, entries, info, nil)
 		return err
 	}
 	_, err = p.s.publishPackExact(tierHot, path, entries, &b.sum)
@@ -4031,13 +4041,29 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 // other codec must use verifyPackFile. Payload runs are checked on several
 // goroutines. Memory is one read buffer per goroutine.
 func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
-	return verifyPackStaged(path, entries, bodySHA, true)
+	return verifyPackStaged(path, entries, bodySHA, packVerifyRaw)
 }
 
-// verifyPackStaged is verifyPackExact; without records it proves everything but
-// the record bytes (header, index, footer, length), for a caller that proved
-// those from the same durable file before writing the index (segment seal).
-func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, records bool) (packInfo, error) {
+// packVerifyMode says how verifyPackStaged proves a staged pack's record bytes.
+type packVerifyMode int
+
+const (
+	// packVerifyLayout proves everything but the record bytes (header, index,
+	// footer, length), for a caller that proved those from the same durable
+	// file before writing the index (segment seal).
+	packVerifyLayout packVerifyMode = iota
+	// packVerifyRaw also hashes every (raw) record to its digest.
+	packVerifyRaw
+	// packVerifyBody re-hashes the whole body read back from the file and
+	// compares it with the body SHA-256 computed as it was written. It proves
+	// the file holds exactly the bytes written, so it fits a pack whose
+	// encoded records were each proven, before they were written, to decode
+	// to their digests (packBuilder.addVerified): a bundle import's records.
+	packVerifyBody
+)
+
+// verifyPackStaged is verifyPackExact with an explicit record proof.
+func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode packVerifyMode) (packInfo, error) {
 	f, err := openPackScan(path)
 	if err != nil {
 		return packInfo{}, err
@@ -4053,7 +4079,7 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, record
 	var seen packDigestSet
 	n := 0
 	footerSHA, err := scanPackLayout(f, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
-		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw {
+		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw && mode != packVerifyBody {
 			return disagree
 		}
 		seen.add(&e.sha)
@@ -4110,7 +4136,17 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, record
 			return info, fmt.Errorf("pack: staged %s differs from what was written", r.name)
 		}
 	}
-	if !records {
+	switch mode {
+	case packVerifyLayout:
+		return info, nil
+	case packVerifyBody:
+		h := sha256.New()
+		if _, err := io.Copy(h, io.NewSectionReader(f, 0, footerOff)); err != nil {
+			return info, fmt.Errorf("pack: re-reading staged body: %w", err)
+		}
+		if [32]byte(h.Sum(nil)) != bodySHA {
+			return info, fmt.Errorf("pack: staged body differs from what was written (%w)", errChunkCorrupt)
+		}
 		return info, nil
 	}
 
@@ -15625,7 +15661,7 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		return err
 	}
 	fireTestHook(hookSegSealSynced)
-	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, false); err != nil {
+	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, packVerifyLayout); err != nil {
 		return fmt.Errorf("sealed segment failed validation: %w", err)
 	}
 	packDir, err := s.ensurePackDir()
@@ -41436,6 +41472,9 @@ type packBuilder struct {
 	limitBytes int64
 	limitHit   bool
 	v2         bool // writes pack format 2 (16-byte record headers)
+	// decodeVerify: an encoded record was added that nobody has decoded yet,
+	// so publication must decode every record (verifyPackFile).
+	decodeVerify bool
 }
 
 // packWriteV1 (ZEROS3_PACK_FORMAT=1) makes new stores keep pack format 1 and
@@ -41487,6 +41526,15 @@ func (b *packBuilder) Add(sum [32]byte, data []byte) {
 // addEncoded appends a record whose payload is already encoded (data of
 // logical bytes, stored as payload under codec).
 func (b *packBuilder) addEncoded(sum [32]byte, logical int, payload []byte, codec byte) {
+	b.decodeVerify = b.decodeVerify || codec != packCodecRaw
+	b.addVerified(sum, logical, payload, codec)
+}
+
+// addVerified is addEncoded for a payload the caller has already decoded and
+// proven to be sum's logical bytes (a bundle record): publication then needs
+// only to prove the file holds the bytes written (packVerifyBody), not to
+// decode the record again.
+func (b *packBuilder) addVerified(sum [32]byte, logical int, payload []byte, codec byte) {
 	rh := packRecHdr(b.v2)
 	if b.limitBytes > 0 && int64(b.off)+int64(len(b.entries))*packIndexEntrySize+
 		int64(len(payload))+rh+packIndexEntrySize+packFooterSize > b.limitBytes {

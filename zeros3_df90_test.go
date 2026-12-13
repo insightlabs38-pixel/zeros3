@@ -489,6 +489,62 @@ func TestDF90ImportedInlineManifestsSurviveGC(t *testing.T) {
 	bundleRestoreCheck(t, dst, snap, bundleFixtureBodies())
 }
 
+// TestDF90ImportStagedPackCorruptionFailsClosed: a staged pack whose bytes
+// change between write and publication is refused, whether its records are
+// proven by re-hashing the body (encoded bundle records) or record by record
+// (raw), and nothing of the snapshot becomes visible; a retry converges.
+func TestDF90ImportStagedPackCorruptionFailsClosed(t *testing.T) {
+	useProductionLayout(t)
+	text := bytes.Repeat([]byte("staged pack corruption must fail closed\n"), 60_000)
+	bodies := map[string][]byte{"text": text, "rand": genRandomBytes(520, 1<<20)}
+	src, snap := bundleFixture(t, bodies)
+	for _, compress := range []bool{true, false} {
+		t.Run(fmt.Sprintf("compress=%v", compress), func(t *testing.T) {
+			path, ex := bundleExportT(t, src, snap, compress)
+			if compress != (ex.CompressedRecords > 0) {
+				t.Fatalf("fixture: %+v", ex)
+			}
+			dst := df90SegmentLevelStore(t)
+			flipped := false
+			countCASHooks(t, func(p string, nth int) {
+				if p != hookPackAfterSync || nth != 1 {
+					return
+				}
+				ents, _ := os.ReadDir(tierTmpDir(dst, tierHot))
+				for _, e := range ents {
+					if !strings.HasPrefix(e.Name(), "pack-") {
+						continue
+					}
+					f, err := os.OpenFile(filepath.Join(tierTmpDir(dst, tierHot), e.Name()), os.O_RDWR, 0)
+					if err != nil {
+						continue
+					}
+					var b [1]byte
+					f.ReadAt(b[:], 4096)
+					b[0] ^= 0x40
+					f.WriteAt(b[:], 4096)
+					f.Close()
+					flipped = true
+				}
+			})
+			_, err := importBundleFile(dst, path)
+			testHook = nil
+			if !flipped {
+				t.Fatal("no staged pack to corrupt")
+			}
+			if err == nil || !strings.Contains(err.Error(), "staged pack failed validation") {
+				t.Fatalf("import over a corrupted staged pack: %v", err)
+			}
+			if len(bundleSnapshotFiles(t, dst)) != 0 {
+				t.Fatal("snapshot published over a corrupted staged pack")
+			}
+			bundleVerifyOK(t, dst)
+			bundleImportT(t, dst, path)
+			bundleRestoreCheck(t, dst, snap, bodies)
+		})
+	}
+}
+
 // ---- export ----------------------------------------------------------------
 
 // df90Maintain compresses a store's packed and loose chunks the way
