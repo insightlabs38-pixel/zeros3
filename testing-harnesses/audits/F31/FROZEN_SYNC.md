@@ -1,4 +1,4 @@
-# F31 sync study: frozen before any scored run (written 12:05Z; one 15 s unscored pilot only checked the counters)
+# F31 sync study: frozen before any scored run (written 11:57Z; one 15 s unscored pilot only checked the counters)
 
 Question (prompt agenda 4): does more commit grouping inside one store improve fsync occupancy without worse
 acknowledgement latency or read fairness, and what share of the write path is sync? A shared cross-subsystem

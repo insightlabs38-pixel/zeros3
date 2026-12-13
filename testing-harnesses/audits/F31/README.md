@@ -60,8 +60,26 @@ Held-out mix H at 600 req/s overloaded every arm (~60% of requests dropped); tho
 ## Scale (single store, INC, no background; `raw/results.jsonl` runs SC_*)
 | req/s | read p50 / p99 ms | CPU cores | goroutines | threads | fds | RSS MiB |
 |---|---|---|---|---|---|---|
-SCALE_TBD
-MULTI_TBD
+| 100 | 1.7 / 16 | 0.27 | 29 | 13 | 78 | 138 |
+| 300 | 1.6 / 23 | 0.66 | 74 | 96 | 109 | 227 |
+| 600 | 1.9 / 32 | 1.31 | 76 | 24 | 115 | 185 |
+| 900 | 4.0 / 129 | 1.91 | 331 | 145 | 321 | 333 |
+| 1200 | 32.1 / 236 | 2.39 | 417 | 174 | 373 | 402 |
+Medians of 2 seeds (threads vary with blocking syscalls: one 300 req/s seed peaked at 177). Drops start at 900
+(37) and reach 3316 of 48k at 1200. Past the knee scheduler-latency p99 is 40-170 ms while CPU stays under 2.5 of
+3 cores and the server writes 6-8 GB per 40 s; *inferred*: write I/O, not CPU, sets the knee on this guest.
+Goroutines, fds and threads grow with queueing, not with request rate below the knee (no leak at any rate).
+
+## One store or several (same 600 req/s total; N processes, own fixture copy each; `raw/multi.jsonl`)
+| stores | read p99 ms (none / maint) | CPU core-s per 40 s (none / maint) | RSS sum MiB (maint) | maint reclaim MiB/s |
+|---|---|---|---|---|
+| 1 | 42 / 65 | 54 / 87 | 278 | 33 |
+| 2 | 32 / 52 | 57 / 106 | 404 | 54 |
+| 4 | 53 (26, 79) / 58 | 60 / 115 | 750 | 68 |
+Each extra store costs about 150 MiB RSS (no shared caches) and splitting lowers read p99 (less contention per
+process; one N=4 seed is an outlier). Four independent maintenance loops add 1.7x the background CPU of one but
+reclaim 2.1x the bytes over 4x the data: background CPU per reclaimed MiB falls from 25 to 20 ms. Per-store pacing already scales here,
+so nothing on this guest calls for a cross-store controller (multi-host and shared-disk contention untested).
 
 ## Ranked adoption path
 ADOPT_TBD
