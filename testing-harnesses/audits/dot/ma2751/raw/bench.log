@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: sealbench
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2751Seal/12/fused_false-2         	  130046	      1012 ns/op	    2680 B/op	       8 allocs/op
+BenchmarkMA2751Seal/12/fused_false-2         	   10000	     27054 ns/op	    2680 B/op	       8 allocs/op
+BenchmarkMA2751Seal/12/fused_false-2         	   89846	      1354 ns/op	    2680 B/op	       8 allocs/op
+BenchmarkMA2751Seal/12/fused_false-2         	  120871	      1348 ns/op	    2680 B/op	       8 allocs/op
+BenchmarkMA2751Seal/12/fused_false-2         	  133402	       928.9 ns/op	    2680 B/op	       8 allocs/op
+BenchmarkMA2751Seal/12/fused_false-2         	  144882	       928.2 ns/op	    2680 B/op	       8 allocs/op
+BenchmarkMA2751Seal/12/fused_true-2          	  422983	       293.1 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2751Seal/12/fused_true-2          	  438386	       292.9 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2751Seal/12/fused_true-2          	  508276	       282.6 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2751Seal/12/fused_true-2          	  438694	       287.6 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2751Seal/12/fused_true-2          	  474568	       270.9 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2751Seal/12/fused_true-2          	  462164	       276.2 ns/op	     512 B/op	       1 allocs/op
+BenchmarkMA2751Seal/256/fused_false-2        	    8782	     16089 ns/op	   68504 B/op	      16 allocs/op
+BenchmarkMA2751Seal/256/fused_false-2        	    9670	     18093 ns/op	   68504 B/op	      16 allocs/op
+BenchmarkMA2751Seal/256/fused_false-2        	    6230	     68999 ns/op	   68504 B/op	      16 allocs/op
+BenchmarkMA2751Seal/256/fused_false-2        	    9067	     22085 ns/op	   68504 B/op	      16 allocs/op
+BenchmarkMA2751Seal/256/fused_false-2        	    7568	     19543 ns/op	   68504 B/op	      16 allocs/op
+BenchmarkMA2751Seal/256/fused_false-2        	    7921	     20964 ns/op	   68504 B/op	      16 allocs/op
+BenchmarkMA2751Seal/256/fused_true-2         	   29068	      4761 ns/op	   10240 B/op	       1 allocs/op
+BenchmarkMA2751Seal/256/fused_true-2         	   31573	      3915 ns/op	   10240 B/op	       1 allocs/op
+BenchmarkMA2751Seal/256/fused_true-2         	   32994	      3711 ns/op	   10240 B/op	       1 allocs/op
+BenchmarkMA2751Seal/256/fused_true-2         	   37177	      3857 ns/op	   10240 B/op	       1 allocs/op
+BenchmarkMA2751Seal/256/fused_true-2         	   36038	      3882 ns/op	   10240 B/op	       1 allocs/op
+BenchmarkMA2751Seal/256/fused_true-2         	   36409	      4368 ns/op	   10240 B/op	       1 allocs/op
+BenchmarkMA2751Seal/8192/fused_false-2       	      98	   3272675 ns/op	 2258336 B/op	      28 allocs/op
+BenchmarkMA2751Seal/8192/fused_false-2       	     166	    911238 ns/op	 2258336 B/op	      28 allocs/op
+BenchmarkMA2751Seal/8192/fused_false-2       	     186	    919888 ns/op	 2258336 B/op	      28 allocs/op
+BenchmarkMA2751Seal/8192/fused_false-2       	     135	    899707 ns/op	 2258336 B/op	      28 allocs/op
+BenchmarkMA2751Seal/8192/fused_false-2       	     134	   1066020 ns/op	 2258336 B/op	      28 allocs/op
+BenchmarkMA2751Seal/8192/fused_false-2       	     100	   1233784 ns/op	 2258337 B/op	      28 allocs/op
+BenchmarkMA2751Seal/8192/fused_true-2        	    1159	    129905 ns/op	  344064 B/op	       1 allocs/op
+BenchmarkMA2751Seal/8192/fused_true-2        	     964	    149081 ns/op	  344064 B/op	       1 allocs/op
+BenchmarkMA2751Seal/8192/fused_true-2        	    1057	    297472 ns/op	  344064 B/op	       1 allocs/op
+BenchmarkMA2751Seal/8192/fused_true-2        	    1045	    151131 ns/op	  344064 B/op	       1 allocs/op
+BenchmarkMA2751Seal/8192/fused_true-2        	     927	    135515 ns/op	  344064 B/op	       1 allocs/op
+BenchmarkMA2751Seal/8192/fused_true-2        	    1063	    123916 ns/op	  344064 B/op	       1 allocs/op
+BenchmarkMA2751Seal/32768/fused_false-2      	      33	   3660456 ns/op	 9516448 B/op	      34 allocs/op
+BenchmarkMA2751Seal/32768/fused_false-2      	      58	   4103808 ns/op	 9516451 B/op	      34 allocs/op
+BenchmarkMA2751Seal/32768/fused_false-2      	      44	   3594094 ns/op	 9516450 B/op	      34 allocs/op
+BenchmarkMA2751Seal/32768/fused_false-2      	      37	   4867240 ns/op	 9516448 B/op	      34 allocs/op
+BenchmarkMA2751Seal/32768/fused_false-2      	      30	   4269559 ns/op	 9516451 B/op	      34 allocs/op
+BenchmarkMA2751Seal/32768/fused_false-2      	      44	  11374559 ns/op	 9516448 B/op	      34 allocs/op
+BenchmarkMA2751Seal/32768/fused_true-2       	     243	    578072 ns/op	 1351680 B/op	       1 allocs/op
+BenchmarkMA2751Seal/32768/fused_true-2       	     282	    685434 ns/op	 1351680 B/op	       1 allocs/op
+BenchmarkMA2751Seal/32768/fused_true-2       	     266	    499892 ns/op	 1351680 B/op	       1 allocs/op
+BenchmarkMA2751Seal/32768/fused_true-2       	     270	    498983 ns/op	 1351680 B/op	       1 allocs/op
+BenchmarkMA2751Seal/32768/fused_true-2       	     250	    506621 ns/op	 1351680 B/op	       1 allocs/op
+BenchmarkMA2751Seal/32768/fused_true-2       	     243	    587910 ns/op	 1351680 B/op	       1 allocs/op
+PASS
+ok  	sealbench	11.298s

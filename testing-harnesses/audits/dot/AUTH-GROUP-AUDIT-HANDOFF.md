@@ -24,3 +24,8 @@ These are independent patches and studies, not a merged AG bundle.
   by sorting only victims, but sorting pointers alone lost seven
   of eight sparse-history wall pairs. The exact tomb-only mark
   shortcut and sequence-ID alternative remain separate.
+- [MA2747](ma2747/README.md): borrowing a truly single framed write
+  saved 31% allocation on 814 singleton appends, exact files, no
+  reliable elapsed win. Don't alias MA2748's owned reusable buffer.
+- [MA2751](ma2751/README.md): exact fused seal bytes; 8K isolated
+  allocations 2.26 MB→344 KB. Native sealing/reopen test follows.
