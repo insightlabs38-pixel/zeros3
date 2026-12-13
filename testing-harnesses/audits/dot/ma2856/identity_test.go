@@ -36,6 +36,8 @@ func TestMA2856ExactIdentity(t *testing.T) {
  }
  useLooseLayout(t,"build immutable V1 probe")
  for _,v2:=range []bool{false,true}{
+ t.Run(fmt.Sprint(v2),func(t *testing.T){
+  if !v2 {t.Setenv("ZEROS3_PACK_FORMAT","1")} else {t.Setenv("ZEROS3_PACK_FORMAT","2")}
   dest:=t.TempDir();s,e:=OpenStore(dest);mustOK(t,e)
   if v2{mustOK(t,s.ensureFeature(packHeaderV2Feature))}
   d:=[]byte("native identity scratch audit v1/v2")
@@ -45,6 +47,7 @@ func TestMA2856ExactIdentity(t *testing.T) {
   if x.v2!=v2{t.Fatal("wrong version",x.v2,v2)}
   eq(body,int64(len(body)))
   mustOK(t,s.Close())
+ })
  }
 }
 

@@ -4,9 +4,10 @@
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T23:36:26+00:00; expires 2026-12-14T00:21:26+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
+- [MA2858](ma2858/PLAN.md) prices directory filtering before sort and capacity reservation. [MA2859](ma2859/PLAN.md) isolates bounded file-identity worker count versus a same-work serial arm.
 - [LR807](lr807/README.md) measured exact temporary prefix fences with full construction charged. Next qualify in native binding; no format change.
-- [MA2857](ma2857/PLAN.md) applies the LR807 static routing study to actual pack binding.
-- [MA2856](ma2856/PLAN.md) stages independent header/footer scratch ownership and prices fresh vs cached physical pack identity.
+- [MA2857](ma2857/README.md) confirmed exact native guarded fence binding plus ordinal accounts across dense, half and sparse coverage. [MA2860](ma2860/PLAN.md) tests complete signed reopen.
+- [MA2856](ma2856/README.md) confirmed one reusable scratch lowers fresh file-identity allocation 8.4%; warm parity. Test-only.
 - [MA2855](ma2855/README.md) held the independent no-run shortcut after full native reload was near parity, with exact writable fallback.
 - [MA2854](ma2854/README.md) validated exact ordinal accounts: 15–18% less dense bind CPU, but an empty-inventory regression and sparse allocation increase. No default.
 - Read-only base: `research/next` at `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`, engine `fdb3c553890488ad1c9da2f38c94a96513e60944`. Publish only to `audit/dot`.
