@@ -7,10 +7,10 @@ These are independent patches and studies, not a merged AG bundle.
   [MA2744](ma2744/README.md) found allocation reductions from
   2.24 MB to 0.327 MB and 14.02 MB to 1.70 MB on native append
   fixtures, with identical group files and reopen results.
-- [MA2745](ma2745/README.md) tested compaction scratch reuse and
-  preserving only deciding frames. Allocation fell 66% on sparse
-  and 30% on denser victims, all 12 identical, qualified separately.
-  Heap delta was sampled just before append, not whole-process peak.
+- [MA2749](ma2749/README.md) is the sealed compaction scratch patch.
+  [MA2745](ma2745/README.md) allocation fell 66% on sparse and 30%
+  on denser victims, all 12 identical. Heap delta was sampled
+  just before append, not whole-process peak.
 - [MA2750](ma2750/README.md) confirmed unnecessary rewriting
   at the default 1 MiB size: 15.7 MB copied across three all-live
   passes at stock versus zero with the full-group guard. Growth

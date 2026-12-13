@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   116304    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117248    Verified decoded-window cache (B9)
++//   119534    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120824    Windowed and estimated similarity deltas (extracted dcore)
++//   123005    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131126    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137398    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111207,7 +111207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "2495fed6a916bf61c52a59391a07d9027a919fc05c6d3ce595cc9a32653df6a7"
+ 
+ // END rgProducerSource
+ 
+@@ -116047,8 +116047,19 @@
+ 	}
+ 	var frames [][]byte
+ 	var legacy [][32]byte
+-	for _, g := range victims {
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++	var scratch bytes.Buffer
++	compactBodies := len(victims) > 1
++	for i, g := range victims {
++		var b []byte
++		var err error
++		r := io.NewSectionReader(g.f, 0, g.end)
++		if compactBodies {
++			scratch.Reset()
++			_, err = scratch.ReadFrom(r)
++			b = scratch.Bytes()
++		} else {
++			b, err = io.ReadAll(r)
++		}
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -116056,6 +116067,7 @@
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
++		first, kept := len(frames), 0
+ 		for _, e := range ents {
+ 			x.mu.RLock()
+ 			w := x.win[e.sha]
+@@ -116073,6 +116085,18 @@
+ 			}
+ 			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
+ 			rep.BytesCopied += e.loc.n
++			kept += int(e.loc.n)
++		}
++		if compactBodies && kept > 0 && i+1 < len(victims) {
++			// Keep only deciding bytes before the full-group scratch is
++			// reused. The final group's buffer is not reused again.
++			compact := make([]byte, kept)
++			at := 0
++			for j := first; j < len(frames); j++ {
++				end := at + copy(compact[at:], frames[j])
++				frames[j] = compact[at:end:end]
++				at = end
++			}
+ 		}
+ 	}
+ 	// A dropped tomb must not uncover its legacy file: unlink those first.
