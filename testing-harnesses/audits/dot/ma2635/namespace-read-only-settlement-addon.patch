@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66817,11 +66817,17 @@
+ 
+ // nativeReplWindow is one window of namespace replication: what its
+ // describes and negotiation decided, before any payload moves.
++type nativeReplBase struct {
++	version     string
++	publication uint64
++}
++
+ type nativeReplWindow struct {
+ 	objects      []xmlContent
+ 	source, dest []nativeBatchObject
+ 	commits      []syncCommitRequest
+ 	commitIndex  []int
++	observed     []nativeReplBase
+ 	want         []syncChunkDescriptor
+ 	missing      map[string]bool
+ 	skipped      []syncObjectDescriptor
+@@ -66872,6 +66878,7 @@
+ 			ContentType: desc.ContentType, Metadata: desc.Metadata, Chunks: desc.Chunks,
+ 			IfUnchanged: cfg.IfUnchanged, ExpectAbsent: to[i].Status == http.StatusNotFound,
+ 			ObjectSHA256: desc.ObjectSHA256}
++		var observed nativeReplBase
+ 		if !commit.ExpectAbsent {
+ 			previous, err := nativeObjectDescription(to[i], dest[i])
+ 			if err != nil {
+@@ -66883,6 +66890,7 @@
+ 				continue
+ 			}
+ 			commit.ExpectedETag = previous.ETag
++			observed = nativeReplBase{previous.VersionID, previous.PublicationSequence}
+ 		}
+ 		for _, chunk := range commit.Chunks {
+ 			if n, ok := seen[chunk.SHA256]; ok {
+@@ -66896,6 +66904,7 @@
+ 		}
+ 		w.commits = append(w.commits, commit)
+ 		w.commitIndex = append(w.commitIndex, i)
++		w.observed = append(w.observed, observed)
+ 	}
+ 	// Bound the commit envelope before transferring any payload for this window.
+ 	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
+@@ -66928,6 +66937,40 @@
+ 	return nil
+ }
+ 
++var errNativeReplicaOutcomeUnknown = errors.New("replicate: native commit outcome unknown")
++
++// settleNativeReplicaReads compares the original plan with one read-only
++// destination observation. It is not a mutation retry.
++func settleNativeReplicaReads(items []nativeBatchItem, index int, object nativeBatchObject,
++	request syncCommitRequest, before nativeReplBase) (syncCommitResponse, error) {
++	var outcome syncCommitResponse
++	if index >= len(items) || items[index].Status != http.StatusOK {
++		return outcome, errNativeReplicaOutcomeUnknown
++	}
++	d, err := nativeObjectDescription(items[index], object)
++	if err != nil || d.VersionID == "" {
++		return outcome, errNativeReplicaOutcomeUnknown
++	}
++	advanced := before.version != "" && before.version != d.VersionID
++	if before.publication != 0 && d.PublicationSequence != 0 {
++		advanced = d.PublicationSequence > before.publication
++	}
++	if !request.ExpectAbsent && !advanced {
++		return outcome, errNativeReplicaOutcomeUnknown
++	}
++	ct := request.ContentType
++	if ct == "" {
++		ct = "application/octet-stream"
++	}
++	if d.ContentType != ct || !maps.Equal(d.Metadata, request.Metadata) ||
++		!slices.Equal(d.Chunks, request.Chunks) ||
++		(request.ObjectSHA256 != "" && request.ObjectSHA256 != d.ObjectSHA256) {
++		return outcome, errSyncRemoteConflict
++	}
++	outcome = syncCommitResponse{Bucket: d.Bucket, Key: d.Key, VersionID: d.VersionID, ETag: d.ETag, Size: d.Size}
++	return outcome, nil
++}
++
+ // runNativeReplWindow relays a planned window's missing chunks, except
+ // those the previous window delivered after this one negotiated, commits
+ // it and returns the chunks it delivered.
+@@ -66963,22 +67006,35 @@
+ 	}
+ 	if len(w.commits) != 0 {
+ 		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
+-		if err != nil {
+-			return delivered, err
++		if errors.Is(err, errNativeBatchSize) {
++			return delivered, err // the native server checks the envelope before dispatch
+ 		}
++		var described []nativeBatchItem
++		var recoveryCalled bool
+ 		credited := make(map[string]bool)
+-		for i, reply := range replies {
+-			if reply.Status != http.StatusOK {
+-				markFailure(w.commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
+-				continue
+-			}
++		for i, request := range w.commits {
+ 			var committed syncCommitResponse
+-			if err := json.Unmarshal(reply.Body, &committed); err != nil {
+-				return delivered, err
++			if err == nil && replies[i].Status != http.StatusOK && replies[i].Status != 0 {
++				markFailure(w.commitIndex[i], fmt.Errorf("commit status %d: %s", replies[i].Status, replies[i].Body))
++				continue
+ 			}
+-			request := w.commits[i]
+-			if committed.Bucket != request.Bucket || committed.Key != request.Key {
+-				return delivered, errors.New("native commit acknowledged another object")
++			if err != nil || replies[i].Status == 0 ||
++				json.Unmarshal(replies[i].Body, &committed) != nil ||
++				committed.Bucket != request.Bucket || committed.Key != request.Key || committed.VersionID == "" {
++				if !recoveryCalled {
++					objects := make([]nativeBatchObject, len(w.commits))
++					for j, k := range w.commitIndex {
++						objects[j] = w.dest[k]
++					}
++					described, _ = nativeBatchItems(cfg.Dest, nativeBatchDescribe, objects)
++					recoveryCalled = true
++				}
++				var recoveryErr error
++				committed, recoveryErr = settleNativeReplicaReads(described, i, w.dest[w.commitIndex[i]], request, w.observed[i])
++				if recoveryErr != nil {
++					markFailure(w.commitIndex[i], recoveryErr)
++					continue
++				}
+ 			}
+ 			result.Replicated++
+ 			result.Stats.LogicalBytes += committed.Size

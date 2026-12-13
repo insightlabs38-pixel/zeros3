@@ -1,0 +1,50 @@
+=== RUN   TestMA2633NamespaceLostAcknowledgement
+=== RUN   TestMA2633NamespaceLostAcknowledgement/unchanged_destination
+    ma2633_test.go:45: MA2633 lane=unchanged_destination completed=true point_posts=0 history_rows=0 target_is_writer=false target_is_source=true replicated=6 failed=0
+=== RUN   TestMA2633NamespaceLostAcknowledgement/intervening_writer
+    ma2633_test.go:45: MA2633 lane=intervening_writer completed=true point_posts=0 history_rows=1 target_is_writer=true target_is_source=false replicated=5 failed=1
+--- PASS: TestMA2633NamespaceLostAcknowledgement (0.02s)
+    --- PASS: TestMA2633NamespaceLostAcknowledgement/unchanged_destination (0.01s)
+    --- PASS: TestMA2633NamespaceLostAcknowledgement/intervening_writer (0.01s)
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/before_delivery
+    ma2635_test.go:68: MA2635 mode=before_delivery replicated=2 failed=4 point_posts=0
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/changed_item_shape
+    ma2635_test.go:68: MA2635 mode=changed_item_shape replicated=6 failed=0 point_posts=0
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/misnamed_one_item
+    ma2635_test.go:68: MA2635 mode=misnamed_one_item replicated=6 failed=0 point_posts=0
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/no_delivery_with_exact_old_state
+    ma2635_test.go:68: MA2635 mode=no_delivery_with_exact_old_state replicated=2 failed=4 point_posts=0
+--- PASS: TestMA2635ReadOnlyNamespaceRecovery (0.03s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/before_delivery (0.01s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/changed_item_shape (0.01s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/misnamed_one_item (0.01s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/no_delivery_with_exact_old_state (0.01s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+=== RUN   TestMA2633NamespaceLostAcknowledgement
+=== RUN   TestMA2633NamespaceLostAcknowledgement/unchanged_destination
+    ma2633_test.go:45: MA2633 lane=unchanged_destination completed=true point_posts=0 history_rows=0 target_is_writer=false target_is_source=true replicated=6 failed=0
+=== RUN   TestMA2633NamespaceLostAcknowledgement/intervening_writer
+    ma2633_test.go:45: MA2633 lane=intervening_writer completed=true point_posts=0 history_rows=1 target_is_writer=true target_is_source=false replicated=5 failed=1
+--- PASS: TestMA2633NamespaceLostAcknowledgement (0.01s)
+    --- PASS: TestMA2633NamespaceLostAcknowledgement/unchanged_destination (0.01s)
+    --- PASS: TestMA2633NamespaceLostAcknowledgement/intervening_writer (0.01s)
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/before_delivery
+    ma2635_test.go:68: MA2635 mode=before_delivery replicated=2 failed=4 point_posts=0
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/changed_item_shape
+    ma2635_test.go:68: MA2635 mode=changed_item_shape replicated=6 failed=0 point_posts=0
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/misnamed_one_item
+    ma2635_test.go:68: MA2635 mode=misnamed_one_item replicated=6 failed=0 point_posts=0
+=== RUN   TestMA2635ReadOnlyNamespaceRecovery/no_delivery_with_exact_old_state
+    ma2635_test.go:68: MA2635 mode=no_delivery_with_exact_old_state replicated=2 failed=4 point_posts=0
+--- PASS: TestMA2635ReadOnlyNamespaceRecovery (0.03s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/before_delivery (0.01s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/changed_item_shape (0.01s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/misnamed_one_item (0.01s)
+    --- PASS: TestMA2635ReadOnlyNamespaceRecovery/no_delivery_with_exact_old_state (0.01s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.03s)
+PASS
+ok  	zeros3	0.142s

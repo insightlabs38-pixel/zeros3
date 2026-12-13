@@ -52,3 +52,9 @@ a duplicate version or supersede a newer destination writer.
 [LR769](lr769/README.md) recovered exact recent key-change
 evidence after pruning from one bounded journal suffix scan;
 it is not a production guard or a new persistent ledger.
+
+[MA2635](ma2635/README.md) qualifies the separate read-only
+namespace recovery policy in focused and race checks. It
+avoids a fresh per-file replan after loss of a batch reply;
+the compatibility trade is no implicit retry after an
+ambiguous native commit, even if it did not reach the peer.
