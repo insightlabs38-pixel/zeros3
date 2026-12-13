@@ -1,4 +1,4 @@
-# F31 post-hoc addendum (committed after the training verdicts, before any post-hoc or held-out run)
+# F31 post-hoc addendum (drafted during training, final before any post-hoc or held-out run)
 
 Why: in training, the frozen MEM2 ledger lent idle nominal budget to the caches (hard cap 4x nominal while
 roomy). That raised the Go footprint where no memory limit was set (R3-300 opt) and, under the 400 MiB
