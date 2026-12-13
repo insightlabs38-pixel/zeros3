@@ -1,0 +1,25 @@
+=== RUN   TestMA2605BodyProofClosesBeforePermitRelease
+    ma2605_test.go:25: MA2605 contexts=3 zero_charge_at_close=0 verified=3
+--- PASS: TestMA2605BodyProofClosesBeforePermitRelease (0.39s)
+=== RUN   TestDF88WholeWindowsEqualOnePlan
+=== RUN   TestDF88WholeWindowsEqualOnePlan/loose
+2026/12/13 02:37:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeWindowsEqualOnePlan/production
+--- PASS: TestDF88WholeWindowsEqualOnePlan (1.00s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/loose (0.50s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/production (0.50s)
+=== RUN   TestDF88BodyProofsWithinBudget
+=== RUN   TestDF88BodyProofsWithinBudget/none
+=== RUN   TestDF88BodyProofsWithinBudget/base-chunk
+--- PASS: TestDF88BodyProofsWithinBudget (0.40s)
+    --- PASS: TestDF88BodyProofsWithinBudget/none (0.22s)
+    --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.18s)
+=== RUN   TestDF88DeepChunkCheckScratchReads
+=== RUN   TestDF88DeepChunkCheckScratchReads/loose
+2026/12/13 02:37:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88DeepChunkCheckScratchReads/production
+--- PASS: TestDF88DeepChunkCheckScratchReads (0.26s)
+    --- PASS: TestDF88DeepChunkCheckScratchReads/loose (0.12s)
+    --- PASS: TestDF88DeepChunkCheckScratchReads/production (0.14s)
+PASS
+ok  	zeros3	2.066s

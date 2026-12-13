@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97738,18 +97738,23 @@
+ 	errs := make([]error, n)
+ 	forEachBounded(n, workers, func(k int) error {
+ 		i := order[k]
+-		ctx := s.newAuthScanCtx()
+-		defer ctx.close()
+-		ctx.vp = pool
+-		if rec := jobs[i].rec; rec != nil {
+-			ctx.sizeForProof(rec.Size)
+-			ctx.pieceCap = authScanPieceBytes
++		rec := jobs[i].rec
++		if rec != nil {
+ 			if rec.Size > authWindowMin {
+ 				wide <- struct{}{}
+ 				defer func() { <-wide }()
+ 			}
+ 			defer held.acquire(bodyProofBytes(rec))()
+ 		}
++		// A context and its prefetches own the charged bytes until close
++		// finishes. Register close after admission so it runs first.
++		ctx := s.newAuthScanCtx()
++		defer ctx.close()
++		ctx.vp = pool
++		if rec != nil {
++			ctx.sizeForProof(rec.Size)
++			ctx.pieceCap = authScanPieceBytes
++		}
+ 		buf := bufs.Get().(*[]byte)
+ 		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha, *buf)
+ 		bufs.Put(buf)
