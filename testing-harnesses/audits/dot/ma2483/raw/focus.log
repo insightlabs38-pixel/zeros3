@@ -1,0 +1,40 @@
+=== RUN   TestMA2483CleanWarmAndColdPrefetch
+2026/12/12 19:11:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:11:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:11:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:11:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:11:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2483_test.go:96: MA2483 method rep=0 mode=2 ns=615566 bytes=131072 allocs=4096
+    ma2483_test.go:116: MA2483 full rep=0 mode=2 ns=36798668 gets=36 bytes=4465871
+    ma2483_test.go:96: MA2483 method rep=1 mode=2 ns=771418 bytes=131072 allocs=4096
+    ma2483_test.go:116: MA2483 full rep=1 mode=2 ns=14523298 gets=36 bytes=4465871
+--- PASS: TestMA2483CleanWarmAndColdPrefetch (0.66s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.21s)
+=== RUN   TestDF80DemandSlots
+--- PASS: TestDF80DemandSlots (0.21s)
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/sequential
+    zeros3_df80_test.go:251: readahead false: 2502868 bytes, 61 GETs, 2502868 GET bytes, 0 windows
+    zeros3_df80_test.go:251: readahead true: 2502868 bytes, 10 GETs, 2502868 GET bytes, 4 windows
+=== RUN   TestDF80Readahead/random
+=== RUN   TestDF80Readahead/deep-verify-small-cache
+    zeros3_df80_test.go:296: readahead false: 13870995 remote bytes, 219 GETs, 27730278 GET bytes
+    zeros3_df80_test.go:296: readahead true: 13870995 remote bytes, 23 GETs, 27730278 GET bytes
+=== RUN   TestDF80Readahead/corrupt-window
+    zeros3_df80_test.go:323: deep verify through 3 damaged answers: failed=true
+--- PASS: TestDF80Readahead (1.98s)
+    --- PASS: TestDF80Readahead/sequential (0.29s)
+    --- PASS: TestDF80Readahead/random (0.16s)
+    --- PASS: TestDF80Readahead/deep-verify-small-cache (0.83s)
+    --- PASS: TestDF80Readahead/corrupt-window (0.70s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/12 19:11:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (0.65s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (0.33s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (0.32s)
+PASS
+ok  	zeros3	3.720s

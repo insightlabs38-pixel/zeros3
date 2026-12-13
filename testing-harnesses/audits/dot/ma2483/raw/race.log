@@ -1,0 +1,15 @@
+=== RUN   TestMA2483CleanWarmAndColdPrefetch
+2026/12/12 19:12:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:12:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:12:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:12:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:12:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2483_test.go:96: MA2483 method rep=0 mode=2 ns=10797667 bytes=131072 allocs=4096
+    ma2483_test.go:116: MA2483 full rep=0 mode=2 ns=103864687 gets=36 bytes=4465871
+    ma2483_test.go:96: MA2483 method rep=1 mode=2 ns=11698975 bytes=131072 allocs=4096
+    ma2483_test.go:116: MA2483 full rep=1 mode=2 ns=87948985 gets=36 bytes=4465871
+--- PASS: TestMA2483CleanWarmAndColdPrefetch (0.75s)
+=== RUN   TestDF80DemandSlots
+--- PASS: TestDF80DemandSlots (1.58s)
+PASS
+ok  	zeros3	3.362s
