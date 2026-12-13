@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40091,7 +40091,7 @@
+ 		failed   bool
+ 	}
+ 	states := make([]state, len(ms))
+-	feed := func(j int, data []byte, err error) {
++	feed := func(j int, data []byte, err error, sum *[32]byte) {
+ 		st := &states[j]
+ 		m := &ms[j]
+ 		i := st.i
+@@ -40115,7 +40115,7 @@
+ 		switch {
+ 		case st.streamed != m.total:
+ 			report(j, "corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", st.streamed, m.total))
+-		case [32]byte(st.hs.Sum(nil)) != m.want:
++		case [32]byte(st.hs.Sum(sum[:0])) != m.want:
+ 			report(j, "corrupt", "whole-object sha256 does not match manifest object_sha256")
+ 		}
+ 		st.hs = nil
+@@ -40127,6 +40127,7 @@
+ 	if workers <= 1 {
+ 		h := &packHandles{}
+ 		defer h.close()
++		var sum [32]byte
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+ 			r := p.seqR[q]
+@@ -40135,7 +40136,7 @@
+ 				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				next++
+ 			}
+-			feed(int(j), data[r], errs[r])
++			feed(int(j), data[r], errs[r], &sum)
+ 			if left[r]--; left[r] == 0 {
+ 				data[r] = nil
+ 			}
+@@ -40189,8 +40190,9 @@
+ 		hw.Add(1)
+ 		go func(c chan job) {
+ 			defer hw.Done()
++			var sum [32]byte
+ 			for jb := range c {
+-				feed(int(jb.j), jb.data, jb.err)
++				feed(int(jb.j), jb.data, jb.err, &sum)
+ 			}
+ 		}(chans[w])
+ 	}
