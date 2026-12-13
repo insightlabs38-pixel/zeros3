@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65668,6 +65668,11 @@
+ 	if err != nil {
+ 		return output, err
+ 	}
++	return nativeBatchCallBody[R](cfg, path, body)
++}
++
++func nativeBatchCallBody[R any](cfg syncClientConfig, path string, body []byte) (R, error) {
++	var output R
+ 	if len(body) > maxNativeBatchBytes {
+ 		return output, errNativeBatchSize
+ 	}
+@@ -65693,7 +65698,11 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if reply.Version != nativeBatchVersion || len(reply.Items) != len(items) {
++	return nativeBatchReplyItems(reply, len(items))
++}
++
++func nativeBatchReplyItems(reply nativeBatchEnvelope[nativeBatchItem], count int) ([]nativeBatchItem, error) {
++	if reply.Version != nativeBatchVersion || len(reply.Items) != count {
+ 		return nil, errors.New("native batch reply does not match its request")
+ 	}
+ 	return reply.Items, nil
+@@ -66052,6 +66061,7 @@
+ 	objects      []xmlContent
+ 	source, dest []nativeBatchObject
+ 	commits      []syncCommitRequest
++	commitBody   []byte
+ 	commitIndex  []int
+ 	want         []syncChunkDescriptor
+ 	missing      map[string]bool
+@@ -66136,6 +66146,11 @@
+ 	if len(control) > maxNativeBatchBytes {
+ 		return errNativeBatchSize
+ 	}
++	// At most two windows can overlap. Limit extra retained capacity to 1 MiB
++	// per window; larger controls use the existing encode-on-send path.
++	if len(w.commits) != 0 && cap(control) <= 1<<20 {
++		w.commitBody = control
++	}
+ 	w.missing = make(map[string]bool)
+ 	for len(unique) != 0 {
+ 		n := min(len(unique), maxSyncBatchDescriptors)
+@@ -66193,7 +66208,18 @@
+ 		delivered[chunk.SHA256] = true
+ 	}
+ 	if len(w.commits) != 0 {
+-		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
++		var replies []nativeBatchItem
++		var err error
++		if w.commitBody == nil {
++			replies, err = nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
++		} else {
++			var reply nativeBatchEnvelope[nativeBatchItem]
++			reply, err = nativeBatchCallBody[nativeBatchEnvelope[nativeBatchItem]](cfg.Dest, nativeBatchCommit, w.commitBody)
++			w.commitBody = nil
++			if err == nil {
++				replies, err = nativeBatchReplyItems(reply, len(w.commits))
++			}
++		}
+ 		if err != nil {
+ 			return delivered, err
+ 		}

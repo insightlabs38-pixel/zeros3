@@ -1,0 +1,40 @@
+=== RUN   TestMA2511BoundedSignedReuse
+=== RUN   TestMA2511BoundedSignedReuse/48
+    ma2511_test.go:91: MA2511 n=48 rep=0 arm=0 ns=6363224 allocated=2584128 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=0 arm=1 ns=5686291 allocated=2510392 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=0 arm=2 ns=4357986 allocated=2359136 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=1 arm=1 ns=4993480 allocated=2412616 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=1 arm=2 ns=4958511 allocated=2357600 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=1 arm=0 ns=3594932 allocated=2352064 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=2 arm=2 ns=3982022 allocated=2323976 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=2 arm=0 ns=4030407 allocated=2344880 wire=37453 retained-while-planning=40960
+    ma2511_test.go:91: MA2511 n=48 rep=2 arm=1 ns=3430381 allocated=2345136 wire=37453 retained-while-planning=40960
+=== RUN   TestMA2511BoundedSignedReuse/384
+    ma2511_test.go:91: MA2511 n=384 rep=0 arm=0 ns=19210286 allocated=11022400 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=0 arm=1 ns=17682937 allocated=10962280 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=0 arm=2 ns=16817777 allocated=10755320 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=1 arm=1 ns=19664308 allocated=11027960 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=1 arm=2 ns=18070158 allocated=10650480 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=1 arm=0 ns=17310079 allocated=12553936 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=2 arm=2 ns=16253341 allocated=10671312 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=2 arm=0 ns=19121160 allocated=11047080 wire=299817 retained-while-planning=303104
+    ma2511_test.go:91: MA2511 n=384 rep=2 arm=1 ns=20450994 allocated=11035648 wire=299817 retained-while-planning=303104
+--- PASS: TestMA2511BoundedSignedReuse (0.64s)
+    --- PASS: TestMA2511BoundedSignedReuse/48 (0.17s)
+    --- PASS: TestMA2511BoundedSignedReuse/384 (0.47s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.18s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.05s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.01s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+PASS
+ok  	zeros3	0.898s
