@@ -58,3 +58,10 @@ Patch only the matching blobs; none of this changes an owner branch.
   window. None of the original release pairs or 200 CMake roots
   qualified. The deliberate rotation still cut reads and stayed exact
   alongside an unchanged neighbor. Do not enable it by default.
+
+## Coordinating readers
+
+- [MA2716](ma2716/README.md) routed wakeups by waiter role. Exact
+  results and race checks passed, but the 8-worker unique and
+  4-worker shared controls were slower in all five pairs. Keep the
+  incumbent broadcaster; do not replace it with a shared single signal.

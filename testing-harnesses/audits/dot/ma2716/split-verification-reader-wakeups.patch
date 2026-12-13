@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40487,7 +40487,9 @@
+ 	}
+ 	// readers: claim reads in order, at most window ahead of the first use
+ 	var mu sync.Mutex
+-	cond := sync.NewCond(&mu)
++	// Only the dispatcher waits for completed reads. Only the readers
++	// wait for another claim slot; one consumed read frees one slot.
++	arrived, claimable := sync.NewCond(&mu), sync.NewCond(&mu)
+ 	ready := make([]bool, len(p.reads))
+ 	var claimed, consumed int
+ 	stop := false
+@@ -40502,7 +40504,7 @@
+ 			for {
+ 				mu.Lock()
+ 				for !stop && claimed < len(p.reads) && claimed >= consumed+window {
+-					cond.Wait()
++					claimable.Wait()
+ 				}
+ 				if stop || claimed >= len(p.reads) {
+ 					mu.Unlock()
+@@ -40515,7 +40517,7 @@
+ 				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				mu.Lock()
+ 				data[r], errs[r], ready[r] = d, err, true
+-				cond.Broadcast()
++				arrived.Signal()
+ 				mu.Unlock()
+ 			}
+ 		}()
+@@ -40545,10 +40547,10 @@
+ 			pre.at(tbl, p, int(r))
+ 			mu.Lock()
+ 			for !ready[r] {
+-				cond.Wait()
++				arrived.Wait()
+ 			}
+ 			consumed = int(r) + 1
+-			cond.Broadcast()
++			claimable.Signal()
+ 			mu.Unlock()
+ 			next++
+ 		}
+@@ -40563,7 +40565,7 @@
+ 	hw.Wait()
+ 	mu.Lock()
+ 	stop = true
+-	cond.Broadcast()
++	claimable.Broadcast()
+ 	mu.Unlock()
+ 	wg.Wait()
+ }
