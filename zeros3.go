@@ -93,60 +93,60 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      618    Content-defined chunking (CDC)
-//      895    Content-addressed chunk storage (CAS)
-//     2962    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11469    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14706    Small-object segments (inline manifests, store level 11)
-//    16407    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17133    Manifests (immutable, JSON)
-//    18848    Visibility journal (append-only, checksummed)
-//    21409    Store: format, namespace, and object CRUD
-//    22263    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28624    Version history/restore, history pruning, ListObjectsV2
-//    29248    SigV4 authentication (header and presigned-URL)
-//    30489    Request payload checksums and S3-shaped XML error/response types
-//    31214    HTTP routing and S3 operation handlers
-//    32075    Conditional operations (PUT/GET/HEAD preconditions)
-//    33337    CopyObject
-//    33623    Multipart upload
-//    35508    Stats and reachability scanning
-//    39526    Verify
-//    40355    Store locking and safe offline GC
-//    40687    Offline compaction (`zeros3 compact`)
-//    42335    Pack reclamation and repacking (`zeros3 repack`)
-//    44442    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    44902    Online maintenance: epochs, pins, live GC and repack (B4)
-//    47981    Optimization scheduling: dirty families, bounded slices (DF27)
-//    48493    Physical tiers: status and pack movement (`zeros3 tier`)
-//    49006    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    50218    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    54191    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    56714    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    57672    Delta sync client, credentials, and parallel transfer
-//    60956    Bulk logical-chunk transport (v2)
-//    61870    Recursive directory sync
-//    62800    Remote replication (`zeros3 replicate`)
-//    63980    Peer-assisted corruption repair (`zeros3 repair`)
-//    64682    Namespace (prefix/bucket) replication
-//    66975    Copy-on-write namespace fork (`zeros3 fork`)
-//    67183    Snapshots and restore
-//    68675    Structural diff and inspect (introspection)
-//    71295    Portable snapshot bundles (`zeros3 bundle`)
-//    72546    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    73418    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    92773    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   104515    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   111771    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   112857    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   113991    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   115171    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   116115    Verified decoded-window cache (B9)
-//   118401    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   119691    Windowed and estimated similarity deltas (extracted dcore)
-//   121872    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   129993    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   136265    CLI dispatch, HTTP server/startup, and main
+//      619    Content-defined chunking (CDC)
+//      896    Content-addressed chunk storage (CAS)
+//     2963    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11470    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14707    Small-object segments (inline manifests, store level 11)
+//    16408    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17134    Manifests (immutable, JSON)
+//    18849    Visibility journal (append-only, checksummed)
+//    21410    Store: format, namespace, and object CRUD
+//    22269    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28630    Version history/restore, history pruning, ListObjectsV2
+//    29269    SigV4 authentication (header and presigned-URL)
+//    30510    Request payload checksums and S3-shaped XML error/response types
+//    31235    HTTP routing and S3 operation handlers
+//    32096    Conditional operations (PUT/GET/HEAD preconditions)
+//    33358    CopyObject
+//    33644    Multipart upload
+//    35565    Stats and reachability scanning
+//    39600    Verify
+//    40429    Store locking and safe offline GC
+//    40761    Offline compaction (`zeros3 compact`)
+//    42409    Pack reclamation and repacking (`zeros3 repack`)
+//    44516    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    44976    Online maintenance: epochs, pins, live GC and repack (B4)
+//    48055    Optimization scheduling: dirty families, bounded slices (DF27)
+//    48567    Physical tiers: status and pack movement (`zeros3 tier`)
+//    49080    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    50292    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    54265    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    56788    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    57746    Delta sync client, credentials, and parallel transfer
+//    61031    Bulk logical-chunk transport (v2)
+//    61945    Recursive directory sync
+//    62875    Remote replication (`zeros3 replicate`)
+//    64055    Peer-assisted corruption repair (`zeros3 repair`)
+//    64757    Namespace (prefix/bucket) replication
+//    67050    Copy-on-write namespace fork (`zeros3 fork`)
+//    67258    Snapshots and restore
+//    69136    Structural diff and inspect (introspection)
+//    71756    Portable snapshot bundles (`zeros3 bundle`)
+//    73007    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    73879    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    93234    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   104976    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   112232    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   113318    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   114452    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   115632    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   116576    Verified decoded-window cache (B9)
+//   118862    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   120152    Windowed and estimated similarity deltas (extracted dcore)
+//   122333    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   130454    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   136726    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -532,7 +532,8 @@ const (
 	hookCASAfterFlush               = "cas-after-flush"
 	hookAfterManifestPublished      = "after-manifest-published"
 	hookPublicationPrepared         = "publication-prepared"
-	hookSnapshotDecoded             = "snapshot-decoded" // FB-02 M-A6: each full snapshot read and validation
+	hookSnapshotDecoded             = "snapshot-decoded"        // FB-02 M-A6: each full snapshot read and validation
+	hookSnapshotCatalogDecode       = "snapshot-catalog-decode" // DF89: a catalog read that decoded a snapshot in full
 	hookAfterJournalWriteBeforeSync = "after-journal-write-before-sync"
 	hookAfterJournalSync            = "after-journal-sync"
 	hookSealSegmentStaged           = "seal-segment-staged"       // DF40: a segment staged and synced, not yet renamed
@@ -21581,8 +21582,13 @@ type Store struct {
 	// exact scans over transactional counters" rule, applied here too) --
 	// so there is no in-memory snapshot state for OpenStore to rebuild at
 	// replay time, and this field is the only new thing OpenStore adds
-	// for M8E.
-	snapshotMu sync.RWMutex
+	// for M8E. DF89: every read is still a fresh read of the stored bytes;
+	// snapMemo only lets a reader skip re-decoding bytes it proves identical
+	// to bytes it already validated in full (snapshotMemo).
+	snapshotMu    sync.RWMutex
+	snapMemoMu    sync.Mutex
+	snapMemo      map[string]*snapshotMemo
+	snapMemoPages int // page digests held by snapMemo
 
 	// packSt is the pack locator snapshot (section 4b). It is an
 	// acceleration structure rebuilt from the immutable packs at open and
@@ -28896,16 +28902,22 @@ type HistoryPruneResult struct {
 // archivedAt >= cutoff. A row is selected only if no protection applies.
 func selectPruneVersions(entries []*historyVersionEntry, keepLast *int, cutoff *time.Time) []*historyVersionEntry {
 	sorted := append([]*historyVersionEntry(nil), entries...)
-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
+	bySeq := func(a, b *historyVersionEntry) int { return cmp.Compare(a.seq, b.seq) }
+	if !slices.IsSortedFunc(sorted, bySeq) { // rows are kept in archive order; seqs are unique
+		slices.SortFunc(sorted, bySeq)
+	}
 	eligible := len(sorted)
 	if keepLast != nil {
 		eligible = max(0, len(sorted)-*keepLast)
 	}
-	var out []*historyVersionEntry
+	out := sorted[:0] // filtered in place: sorted is this call's own copy
 	for _, e := range sorted[:eligible] {
 		if cutoff == nil || e.archivedAt.Before(*cutoff) {
 			out = append(out, e)
 		}
+	}
+	if len(out) == 0 {
+		return nil
 	}
 	return out
 }
@@ -28944,11 +28956,20 @@ func (s *Store) PlanHistoryPrune(opt historyPruneOptions) (HistoryPruneResult, e
 		return res, err
 	}
 	keys := slices.Sorted(maps.Keys(snap))
-	for _, key := range keys {
+	// DF89: select first, then fill one exactly sized slice; appending a large selection row by row
+	// copied it ~log2(n) times (a third of a 400k-version plan's CPU).
+	selected := make([][]*historyVersionEntry, len(keys))
+	total := 0
+	for i, key := range keys {
+		selected[i] = selectPruneVersions(snap[key], opt.KeepLast, cutoff)
+		total += len(selected[i])
+	}
+	res.Versions = make([]historyPruneVersion, 0, total)
+	for i, key := range keys {
 		entries := snap[key]
 		res.KeysMatched++
 		res.HistoricalExamined += len(entries)
-		for _, e := range selectPruneVersions(entries, opt.KeepLast, cutoff) {
+		for _, e := range selected[i] {
 			res.Versions = append(res.Versions, historyPruneVersion{
 				Bucket: opt.Bucket, Key: key, VersionID: e.versionID, Size: e.size,
 				ArchivedAt: e.archivedAt.UTC(), Reason: e.reason, seq: e.seq, manSHA: e.manifestSHA256,
@@ -33823,7 +33844,43 @@ func readBoundedFile(path string, limit int64) ([]byte, error) {
 		return nil, err
 	}
 	defer f.Close()
-	return io.ReadAll(io.LimitReader(f, limit+1))
+	// io.ReadAll's loop, with the buffer sized from the file once (DF89: no doubling copies of large
+	// snapshot descriptors); a file that grows past its stat size still grows the buffer.
+	size := int64(512)
+	if fi, err := f.Stat(); err == nil && fi.Size() > 0 {
+		size = min(fi.Size(), limit) + 1
+	}
+	b := make([]byte, 0, size)
+	r := io.LimitReader(f, limit+1)
+	for {
+		if len(b) == cap(b) {
+			b = append(b, 0)[:len(b)]
+		}
+		n, err := r.Read(b[len(b):cap(b)])
+		b = b[:len(b)+n]
+		if err == io.EOF {
+			return b, nil
+		}
+		if err != nil {
+			return b, err
+		}
+	}
+}
+
+// hashBoundedFile is the SHA-256 and length of what readBoundedFile would return, read through a fixed
+// buffer.
+func hashBoundedFile(path string, limit int64) (sum [32]byte, n int64, err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return sum, 0, err
+	}
+	defer f.Close()
+	h := sha256.New()
+	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), make([]byte, 256<<10))
+	if err != nil {
+		return sum, n, err
+	}
+	return [32]byte(h.Sum(nil)), n, nil
 }
 
 func (s *Store) writeJournalPartPages(refs []chunkRef, size int64) (string, error) {
@@ -36685,8 +36742,21 @@ func newGraphSnap(sn *snapshotDescriptorV1, used int) graphSnap {
 
 // graphSnapPrint fingerprints a snapshot's roots.
 func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
+	// The digest of every field followed by a NUL, fed through one buffer (DF89: no per-field allocation).
 	h := sha256.New()
-	w := func(s string) { h.Write([]byte(s)); h.Write([]byte{0}) }
+	buf := make([]byte, 0, 32<<10)
+	w := func(s string) {
+		if len(buf)+len(s)+1 > cap(buf) {
+			h.Write(buf)
+			buf = buf[:0]
+		}
+		if len(s)+1 > cap(buf) {
+			h.Write([]byte(s))
+			h.Write([]byte{0})
+			return
+		}
+		buf = append(append(buf, s...), 0)
+	}
 	w(sn.SnapshotID)
 	w(sn.SourceBucket)
 	for _, e := range sn.Entries {
@@ -36694,6 +36764,7 @@ func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
 		w(e.ManifestUUID)
 		w(e.ManifestSHA256)
 	}
+	h.Write(buf)
 	return [32]byte(h.Sum(nil))
 }
 
@@ -36995,7 +37066,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 
 	// Snapshots, read and parsed every mark.
 	d := &graphDelta{mans: map[[32]byte]*graphManDelta{}, ids: map[string]int64{}, shas: map[string][32]byte{}}
-	snaps, issues := s.scanSnapshots()
+	// DF89: a snapshot the graph already counts is read and proved identical to bytes a full decode
+	// accepted (snapshotMemo); only snapshots new to the graph are decoded for their entries.
+	snaps, issues := s.scanSnapshotCatalog(func(id string) bool { _, had := g.snaps[id]; return !had }, nil)
 	if len(issues) > 0 {
 		return res, "snapshot issue"
 	}
@@ -37003,15 +37076,16 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	seen := map[string]bool{}
 	sroots := g.sroots
 	for i := range snaps {
-		sn := &snaps[i]
-		res.SnapshotRootCount += len(sn.Entries)
-		seen[sn.SnapshotID] = true
-		if old, had := g.snaps[sn.SnapshotID]; had {
-			if old.fp != graphSnapPrint(sn) {
+		ce := &snaps[i]
+		res.SnapshotRootCount += ce.memo.summary.ObjectCount
+		seen[ce.id] = true
+		if old, had := g.snaps[ce.id]; had {
+			if old.fp != ce.memo.fp {
 				return res, "snapshot changed"
 			}
 			continue
 		}
+		sn := ce.desc
 		gs := newGraphSnap(sn, sroots)
 		sroots += len(gs.roots)
 		newSnaps[sn.SnapshotID] = gs
@@ -59473,14 +59547,10 @@ func (srv *Server) handleSnapshotCreate(w http.ResponseWriter, body []byte) {
 // in the catalog fails the whole listing rather than silently omitting
 // it.
 func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
-	descs, err := srv.store.listSnapshots()
+	summaries, err := srv.store.listSnapshotSummaries()
 	if err != nil {
 		writeSyncError(w, http.StatusInternalServerError, "SnapshotCorrupt", err.Error())
 		return
-	}
-	summaries := make([]snapshotSummary, len(descs))
-	for i, d := range descs {
-		summaries[i] = summarizeSnapshot(d)
 	}
 	writeSyncJSON(w, http.StatusOK, snapshotListResponse{Snapshots: summaries})
 }
@@ -59493,16 +59563,21 @@ func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
 // doc comment).
 func (srv *Server) handleSnapshotShow(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
+	if r.URL.Query().Get("entries") != "1" {
+		summary, err := srv.store.readSnapshotSummary(id)
+		if err != nil {
+			writeSnapshotLookupError(w, err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summary})
+		return
+	}
 	d, err := srv.store.readSnapshot(id)
 	if err != nil {
 		writeSnapshotLookupError(w, err)
 		return
 	}
-	resp := snapshotShowResponse{snapshotSummary: summarizeSnapshot(d)}
-	if r.URL.Query().Get("entries") == "1" {
-		resp.Entries = d.Entries
-	}
-	writeSyncJSON(w, http.StatusOK, resp)
+	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summarizeSnapshot(d), Entries: d.Entries})
 }
 
 // handleSnapshotDelete answers A10's `zeros3 snapshot delete
@@ -67768,6 +67843,47 @@ func (s *Store) scanSnapshots() (valid []snapshotDescriptorV1, issues []VerifyIs
 }
 
 func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
+	entries, issues := s.scanSnapshotCatalog(nil, notePage)
+	valid = make([]snapshotDescriptorV1, 0, len(entries))
+	for _, e := range entries {
+		valid = append(valid, *e.desc)
+	}
+	return valid, issues
+}
+
+// snapshotMemo is what one complete validation of a stored snapshot established (DF89). It is bound to
+// the SHA-256 of the exact descriptor bytes that were decoded and, for the paged layout, to the digest of
+// every page the walk read. The decode is a pure function of those bytes (and of the store's snapshot
+// page marker, checked again), so a reader that reads the descriptor afresh, finds the same SHA-256, and
+// reads every page afresh with its own digest has exactly the input the full check accepted: the
+// descriptor's identity, scope, row count, key order, page integrity and portable digest were all proved
+// on those bytes. Any difference, missing marker or unreadable page falls back to the full decode, which
+// reports precisely as before. Memos are created only by a successful full decode and are never written
+// to disk; a fresh process decodes each snapshot once.
+type snapshotMemo struct {
+	frame   [32]byte
+	pages   [][32]byte // paged layout: every page of the tree; nil for a legacy frame
+	fp      [32]byte   // graphSnapPrint of the decoded descriptor
+	summary snapshotSummary
+}
+
+// snapshotMemoMaxPages bounds the page digests memos keep store-wide (32 B each); a paged snapshot that
+// would exceed it is decoded in full on every read, as before.
+const snapshotMemoMaxPages = 1 << 20
+
+// snapshotCatalogEntry is one valid stored snapshot: its memo, and its decoded descriptor when the
+// caller asked for it or the memo could not answer.
+type snapshotCatalogEntry struct {
+	id   string
+	memo *snapshotMemo
+	desc *snapshotDescriptorV1
+}
+
+// scanSnapshotCatalog is scanSnapshots for callers that need a snapshot's entries only sometimes: a
+// snapshot for which full(id) is false and whose stored bytes are proved identical to a memo's is
+// answered from the memo, after its pages are re-read and re-hashed. full == nil decodes every snapshot.
+// Issues are exactly those of the full scan: a memo is consulted only for bytes it validated.
+func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32]byte)) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
 	dir := filepath.Join(s.root, "snapshots")
 	ents, err := os.ReadDir(dir)
 	if err != nil {
@@ -67776,6 +67892,8 @@ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapsho
 		}
 		return nil, []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
 	}
+	present := make(map[string]bool, len(ents))
+	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
 	for _, e := range ents {
 		if e.IsDir() {
 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + e.Name(), Detail: "unexpected subdirectory in snapshot store"})
@@ -67787,24 +67905,161 @@ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapsho
 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + name, Detail: "unexpected file name in snapshot store"})
 			continue
 		}
-		data, rerr := readBoundedFile(filepath.Join(dir, name), maxSnapshotPayload+snapshotHeaderSize+4)
+		present[id] = true
+		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
 		if rerr != nil {
 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
 			continue
 		}
-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
 		if derr != nil {
-			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: detail})
 			continue
 		}
-		if d.SnapshotID != id {
-			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: "descriptor's snapshot_id does not match its own file name"})
-			continue
-		}
-		valid = append(valid, d)
+		valid = append(valid, entry)
 	}
-	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+	sort.Slice(valid, func(i, j int) bool { return valid[i].id < valid[j].id })
+	if len(issues) == 0 {
+		s.snapMemoRetain(present)
+	}
 	return valid, issues
+}
+
+// readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+// file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+// validation failure, with detail the issue text the full scan reports for it.
+func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+	if m := s.snapMemoGet(id); !full && m != nil {
+		frame, _, err := hashBoundedFile(path, limit)
+		if err != nil {
+			return e, "", err, nil
+		}
+		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
+			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+		}
+	}
+	data, err := readBoundedFile(path, limit)
+	if err != nil {
+		return e, "", err, nil
+	}
+	e, detail, derr = s.decodeSnapshotCatalogEntry(id, data, notePage)
+	return e, detail, nil, derr
+}
+
+// decodeSnapshotCatalogEntry fully validates one stored snapshot's bytes and records their memo.
+func (s *Store) decodeSnapshotCatalogEntry(id string, data []byte, notePage func([32]byte)) (snapshotCatalogEntry, string, error) {
+	fireTestHook(hookSnapshotCatalogDecode)
+	frame := sha256.Sum256(data)
+	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+	var pages [][32]byte
+	d, _, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
+		if paged {
+			pages = append(pages, sum)
+		}
+		if notePage != nil {
+			notePage(sum)
+		}
+	})
+	if err != nil {
+		return snapshotCatalogEntry{}, err.Error(), err
+	}
+	if d.SnapshotID != id {
+		return snapshotCatalogEntry{}, "descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt
+	}
+	m := &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)}
+	s.snapMemoPut(id, m)
+	return snapshotCatalogEntry{id: id, memo: m, desc: &d}, "", nil
+}
+
+// snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+// per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+// checked, when not nil, holds pages the same scan already re-read and is extended.
+func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
+	if m.pages == nil {
+		return true
+	}
+	if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
+		return false
+	}
+	dir := filepath.Join(s.root, snapshotPagesDir)
+	buf := make([]byte, metaPageLimit+1)
+	for _, sum := range m.pages {
+		if !checked[sum] {
+			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
+			if err != nil || got != sum {
+				return false
+			}
+			if checked != nil {
+				checked[sum] = true
+			}
+		}
+		if notePage != nil {
+			notePage(sum)
+		}
+	}
+	return true
+}
+
+// hashFileInto is the SHA-256 of a file of at most len(buf)-1 bytes, read into buf; a longer file is an
+// error (readBoundedFile's limit would have kept a different prefix).
+func hashFileInto(path string, buf []byte) ([32]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return [32]byte{}, err
+	}
+	defer f.Close()
+	n, err := io.ReadFull(f, buf)
+	if err == nil {
+		return [32]byte{}, errors.New("file exceeds its bound")
+	}
+	if err != io.ErrUnexpectedEOF && err != io.EOF {
+		return [32]byte{}, err
+	}
+	return sha256.Sum256(buf[:n]), nil
+}
+
+func (s *Store) snapMemoGet(id string) *snapshotMemo {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	return s.snapMemo[id]
+}
+
+func (s *Store) snapMemoPut(id string, m *snapshotMemo) {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	s.snapMemoDropLocked(id)
+	if s.snapMemoPages+len(m.pages) > snapshotMemoMaxPages {
+		return
+	}
+	if s.snapMemo == nil {
+		s.snapMemo = map[string]*snapshotMemo{}
+	}
+	s.snapMemo[id] = m
+	s.snapMemoPages += len(m.pages)
+}
+
+func (s *Store) snapMemoDropLocked(id string) {
+	if old := s.snapMemo[id]; old != nil {
+		s.snapMemoPages -= len(old.pages)
+		delete(s.snapMemo, id)
+	}
+}
+
+// snapMemoRetain forgets memos of snapshots a complete, issue-free scan no longer found.
+func (s *Store) snapMemoRetain(present map[string]bool) {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	for id := range s.snapMemo {
+		if !present[id] {
+			s.snapMemoDropLocked(id)
+		}
+	}
+}
+
+func (s *Store) snapMemoForget(id string) {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	s.snapMemoDropLocked(id)
 }
 
 type snapshotPagesGCReport struct {
@@ -67918,6 +68173,52 @@ func (s *Store) listSnapshots() ([]snapshotDescriptorV1, error) {
 	return valid, nil
 }
 
+// listSnapshotSummaries is listSnapshots for callers that need only the summaries: the same scan, the
+// same all-or-nothing issue policy, with snapshots proved identical to validated bytes answered from
+// their memos (scanSnapshotCatalog).
+func (s *Store) listSnapshotSummaries() ([]snapshotSummary, error) {
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	valid, issues := s.scanSnapshotCatalog(func(string) bool { return false }, nil)
+	if len(issues) > 0 {
+		iss := issues[0]
+		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
+	}
+	out := make([]snapshotSummary, len(valid))
+	for i, e := range valid {
+		out[i] = e.memo.summary
+	}
+	return out, nil
+}
+
+// readSnapshotSummary is readSnapshot for a caller that needs only the summary (show without
+// entries); a snapshot whose stored bytes are proved identical to validated bytes is answered from its
+// memo. Errors are readSnapshot's.
+func (s *Store) readSnapshotSummary(id string) (snapshotSummary, error) {
+	if !validSnapshotID(id) {
+		return snapshotSummary{}, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+	}
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return snapshotSummary{}, errNoSuchSnapshot
+		}
+		return snapshotSummary{}, err
+	}
+	if err = derr; err != nil {
+		if err == errSnapshotCorrupt { // the descriptor names another snapshot
+			err = fmt.Errorf("%w: %s", errSnapshotCorrupt, detail)
+		}
+		return snapshotSummary{}, err
+	}
+	if e.desc != nil {
+		fireTestHook(hookSnapshotDecoded)
+	}
+	return e.memo.summary, nil
+}
+
 // readSnapshot looks up exactly one snapshot by ID, validating the ID
 // before it is ever turned into a path (see validSnapshotID's own doc
 // comment) and fully validating the file's content via
@@ -67961,12 +68262,21 @@ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, 
 		}
 		return snapshotDescriptorV1{}, nil, nil, err
 	}
-	d, legacy, err := s.decodeStoredSnapshot(data, nil)
+	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+	var pages [][32]byte
+	d, legacy, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
+		if paged {
+			pages = append(pages, sum)
+		}
+	})
 	if err != nil {
 		return snapshotDescriptorV1{}, nil, nil, err
 	}
 	if d.SnapshotID != id {
 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+	}
+	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
+		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
 	}
 	fireTestHook(hookSnapshotDecoded)
 	return d, legacy, fi, nil
@@ -68001,6 +68311,7 @@ func (s *Store) deleteSnapshot(id string) error {
 		}
 		return err
 	}
+	s.snapMemoForget(id)
 	s.maintTouch()
 	return syncDir(filepath.Join(s.root, "snapshots"))
 }
@@ -68394,7 +68705,9 @@ func fetchSnapshotObjectDescriptorIn(cfg syncClientConfig, snapshotID, key, sess
 		return syncObjectDescriptor{}, fmt.Errorf("snapshot object descriptor request failed: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return syncObjectDescriptor{}, fmt.Errorf("snapshot object descriptor failed: status %d: %s", resp.StatusCode, body)
+		var eb syncErrorBody
+		_ = json.Unmarshal(body, &eb)
+		return syncObjectDescriptor{}, &snapshotDescribeError{status: resp.StatusCode, code: eb.Code, body: string(body)}
 	}
 	var d syncObjectDescriptor
 	if err := json.Unmarshal(body, &d); err != nil {
@@ -68404,6 +68717,26 @@ func fetchSnapshotObjectDescriptorIn(cfg syncClientConfig, snapshotID, key, sess
 		return syncObjectDescriptor{}, fmt.Errorf("snapshot object descriptor incompatible: %w", err)
 	}
 	return d, nil
+}
+
+// snapshotDescribeError is a snapshot descriptor request the server answered with an error.
+type snapshotDescribeError struct {
+	status     int
+	code, body string
+}
+
+func (e *snapshotDescribeError) Error() string {
+	return fmt.Sprintf("snapshot object descriptor failed: status %d: %s", e.status, e.body)
+}
+
+// snapshotWide reports whether the answer is about the snapshot itself (gone, unreadable, or an invalid
+// ID) rather than about the one key asked for.
+func (e *snapshotDescribeError) snapshotWide() bool {
+	switch e.code {
+	case "NoSuchSnapshot", "SnapshotCorrupt", "InvalidArgument":
+		return true
+	}
+	return false
 }
 
 // openSnapshotSession asks the snapshot store to decode snapshotID once for
@@ -68450,18 +68783,43 @@ type restoreObjectConfig struct {
 // and why it is a parallel function rather than a thin wrapper around
 // replicateObject.
 func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
+	p, err := prepareRestoreObject(cfg, nil)
+	if err != nil {
+		return syncStats{}, err
+	}
+	return p.commit(cfg, nil)
+}
+
+// restorePrepared is what one entry's read-only prefix decided: its snapshot descriptor, the
+// destination precondition it observed, its plan and the chunks the destination lacked.
+type restorePrepared struct {
+	srcDiscovery, destDiscovery syncDiscoveryResponse
+	desc                        syncObjectDescriptor
+	pre                         syncPrecondition
+	plan                        syncPlan
+	missing                     map[string]bool
+}
+
+// prepareRestoreObject is restoreObject up to, not including, any write: discovery, the snapshot
+// descriptor, the destination's state and precondition, and negotiation. It reads only the snapshot
+// (immutable) and this entry's own destination key.
+func prepareRestoreObject(cfg restoreObjectConfig, described func(error)) (*restorePrepared, error) {
+	if described == nil {
+		described = func(error) {}
+	}
 	srcDiscovery, err := cfg.session.discover(cfg.Snapshot)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: snapshot store capability discovery failed: %w", err)
+		return nil, fmt.Errorf("restore: snapshot store capability discovery failed: %w", err)
 	}
 	destDiscovery, err := cfg.session.discover(cfg.Dest)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: destination capability discovery failed: %w", err)
+		return nil, fmt.Errorf("restore: destination capability discovery failed: %w", err)
 	}
 
 	desc, err := fetchSnapshotObjectDescriptorIn(cfg.Snapshot, cfg.SnapshotID, cfg.Key, cfg.snapshot)
+	described(err)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: %w", err)
+		return nil, fmt.Errorf("restore: %w", err)
 	}
 
 	// B4: create-only, with the one resume-safe carve-out of a
@@ -68471,7 +68829,7 @@ func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
 	// M-A5); with an identity unknown the destination decides.
 	exists, etag, destID, err := describeSyncDestination(cfg.Dest)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: %w", err)
+		return nil, fmt.Errorf("restore: %w", err)
 	}
 	equivalent, known := descriptorIdentity(desc).match(destID)
 	var pre syncPrecondition
@@ -68483,7 +68841,7 @@ func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
 	case !known:
 		pre = syncPrecondition{expectAbsent: true, ifUnchanged: true}
 	default:
-		return syncStats{}, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
+		return nil, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
 	}
 
 	chunks := make([]syncLocalChunk, len(desc.Chunks))
@@ -68494,43 +68852,57 @@ func restoreObject(cfg restoreObjectConfig) (syncStats, error) {
 
 	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
 	if err != nil {
-		return syncStats{}, fmt.Errorf("restore: %w", err)
+		return nil, fmt.Errorf("restore: %w", err)
 	}
+	return &restorePrepared{srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, desc: desc, pre: pre, plan: plan, missing: missing}, nil
+}
 
-	// restoreObject is deliberately left sequential (M8H-B3.3: "do not
-	// parallelize snapshot restoration in M8H"): one worker, bulk or not.
+// commit relays the chunks the destination lacked and publishes the entry with the precondition its
+// preparation observed. delivered (nil outside a namespace restore) holds the chunks earlier entries of
+// this run relayed: the destination has them, as a sequential run's negotiation would have found.
+func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]bool) (syncStats, error) {
+	plan, desc := p.plan, p.desc
+	// restoreObject's transfer is deliberately sequential (M8H-B3.3): one worker, bulk or not.
 	var relayedBytes int64
 	var want []syncChunkDescriptor
+	relay := map[string]bool{}
 	for _, d := range plan.unique {
-		if missing[d.SHA256] {
+		if p.missing[d.SHA256] && !delivered[d.SHA256] {
 			want = append(want, d)
+			relay[d.SHA256] = true
 			relayedBytes += d.Length
 		}
 	}
-	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, srcDiscovery, destDiscovery, want, "restore"); err != nil {
+	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, p.srcDiscovery, p.destDiscovery, want, "restore"); err != nil {
 		return syncStats{}, err
+	}
+	if delivered != nil {
+		for _, d := range want {
+			delivered[d.SHA256] = true
+		}
 	}
 
 	destCommitCfg := cfg.Dest
 	destCommitCfg.ContentType = desc.ContentType
 	destCommitCfg.Metadata = desc.Metadata
-	committed, err := commitSyncObject(destCommitCfg, plan, pre)
+	committed, err := commitSyncObject(destCommitCfg, plan, p.pre)
 	if err != nil {
 		return syncStats{}, fmt.Errorf("restore: %w", err)
 	}
 
 	missingOccur := 0
 	for _, c := range plan.ordered {
-		if missing[c.SHA256] {
+		if relay[c.SHA256] {
 			missingOccur++
 		}
 	}
+	missing := len(want)
 	return syncStats{
 		LogicalBytes:         desc.Size,
 		TotalChunks:          len(plan.ordered),
 		MissingChunkOccur:    missingOccur,
 		ChunksReused:         len(plan.ordered) - missingOccur,
-		UniqueChunksUploaded: len(missing),
+		UniqueChunksUploaded: missing,
 		UploadedBytes:        relayedBytes,
 		BytesAvoided:         desc.Size - relayedBytes,
 		Unchanged:            btoi(committed.Unchanged),
@@ -68546,15 +68918,31 @@ type restoreNamespaceConfig struct {
 	Out        io.Writer
 }
 
+// restoreLookahead bounds a namespace restore's pipeline (DF89): how many entries run their read-only
+// prefix (snapshot describe, destination describe, negotiate: three round trips) ahead of the relay and
+// commit, which stay one at a time in snapshot order. 1 is the sequential loop.
+var restoreLookahead = 8
+
 // restoreNamespace is M8E-B's complete orchestration: fetch the
 // snapshot's full entry list once (showSnapshotRemote with entries=1) ->
 // for each entry, map it to a destination key (namespaceDestKey,
-// unmodified) and call restoreObject -> aggregate into the exact same
+// unmodified) and restore it -> aggregate into the exact same
 // nsReplicateResult/nsReplicateFailure shape replicateNamespace/fork
 // already report through (section 15f/15g), so `snapshot restore`'s
 // partial-failure/OK() semantics are identical: one entry's failure is
 // recorded and the loop continues, never aborting the whole run, and the
 // overall command exits nonzero iff anything failed.
+//
+// DF89: each entry's read-only prefix reads only the immutable snapshot and that entry's own
+// destination key, which no other entry of the run writes (namespaceDestKey maps distinct keys to
+// distinct keys), so up to restoreLookahead entries prepare concurrently while relays and commits --
+// every write -- stay strictly one at a time in snapshot order (M8H-B: transport may become concurrent,
+// object publication must not). Each commit carries the precondition its entry observed, checked by the
+// destination at commit. The sequential loop described entry k only after entry k-1 finished, so a
+// snapshot deleted (or damaged) after entry k-1 failed every later entry; entry k is therefore committed
+// only once a snapshot describe issued after entry k-1 finished has seen the snapshot: the describe of
+// the entry that k-1's completion admitted to the window, or else entry k's own describe, repeated.
+// Outcomes are recorded per entry in snapshot order. No wire change: every request is the per-object one.
 func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 	show, err := showSnapshotRemote(cfg.Snapshot, cfg.SnapshotID, true)
 	if err != nil {
@@ -68567,39 +68955,112 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 	if len(show.Entries) > 0 {
 		snapSession = openSnapshotSession(cfg.Snapshot, cfg.SnapshotID)
 		defer closeSnapshotSession(cfg.Snapshot, snapSession)
+		// Discover both peers once, before concurrent preparations would each miss the session's cache; a
+		// failure here is reported by each entry's own preparation, as on the sequential path.
+		session.discover(cfg.Snapshot)
+		session.discover(cfg.Dest)
 	}
-	for _, e := range show.Entries {
-		dstKey, err := namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
-		if err != nil {
-			result.Failed++
-			result.Failures = append(result.Failures, nsReplicateFailure{Key: e.Key, Err: err})
-			continue
+	n, width := len(show.Entries), max(1, restoreLookahead)
+	steps := make([]*restoreStep, n)
+	launch := func(j, finished int) {
+		e := show.Entries[j]
+		st := &restoreStep{key: e.Key, issued: finished, described: make(chan struct{}), ready: make(chan struct{})}
+		steps[j] = st
+		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+		if st.err != nil {
+			st.descErr = st.err
+			close(st.described)
+			close(st.ready)
+			return
 		}
-
-		objCfg := restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: e.Key, Dest: cfg.Dest, session: session, snapshot: snapSession}
-		objCfg.Dest.Key = dstKey
-
-		stats, err := restoreObject(objCfg)
-		if err != nil {
-			result.Failed++
-			result.Failures = append(result.Failures, nsReplicateFailure{Key: e.Key, Dest: dstKey, Err: err})
-			continue
+		st.cfg = restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: e.Key, Dest: cfg.Dest, session: session, snapshot: snapSession}
+		st.cfg.Dest.Key = st.dst
+		go func() {
+			defer close(st.ready)
+			once := false
+			st.prep, st.err = prepareRestoreObject(st.cfg, func(err error) {
+				st.descErr, once = err, true
+				close(st.described)
+			})
+			if !once {
+				st.descErr = st.err
+				close(st.described)
+			}
+		}()
+	}
+	for j := 0; j < min(width, n); j++ {
+		launch(j, 0)
+	}
+	delivered := map[string]bool{}
+	for k, st := range steps {
+		<-st.ready
+		err := st.err
+		if err == nil && st.issued < k {
+			err = restoreWitness(steps[k:], k, width, func() error {
+				// A summary read is answered from the snapshot store's memo of the bytes it validated.
+				if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
+					return nil
+				}
+				_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
+				return derr
+			})
 		}
-		result.Replicated++
-		result.Stats.LogicalBytes += stats.LogicalBytes
-		result.Stats.TotalChunks += stats.TotalChunks
-		result.Stats.ChunksReused += stats.ChunksReused
-		result.Stats.MissingChunkOccur += stats.MissingChunkOccur
-		result.Stats.UniqueChunksUploaded += stats.UniqueChunksUploaded
-		result.Stats.UploadedBytes += stats.UploadedBytes
-		result.Stats.BytesAvoided += stats.BytesAvoided
-		result.Stats.Unchanged += stats.Unchanged
+		var stats syncStats
+		if err == nil {
+			stats, err = st.prep.commit(st.cfg, delivered)
+		}
+		if st.dst == "" && err != nil {
+			result.Failed++
+			result.Failures = append(result.Failures, nsReplicateFailure{Key: st.key, Err: err})
+		} else {
+			result.add(st.key, st.dst, stats, err)
+		}
+		steps[k] = nil
+		if j := k + width; j < n {
+			launch(j, k+1)
+		}
 	}
 
 	if cfg.Out != nil {
 		printRestoreSummary(cfg.Out, result)
 	}
 	return result, nil
+}
+
+// restoreStep is one entry of a pipelined namespace restore.
+type restoreStep struct {
+	key, dst  string
+	cfg       restoreObjectConfig
+	issued    int // entries finished when its snapshot describe was issued
+	prep      *restorePrepared
+	err       error
+	descErr   error         // its snapshot describe's outcome, once described is closed
+	described chan struct{} // closed once its snapshot describe answered (or was never sent)
+	ready     chan struct{} // closed once its preparation finished
+}
+
+// restoreWitness decides whether entry k of a pipelined restore may commit: the snapshot must have been
+// readable after entry k-1 finished. ahead are the steps from k on; the one entry k-1's completion
+// launched (k-1+width) was described after it. Its success admits k; a snapshot-wide failure (the
+// snapshot gone, unreadable or invalid) is k's outcome, as k's own sequential describe would have been;
+// anything else (a failure about that entry's own key, a transport error, or no such step at the end of
+// the snapshot) is settled by again: a summary read of the snapshot, else describing k again.
+func restoreWitness(ahead []*restoreStep, k, width int, again func() error) error {
+	if i := width - 1; i < len(ahead) && ahead[i] != nil && ahead[i].issued >= k {
+		w := ahead[i]
+		<-w.described
+		var de *snapshotDescribeError
+		switch {
+		case w.descErr == nil:
+			return nil
+		case errors.As(w.descErr, &de) && de.snapshotWide():
+			return fmt.Errorf("restore: %w", w.descErr)
+		}
+	}
+	if err := again(); err != nil {
+		return fmt.Errorf("restore: %w", err)
+	}
+	return nil
 }
 
 // printRestoreSummary reports restore's own operation-local statistics,
@@ -110098,7 +110559,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "0688abf72e67340f05a83b79885abef41528724000628b031cfdfdc420f26eb8"
+const rgProducerSource = "2763900d6f7f70493f7536994b2a72cf7a883bcecbe5316a777e6564319aebf5"
 
 // END rgProducerSource
 
