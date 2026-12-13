@@ -1,0 +1,59 @@
+=== RUN   TestMA2561ExistingNativeFixture
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=0 arm=0 ns=392630239 bytes=217701984 allocs=963659
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=0 arm=1 ns=317142893 bytes=211570976 allocs=963001
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=0 arm=2 ns=291962805 bytes=191023200 allocs=962483
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=1 arm=1 ns=700631786 bytes=211628432 allocs=963020
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=1 arm=2 ns=308358508 bytes=191023088 allocs=962483
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=1 arm=0 ns=325031020 bytes=211735344 allocs=963011
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=2 arm=2 ns=294543868 bytes=191077552 allocs=962486
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=2 arm=0 ns=328471110 bytes=211625040 allocs=963003
+    ma2561_test.go:46: MA2561 deep=false roots=120000 rep=2 arm=1 ns=292111904 bytes=211679200 allocs=963003
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=0 arm=0 ns=366117664 bytes=232101096 allocs=1011107
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=0 arm=1 ns=815647292 bytes=231827192 allocs=1011085
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=0 arm=2 ns=345499665 bytes=211497568 allocs=1010583
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=1 arm=1 ns=419578918 bytes=232105720 allocs=1011112
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=1 arm=2 ns=366649386 bytes=211443104 allocs=1010580
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=1 arm=0 ns=870030169 bytes=231774864 allocs=1011098
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=2 arm=2 ns=343885505 bytes=211280176 allocs=1010569
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=2 arm=0 ns=387039964 bytes=232045560 allocs=1011101
+    ma2561_test.go:46: MA2561 deep=true roots=120000 rep=2 arm=1 ns=393552388 bytes=232156568 allocs=1011115
+--- PASS: TestMA2561ExistingNativeFixture (7.85s)
+=== RUN   TestMA2561IndexesStayAvailable
+=== RUN   TestMA2561IndexesStayAvailable/loose
+2026/12/12 21:05:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2561IndexesStayAvailable/inline
+--- PASS: TestMA2561IndexesStayAvailable (0.07s)
+    --- PASS: TestMA2561IndexesStayAvailable/loose (0.04s)
+    --- PASS: TestMA2561IndexesStayAvailable/inline (0.03s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.34s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 21:05:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 21:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 21:05:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.38s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.01s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (1.14s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (0.86s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.37s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (1.41s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (0.96s)
+=== RUN   TestP1C_TierMoveCarriesInlineManifests
+--- PASS: TestP1C_TierMoveCarriesInlineManifests (0.03s)
+PASS
+ok  	zeros3	12.667s

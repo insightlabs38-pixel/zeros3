@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38319,6 +38319,10 @@
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
+ 	keepWholeOnly bool
++	// Verify checks rooted manifest digests in the merge and only needs
++	// UUID membership afterward. Stats, GC and other live-set users
++	// still need both digest indexes.
++	omitManifestLiveDigests bool
+ 	// dependencies classifies components by whether any root needs them
+ 	// directly, in addition to collecting the normal transitive live set.
+ 	dependencies bool
+@@ -38343,7 +38347,6 @@
+ 	deep, obs := o.deep, o.obs
+ 	res := reachabilityResult{
+ 		ReferencedManifests: map[string]bool{},
+-		ManifestSHA:         map[string][32]byte{},
+ 	}
+ 
+ 	// The store's logical journal: sealed history is decoded and every frame of
+@@ -38490,7 +38493,9 @@
+ 	}
+ 	verdicts := make([]*reachManifest, len(uniq))
+ 	res.ReferencedManifests = make(map[string]bool, len(uniq))
+-	res.ManifestSHA = make(map[string][32]byte, len(uniq))
++	if !o.omitManifestLiveDigests {
++		res.ManifestSHA = make(map[string][32]byte, len(uniq))
++	}
+ 	analyzeBlock := func(ub, ue int) {
+ 		// Inline manifests are records of packs: visit them in physical order so a
+ 		// worker's run of consecutive manifests lives in one pack.
+@@ -38645,7 +38650,9 @@
+ 					o.cur(st.bucket, st.key, st.size, v, "")
+ 				}
+ 				res.ReferencedManifests[st.uuid] = true
+-				res.ManifestSHA[st.uuid] = st.sha
++				if res.ManifestSHA != nil {
++					res.ManifestSHA[st.uuid] = st.sha
++				}
+ 				// A manifest whose content has a valid authoritative body is rooted through
+ 				// that body; its CDC chunk list is then only a virtual index. Any doubt keeps the list.
+ 				handled := actx.observe(manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+@@ -38715,9 +38722,11 @@
+ 		res.invalidChunks = append(res.invalidChunks, b.idx)
+ 	}
+ 	res.tbl = tbl
+-	res.manTbl = newDigestTable(len(res.ManifestSHA))
+-	for _, sha := range res.ManifestSHA {
+-		res.manTbl.put(sha, 0)
++	if !o.omitManifestLiveDigests {
++		res.manTbl = newDigestTable(len(res.ManifestSHA))
++		for _, sha := range res.ManifestSHA {
++			res.manTbl.put(sha, 0)
++		}
+ 	}
+ 	return res, nil
+ }
+@@ -39622,7 +39631,7 @@
+ 		res.addIssue("invalid", "FORMAT.json", "unsupported store/CDC format version or hash algorithm")
+ 	}
+ 
+-	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep, keepWholeOnly: deep && testHook == nil})
++	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep, keepWholeOnly: deep && testHook == nil, omitManifestLiveDigests: true})
+ 	if err != nil {
+ 		return res, fmt.Errorf("verify: %w", err)
+ 	}
