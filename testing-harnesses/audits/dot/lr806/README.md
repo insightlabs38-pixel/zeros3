@@ -52,3 +52,8 @@ file probes. No on-disk ZeroS3 format change is selected.
 cohorts. Fewer warm metadata calls did not make raw40 faster in the
 clustered direct-file workload. The production locator remains an
 independent consumer to test; no format has been adopted.
+
+[MA2840](../ma2840/README.md) then used the actual direct-to-locator
+scanner shape and verified every record against the native disk worker.
+Its memory-buffer scan improved 19–29%, while actual locator building
+attenuated the benefit. [MA2841](../ma2841/PLAN.md) tests file transfer.
