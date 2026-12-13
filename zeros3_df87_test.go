@@ -359,10 +359,14 @@ func df87Bodies(t *testing.T, s *Store, rr reachabilityResult, budget int64, wor
 // The body pass (proof-sized contexts, a pass-scoped pool of verified chunks,
 // parallel bodies) reports what the incumbent serial pass reported, on a
 // healthy history whose deltas share bases and after damage to a shared base
-// chunk or the removal of a base record.
+// chunk or the removal of a base record (a tomb frame in the grouped default,
+// an unlinked file in the legacy record layout).
 func TestDF87BodiesEqualIncumbent(t *testing.T) {
-	for _, damage := range []string{"none", "base-chunk", "base-record"} {
+	for _, damage := range []string{"none", "base-chunk", "base-record", "base-record-file"} {
 		t.Run(damage, func(t *testing.T) {
+			if damage == "base-record-file" {
+				authLegacyLayout(t)
+			}
 			l := authHistoryLab(t, 87, 6, 900_000)
 			l.migrate(AuthPolicy{MinSaving: 0.05, MaxDepth: 2, AllowDelta: true})
 			l.reclaim()
@@ -396,10 +400,11 @@ func TestDF87BodiesEqualIncumbent(t *testing.T) {
 					t.Fatalf("shared base has no pieces: %+v %v", rec, err)
 				}
 				corruptChunkAnyLayout(t, s, rec.Pieces[len(rec.Pieces)/2].SHA)
-			case "base-record":
-				if err := os.Remove(s.authPath(base)); err != nil {
-					t.Fatal(err)
+			case "base-record", "base-record-file":
+				if authInLog(t, s, base) != agWanted {
+					t.Fatalf("record layout: grouped %v", agWanted)
 				}
+				authDropRecord(t, s, base)
 				s.authInvalidate()
 			}
 			wantN, want := df87BodiesIncumbent(s, rr)

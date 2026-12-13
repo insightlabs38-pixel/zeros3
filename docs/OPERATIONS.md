@@ -610,9 +610,15 @@ mixed and hot profiles usually refuse them; use the archive profile for cold
 release archives. `-codec-replay` is the pre-B8 nested replay. Results:
 `testing-harnesses/next/b8/README.md`.
 
-`-record-groups` (B9, migrate and optimize) publishes records into append-only group files instead of one
-file each; `authority groups -enable` raises the store feature `recgroup` and moves existing record files into
-groups, `authority groups -disable` writes them back as files and lowers it. `gc`, `repack` and online
+Authority records are published into append-only group files instead of one file each (B9; the native
+default since DF91, `-record-groups` on migrate and optimize is kept and implies it). The first grouped
+publication durably raises the store feature `recgroup` before its frame is written, so builds that predate
+grouping refuse the store; record files a store already holds keep reading beside the groups and need no
+migration. `ZEROS3_RECORD_GROUPS=0` keeps publishing record files while the store has no `recgroup`.
+`authority groups -enable` raises `recgroup` and moves existing record files into groups, `authority groups
+-disable` writes them back as files and lowers it (for a downgrade; a grouping build raises it again at its
+next publication unless `ZEROS3_RECORD_GROUPS=0`). A damaged frame is reported by verify and never rewritten
+implicitly: after the content is repaired, `-disable` then `-enable` rebuilds the groups without it. `gc`, `repack` and online
 maintenance retire grouped records by tombs and rewrite groups below 75% live. `-executables` (B9, with
 `optimize`) adds normalized ELF/PE x86-64 Go executables (feature `exenorm`). `ZEROS3_WINDOW_CACHE_MIB`
 enables the in-memory decoded-window cache for replayed representations (off by default).

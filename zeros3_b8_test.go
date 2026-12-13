@@ -351,8 +351,11 @@ func TestB8ZipTableFuzz(t *testing.T) {
 // TestB8RecordShape: rep records with bases are checked against the body references of their
 // representation; a mismatch is refused at publication and faults reachability.
 func TestB8RecordShape(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
+	// The stream record is dropped and restored in both record layouts.
+	authEachLayout(t, b8RecordShape)
+}
+
+func b8RecordShape(t *testing.T) {
 	l := newAuthLab(t)
 	fs := b8Tree(11, 10)
 	tarb := b8Tar(t, fs, 1)
@@ -385,9 +388,12 @@ func TestB8RecordShape(t *testing.T) {
 		t.Fatal("a rep whose bases are not its body references was published")
 	}
 	// remove the stream's record: reads fail closed (never other bytes), reachability faults
-	if err := os.Rename(l.s.authPath(rec.Bases[0].SHA), filepath.Join(l.dir, "tmp", "moved")); err != nil {
-		t.Fatal(err)
+	stream := rec.Bases[0].SHA
+	if authInLog(t, l.s, stream) != agWanted {
+		t.Fatalf("record layout: grouped %v", agWanted)
 	}
+	moved := authRawRecord(t, l.s, stream)
+	authDropRecord(t, l.s, stream)
 	l.s.authInvalidate()
 	if got, err := b8TryRead(l.s, l.man("a.tar.gz")); err == nil && !bytes.Equal(got, l.want["a.tar.gz"]) {
 		t.Fatal("inexact read with the stream record missing")
@@ -395,7 +401,7 @@ func TestB8RecordShape(t *testing.T) {
 	if res, err := l.s.Verify(true); err == nil && res.OK() {
 		t.Fatal("deep verify passed with the stream record missing")
 	}
-	os.Rename(filepath.Join(l.dir, "tmp", "moved"), l.s.authPath(rec.Bases[0].SHA))
+	authSetRecord(t, l.s, stream, moved)
 	l.s.authInvalidate()
 	l.exact("restored")
 }

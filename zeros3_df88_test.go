@@ -1109,6 +1109,9 @@ func TestDF88BodyProofsWithinBudget(t *testing.T) {
 				if err != nil || rec == nil {
 					t.Fatal(err)
 				}
+				if rec.Size > authWindowMin {
+					t.Fatalf("windowed body %x: the overlap rendezvous below assumes none", sha[:4])
+				}
 				largest = max(largest, bodyProofBytes(rec))
 				for _, b := range rec.Bases {
 					if deps[b.SHA]++; deps[b.SHA] > deps[base] {
@@ -1124,11 +1127,36 @@ func TestDF88BodyProofsWithinBudget(t *testing.T) {
 				corruptChunkAnyLayout(t, s, rec.Pieces[len(rec.Pieces)/2].SHA)
 			}
 			wantN, want := df87BodiesIncumbent(s, rr)
+			if len(rr.AuthLive) < 2 || 2*largest > 64<<20 {
+				t.Fatalf("%d live bodies, largest %d: two must fit the default budget", len(rr.AuthLive), largest)
+			}
 			var gate *byteGate
-			verifyBodyGateHook = func(g *byteGate) { gate = g }
+			var rendezvous bool
+			verifyBodyGateHook = func(g *byteGate) {
+				gate = g
+				if !rendezvous || 2*largest > g.cap {
+					return // (a memory limit can shrink the budget below two bodies: the overlap check then fails)
+				}
+				// The first admitted proof keeps its bytes until a second one is admitted beside it, so
+				// whether the gate lets proofs overlap does not depend on the scheduler (GOMAXPROCS=1
+				// may otherwise finish each body before the next worker reaches the gate). Armed only
+				// where a second admission must come: eight workers, at least two non-windowed bodies,
+				// and room in the gate for any two of them.
+				var admits atomic.Int32
+				second := make(chan struct{})
+				g.admitted = func() {
+					switch admits.Add(1) {
+					case 1:
+						<-second
+					case 2:
+						close(second)
+					}
+				}
+			}
 			t.Cleanup(func() { verifyBodyGateHook = nil })
 			for _, b := range []int64{0, 3 << 20, 64 << 20} {
 				for _, w := range []string{"1", "8"} {
+					rendezvous = w == "8" && b == 64<<20
 					n, got := df87Bodies(t, s, rr, b, w)
 					if n != wantN || df87Fmt(got) != df87Fmt(want) {
 						t.Fatalf("budget %d workers %s: %d verified, want %d\n got %s\nwant %s", b, w, n, wantN, df87Fmt(got), df87Fmt(want))

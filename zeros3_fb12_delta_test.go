@@ -312,6 +312,11 @@ func fb12WindowedMatrix(t *testing.T, base, target []byte, baseSHA, targetSHA [3
 }
 
 func TestFB12WindowedDryAllocationMatchesPublication(t *testing.T) {
+	// The record costs its file's blocks (legacy layout) or its group entry (grouped, the native default).
+	authEachLayout(t, fb12WindowedDryAllocationMatchesPublication)
+}
+
+func fb12WindowedDryAllocationMatchesPublication(t *testing.T) {
 	s, err := OpenStore(t.TempDir())
 	mustOK(t, err)
 	defer s.Close()
@@ -357,11 +362,15 @@ func TestFB12WindowedDryAllocationMatchesPublication(t *testing.T) {
 	}
 	raw, err := record.marshal()
 	mustOK(t, err)
-	path := filepath.Join(t.TempDir(), "record")
-	mustOK(t, os.WriteFile(path, raw, 0600))
-	fi, err := os.Stat(path)
-	mustOK(t, err)
-	allocated += fi.Sys().(*syscall.Stat_t).Blocks * 512
+	if agWanted {
+		allocated += agEntryCost(int64(len(raw)))
+	} else {
+		path := filepath.Join(t.TempDir(), "record")
+		mustOK(t, os.WriteFile(path, raw, 0600))
+		fi, err := os.Stat(path)
+		mustOK(t, err)
+		allocated += fi.Sys().(*syscall.Stat_t).Blocks * 512
+	}
 	if predicted != allocated {
 		t.Fatalf("priced %d bytes, observed %d", predicted, allocated)
 	}

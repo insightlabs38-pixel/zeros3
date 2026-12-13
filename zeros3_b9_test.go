@@ -26,9 +26,9 @@ import (
 
 // b9Grouped turns grouped publication on with small groups (several seals per test) for one test.
 func b9Grouped(t testing.TB, target int64) {
-	old, oldT := agWanted, agTargetBytes
-	agWanted, agTargetBytes = true, target
-	t.Cleanup(func() { agWanted, agTargetBytes = old, oldT })
+	old, oldE, oldT := agWanted, agExplicit, agTargetBytes
+	agWanted, agExplicit, agTargetBytes = true, true, target // as ZEROS3_RECORD_GROUPS=1
+	t.Cleanup(func() { agWanted, agExplicit, agTargetBytes = old, oldE, oldT })
 }
 
 // b9SmallHistory puts versions of many small text files (4-40 KB, small edits per version) under one
@@ -251,7 +251,7 @@ func TestB9GroupedLifecycle(t *testing.T) {
 // ones; a grouped generation supersedes its file; repack regroups the rest.
 func TestB9MixedLegacyAndGrouped(t *testing.T) {
 	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
-	authLegacyLayout(t)             // the first phase must write record files whatever ZEROS3_RECORD_GROUPS says
+	authLegacyLayout(t)             // legacy compatibility fixture: the first phase writes record files (a store from before grouping)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 5, 12, 2)
 	l.reclaim()

@@ -25,11 +25,151 @@ import (
 
 // ---- B10-0 grouped-record integration ------------------------------------------
 
-// authLegacyLayout pins the pre-B9 layout (one record file per content) for a test that edits record files.
+// authLegacyLayout pins the pre-B9 layout (one record file per content): the legacy compatibility fixture.
+// Grouped records are the native default (DF91); a store keeps reading the files it already holds.
 func authLegacyLayout(t testing.TB) {
 	old := agWanted
 	agWanted = false
 	t.Cleanup(func() { agWanted = old })
+}
+
+// authGroupedLayout pins the grouped layout (the native default) whatever ZEROS3_RECORD_GROUPS says.
+func authGroupedLayout(t testing.TB) {
+	old := agWanted
+	agWanted = true
+	t.Cleanup(func() { agWanted = old })
+}
+
+// authEachLayout runs f as subtest "grouped" (the native default) and subtest "legacy" (one file per
+// record): a behavioral test of record damage, loss or substitution holds in both layouts. The record
+// mutations below (authDropRecord, authSetRecord, authGarbleRecord) act on whichever layout holds the record.
+func authEachLayout(t *testing.T, f func(t *testing.T)) {
+	for _, name := range []string{"grouped", "legacy"} {
+		t.Run(name, func(t *testing.T) {
+			if name == "grouped" {
+				authGroupedLayout(t)
+			} else {
+				authLegacyLayout(t)
+			}
+			f(t)
+		})
+	}
+}
+
+// authInLog reports whether the group log decides sha (its record is a frame or a tomb, not a file).
+func authInLog(t *testing.T, s *Store, sha [32]byte) bool {
+	t.Helper()
+	_, known, err := s.agLookup(sha)
+	mustOK(t, err)
+	return known
+}
+
+// authDropRecord removes sha's record without the retirement checks (its dependents are left dangling):
+// the record file is unlinked, or a tomb frame supersedes the deciding record frame.
+func authDropRecord(t *testing.T, s *Store, sha [32]byte) {
+	t.Helper()
+	if authInLog(t, s, sha) {
+		r, err := s.authLoad(sha)
+		mustOK(t, err)
+		gen := uint64(0)
+		if r != nil {
+			gen = r.Gen
+		}
+		authAppendFrame(t, s, agTomb(sha, gen))
+	} else {
+		mustOK(t, os.Remove(s.authPath(sha)))
+	}
+	s.authInvalidate(sha)
+}
+
+// authSetRecord installs data (a marshalled record) as sha's record without the publication checks, as a
+// forgery or a restore: the record file is rewritten, or a record frame supersedes the deciding frame.
+func authSetRecord(t *testing.T, s *Store, sha [32]byte, data []byte) {
+	t.Helper()
+	if authInLog(t, s, sha) {
+		authAppendFrame(t, s, agFrame(agRecordFrame, data))
+	} else {
+		mustOK(t, os.MkdirAll(s.authShardDir(sha), 0o755))
+		mustOK(t, os.WriteFile(s.authPath(sha), data, 0o644))
+	}
+	s.authInvalidate(sha)
+}
+
+// verifyRepaired is verifyOK for a store whose damaged record was superseded by a repair. A legacy file is
+// replaced by the repair. A damaged frame stays where it was: a damaged group is never rewritten implicitly
+// (B9), so deep verify keeps naming exactly that group region (fail closed) until the groups are rebuilt
+// (`authority groups -disable`, then `-enable`), after which the store verifies clean.
+func (l *authLab) verifyRepaired(stage string) {
+	l.t.Helper()
+	t := l.t.(*testing.T)
+	res, err := l.s.Verify(true)
+	mustOK(t, err)
+	if res.OK() {
+		return
+	}
+	if !agWanted {
+		t.Fatalf("%s: deep verify issues %v", stage, res.Issues)
+	}
+	for _, is := range res.Issues {
+		if is.Subject != "authority groups" || !strings.HasPrefix(is.Detail, "group ") || !strings.Contains(is.Detail, " bytes ") {
+			t.Fatalf("%s: verify issue %+v beyond retained group damage", stage, is)
+		}
+	}
+	if _, err := l.s.agUngroup(); err != nil {
+		t.Fatalf("%s: groups -disable: %v", stage, err)
+	}
+	mustOK(t, l.s.ensureFeature(agFeature))
+	if _, err := l.s.agCompact(true); err != nil {
+		t.Fatalf("%s: groups -enable: %v", stage, err)
+	}
+	l.close()
+	l.open()
+	if n := b9LegacyFiles(t, l.s); n != 0 || len(b9Groups(t, l.dir)) == 0 {
+		t.Fatalf("%s: rebuilt groups: %d record files, %d groups", stage, n, len(b9Groups(t, l.dir)))
+	}
+	l.exact(stage + " (groups rebuilt)")
+	l.verifyOK(stage + " (groups rebuilt)")
+}
+
+func authAppendFrame(t *testing.T, s *Store, frame []byte) {
+	t.Helper()
+	s.auth.pubMu.Lock()
+	defer s.auth.pubMu.Unlock()
+	mustOK(t, s.agAppend([][]byte{frame}, nil))
+}
+
+// authGarbleRecord damages sha's stored record in place: a legacy file is replaced by junk, a record frame
+// has one byte flipped (its CRC fails). intact reports whether exactly that damage is still what the store
+// holds for sha (nothing replaced, removed or superseded it).
+func authGarbleRecord(t *testing.T, s *Store, sha [32]byte, junk []byte) (intact func() bool) {
+	t.Helper()
+	p, off, n := authRecordBytesAt(t, s, sha)
+	if filepath.Ext(p) != agSuffix {
+		mustOK(t, os.WriteFile(p, junk, 0o600))
+		s.authInvalidate(sha)
+		return func() bool {
+			got, err := os.ReadFile(p)
+			return err == nil && bytes.Equal(got, junk)
+		}
+	}
+	loc, _, err := s.agLookup(sha)
+	mustOK(t, err)
+	// A frame follows the damaged one: damage at the very end of the log is indistinguishable from a torn
+	// append, which the next appender cuts (B9). The follower is a tomb of a content no store holds.
+	authAppendFrame(t, s, agTomb(sha256.Sum256([]byte("authGarbleRecord follower")), 0))
+	authDamageRecord(t, s, sha)
+	s.authInvalidate(sha)
+	b, err := os.ReadFile(p)
+	mustOK(t, err)
+	damaged := slices.Clone(b[off : off+n])
+	return func() bool {
+		b, err := os.ReadFile(p)
+		if err != nil || int64(len(b)) < off+n || !bytes.Equal(b[off:off+n], damaged) {
+			return false
+		}
+		cur, known, err := s.agLookup(sha)
+		return err == nil && (!known || cur == loc)
+	}
 }
 
 // authRecordBytesAt locates the stored bytes of sha's deciding record in either layout: the file and the
@@ -595,7 +735,11 @@ func b10SmallLab(t *testing.T) *authLab {
 // TestB10SpliceDamage: a missing or damaged deep stream fails reads closed (never other bytes), deep verify
 // and gc refuse; restored, everything is exact again.
 func TestB10SpliceDamage(t *testing.T) {
-	authLegacyLayout(t) // removes and edits record files
+	// The deep stream record is dropped, then damaged in place, then restored, in both record layouts.
+	authEachLayout(t, b10SpliceDamage)
+}
+
+func b10SpliceDamage(t *testing.T) {
 	l := b10SmallLab(t)
 	b8Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{MaxDepth: 2}, Profile: "archive", Splice: true})
 	l.reclaim()
@@ -612,9 +756,10 @@ func TestB10SpliceDamage(t *testing.T) {
 		t.Fatal("no spliced gem")
 	}
 	d := victim.Bases[0].SHA
-	p := l.s.authPath(d)
-	orig, err := os.ReadFile(p)
-	mustOK(t, err)
+	if authInLog(t, l.s, d) != agWanted {
+		t.Fatalf("record layout: grouped %v", agWanted)
+	}
+	orig := authRawRecord(t, l.s, d)
 	check := func(stage string) {
 		got, err := g1ReadAll(l, key, byteRange{0, l.man(key).TotalLength - 1})
 		if err == nil && !bytes.Equal(got, l.want[key]) {
@@ -635,15 +780,15 @@ func TestB10SpliceDamage(t *testing.T) {
 			}
 		})
 	}
-	mustOK(t, os.Remove(p))
+	authDropRecord(t, l.s, d)
 	l.s.purgeReadCaches()
 	check("deep stream record missing")
-	b := slices.Clone(orig)
-	b[len(b)/2] ^= 0x41
-	mustOK(t, os.WriteFile(p, b, 0o644))
+	// Damaged in place: the record (file or frame) restored first, then one byte of it flipped.
+	authSetRecord(t, l.s, d, orig)
+	undo := authDamageRecord(t, l.s, d)
 	l.s.purgeReadCaches()
 	check("deep stream record damaged")
-	mustOK(t, os.WriteFile(p, orig, 0o644))
+	undo()
 	l.s.purgeReadCaches()
 	l.exact("restored")
 	l.verifyOK("restored")

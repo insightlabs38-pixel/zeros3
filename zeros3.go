@@ -136,17 +136,17 @@ import (
 //    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   116325    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   117269    Verified decoded-window cache (B9)
-//   119555    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   120845    Windowed and estimated similarity deltas (extracted dcore)
-//   123026    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   131147    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   137419    CLI dispatch, HTTP server/startup, and main
+//   105630    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   116338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   117282    Verified decoded-window cache (B9)
+//   119568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   120858    Windowed and estimated similarity deltas (extracted dcore)
+//   123039    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   131160    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   137432    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -98902,6 +98902,9 @@ type byteGate struct {
 	mu              sync.Mutex
 	cond            sync.Cond
 	used, cap, peak int64
+	// admitted, when set (tests, through verifyBodyGateHook before any holder
+	// arrives), runs in each holder right after its admission.
+	admitted func()
 }
 
 func newByteGate(cap int64) *byteGate {
@@ -98919,6 +98922,9 @@ func (g *byteGate) acquire(n int64) func() {
 	g.used += n
 	g.peak = max(g.peak, g.used)
 	g.mu.Unlock()
+	if g.admitted != nil {
+		g.admitted()
+	}
 	return func() {
 		g.mu.Lock()
 		g.used -= n
@@ -105284,8 +105290,8 @@ func runAuthority(args []string) {
 	execs := fs.Bool("executables", false, "optimize: B9 normalized ELF/PE x86-64 Go executables (implies -canonical; raises \"exenorm\")")
 	anchorBytes := fs.Int("anchor-bytes", 8, "optimize: windowed bases (over 32 MiB) index one COPY anchor per this many bytes, at most 8 Mi (-1: the migration rule)")
 	groupsOn := fs.Bool("enable", false, "groups: raise the store feature \"recgroup\" and move record files into groups")
-	groupsOff := fs.Bool("disable", false, "groups: write grouped records back to files and lower \"recgroup\"")
-	recGroups := fs.Bool("record-groups", false, "migrate/optimize: publish records into groups (raises \"recgroup\"; older builds refuse the store)")
+	groupsOff := fs.Bool("disable", false, "groups: write grouped records back to files and lower \"recgroup\" (this build groups again at its next publication unless ZEROS3_RECORD_GROUPS=0)")
+	recGroups := fs.Bool("record-groups", false, "migrate/optimize: publish records into groups, the default (raises \"recgroup\"; older builds refuse the store); overrides ZEROS3_RECORD_GROUPS=0")
 	finalize := fs.Bool("finalize", false, "optimize: after archive apply, collect, recompress packs, compact loose chunks, and collect again")
 	finalizeBenefit := fs.Float64("finalize-min-benefit", archiveMinBenefit, "optimize finalize: rewrite a live pack only when its dead bytes plus the probed compression saving of its raw records reach this fraction of the pack,  (0: rewrite every partly dead or raw-holding pack)")
 	finalizeConsolidate := fs.Int("finalize-consolidate", 0, "optimize finalize: merge live packs under 1 MiB once this many exist in a tier (0: off); fewer files per read for more retained allocation after pruning")
@@ -105315,7 +105321,7 @@ func runAuthority(args []string) {
 		log.Fatal("zeros3: authority -retain-delta-plans requires optimize -apply")
 	}
 	if *recGroups {
-		agWanted = true
+		agWanted, agExplicit = true, true
 	}
 	if sub == "recover" {
 		applyCredentialEnvFallback(fs, accessKey, secretKey, region)
@@ -111207,7 +111213,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2572d1de823e99c6aaca371a73276c5d94418a067a173f7005ed769f34bee512"
+const rgProducerSource = "d4a225177f0150d533f320375a4fd9da9e8867824c0526712baf933b7a8d6b42"
 
 // END rgProducerSource
 
@@ -115139,10 +115145,13 @@ var (
 	// below which a sealed group is rewritten. Variables so tests shrink them.
 	agTargetBytes int64 = 1 << 20
 	agCompactLive       = 0.75
-	// agWanted makes publication raise "recgroup" and group records (ZEROS3_RECORD_GROUPS=1).
-	agWanted = os.Getenv("ZEROS3_RECORD_GROUPS") == "1"
-	agSync   = func(f *os.File) error { return f.Sync() }
-	errAG    = errors.New("authority groups: invalid group file")
+	// agWanted makes publication raise "recgroup" and group records: the native default (DF91);
+	// ZEROS3_RECORD_GROUPS=0 keeps publishing legacy record files while the store has no "recgroup".
+	// agExplicit (ZEROS3_RECORD_GROUPS=1, -record-groups) also lets maintenance regroup the record files
+	// of a store without "recgroup"; by default only publication raises the feature.
+	agWanted, agExplicit = agEnvWanted(os.Getenv("ZEROS3_RECORD_GROUPS"))
+	agSync               = func(f *os.File) error { return f.Sync() }
+	errAG                = errors.New("authority groups: invalid group file")
 )
 
 const (
@@ -115236,6 +115245,9 @@ func (x *agLog) del(sha [32]byte) {
 	delete(x.win, sha)
 	delete(x.wide, sha)
 }
+
+// agEnvWanted maps ZEROS3_RECORD_GROUPS to (agWanted, agExplicit): unset groups by default.
+func agEnvWanted(v string) (wanted, explicit bool) { return v != "0", v == "1" }
 
 func (s *Store) agDir() string { return filepath.Join(s.authDir(), agDirName) }
 func (s *Store) agPath(seq uint64) string {
@@ -116016,7 +116028,7 @@ type AGReport struct {
 	DamagedRetained int   `json:"damaged_groups_retained,omitempty"`
 }
 
-// agCompact regroups legacy record files (when grouping is on) and rewrites sealed groups whose live
+// agCompact regroups legacy record files (on a grouped store, or asked) and rewrites sealed groups whose live
 // fraction is below agCompactLive. The caller owns reclamation: an exclusive store lock, or online
 // maintenance holding the reader lease. Readers of this process wait only for the index swap.
 func (s *Store) agCompact(regroup bool) (rep AGReport, err error) {
@@ -116025,7 +116037,8 @@ func (s *Store) agCompact(regroup bool) (rep AGReport, err error) {
 	}
 	s.auth.pubMu.Lock()
 	defer s.auth.pubMu.Unlock()
-	if regroup && s.agOn() {
+	// Regrouping record files raises "recgroup" only on a store that has it, or when asked explicitly.
+	if regroup && (slices.Contains(s.formatSnapshot().Features, agFeature) || agWanted && agExplicit) {
 		if err := s.agRegroupLocked(&rep); err != nil {
 			return rep, err
 		}
