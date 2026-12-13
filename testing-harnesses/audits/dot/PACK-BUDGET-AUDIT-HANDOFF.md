@@ -116,3 +116,8 @@ allocated filesystem blocks or remote request latency.
 - [MA2739](ma2739/README.md) repeated the stage bound at 96 KiB.
   The compressed input lane safely deferred at 128 KiB input and
   converged at 64 KiB with every retained object intact.
+- [MA2740](ma2740/README.md) confirms MA2738 through real pack writes:
+  on an 8,192-pack base, 39% lower paired wall, 33% lower CPU and
+  25% lower per-publication p95, all six better. Inventories and
+  reopened bytes exact. Small control did not fail; first/max
+  timings motivate isolating cold hint construction.
