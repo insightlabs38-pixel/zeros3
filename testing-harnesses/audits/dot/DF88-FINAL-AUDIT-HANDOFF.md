@@ -32,3 +32,9 @@ sequence while retaining both manifest ID and ETag. [MA2625](ma2625/README.md)
 reproduced the overwrite on the sealed base, and the [MA2626 add-on](ma2626/README.md)
 preserved the restore in focused and race tests. An initially absent
 key still needs separate recovery coverage. No persisted-format change is proposed here.
+
+[MA2630](ma2630/README.md) separately reproduces resurrection
+after create → lost acknowledgement → intervening delete, both
+with retained history and after pruning. The existing-object
+sequence add-on does not cover this. Do not treat historical
+rows alone as a durable absent-key fence.

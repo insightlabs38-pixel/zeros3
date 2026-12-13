@@ -1,0 +1,40 @@
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate/retained_history
+    ma2630_test.go:82: MA2630 deleted_before_reply=true archive_sequence=4 final_absent=false resurrected_exact=true neighbor_exact=true synced=2 failed=0
+    ma2630_test.go:88: ambiguous create replay resurrected an independently deleted object: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:390000 TotalChunks:9 ChunksReused:0 MissingChunkOccur:9 UniqueChunksUploaded:9 UploadedBytes:390000 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate/pruned_history
+    ma2630_test.go:80: MA2630 pruned_history deleted_before_reply=true archive_sequence=4 final_absent=false resurrected_exact=true neighbor_exact=true synced=2 failed=0
+    ma2630_test.go:88: ambiguous create replay resurrected an independently deleted object: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:390000 TotalChunks:9 ChunksReused:0 MissingChunkOccur:9 UniqueChunksUploaded:9 UploadedBytes:390000 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+--- FAIL: TestMA2630DeleteAfterUnacknowledgedCreate (0.03s)
+    --- FAIL: TestMA2630DeleteAfterUnacknowledgedCreate/retained_history (0.02s)
+    --- FAIL: TestMA2630DeleteAfterUnacknowledgedCreate/pruned_history (0.01s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.03s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate/retained_history
+    ma2630_test.go:82: MA2630 deleted_before_reply=true archive_sequence=4 final_absent=false resurrected_exact=true neighbor_exact=true synced=2 failed=0
+    ma2630_test.go:88: ambiguous create replay resurrected an independently deleted object: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:390000 TotalChunks:9 ChunksReused:0 MissingChunkOccur:9 UniqueChunksUploaded:9 UploadedBytes:390000 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate/pruned_history
+    ma2630_test.go:80: MA2630 pruned_history deleted_before_reply=true archive_sequence=4 final_absent=false resurrected_exact=true neighbor_exact=true synced=2 failed=0
+    ma2630_test.go:88: ambiguous create replay resurrected an independently deleted object: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:390000 TotalChunks:9 ChunksReused:0 MissingChunkOccur:9 UniqueChunksUploaded:9 UploadedBytes:390000 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+--- FAIL: TestMA2630DeleteAfterUnacknowledgedCreate (0.02s)
+    --- FAIL: TestMA2630DeleteAfterUnacknowledgedCreate/retained_history (0.01s)
+    --- FAIL: TestMA2630DeleteAfterUnacknowledgedCreate/pruned_history (0.01s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+FAIL
+exit status 1
+FAIL	zeros3	0.220s
+MA2630 test_exit=1
