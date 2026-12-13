@@ -1,0 +1,64 @@
+=== RUN   TestLR774ValidationCostAtCommitLock
+=== RUN   TestLR774ValidationCostAtCommitLock/ungrouped
+    lr774_test.go:88: LR774 profile=ungrouped rep=0 arm=0 inside_read_bytes=86128 inside_ns=164659
+    lr774_test.go:88: LR774 profile=ungrouped rep=0 arm=1 inside_read_bytes=86345 inside_ns=349699
+    lr774_test.go:88: LR774 profile=ungrouped rep=0 arm=2 inside_read_bytes=112 inside_ns=1903
+    lr774_test.go:88: LR774 profile=ungrouped rep=0 arm=3 inside_read_bytes=0 inside_ns=481
+    lr774_test.go:88: LR774 profile=ungrouped rep=1 arm=1 inside_read_bytes=86888 inside_ns=282437
+    lr774_test.go:88: LR774 profile=ungrouped rep=1 arm=2 inside_read_bytes=112 inside_ns=3225
+    lr774_test.go:88: LR774 profile=ungrouped rep=1 arm=3 inside_read_bytes=0 inside_ns=220
+    lr774_test.go:88: LR774 profile=ungrouped rep=1 arm=0 inside_read_bytes=87431 inside_ns=158149
+    lr774_test.go:88: LR774 profile=ungrouped rep=2 arm=2 inside_read_bytes=112 inside_ns=1613
+    lr774_test.go:88: LR774 profile=ungrouped rep=2 arm=3 inside_read_bytes=0 inside_ns=161
+    lr774_test.go:88: LR774 profile=ungrouped rep=2 arm=0 inside_read_bytes=87974 inside_ns=227354
+    lr774_test.go:88: LR774 profile=ungrouped rep=2 arm=1 inside_read_bytes=88191 inside_ns=499856
+    lr774_test.go:88: LR774 profile=ungrouped rep=3 arm=3 inside_read_bytes=0 inside_ns=281
+    lr774_test.go:88: LR774 profile=ungrouped rep=3 arm=0 inside_read_bytes=88517 inside_ns=224340
+    lr774_test.go:88: LR774 profile=ungrouped rep=3 arm=1 inside_read_bytes=88734 inside_ns=158690
+    lr774_test.go:88: LR774 profile=ungrouped rep=3 arm=2 inside_read_bytes=112 inside_ns=1813
+    lr774_test.go:88: LR774 profile=ungrouped rep=4 arm=0 inside_read_bytes=89168 inside_ns=159742
+    lr774_test.go:88: LR774 profile=ungrouped rep=4 arm=1 inside_read_bytes=89385 inside_ns=403800
+    lr774_test.go:88: LR774 profile=ungrouped rep=4 arm=2 inside_read_bytes=112 inside_ns=3635
+    lr774_test.go:88: LR774 profile=ungrouped rep=4 arm=3 inside_read_bytes=0 inside_ns=190
+    lr774_test.go:88: LR774 profile=ungrouped rep=5 arm=1 inside_read_bytes=89928 inside_ns=184399
+    lr774_test.go:88: LR774 profile=ungrouped rep=5 arm=2 inside_read_bytes=112 inside_ns=1572
+    lr774_test.go:88: LR774 profile=ungrouped rep=5 arm=3 inside_read_bytes=0 inside_ns=371
+    lr774_test.go:88: LR774 profile=ungrouped rep=5 arm=0 inside_read_bytes=90471 inside_ns=327610
+    lr774_test.go:88: LR774 profile=ungrouped rep=6 arm=2 inside_read_bytes=112 inside_ns=2574
+    lr774_test.go:88: LR774 profile=ungrouped rep=6 arm=3 inside_read_bytes=0 inside_ns=210
+    lr774_test.go:88: LR774 profile=ungrouped rep=6 arm=0 inside_read_bytes=91014 inside_ns=166542
+    lr774_test.go:88: LR774 profile=ungrouped rep=6 arm=1 inside_read_bytes=91231 inside_ns=198250
+=== RUN   TestLR774ValidationCostAtCommitLock/j2
+    lr774_test.go:88: LR774 profile=j2 rep=0 arm=0 inside_read_bytes=353852 inside_ns=1318102
+    lr774_test.go:88: LR774 profile=j2 rep=0 arm=1 inside_read_bytes=354779 inside_ns=1748292
+    lr774_test.go:88: LR774 profile=j2 rep=0 arm=2 inside_read_bytes=572 inside_ns=5728
+    lr774_test.go:88: LR774 profile=j2 rep=0 arm=3 inside_read_bytes=0 inside_ns=681
+    lr774_test.go:88: LR774 profile=j2 rep=1 arm=1 inside_read_bytes=357104 inside_ns=1285292
+    lr774_test.go:88: LR774 profile=j2 rep=1 arm=2 inside_read_bytes=572 inside_ns=7662
+    lr774_test.go:88: LR774 profile=j2 rep=1 arm=3 inside_read_bytes=0 inside_ns=321
+    lr774_test.go:88: LR774 profile=j2 rep=1 arm=0 inside_read_bytes=359429 inside_ns=1854207
+    lr774_test.go:88: LR774 profile=j2 rep=2 arm=2 inside_read_bytes=572 inside_ns=6760
+    lr774_test.go:88: LR774 profile=j2 rep=2 arm=3 inside_read_bytes=0 inside_ns=691
+    lr774_test.go:88: LR774 profile=j2 rep=2 arm=0 inside_read_bytes=361754 inside_ns=1272954
+    lr774_test.go:88: LR774 profile=j2 rep=2 arm=1 inside_read_bytes=362681 inside_ns=1294296
+    lr774_test.go:88: LR774 profile=j2 rep=3 arm=3 inside_read_bytes=0 inside_ns=681
+    lr774_test.go:88: LR774 profile=j2 rep=3 arm=0 inside_read_bytes=364079 inside_ns=1356150
+    lr774_test.go:88: LR774 profile=j2 rep=3 arm=1 inside_read_bytes=365006 inside_ns=1275609
+    lr774_test.go:88: LR774 profile=j2 rep=3 arm=2 inside_read_bytes=572 inside_ns=9264
+    lr774_test.go:88: LR774 profile=j2 rep=4 arm=0 inside_read_bytes=366860 inside_ns=1269128
+    lr774_test.go:88: LR774 profile=j2 rep=4 arm=1 inside_read_bytes=367787 inside_ns=1273055
+    lr774_test.go:88: LR774 profile=j2 rep=4 arm=2 inside_read_bytes=572 inside_ns=7862
+    lr774_test.go:88: LR774 profile=j2 rep=4 arm=3 inside_read_bytes=0 inside_ns=280
+    lr774_test.go:88: LR774 profile=j2 rep=5 arm=1 inside_read_bytes=370112 inside_ns=1357181
+    lr774_test.go:88: LR774 profile=j2 rep=5 arm=2 inside_read_bytes=572 inside_ns=9865
+    lr774_test.go:88: LR774 profile=j2 rep=5 arm=3 inside_read_bytes=0 inside_ns=311
+    lr774_test.go:88: LR774 profile=j2 rep=5 arm=0 inside_read_bytes=372437 inside_ns=1409270
+    lr774_test.go:88: LR774 profile=j2 rep=6 arm=2 inside_read_bytes=572 inside_ns=7201
+    lr774_test.go:88: LR774 profile=j2 rep=6 arm=3 inside_read_bytes=0 inside_ns=391
+    lr774_test.go:88: LR774 profile=j2 rep=6 arm=0 inside_read_bytes=374762 inside_ns=1312705
+    lr774_test.go:88: LR774 profile=j2 rep=6 arm=1 inside_read_bytes=375689 inside_ns=1769379
+--- PASS: TestLR774ValidationCostAtCommitLock (0.07s)
+    --- PASS: TestLR774ValidationCostAtCommitLock/ungrouped (0.02s)
+    --- PASS: TestLR774ValidationCostAtCommitLock/j2 (0.05s)
+PASS
+ok  	zeros3	0.079s

@@ -53,3 +53,9 @@ layout: one of eight callers won a common key, while all
 eight independent keys could advance from a shared cut.
 The existing proof did not inherit the coarse model's
 sibling false conflicts.
+
+[LR774](lr774/README.md) moved the earlier exact scan outside
+the serial check. With one new unrelated write, the check
+read 112 B (v1) or 572 B (J2), rather than ~89 KB or ~365 KB.
+A current-cut control read zero bytes. This moves, not avoids,
+the earlier cost and is not a claim of end-to-end speed.
