@@ -1,3 +1,6 @@
 # MA2477: capacity hints only, never skip exact deduplication
 
 LR739's borrowed descriptor path still sizes its membership map by the number of references, even for 131,072 repeated rows with only 17 unique chunks. Compare a universal capped initial hint and a stratified sampled hint with A/A full-reserve controls. Include a public real small release, largely unique and repeated cases, distinct references arriving late, periodic mixtures, and a constructed sample blind spot. Both variants must preserve every ordered and unique field. Report allocation growth on the all-distinct and misleading cases, not only the best case; do not change defaults from this extracted method alone.
+
+## Result
+Every plan matched. On the highly repeated 131,072-entry case the default full reserve allocated 6.99 MB; universal capped and sampled candidates used 0.220/0.224 MB. But the universal cap added 6.77 MB and noticeably more CPU in the all-distinct case. The sampled cap avoided that penalty in ordinary distinct and real CMake controls, yet also added 6.78 MB on the deliberately misleading sample and was slower there. Retain the capacity-risk evidence and do not select either default. An early decision based on all keys already encountered can be evaluated without trusting sampled repetition.

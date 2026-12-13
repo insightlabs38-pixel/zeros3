@@ -1,0 +1,5 @@
+# MA2481: do not retain verdicts that the whole-object pass already skips
+
+On the exact active DF87 cbc3466 preview, the reachability merge still reads/hashes/validates every manifest and the subsequent chunk pass proves every live chunk. After the last root references each manifest, keep the verdict for whole-object Verify only when the incumbent could need an independent result: multichunk, malformed/wrong object digest, or inconsistent empty shape. Other consumers that explicitly request all verdicts keep the old behavior. Check per-root reports and various trivial/not-trivial cases; time full Verify A/A/B on wide real stores and use separate post-GC boundary probes for retained live heap. Do not label sampled heap RSS, skip any proof, or infer a warm-cache effect. No upstream writes.
+
+The experiment preserves the full roster whenever the existing whole-proof test hook is installed, since that hook has a per-manifest notification contract. In ordinary Verify the hook is nil. This does not request changes to corruption-detection timing tests or to any user-facing proof path.
