@@ -1,0 +1,18 @@
+=== RUN   TestMA2505PageSweepMemoryAndLiveSet
+    ma2505_test.go:83: MA2505 row rep=0 mode=0 ns=153399152 bytes=152707904 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=0 mode=1 ns=136488890 bytes=131607784 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=0 mode=2 ns=174797062 bytes=151359336 kept=0 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=1 mode=1 ns=158679038 bytes=142122320 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=1 mode=2 ns=151159606 bytes=119598584 kept=0 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=1 mode=0 ns=157790012 bytes=152713392 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=2 mode=2 ns=161793136 bytes=130181896 kept=0 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=2 mode=0 ns=395746692 bytes=131543648 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=2 mode=1 ns=139711479 bytes=131543416 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=3 mode=0 ns=124585825 bytes=131525152 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=3 mode=1 ns=126117177 bytes=131530488 kept=6 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:83: MA2505 row rep=3 mode=2 ns=162313392 bytes=130190008 kept=0 live=334 candidates=169 files_bytes=823903
+    ma2505_test.go:94: MA2505 retention mode=0 kept=6 heap=19807208
+    ma2505_test.go:94: MA2505 retention mode=1 kept=0 heap=6572824
+--- PASS: TestMA2505PageSweepMemoryAndLiveSet (3.44s)
+PASS
+ok  	zeros3	3.449s

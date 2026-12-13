@@ -4,3 +4,5 @@ DF86/DF87 integration branch reached b51a46e774bd71e13486f32218390466a57d5fce wh
 
 ## Result
 All five selected independent diffs reapplied with zero fuzz, including the Verify memory bundle and the signed sync bundle. This confirms patch shape compatibility with the active combined code and gives the exact resulting blobs; none of those probes validates a newly combined build or the integrator's eventual mainline. No upstream ref was advanced.
+
+The accompanying integration-root-manifest.json pins 354 source/module blobs on the same immutable intermediate commit for clean local recovery. It does not indicate that this is the final merged or published integration source.
