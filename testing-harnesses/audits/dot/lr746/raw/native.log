@@ -1,0 +1,28 @@
+=== RUN   TestLR746DigestLayoutSnapshotGuard
+=== RUN   TestLR746DigestLayoutSnapshotGuard/curl
+2026/12/12 20:04:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr746_test.go:242: LR746 lane=curl compress=false snapshot-pinned=true partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr746_test.go:242: LR746 lane=curl compress=false snapshot-pinned=false partial-packs=7 full-packs=0 dead=1240824 partial-record-bytes=1240824 fully-dead-allocated=0 partial-aligned-ceiling=782336 shadow-reclaimed=782336
+2026/12/12 20:04:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr746_test.go:242: LR746 lane=curl compress=true snapshot-pinned=true partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr746_test.go:242: LR746 lane=curl compress=true snapshot-pinned=false partial-packs=7 full-packs=0 dead=369346 partial-record-bytes=369346 fully-dead-allocated=0 partial-aligned-ceiling=73728 shadow-reclaimed=73728
+=== RUN   TestLR746DigestLayoutSnapshotGuard/cmake
+2026/12/12 20:04:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr746_test.go:242: LR746 lane=cmake compress=false snapshot-pinned=true partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr746_test.go:242: LR746 lane=cmake compress=false snapshot-pinned=false partial-packs=1 full-packs=0 dead=11668 partial-record-bytes=11668 fully-dead-allocated=0 partial-aligned-ceiling=8192 shadow-reclaimed=8192
+2026/12/12 20:04:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 20:04:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr746_test.go:242: LR746 lane=cmake compress=true snapshot-pinned=true partial-packs=0 full-packs=0 dead=0 partial-record-bytes=0 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+    lr746_test.go:242: LR746 lane=cmake compress=true snapshot-pinned=false partial-packs=1 full-packs=0 dead=4137 partial-record-bytes=4137 fully-dead-allocated=0 partial-aligned-ceiling=0 shadow-reclaimed=0
+--- PASS: TestLR746DigestLayoutSnapshotGuard (2.24s)
+    --- PASS: TestLR746DigestLayoutSnapshotGuard/curl (1.26s)
+    --- PASS: TestLR746DigestLayoutSnapshotGuard/cmake (0.98s)
+PASS
+ok  	zeros3	2.247s
