@@ -50,3 +50,7 @@ Patch only the matching blobs; none of this changes an owner branch.
 - [LR799](lr799/README.md) found the flat-position and compact predecessor
   combination slower on sparse controlled streams, but better on repeated
   digests. Keep the existing sparse solver for real archive trials.
+- [LR801](lr801/README.md) found no shareable SHA prefix in the four
+  original release tars. Controlled duplicate keys and deliberate
+  common prefixes bound potential hashing savings, not observed CPU.
+  Read identities and exact full SHA semantics remain required.

@@ -1,0 +1,21 @@
+=== RUN   TestLR801ProofAliasesRequireExactReadIDs
+--- PASS: TestLR801ProofAliasesRequireExactReadIDs (0.00s)
+=== RUN   TestLR801NaturalAliasCeiling
+=== RUN   TestLR801NaturalAliasCeiling/release-tars-and-members
+    alias_proofs_test.go:204: LR801 release-tars-and-members budget=0 roots=4 aliases=0 upper_hash_bytes=0/220528640 prefix_hash_bound=0 classify_ns=551
+    alias_proofs_test.go:204: LR801 release-tars-and-members budget=1048576 roots=4 aliases=0 upper_hash_bytes=0/220528640 prefix_hash_bound=0 classify_ns=1452
+    alias_proofs_test.go:204: LR801 release-tars-and-members budget=67108864 roots=4 aliases=0 upper_hash_bytes=0/220528640 prefix_hash_bound=0 classify_ns=371
+=== RUN   TestLR801NaturalAliasCeiling/unchanged-archive-aliases
+    alias_proofs_test.go:204: LR801 unchanged-archive-aliases budget=0 roots=8 aliases=0 upper_hash_bytes=0/498984960 prefix_hash_bound=0 classify_ns=721
+    alias_proofs_test.go:204: LR801 unchanged-archive-aliases budget=1048576 roots=8 aliases=4 upper_hash_bytes=278456320/498984960 prefix_hash_bound=278456320 classify_ns=14072
+    alias_proofs_test.go:204: LR801 unchanged-archive-aliases budget=67108864 roots=8 aliases=4 upper_hash_bytes=278456320/498984960 prefix_hash_bound=278456320 classify_ns=11468
+=== RUN   TestLR801NaturalAliasCeiling/controlled-common-prefix
+    alias_proofs_test.go:204: LR801 controlled-common-prefix budget=0 roots=2 aliases=0 upper_hash_bytes=0/220508160 prefix_hash_bound=0 classify_ns=520
+    alias_proofs_test.go:204: LR801 controlled-common-prefix budget=1048576 roots=2 aliases=0 upper_hash_bytes=0/220508160 prefix_hash_bound=84078069 classify_ns=1752
+    alias_proofs_test.go:204: LR801 controlled-common-prefix budget=67108864 roots=2 aliases=0 upper_hash_bytes=0/220508160 prefix_hash_bound=84078069 classify_ns=451
+--- PASS: TestLR801NaturalAliasCeiling (4.44s)
+    --- PASS: TestLR801NaturalAliasCeiling/release-tars-and-members (0.88s)
+    --- PASS: TestLR801NaturalAliasCeiling/unchanged-archive-aliases (1.18s)
+    --- PASS: TestLR801NaturalAliasCeiling/controlled-common-prefix (1.20s)
+PASS
+ok  	zeros3	4.481s
