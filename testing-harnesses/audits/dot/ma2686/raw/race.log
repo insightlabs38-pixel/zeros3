@@ -1,0 +1,10 @@
+=== RUN   TestDescriptorModesExact
+    shape_test.go:151: MA2686 spread-repeat occurrences=100000 unique=7577
+    shape_test.go:151: MA2686 repeat-then-unique occurrences=100000 unique=99492
+    shape_test.go:151: MA2686 unique-then-repeat occurrences=100000 unique=516
+    shape_test.go:151: MA2686 real-small occurrences=8192 unique=7577
+    shape_test.go:151: MA2686 uniform-unique occurrences=100000 unique=100000
+    shape_test.go:151: MA2686 clustered-repeat occurrences=100000 unique=392
+--- PASS: TestDescriptorModesExact (4.29s)
+PASS
+ok  	command-line-arguments	5.312s
