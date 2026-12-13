@@ -1,0 +1,361 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110,43 +110,43 @@
+ //    32162    Conditional operations (PUT/GET/HEAD preconditions)
+ //    33424    CopyObject
+ //    33710    Multipart upload
+-//    35631    Stats and reachability scanning
+-//    39666    Verify
+-//    40509    Store locking and safe offline GC
+-//    40841    Offline compaction (`zeros3 compact`)
+-//    42501    Pack reclamation and repacking (`zeros3 repack`)
+-//    44608    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45068    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48147    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48659    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49172    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50384    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54418    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56941    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57899    Delta sync client, credentials, and parallel transfer
+-//    61308    Bulk logical-chunk transport (v2)
+-//    62222    Recursive directory sync
+-//    63216    Remote replication (`zeros3 replicate`)
+-//    64422    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65124    Namespace (prefix/bucket) replication
+-//    67511    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67719    Snapshots and restore
+-//    69597    Structural diff and inspect (introspection)
+-//    72217    Portable snapshot bundles (`zeros3 bundle`)
+-//    74038    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74918    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94273    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106057    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113313    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114399    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115533    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116713    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117657    Verified decoded-window cache (B9)
+-//   119943    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121233    Windowed and estimated similarity deltas (extracted dcore)
+-//   123414    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131535    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137807    CLI dispatch, HTTP server/startup, and main
++//    35638    Stats and reachability scanning
++//    39673    Verify
++//    40516    Store locking and safe offline GC
++//    40848    Offline compaction (`zeros3 compact`)
++//    42508    Pack reclamation and repacking (`zeros3 repack`)
++//    44615    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45075    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48154    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48666    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49179    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50391    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54425    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    56948    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57906    Delta sync client, credentials, and parallel transfer
++//    61315    Bulk logical-chunk transport (v2)
++//    62229    Recursive directory sync
++//    63223    Remote replication (`zeros3 replicate`)
++//    64429    Peer-assisted corruption repair (`zeros3 repair`)
++//    65131    Namespace (prefix/bucket) replication
++//    67518    Copy-on-write namespace fork (`zeros3 fork`)
++//    67726    Snapshots and restore
++//    69656    Structural diff and inspect (introspection)
++//    72276    Portable snapshot bundles (`zeros3 bundle`)
++//    74110    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74990    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94345    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106129    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113385    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114471    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115605    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116785    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117729    Verified decoded-window cache (B9)
++//   120015    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121305    Windowed and estimated similarity deltas (extracted dcore)
++//   123486    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131607    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137879    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -33935,14 +33935,21 @@
+ 
+ // hashBoundedFile is the SHA-256 and length of what readBoundedFile would return, read through a fixed
+ // buffer.
+-func hashBoundedFile(path string, limit int64) (sum [32]byte, n int64, err error) {
++func hashBoundedFile(path string, limit int64) ([32]byte, int64, error) {
++	return hashBoundedFileInto(path, limit, nil)
++}
++
++func hashBoundedFileInto(path string, limit int64, buf []byte) (sum [32]byte, n int64, err error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return sum, 0, err
+ 	}
+ 	defer f.Close()
+ 	h := sha256.New()
+-	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), make([]byte, 256<<10))
++	if len(buf) == 0 {
++		buf = make([]byte, 256<<10)
++	}
++	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), buf)
+ 	if err != nil {
+ 		return sum, n, err
+ 	}
+@@ -68340,6 +68347,20 @@
+ 	desc *snapshotDescriptorV1
+ }
+ 
++// snapshotCatalogProof owns scratch only for a single read/scan. Reuse the
++// buffer, not the proof of a page, across independent scans.
++type snapshotCatalogProof struct {
++	checked map[[32]byte]bool
++	scratch []byte
++}
++
++func (p *snapshotCatalogProof) buffer() []byte {
++	if p.scratch == nil {
++		p.scratch = make([]byte, 256<<10)
++	}
++	return p.scratch
++}
++
+ // scanSnapshotCatalog is scanSnapshots for callers that need a snapshot's entries only sometimes: a
+ // snapshot for which full(id) is false and whose stored bytes are proved identical to a memo's is
+ // answered from the memo, after its pages are re-read and re-hashed. full == nil decodes every snapshot.
+@@ -68354,7 +68375,7 @@
+ 		return nil, []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
+ 	}
+ 	present := make(map[string]bool, len(ents))
+-	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
++	proof := &snapshotCatalogProof{checked: map[[32]byte]bool{}}
+ 	for _, e := range ents {
+ 		if e.IsDir() {
+ 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + e.Name(), Detail: "unexpected subdirectory in snapshot store"})
+@@ -68367,7 +68388,7 @@
+ 			continue
+ 		}
+ 		present[id] = true
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, proof)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -68388,14 +68409,17 @@
+ // readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+ // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+ // validation failure, with detail the issue text the full scan reports for it.
+-func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), proof *snapshotCatalogProof) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	if m := s.snapMemoGet(id); !full && m != nil {
+-		frame, _, err := hashBoundedFile(path, limit)
++		if proof == nil {
++			proof = &snapshotCatalogProof{}
++		}
++		frame, _, err := hashBoundedFileInto(path, limit, proof.buffer())
+ 		if err != nil {
+ 			return e, "", err, nil
+ 		}
+-		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
++		if m.frame == frame && s.snapshotPagesIntact(m, notePage, proof) {
+ 			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+ 		}
+ 	}
+@@ -68434,8 +68458,8 @@
+ 
+ // snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+ // per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+-// checked, when not nil, holds pages the same scan already re-read and is extended.
+-func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
++// proof.checked, when not nil, holds pages already re-read in this scan and is extended.
++func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), proof *snapshotCatalogProof) bool {
+ 	if m.pages == nil {
+ 		return true
+ 	}
+@@ -68443,15 +68467,14 @@
+ 		return false
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	buf := make([]byte, metaPageLimit+1)
+ 	for _, sum := range m.pages {
+-		if !checked[sum] {
+-			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
++		if !proof.checked[sum] {
++			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), proof.buffer()[:metaPageLimit+1])
+ 			if err != nil || got != sum {
+ 				return false
+ 			}
+-			if checked != nil {
+-				checked[sum] = true
++			if proof.checked != nil {
++				proof.checked[sum] = true
+ 			}
+ 		}
+ 		if notePage != nil {
+@@ -69321,14 +69344,14 @@
+ // commit relays the chunks the destination lacked and publishes the entry with the precondition its
+ // preparation observed. delivered (nil outside a namespace restore) holds the chunks earlier entries of
+ // this run relayed: the destination has them, as a sequential run's negotiation would have found.
+-func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]bool) (syncStats, error) {
++func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered *restoreDeliveryWindow) (syncStats, error) {
+ 	plan, desc := p.plan, p.desc
+ 	// restoreObject's transfer is deliberately sequential (M8H-B3.3): one worker, bulk or not.
+ 	var relayedBytes int64
+ 	var want []syncChunkDescriptor
+ 	relay := map[string]bool{}
+ 	for _, d := range plan.unique {
+-		if p.missing[d.SHA256] && !delivered[d.SHA256] {
++		if p.missing[d.SHA256] && !delivered.contains(d.SHA256) {
+ 			want = append(want, d)
+ 			relay[d.SHA256] = true
+ 			relayedBytes += d.Length
+@@ -69339,7 +69362,7 @@
+ 	}
+ 	if delivered != nil {
+ 		for _, d := range want {
+-			delivered[d.SHA256] = true
++			delivered.add(d.SHA256)
+ 		}
+ 	}
+ 
+@@ -69452,8 +69475,9 @@
+ 	for j := 0; j < min(width, n); j++ {
+ 		launch(j, 0)
+ 	}
+-	delivered := map[string]bool{}
++	delivered := newRestoreDeliveryWindow(min(width, n))
+ 	for k, st := range steps {
++		delivered.begin(k)
+ 		<-st.ready
+ 		err := st.err
+ 		if err == nil && st.issued < k {
+@@ -69488,6 +69512,41 @@
+ 	return result, nil
+ }
+ 
++// restoreDeliveryWindow tracks payload uploaded after the earliest in-flight
++// plan could have negotiated. When entry k is committed, k-width finished
++// before entry k was launched, so its uploads are already visible to k's
++// negotiation. Do not retain the entire snapshot's distinct digests.
++type restoreDeliveryWindow struct {
++	have map[string]bool
++	turn [][]string
++	slot int
++}
++
++func newRestoreDeliveryWindow(width int) *restoreDeliveryWindow {
++	return &restoreDeliveryWindow{have: make(map[string]bool), turn: make([][]string, width)}
++}
++
++func (w *restoreDeliveryWindow) begin(k int) {
++	w.slot = k % len(w.turn)
++	t := w.turn[w.slot]
++	for _, sha := range t {
++		delete(w.have, sha)
++	}
++	clear(t)
++	w.turn[w.slot] = t[:0]
++}
++
++func (w *restoreDeliveryWindow) contains(sha string) bool {
++	return w != nil && w.have[sha]
++}
++
++func (w *restoreDeliveryWindow) add(sha string) {
++	if !w.have[sha] {
++		w.have[sha] = true
++		w.turn[w.slot] = append(w.turn[w.slot], sha)
++	}
++}
++
+ // restoreStep is one entry of a pipelined namespace restore.
+ type restoreStep struct {
+ 	key, dst  string
+@@ -72830,6 +72889,17 @@
+ 	return nil
+ }
+ 
++// readBundleChunkPayload formats the digest only if a record is short.
++func readBundleChunkPayload(r io.Reader, dst []byte, sum [32]byte) error {
++	if _, err := io.ReadFull(r, dst); err != nil {
++		if err == io.EOF || err == io.ErrUnexpectedEOF {
++			return bundleErr("truncated chunk %x payload", sum)
++		}
++		return err
++	}
++	return nil
++}
++
+ // bundleReadN reads n bytes in bounded steps so a lying length on a short
+ // file fails before a large allocation.
+ func bundleReadN(r io.Reader, n int, what string) ([]byte, error) {
+@@ -72976,7 +73046,7 @@
+ 
+ // slot returns the slot for the next record, sized for stored bytes, first
+ // delivering the oldest records while the pipe is full.
+-func (p *bundleRecordPipe) slot(stored, logical uint32) (*bundleRecordSlot, error) {
++func (p *bundleRecordPipe) slot(stored, logical uint32, codec byte) (*bundleRecordSlot, error) {
+ 	for p.tail-p.head >= len(p.slots) || p.tail > p.head && p.bytes+int(stored)+int(logical) > bundleRecordInflightBytes {
+ 		if err := p.deliverHead(); err != nil {
+ 			return nil, err
+@@ -72987,7 +73057,9 @@
+ 		r.payload = make([]byte, stored, max(stored, 64<<10))
+ 	}
+ 	r.payload = r.payload[:stored]
+-	if cap(r.buf) < int(logical) {
++	// Raw chunks verify in the payload buffer itself. Charge the same
++	// conservative inflight bytes but do not allocate unused decode scratch.
++	if codec != packCodecRaw && cap(r.buf) < int(logical) {
+ 		r.buf = make([]byte, 0, max(logical, 64<<10))
+ 	}
+ 	return r, nil
+@@ -73191,11 +73263,11 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, pipe.fail(bundleErr("chunk %x: %v", sum, err))
+ 		}
+-		r, err := pipe.slot(stored, logical)
++		r, err := pipe.slot(stored, logical, codec)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if err := readBundleChunkPayload(hr, r.payload, sum); err != nil {
+ 			return BundleStats{}, pipe.fail(err)
+ 		}
+ 		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+@@ -74642,7 +74714,7 @@
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+ 		st.BaseReusedLogicalBytes += int64(logical)
+-		r, err := pipe.slot(0, 0)
++		r, err := pipe.slot(0, 0, packCodecRaw)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -74699,11 +74771,11 @@
+ 		if inBase {
+ 			return BundleStats{}, pipe.fail(bundleErr("chunk %x is held by the base snapshot but carried as payload", sum))
+ 		}
+-		r, err := pipe.slot(stored, logical)
++		r, err := pipe.slot(stored, logical, codec)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if err := readBundleChunkPayload(hr, r.payload, sum); err != nil {
+ 			return BundleStats{}, pipe.fail(err)
+ 		}
+ 		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+@@ -111640,7 +111712,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1a5dd8c640f021ee373fd7d5a67592ee802da98531883056388dd1aafe4a2243"
++const rgProducerSource = "48a0b6ded3b0dff98d1d2010ff64814f7bada7cf9b024fefd5b5be627b433733"
+ 
+ // END rgProducerSource
+ 

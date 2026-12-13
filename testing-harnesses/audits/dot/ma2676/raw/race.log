@@ -1,0 +1,52 @@
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants/false
+    bundle_buffers_test.go:102: MA2668 codec=false arm=stock exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=rawScratch exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=lazyLabels exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=both exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants/true
+    bundle_buffers_test.go:102: MA2668 codec=true arm=stock exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=rawScratch exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=lazyLabels exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=both exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+--- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants (5.13s)
+    --- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants/false (1.95s)
+    --- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants/true (3.18s)
+=== RUN   TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads
+    catalog_holdout_test.go:69: MA2676 catalog snapshots=21 page_references=231 distinct_pages=195 concurrent_fresh_proofs=4
+--- PASS: TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads (0.71s)
+=== RUN   TestMA2672CatalogScratchMatchesStock
+=== RUN   TestMA2672CatalogScratchMatchesStock/paged=false
+    catalog_scratch_test.go:59: MA2672 paged=false snapshots=12 exact_page_callbacks=0
+=== RUN   TestMA2672CatalogScratchMatchesStock/paged=true
+    catalog_scratch_test.go:59: MA2672 paged=true snapshots=12 exact_page_callbacks=60
+--- PASS: TestMA2672CatalogScratchMatchesStock (0.41s)
+    --- PASS: TestMA2672CatalogScratchMatchesStock/paged=false (0.23s)
+    --- PASS: TestMA2672CatalogScratchMatchesStock/paged=true (0.18s)
+=== RUN   TestMA2669RestoreDeliveryWindowFollowsLaunchBoundary
+--- PASS: TestMA2669RestoreDeliveryWindowFollowsLaunchBoundary (0.24s)
+=== RUN   TestMA2662ReopenWaitsForOwnLastStoreClose
+    reopen_test.go:112: MA2662 independent_open=true own_waited=true new_client=true exact_objects=1
+--- PASS: TestMA2662ReopenWaitsForOwnLastStoreClose (1.27s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (9.77s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (2.47s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.31s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.65s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (2.33s)
+=== RUN   TestDF89SnapshotMemoRereadsPages
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.13s)
+=== RUN   TestDF89RestorePipelineMatchesSequential
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=false
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=true
+--- PASS: TestDF89RestorePipelineMatchesSequential (4.06s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=false (1.95s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=true (2.11s)
+=== RUN   TestDF90ReaderPipelineOrderAndErrorPrecedence
+--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence (1.14s)
+PASS
+ok  	zeros3	23.930s
