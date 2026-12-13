@@ -1,0 +1,16 @@
+//go:build df89lab
+
+package main
+
+// Candidate-only lab knob (copy beside zeros3_df89lab_test.go in a candidate tree): DF89_LOOKAHEAD sets
+// the namespace restore's lookahead.
+import (
+	"os"
+	"strconv"
+)
+
+func init() {
+	if w, err := strconv.Atoi(os.Getenv("DF89_LOOKAHEAD")); err == nil && w > 0 {
+		restoreLookahead = w
+	}
+}

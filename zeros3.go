@@ -28902,16 +28902,22 @@ type HistoryPruneResult struct {
 // archivedAt >= cutoff. A row is selected only if no protection applies.
 func selectPruneVersions(entries []*historyVersionEntry, keepLast *int, cutoff *time.Time) []*historyVersionEntry {
 	sorted := append([]*historyVersionEntry(nil), entries...)
-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
+	bySeq := func(a, b *historyVersionEntry) int { return cmp.Compare(a.seq, b.seq) }
+	if !slices.IsSortedFunc(sorted, bySeq) { // rows are kept in archive order; seqs are unique
+		slices.SortFunc(sorted, bySeq)
+	}
 	eligible := len(sorted)
 	if keepLast != nil {
 		eligible = max(0, len(sorted)-*keepLast)
 	}
-	var out []*historyVersionEntry
+	out := sorted[:0] // filtered in place: sorted is this call's own copy
 	for _, e := range sorted[:eligible] {
 		if cutoff == nil || e.archivedAt.Before(*cutoff) {
 			out = append(out, e)
 		}
+	}
+	if len(out) == 0 {
+		return nil
 	}
 	return out
 }
@@ -28950,11 +28956,20 @@ func (s *Store) PlanHistoryPrune(opt historyPruneOptions) (HistoryPruneResult, e
 		return res, err
 	}
 	keys := slices.Sorted(maps.Keys(snap))
-	for _, key := range keys {
+	// DF89: select first, then fill one exactly sized slice; appending a large selection row by row
+	// copied it ~log2(n) times (a third of a 400k-version plan's CPU).
+	selected := make([][]*historyVersionEntry, len(keys))
+	total := 0
+	for i, key := range keys {
+		selected[i] = selectPruneVersions(snap[key], opt.KeepLast, cutoff)
+		total += len(selected[i])
+	}
+	res.Versions = make([]historyPruneVersion, 0, total)
+	for i, key := range keys {
 		entries := snap[key]
 		res.KeysMatched++
 		res.HistoricalExamined += len(entries)
-		for _, e := range selectPruneVersions(entries, opt.KeepLast, cutoff) {
+		for _, e := range selected[i] {
 			res.Versions = append(res.Versions, historyPruneVersion{
 				Bucket: opt.Bucket, Key: key, VersionID: e.versionID, Size: e.size,
 				ArchivedAt: e.archivedAt.UTC(), Reason: e.reason, seq: e.seq, manSHA: e.manifestSHA256,

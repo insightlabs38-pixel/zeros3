@@ -373,6 +373,9 @@ func TestDF89LabRestore(t *testing.T) {
 	}
 	// exact logical bytes for a sample
 	for i := 0; i < n; i += max(1, n/50) {
+		if i == 1 { // the conflicting key keeps its other content
+			continue
+		}
 		a, _ := srv.store.lookupObject("b", df89Key(i))
 		b, _ := srv.store.lookupObject("dst", "out/"+strings.TrimPrefix(df89Key(i), "src/"))
 		if a == nil || b == nil || a.etag != b.etag || a.size != b.size {

@@ -8,10 +8,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -258,5 +260,165 @@ func TestDF89HashFileHelpers(t *testing.T) {
 		if n < 600 && (err != nil || h != sha256.Sum256(data)) || n >= 600 && err == nil {
 			t.Fatalf("hashInto %d: %v", n, err)
 		}
+	}
+}
+
+// df89RestoreRound is one restore run's observable outcome: the result, each failure, and every
+// destination key's exact state with the order in which the run published it.
+type df89RestoreRound struct {
+	result  string
+	fails   []string
+	objects []string
+}
+
+// df89RestoreRun restores one snapshot into a second store four times with restoreLookahead set to
+// width: into an empty destination, again (resume: every entry equivalent), after deleting every
+// third destination key and making one key conflict, and after deleting keys again with the
+// snapshot deleted once ten entries were acknowledged.
+func df89RestoreRun(t *testing.T, width int, paged bool) []df89RestoreRound {
+	t.Helper()
+	old := restoreLookahead
+	restoreLookahead = width
+	defer func() { restoreLookahead = old }()
+	srcSrv, _, src, closeSrc := newSnapshotTestServer(t, "b")
+	defer closeSrc()
+	dstSrv, _, dst, closeDst := newSnapshotTestServer(t, "d")
+	defer closeDst()
+	if paged {
+		mustOK(t, srcSrv.store.enableSnapshotPages())
+	}
+	const n = 30
+	for i := range n {
+		// Entries five apart share content, so later entries need chunks earlier ones relay.
+		body := genRandomBytes(int64(8900+i%5), 3000+(i%5)*40000)
+		_, err := srcSrv.store.PutObject("b", fmt.Sprintf("src/k%03d", i), body, "text/x-df89", map[string]string{"i": fmt.Sprint(i)})
+		mustOK(t, err)
+	}
+	snap, err := createSnapshotRemote(src, "b", "src")
+	mustOK(t, err)
+	dst.Bucket = "d"
+	// Hold the destination's first relay or commit until the window's negotiations were sent, so
+	// later entries do negotiate chunks that earlier entries relay.
+	gate := &df89GateRT{base: dst.HTTPClient.Transport}
+	dst.HTTPClient = &http.Client{Transport: gate}
+	dkey := func(i int) string { return fmt.Sprintf("out/k%03d", i) }
+	var rounds []df89RestoreRound
+	for round := range 4 {
+		switch round {
+		case 2, 3:
+			for i := round - 2; i < n; i += 3 {
+				mustOK(t, dstSrv.store.DeleteObject("d", dkey(i)))
+			}
+			if round == 2 {
+				_, err := dstSrv.store.PutObject("d", dkey(4), []byte("other"), "text/plain", nil)
+				mustOK(t, err)
+			}
+		}
+		var acks int
+		withTestHook(t, func(point string) {
+			if round == 3 && point == hookAfterAck {
+				if acks++; acks == 10 {
+					mustOK(t, srcSrv.store.deleteSnapshot(snap.SnapshotID))
+				}
+			}
+		})
+		gate.reset(0)
+		if round == 0 {
+			gate.reset(min(width, n))
+		}
+		var before uint64
+		for i := range n {
+			if e, err := dstSrv.store.lookupObject("d", dkey(i)); err == nil && e != nil {
+				before = max(before, e.seq)
+			}
+		}
+		res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: src, SnapshotID: snap.SnapshotID, Dest: dst, DestPrefix: "out"})
+		mustOK(t, err)
+		withTestHook(t, nil)
+		r := df89RestoreRound{result: fmt.Sprintf("discovered=%d replicated=%d failed=%d stats=%+v", res.Discovered, res.Replicated, res.Failed, res.Stats)}
+		for _, f := range res.Failures {
+			msg := strings.NewReplacer(src.Endpoint, "SRC", dst.Endpoint, "DST").Replace(f.Err.Error())
+			r.fails = append(r.fails, f.Key+": "+msg)
+		}
+		var lastSeq uint64
+		for i := range n {
+			e, m, err := dstSrv.store.HeadObject("d", dkey(i))
+			if err != nil {
+				r.objects = append(r.objects, dkey(i)+" absent")
+				continue
+			}
+			vs, _, err := dstSrv.store.ListVersions("d", dkey(i))
+			mustOK(t, err)
+			published := e.seq > before
+			if published {
+				if e.seq <= lastSeq {
+					t.Fatalf("width %d round %d: %s published out of snapshot order", width, round, dkey(i))
+				}
+				lastSeq = e.seq
+			}
+			r.objects = append(r.objects, fmt.Sprintf("%s etag=%s size=%d type=%s meta=%v history=%d published=%v",
+				dkey(i), e.etag, e.size, e.contentType, m.Metadata, len(vs), published))
+		}
+		rounds = append(rounds, r)
+	}
+	return rounds
+}
+
+// df89GateRT delays relays and commits until need negotiations were sent (or 300ms passed).
+type df89GateRT struct {
+	base http.RoundTripper
+	mu   sync.Mutex
+	need int
+	seen int
+	open chan struct{}
+}
+
+func (g *df89GateRT) reset(need int) {
+	g.mu.Lock()
+	g.need, g.seen, g.open = need, 0, make(chan struct{})
+	if need == 0 {
+		close(g.open)
+	}
+	g.mu.Unlock()
+}
+
+func (g *df89GateRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	g.mu.Lock()
+	open := g.open
+	if strings.Contains(r.URL.Path, "negotiate") {
+		if g.seen++; g.seen == g.need {
+			close(open)
+		}
+	}
+	g.mu.Unlock()
+	if strings.HasPrefix(r.URL.Path, zeros3SyncChunksPrefix) || r.URL.Path == zeros3SyncCommitPath {
+		select {
+		case <-open:
+		case <-time.After(300 * time.Millisecond):
+		}
+	}
+	return g.base.RoundTrip(r)
+}
+
+// A pipelined namespace restore is observably the sequential one: per-entry outcomes and errors,
+// statistics, exact destination bytes, type and metadata, history, and publication in snapshot order,
+// over empty, resumed, partial and conflicting destinations and a snapshot deleted mid-run.
+func TestDF89RestorePipelineMatchesSequential(t *testing.T) {
+	for _, paged := range []bool{false, true} {
+		t.Run(fmt.Sprintf("paged=%v", paged), func(t *testing.T) {
+			seq := df89RestoreRun(t, 1, paged)
+			if f := seq[3]; len(f.fails) == 0 || !strings.Contains(seq[2].fails[0], "conflict") {
+				t.Fatalf("fixture does not exercise conflict and deletion: %+v / %+v", seq[2].fails, f.fails)
+			}
+			for _, width := range []int{2, 8, 64} {
+				got := df89RestoreRun(t, width, paged)
+				for r := range seq {
+					if got[r].result != seq[r].result || !slices.Equal(got[r].fails, seq[r].fails) || !slices.Equal(got[r].objects, seq[r].objects) {
+						t.Fatalf("width %d round %d differs from the sequential restore:\nseq  %s\n     %q\n     %q\ngot  %s\n     %q\n     %q",
+							width, r, seq[r].result, seq[r].fails, seq[r].objects, got[r].result, got[r].fails, got[r].objects)
+					}
+				}
+			}
+		})
 	}
 }
