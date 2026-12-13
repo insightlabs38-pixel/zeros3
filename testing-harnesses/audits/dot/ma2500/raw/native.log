@@ -1,0 +1,18 @@
+=== RUN   TestMA2500PageSweepMemoryAndLiveSet
+    ma2500_test.go:78: MA2500 row rep=0 mode=0 ns=170979425 bytes=163308680 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=0 mode=1 ns=144595187 bytes=131537240 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=0 mode=2 ns=135847871 bytes=108993904 hashes=6 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=1 mode=1 ns=121368020 bytes=131598000 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=1 mode=2 ns=472152528 bytes=108982776 hashes=6 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=1 mode=0 ns=181065742 bytes=131539424 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=2 mode=2 ns=140153986 bytes=119571464 hashes=6 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=2 mode=0 ns=125798945 bytes=142125784 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=2 mode=1 ns=146445275 bytes=142125544 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=3 mode=0 ns=145445796 bytes=142120048 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=3 mode=1 ns=149443458 bytes=152708840 hashes=0 live=310 candidates=167 files_bytes=923266
+    ma2500_test.go:78: MA2500 row rep=3 mode=2 ns=112173220 bytes=108993600 hashes=6 live=310 candidates=167 files_bytes=923266
+--- PASS: TestMA2500PageSweepMemoryAndLiveSet (3.06s)
+=== RUN   TestMA2500ExactPortableIdentity
+--- PASS: TestMA2500ExactPortableIdentity (0.01s)
+PASS
+ok  	zeros3	3.074s

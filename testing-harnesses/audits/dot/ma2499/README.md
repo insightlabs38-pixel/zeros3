@@ -1,3 +1,6 @@
 # MA2499: avoid keeping decoded snapshot descriptors in the page sweeper
 
 The offline snapshot-page sweep needs page reachability and validation issues, but the shared scanner builds and sorts the full list of decoded snapshots before the result is discarded. Test discarding each descriptor after the exact same validation, only for this consumer. The fixture contains 8,192 actual objects, 12 paged versions and a known subset of deletions, not synthetic page names. Run duplicate stock and candidate dry-runs against the same layout; measure separate post-GC scanner lifetime, exact report and totals, and verify controlled fail-closed behavior and physical page cleanup only in the disposable store. No change to locks, root validation, file format or protected branch.
+
+## Result
+All 12 dry-runs reported the same 320 live pages and 157 candidates (905,990 bytes). Both paths refused the malformed-root fixture before any removals; the isolated candidate removed exactly that accepted set. After a forced GC at scanner return, live Go heap was 19.80→4.37 MB (zero retained decoded snapshots), but total allocations rose to ~163.35 MB versus stock 142.16/147.46 MB and local timing was mixed. This is a live-heap/total-allocation tradeoff, not an unconditional speedup. Candidate policy remains experimental pending the separate framed-copy and combined measurements.

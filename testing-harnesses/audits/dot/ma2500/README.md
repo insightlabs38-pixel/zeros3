@@ -1,3 +1,6 @@
 # MA2500: hash-only portable snapshot proof for scanners
 
 When the paged snapshot scanner already discards the legacy frame, keep canonical Go JSON, the existing frame length, and CRC32C, but stream the known header, JSON payload and CRC into the same SHA-256 rather than allocating a second full frame. Readers that actually return or transfer portable bytes keep the old path. Compare exact golden hashes including empty and Unicode rows, then duplicate stock/candidate dry-run on the same actual paged fixture and controlled fail-closed/apply in that disposable store. Test separate from the MA2499 descriptor-lifetime experiment and keep storage bytes, format, errors and locks unchanged.
+
+## Result
+The streamed SHA matched exact portable frames on empty, Unicode and 4,096-row fixtures. Every dry-run had the same 310 live pages and 167 candidates (923,266 bytes); both paths refused the unexpected root and the candidate removed exactly the accepted set in the disposable store. Total allocated bytes were about 109.0 MB versus stock 136.9 and 142.1 MB. Local wall time was noisy (one candidate outlier at 472 ms); allocation, not whole-path speed, is the stronger finding. MA2503 is the independent clean check.

@@ -1,0 +1,18 @@
+=== RUN   TestMA2499PageSweepMemoryAndLiveSet
+    ma2499_test.go:78: MA2499 row rep=0 mode=0 ns=168575684 bytes=152770792 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=0 mode=1 ns=143609575 bytes=142160840 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=0 mode=2 ns=197142289 bytes=163347120 kept=0 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=1 mode=1 ns=141467476 bytes=163431400 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=1 mode=2 ns=160538744 bytes=163365776 kept=0 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=1 mode=0 ns=145679140 bytes=142173752 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=2 mode=2 ns=155165309 bytes=152769048 kept=0 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=2 mode=0 ns=133507740 bytes=142160816 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=2 mode=1 ns=128458559 bytes=142165504 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=3 mode=0 ns=443077786 bytes=152751584 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=3 mode=1 ns=176205038 bytes=131574440 kept=6 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:78: MA2499 row rep=3 mode=2 ns=182750624 bytes=163360344 kept=0 live=320 candidates=157 files_bytes=905990
+    ma2499_test.go:88: MA2499 retention mode=0 kept=6 heap=19804088
+    ma2499_test.go:88: MA2499 retention mode=1 kept=0 heap=4374096
+--- PASS: TestMA2499PageSweepMemoryAndLiveSet (4.18s)
+PASS
+ok  	zeros3	4.186s
