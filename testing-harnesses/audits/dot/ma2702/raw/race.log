@@ -1,0 +1,23 @@
+=== RUN   TestMA2702SkewGuardExact
+    skew_guard_test.go:109: MA2702 shape=clustered-repeat len=100000 candidate_path=true descents=18
+    skew_guard_test.go:109: MA2702 shape=spread-repeat len=100000 candidate_path=true descents=20
+    skew_guard_test.go:109: MA2702 shape=unique-then-repeat len=100000 candidate_path=true descents=16
+    skew_guard_test.go:109: MA2702 shape=all-equal-prefix len=100000 candidate_path=false descents=17
+    skew_guard_test.go:109: MA2702 shape=cmake-768 len=768 candidate_path=false descents=0
+    skew_guard_test.go:109: MA2702 shape=one-swap-1 len=100000 candidate_path=false descents=0
+    skew_guard_test.go:109: MA2702 shape=one-swap-99998 len=100000 candidate_path=false descents=0
+    skew_guard_test.go:109: MA2702 shape=one-digest len=100000 candidate_path=false descents=0
+    skew_guard_test.go:109: MA2702 shape=cmake-1024 len=1024 candidate_path=true descents=14
+    skew_guard_test.go:109: MA2702 shape=cmake-64 len=64 candidate_path=false descents=0
+    skew_guard_test.go:109: MA2702 shape=cmake-2048 len=2048 candidate_path=true descents=18
+    skew_guard_test.go:109: MA2702 shape=99pc-prefix len=100000 candidate_path=true descents=16
+    skew_guard_test.go:109: MA2702 shape=real-small len=8192 candidate_path=true descents=16
+    skew_guard_test.go:109: MA2702 shape=uniform-unique len=100000 candidate_path=true descents=16
+    skew_guard_test.go:109: MA2702 shape=repeat-then-unique len=100000 candidate_path=true descents=17
+    skew_guard_test.go:109: MA2702 shape=already-sorted len=100000 candidate_path=false descents=0
+    skew_guard_test.go:109: MA2702 shape=curl-other len=4096 candidate_path=true descents=15
+    skew_guard_test.go:109: MA2702 shape=cmake-other len=4096 candidate_path=true descents=16
+    skew_guard_test.go:109: MA2702 shape=cmake-256 len=256 candidate_path=false descents=0
+--- PASS: TestMA2702SkewGuardExact (9.20s)
+PASS
+ok  	command-line-arguments	10.234s
