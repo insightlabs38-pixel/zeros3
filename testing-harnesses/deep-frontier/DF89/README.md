@@ -41,6 +41,9 @@ when rows are already in seq order (they are kept in archive order). Plan at 100
 0.20x allocation, one key with 20k versions 0.11x. The plan, its order, IDs and report are unchanged. Apply,
 reopen, version listing and lookup were measured as unchanged; the reopen cost after large prunes is in IDEAS.md.
 
-**Tests.** New tests are in zeros3_df89_test.go. No existing test, assertion or lane was changed. Targeted
-race (memo, restore pipeline, FB02 sessions) is clean (raw/race-df89.txt). Focused regression, native and
-ZEROS3_G1_RETIRE_ALL: raw/focus-*.log.
+**Tests.** New tests are in zeros3_df89_test.go. No existing test, assertion or lane was changed. Frozen engine
+7b8304d7 (zeros3.go blob ca92a9bb; source map 55/55, test map 40/40, producer identity regenerated and
+verified). Targeted race (memo, restore pipeline, FB02 sessions) is clean (raw/race-df89.txt). Focused
+regression (snapshot, FB02/FB11, DF48-50, DF82, bundle, restore, prune, history; raw/focus-*.log): native
+clean, 862 pass. Under ZEROS3_G1_RETIRE_ALL the only failures are TestAuthorityRevertRestoresCDC and
+TestAuthorityZN7ModelHistory, native-lane tests that fail the same way on the pin.
