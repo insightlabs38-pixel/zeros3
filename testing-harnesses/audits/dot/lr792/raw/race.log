@@ -1,0 +1,10 @@
+=== RUN   TestLR792WidthAblationExact
+    width_test.go:55: LR792 CMake rows=8192 distinct=7577 exact
+    width_test.go:55: LR792 uniform-65536 rows=65536 distinct=65536 exact
+    width_test.go:55: LR792 uniform-262144 rows=262144 distinct=262144 exact
+    width_test.go:55: LR792 uniform-524288 rows=524288 distinct=524288 exact
+    width_test.go:55: LR792 repeat-release rows=262144 distinct=7577 exact
+    width_test.go:55: LR792 prefix-control rows=262144 distinct=7577 exact
+--- PASS: TestLR792WidthAblationExact (14.17s)
+PASS
+ok  	command-line-arguments	15.215s
