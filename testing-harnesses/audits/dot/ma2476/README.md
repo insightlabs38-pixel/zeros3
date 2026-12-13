@@ -1,0 +1,3 @@
+# MA2476: reuse compressed record input across whole Verify reader jobs
+
+On fixed DF87 preview, reuse a worker-owned compressed record input buffer only when the verified logical output is known to be separate: deflate, preset and blocked records. Raw/native dictionary paths and all ordinary callers keep their existing allocations and lifetimes. Do not reuse a decoded output, read a stale locator, skip header/trailer/record checks, or alter refetch. Compare exact full reports for an authentic nginx-derived recompressed store and a generated-distinct normal storage control, with a duplicate stock arm. Report full allocation and instrument the actual compressed bytes read without a new stored buffer. Keep diagnosis separate from clean patch qualification.
