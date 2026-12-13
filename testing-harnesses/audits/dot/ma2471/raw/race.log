@@ -1,0 +1,12 @@
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/12 19:00:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (2.83s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (1.12s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (1.72s)
+=== RUN   TestP4DeepVerifyParallelEqualsSerial
+2026/12/12 19:00:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.01s)
+PASS
+ok  	zeros3	4.878s

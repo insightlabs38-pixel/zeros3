@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39823,13 +39823,17 @@
+ 		owner[i] = -1
+ 	}
+ 	nrefs := 0
++	repeated := false
+ 	for j := range ms {
+ 		nrefs += len(ms[j].refs)
+ 		for _, c := range ms[j].refs {
+ 			if o := owner[c]; o < 0 {
+ 				owner[c] = int32(j)
+-			} else if a, b := root(o), root(int32(j)); a != b {
+-				parent[max(a, b)] = min(a, b)
++			} else {
++				repeated = true
++				if a, b := root(o), root(int32(j)); a != b {
++					parent[max(a, b)] = min(a, b)
++				}
+ 			}
+ 		}
+ 	}
+@@ -39904,6 +39908,17 @@
+ 			down(0)
+ 		}
+ 	}
++	// With no second reference to any chunk there is no retention
++	// decision to make. Reuse the already ordered list as fresh reads.
++	if !repeated && len(seqC) > 0 {
++		p.reads = seqC
++		p.seqR = p.seqR[:len(seqC)]
++		p.uses = make([]int32, len(seqC))
++		for i := range seqC {
++			p.seqR[i], p.uses[i] = int32(i), 1
++		}
++		return p
++	}
+ 	// next use of the same chunk, for each reference
+ 	const never = math.MaxInt32
+ 	next := make([]int32, len(seqC))
