@@ -1,0 +1,14 @@
+=== RUN   TestMA2484CleanMixedRootProof
+--- PASS: TestMA2484CleanMixedRootProof (0.15s)
+=== RUN   TestP3_DeepVerifyFindsCorruptionBetweenPasses
+=== RUN   TestP3_DeepVerifyFindsCorruptionBetweenPasses/loose
+2026/12/12 19:14:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP3_DeepVerifyFindsCorruptionBetweenPasses/production
+--- PASS: TestP3_DeepVerifyFindsCorruptionBetweenPasses (0.39s)
+    --- PASS: TestP3_DeepVerifyFindsCorruptionBetweenPasses/loose (0.20s)
+    --- PASS: TestP3_DeepVerifyFindsCorruptionBetweenPasses/production (0.19s)
+=== RUN   TestP4DeepVerifyParallelEqualsSerial
+2026/12/12 19:14:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.01s)
+PASS
+ok  	zeros3	2.585s

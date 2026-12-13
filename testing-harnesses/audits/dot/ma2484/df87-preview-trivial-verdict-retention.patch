@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38318,6 +38318,7 @@
+ 	// keepManifests retains the decoded manifest of every live root in the result
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
++	keepWholeOnly bool
+ 	// dependencies classifies components by whether any root needs them
+ 	// directly, in addition to collecting the normal transitive live set.
+ 	dependencies bool
+@@ -38568,6 +38569,7 @@
+ 			obs(scope, bucket, key, refs)
+ 		}
+ 	}
++	retainedWhole := 0
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+ 			st := &steps[si]
+@@ -38662,8 +38664,12 @@
+ 				})
+ 			}
+ 			if st.kind == stepManifest {
+-				if refs[st.aux]--; refs[st.aux] == 0 && !o.keepManifests {
+-					verdicts[st.aux] = nil // the last root naming this manifest has been merged
++				if refs[st.aux]--; refs[st.aux] == 0 {
++					if !o.keepManifests || o.keepWholeOnly && !needsRetainedWholeProof(verdicts[st.aux]) {
++						verdicts[st.aux] = nil // its last root has merged
++					} else if o.keepWholeOnly {
++						retainedWhole++
++					}
+ 				}
+ 			}
+ 		}
+@@ -38683,10 +38689,16 @@
+ 	rctx.finish()
+ 	actx.finish()
+ 	if o.keepManifests {
+-		res.manifests = make(map[string]*reachManifest, len(res.ReferencedManifests))
++		capacity := len(res.ReferencedManifests)
++		if o.keepWholeOnly {
++			capacity = retainedWhole
++		}
++		res.manifests = make(map[string]*reachManifest, capacity)
+ 		for i := range steps {
+ 			if st := &steps[i]; st.kind == stepManifest && res.ReferencedManifests[st.uuid] {
+-				res.manifests[st.uuid] = verdicts[st.aux]
++				if v := verdicts[st.aux]; v != nil {
++					res.manifests[st.uuid] = v
++				}
+ 			}
+ 		}
+ 	}
+@@ -39578,6 +39590,24 @@
+ // failure (e.g. the journal file can't be opened at all); ordinary
+ // integrity problems are reported as Issues in the result, which the
+ // caller inspects via VerifyResult.OK().
++
++func needsRetainedWholeProof(v *reachManifest) bool {
++	if v == nil || !v.loaded || !v.ok {
++		return false
++	} // the merge recorded its findings
++	if len(v.ends) > 1 {
++		return true
++	}
++	wanted, err := decodeHexSHA256(v.objSHA)
++	if err != nil {
++		return true
++	} // later pass records its own invalid-digest result
++	if len(v.ends) == 1 {
++		return [32]byte(v.sums[:32]) != wanted
++	}
++	return v.total != 0 || wanted != sha256.Sum256(nil)
++}
++
+ func (s *Store) Verify(deep bool) (VerifyResult, error) {
+ 	// Verify reads the real bytes (it never uses served manifests); dropping the
+ 	// cache around it makes the next read after a finding load from storage too.
+@@ -39592,7 +39622,7 @@
+ 		res.addIssue("invalid", "FORMAT.json", "unsupported store/CDC format version or hash algorithm")
+ 	}
+ 
+-	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
++	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep, keepWholeOnly: deep && testHook == nil})
+ 	if err != nil {
+ 		return res, fmt.Errorf("verify: %w", err)
+ 	}
