@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65723,11 +65723,16 @@
+ 			return nil, errProjectionProof
+ 		}
+ 		ids := projectionIDs(&r, t.levels[level].size)
+-		out = make([]byte, 0, len(ids)*namespaceProjectionWidth*width)
+-		for _, id := range ids {
++		stride := namespaceProjectionWidth * width
++		out = make([]byte, len(ids)*stride)
++		for i, id := range ids {
+ 			children := t.levels[level+1].bank(id)
+-			for _, child := range children {
+-				out = append(out, child[:width]...)
++			if children == &projectionZeroBank {
++				continue // the pre-zeroed reply already represents this bank
++			}
++			dst := out[i*stride : (i+1)*stride]
++			for j := range children {
++				copy(dst[j*width:(j+1)*width], children[j][:width])
+ 			}
+ 		}
+ 	case projectionHintsRequest:
