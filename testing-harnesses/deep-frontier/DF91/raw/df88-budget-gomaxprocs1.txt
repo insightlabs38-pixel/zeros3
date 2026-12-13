@@ -1,0 +1,8 @@
+TestDF88BodyProofsWithinBudget/base-chunk, the only fast-lane failure (budget 64 MiB workers 8: gate peak == largest
+body, i.e. no two body proofs overlapped in the gate; the assertion requires overlap).
+Isolated, default GOMAXPROCS (4): DF91 tree 05ccbddec 6/6 PASS; pin 690e79c4d 3/3 PASS.
+GOMAXPROCS=1: DF91 tree 6/6 FAIL; pin 690e79c4d 3/3 FAIL, identical message:
+  zeros3_df88_test.go:1139: budget 67108864 workers 8: gate peak 2072192, largest body 2072192
+Mechanism: the overlap check depends on scheduling; under CPU saturation (fast lane runs 4 test processes on 4 CPUs)
+the eight workers can complete bodies one at a time. Pre-existing on the pin, path untouched by DF91 (agLog index only).
+Not fixed: making the overlap deterministic changes an existing correctness test and needs owner approval.
