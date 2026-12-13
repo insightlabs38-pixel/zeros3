@@ -1,0 +1,32 @@
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=default arm=stock pair=count count=true requests=96 result_bytes=334880 levels=27145 windows=0 wall=40571474 cpu=66210000 alloc=10935440
+--- PASS: TestMA2784SignedPackedSelections (0.26s)
+PASS
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=default arm=lazy pair=count count=true requests=96 result_bytes=334880 levels=13911 windows=0 wall=37316407 cpu=65477000 alloc=10936880
+--- PASS: TestMA2784SignedPackedSelections (0.07s)
+PASS
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=default arm=primary pair=count count=true requests=96 result_bytes=334880 levels=27145 windows=0 wall=30499299 cpu=54277000 alloc=10917600
+--- PASS: TestMA2784SignedPackedSelections (0.06s)
+PASS
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=default arm=both pair=count count=true requests=96 result_bytes=334880 levels=13911 windows=0 wall=29723318 cpu=54999000 alloc=10925344
+--- PASS: TestMA2784SignedPackedSelections (0.06s)
+PASS
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=windowed arm=stock pair=count count=true requests=96 result_bytes=334880 levels=27145 windows=5296 wall=28899258 cpu=48037000 alloc=30824064
+--- PASS: TestMA2784SignedPackedSelections (0.05s)
+PASS
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=windowed arm=lazy pair=count count=true requests=96 result_bytes=334880 levels=27145 windows=5296 wall=22511033 cpu=38138000 alloc=30563296
+--- PASS: TestMA2784SignedPackedSelections (0.05s)
+PASS
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=windowed arm=primary pair=count count=true requests=96 result_bytes=334880 levels=665 windows=5296 wall=28219015 cpu=46949000 alloc=30894720
+--- PASS: TestMA2784SignedPackedSelections (0.05s)
+PASS
+=== RUN   TestMA2784SignedPackedSelections
+    signed_pack_selection_test.go:138: MA2784 lane=windowed arm=both pair=count count=true requests=96 result_bytes=334880 levels=665 windows=5296 wall=30822606 cpu=52271000 alloc=31953744
+--- PASS: TestMA2784SignedPackedSelections (0.05s)
+PASS

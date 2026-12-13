@@ -12,3 +12,8 @@ Audit artifacts only on `audit/dot`; no format or checksum change.
   location. Test direct primary selection independently,
   with signed exact reads plus live and retired tier controls.
 - Production selection remains pending exact-owner qualification.
+- [MA2784](ma2784/README.md) matched 6,144 signed native whole
+  and range responses. Default lazy reduced locator visits
+  27,145→13,911 and opt-in direct primary 27,145→665; payload
+  checks and successful windows unchanged. Whole-handler gains
+  were small and mixed, so no general S3 speedup claim.
