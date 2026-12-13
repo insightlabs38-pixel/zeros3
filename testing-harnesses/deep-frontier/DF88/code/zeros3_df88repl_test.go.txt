@@ -5,9 +5,12 @@ package main
 // DF88 lab: recursive authority replication under request latency. Copy to the root as
 // zeros3_df88repl_test.go; go test -tags df88lab -run TestDF88LabReplicate -v. DF88_RTT (default 20ms) is
 // added before every request by the client transport (both peers); DF88_CHAINS x DF88_REVS objects of
-// DF88_SIZE bytes, migrated to authority on the source. Prints DF88REPL lines.
+// DF88_SIZE bytes, migrated to authority on the source; DF88_FRESH=1 leaves the destination empty.
+// Prints DF88REPL lines.
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -45,32 +48,56 @@ func TestDF88LabReplicate(t *testing.T) {
 		rtt = 20 * time.Millisecond
 	}
 	chains, revs, size := df88Env("DF88_CHAINS", 8), df88Env("DF88_REVS", 4), df88Env("DF88_SIZE", 300_000)
+	// Source: each chain's history under hist/, its newest revision at cur/cNN, migrated to authority.
+	// Destination: cur/cNN holds the revision the source body is based on, imported as authority, so the
+	// recursive authority path sends only deltas (the case it exists for).
 	l := newAuthLab(t)
+	cur := map[string][]byte{}
 	for c := range chains {
-		for i, v := range authHistory(uint64(500+c), revs, size) {
-			l.put(fmt.Sprintf("c%02d/v%d", c, i), v)
+		h := authHistory(uint64(500+c), revs, size)
+		for i, v := range h[:len(h)-1] {
+			l.put(fmt.Sprintf("hist/c%02d/v%d", c, i), v)
 		}
+		key := fmt.Sprintf("cur/c%02d", c)
+		l.put(key, h[len(h)-1])
+		cur[key] = h[len(h)-1]
 	}
 	l.migrate(AuthPolicy{MinSaving: 0.05})
 	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
 	src := httptest.NewServer(NewServer(l.s, creds, defaultRegion))
 	defer src.Close()
-	for _, round := range []string{"fresh", "rerun"} {
-		_ = round
+	dst := newAuthLab(t)
+	bases := 0
+	for key, v := range cur {
+		if os.Getenv("DF88_FRESH") != "" { // a fresh destination: every closure is declined
+			break
+		}
+		target := mustLoad(t, l.s, sha256.Sum256(v))
+		if len(target.Bases) == 0 {
+			continue
+		}
+		base := target.Bases[0].SHA
+		for _, b := range l.want {
+			if sha256.Sum256(b) == base {
+				var frame bytes.Buffer
+				mustOK(t, l.s.ExportAuthorityClosure(base, &frame))
+				mustOK(t, dst.s.ImportAuthorityClosure(&frame))
+				dst.put(key, b)
+				bases++
+				break
+			}
+		}
 	}
-	dstDir := t.TempDir()
-	dst, err := OpenStore(dstDir)
-	mustOK(t, err)
-	defer dst.Close()
-	mustOK(t, dst.CreateBucket("d"))
-	dts := httptest.NewServer(NewServer(dst, creds, defaultRegion))
+	dts := httptest.NewServer(NewServer(dst.s, creds, defaultRegion))
 	defer dts.Close()
-	for _, round := range []string{"fresh", "rerun"} {
+	for _, round := range []string{"update", "rerun"} {
 		d := &df88DelayRT{rtt: rtt, reqs: map[string]int{}}
 		client := &http.Client{Transport: d}
 		cfg := namespaceReplicateConfig{
 			Source:          syncClientConfig{Endpoint: src.URL, Bucket: "b", Creds: creds, Region: defaultRegion, HTTPClient: client},
-			Dest:            syncClientConfig{Endpoint: dts.URL, Bucket: "d", Creds: creds, Region: defaultRegion, HTTPClient: client},
+			SourcePrefix:    "cur",
+			Dest:            syncClientConfig{Endpoint: dts.URL, Bucket: "b", Creds: creds, Region: defaultRegion, HTTPClient: client},
+			DestPrefix:      "cur",
 			PreferAuthority: true, NativeBatch: true,
 		}
 		start := time.Now()
@@ -79,8 +106,8 @@ func TestDF88LabReplicate(t *testing.T) {
 		if err != nil || !res.OK() {
 			t.Fatalf("%s: %+v %v", round, res, err)
 		}
-		for key, want := range l.want {
-			if _, got, err := dst.GetObject("d", key); err != nil || string(got) != string(want) {
+		for key, want := range cur {
+			if _, got, err := dst.s.GetObject("b", key); err != nil || !bytes.Equal(got, want) {
 				t.Fatalf("%s: %s differs", round, key)
 			}
 		}
@@ -88,8 +115,8 @@ func TestDF88LabReplicate(t *testing.T) {
 		for _, n := range d.reqs {
 			total += n
 		}
-		fmt.Printf("DF88REPL round=%s objects=%d rtt=%s wall=%.3fs reqs=%d reqs_per_obj=%.2f authority_bytes=%d uploaded=%d unchanged=%d paths=%v\n",
-			round, res.Discovered, rtt, wall.Seconds(), total, float64(total)/float64(res.Discovered),
-			res.Stats.AuthorityBytes, res.Stats.UploadedBytes, res.Stats.Unchanged, d.reqs)
+		fmt.Printf("DF88REPL round=%s objects=%d bases=%d rtt=%s wall=%.3fs per_obj_ms=%.1f reqs=%d reqs_per_obj=%.2f authority_bytes=%d probe=%d uploaded=%d unchanged=%d paths=%v\n",
+			round, res.Discovered, bases, rtt, wall.Seconds(), wall.Seconds()*1000/float64(res.Discovered), total, float64(total)/float64(res.Discovered),
+			res.Stats.AuthorityBytes, res.Stats.AuthorityProbeBytes, res.Stats.UploadedBytes, res.Stats.Unchanged, d.reqs)
 	}
 }

@@ -39716,11 +39716,38 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 		}
 	}
 	if len(ms) > 0 {
-		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget())
-		s.runWhole(rr.tbl, ms, p, maintWorkers(), func(j int, kind, detail string) {
-			k := ms[j].k
-			found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
-		})
+		// The plan and its execution state grow with references (DF88): they
+		// are made for one window of groups at a time, of about wholePlanRefs
+		// references (a larger group alone), in the order of one whole plan.
+		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
+		scratch := wholeScratch(rr.tbl)
+		budget, workers := verifyReuseBudget(), maintWorkers()
+		var win []wholeMember
+		var wg [][]int32
+		refs := 0
+		flush := func() {
+			p := planWholeGroups(rr.tbl, win, wg, budget, scratch)
+			s.runWhole(rr.tbl, win, p, workers, func(j int, kind, detail string) {
+				k := win[j].k
+				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
+			})
+			win, wg, refs = nil, nil, 0
+		}
+		for _, g := range groups {
+			local := make([]int32, len(g))
+			for i, j := range g {
+				local[i] = int32(len(win))
+				win = append(win, ms[j])
+				refs += len(ms[j].refs)
+			}
+			wg = append(wg, local)
+			if refs >= wholePlanRefs {
+				flush()
+			}
+		}
+		if len(win) > 0 {
+			flush()
+		}
 	}
 	for _, fs := range found {
 		for _, iss := range fs {
@@ -39767,6 +39794,10 @@ func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k in
 	*refBuf = (*refBuf)[n:]
 	return append(ms, wholeMember{k: int32(k), refs: refs, want: wantSum, total: m.total})
 }
+
+// wholePlanRefs is the references one whole-object plan window holds (DF88):
+// its plan and execution state are about 8 bytes a reference and 45 a read.
+var wholePlanRefs = 1 << 18
 
 // verifyWholeReuseBudget bounds the decoded chunk bytes the whole-object pass
 // keeps between two references of the same chunk (DF87). A process memory limit
@@ -39820,6 +39851,21 @@ func (s *Store) wholeOrder(tbl *digestTable, ms []wholeMember) []packLoc {
 // references by logical offset, and decides with a byte budget which reads are
 // kept for their next use.
 func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *wholePlan {
+	return planWholeGroups(tbl, ms, wholeGroups(tbl, ms, at), budget, wholeScratch(tbl))
+}
+
+// wholeScratch is planWholeGroups' per-digest scratch: -1 everywhere.
+func wholeScratch(tbl *digestTable) []int32 {
+	sc := make([]int32, tbl.len())
+	for i := range sc {
+		sc[i] = -1
+	}
+	return sc
+}
+
+// wholeGroups is planWhole's grouping: members that share a chunk, transitively,
+// in one group, groups in the physical order of their first chunks.
+func wholeGroups(tbl *digestTable, ms []wholeMember, at []packLoc) [][]int32 {
 	parent := make([]int32, len(ms))
 	for j := range parent {
 		parent[j] = int32(j)
@@ -39871,6 +39917,26 @@ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *
 		pa, pb := pos[a], pos[b]
 		return cmp.Or(cmp.Compare(pa.pack, pb.pack), cmp.Compare(pa.off, pb.off), cmp.Compare(a, b))
 	})
+	out := make([][]int32, len(keys))
+	for i, r := range keys {
+		out[i] = groups[r]
+	}
+	return out
+}
+
+// planWholeGroups merges each group's references by logical offset, groups in
+// the given order, and decides with a byte budget which reads are kept for
+// their next use. Groups share no chunk, so nothing is kept across a group
+// boundary: planning a run of groups alone gives the same reads, uses and keeps
+// as planning it among the others (DF88 plans windows of groups). scratch is
+// wholeScratch's, returned as it was given.
+func planWholeGroups(tbl *digestTable, ms []wholeMember, groups [][]int32, budget int64, scratch []int32) *wholePlan {
+	nrefs := 0
+	for _, g := range groups {
+		for _, j := range g {
+			nrefs += len(ms[j].refs)
+		}
+	}
 	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
 	seqC := make([]uint32, 0, nrefs)
 	type cur struct {
@@ -39896,9 +39962,9 @@ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *
 			i = l
 		}
 	}
-	for _, r := range keys {
+	for _, g := range groups {
 		h = h[:0]
-		for _, j := range groups[r] {
+		for _, j := range g {
 			h = append(h, cur{0, j, 0})
 		}
 		for i := len(h)/2 - 1; i >= 0; i-- {
@@ -39921,9 +39987,9 @@ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *
 	// next use of the same chunk, for each reference
 	const never = math.MaxInt32
 	next := make([]int32, len(seqC))
-	last := owner // reuse: last position of each chunk, from the end
-	for i := range last {
-		last[i] = never
+	last := scratch // last position of each chunk, from the end
+	for _, c := range seqC {
+		last[c] = never
 	}
 	for q := len(seqC) - 1; q >= 0; q-- {
 		c := seqC[q]
@@ -39932,10 +39998,15 @@ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *
 	}
 	// Belady's MIN with a byte budget: keep a read's bytes while its next use is
 	// among the nearest; evict the farthest next use first.
-	kept := last // reuse: read kept for each chunk, or -1
-	for i := range kept {
-		kept[i] = -1
+	kept := scratch // reuse: read kept for each chunk, or -1
+	for _, c := range seqC {
+		kept[c] = -1
 	}
+	defer func() {
+		for _, c := range p.reads {
+			kept[c] = -1
+		}
+	}()
 	keptNext := make(map[uint32]int32)
 	var far wholeFar
 	var used int64
@@ -63079,24 +63150,39 @@ func planReplication(cfg replicateConfig) (replicationPlan, error) {
 	// plan.ordered, so a digest occurring multiple times in the source
 	// manifest is counted exactly once here -- matching the real
 	// protocol's own one-PUT-per-unique-digest behavior (A6).
-	var wouldTransferBytes int64
-	for _, d := range plan.unique {
-		if missing[d.SHA256] {
-			wouldTransferBytes += d.Length
-		}
-	}
-	missingOccur := 0
-	for _, c := range plan.ordered {
-		if missing[c.SHA256] {
-			missingOccur++
-		}
-	}
+	wouldTransferBytes, missingOccur := missingTotals(plan, missing)
 
 	return replicationPlan{
 		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, plan: plan, missing: missing, pre: pre,
 		destExists: exists, destETag: etag, action: action, skip: skip,
 		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes,
 	}, nil
+}
+
+// missingTotals is the bytes and occurrences of plan's chunks in missing.
+func missingTotals(plan syncPlan, missing map[string]bool) (wouldTransferBytes int64, missingOccur int) {
+	for _, d := range plan.unique {
+		if missing[d.SHA256] {
+			wouldTransferBytes += d.Length
+		}
+	}
+	for _, c := range plan.ordered {
+		if missing[c.SHA256] {
+			missingOccur++
+		}
+	}
+	return wouldTransferBytes, missingOccur
+}
+
+// renegotiate refreshes the plan's missing chunks (DF88: a plan made ahead of earlier objects' commits).
+func (p *replicationPlan) renegotiate() error {
+	missing, err := negotiateSyncMissing(p.cfg.Dest, p.destDiscovery, p.plan.unique)
+	if err != nil {
+		return fmt.Errorf("replicate: %w", err)
+	}
+	p.missing = missing
+	p.wouldTransferBytes, p.missingOccur = missingTotals(p.plan, missing)
+	return nil
 }
 
 // executeReplicationPlan finishes what planReplication started: fetch+
@@ -63135,13 +63221,44 @@ func planReplication(cfg replicateConfig) (replicationPlan, error) {
 // remain in destination CAS ... do not roll them back") -- a rerun's own
 // negotiation sees them as no longer missing, same as before M8H-B.
 func tryReplicateAuthority(p replicationPlan) (stats syncStats, used bool, err error) {
+	prep, stats, used, err := prepareAuthorityReplication(p)
+	if prep == nil {
+		return stats, used, err
+	}
+	defer prep.close()
+	return prep.commit(p)
+}
+
+// authPrepared is an authority closure exported and spooled for one object, ready to import (DF88: the
+// prefix of tryReplicateAuthority, which reads only; the import is the one step that publishes).
+type authPrepared struct {
+	file   *os.File
+	body   []byte // the closure when it fit in memory
+	total  int64
+	n      int64 // closure bytes after the header
+	header int64 // header bytes, with their length prefix
+	digest string
+}
+
+func (a *authPrepared) close() {
+	if a != nil && a.file != nil {
+		a.file.Close()
+		os.Remove(a.file.Name())
+		a.file = nil
+	}
+}
+
+// prepareAuthorityReplication runs tryReplicateAuthority up to the import: it either finishes (used and
+// no closure: the destination already holds the object; or not used, with probe stats) or returns the
+// spooled closure, which the caller imports with commit and then closes.
+func prepareAuthorityReplication(p replicationPlan) (prep *authPrepared, stats syncStats, used bool, err error) {
 	srcCaps, dstCaps := p.srcDiscovery.AuthorityExport, p.destDiscovery.AuthorityImport
 	if !p.cfg.PreferAuthority || !p.desc.Authoritative || srcCaps == nil || dstCaps == nil ||
 		srcCaps.Version != authXferVersion || dstCaps.Version != authXferVersion || p.action == destActionConflict {
-		return stats, false, nil
+		return nil, stats, false, nil
 	}
 	if _, err := decodeHexSHA256(p.desc.ObjectSHA256); err != nil {
-		return stats, false, fmt.Errorf("replicate: invalid source authority digest: %w", err)
+		return nil, stats, false, fmt.Errorf("replicate: invalid source authority digest: %w", err)
 	}
 	export := authExportRequest{Bucket: p.cfg.Source.Bucket, Key: p.cfg.Source.Key, VersionID: p.desc.VersionID, Peer: *dstCaps}
 	var derived *authBaseIdentity
@@ -63149,13 +63266,13 @@ func tryReplicateAuthority(p replicationPlan) (stats syncStats, used bool, err e
 	if p.destExists {
 		dst, err := requestSyncDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key, "")
 		if err != nil {
-			return stats, false, err
+			return nil, stats, false, err
 		}
 		export.KnownComponents = dst.AuthorityComponents[:min(len(dst.AuthorityComponents), maxAuthAdvertisedComponents)]
 		export.KnownBases = dst.AuthorityBases[:min(len(dst.AuthorityBases), maxAuthAdvertisedBases)]
 		if dst.Authoritative {
 			if same, _ := descriptorIdentity(dst).match(descriptorIdentity(p.desc)); same {
-				return syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), BytesAvoided: p.desc.Size, Unchanged: 1}, true, nil
+				return nil, syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), BytesAvoided: p.desc.Size, Unchanged: 1}, true, nil
 			}
 			export.KnownBase = dst.ObjectSHA256
 		} else if canDerive && p.cfg.AuthorityBaseKey == p.cfg.Dest.Key {
@@ -63172,11 +63289,11 @@ func tryReplicateAuthority(p replicationPlan) (stats syncStats, used bool, err e
 		base.Key = key
 		hint, err := requestSyncDescriptor(base, true, true, "")
 		if err != nil && !errors.Is(err, errSyncDescriptorMissing) {
-			return stats, false, err
+			return nil, stats, false, err
 		}
 		if err == nil {
 			if hint.Bucket != base.Bucket || hint.Key != base.Key {
-				return stats, false, errors.New("replicate: authority base descriptor identity mismatch")
+				return nil, stats, false, errors.New("replicate: authority base descriptor identity mismatch")
 			}
 			export.KnownBases = hint.AuthorityBases[:min(len(hint.AuthorityBases), maxAuthAdvertisedBases)]
 			if hint.Authoritative {
@@ -63202,34 +63319,34 @@ func tryReplicateAuthority(p replicationPlan) (stats syncStats, used bool, err e
 	}
 	header, err := json.Marshal(commit)
 	if err != nil {
-		return stats, false, err
+		return nil, stats, false, err
 	}
 	budget := min(p.wouldTransferBytes, int64(maxStreamedBodySize)) - int64(len(header)) - 4
 	if len(header) > maxAuthCommitHeader || budget <= 0 {
-		return stats, false, nil
+		return nil, stats, false, nil
 	}
 
 	export.MaxBytes = budget
 	control, err := json.Marshal(export)
 	if err != nil {
-		return stats, false, err
+		return nil, stats, false, err
 	}
 	ctx := context.Background()
 	response, err := p.cfg.Source.signAndDoStream(ctx, http.MethodPost, zeros3AuthExportPath, control, map[string]string{"Content-Type": "application/json"})
 	if err != nil {
-		return stats, false, err
+		return nil, stats, false, err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
 		body, err := readAllLimited(response.Body, 64<<10)
 		if err != nil {
-			return stats, false, err
+			return nil, stats, false, err
 		}
 		var problem syncErrorBody
 		if response.StatusCode == http.StatusNotFound || response.StatusCode == http.StatusConflict && json.Unmarshal(body, &problem) == nil && (problem.Code == "Materialize" || problem.Code == "UnavailableClosure") {
-			return stats, false, nil
+			return nil, stats, false, nil
 		}
-		return stats, false, fmt.Errorf("replicate: authority export status %d: %s", response.StatusCode, body)
+		return nil, stats, false, fmt.Errorf("replicate: authority export status %d: %s", response.StatusCode, body)
 	}
 	// Signing needs the whole request digest before the import starts.
 	// Keep a bounded, definite-size closure in memory and spool others.
@@ -63245,39 +63362,53 @@ func tryReplicateAuthority(p replicationPlan) (stats syncStats, used bool, err e
 	} else {
 		file, err = os.CreateTemp("", "zeros3-replicate-authority-*.tmp")
 		if err != nil {
-			return stats, false, err
+			return nil, stats, false, err
 		}
-		defer os.Remove(file.Name())
-		defer file.Close()
 		staging = file
+		defer func() {
+			if prep == nil {
+				file.Close()
+				os.Remove(file.Name())
+			}
+		}()
 	}
 	digest := sha256.New()
 	spool := io.MultiWriter(staging, digest)
 	var prefix [4]byte
 	binary.BigEndian.PutUint32(prefix[:], uint32(len(header)))
 	if _, err := spool.Write(prefix[:]); err != nil {
-		return stats, false, err
+		return nil, stats, false, err
 	}
 	if _, err := spool.Write(header); err != nil {
-		return stats, false, err
+		return nil, stats, false, err
 	}
 	n, err := io.Copy(spool, io.LimitReader(response.Body, limit))
 	if err != nil {
-		return stats, false, err
+		return nil, stats, false, err
 	}
 	if n >= budget {
 		stats.AuthorityProbeBytes = n
-		return stats, false, nil
+		return nil, stats, false, nil
 	}
-	total := n + int64(len(header)) + 4
-	var body io.Reader
+	prepared := &authPrepared{file: file, total: n + int64(len(header)) + 4, n: n, header: int64(len(header)) + 4, digest: hex.EncodeToString(digest.Sum(nil))}
 	if buffer != nil {
 		if n != response.ContentLength {
-			return stats, false, errors.New("replicate: closure stream length differs from its header")
+			return nil, stats, false, errors.New("replicate: closure stream length differs from its header")
 		}
-		body = bytes.NewReader(buffer.Bytes())
+		prepared.body = buffer.Bytes()
+	}
+	return prepared, stats, false, nil
+}
+
+// commit imports a prepared closure into p's destination: tryReplicateAuthority's last step.
+func (a *authPrepared) commit(p replicationPlan) (stats syncStats, used bool, err error) {
+	ctx := context.Background()
+	total, n := a.total, a.n
+	var body io.Reader
+	if a.file == nil {
+		body = bytes.NewReader(a.body)
 	} else {
-		body = io.NewSectionReader(file, 0, total)
+		body = io.NewSectionReader(a.file, 0, total)
 	}
 	dest := p.cfg.Dest
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(dest.Endpoint, "/")+zeros3AuthImportPath, body)
@@ -63286,7 +63417,7 @@ func tryReplicateAuthority(p replicationPlan) (stats syncStats, used bool, err e
 	}
 	request.ContentLength = total
 	request.Header.Set("Content-Type", "application/octet-stream")
-	if err := signSigV4Request(request, dest.Creds, dest.Region, hex.EncodeToString(digest.Sum(nil)), time.Now()); err != nil {
+	if err := signSigV4Request(request, dest.Creds, dest.Region, a.digest, time.Now()); err != nil {
 		return stats, false, err
 	}
 	result, err := dest.client().Do(request)
@@ -63353,8 +63484,7 @@ func requestDerivedAuthBase(cfg syncClientConfig, hint syncObjectDescriptor) *au
 
 func executeReplicationPlan(p replicationPlan) (syncStats, error) {
 	cfg := p.cfg
-	workers, err := resolveTransferWorkers(cfg.Workers)
-	if err != nil {
+	if _, err := resolveTransferWorkers(cfg.Workers); err != nil {
 		return syncStats{}, fmt.Errorf("replicate: %w", err)
 	}
 	if p.skip {
@@ -63375,7 +63505,17 @@ func executeReplicationPlan(p replicationPlan) (syncStats, error) {
 		}
 		return native, nil
 	}
+	return replicateChunks(p, native)
+}
 
+// replicateChunks is executeReplicationPlan after the authority path declined (native holds what its
+// probe cost): relay the missing chunks, then commit.
+func replicateChunks(p replicationPlan, native syncStats) (syncStats, error) {
+	cfg := p.cfg
+	workers, err := resolveTransferWorkers(cfg.Workers)
+	if err != nil {
+		return syncStats{}, fmt.Errorf("replicate: %w", err)
+	}
 	var want []syncChunkDescriptor
 	for _, d := range p.plan.unique {
 		if p.missing[d.SHA256] {
@@ -65997,6 +66137,11 @@ func replicateNamespace(cfg namespaceReplicateConfig) (nsReplicateResult, error)
 // replicateEach replicates objects one at a time through the M8A primitive,
 // recording each failure and continuing.
 func replicateEach(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
+	if cfg.PreferAuthority && authReplLookahead > 1 && len(objects) > 1 &&
+		!(cfg.Source.Endpoint == cfg.Dest.Endpoint && cfg.Source.Bucket == cfg.Dest.Bucket && forkNamespacesOverlap(cfg.SourcePrefix, cfg.DestPrefix)) {
+		replicateAuthorityPipelined(cfg, session, objects, result)
+		return
+	}
 	for _, obj := range objects {
 		dstKey, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, obj.Key)
 		if err != nil {
@@ -66011,23 +66156,174 @@ func replicateEach(cfg namespaceReplicateConfig, session *syncSession, objects [
 		objCfg.Dest.Key = dstKey
 
 		stats, err := replicateObject(objCfg)
-		if err != nil {
-			result.Failed++
-			result.Failures = append(result.Failures, nsReplicateFailure{Key: obj.Key, Dest: dstKey, Err: err})
+		result.add(obj.Key, dstKey, stats, err)
+	}
+}
+
+// add records one object's outcome.
+func (result *nsReplicateResult) add(key, dstKey string, stats syncStats, err error) {
+	if err != nil {
+		result.Failed++
+		result.Failures = append(result.Failures, nsReplicateFailure{Key: key, Dest: dstKey, Err: err})
+		return
+	}
+	result.Replicated++
+	result.Stats.LogicalBytes += stats.LogicalBytes
+	result.Stats.TotalChunks += stats.TotalChunks
+	result.Stats.ChunksReused += stats.ChunksReused
+	result.Stats.MissingChunkOccur += stats.MissingChunkOccur
+	result.Stats.UniqueChunksUploaded += stats.UniqueChunksUploaded
+	result.Stats.UploadedBytes += stats.UploadedBytes
+	result.Stats.BytesAvoided += stats.BytesAvoided
+	result.Stats.AuthorityBytes += stats.AuthorityBytes
+	result.Stats.AuthorityProbeBytes += stats.AuthorityProbeBytes
+	result.Stats.Unchanged += stats.Unchanged
+}
+
+// authReplLookahead bounds recursive authority replication's pipeline (DF88): how many objects are
+// planned and have their closures exported and spooled (at most one closure each, held in memory up to
+// 1 MiB, otherwise in a temporary file) ahead of the import being sent. 1 is the sequential loop.
+var authReplLookahead = 4
+
+// authReplStep is one object of replicateAuthorityPipelined.
+type authReplStep struct {
+	key, dstKey string
+	p           replicationPlan
+	prep        *authPrepared
+	native      syncStats // probe cost of a declined authority attempt
+	final       bool      // stats/err are the outcome
+	stats       syncStats
+	err         error
+	epoch       int // objects finished before this one's plan was made
+	ready       chan struct{}
+}
+
+// replicateAuthorityPipelined is replicateEach for -authority namespaces whose destination cannot be
+// read by their own source (DF88). Per object, the sequential path spends about six round trips: source
+// descriptor, destination describe and negotiate, destination descriptor, closure export, and the import
+// that publishes. All but the import only read, and each reads one object's own source and destination
+// keys, which no earlier object of the run writes; so up to authReplLookahead objects run that prefix
+// concurrently while imports (and every fallback commit) stay strictly one at a time in listing order
+// (M8H-B: transport may become concurrent, object publication must not). Each import still carries the
+// precondition its object observed, checked by the destination at commit. A declined closure falls back to
+// chunks after negotiating again, since earlier objects may have sent chunks it shares. Legacy peers need
+// nothing new: prepareAuthorityReplication declines at once and the chunk path runs as before.
+func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
+	// Discover both peers once (concurrent first plans would each miss the session's cache); a failure here
+	// is reported by each object's own plan, as on the sequential path.
+	session.discover(cfg.Source)
+	session.discover(cfg.Dest)
+	slots := make(chan struct{}, authReplLookahead)
+	order := make(chan *authReplStep, authReplLookahead)
+	var finished atomic.Int64
+	go func() {
+		for _, obj := range objects {
+			slots <- struct{}{}
+			st := &authReplStep{key: obj.Key, epoch: int(finished.Load()), ready: make(chan struct{})}
+			go func() {
+				defer close(st.ready)
+				st.prepare(cfg, session)
+			}()
+			order <- st
+		}
+	}()
+	// recent holds the plans of the last authReplLookahead objects: every object finished after a plan was
+	// made is among them, because a plan starts only once the object authReplLookahead before it finished.
+	recent := make([]*authReplStep, authReplLookahead)
+	for i := range objects {
+		st := <-order
+		<-st.ready
+		st.finish(recent, i)
+		result.add(st.key, st.dstKey, st.stats, st.err)
+		recent[i%len(recent)] = st
+		finished.Add(1)
+		<-slots
+	}
+}
+
+// stale reports whether an object finished after st's plan was made (steps st.epoch..i-1) carried a
+// chunk st's plan found missing: the destination may hold it now, as it would have when a sequential run
+// planned st.
+func (st *authReplStep) stale(recent []*authReplStep, i int) bool {
+	for j := max(st.epoch, i-len(recent)); j < i; j++ {
+		prev := recent[j%len(recent)]
+		if prev == nil || prev.err != nil {
 			continue
 		}
-		result.Replicated++
-		result.Stats.LogicalBytes += stats.LogicalBytes
-		result.Stats.TotalChunks += stats.TotalChunks
-		result.Stats.ChunksReused += stats.ChunksReused
-		result.Stats.MissingChunkOccur += stats.MissingChunkOccur
-		result.Stats.UniqueChunksUploaded += stats.UniqueChunksUploaded
-		result.Stats.UploadedBytes += stats.UploadedBytes
-		result.Stats.BytesAvoided += stats.BytesAvoided
-		result.Stats.AuthorityBytes += stats.AuthorityBytes
-		result.Stats.AuthorityProbeBytes += stats.AuthorityProbeBytes
-		result.Stats.Unchanged += stats.Unchanged
+		for _, d := range prev.p.plan.unique {
+			if st.p.missing[d.SHA256] {
+				return true
+			}
+		}
 	}
+	return false
+}
+
+// prepare runs the reading prefix of one object's replication.
+func (st *authReplStep) prepare(cfg namespaceReplicateConfig, session *syncSession) {
+	st.final = true
+	st.dstKey, st.err = namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, st.key)
+	if st.err != nil {
+		st.dstKey = ""
+		return
+	}
+	objCfg := replicateConfig{Source: cfg.Source, Dest: cfg.Dest, DestMustBeAbsent: cfg.DestMustBeAbsent, Workers: cfg.Workers,
+		PreferAuthority: cfg.PreferAuthority, IfUnchanged: cfg.IfUnchanged, session: session}
+	objCfg.Source.Key = st.key
+	objCfg.Dest.Key = st.dstKey
+	if st.p, st.err = planReplication(objCfg); st.err != nil || st.p.skip {
+		st.final = st.err != nil
+		return
+	}
+	prep, stats, used, err := prepareAuthorityReplication(st.p)
+	switch {
+	case err != nil:
+		st.err = err
+	case prep == nil && used:
+		st.stats = stats
+	default:
+		st.prep, st.native, st.final = prep, stats, false
+	}
+}
+
+// finish publishes one prepared object (the i-th), in listing order. When objects finished since its plan
+// carried chunks the plan found missing, it negotiates again and makes the choice a sequential run would:
+// a closure is sent only if it is smaller than the chunks still missing (tryReplicateAuthority's budget);
+// otherwise the chunks go (a stale plan only overstates what is missing, so a declined closure stays
+// declined).
+func (st *authReplStep) finish(recent []*authReplStep, i int) {
+	if st.final {
+		return
+	}
+	defer st.prep.close()
+	if st.p.skip {
+		st.stats, st.err = executeReplicationPlan(st.p)
+		return
+	}
+	if st.stale(recent, i) {
+		if st.err = st.p.renegotiate(); st.err != nil {
+			return
+		}
+		if a := st.prep; a != nil {
+			if budget := min(st.p.wouldTransferBytes, int64(maxStreamedBodySize)) - a.header; budget <= 0 {
+				st.prep = nil
+			} else if a.n >= budget {
+				st.prep, st.native = nil, syncStats{AuthorityProbeBytes: min(a.n, budget+1)}
+			}
+			if st.prep == nil {
+				a.close()
+			}
+		}
+	}
+	if st.prep != nil {
+		stats, used, err := st.prep.commit(st.p)
+		if err != nil || used {
+			st.stats, st.err = stats, err
+			return
+		}
+		st.native = stats
+	}
+	st.stats, st.err = replicateChunks(st.p, st.native)
 }
 
 var errNativeBatchSize = errors.New("native batch exceeds the control message limit")
@@ -97402,7 +97698,8 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
 	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
 	// proof caches per body).
-	pool := newAuthPiecePool(verifyReuseBudget() / 2)
+	budget := verifyReuseBudget()
+	pool := newAuthPiecePool(budget / 2)
 	workers := maintWorkers()
 	// A windowed body holds a proof window (16 MiB) and its decode state: up to
 	// half the workers do, one under a memory limit below 1 GiB.
@@ -97411,6 +97708,16 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 		wn = 1
 	}
 	wide := make(chan struct{}, wn)
+	// DF88: the contexts' caches are admitted against one byte budget (the
+	// reuse budget, an eighth of a memory limit), so the phase holds at most
+	// the pool and that budget however many workers run; a body larger than
+	// the budget runs alone.
+	held := newByteGate(budget)
+	if verifyBodyGateHook != nil {
+		verifyBodyGateHook(held)
+	}
+	// read buffers are the workers' (DF88: one per body was 256 KiB of garbage each)
+	bufs := sync.Pool{New: func() any { b := make([]byte, authReadPiece); return &b }}
 	errs := make([]error, n)
 	forEachBounded(n, workers, func(k int) error {
 		i := order[k]
@@ -97424,8 +97731,11 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 				wide <- struct{}{}
 				defer func() { <-wide }()
 			}
+			defer held.acquire(bodyProofBytes(rec))()
 		}
-		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha)
+		buf := bufs.Get().(*[]byte)
+		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha, *buf)
+		bufs.Put(buf)
 		return nil
 	})
 	for i, hx := range rr.AuthLive {
@@ -97442,8 +97752,58 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	}
 }
 
-// verifyBodyIn reconstructs one body through ctx and checks its length and digest.
-func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte) error {
+// bodyProofBytes is what one deep body proof's context may hold (DF88): its
+// piece cache, the decoded frames a delta keeps, and the window cache and
+// decode window of a windowed body -- each at most the body's size -- and its
+// read buffer.
+func bodyProofBytes(rec *authRecord) int64 {
+	n := min(int64(authScanPieceBytes), rec.Size)
+	if len(rec.Bases) > 0 {
+		n += min(authProofFrames*authSegmentSize, rec.Size)
+	}
+	if rec.Size > authWindowMin {
+		n += authProofWinBytes + 2<<20
+	}
+	return n + authReadPiece
+}
+
+// verifyBodyGateHook sees each deep body pass's gate (tests).
+var verifyBodyGateHook func(g *byteGate)
+
+// byteGate admits holders of byte amounts up to a capacity; an amount above
+// the capacity is admitted alone.
+type byteGate struct {
+	mu              sync.Mutex
+	cond            sync.Cond
+	used, cap, peak int64
+}
+
+func newByteGate(cap int64) *byteGate {
+	g := &byteGate{cap: cap}
+	g.cond.L = &g.mu
+	return g
+}
+
+// acquire waits until n fits and returns its release.
+func (g *byteGate) acquire(n int64) func() {
+	g.mu.Lock()
+	for g.used > 0 && g.used+n > g.cap {
+		g.cond.Wait()
+	}
+	g.used += n
+	g.peak = max(g.peak, g.used)
+	g.mu.Unlock()
+	return func() {
+		g.mu.Lock()
+		g.used -= n
+		g.cond.Broadcast()
+		g.mu.Unlock()
+	}
+}
+
+// verifyBodyIn reconstructs one body through ctx and checks its length and
+// digest, reading through buf.
+func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte, buf []byte) error {
 	body, _, err := ctx.body(sha, 0, 1)
 	if err != nil {
 		return err
@@ -97451,7 +97811,6 @@ func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte) error {
 	scanInOrder(body)
 	h := sha256.New()
 	var n int64
-	buf := make([]byte, authReadPiece)
 	for off := int64(0); off < body.Size() && err == nil; {
 		k := int(min(int64(len(buf)), body.Size()-off))
 		var rk int

@@ -2,9 +2,14 @@ package main
 
 import (
 	"bytes"
+	"crypto/md5"
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"math"
 	"math/rand/v2"
@@ -635,9 +640,16 @@ func TestDF88DirSyncUploadFailureAccounting(t *testing.T) {
 // earlier in the same pass (a kept read) shares that observation, as with budget 0 no reference does.
 func TestDF88WholeDamageBetweenReads(t *testing.T) {
 	g1CDCSpecific(t, "corruption")
+	old := wholePlanRefs
+	t.Cleanup(func() { wholePlanRefs = old })
 	forEachLayout(t, func(t *testing.T) {
 		for _, b := range df87Budgets {
-			for _, w := range []string{"1", "4"} {
+			for _, run := range []struct {
+				w    string
+				refs int
+			}{{"1", 1 << 18}, {"1", 1}, {"4", 1 << 18}, {"4", 1}} { // one plan, or windows of one group
+				w := run.w
+				wholePlanRefs = run.refs
 				s := df87Fixture(t)
 				rr := df87Scan(t, s)
 				uuids := slices.Sorted(maps.Keys(rr.manifests))
@@ -731,4 +743,390 @@ func TestDF88WholeDamageBetweenReads(t *testing.T) {
 			}
 		}
 	})
+}
+
+// ---- DF88 section 3: pipelined recursive authority replication ---------------------------------------------
+
+// df88AuthNamespace is a source whose cur/ namespace holds the newest revision of each of chains
+// histories (migrated to authority; older revisions under hist/) plus cur/c00same, a copy of cur/c00, and a
+// destination factory: base=true imports, at each cur/ key, the revision its source body is based on.
+func df88AuthNamespace(t *testing.T, chains int) (src *authLab, cur map[string][]byte, newDest func(base bool) *authLab) {
+	src = newAuthLab(t)
+	cur = map[string][]byte{}
+	for c := range chains {
+		h := authHistory(uint64(700+c), 3, 200_000)
+		for i, v := range h[:len(h)-1] {
+			src.put(fmt.Sprintf("hist/c%02d/v%d", c, i), v)
+		}
+		cur[fmt.Sprintf("cur/c%02d", c)] = h[len(h)-1]
+	}
+	cur["cur/c00same"] = cur["cur/c00"] // planned while cur/c00 is still in flight
+	for key, v := range cur {
+		src.put(key, v)
+	}
+	src.migrate(AuthPolicy{MinSaving: 0.05})
+	newDest = func(base bool) *authLab {
+		dst := newAuthLab(t)
+		for key, v := range cur {
+			target := mustLoad(t, src.s, sha256.Sum256(v))
+			if !base || len(target.Bases) == 0 {
+				continue
+			}
+			for _, b := range src.want {
+				if sha256.Sum256(b) == target.Bases[0].SHA {
+					var frame bytes.Buffer
+					mustOK(t, src.s.ExportAuthorityClosure(target.Bases[0].SHA, &frame))
+					mustOK(t, dst.s.ImportAuthorityClosure(&frame))
+					dst.put(key, b)
+					break
+				}
+			}
+		}
+		return dst
+	}
+	return src, cur, newDest
+}
+
+// df88Versions is the number of versions b/key has (0 when it does not exist).
+func df88Versions(s *Store, key string) int {
+	hist, cur, err := s.ListVersions("b", key)
+	if err != nil {
+		return 0
+	}
+	if cur != nil {
+		return len(hist) + 1
+	}
+	return len(hist)
+}
+
+// df88ReplicateCur replicates src's cur/ into dst's cur/ with the given lookahead; intercept (optional)
+// sees destination requests first. It returns the result and the keys imports were sent for, in order.
+func df88ReplicateCur(t *testing.T, src, dst *authLab, lookahead int, intercept func(w http.ResponseWriter, r *http.Request, key string) bool) (nsReplicateResult, []string) {
+	t.Helper()
+	old := authReplLookahead
+	authReplLookahead = lookahead
+	t.Cleanup(func() { authReplLookahead = old })
+	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
+	sts := httptest.NewServer(NewServer(src.s, creds, defaultRegion))
+	defer sts.Close()
+	inner := NewServer(dst.s, creds, defaultRegion)
+	var mu sync.Mutex
+	var imports []string
+	dts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		key := ""
+		if r.URL.Path == zeros3AuthImportPath {
+			body, err := io.ReadAll(r.Body)
+			mustOK(t, err)
+			var head authImportRequest
+			mustOK(t, json.Unmarshal(body[4:4+binary.BigEndian.Uint32(body)], &head))
+			key = head.Key
+			mu.Lock()
+			imports = append(imports, key)
+			mu.Unlock()
+			r.Body = io.NopCloser(bytes.NewReader(body))
+		}
+		if intercept != nil && intercept(w, r, key) {
+			return
+		}
+		inner.ServeHTTP(w, r)
+	}))
+	defer dts.Close()
+	res, err := replicateNamespace(namespaceReplicateConfig{
+		Source:       syncClientConfig{Endpoint: sts.URL, Bucket: "b", Creds: creds, Region: defaultRegion},
+		SourcePrefix: "cur",
+		Dest:         syncClientConfig{Endpoint: dts.URL, Bucket: "b", Creds: creds, Region: defaultRegion},
+		DestPrefix:   "cur", PreferAuthority: true, NativeBatch: true,
+	})
+	mustOK(t, err)
+	return res, imports
+}
+
+// TestDF88AuthorityPipelineEquivalent: the pipelined namespace replication publishes what the sequential
+// loop publishes, with the same stats, one new version per key, and imports in listing order -- for
+// destinations holding each object's base (closures used), fresh destinations (every closure declined:
+// chunks, where cur/c00same must reuse cur/c00's chunks sent earlier in the run), and an identical rerun.
+func TestDF88AuthorityPipelineEquivalent(t *testing.T) {
+	src, cur, newDest := df88AuthNamespace(t, 5)
+	keys := slices.Sorted(maps.Keys(cur))
+	for _, base := range []bool{true, false} {
+		t.Run(fmt.Sprintf("base=%v", base), func(t *testing.T) {
+			var want [2]nsReplicateResult
+			for i, la := range []int{1, 4} {
+				dst := newDest(base)
+				before := map[string]int{}
+				for _, k := range keys {
+					before[k] = df88Versions(dst.s, k)
+				}
+				res, imports := df88ReplicateCur(t, src, dst, la, nil)
+				if !res.OK() || res.Replicated != len(keys) {
+					t.Fatalf("lookahead %d: %+v", la, res)
+				}
+				if base && res.Stats.AuthorityBytes == 0 || !base && res.Stats.UniqueChunksUploaded == 0 {
+					t.Fatalf("lookahead %d did not take the intended path: %+v", la, res.Stats)
+				}
+				if !slices.IsSorted(imports) {
+					t.Fatalf("lookahead %d: imports out of listing order: %v", la, imports)
+				}
+				for _, k := range keys {
+					if _, got, err := dst.s.GetObject("b", k); err != nil || !bytes.Equal(got, cur[k]) {
+						t.Fatalf("lookahead %d: %s differs: %v", la, k, err)
+					}
+					if n := df88Versions(dst.s, k); n != before[k]+1 {
+						t.Fatalf("lookahead %d: %s has %d versions, was %d", la, k, n, before[k])
+					}
+				}
+				want[i] = res
+				again, _ := df88ReplicateCur(t, src, dst, la, nil)
+				if !again.OK() || again.Stats.Unchanged != len(keys) && base {
+					t.Fatalf("lookahead %d rerun: %+v", la, again)
+				}
+			}
+			if want[0].Stats != want[1].Stats {
+				t.Fatalf("stats differ:\nsequential %+v\npipelined  %+v", want[0].Stats, want[1].Stats)
+			}
+		})
+	}
+}
+
+// TestDF88AuthorityPipelineLegacyDestination: a destination that does not advertise authority import
+// (an older peer) receives chunks from the pipelined loop, exactly as from the sequential one.
+func TestDF88AuthorityPipelineLegacyDestination(t *testing.T) {
+	src, cur, newDest := df88AuthNamespace(t, 3)
+	var want [2]syncStats
+	for i, la := range []int{1, 4} {
+		dst := newDest(true)
+		res, imports := df88ReplicateCur(t, src, dst, la, func(w http.ResponseWriter, r *http.Request, _ string) bool {
+			if r.URL.Path != zeros3SyncInfoPath {
+				return false
+			}
+			rec := httptest.NewRecorder()
+			NewServer(dst.s, Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}, defaultRegion).ServeHTTP(rec, r)
+			var d syncDiscoveryResponse
+			mustOK(t, json.Unmarshal(rec.Body.Bytes(), &d))
+			d.AuthorityImport = nil
+			writeSyncJSON(w, http.StatusOK, d)
+			return true
+		})
+		if !res.OK() || len(imports) != 0 || res.Stats.AuthorityBytes != 0 {
+			t.Fatalf("lookahead %d: %+v, imports %v", la, res, imports)
+		}
+		for k, v := range cur {
+			if _, got, err := dst.s.GetObject("b", k); err != nil || !bytes.Equal(got, v) {
+				t.Fatalf("%s differs", k)
+			}
+		}
+		want[i] = res.Stats
+	}
+	if want[0] != want[1] {
+		t.Fatalf("stats differ: %+v vs %+v", want[0], want[1])
+	}
+}
+
+// TestDF88AuthorityPipelineConflictAndFailure: another writer replaces a destination key after the
+// pipeline observed it, and one import fails. The changed key reports a conflict and keeps the other
+// writer's version; the failed key reports its error; every other key replicates; failures are in
+// listing order.
+func TestDF88AuthorityPipelineConflictAndFailure(t *testing.T) {
+	src, cur, newDest := df88AuthNamespace(t, 5)
+	dst := newDest(true)
+	keys := slices.Sorted(maps.Keys(cur))
+	changed, broken := "cur/c01", "cur/c03" // both import a closure
+	res, _ := df88ReplicateCur(t, src, dst, 4, func(w http.ResponseWriter, r *http.Request, key string) bool {
+		switch key {
+		case changed:
+			if _, err := dst.s.PutObject("b", changed, []byte("another writer"), "text/plain", nil); err != nil {
+				t.Error(err)
+			}
+		case broken:
+			writeSyncError(w, http.StatusInternalServerError, "InternalError", "injected")
+			return true
+		}
+		return false
+	})
+	if res.Replicated != len(keys)-2 || res.Failed != 2 || res.Failures[0].Key != changed || res.Failures[1].Key != broken ||
+		!errors.Is(res.Failures[0].Err, errSyncRemoteConflict) {
+		t.Fatalf("%+v", res)
+	}
+	for _, k := range keys {
+		_, got, err := dst.s.GetObject("b", k)
+		mustOK(t, err)
+		switch k {
+		case changed:
+			if string(got) != "another writer" {
+				t.Fatalf("%s: the other writer's version was replaced", k)
+			}
+		case broken:
+			if bytes.Equal(got, cur[k]) {
+				t.Fatalf("%s replicated although its import failed", k)
+			}
+		default:
+			if !bytes.Equal(got, cur[k]) {
+				t.Fatalf("%s differs", k)
+			}
+		}
+	}
+}
+
+// TestDF88CommitVerifiesEveryChunk: a sync commit re-reads and checks every chunk and derives the object's
+// SHA-256 and ETag from the bytes it read, for one chunk (whose digest is the object's) as for several: a
+// wrong object digest is refused, a chunk damaged on disk is refused, and the published identity is the
+// content's.
+func TestDF88CommitVerifiesEveryChunk(t *testing.T) {
+	forEachLayout(t, func(t *testing.T) {
+		for _, parts := range []int{1, 3} {
+			s := newTestStore(t)
+			mustOK(t, s.CreateBucket("b"))
+			srv := NewServer(s, Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}, defaultRegion)
+			var content []byte
+			var descs []syncChunkDescriptor
+			var sums [][32]byte
+			for i := range parts {
+				part := genRandomBytes(int64(880+10*parts+i), 20_000+i)
+				sum := sha256.Sum256(part)
+				_, err := s.casWriteSum(sum, part)
+				mustOK(t, err)
+				content = append(content, part...)
+				descs = append(descs, syncChunkDescriptor{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(part))})
+				sums = append(sums, sum)
+			}
+			objSHA := sha256.Sum256(content)
+			commit := func(key, digest string) *httptest.ResponseRecorder {
+				rec := httptest.NewRecorder()
+				srv.commitSyncRequest(rec, syncCommitRequest{Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat,
+					Hash: zeros3SyncHashAlgorithm, Bucket: "b", Key: key, Chunks: descs, ObjectSHA256: digest})
+				return rec
+			}
+			wrong := objSHA
+			wrong[0] ^= 1
+			if rec := commit("wrong", hex.EncodeToString(wrong[:])); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "ObjectDigestMismatch") {
+				t.Fatalf("%d chunks: a wrong object digest was accepted: %d %s", parts, rec.Code, rec.Body)
+			}
+			if rec := commit("good", hex.EncodeToString(objSHA[:])); rec.Code != http.StatusOK {
+				t.Fatalf("%d chunks: %d %s", parts, rec.Code, rec.Body)
+			}
+			entry, man, err := s.HeadObject("b", "good")
+			mustOK(t, err)
+			if man.ObjectSHA256 != hex.EncodeToString(objSHA[:]) || entry.etag != fmt.Sprintf("%x", md5.Sum(content)) {
+				t.Fatalf("%d chunks: published identity %s / %s", parts, man.ObjectSHA256, entry.etag)
+			}
+			corruptChunkAnyLayout(t, s, sums[parts-1])
+			if rec := commit("damaged", ""); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "MissingChunk") {
+				t.Fatalf("%d chunks: a commit over a damaged chunk was accepted: %d %s", parts, rec.Code, rec.Body)
+			}
+		}
+	})
+}
+
+// TestDF88WholeWindowsEqualOnePlan: the whole-object pass planned and run in windows of groups (down to
+// one group a window) reports exactly what one whole plan and the serial incumbent report, under logical
+// damage (a wrong length, a wrong digest) and physical damage to the most shared chunk, for every budget
+// and worker count, in every layout.
+func TestDF88WholeWindowsEqualOnePlan(t *testing.T) {
+	g1CDCSpecific(t, "corruption")
+	forEachLayout(t, func(t *testing.T) {
+		s := df87Fixture(t)
+		rr := df87Scan(t, s)
+		ids := slices.Sorted(maps.Keys(rr.manifests))
+		var multi []string
+		count := map[[32]byte]int{}
+		for _, id := range ids {
+			m := rr.manifests[id]
+			if len(m.ends) >= 4 {
+				multi = append(multi, id)
+			}
+			for i := range len(m.ends) {
+				count[[32]byte(m.sums[i*32:i*32+32])]++
+			}
+		}
+		if len(multi) < 2 {
+			t.Fatalf("only %d manifests of 4+ chunks", len(multi))
+		}
+		for i, id := range multi[:2] {
+			m := *rr.manifests[id]
+			if i == 0 {
+				m.total++
+			} else {
+				m.objSHA = strings.Repeat("cd", 32)
+			}
+			rr.manifests[id] = &m
+		}
+		var victim [32]byte
+		for sum, n := range count {
+			if n > count[victim] || n == count[victim] && bytes.Compare(sum[:], victim[:]) < 0 {
+				victim = sum
+			}
+		}
+		corruptChunkAnyLayout(t, s, victim)
+		want := df87Fmt(df87WholeIncumbent(s, &rr))
+		if strings.Count(want, "\n") < 3 {
+			t.Fatalf("the incumbent found too little: %s", want)
+		}
+		old := wholePlanRefs
+		t.Cleanup(func() { wholePlanRefs = old })
+		for _, refs := range []int{1, 7, 1 << 18} {
+			wholePlanRefs = refs
+			for _, b := range df87Budgets {
+				for _, w := range []string{"1", "4"} {
+					if got := df87Fmt(df87Whole(s, &rr, b, w, t)); got != want {
+						t.Fatalf("window %d budget %d workers %s:\n got %s\nwant %s", refs, b, w, got, want)
+					}
+				}
+			}
+		}
+	})
+}
+
+// TestDF88BodyProofsWithinBudget: deep body proofs hold their contexts' caches within one byte budget
+// whatever the worker count (a body larger than the budget alone), and report exactly what the serial
+// incumbent reports, healthy and with a shared base chunk damaged.
+func TestDF88BodyProofsWithinBudget(t *testing.T) {
+	for _, damage := range []string{"none", "base-chunk"} {
+		t.Run(damage, func(t *testing.T) {
+			l := authHistoryLab(t, 88, 6, 900_000)
+			l.migrate(AuthPolicy{MinSaving: 0.05, MaxDepth: 2, AllowDelta: true})
+			l.reclaim()
+			s := l.s
+			rr := df87Scan(t, s)
+			var largest int64
+			deps := map[[32]byte]int{}
+			var base [32]byte
+			for _, hx := range rr.AuthLive {
+				sha, _ := decodeHexSHA256(hx)
+				rec, err := s.authLoad(sha)
+				if err != nil || rec == nil {
+					t.Fatal(err)
+				}
+				largest = max(largest, bodyProofBytes(rec))
+				for _, b := range rec.Bases {
+					if deps[b.SHA]++; deps[b.SHA] > deps[base] {
+						base = b.SHA
+					}
+				}
+			}
+			if damage == "base-chunk" {
+				rec, err := s.authLoad(base)
+				if err != nil || rec == nil || len(rec.Pieces) == 0 {
+					t.Fatalf("shared base has no pieces: %+v %v", rec, err)
+				}
+				corruptChunkAnyLayout(t, s, rec.Pieces[len(rec.Pieces)/2].SHA)
+			}
+			wantN, want := df87BodiesIncumbent(s, rr)
+			var gate *byteGate
+			verifyBodyGateHook = func(g *byteGate) { gate = g }
+			t.Cleanup(func() { verifyBodyGateHook = nil })
+			for _, b := range []int64{0, 3 << 20, 64 << 20} {
+				for _, w := range []string{"1", "8"} {
+					n, got := df87Bodies(t, s, rr, b, w)
+					if n != wantN || df87Fmt(got) != df87Fmt(want) {
+						t.Fatalf("budget %d workers %s: %d verified, want %d\n got %s\nwant %s", b, w, n, wantN, df87Fmt(got), df87Fmt(want))
+					}
+					// every body passes the gate; a small budget serializes them, the default keeps them parallel
+					if gate == nil || gate.used != 0 || gate.peak < largest || gate.peak > max(b, largest) ||
+						w == "8" && b == 64<<20 && gate.peak <= largest {
+						t.Fatalf("budget %d workers %s: gate peak %d, largest body %d", b, w, gate.peak, largest)
+					}
+				}
+			}
+		})
+	}
 }
