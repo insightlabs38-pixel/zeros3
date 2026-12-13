@@ -1,0 +1,16 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2683ManifestRead/stock-2         	     148	   1128040 ns/op	 127.40 MB/s	       901.0 manifests	  741088 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/stock-2         	     145	   1153291 ns/op	 124.61 MB/s	       901.0 manifests	  741093 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/stock-2         	     150	   2477475 ns/op	  58.01 MB/s	       901.0 manifests	  741088 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/stock-2         	     144	   1172910 ns/op	 122.52 MB/s	       901.0 manifests	  741088 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/stock-2         	     139	   1327174 ns/op	 108.28 MB/s	       901.0 manifests	  741104 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/one-pass-2      	     169	   1095364 ns/op	 131.20 MB/s	       901.0 manifests	  741090 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/one-pass-2      	     177	    957409 ns/op	 150.10 MB/s	       901.0 manifests	  741089 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/one-pass-2      	     177	    980545 ns/op	 146.56 MB/s	       901.0 manifests	  741089 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/one-pass-2      	     193	    980668 ns/op	 146.54 MB/s	       901.0 manifests	  741088 B/op	    6323 allocs/op
+BenchmarkMA2683ManifestRead/one-pass-2      	     177	   2217352 ns/op	  64.81 MB/s	       901.0 manifests	  741094 B/op	    6323 allocs/op
+PASS
+ok  	zeros3	3.434s

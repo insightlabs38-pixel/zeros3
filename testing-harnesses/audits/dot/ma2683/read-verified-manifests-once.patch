@@ -1,0 +1,112 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71935,6 +71935,12 @@
+ // structure: exact SHA-256, schema, UUID agreeing with its record, valid
+ // chunk references within CDC bounds, lengths summing to the total.
+ func parseBundleManifest(uuid string, data []byte, want [32]byte) (manifestV1, error) {
++	return parseBundleManifestPlan(uuid, data, want, nil)
++}
++
++// When a reader needs a chunk plan, retain each digest from validation
++// instead of decoding the same hex string again in a second pass.
++func parseBundleManifestPlan(uuid string, data []byte, want [32]byte, plan *[]bundleChunkDesc) (manifestV1, error) {
+ 	var m manifestV1
+ 	if sha256.Sum256(data) != want {
+ 		return m, bundleErr("manifest %s does not match its recorded sha256", uuid)
+@@ -71949,18 +71955,33 @@
+ 		return m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
+ 	}
+ 	var sum int64
++	var projected []bundleChunkDesc
++	fits := plan != nil && len(m.Chunks) <= maxBundleChunkOccurrences-len(*plan)
++	if fits {
++		projected = *plan
++	}
+ 	for _, c := range m.Chunks {
+-		if _, err := decodeHexSHA256(c.SHA256); err != nil {
++		digest, err := decodeHexSHA256(c.SHA256)
++		if err != nil {
+ 			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+ 			return m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
+ 		}
+ 		sum += c.Length
++		if fits {
++			projected = append(projected, bundleChunkDesc{sha: digest, length: uint32(c.Length)})
++		}
+ 	}
+ 	if sum != m.TotalLength {
+ 		return m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
+ 	}
++	if plan != nil {
++		if !fits {
++			return m, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		*plan = projected
++	}
+ 	return m, nil
+ }
+ 
+@@ -72492,7 +72513,7 @@
+ // are valid only for the duration of the call. Any callback may be nil.
+ type bundleSink struct {
+ 	descriptor func(d snapshotDescriptorV1, frame []byte) error
+-	manifest   func(uuid string, data []byte) error
++	manifest   func(uuid string, data []byte, verifiedSHA [32]byte) error
+ 	chunk      func(sum [32]byte, data []byte) error
+ 	// payload, when set, learns the declared logical bytes of the chunk
+ 	// payloads before the first chunk record is read (a sizing hint only).
+@@ -72666,7 +72687,7 @@
+ // verifying each, hands each verified manifest to emit (may be nil) and
+ // returns the chunk occurrences they require. Shared by full and delta
+ // bundles, whose manifest sections are identical.
+-func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
++func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte, verifiedSHA [32]byte) error) ([]bundleChunkDesc, error) {
+ 	var plan []bundleChunkDesc
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+@@ -72697,15 +72718,11 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		m, err := parseBundleManifest(uuid, data, ref.sha)
+-		if err != nil {
+-			return nil, err
+-		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
++		if _, err := parseBundleManifestPlan(uuid, data, ref.sha, &plan); err != nil {
+ 			return nil, err
+ 		}
+ 		if emit != nil {
+-			if err := emit(uuid, data); err != nil {
++			if err := emit(uuid, data, ref.sha); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+@@ -73058,7 +73075,7 @@
+ 	return nil
+ }
+ 
+-func (im *bundleImporter) manifest(uuid string, data []byte) error {
++func (im *bundleImporter) manifest(uuid string, data []byte, sum [32]byte) error {
+ 	if isBinaryManifest(data) {
+ 		if data[3] == '4' { // each binary generation raises its own feature
+ 			im.compactManifests = true
+@@ -73069,7 +73086,6 @@
+ 	}
+ 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
+ 	existing, rerr := os.ReadFile(path)
+-	sum := sha256.Sum256(data)
+ 	switch {
+ 	case rerr == nil:
+ 		if sha256.Sum256(existing) != sum {
+@@ -74118,7 +74134,7 @@
+ // Slices are valid only during the call; any callback may be nil.
+ type deltaSink struct {
+ 	descriptor   func(d snapshotDescriptorV1, frame []byte) error
+-	manifest     func(uuid string, data []byte) error
++	manifest     func(uuid string, data []byte, verifiedSHA [32]byte) error
+ 	chunk        func(sum [32]byte, data []byte) error
+ 	payload      func(n int64)                                              // as bundleSink.payload: the header's payload bytes
+ 	record       func(sum [32]byte, data, payload []byte, codec byte) error // as bundleSink.record

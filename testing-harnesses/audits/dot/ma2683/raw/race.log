@@ -1,0 +1,31 @@
+=== RUN   TestMA2683OneManifestPassPreservesDescriptors
+    manifest_pass_test.go:106: MA2683 manifests=901 chunk_occurrences=960 exact=true
+--- PASS: TestMA2683OneManifestPassPreservesDescriptors (1.12s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (10.00s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (2.44s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.49s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.63s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (2.44s)
+=== RUN   TestDF90ImportFormatEffects
+=== RUN   TestDF90ImportFormatEffects/fresh
+=== RUN   TestDF90ImportFormatEffects/packed
+=== RUN   TestDF90ImportFormatEffects/compressed
+=== RUN   TestDF90ImportFormatEffects/segment
+=== RUN   TestDF90ImportFormatEffects/segment-spill
+=== RUN   TestDF90ImportFormatEffects/segment-features
+--- PASS: TestDF90ImportFormatEffects (4.56s)
+    --- PASS: TestDF90ImportFormatEffects/fresh (0.80s)
+    --- PASS: TestDF90ImportFormatEffects/packed (0.42s)
+    --- PASS: TestDF90ImportFormatEffects/compressed (0.63s)
+    --- PASS: TestDF90ImportFormatEffects/segment (0.94s)
+    --- PASS: TestDF90ImportFormatEffects/segment-spill (0.71s)
+    --- PASS: TestDF90ImportFormatEffects/segment-features (0.72s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (3.30s)
+PASS
+ok  	zeros3	20.015s
