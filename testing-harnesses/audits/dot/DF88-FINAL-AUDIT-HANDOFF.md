@@ -63,3 +63,13 @@ ambiguous native commit, even if it did not reach the peer.
 guard to ordinary native namespace commits even when the
 batch reply arrives normally. This is independent of the
 conservative ambiguity policies in MA2632 and MA2635.
+
+**Combined compatible candidate:** [MA2634](ma2634/README.md)
+applies after MA2622 and passed 21 focused, 12 race, and both
+Linux builds, with unchanged producer closures and exact
+patch reapplication. It includes the source bounds, inode
+guard, compatible publication guards, and compact destination
+descriptions. It deliberately does not include either
+conservative policy (MA2632/MA2635), new storage formats, or
+a journal-derived write fence. [LR771](lr771/README.md) sizes
+the bounded journal recheck and models verified cut advances.

@@ -1,0 +1,173 @@
+=== RUN   TestMA2581TransferInputValidDescriptor
+--- PASS: TestMA2581TransferInputValidDescriptor (0.00s)
+=== RUN   TestMA2587ProvisionalSourceSizeBoundsScan
+--- PASS: TestMA2587ProvisionalSourceSizeBoundsScan (0.06s)
+=== RUN   TestMA2602SignedResyncOverBodyLimit
+    ma2602_test.go:31: MA2602 total=68157440 upload_first=1098549 upload_again=0 chunks=976 versions=2
+--- PASS: TestMA2602SignedResyncOverBodyLimit (3.66s)
+=== RUN   TestMA2611BodyProofCapsInventory
+=== RUN   TestMA2611BodyProofCapsInventory/ordinary
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12016172
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12580158
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12149784
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12505547
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12347239
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12252558
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12348030
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=12054481
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=23375697
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=11739819
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=10357727
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=10351999
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=12538726
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=11279199
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=11920240
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=11400200
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=12906347
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=10909705
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=9351137
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=9328864
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=9016116
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=15720176
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=13741639
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=9118730
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=9047773
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=16151350
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=9430937
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6795907
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6505412
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=7187294
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=9480252
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6368667
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6369147
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6694285
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6361706
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6354165
+=== RUN   TestMA2611BodyProofCapsInventory/edits-96
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=66577238
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=76732949
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=1991888 windows=0 known=4339214 delta=-117234 programs=16 ns=72208212
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=76063748
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=1991888 windows=0 known=4339214 delta=-117234 programs=16 ns=71262126
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=71068294
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=1991888 windows=0 known=4339214 delta=-117234 programs=16 ns=70990377
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=71356898
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=76578652
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=154645028
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=166231303
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=1703939 windows=0 known=4054854 delta=-401594 programs=16 ns=143857364
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=143408850
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=1703939 windows=0 known=4054854 delta=-401594 programs=16 ns=147932399
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=213837444
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=1703939 windows=0 known=4054854 delta=-401594 programs=16 ns=149633045
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=154519790
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=166789727
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=203487581
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=201135914
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=1935786 windows=0 known=4252679 delta=-203769 programs=32 ns=196167316
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=209472237
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=1935786 windows=0 known=4252679 delta=-203769 programs=32 ns=216792638
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=196871834
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=1935786 windows=0 known=4252679 delta=-203769 programs=32 ns=205337420
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=294491262
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=223386448
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=7283311
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=10582186
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6642518
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6492293
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6702728
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6556189
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=7948079
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=7310231
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=6230819
+=== RUN   TestMA2611BodyProofCapsInventory/edits-1536
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=103106300
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=81550695
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=82123465
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=79686997
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=87287737
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=92803968
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=90669976
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=92910368
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=79725519
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=125953471
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=117777059
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=124627383
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=119835568
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=125462525
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=128704674
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=123695096
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=133545437
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=201527410
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=49488071
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=39687685
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=38673465
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=41501127
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=45953154
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=39839163
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=46804140
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=46665062
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=41873050
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=81857249
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=77346404
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=73601147
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=74584161
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=71051516
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=74004201
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=70897901
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=81163410
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=74394967
+--- PASS: TestMA2611BodyProofCapsInventory (27.24s)
+    --- PASS: TestMA2611BodyProofCapsInventory/ordinary (2.72s)
+    --- PASS: TestMA2611BodyProofCapsInventory/edits-96 (11.18s)
+    --- PASS: TestMA2611BodyProofCapsInventory/edits-1536 (13.34s)
+=== RUN   TestMA2625RestoreWhileReplyIsLost
+    ma2625_test.go:41: MA2625 hit=true original_seq=2 restore_seq=5 final_seq=5 restore_current=true after_exact=true synced=1 failed=1
+--- PASS: TestMA2625RestoreWhileReplyIsLost (0.04s)
+=== RUN   TestMA2627AtomicSourceReplacementWithSameTimestamp
+    ma2627_test.go:50: MA2627 directory=false hook=true retained=true versions=1
+    ma2627_test.go:50: MA2627 directory=true hook=true retained=true versions=1
+--- PASS: TestMA2627AtomicSourceReplacementWithSameTimestamp (0.04s)
+=== RUN   TestMA2629PointRestorePrecondition
+=== RUN   TestMA2629PointRestorePrecondition/sync
+    ma2629_test.go:43: MA2629 mode=sync old_seq=2 restored_seq=4 observed_seq=4 error=sync: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2629PointRestorePrecondition/replicate
+    ma2629_test.go:43: MA2629 mode=replicate old_seq=2 restored_seq=4 observed_seq=4 error=replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+--- PASS: TestMA2629PointRestorePrecondition (0.05s)
+    --- PASS: TestMA2629PointRestorePrecondition/sync (0.02s)
+    --- PASS: TestMA2629PointRestorePrecondition/replicate (0.02s)
+=== RUN   TestMA2634AuthorityImportRejectsRestoredGeneration
+    ma2634_test.go:55: MA2634 imports=[cur/c00 cur/c01 cur/c02] target_seen=true observed=5 restored=9 final=9
+--- PASS: TestMA2634AuthorityImportRejectsRestoredGeneration (0.99s)
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/clean
+    ma2637_test.go:99: MA2637 lane=clean held=true initial=2 intervening=0 final=3 result=6 failed=0
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/metadata
+    ma2637_test.go:99: MA2637 lane=metadata held=true initial=2 intervening=3 final=3 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/restore
+    ma2637_test.go:99: MA2637 lane=restore held=true initial=2 intervening=4 final=4 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata
+    ma2637_test.go:99: MA2637 lane=legacy_metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+--- PASS: TestMA2637NativeReplicaPreservesNewerGeneration (0.08s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/clean (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/metadata (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/restore (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata (0.02s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.34s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.10s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.09s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.09s)
+=== RUN   TestDF88DirSyncUploadFailureAccounting
+--- PASS: TestDF88DirSyncUploadFailureAccounting (0.22s)
+=== RUN   TestDF88BodyProofsWithinBudget
+=== RUN   TestDF88BodyProofsWithinBudget/none
+=== RUN   TestDF88BodyProofsWithinBudget/base-chunk
+--- PASS: TestDF88BodyProofsWithinBudget (3.42s)
+    --- PASS: TestDF88BodyProofsWithinBudget/none (1.74s)
+    --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (1.67s)
+PASS
+ok  	zeros3	37.211s

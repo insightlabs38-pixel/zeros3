@@ -1,0 +1,241 @@
+=== RUN   TestMA2581TransferInputValidDescriptor
+--- PASS: TestMA2581TransferInputValidDescriptor (0.00s)
+=== RUN   TestMA2587ProvisionalSourceSizeBoundsScan
+--- PASS: TestMA2587ProvisionalSourceSizeBoundsScan (0.01s)
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/clean
+    ma2594_test.go:57: MA2594 mode=clean key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=clean key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop
+    ma2594_test.go:57: MA2594 mode=forward-drop key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=forward-drop key=z-last versions=2 same_etag=true exact=true
+=== RUN   TestMA2594SameETagAmbiguousDirectoryCommit/drop-before
+    ma2594_test.go:57: MA2594 mode=drop-before key=a-first versions=2 same_etag=true exact=true
+    ma2594_test.go:57: MA2594 mode=drop-before key=z-last versions=2 same_etag=true exact=true
+--- PASS: TestMA2594SameETagAmbiguousDirectoryCommit (0.03s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/clean (0.01s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/forward-drop (0.01s)
+    --- PASS: TestMA2594SameETagAmbiguousDirectoryCommit/drop-before (0.01s)
+=== RUN   TestMA2596LegacyAmbiguousDirectoryCommit
+--- PASS: TestMA2596LegacyAmbiguousDirectoryCommit (0.03s)
+=== RUN   TestMA2597MutationDuringUploadFallback
+    ma2597_test.go:45: MA2597 attempts=7 synced=1 failed=1 a_len=17 a_versions=1 b_exact=true logical=262144 uploaded=262144 reused=0 missing=5 chunks=5
+--- PASS: TestMA2597MutationDuringUploadFallback (0.01s)
+=== RUN   TestMA2599UploadRecoveryKeepsDestinationGeneration
+--- PASS: TestMA2599UploadRecoveryKeepsDestinationGeneration (0.04s)
+=== RUN   TestMA2602SignedResyncOverBodyLimit
+    ma2602_test.go:31: MA2602 total=68157440 upload_first=1098549 upload_again=0 chunks=976 versions=2
+--- PASS: TestMA2602SignedResyncOverBodyLimit (0.95s)
+=== RUN   TestMA2607WholeGroupProspectiveWindows
+    ma2607_test.go:20: MA2607 cap=7 ends=[2 3 5 6 7 8]
+    ma2607_test.go:20: MA2607 cap=6 ends=[2 3 4 5 6 7 8]
+    ma2607_test.go:20: MA2607 cap=1 ends=[1 2 3 4 5 6 7 8]
+    ma2607_test.go:20: MA2607 cap=300 ends=[8]
+--- PASS: TestMA2607WholeGroupProspectiveWindows (0.00s)
+=== RUN   TestMA2611BodyProofCapsInventory
+=== RUN   TestMA2611BodyProofCapsInventory/ordinary
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=3758885
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=3187097
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=3052464
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=3240017
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=3105785
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=4763185
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=3127918
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=3037322
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=064a3a500dfb form=3 bases=1 open_delta=3 charge=4462726 local=1995710 frames=44435 windows=0 known=2302289 delta=-2160437 programs=38 ns=2959816
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3606922
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3622817
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3263342
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3804063
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3068809
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=5764022
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3595861
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3090492
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=8b707c136dd6 form=3 bases=1 open_delta=2 charge=4461558 local=1995710 frames=30506 windows=0 known=2288360 delta=-2173198 programs=25 ns=3089030
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=2882790
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=3773238
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=2865263
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=2866655
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=3355340
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=2862510
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=3776608
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=3895401
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=9d2dedbe7b9c form=3 bases=1 open_delta=1 charge=4459683 local=1995710 frames=15943 windows=0 known=2273797 delta=-2185886 programs=12 ns=3014869
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2812905
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2750692
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=3309001
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2905485
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2696981
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=3205375
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2861448
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2715379
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=ordinary id=d878afbae279 form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2750431
+=== RUN   TestMA2611BodyProofCapsInventory/edits-96
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=6923184
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=8161990
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=1991888 windows=0 known=4339214 delta=-117234 programs=16 ns=7894824
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=7624118
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=1991888 windows=0 known=4339214 delta=-117234 programs=16 ns=8050192
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=8147554
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=1991888 windows=0 known=4339214 delta=-117234 programs=16 ns=8288826
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=7656932
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=079dfb64ba89 form=3 bases=1 open_delta=1 charge=4456448 local=2085182 frames=3543508 windows=0 known=5890834 delta=1434386 programs=16 ns=8211475
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=10378123
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=11189654
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=1703939 windows=0 known=4054854 delta=-401594 programs=16 ns=11342232
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=12531679
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=1703939 windows=0 known=4054854 delta=-401594 programs=16 ns=10221784
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=10789257
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=1703939 windows=0 known=4054854 delta=-401594 programs=16 ns=10260734
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=10835050
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=13b9a064ee5d form=3 bases=1 open_delta=1 charge=4456448 local=2088771 frames=6829130 windows=0 known=9180045 delta=4723597 programs=16 ns=10947375
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=16014435
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=15897074
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=1935786 windows=0 known=4252679 delta=-203769 programs=32 ns=14639215
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=13944216
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=1935786 windows=0 known=4252679 delta=-203769 programs=32 ns=15937450
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=16112783
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=1935786 windows=0 known=4252679 delta=-203769 programs=32 ns=16089283
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=15257944
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=6aff87f85ca7 form=3 bases=1 open_delta=2 charge=4456448 local=2054749 frames=10364271 windows=0 known=12681164 delta=8224716 programs=32 ns=14884809
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=3145545
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2913577
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2907758
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2897633
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2874428
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2827427
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2921008
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=3916218
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-96 id=f2ca9922705b form=1 bases=0 open_delta=0 charge=2359296 local=2097152 frames=0 windows=0 known=2359296 delta=0 programs=0 ns=2987428
+=== RUN   TestMA2611BodyProofCapsInventory/edits-1536
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=24699722
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=24272220
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=25216008
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=21689069
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=22948701
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=22687519
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=22977545
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=21659234
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=0940237ba2d6 form=3 bases=1 open_delta=1 charge=14942208 local=2066823 frames=2109133 windows=0 known=4438100 delta=-10504108 programs=96 ns=22449703
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=24394032
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=25862103
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=24321950
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=25724666
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=23678718
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=25373019
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=23592539
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=25227304
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=65abb1fcf186 form=3 bases=1 open_delta=2 charge=14942208 local=2069827 frames=3443149 windows=0 known=5775120 delta=-9167088 programs=192 ns=24598951
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=19283947
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=18886099
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=18632128
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=19061513
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=18350885
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=17536192
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=18673449
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=19936336
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=9ae55ec8b28f form=1 bases=0 open_delta=0 charge=2359296 local=2066823 frames=0 windows=0 known=2328967 delta=-30329 programs=0 ns=22439988
+    ma2611_test.go:71: MA2611 rep=0 arm=0 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=23272578
+    ma2611_test.go:71: MA2611 rep=0 arm=1 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=24151328
+    ma2611_test.go:71: MA2611 rep=0 arm=2 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=24387734
+    ma2611_test.go:71: MA2611 rep=1 arm=1 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=22626778
+    ma2611_test.go:71: MA2611 rep=1 arm=2 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=20664962
+    ma2611_test.go:71: MA2611 rep=1 arm=0 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=23345478
+    ma2611_test.go:71: MA2611 rep=2 arm=2 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=22872868
+    ma2611_test.go:71: MA2611 rep=2 arm=0 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=22905117
+    ma2611_test.go:71: MA2611 rep=2 arm=1 fixture=edits-1536 id=a1c410cc0ff0 form=3 bases=1 open_delta=1 charge=14942208 local=2069827 frames=1338029 windows=0 known=3670000 delta=-11272208 programs=96 ns=22802061
+--- PASS: TestMA2611BodyProofCapsInventory (3.31s)
+    --- PASS: TestMA2611BodyProofCapsInventory/ordinary (0.51s)
+    --- PASS: TestMA2611BodyProofCapsInventory/edits-96 (1.05s)
+    --- PASS: TestMA2611BodyProofCapsInventory/edits-1536 (1.75s)
+=== RUN   TestMA2625RestoreWhileReplyIsLost
+    ma2625_test.go:41: MA2625 hit=true original_seq=2 restore_seq=5 final_seq=5 restore_current=true after_exact=true synced=1 failed=1
+--- PASS: TestMA2625RestoreWhileReplyIsLost (0.01s)
+=== RUN   TestMA2627AtomicSourceReplacementWithSameTimestamp
+    ma2627_test.go:50: MA2627 directory=false hook=true retained=true versions=1
+    ma2627_test.go:50: MA2627 directory=true hook=true retained=true versions=1
+--- PASS: TestMA2627AtomicSourceReplacementWithSameTimestamp (0.01s)
+=== RUN   TestMA2629PointRestorePrecondition
+=== RUN   TestMA2629PointRestorePrecondition/sync
+    ma2629_test.go:43: MA2629 mode=sync old_seq=2 restored_seq=4 observed_seq=4 error=sync: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+=== RUN   TestMA2629PointRestorePrecondition/replicate
+    ma2629_test.go:43: MA2629 mode=replicate old_seq=2 restored_seq=4 observed_seq=4 error=replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state
+--- PASS: TestMA2629PointRestorePrecondition (0.01s)
+    --- PASS: TestMA2629PointRestorePrecondition/sync (0.00s)
+    --- PASS: TestMA2629PointRestorePrecondition/replicate (0.01s)
+=== RUN   TestMA2634AuthorityImportRejectsRestoredGeneration
+    ma2634_test.go:55: MA2634 imports=[cur/c00 cur/c01 cur/c02] target_seen=true observed=3 restored=9 final=9
+--- PASS: TestMA2634AuthorityImportRejectsRestoredGeneration (0.09s)
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/clean
+    ma2637_test.go:99: MA2637 lane=clean held=true initial=2 intervening=0 final=3 result=6 failed=0
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/metadata
+    ma2637_test.go:99: MA2637 lane=metadata held=true initial=2 intervening=3 final=3 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/restore
+    ma2637_test.go:99: MA2637 lane=restore held=true initial=2 intervening=4 final=4 result=5 failed=1
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata
+    ma2637_test.go:99: MA2637 lane=legacy_metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+--- PASS: TestMA2637NativeReplicaPreservesNewerGeneration (0.02s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/clean (0.00s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/metadata (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/restore (0.00s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata (0.00s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: F: 4115 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3588 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3572 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3572 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (3.32s)
+=== RUN   TestDF88DirSyncReleasesPlansUnderSkew
+    zeros3_df88_test.go:501: 48 windows, peak 40 of 488 descriptors held
+--- PASS: TestDF88DirSyncReleasesPlansUnderSkew (0.23s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+=== RUN   TestDF88DirSyncUploadFailureAccounting
+--- PASS: TestDF88DirSyncUploadFailureAccounting (0.06s)
+=== RUN   TestDF88WholeDamageBetweenReads
+=== RUN   TestDF88WholeDamageBetweenReads/loose
+2026/12/13 03:35:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 03:35:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeDamageBetweenReads/production
+--- PASS: TestDF88WholeDamageBetweenReads (3.07s)
+    --- PASS: TestDF88WholeDamageBetweenReads/loose (1.59s)
+    --- PASS: TestDF88WholeDamageBetweenReads/production (1.48s)
+=== RUN   TestDF88WholeWindowsEqualOnePlan
+=== RUN   TestDF88WholeWindowsEqualOnePlan/loose
+2026/12/13 03:35:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeWindowsEqualOnePlan/production
+--- PASS: TestDF88WholeWindowsEqualOnePlan (1.08s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/loose (0.59s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/production (0.49s)
+=== RUN   TestDF88BodyProofsWithinBudget
+=== RUN   TestDF88BodyProofsWithinBudget/none
+=== RUN   TestDF88BodyProofsWithinBudget/base-chunk
+--- PASS: TestDF88BodyProofsWithinBudget (0.44s)
+    --- PASS: TestDF88BodyProofsWithinBudget/none (0.23s)
+    --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.21s)
+PASS
+ok  	zeros3	12.807s
