@@ -39960,7 +39960,6 @@ func TestBundle_CLI(t *testing.T) {
 // ---- crash / interruption -------------------------------------------------------
 
 func TestBundle_ImportCrashMatrix(t *testing.T) {
-	useLooseLayout(t, "crash points include the loose CAS flush (packed-import twin: TestDF90ImportCrashMatrix)")
 	bodies := map[string][]byte{}
 	for i := 0; i < 6; i++ {
 		bodies[fmt.Sprintf("k%d", i)] = genRandomBytes(int64(400+i), 180_000)
@@ -40024,7 +40023,6 @@ func TestBundle_ImportCrashMatrix(t *testing.T) {
 }
 
 func TestBundle_ImportUsesGroupedCASPublication(t *testing.T) {
-	useLooseLayout(t, "counts grouped loose CAS flushes (packed-import twin: TestDF90ImportPublishesPacks)")
 	bodies := map[string][]byte{"big": genRandomBytes(500, 12<<20)}
 	src, snap := bundleFixture(t, bodies)
 	path, ex := bundleExportT(t, src, snap, true)
@@ -40235,7 +40233,6 @@ func TestBundleLife_BundleSurvivesSourceDeletionAndGC(t *testing.T) {
 // TestBundleLife_RealProcessKillDuringImport kills a real `bundle import`
 // after chunks are published but before the snapshot root exists.
 func TestBundleLife_RealProcessKillDuringImport(t *testing.T) {
-	useLooseLayout(t, "kills the import once loose chunk files appear (packed-import twin: TestDF90RealProcessKillDuringPackedImport)")
 	bodies := map[string][]byte{"big": genRandomBytes(800, 192<<20)}
 	src, snap := bundleFixture(t, bodies)
 	path, _ := bundleExportT(t, src, snap, false)
@@ -42345,7 +42342,6 @@ func TestBundleDelta_BaseIdentityFailsClosed(t *testing.T) {
 		deltaImportFails(t, dst, write(bad), "", "different descriptor")
 	})
 	t.Run("base manifest damaged in the destination", func(t *testing.T) {
-		useLooseLayout(t, "rots a base manifest file by path (inline-record twin: TestDF90DeltaCorruptInlineBaseManifest)")
 		dst := t.TempDir()
 		bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 		ents, _ := os.ReadDir(filepath.Join(dst, "manifests"))
@@ -42408,7 +42404,6 @@ func TestBundleDelta_ChainOfDeltasAndOutOfOrderFailure(t *testing.T) {
 }
 
 func TestBundleDelta_CorruptBaseReferenceFailsThenConverges(t *testing.T) {
-	useLooseLayout(t, "destroys a base chunk by rotting its loose file (packed twin: TestDF90DeltaCorruptPackedBaseReference)")
 	v1, v2 := deltaV1V2()
 	src, snaps := deltaChain(t, v1, v2)
 	path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
@@ -42511,7 +42506,6 @@ func TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat(t *testi
 }
 
 func TestBundleDelta_ImportCrashMatrix(t *testing.T) {
-	useLooseLayout(t, "crash points include the loose CAS flush (packed-import twin: TestDF90ImportCrashMatrix)")
 	v1 := map[string][]byte{"base": genRandomBytes(950, 120_000)}
 	v2 := maps.Clone(v1)
 	for i := 0; i < 6; i++ {
@@ -42585,7 +42579,6 @@ func TestBundleDelta_ImportCrashMatrix(t *testing.T) {
 }
 
 func TestBundleDelta_ImportUsesGroupedCASPublication(t *testing.T) {
-	useLooseLayout(t, "counts grouped loose CAS flushes (packed-import twin: TestDF90ImportPublishesPacks)")
 	v1 := map[string][]byte{"s": genRandomBytes(970, 50_000)}
 	v2 := map[string][]byte{"s": v1["s"], "big": genRandomBytes(971, 12<<20)}
 	src, snaps := deltaChain(t, v1, v2)
@@ -43031,7 +43024,6 @@ func TestBundleDeltaLife_CDCShiftResynchronises(t *testing.T) {
 // `bundle import` of a payload-heavy delta after payload chunks are
 // published but before the target snapshot root exists.
 func TestBundleDeltaLife_RealProcessKillDuringDeltaImport(t *testing.T) {
-	useLooseLayout(t, "kills the import once loose chunk files appear (packed-import twin: TestDF90RealProcessKillDuringPackedImport)")
 	v0 := map[string][]byte{"small": genRandomBytes(1200, 2<<20)}
 	v1 := map[string][]byte{"small": v0["small"], "big": genRandomBytes(1201, 192<<20)}
 	src, snaps := deltaChain(t, v0, v1)

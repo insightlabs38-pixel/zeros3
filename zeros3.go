@@ -601,7 +601,6 @@ const (
 	// Bundle import crash points (section 16b).
 	hookBundleChunk             = "bundle-chunk"
 	hookBundleChunksDone        = "bundle-chunks-done"
-	hookBundleExportReused      = "bundle-export-reused" // DF90: a record carried in its stored DEFLATE coding
 	hookBundleManifestPublished = "bundle-manifest-published"
 	hookBundleManifestsDone     = "bundle-manifests-done"
 	hookBundleBeforeSnapshot    = "bundle-before-snapshot"
@@ -71686,14 +71685,12 @@ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef
 // bounded by that count times the largest chunk, and a slow writer stalls the
 // workers instead of growing a queue. Every record is read through the
 // ordinary verified CAS path, which decodes the copy it serves and checks its
-// SHA-256. With compression on, a chunk whose first packed copy is a plain
-// DEFLATE record (no preset context, no blocks) is carried in that stored
-// coding once the record has been decoded and its SHA-256 checked: it is the
-// bundle's own codec, and the record satisfies the bundle length rule
-// (0 < stored < logical). Records written by this build code exactly as the
-// exporter would (pack and bundle share packCompressor.encodeIndependent), so
-// the artifact is unchanged; a record coded by an older encoder is carried as
-// it is stored. Every other chunk is coded by its worker's own compressor.
+// SHA-256, and is then coded by its worker's own compressor. A stored DEFLATE
+// pack record is never carried in its stored coding: a store holds records
+// written by older encoders (compress/flate small records before DF44), by
+// carries and by imported bundles of other exporters, with no record of which
+// encoder produced them, so carrying would make `-compression auto` output
+// depend on the store's history (DF90 closure; BUNDLE_FORMAT.md determinism).
 const (
 	bundleExportInflight   = 64
 	bundleExportMaxWorkers = 8
@@ -71710,17 +71707,6 @@ type bundleCodedChunk struct {
 // codeBundleChunk reads c through h, verifies it and returns its record
 // payload in buf (appended from buf[:0]).
 func (s *Store) codeBundleChunk(c bundleChunkDesc, comp *packCompressor, h *packHandles, buf []byte) (bundleCodedChunk, error) {
-	if comp != nil && !s.chunkRetired(c.sha) {
-		st := s.packSnap()
-		var locs [4]packLoc
-		if l := st.appendLocs(locs[:0], c.sha); len(l) > 0 && l[0].codec == packCodecDeflate && l[0].logical == c.length {
-			if data, payload, err := st.readPackedRecordP(c.sha, l[0], h, s.packTrace, false); err == nil && len(data) == int(c.length) &&
-				len(payload) > 0 && len(payload) < len(data) {
-				fireTestHook(hookBundleExportReused)
-				return bundleCodedChunk{payload: append(buf[:0], payload...), codec: bundleCodecDeflate}, nil
-			}
-		}
-	}
 	data, _, err := s.casReadOrVirtualH(c.sha, h)
 	if err != nil {
 		return bundleCodedChunk{}, fmt.Errorf("bundle export: chunk %x: %w", c.sha, err)
@@ -72501,9 +72487,10 @@ type bundleImporter struct {
 	haveSnap           bool
 	staged             []stagedManifest
 	// sink stages new chunks: the bundle's own records go into packs when the
-	// store's write policy packs small objects (smallObjectSegments) and its
-	// ingest would pack a request of the declared payload (directPackMinBytes),
-	// else loose through casBatch. It is created at the first new chunk.
+	// store's write policy packs small objects (smallObjectSegments), its
+	// ingest would pack a request of the declared payload (directPackMinBytes)
+	// and the store is already at the compressed-pack level, else loose
+	// through casBatch. It is created at the first new chunk.
 	sink         importSink
 	payloadBytes int64
 	committed    bool
@@ -72519,6 +72506,7 @@ type bundleImporter struct {
 	// the store format (builds before that level read manifest files only).
 	inlineOK    bool
 	inline      []segRecord
+	inlineUUIDs []string // inline[i]'s manifest UUID (for spillInline)
 	inlineBytes int
 	inlined     int
 	pr          *importProofs // started at the first existing or base-referenced chunk
@@ -72555,7 +72543,11 @@ func (p packImportSink) putRecord(sum [32]byte, data, payload []byte, codec byte
 }
 
 func (im *bundleImporter) newSink() importSink {
-	if smallObjectSegments && im.s.packFor(ingestOptions{size: im.payloadBytes}) {
+	// Packs only where publishing one changes no FORMAT.json: the store is
+	// already at the compressed-pack level (an import never raises the store
+	// format; pack headers follow the store's existing packhdr2 feature).
+	if smallObjectSegments && im.s.formatSnapshot().StoreFormatVersion >= storeFormatVersionCompressed &&
+		im.s.packFor(ingestOptions{size: im.payloadBytes}) {
 		p := &packSink{s: im.s, pending: map[[32]byte]struct{}{}, sync: ingestAblate.syncPublish, flushMin: directPackFlushMin(im.payloadBytes)}
 		return packImportSink{p}
 	}
@@ -72637,8 +72629,14 @@ func (im *bundleImporter) manifest(uuid string, data []byte) error {
 			// Every inline copy is unreadable: readers fall back to the file.
 		} else {
 			im.inline = append(im.inline, segRecord{sum: sum, data: slices.Clone(data)})
+			im.inlineUUIDs = append(im.inlineUUIDs, uuid)
 			im.inlineBytes += len(data)
 			if im.inlineBytes >= bundleManifestBatchBytes {
+				if !im.featuresRecorded() {
+					// Committing now would record the manifest features before
+					// the stream is verified; stage the batch as files instead.
+					return im.spillInline()
+				}
 				return im.commitInline()
 			}
 			return nil
@@ -72800,9 +72798,35 @@ func (im *bundleImporter) commitInline() error {
 		return err
 	}
 	im.inlined += len(im.inline)
-	im.inline, im.inlineBytes = nil, 0
+	im.inline, im.inlineUUIDs, im.inlineBytes = nil, nil, 0
 	fireTestHook(hookBundleManifestPublished)
 	return nil
+}
+
+// spillInline stages the queued inline manifests as manifests/<uuid>.json
+// files published with the snapshot, keeping the batch's memory bounded
+// without committing records whose encoding features the store lacks.
+func (im *bundleImporter) spillInline() error {
+	for i, r := range im.inline {
+		tmp, err := im.s.casStage(r.data)
+		if err != nil {
+			return err
+		}
+		im.staged = append(im.staged, stagedManifest{uuid: im.inlineUUIDs[i], tmp: tmp})
+	}
+	im.inline, im.inlineUUIDs, im.inlineBytes = nil, nil, 0
+	return nil
+}
+
+// featuresRecorded reports whether FORMAT.json already carries every
+// manifest feature the import has seen, so committing records before the
+// stream is verified changes no FORMAT.json (the baseline records them only
+// after verification).
+func (im *bundleImporter) featuresRecorded() bool {
+	f := im.s.formatSnapshot().Features
+	return (!im.binaryManifests || slices.Contains(f, manifestBinFeature)) &&
+		(!im.compactManifests || slices.Contains(f, manifestCompactFeature)) &&
+		(!im.ingestProvenance || slices.Contains(f, multipartAdoptFeature))
 }
 
 func (im *bundleImporter) ensureFeatures() error {

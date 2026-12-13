@@ -91,6 +91,22 @@ func df90SegmentLevelStore(t *testing.T) string {
 	return dir
 }
 
+// df90CompressedLevelStore is an empty store already at the compressed-pack
+// format level, where an import may publish packs (it never raises the level).
+func df90CompressedLevelStore(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.ensureStoreFormat(storeFormatVersionCompressed); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 // ---- import ----------------------------------------------------------------
 
 func TestDF90ImportPacksOnlyMissingContent(t *testing.T) {
@@ -286,7 +302,7 @@ func TestDF90ImportCrashMatrix(t *testing.T) {
 	for _, kind := range []string{"full", "delta", "full-inline", "delta-inline"} {
 		for _, pt := range points {
 			t.Run(kind+"/"+pt.point, func(t *testing.T) {
-				dst := t.TempDir()
+				dst := df90CompressedLevelStore(t) // packs, manifest files
 				if strings.HasSuffix(kind, "-inline") {
 					dst = df90SegmentLevelStore(t)
 				}
@@ -355,7 +371,7 @@ func TestDF90RealProcessKillDuringPackedImport(t *testing.T) {
 	src, snap := bundleFixture(t, bodies)
 	path, _ := bundleExportT(t, src, snap, false)
 	bin := buildZeros3Binary(t)
-	dst := t.TempDir()
+	dst := df90CompressedLevelStore(t)
 	cmd := exec.Command(bin, "bundle", "import", "-store", dst, "-in", path)
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
@@ -413,7 +429,7 @@ func TestDF90DeltaCorruptPackedBaseReference(t *testing.T) {
 	src, snaps := deltaChain(t, v1, v2)
 	path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
 	full1 := mustBundle(t, src, snaps[0])
-	dst := t.TempDir()
+	dst := df90CompressedLevelStore(t)
 	bundleImportT(t, dst, full1)
 
 	victim := df90Sums(t, src, "b", "a")[0]
@@ -547,18 +563,26 @@ func TestDF90ImportStagedPackCorruptionFailsClosed(t *testing.T) {
 	}
 }
 
-// TestDF90ImportFormatEffects: packed import raises a fresh store at most to
-// the compressed-pack level (readable by every build that reads bundles) and
-// records no pack feature; a store already at the segment level, where
-// manifests become inline records, keeps its level.
+// TestDF90ImportFormatEffects: an import never raises the store format level
+// and records no feature beyond the manifest encodings' own (as in the
+// baseline). A fresh store keeps its level and takes loose chunks and manifest
+// files; a store already at the compressed-pack level takes packs; a store at
+// the segment level also takes inline manifest records. Full and delta.
 func TestDF90ImportFormatEffects(t *testing.T) {
 	useProductionLayout(t)
+	oldBatch := bundleManifestBatchBytes
+	bundleManifestBatchBytes = 1 // commit (or spill) inline manifests one by one, mid-stream
+	t.Cleanup(func() { bundleManifestBatchBytes = oldBatch })
 	text := bytes.Repeat([]byte("format effects of a packed import\n"), 40_000)
-	src, snap := bundleFixture(t, map[string][]byte{"text": text, "rand": genRandomBytes(530, 1<<20)})
-	path, ex := bundleExportT(t, src, snap, true)
+	v1 := map[string][]byte{"text": text, "rand": genRandomBytes(530, 1<<20)}
+	v2 := maps.Clone(v1)
+	v2["more"] = genRandomBytes(531, 1<<20)
+	src, snaps := deltaChain(t, v1, v2)
+	path, ex := bundleExportT(t, src, snaps[0], true)
 	if ex.CompressedRecords == 0 {
 		t.Fatalf("fixture: %+v", ex)
 	}
+	dpath, _ := deltaExportT(t, src, snaps[0], snaps[1], true)
 	format := func(dir string) storeFormat {
 		s, err := OpenStore(dir)
 		if err != nil {
@@ -567,28 +591,102 @@ func TestDF90ImportFormatEffects(t *testing.T) {
 		defer s.Close()
 		return s.formatSnapshot()
 	}
-	// The manifest encodings' own features are raised by every import (as in
-	// the baseline); nothing else is added.
 	added := func(before, after storeFormat) []string {
 		return slices.DeleteFunc(slices.Clone(after.Features), func(f string) bool {
 			return slices.Contains(before.Features, f) || f == manifestBinFeature || f == manifestCompactFeature || f == multipartAdoptFeature
 		})
 	}
-	fresh := t.TempDir()
-	before := format(fresh)
-	bundleImportT(t, fresh, path)
-	after := format(fresh)
-	if after.StoreFormatVersion != storeFormatVersionCompressed || len(added(before, after)) != 0 {
-		t.Fatalf("fresh store format %d %v -> %d %v", before.StoreFormatVersion, before.Features, after.StoreFormatVersion, after.Features)
+	level := func(v int) func() string {
+		return func() string {
+			dir := t.TempDir()
+			s, err := OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			if err := s.ensureStoreFormat(v); err != nil {
+				t.Fatal(err)
+			}
+			return dir
+		}
 	}
-	if ents, _ := os.ReadDir(filepath.Join(fresh, "manifests")); len(ents) != 2 {
-		t.Fatalf("fresh store keeps manifest files: %d", len(ents))
+	withFeatures := func() string {
+		dir := df90SegmentLevelStore(t)
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		for _, f := range []string{manifestBinFeature, manifestCompactFeature, multipartAdoptFeature} {
+			if err := s.ensureFeature(f); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return dir
 	}
-	seg := df90SegmentLevelStore(t)
-	before = format(seg)
-	bundleImportT(t, seg, path)
-	if after = format(seg); after.StoreFormatVersion != before.StoreFormatVersion || len(added(before, after)) != 0 {
-		t.Fatalf("segment-level store format %d %v -> %d %v", before.StoreFormatVersion, before.Features, after.StoreFormatVersion, after.Features)
+	for _, c := range []struct {
+		name          string
+		dir           func() string
+		batch         int
+		packs, inline bool
+	}{
+		{"fresh", func() string { return t.TempDir() }, 1, false, false},
+		{"packed", level(storeFormatVersionPacked), 1, false, false},
+		{"compressed", level(storeFormatVersionCompressed), 1, true, false},
+		// Features absent: whole-stream batches commit after verification.
+		{"segment", func() string { return df90SegmentLevelStore(t) }, oldBatch, true, true},
+		// Features absent, batches forced mid-stream: spilled to manifest files.
+		{"segment-spill", func() string { return df90SegmentLevelStore(t) }, 1, true, false},
+		// Features present: batches commit mid-stream as records.
+		{"segment-features", withFeatures, 1, true, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			dir := c.dir()
+			before := format(dir)
+			// Rejected imports (truncated, or damaged after every manifest) change
+			// no FORMAT.json, even with inline manifest batches committed mid-stream.
+			for _, p := range []string{path, dpath} {
+				whole := fileBytes(t, p)
+				bad := bytes.Clone(whole)
+				bad[len(bad)-200] ^= 0x40
+				for _, b := range [][]byte{whole[:len(whole)-100], bad} {
+					s, err := OpenStore(dir)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if p == path {
+						_, err = s.importBundle(bytes.NewReader(b))
+					} else {
+						_, err = s.importDeltaBundle(bytes.NewReader(b))
+					}
+					s.Close()
+					if err == nil {
+						t.Fatal("a damaged bundle was accepted")
+					}
+					if after := format(dir); after.StoreFormatVersion != before.StoreFormatVersion || !slices.Equal(after.Features, before.Features) {
+						t.Fatalf("rejected import: store format %d %v -> %d %v", before.StoreFormatVersion, before.Features, after.StoreFormatVersion, after.Features)
+					}
+				}
+			}
+			bundleManifestBatchBytes = c.batch
+			bundleImportT(t, dir, path)
+			bundleImportT(t, dir, dpath)
+			bundleManifestBatchBytes = 1
+			after := format(dir)
+			if after.StoreFormatVersion != before.StoreFormatVersion || len(added(before, after)) != 0 {
+				t.Fatalf("store format %d %v -> %d %v", before.StoreFormatVersion, before.Features, after.StoreFormatVersion, after.Features)
+			}
+			if packs, _ := df90PackCensus(t, dir); (packs > 0) != c.packs {
+				t.Fatalf("%d packs, want packs %v", packs, c.packs)
+			}
+			ents, _ := os.ReadDir(filepath.Join(dir, "manifests"))
+			if (len(ents) == 0) != c.inline {
+				t.Fatalf("%d manifest files, want inline records %v", len(ents), c.inline)
+			}
+			bundleRestoreCheck(t, dir, snaps[0], v1)
+			bundleRestoreCheckTo(t, dir, snaps[1], "r2", v2)
+			bundleVerifyOK(t, dir)
+		})
 	}
 }
 
@@ -626,7 +724,7 @@ func TestDF90ImportProofsRepairAndFailClosed(t *testing.T) {
 	}
 
 	t.Run("repair", func(t *testing.T) {
-		dst := t.TempDir()
+		dst := df90CompressedLevelStore(t)
 		bundleImportT(t, dst, full1)
 		rot(dst)
 		base := runtime.NumGoroutine()
@@ -639,7 +737,7 @@ func TestDF90ImportProofsRepairAndFailClosed(t *testing.T) {
 		bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
 	})
 	t.Run("base fails closed", func(t *testing.T) {
-		dst := t.TempDir()
+		dst := df90CompressedLevelStore(t)
 		bundleImportT(t, dst, full1)
 		rot(dst)
 		base := runtime.NumGoroutine()
@@ -719,13 +817,20 @@ func df90Maintain(t *testing.T, dir string) {
 	}
 }
 
-// TestDF90ExportCarriesStoredDeflateRecords: stored DEFLATE records are
-// carried verified and uncoded, and the artifacts stay byte-identical to the
-// ones exported before maintenance compressed the store.
-func TestDF90ExportCarriesStoredDeflateRecords(t *testing.T) {
+// TestDF90ExportCanonicalAcrossStoreHistories: export codes every chunk with
+// the exporter's own encoder, so `-compression auto` (and off) artifacts are
+// byte-identical whichever encoder wrote the store's DEFLATE records: the
+// ordinary packed source, the same store after maintenance compressed it with
+// the pre-DF44 compress/flate small-record encoder, and stores that imported
+// (as packs carrying the bundle's coding) the canonical bundles or bundles of
+// that other encoder.
+func TestDF90ExportCanonicalAcrossStoreHistories(t *testing.T) {
 	g1CDCSpecific(t, "reuse")
 	site := func(v int) map[string][]byte {
 		b := bundleSiteBodies(1)
+		for i := range 12 { // small records (at most 4 KiB), where the encoders differ
+			b[fmt.Sprintf("small/%02d.json", i)] = []byte(strings.Repeat(fmt.Sprintf(`{"k":%d,"v":"small record body"},`, i*v), 60+i*5))
+		}
 		if v == 2 {
 			b["js/app.js"] = append(bytes.Repeat([]byte("export const g=(x)=>x+1;\n"), 4000), b["js/app.js"]...)
 			delete(b, "css/main.css")
@@ -734,33 +839,84 @@ func TestDF90ExportCarriesStoredDeflateRecords(t *testing.T) {
 	}
 	src, snaps := deltaChain(t, site(1), site(2))
 	type art struct{ full, thin, changes []byte }
-	exportAll := func() (art, int) {
-		c := countCASHooks(t, nil)
-		defer func() { testHook = nil }()
+	exportAll := func(dir string, compress bool) art {
+		t.Helper()
 		var a art
-		p, _ := bundleExportT(t, src, snaps[1], true)
+		p, _ := bundleExportT(t, dir, snaps[1], compress)
 		a.full = fileBytes(t, p)
-		p, _ = deltaExportT(t, src, snaps[0], snaps[1], true)
+		p, _ = deltaExportT(t, dir, snaps[0], snaps[1], compress)
 		a.thin = fileBytes(t, p)
 		out := filepath.Join(t.TempDir(), "c.zs3d")
-		if _, err := exportDeltaFileMode(src, snaps[0], snaps[1], out, true, true); err != nil {
+		if _, err := exportDeltaFileMode(dir, snaps[0], snaps[1], out, compress, true); err != nil {
 			t.Fatal(err)
 		}
 		a.changes = fileBytes(t, out)
-		return a, c.count(hookBundleExportReused)
+		return a
 	}
-	before, _ := exportAll()
+	same := func(stage string, got, want art) {
+		t.Helper()
+		if !bytes.Equal(got.full, want.full) || !bytes.Equal(got.thin, want.thin) || !bytes.Equal(got.changes, want.changes) {
+			t.Fatalf("%s: artifacts differ from the canonical export", stage)
+		}
+	}
+	ref := map[bool]art{true: exportAll(src, true), false: exportAll(src, false)}
+	base0, _ := bundleExportT(t, src, snaps[0], true)
+	imported := func(stage string, full0, delta []byte) {
+		t.Helper()
+		dst := t.TempDir()
+		bundleImportT(t, dst, writeTemp(t, full0))
+		bundleImportT(t, dst, writeTemp(t, delta))
+		for _, c := range []bool{true, false} {
+			same(fmt.Sprintf("%s (compression %v)", stage, c), exportAll(dst, c), ref[c])
+		}
+	}
+	imported("imported canonical bundles", fileBytes(t, base0), ref[true].thin)
+
+	// A different encoder: small records coded by compress/flate.
+	pdSmallRecords = false
+	t.Cleanup(func() { pdSmallRecords = true })
+	other0, _ := bundleExportT(t, src, snaps[0], true)
+	otherThin, _ := deltaExportT(t, src, snaps[0], snaps[1], true)
+	if bytes.Equal(fileBytes(t, otherThin), ref[true].thin) {
+		t.Fatal("fixture: the other encoder codes the artifact identically")
+	}
 	df90Maintain(t, src)
-	after, reused := exportAll()
-	if reused == 0 {
-		t.Fatal("no stored DEFLATE record was carried")
+	pdSmallRecords = true
+
+	// The maintained store now holds DEFLATE records this build would code differently.
+	s, err := OpenStore(src)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if !bytes.Equal(before.full, after.full) || !bytes.Equal(before.thin, after.thin) || !bytes.Equal(before.changes, after.changes) {
-		t.Fatal("artifacts changed after maintenance compressed the store")
+	foreign := 0
+	comp := newCompressor(true)
+	for _, key := range slices.Sorted(maps.Keys(site(2))) {
+		for _, sum := range manifestSums(t, s, "b", key) {
+			loc, ok := s.packLookup(sum)
+			if !ok || loc.codec != packCodecDeflate {
+				continue
+			}
+			data, payload, err := s.packSnap().readPackedRecordP(sum, loc, nil, nil, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p, codec := comp.encode(data); codec != packCodecDeflate || !bytes.Equal(p, payload) {
+				foreign++
+			}
+		}
 	}
-	// The carried artifacts import and restore on their own.
+	s.Close()
+	if foreign == 0 {
+		t.Fatal("fixture: maintenance wrote no record the current encoder codes differently")
+	}
+	for _, c := range []bool{true, false} {
+		same(fmt.Sprintf("maintained by another encoder (compression %v)", c), exportAll(src, c), ref[c])
+	}
+	imported("imported bundles of another encoder", fileBytes(t, other0), fileBytes(t, otherThin))
+
+	// The artifacts import and restore on their own.
 	dst := t.TempDir()
-	bundleImportT(t, dst, writeTemp(t, after.full))
+	bundleImportT(t, dst, writeTemp(t, ref[true].full))
 	bundleRestoreCheckTo(t, dst, snaps[1], "r2", site(2))
 }
 
