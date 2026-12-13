@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137,16 +137,16 @@
+ //    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   112889    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   113975    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115109    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116289    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117233    Verified decoded-window cache (B9)
++//   119519    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120809    Windowed and estimated similarity deltas (extracted dcore)
++//   122990    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131111    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137383    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -100121,7 +100121,7 @@
+ 		}
+ 	}
+ 	if largest > 0 {
+-		m.wc.setBudget(min(max(4*largest, authPlanSrcCacheMin), authPlanWinCacheMax))
++		m.wc.setBudget(planSrcLimitCap(min(max(4*largest, authPlanSrcCacheMin), authPlanWinCacheMax)))
+ 	}
+ 	if pol.AllowRep {
+ 		if err := m.planRepGroups(); err != nil {
+@@ -107833,7 +107833,16 @@
+ 			largest = max(largest, nd.size)
+ 		}
+ 	}
+-	return min(max(4*largest, rgPlanSrcCacheMin), authPlanWinCacheMax)
++	return planSrcLimitCap(min(max(4*largest, rgPlanSrcCacheMin), authPlanWinCacheMax))
++}
++
++// planSrcLimitCap bounds a planning pass's decoded-source budget by the process memory limit, as verify sizes its
++// reuse budget (DF87): at most GOMEMLIMIT/8, never below half the planning floor. Without a limit it is unchanged.
++func planSrcLimitCap(b int64) int64 {
++	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
++		return max(rgPlanSrcCacheMin/2, min(b, lim/8))
++	}
++	return b
+ }
+ 
+ // generate adds delta (and representation) options for every eligible live node.
+@@ -108947,7 +108956,7 @@
+ 	}
+ 	p.stat(func(st *WindowedStats) { st.Streamed++ })
+ 	if g.wc == nil {
+-		g.wc = newAuthWinCache(authPlanWinCacheMax)
++		g.wc = newAuthWinCache(planSrcLimitCap(authPlanWinCacheMax))
+ 	}
+ 	r := g.s.newAuthObjAtC(man, g.wc)
+ 	r.ctx = ctx
+@@ -111207,7 +111216,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "57c712693744366647e58a60ccb4791cf5fddb418ed0581c4912a1cd371c8de6"
+ 
+ // END rgProducerSource
+ 

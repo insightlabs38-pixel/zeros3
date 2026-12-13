@@ -1,0 +1,5 @@
+ok  	zeros3	159.042s
+real	3m13.666s
+user	5m15.526s
+sys	1m2.740s
+go test -count=1 -timeout 3600s -run 'TestDF94|TestDF45|TestDF50|TestDF43|TestDF84|TestDF87|TestDF88|TestDF39|TestDF24|TestDF89|Optimiz|Migrat|TestFB14|TestP2_' .

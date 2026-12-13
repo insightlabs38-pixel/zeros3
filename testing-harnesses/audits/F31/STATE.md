@@ -1,10 +1,10 @@
 # F31 state
 
-Status: active
+Status: F31_COMPLETE
 Run token: bdd67df47947f789751e091f9cdbc826
-Lease expires: 2026-12-13T13:45Z (UTC)
-Owner: F31 thread session (claude.ai project "Claude")
+Lease: released 2026-12-13T12:48Z
 Branch: audit/f31-resource-architecture, directory testing-harnesses/audits/F31 only.
-Engine pin: research/next 7359d680a003548b6d5b30f6fac89a08353f1946 (DF88_COMPLETE). DF89_READY af59fbdc7 not integrated; DF90 active 2ad992cb5 (read-only).
-Checkpoint: training done (126 runs) and verdicts written in raw/verdicts_training.md; post-hoc MEM3 addendum frozen in FROZEN_POSTHOC.md before any held-out or post-hoc run.
-Remaining: held-out runs (plan_heldout), post-hoc MEM3 runs (plan_posthoc), scale curve (plan_scale), multi-store runs (plan_multi), README/IDEAS, close.
+Engine pin: research/next 7359d680a003548b6d5b30f6fac89a08353f1946 (DF88_COMPLETE). research/next advanced to
+690e79c4d (DF89+DF90 complete) at 09:43Z, after training began; measurements stay on the pin, patch rebased.
+Result: README.md. No unfinished F31 obligations. The DF94 patch is not production-ready until
+TestDF88BodyProofsWithinBudget (a pre-existing load-sensitive failure on the pin) is fixed and the authority lane re-run.
