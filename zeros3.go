@@ -532,7 +532,8 @@ const (
 	hookCASAfterFlush               = "cas-after-flush"
 	hookAfterManifestPublished      = "after-manifest-published"
 	hookPublicationPrepared         = "publication-prepared"
-	hookSnapshotDecoded             = "snapshot-decoded" // FB-02 M-A6: each full snapshot read and validation
+	hookSnapshotDecoded             = "snapshot-decoded"        // FB-02 M-A6: each full snapshot read and validation
+	hookSnapshotCatalogDecode       = "snapshot-catalog-decode" // DF89: a catalog read that decoded a snapshot in full
 	hookAfterJournalWriteBeforeSync = "after-journal-write-before-sync"
 	hookAfterJournalSync            = "after-journal-sync"
 	hookSealSegmentStaged           = "seal-segment-staged"       // DF40: a segment staged and synced, not yet renamed
@@ -21581,8 +21582,13 @@ type Store struct {
 	// exact scans over transactional counters" rule, applied here too) --
 	// so there is no in-memory snapshot state for OpenStore to rebuild at
 	// replay time, and this field is the only new thing OpenStore adds
-	// for M8E.
-	snapshotMu sync.RWMutex
+	// for M8E. DF89: every read is still a fresh read of the stored bytes;
+	// snapMemo only lets a reader skip re-decoding bytes it proves identical
+	// to bytes it already validated in full (snapshotMemo).
+	snapshotMu    sync.RWMutex
+	snapMemoMu    sync.Mutex
+	snapMemo      map[string]*snapshotMemo
+	snapMemoPages int // page digests held by snapMemo
 
 	// packSt is the pack locator snapshot (section 4b). It is an
 	// acceleration structure rebuilt from the immutable packs at open and
@@ -33823,7 +33829,43 @@ func readBoundedFile(path string, limit int64) ([]byte, error) {
 		return nil, err
 	}
 	defer f.Close()
-	return io.ReadAll(io.LimitReader(f, limit+1))
+	// io.ReadAll's loop, with the buffer sized from the file once (DF89: no doubling copies of large
+	// snapshot descriptors); a file that grows past its stat size still grows the buffer.
+	size := int64(512)
+	if fi, err := f.Stat(); err == nil && fi.Size() > 0 {
+		size = min(fi.Size(), limit) + 1
+	}
+	b := make([]byte, 0, size)
+	r := io.LimitReader(f, limit+1)
+	for {
+		if len(b) == cap(b) {
+			b = append(b, 0)[:len(b)]
+		}
+		n, err := r.Read(b[len(b):cap(b)])
+		b = b[:len(b)+n]
+		if err == io.EOF {
+			return b, nil
+		}
+		if err != nil {
+			return b, err
+		}
+	}
+}
+
+// hashBoundedFile is the SHA-256 and length of what readBoundedFile would return, read through a fixed
+// buffer.
+func hashBoundedFile(path string, limit int64) (sum [32]byte, n int64, err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return sum, 0, err
+	}
+	defer f.Close()
+	h := sha256.New()
+	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), make([]byte, 256<<10))
+	if err != nil {
+		return sum, n, err
+	}
+	return [32]byte(h.Sum(nil)), n, nil
 }
 
 func (s *Store) writeJournalPartPages(refs []chunkRef, size int64) (string, error) {
@@ -36685,8 +36727,21 @@ func newGraphSnap(sn *snapshotDescriptorV1, used int) graphSnap {
 
 // graphSnapPrint fingerprints a snapshot's roots.
 func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
+	// The digest of every field followed by a NUL, fed through one buffer (DF89: no per-field allocation).
 	h := sha256.New()
-	w := func(s string) { h.Write([]byte(s)); h.Write([]byte{0}) }
+	buf := make([]byte, 0, 32<<10)
+	w := func(s string) {
+		if len(buf)+len(s)+1 > cap(buf) {
+			h.Write(buf)
+			buf = buf[:0]
+		}
+		if len(s)+1 > cap(buf) {
+			h.Write([]byte(s))
+			h.Write([]byte{0})
+			return
+		}
+		buf = append(append(buf, s...), 0)
+	}
 	w(sn.SnapshotID)
 	w(sn.SourceBucket)
 	for _, e := range sn.Entries {
@@ -36694,6 +36749,7 @@ func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
 		w(e.ManifestUUID)
 		w(e.ManifestSHA256)
 	}
+	h.Write(buf)
 	return [32]byte(h.Sum(nil))
 }
 
@@ -36995,7 +37051,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 
 	// Snapshots, read and parsed every mark.
 	d := &graphDelta{mans: map[[32]byte]*graphManDelta{}, ids: map[string]int64{}, shas: map[string][32]byte{}}
-	snaps, issues := s.scanSnapshots()
+	// DF89: a snapshot the graph already counts is read and proved identical to bytes a full decode
+	// accepted (snapshotMemo); only snapshots new to the graph are decoded for their entries.
+	snaps, issues := s.scanSnapshotCatalog(func(id string) bool { _, had := g.snaps[id]; return !had }, nil)
 	if len(issues) > 0 {
 		return res, "snapshot issue"
 	}
@@ -37003,15 +37061,16 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	seen := map[string]bool{}
 	sroots := g.sroots
 	for i := range snaps {
-		sn := &snaps[i]
-		res.SnapshotRootCount += len(sn.Entries)
-		seen[sn.SnapshotID] = true
-		if old, had := g.snaps[sn.SnapshotID]; had {
-			if old.fp != graphSnapPrint(sn) {
+		ce := &snaps[i]
+		res.SnapshotRootCount += ce.memo.summary.ObjectCount
+		seen[ce.id] = true
+		if old, had := g.snaps[ce.id]; had {
+			if old.fp != ce.memo.fp {
 				return res, "snapshot changed"
 			}
 			continue
 		}
+		sn := ce.desc
 		gs := newGraphSnap(sn, sroots)
 		sroots += len(gs.roots)
 		newSnaps[sn.SnapshotID] = gs
@@ -59473,14 +59532,10 @@ func (srv *Server) handleSnapshotCreate(w http.ResponseWriter, body []byte) {
 // in the catalog fails the whole listing rather than silently omitting
 // it.
 func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
-	descs, err := srv.store.listSnapshots()
+	summaries, err := srv.store.listSnapshotSummaries()
 	if err != nil {
 		writeSyncError(w, http.StatusInternalServerError, "SnapshotCorrupt", err.Error())
 		return
-	}
-	summaries := make([]snapshotSummary, len(descs))
-	for i, d := range descs {
-		summaries[i] = summarizeSnapshot(d)
 	}
 	writeSyncJSON(w, http.StatusOK, snapshotListResponse{Snapshots: summaries})
 }
@@ -59493,16 +59548,21 @@ func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
 // doc comment).
 func (srv *Server) handleSnapshotShow(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
+	if r.URL.Query().Get("entries") != "1" {
+		summary, err := srv.store.readSnapshotSummary(id)
+		if err != nil {
+			writeSnapshotLookupError(w, err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summary})
+		return
+	}
 	d, err := srv.store.readSnapshot(id)
 	if err != nil {
 		writeSnapshotLookupError(w, err)
 		return
 	}
-	resp := snapshotShowResponse{snapshotSummary: summarizeSnapshot(d)}
-	if r.URL.Query().Get("entries") == "1" {
-		resp.Entries = d.Entries
-	}
-	writeSyncJSON(w, http.StatusOK, resp)
+	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summarizeSnapshot(d), Entries: d.Entries})
 }
 
 // handleSnapshotDelete answers A10's `zeros3 snapshot delete
@@ -67768,6 +67828,47 @@ func (s *Store) scanSnapshots() (valid []snapshotDescriptorV1, issues []VerifyIs
 }
 
 func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
+	entries, issues := s.scanSnapshotCatalog(nil, notePage)
+	valid = make([]snapshotDescriptorV1, 0, len(entries))
+	for _, e := range entries {
+		valid = append(valid, *e.desc)
+	}
+	return valid, issues
+}
+
+// snapshotMemo is what one complete validation of a stored snapshot established (DF89). It is bound to
+// the SHA-256 of the exact descriptor bytes that were decoded and, for the paged layout, to the digest of
+// every page the walk read. The decode is a pure function of those bytes (and of the store's snapshot
+// page marker, checked again), so a reader that reads the descriptor afresh, finds the same SHA-256, and
+// reads every page afresh with its own digest has exactly the input the full check accepted: the
+// descriptor's identity, scope, row count, key order, page integrity and portable digest were all proved
+// on those bytes. Any difference, missing marker or unreadable page falls back to the full decode, which
+// reports precisely as before. Memos are created only by a successful full decode and are never written
+// to disk; a fresh process decodes each snapshot once.
+type snapshotMemo struct {
+	frame   [32]byte
+	pages   [][32]byte // paged layout: every page of the tree; nil for a legacy frame
+	fp      [32]byte   // graphSnapPrint of the decoded descriptor
+	summary snapshotSummary
+}
+
+// snapshotMemoMaxPages bounds the page digests memos keep store-wide (32 B each); a paged snapshot that
+// would exceed it is decoded in full on every read, as before.
+const snapshotMemoMaxPages = 1 << 20
+
+// snapshotCatalogEntry is one valid stored snapshot: its memo, and its decoded descriptor when the
+// caller asked for it or the memo could not answer.
+type snapshotCatalogEntry struct {
+	id   string
+	memo *snapshotMemo
+	desc *snapshotDescriptorV1
+}
+
+// scanSnapshotCatalog is scanSnapshots for callers that need a snapshot's entries only sometimes: a
+// snapshot for which full(id) is false and whose stored bytes are proved identical to a memo's is
+// answered from the memo, after its pages are re-read and re-hashed. full == nil decodes every snapshot.
+// Issues are exactly those of the full scan: a memo is consulted only for bytes it validated.
+func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32]byte)) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
 	dir := filepath.Join(s.root, "snapshots")
 	ents, err := os.ReadDir(dir)
 	if err != nil {
@@ -67776,6 +67877,8 @@ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapsho
 		}
 		return nil, []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
 	}
+	present := make(map[string]bool, len(ents))
+	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
 	for _, e := range ents {
 		if e.IsDir() {
 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + e.Name(), Detail: "unexpected subdirectory in snapshot store"})
@@ -67787,24 +67890,161 @@ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapsho
 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + name, Detail: "unexpected file name in snapshot store"})
 			continue
 		}
-		data, rerr := readBoundedFile(filepath.Join(dir, name), maxSnapshotPayload+snapshotHeaderSize+4)
+		present[id] = true
+		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
 		if rerr != nil {
 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
 			continue
 		}
-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
 		if derr != nil {
-			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: detail})
 			continue
 		}
-		if d.SnapshotID != id {
-			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: "descriptor's snapshot_id does not match its own file name"})
-			continue
-		}
-		valid = append(valid, d)
+		valid = append(valid, entry)
 	}
-	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+	sort.Slice(valid, func(i, j int) bool { return valid[i].id < valid[j].id })
+	if len(issues) == 0 {
+		s.snapMemoRetain(present)
+	}
 	return valid, issues
+}
+
+// readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+// file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+// validation failure, with detail the issue text the full scan reports for it.
+func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+	if m := s.snapMemoGet(id); !full && m != nil {
+		frame, _, err := hashBoundedFile(path, limit)
+		if err != nil {
+			return e, "", err, nil
+		}
+		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
+			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+		}
+	}
+	data, err := readBoundedFile(path, limit)
+	if err != nil {
+		return e, "", err, nil
+	}
+	e, detail, derr = s.decodeSnapshotCatalogEntry(id, data, notePage)
+	return e, detail, nil, derr
+}
+
+// decodeSnapshotCatalogEntry fully validates one stored snapshot's bytes and records their memo.
+func (s *Store) decodeSnapshotCatalogEntry(id string, data []byte, notePage func([32]byte)) (snapshotCatalogEntry, string, error) {
+	fireTestHook(hookSnapshotCatalogDecode)
+	frame := sha256.Sum256(data)
+	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+	var pages [][32]byte
+	d, _, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
+		if paged {
+			pages = append(pages, sum)
+		}
+		if notePage != nil {
+			notePage(sum)
+		}
+	})
+	if err != nil {
+		return snapshotCatalogEntry{}, err.Error(), err
+	}
+	if d.SnapshotID != id {
+		return snapshotCatalogEntry{}, "descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt
+	}
+	m := &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)}
+	s.snapMemoPut(id, m)
+	return snapshotCatalogEntry{id: id, memo: m, desc: &d}, "", nil
+}
+
+// snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+// per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+// checked, when not nil, holds pages the same scan already re-read and is extended.
+func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
+	if m.pages == nil {
+		return true
+	}
+	if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
+		return false
+	}
+	dir := filepath.Join(s.root, snapshotPagesDir)
+	buf := make([]byte, metaPageLimit+1)
+	for _, sum := range m.pages {
+		if !checked[sum] {
+			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
+			if err != nil || got != sum {
+				return false
+			}
+			if checked != nil {
+				checked[sum] = true
+			}
+		}
+		if notePage != nil {
+			notePage(sum)
+		}
+	}
+	return true
+}
+
+// hashFileInto is the SHA-256 of a file of at most len(buf)-1 bytes, read into buf; a longer file is an
+// error (readBoundedFile's limit would have kept a different prefix).
+func hashFileInto(path string, buf []byte) ([32]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return [32]byte{}, err
+	}
+	defer f.Close()
+	n, err := io.ReadFull(f, buf)
+	if err == nil {
+		return [32]byte{}, errors.New("file exceeds its bound")
+	}
+	if err != io.ErrUnexpectedEOF && err != io.EOF {
+		return [32]byte{}, err
+	}
+	return sha256.Sum256(buf[:n]), nil
+}
+
+func (s *Store) snapMemoGet(id string) *snapshotMemo {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	return s.snapMemo[id]
+}
+
+func (s *Store) snapMemoPut(id string, m *snapshotMemo) {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	s.snapMemoDropLocked(id)
+	if s.snapMemoPages+len(m.pages) > snapshotMemoMaxPages {
+		return
+	}
+	if s.snapMemo == nil {
+		s.snapMemo = map[string]*snapshotMemo{}
+	}
+	s.snapMemo[id] = m
+	s.snapMemoPages += len(m.pages)
+}
+
+func (s *Store) snapMemoDropLocked(id string) {
+	if old := s.snapMemo[id]; old != nil {
+		s.snapMemoPages -= len(old.pages)
+		delete(s.snapMemo, id)
+	}
+}
+
+// snapMemoRetain forgets memos of snapshots a complete, issue-free scan no longer found.
+func (s *Store) snapMemoRetain(present map[string]bool) {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	for id := range s.snapMemo {
+		if !present[id] {
+			s.snapMemoDropLocked(id)
+		}
+	}
+}
+
+func (s *Store) snapMemoForget(id string) {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	s.snapMemoDropLocked(id)
 }
 
 type snapshotPagesGCReport struct {
@@ -67918,6 +68158,52 @@ func (s *Store) listSnapshots() ([]snapshotDescriptorV1, error) {
 	return valid, nil
 }
 
+// listSnapshotSummaries is listSnapshots for callers that need only the summaries: the same scan, the
+// same all-or-nothing issue policy, with snapshots proved identical to validated bytes answered from
+// their memos (scanSnapshotCatalog).
+func (s *Store) listSnapshotSummaries() ([]snapshotSummary, error) {
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	valid, issues := s.scanSnapshotCatalog(func(string) bool { return false }, nil)
+	if len(issues) > 0 {
+		iss := issues[0]
+		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
+	}
+	out := make([]snapshotSummary, len(valid))
+	for i, e := range valid {
+		out[i] = e.memo.summary
+	}
+	return out, nil
+}
+
+// readSnapshotSummary is readSnapshot for a caller that needs only the summary (show without
+// entries); a snapshot whose stored bytes are proved identical to validated bytes is answered from its
+// memo. Errors are readSnapshot's.
+func (s *Store) readSnapshotSummary(id string) (snapshotSummary, error) {
+	if !validSnapshotID(id) {
+		return snapshotSummary{}, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+	}
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return snapshotSummary{}, errNoSuchSnapshot
+		}
+		return snapshotSummary{}, err
+	}
+	if err = derr; err != nil {
+		if err == errSnapshotCorrupt { // the descriptor names another snapshot
+			err = fmt.Errorf("%w: %s", errSnapshotCorrupt, detail)
+		}
+		return snapshotSummary{}, err
+	}
+	if e.desc != nil {
+		fireTestHook(hookSnapshotDecoded)
+	}
+	return e.memo.summary, nil
+}
+
 // readSnapshot looks up exactly one snapshot by ID, validating the ID
 // before it is ever turned into a path (see validSnapshotID's own doc
 // comment) and fully validating the file's content via
@@ -68001,6 +68287,7 @@ func (s *Store) deleteSnapshot(id string) error {
 		}
 		return err
 	}
+	s.snapMemoForget(id)
 	s.maintTouch()
 	return syncDir(filepath.Join(s.root, "snapshots"))
 }

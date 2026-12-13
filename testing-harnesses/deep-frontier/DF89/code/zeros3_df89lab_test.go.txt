@@ -11,6 +11,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -170,6 +172,23 @@ func TestDF89LabSnapshot(t *testing.T) {
 		return fmt.Sprintf("snaps=%d issues=%d mode=%s", len(v), len(iss), mode)
 	})
 	srv := NewServer(s, Credentials{AccessKeyID: "AK", SecretAccessKey: "SK"}, "us-east-1")
+	for _, path := range []string{zeros3SnapshotListPath, zeros3SnapshotShowPath + "?id=" + ids[0]} {
+		for rep := 0; rep < 2; rep++ {
+			df89Measure(t, fmt.Sprintf("http-%s-%d", strings.ReplaceAll(strings.Trim(strings.SplitN(path, "?", 2)[0], "/"), "/", "_"), rep), func() string {
+				req := httptest.NewRequest(http.MethodGet, path, nil)
+				empty := sha256.Sum256(nil)
+				if err := signSigV4Request(req, Credentials{AccessKeyID: "AK", SecretAccessKey: "SK"}, "us-east-1", hex.EncodeToString(empty[:]), time.Now()); err != nil {
+					t.Fatal(err)
+				}
+				rec := httptest.NewRecorder()
+				srv.ServeHTTP(rec, req)
+				if rec.Code != 200 {
+					t.Fatalf("%s: %d %s", path, rec.Code, rec.Body.String())
+				}
+				return fmt.Sprintf("mode=%s body=%d", mode, rec.Body.Len())
+			})
+		}
+	}
 	df89Measure(t, "session-open", func() string {
 		tok, ix, err := srv.snapSessions.open(s, ids[0])
 		if err != nil {
