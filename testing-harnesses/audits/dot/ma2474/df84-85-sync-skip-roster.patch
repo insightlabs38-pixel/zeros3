@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61716,16 +61716,19 @@
+ 		}
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
++	if skip {
++		// The ordered rows are sufficient for the skipped operation's stats.
++		return replicationPlan{
++			cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery,
++			plan: syncPlan{ordered: desc.Chunks, logicalBytes: desc.Size}, missing: map[string]bool{}, pre: pre,
++			destExists: exists, destETag: etag, action: action, skip: true,
++		}, nil
++	}
+ 
+ 	plan := buildDescriptorSyncPlan(desc.Chunks, desc.Size)
+-
+-	// A skipped object transfers nothing, so there is nothing to negotiate.
+-	missing := map[string]bool{}
+-	if !skip {
+-		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
+-		if err != nil {
+-			return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+-		}
++	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
++	if err != nil {
++		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 
+ 	// wouldTransferBytes sums plan.unique (already de-duplicated to one
