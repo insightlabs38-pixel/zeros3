@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66164,13 +66164,27 @@
+ // it and returns the chunks it delivered.
+ func runNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers int, w *nativeReplWindow, previous map[string]bool, result *nsReplicateResult) (map[string]bool, error) {
+ 	want, missing := w.want, w.missing
+-	if len(previous) != 0 { // what a sequential negotiation would have found present
+-		want, missing = make([]syncChunkDescriptor, 0, len(w.want)), make(map[string]bool, len(w.missing))
+-		for _, chunk := range w.want {
++	if len(previous) != 0 {
++		for i, chunk := range want {
+ 			if !previous[chunk.SHA256] {
+-				want = append(want, chunk)
+-				missing[chunk.SHA256] = true
++				continue
+ 			}
++			// No allocation when the previous window is disjoint. At the
++			// first intersection copy the intact prefix then filter the tail.
++			filtered := make([]syncChunkDescriptor, 0, len(want)-1)
++			filtered = append(filtered, want[:i]...)
++			missing = make(map[string]bool, len(want)-1)
++			for _, kept := range filtered {
++				missing[kept.SHA256] = true
++			}
++			for _, tail := range want[i+1:] {
++				if !previous[tail.SHA256] {
++					filtered = append(filtered, tail)
++					missing[tail.SHA256] = true
++				}
++			}
++			want = filtered
++			break
+ 		}
+ 	}
+ 	failures := w.failures
+@@ -66188,10 +66202,10 @@
+ 	if transferErr != nil {
+ 		return nil, transferErr
+ 	}
+-	delivered := make(map[string]bool, len(want))
+-	for _, chunk := range want {
+-		delivered[chunk.SHA256] = true
+-	}
++	// The planner deduplicates want and records the same keys in missing.
++	// Transfer success makes that exact membership the delivered set. Both
++	// this window's accounting and the next window read it without mutation.
++	delivered := missing
+ 	if len(w.commits) != 0 {
+ 		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
+ 		if err != nil {
