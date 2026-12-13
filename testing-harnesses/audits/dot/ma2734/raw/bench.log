@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_false-2         	  261567	       502.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_false-2         	  271826	       500.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_false-2         	  285745	       494.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_false-2         	  275034	       500.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_true-2          	  262652	       484.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_true-2          	  264986	       558.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_true-2          	  276870	       963.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/24/4/hits_false/fast_true-2          	  231409	       512.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_false-2      	     871	    153777 ns/op	     448 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_false-2      	     873	    150593 ns/op	     447 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_false-2      	     850	    151139 ns/op	     459 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_false-2      	     850	    159999 ns/op	     459 B/op	       0 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_true-2       	    2010	     61237 ns/op	    1386 B/op	       3 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_true-2       	    2306	     59280 ns/op	    1361 B/op	       3 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_true-2       	    2456	     60635 ns/op	    1350 B/op	       3 allocs/op
+BenchmarkMA2734CarryReconcile/2000/16/hits_false/fast_true-2       	    2608	     61044 ns/op	    1341 B/op	       3 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_false-2    	       2	  79403594 ns/op	 3187992 B/op	      65 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_false-2    	       2	  60015757 ns/op	 3187992 B/op	      65 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_false-2    	       1	 710766051 ns/op	 6375984 B/op	     131 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_false-2    	       2	  60156332 ns/op	 3187992 B/op	      65 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_true-2     	     108	   1046617 ns/op	   77508 B/op	       4 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_true-2     	     121	   1051804 ns/op	   71166 B/op	       4 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_true-2     	     122	   1053573 ns/op	   70734 B/op	       4 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_false/fast_true-2     	     132	   1020378 ns/op	   66774 B/op	       3 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_false-2     	       1	 699469846 ns/op	1570095208 B/op	     395 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_false-2     	       1	1148566612 ns/op	1570089520 B/op	     387 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_false-2     	       1	 668011634 ns/op	1570089520 B/op	     387 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_false-2     	       1	 626923010 ns/op	1570089520 B/op	     387 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_true-2      	      37	  15498995 ns/op	  190795 B/op	       6 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_true-2      	      73	   1820951 ns/op	  105814 B/op	       4 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_true-2      	      64	   1813121 ns/op	  118096 B/op	       5 allocs/op
+BenchmarkMA2734CarryReconcile/32768/256/hits_true/fast_true-2      	      67	   2060681 ns/op	  113635 B/op	       4 allocs/op
+PASS
+ok  	zeros3	9.811s

@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43912,6 +43912,51 @@
+ 	return [32]byte{}
+ }
+ 
++type carryPackID struct {
++	id string
++	t  tier
++}
++
++func reconcileCarryPacks(doomed []packUsage, skip map[int32]bool, replaced []carryPackID, compact bool) []packUsage {
++	// In a small pass compare directly; avoid a new hash table unless
++	// repeated scans of the selected source set are substantial.
++	if len(replaced) <= 8 || len(doomed) <= 32 {
++		for _, id := range replaced {
++			for _, u := range doomed {
++				if u.ID == id.id && u.tier == id.t && skip[u.idx] {
++					delete(skip, u.idx)
++					compact = true
++					break
++				}
++			}
++		}
++	} else {
++		counts := make(map[carryPackID]int, len(replaced))
++		for _, id := range replaced {
++			counts[id]++
++		}
++		for _, u := range doomed {
++			id := carryPackID{u.ID, u.tier}
++			if n := counts[id]; n > 0 && skip[u.idx] {
++				delete(skip, u.idx)
++				compact = true
++				if n == 1 {
++					delete(counts, id)
++					if len(counts) == 0 {
++						break
++					}
++				} else {
++					counts[id] = n - 1
++				}
++			}
++		}
++	}
++	if compact {
++		return slices.DeleteFunc(doomed, func(u packUsage) bool { return !skip[u.idx] })
++	}
++	return doomed
++}
++
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -44184,6 +44229,11 @@
+ 			sp.checked, sp.proof = checked, proof
+ 		}
+ 	}
++	var small [8]carryPackID
++	replaced := small[:0]
++	if len(staged) > len(small) {
++		replaced = make([]carryPackID, 0, len(staged))
++	}
+ 	for _, sp := range staged {
+ 		var info packInfo
+ 		var err error
+@@ -44210,15 +44260,11 @@
+ 				proven[entry.sha] = true
+ 			}
+ 		}
+-		// A replacement identical to a doomed pack is that pack.
+-		for i, u := range doomed {
+-			if u.ID == info.id && u.tier == sp.t && skip[u.idx] {
+-				delete(skip, u.idx)
+-				doomed = append(doomed[:i:i], doomed[i+1:]...)
+-				break
+-			}
+-		}
++		replaced = append(replaced, carryPackID{info.id, sp.t})
+ 	}
++	// All successful publications are known. Only now reconcile identical
++	// packs, preserving the old first-still-doomed match per identity.
++	doomed = reconcileCarryPacks(doomed, skip, replaced, res.PacksKeptUnchanged > 0)
+ 	if dest != nil {
+ 		fireTestHook(hookRebalancePublished)
+ 	}
+@@ -44247,9 +44293,6 @@
+ 		}
+ 	}
+ 
+-	if res.PacksKeptUnchanged > 0 {
+-		doomed = slices.DeleteFunc(doomed, func(u packUsage) bool { return !skip[u.idx] })
+-	}
+ 	return &packCarry{doomed: doomed, skip: skip, paths: paths}, nil
+ }
+ 

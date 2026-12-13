@@ -81,3 +81,7 @@ allocated filesystem blocks or remote request latency.
   the carry index but still verifies actual encoded bytes and pack
   identity. Isolated 32K-record run dropped ~2.39 MB of allocation;
   no full-repack throughput claim, not part of MA2729.
+- [MA2734](ma2734/README.md) removes repeated identical-output identity
+  scans and suffix copies before the existing readback gate. Real
+  apply preserved 14 identical packs, replaced 14 changed packs and
+  reopened all 56 exact payloads; isolated speedup is not a whole-pass claim.
