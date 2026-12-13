@@ -25,3 +25,7 @@ fingerprints, file format, row validation and duplicate selection.
   lowers opening allocations and saves ~20% retained memory,
   including on an untouched archive-derived holdout. The large
   30%-hit batch CPU gate still misses. No default selection.
+- [MA2780](ma2780/README.md) compared hoisted and fused batch
+  lookups against same-binary original and exact-owner placebo.
+  Both failed the large mixed CPU gate. Retain stock lookup;
+  archived candidates remain reproducible.
