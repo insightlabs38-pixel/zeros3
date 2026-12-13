@@ -1,0 +1,20 @@
+# DF86/DF87 integrator validation, research/df86-87-integration b51a46e774bd71e13486f32218390466a57d5fce (merge of DF86_READY 3d1dfea7b and DF87_READY aed75446f on research/next 1e8387833; source map and rgProducerSource regenerated, producer sums unchanged). go1.27.0, 4 vCPU. Each run once on the frozen tree; no race lanes.
+
+## interaction check (code/interact.sh, raw/integration.jsonl)
+runtime and /usr/share holdouts: windowed directory sync (fresh, then 5% edits) checked against the tree; overlapped replication checked against the source; plain and deep verify (DF87 pass) of both stores: all 24 checks ok.
+Integrated binary vs DF86 holdout medians (20 ms): runtime sync identical 0.24 s (0.25), fresh 0.58 (0.59); /usr/share replicate identical 3.29 (3.10), fresh 8.97 (9.17).
+Deep verify of the DF86-replicated /usr/share store (3 alternating runs): base 1e8387833 1.16-1.24 s, 3.1-3.3 CPU-s, 287-318 MiB; integrated 1.04-1.11 s, 2.3-2.5 CPU-s, 235-242 MiB.
+
+## combined affected-subsystem regression (raw/integration-regression.tsv; DF86 sync/replication set + DF87's 217 verify-path tests + DF87 tests, 547 top-level)
+native: 526 pass, 21 skip, 0 fail (wall 392s).
+ZEROS3_G1_RETIRE_ALL=1: 518 pass, 21 skip, 8 fail (wall 695s). The 8 are exactly the set DF87 recorded failing identically on 1e8387833 in that raw mode (DF87/raw/regression.txt): TestAuthorityDeltaLifecycleAndReclaim TestAuthorityEquivDifferential TestAuthorityNestedRangeExecution TestAuthorityPartialReadBinding TestAuthorityPeerAssistedComponentRepair TestAuthorityRepairCrashQualification TestAuthorityZN7ModelHistory TestStreamingPut_LargeObjectBoundedMemory 
+
+## scripts/validate.sh fast
+t1run normal (subset, non-strict): 2232 selected of 2554, 2232 fresh, 0 reused: 1939 pass, 292 skip, 1 fail; 0 unexpected skips, 1 failing; build 12.7s wall 109.3s (test wall 370s, cpu 328s = 85% of 4 jobs, idle slots 0s, peak rss 1574 MiB, scratch 631 MiB) bin=b74d9e2bc284 id=dd3417d7 run=20261213T005307Z-96f01052994b
+The one failure, TestDF55ScanBudgetBounded ("budget exceeded: 524288 held"), is a timing race in the test's sampling: packFile.startWindow charges remoteScanHeld before checking the limit and refunds a rejected window, so a goroutine sampling the counter can see budget + one window (exactly 524288 for a 256 KiB budget). Neither branch changed startWindow or the test (last changed in DF55). Not reproduced: 300 isolated runs on the integrated tree and on 1e8387833, grouped DF55/DF87/DF80/DF22/DF31 runs on both, and 240 runs per tree under 8 concurrent test processes: 0 failures.
+
+## scripts/validate.sh authority (standard, non-race)
+t1run authority (subset, strict): 2434 selected of 2554, 2434 fresh, 0 reused: 2151 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 1.6s wall 1529.9s (test wall 12335s, cpu 4854s = 79% of 4 jobs, idle slots 0s, peak rss 2794 MiB, scratch 1717 MiB) bin=b74d9e2bc284 id=ff564c93 run=20261213T005457Z-f685054935f0
+t1run normal (subset, strict): 120 selected of 2554, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 53.9s (test wall 384s, cpu 192s = 89% of 4 jobs, idle slots 0s, peak rss 1695 MiB, scratch 229 MiB) bin=b74d9e2bc284 id=dd3417d7 run=20261213T012027Z-f933036b0c8e
+The one failure, TestDF23DiskCacheRestart ("warm restart fetched remotely: Gets:1"), is a timing race in the first pass: remoteStore.close() closes the disk cache without waiting for read-ahead fills already in flight, so a page fetched after close is not persisted and the warm restart fetches it. close() and the read-ahead are unchanged; DF87 only counts fills for deep verify (remoteFills). Not reproduced: 150 isolated runs per tree and 240 per tree under 8 concurrent test processes, 0 failures on 1e8387833 and on the integrated tree.
+Neither lane was rerun (a broad rerun needs separate authorization).
