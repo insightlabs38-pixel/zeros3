@@ -1,13 +1,13 @@
 # Audit checkpoint
 
-## Active pack audit · MA2823–MA2825
+## Active pack audit · MA2824–MA2825
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T22:39:40+00:00; expires 2026-12-13T23:24:40+00:00.
 - Read-only base: `research/next` at `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`, engine `fdb3c553890488ad1c9da2f38c94a96513e60944`. Publish only to `audit/dot`.
 - [MA2814](ma2814/README.md) sealed the independent patch. The [recovery kit](recovery-pack-audit/README.md) reconciles an older cloud snapshot with the exact Git tree and verified archive fixtures.
 - [MA2816](ma2816/README.md) held the CRC reuse optimization after native tests: both formats exact, no consistent CPU benefit. [LR804](lr804/README.md) bounds unpublished-stage restart economics without replacing a native or integrity test.
 - [MA2815](ma2815/README.md) retained a scoped bulk memory candidate after exact native replay; no general CPU win. [MA2817](ma2817/README.md) held compressed index reuse after raw controls and caller coverage. [MA2818](ma2818/README.md) qualified the combined writer/seal patch. [MA2819](ma2819/README.md) held generic verifier sizing after a new-base compressed control slowed.
-- [MA2820](ma2820/README.md) held unguarded views after retained capacity and actual compaction were measured. [MA2821](ma2821/README.md) replicated lower cold dictionary-family planner cost. [MA2822](ma2822/README.md) narrowed raw verifier borrowing after the wide V1 holdout. [MA2823](ma2823/PLAN.md) standalone cold-family qualification, [MA2824](ma2824/PLAN.md) cap-aware packing, and [MA2825](ma2825/PLAN.md) guarded verifier borrowing remain active under one native lock. Resume only missing phases; published receipts stand.
+- [MA2820](ma2820/README.md) held unguarded views after retained capacity and actual compaction were measured. [MA2821](ma2821/README.md) replicated lower cold dictionary-family planner cost. [MA2822](ma2822/README.md) narrowed raw verifier borrowing after the wide V1 holdout. [MA2823](ma2823/README.md) qualified the standalone cold-family patch. [MA2824](ma2824/PLAN.md) cap-aware packing, and [MA2825](ma2825/PLAN.md) guarded verifier borrowing remain active under one native lock. [LR805](lr805/README.md) identifies redundant pack descriptor scans before retirement and bounds work without changing the generation bitmap. Resume only missing phases; published receipts stand.
 
 
 <details><summary>Earlier checkpoint history</summary>

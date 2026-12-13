@@ -1,31 +1,29 @@
-# LR805: A causal novelty gate is not enough to select retention placement
+# LR805: retirement ordinals without perturbing readers
 
-At the time a known long-retention root arrives, compare the stored-byte
-weight of its physically absent digests to its full deduplicated weight.
-The **unique** variant opens a distinct stream only at or above 75%.
-The **evidence** variant also requires a previously observed ingest above
-the same threshold. These pilots never use future releases or move a
-resident record to a new stream just because a later alias pins it.
+[CakeMask (FAST 2027 prepublication)](https://www.usenix.org/system/files/conference/fast27/fast27spring_prepub-yan.pdf),
+§§3.4–3.5, separates settled visibility bits from recent transactional
+changes and promotes only the ones that all admissible readers see.
+[Iceberg's deletion vectors](https://iceberg.apache.org/spec/#deletion-vectors)
+bind deleted positions to a particular data-file identity and snapshot.
+Do not carry over their benchmark results or data models: ZeroS3
+already has an immutable pack snapshot with a compact retirement bitmap,
+stable pack ordinals, per-root liveness, and old-reader protection.
 
-1,080 controlled replay rows over the existing native-priced curl and
-libarchive fixtures. FIFO, fixed-role placement and the prior online
-variant reproduce all their corresponding LR803 rows exactly. The
-prior fixed victim rule, real record framing and identical open-head
-and rewrite-budget contrasts are unchanged.
+On the pinned code, leave `isGone`, read semantics, the published state
+and existing consistency gates alone. Focus instead on `maintSwap`'s
+retirement commit region: for each still-condemned pack it searches the
+entire descriptor array under existing locks. With a handful of packs
+the current direct checks can be cheaper than hashing. At large counts,
+invert the membership test: build the still-condemned set keyed by
+**tier + physical pack ID**, then visit the array once, preserving any
+duplicates, surviving tiers and already-retired bits. Keep the locks and
+publication order unchanged; don't mistake the test-only digest retirement
+hook for production pack visibility.
 
-- The novelty gate tied FIFO in all 36 late-alias comparisons at equal
-  open budgets, avoiding the fixed-role policy's locality/footprint
-  trades. It did not recover savings after a late alias.
-- It kept the six equal-budget wins for known-pinned saved libarchive
-  gzip. The stricter gate kept only two; at 4 MiB it turned avoided
-  rewrites into extra rewrites despite a smaller final modeled footprint.
-- The simpler gate did not cure the 4 MiB curl tree workload: it still
-  modeled 2.34 MB more rewriting than FIFO. On the libarchive tree
-  it increased final footprint by 2.24 MB versus FIFO.
-- The stricter gate kept all the tree controls at FIFO, but that alone
-  is not enough to make it the default after losing archive wins.
-
-No default change. This model uses exact record pricing but does not
-measure classification CPU, physical block usage or request latency.
-Release chronology comes from the real inputs; retention labels are
-controlled. Raw replay is preserved as a deterministic gzip artifact.
+The included model verifies identical new ordinal marks under copies,
+reopened old retirement, a republished target, and empty plans. On the
+65,536-descriptor/128-planned case it counts 5.57 million vs 65,536
+descriptor visits. This does not price hashing, byte comparisons, lock
+latency, or physical bytes. Next measure a small-plan control and the
+cross-over in Go, then native concurrent read/retire with true pack
+snapshots. Do not change the bitmap format or merge until measured.

@@ -1,0 +1,179 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115,38 +115,38 @@
+ //    40487    Store locking and safe offline GC
+ //    40819    Offline compaction (`zeros3 compact`)
+ //    42479    Pack reclamation and repacking (`zeros3 repack`)
+-//    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45046    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57816    Delta sync client, credentials, and parallel transfer
+-//    61101    Bulk logical-chunk transport (v2)
+-//    62015    Recursive directory sync
+-//    62945    Remote replication (`zeros3 replicate`)
+-//    64125    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64827    Namespace (prefix/bucket) replication
+-//    67120    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67328    Snapshots and restore
+-//    69206    Structural diff and inspect (introspection)
+-//    71826    Portable snapshot bundles (`zeros3 bundle`)
+-//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//    44614    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45074    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48153    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48665    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49178    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50390    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54363    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    56886    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57844    Delta sync client, credentials, and parallel transfer
++//    61129    Bulk logical-chunk transport (v2)
++//    62043    Recursive directory sync
++//    62973    Remote replication (`zeros3 replicate`)
++//    64153    Peer-assisted corruption repair (`zeros3 repair`)
++//    64855    Namespace (prefix/bucket) replication
++//    67148    Copy-on-write namespace fork (`zeros3 fork`)
++//    67356    Snapshots and restore
++//    69234    Structural diff and inspect (introspection)
++//    71854    Portable snapshot bundles (`zeros3 bundle`)
++//    73675    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74555    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    93910    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   105652    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   112908    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   113994    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115128    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116308    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117252    Verified decoded-window cache (B9)
++//   119538    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120828    Windowed and estimated similarity deltas (extracted dcore)
++//   123009    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131130    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137402    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -43270,45 +43270,73 @@
+ // smaller with a dictionary chosen mostly for the other; on DF46's dev panel
+ // that grew the minority's records by 57%.
+ func (cc *coldCarry) families(g []compactCandidate, min, minStored int64) [][]compactCandidate {
+-	type famKey struct {
++	type familyKey struct {
+ 		ok   bool
+ 		dict [32]byte
+ 	}
+-	keyOf := func(c compactCandidate) famKey {
++	type familyTotals struct {
++		logical, stored int64
++		n, out          int
++	}
++	// The map resolves a key into an encounter-ordered totals row.
++	// An out value of -1 identifies absent source records; zero is residual.
++	indices := make(map[familyKey]int)
++	var totals []familyTotals
++	for i := range g {
++		c := &g[i]
+ 		r, ok := cc.recs[c.sum]
+-		return famKey{ok, r.dict}
++		key := familyKey{ok, r.dict}
++		pos, exists := indices[key]
++		if !exists {
++			pos = len(totals)
++			indices[key] = pos
++			totals = append(totals, familyTotals{out: -1})
++		}
++		t := &totals[pos]
++		if ok {
++			t.out = 0
++		}
++		t.n++
++		t.logical += c.size
++		t.stored += int64(r.e.stored)
+ 	}
+-	size, stored := map[famKey]int64{}, map[famKey]int64{}
+-	var order []famKey
+-	for _, c := range g {
+-		k := keyOf(c)
+-		if _, seen := size[k]; !seen {
+-			order = append(order, k)
++	if len(totals) < 2 {
++		return [][]compactCandidate{g}
++	}
++	qualified, ordinary := 0, len(g)
++	for i := range totals {
++		t := &totals[i]
++		if t.out == 0 && t.logical >= min && t.stored >= minStored {
++			qualified++
++			t.out = qualified
++			ordinary -= t.n
+ 		}
+-		size[k] += c.size
+-		stored[k] += int64(cc.recs[c.sum].e.stored)
+ 	}
+-	if len(order) < 2 {
++	if qualified == 0 {
++		// Planning and staging only read these existing candidate rows.
+ 		return [][]compactCandidate{g}
+ 	}
+-	idx := map[famKey]int{}
+-	out := [][]compactCandidate{nil}
+-	for _, k := range order {
+-		if k.ok && size[k] >= min && stored[k] >= minStored {
+-			idx[k] = len(out)
+-			out = append(out, nil)
++	out := make([][]compactCandidate, qualified+1)
++	if ordinary > 0 {
++		out[0] = make([]compactCandidate, 0, ordinary)
++	}
++	for _, t := range totals {
++		if t.out > 0 {
++			out[t.out] = make([]compactCandidate, 0, t.n)
+ 		}
+ 	}
+-	for _, c := range g {
+-		i := idx[keyOf(c)] // 0 unless the record's family has a group
+-		out[i] = append(out[i], c)
++	for i := range g {
++		c := &g[i]
++		r, ok := cc.recs[c.sum]
++		pos := totals[indices[familyKey{ok, r.dict}]].out
++		pos = max(pos, 0)
++		out[pos] = append(out[pos], *c)
+ 	}
+-	if len(out[0]) == 0 {
++	if ordinary == 0 {
+ 		out = out[1:]
+ 	}
+ 	return out
+ }
+-
+ func (cc *coldCarry) close() {
+ 	for _, f := range cc.files {
+ 		f.Close()
+@@ -111207,7 +111235,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "9bb6a726cd96d4bf90972720102c66ba7c73036c75711b5e9380b0a5d231a46c"
+ 
+ // END rgProducerSource
+ 
