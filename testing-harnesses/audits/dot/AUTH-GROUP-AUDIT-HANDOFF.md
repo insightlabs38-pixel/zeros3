@@ -93,3 +93,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2766](ma2766/README.md): scratch reuse saved 23–30% within
   group verification, but at most 2.6% on the real whole-store
   controls. Check whole verification at realistic group widths.
+- [MA2767](ma2767/README.md): per-shard sort removal and quicker
+  legacy digest checks matched lists but did not hold native
+  performance. Keep stock listing.
