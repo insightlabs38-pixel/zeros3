@@ -1,0 +1,18 @@
+=== RUN   TestMA2597MutationDuringUploadFallback
+    ma2597_test.go:45: MA2597 attempts=7 synced=2 failed=0 a_len=0 a_versions=2 b_exact=true logical=262144 uploaded=278738 reused=-1 missing=6 chunks=5
+    ma2597_test.go:47: file changed after shared scan was committed or unaffected sibling failed: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:262144 TotalChunks:5 ChunksReused:-1 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:278738 BytesAvoided:-16594 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+    ma2597_test.go:50: inconsistent committed-files accounting: {LogicalBytes:262144 TotalChunks:5 ChunksReused:-1 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:278738 BytesAvoided:-16594 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}
+--- FAIL: TestMA2597MutationDuringUploadFallback (0.03s)
+=== RUN   TestDF88DirSyncUploadFailureAccounting
+--- PASS: TestDF88DirSyncUploadFailureAccounting (0.07s)
+=== RUN   TestMA2597MutationDuringUploadFallback
+    ma2597_test.go:45: MA2597 attempts=7 synced=2 failed=0 a_len=0 a_versions=2 b_exact=true logical=262144 uploaded=278738 reused=-1 missing=6 chunks=5
+    ma2597_test.go:47: file changed after shared scan was committed or unaffected sibling failed: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:262144 TotalChunks:5 ChunksReused:-1 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:278738 BytesAvoided:-16594 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+    ma2597_test.go:50: inconsistent committed-files accounting: {LogicalBytes:262144 TotalChunks:5 ChunksReused:-1 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:278738 BytesAvoided:-16594 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}
+--- FAIL: TestMA2597MutationDuringUploadFallback (0.02s)
+=== RUN   TestDF88DirSyncUploadFailureAccounting
+--- PASS: TestDF88DirSyncUploadFailureAccounting (0.07s)
+FAIL
+exit status 1
+FAIL	zeros3	0.194s
+MA2597 test_exit=1

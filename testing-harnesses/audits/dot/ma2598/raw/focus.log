@@ -1,0 +1,25 @@
+=== RUN   TestMA2581TransferInputValidDescriptor
+--- PASS: TestMA2581TransferInputValidDescriptor (0.00s)
+=== RUN   TestMA2587ProvisionalSourceSizeBoundsScan
+--- PASS: TestMA2587ProvisionalSourceSizeBoundsScan (0.01s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.20s)
+=== RUN   TestDF86DirSyncMutationFailsOnlyThatFile
+--- PASS: TestDF86DirSyncMutationFailsOnlyThatFile (0.00s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.58s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.51s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.02s)
+=== RUN   TestDF88DirSyncReleasesPlansUnderSkew
+    zeros3_df88_test.go:496: 48 windows, peak 40 of 488 descriptors held
+--- PASS: TestDF88DirSyncReleasesPlansUnderSkew (0.23s)
+=== RUN   TestDF88DirSyncUploadFailureAccounting
+--- PASS: TestDF88DirSyncUploadFailureAccounting (0.07s)
+PASS
+ok  	zeros3	1.094s

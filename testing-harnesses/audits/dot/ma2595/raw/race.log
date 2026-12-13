@@ -1,0 +1,10 @@
+=== RUN   TestReplicate_SourceDescriptor_EmptyObjectEndToEnd
+--- PASS: TestReplicate_SourceDescriptor_EmptyObjectEndToEnd (0.02s)
+=== RUN   TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
+--- PASS: TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted (0.01s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.02s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.07s)
+PASS
+ok  	zeros3	1.135s

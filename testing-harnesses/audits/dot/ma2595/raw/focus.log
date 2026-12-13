@@ -1,0 +1,128 @@
+=== RUN   TestMA2595ReplicaDescriptorReuse
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=0 arm=0 alloc=48 elapsed_ns=681
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=0 arm=1 alloc=48 elapsed_ns=251
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=0 arm=2 alloc=0 elapsed_ns=570
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=1 arm=1 alloc=48 elapsed_ns=191
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=1 arm=2 alloc=0 elapsed_ns=50
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=1 arm=0 alloc=48 elapsed_ns=260
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=2 arm=2 alloc=0 elapsed_ns=50
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=2 arm=0 alloc=48 elapsed_ns=160
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=2 arm=1 alloc=48 elapsed_ns=131
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=3 arm=0 alloc=48 elapsed_ns=311
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=3 arm=1 alloc=48 elapsed_ns=150
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=3 arm=2 alloc=0 elapsed_ns=81
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=4 arm=1 alloc=48 elapsed_ns=140
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=4 arm=2 alloc=0 elapsed_ns=71
+    ma2595_test.go:54: MA2595 n=0 unique=0 rep=4 arm=0 alloc=48 elapsed_ns=121
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=0 arm=0 alloc=312 elapsed_ns=591
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=0 arm=1 alloc=312 elapsed_ns=410
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=0 arm=2 alloc=0 elapsed_ns=51
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=1 arm=1 alloc=312 elapsed_ns=531
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=1 arm=2 alloc=0 elapsed_ns=51
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=1 arm=0 alloc=312 elapsed_ns=501
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=2 arm=2 alloc=0 elapsed_ns=60
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=2 arm=0 alloc=312 elapsed_ns=531
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=2 arm=1 alloc=312 elapsed_ns=3285
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=3 arm=0 alloc=312 elapsed_ns=381
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=3 arm=1 alloc=312 elapsed_ns=391
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=3 arm=2 alloc=0 elapsed_ns=70
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=4 arm=1 alloc=312 elapsed_ns=400
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=4 arm=2 alloc=0 elapsed_ns=70
+    ma2595_test.go:54: MA2595 n=1 unique=1 rep=4 arm=0 alloc=312 elapsed_ns=411
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=0 arm=0 alloc=1850648 elapsed_ns=1489879
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=0 arm=1 alloc=1850760 elapsed_ns=1352324
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=0 arm=2 alloc=860024 elapsed_ns=1110209
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=1 arm=1 alloc=1850664 elapsed_ns=1506205
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=1 arm=2 alloc=860024 elapsed_ns=783528
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=1 arm=0 alloc=1850648 elapsed_ns=1518052
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=2 arm=2 alloc=860024 elapsed_ns=1361518
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=2 arm=0 alloc=1850648 elapsed_ns=1262849
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=2 arm=1 alloc=1850648 elapsed_ns=1210270
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=3 arm=0 alloc=1850648 elapsed_ns=868936
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=3 arm=1 alloc=1850648 elapsed_ns=663227
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=3 arm=2 alloc=860024 elapsed_ns=967936
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=4 arm=1 alloc=1850760 elapsed_ns=1066202
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=4 arm=2 alloc=860024 elapsed_ns=671399
+    ma2595_test.go:54: MA2595 n=8192 unique=8192 rep=4 arm=0 alloc=1850760 elapsed_ns=1145633
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=0 arm=0 alloc=1139352 elapsed_ns=741986
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=0 arm=1 alloc=1139352 elapsed_ns=384378
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=0 arm=2 alloc=14632 elapsed_ns=147662
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=1 arm=1 alloc=1139352 elapsed_ns=1038061
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=1 arm=2 alloc=14632 elapsed_ns=104758
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=1 arm=0 alloc=1139464 elapsed_ns=643198
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=2 arm=2 alloc=14632 elapsed_ns=108753
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=2 arm=0 alloc=1139352 elapsed_ns=337407
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=2 arm=1 alloc=1139352 elapsed_ns=776357
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=3 arm=0 alloc=1139384 elapsed_ns=642777
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=3 arm=1 alloc=1139352 elapsed_ns=390958
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=3 arm=2 alloc=14632 elapsed_ns=104748
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=4 arm=1 alloc=1139352 elapsed_ns=341814
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=4 arm=2 alloc=14632 elapsed_ns=140481
+    ma2595_test.go:54: MA2595 n=8192 unique=40 rep=4 arm=0 alloc=1139352 elapsed_ns=399812
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=0 arm=0 alloc=1135944 elapsed_ns=857339
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=0 arm=1 alloc=1135944 elapsed_ns=725761
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=0 arm=2 alloc=13632 elapsed_ns=127522
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=1 arm=1 alloc=1135944 elapsed_ns=164117
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=1 arm=2 alloc=13632 elapsed_ns=109385
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=1 arm=0 alloc=1135944 elapsed_ns=628795
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=2 arm=2 alloc=13632 elapsed_ns=115755
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=2 arm=0 alloc=1136056 elapsed_ns=557408
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=2 arm=1 alloc=1135944 elapsed_ns=177767
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=3 arm=0 alloc=1135944 elapsed_ns=639081
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=3 arm=1 alloc=1135944 elapsed_ns=408955
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=3 arm=2 alloc=13632 elapsed_ns=232009
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=4 arm=1 alloc=1135944 elapsed_ns=251949
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=4 arm=2 alloc=13632 elapsed_ns=115754
+    ma2595_test.go:54: MA2595 n=8192 unique=1 rep=4 arm=0 alloc=1136056 elapsed_ns=628434
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=0 arm=0 alloc=1490200 elapsed_ns=704729
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=0 arm=1 alloc=1490200 elapsed_ns=801024
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=0 arm=2 alloc=521464 elapsed_ns=493882
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=1 arm=1 alloc=1490200 elapsed_ns=991972
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=1 arm=2 alloc=521464 elapsed_ns=378599
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=1 arm=0 alloc=1490200 elapsed_ns=1011190
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=2 arm=2 alloc=521464 elapsed_ns=420723
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=2 arm=0 alloc=1490200 elapsed_ns=959833
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=2 arm=1 alloc=1490200 elapsed_ns=746122
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=3 arm=0 alloc=1490200 elapsed_ns=341143
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=3 arm=1 alloc=1490424 elapsed_ns=850879
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=3 arm=2 alloc=521464 elapsed_ns=478309
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=4 arm=1 alloc=1490200 elapsed_ns=1098552
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=4 arm=2 alloc=521464 elapsed_ns=934175
+    ma2595_test.go:54: MA2595 n=8192 unique=4000 rep=4 arm=0 alloc=1490200 elapsed_ns=810308
+--- PASS: TestMA2595ReplicaDescriptorReuse (0.06s)
+=== RUN   TestAuthoritySyncIntoBodyOnlyDestination
+    zeros3_authority_test.go:2116: uploaded 979712 of 1004182 logical bytes (shared chunks recognised via bodies)
+--- PASS: TestAuthoritySyncIntoBodyOnlyDestination (0.23s)
+=== RUN   TestReplicate_SourceDescriptor_EmptyObjectEndToEnd
+--- PASS: TestReplicate_SourceDescriptor_EmptyObjectEndToEnd (0.00s)
+=== RUN   TestReplicate_SourceDescriptor_MetadataAndContentTypePreserved
+--- PASS: TestReplicate_SourceDescriptor_MetadataAndContentTypePreserved (0.00s)
+=== RUN   TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
+--- PASS: TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted (0.00s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.00s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.02s)
+=== RUN   TestReplicate_StatsExactAccounting
+    zeros3_test.go:16650: M8A replication stats:
+        Logical scanned:     976.56 KiB
+        Chunks:              16
+        Chunks reused:       15
+        Uploaded payload:    77.73 KiB (1 unique chunks)
+        Transfer avoided:    898.84 KiB
+        Reuse:               92.0%
+--- PASS: TestReplicate_StatsExactAccounting (0.03s)
+=== RUN   TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact
+--- PASS: TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact (0.01s)
+=== RUN   TestDryRun_SingleObject_AllChunksMissing
+--- PASS: TestDryRun_SingleObject_AllChunksMissing (0.02s)
+=== RUN   TestDryRun_SingleObject_DuplicateChunkReferences
+--- PASS: TestDryRun_SingleObject_DuplicateChunkReferences (0.00s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllMissing
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllPresent
+--- PASS: TestDryRun_PredictionMatchesActualExecution (0.06s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllMissing (0.03s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllPresent (0.03s)
+PASS
+ok  	zeros3	0.454s
