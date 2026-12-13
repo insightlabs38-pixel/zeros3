@@ -7,6 +7,8 @@
 - Cloud workspace resumed from an older snapshot. Restored and hash-checked pinned engine/tests, the exact three-release corpus, and the published MA2811 outcome. Unpublished qualification receipts did not survive. Only those missing native phases are being recovered; the published MA2811 matrix and MA2813 comparison stand.
 - Current: validate the independent segment footer reservation with native V1/V2 signed file identities, focused regressions, race, existing seal recovery and Linux builds. See [write handoff](PACK-WRITE-AUDIT-HANDOFF.md).
 
+- Recovered queue: MA2816 validates reuse of an already-checked index CRC; MA2817 isolates the large compressed expected-index candidate; MA2815 scales actual publication timing; MA2818 checks whether the two independent writer/sealer patches compose. Queue scripts are retained as work in progress, not passing receipts.
+
 <details><summary>Earlier checkpoint history</summary>
 
 
