@@ -1,0 +1,3 @@
+# MA2498: measure process peak memory for owner-sized small-object Verify
+
+Use the frozen DF87 engine as reproduced from cbc3466 and the MA2481 measurement switch. Generate one native 120,000-object fixture, with a mix of single small repeated values and distinct small values, rather than lifting the owner's benchmark scripts. Alternately open it in independent process runs with current, duplicate current and retention candidate so the process peak counters reset. Record exact complete report digests, retained-roster counts, runtime inside Verify, and process maximum RSS via Linux getrusage including opening the store. This is a native generated workload and an RSS transfer check, not a cross-machine or rollout claim. All publications remain audit/dot.

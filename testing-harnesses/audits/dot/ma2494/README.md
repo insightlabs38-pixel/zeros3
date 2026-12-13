@@ -1,3 +1,6 @@
 # MA2494: shared whole proof with mixed copy density
 
 The extreme identical-body fixture was useful but not representative. Recheck the identical-read-identity method on exact cbc3466 with real adjacent curl-source bytes, two independent exact-copy cohorts and many other modified objects. Compare 8/64 and 32/64 identical-copy entries, plus zero, constrained and ample reuse. Lock A/A/B reports and all scheduled reads; quantify mixed-workload totals, not a claim about all snapshots. As before, a budget that actually schedules rereads must not silently suppress them.
+
+## Result
+All 90 reports matched. At 64 MiB, the 32-copy-entry mixture performed 60 fresh reads in all arms and shared 30 hashes: full median 22.0 ms versus 40.1/40.2 ms; the 8-copy-entry mixture kept all 84 reads and shared six hashes, 40.2 versus 44.4/45.0 ms. The 1 MiB allowance still permitted the same fresh read plans and similar direction. At zero reuse nothing was shared, all 992 reads remained, and no reliable timing improvement appeared. The frozen DF87 owner's independent-hashing contract is broader than report equality; keep this alternative separate unless adopting equivalent shared hash work is explicitly acceptable.
