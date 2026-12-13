@@ -6,9 +6,9 @@ owner=690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd
 oldpeer=6762d03be4bd96922dec9a9944251932a2731427
 mode=sealed
 usage() {
-  printf 'Usage: bash %s <zeros3-git-checkout> <archive-dir> [sealed|bundle|cold]\n' "$0"
-  printf '       bash %s --source-only <exact-owner-zeros3.go> [sealed|bundle|cold]\n' "$0"
-  printf '       bash %s --materialized <exact-root-dir> <pre-projection-zeros3.go> <archive-dir> [sealed|bundle|cold]\n' "$0"
+  printf 'Usage: bash %s <zeros3-git-checkout> <archive-dir> [sealed|bundle|cold|projection]\n' "$0"
+  printf '       bash %s --source-only <exact-owner-zeros3.go> [sealed|bundle|cold|projection]\n' "$0"
+  printf '       bash %s --materialized <exact-root-dir> <pre-projection-zeros3.go> <archive-dir> [sealed|bundle|cold|projection]\n' "$0"
 }
 kind=checkout
 if [[ ${1:-} == --materialized ]];then
@@ -24,7 +24,7 @@ else
   fixture_arg="$2"
   mode="${3:-sealed}"
 fi
-case "$mode" in sealed|bundle|cold) :;; *) usage >&2;exit 2;;esac
+case "$mode" in sealed|bundle|cold|projection) :;; *) usage >&2;exit 2;;esac
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp"/{src,older/dense-src,older/pre-src}
@@ -58,7 +58,11 @@ case "$mode" in
       printf 'The bundle add-on is not present at this audit revision. Use sealed.\n' >&2;exit 4;
     }
     apply ma2700/replay-addon-manifests-and-delta.patch "$(cat "$audit_root/ma2700/raw/engine.blob")";;
-  cold) apply ma2695/cold-projection-typed-scope-add-on.patch "$(cat "$audit_root/ma2695/raw/engine.blob")";;
+  cold|projection)
+    apply ma2695/cold-projection-typed-scope-add-on.patch "$(cat "$audit_root/ma2695/raw/engine.blob")"
+    if [[ "$mode" == projection ]];then
+      apply ma2704/cold-and-small-leaf-projection-add-on.patch "$(cat "$audit_root/ma2704/raw/engine.blob")"
+    fi;;
 esac
 printf 'Verified %s engine blob %s\n' "$mode" "$(git hash-object -- "$src/zeros3.go")"
 if [[ "$kind" == source ]];then exit 0;fi
@@ -101,9 +105,13 @@ case "$mode" in
     copy_audit ma2693/{export_inventory_test.go,export_inventory_stock_test.go}
     tests+="|TestMA2693ExactSnapshotExportPlanningAndWire"
   fi;;
- cold)
+ cold|projection)
   copy_audit ma2689/cold_variants_test.go ma2695/{stock_build_projection_test.go,cold_native_test.go}
-  tests+="|TestMA2689ProjectionColdBuildExact|TestFB16ProjectionRandomized";;
+  tests+="|TestMA2689ProjectionColdBuildExact|TestFB16ProjectionRandomized"
+  if [[ "$mode" == projection ]];then
+    copy_audit ma2696/{old_hint_positions_test.go,hint_positions_test.go}
+    tests+="|TestMA2696HintMultisetsAndOrderingExact"
+  fi;;
 esac
 export GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS="${GOMAXPROCS:-2}" GOFLAGS='-p=1 -buildvcs=false'
 [[ "$(go env GOHOSTOS)" == linux && "$(go env GOHOSTARCH)" == amd64 ]] || {
@@ -116,7 +124,7 @@ CGO_ENABLED=0 go build -o "$tmp/older/pre" "$tmp/older/pre-src/zeros3.go"
 export MA2681_DENSE="$tmp/older/dense" ZEROS3_TEST_PRE_FB16="$tmp/older/pre"
 export MA2668_SOURCE="$first" MA2679_SOURCE="$first" MA2683_SOURCE="$first"
 export MA2668_CMAKE="$fixtures/cmake-4.3.6.tar.gz" MA2679_CMAKE="$fixtures/cmake-4.3.6.tar.gz"
-export MA2680_CMAKE="$fixtures/cmake-4.3.6.tar.gz" MA2689_CMAKE="$fixtures/cmake-4.3.6.tar.gz"
+export MA2680_CMAKE="$fixtures/cmake-4.3.6.tar.gz" MA2689_CMAKE="$fixtures/cmake-4.3.6.tar.gz" MA2696_CMAKE="$fixtures/cmake-4.3.6.tar.gz"
 export MA2683_CURL="$fixtures/curl-8.24.0.tar.gz" MA2687_CURL="$fixtures/curl-8.24.0.tar.gz" MA2690_CURL="$fixtures/curl-8.24.0.tar.gz"
 export MA2575_ARM=fixed
 cd "$src"

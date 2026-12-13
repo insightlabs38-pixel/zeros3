@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    63223    Remote replication (`zeros3 replicate`)
+ //    64429    Peer-assisted corruption repair (`zeros3 repair`)
+ //    65131    Namespace (prefix/bucket) replication
+-//    67654    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67862    Snapshots and restore
+-//    69792    Structural diff and inspect (introspection)
+-//    72412    Portable snapshot bundles (`zeros3 bundle`)
+-//    74276    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75156    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94511    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106295    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113551    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114637    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115771    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116951    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117895    Verified decoded-window cache (B9)
+-//   120181    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121471    Windowed and estimated similarity deltas (extracted dcore)
+-//   123652    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131773    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138045    CLI dispatch, HTTP server/startup, and main
++//    67683    Copy-on-write namespace fork (`zeros3 fork`)
++//    67891    Snapshots and restore
++//    69821    Structural diff and inspect (introspection)
++//    72441    Portable snapshot bundles (`zeros3 bundle`)
++//    74305    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75185    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94540    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106324    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113580    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114666    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115800    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116980    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117924    Verified decoded-window cache (B9)
++//   120210    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121500    Windowed and estimated similarity deltas (extracted dcore)
++//   123681    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131802    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138074    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -66396,14 +66396,43 @@
+ 	return nil
+ }
+ 
+-func projectionHintPositions(a, b []byte, width, leaf int) []projectionPosition {
++func appendProjectionHintPositions(out []projectionPosition, a, b []byte, width, leaf int) []projectionPosition {
++	if len(a) == 0 {
++		return out
++	}
++	if len(b) == 0 {
++		for at := 0; at < len(a); at += width {
++			out = append(out, projectionPosition{leaf, at / width})
++		}
++		return out
++	}
++	if len(a) <= 8*width && len(b) <= 8*width {
++		// Each right item can cancel only one left item, even when
++		// truncated digests repeat within this leaf.
++		var used uint8
++		for at := 0; at < len(a); at += width {
++			matched := false
++			for j, off := 0, 0; off < len(b); j, off = j+1, off+width {
++				mask := uint8(1) << uint(j)
++				if used&mask == 0 && bytes.Equal(a[at:at+width], b[off:off+width]) {
++					used |= mask
++					matched = true
++					break
++				}
++			}
++			if !matched {
++				out = append(out, projectionPosition{leaf, at / width})
++			}
++		}
++		return out
++	}
++
+ 	seen := make(map[[32]byte]int, len(b)/width)
+ 	for at := 0; at < len(b); at += width {
+ 		var digest [32]byte
+ 		copy(digest[:], b[at:at+width])
+ 		seen[digest]++
+ 	}
+-	var out []projectionPosition
+ 	for at := 0; at < len(a); at += width {
+ 		var digest [32]byte
+ 		copy(digest[:], a[at:at+width])
+@@ -66504,8 +66533,8 @@
+ 			if l.err != nil || r.err != nil {
+ 				return p, errProjectionProof
+ 			}
+-			absent = append(absent, projectionHintPositions(a, b, lw, id)...)
+-			present = append(present, projectionHintPositions(b, a, lw, id)...)
++			absent = appendProjectionHintPositions(absent, a, b, lw, id)
++			present = appendProjectionHintPositions(present, b, a, lw, id)
+ 		}
+ 		if projectionDone(&l) != nil || projectionDone(&r) != nil {
+ 			return p, errProjectionProof
+@@ -111878,7 +111907,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3d2e67065aa196d3f575641f04b35cec22b3cc133986ea706dc2ed5ccaf9c4db"
++const rgProducerSource = "ce0cae4a533f730bcdbd8553747c0f9454e086277e3ad5d77faac130cc28c3cc"
+ 
+ // END rgProducerSource
+ 

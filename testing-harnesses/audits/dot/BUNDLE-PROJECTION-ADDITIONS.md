@@ -13,6 +13,9 @@ their generated source-map or producer-stamp hunks to combine branches.
   scratch in both controls, cold local projection fell from 27.91 to
   21.08 ms on the dense 4,251-row cohort. MA2689 isolates all three
   mechanisms from the unmodified starting point.
+- [MA2704](ma2704/README.md) adds the exact small-leaf multiset change
+  on top of MA2695. Engine `d4349155…`; seven focused and seven race
+  checks, both Linux builds, and the actual older and dense peers.
 - [MA2692](ma2692/README.md) removes intermediate hex refs from verified
   binary manifests. On the wide compact fixture, 5.69 to 2.62 ms and
   7.91 to 5.74 MB allocated. JSON remains the existing one-pass path.
@@ -43,9 +46,10 @@ there is no need to switch branches.
 
     bash QUALIFY-DF89-90.sh /path/to/zeros3 /path/to/archives sealed
 
-Use `bundle` for MA2700, `cold` for MA2695, or `--source-only` with the exact owner engine
+Use `bundle` for MA2700, `cold` for MA2695, `projection` for MA2704,
+or `--source-only` with the exact owner engine
 to verify patches without any Go builds. The individual batch receipts
 retain the exact comparison commands and experimental limits.
 
-The portable source check reproduced all three published engine hashes.
+The portable source check reproduced all four published engine hashes.
 Separate native receipts cover their tests and builds.
