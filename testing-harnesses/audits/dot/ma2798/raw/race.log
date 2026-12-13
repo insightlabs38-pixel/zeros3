@@ -1,0 +1,12 @@
+=== RUN   TestMA2798Concurrent
+=== RUN   TestMA2798Concurrent/tiny
+    concurrent_test.go:75: MA2798 concurrent signed lane=tiny clients=8 requests=288
+=== RUN   TestMA2798Concurrent/wide
+    concurrent_test.go:75: MA2798 concurrent signed lane=wide clients=8 requests=288
+--- PASS: TestMA2798Concurrent (1.59s)
+    --- PASS: TestMA2798Concurrent/tiny (0.21s)
+    --- PASS: TestMA2798Concurrent/wide (1.37s)
+=== RUN   TestB5RepeatedSpanAdmitsAuthority
+--- PASS: TestB5RepeatedSpanAdmitsAuthority (5.27s)
+PASS
+ok  	zeros3	7.918s
