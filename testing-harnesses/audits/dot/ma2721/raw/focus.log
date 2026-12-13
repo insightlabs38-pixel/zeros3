@@ -1,0 +1,28 @@
+=== RUN   TestMA2721SamplePositionsExact
+--- PASS: TestMA2721SamplePositionsExact (0.58s)
+=== RUN   TestDF72DefaultPassCompressesRawPacks
+--- PASS: TestDF72DefaultPassCompressesRawPacks (0.06s)
+=== RUN   TestDF72RepackRawMinBenefit
+=== RUN   TestDF72RepackRawMinBenefit/text
+=== RUN   TestDF72RepackRawMinBenefit/text-off
+=== RUN   TestDF72RepackRawMinBenefit/entropy
+--- PASS: TestDF72RepackRawMinBenefit (0.11s)
+    --- PASS: TestDF72RepackRawMinBenefit/text (0.07s)
+    --- PASS: TestDF72RepackRawMinBenefit/text-off (0.02s)
+    --- PASS: TestDF72RepackRawMinBenefit/entropy (0.02s)
+=== RUN   TestDF72ScreenMixtures
+=== RUN   TestDF72ScreenMixtures/0
+=== RUN   TestDF72ScreenMixtures/1
+=== RUN   TestDF72ScreenMixtures/6
+=== RUN   TestDF72ScreenMixtures/10
+--- PASS: TestDF72ScreenMixtures (0.17s)
+    --- PASS: TestDF72ScreenMixtures/0 (0.02s)
+    --- PASS: TestDF72ScreenMixtures/1 (0.03s)
+    --- PASS: TestDF72ScreenMixtures/6 (0.06s)
+    --- PASS: TestDF72ScreenMixtures/10 (0.06s)
+=== RUN   TestDF85SmallSegmentRent
+--- PASS: TestDF85SmallSegmentRent (0.03s)
+=== RUN   TestDF85IncompressibleWaitsForDeath
+--- PASS: TestDF85IncompressibleWaitsForDeath (0.02s)
+PASS
+ok  	zeros3	0.986s

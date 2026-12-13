@@ -8,6 +8,11 @@
   adjust the threshold or choose new packs. A direct exact-sized
   destination ablation is separate.
 
+- [MA2721](ma2721/README.md) preserves seeded sample positions with a
+  bitmap and sparse cumulative offsets. Large dense cases allocate
+  49.2 KB instead of 1.868 MB. Small timing is mixed; this does not
+  change the estimated compression policy or actual encoded bytes.
+
 ## Placement and policy are separate
 
 - [LR802](lr802/README.md): paying for extra open heads can favor a

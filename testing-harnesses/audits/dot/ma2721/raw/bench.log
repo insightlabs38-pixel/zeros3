@@ -1,0 +1,62 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2721SelectSamples/96/0/stock-2         	   66633	      1981 ns/op	     720 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/96/0/stock-2         	   67550	      2170 ns/op	     720 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/96/0/stock-2         	   58100	      2048 ns/op	     720 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/96/0/stock-2         	   66175	      2087 ns/op	     720 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/96/0/blocked-2       	   70231	      2096 ns/op	      40 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/96/0/blocked-2       	   48457	      3439 ns/op	      40 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/96/0/blocked-2       	   68965	      2204 ns/op	      40 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/96/0/blocked-2       	   64101	      2036 ns/op	      40 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/stock-2       	    3044	     45928 ns/op	   16400 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/stock-2       	    3072	     48895 ns/op	   16400 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/stock-2       	    2822	     47845 ns/op	   16400 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/stock-2       	    2720	     48284 ns/op	   16400 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/blocked-2     	    4682	     30679 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/blocked-2     	    4730	     31420 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/blocked-2     	    4070	     32401 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/2048/1/blocked-2     	    4222	     31823 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/stock-2      	     123	   1073789 ns/op	  237584 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/stock-2      	     100	   3214046 ns/op	  237584 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/stock-2      	     100	   1181247 ns/op	  237584 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/stock-2      	     100	   1181411 ns/op	  237584 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/blocked-2    	     144	    904581 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/blocked-2    	     138	    954814 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/blocked-2    	     133	    953206 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/0/blocked-2    	     158	    935439 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/stock-2      	     118	   1093733 ns/op	   49168 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/stock-2      	     127	   1092358 ns/op	   49168 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/stock-2      	     128	   1408478 ns/op	   49169 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/stock-2      	     100	   3502491 ns/op	   49168 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/blocked-2    	     139	    999007 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/blocked-2    	     141	    993851 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/blocked-2    	     148	    929559 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/32768/2/blocked-2    	     148	    905632 ns/op	    6160 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/stock-2     	       9	  14039391 ns/op	 1867792 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/stock-2     	       9	  12813436 ns/op	 1867792 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/stock-2     	       8	  14469616 ns/op	 1867792 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/stock-2     	      10	  55030200 ns/op	 1867792 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/blocked-2   	      10	  18267866 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/blocked-2   	      14	   9545925 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/blocked-2   	      10	  11536915 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/0/blocked-2   	      12	  11273666 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/stock-2     	      10	  13122297 ns/op	  376848 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/stock-2     	       9	  12921836 ns/op	  376848 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/stock-2     	      12	  12032256 ns/op	  376848 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/stock-2     	      10	  47615781 ns/op	  376848 B/op	       2 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/blocked-2   	      13	  12812591 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/blocked-2   	      14	   9217465 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/blocked-2   	      14	  10433328 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/2/blocked-2   	      13	  13715905 ns/op	   49168 B/op	       3 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/stock-2     	      24	   5238384 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/stock-2     	      22	   5452774 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/stock-2     	      25	   5310347 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/stock-2     	      26	   5147808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/blocked-2   	      36	   3883921 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/blocked-2   	      32	  12809901 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/blocked-2   	      37	   4152360 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2721SelectSamples/262144/3/blocked-2   	      34	   3883263 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	12.674s

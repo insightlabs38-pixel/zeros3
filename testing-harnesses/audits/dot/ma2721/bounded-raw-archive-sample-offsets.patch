@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42885,16 +42885,68 @@
+ 	return r.savingOf(u, es, limit)
+ }
+ 
++// rawSampleIndices maps the original seeded byte strata to entries without
++// copying or compacting the entries or keeping one offset per record.
++// Groups with no sampled bytes are not visited on the second pass.
++func rawSampleIndices(es []packEntry, live *liveSet, seed uint64) (indices [rawSampleStrata]int, total int64) {
++	const block = 128
++	count := (len(es) + block - 1) / block
++	var ends []int64
++	var marked []uint64
++	for b := range count {
++		for i := b * block; i < min(len(es), (b+1)*block); i++ {
++			e := &es[i]
++			if e.logical != 0 && !isPackDict(e.codec) && live.has(e.sha) {
++				if ends == nil {
++					ends = make([]int64, count)
++					marked = make([]uint64, (len(es)+63)/64)
++				}
++				total += int64(e.logical)
++				marked[i/64] |= uint64(1) << (i % 64)
++			}
++		}
++		if ends != nil {
++			ends[b] = total
++		}
++	}
++	if total == 0 {
++		return
++	}
++	type point struct {
++		at    int64
++		order int
++	}
++	var points [rawSampleStrata]point
++	rng := rand.New(rand.NewPCG(seed, uint64(total)))
++	for i, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		points[i] = point{lo + rng.Int64N(max(1, hi-lo)), i}
++	}
++	slices.SortFunc(points[:], func(a, b point) int { return cmp.Compare(a.at, b.at) })
++	for p := 0; p < len(points); {
++		b, _ := slices.BinarySearch(ends, points[p].at+1)
++		var end int64
++		if b > 0 {
++			end = ends[b-1]
++		}
++		for j := b * block; j < min(len(es), (b+1)*block) && p < len(points) && points[p].at < ends[b]; j++ {
++			if marked[j/64]&(uint64(1)<<(j%64)) == 0 {
++				continue
++			}
++			end += int64(es[j].logical)
++			for p < len(points) && points[p].at < end {
++				indices[points[p].order] = j
++				p++
++			}
++		}
++	}
++	return
++}
++
+ // savingOf is saving over the given records of u's pack (an open segment's
+ // entries, which have no index to load: DF85).
+ func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
+-	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+-	ends := make([]int64, len(es)) // cumulative live logical bytes
+-	var total int64
+-	for i, e := range es {
+-		total += int64(e.logical)
+-		ends[i] = total
+-	}
++	indices, total := rawSampleIndices(es, r.live, sealedPackKey(u.tier, u.ID))
+ 	if total == 0 {
+ 		return 0, nil
+ 	}
+@@ -42902,11 +42954,7 @@
+ 	var sum float64
+ 	var n int
+ 	var read int64
+-	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
+-	for _, k := range rawSampleOrder {
+-		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
+-		at := lo + rng.Int64N(max(1, hi-lo))
+-		i, _ := slices.BinarySearch(ends, at+1)
++	for _, i := range indices {
+ 		f, ok := got[i]
+ 		if !ok {
+ 			if read >= rawSamplePackBytes {
