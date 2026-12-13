@@ -1,2 +1,5 @@
-e016bb35ac7f5d6230a99c7956c8d55b09d22a5615baae8fd354473fa1bad139  bin/zeros3lab
-fe016eab7a951932e8e0da15bb44b269352b8ef220ff886621336b85c4bc9794  bin/zeros3lab.frozen
+fe016eab7a951932e8e0da15bb44b269352b8ef220ff886621336b85c4bc9794  bin/zeros3lab.frozen  training runs (FROZEN.md); eng tree + patches/f31-research-prototypes.diff, -tags f31lab
+e016bb35ac7f5d6230a99c7956c8d55b09d22a5615baae8fd354473fa1bad139  bin/zeros3lab  held-out, post-hoc MEM3, scale and multi runs (installed 10:16Z, before them); training build + patches/f31-posthoc-mem3.diff (modes 0-2 logically unchanged)
+63891cffbb7d93fc51b3741afd6f7b2f3d1467cc243cd44aa87de0659f43d072  bin/zeros3lab.plim  PLIM arm; post-hoc build + planning clamp (pre source-map fix)
+b44948dafca34f0837bc75a9d42b81fa138fb6dd9ab19f6ecd30451067888307  bin/zeros3lab.sync  sync study; post-hoc build + code/sync-instrumentation.diff
+adec2a7ff0c95c9bfa0d0fc01fc809f0d6c045daa33f6a6702c5bfe96fdc4b95  zeros3.go of the frozen DF94 tree (pin + patches/df94-plan-source-limit.diff), lanes run on it
