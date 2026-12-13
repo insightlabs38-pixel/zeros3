@@ -63,3 +63,7 @@ These are independent patches and studies, not a merged AG bundle.
 - [LR814](lr814/README.md): incremental suffix reads avoid repeated
   known prefixes when other handles observe active append growth.
   Native cross-handle measurement is separate (MA2763).
+- [MA2763](ma2763/README.md): shared reader suffix-only refresh
+  cut tail bytes from 155 MB to 18 KB in the default-target
+  single-append lane, with exact group bytes/locations in all
+  36 runs. This is refresh-only; standalone qualification follows.
