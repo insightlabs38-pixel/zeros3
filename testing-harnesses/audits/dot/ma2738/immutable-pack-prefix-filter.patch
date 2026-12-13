@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5307,10 +5307,11 @@
+ // be hotter than an older level's, so lookups compare across levels by
+ // physical tier (hot > warm > cold) and let the older level win a tie.
+ type packState struct {
+-	packs  []packInfo
+-	levels []*locIndex
+-	bad    []packProblem
+-	clash  []string
++	packIDs *packIDPrefix
++	packs   []packInfo
++	levels  []*locIndex
++	bad     []packProblem
++	clash   []string
+ 	// extended is set by the first withPack that appends to packs in place.
+ 	// Snapshots are immutable and readers never look beyond their own length,
+ 	// so the first successor may share spare capacity (amortized O(1) per
+@@ -5355,7 +5356,7 @@
+ 	for _, i := range idx {
+ 		gone[i>>6] |= 1 << (uint32(i) & 63)
+ 	}
+-	return &packState{packs: slices.Clip(st.packs), levels: st.levels, bad: st.bad, clash: st.clash, gone: gone}
++	return &packState{packIDs: st.packIDs, packs: slices.Clip(st.packs), levels: st.levels, bad: st.bad, clash: st.clash, gone: gone}
+ }
+ 
+ // best returns a digest's primary record: the hottest copy, the oldest
+@@ -5574,12 +5575,83 @@
+ 	return st.withPackF(info, entries, nil)
+ }
+ 
++// A pack ID filter is an immutable negative hint over a known snapshot
++// prefix. Hits still do exact tier/ID and retirement checks. Appends
++// check the unfiltered suffix; replacement inside the prefix drops it.
++type packIDPrefix struct {
++	rows int
++	bits []uint64
++	mask uint64
++}
++
++const packIDMinPacks = 2048
++const packIDMinTail = 256
++
++func packIDHint(id string, t tier) uint64 {
++	h := uint64(t) + 0x9e3779b97f4a7c15
++	if len(id) >= 16 {
++		h ^= binary.LittleEndian.Uint64([]byte(id[:8]))
++		h ^= bits.RotateLeft64(binary.LittleEndian.Uint64([]byte(id[len(id)-8:])), 37)
++	} else {
++		for i := range len(id) {
++			h = (h ^ uint64(id[i])) * 1099511628211
++		}
++	}
++	h = (h ^ (h >> 30)) * 0xbf58476d1ce4e5b9
++	h = (h ^ (h >> 27)) * 0x94d049bb133111eb
++	return h ^ (h >> 31)
++}
++
++func newPackIDPrefix(p []packInfo) *packIDPrefix {
++	// At most 2 MiB; a saturated filter only costs more exact scans.
++	n := 1 << bits.Len(uint(min(max(len(p)*8, 64), (1<<24)-1)-1))
++	f := &packIDPrefix{rows: len(p), bits: make([]uint64, n/64), mask: uint64(n - 1)}
++	for _, item := range p {
++		h := packIDHint(item.id, item.tier)
++		step := (h >> 32) | 1
++		for range 3 {
++			z := h & f.mask
++			f.bits[z>>6] |= 1 << (z & 63)
++			h += step
++		}
++	}
++	return f
++}
++func (f *packIDPrefix) maybe(id string, t tier) bool {
++	h := packIDHint(id, t)
++	step := (h >> 32) | 1
++	for range 3 {
++		z := h & f.mask
++		if f.bits[z>>6]&(1<<(z&63)) == 0 {
++			return false
++		}
++		h += step
++	}
++	return true
++}
++func packIDAlreadyPresent(st *packState, f *packIDPrefix, info packInfo) bool {
++	start := 0
++	if f != nil && !f.maybe(info.id, info.tier) {
++		start = f.rows
++	}
++	for i, p := range st.packs[start:] {
++		if p.id == info.id && p.tier == info.tier && !st.isGone(uint32(start+i)) {
++			return true
++		}
++	}
++	return false
++}
++
+ // withPackF is withPack leaving the levels in frozen to a background merge.
+ func (st *packState) withPackF(info packInfo, entries []packEntry, frozen map[*locIndex]bool) (*packState, error) {
+-	for i, p := range st.packs {
+-		if p.id == info.id && p.tier == info.tier && !st.isGone(uint32(i)) {
+-			return st, nil
+-		}
++	prefix := st.packIDs
++	if packIDAlreadyPresent(st, prefix, info) {
++		return st, nil
++	}
++	// Do not build or refresh on an identity hit: the current snapshot
++	// would not retain the new filter anyway.
++	if len(st.packs) >= packIDMinPacks && (prefix == nil || len(st.packs)-prefix.rows >= max(packIDMinTail, len(st.packs)/128)) {
++		prefix = newPackIDPrefix(st.packs)
+ 	}
+ 	if len(st.packs) >= packIdxMask {
+ 		return nil, errors.New("pack locator is full: too many packs")
+@@ -5588,7 +5660,7 @@
+ 	if !st.extended.CompareAndSwap(false, true) {
+ 		packs = slices.Clip(packs)
+ 	}
+-	next := &packState{packs: append(packs, info), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
++	next := &packState{packIDs: prefix, packs: append(packs, info), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
+ 	return st.addRecords(next, uint32(len(st.packs)), info.tier, entries, frozen)
+ }
+ 
+@@ -5597,7 +5669,7 @@
+ // a growing segment costs one new locator level per commit group and nothing
+ // proportional to the number of packs.
+ func (st *packState) withRecords(idx uint32, t tier, entries []packEntry, frozen map[*locIndex]bool) (*packState, error) {
+-	next := &packState{packs: st.packs, levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
++	next := &packState{packIDs: st.packIDs, packs: st.packs, levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
+ 	return st.addRecords(next, idx, t, entries, frozen)
+ }
+ 
+@@ -5681,7 +5753,7 @@
+ // settled returns st with every planned merge applied in place of the
+ // background (tests and tools without a Store).
+ func (st *packState) settled() *packState {
+-	next := &packState{packs: slices.Clip(st.packs), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
++	next := &packState{packIDs: st.packIDs, packs: slices.Clip(st.packs), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
+ 	for {
+ 		i, j, ok := locPlan(next.levels, nil, next.goneIn, false)
+ 		if !ok {
+@@ -5886,7 +5958,7 @@
+ 	if !cur.extended.CompareAndSwap(false, true) {
+ 		packs = slices.Clip(packs)
+ 	}
+-	next := &packState{packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
++	next := &packState{packIDs: cur.packIDs, packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
+ 		levels: slices.Concat(cur.levels[:p], locNonEmpty(merged), cur.levels[p+len(rng):])}
+ 	for _, c := range clashes {
+ 		next.clash = append(next.clash, clashMessage(c[0].sum, &c[0], &c[1], next.packs))
+@@ -7455,7 +7527,7 @@
+ 	if !cur.extended.CompareAndSwap(false, true) {
+ 		packs = slices.Clip(packs)
+ 	}
+-	next := &packState{packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
++	next := &packState{packIDs: cur.packIDs, packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
+ 		levels: slices.Concat(cur.levels[:op.a], repl, cur.levels[op.b+1:])}
+ 	if out != nil {
+ 		next.clash = append(next.clash, out.clash...)
+@@ -15599,7 +15671,12 @@
+ 	}
+ 	packs := slices.Clone(st.packs)
+ 	packs[idx] = info
+-	s.packSt.Store(&packState{packs: packs, levels: st.levels, bad: st.bad, clash: st.clash, gone: st.gone})
++	prefix := st.packIDs
++	if prefix != nil && idx < prefix.rows {
++		// A segment seal changes the registered ID in this slot.
++		prefix = nil
++	}
++	s.packSt.Store(&packState{packIDs: prefix, packs: packs, levels: st.levels, bad: st.bad, clash: st.clash, gone: st.gone})
+ 	return nil
+ }
+ 

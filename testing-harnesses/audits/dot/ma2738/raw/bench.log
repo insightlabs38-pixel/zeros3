@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2738IdentityLookup/4096/fast_false-2         	    7696	     20315 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/fast_false-2         	    6816	     19454 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/fast_false-2         	    6271	     22549 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/fast_false-2         	    7959	     27054 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/fast_true-2          	   70803	      1948 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/fast_true-2          	   60686	      1947 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/fast_true-2          	   77565	      1837 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/fast_true-2          	   76930	      1810 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/4096/build-2              	    4198	     28571 ns/op	    4144 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/4096/build-2              	    4384	     30192 ns/op	    4145 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/4096/build-2              	    4812	     31219 ns/op	    4144 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/4096/build-2              	    5522	     27512 ns/op	    4144 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_false-2        	     826	    163057 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_false-2        	     878	    162498 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_false-2        	     939	    153963 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_false-2        	     900	    153988 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_true-2         	   10000	     61183 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_true-2         	    7639	     21847 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_true-2         	   10000	     17531 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/fast_true-2         	   10000	     17955 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/32768/build-2             	     528	    300978 ns/op	   32816 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/32768/build-2             	     561	    263131 ns/op	   32816 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/32768/build-2             	     548	    281979 ns/op	   32816 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/32768/build-2             	     486	    283537 ns/op	   32816 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_false-2        	     312	   1974763 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_false-2        	     276	    418068 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_false-2        	     324	    507372 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_false-2        	     294	    474425 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_true-2         	    5388	     28581 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_true-2         	    6085	     21921 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_true-2         	    4953	     25560 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/fast_true-2         	    5530	     29311 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2738IdentityLookup/65536/build-2             	     225	    820272 ns/op	   65584 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/65536/build-2             	     176	   4014864 ns/op	   65584 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/65536/build-2             	     109	   1186308 ns/op	   65584 B/op	       2 allocs/op
+BenchmarkMA2738IdentityLookup/65536/build-2             	     200	    633460 ns/op	   65584 B/op	       2 allocs/op
+PASS
+ok  	zeros3	8.893s

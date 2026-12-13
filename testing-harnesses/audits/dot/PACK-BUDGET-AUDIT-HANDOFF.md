@@ -104,3 +104,8 @@ allocated filesystem blocks or remote request latency.
   source count and source byte limits made the pass converge with
   exact retained bytes. The byte limit's pass count and consolidation
   effects depended on source compression. No engine policy change.
+- [MA2738](ma2738/README.md) scans a smaller exact candidate set for
+  ordinary new pack publication using a transient 64 KiB identity
+  hint at 65K records. Proven no false negatives and 2,080 native
+  pack reopens; synchronous prefix construction and actual write
+  timing remain a separate gate (MA2740).

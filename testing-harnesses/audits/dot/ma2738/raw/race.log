@@ -1,0 +1,34 @@
+=== RUN   TestMA2738PackHintExact
+    pack_id_test.go:52: MA2738 prefix=65000 bits_bytes=65536 absent=19464 maybe=598
+--- PASS: TestMA2738PackHintExact (3.79s)
+=== RUN   TestMA2738PackHintTransitions
+--- PASS: TestMA2738PackHintTransitions (0.01s)
+=== RUN   TestMA2738NativeManyPackPublication
+    pack_id_test.go:137: MA2738 native_packs=2080 filtered_prefix=2048 exact_reads=2080
+--- PASS: TestMA2738NativeManyPackPublication (1.84s)
+=== RUN   TestB4DeadDigestReusedDuringPass
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-reconciled
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-condemned
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-swapped
+--- PASS: TestB4DeadDigestReusedDuringPass (0.71s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-reconciled (0.23s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-condemned (0.25s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-swapped (0.23s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (1.26s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.25s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (1.01s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.51s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.36s)
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal/seg-read-only-scanned
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal/seg-before-rename
+--- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal (0.01s)
+    --- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal/seg-read-only-scanned (0.01s)
+    --- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal/seg-before-rename (0.00s)
+PASS
+ok  	zeros3	9.537s
