@@ -1,0 +1,3 @@
+# MA2477: capacity hints only, never skip exact deduplication
+
+LR739's borrowed descriptor path still sizes its membership map by the number of references, even for 131,072 repeated rows with only 17 unique chunks. Compare a universal capped initial hint and a stratified sampled hint with A/A full-reserve controls. Include a public real small release, largely unique and repeated cases, distinct references arriving late, periodic mixtures, and a constructed sample blind spot. Both variants must preserve every ordered and unique field. Report allocation growth on the all-distinct and misleading cases, not only the best case; do not change defaults from this extracted method alone.
