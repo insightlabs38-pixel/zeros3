@@ -39,6 +39,12 @@ func TestMA2822Verifier(t *testing.T) {
 	store, e := OpenStore(t.TempDir())
 	mustOK(t, e)
 	defer store.Close()
+	version := os.Getenv("ZEROS3_PACK_FORMAT")
+	if version == "2" {
+		mustOK(t, store.ensureFeature(packHeaderV2Feature))
+	} else if version != "1" {
+		t.Fatal("expected explicit V1 or V2", version)
+	}
 	var comp *packCompressor
 	if shape == "compressed-small" {
 		comp = newCompressor(true)
@@ -46,6 +52,9 @@ func TestMA2822Verifier(t *testing.T) {
 	b, e := store.newPackBuilder(tierHot, comp, len(parts))
 	mustOK(t, e)
 	defer b.Abort()
+	if b.v2 != (version == "2") {
+		t.Fatal("unexpected pack format", version, b.v2)
+	}
 	for _, p := range parts {
 		b.Add(sha256.Sum256(p), p)
 	}
@@ -77,5 +86,5 @@ func TestMA2822Verifier(t *testing.T) {
 	}
 	cpu, wall := df72CPU()-c, time.Since(start)
 	runtime.ReadMemStats(&z)
-	t.Logf("MA2822 shape=%s version=%s arm=%s pair=%s records=%d encoded=%d scans=%d id=%x alloc=%d cpu=%d wall=%d", shape, os.Getenv("ZEROS3_PACK_FORMAT"), os.Getenv("MA2822_MODE"), os.Getenv("MA2822_PAIR"), len(parts), enc, scans, b.sum, z.TotalAlloc-a.TotalAlloc, cpu.Nanoseconds(), wall.Nanoseconds())
+	t.Logf("MA2822 shape=%s version=%s arm=%s pair=%s records=%d encoded=%d scans=%d id=%x alloc=%d cpu=%d wall=%d", shape, version, os.Getenv("MA2822_MODE"), os.Getenv("MA2822_PAIR"), len(parts), enc, scans, b.sum, z.TotalAlloc-a.TotalAlloc, cpu.Nanoseconds(), wall.Nanoseconds())
 }
