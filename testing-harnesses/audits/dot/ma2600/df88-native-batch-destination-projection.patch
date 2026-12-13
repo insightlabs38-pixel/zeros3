@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57869,6 +57869,7 @@
+ 	ObjectSHA256        string                `json:"object_sha256,omitempty"`
+ 	AuthorityComponents []string              `json:"authority_components,omitempty"`
+ 	AuthorityBases      []string              `json:"authority_bases,omitempty"`
++	NativeIdentityOnly  bool                  `json:"native_identity_only,omitempty"`
+ 	Authoritative       bool                  `json:"authoritative,omitempty"`
+ 	Size                int64                 `json:"size"`
+ 	ETag                string                `json:"etag"`
+@@ -57998,6 +57999,7 @@
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+ 	RetainedVersion string `json:"retained_version,omitempty"`
++	IdentityOnly    bool   `json:"identity_only,omitempty"`
+ }
+ 
+ type nativeBatchItem struct {
+@@ -58082,6 +58084,9 @@
+ 				return
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
++			if item.IdentityOnly {
++				query.Set("native-identity-only", "1")
++			}
+ 			var captured nativeBatchWriter
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+ 			budget -= len(captured.item.Body)
+@@ -58473,9 +58478,13 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	project := r.URL.Query().Get("native-identity-only") == "1"
++	var chunks []syncChunkDescriptor
++	if !project {
++		chunks = make([]syncChunkDescriptor, len(man.Chunks))
++		for i, c := range man.Chunks {
++			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+@@ -58532,7 +58541,7 @@
+ 		ObjectSHA256:    man.ObjectSHA256,
+ 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
+ 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
+-		Metadata: metadata, Chunks: chunks,
++		Metadata: metadata, Chunks: chunks, NativeIdentityOnly: project,
+ 	})
+ }
+ 
+@@ -62317,7 +62326,7 @@
+ 		for {
+ 			objects := make([]nativeBatchObject, n)
+ 			for i, job := range live[start : start+n] {
+-				objects[i] = nativeBatchObject{Bucket: job.cfg.Bucket, Key: job.cfg.Key}
++				objects[i] = nativeBatchObject{Bucket: job.cfg.Bucket, Key: job.cfg.Key, IdentityOnly: true}
+ 			}
+ 			var err error
+ 			items, err = nativeBatchItems(cfg, nativeBatchDescribe, objects)
+@@ -66627,6 +66636,14 @@
+ 	if err := validateSyncProtocolFields(desc.Protocol, desc.CDC, desc.Hash); err != nil {
+ 		return desc, err
+ 	}
++	if desc.NativeIdentityOnly {
++		if !requested.IdentityOnly || desc.Chunks != nil || desc.Size < 0 {
++			return desc, errors.New("native identity descriptor does not match the requested projection")
++		}
++		return desc, nil
++	}
++	// Older servers ignore the optional request and send their complete
++	// descriptors; still verify every length and digest in that case.
+ 	var bytes int64
+ 	for i := range desc.Chunks {
+ 		c := &desc.Chunks[i]
+@@ -66752,7 +66769,7 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key}
++		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key, IdentityOnly: true}
+ 	}
+ 	w.source, w.dest = source, dest
+ 	var to []nativeBatchItem

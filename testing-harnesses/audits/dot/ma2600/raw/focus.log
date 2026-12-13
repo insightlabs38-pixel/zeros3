@@ -1,0 +1,22 @@
+=== RUN   TestMA2600NativeDestinationProjection
+    ma2600_test.go:44: MA2600 bytes=68157440 refs=976 response_full=91317 response_projected=386
+--- PASS: TestMA2600NativeDestinationProjection (0.24s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.16s)
+=== RUN   TestDF88DirSyncReleasesPlansUnderSkew
+    zeros3_df88_test.go:501: 48 windows, peak 40 of 488 descriptors held
+--- PASS: TestDF88DirSyncReleasesPlansUnderSkew (0.23s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+=== RUN   TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact
+--- PASS: TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact (0.01s)
+=== RUN   TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed (0.01s)
+PASS
+ok  	zeros3	0.737s
