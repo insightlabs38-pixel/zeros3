@@ -1,0 +1,22 @@
+=== RUN   TestLR791ReorderedArchiveVerification
+=== RUN   TestLR791ReorderedArchiveVerification/2
+    pressure_verify_test.go:93: LR791 rotations=2 occurrences=2630 unique=1251 nonpacked=3
+    pressure_verify_test.go:110: LR791 rotations=2 budget=1048576 policy=stock reads=2481 stored_plan_bytes=327240831 peak=1048157
+    pressure_verify_test.go:110: LR791 rotations=2 budget=1048576 policy=read-count reads=2460 stored_plan_bytes=327330666 peak=1048213
+    pressure_verify_test.go:110: LR791 rotations=2 budget=1048576 policy=stored-bytes reads=2483 stored_plan_bytes=327253618 peak=1048426
+    pressure_verify_test.go:110: LR791 rotations=2 budget=8388608 policy=stock reads=2409 stored_plan_bytes=319988029 peak=8388399
+    pressure_verify_test.go:110: LR791 rotations=2 budget=8388608 policy=read-count reads=2344 stored_plan_bytes=319897631 peak=8388399
+    pressure_verify_test.go:110: LR791 rotations=2 budget=8388608 policy=stored-bytes reads=2411 stored_plan_bytes=319958280 peak=8388408
+    pressure_verify_test.go:110: LR791 rotations=2 budget=33554432 policy=stock reads=2187 stored_plan_bytes=294819416 peak=33553525
+    pressure_verify_test.go:110: LR791 rotations=2 budget=33554432 policy=read-count reads=2130 stored_plan_bytes=294825088 peak=33554333
+    pressure_verify_test.go:110: LR791 rotations=2 budget=33554432 policy=stored-bytes reads=2189 stored_plan_bytes=294737477 peak=33553992
+    pressure_verify_test.go:110: LR791 rotations=2 budget=67108864 policy=stock reads=1921 stored_plan_bytes=261258656 peak=67107878
+    pressure_verify_test.go:110: LR791 rotations=2 budget=67108864 policy=read-count reads=1874 stored_plan_bytes=261170834 peak=67107762
+    pressure_verify_test.go:110: LR791 rotations=2 budget=67108864 policy=stored-bytes reads=1923 stored_plan_bytes=261228907 peak=67108831
+    pressure_verify_test.go:110: LR791 rotations=2 budget=134217728 policy=stock reads=1489 stored_plan_bytes=194062444 peak=134215319
+    pressure_verify_test.go:110: LR791 rotations=2 budget=134217728 policy=read-count reads=1462 stored_plan_bytes=194136567 peak=134210160
+    pressure_verify_test.go:110: LR791 rotations=2 budget=134217728 policy=stored-bytes reads=1491 stored_plan_bytes=194096624 peak=134217110
+--- PASS: TestLR791ReorderedArchiveVerification (25.89s)
+    --- PASS: TestLR791ReorderedArchiveVerification/2 (11.42s)
+PASS
+ok  	zeros3	26.969s
