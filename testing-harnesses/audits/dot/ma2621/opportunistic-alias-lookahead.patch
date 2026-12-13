@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66228,6 +66228,34 @@
+ // 1 MiB, otherwise in a temporary file) ahead of the import being sent. 1 is the sequential loop.
+ var authReplLookahead = 4
+ 
++// authAliasFrontier is a best-effort lookahead hint, not a cache of
++// closures or authorization. It never waits for an earlier plan.
++type authAliasFrontier struct {
++	mu   sync.Mutex
++	rows []authAliasHint
++}
++
++type authAliasHint struct {
++	root string
++	seq  int
++}
++
++func (f *authAliasFrontier) note(root string, seq, epoch int) bool {
++	if root == "" {
++		return false
++	}
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	for _, a := range f.rows {
++		if a.root == root && a.seq < seq && a.seq >= epoch {
++			f.rows[seq%len(f.rows)] = authAliasHint{root, seq}
++			return true
++		}
++	}
++	f.rows[seq%len(f.rows)] = authAliasHint{root, seq}
++	return false
++}
++
+ // authReplStep is one object of replicateAuthorityPipelined.
+ type authReplStep struct {
+ 	key, dstKey  string
+@@ -66260,13 +66288,14 @@
+ 	slots := make(chan struct{}, authReplLookahead)
+ 	order := make(chan *authReplStep, authReplLookahead)
+ 	var finished atomic.Int64
++	frontier := &authAliasFrontier{rows: make([]authAliasHint, authReplLookahead)}
+ 	go func() {
+-		for _, obj := range objects {
++		for i, obj := range objects {
+ 			slots <- struct{}{}
+ 			st := &authReplStep{key: obj.Key, epoch: int(finished.Load()), ready: make(chan struct{})}
+ 			go func() {
+ 				defer close(st.ready)
+-				st.prepare(cfg, session)
++				st.prepare(cfg, session, frontier, i)
+ 			}()
+ 			order <- st
+ 		}
+@@ -66304,7 +66333,7 @@
+ }
+ 
+ // prepare runs the reading prefix of one object's replication.
+-func (st *authReplStep) prepare(cfg namespaceReplicateConfig, session *syncSession) {
++func (st *authReplStep) prepare(cfg namespaceReplicateConfig, session *syncSession, frontier *authAliasFrontier, seq int) {
+ 	st.final = true
+ 	st.dstKey, st.err = namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, st.key)
+ 	if st.err != nil {
+@@ -66319,6 +66348,11 @@
+ 		st.final = st.err != nil
+ 		return
+ 	}
++	if st.p.desc.Authoritative && st.p.wouldTransferBytes > 0 &&
++		frontier.note(st.p.desc.ObjectSHA256, seq, st.epoch) {
++		st.deferClosure, st.final = true, false
++		return
++	}
+ 	prep, stats, used, err := prepareAuthorityReplicationBounded(st.p, authLookaheadSpoolCap)
+ 	switch {
+ 	case errors.Is(err, errAuthorityLookaheadDeferred):
