@@ -1,0 +1,6 @@
+=== RUN   TestAuditFullAuthorityGroupIgnoresSealBytes
+    portable_group_regression_test.go:47: pass 0 rewrote full groups containing only current records: {Groups:6 GroupBytes:64004 LiveBytes:48128 Regrouped:0 Compacted:5 FramesCopied:435 BytesCopied:40890 BytesReclaimed:56750 TombsDropped:0 LegacyUnlinked:0 DamagedRegions:0 DamagedRetained:0}
+--- FAIL: TestAuditFullAuthorityGroupIgnoresSealBytes (0.00s)
+FAIL
+exit status 1
+FAIL	zeros3	0.010s
