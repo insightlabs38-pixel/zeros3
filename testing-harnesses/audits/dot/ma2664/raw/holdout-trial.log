@@ -1,0 +1,38 @@
+=== RUN   TestMA2664SignedPackHoldout
+=== RUN   TestMA2664SignedPackHoldout/curl_cache128
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=128 pass=0 gets=27 get_bytes=1081344 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=128 pass=1 gets=4 get_bytes=589824 exact_reads=12
+=== RUN   TestMA2664SignedPackHoldout/curl_cache512
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=512 pass=0 gets=21 get_bytes=802816 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=512 pass=1 gets=2 get_bytes=98304 exact_reads=12
+=== RUN   TestMA2664SignedPackHoldout/nginx_cache128
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=128 pass=0 gets=21 get_bytes=843906 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=128 pass=1 gets=3 get_bytes=483458 exact_reads=12
+=== RUN   TestMA2664SignedPackHoldout/nginx_cache512
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=512 pass=0 gets=18 get_bytes=827522 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=512 pass=1 gets=2 get_bytes=81920 exact_reads=12
+--- PASS: TestMA2664SignedPackHoldout (0.31s)
+    --- PASS: TestMA2664SignedPackHoldout/curl_cache128 (0.11s)
+    --- PASS: TestMA2664SignedPackHoldout/curl_cache512 (0.09s)
+    --- PASS: TestMA2664SignedPackHoldout/nginx_cache128 (0.05s)
+    --- PASS: TestMA2664SignedPackHoldout/nginx_cache512 (0.06s)
+=== RUN   TestMA2664SignedPackHoldout
+=== RUN   TestMA2664SignedPackHoldout/curl_cache128
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=128 pass=0 gets=27 get_bytes=1081344 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=128 pass=1 gets=4 get_bytes=589824 exact_reads=12
+=== RUN   TestMA2664SignedPackHoldout/curl_cache512
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=512 pass=0 gets=21 get_bytes=802816 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=curl arm=trial cache_kib=512 pass=1 gets=2 get_bytes=98304 exact_reads=12
+=== RUN   TestMA2664SignedPackHoldout/nginx_cache128
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=128 pass=0 gets=22 get_bytes=909442 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=128 pass=1 gets=3 get_bytes=483458 exact_reads=12
+=== RUN   TestMA2664SignedPackHoldout/nginx_cache512
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=512 pass=0 gets=18 get_bytes=827522 exact_reads=12
+    signed_holdout_test.go:93: MA2664 holdout=nginx arm=trial cache_kib=512 pass=1 gets=2 get_bytes=81920 exact_reads=12
+--- PASS: TestMA2664SignedPackHoldout (0.29s)
+    --- PASS: TestMA2664SignedPackHoldout/curl_cache128 (0.10s)
+    --- PASS: TestMA2664SignedPackHoldout/curl_cache512 (0.09s)
+    --- PASS: TestMA2664SignedPackHoldout/nginx_cache128 (0.05s)
+    --- PASS: TestMA2664SignedPackHoldout/nginx_cache512 (0.04s)
+PASS
+ok  	zeros3	0.609s

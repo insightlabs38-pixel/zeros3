@@ -1,0 +1,30 @@
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/collapsing_sparse
+    geometry_test.go:51: MA2664 lane=collapsing_sparse arm=stock prefetch_gets=0 prefetch_bytes=0 demand_gets=3 total_gets=3 total_bytes=49152
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/useful_join
+    geometry_test.go:51: MA2664 lane=useful_join arm=stock prefetch_gets=1 prefetch_bytes=49152 demand_gets=0 total_gets=1 total_bytes=49152
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/later_small_group
+    geometry_test.go:51: MA2664 lane=later_small_group arm=stock prefetch_gets=0 prefetch_bytes=0 demand_gets=2 total_gets=2 total_bytes=32768
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/adjacent_tail
+    geometry_test.go:51: MA2664 lane=adjacent_tail arm=stock prefetch_gets=1 prefetch_bytes=16405 demand_gets=0 total_gets=1 total_bytes=16405
+--- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget (0.01s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/collapsing_sparse (0.00s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/useful_join (0.00s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/later_small_group (0.00s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/adjacent_tail (0.00s)
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/collapsing_sparse
+    geometry_test.go:51: MA2664 lane=collapsing_sparse arm=stock prefetch_gets=0 prefetch_bytes=0 demand_gets=3 total_gets=3 total_bytes=49152
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/useful_join
+    geometry_test.go:51: MA2664 lane=useful_join arm=stock prefetch_gets=1 prefetch_bytes=49152 demand_gets=0 total_gets=1 total_bytes=49152
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/later_small_group
+    geometry_test.go:51: MA2664 lane=later_small_group arm=stock prefetch_gets=0 prefetch_bytes=0 demand_gets=2 total_gets=2 total_bytes=32768
+=== RUN   TestMA2664PrefetchRetainsDemandPagesUnderBudget/adjacent_tail
+    geometry_test.go:51: MA2664 lane=adjacent_tail arm=stock prefetch_gets=1 prefetch_bytes=16405 demand_gets=0 total_gets=1 total_bytes=16405
+--- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget (0.01s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/collapsing_sparse (0.00s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/useful_join (0.00s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/later_small_group (0.00s)
+    --- PASS: TestMA2664PrefetchRetainsDemandPagesUnderBudget/adjacent_tail (0.00s)
+PASS
+ok  	zeros3	0.029s
