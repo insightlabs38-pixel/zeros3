@@ -1,13 +1,12 @@
 # Audit checkpoint
 
-## Active recovery · MA2814, then MA2815–MA2817
+## Active pack audit · MA2815 / MA2817–MA2819
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T22:32:54+00:00; expires 2026-12-13T23:17:54+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T22:39:40+00:00; expires 2026-12-13T23:24:40+00:00.
 - Read-only base: `research/next` at `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`, engine `fdb3c553890488ad1c9da2f38c94a96513e60944`. Publish only to `audit/dot`.
-- Cloud workspace resumed from an older snapshot. Restored and hash-checked pinned engine/tests, the exact three-release corpus, and the published MA2811 outcome. Unpublished qualification receipts did not survive. Only those missing native phases are being recovered; the published MA2811 matrix and MA2813 comparison stand.
-- Current: validate the independent segment footer reservation with native V1/V2 signed file identities, focused regressions, race, existing seal recovery and Linux builds. See [write handoff](PACK-WRITE-AUDIT-HANDOFF.md).
-
-- Recovered queue: MA2816 validates reuse of an already-checked index CRC; MA2817 isolates the large compressed expected-index candidate; MA2815 scales actual publication timing; MA2818 checks whether the two independent writer/sealer patches compose. Queue scripts are retained as work in progress, not passing receipts.
+- [MA2814](ma2814/README.md) sealed the independent patch. The [recovery kit](recovery-pack-audit/README.md) reconciles an older cloud snapshot with the exact Git tree and verified archive fixtures.
+- [MA2816](ma2816/README.md) held the CRC reuse optimization after native tests: both formats exact, no consistent CPU benefit. [LR804](lr804/README.md) bounds unpublished-stage restart economics without replacing a native or integrity test.
+- In sequence under one native lock: MA2817 large compressed expected-index validation, MA2815 high-density publication, MA2818 independent patches combined, and [MA2819](ma2819/PLAN.md) full verifier scratch. Resume only missing phases; existing validated logs stand.
 
 <details><summary>Earlier checkpoint history</summary>
 

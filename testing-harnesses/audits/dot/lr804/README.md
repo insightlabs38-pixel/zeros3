@@ -1,28 +1,11 @@
-# LR804: Materialized final layouts and ext4 block accounting
+# LR804: interruption economics at unpublished pack boundaries
 
-Write both planned final layouts with ZeroS3's native pack builder,
-verify every pack, publish into fresh stores, reopen, and independently
-rehash retained streams. Each of the six measured pack-file lengths
-exactly matches LR803's physical-price model. Same 4 MiB targets and
-known-pin arrival schedule in both arms; no time or additional storage
-is credited for simulated earlier rewrites.
+[Resumable RocksDB compaction (2026)](https://rocksdb.org/blog/2026/05/19/resumable-remote-compaction.html) persists progress after complete output SSTs, skipping semantically unsafe boundaries. [Apple Cloud Object Store (FAST 2026)](https://www.usenix.org/system/files/fast26-baron-updated.pdf) separates object integrity checks from container scrubs. [Advancing Data Integrity in Linux (FAST 2026)](https://www.usenix.org/conference/fast26/technical-sessions#advancing-data-integrity-in-linux) separates protection across I/O-stack layers; its benefits require a different platform. None justifies omitting a ZeroS3 payload or final file verification pass.
 
-| Representation | FIFO → role-separated allocated bytes | Packs | Root pack touches |
-|---|---:|---:|---:|
-| curl decompressed tar | 15,511,552 → 14,065,664 (−9.3%) | 4 → 7 | 10 → 10 |
-| libarchive saved gzip | 27,660,288 → 26,734,592 (−3.3%) | 7 → 9 | 9 → 9 |
-| libarchive file tree | 16,097,280 → 16,818,176 (+4.5%) | 4 → 6 | 11 → 14 |
+**What transfers.** On the pinned source, ordinary compaction already publishes a complete pack before removing loose inputs (`compactBatch`). A checkpoint across completed packs must not claim those writes are otherwise lost. But an interrupted, unpublished stage aborts its builder (`stagePackWithin`); a large native dictionary or recompression batch can lose that stage's work. A split into new smaller packs isn't a semantics-identical restart: pack dictionary choice, boundaries, IDs, footprint and later I/O can all change.
 
-The measured ext4 quantity is allocated **pack-file** blocks, not
-whole namespace overhead. Each comparison preserves three archives
-or, in the tree lane, all 4,803 individual surviving file payloads.
-Earlier rewrite bytes remain modeled. This validates terminal layouts,
-not an actual ingest/expiry/prune sequence or remote latency.
+**Model, not engine performance.** Normalize one unpublished stage to 1. For Poisson interruptions at rate r, finishing a durable interval t with restart on interruption takes `expm1(r*t)/r` in expectation. The script checks the formula against seeded Monte Carlo, charges an overhead at every new boundary (including the last), and also tests the no-failure limit. It assumes instantaneous retry, no unrelated work, no extra input/metadata, and no changed compression/dictionary outputs. At r=0.01, four boundaries costing 0.5% each lose 1.62%; at r=0.25 they save 7.30%. These rates are sensitivity points, not cloud or operation estimates.
 
-Inspired by [DisCoGC, FAST '26](https://www.usenix.org/system/files/fast26-bian.pdf),
-an observational check also counts wholly dead 4 KiB blocks inside
-record-body runs. It found 1,441,792 B in FIFO curl and 749,568 B
-in the role-separated libarchive tree, but this is an optimistic
-extent ceiling, not a reclaim operation. ZeroS3's pack content
-digest and record validation still cover those bytes. No holes were
-punched and no format/default change is recommended.
+**Decision.** Keep whole-pack durability as is. Before a prototype, collect actual active-stage elapsed time and lost-work counters by exit reason (especially deliberate yields versus lost processes), then compare identical work on slow cold encode and a normal hot control. Only if that places a meaningful workload above break-even, investigate epoch-bound restart of a complete staged physical prefix. Checkpoint only native boundary state; verify the final pack normally. Record both copied and rewritten bytes plus exact IDs, and compare post-prune physical footprint and signed range costs. Do not add a format change or default based on this model.
+
+The separate [RocksDB checksum-handoff example](https://rocksdb.org/blog/2022/07/18/per-key-value-checksum.html) informs MA2816's narrower experiment: reuse only a CRC from the same validated canonical bytes and still reread the full footer and run the original payload policy. A CRC and body digest are not interchangeable.

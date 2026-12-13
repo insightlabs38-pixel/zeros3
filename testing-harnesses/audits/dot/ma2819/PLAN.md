@@ -1,0 +1,3 @@
+# MA2819: end-to-end verifier scratch by actual row size
+
+After ordinary index validation, price the maximum stored record and decoded record from those same checked rows, versus unconditional maximum-capacity scratch. Keep separate payload and decode buffers with the original lifetimes. Vary raw small records, true compressed records, a late wide record, and mixed wide readback from the exact archives. Require equal pack IDs, rows and per-record verification; report paired CPU and allocation. No production patch or verified result yet. In particular, do not generalize to remote verifier worker reuse or call it store-wide throughput.
