@@ -1,0 +1,12 @@
+=== RUN   TestMA2522EquivalentDestOnly
+=== RUN   TestMA2522EquivalentDestOnly/false
+    ma2522_test.go:114: MA2522 compare=false full=37599 projected=1555 exact-copies=8 skipped=0 sent-payload=48000
+=== RUN   TestMA2522EquivalentDestOnly/true
+    ma2522_test.go:114: MA2522 compare=true full=37599 projected=2873 exact-copies=8 skipped=2 sent-payload=48000
+--- PASS: TestMA2522EquivalentDestOnly (4.70s)
+    --- PASS: TestMA2522EquivalentDestOnly/false (2.46s)
+    --- PASS: TestMA2522EquivalentDestOnly/true (2.21s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.11s)
+PASS
+ok  	zeros3	5.849s

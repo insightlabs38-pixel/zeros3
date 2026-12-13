@@ -1,0 +1,24 @@
+=== RUN   TestMA2522EquivalentDestOnly
+=== RUN   TestMA2522EquivalentDestOnly/false
+    ma2522_test.go:114: MA2522 compare=false full=37599 projected=1555 exact-copies=8 skipped=0 sent-payload=48000
+=== RUN   TestMA2522EquivalentDestOnly/true
+    ma2522_test.go:114: MA2522 compare=true full=37599 projected=2873 exact-copies=8 skipped=2 sent-payload=48000
+--- PASS: TestMA2522EquivalentDestOnly (0.97s)
+    --- PASS: TestMA2522EquivalentDestOnly/false (0.51s)
+    --- PASS: TestMA2522EquivalentDestOnly/true (0.45s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.17s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.76s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.03s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.03s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.54s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.16s)
+=== RUN   TestDF86DirSyncWindowsShareDeliveredChunks
+--- PASS: TestDF86DirSyncWindowsShareDeliveredChunks (0.28s)
+PASS
+ok  	zeros3	2.191s
