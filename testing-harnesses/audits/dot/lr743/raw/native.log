@@ -1,0 +1,32 @@
+=== RUN   TestLR743WidthVsControlDelay
+=== RUN   TestLR743WidthVsControlDelay/curl-8.24.0
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=0 rep=0 width=32 files=560 ms=75.897 describes=18 negotiates=18 uploads=18 commits=18 wire=2044292
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=0 rep=0 width=128 files=560 ms=57.043 describes=5 negotiates=5 uploads=5 commits=5 wire=2044032
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=0 rep=0 width=512 files=560 ms=62.884 describes=2 negotiates=2 uploads=2 commits=2 wire=2043972
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=0 rep=1 width=512 files=560 ms=59.603 describes=2 negotiates=2 uploads=2 commits=2 wire=2043972
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=0 rep=1 width=128 files=560 ms=53.605 describes=5 negotiates=5 uploads=5 commits=5 wire=2044032
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=0 rep=1 width=32 files=560 ms=76.680 describes=18 negotiates=18 uploads=18 commits=18 wire=2044292
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=7 rep=0 width=32 files=560 ms=723.233 describes=18 negotiates=18 uploads=18 commits=18 wire=2044292
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=7 rep=0 width=128 files=560 ms=159.425 describes=5 negotiates=5 uploads=5 commits=5 wire=2044032
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=7 rep=0 width=512 files=560 ms=113.996 describes=2 negotiates=2 uploads=2 commits=2 wire=2043972
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=7 rep=1 width=512 files=560 ms=105.392 describes=2 negotiates=2 uploads=2 commits=2 wire=2043972
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=7 rep=1 width=128 files=560 ms=147.486 describes=5 negotiates=5 uploads=5 commits=5 wire=2044032
+    lr743_test.go:106: LR743 release=curl-8.24.0 delay=7 rep=1 width=32 files=560 ms=353.571 describes=18 negotiates=18 uploads=18 commits=18 wire=2044292
+=== RUN   TestLR743WidthVsControlDelay/cmake-4.3.6
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=0 rep=0 width=32 files=560 ms=304.607 describes=18 negotiates=18 uploads=18 commits=18 wire=1161024
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=0 rep=0 width=128 files=560 ms=68.419 describes=5 negotiates=5 uploads=5 commits=5 wire=1160764
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=0 rep=0 width=512 files=560 ms=71.552 describes=2 negotiates=2 uploads=2 commits=2 wire=1160704
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=0 rep=1 width=512 files=560 ms=56.183 describes=2 negotiates=2 uploads=2 commits=2 wire=1160704
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=0 rep=1 width=128 files=560 ms=53.305 describes=5 negotiates=5 uploads=5 commits=5 wire=1160764
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=0 rep=1 width=32 files=560 ms=70.762 describes=18 negotiates=18 uploads=18 commits=18 wire=1161024
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=7 rep=0 width=32 files=560 ms=349.850 describes=18 negotiates=18 uploads=18 commits=18 wire=1161024
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=7 rep=0 width=128 files=560 ms=148.560 describes=5 negotiates=5 uploads=5 commits=5 wire=1160764
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=7 rep=0 width=512 files=560 ms=103.648 describes=2 negotiates=2 uploads=2 commits=2 wire=1160704
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=7 rep=1 width=512 files=560 ms=103.560 describes=2 negotiates=2 uploads=2 commits=2 wire=1160704
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=7 rep=1 width=128 files=560 ms=336.708 describes=5 negotiates=5 uploads=5 commits=5 wire=1160764
+    lr743_test.go:106: LR743 release=cmake-4.3.6 delay=7 rep=1 width=32 files=560 ms=369.592 describes=18 negotiates=18 uploads=18 commits=18 wire=1161024
+--- PASS: TestLR743WidthVsControlDelay (6.90s)
+    --- PASS: TestLR743WidthVsControlDelay/curl-8.24.0 (3.17s)
+    --- PASS: TestLR743WidthVsControlDelay/cmake-4.3.6 (3.73s)
+PASS
+ok  	zeros3	6.911s
