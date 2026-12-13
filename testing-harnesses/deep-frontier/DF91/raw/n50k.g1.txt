@@ -1,0 +1,22 @@
+DF91 phase=put wall_ms=18259.42 cpu_ms=14968.38 syscr=4779 syscw=150120 wbytes=1466171392 syncs=0 n=50000
+DF91 phase=publish wall_ms=5831.20 cpu_ms=3833.42 syscr=100002 syscw=50011 wbytes=211517440 syncs=50009 records=50000 record_bytes=4446110 pub_p50_us=96 pub_p99_us=259
+DF91 phase=footprint-published alloc=6656000 apparent=6623608 files=5 dirs=2 alloc_per_record=133.1
+DF91 phase=published-reopen wall_ms=61.85 cpu_ms=86.06 syscr=1235 syscw=1 wbytes=16384 syncs=0
+DF91 phase=published-index heap_delta=25531400 win=50000 older=0 heap_per_record=510.6
+DF91 phase=published-lookups wall_ms=115.47 cpu_ms=125.78 syscr=20002 syscw=0 wbytes=0 syncs=0 lookups=40000 hit_p50_us=1.39 hit_p99_us=3.11 miss_p50_us=2.95 miss_p99_us=8.85
+DF91 phase=retire0 wall_ms=63.15 cpu_ms=64.76 syscr=10047 syscw=44 wbytes=1085440 syncs=44
+DF91 phase=footprint-retired0 alloc=7561216 apparent=7531618 files=6 dirs=2 alloc_per_record=151.2
+DF91 phase=compact0 wall_ms=69.70 cpu_ms=80.80 syscr=107 syscw=17 wbytes=5820416 syncs=17 groups=5 compacted=5 frames_copied=39955 bytes_copied=4072458 reclaimed=7216548 tombs_dropped=3196
+DF91 phase=footprint-compacted0 alloc=6074368 apparent=6052919 files=5 dirs=2 alloc_per_record=121.5
+DF91 phase=cycle0-reopen wall_ms=64.71 cpu_ms=82.58 syscr=1230 syscw=0 wbytes=0 syncs=0
+DF91 phase=cycle0-index heap_delta=25089736 win=46804 older=0 heap_per_record=536.1
+DF91 phase=cycle0-lookups wall_ms=117.73 cpu_ms=128.84 syscr=15934 syscw=0 wbytes=0 syncs=0 lookups=40000 hit_p50_us=1.34 hit_p99_us=5.22 miss_p50_us=2.90 miss_p99_us=9.71
+DF91 phase=retire1 wall_ms=55.96 cpu_ms=49.96 syscr=8035 syscw=32 wbytes=507904 syncs=32
+DF91 phase=footprint-retired1 alloc=6443008 apparent=6422437 files=5 dirs=2 alloc_per_record=128.9
+DF91 phase=compact1 wall_ms=74.36 cpu_ms=98.77 syscr=86 syscw=13 wbytes=4497408 syncs=13 groups=4 compacted=4 frames_copied=30402 bytes_copied=3097893 reclaimed=5859779 tombs_dropped=6849
+DF91 phase=footprint-compacted1 alloc=4984832 apparent=4969183 files=4 dirs=2 alloc_per_record=99.7
+DF91 phase=cycle1-reopen wall_ms=58.87 cpu_ms=77.12 syscr=1229 syscw=0 wbytes=0 syncs=0
+DF91 phase=cycle1-index heap_delta=25328568 win=39955 older=374 heap_per_record=633.9
+DF91 phase=cycle1-lookups wall_ms=135.71 cpu_ms=143.38 syscr=12700 syscw=0 wbytes=0 syncs=0 lookups=40000 hit_p50_us=1.48 hit_p99_us=6.75 miss_p50_us=3.08 miss_p99_us=11.32
+DF91 phase=verify-deep wall_ms=1442.95 cpu_ms=4328.07 syscr=253430 syscw=1 wbytes=8192 syncs=0
+PASS
