@@ -1,0 +1,144 @@
+=== p0-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      50	   5616850 ns/op	 157.68 MB/s	     24576 occurrences	 7905686 B/op	      67 allocs/op
+PASS
+a4cf38eaec85938f95898e4375fb22a756923c3292c9009fce4f09daa6f94e84 5628815356d40d430b40c54c6c44ba77e34878987d08c3700cb5f75765486239
+=== p0-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      62	   4531297 ns/op	 195.45 MB/s	     24576 occurrences	 7905782 B/op	      67 allocs/op
+PASS
+3b983419e92f7f7d0f0fb6dfa1b9adf7dfe58ef8784a291294e93432cc3ad7c9 25d2c6e99bf538f07ea2fc17c056548ad4708f0cad4e7876f4de9e4a4f802c2c
+=== p1-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      50	   6217277 ns/op	 142.45 MB/s	     24576 occurrences	 7905733 B/op	      67 allocs/op
+PASS
+26f7c366cd07222ccbb5428b7bea42cab2cdcf18373202fd6ad619298a93fb8d 1437e1eb449d6bb53fdcbd04268c48efaf39686622e40684ccf9a0715eaba3f0
+=== p1-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      38	  14357781 ns/op	  61.68 MB/s	     24576 occurrences	 7905694 B/op	      67 allocs/op
+PASS
+9e80306d8ec2eabaee728053094a54dcf7642ec1db4fc3311e639b7b1e4fb71a 6812420d63046cbe2258a9b8dbc7d45fd6a5f16c52877c7b9f30e9480e0df6e3
+=== p2-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      49	   5855601 ns/op	 151.25 MB/s	     24576 occurrences	 7905698 B/op	      67 allocs/op
+PASS
+527ff5f006aa448bbd78fdfe91ee393048449ac1150137d2aced33bebb7c4478 7a0dbb4e2eb2fc82721efbd5abb36b32bc5f30762ecbce887f783c0a7670d2cc
+=== p2-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      51	  15339027 ns/op	  57.74 MB/s	     24576 occurrences	 7905800 B/op	      67 allocs/op
+PASS
+f8cac2b63385e4c09281d54a26bc4f731d0ffb743e9cb108f60e756ea03098ea c49a817905926b7b67cddf26d6e01f459d34a5daba90002b991fe16f1be2b15d
+=== p3-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      49	   5987944 ns/op	 147.91 MB/s	     24576 occurrences	 7905796 B/op	      67 allocs/op
+PASS
+ea164143c5b6a0bd9b2e4b2c2953a90bd679424ce6a290ed80f1f38cbdf9e1bd 5e27cf02c05ccb9ea80fe0db70fc81bdc57acb964b8c6003c9aa49767c662626
+=== p3-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      46	   5455914 ns/op	 162.33 MB/s	     24576 occurrences	 7905820 B/op	      67 allocs/op
+PASS
+e808da9a86d53e0eef87c89ea66f67e91f1f69538d19c8d7cdfeb374745f77dd 6ad3795f19a04ab01e4742422fd404ba6a15ba3d3a907e6d3c0c888af5716a24
+=== p4-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      40	  12252472 ns/op	  72.28 MB/s	     24576 occurrences	 7905836 B/op	      67 allocs/op
+PASS
+d6bf30b2b64dd95101224210786631127011f253a0aaa08ff5c5de0472dd5772 01ff6b336403c76e17b09a0a84f1bc8a4cc3cc1104c1c6a41ed878a296d2d8e2
+=== p4-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      62	   4815383 ns/op	 183.92 MB/s	     24576 occurrences	 7905681 B/op	      67 allocs/op
+PASS
+696cae2ba7ef9344093a54e83704299ea8b26e630b64396af9dd42779c40221a 4911f9c7ac4f4674c5b6bda2a9818420744a31056c20f9196c8f7b923acc13ee
+=== p5-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      45	   6135885 ns/op	 144.34 MB/s	     24576 occurrences	 7905821 B/op	      67 allocs/op
+PASS
+2a85fc487b2e8c45e6c08f028b219951c717759c491587b775926aa5b3c4bbed 8479a225eb353391d46fe340f6eaefd147587467d773e4e4963daa3ce0925576
+=== p5-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      57	   4787008 ns/op	 185.01 MB/s	     24576 occurrences	 7905695 B/op	      67 allocs/op
+PASS
+85d96c1f921518e48aec3aca1e9b154c50d827e882946be49f15a0a4b33dc264 c72977d1260b53bbbf64b7312e26198d83881be0f1e02d614022542a20aa816e
+=== p6-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      38	   7194942 ns/op	 123.09 MB/s	     24576 occurrences	 7905838 B/op	      67 allocs/op
+PASS
+957b003aed6c36383e96c67e21bf21dd37aaf55c7f7c1c05de7737668f154418 295773128d771e2d49b12dad722adf4acb6d4bd42b7d635ae42baabd8310726a
+=== p6-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      62	   4815888 ns/op	 183.90 MB/s	     24576 occurrences	 7905694 B/op	      67 allocs/op
+PASS
+14775cf4369b2c79cfbe621cb7f7f22a72194675d1d14475af6fab690b04554f 464af29845227dd9b8b83b53f29c952334c6d756eb9398cf7eb1c9ae08c4d9d8
+=== p7-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      42	   7284822 ns/op	 121.58 MB/s	     24576 occurrences	 7905706 B/op	      67 allocs/op
+PASS
+9f4626259c447689ff28998d197fede74d740ae0e19b16b58b7d9ae6f6c74623 69626ba7d31fa5c5e9a1c797eb056c3e130d62ef296e4e4998e92c8b0b7516f9
+=== p7-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      64	   4994377 ns/op	 177.33 MB/s	     24576 occurrences	 7905688 B/op	      67 allocs/op
+PASS
+345eb5bedb605e761c8f9cc0c55af92d0b90499f849f8ddbd4ef055a32f0d7de 164c5e6c9f79b72c8256bc4c66431aa1079ef2a29bcd74eee9bd8f43bc673423
+=== p8-stock.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/stock-2         	      44	   6154954 ns/op	 143.89 MB/s	     24576 occurrences	 7905816 B/op	      67 allocs/op
+PASS
+171409ac819d7de636439f13f4558fcb0df123bd4228fabb3940ba2025d8696a b38b58c83c1874399927aca9417149fd918ecb97be38a626aef06b10d9cdc87b
+=== p8-one-pass.log ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2685WideManifests/compact/one-pass-2         	      57	   5467624 ns/op	 161.98 MB/s	     24576 occurrences	 7905781 B/op	      67 allocs/op
+PASS
+9f872f1637d41e15d5178cdef2baccc323b56eae530f8a25deebf5fdbe853373 9cc7782d3f3b1e48455304a64bf92fd62f08ad757188adda1d71bb3a249c0f97
