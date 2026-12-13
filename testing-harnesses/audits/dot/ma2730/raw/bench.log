@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2730RepackShapePreflight/512/reload_true-2         	    2935	    137582 ns/op	   61328 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/512/reload_true-2         	    3547	     47798 ns/op	   61328 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/512/reload_true-2         	    3391	     53784 ns/op	   61328 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/512/reload_true-2         	    3390	     42345 ns/op	   61328 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/512/reload_false-2        	   20346	      5740 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/512/reload_false-2        	   23887	      5506 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/512/reload_false-2        	   28118	      4965 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/512/reload_false-2        	   28455	      4867 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_true-2        	     218	    588389 ns/op	  795667 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_true-2        	     272	    585082 ns/op	  795664 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_true-2        	     237	   2050041 ns/op	  795664 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_true-2        	     222	    654665 ns/op	  795664 B/op	      20 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_false-2       	    1689	     81122 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_false-2       	    1765	     79642 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_false-2       	    1612	     78912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/8192/reload_false-2       	    1770	     79644 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_true-2       	      73	   1997987 ns/op	 2393224 B/op	      26 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_true-2       	      69	   1848287 ns/op	 2393224 B/op	      26 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_true-2       	      76	   1959138 ns/op	 2393224 B/op	      26 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_true-2       	      91	   1864721 ns/op	 2393224 B/op	      26 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_false-2      	     418	    350955 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_false-2      	     391	    321817 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_false-2      	     442	    995408 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2730RepackShapePreflight/32768/reload_false-2      	     403	    337429 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	5.303s

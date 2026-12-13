@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43997,6 +43997,10 @@
+ 	return [32]byte{}
+ }
+ 
++func repackEntryMatchesCandidate(e packEntry, c compactCandidate) bool {
++	return (e.codec == packCodecRaw || e.codec == packCodecDeflate) && e.sha == c.sum && int64(e.logical) == c.size
++}
++
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -44185,14 +44189,15 @@
+ 			if u.tier != t || u.LiveRecords != len(batch) || !skip[u.idx] {
+ 				continue
+ 			}
+-			_, entries, err := loadPackFile(paths[u.idx])
+-			if err != nil || len(entries) != len(batch) {
++			// We already loaded and checked this pack's index while
++			// building the carry plan. Use it for the shape preflight.
++			entries := byIdx[u.idx]
++			if len(entries) != len(batch) {
+ 				continue
+ 			}
+ 			match := true
+ 			for i, e := range entries {
+-				if (e.codec != packCodecRaw && e.codec != packCodecDeflate) ||
+-					e.sha != batch[i].sum || int64(e.logical) != batch[i].size {
++				if !repackEntryMatchesCandidate(e, batch[i]) {
+ 					match = false
+ 					break
+ 				}
+@@ -44200,12 +44205,19 @@
+ 			if !match {
+ 				continue
+ 			}
++			n := 0
+ 			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
+ 				res.PreflightReadBytes += int64(len(data))
++				// Recheck the records of the actual opened file, not
++				// just the index snapshot used by the cheap preflight.
++				if n >= len(batch) || !repackEntryMatchesCandidate(e, batch[n]) {
++					return false
++				}
++				n++
+ 				encoded, codec := comp.encode(data)
+ 				return codec == e.codec && bytes.Equal(encoded, stored)
+ 			})
+-			if err == nil && info.id == u.ID {
++			if err == nil && n == len(batch) && info.id == u.ID {
+ 				delete(skip, u.idx)
+ 				res.PacksKeptUnchanged++
+ 				res.PacksRewritten--
