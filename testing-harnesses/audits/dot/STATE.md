@@ -1,12 +1,12 @@
 # Audit checkpoint
 
-## Active pack audit · MA2815 / MA2817–MA2820
+## Active pack audit · MA2815 / MA2817–MA2821
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T22:39:40+00:00; expires 2026-12-13T23:24:40+00:00.
 - Read-only base: `research/next` at `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`, engine `fdb3c553890488ad1c9da2f38c94a96513e60944`. Publish only to `audit/dot`.
 - [MA2814](ma2814/README.md) sealed the independent patch. The [recovery kit](recovery-pack-audit/README.md) reconciles an older cloud snapshot with the exact Git tree and verified archive fixtures.
 - [MA2816](ma2816/README.md) held the CRC reuse optimization after native tests: both formats exact, no consistent CPU benefit. [LR804](lr804/README.md) bounds unpublished-stage restart economics without replacing a native or integrity test.
-- In sequence under one native lock: MA2817 large compressed expected-index validation, MA2815 high-density publication, MA2818 independent patches combined, and [MA2820](ma2820/PLAN.md) zero-copy compaction batch planning. [MA2819](ma2819/README.md) held generic verifier sizing after a new-base compressed control slowed. Resume only missing phases; existing validated logs stand.
+- In sequence under one native lock: MA2817 large compressed expected-index validation, MA2815 high-density publication, [MA2820](ma2820/PLAN.md) zero-copy compaction batch planning, and [MA2821](ma2821/PLAN.md) cold dictionary-family grouping. [MA2818](ma2818/README.md) qualified the combined writer/seal patch. [MA2819](ma2819/README.md) held generic verifier sizing after a new-base compressed control slowed. Resume only missing phases; existing validated logs stand.
 
 <details><summary>Earlier checkpoint history</summary>
 

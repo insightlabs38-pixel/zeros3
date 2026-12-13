@@ -28,6 +28,13 @@ Audit artifacts only; no pack format or persisted byte changes.
   granularity. Its diagnostic is archived, not selected; it must
   separately qualify partial-tail recovery before broad use.
 
+## Composed candidate
+
+[MA2818](ma2818/README.md) qualifies the combined standalone patch.
+Do not stack the separately generated stamps. Exact pack files,
+60 signed responses, race checks and both Linux builds passed. No
+additive timing claim.
+
 ## Locator scratch not bundled
 
 [MA2809](ma2809/README.md) and [MA2812](ma2812/README.md)
