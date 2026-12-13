@@ -1,0 +1,25 @@
+package main
+
+// Scratch profiling shim (DF86): DF86_PPROF=addr serves net/http/pprof;
+// DF86_CPUPROF=file profiles the whole process for client commands.
+import (
+	"net/http"
+	_ "net/http/pprof"
+	"os"
+	"runtime/pprof"
+)
+
+func init() {
+	if a := os.Getenv("DF86_PPROF"); a != "" {
+		go http.ListenAndServe(a, nil)
+	}
+}
+
+func main() {
+	if f := os.Getenv("DF86_CPUPROF"); f != "" {
+		out, _ := os.Create(f)
+		pprof.StartCPUProfile(out)
+		defer pprof.StopCPUProfile()
+	}
+	zeros3Main()
+}

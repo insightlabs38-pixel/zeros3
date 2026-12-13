@@ -39691,11 +39691,6 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 		bad[i] = true
 	}
 	found := make([][]VerifyIssue, len(uuids))
-	if testHook != nil {
-		for range uuids { // once per manifest, before any read
-			fireTestHook(hookVerifyWholeObj)
-		}
-	}
 	// Members are collected from metadata in blocks on the workers, then
 	// joined in manifest order.
 	const blk = 1024
@@ -39710,6 +39705,15 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 	var ms []wholeMember
 	for _, pt := range parts {
 		ms = append(ms, pt...)
+	}
+	if testHook != nil {
+		// The hook fires once per manifest before its chunks are re-read:
+		// for a manifest metadata settles, here; for a member, by runWhole
+		// just before the first read it uses is issued (DF88: not all up
+		// front, so a test can damage a chunk between reads of the proof).
+		for range len(uuids) - len(ms) {
+			fireTestHook(hookVerifyWholeObj)
+		}
 	}
 	if len(ms) > 0 {
 		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget())
@@ -40134,6 +40138,29 @@ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, worke
 	errs := make([]error, len(p.reads))
 	left := slices.Clone(p.uses)
 	pre := s.newWholePrefetch()
+	// hooks[r] counts the members whose earliest read is r: their
+	// hookVerifyWholeObj fires just before read r is issued (tests only).
+	var hooks []int32
+	if testHook != nil {
+		first := make([]int32, len(ms))
+		for j := range first {
+			first[j] = math.MaxInt32
+		}
+		for q, j := range p.seqM {
+			first[j] = min(first[j], p.seqR[q])
+		}
+		hooks = make([]int32, len(p.reads))
+		for _, r := range first {
+			hooks[r]++
+		}
+	}
+	fire := func(r int) {
+		if hooks != nil {
+			for range hooks[r] {
+				fireTestHook(hookVerifyWholeObj)
+			}
+		}
+	}
 	if workers <= 1 {
 		h := &packHandles{}
 		defer h.close()
@@ -40142,6 +40169,7 @@ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, worke
 			r := p.seqR[q]
 			if r == next {
 				pre.at(tbl, p, int(r))
+				fire(int(r))
 				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
 				next++
 			}
@@ -40177,6 +40205,7 @@ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, worke
 				}
 				r := claimed
 				claimed++
+				fire(r) // under mu: a later read is not issued before this read's hooks ran
 				mu.Unlock()
 				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
 				mu.Lock()
@@ -61924,32 +61953,25 @@ func syncDirectory(root, bucket, prefix string, baseCfg syncClientConfig) (dirSy
 	}
 
 	result := dirSyncResult{Discovered: len(files) + len(skips), Skipped: len(skips), Skips: skips}
-	jobs := make([]dirSyncJob, len(files))
-	for i, rel := range files {
-		key := joinSyncKey(prefix, rel)
+	cfgOf := func(rel string) syncClientConfig {
 		cfg := baseCfg
 		cfg.LocalPath = filepath.Join(root, filepath.FromSlash(rel))
 		cfg.Bucket = bucket
-		cfg.Key = key
+		cfg.Key = joinSyncKey(prefix, rel)
 		cfg.Out = nil // per-file stats are never individually printed; see printDirSyncSummary
-		jobs[i].cfg = cfg
+		return cfg
 	}
-	if disc, ok := dirSyncWindowCaps(baseCfg, len(jobs)); ok {
-		syncDirectoryWindows(jobs, disc)
-	} else {
-		for i := range jobs {
-			jobs[i].stats, jobs[i].err = syncFile(jobs[i].cfg)
-		}
-	}
-	for _, job := range jobs {
-		if job.err != nil {
+	// fold records one file's outcome, in discovery order. Only the file
+	// list and these totals (and the failures) outlive a file's sync: its
+	// plan and window state are released as its window completes (DF88).
+	fold := func(cfg syncClientConfig, stats syncStats, err error) {
+		if err != nil {
 			result.Failed++
 			result.Failures = append(result.Failures, dirSyncFailure{
-				LocalPath: job.cfg.LocalPath, Dest: "s3://" + bucket + "/" + job.cfg.Key, Err: job.err,
+				LocalPath: cfg.LocalPath, Dest: "s3://" + bucket + "/" + cfg.Key, Err: err,
 			})
-			continue
+			return
 		}
-		stats := job.stats
 		result.Synced++
 		result.Stats.LogicalBytes += stats.LogicalBytes
 		result.Stats.TotalChunks += stats.TotalChunks
@@ -61959,30 +61981,54 @@ func syncDirectory(root, bucket, prefix string, baseCfg syncClientConfig) (dirSy
 		result.Stats.UploadedBytes += stats.UploadedBytes
 		result.Stats.BytesAvoided += stats.BytesAvoided
 	}
+	if disc, ok := dirSyncWindowCaps(baseCfg, len(files)); ok {
+		syncDirectoryWindows(files, cfgOf, disc, fold)
+	} else {
+		for _, rel := range files {
+			cfg := cfgOf(rel)
+			stats, err := syncFile(cfg)
+			fold(cfg, stats, err)
+		}
+	}
 	return result, nil
 }
 
-// dirSyncJob is one file of a directory sync: its config, the stat seen
-// before its scan (the mutation check's reference), its scanned plan, the
-// destination precondition, and its outcome.
+// dirSyncJob is one file of a directory sync window: its config, the stat
+// seen before its scan (the mutation check's reference), its scanned chunk
+// list, the destination precondition, and its outcome. A job lives only
+// while its window does.
 type dirSyncJob struct {
-	cfg    syncClientConfig
-	before os.FileInfo
-	plan   syncPlan
-	pre    syncPrecondition
-	solo   bool // synced alone through syncFile
-	stats  syncStats
-	err    error
-	done   bool
+	cfg     syncClientConfig
+	before  os.FileInfo
+	ordered []syncLocalChunk // the scanned chunks, in file order (the commit's chunk list)
+	logical int64
+	pre     syncPrecondition
+	solo    bool // synced alone through syncFile
+	stats   syncStats
+	err     error
+	done    bool
 }
 
 // Directory sync windows (DF86). A window closes at the server's batch
-// object limit or at dirSyncWindowBytes of scanned source; a file larger
-// than dirSyncSoloBytes is synced alone, so a window's commit envelope
-// stays far below maxNativeBatchBytes (at most ~64k descriptors).
-const dirSyncWindowBytes = 64 << 20
+// object limit or before the file that would take its scanned source past
+// dirSyncWindowBytes; a window may exceed that only as a single file of at
+// most dirSyncSoloBytes, and a larger file is synced alone. At CDC's 16 KiB
+// minimum chunk a window therefore names at most 65,536 chunks (a 1 GiB
+// file) or 4,096 plus one per file, so its commit envelope (about 90 bytes
+// per chunk) stays below maxNativeBatchBytes.
+var (
+	dirSyncWindowBytes int64 = 64 << 20
+	dirSyncSoloBytes   int64 = 1 << 30 // variables only so tests can reach the bounds
+)
 
-var dirSyncSoloBytes int64 = 1 << 30 // a variable only so tests can reach the solo path
+// dirSyncHeld counts the chunk descriptors directory-sync windows hold now,
+// dirSyncHeldPeak the most held at once (tests: plans are released and the
+// window bound holds).
+var dirSyncHeld, dirSyncHeldPeak atomic.Int64
+
+// dirSyncTestHookWindow, when set (tests only), sees each scanned window's
+// file count and scanned (non-solo) source bytes.
+var dirSyncTestHookWindow func(files int, bytes int64)
 
 // dirSyncWindowCaps reports whether the destination can take windows: a
 // valid worker count and an endpoint that advertises native batches and
@@ -62002,37 +62048,103 @@ func dirSyncWindowCaps(cfg syncClientConfig, files int) (syncDiscoveryResponse, 
 	return disc, bulk
 }
 
-// dirSyncWindow is one bounded group of consecutive files.
+// dirSyncWindow is one bounded group of consecutive files. unique lists the
+// window's distinct chunks in first-reference order and holders maps each to
+// the window's files that hold it (in file order, each file once, with its
+// first offset): built once per window in O(references), so a chunk's
+// holders are found without searching every file.
 type dirSyncWindow struct {
 	jobs    []*dirSyncJob
+	unique  []syncChunkDescriptor
+	holders map[string]dirSyncHolders
 	missing map[string]bool
 	failed  error // a shared request failed: every remaining file takes syncFile
+}
+
+type dirSyncHolder struct {
+	job *dirSyncJob
+	off int64
+}
+
+// dirSyncHolders is a chunk's holders: the first inline (most chunks of a
+// window have one), the others in file order.
+type dirSyncHolders struct {
+	first dirSyncHolder
+	rest  []dirSyncHolder
+}
+
+func (hs *dirSyncHolders) len() int { return 1 + len(hs.rest) }
+
+func (hs *dirSyncHolders) at(i int) dirSyncHolder {
+	if i == 0 {
+		return hs.first
+	}
+	return hs.rest[i-1]
+}
+
+// index builds unique and holders from the scanned jobs.
+func (w *dirSyncWindow) index() {
+	w.holders = make(map[string]dirSyncHolders)
+	for _, job := range w.jobs {
+		if job.done || job.solo {
+			continue
+		}
+		for _, c := range job.ordered {
+			hs, ok := w.holders[c.SHA256]
+			switch {
+			case !ok:
+				w.unique = append(w.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
+				w.holders[c.SHA256] = dirSyncHolders{first: dirSyncHolder{job, c.Offset}}
+			case hs.at(hs.len()-1).job != job: // not a repeat within this file
+				hs.rest = append(hs.rest, dirSyncHolder{job, c.Offset})
+				w.holders[c.SHA256] = hs
+			}
+		}
+	}
+}
+
+// release drops the window's transfer state and each job's chunk list; the
+// jobs' outcomes stay for the caller to fold.
+func (w *dirSyncWindow) release() {
+	w.unique, w.holders, w.missing = nil, nil, nil
+	var held int64
+	for _, job := range w.jobs {
+		held += int64(len(job.ordered))
+		job.ordered, job.before = nil, nil
+	}
+	dirSyncHeld.Add(-held)
 }
 
 // syncDirectoryWindows runs three stages joined by unbuffered hand-offs
 // (SEDA-style bounded queues): scan the next window while the window
 // before it is described and negotiated, while the one before that
 // transfers, checks and commits. At most three windows of descriptors are
-// alive at once; file contents are read one chunk at a time, as in
+// alive at once, and a finished window's jobs are folded (in file order)
+// and released before the next is taken, so descriptor memory does not
+// grow with the tree; file contents are read one chunk at a time, as in
 // syncFile. Every file keeps syncFile's checks: stat before its scan,
 // destination precondition, re-read and re-hash of every chunk it uploads,
 // the test hook and a fresh stat just before its commit, and its own
 // commit status.
-func syncDirectoryWindows(jobs []dirSyncJob, disc syncDiscoveryResponse) {
+func syncDirectoryWindows(files []string, cfgOf func(string) syncClientConfig, disc syncDiscoveryResponse, fold func(syncClientConfig, syncStats, error)) {
 	width := min(disc.MaxBatchObjects, maxNativeBatchObjects)
 	caps, _ := bulkCapsOf(disc)
 	scanned := make(chan *dirSyncWindow)
 	planned := make(chan *dirSyncWindow)
 	go func() {
 		defer close(scanned)
-		for start := 0; start < len(jobs); {
+		for start := 0; start < len(files); {
 			w := &dirSyncWindow{}
 			var bytes int64
-			for start < len(jobs) && len(w.jobs) < width && bytes < dirSyncWindowBytes {
-				job := &jobs[start]
+			for start < len(files) && len(w.jobs) < width {
+				job := &dirSyncJob{cfg: cfgOf(files[start])}
+				before, err := os.Stat(job.cfg.LocalPath)
+				if err == nil && before.Size() <= dirSyncSoloBytes && bytes > 0 && bytes+before.Size() > dirSyncWindowBytes {
+					break // this file starts the next window
+				}
+				files[start] = "" // the job holds its path now
 				start++
 				w.jobs = append(w.jobs, job)
-				before, err := os.Stat(job.cfg.LocalPath)
 				if err != nil {
 					job.err, job.done = fmt.Errorf("sync: %w", err), true
 					continue
@@ -62053,8 +62165,19 @@ func syncDirectoryWindows(jobs []dirSyncJob, disc syncDiscoveryResponse) {
 					job.err, job.done = fmt.Errorf("sync: scanning local file: %w", err), true
 					return
 				}
-				job.plan = buildSyncPlan(chunks, total)
+				job.ordered, job.logical = chunks, total
 			})
+			w.index()
+			var held int64
+			for _, job := range w.jobs {
+				held += int64(len(job.ordered))
+			}
+			if n := dirSyncHeld.Add(held); n > dirSyncHeldPeak.Load() {
+				dirSyncHeldPeak.Store(n) // approximate under concurrent runs; exact for one
+			}
+			if dirSyncTestHookWindow != nil {
+				dirSyncTestHookWindow(len(w.jobs), bytes)
+			}
 			scanned <- w
 		}
 	}()
@@ -62068,7 +62191,22 @@ func syncDirectoryWindows(jobs []dirSyncJob, disc syncDiscoveryResponse) {
 	var previous map[string]bool // chunks the previous window delivered after this one negotiated
 	for w := range planned {
 		previous = runDirSyncWindow(w, caps, previous)
+		w.release()
+		for _, job := range w.jobs {
+			fold(job.cfg, job.stats, job.err)
+		}
 	}
+}
+
+// liveHolder reports whether a file of the window still holding sum has not failed.
+func (w *dirSyncWindow) liveHolder(sum string) bool {
+	hs := w.holders[sum]
+	for i := range hs.len() {
+		if h := hs.at(i); h.job != nil && !h.job.done {
+			return true
+		}
+	}
+	return false
 }
 
 // planDirSyncWindow captures each destination's precondition with one
@@ -62123,16 +62261,9 @@ func planDirSyncWindow(w *dirSyncWindow, caps bulkCaps) error {
 		start += n
 	}
 	var unique []syncChunkDescriptor
-	seen := make(map[string]bool)
-	for _, job := range live {
-		if job.done {
-			continue
-		}
-		for _, d := range job.plan.unique {
-			if !seen[d.SHA256] {
-				seen[d.SHA256] = true
-				unique = append(unique, d)
-			}
+	for _, d := range w.unique {
+		if w.liveHolder(d.SHA256) {
+			unique = append(unique, d)
 		}
 	}
 	missing, err := negotiateBulkMissing(cfg, caps, unique)
@@ -62143,9 +62274,64 @@ func planDirSyncWindow(w *dirSyncWindow, caps bulkCaps) error {
 	return nil
 }
 
+// dirSyncCommitChunks is a job's commit chunk list.
+func (job *dirSyncJob) commitChunks() []syncChunkDescriptor {
+	chunks := make([]syncChunkDescriptor, len(job.ordered))
+	for i, c := range job.ordered {
+		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+	}
+	return chunks
+}
+
+// resolveDirSyncCommit settles one file whose window commit returned no
+// per-object answer (the request failed or its reply was unusable), when the
+// window's batch may or may not have committed it. The file is committed on
+// its own with the precondition the window observed, never a refreshed one:
+// it succeeds only if the destination is still what the window saw (the
+// batch did not commit it and nobody else wrote). A precondition failure is
+// then told apart by describing the destination: if it now holds exactly this
+// file's content, type and metadata, that is the window's commit (or an
+// identical write) and the file is done, without a duplicate version;
+// otherwise someone else wrote it, and the file reports the conflict a
+// per-file sync would. It returns nil when the file is committed.
+func resolveDirSyncCommit(job *dirSyncJob, req syncCommitRequest) error {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return fmt.Errorf("sync: %w", err)
+	}
+	resp, out, err := job.cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		return fmt.Errorf("sync: commit request failed: %w", err)
+	}
+	switch resp.StatusCode {
+	case http.StatusOK:
+		var cr syncCommitResponse
+		if err := json.Unmarshal(out, &cr); err != nil {
+			return fmt.Errorf("sync: commit response not understood: %w", err)
+		}
+		return nil
+	case http.StatusPreconditionFailed:
+	default:
+		return fmt.Errorf("sync: commit failed: status %d: %s", resp.StatusCode, out)
+	}
+	obj := nativeBatchObject{Bucket: req.Bucket, Key: req.Key}
+	items, err := nativeBatchItems(job.cfg, nativeBatchDescribe, []nativeBatchObject{obj})
+	if err != nil {
+		return fmt.Errorf("sync: describe destination failed: %w", err)
+	}
+	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.ContentType == req.ContentType &&
+		maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
+		return nil
+	}
+	return fmt.Errorf("sync: %w", errSyncRemoteConflict)
+}
+
 // runDirSyncWindow transfers, checks and commits one planned window and
 // returns the chunks it delivered, which the next window (negotiated while
 // this one transferred) need not send again.
+// errDirSyncUploadStopped is a window's batch not started because another of its uploads failed.
+var errDirSyncUploadStopped = errors.New("sync: upload not started after another batch failed")
+
 func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool) map[string]bool {
 	for _, job := range w.jobs {
 		if !job.done && (job.solo || w.failed != nil) {
@@ -62166,12 +62352,10 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 	workers, _ := resolveTransferWorkers(cfg.Workers)
 	var want []syncChunkDescriptor
 	queued := make(map[string]bool)
-	for _, job := range live {
-		for _, d := range job.plan.unique {
-			if w.missing[d.SHA256] && !previous[d.SHA256] && !queued[d.SHA256] {
-				queued[d.SHA256] = true
-				want = append(want, d)
-			}
+	for _, d := range w.unique {
+		if w.missing[d.SHA256] && !previous[d.SHA256] && w.liveHolder(d.SHA256) {
+			queued[d.SHA256] = true
+			want = append(want, d)
 		}
 	}
 	// A chunk is read from the first live file holding it; a file whose
@@ -62191,15 +62375,32 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 		defer mu.Unlock()
 		return !job.done
 	}
+	// The first failed upload stops the batches not yet started; those in
+	// flight finish, so every batch's outcome is definite (it arrived, or it
+	// failed on its own) and the fallback below knows what this run sent.
+	var stopped atomic.Bool
 	var items []transferWork
-	for _, batch := range planBulkBatches(want, bulkPolicyFor(caps)) {
-		items = append(items, transferWork{SHA256: batch[0].SHA256, Length: bulkDescriptorBytes(batch), Do: func(ctx context.Context) error {
+	batches := planBulkBatches(want, bulkPolicyFor(caps))
+	placedBy := make([][]string, len(batches)) // the chunks each batch carried
+	for bi, batch := range batches {
+		items = append(items, transferWork{SHA256: batch[0].SHA256, Length: bulkDescriptorBytes(batch), Do: func(ctx context.Context) (err error) {
+			if stopped.Load() {
+				return errDirSyncUploadStopped
+			}
+			defer func() {
+				if err != nil {
+					stopped.Store(true)
+				}
+			}()
 			size := bulkFrameSize(bulkKindData, batch)
 			release, err := bulkBudget.acquire(ctx, size)
 			if err != nil {
 				return err
 			}
 			defer release()
+			if stopped.Load() {
+				return errDirSyncUploadStopped
+			}
 			buf := getBulkFrame(size)
 			defer putBulkFrame(buf)
 			frame := appendBulkHeader(buf, bulkKindData, 0, 0)
@@ -62210,24 +62411,23 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 					open.Close()
 				}
 			}()
-			read := func(job *dirSyncJob, d syncChunkDescriptor, sum [32]byte, dst []byte) error {
-				if openPath != job.cfg.LocalPath {
+			read := func(h dirSyncHolder, sum [32]byte, dst []byte) error {
+				if openPath != h.job.cfg.LocalPath {
 					if open != nil {
 						open.Close()
 						open = nil
 					}
-					f, err := os.Open(job.cfg.LocalPath)
+					f, err := os.Open(h.job.cfg.LocalPath)
 					if err != nil {
 						return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
 					}
-					open, openPath = f, job.cfg.LocalPath
+					open, openPath = f, h.job.cfg.LocalPath
 				}
-				offset := job.plan.offsetBySHA[d.SHA256]
-				if _, err := open.ReadAt(dst, offset); err != nil {
+				if _, err := open.ReadAt(dst, h.off); err != nil {
 					return fmt.Errorf("%w: re-reading chunk for upload: %v", errSyncLocalMutation, err)
 				}
 				if sha256.Sum256(dst) != sum {
-					return fmt.Errorf("%w: chunk at offset %d no longer matches its scanned digest", errSyncLocalMutation, offset)
+					return fmt.Errorf("%w: chunk at offset %d no longer matches its scanned digest", errSyncLocalMutation, h.off)
 				}
 				return nil
 			}
@@ -62242,12 +62442,14 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 				frame = appendBulkDesc(frame, sum, int(d.Length))
 				frame = frame[:len(frame)+int(d.Length)]
 				placed := false
-				for _, job := range live {
-					if _, ok := job.plan.offsetBySHA[d.SHA256]; !ok || !alive(job) {
+				hs := w.holders[d.SHA256]
+				for i := range hs.len() {
+					h := hs.at(i)
+					if !alive(h.job) {
 						continue
 					}
-					if err := read(job, d, sum, frame[at+bulkDescLen:]); err != nil {
-						fail(job, err)
+					if err := read(h, sum, frame[at+bulkDescLen:]); err != nil {
+						fail(h.job, err)
 						continue
 					}
 					placed = true
@@ -62262,6 +62464,7 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 				}
 				count++
 				total += d.Length
+				placedBy[bi] = append(placedBy[bi], d.SHA256)
 			}
 			if count == 0 {
 				return nil
@@ -62271,12 +62474,45 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 			return uploadBulkFrame(ctx, cfg, frame)
 		}})
 	}
-	if err := firstTransferError(runTransferWorkers(context.Background(), bulkWorkers(workers), items, true)); err != nil {
-		// A shared upload failed: retry every remaining file on its own.
+	if outcomes := runTransferWorkers(context.Background(), bulkWorkers(workers), items, false); firstTransferError(outcomes) != nil {
+		// A shared upload failed before anything committed: retry every
+		// remaining file on its own. Chunks the batches that did arrive
+		// carried are present when the files negotiate again, so syncFile
+		// counts them reused; they were uploaded by this run, and are
+		// credited to the first committed file holding them, as a clean
+		// window would (DF88).
+		sent := make(map[string]bool)
+		for i, o := range outcomes {
+			if o.Err == nil {
+				for _, sum := range placedBy[i] {
+					sent[sum] = true
+				}
+			}
+		}
+		credited := make(map[string]*dirSyncJob)
 		for _, job := range live {
-			if !job.done {
-				job.stats, job.err = syncFile(job.cfg)
-				job.done = true
+			if job.done {
+				continue
+			}
+			job.stats, job.err = syncFile(job.cfg)
+			job.done = true
+			if job.err != nil || job.stats.FellBackToPlainPut {
+				continue
+			}
+			for _, c := range job.ordered {
+				if !sent[c.SHA256] {
+					continue
+				}
+				if credited[c.SHA256] == nil {
+					credited[c.SHA256] = job
+					job.stats.UniqueChunksUploaded++
+					job.stats.UploadedBytes += c.Length
+					job.stats.BytesAvoided -= c.Length
+				}
+				if credited[c.SHA256] == job {
+					job.stats.MissingChunkOccur++
+					job.stats.ChunksReused--
+				}
 			}
 		}
 		return nil
@@ -62303,14 +62539,10 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 			job.err, job.done = errSyncLocalMutation, true
 			continue
 		}
-		chunks := make([]syncChunkDescriptor, len(job.plan.ordered))
-		for i, c := range job.plan.ordered {
-			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
-		}
 		commits = append(commits, syncCommitRequest{
 			Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
 			Bucket: job.cfg.Bucket, Key: job.cfg.Key, ContentType: cmp.Or(job.cfg.ContentType, "application/octet-stream"),
-			Metadata: job.cfg.Metadata, Chunks: chunks, ExpectAbsent: job.pre.expectAbsent, ExpectedETag: job.pre.expectedETag,
+			Metadata: job.cfg.Metadata, Chunks: job.commitChunks(), ExpectAbsent: job.pre.expectAbsent, ExpectedETag: job.pre.expectedETag,
 		})
 		committing = append(committing, job)
 	}
@@ -62319,44 +62551,47 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 	}
 	replies, err := nativeBatchItems(cfg, nativeBatchCommit, commits)
 	if err != nil {
-		for _, job := range committing {
-			job.stats, job.err = syncFile(job.cfg)
-			job.done = true
-		}
-		return delivered
+		replies = nil // no per-object answer: each file is settled on its own
 	}
 	credited := make(map[string]*dirSyncJob)
-	for i, reply := range replies {
-		job := committing[i]
+	for i, job := range committing {
 		job.done = true
-		switch reply.Status {
-		case http.StatusOK:
-			var committed syncCommitResponse
-			if err := json.Unmarshal(reply.Body, &committed); err != nil || committed.Bucket != job.cfg.Bucket || committed.Key != job.cfg.Key {
-				job.err = errors.New("sync: commit acknowledged another object")
+		if replies == nil {
+			if job.err = resolveDirSyncCommit(job, commits[i]); job.err != nil {
 				continue
 			}
-		case http.StatusPreconditionFailed:
-			job.err = fmt.Errorf("sync: %w", errSyncRemoteConflict)
-			continue
-		default:
-			job.err = fmt.Errorf("sync: commit failed: status %d: %s", reply.Status, reply.Body)
-			continue
+		} else {
+			switch reply := replies[i]; reply.Status {
+			case http.StatusOK:
+				var committed syncCommitResponse
+				if err := json.Unmarshal(reply.Body, &committed); err != nil || committed.Bucket != job.cfg.Bucket || committed.Key != job.cfg.Key {
+					job.err = errors.New("sync: commit acknowledged another object")
+					continue
+				}
+			case http.StatusPreconditionFailed:
+				job.err = fmt.Errorf("sync: %w", errSyncRemoteConflict)
+				continue
+			default:
+				job.err = fmt.Errorf("sync: commit failed: status %d: %s", reply.Status, reply.Body)
+				continue
+			}
 		}
 		// Accounting as sequential per-file syncs would report it: a chunk
 		// this window sent belongs to the first committed file holding it,
-		// and is reused by every later one.
-		stats := syncStats{LogicalBytes: job.plan.logicalBytes, TotalChunks: len(job.plan.ordered)}
-		for _, d := range job.plan.unique {
-			if delivered[d.SHA256] && credited[d.SHA256] == nil {
-				credited[d.SHA256] = job
-				stats.UniqueChunksUploaded++
-				stats.UploadedBytes += d.Length
-			}
-		}
-		for _, c := range job.plan.ordered {
-			if credited[c.SHA256] == job {
-				stats.MissingChunkOccur++
+		// and is reused by every later one. These are logical figures of
+		// committed files; a chunk sent for files that then failed is wire
+		// traffic no committed file reports.
+		stats := syncStats{LogicalBytes: job.logical, TotalChunks: len(job.ordered)}
+		for _, c := range job.ordered {
+			if delivered[c.SHA256] {
+				if credited[c.SHA256] == nil {
+					credited[c.SHA256] = job
+					stats.UniqueChunksUploaded++
+					stats.UploadedBytes += c.Length
+				}
+				if credited[c.SHA256] == job {
+					stats.MissingChunkOccur++
+				}
 			}
 		}
 		stats.ChunksReused = stats.TotalChunks - stats.MissingChunkOccur

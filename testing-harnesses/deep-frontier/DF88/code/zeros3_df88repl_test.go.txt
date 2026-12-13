@@ -1,0 +1,95 @@
+//go:build df88lab
+
+package main
+
+// DF88 lab: recursive authority replication under request latency. Copy to the root as
+// zeros3_df88repl_test.go; go test -tags df88lab -run TestDF88LabReplicate -v. DF88_RTT (default 20ms) is
+// added before every request by the client transport (both peers); DF88_CHAINS x DF88_REVS objects of
+// DF88_SIZE bytes, migrated to authority on the source. Prints DF88REPL lines.
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strconv"
+	"sync"
+	"testing"
+	"time"
+)
+
+type df88DelayRT struct {
+	rtt  time.Duration
+	mu   sync.Mutex
+	reqs map[string]int
+}
+
+func (d *df88DelayRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	d.mu.Lock()
+	d.reqs[r.URL.Path]++
+	d.mu.Unlock()
+	time.Sleep(d.rtt)
+	return http.DefaultTransport.RoundTrip(r)
+}
+
+func df88Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func TestDF88LabReplicate(t *testing.T) {
+	rtt, _ := time.ParseDuration(os.Getenv("DF88_RTT"))
+	if rtt == 0 {
+		rtt = 20 * time.Millisecond
+	}
+	chains, revs, size := df88Env("DF88_CHAINS", 8), df88Env("DF88_REVS", 4), df88Env("DF88_SIZE", 300_000)
+	l := newAuthLab(t)
+	for c := range chains {
+		for i, v := range authHistory(uint64(500+c), revs, size) {
+			l.put(fmt.Sprintf("c%02d/v%d", c, i), v)
+		}
+	}
+	l.migrate(AuthPolicy{MinSaving: 0.05})
+	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
+	src := httptest.NewServer(NewServer(l.s, creds, defaultRegion))
+	defer src.Close()
+	for _, round := range []string{"fresh", "rerun"} {
+		_ = round
+	}
+	dstDir := t.TempDir()
+	dst, err := OpenStore(dstDir)
+	mustOK(t, err)
+	defer dst.Close()
+	mustOK(t, dst.CreateBucket("d"))
+	dts := httptest.NewServer(NewServer(dst, creds, defaultRegion))
+	defer dts.Close()
+	for _, round := range []string{"fresh", "rerun"} {
+		d := &df88DelayRT{rtt: rtt, reqs: map[string]int{}}
+		client := &http.Client{Transport: d}
+		cfg := namespaceReplicateConfig{
+			Source:          syncClientConfig{Endpoint: src.URL, Bucket: "b", Creds: creds, Region: defaultRegion, HTTPClient: client},
+			Dest:            syncClientConfig{Endpoint: dts.URL, Bucket: "d", Creds: creds, Region: defaultRegion, HTTPClient: client},
+			PreferAuthority: true, NativeBatch: true,
+		}
+		start := time.Now()
+		res, err := replicateNamespace(cfg)
+		wall := time.Since(start)
+		if err != nil || !res.OK() {
+			t.Fatalf("%s: %+v %v", round, res, err)
+		}
+		for key, want := range l.want {
+			if _, got, err := dst.GetObject("d", key); err != nil || string(got) != string(want) {
+				t.Fatalf("%s: %s differs", round, key)
+			}
+		}
+		total := 0
+		for _, n := range d.reqs {
+			total += n
+		}
+		fmt.Printf("DF88REPL round=%s objects=%d rtt=%s wall=%.3fs reqs=%d reqs_per_obj=%.2f authority_bytes=%d uploaded=%d unchanged=%d paths=%v\n",
+			round, res.Discovered, rtt, wall.Seconds(), total, float64(total)/float64(res.Discovered),
+			res.Stats.AuthorityBytes, res.Stats.UploadedBytes, res.Stats.Unchanged, d.reqs)
+	}
+}

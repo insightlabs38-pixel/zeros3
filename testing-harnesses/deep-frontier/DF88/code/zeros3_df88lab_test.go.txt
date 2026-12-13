@@ -1,0 +1,85 @@
+//go:build df88lab
+
+package main
+
+// DF88 lab (copy to the root as zeros3_df88lab_test.go; go test -tags df88lab -run '^$' -bench DF88Lab).
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"testing"
+)
+
+// df88LabWindow builds 1000 files of 8 chunks: kind "unique" (every chunk distinct), "shared" (every file
+// the same 8 chunks) or "mixed" (half shared, half distinct).
+func df88LabWindow(kind string) []*dirSyncJob {
+	sum := func(i int) string { s := sha256.Sum256([]byte(fmt.Sprint(i))); return hex.EncodeToString(s[:]) }
+	var jobs []*dirSyncJob
+	for f := range 1000 {
+		job := &dirSyncJob{}
+		for c := range 8 {
+			id := f*8 + c
+			if kind == "shared" || kind == "mixed" && c < 4 {
+				id = c
+			}
+			job.ordered = append(job.ordered, syncLocalChunk{SHA256: sum(id), Length: 65536, Offset: int64(c) * 65536})
+		}
+		job.cfg.LocalPath = fmt.Sprint(f)
+		jobs = append(jobs, job)
+	}
+	return jobs
+}
+
+// BenchmarkDF88LabHolderLookup: per window, the DF86 path (a syncPlan with a map per file, then for each
+// distinct chunk a search of the live files' maps for its first holder) against DF88's index (one holder
+// list per distinct chunk built in one pass over the references, then the first live holder).
+func BenchmarkDF88LabHolderLookup(b *testing.B) {
+	for _, kind := range []string{"unique", "shared", "mixed"} {
+		jobs := df88LabWindow(kind)
+		b.Run("df86/"+kind, func(b *testing.B) {
+			b.ReportAllocs()
+			var probes int
+			for range b.N {
+				plans := make([]syncPlan, len(jobs))
+				for i, j := range jobs {
+					plans[i] = buildSyncPlan(j.ordered, 0)
+				}
+				seen := map[string]bool{}
+				for i := range plans {
+					for _, d := range plans[i].unique {
+						if seen[d.SHA256] {
+							continue
+						}
+						seen[d.SHA256] = true
+						for k := range plans {
+							probes++
+							if _, ok := plans[k].offsetBySHA[d.SHA256]; ok {
+								break
+							}
+						}
+					}
+				}
+			}
+			b.ReportMetric(float64(probes)/float64(b.N), "probes/window")
+		})
+		b.Run("df88/"+kind, func(b *testing.B) {
+			b.ReportAllocs()
+			var probes int
+			for range b.N {
+				w := &dirSyncWindow{jobs: jobs}
+				w.index()
+				for _, d := range w.unique {
+					hs := w.holders[d.SHA256]
+					for i := range hs.len() {
+						probes++
+						if !hs.at(i).job.done {
+							break
+						}
+					}
+				}
+			}
+			b.ReportMetric(float64(probes)/float64(b.N), "probes/window")
+		})
+	}
+}
