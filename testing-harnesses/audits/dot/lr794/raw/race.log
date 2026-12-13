@@ -1,0 +1,26 @@
+=== RUN   TestLR794AlignedArchiveVerification
+=== RUN   TestLR794AlignedArchiveVerification/rotated-2
+    aligned_archives_test.go:100: LR794 rotated-2 refs=2630 unique=1251 nonpacked=3 matched_weight=84081422 table_cells=1731856
+    aligned_archives_test.go:127: LR794 rotated-2 budget=8388608 policy=stock reads=2409 stored_plan_bytes=319988029 peak=8388399
+    aligned_archives_test.go:127: LR794 rotated-2 budget=8388608 policy=aligned reads=1800 stored_plan_bytes=240275649 peak=8388219
+    aligned_archives_test.go:127: LR794 rotated-2 budget=33554432 policy=stock reads=2187 stored_plan_bytes=294819416 peak=33553525
+    aligned_archives_test.go:127: LR794 rotated-2 budget=33554432 policy=aligned reads=1592 stored_plan_bytes=215181259 peak=33553659
+    aligned_archives_test.go:127: LR794 rotated-2 budget=67108864 policy=stock reads=1921 stored_plan_bytes=261258656 peak=67107878
+    aligned_archives_test.go:127: LR794 rotated-2 budget=67108864 policy=aligned reads=1385 stored_plan_bytes=181600564 peak=67105228
+    aligned_archives_test.go:127: LR794 rotated-2 budget=134217728 policy=stock reads=1489 stored_plan_bytes=194062444 peak=134215319
+    aligned_archives_test.go:127: LR794 rotated-2 budget=134217728 policy=aligned reads=1251 stored_plan_bytes=164297891 peak=84318222
+=== RUN   TestLR794AlignedArchiveVerification/aligned-control
+    aligned_archives_test.go:100: LR794 aligned-control refs=2630 unique=1248 nonpacked=0 matched_weight=168305200 table_cells=1731856
+    aligned_archives_test.go:127: LR794 aligned-control budget=8388608 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    aligned_archives_test.go:127: LR794 aligned-control budget=8388608 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+    aligned_archives_test.go:127: LR794 aligned-control budget=33554432 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    aligned_archives_test.go:127: LR794 aligned-control budget=33554432 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+    aligned_archives_test.go:127: LR794 aligned-control budget=67108864 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    aligned_archives_test.go:127: LR794 aligned-control budget=67108864 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+    aligned_archives_test.go:127: LR794 aligned-control budget=134217728 policy=stock reads=1248 stored_plan_bytes=164140735 peak=4425537
+    aligned_archives_test.go:127: LR794 aligned-control budget=134217728 policy=aligned reads=1248 stored_plan_bytes=164140735 peak=4425537
+--- PASS: TestLR794AlignedArchiveVerification (31.71s)
+    --- PASS: TestLR794AlignedArchiveVerification/rotated-2 (8.86s)
+    --- PASS: TestLR794AlignedArchiveVerification/aligned-control (7.47s)
+PASS
+ok  	zeros3	32.789s
