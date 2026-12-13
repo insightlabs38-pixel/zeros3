@@ -1,0 +1,789 @@
+=== RUN   TestMA2680SizedBranchReplyMatchesAppend
+--- PASS: TestMA2680SizedBranchReplyMatchesAppend (0.66s)
+=== RUN   TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads
+    catalog_holdout_test.go:69: MA2676 catalog snapshots=21 page_references=210 distinct_pages=178 concurrent_fresh_proofs=4
+--- PASS: TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads (0.13s)
+=== RUN   TestMA2690DeltaExportExact
+=== RUN   TestMA2690DeltaExportExact/self
+    delta_classification_test.go:111: MA2690 self changes=false compress=false payload=0 refs=90 bytes=43275 exact
+    delta_classification_test.go:111: MA2690 self changes=false compress=true payload=0 refs=90 bytes=43275 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=false payload=0 refs=90 bytes=525 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=true payload=0 refs=90 bytes=525 exact
+=== RUN   TestMA2690DeltaExportExact/no-new-records
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=false payload=0 refs=90 bytes=43276 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=true payload=0 refs=90 bytes=43276 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=false payload=0 refs=90 bytes=526 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=true payload=0 refs=90 bytes=526 exact
+=== RUN   TestMA2690DeltaExportExact/partial
+    delta_classification_test.go:111: MA2690 partial changes=false compress=false payload=20 refs=90 bytes=69596 exact
+    delta_classification_test.go:111: MA2690 partial changes=false compress=true payload=20 refs=90 bytes=62107 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=false payload=20 refs=90 bytes=28048 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=true payload=20 refs=90 bytes=20559 exact
+=== RUN   TestMA2690DeltaExportExact/disjoint
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=false payload=70 refs=0 bytes=101382 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=true payload=70 refs=0 bytes=71557 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=false payload=70 refs=0 bytes=109730 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=true payload=70 refs=0 bytes=79905 exact
+--- PASS: TestMA2690DeltaExportExact (0.08s)
+    --- PASS: TestMA2690DeltaExportExact/self (0.01s)
+    --- PASS: TestMA2690DeltaExportExact/no-new-records (0.01s)
+    --- PASS: TestMA2690DeltaExportExact/partial (0.02s)
+    --- PASS: TestMA2690DeltaExportExact/disjoint (0.02s)
+=== RUN   TestMA2681SparseAndActualDenseProcessesReplicateExact
+    dense_process_test.go:81: MA2681 phase=initial published=20 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=unchanged published=0 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=after_edits published=2 exact_keys=21
+--- PASS: TestMA2681SparseAndActualDenseProcessesReplicateExact (0.07s)
+=== RUN   TestMA2683OneManifestPassPreservesDescriptors
+    manifest_pass_test.go:106: MA2683 manifests=901 chunk_occurrences=960 exact=true
+--- PASS: TestMA2683OneManifestPassPreservesDescriptors (0.12s)
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse/false
+    proof_buffers_test.go:84: MA2679 packed=false records_reused=242 exact_summary=true
+=== RUN   TestMA2679BundleProofCopiesStayExactOnHealthyReuse/true
+    proof_buffers_test.go:84: MA2679 packed=true records_reused=242 exact_summary=true
+--- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse (0.61s)
+    --- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse/false (0.32s)
+    --- PASS: TestMA2679BundleProofCopiesStayExactOnHealthyReuse/true (0.28s)
+=== RUN   TestMA2687StoredManifestVerificationExact
+=== RUN   TestMA2687StoredManifestVerificationExact/packed
+    store_manifest_test.go:123: MA2687 packed 420 exact stored records
+=== RUN   TestMA2687StoredManifestVerificationExact/loose
+    store_manifest_test.go:123: MA2687 loose 420 exact stored records
+--- PASS: TestMA2687StoredManifestVerificationExact (0.08s)
+    --- PASS: TestMA2687StoredManifestVerificationExact/packed (0.04s)
+    --- PASS: TestMA2687StoredManifestVerificationExact/loose (0.04s)
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/json
+    wide_manifest_test.go:97: MA2685 mode=json manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/binary
+    wide_manifest_test.go:97: MA2685 mode=binary manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/compact
+    wide_manifest_test.go:97: MA2685 mode=compact manifests=4 digest_occurrences=16384 exact=true
+--- PASS: TestMA2685WideManifestProjectionKeepsExactOrder (0.26s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/json (0.13s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/binary (0.07s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/compact (0.06s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: F: 4126 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3583 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3583 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: N: 3599 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (5.02s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (2.86s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (0.88s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (0.51s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (0.53s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (0.94s)
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=false
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=true
+--- PASS: TestDF89SnapshotMemoFollowsStoredBytes (0.05s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=false (0.02s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=true (0.02s)
+=== RUN   TestDF89SnapshotMemoRereadsPages
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.02s)
+=== RUN   TestDF89GraphMarkUsesMemo
+=== RUN   TestDF89GraphMarkUsesMemo/paged=false
+=== RUN   TestDF89GraphMarkUsesMemo/paged=true
+=== NAME  TestDF89GraphMarkUsesMemo
+    zeros3_df49_test.go:57: pack usages: 4 incremental, verified against the full walk
+--- PASS: TestDF89GraphMarkUsesMemo (0.08s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=false (0.05s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=true (0.04s)
+=== RUN   TestDF89HashFileHelpers
+--- PASS: TestDF89HashFileHelpers (0.00s)
+=== RUN   TestDF89RestorePipelineMatchesSequential
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=false
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=true
+--- PASS: TestDF89RestorePipelineMatchesSequential (0.94s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=false (0.50s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=true (0.43s)
+=== RUN   TestDF90ImportPacksOnlyMissingContent
+--- PASS: TestDF90ImportPacksOnlyMissingContent (0.05s)
+=== RUN   TestDF90ImportPublishesPacks
+=== RUN   TestDF90ImportPublishesPacks/full
+=== RUN   TestDF90ImportPublishesPacks/delta
+=== RUN   TestDF90ImportPublishesPacks/small_stays_loose
+--- PASS: TestDF90ImportPublishesPacks (0.94s)
+    --- PASS: TestDF90ImportPublishesPacks/full (0.42s)
+    --- PASS: TestDF90ImportPublishesPacks/delta (0.51s)
+    --- PASS: TestDF90ImportPublishesPacks/small_stays_loose (0.01s)
+=== RUN   TestDF90ImportCrashMatrix
+=== RUN   TestDF90ImportCrashMatrix/full/bundle-chunk
+=== RUN   TestDF90ImportCrashMatrix/full/pack-record-written
+=== RUN   TestDF90ImportCrashMatrix/full/pack-after-sync
+=== RUN   TestDF90ImportCrashMatrix/full/pack-after-rename
+=== RUN   TestDF90ImportCrashMatrix/full/pack-published
+=== RUN   TestDF90ImportCrashMatrix/full/bundle-chunks-done
+=== RUN   TestDF90ImportCrashMatrix/full/bundle-manifest-published
+=== RUN   TestDF90ImportCrashMatrix/full/bundle-manifests-done
+=== RUN   TestDF90ImportCrashMatrix/full/bundle-before-snapshot
+=== RUN   TestDF90ImportCrashMatrix/full/bundle-snapshot-written
+=== RUN   TestDF90ImportCrashMatrix/full/bundle-snapshot-published
+=== RUN   TestDF90ImportCrashMatrix/delta/bundle-chunk
+=== RUN   TestDF90ImportCrashMatrix/delta/pack-record-written
+=== RUN   TestDF90ImportCrashMatrix/delta/pack-after-sync
+=== RUN   TestDF90ImportCrashMatrix/delta/pack-after-rename
+=== RUN   TestDF90ImportCrashMatrix/delta/pack-published
+=== RUN   TestDF90ImportCrashMatrix/delta/bundle-chunks-done
+=== RUN   TestDF90ImportCrashMatrix/delta/bundle-manifest-published
+=== RUN   TestDF90ImportCrashMatrix/delta/bundle-manifests-done
+=== RUN   TestDF90ImportCrashMatrix/delta/bundle-before-snapshot
+=== RUN   TestDF90ImportCrashMatrix/delta/bundle-snapshot-written
+=== RUN   TestDF90ImportCrashMatrix/delta/bundle-snapshot-published
+=== RUN   TestDF90ImportCrashMatrix/full-inline/bundle-chunk
+=== RUN   TestDF90ImportCrashMatrix/full-inline/pack-record-written
+=== RUN   TestDF90ImportCrashMatrix/full-inline/pack-after-sync
+=== RUN   TestDF90ImportCrashMatrix/full-inline/pack-after-rename
+=== RUN   TestDF90ImportCrashMatrix/full-inline/pack-published
+=== RUN   TestDF90ImportCrashMatrix/full-inline/bundle-chunks-done
+=== RUN   TestDF90ImportCrashMatrix/full-inline/bundle-manifest-published
+=== RUN   TestDF90ImportCrashMatrix/full-inline/bundle-manifests-done
+=== RUN   TestDF90ImportCrashMatrix/full-inline/bundle-before-snapshot
+=== RUN   TestDF90ImportCrashMatrix/full-inline/bundle-snapshot-written
+=== RUN   TestDF90ImportCrashMatrix/full-inline/bundle-snapshot-published
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/bundle-chunk
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/pack-record-written
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/pack-after-sync
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/pack-after-rename
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/pack-published
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/bundle-chunks-done
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/bundle-manifest-published
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/bundle-manifests-done
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/bundle-before-snapshot
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/bundle-snapshot-written
+=== RUN   TestDF90ImportCrashMatrix/delta-inline/bundle-snapshot-published
+--- PASS: TestDF90ImportCrashMatrix (1.25s)
+    --- PASS: TestDF90ImportCrashMatrix/full/bundle-chunk (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full/pack-record-written (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full/pack-after-sync (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/full/pack-after-rename (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full/pack-published (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/full/bundle-chunks-done (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/full/bundle-manifest-published (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/full/bundle-manifests-done (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full/bundle-before-snapshot (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full/bundle-snapshot-written (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full/bundle-snapshot-published (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/bundle-chunk (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/pack-record-written (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/pack-after-sync (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/pack-after-rename (0.04s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/pack-published (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/bundle-chunks-done (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/bundle-manifest-published (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/bundle-manifests-done (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/bundle-before-snapshot (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/bundle-snapshot-written (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta/bundle-snapshot-published (0.04s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/bundle-chunk (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/pack-record-written (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/pack-after-sync (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/pack-after-rename (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/pack-published (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/bundle-chunks-done (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/bundle-manifest-published (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/bundle-manifests-done (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/bundle-before-snapshot (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/bundle-snapshot-written (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/full-inline/bundle-snapshot-published (0.02s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/bundle-chunk (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/pack-record-written (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/pack-after-sync (0.04s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/pack-after-rename (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/pack-published (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/bundle-chunks-done (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/bundle-manifest-published (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/bundle-manifests-done (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/bundle-before-snapshot (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/bundle-snapshot-written (0.03s)
+    --- PASS: TestDF90ImportCrashMatrix/delta-inline/bundle-snapshot-published (0.03s)
+=== RUN   TestDF90RealProcessKillDuringPackedImport
+--- PASS: TestDF90RealProcessKillDuringPackedImport (25.91s)
+=== RUN   TestDF90DeltaCorruptPackedBaseReference
+--- PASS: TestDF90DeltaCorruptPackedBaseReference (0.05s)
+=== RUN   TestDF90DeltaCorruptInlineBaseManifest
+--- PASS: TestDF90DeltaCorruptInlineBaseManifest (0.07s)
+=== RUN   TestDF90ImportedInlineManifestsSurviveGC
+--- PASS: TestDF90ImportedInlineManifestsSurviveGC (0.03s)
+=== RUN   TestDF90ImportStagedPackCorruptionFailsClosed
+=== RUN   TestDF90ImportStagedPackCorruptionFailsClosed/compress=true
+=== RUN   TestDF90ImportStagedPackCorruptionFailsClosed/compress=false
+--- PASS: TestDF90ImportStagedPackCorruptionFailsClosed (0.11s)
+    --- PASS: TestDF90ImportStagedPackCorruptionFailsClosed/compress=true (0.04s)
+    --- PASS: TestDF90ImportStagedPackCorruptionFailsClosed/compress=false (0.05s)
+=== RUN   TestDF90ImportFormatEffects
+=== RUN   TestDF90ImportFormatEffects/fresh
+=== RUN   TestDF90ImportFormatEffects/packed
+=== RUN   TestDF90ImportFormatEffects/compressed
+=== RUN   TestDF90ImportFormatEffects/segment
+=== RUN   TestDF90ImportFormatEffects/segment-spill
+=== RUN   TestDF90ImportFormatEffects/segment-features
+--- PASS: TestDF90ImportFormatEffects (0.54s)
+    --- PASS: TestDF90ImportFormatEffects/fresh (0.08s)
+    --- PASS: TestDF90ImportFormatEffects/packed (0.09s)
+    --- PASS: TestDF90ImportFormatEffects/compressed (0.08s)
+    --- PASS: TestDF90ImportFormatEffects/segment (0.08s)
+    --- PASS: TestDF90ImportFormatEffects/segment-spill (0.09s)
+    --- PASS: TestDF90ImportFormatEffects/segment-features (0.09s)
+=== RUN   TestDF90ImportProofsRepairAndFailClosed
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/repair
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/base_fails_closed
+--- PASS: TestDF90ImportProofsRepairAndFailClosed (0.11s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/repair (0.05s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/base_fails_closed (0.03s)
+=== RUN   TestDF90ReaderPipelineOrderAndErrorPrecedence
+--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence (0.08s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (0.24s)
+=== RUN   TestDF90ExportCorruptStoredRecordFailsClosed
+--- PASS: TestDF90ExportCorruptStoredRecordFailsClosed (0.04s)
+=== RUN   TestDF90ExportWriterFailureStopsWorkers
+--- PASS: TestDF90ExportWriterFailureStopsWorkers (0.29s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.06s)
+=== RUN   TestFB16ProjectionShortHintCollision
+--- PASS: TestFB16ProjectionShortHintCollision (0.00s)
+=== RUN   TestFB16ProjectionWireScale
+    zeros3_fb16_projection_test.go:156: set ZEROS3_FB16_SCALE=1000000
+--- SKIP: TestFB16ProjectionWireScale (0.00s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.01s)
+=== RUN   TestFB16ProjectionTransportTamperAndOldPeer
+--- PASS: TestFB16ProjectionTransportTamperAndOldPeer (0.00s)
+=== RUN   TestFB16ActualOlderPeer
+    zeros3_fb16_projection_test.go:472: older peer fallback preserved SHA-256 e369cf2019c7a1a58effe8190fbd3417437dd6db811474a1c5e299af17434320
+--- PASS: TestFB16ActualOlderPeer (0.03s)
+=== RUN   TestFB16IntegratedSignedProjectionScoreboard
+=== RUN   TestFB16IntegratedSignedProjectionScoreboard/round1/list
+    zeros3_fb16_score_test.go:155: lane=list round=1 rows=144 changed=7 requests=7 request_body=104002 response_body=244951 upload_payload=86016 destination_allocated=1339392 cpu=182.549ms wall=95.61718ms signed_get_p99_ns=39525092 signed_samples=96
+=== RUN   TestFB16IntegratedSignedProjectionScoreboard/round1/projection
+    zeros3_fb16_score_test.go:155: lane=projection round=1 rows=7 changed=7 requests=21 request_body=93264 response_body=97364 upload_payload=86016 destination_allocated=1339392 cpu=9.374ms wall=6.081384ms signed_get_p99_ns=3023826 signed_samples=96
+=== RUN   TestFB16IntegratedSignedProjectionScoreboard/round2/projection
+    zeros3_fb16_score_test.go:155: lane=projection round=2 rows=7 changed=7 requests=21 request_body=93276 response_body=97236 upload_payload=86016 destination_allocated=1339392 cpu=10.972ms wall=5.968493ms signed_get_p99_ns=578824 signed_samples=96
+=== RUN   TestFB16IntegratedSignedProjectionScoreboard/round2/list
+    zeros3_fb16_score_test.go:155: lane=list round=2 rows=144 changed=7 requests=7 request_body=104002 response_body=244951 upload_payload=86016 destination_allocated=1339392 cpu=22.917ms wall=12.29738ms signed_get_p99_ns=3658855 signed_samples=96
+=== RUN   TestFB16IntegratedSignedProjectionScoreboard/round3/list
+    zeros3_fb16_score_test.go:155: lane=list round=3 rows=144 changed=7 requests=7 request_body=104002 response_body=244951 upload_payload=86016 destination_allocated=1339392 cpu=20.955ms wall=11.445213ms signed_get_p99_ns=3241054 signed_samples=96
+=== RUN   TestFB16IntegratedSignedProjectionScoreboard/round3/projection
+    zeros3_fb16_score_test.go:155: lane=projection round=3 rows=7 changed=7 requests=21 request_body=93266 response_body=97492 upload_payload=86016 destination_allocated=1339392 cpu=9.019ms wall=5.904176ms signed_get_p99_ns=786919 signed_samples=96
+--- PASS: TestFB16IntegratedSignedProjectionScoreboard (0.59s)
+    --- PASS: TestFB16IntegratedSignedProjectionScoreboard/round1/list (0.38s)
+    --- PASS: TestFB16IntegratedSignedProjectionScoreboard/round1/projection (0.07s)
+    --- PASS: TestFB16IntegratedSignedProjectionScoreboard/round2/projection (0.04s)
+    --- PASS: TestFB16IntegratedSignedProjectionScoreboard/round2/list (0.03s)
+    --- PASS: TestFB16IntegratedSignedProjectionScoreboard/round3/list (0.03s)
+    --- PASS: TestFB16IntegratedSignedProjectionScoreboard/round3/projection (0.03s)
+=== RUN   TestSnapshotFormat_ValidRoundTrip
+--- PASS: TestSnapshotFormat_ValidRoundTrip (0.00s)
+=== RUN   TestSnapshotFormat_DeterministicEncode
+--- PASS: TestSnapshotFormat_DeterministicEncode (0.00s)
+=== RUN   TestSnapshotFormat_BadMagic
+--- PASS: TestSnapshotFormat_BadMagic (0.00s)
+=== RUN   TestSnapshotFormat_UnsupportedVersion
+--- PASS: TestSnapshotFormat_UnsupportedVersion (0.00s)
+=== RUN   TestSnapshotFormat_Truncated
+--- PASS: TestSnapshotFormat_Truncated (0.00s)
+=== RUN   TestSnapshotFormat_BadCRC
+--- PASS: TestSnapshotFormat_BadCRC (0.00s)
+=== RUN   TestSnapshotFormat_MalformedLength
+--- PASS: TestSnapshotFormat_MalformedLength (0.00s)
+=== RUN   TestSnapshotFormat_OversizedDeclaredLength
+--- PASS: TestSnapshotFormat_OversizedDeclaredLength (0.00s)
+=== RUN   TestSnapshotFormat_InvalidSnapshotID
+--- PASS: TestSnapshotFormat_InvalidSnapshotID (0.00s)
+=== RUN   TestSnapshotFormat_DuplicateEntryKey
+--- PASS: TestSnapshotFormat_DuplicateEntryKey (0.00s)
+=== RUN   TestSnapshotFormat_UnsortedEntries
+--- PASS: TestSnapshotFormat_UnsortedEntries (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestSHA256
+--- PASS: TestSnapshotFormat_MalformedManifestSHA256 (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestUUID
+--- PASS: TestSnapshotFormat_MalformedManifestUUID (0.00s)
+=== RUN   TestSnapshotFormat_EmptyEntriesValid
+--- PASS: TestSnapshotFormat_EmptyEntriesValid (0.00s)
+=== RUN   TestSnapshotCreate_EmptyPrefix_WholeBucket
+--- PASS: TestSnapshotCreate_EmptyPrefix_WholeBucket (0.00s)
+=== RUN   TestSnapshotCreate_OneObject
+--- PASS: TestSnapshotCreate_OneObject (0.00s)
+=== RUN   TestSnapshotCreate_EmptyBucketZeroObjects
+--- PASS: TestSnapshotCreate_EmptyBucketZeroObjects (0.00s)
+=== RUN   TestSnapshotCreate_ManyObjects
+--- PASS: TestSnapshotCreate_ManyObjects (0.00s)
+=== RUN   TestSnapshotCreate_OverOneThousandObjects
+    zeros3_test.go:20596: skipping large-scale snapshot test in -short mode
+--- SKIP: TestSnapshotCreate_OverOneThousandObjects (0.00s)
+=== RUN   TestSnapshotCreate_WeirdKeys
+--- PASS: TestSnapshotCreate_WeirdKeys (0.00s)
+=== RUN   TestSnapshotCreate_PrefixScoping
+--- PASS: TestSnapshotCreate_PrefixScoping (0.00s)
+=== RUN   TestSnapshotCreate_NoSuchBucket
+--- PASS: TestSnapshotCreate_NoSuchBucket (0.00s)
+=== RUN   TestSnapshotCreate_WritesZeroNewCASPayload
+--- PASS: TestSnapshotCreate_WritesZeroNewCASPayload (0.00s)
+=== RUN   TestSnapshotCreate_CapturedRootsMatchLiveManifest
+--- PASS: TestSnapshotCreate_CapturedRootsMatchLiveManifest (0.00s)
+=== RUN   TestSnapshotCreate_MutationAfterCaptureNotReflected
+--- PASS: TestSnapshotCreate_MutationAfterCaptureNotReflected (0.00s)
+=== RUN   TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
+--- PASS: TestSnapshotCreate_ObjectAddedAfterCaptureExcluded (0.00s)
+=== RUN   TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
+--- PASS: TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot (0.00s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.00s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.00s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.00s)
+=== RUN   TestSnapshotShow_EntriesOmittedByDefault
+--- PASS: TestSnapshotShow_EntriesOmittedByDefault (0.00s)
+=== RUN   TestSnapshotShow_UnknownID
+--- PASS: TestSnapshotShow_UnknownID (0.00s)
+=== RUN   TestSnapshotShow_InvalidID
+--- PASS: TestSnapshotShow_InvalidID (0.00s)
+=== RUN   TestSnapshot_SurvivesRestart
+--- PASS: TestSnapshot_SurvivesRestart (0.00s)
+=== RUN   TestSnapshotGC_PinsOtherwiseUnreachableChunks
+--- PASS: TestSnapshotGC_PinsOtherwiseUnreachableChunks (0.01s)
+=== RUN   TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther
+--- PASS: TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther (0.00s)
+=== RUN   TestSnapshotGC_PinsContentWithNoOtherRoot
+--- PASS: TestSnapshotGC_PinsContentWithNoOtherRoot (0.00s)
+=== RUN   TestSnapshotGC_CorruptDescriptorRefusesToSweep
+--- PASS: TestSnapshotGC_CorruptDescriptorRefusesToSweep (0.00s)
+=== RUN   TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal
+--- PASS: TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal (0.00s)
+=== RUN   TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection
+--- PASS: TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection (0.00s)
+=== RUN   TestSnapshotGC_NoSnapshotsUnchangedBehavior
+--- PASS: TestSnapshotGC_NoSnapshotsUnchangedBehavior (0.00s)
+=== RUN   TestSnapshotDelete_RemovesDescriptorOnly
+--- PASS: TestSnapshotDelete_RemovesDescriptorOnly (0.00s)
+=== RUN   TestSnapshotDelete_UnknownID
+--- PASS: TestSnapshotDelete_UnknownID (0.00s)
+=== RUN   TestSnapshotDelete_InvalidID
+--- PASS: TestSnapshotDelete_InvalidID (0.00s)
+=== RUN   TestSnapshotDelete_SurvivesRestart
+--- PASS: TestSnapshotDelete_SurvivesRestart (0.00s)
+=== RUN   TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError
+--- PASS: TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError (0.00s)
+=== RUN   TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir
+--- PASS: TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir (0.00s)
+=== RUN   TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished
+--- PASS: TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished (0.00s)
+=== RUN   TestSnapshot_VerifyReportsCorruptSnapshot
+--- PASS: TestSnapshot_VerifyReportsCorruptSnapshot (0.00s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.00s)
+=== RUN   TestSnapshotRestore_EmptySnapshot
+--- PASS: TestSnapshotRestore_EmptySnapshot (0.00s)
+=== RUN   TestSnapshotRestore_NestedPrefix
+--- PASS: TestSnapshotRestore_NestedPrefix (0.00s)
+=== RUN   TestSnapshotRestore_OverOneThousandObjects
+    zeros3_test.go:21818: skipping large-scale restore test in -short mode
+--- SKIP: TestSnapshotRestore_OverOneThousandObjects (0.00s)
+=== RUN   TestSnapshotRestore_WeirdKeys
+--- PASS: TestSnapshotRestore_WeirdKeys (0.01s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.00s)
+=== RUN   TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+--- PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion (0.00s)
+=== RUN   TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+--- PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly (0.01s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.01s)
+=== RUN   TestSnapshotRestore_PreexistingDifferentDestinationConflict
+--- PASS: TestSnapshotRestore_PreexistingDifferentDestinationConflict (0.00s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.00s)
+=== RUN   TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
+--- PASS: TestSnapshotRestore_LaterObjectsContinueAfterOneConflict (0.00s)
+=== RUN   TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot (0.00s)
+=== RUN   TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot (0.00s)
+=== RUN   TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
+--- PASS: TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace (0.00s)
+=== RUN   TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
+--- PASS: TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy (0.00s)
+=== RUN   TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
+--- PASS: TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations (0.00s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.01s)
+=== RUN   TestSnapshotRestore_DestinationBucketMissingFailsClearly
+--- PASS: TestSnapshotRestore_DestinationBucketMissingFailsClearly (0.00s)
+=== RUN   TestBundle_FormatValidSyntheticBundle
+--- PASS: TestBundle_FormatValidSyntheticBundle (0.00s)
+=== RUN   TestBundle_ParserMutationMatrix
+=== RUN   TestBundle_ParserMutationMatrix/bad_magic
+=== RUN   TestBundle_ParserMutationMatrix/unsupported_version
+=== RUN   TestBundle_ParserMutationMatrix/invalid_flags
+=== RUN   TestBundle_ParserMutationMatrix/truncated_header
+=== RUN   TestBundle_ParserMutationMatrix/oversized_descriptor_length
+=== RUN   TestBundle_ParserMutationMatrix/bad_snapshot_descriptor
+=== RUN   TestBundle_ParserMutationMatrix/impossible_manifest_count
+=== RUN   TestBundle_ParserMutationMatrix/impossible_chunk_count
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_manifest
+=== RUN   TestBundle_ParserMutationMatrix/unknown_manifest
+=== RUN   TestBundle_ParserMutationMatrix/missing_manifest
+=== RUN   TestBundle_ParserMutationMatrix/manifest_sha_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/manifest_malformed
+=== RUN   TestBundle_ParserMutationMatrix/manifest_wrong_version
+=== RUN   TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record
+=== RUN   TestBundle_ParserMutationMatrix/contradictory_chunk_lengths
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_chunk
+=== RUN   TestBundle_ParserMutationMatrix/unknown_chunk
+=== RUN   TestBundle_ParserMutationMatrix/missing_chunk
+=== RUN   TestBundle_ParserMutationMatrix/wrong_logical_length
+=== RUN   TestBundle_ParserMutationMatrix/unknown_codec
+=== RUN   TestBundle_ParserMutationMatrix/truncated_raw_payload
+=== RUN   TestBundle_ParserMutationMatrix/truncated_compressed_payload
+=== RUN   TestBundle_ParserMutationMatrix/deflate_bomb
+=== RUN   TestBundle_ParserMutationMatrix/deflate_trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/chunk_digest_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/wrong_record_count
+=== RUN   TestBundle_ParserMutationMatrix/wrong_total_bytes
+=== RUN   TestBundle_ParserMutationMatrix/missing_footer
+=== RUN   TestBundle_ParserMutationMatrix/truncated_footer_hash
+=== RUN   TestBundle_ParserMutationMatrix/footer_hash_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing
+--- PASS: TestBundle_ParserMutationMatrix (0.03s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_magic (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unsupported_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/invalid_flags (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_header (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/oversized_descriptor_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_snapshot_descriptor (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_manifest_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_chunk_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_sha_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_malformed (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_wrong_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/contradictory_chunk_lengths (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_logical_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_codec (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_raw_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_compressed_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_bomb (0.01s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/chunk_digest_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_record_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_total_bytes (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_footer (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_footer_hash (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/footer_hash_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing (0.00s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.03s)
+=== RUN   TestBundle_ExportIsDeterministicAndAtomic
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.03s)
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_raw_hot
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_warm
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_cold
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/mixed_packed_hot+cold_plus_loose
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.08s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_raw_hot (0.01s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_warm (0.01s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_cold (0.04s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/mixed_packed_hot+cold_plus_loose (0.01s)
+=== RUN   TestBundle_ImportNeverTouchesNamespaceOrFormat
+--- PASS: TestBundle_ImportNeverTouchesNamespaceOrFormat (0.03s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.02s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.00s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.00s)
+=== RUN   TestBundle_ImportRequiresExclusiveStore
+--- PASS: TestBundle_ImportRequiresExclusiveStore (0.01s)
+=== RUN   TestBundle_PartialOverlapImportsOnlyMissingContent
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundle_PartialOverlapImportsOnlyMissingContent (0.06s)
+=== RUN   TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload (0.01s)
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/truncated
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip
+--- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot (0.09s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash (0.02s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes (0.02s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/truncated (0.02s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip (0.02s)
+=== RUN   TestBundle_InspectDistinguishesParsedFromVerified
+--- PASS: TestBundle_InspectDistinguishesParsedFromVerified (0.01s)
+=== RUN   TestBundle_CLI
+--- PASS: TestBundle_CLI (1.76s)
+=== RUN   TestBundle_ImportCrashMatrix
+=== RUN   TestBundle_ImportCrashMatrix/bundle-chunk
+=== RUN   TestBundle_ImportCrashMatrix/cas-after-flush
+=== RUN   TestBundle_ImportCrashMatrix/bundle-chunks-done
+=== RUN   TestBundle_ImportCrashMatrix/bundle-manifest-published
+=== RUN   TestBundle_ImportCrashMatrix/bundle-manifests-done
+=== RUN   TestBundle_ImportCrashMatrix/bundle-before-snapshot
+=== RUN   TestBundle_ImportCrashMatrix/bundle-snapshot-written
+=== RUN   TestBundle_ImportCrashMatrix/bundle-snapshot-published
+--- PASS: TestBundle_ImportCrashMatrix (0.18s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-chunk (0.02s)
+    --- PASS: TestBundle_ImportCrashMatrix/cas-after-flush (0.02s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-chunks-done (0.02s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-manifest-published (0.02s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-manifests-done (0.02s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-before-snapshot (0.02s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-snapshot-written (0.02s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-snapshot-published (0.02s)
+=== RUN   TestBundle_ImportUsesGroupedCASPublication
+--- PASS: TestBundle_ImportUsesGroupedCASPublication (0.11s)
+=== RUN   TestBundleLife_BrowserSiteRoundTrip
+    zeros3_test.go:40131: site v1 bundle: snapshot 3.31 MiB, unique 2.39 MiB, bundle file 0.79 MiB, deduplicated 0.92 MiB, compression 3.04x
+--- PASS: TestBundleLife_BrowserSiteRoundTrip (0.14s)
+=== RUN   TestBundleLife_CheckpointSharesChunksOnce
+    zeros3_test.go:40185: checkpoints: snapshot 14.00 MiB, unique 8.09 MiB (dedup 1.73x), bundle 8.10 MiB
+--- PASS: TestBundleLife_CheckpointSharesChunksOnce (0.25s)
+=== RUN   TestBundleLife_BundleSurvivesSourceDeletionAndGC
+--- PASS: TestBundleLife_BundleSurvivesSourceDeletionAndGC (0.03s)
+=== RUN   TestBundleLife_RealProcessKillDuringImport
+--- PASS: TestBundleLife_RealProcessKillDuringImport (5.74s)
+=== RUN   TestBundleScale_PlannerOneMillionChunks
+    zeros3_test.go:40348: planned 1000000 unique descriptors in 490.211266ms; plan heap 38.5 MiB = 40.3 bytes/descriptor (36-byte descriptors incl. append slack)
+--- PASS: TestBundleScale_PlannerOneMillionChunks (0.67s)
+=== RUN   TestBundleDelta_FormatValidSyntheticDelta
+--- PASS: TestBundleDelta_FormatValidSyntheticDelta (0.00s)
+=== RUN   TestBundleDelta_ParserMutationMatrix
+=== RUN   TestBundleDelta_ParserMutationMatrix/bad_magic
+=== RUN   TestBundleDelta_ParserMutationMatrix/unsupported_version
+=== RUN   TestBundleDelta_ParserMutationMatrix/invalid_flags
+=== RUN   TestBundleDelta_ParserMutationMatrix/malformed_base_id
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_header
+=== RUN   TestBundleDelta_ParserMutationMatrix/oversized_descriptor_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_target_descriptor
+=== RUN   TestBundleDelta_ParserMutationMatrix/bad_target_descriptor
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_manifest_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_payload_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_bytes_beyond_target_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/duplicate_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/unknown_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/manifest_sha_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/manifest_malformed
+=== RUN   TestBundleDelta_ParserMutationMatrix/duplicate_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_target_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/extra_unknown_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/out_of_order_chunks
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_logical_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/unknown_codec
+=== RUN   TestBundleDelta_ParserMutationMatrix/raw_payload_with_zero_stored_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_stored_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_declared_stored_length_only
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_not_held_by_the_base
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_the_wrong_base_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_for_a_chunk_the_base_holds
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_raw_payload
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_compressed_payload
+=== RUN   TestBundleDelta_ParserMutationMatrix/deflate_bomb
+=== RUN   TestBundleDelta_ParserMutationMatrix/deflate_trailing_garbage
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_digest_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_payload_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_payload_byte_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_target_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_target_byte_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_stored_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_raw_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_deflate_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_base-reference_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_footer
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_footer_hash
+=== RUN   TestBundleDelta_ParserMutationMatrix/whole-file_hash_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/trailing_garbage
+=== RUN   TestBundleDelta_ParserMutationMatrix/flipped_payload_byte_under_valid_framing
+--- PASS: TestBundleDelta_ParserMutationMatrix (0.03s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/bad_magic (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unsupported_version (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/invalid_flags (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/malformed_base_id (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_header (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/oversized_descriptor_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_target_descriptor (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/bad_target_descriptor (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_manifest_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_payload_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_bytes_beyond_target_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/duplicate_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unknown_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/manifest_sha_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/manifest_malformed (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/duplicate_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_target_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/extra_unknown_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/out_of_order_chunks (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_logical_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unknown_codec (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/raw_payload_with_zero_stored_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_stored_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_declared_stored_length_only (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_not_held_by_the_base (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_the_wrong_base_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_for_a_chunk_the_base_holds (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_raw_payload (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_compressed_payload (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/deflate_bomb (0.01s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/deflate_trailing_garbage (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_digest_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_payload_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_payload_byte_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_target_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_target_byte_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_stored_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_raw_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_deflate_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_base-reference_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_footer (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_footer_hash (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/whole-file_hash_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/trailing_garbage (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/flipped_payload_byte_under_valid_framing (0.00s)
+=== RUN   TestBundleDelta_PlannerClassification
+=== RUN   TestBundleDelta_PlannerClassification/empty_base
+=== RUN   TestBundleDelta_PlannerClassification/empty_target
+=== RUN   TestBundleDelta_PlannerClassification/identical
+=== RUN   TestBundleDelta_PlannerClassification/disjoint
+=== RUN   TestBundleDelta_PlannerClassification/interleaved_overlap
+=== RUN   TestBundleDelta_PlannerClassification/contradictory_length
+--- PASS: TestBundleDelta_PlannerClassification (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/empty_base (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/empty_target (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/identical (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/disjoint (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/interleaved_overlap (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/contradictory_length (0.00s)
+=== RUN   TestBundleDelta_ExportImportRestoresTargetOverBase
+    zeros3_test.go:42190: delta 0.29 MiB vs full 1.05 MiB; payload 0.29 MiB, base-reused 0.76 MiB (72.7%)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.06s)
+=== RUN   TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.02s)
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement
+--- PASS: TestBundleDelta_BaseIdentityFailsClosed (0.07s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported (0.00s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base (0.01s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor (0.00s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong (0.01s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot (0.03s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination (0.01s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement (0.00s)
+=== RUN   TestBundleDelta_ChainOfDeltasAndOutOfOrderFailure
+--- PASS: TestBundleDelta_ChainOfDeltasAndOutOfOrderFailure (0.08s)
+=== RUN   TestBundleDelta_CorruptBaseReferenceFailsThenConverges
+--- PASS: TestBundleDelta_CorruptBaseReferenceFailsThenConverges (0.06s)
+=== RUN   TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting
+2026/12/13 06:21:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:21:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting (0.04s)
+=== RUN   TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat
+--- PASS: TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat (0.03s)
+=== RUN   TestBundleDelta_ImportCrashMatrix
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-chunk
+=== RUN   TestBundleDelta_ImportCrashMatrix/cas-after-flush
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-chunks-done
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-manifest-published
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-manifests-done
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-before-snapshot
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-snapshot-written
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-snapshot-published
+--- PASS: TestBundleDelta_ImportCrashMatrix (0.26s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-chunk (0.03s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/cas-after-flush (0.03s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-chunks-done (0.03s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-manifest-published (0.03s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-manifests-done (0.03s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-before-snapshot (0.03s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-snapshot-written (0.03s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-snapshot-published (0.05s)
+=== RUN   TestBundleDelta_ImportUsesGroupedCASPublication
+--- PASS: TestBundleDelta_ImportUsesGroupedCASPublication (0.11s)
+=== RUN   TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation
+=== RUN   TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/packed_compressed_cold
+=== RUN   TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/mixed_packed_hot+cold
+--- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation (0.03s)
+    --- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/packed_compressed_cold (0.01s)
+    --- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/mixed_packed_hot+cold (0.00s)
+=== RUN   TestBundleDelta_CLI
+--- PASS: TestBundleDelta_CLI (1.93s)
+=== RUN   TestBundleDeltaLife_BrowserSiteRevision
+    zeros3_test.go:42840: site v2: full 0.88 MiB, delta 0.09 MiB (89.3% smaller); base-reused 1.86 MiB, payload 0.62 MiB; delta export 10ms (rss 16 MiB) vs full export 14ms; delta import 10ms (rss 18 MiB)
+--- PASS: TestBundleDeltaLife_BrowserSiteRevision (1.88s)
+=== RUN   TestBundleDeltaLife_CheckpointChain
+    zeros3_test.go:42932: checkpoint S1->S2: full 128.15 MiB, delta 3.56 MiB (97.23% smaller); payload 3.41 MiB of 128.00 MiB target (2.66%), base reuse 97.34%; export 43ms (3008 MiB/s of target, rss 23 MiB), import 109ms (1177 MiB/s of target, rss 24 MiB)
+    zeros3_test.go:42932: checkpoint S2->S3: full 128.15 MiB, delta 2.41 MiB (98.12% smaller); payload 2.26 MiB of 128.00 MiB target (1.76%), base reuse 98.24%; export 23ms (5490 MiB/s of target, rss 23 MiB), import 98ms (1307 MiB/s of target, rss 23 MiB)
+    zeros3_test.go:42941: full S1 import 447ms (rss 28 MiB)
+--- PASS: TestBundleDeltaLife_CheckpointChain (10.09s)
+=== RUN   TestBundleDeltaLife_CDCShiftResynchronises
+    zeros3_test.go:42997: shift 1: 1 payload chunks, 0.09 MiB payload of 64.00 MiB (0.143%), base reuse 99.857%
+    zeros3_test.go:42997: shift 2: 1 payload chunks, 0.11 MiB payload of 64.00 MiB (0.179%), base reuse 99.821%
+--- PASS: TestBundleDeltaLife_CDCShiftResynchronises (1.41s)
+=== RUN   TestBundleDeltaLife_RealProcessKillDuringDeltaImport
+--- PASS: TestBundleDeltaLife_RealProcessKillDuringDeltaImport (4.77s)
+=== RUN   TestBundleDeltaScale_MergeOneMillionChunks
+    zeros3_test.go:43121: classified 1000000 target vs 1000000 base descriptors in 19.089771ms: 50000 payload, 950000 base-ref; inventories 68.3 MiB (35.8 B/descriptor), merge allocated 0 bytes
+--- PASS: TestBundleDeltaScale_MergeOneMillionChunks (1.20s)
+PASS
+ok  	zeros3	72.975s

@@ -1,0 +1,301 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133,20 +133,20 @@
+ //    67822    Snapshots and restore
+ //    69752    Structural diff and inspect (introspection)
+ //    72372    Portable snapshot bundles (`zeros3 bundle`)
+-//    74236    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75116    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94471    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106255    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113511    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114597    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115731    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116911    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117855    Verified decoded-window cache (B9)
+-//   120141    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121431    Windowed and estimated similarity deltas (extracted dcore)
+-//   123612    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131733    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138005    CLI dispatch, HTTP server/startup, and main
++//    74295    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75203    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94558    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106342    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113598    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114684    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115818    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116998    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117942    Verified decoded-window cache (B9)
++//   120228    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121518    Windowed and estimated similarity deltas (extracted dcore)
++//   123699    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131820    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138092    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -72481,6 +72481,12 @@
+ // structure: exact SHA-256, schema, UUID agreeing with its record, valid
+ // chunk references within CDC bounds, lengths summing to the total.
+ func parseBundleManifest(uuid string, data []byte, want [32]byte) (manifestV1, error) {
++	return parseBundleManifestPlan(uuid, data, want, nil)
++}
++
++// When a reader needs a chunk plan, retain each digest from validation
++// instead of decoding the same hex string again in a second pass.
++func parseBundleManifestPlan(uuid string, data []byte, want [32]byte, plan *[]bundleChunkDesc) (manifestV1, error) {
+ 	var m manifestV1
+ 	if sha256.Sum256(data) != want {
+ 		return m, bundleErr("manifest %s does not match its recorded sha256", uuid)
+@@ -72488,6 +72494,10 @@
+ 	if err := unmarshalManifest(data, &m); err != nil {
+ 		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
+ 	}
++	return validateBundleManifestPlan(uuid, m, plan)
++}
++
++func validateBundleManifestPlan(uuid string, m manifestV1, plan *[]bundleChunkDesc) (manifestV1, error) {
+ 	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
+ 		return m, bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
+ 	}
+@@ -72495,21 +72505,67 @@
+ 		return m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
+ 	}
+ 	var sum int64
++	var projected []bundleChunkDesc
++	fits := plan != nil && len(m.Chunks) <= maxBundleChunkOccurrences-len(*plan)
++	if fits {
++		projected = *plan
++	}
+ 	for _, c := range m.Chunks {
+-		if _, err := decodeHexSHA256(c.SHA256); err != nil {
++		digest, err := decodeHexSHA256(c.SHA256)
++		if err != nil {
+ 			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+ 			return m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
+ 		}
+ 		sum += c.Length
++		if fits {
++			projected = append(projected, bundleChunkDesc{sha: digest, length: uint32(c.Length)})
++		}
+ 	}
+ 	if sum != m.TotalLength {
+ 		return m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
+ 	}
++	if plan != nil {
++		if !fits {
++			return m, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		*plan = projected
++	}
+ 	return m, nil
+ }
+ 
++// appendBundleManifestRows consumes validated raw digest rows from binary
++// manifests instead of allocating their intermediate hex-string references.
++func appendBundleManifestRows(uuid string, data []byte, want [32]byte, plan *[]bundleChunkDesc) error {
++	if !isBinaryManifest(data) {
++		_, err := parseBundleManifestPlan(uuid, data, want, plan)
++		return err
++	}
++	if sha256.Sum256(data) != want {
++		return bundleErr("manifest %s does not match its recorded sha256", uuid)
++	}
++	m, rows, err := decodeBinaryManifestRows(data, false)
++	if err != nil {
++		return bundleErr("manifest %s is malformed: %v", uuid, err)
++	}
++	if m.ManifestUUID != uuid {
++		return bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
++	}
++	// Both binary encodings have fixed version/algorithm values and the
++	// shared decoder checked every row's length and the aggregate size.
++	if len(rows)/manifestBinChunk > maxBundleChunkOccurrences-len(*plan) {
++		return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++	}
++	p := *plan
++	for at := 0; at < len(rows); at += manifestBinChunk {
++		row := rows[at : at+manifestBinChunk]
++		p = append(p, bundleChunkDesc{sha: [32]byte(row[:sha256.Size]), length: binary.LittleEndian.Uint32(row[sha256.Size:])})
++	}
++	*plan = p
++	return nil
++}
++
+ func appendManifestChunks(plan []bundleChunkDesc, m manifestV1) ([]bundleChunkDesc, error) {
+ 	if len(plan)+len(m.Chunks) > maxBundleChunkOccurrences {
+ 		return nil, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
+@@ -72602,14 +72658,22 @@
+ // readBundleManifest reads one manifest the snapshot references and fully
+ // validates it (identity, schema, chunk bounds, length sum).
+ func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
+-	m, data, err := s.readManifestSHA(r.uuid, r.sha)
++	data, proven, err := s.loadManifestBytesV(r.uuid, r.sha, nil)
++	var m manifestV1
+ 	if err != nil {
+ 		return nil, m, manifestUnavailable(err)
+ 	}
++	if err := unmarshalManifest(data, &m); err != nil {
++		return nil, manifestV1{}, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err))
++	}
+ 	if len(data) > maxBundleManifest {
+ 		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
+ 	}
+-	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++	// The pack reader already checked the digest; loose fallback has not.
++	if !proven && sha256.Sum256(data) != r.sha {
++		return nil, m, bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++	}
++	if _, err := validateBundleManifestPlan(r.uuid, m, nil); err != nil {
+ 		return nil, m, err
+ 	}
+ 	return data, m, nil
+@@ -73049,7 +73113,7 @@
+ // are valid only for the duration of the call. Any callback may be nil.
+ type bundleSink struct {
+ 	descriptor func(d snapshotDescriptorV1, frame []byte) error
+-	manifest   func(uuid string, data []byte) error
++	manifest   func(uuid string, data []byte, verifiedSHA [32]byte) error
+ 	chunk      func(sum [32]byte, data []byte) error
+ 	// payload, when set, learns the declared logical bytes of the chunk
+ 	// payloads before the first chunk record is read (a sizing hint only).
+@@ -73225,7 +73289,7 @@
+ // verifying each, hands each verified manifest to emit (may be nil) and
+ // returns the chunk occurrences they require. Shared by full and delta
+ // bundles, whose manifest sections are identical.
+-func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
++func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte, verifiedSHA [32]byte) error) ([]bundleChunkDesc, error) {
+ 	var plan []bundleChunkDesc
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+@@ -73256,15 +73320,11 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		m, err := parseBundleManifest(uuid, data, ref.sha)
+-		if err != nil {
+-			return nil, err
+-		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
++		if err := appendBundleManifestRows(uuid, data, ref.sha, &plan); err != nil {
+ 			return nil, err
+ 		}
+ 		if emit != nil {
+-			if err := emit(uuid, data); err != nil {
++			if err := emit(uuid, data, ref.sha); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+@@ -73617,7 +73677,7 @@
+ 	return nil
+ }
+ 
+-func (im *bundleImporter) manifest(uuid string, data []byte) error {
++func (im *bundleImporter) manifest(uuid string, data []byte, sum [32]byte) error {
+ 	if isBinaryManifest(data) {
+ 		if data[3] == '4' { // each binary generation raises its own feature
+ 			im.compactManifests = true
+@@ -73628,7 +73688,6 @@
+ 	}
+ 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
+ 	existing, rerr := os.ReadFile(path)
+-	sum := sha256.Sum256(data)
+ 	switch {
+ 	case rerr == nil:
+ 		if sha256.Sum256(existing) != sum {
+@@ -74574,6 +74633,27 @@
+ 	return s.exportDeltaMode(baseID, targetID, w, compress, false)
+ }
+ 
++// deltaCountAndBits reuses the checked inventory merge for dispatch. The
++// bitmap is private to the export and stays read-only while workers use it.
++func deltaCountAndBits(target, base []bundleChunkDesc) (deltaCounts, []uint64, error) {
++	var n deltaCounts
++	var i int
++	baseBits := make([]uint64, (len(target)+63)/64)
++	err := deltaClassify(target, base, func(c bundleChunkDesc, in bool) error {
++		if in {
++			baseBits[i/64] |= uint64(1) << uint(i%64)
++			n.refChunks++
++			n.refBytes += int64(c.length)
++		} else {
++			n.payloadChunks++
++			n.payloadBytes += int64(c.length)
++		}
++		i++
++		return nil
++	})
++	return n, baseBits, err
++}
++
+ func (s *Store) exportDeltaMode(baseID, targetID string, w io.Writer, compress, changesOnly bool) (BundleStats, error) {
+ 	tp, err := s.planBundleSnapshot(targetID)
+ 	if err != nil {
+@@ -74586,7 +74666,7 @@
+ 		}
+ 	}
+ 	baseSHA := sha256.Sum256(bp.frame)
+-	cnt, err := deltaCount(tp.plan, bp.plan)
++	cnt, baseBits, err := deltaCountAndBits(tp.plan, bp.plan)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+@@ -74633,13 +74713,8 @@
+ 	if err := s.writeBundleManifestRecords(hw, refs); err != nil {
+ 		return BundleStats{}, err
+ 	}
+-	inBase := make([]bool, len(tp.plan))
+-	k := 0
+-	if err := deltaClassify(tp.plan, bp.plan, func(_ bundleChunkDesc, in bool) error { inBase[k] = in; k++; return nil }); err != nil {
+-		return BundleStats{}, err
+-	}
+ 	rec := make([]byte, bundleChunkHdr)
+-	err = s.codeBundleChunks(tp.plan, func(i int) bool { return !inBase[i] }, compress, func(i int, c *bundleCodedChunk) error {
++	emit := func(i int, c *bundleCodedChunk) error {
+ 		if c == nil {
+ 			if changesOnly {
+ 				return nil
+@@ -74656,8 +74731,20 @@
+ 			st.RawRecords++
+ 		}
+ 		return nil
+-	})
+-	if err != nil {
++	}
++	if cnt.payloadChunks == 0 {
++		// A changes-only delta with no payload has no chunk records.
++		// A full-target delta still writes its base reference records.
++		if !changesOnly {
++			for i := range tp.plan {
++				if err := emit(i, nil); err != nil {
++					return BundleStats{}, err
++				}
++			}
++		}
++	} else if err := s.codeBundleChunks(tp.plan, func(i int) bool {
++		return baseBits[i/64]&(uint64(1)<<uint(i%64)) == 0
++	}, compress, emit); err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	foot := make([]byte, deltaFooterSize)
+@@ -74707,7 +74794,7 @@
+ // Slices are valid only during the call; any callback may be nil.
+ type deltaSink struct {
+ 	descriptor   func(d snapshotDescriptorV1, frame []byte) error
+-	manifest     func(uuid string, data []byte) error
++	manifest     func(uuid string, data []byte, verifiedSHA [32]byte) error
+ 	chunk        func(sum [32]byte, data []byte) error
+ 	payload      func(n int64)                                              // as bundleSink.payload: the header's payload bytes
+ 	record       func(sum [32]byte, data, payload []byte, codec byte) error // as bundleSink.record
+@@ -111838,7 +111925,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ad44c126a8b28592697508f2e262172f3561dd3cf1610698ab6e8d46af71e6ed"
++const rgProducerSource = "e8c0bb4f63e0b3f92793dd74b4b9646862949fba53f4f04b23ad3788dc1168bd"
+ 
+ // END rgProducerSource
+ 

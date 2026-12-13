@@ -4,6 +4,10 @@ The [sealed stack](DF89-90-AUDIT-HANDOFF.md) ends at MA2682
 (`f49307ea…`). Apply one add-on to that exact blob; do not concatenate
 their generated source-map or producer-stamp hunks to combine branches.
 
+- [MA2700](ma2700/README.md) combines the four selected bundle
+  changes on MA2682. Exact engine `c46912a3…`; 140 focused checks,
+  ten race checks and both Linux builds passed (three scale skips).
+  It is an alternative add-on to the sealed stack, not a merge.
 - [MA2695](ma2695/README.md) qualifies the typed cold projection add-on.
   Six focused and six race checks plus both Linux builds. With digest
   scratch in both controls, cold local projection fell from 27.91 to
@@ -39,9 +43,9 @@ there is no need to switch branches.
 
     bash QUALIFY-DF89-90.sh /path/to/zeros3 /path/to/archives sealed
 
-Use `cold` for MA2695 or `--source-only` with the exact owner engine
+Use `bundle` for MA2700, `cold` for MA2695, or `--source-only` with the exact owner engine
 to verify patches without any Go builds. The individual batch receipts
 retain the exact comparison commands and experimental limits.
 
-The portable source check reproduced both published engine hashes.
+The portable source check reproduced all three published engine hashes.
 Separate native receipts cover their tests and builds.

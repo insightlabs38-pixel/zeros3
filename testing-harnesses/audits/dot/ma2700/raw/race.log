@@ -1,0 +1,79 @@
+=== RUN   TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads
+    catalog_holdout_test.go:69: MA2676 catalog snapshots=21 page_references=210 distinct_pages=181 concurrent_fresh_proofs=4
+--- PASS: TestMA2676ChurnedCatalogProofSurvivesConcurrentFreshReads (1.03s)
+=== RUN   TestMA2690DeltaExportExact
+=== RUN   TestMA2690DeltaExportExact/self
+    delta_classification_test.go:111: MA2690 self changes=false compress=false payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 self changes=false compress=true payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=false payload=0 refs=90 bytes=527 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=true payload=0 refs=90 bytes=527 exact
+=== RUN   TestMA2690DeltaExportExact/no-new-records
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=false payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=true payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=false payload=0 refs=90 bytes=527 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=true payload=0 refs=90 bytes=527 exact
+=== RUN   TestMA2690DeltaExportExact/partial
+    delta_classification_test.go:111: MA2690 partial changes=false compress=false payload=20 refs=90 bytes=69595 exact
+    delta_classification_test.go:111: MA2690 partial changes=false compress=true payload=20 refs=90 bytes=62106 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=false payload=20 refs=90 bytes=28047 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=true payload=20 refs=90 bytes=20558 exact
+=== RUN   TestMA2690DeltaExportExact/disjoint
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=false payload=70 refs=0 bytes=101382 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=true payload=70 refs=0 bytes=71557 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=false payload=70 refs=0 bytes=109730 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=true payload=70 refs=0 bytes=79905 exact
+--- PASS: TestMA2690DeltaExportExact (0.71s)
+    --- PASS: TestMA2690DeltaExportExact/self (0.06s)
+    --- PASS: TestMA2690DeltaExportExact/no-new-records (0.09s)
+    --- PASS: TestMA2690DeltaExportExact/partial (0.14s)
+    --- PASS: TestMA2690DeltaExportExact/disjoint (0.22s)
+=== RUN   TestMA2681SparseAndActualDenseProcessesReplicateExact
+    dense_process_test.go:81: MA2681 phase=initial published=20 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=unchanged published=0 exact_keys=20
+    dense_process_test.go:81: MA2681 phase=after_edits published=2 exact_keys=21
+--- PASS: TestMA2681SparseAndActualDenseProcessesReplicateExact (0.10s)
+=== RUN   TestMA2683OneManifestPassPreservesDescriptors
+    manifest_pass_test.go:106: MA2683 manifests=901 chunk_occurrences=960 exact=true
+--- PASS: TestMA2683OneManifestPassPreservesDescriptors (0.71s)
+=== RUN   TestMA2687StoredManifestVerificationExact
+=== RUN   TestMA2687StoredManifestVerificationExact/packed
+    store_manifest_test.go:123: MA2687 packed 420 exact stored records
+=== RUN   TestMA2687StoredManifestVerificationExact/loose
+    store_manifest_test.go:123: MA2687 loose 420 exact stored records
+--- PASS: TestMA2687StoredManifestVerificationExact (1.06s)
+    --- PASS: TestMA2687StoredManifestVerificationExact/packed (0.37s)
+    --- PASS: TestMA2687StoredManifestVerificationExact/loose (0.66s)
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/json
+    wide_manifest_test.go:97: MA2685 mode=json manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/binary
+    wide_manifest_test.go:97: MA2685 mode=binary manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/compact
+    wide_manifest_test.go:97: MA2685 mode=compact manifests=4 digest_occurrences=16384 exact=true
+--- PASS: TestMA2685WideManifestProjectionKeepsExactOrder (1.16s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/json (0.60s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/binary (0.28s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/compact (0.28s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (9.63s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (2.68s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.21s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.37s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (2.37s)
+=== RUN   TestDF90ImportProofsRepairAndFailClosed
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/repair
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/base_fails_closed
+--- PASS: TestDF90ImportProofsRepairAndFailClosed (0.73s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/repair (0.18s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/base_fails_closed (0.12s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (2.59s)
+=== RUN   TestFB16ActualOlderPeer
+    zeros3_fb16_projection_test.go:472: older peer fallback preserved SHA-256 e369cf2019c7a1a58effe8190fbd3417437dd6db811474a1c5e299af17434320
+--- PASS: TestFB16ActualOlderPeer (0.03s)
+PASS
+ok  	zeros3	18.800s
