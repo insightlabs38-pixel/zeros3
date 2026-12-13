@@ -39,3 +39,8 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2756](ma2756/README.md) moved fused seals into native writes:
   exact files and 15.8% less allocation on short metadata frames,
   but mixed or worse whole timing. Not in the qualified patch set.
+- [MA2755](ma2755/README.md) seals the three-patch combination.
+  All 24 native replays passed whole/range checks and deep verify
+  after reopen; libarchive allocated 4% less, history flat.
+  No sustained timing loss on either lane; neither showed the
+  deliberately targeted all-live repeat-copy pathology.

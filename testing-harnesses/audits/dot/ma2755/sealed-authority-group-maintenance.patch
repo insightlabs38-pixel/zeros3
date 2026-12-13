@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   116336    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117280    Verified decoded-window cache (B9)
++//   119566    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120856    Windowed and estimated similarity deltas (extracted dcore)
++//   123037    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131158    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137430    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111207,7 +111207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "a71ca3f6cc23ffe67af211b12e92d0bf10a884bf8fa8442fa42dbb6ff914fbe1"
+ 
+ // END rgProducerSource
+ 
+@@ -115171,14 +115171,16 @@
+ }
+ 
+ type agGroup struct {
+-	seq     uint64
+-	f       *os.File // read handle; closed only under the index write lock
+-	end     int64    // end of the last valid frame
+-	size    int64    // file size when last looked at
+-	sealed  bool
+-	live    int64    // bytes of frames that decide their content
+-	ents    []agEnt  // every frame, kept for unsealed groups (the seal index)
+-	damaged []string // invalid regions skipped by the scan
++	seq        uint64
++	f          *os.File // read handle; closed only under the index write lock
++	end        int64    // end of the last valid frame
++	size       int64    // file size when last looked at
++	sealed     bool
++	hasTomb    bool     // a live-looking group can still hold discardable tombstones
++	live       int64    // bytes of frames that decide their content
++	frameBytes int64    // accumulated data/tomb frame bytes, not seal metadata
++	ents       []agEnt  // every frame, kept for unsealed groups (the seal index)
++	damaged    []string // invalid regions skipped by the scan
+ }
+ 
+ // agLog is the derived index of every group file.
+@@ -115387,6 +115389,8 @@
+ // apply makes frames the latest of their contents (caller holds mu for writing).
+ func (x *agLog) apply(g *agGroup, ents []agEnt) {
+ 	for _, e := range ents {
++		g.frameBytes += e.loc.n
++		g.hasTomb = g.hasTomb || e.loc.kind == agTombFrame
+ 		if prev, ok := x.win[e.sha]; ok {
+ 			if pg := x.groups[prev.seq]; pg != nil {
+ 				pg.live -= prev.n
+@@ -115645,6 +115649,20 @@
+ 	return s.agAppendHooks(frames, check, false)
+ }
+ 
++// agAppendCapacity returns a capacity hint for validated framed bytes.
++// The append loop still parses input and decides all boundaries itself.
++func agAppendCapacity(frames [][]byte, off, target int64) (rows, size int) {
++	for _, frame := range frames {
++		if rows > 0 && off+int64(len(frame)) > target {
++			break
++		}
++		rows++
++		size += len(frame)
++		off += int64(len(frame))
++	}
++	return
++}
++
+ // agAppendHooks is agAppend; pub fires the record-file publication hooks and faults at the equivalent
+ // points (frame written, fsynced, indexed) so the record crash matrices cover grouped publication.
+ func (s *Store) agAppendHooks(frames [][]byte, check func() error, pub bool) error {
+@@ -115673,14 +115691,21 @@
+ 		}
+ 	}
+ 	x := &s.auth.ag
++	// agWrite is synchronous and apply copies entries into its own
++	// index. Retain owned backing arrays across groups in this append.
++	var buf []byte
++	var ents []agEnt
+ 	for len(frames) > 0 {
+ 		g, err := s.agActive()
+ 		if err != nil {
+ 			return err
+ 		}
+-		var buf []byte
+-		var ents []agEnt
++		buf, ents = buf[:0], ents[:0]
+ 		off := g.end
++		if len(frames) > 1 {
++			rows, size := agAppendCapacity(frames, off, agTargetBytes)
++			buf, ents = slices.Grow(buf, size), slices.Grow(ents, rows)
++		}
+ 		for len(frames) > 0 && (len(ents) == 0 || off+int64(len(frames[0])) <= agTargetBytes) {
+ 			fr := frames[0]
+ 			kind, p, n, _ := agParse(fr)
+@@ -116016,6 +116041,13 @@
+ 			rep.DamagedRetained++ // never rewritten: verify reports it, repair is explicit
+ 			continue
+ 		}
++		if g.sealed && agCompactLive <= 1 && !g.hasTomb && g.frameBytes > 0 &&
++			g.live == g.frameBytes && g.frameBytes >= agTargetBytes-agHeaderLen {
++			// Full of deciding record frames. Rewriting it just
++			// recreates the seal that depressed the utilization.
++			// Keep the explicit forced-compaction mode above 100%.
++			continue
++		}
+ 		if g.sealed && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
+ 			victims = append(victims, g)
+ 		}
+@@ -116047,8 +116079,19 @@
+ 	}
+ 	var frames [][]byte
+ 	var legacy [][32]byte
+-	for _, g := range victims {
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++	var scratch bytes.Buffer
++	compactBodies := len(victims) > 1
++	for i, g := range victims {
++		var b []byte
++		var err error
++		r := io.NewSectionReader(g.f, 0, g.end)
++		if compactBodies {
++			scratch.Reset()
++			_, err = scratch.ReadFrom(r)
++			b = scratch.Bytes()
++		} else {
++			b, err = io.ReadAll(r)
++		}
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -116056,6 +116099,7 @@
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
++		first, kept := len(frames), 0
+ 		for _, e := range ents {
+ 			x.mu.RLock()
+ 			w := x.win[e.sha]
+@@ -116073,6 +116117,18 @@
+ 			}
+ 			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
+ 			rep.BytesCopied += e.loc.n
++			kept += int(e.loc.n)
++		}
++		if compactBodies && kept > 0 && i+1 < len(victims) {
++			// Keep only deciding bytes before the full-group scratch is
++			// reused. The final group's buffer is not reused again.
++			compact := make([]byte, kept)
++			at := 0
++			for j := first; j < len(frames); j++ {
++				end := at + copy(compact[at:], frames[j])
++				frames[j] = compact[at:end:end]
++				at = end
++			}
+ 		}
+ 	}
+ 	// A dropped tomb must not uncover its legacy file: unlink those first.
