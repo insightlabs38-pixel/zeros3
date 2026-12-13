@@ -64,3 +64,9 @@ allocated filesystem blocks or remote request latency.
   one predicted write unnecessary. Reopen preserves every survivor.
   Run an actual physical holdout instead of treating the cheap
   estimate as a staging guarantee.
+
+- [MA2728](ma2728/README.md) confirms MA2726 in physical repack:
+  about 14 MB less allocated on each worker-count lane, stable
+  elapsed/CPU, identical five output packs and 32,768 survivors
+  rehashed on every reopen. The large isolated batching ratio is
+  not a whole-repack speedup.
