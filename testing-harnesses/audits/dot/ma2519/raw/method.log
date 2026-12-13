@@ -1,0 +1,49 @@
+=== RUN   TestMA2519TypedResponse
+    reply_test.go:74: MA2519 lane=cold-empty rep=0 arm=0 wire=24 ns=229 bytes=88 allocs=3
+    reply_test.go:74: MA2519 lane=cold-empty rep=0 arm=1 wire=24 ns=202 bytes=88 allocs=3
+    reply_test.go:74: MA2519 lane=cold-empty rep=0 arm=2 wire=24 ns=23 bytes=24 allocs=1
+    reply_test.go:74: MA2519 lane=cold-empty rep=1 arm=1 wire=24 ns=206 bytes=88 allocs=3
+    reply_test.go:74: MA2519 lane=cold-empty rep=1 arm=2 wire=24 ns=21 bytes=24 allocs=1
+    reply_test.go:74: MA2519 lane=cold-empty rep=1 arm=0 wire=24 ns=203 bytes=88 allocs=3
+    reply_test.go:74: MA2519 lane=cold-empty rep=2 arm=2 wire=24 ns=20 bytes=24 allocs=1
+    reply_test.go:74: MA2519 lane=cold-empty rep=2 arm=0 wire=24 ns=202 bytes=88 allocs=3
+    reply_test.go:74: MA2519 lane=cold-empty rep=2 arm=1 wire=24 ns=204 bytes=88 allocs=3
+    reply_test.go:74: MA2519 lane=small rep=0 arm=0 wire=212899 ns=1518971 bytes=1630928 allocs=2587
+    reply_test.go:74: MA2519 lane=small rep=0 arm=1 wire=212899 ns=1577471 bytes=1630919 allocs=2586
+    reply_test.go:74: MA2519 lane=small rep=0 arm=2 wire=212899 ns=1055321 bytes=1398424 allocs=2585
+    reply_test.go:74: MA2519 lane=small rep=1 arm=1 wire=212899 ns=1451947 bytes=1630909 allocs=2586
+    reply_test.go:74: MA2519 lane=small rep=1 arm=2 wire=212899 ns=1032687 bytes=1398404 allocs=2584
+    reply_test.go:74: MA2519 lane=small rep=1 arm=0 wire=212899 ns=1686076 bytes=1631159 allocs=2588
+    reply_test.go:74: MA2519 lane=small rep=2 arm=2 wire=212899 ns=3547182 bytes=1398610 allocs=2586
+    reply_test.go:74: MA2519 lane=small rep=2 arm=0 wire=212899 ns=4856328 bytes=1630936 allocs=2587
+    reply_test.go:74: MA2519 lane=small rep=2 arm=1 wire=212899 ns=3389156 bytes=1630944 allocs=2587
+    reply_test.go:74: MA2519 lane=mixed rep=0 arm=0 wire=129004 ns=864780 bytes=930324 allocs=1559
+    reply_test.go:74: MA2519 lane=mixed rep=0 arm=1 wire=129004 ns=802746 bytes=930366 allocs=1559
+    reply_test.go:74: MA2519 lane=mixed rep=0 arm=2 wire=129004 ns=657232 bytes=789950 allocs=1815
+    reply_test.go:74: MA2519 lane=mixed rep=1 arm=1 wire=129004 ns=928252 bytes=930272 allocs=1559
+    reply_test.go:74: MA2519 lane=mixed rep=1 arm=2 wire=129004 ns=608848 bytes=789896 allocs=1815
+    reply_test.go:74: MA2519 lane=mixed rep=1 arm=0 wire=129004 ns=801274 bytes=930294 allocs=1559
+    reply_test.go:74: MA2519 lane=mixed rep=2 arm=2 wire=129004 ns=684054 bytes=789890 allocs=1815
+    reply_test.go:74: MA2519 lane=mixed rep=2 arm=0 wire=129004 ns=787749 bytes=930327 allocs=1559
+    reply_test.go:74: MA2519 lane=mixed rep=2 arm=1 wire=129004 ns=779288 bytes=930364 allocs=1559
+    reply_test.go:74: MA2519 lane=curl-wide rep=0 arm=0 wire=162679 ns=660487 bytes=1020613 allocs=52
+    reply_test.go:74: MA2519 lane=curl-wide rep=0 arm=1 wire=162679 ns=649339 bytes=1020635 allocs=52
+    reply_test.go:74: MA2519 lane=curl-wide rep=0 arm=2 wire=162679 ns=422392 bytes=836746 allocs=49
+    reply_test.go:74: MA2519 lane=curl-wide rep=1 arm=1 wire=162679 ns=773415 bytes=1020607 allocs=52
+    reply_test.go:74: MA2519 lane=curl-wide rep=1 arm=2 wire=162679 ns=440965 bytes=839020 allocs=50
+    reply_test.go:74: MA2519 lane=curl-wide rep=1 arm=0 wire=162679 ns=852173 bytes=1019772 allocs=52
+    reply_test.go:74: MA2519 lane=curl-wide rep=2 arm=2 wire=162679 ns=461360 bytes=837246 allocs=50
+    reply_test.go:74: MA2519 lane=curl-wide rep=2 arm=0 wire=162679 ns=876922 bytes=1019762 allocs=52
+    reply_test.go:74: MA2519 lane=curl-wide rep=2 arm=1 wire=162679 ns=687318 bytes=1020616 allocs=52
+    reply_test.go:74: MA2519 lane=cmake-wide rep=0 arm=0 wire=494895 ns=3315948 bytes=3641848 allocs=59
+    reply_test.go:74: MA2519 lane=cmake-wide rep=0 arm=1 wire=494895 ns=3011285 bytes=3650613 allocs=57
+    reply_test.go:74: MA2519 lane=cmake-wide rep=0 arm=2 wire=494895 ns=1621544 bytes=2559213 allocs=53
+    reply_test.go:74: MA2519 lane=cmake-wide rep=1 arm=1 wire=494895 ns=2963886 bytes=3635247 allocs=57
+    reply_test.go:74: MA2519 lane=cmake-wide rep=1 arm=2 wire=494895 ns=1684150 bytes=2571922 allocs=55
+    reply_test.go:74: MA2519 lane=cmake-wide rep=1 arm=0 wire=494895 ns=3646493 bytes=3646264 allocs=59
+    reply_test.go:74: MA2519 lane=cmake-wide rep=2 arm=2 wire=494895 ns=1660680 bytes=2577004 allocs=55
+    reply_test.go:74: MA2519 lane=cmake-wide rep=2 arm=0 wire=494895 ns=3009406 bytes=3645551 allocs=59
+    reply_test.go:74: MA2519 lane=cmake-wide rep=2 arm=1 wire=494895 ns=2142708 bytes=3650613 allocs=57
+--- PASS: TestMA2519TypedResponse (3.27s)
+PASS
+ok  	command-line-arguments	3.273s
