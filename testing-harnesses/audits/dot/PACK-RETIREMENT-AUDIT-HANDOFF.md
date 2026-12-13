@@ -21,9 +21,8 @@ The pinned online default selects at most eight source packs. The
   scan when no retirement can be hidden. Do not infer reload latency
   from a preflight-only result.
 
-[MA2833](ma2833/PLAN.md) measures that preflight separately in real
-inventory reload, verifies every pack file identity, and compares
-signed reads after reopening.
+[MA2833](ma2833/README.md) found no verified full-reload speedup in the
+applied inventories despite exact pack bytes and signed reads.
 
 [MA2834](ma2834/README.md) is the combined source-stamped online artifact.
 It composes MA2830/31 without including the reload experiment.

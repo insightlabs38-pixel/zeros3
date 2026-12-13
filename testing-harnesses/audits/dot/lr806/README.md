@@ -32,3 +32,13 @@ Reproduce the tiny cohort with MA2815's hash-checked MA2777 fixture;
 the other two files come from the native MA2498 fixture. JSON records
 every input's complete SHA-256, version, row count and pricing. The script
 takes the cohort label followed by read-only pack paths.
+
+A [fixed-seed page-window model](window-results.json) preserves the
+actual file's index starting alignment and compares uniform and
+clustered ordinals. At 4 KiB / eight cached pages, on the uniform
+trace fixed rows changed misses by about −5.0% (archive-tiny) and
+−0.3% (small-object). Anchors instead increased them by about 9.1%
+and 14.9%, because the prefix and selected tuple can cross pages.
+Clustered access improved for both encodings. These are modeled
+metadata windows, not observed HTTP requests. [MA2835](../ma2835/README.md)
+separately measured cached CPU and found a large anchored point penalty.
