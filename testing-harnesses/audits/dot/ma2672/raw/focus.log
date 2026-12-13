@@ -1,0 +1,38 @@
+=== RUN   TestMA2672CatalogScratchMatchesStock
+=== RUN   TestMA2672CatalogScratchMatchesStock/paged=false
+    catalog_scratch_test.go:59: MA2672 paged=false snapshots=12 exact_page_callbacks=0
+=== RUN   TestMA2672CatalogScratchMatchesStock/paged=true
+    catalog_scratch_test.go:59: MA2672 paged=true snapshots=12 exact_page_callbacks=72
+--- PASS: TestMA2672CatalogScratchMatchesStock (0.06s)
+    --- PASS: TestMA2672CatalogScratchMatchesStock/paged=false (0.03s)
+    --- PASS: TestMA2672CatalogScratchMatchesStock/paged=true (0.03s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (2.17s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (0.46s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (0.84s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (0.46s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (0.42s)
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=false
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=true
+--- PASS: TestDF89SnapshotMemoFollowsStoredBytes (0.04s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=false (0.02s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=true (0.02s)
+=== RUN   TestDF89SnapshotMemoRereadsPages
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.02s)
+=== RUN   TestDF89GraphMarkUsesMemo
+=== RUN   TestDF89GraphMarkUsesMemo/paged=false
+=== RUN   TestDF89GraphMarkUsesMemo/paged=true
+=== NAME  TestDF89GraphMarkUsesMemo
+    zeros3_df49_test.go:57: pack usages: 4 incremental, verified against the full walk
+--- PASS: TestDF89GraphMarkUsesMemo (0.06s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=false (0.03s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=true (0.04s)
+=== RUN   TestDF89HashFileHelpers
+--- PASS: TestDF89HashFileHelpers (0.00s)
+PASS
+ok  	zeros3	2.367s

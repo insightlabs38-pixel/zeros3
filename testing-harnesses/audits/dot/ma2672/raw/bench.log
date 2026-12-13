@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2672WarmCatalog/false/12/stock-2         	      60	   1626160 ns/op	 3163894 B/op	     145 allocs/op
+BenchmarkMA2672WarmCatalog/false/12/stock-2         	      61	   1575974 ns/op	 3163880 B/op	     144 allocs/op
+BenchmarkMA2672WarmCatalog/false/12/stock-2         	      74	   1502927 ns/op	 3163979 B/op	     144 allocs/op
+BenchmarkMA2672WarmCatalog/false/12/scratch-2       	     123	    740616 ns/op	  272653 B/op	     131 allocs/op
+BenchmarkMA2672WarmCatalog/false/12/scratch-2       	     126	    774443 ns/op	  272712 B/op	     131 allocs/op
+BenchmarkMA2672WarmCatalog/false/12/scratch-2       	     123	    767305 ns/op	  272987 B/op	     131 allocs/op
+BenchmarkMA2672WarmCatalog/false/48/stock-2         	      13	  30615589 ns/op	12631720 B/op	     509 allocs/op
+BenchmarkMA2672WarmCatalog/false/48/stock-2         	      13	   7117928 ns/op	12631720 B/op	     509 allocs/op
+BenchmarkMA2672WarmCatalog/false/48/stock-2         	      12	   6925895 ns/op	12631720 B/op	     509 allocs/op
+BenchmarkMA2672WarmCatalog/false/48/scratch-2       	      27	   3010482 ns/op	  303805 B/op	     459 allocs/op
+BenchmarkMA2672WarmCatalog/false/48/scratch-2       	      30	   2856545 ns/op	  303120 B/op	     459 allocs/op
+BenchmarkMA2672WarmCatalog/false/48/scratch-2       	      28	   3009520 ns/op	  303456 B/op	     459 allocs/op
+BenchmarkMA2672WarmCatalog/true/12/stock-2          	      85	   1281142 ns/op	 4053142 B/op	     204 allocs/op
+BenchmarkMA2672WarmCatalog/true/12/stock-2          	      88	   1093585 ns/op	 4051351 B/op	     204 allocs/op
+BenchmarkMA2672WarmCatalog/true/12/stock-2          	      78	   1129624 ns/op	 4052599 B/op	     204 allocs/op
+BenchmarkMA2672WarmCatalog/true/12/scratch-2        	     636	    153468 ns/op	  277418 B/op	     180 allocs/op
+BenchmarkMA2672WarmCatalog/true/12/scratch-2        	     628	    159847 ns/op	  277488 B/op	     180 allocs/op
+BenchmarkMA2672WarmCatalog/true/12/scratch-2        	     544	    165972 ns/op	  277459 B/op	     180 allocs/op
+BenchmarkMA2672WarmCatalog/true/48/stock-2          	      19	   4353384 ns/op	16177816 B/op	     641 allocs/op
+BenchmarkMA2672WarmCatalog/true/48/stock-2          	      25	   4590667 ns/op	16177826 B/op	     641 allocs/op
+BenchmarkMA2672WarmCatalog/true/48/stock-2          	      24	   3968465 ns/op	16177838 B/op	     641 allocs/op
+BenchmarkMA2672WarmCatalog/true/48/scratch-2        	     290	    303519 ns/op	  310651 B/op	     544 allocs/op
+BenchmarkMA2672WarmCatalog/true/48/scratch-2        	     268	   1128419 ns/op	  310737 B/op	     544 allocs/op
+BenchmarkMA2672WarmCatalog/true/48/scratch-2        	     260	    394908 ns/op	  310853 B/op	     544 allocs/op
+PASS
+ok  	zeros3	3.866s

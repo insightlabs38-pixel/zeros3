@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33927,14 +33927,21 @@
+ 
+ // hashBoundedFile is the SHA-256 and length of what readBoundedFile would return, read through a fixed
+ // buffer.
+-func hashBoundedFile(path string, limit int64) (sum [32]byte, n int64, err error) {
++func hashBoundedFile(path string, limit int64) ([32]byte, int64, error) {
++	return hashBoundedFileInto(path, limit, nil)
++}
++
++func hashBoundedFileInto(path string, limit int64, buf []byte) (sum [32]byte, n int64, err error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return sum, 0, err
+ 	}
+ 	defer f.Close()
+ 	h := sha256.New()
+-	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), make([]byte, 256<<10))
++	if len(buf) == 0 {
++		buf = make([]byte, 256<<10)
++	}
++	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), buf)
+ 	if err != nil {
+ 		return sum, n, err
+ 	}
+@@ -67949,6 +67956,20 @@
+ 	desc *snapshotDescriptorV1
+ }
+ 
++// snapshotCatalogProof owns scratch only for a single read/scan. Reuse the
++// buffer, not the proof of a page, across independent scans.
++type snapshotCatalogProof struct {
++	checked map[[32]byte]bool
++	scratch []byte
++}
++
++func (p *snapshotCatalogProof) buffer() []byte {
++	if p.scratch == nil {
++		p.scratch = make([]byte, 256<<10)
++	}
++	return p.scratch
++}
++
+ // scanSnapshotCatalog is scanSnapshots for callers that need a snapshot's entries only sometimes: a
+ // snapshot for which full(id) is false and whose stored bytes are proved identical to a memo's is
+ // answered from the memo, after its pages are re-read and re-hashed. full == nil decodes every snapshot.
+@@ -67963,7 +67984,7 @@
+ 		return nil, []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
+ 	}
+ 	present := make(map[string]bool, len(ents))
+-	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
++	proof := &snapshotCatalogProof{checked: map[[32]byte]bool{}}
+ 	for _, e := range ents {
+ 		if e.IsDir() {
+ 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + e.Name(), Detail: "unexpected subdirectory in snapshot store"})
+@@ -67976,7 +67997,7 @@
+ 			continue
+ 		}
+ 		present[id] = true
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, proof)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -67997,14 +68018,17 @@
+ // readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+ // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+ // validation failure, with detail the issue text the full scan reports for it.
+-func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), proof *snapshotCatalogProof) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	if m := s.snapMemoGet(id); !full && m != nil {
+-		frame, _, err := hashBoundedFile(path, limit)
++		if proof == nil {
++			proof = &snapshotCatalogProof{}
++		}
++		frame, _, err := hashBoundedFileInto(path, limit, proof.buffer())
+ 		if err != nil {
+ 			return e, "", err, nil
+ 		}
+-		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
++		if m.frame == frame && s.snapshotPagesIntact(m, notePage, proof) {
+ 			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+ 		}
+ 	}
+@@ -68043,8 +68067,8 @@
+ 
+ // snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+ // per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+-// checked, when not nil, holds pages the same scan already re-read and is extended.
+-func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
++// proof.checked, when not nil, holds pages already re-read in this scan and is extended.
++func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), proof *snapshotCatalogProof) bool {
+ 	if m.pages == nil {
+ 		return true
+ 	}
+@@ -68052,15 +68076,14 @@
+ 		return false
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	buf := make([]byte, metaPageLimit+1)
+ 	for _, sum := range m.pages {
+-		if !checked[sum] {
+-			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
++		if !proof.checked[sum] {
++			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), proof.buffer()[:metaPageLimit+1])
+ 			if err != nil || got != sum {
+ 				return false
+ 			}
+-			if checked != nil {
+-				checked[sum] = true
++			if proof.checked != nil {
++				proof.checked[sum] = true
+ 			}
+ 		}
+ 		if notePage != nil {
