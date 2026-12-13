@@ -1,0 +1,56 @@
+=== RUN   TestMA2475FullRemoteVerify
+=== RUN   TestMA2475FullRemoteVerify/wide-curl
+2026/12/12 19:06:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=0 mode=0 adjusted=0 gets=37 bytes=45031008 evictions=2488 ns=88528224 phases=[[7 22503008 1113] [7 22503008 1113] [37 45031008 2488] [37 45031008 2488] [37 45031008 2488]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=0 mode=1 adjusted=0 gets=37 bytes=45031008 evictions=2488 ns=71198089 phases=[[7 22503008 1113] [7 22503008 1113] [37 45031008 2488] [37 45031008 2488] [37 45031008 2488]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=0 mode=2 adjusted=1 gets=31 bytes=45031008 evictions=2490 ns=64987919 phases=[[7 22503008 1115] [7 22503008 1115] [31 45031008 2490] [31 45031008 2490] [31 45031008 2490]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=1 mode=1 adjusted=0 gets=32 bytes=45031008 evictions=2488 ns=67890142 phases=[[7 22503008 1113] [7 22503008 1113] [32 45031008 2488] [32 45031008 2488] [32 45031008 2488]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=1 mode=2 adjusted=1 gets=28 bytes=45031008 evictions=2490 ns=68326057 phases=[[7 22503008 1115] [7 22503008 1115] [28 45031008 2490] [28 45031008 2490] [28 45031008 2490]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=1 mode=0 adjusted=0 gets=31 bytes=45031008 evictions=2488 ns=66116820 phases=[[7 22503008 1113] [7 22503008 1113] [31 45031008 2488] [31 45031008 2488] [31 45031008 2488]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=2 mode=2 adjusted=1 gets=25 bytes=45031008 evictions=2490 ns=67204256 phases=[[7 22503008 1115] [7 22503008 1115] [25 45031008 2490] [25 45031008 2490] [25 45031008 2490]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=2 mode=0 adjusted=0 gets=27 bytes=45031008 evictions=2488 ns=69896294 phases=[[7 22503008 1113] [7 22503008 1113] [27 45031008 2488] [27 45031008 2488] [27 45031008 2488]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=4194304 rep=2 mode=1 adjusted=0 gets=31 bytes=45031008 evictions=2488 ns=70311789 phases=[[7 22503008 1113] [7 22503008 1113] [31 45031008 2488] [31 45031008 2488] [31 45031008 2488]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=0 mode=0 adjusted=0 gets=12 bytes=22584928 evictions=0 ns=58414897 phases=[[7 22503008 0] [7 22503008 0] [12 22584928 0] [12 22584928 0] [12 22584928 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=0 mode=1 adjusted=0 gets=12 bytes=22584928 evictions=0 ns=57595418 phases=[[7 22503008 0] [7 22503008 0] [12 22584928 0] [12 22584928 0] [12 22584928 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=0 mode=2 adjusted=1 gets=10 bytes=22552160 evictions=0 ns=57042426 phases=[[7 22503008 0] [7 22503008 0] [10 22552160 0] [10 22552160 0] [10 22552160 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=1 mode=1 adjusted=0 gets=12 bytes=22584928 evictions=0 ns=60979123 phases=[[7 22503008 0] [7 22503008 0] [12 22584928 0] [12 22584928 0] [12 22584928 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=1 mode=2 adjusted=1 gets=10 bytes=22552160 evictions=0 ns=110341549 phases=[[7 22503008 0] [7 22503008 0] [10 22552160 0] [10 22552160 0] [10 22552160 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=1 mode=0 adjusted=0 gets=12 bytes=22584928 evictions=0 ns=546543070 phases=[[7 22503008 0] [7 22503008 0] [12 22584928 0] [12 22584928 0] [12 22584928 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=2 mode=2 adjusted=1 gets=10 bytes=22552160 evictions=0 ns=71379845 phases=[[7 22503008 0] [7 22503008 0] [10 22552160 0] [10 22552160 0] [10 22552160 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=2 mode=0 adjusted=0 gets=12 bytes=22584928 evictions=0 ns=58527395 phases=[[7 22503008 0] [7 22503008 0] [12 22584928 0] [12 22584928 0] [12 22584928 0]]
+    ma2475_test.go:124: MA2475 row lane=wide-curl window=4194304 cap=67108864 rep=2 mode=1 adjusted=0 gets=12 bytes=22584928 evictions=0 ns=57962957 phases=[[7 22503008 0] [7 22503008 0] [12 22584928 0] [12 22584928 0] [12 22584928 0]]
+=== RUN   TestMA2475FullRemoteVerify/stock-curl
+2026/12/12 19:06:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:06:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=0 mode=0 adjusted=0 gets=34 bytes=45015952 evictions=2490 ns=93083491 phases=[[7 22503008 1115] [7 22503008 1115] [34 45015952 2490] [34 45015952 2490] [34 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=0 mode=1 adjusted=0 gets=45 bytes=45015952 evictions=2490 ns=70653275 phases=[[7 22503008 1115] [7 22503008 1115] [45 45015952 2490] [45 45015952 2490] [45 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=0 mode=2 adjusted=0 gets=35 bytes=45015952 evictions=2490 ns=68173325 phases=[[7 22503008 1115] [7 22503008 1115] [35 45015952 2490] [35 45015952 2490] [35 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=1 mode=1 adjusted=0 gets=43 bytes=45015952 evictions=2490 ns=69147204 phases=[[7 22503008 1115] [7 22503008 1115] [43 45015952 2490] [43 45015952 2490] [43 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=1 mode=2 adjusted=0 gets=28 bytes=45015952 evictions=2490 ns=75659495 phases=[[7 22503008 1115] [7 22503008 1115] [28 45015952 2490] [28 45015952 2490] [28 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=1 mode=0 adjusted=0 gets=41 bytes=45015952 evictions=2490 ns=80167184 phases=[[7 22503008 1115] [7 22503008 1115] [41 45015952 2490] [41 45015952 2490] [41 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=2 mode=2 adjusted=0 gets=31 bytes=45015952 evictions=2490 ns=73677073 phases=[[7 22503008 1115] [7 22503008 1115] [31 45015952 2490] [31 45015952 2490] [31 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=2 mode=0 adjusted=0 gets=30 bytes=45015952 evictions=2490 ns=68542800 phases=[[7 22503008 1115] [7 22503008 1115] [30 45015952 2490] [30 45015952 2490] [30 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=4194304 rep=2 mode=1 adjusted=0 gets=30 bytes=45015952 evictions=2490 ns=69110970 phases=[[7 22503008 1115] [7 22503008 1115] [30 45015952 2490] [30 45015952 2490] [30 45015952 2490]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=0 mode=0 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=55448476 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=0 mode=1 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=63664696 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=0 mode=2 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=65288952 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=1 mode=1 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=57605668 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=1 mode=2 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=61360996 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=1 mode=0 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=69215676 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=2 mode=2 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=60979232 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=2 mode=0 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=54946446 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+    ma2475_test.go:124: MA2475 row lane=stock-curl window=4194304 cap=67108864 rep=2 mode=1 adjusted=0 gets=11 bytes=22553488 evictions=0 ns=58145623 phases=[[7 22503008 0] [7 22503008 0] [11 22553488 0] [11 22553488 0] [11 22553488 0]]
+--- PASS: TestMA2475FullRemoteVerify (3.70s)
+    --- PASS: TestMA2475FullRemoteVerify/wide-curl (2.13s)
+    --- PASS: TestMA2475FullRemoteVerify/stock-curl (1.57s)
+=== RUN   TestMA2475ScanPartition
+--- PASS: TestMA2475ScanPartition (0.00s)
+PASS
+ok  	zeros3	3.713s

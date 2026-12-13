@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51898,9 +51898,28 @@
+ // one ends, so the link stays busy without the scan running further ahead
+ // (DF80; Patterson et al.'s prefetch horizon). Measuring the window's own rate
+ // makes concurrent scans each keep only their share of the link in flight.
++
++// Align interior boundaries to the object's shared page grid when doing so
++// does not add a request. First/last partial pages still obey stock seeding.
++func seededScanWindowSize(base, off, total, win, page int64) int64 {
++	left := total - off
++	size := min(win, left)
++	if size > 0 && left > win && win%page == 0 {
++		tail := (base + off + size) % page
++		slack := (win - left%win) % win
++		if tail <= slack {
++			size -= tail
++		}
++	}
++	return size
++}
+ func (f *packFile) startWindow(off, limit int64) *scanWindow {
+ 	win := remoteScanWindow
+ 	size := min(win, f.body.side.Size-off)
++	if f.seed {
++		alt := seededScanWindowSize(f.body.side.Offset, off, f.body.side.Size, win, remotePageBytes)
++		size = alt
++	}
+ 	if size <= 0 {
+ 		return nil
+ 	}

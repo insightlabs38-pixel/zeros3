@@ -1,3 +1,6 @@
 # MA2475: native-owner and baseline offload controls for aligned proof windows
 
 Keep MA2467's exact seeded-window mechanism, but offload all parts of one authentic curl-source object with native owner cohorts enabled. Compare normal bundle thresholds with an explicit wide-bundle setting at the actual 4 MiB scan window. Use 4/64 MiB page cache caps, A/A controls, exact Verify reports and completed backend I/O measurements. Preserve a clean separate candidate diff if the tuned configuration reproduces; there is no claim that a default-sized bundle needs or activates this mechanism. Loopback only.
+
+## Result
+All 36 native full reports and the partition check matched. With actual owner cohorts and the 4 MiB scan window, the explicit wide-bundle fixture at 64 MiB cache consistently used 12→10 GETs and 32,768 fewer bytes. The default-sized layout activated no alignment and used 11 GETs in all warm arms. At 4 MiB cache the physical byte totals were unchanged within each layout. Warm wide loopback median was slower in this short A/A/B (71 ms vs 58–59 ms); prior fixtures did not show a consistent timing direction. Preserve the clean experimental diff separately; test actual latency sensitivity before recommending even tuned usage. This is not race qualification of the clean candidate.
