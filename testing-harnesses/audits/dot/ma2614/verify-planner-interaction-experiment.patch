@@ -1,0 +1,187 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39736,8 +39736,8 @@
+ 		// The plan and its execution state grow with references (DF88): they
+ 		// are made for one window of groups at a time, of about wholePlanRefs
+ 		// references (a larger group alone), in the order of one whole plan.
+-		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
+ 		scratch := wholeScratch(rr.tbl)
++		groups := wholeGroupsInto(ms, s.wholeOrder(rr.tbl, ms), scratch)
+ 		budget, workers := verifyReuseBudget(), maintWorkers()
+ 		var win []wholeMember
+ 		var wg [][]int32
+@@ -39868,7 +39868,8 @@
+ // references by logical offset, and decides with a byte budget which reads are
+ // kept for their next use.
+ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *wholePlan {
+-	return planWholeGroups(tbl, ms, wholeGroups(tbl, ms, at), budget, wholeScratch(tbl))
++	scratch := wholeScratch(tbl)
++	return planWholeGroups(tbl, ms, wholeGroupsInto(ms, at, scratch), budget, scratch)
+ }
+ 
+ // wholeScratch is planWholeGroups' per-digest scratch: -1 everywhere.
+@@ -39883,6 +39884,12 @@
+ // wholeGroups is planWhole's grouping: members that share a chunk, transitively,
+ // in one group, groups in the physical order of their first chunks.
+ func wholeGroups(tbl *digestTable, ms []wholeMember, at []packLoc) [][]int32 {
++	return wholeGroupsInto(ms, at, wholeScratch(tbl))
++}
++
++// wholeGroupsInto borrows the planner's digest positions, initially -1,
++// then resets them so the retention planner can use the same buffer.
++func wholeGroupsInto(ms []wholeMember, at []packLoc, owner []int32) [][]int32 {
+ 	parent := make([]int32, len(ms))
+ 	for j := range parent {
+ 		parent[j] = int32(j)
+@@ -39895,13 +39902,7 @@
+ 		}
+ 		return j
+ 	}
+-	owner := make([]int32, tbl.len())
+-	for i := range owner {
+-		owner[i] = -1
+-	}
+-	nrefs := 0
+ 	for j := range ms {
+-		nrefs += len(ms[j].refs)
+ 		for _, c := range ms[j].refs {
+ 			if o := owner[c]; o < 0 {
+ 				owner[c] = int32(j)
+@@ -39910,6 +39911,9 @@
+ 			}
+ 		}
+ 	}
++	for i := range owner {
++		owner[i] = -1
++	}
+ 	// group members by root; a group sorts at its earliest first chunk
+ 	groups := map[int32][]int32{}
+ 	for j := range ms {
+@@ -40024,7 +40028,6 @@
+ 			kept[c] = -1
+ 		}
+ 	}()
+-	keptNext := make(map[uint32]int32)
+ 	var far wholeFar
+ 	var used int64
+ 	for q, c := range seqC {
+@@ -40041,24 +40044,18 @@
+ 		case nu == never:
+ 			if kept[c] >= 0 {
+ 				kept[c] = -1
+-				delete(keptNext, c)
++				far.drop(c)
+ 				used -= tbl.lens[c]
+ 			}
+ 		case kept[c] >= 0:
+-			keptNext[c] = nu
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.set(wholeFarEnt{nu, c})
+ 		case tbl.lens[c] <= budget:
+ 			kept[c] = r
+-			keptNext[c] = nu
+ 			used += tbl.lens[c]
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.set(wholeFarEnt{nu, c})
+ 			for used > budget {
+-				e := heap.Pop(&far).(wholeFarEnt)
+-				if kept[e.c] < 0 || keptNext[e.c] != e.next {
+-					continue // stale
+-				}
++				e := far.pop()
+ 				kept[e.c] = -1
+-				delete(keptNext, e.c)
+ 				used -= tbl.lens[e.c]
+ 			}
+ 			p.peak = max(p.peak, used)
+@@ -40072,17 +40069,80 @@
+ 	c    uint32
+ }
+ 
+-// wholeFar is a max-heap of kept chunks by next use.
+-type wholeFar []wholeFarEnt
++// wholeFar retains one live entry per kept digest. Updating its next use
++// does not leave an obsolete heap node for every reference.
++type wholeFar struct {
++	rows []wholeFarEnt
++	at   map[uint32]int
++}
++
++func (f *wholeFar) swap(i, j int) {
++	f.rows[i], f.rows[j] = f.rows[j], f.rows[i]
++	f.at[f.rows[i].c], f.at[f.rows[j].c] = i, j
++}
++
++func (f *wholeFar) up(i int) {
++	for i > 0 {
++		p := (i - 1) / 2
++		if f.rows[p].next >= f.rows[i].next {
++			break
++		}
++		f.swap(p, i)
++		i = p
++	}
++}
++
++func (f *wholeFar) down(i int) {
++	for l := 2*i + 1; l < len(f.rows); l = 2*i + 1 {
++		r := l + 1
++		if r < len(f.rows) && f.rows[r].next > f.rows[l].next {
++			l = r
++		}
++		if f.rows[i].next >= f.rows[l].next {
++			break
++		}
++		f.swap(i, l)
++		i = l
++	}
++}
++
++func (f *wholeFar) set(e wholeFarEnt) {
++	if f.at == nil {
++		f.at = make(map[uint32]int)
++	}
++	if i, ok := f.at[e.c]; ok {
++		// Next uses only increase as the sequence moves forward.
++		f.rows[i] = e
++		f.up(i)
++		return
++	}
++	i := len(f.rows)
++	f.at[e.c] = i
++	f.rows = append(f.rows, e)
++	f.up(i)
++}
++
++func (f *wholeFar) drop(c uint32) {
++	i := f.at[c]
++	last := len(f.rows) - 1
++	if i != last {
++		f.swap(i, last)
++	}
++	f.rows = f.rows[:last]
++	delete(f.at, c)
++	if i == last {
++		return
++	}
++	if i > 0 && f.rows[i].next > f.rows[(i-1)/2].next {
++		f.up(i)
++	} else {
++		f.down(i)
++	}
++}
+ 
+-func (f wholeFar) Len() int           { return len(f) }
+-func (f wholeFar) Less(i, j int) bool { return f[i].next > f[j].next }
+-func (f wholeFar) Swap(i, j int)      { f[i], f[j] = f[j], f[i] }
+-func (f *wholeFar) Push(x any)        { *f = append(*f, x.(wholeFarEnt)) }
+-func (f *wholeFar) Pop() any {
+-	old := *f
+-	e := old[len(old)-1]
+-	*f = old[:len(old)-1]
++func (f *wholeFar) pop() wholeFarEnt {
++	e := f.rows[0]
++	f.drop(e.c)
+ 	return e
+ }
+ 
