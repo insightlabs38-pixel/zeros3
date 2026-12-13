@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61894,6 +61894,37 @@
+ 	failed  error // a shared request failed: every remaining file takes syncFile
+ }
+ 
++// nextDirSyncWindow charges ordinary files before admitting them.
++// A file above the window limit takes the existing per-file path by
++// itself, so it cannot force a larger group-commit envelope.
++func nextDirSyncWindow(jobs []dirSyncJob, start, width int, limit int64) (*dirSyncWindow, int) {
++	w := &dirSyncWindow{}
++	var charged int64
++	for start < len(jobs) && len(w.jobs) < width {
++		job := &jobs[start]
++		before, err := os.Stat(job.cfg.LocalPath)
++		if err != nil {
++			job.err, job.done = fmt.Errorf("sync: %w", err), true
++			w.jobs = append(w.jobs, job)
++			start++
++			continue
++		}
++		size := before.Size()
++		solo := size > dirSyncSoloBytes || size > limit
++		if len(w.jobs) != 0 && (solo || size > limit-charged) {
++			break
++		}
++		job.before, job.solo = before, solo
++		w.jobs = append(w.jobs, job)
++		start++
++		if solo {
++			break
++		}
++		charged += size
++	}
++	return w, start
++}
++
+ // syncDirectoryWindows runs three stages joined by unbuffered hand-offs
+ // (SEDA-style bounded queues): scan the next window while the window
+ // before it is described and negotiated, while the one before that
+@@ -61911,23 +61942,8 @@
+ 	go func() {
+ 		defer close(scanned)
+ 		for start := 0; start < len(jobs); {
+-			w := &dirSyncWindow{}
+-			var bytes int64
+-			for start < len(jobs) && len(w.jobs) < width && bytes < dirSyncWindowBytes {
+-				job := &jobs[start]
+-				start++
+-				w.jobs = append(w.jobs, job)
+-				before, err := os.Stat(job.cfg.LocalPath)
+-				if err != nil {
+-					job.err, job.done = fmt.Errorf("sync: %w", err), true
+-					continue
+-				}
+-				job.before = before
+-				job.solo = before.Size() > dirSyncSoloBytes
+-				if !job.solo {
+-					bytes += before.Size()
+-				}
+-			}
++			w, next := nextDirSyncWindow(jobs, start, width, dirSyncWindowBytes)
++			start = next
+ 			parallelFor(len(w.jobs), runtime.GOMAXPROCS(0), 1, func(i int) {
+ 				job := w.jobs[i]
+ 				if job.done || job.solo {
