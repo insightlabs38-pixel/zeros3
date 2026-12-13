@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39707,10 +39707,7 @@
+ 		}
+ 		return nil
+ 	})
+-	var ms []wholeMember
+-	for _, pt := range parts {
+-		ms = append(ms, pt...)
+-	}
++	ms := concatWholeMembers(parts)
+ 	if len(ms) > 0 {
+ 		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget())
+ 		s.runWhole(rr.tbl, ms, p, maintWorkers(), func(j int, kind, detail string) {
+@@ -39725,6 +39722,27 @@
+ 	}
+ }
+ 
++// concatWholeMembers retains worker-block order. Its readers never
++// mutate the members; the only nonempty block can be borrowed as-is.
++func concatWholeMembers(parts [][]wholeMember) []wholeMember {
++	var first []wholeMember
++	n := 0
++	for _, pt := range parts {
++		if n == 0 && len(pt) != 0 {
++			first = pt
++		}
++		n += len(pt)
++	}
++	if n == len(first) {
++		return first
++	}
++	out := make([]wholeMember, 0, n)
++	for _, pt := range parts {
++		out = append(out, pt...)
++	}
++	return out
++}
++
+ // wholeCollect appends manifest id (position k) to ms when the whole-object
+ // pass must hash it, or records in *found what metadata alone settles.
+ func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
