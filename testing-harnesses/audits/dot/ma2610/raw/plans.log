@@ -1,0 +1,49 @@
+=== RUN   TestMA2610ReuseDenseScratch
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=0 arm=0 ns=127492 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=0 arm=1 ns=134882 alloc=62120
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=0 arm=2 ns=76555 alloc=45720
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=1 arm=1 ns=153590 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=1 arm=2 ns=83014 alloc=45720
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=1 arm=0 ns=113260 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=2 arm=2 ns=86409 alloc=45720
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=2 arm=0 ns=114672 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=2 arm=1 ns=90176 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=3 arm=0 ns=118458 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=3 arm=1 ns=112008 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=3 arm=2 ns=90917 alloc=45720
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=4 arm=1 ns=145047 alloc=62104
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=4 arm=2 ns=83786 alloc=45720
+    scratch_test.go:51: MA2610 table=4096 groups=1 rep=4 arm=0 ns=99730 alloc=62104
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=0 arm=0 ns=3130312 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=0 arm=1 ns=1544202 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=0 arm=2 ns=1437767 alloc=4223640
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=1 arm=1 ns=1791894 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=1 arm=2 ns=952333 alloc=4223640
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=1 arm=0 ns=2234062 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=2 arm=2 ns=837737 alloc=4223640
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=2 arm=0 ns=1945429 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=2 arm=1 ns=2668704 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=3 arm=0 ns=1670797 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=3 arm=1 ns=2575319 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=3 arm=2 ns=1522264 alloc=4223640
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=4 arm=1 ns=2159505 alloc=8417944
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=4 arm=2 ns=950432 alloc=4223640
+    scratch_test.go:51: MA2610 table=1048576 groups=1 rep=4 arm=0 ns=1900676 alloc=8417944
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=0 arm=0 ns=9046864 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=0 arm=1 ns=6217227 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=0 arm=2 ns=3293932 alloc=16806552
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=1 arm=1 ns=6640093 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=1 arm=2 ns=3801053 alloc=16806552
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=1 arm=0 ns=7176506 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=2 arm=2 ns=4554849 alloc=16806552
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=2 arm=0 ns=6502567 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=2 arm=1 ns=11244951 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=3 arm=0 ns=11026414 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=3 arm=1 ns=5635996 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=3 arm=2 ns=3377357 alloc=16806552
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=4 arm=1 ns=7226984 alloc=33583768
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=4 arm=2 ns=4190091 alloc=16806552
+    scratch_test.go:51: MA2610 table=4194304 groups=1 rep=4 arm=0 ns=6487223 alloc=33583768
+--- PASS: TestMA2610ReuseDenseScratch (0.17s)
+PASS
+ok  	command-line-arguments	0.174s
