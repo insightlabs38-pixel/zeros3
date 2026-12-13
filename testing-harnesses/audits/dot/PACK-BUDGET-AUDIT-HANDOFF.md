@@ -17,17 +17,21 @@
   bitmap and sparse cumulative offsets. Large dense cases allocate
   49.2 KB instead of 1.868 MB. Small timing is mixed; this does not
   change the estimated compression policy or actual encoded bytes.
+  Dedicated on-disk normal/race controls matched exact estimates,
+  error behavior and byte limits.
 
 - [MA2723](ma2723/README.md) reserves exact output positions and
-  improves the wide consolidation fixture beyond MA2720. Keep both
-  tested variants while the all-large timing control is repeated
-  in independent processes and the physical mixed-tier case runs.
+  improves the wide consolidation fixture beyond MA2720. Independent
+  process pairs resolved the all-large timing: direct was faster in all
+  nine pairs, and the mixed-tier apply and reopen checks passed.
+  Select direct output for the next composite.
 
 - [MA2726](ma2726/README.md) uses capped views of finalized candidates
   rather than copying each batch; 24 staged wire pairs match and
   seven focused/seven race groups passed. The one-million-record
-  planner fixture drops 163 MB of allocation to 59 KB. A physical
-  paired full-repack comparison is separate.
+  planner fixture drops 163 MB of allocation to 59 KB. The in-place
+  carry filter also matched its oracle and allocates no new rows. A
+  physical paired full-repack comparison is separate.
 
 ## Placement and policy are separate
 

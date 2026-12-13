@@ -10,8 +10,9 @@ not rearranged. The second pass consults the first pass's marks.
 The reference matched every sample position and total in 250
 differential fixtures. Six focused and six race groups passed,
 including the incumbent repack screen, archive compression and
-quiet-segment admission tests. A separate on-disk paired receipt
-for exact saving fractions and byte limits is queued, not included here.
+quiet-segment admission tests. A separate on-disk normal and race comparison also matched
+exact saving fractions, errors and stored read-byte counters for four
+physical packs at four byte limits, including zero.
 
 | Isolated selector, four repetitions | Stock → bounded allocation | Stock → bounded median |
 |---|---:|---:|

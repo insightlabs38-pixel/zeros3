@@ -1,0 +1,126 @@
+{
+  "dense-small": {
+    "indices": {
+      "allocated": {
+        "lower_pairs": 9,
+        "median_per_op": 26257540.0,
+        "paired_median_ratio": 0.49584788263063545,
+        "stock_median_per_op": 52954829.333333336
+      },
+      "cpu": {
+        "lower_pairs": 8,
+        "median_per_op": 17582250.0,
+        "paired_median_ratio": 0.4760971509467351,
+        "stock_median_per_op": 34603166.666666664
+      },
+      "elapsed": {
+        "lower_pairs": 8,
+        "median_per_op": 10788988.416666666,
+        "paired_median_ratio": 0.49670314588301934,
+        "stock_median_per_op": 20198872.583333332
+      }
+    },
+    "presized": {
+      "allocated": {
+        "lower_pairs": 9,
+        "median_per_op": 5944482.666666667,
+        "paired_median_ratio": 0.11225572325515568,
+        "stock_median_per_op": 52954829.333333336
+      },
+      "cpu": {
+        "lower_pairs": 9,
+        "median_per_op": 3506333.3333333335,
+        "paired_median_ratio": 0.11344482009176528,
+        "stock_median_per_op": 34603166.666666664
+      },
+      "elapsed": {
+        "lower_pairs": 9,
+        "median_per_op": 2205350.9166666665,
+        "paired_median_ratio": 0.12230940840112638,
+        "stock_median_per_op": 20198872.583333332
+      }
+    },
+    "stock": {
+      "allocated": {
+        "lower_pairs": 0,
+        "median_per_op": 52954829.333333336,
+        "paired_median_ratio": 1.0,
+        "stock_median_per_op": 52954829.333333336
+      },
+      "cpu": {
+        "lower_pairs": 0,
+        "median_per_op": 34603166.666666664,
+        "paired_median_ratio": 1.0,
+        "stock_median_per_op": 34603166.666666664
+      },
+      "elapsed": {
+        "lower_pairs": 0,
+        "median_per_op": 20198872.583333332,
+        "paired_median_ratio": 1.0,
+        "stock_median_per_op": 20198872.583333332
+      }
+    }
+  },
+  "large": {
+    "indices": {
+      "allocated": {
+        "lower_pairs": 4,
+        "median_per_op": 420198.3958333333,
+        "paired_median_ratio": 1.0,
+        "stock_median_per_op": 420183.8333333333
+      },
+      "cpu": {
+        "lower_pairs": 7,
+        "median_per_op": 364544.2708333333,
+        "paired_median_ratio": 0.8844039369409823,
+        "stock_median_per_op": 442072.9166666667
+      },
+      "elapsed": {
+        "lower_pairs": 8,
+        "median_per_op": 269349.7447916667,
+        "paired_median_ratio": 0.7824747914593586,
+        "stock_median_per_op": 349626.3984375
+      }
+    },
+    "presized": {
+      "allocated": {
+        "lower_pairs": 9,
+        "median_per_op": 344064.375,
+        "paired_median_ratio": 0.8188425859633661,
+        "stock_median_per_op": 420183.8333333333
+      },
+      "cpu": {
+        "lower_pairs": 9,
+        "median_per_op": 187572.91666666666,
+        "paired_median_ratio": 0.43700559182598003,
+        "stock_median_per_op": 442072.9166666667
+      },
+      "elapsed": {
+        "lower_pairs": 9,
+        "median_per_op": 125866.50520833333,
+        "paired_median_ratio": 0.37380084897936217,
+        "stock_median_per_op": 349626.3984375
+      }
+    },
+    "stock": {
+      "allocated": {
+        "lower_pairs": 0,
+        "median_per_op": 420183.8333333333,
+        "paired_median_ratio": 1.0,
+        "stock_median_per_op": 420183.8333333333
+      },
+      "cpu": {
+        "lower_pairs": 0,
+        "median_per_op": 442072.9166666667,
+        "paired_median_ratio": 1.0,
+        "stock_median_per_op": 442072.9166666667
+      },
+      "elapsed": {
+        "lower_pairs": 0,
+        "median_per_op": 349626.3984375,
+        "paired_median_ratio": 1.0,
+        "stock_median_per_op": 349626.3984375
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2726CarryFilter/2048/false-2         	    2331	     65767 ns/op	  253906 B/op	      13 allocs/op
+BenchmarkMA2726CarryFilter/2048/false-2         	    2498	     61447 ns/op	  253904 B/op	      13 allocs/op
+BenchmarkMA2726CarryFilter/2048/false-2         	    2247	     59187 ns/op	  253904 B/op	      13 allocs/op
+BenchmarkMA2726CarryFilter/2048/false-2         	    2526	    152124 ns/op	  253904 B/op	      13 allocs/op
+BenchmarkMA2726CarryFilter/2048/true-2          	   27964	      5147 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/2048/true-2          	   27597	      5141 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/2048/true-2          	   27892	      5101 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/2048/true-2          	   27216	      5099 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/131072/false-2       	      16	   7712865 ns/op	32440279 B/op	      30 allocs/op
+BenchmarkMA2726CarryFilter/131072/false-2       	      25	   7718606 ns/op	32440276 B/op	      30 allocs/op
+BenchmarkMA2726CarryFilter/131072/false-2       	      21	   8015026 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA2726CarryFilter/131072/false-2       	      26	   8126062 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA2726CarryFilter/131072/true-2        	     100	   1749414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/131072/true-2        	     220	    736756 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/131072/true-2        	     206	    710815 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/131072/true-2        	     183	    673405 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/524288/false-2       	       2	  96493068 ns/op	127442896 B/op	      36 allocs/op
+BenchmarkMA2726CarryFilter/524288/false-2       	       6	  21608452 ns/op	127442896 B/op	      36 allocs/op
+BenchmarkMA2726CarryFilter/524288/false-2       	       9	  19387844 ns/op	127442896 B/op	      36 allocs/op
+BenchmarkMA2726CarryFilter/524288/false-2       	       3	  62912645 ns/op	127442896 B/op	      36 allocs/op
+BenchmarkMA2726CarryFilter/524288/true-2        	      49	   2619846 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/524288/true-2        	      50	   2730321 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/524288/true-2        	      49	   2806095 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA2726CarryFilter/524288/true-2        	      49	   3269222 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	6.196s

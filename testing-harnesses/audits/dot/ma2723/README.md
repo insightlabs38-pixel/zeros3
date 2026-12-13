@@ -25,3 +25,17 @@ These are selector measurements, not whole repack throughput.
 
 Code-only on MA2709 `181564091a87c519b101d643ddbbba4376b92c61`;
 result blob `526c5083f7502ee153f2ba24755ddca8e7b2a5af`.
+
+## Independent-process and on-disk follow-up
+
+The nine counterbalanced blocks resolved the all-large control:
+direct allocation took 0.374× elapsed and 0.437× process CPU versus
+stock, both lower in every pair. On the dense three-tier fixture the
+ratios were 0.122× elapsed and 0.113× CPU, also lower in all nine pairs.
+The index variant lies between stock and direct on both fixtures.
+These are still selection-stage timings.
+
+A real 32-hot/9-warm source-pack normal and race checkout chose the
+same hot packs as the stock oracle, merged them into one, kept all
+nine warm packs, and returned all 82 surviving records on reopen.
+Prefer direct output over the index shortlist in the next composite.

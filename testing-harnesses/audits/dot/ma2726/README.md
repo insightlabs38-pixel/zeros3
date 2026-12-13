@@ -12,7 +12,7 @@ probes have joined, keeping exactly the survivors' prior order.
 tails. A physical check staged and verified 24 byte-identical pack
 pairs across hot, warm and cold tiers, with and without compression.
 Compact, repack and tier-order regressions are exercised separately.
-The isolated carry-filter test and physical repack timing are follow-ups.
+The full physical repack timing is a separate follow-up.
 
 | Isolated batching, candidate count / target | Stock → views allocated | Median time |
 |---|---:|---:|
@@ -32,5 +32,8 @@ Code-only independently from MA2709
 Seven focused and seven race groups passed. The long race group
 compares very many boundary and append-isolation cases; it is not
 a full suite run. The staged wire copies and release/rebalance
-tests were exact. Dedicated carry-filter microbenchmarks remain
-separately tracked; no numbers from them are claimed here.
+tests were exact. Dedicated carry-filter normal and race tests match
+the original survivor order. At 131,072 candidates the isolated filter
+went from 32.44 MB of additional allocation to zero (input storage
+already exists); median time was 7.87 ms versus 0.72 ms. No full-repack
+speedup is inferred.
