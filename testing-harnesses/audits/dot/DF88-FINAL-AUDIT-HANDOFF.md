@@ -1,0 +1,28 @@
+# Final DF88 audit handoff
+
+Base: `7359d680a003548b6d5b30f6fac89a08353f1946`;
+`zeros3.go` blob `534f2779a796faab95f6c4f7f47b0a513de2fa9b`.
+These are audit-only candidates published to `audit/dot`; none is merged.
+
+| Priority | Artifact | Qualified evidence |
+| --- | --- | --- |
+| Correctness | [MA2601](ma2601/README.md) | Lost-ack duplicate histories and changed-source upload recovery reproduced on exact stock; both fixed, including a same-ETag metadata writer. 10 focused, 6 race checks. |
+| Correctness | [MA2602](ma2602/README.md) | Signed repeat sync above the 64 MiB body-limit false positive. Real 65 MiB, zero repeat upload, exact SHA and 2 versions. 3 focused, 3 race. |
+| Verification | [MA2605](ma2605/README.md), [MA2611 add-on](ma2611/README.md) | Hold charge through context close; tracked retained frame outlier 12.68→4.25 MB under a 4.46 MB reservation, identical program counts. Not RSS. |
+| Verification | [MA2607](ma2607/README.md) | Admit complete groups before allocating a whole proof window. An indivisible oversized group runs alone. 4 focused, 4 race. |
+| Optional wire | [MA2600](ma2600/README.md) | 65 MiB native-batch destination descriptor 91,317→386 bytes. Full source and lost-ack evidence stay full. |
+| Optional planning | [MA2603](ma2603/README.md) | Reuse exact source descriptors and retain only successful digest slices in recent authority steps. 15 focused, 7 race. |
+
+Keep [LR763](lr763/README.md)'s bounded scan/SHA pipeline
+out of the default: warm signed time improved 12–15% across
+two corpora; cold was mixed, and busy/one-core controls matter.
+[LR764](lr764/README.md) rejects wider scalar reassociation.
+[MA2604](ma2604/README.md) qualifies optional bounded speculative
+staging but does not measure a true multi-MiB closure yet.
+[MA2609](ma2609/README.md) and [MA2610](ma2610/README.md) are
+exact planner experiments awaiting full-store measurements.
+
+Apply standalone patches only to their stated pin; MA2611 is
+additive to MA2605. For integration, regenerate source/producer
+stamps and validate focused, race, and both Linux builds on the
+combined engine. No persisted-format change is proposed here.
