@@ -10,6 +10,9 @@ BIN=$1 S=$2 OUT=$3 COMP=${4:-auto}
 M="python3 $(dirname "$0")/meas.py"
 mapfile -t SN < "$S.snaps"; T=${SN[-1]}; B=${SN[-2]}
 W=$(mktemp -d "${TMPDIR:-/tmp}/df90p.XXXX")
+# SEG=1 LAB=lab.test: destination stores start at the segment format level (as after any small write).
+seg() { [ "${SEG:-0}" = 1 ] && DF90_STORE="$1" "$LAB" -test.run '^TestDF90LabSegLevel$' >/dev/null; return 0; }
+for d in d1 d2; do seg "$W/$d"; done
 run() { local op=$1; shift; local env=(); [ "${PROF:-0}" = 1 ] && env=(DF90_CPUPROF=$OUT.$op.cpu DF90_MEMPROF=$OUT.$op.mem)
   sync; env "${env[@]}" $M "$op" -- "$@" | tee -a "$OUT.jsonl"; }
 run full_export  "$BIN" bundle export -store "$S" -snapshot "$T" -out "$W/t.zs3b" -compression "$COMP"

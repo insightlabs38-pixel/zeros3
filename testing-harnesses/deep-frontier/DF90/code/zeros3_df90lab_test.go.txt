@@ -151,3 +151,20 @@ func TestDF90LabReuse(t *testing.T) {
 	}
 	t.Logf("plan %d chunks: %v; identical stored bytes %d of %d deflate bytes", len(sp.plan), counts, bytesSame, bytesAll)
 }
+
+// TestDF90LabSegLevel raises the (possibly new) store DF90_STORE to the segment format level, as the
+// first small write of any production store does; panel.sh SEG=1 imports into such stores.
+func TestDF90LabSegLevel(t *testing.T) {
+	dir := os.Getenv("DF90_STORE")
+	if dir == "" {
+		t.Skip("DF90_STORE is required")
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.ensureSegFormat(); err != nil {
+		t.Fatal(err)
+	}
+}

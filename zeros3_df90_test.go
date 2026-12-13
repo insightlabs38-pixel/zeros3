@@ -72,6 +72,23 @@ func df90Sums(t *testing.T, dir, bucket, key string) [][32]byte {
 	return manifestSums(t, s, bucket, key)
 }
 
+// df90SegmentLevelStore returns an empty store already at the segment format
+// level, as any store that has taken small writes is: imports into it store
+// small manifests as inline records.
+func df90SegmentLevelStore(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.ensureSegFormat(); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 // ---- import ----------------------------------------------------------------
 
 func TestDF90ImportPacksOnlyMissingContent(t *testing.T) {
@@ -138,7 +155,7 @@ func TestDF90ImportPublishesPacks(t *testing.T) {
 		if ex.CompressedRecords == 0 || ex.UniqueChunks < 100 {
 			t.Fatalf("fixture: %+v", ex)
 		}
-		dst := t.TempDir()
+		dst := df90SegmentLevelStore(t)
 		c := countCASHooks(t, nil)
 		res := bundleImportT(t, dst, path)
 		testHook = nil
@@ -170,6 +187,9 @@ func TestDF90ImportPublishesPacks(t *testing.T) {
 				}
 			}
 		}
+		if ents, _ := os.ReadDir(filepath.Join(dst, "manifests")); len(ents) != 0 || res.ManifestsImported != ex.Manifests {
+			t.Fatalf("manifests: %d files, %d imported of %d (want inline records)", len(ents), res.ManifestsImported, ex.Manifests)
+		}
 		if packBytes > ex.StoredPayloadBytes+ex.UniqueChunks*64+64<<10 {
 			t.Fatalf("packs hold %d bytes for %d stored payload bytes (%d logical)", packBytes, ex.StoredPayloadBytes, ex.UniqueLogicalBytes)
 		}
@@ -185,7 +205,7 @@ func TestDF90ImportPublishesPacks(t *testing.T) {
 		v2 := map[string][]byte{"s": v1["s"], "big": genRandomBytes(971, 12<<20)}
 		src, snaps := deltaChain(t, v1, v2)
 		path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
-		dst := t.TempDir()
+		dst := df90SegmentLevelStore(t)
 		bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 		looseBefore := casLooseChunks(t, dst)
 		c := countCASHooks(t, nil)
@@ -220,9 +240,10 @@ func TestDF90ImportPublishesPacks(t *testing.T) {
 
 func TestDF90ImportCrashMatrix(t *testing.T) {
 	useProductionLayout(t)
-	oldTarget := directPackTarget
+	oldTarget, oldBatch := directPackTarget, bundleManifestBatchBytes
 	directPackTarget = 256 << 10 // several packs per import
-	t.Cleanup(func() { directPackTarget = oldTarget })
+	bundleManifestBatchBytes = 1 // one inline manifest batch per manifest
+	t.Cleanup(func() { directPackTarget, bundleManifestBatchBytes = oldTarget, oldBatch })
 
 	bodies := map[string][]byte{}
 	for i := 0; i < 6; i++ {
@@ -260,12 +281,15 @@ func TestDF90ImportCrashMatrix(t *testing.T) {
 		{hookBundleSnapshotWritten, 1, true},
 		{hookBundleSnapshotPublished, 1, true},
 	}
-	for _, kind := range []string{"full", "delta"} {
+	for _, kind := range []string{"full", "delta", "full-inline", "delta-inline"} {
 		for _, pt := range points {
 			t.Run(kind+"/"+pt.point, func(t *testing.T) {
 				dst := t.TempDir()
+				if strings.HasSuffix(kind, "-inline") {
+					dst = df90SegmentLevelStore(t)
+				}
 				path, roots := full, 0
-				if kind == "delta" {
+				if strings.HasPrefix(kind, "delta") {
 					bundleImportT(t, dst, base)
 					path, roots = delta, 1
 				}
@@ -281,7 +305,7 @@ func TestDF90ImportCrashMatrix(t *testing.T) {
 					}
 				})
 				runExpectingSimulatedCrash(t, func() {
-					if kind == "delta" {
+					if strings.HasPrefix(kind, "delta") {
 						s.importDeltaBundle(f)
 					} else {
 						s.importBundle(f)
@@ -290,7 +314,7 @@ func TestDF90ImportCrashMatrix(t *testing.T) {
 				testHook = nil
 				s.Close()
 				if c.count(hookPackPublished) == 0 && pt.point != hookBundleChunk && pt.point != hookPackRecordWritten &&
-					pt.point != hookPackAfterSync && pt.point != hookPackAfterRename {
+					pt.point != hookPackAfterSync && pt.point != hookPackAfterRename && pt.point != hookBundleManifestPublished {
 					t.Fatal("the import did not stage packs")
 				}
 
@@ -309,7 +333,7 @@ func TestDF90ImportCrashMatrix(t *testing.T) {
 				if res.SnapshotReused != pt.visible {
 					t.Fatalf("SnapshotReused = %v after crash at %s", res.SnapshotReused, pt.point)
 				}
-				if kind == "delta" {
+				if strings.HasPrefix(kind, "delta") {
 					bundleRestoreCheckTo(t, dst, snaps[0], "r1", v1)
 					bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
 				} else {
@@ -408,6 +432,61 @@ func TestDF90DeltaCorruptPackedBaseReference(t *testing.T) {
 		t.Fatalf("converged import = %+v", res)
 	}
 	bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
+}
+
+// TestDF90DeltaCorruptInlineBaseManifest: a delta never trusts a damaged
+// inline base manifest record; re-importing the full base repairs it (as a
+// manifest file, which readers use when the record is unreadable) and the
+// same delta then converges.
+func TestDF90DeltaCorruptInlineBaseManifest(t *testing.T) {
+	useProductionLayout(t)
+	v1, v2 := deltaV1V2()
+	src, snaps := deltaChain(t, v1, v2)
+	path, _ := deltaExportT(t, src, snaps[0], snaps[1], true)
+	full1 := mustBundle(t, src, snaps[0])
+	dst := df90SegmentLevelStore(t)
+	if res := bundleImportT(t, dst, full1); res.ManifestsImported != 3 {
+		t.Fatalf("base import = %+v", res)
+	}
+	if ents, _ := os.ReadDir(filepath.Join(dst, "manifests")); len(ents) != 0 {
+		t.Fatalf("base manifests were written as %d files", len(ents))
+	}
+	s, _ := OpenStore(dst)
+	d, err := s.readSnapshot(snaps[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum, _ := decodeHexSHA256(d.Entries[0].ManifestSHA256)
+	corruptChunkAnyLayout(t, s, sum)
+	s.Close()
+
+	deltaImportFails(t, dst, path, snaps[1], "")
+	if res := bundleImportT(t, dst, full1); !res.SnapshotReused || res.ManifestsImported != 1 {
+		t.Fatalf("base repair = %+v", res)
+	}
+	bundleImportT(t, dst, path)
+	bundleRestoreCheckTo(t, dst, snaps[0], "r1", v1)
+	bundleRestoreCheckTo(t, dst, snaps[1], "r2", v2)
+}
+
+// TestDF90ImportedInlineManifestsSurviveGC: inline manifest records that only
+// an imported snapshot references stay live through gc, and the snapshot
+// still exports the identical artifact.
+func TestDF90ImportedInlineManifestsSurviveGC(t *testing.T) {
+	useProductionLayout(t)
+	src, snap := bundleFixture(t, bundleFixtureBodies())
+	path, _ := bundleExportT(t, src, snap, true)
+	dst := df90SegmentLevelStore(t)
+	bundleImportT(t, dst, path)
+	if res, err := gcCollect(dst, true); err != nil || !res.LiveSetOK {
+		t.Fatalf("gc: %v %+v", err, res)
+	}
+	bundleVerifyOK(t, dst)
+	again, _ := bundleExportT(t, dst, snap, true)
+	if !bytes.Equal(fileBytes(t, path), fileBytes(t, again)) {
+		t.Fatal("re-export after gc differs")
+	}
+	bundleRestoreCheck(t, dst, snap, bundleFixtureBodies())
 }
 
 // ---- export ----------------------------------------------------------------

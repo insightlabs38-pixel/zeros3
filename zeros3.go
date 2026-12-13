@@ -72308,11 +72308,29 @@ type bundleImporter struct {
 	sink         importSink
 	payloadBytes int64
 	committed    bool
-	manifests    []string // optional backfill; includes reused manifests
+	manifests    []bundleManifestRef // optional backfill; includes reused manifests
+	// inline holds new manifests that become inline manifest records (segment
+	// records named by the SHA-256 of their exact bytes, as publishManifest
+	// stores small manifests) instead of manifests/<uuid>.json files: one group
+	// commit and one fsync per batch instead of a file, fsync and rename each.
+	// Used when the store writes segments; a record is content-addressed, so a
+	// batch committed before the stream ends is unreferenced until the
+	// snapshot is published, like the chunks.
+	// The store must already be at the segment level: an import never raises
+	// the store format (builds before that level read manifest files only).
+	inlineOK    bool
+	inline      []segRecord
+	inlineBytes int
+	inlined     int
 }
 
+// bundleManifestBatchBytes bounds the inline manifest records an import keeps
+// in memory before committing them as one segment batch. A variable so tests
+// can force several batches.
+var bundleManifestBatchBytes = segSinkMaxBytes
+
 func (s *Store) newBundleImporter() *bundleImporter {
-	return &bundleImporter{s: s}
+	return &bundleImporter{s: s, inlineOK: s.segmentsEnabled() && levelHasSegments(s.formatSnapshot().StoreFormatVersion)}
 }
 
 // importSink is where an import stages the chunks the store lacks; nothing is
@@ -72367,7 +72385,8 @@ func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
 		for _, entry := range d.Entries {
 			if !seen[entry.ManifestUUID] {
 				seen[entry.ManifestUUID] = true
-				im.manifests = append(im.manifests, entry.ManifestUUID)
+				sum, _ := decodeHexSHA256(entry.ManifestSHA256)
+				im.manifests = append(im.manifests, bundleManifestRef{uuid: entry.ManifestUUID, sha: sum})
 			}
 		}
 	}
@@ -72394,15 +72413,33 @@ func (im *bundleImporter) manifest(uuid string, data []byte) error {
 	}
 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
 	existing, rerr := os.ReadFile(path)
+	sum := sha256.Sum256(data)
 	switch {
 	case rerr == nil:
-		if sha256.Sum256(existing) != sha256.Sum256(data) {
+		if sha256.Sum256(existing) != sum {
 			return fmt.Errorf("bundle import: manifest %s already exists with different content (identity collision)", uuid)
 		}
 		im.res.ManifestsReused++
 		return nil
 	case !os.IsNotExist(rerr):
 		return rerr
+	}
+	if im.inlineOK && len(data) <= segInlineManifestMax {
+		im.s.mpin(sum)
+		if _, ok := im.s.packLookup(sum); ok {
+			if _, err := im.s.casRead(sum); err == nil {
+				im.res.ManifestsReused++
+				return nil
+			}
+			// Every inline copy is unreadable: readers fall back to the file.
+		} else {
+			im.inline = append(im.inline, segRecord{sum: sum, data: slices.Clone(data)})
+			im.inlineBytes += len(data)
+			if im.inlineBytes >= bundleManifestBatchBytes {
+				return im.commitInline()
+			}
+			return nil
+		}
 	}
 	tmp, serr := im.s.casStage(data)
 	if serr != nil {
@@ -72445,24 +72482,51 @@ func (im *bundleImporter) record(sum [32]byte, data, payload []byte, codec byte)
 
 func (im *bundleImporter) setPayload(n int64) { im.payloadBytes = n }
 
-// publish runs after the whole stream verified: chunks, then manifests, then
-// -- last and atomically -- the snapshot descriptor.
-func (im *bundleImporter) publish() (BundleImportResult, error) {
-	s, res := im.s, &im.res
+// commitInline makes the queued inline manifest records durable and visible
+// as one segment batch. The store records the manifest features first, so no
+// record of a newer manifest encoding is ever on disk without them.
+func (im *bundleImporter) commitInline() error {
+	if len(im.inline) == 0 {
+		return nil
+	}
+	if err := im.ensureFeatures(); err != nil {
+		return err
+	}
+	if err := im.s.segs.commit(im.inline); err != nil {
+		return err
+	}
+	im.inlined += len(im.inline)
+	im.inline, im.inlineBytes = nil, 0
+	fireTestHook(hookBundleManifestPublished)
+	return nil
+}
+
+func (im *bundleImporter) ensureFeatures() error {
+	s := im.s
 	if im.binaryManifests {
 		if err := s.ensureFeature(manifestBinFeature); err != nil {
-			return *res, err
+			return err
 		}
 	}
 	if im.compactManifests {
 		if err := s.ensureFeature(manifestCompactFeature); err != nil {
-			return *res, err
+			return err
 		}
 	}
 	if im.ingestProvenance {
 		if err := s.ensureFeature(multipartAdoptFeature); err != nil {
-			return *res, err
+			return err
 		}
+	}
+	return nil
+}
+
+// publish runs after the whole stream verified: chunks, then manifests, then
+// -- last and atomically -- the snapshot descriptor.
+func (im *bundleImporter) publish() (BundleImportResult, error) {
+	s, res := im.s, &im.res
+	if err := im.ensureFeatures(); err != nil {
+		return *res, err
 	}
 	if im.sink != nil {
 		if err := im.sink.Flush(); err != nil {
@@ -72472,10 +72536,13 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 	im.committed = true
 	fireTestHook(hookBundleChunksDone)
 
+	if err := im.commitInline(); err != nil {
+		return *res, err
+	}
 	if err := s.commitStagedManifests(im.staged); err != nil {
 		return *res, err
 	}
-	res.ManifestsImported = len(im.staged)
+	res.ManifestsImported = len(im.staged) + im.inlined
 	fireTestHook(hookBundleManifestsDone)
 
 	if err := func() error {
@@ -72505,10 +72572,10 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 	}(); err != nil {
 		return *res, err
 	}
-	for _, uuid := range im.manifests {
-		man, _, err := s.readManifest(uuid)
+	for _, ref := range im.manifests {
+		man, _, err := s.readManifestSHA(ref.uuid, ref.sha)
 		if err != nil {
-			log.Printf("zeros3: optional representation for imported manifest %s skipped: %v", uuid, err)
+			log.Printf("zeros3: optional representation for imported manifest %s skipped: %v", ref.uuid, err)
 			continue
 		}
 		s.tryBuildRep(man)

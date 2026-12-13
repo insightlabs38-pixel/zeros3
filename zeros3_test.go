@@ -42345,6 +42345,7 @@ func TestBundleDelta_BaseIdentityFailsClosed(t *testing.T) {
 		deltaImportFails(t, dst, write(bad), "", "different descriptor")
 	})
 	t.Run("base manifest damaged in the destination", func(t *testing.T) {
+		useLooseLayout(t, "rots a base manifest file by path (inline-record twin: TestDF90DeltaCorruptInlineBaseManifest)")
 		dst := t.TempDir()
 		bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 		ents, _ := os.ReadDir(filepath.Join(dst, "manifests"))
