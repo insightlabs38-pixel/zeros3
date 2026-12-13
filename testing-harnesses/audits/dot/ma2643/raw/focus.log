@@ -1,0 +1,29 @@
+=== RUN   TestMA2643DirectoryFallbackReporting
+=== RUN   TestMA2643DirectoryFallbackReporting/all
+    ma2643_test.go:50: MA2643 report=all accepted=2 actual_fallbacks=2 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/mixed
+    ma2643_test.go:50: MA2643 report=mixed accepted=2 actual_fallbacks=1 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/none
+    ma2643_test.go:50: MA2643 report=none accepted=2 actual_fallbacks=0 notice_matches=false
+--- PASS: TestMA2643DirectoryFallbackReporting (0.02s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/all (0.01s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/mixed (0.01s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/none (0.00s)
+=== RUN   TestMA2643NativeRequiredCLI
+=== RUN   TestMA2643NativeRequiredCLI/file_refused
+    ma2643_test.go:101: MA2643 cli=file_refused ordinary=0 exit_ok=false
+=== RUN   TestMA2643NativeRequiredCLI/dir_refused
+    ma2643_test.go:101: MA2643 cli=dir_refused ordinary=0 exit_ok=false
+=== RUN   TestMA2643NativeRequiredCLI/file_healthy
+    ma2643_test.go:101: MA2643 cli=file_healthy ordinary=0 exit_ok=true
+=== RUN   TestMA2643NativeRequiredCLI/dir_healthy
+    ma2643_test.go:101: MA2643 cli=dir_healthy ordinary=0 exit_ok=true
+--- PASS: TestMA2643NativeRequiredCLI (0.03s)
+    --- PASS: TestMA2643NativeRequiredCLI/file_refused (0.01s)
+    --- PASS: TestMA2643NativeRequiredCLI/dir_refused (0.01s)
+    --- PASS: TestMA2643NativeRequiredCLI/file_healthy (0.01s)
+    --- PASS: TestMA2643NativeRequiredCLI/dir_healthy (0.01s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.18s)
+PASS
+ok  	zeros3	0.232s

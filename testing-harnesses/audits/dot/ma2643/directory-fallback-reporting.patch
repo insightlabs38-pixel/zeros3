@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61932,13 +61932,14 @@
+ // persisted, and no persistent format changed to support it -- see
+ // STATUS.md.
+ type dirSyncResult struct {
+-	Discovered int // total files encountered below the root: Synced+Skipped+Failed
+-	Synced     int
+-	Skipped    int
+-	Failed     int
+-	Failures   []dirSyncFailure
+-	Skips      []dirSyncSkip
+-	Stats      syncStats
++	PlainFallbacks int
++	Discovered     int // total files encountered below the root: Synced+Skipped+Failed
++	Synced         int
++	Skipped        int
++	Failed         int
++	Failures       []dirSyncFailure
++	Skips          []dirSyncSkip
++	Stats          syncStats
+ }
+ 
+ // OK reports whether every discovered, eligible file synced successfully.
+@@ -62061,6 +62062,9 @@
+ 			return
+ 		}
+ 		result.Synced++
++		if stats.FellBackToPlainPut {
++			result.PlainFallbacks++
++		}
+ 		result.Stats.LogicalBytes += stats.LogicalBytes
+ 		result.Stats.TotalChunks += stats.TotalChunks
+ 		result.Stats.ChunksReused += stats.ChunksReused
+@@ -62699,6 +62703,9 @@
+ 	fmt.Fprintf(w, "Files synced:      %d\n", r.Synced)
+ 	fmt.Fprintf(w, "Files skipped:     %d\n", r.Skipped)
+ 	fmt.Fprintf(w, "Files failed:      %d\n", r.Failed)
++	if r.PlainFallbacks != 0 {
++		fmt.Fprintf(w, "Files synced using ordinary PutObject fallback: %d\n", r.PlainFallbacks)
++	}
+ 	fmt.Fprintln(w)
+ 	printSyncStats(w, r.Stats)
+ 	if len(r.Skips) > 0 {

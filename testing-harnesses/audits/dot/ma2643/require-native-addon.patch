@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59908,16 +59908,17 @@
+ // tests can inject an httptest.Server's client and a captured buffer;
+ // CLI use (runSync) leaves them at http.DefaultClient and os.Stdout.
+ type syncClientConfig struct {
+-	LocalPath   string
+-	Endpoint    string
+-	Bucket      string
+-	Key         string
+-	Creds       Credentials
+-	Region      string
+-	ContentType string
+-	Metadata    map[string]string
+-	HTTPClient  *http.Client
+-	Out         io.Writer
++	RequireNative bool
++	LocalPath     string
++	Endpoint      string
++	Bucket        string
++	Key           string
++	Creds         Credentials
++	Region        string
++	ContentType   string
++	Metadata      map[string]string
++	HTTPClient    *http.Client
++	Out           io.Writer
+ 
+ 	// Workers bounds how many of this operation's independent missing-
+ 	// chunk transfers may run concurrently. Zero means "use
+@@ -60856,6 +60857,9 @@
+ 
+ 	discovery, derr := discoverZeroS3Sync(cfg)
+ 	if derr != nil {
++		if cfg.RequireNative {
++			return syncStats{}, fmt.Errorf("sync: native delta sync required: %w", derr)
++		}
+ 		if cfg.Out != nil {
+ 			fmt.Fprintf(cfg.Out, "zeros3 sync: delta sync unavailable (%v); falling back to a full PutObject\n", derr)
+ 		}
+@@ -62742,6 +62746,7 @@
+ 	region := fs.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+ 	contentType := fs.String("content-type", "", "Content-Type for the destination object (default: application/octet-stream); ignored for a directory source")
+ 	workers := fs.Int("workers", defaultTransferWorkers, "maximum concurrent missing-chunk transfers per file (bounded 1..32; bulk transport runs at most 4 batches at once)")
++	requireNative := fs.Bool("require-native", false, "do not fall back to ordinary PutObject when compatible delta sync cannot be discovered")
+ 	fs.Parse(args)
+ 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
+ 
+@@ -62769,7 +62774,7 @@
+ 			os.Exit(2)
+ 		}
+ 		result, derr := syncDirectory(rest[0], bucket, prefix, syncClientConfig{
+-			Endpoint: *endpoint, Creds: creds, Region: *region, ContentType: *contentType, Workers: *workers,
++			Endpoint: *endpoint, Creds: creds, Region: *region, ContentType: *contentType, Workers: *workers, RequireNative: *requireNative,
+ 		})
+ 		if derr != nil {
+ 			fmt.Fprintf(os.Stderr, "zeros3: sync failed: %v\n", derr)
+@@ -62790,11 +62795,12 @@
+ 
+ 	stats, err := syncFile(syncClientConfig{
+ 		LocalPath: rest[0], Endpoint: *endpoint, Bucket: bucket, Key: key,
+-		Creds:       creds,
+-		Region:      *region,
+-		ContentType: *contentType,
+-		Out:         os.Stdout,
+-		Workers:     *workers,
++		Creds:         creds,
++		Region:        *region,
++		ContentType:   *contentType,
++		Out:           os.Stdout,
++		Workers:       *workers,
++		RequireNative: *requireNative,
+ 	})
+ 	if err != nil {
+ 		fmt.Fprintf(os.Stderr, "zeros3: sync failed: %v\n", err)

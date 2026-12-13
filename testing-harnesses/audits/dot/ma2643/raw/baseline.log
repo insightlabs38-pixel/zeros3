@@ -1,0 +1,70 @@
+=== RUN   TestMA2643DirectoryFallbackReporting
+=== RUN   TestMA2643DirectoryFallbackReporting/all
+    ma2643_test.go:48: MA2643 report=all accepted=2 actual_fallbacks=2 notice_matches=false
+    ma2643_test.go:53: directory fallback count not surfaced: Files discovered:  2
+        Files synced:      2
+        Files skipped:     0
+        Files failed:      0
+        
+        Logical scanned:     11 B
+        Chunks:              0
+        Chunks reused:       0
+        Uploaded payload:    11 B (0 unique chunks)
+        Transfer avoided:    0 B
+        Reuse:               0.0%
+=== RUN   TestMA2643DirectoryFallbackReporting/mixed
+    ma2643_test.go:48: MA2643 report=mixed accepted=2 actual_fallbacks=1 notice_matches=false
+    ma2643_test.go:53: directory fallback count not surfaced: Files discovered:  2
+        Files synced:      2
+        Files skipped:     0
+        Files failed:      0
+        
+        Logical scanned:     11 B
+        Chunks:              1
+        Chunks reused:       0
+        Uploaded payload:    11 B (1 unique chunks)
+        Transfer avoided:    0 B
+        Reuse:               0.0%
+=== RUN   TestMA2643DirectoryFallbackReporting/none
+    ma2643_test.go:48: MA2643 report=none accepted=2 actual_fallbacks=0 notice_matches=false
+--- FAIL: TestMA2643DirectoryFallbackReporting (0.01s)
+    --- FAIL: TestMA2643DirectoryFallbackReporting/all (0.00s)
+    --- FAIL: TestMA2643DirectoryFallbackReporting/mixed (0.00s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/none (0.00s)
+=== RUN   TestMA2643DirectoryFallbackReporting
+=== RUN   TestMA2643DirectoryFallbackReporting/all
+    ma2643_test.go:48: MA2643 report=all accepted=2 actual_fallbacks=2 notice_matches=false
+    ma2643_test.go:53: directory fallback count not surfaced: Files discovered:  2
+        Files synced:      2
+        Files skipped:     0
+        Files failed:      0
+        
+        Logical scanned:     11 B
+        Chunks:              0
+        Chunks reused:       0
+        Uploaded payload:    11 B (0 unique chunks)
+        Transfer avoided:    0 B
+        Reuse:               0.0%
+=== RUN   TestMA2643DirectoryFallbackReporting/mixed
+    ma2643_test.go:48: MA2643 report=mixed accepted=2 actual_fallbacks=1 notice_matches=false
+    ma2643_test.go:53: directory fallback count not surfaced: Files discovered:  2
+        Files synced:      2
+        Files skipped:     0
+        Files failed:      0
+        
+        Logical scanned:     11 B
+        Chunks:              1
+        Chunks reused:       0
+        Uploaded payload:    11 B (1 unique chunks)
+        Transfer avoided:    0 B
+        Reuse:               0.0%
+=== RUN   TestMA2643DirectoryFallbackReporting/none
+    ma2643_test.go:48: MA2643 report=none accepted=2 actual_fallbacks=0 notice_matches=false
+--- FAIL: TestMA2643DirectoryFallbackReporting (0.01s)
+    --- FAIL: TestMA2643DirectoryFallbackReporting/all (0.00s)
+    --- FAIL: TestMA2643DirectoryFallbackReporting/mixed (0.00s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/none (0.00s)
+FAIL
+exit status 1
+FAIL	zeros3	0.024s
+MA2643 test_exit=1

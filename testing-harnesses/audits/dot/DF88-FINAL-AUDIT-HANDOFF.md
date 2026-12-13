@@ -82,3 +82,8 @@ namespace destination projection after MA2634, with no
 change to the currently selected replay policy. Its
 separate combined lab build keeps full descriptors for
 MA2635's acknowledgement recovery.
+
+[MA2643](ma2643/README.md) has a separately tested directory
+fallback summary and an optional CLI add-on that refuses
+plain PUT when native discovery fails. Default compatibility
+and native success semantics are unchanged.

@@ -1,0 +1,13 @@
+=== RUN   TestMA2643DirectoryFallbackReporting
+=== RUN   TestMA2643DirectoryFallbackReporting/all
+    ma2643_test.go:50: MA2643 report=all accepted=2 actual_fallbacks=2 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/mixed
+    ma2643_test.go:50: MA2643 report=mixed accepted=2 actual_fallbacks=1 notice_matches=true
+=== RUN   TestMA2643DirectoryFallbackReporting/none
+    ma2643_test.go:50: MA2643 report=none accepted=2 actual_fallbacks=0 notice_matches=false
+--- PASS: TestMA2643DirectoryFallbackReporting (0.01s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/all (0.00s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/mixed (0.01s)
+    --- PASS: TestMA2643DirectoryFallbackReporting/none (0.00s)
+PASS
+ok  	zeros3	0.023s
