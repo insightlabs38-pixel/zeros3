@@ -1,0 +1,37 @@
+=== RUN   TestMA2476FullVerify
+=== RUN   TestMA2476FullVerify/nginx-shared
+2026/12/12 19:07:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:07:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:07:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=0 mode=0 ms=25.394 bytes=9543864 allocs=5570 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=0 mode=1 ms=25.504 bytes=9546512 allocs=5566 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=0 mode=2 ms=24.884 bytes=9516080 allocs=5561 avoided_stored_bytes=28032
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=1 mode=1 ms=24.514 bytes=9538032 allocs=5562 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=1 mode=2 ms=26.166 bytes=9508544 allocs=5565 avoided_stored_bytes=28032
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=1 mode=0 ms=26.127 bytes=9546248 allocs=5564 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=2 mode=2 ms=28.043 bytes=9516344 allocs=5563 avoided_stored_bytes=28032
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=2 mode=0 ms=26.696 bytes=9538032 allocs=5562 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=2 mode=1 ms=26.572 bytes=9481392 allocs=5568 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=3 mode=0 ms=26.637 bytes=9505264 allocs=5561 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=3 mode=1 ms=27.654 bytes=9554728 allocs=5568 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=nginx-shared rep=3 mode=2 ms=27.246 bytes=9434400 allocs=5559 avoided_stored_bytes=65854
+=== RUN   TestMA2476FullVerify/generated-distinct
+2026/12/12 19:07:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:07:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=0 mode=0 ms=117.846 bytes=132806104 allocs=9307 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=0 mode=1 ms=124.821 bytes=132795112 allocs=9296 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=0 mode=2 ms=129.973 bytes=132793232 allocs=9271 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=1 mode=1 ms=666.039 bytes=132804256 allocs=9303 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=1 mode=2 ms=136.834 bytes=132793784 allocs=9282 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=1 mode=0 ms=125.236 bytes=132793392 allocs=9276 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=2 mode=2 ms=125.940 bytes=132795504 allocs=9302 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=2 mode=0 ms=130.852 bytes=132802984 allocs=9294 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=2 mode=1 ms=147.235 bytes=132802640 allocs=9290 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=3 mode=0 ms=120.013 bytes=132803328 allocs=9298 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=3 mode=1 ms=124.612 bytes=132800920 allocs=9270 avoided_stored_bytes=0
+    ma2476_test.go:93: MA2476 full lane=generated-distinct rep=3 mode=2 ms=124.701 bytes=132794472 allocs=9290 avoided_stored_bytes=0
+--- PASS: TestMA2476FullVerify (2.97s)
+    --- PASS: TestMA2476FullVerify/nginx-shared (0.52s)
+    --- PASS: TestMA2476FullVerify/generated-distinct (2.44s)
+PASS
+ok  	zeros3	2.981s
