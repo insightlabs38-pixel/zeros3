@@ -54,3 +54,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [LR812](lr812/README.md): packing seal offsets/kinds saves
   0.97–1.42% logical group bytes and zero projected 4 KiB
   blocks on three native fixtures. No format change.
+- [LR813](lr813/README.md): a copy-free reclaim ceiling was
+  nonzero only for 80% clustered short-pin retirement at 4 KiB,
+  not equal-death stripes. No discard mechanism selected.
