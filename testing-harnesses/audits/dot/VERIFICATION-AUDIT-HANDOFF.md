@@ -81,7 +81,9 @@ a separate remote-tier holdout are not implied.
   Atomic publication prevents two workers from losing same-page
   reports. Healthy tables drop 25.17 MB to 9.5 KB; sparse reports
   across every page also improve. Separate from the first sealed
-  verification bundle pending composition and build checks.
+  verification bundle. [MA2725](ma2725/README.md) qualified the
+  composition and both builds, without claiming resolution of the
+  inherited serial performance regression.
 
 ## Whole-command gate
 

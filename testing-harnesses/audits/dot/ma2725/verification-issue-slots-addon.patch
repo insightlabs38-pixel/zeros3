@@ -1,0 +1,183 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112,41 +112,41 @@
+ //    33710    Multipart upload
+ //    35638    Stats and reachability scanning
+ //    39673    Verify
+-//    40624    Store locking and safe offline GC
+-//    40956    Offline compaction (`zeros3 compact`)
+-//    42616    Pack reclamation and repacking (`zeros3 repack`)
+-//    44723    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45183    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48262    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48774    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49287    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50499    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54533    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57056    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58014    Delta sync client, credentials, and parallel transfer
+-//    61423    Bulk logical-chunk transport (v2)
+-//    62337    Recursive directory sync
+-//    63331    Remote replication (`zeros3 replicate`)
+-//    64537    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65239    Namespace (prefix/bucket) replication
+-//    67722    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67930    Snapshots and restore
+-//    69860    Structural diff and inspect (introspection)
+-//    72480    Portable snapshot bundles (`zeros3 bundle`)
+-//    74344    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75224    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94579    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106363    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113619    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114705    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115839    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117019    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117963    Verified decoded-window cache (B9)
+-//   120249    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121539    Windowed and estimated similarity deltas (extracted dcore)
+-//   123720    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131841    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138113    CLI dispatch, HTTP server/startup, and main
++//    40665    Store locking and safe offline GC
++//    40997    Offline compaction (`zeros3 compact`)
++//    42657    Pack reclamation and repacking (`zeros3 repack`)
++//    44764    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45224    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48303    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48815    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49328    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50540    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54574    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57097    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58055    Delta sync client, credentials, and parallel transfer
++//    61464    Bulk logical-chunk transport (v2)
++//    62378    Recursive directory sync
++//    63372    Remote replication (`zeros3 replicate`)
++//    64578    Peer-assisted corruption repair (`zeros3 repair`)
++//    65280    Namespace (prefix/bucket) replication
++//    67763    Copy-on-write namespace fork (`zeros3 fork`)
++//    67971    Snapshots and restore
++//    69901    Structural diff and inspect (introspection)
++//    72521    Portable snapshot bundles (`zeros3 bundle`)
++//    74385    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75265    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94620    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106404    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113660    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114746    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115880    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117060    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118004    Verified decoded-window cache (B9)
++//   120290    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121580    Windowed and estimated similarity deltas (extracted dcore)
++//   123761    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131882    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138154    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -39823,6 +39823,38 @@
+ 	return res, nil
+ }
+ 
++const wholeIssueSlotBlock = 1024
++
++// wholeIssueSlots keeps manifest order without an entry for each healthy
++// manifest. Collection settles a manifest with at most one issue; only
++// unsettled manifests join runWhole, which reports at most once per member.
++// A concurrent hasher owns its slot, but can race to publish the page.
++type wholeIssueSlotPage []*VerifyIssue
++
++type wholeIssueSlots struct {
++	n     int
++	pages []atomic.Pointer[wholeIssueSlotPage]
++}
++
++func newWholeIssueSlots(n int) wholeIssueSlots {
++	return wholeIssueSlots{n: n, pages: make([]atomic.Pointer[wholeIssueSlotPage], (n+wholeIssueSlotBlock-1)/wholeIssueSlotBlock)}
++}
++
++func (p wholeIssueSlots) add(k int, issue *VerifyIssue) {
++	page, slot := k/wholeIssueSlotBlock, k%wholeIssueSlotBlock
++	cell := &p.pages[page]
++	loaded := cell.Load()
++	if loaded == nil {
++		next := make(wholeIssueSlotPage, min(wholeIssueSlotBlock, p.n-page*wholeIssueSlotBlock))
++		if cell.CompareAndSwap(nil, &next) {
++			loaded = &next
++		} else {
++			loaded = cell.Load()
++		}
++	}
++	(*loaded)[slot] = issue
++}
++
+ // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
+ // logical order, into one streaming SHA-256 per manifest -- never buffering the
+ // reconstructed object -- and compares the result (and the streamed byte count,
+@@ -39857,15 +39889,19 @@
+ 			bad[i] = true
+ 		}
+ 	}
+-	found := make([][]VerifyIssue, len(uuids))
++	found := newWholeIssueSlots(len(uuids))
+ 	// Members are collected from metadata in blocks on the workers, then
+ 	// joined in manifest order.
+-	const blk = 1024
++	const blk = wholeIssueSlotBlock
+ 	parts := make([][]wholeMember, (len(uuids)+blk-1)/blk)
+ 	forEachBounded(len(parts), maintWorkers(), func(b int) error {
+ 		var refBuf []uint32
+ 		for k := b * blk; k < min(len(uuids), (b+1)*blk); k++ {
+-			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &found[k], parts[b])
++			var issues []VerifyIssue
++			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &issues, parts[b])
++			if len(issues) != 0 {
++				found.add(k, &issues[0])
++			}
+ 		}
+ 		return nil
+ 	})
+@@ -39910,14 +39946,18 @@
+ 			p := planWholeGroups(rr.tbl, win, wg, budget, scratch)
+ 			s.runWhole(rr.tbl, win, p, workers, func(j int, kind, detail string) {
+ 				k := win[j].k
+-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
++				found.add(int(k), &VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
+ 			})
+ 			start = end
+ 		}
+ 	}
+-	for _, fs := range found {
+-		for _, iss := range fs {
+-			res.addIssue(iss.Kind, iss.Subject, iss.Detail)
++	for i := range found.pages {
++		if p := found.pages[i].Load(); p != nil {
++			for _, iss := range *p {
++				if iss != nil {
++					res.addIssue(iss.Kind, iss.Subject, iss.Detail)
++				}
++			}
+ 		}
+ 	}
+ }
+@@ -39944,7 +39984,8 @@
+ }
+ 
+ // wholeCollect appends manifest id (position k) to ms when the whole-object
+-// pass must hash it, or records in *found what metadata alone settles.
++// pass must hash it, or records at most one issue in *found when
++// metadata alone settles it.
+ func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
+ 	m := rr.manifests[id]
+ 	wantSum, herr := decodeHexSHA256(m.objSHA)
+@@ -111946,7 +111987,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8b2a9f7d0a592e881ab4d4bf29b24a0e96910d1b0ef7e7fdc66c9cc92c10035c"
++const rgProducerSource = "b07ca6faeec60fc8c7072e9f60f19cd6f51b8c38040687e847c0099916a0eb0b"
+ 
+ // END rgProducerSource
+ 
