@@ -13,3 +13,5 @@ Exact source for this pass: active DF87 checkpoint cbc3466097ca86c7c0b1ba9d7381d
 Wide-bundle window alignment consistently saved two requests in the actual 4 MiB window at high cache, but did not activate for default bundle sizes and showed no loopback timing win. Cache budget splits need overlap-heavy holdouts: equal configured allowances do not prove equal RSS. Synthesized prefix shifts demonstrated schedule alignment, not a general released-corpus benefit. The compressed-reader scratch was below 0.4% whole allocation on the tested native stores. Preserve experiments, don't apply them by default.
 
 **DF87 READY:** MA2495 verified that the frozen DF87 code and entire root source set are exactly the audited cbc3466 tree. This remains independent of DF86 integration; qualify any merged source separately.
+
+**Separate recompressed-input option:** MA2493 passed five focused and two race checks. MA2490's complete curl release pair reduced total Verify allocation from about 129.7 to 119.7 MB after native recompression, with no meaningful change under default raw layout or proof time. This scratch patch is independent of the MA2486 bundle.

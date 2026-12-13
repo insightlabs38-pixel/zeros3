@@ -1,0 +1,45 @@
+=== RUN   TestMA2493MixedRawCompressedWholeProof
+2026/12/12 19:28:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestMA2493MixedRawCompressedWholeProof (0.04s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/12 19:28:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (0.88s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (0.55s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (0.32s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.34s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 19:28:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 19:28:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:28:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.92s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.65s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (0.95s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (1.70s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.27s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (0.98s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (1.29s)
+=== RUN   TestP4DeepVerifyParallelEqualsSerial
+2026/12/12 19:28:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (0.29s)
+PASS
+ok  	zeros3	6.472s
