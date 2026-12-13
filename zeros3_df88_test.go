@@ -1130,3 +1130,41 @@ func TestDF88BodyProofsWithinBudget(t *testing.T) {
 		})
 	}
 }
+
+// TestDF88DeepChunkCheckScratchReads: the deep chunk check reads each record into its workers' reused
+// buffers. With several chunks damaged (one at the start of a pack run, so the next read reuses the
+// buffer a failed read used), it flags exactly the chunks an independent fresh read rejects, with 1 and 4
+// workers, in every layout; a second check after the first agrees (no state survives in the buffers).
+func TestDF88DeepChunkCheckScratchReads(t *testing.T) {
+	g1CDCSpecific(t, "corruption")
+	forEachLayout(t, func(t *testing.T) {
+		s := df87Fixture(t)
+		rr := df87Scan(t, s)
+		if rr.tbl.len() < 6 {
+			t.Fatalf("only %d chunks", rr.tbl.len())
+		}
+		for _, i := range []int{0, rr.tbl.len() / 2, rr.tbl.len() - 1} {
+			corruptChunkAnyLayout(t, s, rr.tbl.keys[i])
+		}
+		want := map[int]bool{}
+		for i := range rr.tbl.len() {
+			if _, err := s.casRead(rr.tbl.keys[i]); err != nil {
+				want[i] = true
+			}
+		}
+		if len(want) != 3 {
+			t.Fatalf("fresh reads reject %d chunks, want 3", len(want))
+		}
+		for _, w := range []string{"1", "4", "4"} {
+			t.Setenv("ZEROS3_MAINT_WORKERS", w)
+			bad, _ := s.checkChunksProven(rr.tbl, true)
+			got := map[int]bool{}
+			for _, f := range bad {
+				got[int(f.idx)] = true
+			}
+			if !maps.Equal(got, want) {
+				t.Fatalf("workers %s: flagged %v, fresh reads reject %v", w, got, want)
+			}
+		}
+	})
+}

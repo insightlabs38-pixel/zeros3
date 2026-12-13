@@ -74,8 +74,41 @@ DF88 section 4 -- DF87 deep verify: proof timing, memory bounds
      pin cpu=1.450 wall=0.486 hwm_kib=117556 auth=424/424 issues=0 dig=e3b0c44298fc 
      pin cpu=1.393 wall=0.446 hwm_kib=110612 auth=424/424 issues=0 dig=e3b0c44298fc 
 
-4. Not done
-   - Metadata allocations (~6.5 KB/manifest in the reachability scan): not attempted in DF88; IDEAS.md.
-   - Physically sorted remote issue and dependency-ordered body proofs: not attempted; the windowing
-     above keeps the plan's order, so either can be added per window. Batched chunk-pass reads stay out
-     (TestP3_DeepVerifyFindsCorruptionDuringScan's contract).
+4. Reachability-scan allocations (DF87: ~6.5 KB per manifest at 120k objects)
+   Profile (20,000 objects of 100 B-40 KB, flat store, deep scan, 1 worker; alloc_space): 89% of the
+   scan's 467 MB is readPackedRecord -- one fresh buffer per chunk the deep chunk check reads, verifies and
+   drops. Manifest metadata (analyzeManifest) is ~750 B per manifest. DF87's per-manifest figure was
+   chunk payload, not metadata.
+   DF88: the deep chunk check's handles read records into per-worker buffers (packHandles.scratch;
+   blocked/deflate payloads decode into a reused buffer; native-dictionary output is never reused). Every
+   record is still read from storage, its header checked and its decoded digest verified at its own
+   check, in the same order (TestP3_DeepVerifyFindsCorruptionDuringScan passes). Other readers are
+   unchanged (their bytes outlive the read).
+   Full deep verify, rotated A/B/A x3 (cpu s, wall s, peak KiB, bytes allocated, GCs; issue digests equal):
+     mstore pin cpu=1.444 wall=0.742 hwm_kib=76876 alloc=547282096 gcs=26 issues=0 dig=e3b0c44298fc 
+     mstore cand cpu=0.663 wall=0.225 hwm_kib=78716 alloc=116158136 gcs=6 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.894 wall=0.291 hwm_kib=83676 alloc=549446440 gcs=23 issues=0 dig=e3b0c44298fc 
+     mstore cand cpu=0.693 wall=0.246 hwm_kib=78684 alloc=115995808 gcs=6 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.913 wall=0.289 hwm_kib=120900 alloc=547122200 gcs=20 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.894 wall=0.294 hwm_kib=88360 alloc=547233592 gcs=22 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.943 wall=0.317 hwm_kib=92696 alloc=549454464 gcs=23 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.921 wall=0.303 hwm_kib=90584 alloc=548331912 gcs=22 issues=0 dig=e3b0c44298fc 
+     mstore cand cpu=0.669 wall=0.221 hwm_kib=76412 alloc=115694520 gcs=6 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.648 wall=0.618 hwm_kib=107352 alloc=780981848 gcs=111 issues=0 dig=e3b0c44298fc 
+     astore cand cpu=1.382 wall=0.428 hwm_kib=109836 alloc=473313728 gcs=61 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.492 wall=0.476 hwm_kib=110480 alloc=780384312 gcs=90 issues=0 dig=e3b0c44298fc 
+     astore cand cpu=1.345 wall=0.413 hwm_kib=107524 alloc=471981608 gcs=61 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.557 wall=0.494 hwm_kib=120132 alloc=781757488 gcs=101 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.536 wall=0.500 hwm_kib=114228 alloc=780229816 gcs=101 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.539 wall=0.483 hwm_kib=108892 alloc=780681128 gcs=103 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.552 wall=0.499 hwm_kib=109924 alloc=781079152 gcs=94 issues=0 dig=e3b0c44298fc 
+     astore cand cpu=1.349 wall=0.418 hwm_kib=110692 alloc=473467648 gcs=60 issues=0 dig=e3b0c44298fc 
+   mstore: CPU 0.91 -> 0.67 s (-26%), wall 0.30 -> 0.23 s, alloc 548 -> 116 MB, GCs 22 -> 6.
+   astore: CPU 1.54 -> 1.36 s (-12%), wall 0.49 -> 0.42 s, alloc 781 -> 473 MB. Peak RSS unchanged.
+   TestDF88DeepChunkCheckScratchReads: three damaged chunks (pack start, middle, end) flagged exactly as
+   independent fresh reads reject them, workers 1/4, repeated, every layout. 93 verify-path tests pass.
+
+5. Not done
+   - Physically sorted remote issue and dependency-ordered body proofs: not attempted; windowing keeps
+     the plan's order, so either can be added per window. Batched chunk-pass reads stay out
+     (TestP3_DeepVerifyFindsCorruptionDuringScan's contract); DF88's buffer reuse keeps one read per check.

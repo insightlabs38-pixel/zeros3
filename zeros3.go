@@ -9838,6 +9838,12 @@ func (st *packState) readPacked(sum [32]byte, loc packLoc) ([]byte, error) {
 // and digest, and the cache drops every handle whenever the pack snapshot changes.
 type packHandles struct {
 	st *packState
+	// scratch (DF88): set by a caller that checks each record's bytes and
+	// drops them, so a record is read and decoded into these buffers, valid
+	// until the next read through the handles. buf holds the stored record,
+	// out a decoded payload.
+	scratch  bool
+	buf, out []byte
 	// fds: a serving read borrows descriptors from the store's cache
 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
 	// segment record opened and closed the segment every time).
@@ -9947,7 +9953,13 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	}
 	e := st.locEntry(sum, loc)
 	rh := e.recHdr()
-	buf := make([]byte, rh+int64(loc.stored))
+	var buf, dst []byte
+	if h != nil && h.scratch {
+		h.buf = slices.Grow(h.buf[:0], int(rh)+int(loc.stored))[:rh+int64(loc.stored)]
+		buf, dst = h.buf, h.out
+	} else {
+		buf = make([]byte, rh+int64(loc.stored))
+	}
 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
 		h.close()
 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
@@ -9968,15 +9980,18 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	}
 	// Maintenance and verification read through handles and also prove a blocked record's table.
 	maint := h != nil && h.fds == nil
-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
+	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
+		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
 		return err == nil
 	}) {
 		err = nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("pack: %w", err)
+	}
+	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) && cap(data) > cap(h.out) {
+		h.out = data[:0] // decoded into dst, or a larger buffer made for it: the next decode reuses it
 	}
 	return data, nil
 }
@@ -38806,7 +38821,9 @@ func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, 
 	if deep {
 		block = 16
 	}
-	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+	// A deep check verifies each record and drops its bytes: reads reuse the
+	// handles' buffers (DF88: they were most of a deep scan's allocation).
+	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{scratch: true} }, (*packHandles).close,
 		func(h *packHandles, k int) {
 			i := order[k]
 			if proven != nil && proven[i] {
