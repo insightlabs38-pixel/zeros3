@@ -1,0 +1,14 @@
+=== RUN   TestMA2503ExactPortableIdentity
+--- PASS: TestMA2503ExactPortableIdentity (0.02s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.08s)
+=== RUN   TestFB11SnapshotPageSweepRandomized
+    zeros3_fb11_test.go:340: 12 randomized snapshots, 432 mutations, 1135 exact retained roots; swept 13 orphan pages, kept 27
+--- PASS: TestFB11SnapshotPageSweepRandomized (0.05s)
+=== RUN   TestSnapshotGC_CorruptDescriptorRefusesToSweep
+--- PASS: TestSnapshotGC_CorruptDescriptorRefusesToSweep (0.00s)
+=== RUN   TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+--- PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly (0.01s)
+PASS
+ok  	zeros3	0.175s
