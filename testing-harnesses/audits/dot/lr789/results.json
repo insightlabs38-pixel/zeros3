@@ -1,0 +1,2047 @@
+{
+  "summary": {
+    "lanes": 113,
+    "stockAboveOptReads": 91,
+    "stockAboveOptBytes": 91,
+    "scoredReadWins": 87,
+    "scoredReadLosses": 0,
+    "scoredByteWins": 78,
+    "scoredByteLosses": 7
+  },
+  "report": [
+    {
+      "name": "minimum-counterexample",
+      "budget": 8,
+      "far": {
+        "misses": 5,
+        "missBytes": 22
+      },
+      "scoredReads": {
+        "misses": 5,
+        "missBytes": 22
+      },
+      "scoredBytes": {
+        "misses": 5,
+        "missBytes": 22
+      },
+      "optReads": 4,
+      "optBytes": 20
+    },
+    {
+      "name": "periodic-wide-conflicts",
+      "budget": 8,
+      "far": {
+        "misses": 90,
+        "missBytes": 600
+      },
+      "scoredReads": {
+        "misses": 81,
+        "missBytes": 609
+      },
+      "scoredBytes": {
+        "misses": 99,
+        "missBytes": 600
+      },
+      "optReads": 81,
+      "optBytes": 600
+    },
+    {
+      "name": "periodic-wide-conflicts",
+      "budget": 12,
+      "far": {
+        "misses": 81,
+        "missBytes": 422
+      },
+      "scoredReads": {
+        "misses": 81,
+        "missBytes": 422
+      },
+      "scoredBytes": {
+        "misses": 91,
+        "missBytes": 452
+      },
+      "optReads": 62,
+      "optBytes": 412
+    },
+    {
+      "name": "periodic-wide-conflicts",
+      "budget": 16,
+      "far": {
+        "misses": 71,
+        "missBytes": 382
+      },
+      "scoredReads": {
+        "misses": 62,
+        "missBytes": 346
+      },
+      "scoredBytes": {
+        "misses": 71,
+        "missBytes": 382
+      },
+      "optReads": 53,
+      "optBytes": 333
+    },
+    {
+      "name": "periodic-wide-conflicts",
+      "budget": 20,
+      "far": {
+        "misses": 61,
+        "missBytes": 342
+      },
+      "scoredReads": {
+        "misses": 43,
+        "missBytes": 270
+      },
+      "scoredBytes": {
+        "misses": 52,
+        "missBytes": 270
+      },
+      "optReads": 43,
+      "optBytes": 252
+    },
+    {
+      "name": "phase-1",
+      "budget": 8,
+      "far": {
+        "misses": 101,
+        "missBytes": 718
+      },
+      "scoredReads": {
+        "misses": 99,
+        "missBytes": 712
+      },
+      "scoredBytes": {
+        "misses": 104,
+        "missBytes": 698
+      },
+      "optReads": 98,
+      "optBytes": 690
+    },
+    {
+      "name": "phase-1",
+      "budget": 14,
+      "far": {
+        "misses": 68,
+        "missBytes": 430
+      },
+      "scoredReads": {
+        "misses": 63,
+        "missBytes": 430
+      },
+      "scoredBytes": {
+        "misses": 69,
+        "missBytes": 411
+      },
+      "optReads": 63,
+      "optBytes": 403
+    },
+    {
+      "name": "phase-1",
+      "budget": 24,
+      "far": {
+        "misses": 39,
+        "missBytes": 234
+      },
+      "scoredReads": {
+        "misses": 37,
+        "missBytes": 248
+      },
+      "scoredBytes": {
+        "misses": 40,
+        "missBytes": 231
+      },
+      "optReads": 36,
+      "optBytes": 217
+    },
+    {
+      "name": "phase-2",
+      "budget": 8,
+      "far": {
+        "misses": 113,
+        "missBytes": 909
+      },
+      "scoredReads": {
+        "misses": 111,
+        "missBytes": 905
+      },
+      "scoredBytes": {
+        "misses": 116,
+        "missBytes": 901
+      },
+      "optReads": 110,
+      "optBytes": 894
+    },
+    {
+      "name": "phase-2",
+      "budget": 14,
+      "far": {
+        "misses": 85,
+        "missBytes": 612
+      },
+      "scoredReads": {
+        "misses": 84,
+        "missBytes": 623
+      },
+      "scoredBytes": {
+        "misses": 85,
+        "missBytes": 612
+      },
+      "optReads": 82,
+      "optBytes": 599
+    },
+    {
+      "name": "phase-2",
+      "budget": 24,
+      "far": {
+        "misses": 53,
+        "missBytes": 354
+      },
+      "scoredReads": {
+        "misses": 51,
+        "missBytes": 389
+      },
+      "scoredBytes": {
+        "misses": 51,
+        "missBytes": 350
+      },
+      "optReads": 47,
+      "optBytes": 335
+    },
+    {
+      "name": "phase-3",
+      "budget": 8,
+      "far": {
+        "misses": 134,
+        "missBytes": 1079
+      },
+      "scoredReads": {
+        "misses": 134,
+        "missBytes": 1079
+      },
+      "scoredBytes": {
+        "misses": 136,
+        "missBytes": 1085
+      },
+      "optReads": 134,
+      "optBytes": 1070
+    },
+    {
+      "name": "phase-3",
+      "budget": 14,
+      "far": {
+        "misses": 100,
+        "missBytes": 736
+      },
+      "scoredReads": {
+        "misses": 96,
+        "missBytes": 735
+      },
+      "scoredBytes": {
+        "misses": 100,
+        "missBytes": 713
+      },
+      "optReads": 95,
+      "optBytes": 708
+    },
+    {
+      "name": "phase-3",
+      "budget": 24,
+      "far": {
+        "misses": 55,
+        "missBytes": 421
+      },
+      "scoredReads": {
+        "misses": 54,
+        "missBytes": 417
+      },
+      "scoredBytes": {
+        "misses": 55,
+        "missBytes": 413
+      },
+      "optReads": 54,
+      "optBytes": 405
+    },
+    {
+      "name": "phase-4",
+      "budget": 8,
+      "far": {
+        "misses": 77,
+        "missBytes": 308
+      },
+      "scoredReads": {
+        "misses": 77,
+        "missBytes": 308
+      },
+      "scoredBytes": {
+        "misses": 77,
+        "missBytes": 308
+      },
+      "optReads": 77,
+      "optBytes": 308
+    },
+    {
+      "name": "phase-4",
+      "budget": 14,
+      "far": {
+        "misses": 58,
+        "missBytes": 232
+      },
+      "scoredReads": {
+        "misses": 58,
+        "missBytes": 232
+      },
+      "scoredBytes": {
+        "misses": 58,
+        "missBytes": 232
+      },
+      "optReads": 58,
+      "optBytes": 232
+    },
+    {
+      "name": "phase-4",
+      "budget": 24,
+      "far": {
+        "misses": 21,
+        "missBytes": 84
+      },
+      "scoredReads": {
+        "misses": 21,
+        "missBytes": 84
+      },
+      "scoredBytes": {
+        "misses": 21,
+        "missBytes": 84
+      },
+      "optReads": 21,
+      "optBytes": 84
+    },
+    {
+      "name": "phase-5",
+      "budget": 8,
+      "far": {
+        "misses": 87,
+        "missBytes": 523
+      },
+      "scoredReads": {
+        "misses": 82,
+        "missBytes": 518
+      },
+      "scoredBytes": {
+        "misses": 88,
+        "missBytes": 505
+      },
+      "optReads": 80,
+      "optBytes": 496
+    },
+    {
+      "name": "phase-5",
+      "budget": 14,
+      "far": {
+        "misses": 58,
+        "missBytes": 292
+      },
+      "scoredReads": {
+        "misses": 49,
+        "missBytes": 296
+      },
+      "scoredBytes": {
+        "misses": 57,
+        "missBytes": 280
+      },
+      "optReads": 48,
+      "optBytes": 273
+    },
+    {
+      "name": "phase-5",
+      "budget": 24,
+      "far": {
+        "misses": 30,
+        "missBytes": 147
+      },
+      "scoredReads": {
+        "misses": 27,
+        "missBytes": 148
+      },
+      "scoredBytes": {
+        "misses": 29,
+        "missBytes": 141
+      },
+      "optReads": 27,
+      "optBytes": 136
+    },
+    {
+      "name": "phase-6",
+      "budget": 8,
+      "far": {
+        "misses": 87,
+        "missBytes": 389
+      },
+      "scoredReads": {
+        "misses": 79,
+        "missBytes": 383
+      },
+      "scoredBytes": {
+        "misses": 95,
+        "missBytes": 355
+      },
+      "optReads": 76,
+      "optBytes": 343
+    },
+    {
+      "name": "phase-6",
+      "budget": 14,
+      "far": {
+        "misses": 56,
+        "missBytes": 240
+      },
+      "scoredReads": {
+        "misses": 49,
+        "missBytes": 255
+      },
+      "scoredBytes": {
+        "misses": 56,
+        "missBytes": 233
+      },
+      "optReads": 46,
+      "optBytes": 216
+    },
+    {
+      "name": "phase-6",
+      "budget": 24,
+      "far": {
+        "misses": 22,
+        "missBytes": 95
+      },
+      "scoredReads": {
+        "misses": 20,
+        "missBytes": 104
+      },
+      "scoredBytes": {
+        "misses": 24,
+        "missBytes": 89
+      },
+      "optReads": 19,
+      "optBytes": 81
+    },
+    {
+      "name": "phase-7",
+      "budget": 8,
+      "far": {
+        "misses": 109,
+        "missBytes": 867
+      },
+      "scoredReads": {
+        "misses": 108,
+        "missBytes": 863
+      },
+      "scoredBytes": {
+        "misses": 111,
+        "missBytes": 867
+      },
+      "optReads": 108,
+      "optBytes": 854
+    },
+    {
+      "name": "phase-7",
+      "budget": 14,
+      "far": {
+        "misses": 88,
+        "missBytes": 664
+      },
+      "scoredReads": {
+        "misses": 85,
+        "missBytes": 658
+      },
+      "scoredBytes": {
+        "misses": 87,
+        "missBytes": 651
+      },
+      "optReads": 83,
+      "optBytes": 630
+    },
+    {
+      "name": "phase-7",
+      "budget": 24,
+      "far": {
+        "misses": 54,
+        "missBytes": 395
+      },
+      "scoredReads": {
+        "misses": 53,
+        "missBytes": 394
+      },
+      "scoredBytes": {
+        "misses": 54,
+        "missBytes": 395
+      },
+      "optReads": 51,
+      "optBytes": 371
+    },
+    {
+      "name": "phase-8",
+      "budget": 8,
+      "far": {
+        "misses": 77,
+        "missBytes": 308
+      },
+      "scoredReads": {
+        "misses": 77,
+        "missBytes": 308
+      },
+      "scoredBytes": {
+        "misses": 77,
+        "missBytes": 308
+      },
+      "optReads": 77,
+      "optBytes": 308
+    },
+    {
+      "name": "phase-8",
+      "budget": 14,
+      "far": {
+        "misses": 54,
+        "missBytes": 216
+      },
+      "scoredReads": {
+        "misses": 54,
+        "missBytes": 216
+      },
+      "scoredBytes": {
+        "misses": 54,
+        "missBytes": 216
+      },
+      "optReads": 54,
+      "optBytes": 216
+    },
+    {
+      "name": "phase-8",
+      "budget": 24,
+      "far": {
+        "misses": 23,
+        "missBytes": 92
+      },
+      "scoredReads": {
+        "misses": 23,
+        "missBytes": 92
+      },
+      "scoredBytes": {
+        "misses": 23,
+        "missBytes": 92
+      },
+      "optReads": 23,
+      "optBytes": 92
+    },
+    {
+      "name": "phase-9",
+      "budget": 8,
+      "far": {
+        "misses": 127,
+        "missBytes": 938
+      },
+      "scoredReads": {
+        "misses": 125,
+        "missBytes": 940
+      },
+      "scoredBytes": {
+        "misses": 131,
+        "missBytes": 919
+      },
+      "optReads": 123,
+      "optBytes": 916
+    },
+    {
+      "name": "phase-9",
+      "budget": 14,
+      "far": {
+        "misses": 96,
+        "missBytes": 693
+      },
+      "scoredReads": {
+        "misses": 86,
+        "missBytes": 682
+      },
+      "scoredBytes": {
+        "misses": 94,
+        "missBytes": 683
+      },
+      "optReads": 83,
+      "optBytes": 654
+    },
+    {
+      "name": "phase-9",
+      "budget": 24,
+      "far": {
+        "misses": 56,
+        "missBytes": 406
+      },
+      "scoredReads": {
+        "misses": 51,
+        "missBytes": 401
+      },
+      "scoredBytes": {
+        "misses": 59,
+        "missBytes": 407
+      },
+      "optReads": 49,
+      "optBytes": 377
+    },
+    {
+      "name": "phase-10",
+      "budget": 8,
+      "far": {
+        "misses": 98,
+        "missBytes": 543
+      },
+      "scoredReads": {
+        "misses": 87,
+        "missBytes": 563
+      },
+      "scoredBytes": {
+        "misses": 102,
+        "missBytes": 538
+      },
+      "optReads": 86,
+      "optBytes": 529
+    },
+    {
+      "name": "phase-10",
+      "budget": 14,
+      "far": {
+        "misses": 74,
+        "missBytes": 364
+      },
+      "scoredReads": {
+        "misses": 59,
+        "missBytes": 360
+      },
+      "scoredBytes": {
+        "misses": 77,
+        "missBytes": 353
+      },
+      "optReads": 57,
+      "optBytes": 311
+    },
+    {
+      "name": "phase-10",
+      "budget": 24,
+      "far": {
+        "misses": 38,
+        "missBytes": 173
+      },
+      "scoredReads": {
+        "misses": 34,
+        "missBytes": 207
+      },
+      "scoredBytes": {
+        "misses": 38,
+        "missBytes": 164
+      },
+      "optReads": 31,
+      "optBytes": 164
+    },
+    {
+      "name": "phase-11",
+      "budget": 8,
+      "far": {
+        "misses": 87,
+        "missBytes": 361
+      },
+      "scoredReads": {
+        "misses": 83,
+        "missBytes": 372
+      },
+      "scoredBytes": {
+        "misses": 92,
+        "missBytes": 332
+      },
+      "optReads": 77,
+      "optBytes": 314
+    },
+    {
+      "name": "phase-11",
+      "budget": 14,
+      "far": {
+        "misses": 47,
+        "missBytes": 188
+      },
+      "scoredReads": {
+        "misses": 45,
+        "missBytes": 203
+      },
+      "scoredBytes": {
+        "misses": 47,
+        "missBytes": 175
+      },
+      "optReads": 44,
+      "optBytes": 169
+    },
+    {
+      "name": "phase-11",
+      "budget": 24,
+      "far": {
+        "misses": 22,
+        "missBytes": 84
+      },
+      "scoredReads": {
+        "misses": 20,
+        "missBytes": 93
+      },
+      "scoredBytes": {
+        "misses": 22,
+        "missBytes": 84
+      },
+      "optReads": 19,
+      "optBytes": 82
+    },
+    {
+      "name": "phase-12",
+      "budget": 8,
+      "far": {
+        "misses": 75,
+        "missBytes": 300
+      },
+      "scoredReads": {
+        "misses": 75,
+        "missBytes": 300
+      },
+      "scoredBytes": {
+        "misses": 75,
+        "missBytes": 300
+      },
+      "optReads": 75,
+      "optBytes": 300
+    },
+    {
+      "name": "phase-12",
+      "budget": 14,
+      "far": {
+        "misses": 56,
+        "missBytes": 224
+      },
+      "scoredReads": {
+        "misses": 56,
+        "missBytes": 224
+      },
+      "scoredBytes": {
+        "misses": 56,
+        "missBytes": 224
+      },
+      "optReads": 56,
+      "optBytes": 224
+    },
+    {
+      "name": "phase-12",
+      "budget": 24,
+      "far": {
+        "misses": 26,
+        "missBytes": 104
+      },
+      "scoredReads": {
+        "misses": 26,
+        "missBytes": 104
+      },
+      "scoredBytes": {
+        "misses": 26,
+        "missBytes": 104
+      },
+      "optReads": 26,
+      "optBytes": 104
+    },
+    {
+      "name": "stationary-holdout-0",
+      "budget": 9,
+      "far": {
+        "misses": 139,
+        "missBytes": 556
+      },
+      "scoredReads": {
+        "misses": 139,
+        "missBytes": 556
+      },
+      "scoredBytes": {
+        "misses": 139,
+        "missBytes": 556
+      },
+      "optReads": 139,
+      "optBytes": 556
+    },
+    {
+      "name": "stationary-holdout-0",
+      "budget": 17,
+      "far": {
+        "misses": 79,
+        "missBytes": 316
+      },
+      "scoredReads": {
+        "misses": 79,
+        "missBytes": 316
+      },
+      "scoredBytes": {
+        "misses": 79,
+        "missBytes": 316
+      },
+      "optReads": 79,
+      "optBytes": 316
+    },
+    {
+      "name": "stationary-holdout-0",
+      "budget": 28,
+      "far": {
+        "misses": 29,
+        "missBytes": 116
+      },
+      "scoredReads": {
+        "misses": 29,
+        "missBytes": 116
+      },
+      "scoredBytes": {
+        "misses": 29,
+        "missBytes": 116
+      },
+      "optReads": 29,
+      "optBytes": 116
+    },
+    {
+      "name": "stationary-holdout-1",
+      "budget": 9,
+      "far": {
+        "misses": 185,
+        "missBytes": 2105
+      },
+      "scoredReads": {
+        "misses": 181,
+        "missBytes": 2108
+      },
+      "scoredBytes": {
+        "misses": 185,
+        "missBytes": 2091
+      },
+      "optReads": 178,
+      "optBytes": 2084
+    },
+    {
+      "name": "stationary-holdout-1",
+      "budget": 17,
+      "far": {
+        "misses": 143,
+        "missBytes": 1482
+      },
+      "scoredReads": {
+        "misses": 129,
+        "missBytes": 1521
+      },
+      "scoredBytes": {
+        "misses": 151,
+        "missBytes": 1450
+      },
+      "optReads": 123,
+      "optBytes": 1424
+    },
+    {
+      "name": "stationary-holdout-1",
+      "budget": 28,
+      "far": {
+        "misses": 114,
+        "missBytes": 1043
+      },
+      "scoredReads": {
+        "misses": 85,
+        "missBytes": 1059
+      },
+      "scoredBytes": {
+        "misses": 120,
+        "missBytes": 1090
+      },
+      "optReads": 79,
+      "optBytes": 927
+    },
+    {
+      "name": "stationary-holdout-2",
+      "budget": 9,
+      "far": {
+        "misses": 148,
+        "missBytes": 1509
+      },
+      "scoredReads": {
+        "misses": 143,
+        "missBytes": 1508
+      },
+      "scoredBytes": {
+        "misses": 155,
+        "missBytes": 1485
+      },
+      "optReads": 140,
+      "optBytes": 1464
+    },
+    {
+      "name": "stationary-holdout-2",
+      "budget": 17,
+      "far": {
+        "misses": 101,
+        "missBytes": 1141
+      },
+      "scoredReads": {
+        "misses": 99,
+        "missBytes": 1192
+      },
+      "scoredBytes": {
+        "misses": 116,
+        "missBytes": 1122
+      },
+      "optReads": 95,
+      "optBytes": 1084
+    },
+    {
+      "name": "stationary-holdout-2",
+      "budget": 28,
+      "far": {
+        "misses": 61,
+        "missBytes": 677
+      },
+      "scoredReads": {
+        "misses": 61,
+        "missBytes": 734
+      },
+      "scoredBytes": {
+        "misses": 66,
+        "missBytes": 634
+      },
+      "optReads": 59,
+      "optBytes": 597
+    },
+    {
+      "name": "stationary-holdout-3",
+      "budget": 9,
+      "far": {
+        "misses": 161,
+        "missBytes": 1442
+      },
+      "scoredReads": {
+        "misses": 148,
+        "missBytes": 1455
+      },
+      "scoredBytes": {
+        "misses": 161,
+        "missBytes": 1422
+      },
+      "optReads": 146,
+      "optBytes": 1408
+    },
+    {
+      "name": "stationary-holdout-3",
+      "budget": 17,
+      "far": {
+        "misses": 121,
+        "missBytes": 1091
+      },
+      "scoredReads": {
+        "misses": 110,
+        "missBytes": 1112
+      },
+      "scoredBytes": {
+        "misses": 126,
+        "missBytes": 1035
+      },
+      "optReads": 105,
+      "optBytes": 994
+    },
+    {
+      "name": "stationary-holdout-3",
+      "budget": 28,
+      "far": {
+        "misses": 82,
+        "missBytes": 758
+      },
+      "scoredReads": {
+        "misses": 74,
+        "missBytes": 797
+      },
+      "scoredBytes": {
+        "misses": 85,
+        "missBytes": 731
+      },
+      "optReads": 68,
+      "optBytes": 685
+    },
+    {
+      "name": "stationary-holdout-4",
+      "budget": 9,
+      "far": {
+        "misses": 187,
+        "missBytes": 2088
+      },
+      "scoredReads": {
+        "misses": 186,
+        "missBytes": 2127
+      },
+      "scoredBytes": {
+        "misses": 196,
+        "missBytes": 2070
+      },
+      "optReads": 180,
+      "optBytes": 2056
+    },
+    {
+      "name": "stationary-holdout-4",
+      "budget": 17,
+      "far": {
+        "misses": 142,
+        "missBytes": 1872
+      },
+      "scoredReads": {
+        "misses": 134,
+        "missBytes": 1896
+      },
+      "scoredBytes": {
+        "misses": 140,
+        "missBytes": 1851
+      },
+      "optReads": 132,
+      "optBytes": 1834
+    },
+    {
+      "name": "stationary-holdout-4",
+      "budget": 28,
+      "far": {
+        "misses": 128,
+        "missBytes": 1202
+      },
+      "scoredReads": {
+        "misses": 106,
+        "missBytes": 1326
+      },
+      "scoredBytes": {
+        "misses": 146,
+        "missBytes": 1094
+      },
+      "optReads": 93,
+      "optBytes": 1003
+    },
+    {
+      "name": "stationary-holdout-5",
+      "budget": 9,
+      "far": {
+        "misses": 149,
+        "missBytes": 1447
+      },
+      "scoredReads": {
+        "misses": 148,
+        "missBytes": 1448
+      },
+      "scoredBytes": {
+        "misses": 152,
+        "missBytes": 1450
+      },
+      "optReads": 146,
+      "optBytes": 1434
+    },
+    {
+      "name": "stationary-holdout-5",
+      "budget": 17,
+      "far": {
+        "misses": 109,
+        "missBytes": 1044
+      },
+      "scoredReads": {
+        "misses": 100,
+        "missBytes": 1018
+      },
+      "scoredBytes": {
+        "misses": 109,
+        "missBytes": 980
+      },
+      "optReads": 96,
+      "optBytes": 942
+    },
+    {
+      "name": "stationary-holdout-5",
+      "budget": 28,
+      "far": {
+        "misses": 66,
+        "missBytes": 606
+      },
+      "scoredReads": {
+        "misses": 60,
+        "missBytes": 649
+      },
+      "scoredBytes": {
+        "misses": 69,
+        "missBytes": 584
+      },
+      "optReads": 56,
+      "optBytes": 538
+    },
+    {
+      "name": "stationary-holdout-6",
+      "budget": 9,
+      "far": {
+        "misses": 147,
+        "missBytes": 588
+      },
+      "scoredReads": {
+        "misses": 147,
+        "missBytes": 588
+      },
+      "scoredBytes": {
+        "misses": 147,
+        "missBytes": 588
+      },
+      "optReads": 147,
+      "optBytes": 588
+    },
+    {
+      "name": "stationary-holdout-6",
+      "budget": 17,
+      "far": {
+        "misses": 85,
+        "missBytes": 340
+      },
+      "scoredReads": {
+        "misses": 85,
+        "missBytes": 340
+      },
+      "scoredBytes": {
+        "misses": 85,
+        "missBytes": 340
+      },
+      "optReads": 85,
+      "optBytes": 340
+    },
+    {
+      "name": "stationary-holdout-6",
+      "budget": 28,
+      "far": {
+        "misses": 30,
+        "missBytes": 120
+      },
+      "scoredReads": {
+        "misses": 30,
+        "missBytes": 120
+      },
+      "scoredBytes": {
+        "misses": 30,
+        "missBytes": 120
+      },
+      "optReads": 30,
+      "optBytes": 120
+    },
+    {
+      "name": "stationary-holdout-7",
+      "budget": 9,
+      "far": {
+        "misses": 188,
+        "missBytes": 2485
+      },
+      "scoredReads": {
+        "misses": 185,
+        "missBytes": 2484
+      },
+      "scoredBytes": {
+        "misses": 191,
+        "missBytes": 2479
+      },
+      "optReads": 181,
+      "optBytes": 2466
+    },
+    {
+      "name": "stationary-holdout-7",
+      "budget": 17,
+      "far": {
+        "misses": 167,
+        "missBytes": 2193
+      },
+      "scoredReads": {
+        "misses": 161,
+        "missBytes": 2230
+      },
+      "scoredBytes": {
+        "misses": 165,
+        "missBytes": 2099
+      },
+      "optReads": 154,
+      "optBytes": 2082
+    },
+    {
+      "name": "stationary-holdout-7",
+      "budget": 28,
+      "far": {
+        "misses": 134,
+        "missBytes": 1420
+      },
+      "scoredReads": {
+        "misses": 109,
+        "missBytes": 1356
+      },
+      "scoredBytes": {
+        "misses": 125,
+        "missBytes": 1327
+      },
+      "optReads": 105,
+      "optBytes": 1269
+    },
+    {
+      "name": "stationary-holdout-8",
+      "budget": 9,
+      "far": {
+        "misses": 155,
+        "missBytes": 1740
+      },
+      "scoredReads": {
+        "misses": 150,
+        "missBytes": 1730
+      },
+      "scoredBytes": {
+        "misses": 157,
+        "missBytes": 1702
+      },
+      "optReads": 149,
+      "optBytes": 1690
+    },
+    {
+      "name": "stationary-holdout-8",
+      "budget": 17,
+      "far": {
+        "misses": 100,
+        "missBytes": 1330
+      },
+      "scoredReads": {
+        "misses": 96,
+        "missBytes": 1313
+      },
+      "scoredBytes": {
+        "misses": 116,
+        "missBytes": 1316
+      },
+      "optReads": 95,
+      "optBytes": 1258
+    },
+    {
+      "name": "stationary-holdout-8",
+      "budget": 28,
+      "far": {
+        "misses": 77,
+        "missBytes": 882
+      },
+      "scoredReads": {
+        "misses": 67,
+        "missBytes": 887
+      },
+      "scoredBytes": {
+        "misses": 80,
+        "missBytes": 872
+      },
+      "optReads": 64,
+      "optBytes": 797
+    },
+    {
+      "name": "stationary-holdout-9",
+      "budget": 9,
+      "far": {
+        "misses": 164,
+        "missBytes": 1889
+      },
+      "scoredReads": {
+        "misses": 151,
+        "missBytes": 1884
+      },
+      "scoredBytes": {
+        "misses": 162,
+        "missBytes": 1881
+      },
+      "optReads": 148,
+      "optBytes": 1857
+    },
+    {
+      "name": "stationary-holdout-9",
+      "budget": 17,
+      "far": {
+        "misses": 133,
+        "missBytes": 1676
+      },
+      "scoredReads": {
+        "misses": 109,
+        "missBytes": 1693
+      },
+      "scoredBytes": {
+        "misses": 133,
+        "missBytes": 1636
+      },
+      "optReads": 107,
+      "optBytes": 1603
+    },
+    {
+      "name": "stationary-holdout-9",
+      "budget": 28,
+      "far": {
+        "misses": 116,
+        "missBytes": 1157
+      },
+      "scoredReads": {
+        "misses": 90,
+        "missBytes": 1269
+      },
+      "scoredBytes": {
+        "misses": 130,
+        "missBytes": 1042
+      },
+      "optReads": 81,
+      "optBytes": 1001
+    },
+    {
+      "name": "stationary-holdout-10",
+      "budget": 9,
+      "far": {
+        "misses": 166,
+        "missBytes": 2095
+      },
+      "scoredReads": {
+        "misses": 165,
+        "missBytes": 2103
+      },
+      "scoredBytes": {
+        "misses": 170,
+        "missBytes": 2087
+      },
+      "optReads": 163,
+      "optBytes": 2082
+    },
+    {
+      "name": "stationary-holdout-10",
+      "budget": 17,
+      "far": {
+        "misses": 154,
+        "missBytes": 1579
+      },
+      "scoredReads": {
+        "misses": 129,
+        "missBytes": 1619
+      },
+      "scoredBytes": {
+        "misses": 167,
+        "missBytes": 1500
+      },
+      "optReads": 126,
+      "optBytes": 1455
+    },
+    {
+      "name": "stationary-holdout-10",
+      "budget": 28,
+      "far": {
+        "misses": 120,
+        "missBytes": 1031
+      },
+      "scoredReads": {
+        "misses": 88,
+        "missBytes": 1116
+      },
+      "scoredBytes": {
+        "misses": 112,
+        "missBytes": 958
+      },
+      "optReads": 82,
+      "optBytes": 913
+    },
+    {
+      "name": "stationary-holdout-11",
+      "budget": 9,
+      "far": {
+        "misses": 134,
+        "missBytes": 1879
+      },
+      "scoredReads": {
+        "misses": 127,
+        "missBytes": 1876
+      },
+      "scoredBytes": {
+        "misses": 130,
+        "missBytes": 1867
+      },
+      "optReads": 126,
+      "optBytes": 1857
+    },
+    {
+      "name": "stationary-holdout-11",
+      "budget": 17,
+      "far": {
+        "misses": 102,
+        "missBytes": 1716
+      },
+      "scoredReads": {
+        "misses": 98,
+        "missBytes": 1715
+      },
+      "scoredBytes": {
+        "misses": 99,
+        "missBytes": 1712
+      },
+      "optReads": 96,
+      "optBytes": 1705
+    },
+    {
+      "name": "stationary-holdout-11",
+      "budget": 28,
+      "far": {
+        "misses": 68,
+        "missBytes": 885
+      },
+      "scoredReads": {
+        "misses": 61,
+        "missBytes": 953
+      },
+      "scoredBytes": {
+        "misses": 77,
+        "missBytes": 865
+      },
+      "optReads": 59,
+      "optBytes": 830
+    },
+    {
+      "name": "stationary-holdout-12",
+      "budget": 9,
+      "far": {
+        "misses": 139,
+        "missBytes": 556
+      },
+      "scoredReads": {
+        "misses": 139,
+        "missBytes": 556
+      },
+      "scoredBytes": {
+        "misses": 139,
+        "missBytes": 556
+      },
+      "optReads": 139,
+      "optBytes": 556
+    },
+    {
+      "name": "stationary-holdout-12",
+      "budget": 17,
+      "far": {
+        "misses": 76,
+        "missBytes": 304
+      },
+      "scoredReads": {
+        "misses": 76,
+        "missBytes": 304
+      },
+      "scoredBytes": {
+        "misses": 76,
+        "missBytes": 304
+      },
+      "optReads": 76,
+      "optBytes": 304
+    },
+    {
+      "name": "stationary-holdout-12",
+      "budget": 28,
+      "far": {
+        "misses": 27,
+        "missBytes": 108
+      },
+      "scoredReads": {
+        "misses": 27,
+        "missBytes": 108
+      },
+      "scoredBytes": {
+        "misses": 27,
+        "missBytes": 108
+      },
+      "optReads": 27,
+      "optBytes": 108
+    },
+    {
+      "name": "stationary-holdout-13",
+      "budget": 9,
+      "far": {
+        "misses": 170,
+        "missBytes": 1823
+      },
+      "scoredReads": {
+        "misses": 156,
+        "missBytes": 1813
+      },
+      "scoredBytes": {
+        "misses": 186,
+        "missBytes": 1765
+      },
+      "optReads": 147,
+      "optBytes": 1745
+    },
+    {
+      "name": "stationary-holdout-13",
+      "budget": 17,
+      "far": {
+        "misses": 113,
+        "missBytes": 1546
+      },
+      "scoredReads": {
+        "misses": 105,
+        "missBytes": 1559
+      },
+      "scoredBytes": {
+        "misses": 116,
+        "missBytes": 1541
+      },
+      "optReads": 104,
+      "optBytes": 1525
+    },
+    {
+      "name": "stationary-holdout-13",
+      "budget": 28,
+      "far": {
+        "misses": 117,
+        "missBytes": 1100
+      },
+      "scoredReads": {
+        "misses": 88,
+        "missBytes": 1117
+      },
+      "scoredBytes": {
+        "misses": 129,
+        "missBytes": 1021
+      },
+      "optReads": 77,
+      "optBytes": 948
+    },
+    {
+      "name": "stationary-holdout-14",
+      "budget": 9,
+      "far": {
+        "misses": 134,
+        "missBytes": 1316
+      },
+      "scoredReads": {
+        "misses": 129,
+        "missBytes": 1331
+      },
+      "scoredBytes": {
+        "misses": 134,
+        "missBytes": 1312
+      },
+      "optReads": 127,
+      "optBytes": 1303
+    },
+    {
+      "name": "stationary-holdout-14",
+      "budget": 17,
+      "far": {
+        "misses": 88,
+        "missBytes": 780
+      },
+      "scoredReads": {
+        "misses": 83,
+        "missBytes": 815
+      },
+      "scoredBytes": {
+        "misses": 103,
+        "missBytes": 754
+      },
+      "optReads": 79,
+      "optBytes": 705
+    },
+    {
+      "name": "stationary-holdout-14",
+      "budget": 28,
+      "far": {
+        "misses": 53,
+        "missBytes": 461
+      },
+      "scoredReads": {
+        "misses": 51,
+        "missBytes": 499
+      },
+      "scoredBytes": {
+        "misses": 54,
+        "missBytes": 431
+      },
+      "optReads": 49,
+      "optBytes": 407
+    },
+    {
+      "name": "stationary-holdout-15",
+      "budget": 9,
+      "far": {
+        "misses": 174,
+        "missBytes": 1987
+      },
+      "scoredReads": {
+        "misses": 166,
+        "missBytes": 2008
+      },
+      "scoredBytes": {
+        "misses": 179,
+        "missBytes": 1975
+      },
+      "optReads": 163,
+      "optBytes": 1960
+    },
+    {
+      "name": "stationary-holdout-15",
+      "budget": 17,
+      "far": {
+        "misses": 154,
+        "missBytes": 1630
+      },
+      "scoredReads": {
+        "misses": 135,
+        "missBytes": 1632
+      },
+      "scoredBytes": {
+        "misses": 153,
+        "missBytes": 1567
+      },
+      "optReads": 128,
+      "optBytes": 1531
+    },
+    {
+      "name": "stationary-holdout-15",
+      "budget": 28,
+      "far": {
+        "misses": 124,
+        "missBytes": 1178
+      },
+      "scoredReads": {
+        "misses": 94,
+        "missBytes": 1184
+      },
+      "scoredBytes": {
+        "misses": 135,
+        "missBytes": 1131
+      },
+      "optReads": 89,
+      "optBytes": 1047
+    },
+    {
+      "name": "stationary-holdout-16",
+      "budget": 9,
+      "far": {
+        "misses": 179,
+        "missBytes": 1644
+      },
+      "scoredReads": {
+        "misses": 177,
+        "missBytes": 1654
+      },
+      "scoredBytes": {
+        "misses": 193,
+        "missBytes": 1620
+      },
+      "optReads": 172,
+      "optBytes": 1603
+    },
+    {
+      "name": "stationary-holdout-16",
+      "budget": 17,
+      "far": {
+        "misses": 148,
+        "missBytes": 1218
+      },
+      "scoredReads": {
+        "misses": 139,
+        "missBytes": 1248
+      },
+      "scoredBytes": {
+        "misses": 159,
+        "missBytes": 1184
+      },
+      "optReads": 128,
+      "optBytes": 1114
+    },
+    {
+      "name": "stationary-holdout-16",
+      "budget": 28,
+      "far": {
+        "misses": 107,
+        "missBytes": 867
+      },
+      "scoredReads": {
+        "misses": 89,
+        "missBytes": 869
+      },
+      "scoredBytes": {
+        "misses": 113,
+        "missBytes": 839
+      },
+      "optReads": 84,
+      "optBytes": 764
+    },
+    {
+      "name": "stationary-holdout-17",
+      "budget": 9,
+      "far": {
+        "misses": 144,
+        "missBytes": 997
+      },
+      "scoredReads": {
+        "misses": 138,
+        "missBytes": 1002
+      },
+      "scoredBytes": {
+        "misses": 147,
+        "missBytes": 926
+      },
+      "optReads": 137,
+      "optBytes": 913
+    },
+    {
+      "name": "stationary-holdout-17",
+      "budget": 17,
+      "far": {
+        "misses": 87,
+        "missBytes": 666
+      },
+      "scoredReads": {
+        "misses": 77,
+        "missBytes": 672
+      },
+      "scoredBytes": {
+        "misses": 93,
+        "missBytes": 638
+      },
+      "optReads": 75,
+      "optBytes": 601
+    },
+    {
+      "name": "stationary-holdout-17",
+      "budget": 28,
+      "far": {
+        "misses": 50,
+        "missBytes": 355
+      },
+      "scoredReads": {
+        "misses": 45,
+        "missBytes": 352
+      },
+      "scoredBytes": {
+        "misses": 46,
+        "missBytes": 343
+      },
+      "optReads": 40,
+      "optBytes": 327
+    },
+    {
+      "name": "stationary-holdout-18",
+      "budget": 9,
+      "far": {
+        "misses": 136,
+        "missBytes": 544
+      },
+      "scoredReads": {
+        "misses": 136,
+        "missBytes": 544
+      },
+      "scoredBytes": {
+        "misses": 136,
+        "missBytes": 544
+      },
+      "optReads": 136,
+      "optBytes": 544
+    },
+    {
+      "name": "stationary-holdout-18",
+      "budget": 17,
+      "far": {
+        "misses": 80,
+        "missBytes": 320
+      },
+      "scoredReads": {
+        "misses": 80,
+        "missBytes": 320
+      },
+      "scoredBytes": {
+        "misses": 80,
+        "missBytes": 320
+      },
+      "optReads": 80,
+      "optBytes": 320
+    },
+    {
+      "name": "stationary-holdout-18",
+      "budget": 28,
+      "far": {
+        "misses": 26,
+        "missBytes": 104
+      },
+      "scoredReads": {
+        "misses": 26,
+        "missBytes": 104
+      },
+      "scoredBytes": {
+        "misses": 26,
+        "missBytes": 104
+      },
+      "optReads": 26,
+      "optBytes": 104
+    },
+    {
+      "name": "stationary-holdout-19",
+      "budget": 9,
+      "far": {
+        "misses": 195,
+        "missBytes": 2135
+      },
+      "scoredReads": {
+        "misses": 194,
+        "missBytes": 2148
+      },
+      "scoredBytes": {
+        "misses": 196,
+        "missBytes": 2124
+      },
+      "optReads": 192,
+      "optBytes": 2103
+    },
+    {
+      "name": "stationary-holdout-19",
+      "budget": 17,
+      "far": {
+        "misses": 158,
+        "missBytes": 1698
+      },
+      "scoredReads": {
+        "misses": 158,
+        "missBytes": 1758
+      },
+      "scoredBytes": {
+        "misses": 170,
+        "missBytes": 1676
+      },
+      "optReads": 154,
+      "optBytes": 1638
+    },
+    {
+      "name": "stationary-holdout-19",
+      "budget": 28,
+      "far": {
+        "misses": 129,
+        "missBytes": 1293
+      },
+      "scoredReads": {
+        "misses": 122,
+        "missBytes": 1371
+      },
+      "scoredBytes": {
+        "misses": 137,
+        "missBytes": 1266
+      },
+      "optReads": 116,
+      "optBytes": 1192
+    },
+    {
+      "name": "stationary-holdout-20",
+      "budget": 9,
+      "far": {
+        "misses": 169,
+        "missBytes": 1924
+      },
+      "scoredReads": {
+        "misses": 166,
+        "missBytes": 1920
+      },
+      "scoredBytes": {
+        "misses": 184,
+        "missBytes": 1895
+      },
+      "optReads": 164,
+      "optBytes": 1882
+    },
+    {
+      "name": "stationary-holdout-20",
+      "budget": 17,
+      "far": {
+        "misses": 121,
+        "missBytes": 1416
+      },
+      "scoredReads": {
+        "misses": 114,
+        "missBytes": 1410
+      },
+      "scoredBytes": {
+        "misses": 129,
+        "missBytes": 1343
+      },
+      "optReads": 111,
+      "optBytes": 1304
+    },
+    {
+      "name": "stationary-holdout-20",
+      "budget": 28,
+      "far": {
+        "misses": 75,
+        "missBytes": 769
+      },
+      "scoredReads": {
+        "misses": 65,
+        "missBytes": 794
+      },
+      "scoredBytes": {
+        "misses": 80,
+        "missBytes": 742
+      },
+      "optReads": 60,
+      "optBytes": 693
+    },
+    {
+      "name": "stationary-holdout-21",
+      "budget": 9,
+      "far": {
+        "misses": 150,
+        "missBytes": 1511
+      },
+      "scoredReads": {
+        "misses": 145,
+        "missBytes": 1505
+      },
+      "scoredBytes": {
+        "misses": 151,
+        "missBytes": 1502
+      },
+      "optReads": 145,
+      "optBytes": 1494
+    },
+    {
+      "name": "stationary-holdout-21",
+      "budget": 17,
+      "far": {
+        "misses": 143,
+        "missBytes": 1242
+      },
+      "scoredReads": {
+        "misses": 111,
+        "missBytes": 1288
+      },
+      "scoredBytes": {
+        "misses": 145,
+        "missBytes": 1205
+      },
+      "optReads": 108,
+      "optBytes": 1153
+    },
+    {
+      "name": "stationary-holdout-21",
+      "budget": 28,
+      "far": {
+        "misses": 99,
+        "missBytes": 811
+      },
+      "scoredReads": {
+        "misses": 77,
+        "missBytes": 844
+      },
+      "scoredBytes": {
+        "misses": 109,
+        "missBytes": 812
+      },
+      "optReads": 72,
+      "optBytes": 723
+    },
+    {
+      "name": "stationary-holdout-22",
+      "budget": 9,
+      "far": {
+        "misses": 203,
+        "missBytes": 2145
+      },
+      "scoredReads": {
+        "misses": 199,
+        "missBytes": 2137
+      },
+      "scoredBytes": {
+        "misses": 201,
+        "missBytes": 2142
+      },
+      "optReads": 198,
+      "optBytes": 2130
+    },
+    {
+      "name": "stationary-holdout-22",
+      "budget": 17,
+      "far": {
+        "misses": 156,
+        "missBytes": 1534
+      },
+      "scoredReads": {
+        "misses": 152,
+        "missBytes": 1586
+      },
+      "scoredBytes": {
+        "misses": 159,
+        "missBytes": 1519
+      },
+      "optReads": 148,
+      "optBytes": 1501
+    },
+    {
+      "name": "stationary-holdout-22",
+      "budget": 28,
+      "far": {
+        "misses": 124,
+        "missBytes": 1101
+      },
+      "scoredReads": {
+        "misses": 105,
+        "missBytes": 1111
+      },
+      "scoredBytes": {
+        "misses": 130,
+        "missBytes": 1051
+      },
+      "optReads": 101,
+      "optBytes": 994
+    },
+    {
+      "name": "stationary-holdout-23",
+      "budget": 9,
+      "far": {
+        "misses": 153,
+        "missBytes": 1450
+      },
+      "scoredReads": {
+        "misses": 151,
+        "missBytes": 1445
+      },
+      "scoredBytes": {
+        "misses": 161,
+        "missBytes": 1459
+      },
+      "optReads": 150,
+      "optBytes": 1432
+    },
+    {
+      "name": "stationary-holdout-23",
+      "budget": 17,
+      "far": {
+        "misses": 102,
+        "missBytes": 875
+      },
+      "scoredReads": {
+        "misses": 92,
+        "missBytes": 880
+      },
+      "scoredBytes": {
+        "misses": 102,
+        "missBytes": 830
+      },
+      "optReads": 89,
+      "optBytes": 795
+    },
+    {
+      "name": "stationary-holdout-23",
+      "budget": 28,
+      "far": {
+        "misses": 56,
+        "missBytes": 430
+      },
+      "scoredReads": {
+        "misses": 47,
+        "missBytes": 447
+      },
+      "scoredBytes": {
+        "misses": 57,
+        "missBytes": 416
+      },
+      "optReads": 47,
+      "optBytes": 397
+    }
+  ]
+}
