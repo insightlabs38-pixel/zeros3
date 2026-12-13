@@ -99,3 +99,8 @@ allocated filesystem blocks or remote request latency.
   in one diagnostic binary but could not attribute the deployed
   serial slowdown. The old/old timing difference matches the apparent
   small-sampler gain. Keep the bundle unselected.
+- [MA2737](ma2737/README.md) held online staging to 160 KiB on two
+  stores. Unbounded input repeatedly deferred atomically; existing
+  source count and source byte limits made the pass converge with
+  exact retained bytes. The byte limit's pass count and consolidation
+  effects depended on source compression. No engine policy change.

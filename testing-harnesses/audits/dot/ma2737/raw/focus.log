@@ -1,0 +1,28 @@
+=== RUN   TestMA2737BoundedStagingProgress
+2026/12/13 08:28:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 08:28:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 08:28:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2737BoundedStagingProgress/compressed_false/unbounded
+    stage_cap_test.go:139: MA2737 compressed=false plan=unbounded passes=3 deferred=3 retired=0 written=0 max_pass_file_bytes=0 total_written=0 retired_bytes=0 final_packs=31 final_bytes=2293557 survivors=64 final_input_budget=0
+=== RUN   TestMA2737BoundedStagingProgress/compressed_false/source-2
+    stage_cap_test.go:139: MA2737 compressed=false plan=source-2 passes=17 deferred=0 retired=31 written=16 max_pass_file_bytes=63806 total_written=767936 retired_bytes=2293557 final_packs=16 final_bytes=767936 survivors=64 final_input_budget=0
+=== RUN   TestMA2737BoundedStagingProgress/compressed_false/adaptive-input
+    stage_cap_test.go:139: MA2737 compressed=false plan=adaptive-input passes=31 deferred=0 retired=31 written=30 max_pass_file_bytes=31943 total_written=769056 retired_bytes=2293557 final_packs=30 final_bytes=769056 survivors=64 final_input_budget=131072
+2026/12/13 08:28:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 08:28:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 08:28:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2737BoundedStagingProgress/compressed_true/unbounded
+    stage_cap_test.go:139: MA2737 compressed=true plan=unbounded passes=3 deferred=3 retired=0 written=0 max_pass_file_bytes=0 total_written=0 retired_bytes=0 final_packs=31 final_bytes=826832 survivors=64 final_input_budget=0
+=== RUN   TestMA2737BoundedStagingProgress/compressed_true/source-2
+    stage_cap_test.go:139: MA2737 compressed=true plan=source-2 passes=17 deferred=0 retired=31 written=16 max_pass_file_bytes=63806 total_written=767936 retired_bytes=826832 final_packs=16 final_bytes=767936 survivors=64 final_input_budget=0
+=== RUN   TestMA2737BoundedStagingProgress/compressed_true/adaptive-input
+    stage_cap_test.go:139: MA2737 compressed=true plan=adaptive-input passes=9 deferred=0 retired=31 written=9 max_pass_file_bytes=125504 total_written=767376 retired_bytes=826832 final_packs=9 final_bytes=767376 survivors=64 final_input_budget=131072
+--- PASS: TestMA2737BoundedStagingProgress (1.21s)
+    --- PASS: TestMA2737BoundedStagingProgress/compressed_false/unbounded (0.05s)
+    --- PASS: TestMA2737BoundedStagingProgress/compressed_false/source-2 (0.08s)
+    --- PASS: TestMA2737BoundedStagingProgress/compressed_false/adaptive-input (0.12s)
+    --- PASS: TestMA2737BoundedStagingProgress/compressed_true/unbounded (0.37s)
+    --- PASS: TestMA2737BoundedStagingProgress/compressed_true/source-2 (0.09s)
+    --- PASS: TestMA2737BoundedStagingProgress/compressed_true/adaptive-input (0.07s)
+PASS
+ok  	zeros3	1.227s
