@@ -1,0 +1,47 @@
+=== RUN   TestMA2593DescriptorProjection
+--- PASS: TestMA2593DescriptorProjection (0.09s)
+=== RUN   TestMA2593DescriptorWire
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=0 arm=0 wire=2010 alloc=38704 elapsed_ns=177662
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=0 arm=1 wire=2010 alloc=24128 elapsed_ns=240347
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=0 arm=2 wire=337 alloc=19272 elapsed_ns=189600
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=1 arm=1 wire=2010 alloc=23728 elapsed_ns=151488
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=1 arm=2 wire=337 alloc=18680 elapsed_ns=125498
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=1 arm=0 wire=2010 alloc=23728 elapsed_ns=152995
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=2 arm=2 wire=337 alloc=18680 elapsed_ns=130056
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=2 arm=0 wire=2010 alloc=23840 elapsed_ns=215545
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=2 arm=1 wire=2010 alloc=24224 elapsed_ns=189320
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=3 arm=0 wire=2010 alloc=23744 elapsed_ns=161643
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=3 arm=1 wire=2010 alloc=23744 elapsed_ns=154883
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=3 arm=2 wire=337 alloc=18680 elapsed_ns=136716
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=4 arm=1 wire=2010 alloc=23728 elapsed_ns=180091
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=4 arm=2 wire=337 alloc=18680 elapsed_ns=125819
+    ma2593_test.go:113: MA2593 size_mib=1 refs=18 rep=4 arm=0 wire=2010 alloc=23744 elapsed_ns=237532
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=0 arm=0 wire=103323 alloc=1124464 elapsed_ns=1484122
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=0 arm=1 wire=103323 alloc=614576 elapsed_ns=1369921
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=0 arm=2 wire=338 alloc=184760 elapsed_ns=337267
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=1 arm=1 wire=103323 alloc=614240 elapsed_ns=1256460
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=1 arm=2 wire=338 alloc=184744 elapsed_ns=356366
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=1 arm=0 wire=103323 alloc=614240 elapsed_ns=2151797
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=2 arm=2 wire=338 alloc=184760 elapsed_ns=430628
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=2 arm=0 wire=103323 alloc=614224 elapsed_ns=974345
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=2 arm=1 wire=103323 alloc=614224 elapsed_ns=1336410
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=3 arm=0 wire=103323 alloc=614240 elapsed_ns=1050195
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=3 arm=1 wire=103323 alloc=614336 elapsed_ns=1003004
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=3 arm=2 wire=338 alloc=184760 elapsed_ns=412906
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=4 arm=1 wire=103323 alloc=614224 elapsed_ns=1031948
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=4 arm=2 wire=338 alloc=184744 elapsed_ns=414989
+    ma2593_test.go:113: MA2593 size_mib=65 refs=1106 rep=4 arm=0 wire=103323 alloc=614240 elapsed_ns=1067621
+--- PASS: TestMA2593DescriptorWire (0.31s)
+=== RUN   TestAuthorityNativeClosureTransferAndInterruption
+--- PASS: TestAuthorityNativeClosureTransferAndInterruption (0.25s)
+=== RUN   TestAuthoritySyncIntoBodyOnlyDestination
+    zeros3_authority_test.go:2116: uploaded 979712 of 1004182 logical bytes (shared chunks recognised via bodies)
+--- PASS: TestAuthoritySyncIntoBodyOnlyDestination (0.22s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.00s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.00s)
+=== RUN   TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed (0.01s)
+PASS
+ok  	zeros3	0.896s

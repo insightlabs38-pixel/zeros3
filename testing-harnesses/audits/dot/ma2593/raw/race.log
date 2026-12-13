@@ -1,0 +1,11 @@
+=== RUN   TestMA2593DescriptorProjection
+--- PASS: TestMA2593DescriptorProjection (1.20s)
+=== RUN   TestAuthoritySyncIntoBodyOnlyDestination
+    zeros3_authority_test.go:2116: uploaded 979712 of 1004182 logical bytes (shared chunks recognised via bodies)
+--- PASS: TestAuthoritySyncIntoBodyOnlyDestination (2.47s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.02s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.01s)
+PASS
+ok  	zeros3	4.732s

@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58221,9 +58221,14 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	// Identity and authority-hint callers never consume the full chunk list.
++	// Omit only when requested; existing clients still see the full descriptor.
++	var chunks []syncChunkDescriptor
++	if r.URL.Query().Get("identity-only") != "1" {
++		chunks = make([]syncChunkDescriptor, len(man.Chunks))
++		for i, c := range man.Chunks {
++			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+@@ -60177,7 +60182,7 @@
+ // describe a source gets, its object SHA-256, size, content type and
+ // metadata (FB-02 M-A5). It replaces a HEAD, so it costs no extra request.
+ func describeSyncDestination(cfg syncClientConfig) (exists bool, etag string, id syncIdentity, err error) {
+-	d, err := requestSyncDescriptor(cfg, false, false, "")
++	d, err := requestSyncIdentityDescriptor(cfg, false, false)
+ 	if errors.Is(err, errSyncDescriptorMissing) {
+ 		return false, "", syncIdentity{}, nil
+ 	}
+@@ -62438,7 +62443,20 @@
+ }
+ 
+ func requestSyncDescriptorContext(ctx context.Context, cfg syncClientConfig, components, bases bool, version string) (syncObjectDescriptor, error) {
++	return requestSyncDescriptorView(ctx, cfg, components, bases, version, false)
++}
++
++func requestSyncIdentityDescriptor(cfg syncClientConfig, components, bases bool) (syncObjectDescriptor, error) {
++	// Old peers may ignore the query flag and reply with the full list.
++	// The ordinary decoder accepts either response.
++	return requestSyncDescriptorView(context.Background(), cfg, components, bases, "", true)
++}
++
++func requestSyncDescriptorView(ctx context.Context, cfg syncClientConfig, components, bases bool, version string, identityOnly bool) (syncObjectDescriptor, error) {
+ 	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}}
++	if identityOnly {
++		q.Set("identity-only", "1")
++	}
+ 	if components {
+ 		q.Set("closure", "1")
+ 	}
+@@ -62777,7 +62795,7 @@
+ 	var derived *authBaseIdentity
+ 	canDerive := p.cfg.DeriveAuthorityBase && p.destDiscovery.AuthorityGzipBase && p.wouldTransferBytes > 0
+ 	if p.destExists {
+-		dst, err := requestSyncDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key, "")
++		dst, err := requestSyncIdentityDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key)
+ 		if err != nil {
+ 			return stats, false, err
+ 		}
+@@ -62800,7 +62818,7 @@
+ 	if key := p.cfg.AuthorityBaseKey; key != "" && key != p.cfg.Dest.Key {
+ 		base := p.cfg.Dest
+ 		base.Key = key
+-		hint, err := requestSyncDescriptor(base, true, true, "")
++		hint, err := requestSyncIdentityDescriptor(base, true, true)
+ 		if err != nil && !errors.Is(err, errSyncDescriptorMissing) {
+ 			return stats, false, err
+ 		}
