@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2689ProjectionColdBuild/sparse-files/stock-2         	     154	   1033688 ns/op	  478483 B/op	    3337 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/stock-2         	     153	   1037187 ns/op	  478464 B/op	    3337 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/stock-2         	     156	   1109033 ns/op	  478464 B/op	    3337 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/stock-2         	     148	   3059534 ns/op	  478464 B/op	    3337 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/stock-2         	     100	   1376939 ns/op	  478464 B/op	    3337 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/combined-2      	     183	    714836 ns/op	  375032 B/op	    2188 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/combined-2      	     204	    778194 ns/op	  375032 B/op	    2188 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/combined-2      	     220	    837074 ns/op	  375032 B/op	    2188 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/combined-2      	     222	    764988 ns/op	  375035 B/op	    2188 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-files/combined-2      	     201	    726498 ns/op	  375038 B/op	    2188 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/stock-2         	      15	   9418168 ns/op	 4622693 B/op	   30831 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/stock-2         	      15	  27015004 ns/op	 4622697 B/op	   30831 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/stock-2         	      14	  10529283 ns/op	 4622693 B/op	   30831 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/stock-2         	      14	  11999961 ns/op	 4622693 B/op	   30831 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/stock-2         	      14	  13868052 ns/op	 4622691 B/op	   30831 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/combined-2      	      18	   7892003 ns/op	 3672118 B/op	   19626 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/combined-2      	      22	   7034723 ns/op	 3672115 B/op	   19626 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/combined-2      	      20	   6882722 ns/op	 3672116 B/op	   19626 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/combined-2      	      21	   6802786 ns/op	 3672118 B/op	   19626 allocs/op
+BenchmarkMA2689ProjectionColdBuild/sparse-mixed/combined-2      	      22	   6843346 ns/op	 3672119 B/op	   19626 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/stock-2          	       5	  86564979 ns/op	13945774 B/op	   89718 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/stock-2          	       5	  27909347 ns/op	13945777 B/op	   89718 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/stock-2          	       6	  27232396 ns/op	13945773 B/op	   89718 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/stock-2          	       5	  27416542 ns/op	13945784 B/op	   89718 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/stock-2          	       5	  29438953 ns/op	13945784 B/op	   89718 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/combined-2       	       7	  19531238 ns/op	11478654 B/op	   55714 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/combined-2       	       7	  19313804 ns/op	11478650 B/op	   55714 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/combined-2       	       7	  21076317 ns/op	11478648 B/op	   55714 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/combined-2       	       7	  69181610 ns/op	11478652 B/op	   55714 allocs/op
+BenchmarkMA2689ProjectionColdBuild/dense-mixed/combined-2       	       7	  21857336 ns/op	11478650 B/op	   55714 allocs/op
+PASS
+ok  	zeros3	8.513s

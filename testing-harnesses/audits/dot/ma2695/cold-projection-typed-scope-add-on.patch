@@ -1,0 +1,158 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    63223    Remote replication (`zeros3 replicate`)
+ //    64429    Peer-assisted corruption repair (`zeros3 repair`)
+ //    65131    Namespace (prefix/bucket) replication
+-//    67614    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67822    Snapshots and restore
+-//    69752    Structural diff and inspect (introspection)
+-//    72372    Portable snapshot bundles (`zeros3 bundle`)
+-//    74236    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75116    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94471    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106255    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113511    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114597    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115731    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116911    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117855    Verified decoded-window cache (B9)
+-//   120141    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121431    Windowed and estimated similarity deltas (extracted dcore)
+-//   123612    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131733    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138005    CLI dispatch, HTTP server/startup, and main
++//    67654    Copy-on-write namespace fork (`zeros3 fork`)
++//    67862    Snapshots and restore
++//    69792    Structural diff and inspect (introspection)
++//    72412    Portable snapshot bundles (`zeros3 bundle`)
++//    74276    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75156    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94511    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106295    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113551    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114637    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115771    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116951    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117895    Verified decoded-window cache (B9)
++//   120181    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121471    Windowed and estimated similarity deltas (extracted dcore)
++//   123652    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131773    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138045    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -65357,7 +65357,9 @@
+ 	if !id.known || id.size < 0 {
+ 		return [32]byte{}, errProjectionUnavailable
+ 	}
+-	b := append([]byte("zeros3/projection/content/v1\x00"), id.sha[:]...)
++	var local [256]byte
++	b := append(local[:0], "zeros3/projection/content/v1\x00"...)
++	b = append(b, id.sha[:]...)
+ 	b = binary.AppendUvarint(b, uint64(id.size))
+ 	b = appendManifestString(b, id.contentType)
+ 	b = binary.AppendUvarint(b, uint64(len(id.metadata)))
+@@ -65400,7 +65402,9 @@
+ }
+ 
+ func projectionEntryDigest(boundary [32]byte, key string, sum [32]byte) [32]byte {
+-	buf := append([]byte("zeros3/projection/entry/v1\x00"), boundary[:]...)
++	var local [256]byte
++	buf := append(local[:0], "zeros3/projection/entry/v1\x00"...)
++	buf = append(buf, boundary[:]...)
+ 	buf = appendManifestString(buf, key)
+ 	return sha256.Sum256(append(buf, sum[:]...))
+ }
+@@ -65772,10 +65776,47 @@
+ 	return
+ }
+ 
++// projectionInput keeps the verified lookup identity in typed form rather
++// than materialising a printable snapshot row that is not published here.
++type projectionInput struct {
++	key, uuid string
++	sha       [32]byte
++}
++
++func (s *Store) captureProjectionInputs(bucket, prefix string) ([]projectionInput, error) {
++	listPrefix := prefix
++	if listPrefix != "" {
++		listPrefix += "/"
++	}
++	lo := nsKey(bucket, listPrefix)
++	s.mu.Lock()
++	if _, ok := s.buckets[bucket]; !ok {
++		s.mu.Unlock()
++		return nil, errNoSuchBucket
++	}
++	v, release, err := s.nsObjectView(lo)
++	s.mu.Unlock()
++	if err != nil {
++		return nil, err
++	}
++	defer release()
++	var entries []projectionInput
++	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
++		e, err := v.value()
++		if err != nil {
++			return nil, s.nsFailed(err)
++		}
++		entries = append(entries, projectionInput{
++			key: string(v.key[len(bucket)+1:]), uuid: e.manifestUUID, sha: e.manifestSHA256,
++		})
++	}
++	return entries, s.nsFailed(v.err)
++}
++
+ // buildProjection reads the current immutable scope once. Later cursor
+ // advances read only keys named by checked journal records.
+ func (s *Store) buildProjection(scope projectionScope) (*projectionTree, error) {
+-	entries, err := s.captureSnapshotEntries(scope.bucket, scope.prefix)
++	entries, err := s.captureProjectionInputs(scope.bucket, scope.prefix)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -65784,16 +65825,15 @@
+ 	}
+ 	rows := make([]projectionRow, 0, len(entries))
+ 	prefix := scope.fullPrefix()
++	var handles packHandles
++	defer handles.close()
+ 	for _, entry := range entries {
+-		key := strings.TrimPrefix(entry.Key, prefix)
++		key := strings.TrimPrefix(entry.key, prefix)
+ 		if !utf8.ValidString(key) {
+ 			return nil, errProjectionUnavailable
+ 		}
+-		sum, err := decodeHexSHA256(entry.ManifestSHA256)
+-		if err != nil {
+-			return nil, err
+-		}
+-		m, err := s.readVerifiedManifest(entry.ManifestUUID, sum)
++		sum := entry.sha
++		m, err := s.readVerifiedManifestH(entry.uuid, sum, &handles, false)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -65801,8 +65841,8 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		obj, err := s.lookupObject(scope.bucket, entry.Key)
+-		if err != nil || obj.manifestSHA256 != sum || obj.manifestUUID != entry.ManifestUUID {
++		obj, err := s.lookupObject(scope.bucket, entry.key)
++		if err != nil || obj.manifestSHA256 != sum || obj.manifestUUID != entry.uuid {
+ 			return nil, errProjectionStale
+ 		}
+ 		row := newProjectionRow(scope.boundary, key, id)
+@@ -111838,7 +111878,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ad44c126a8b28592697508f2e262172f3561dd3cf1610698ab6e8d46af71e6ed"
++const rgProducerSource = "3d2e67065aa196d3f575641f04b35cec22b3cc133986ea706dc2ed5ccaf9c4db"
+ 
+ // END rgProducerSource
+ 
