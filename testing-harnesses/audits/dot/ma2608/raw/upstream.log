@@ -1,0 +1,10 @@
+=== RUN   TestMA2575SharedReaderWhileClosingOtherHandle
+    shared_test.go:64: did not preserve another handle's read: canceled=true err=context canceled
+--- FAIL: TestMA2575SharedReaderWhileClosingOtherHandle (0.16s)
+=== RUN   TestMA2575SharedReaderWhileClosingOtherHandle
+    shared_test.go:64: did not preserve another handle's read: canceled=true err=context canceled
+--- FAIL: TestMA2575SharedReaderWhileClosingOtherHandle (0.16s)
+FAIL
+exit status 1
+FAIL	zeros3	0.333s
+MA2608 baseline_exit=1
