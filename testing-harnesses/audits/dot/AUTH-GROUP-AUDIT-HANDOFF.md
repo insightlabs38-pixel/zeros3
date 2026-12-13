@@ -67,3 +67,10 @@ These are independent patches and studies, not a merged AG bundle.
   cut tail bytes from 155 MB to 18 KB in the default-target
   single-append lane, with exact group bytes/locations in all
   36 runs. This is refresh-only; standalone qualification follows.
+- The MA2762 concurrency lane reused one listing across each
+  64-publish burst; it found no sustained writer-tail regression.
+  It is not a claim about continuous listing load.
+  [MA2762](ma2762/README.md) now seals each projection separately:
+  focused race checks, exact mixed/legacy controls and both builds.
+- [Follow-up evidence](AG-FOLLOWUP-EVIDENCE.md) records open
+  tradeoffs and ideas that are not patch recommendations.

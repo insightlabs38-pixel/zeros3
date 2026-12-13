@@ -19,7 +19,7 @@ storage falls from 1,048,580 to 327,680 B; fingerprints plus
 bounds fall from ~3.15 MB to ~2.42 MB. At four times scale,
 the corresponding saving is ~2.88 MB. Dense fallback preserves
 all four hot overflow controls; there is no saving in them.
-The 32-bucket variant saved only 8 KiB more at 1M rows and
+The 32-bucket variant saved only 32 KiB more at 1M rows and
 approached overflow at larger scales. Keep 16 as the native
 experiment, not yet an engine recommendation. No I/O or CPU
 claim: reconstructing a base and delta adds work per index probe.

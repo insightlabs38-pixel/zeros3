@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//   105647    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   112903    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   113989    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115123    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116303    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117247    Verified decoded-window cache (B9)
++//   119533    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120823    Windowed and estimated similarity deltas (extracted dcore)
++//   123004    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131125    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137397    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95939,6 +95939,29 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Project a small legacy list and the live grouped records from
++	// one locked view, without copying the two membership maps.
++	if len(files) <= 4096 {
++		if err := s.agRefresh(); err != nil {
++			return nil, err
++		}
++		x := &s.auth.ag
++		x.mu.RLock()
++		if len(x.win) != 0 {
++			files = slices.DeleteFunc(files, func(sha [32]byte) bool {
++				_, decided := x.win[sha]
++				return decided
++			})
++			for sha, loc := range x.win {
++				if loc.kind == agRecordFrame {
++					files = append(files, sha)
++				}
++			}
++		}
++		x.mu.RUnlock()
++		slices.SortFunc(files, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++		return files, nil
++	}
+ 	live, decided, err := s.agLive()
+ 	if err != nil {
+ 		return nil, err
+@@ -111207,7 +111230,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "459046a1586b249392c75a8324213c9e144aa2ed3c1840cb3c96a7de7c75cb8a"
+ 
+ // END rgProducerSource
+ 
