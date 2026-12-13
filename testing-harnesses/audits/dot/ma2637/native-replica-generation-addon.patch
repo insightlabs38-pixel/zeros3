@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66754,7 +66754,7 @@
+ 		for start := 0; start < len(objects); {
+ 			n := min(width, len(objects)-start)
+ 			w := &nativeReplWindow{objects: objects[start : start+n]}
+-			w.err = planNativeReplWindow(cfg, w)
++			w.err = planNativeReplWindow(cfg, dst, w)
+ 			if errors.Is(w.err, errNativeBatchSize) && n > 1 {
+ 				width = n / 2
+ 				continue
+@@ -66791,7 +66791,7 @@
+ 		n := min(width, len(objects)-start)
+ 		w := &nativeReplWindow{objects: objects[start : start+n]}
+ 		window := *result
+-		err := planNativeReplWindow(cfg, w)
++		err := planNativeReplWindow(cfg, dst, w)
+ 		if err == nil {
+ 			_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+ 		}
+@@ -66831,7 +66831,7 @@
+ 
+ // planNativeReplWindow describes both sides of a window (concurrently),
+ // decides each object's commit or skip, and negotiates the distinct chunks.
+-func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) error {
++func planNativeReplWindow(cfg namespaceReplicateConfig, dst syncDiscoveryResponse, w *nativeReplWindow) error {
+ 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+ 	for i, item := range w.objects {
+ 		key, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, item.Key)
+@@ -66883,6 +66883,20 @@
+ 				continue
+ 			}
+ 			commit.ExpectedETag = previous.ETag
++			if dst.CommitExpectedVersion {
++				if previous.VersionID == "" {
++					markFailure(i, errors.New("native replication destination omitted its version"))
++					continue
++				}
++				commit.ExpectedVersion = previous.VersionID
++			}
++			if dst.CommitExpectedPublication {
++				if previous.PublicationSequence == 0 {
++					markFailure(i, errors.New("native replication destination omitted its publication sequence"))
++					continue
++				}
++				commit.ExpectedPublication = previous.PublicationSequence
++			}
+ 		}
+ 		for _, chunk := range commit.Chunks {
+ 			if n, ok := seen[chunk.SHA256]; ok {

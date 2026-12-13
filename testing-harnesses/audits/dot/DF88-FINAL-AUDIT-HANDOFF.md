@@ -58,3 +58,8 @@ namespace recovery policy in focused and race checks. It
 avoids a fresh per-file replan after loss of a batch reply;
 the compatibility trade is no implicit retry after an
 ambiguous native commit, even if it did not reach the peer.
+
+[MA2637](ma2637/README.md) extends the negotiated live-key
+guard to ordinary native namespace commits even when the
+batch reply arrives normally. This is independent of the
+conservative ambiguity policies in MA2632 and MA2635.

@@ -1,0 +1,36 @@
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/clean
+    ma2637_test.go:99: MA2637 lane=clean held=true initial=2 intervening=0 final=3 result=6 failed=0
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/metadata
+    ma2637_test.go:99: MA2637 lane=metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+    ma2637_test.go:110: native replica superseded a generation with the same ETag: {Reconciled:false Removed:0 Discovered:6 Replicated:6 Failed:0 Failures:[] Stats:{LogicalBytes:23200 TotalChunks:6 ChunksReused:0 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:23200 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} NativeWireBytes:24609}
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/restore
+    ma2637_test.go:99: MA2637 lane=restore held=true initial=2 intervening=4 final=5 result=6 failed=0
+    ma2637_test.go:110: native replica superseded a generation with the same ETag: {Reconciled:false Removed:0 Discovered:6 Replicated:6 Failed:0 Failures:[] Stats:{LogicalBytes:23200 TotalChunks:6 ChunksReused:0 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:23200 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} NativeWireBytes:24609}
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata
+    ma2637_test.go:99: MA2637 lane=legacy_metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+--- FAIL: TestMA2637NativeReplicaPreservesNewerGeneration (0.03s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/clean (0.01s)
+    --- FAIL: TestMA2637NativeReplicaPreservesNewerGeneration/metadata (0.01s)
+    --- FAIL: TestMA2637NativeReplicaPreservesNewerGeneration/restore (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata (0.01s)
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/clean
+    ma2637_test.go:99: MA2637 lane=clean held=true initial=2 intervening=0 final=3 result=6 failed=0
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/metadata
+    ma2637_test.go:99: MA2637 lane=metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+    ma2637_test.go:110: native replica superseded a generation with the same ETag: {Reconciled:false Removed:0 Discovered:6 Replicated:6 Failed:0 Failures:[] Stats:{LogicalBytes:23200 TotalChunks:6 ChunksReused:0 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:23200 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} NativeWireBytes:24609}
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/restore
+    ma2637_test.go:99: MA2637 lane=restore held=true initial=2 intervening=4 final=5 result=6 failed=0
+    ma2637_test.go:110: native replica superseded a generation with the same ETag: {Reconciled:false Removed:0 Discovered:6 Replicated:6 Failed:0 Failures:[] Stats:{LogicalBytes:23200 TotalChunks:6 ChunksReused:0 MissingChunkOccur:6 UniqueChunksUploaded:6 UploadedBytes:23200 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} NativeWireBytes:24609}
+=== RUN   TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata
+    ma2637_test.go:99: MA2637 lane=legacy_metadata held=true initial=2 intervening=3 final=4 result=6 failed=0
+--- FAIL: TestMA2637NativeReplicaPreservesNewerGeneration (0.03s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/clean (0.01s)
+    --- FAIL: TestMA2637NativeReplicaPreservesNewerGeneration/metadata (0.01s)
+    --- FAIL: TestMA2637NativeReplicaPreservesNewerGeneration/restore (0.01s)
+    --- PASS: TestMA2637NativeReplicaPreservesNewerGeneration/legacy_metadata (0.01s)
+FAIL
+exit status 1
+FAIL	zeros3	0.074s
+MA2637 test_exit=1
