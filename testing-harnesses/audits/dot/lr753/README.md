@@ -23,3 +23,7 @@ counts. Highly shared curl aliases win nothing with the flat-vs-
 sparse choices, in either scanner mode. Start by qualifying the
 simpler identity ordinal/count case directly in the planner; do
 not turn these model savings into a peak or runtime claim.
+
+Dense cases have a different frontier: fixed-width ordinals
+may shrink copies even when run lengths are one and sparse
+replay is larger than flat. LR754 tests that separately.

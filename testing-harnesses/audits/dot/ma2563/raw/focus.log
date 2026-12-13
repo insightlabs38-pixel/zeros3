@@ -1,0 +1,30 @@
+=== RUN   TestMA2563NativeFill
+    ma2563_test.go:85: MA2563 split=false rep=0 arm=0 reads=24 gets=24 returned=1179648 ns=17675379 bytes=4710784 allocs=6939
+    ma2563_test.go:85: MA2563 split=false rep=0 arm=1 reads=24 gets=24 returned=1179648 ns=10512213 bytes=4665256 allocs=6898
+    ma2563_test.go:85: MA2563 split=false rep=0 arm=2 reads=24 gets=24 returned=1179648 ns=9765303 bytes=4642672 allocs=6858
+    ma2563_test.go:85: MA2563 split=false rep=1 arm=1 reads=24 gets=24 returned=1179648 ns=12061481 bytes=4681832 allocs=6914
+    ma2563_test.go:85: MA2563 split=false rep=1 arm=2 reads=24 gets=24 returned=1179648 ns=11582874 bytes=4738200 allocs=6891
+    ma2563_test.go:85: MA2563 split=false rep=1 arm=0 reads=24 gets=24 returned=1179648 ns=10171265 bytes=4649984 allocs=6886
+    ma2563_test.go:85: MA2563 split=false rep=2 arm=2 reads=24 gets=24 returned=1179648 ns=11418510 bytes=4652960 allocs=6874
+    ma2563_test.go:85: MA2563 split=false rep=2 arm=0 reads=24 gets=24 returned=1179648 ns=12424433 bytes=4664928 allocs=6891
+    ma2563_test.go:85: MA2563 split=false rep=2 arm=1 reads=24 gets=24 returned=1179648 ns=12653611 bytes=4678392 allocs=6904
+    ma2563_test.go:85: MA2563 split=true rep=0 arm=0 reads=24 gets=48 returned=786432 ns=11347727 bytes=4089864 allocs=13431
+    ma2563_test.go:85: MA2563 split=true rep=0 arm=1 reads=24 gets=48 returned=786432 ns=10400048 bytes=4041256 allocs=13288
+    ma2563_test.go:85: MA2563 split=true rep=0 arm=2 reads=24 gets=48 returned=786432 ns=10287466 bytes=4050560 allocs=13343
+    ma2563_test.go:85: MA2563 split=true rep=1 arm=1 reads=24 gets=48 returned=786432 ns=8650831 bytes=4056176 allocs=13276
+    ma2563_test.go:85: MA2563 split=true rep=1 arm=2 reads=24 gets=48 returned=786432 ns=8265535 bytes=4039920 allocs=13297
+    ma2563_test.go:85: MA2563 split=true rep=1 arm=0 reads=24 gets=48 returned=786432 ns=8587615 bytes=4038864 allocs=13266
+    ma2563_test.go:85: MA2563 split=true rep=2 arm=2 reads=24 gets=48 returned=786432 ns=8873668 bytes=4036952 allocs=13288
+    ma2563_test.go:85: MA2563 split=true rep=2 arm=0 reads=24 gets=48 returned=786432 ns=7955094 bytes=4039312 allocs=13272
+    ma2563_test.go:85: MA2563 split=true rep=2 arm=1 reads=24 gets=48 returned=786432 ns=9689379 bytes=4038008 allocs=13273
+--- PASS: TestMA2563NativeFill (0.34s)
+=== RUN   TestDF22RemoteRangeFaults
+--- PASS: TestDF22RemoteRangeFaults (1.19s)
+=== RUN   TestDF55DeepVerifyIndependentOfRemoteCache
+    zeros3_df55_remote_test.go:45: verify -deep: ok=false corrupt=12 chunks=105; remote GETs 67, disk hits 2
+--- PASS: TestDF55DeepVerifyIndependentOfRemoteCache (0.27s)
+=== RUN   TestDF55DeepVerifyPayloadIndependentOfRemoteCache
+    zeros3_df55_remote_test.go:108: damaged 6 records; verify -deep: ok=false corrupt=12 chunks=105; remote GETs 67, disk hits 3
+--- PASS: TestDF55DeepVerifyPayloadIndependentOfRemoteCache (0.26s)
+PASS
+ok  	zeros3	2.068s
