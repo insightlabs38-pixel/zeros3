@@ -35,10 +35,12 @@ def read_history(paths):
     return sizes, versions
 
 
-def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overhead=0):
+def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overhead=0, capture=None):
     resident, active, rec_age, rec_class = {}, {}, {}, {}
     uses, packs, heads = Counter(), {}, {}
     lifetime = defaultdict(list)
+    route = {}
+    high_novelty_seen = False
     next_id = tick = 0
     head_seen = {}
     footprint = peak = initial = rewritten = reclaimed = 0
@@ -57,6 +59,8 @@ def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overh
             return 0
         if placement=="fixed":
             return min(streams-1, role)
+        if placement in ("unique","evidence"):
+            return min(streams-1,route.get(k,0))
         if placement=="oracle":
             rem = max(0,last[k]-t)
         else:
@@ -115,8 +119,18 @@ def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overh
                 rec_class[k]=max(rec_class[k],role)
             # Sets only govern liveness; placement follows real stream order.
         for role,duration,refs in by_time[t]:
+            admit=False
+            if placement in ("unique","evidence"):
+                cur=set(refs)
+                available=sum(sizes[k] for k in cur if k not in resident)
+                total=sum(sizes[k] for k in cur)
+                novel=available*4>=3*total
+                admit=bool(role) and novel and (placement=="unique" or high_novelty_seen)
+                high_novelty_seen=high_novelty_seen or novel
             for k in refs:
                 if k not in resident:
+                    if placement in ("unique","evidence"):
+                        route[k]=role if admit else 0
                     initial+=sizes[k]
                     append(k,bucket(t,k,role))
         for root in expiry[t]:
@@ -155,6 +169,9 @@ def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overh
     for refs in active.values():
         root_packs+=len({resident[k] for k in refs})
     live=sum(sizes[k] for k in uses)
+    if capture is not None:
+        capture["packs"]=[packs[i].records for i in sorted(packs)]
+        capture["versions"]=[r[0] for r in sorted(active)]
     return (initial,rewritten,reclaimed,footprint,live,peak,open_peak,root_packs,len(packs))
 
 
