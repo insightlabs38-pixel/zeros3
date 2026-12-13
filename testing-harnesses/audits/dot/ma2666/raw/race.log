@@ -1,0 +1,23 @@
+=== RUN   TestMA2666SparseProjectionExactRootWireAndPromotion
+=== RUN   TestMA2666SparseProjectionExactRootWireAndPromotion/0
+=== RUN   TestMA2666SparseProjectionExactRootWireAndPromotion/12
+=== RUN   TestMA2666SparseProjectionExactRootWireAndPromotion/96
+=== RUN   TestMA2666SparseProjectionExactRootWireAndPromotion/511
+=== RUN   TestMA2666SparseProjectionExactRootWireAndPromotion/3000
+=== RUN   TestMA2666SparseProjectionExactRootWireAndPromotion/8192
+--- PASS: TestMA2666SparseProjectionExactRootWireAndPromotion (5.57s)
+    --- PASS: TestMA2666SparseProjectionExactRootWireAndPromotion/0 (1.11s)
+    --- PASS: TestMA2666SparseProjectionExactRootWireAndPromotion/12 (0.74s)
+    --- PASS: TestMA2666SparseProjectionExactRootWireAndPromotion/96 (0.76s)
+    --- PASS: TestMA2666SparseProjectionExactRootWireAndPromotion/511 (0.93s)
+    --- PASS: TestMA2666SparseProjectionExactRootWireAndPromotion/3000 (0.81s)
+    --- PASS: TestMA2666SparseProjectionExactRootWireAndPromotion/8192 (1.22s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.28s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.06s)
+=== RUN   TestFB16ActualOlderPeer
+    zeros3_fb16_projection_test.go:425: set ZEROS3_TEST_PRE_FB16 to the verified pre-projection binary
+--- SKIP: TestFB16ActualOlderPeer (0.00s)
+PASS
+ok  	zeros3	6.946s

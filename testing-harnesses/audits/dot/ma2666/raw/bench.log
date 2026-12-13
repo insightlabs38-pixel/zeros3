@@ -1,0 +1,146 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2666Tree/0/stock-2         	      74	    958837 ns/op	   2236960 digest-bytes	 2237184 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/stock-2         	      97	    907047 ns/op	   2236960 digest-bytes	 2237185 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/stock-2         	     120	    969702 ns/op	   2236960 digest-bytes	 2237184 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/stock-2         	      93	   1245492 ns/op	   2236960 digest-bytes	 2237184 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/stock-2         	      81	    926852 ns/op	   2236960 digest-bytes	 2237184 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/banked-2        	   13347	      7321 ns/op	      8736 digest-bytes	    9136 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/banked-2        	   10000	      9325 ns/op	      8736 digest-bytes	    9136 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/banked-2        	   10000	      8903 ns/op	      8736 digest-bytes	    9136 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/banked-2        	   10000	      8850 ns/op	      8736 digest-bytes	    9136 B/op	       7 allocs/op
+BenchmarkMA2666Tree/0/banked-2        	   10000	      7485 ns/op	      8736 digest-bytes	    9136 B/op	       7 allocs/op
+BenchmarkMA2666Tree/12/stock-2        	      81	   1039316 ns/op	   2236960 digest-bytes	 2243848 B/op	      95 allocs/op
+BenchmarkMA2666Tree/12/stock-2        	      44	   4646111 ns/op	   2236960 digest-bytes	 2243849 B/op	      95 allocs/op
+BenchmarkMA2666Tree/12/stock-2        	      28	   4347497 ns/op	   2236960 digest-bytes	 2243849 B/op	      95 allocs/op
+BenchmarkMA2666Tree/12/stock-2        	     108	    902518 ns/op	   2236960 digest-bytes	 2243848 B/op	      95 allocs/op
+BenchmarkMA2666Tree/12/stock-2        	      91	    971474 ns/op	   2236960 digest-bytes	 2243848 B/op	      95 allocs/op
+BenchmarkMA2666Tree/12/banked-2       	    2114	     39524 ns/op	     19488 digest-bytes	   27496 B/op	     124 allocs/op
+BenchmarkMA2666Tree/12/banked-2       	    1910	     42976 ns/op	     19488 digest-bytes	   27496 B/op	     124 allocs/op
+BenchmarkMA2666Tree/12/banked-2       	    2180	     36112 ns/op	     19488 digest-bytes	   27496 B/op	     124 allocs/op
+BenchmarkMA2666Tree/12/banked-2       	    2402	     36147 ns/op	     19488 digest-bytes	   27496 B/op	     124 allocs/op
+BenchmarkMA2666Tree/12/banked-2       	    2270	     34591 ns/op	     19488 digest-bytes	   27496 B/op	     124 allocs/op
+BenchmarkMA2666Tree/96/stock-2        	      76	   1063754 ns/op	   2236960 digest-bytes	 2292584 B/op	     689 allocs/op
+BenchmarkMA2666Tree/96/stock-2        	      92	   1071112 ns/op	   2236960 digest-bytes	 2292584 B/op	     689 allocs/op
+BenchmarkMA2666Tree/96/stock-2        	      94	    913983 ns/op	   2236960 digest-bytes	 2292584 B/op	     689 allocs/op
+BenchmarkMA2666Tree/96/stock-2        	      73	   1116061 ns/op	   2236960 digest-bytes	 2292584 B/op	     689 allocs/op
+BenchmarkMA2666Tree/96/stock-2        	      87	    926770 ns/op	   2236960 digest-bytes	 2292584 B/op	     689 allocs/op
+BenchmarkMA2666Tree/96/banked-2       	     326	    264965 ns/op	     96800 digest-bytes	  161800 B/op	     881 allocs/op
+BenchmarkMA2666Tree/96/banked-2       	     330	    248580 ns/op	     96800 digest-bytes	  161800 B/op	     881 allocs/op
+BenchmarkMA2666Tree/96/banked-2       	     310	    724582 ns/op	     96800 digest-bytes	  161800 B/op	     881 allocs/op
+BenchmarkMA2666Tree/96/banked-2       	     292	    258328 ns/op	     96800 digest-bytes	  161800 B/op	     881 allocs/op
+BenchmarkMA2666Tree/96/banked-2       	     346	    243377 ns/op	     96800 digest-bytes	  161800 B/op	     881 allocs/op
+BenchmarkMA2666Tree/512/stock-2       	      54	   2735968 ns/op	   2236960 digest-bytes	 2561064 B/op	    3603 allocs/op
+BenchmarkMA2666Tree/512/stock-2       	      45	   2032468 ns/op	   2236960 digest-bytes	 2561064 B/op	    3603 allocs/op
+BenchmarkMA2666Tree/512/stock-2       	      39	   1906021 ns/op	   2236960 digest-bytes	 2561064 B/op	    3603 allocs/op
+BenchmarkMA2666Tree/512/stock-2       	      52	   1632268 ns/op	   2236960 digest-bytes	 2561064 B/op	    3603 allocs/op
+BenchmarkMA2666Tree/512/stock-2       	      32	   2310990 ns/op	   2236960 digest-bytes	 2561064 B/op	    3603 allocs/op
+BenchmarkMA2666Tree/512/banked-2      	      87	   1278725 ns/op	    384032 digest-bytes	  745728 B/op	    4096 allocs/op
+BenchmarkMA2666Tree/512/banked-2      	      97	   1290385 ns/op	    384032 digest-bytes	  745728 B/op	    4096 allocs/op
+BenchmarkMA2666Tree/512/banked-2      	      86	   1445048 ns/op	    384032 digest-bytes	  745728 B/op	    4096 allocs/op
+BenchmarkMA2666Tree/512/banked-2      	      92	   1216141 ns/op	    384032 digest-bytes	  745728 B/op	    4096 allocs/op
+BenchmarkMA2666Tree/512/banked-2      	     100	   1238624 ns/op	    384032 digest-bytes	  745728 B/op	    4096 allocs/op
+BenchmarkMA2666Tree/2048/stock-2      	      27	   4019781 ns/op	   2236960 digest-bytes	 3542200 B/op	   14311 allocs/op
+BenchmarkMA2666Tree/2048/stock-2      	      20	   3624401 ns/op	   2236960 digest-bytes	 3542200 B/op	   14311 allocs/op
+BenchmarkMA2666Tree/2048/stock-2      	      22	   3565023 ns/op	   2236960 digest-bytes	 3542200 B/op	   14311 allocs/op
+BenchmarkMA2666Tree/2048/stock-2      	      20	   3532210 ns/op	   2236960 digest-bytes	 3542200 B/op	   14311 allocs/op
+BenchmarkMA2666Tree/2048/stock-2      	      22	   3407797 ns/op	   2236960 digest-bytes	 3542200 B/op	   14311 allocs/op
+BenchmarkMA2666Tree/2048/banked-2     	       9	  27629365 ns/op	    954912 digest-bytes	 2334688 B/op	   15924 allocs/op
+BenchmarkMA2666Tree/2048/banked-2     	      22	   4201389 ns/op	    954912 digest-bytes	 2334688 B/op	   15924 allocs/op
+BenchmarkMA2666Tree/2048/banked-2     	      24	   4070656 ns/op	    954912 digest-bytes	 2334688 B/op	   15924 allocs/op
+BenchmarkMA2666Tree/2048/banked-2     	      19	   3912558 ns/op	    954912 digest-bytes	 2334688 B/op	   15924 allocs/op
+BenchmarkMA2666Tree/2048/banked-2     	      22	   3557725 ns/op	    954912 digest-bytes	 2334688 B/op	   15924 allocs/op
+BenchmarkMA2666Tree/4096/stock-2      	      14	   5860913 ns/op	   2236960 digest-bytes	 4845656 B/op	   28470 allocs/op
+BenchmarkMA2666Tree/4096/stock-2      	      12	   5928416 ns/op	   2236960 digest-bytes	 4845656 B/op	   28470 allocs/op
+BenchmarkMA2666Tree/4096/stock-2      	      14	   5446090 ns/op	   2236960 digest-bytes	 4845656 B/op	   28470 allocs/op
+BenchmarkMA2666Tree/4096/stock-2      	      15	   5447734 ns/op	   2236960 digest-bytes	 4845656 B/op	   28470 allocs/op
+BenchmarkMA2666Tree/4096/stock-2      	      13	   5778668 ns/op	   2236960 digest-bytes	 4845656 B/op	   28470 allocs/op
+BenchmarkMA2666Tree/4096/banked-2     	      12	   6508014 ns/op	   2236960 digest-bytes	 6252576 B/op	   30959 allocs/op
+BenchmarkMA2666Tree/4096/banked-2     	      14	   6634993 ns/op	   2236960 digest-bytes	 6252576 B/op	   30959 allocs/op
+BenchmarkMA2666Tree/4096/banked-2     	      12	   6277522 ns/op	   2236960 digest-bytes	 6252576 B/op	   30959 allocs/op
+BenchmarkMA2666Tree/4096/banked-2     	      12	   6572309 ns/op	   2236960 digest-bytes	 6252576 B/op	   30959 allocs/op
+BenchmarkMA2666Tree/4096/banked-2     	      14	   6305970 ns/op	   2236960 digest-bytes	 6252576 B/op	   30959 allocs/op
+BenchmarkMA2666Tree/8192/stock-2      	       8	   9705615 ns/op	   2236960 digest-bytes	 7430944 B/op	   56440 allocs/op
+BenchmarkMA2666Tree/8192/stock-2      	       8	   9494331 ns/op	   2236960 digest-bytes	 7420696 B/op	   56440 allocs/op
+BenchmarkMA2666Tree/8192/stock-2      	       9	  36307346 ns/op	   2236960 digest-bytes	 7441192 B/op	   56441 allocs/op
+BenchmarkMA2666Tree/8192/stock-2      	       8	   9509831 ns/op	   2236960 digest-bytes	 7430944 B/op	   56440 allocs/op
+BenchmarkMA2666Tree/8192/stock-2      	       8	  10458051 ns/op	   2236960 digest-bytes	 7441192 B/op	   56441 allocs/op
+BenchmarkMA2666Tree/8192/banked-2     	       9	   9379881 ns/op	   2236960 digest-bytes	 7423053 B/op	   56440 allocs/op
+BenchmarkMA2666Tree/8192/banked-2     	       8	   9802901 ns/op	   2236960 digest-bytes	 7441272 B/op	   56441 allocs/op
+BenchmarkMA2666Tree/8192/banked-2     	       9	   9056212 ns/op	   2236960 digest-bytes	 7432162 B/op	   56440 allocs/op
+BenchmarkMA2666Tree/8192/banked-2     	       8	   9128489 ns/op	   2236960 digest-bytes	 7441272 B/op	   56441 allocs/op
+BenchmarkMA2666Tree/8192/banked-2     	       8	   9111764 ns/op	   2236960 digest-bytes	 7441272 B/op	   56441 allocs/op
+BenchmarkMA2666Tree/65536/stock-2     	       2	  68650639 ns/op	   2236960 digest-bytes	37841064 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/stock-2     	       2	  70074979 ns/op	   2236960 digest-bytes	37841064 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/stock-2     	       2	  65063072 ns/op	   2236960 digest-bytes	37841064 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/stock-2     	       2	  72054701 ns/op	   2236960 digest-bytes	37841064 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/stock-2     	       1	  89338672 ns/op	   2236960 digest-bytes	37841064 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/banked-2    	       1	 266759879 ns/op	   2236960 digest-bytes	37841144 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/banked-2    	       2	  73029932 ns/op	   2236960 digest-bytes	37841144 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/banked-2    	       2	  60609612 ns/op	   2236960 digest-bytes	37841144 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/banked-2    	       2	  61943096 ns/op	   2236960 digest-bytes	37841144 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/65536/banked-2    	       2	  61725642 ns/op	   2236960 digest-bytes	37841144 B/op	  409495 allocs/op
+BenchmarkMA2666Tree/96/dry-stock-2    	    1473	     56801 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-stock-2    	    1506	     61485 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-stock-2    	    1498	     49977 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-stock-2    	    1761	     49372 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-stock-2    	    1507	     49982 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-banked-2   	    1575	     53837 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-banked-2   	    1717	     49212 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-banked-2   	    1588	     49005 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-banked-2   	    1706	     49731 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/dry-banked-2   	    1627	     52267 ns/op	   20352 B/op	     174 allocs/op
+BenchmarkMA2666Tree/96/wire-stock-2   	    6421	     55853 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-stock-2   	    5322	     14747 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-stock-2   	    5708	     13003 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-stock-2   	    5671	     14284 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-stock-2   	    5323	     13779 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-banked-2  	    4362	     19500 ns/op	   41625 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-banked-2  	    4716	     18998 ns/op	   41625 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-banked-2  	    4546	     19719 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-banked-2  	    3932	     18342 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/96/wire-banked-2  	    5307	     15700 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/dry-stock-2  	    1539	     56625 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-stock-2  	    1483	     54352 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-stock-2  	    1560	     55318 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-stock-2  	    1623	     52547 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-stock-2  	    1519	     53863 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-banked-2 	    1748	     52797 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-banked-2 	    1626	     53178 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-banked-2 	    1508	     52247 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-banked-2 	    1546	     53672 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/dry-banked-2 	    1696	    139460 ns/op	   21208 B/op	     178 allocs/op
+BenchmarkMA2666Tree/2048/wire-stock-2 	     552	    171771 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-stock-2 	    5977	     15150 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-stock-2 	    7035	     12381 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-stock-2 	    5906	     12747 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-stock-2 	    6519	     13099 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-banked-2         	    4512	     17468 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-banked-2         	    5187	     17557 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-banked-2         	    4320	     20038 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-banked-2         	    5179	     17929 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/2048/wire-banked-2         	    4828	     19163 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/dry-stock-2           	    1730	     52068 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-stock-2           	    1578	     50633 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-stock-2           	    1809	     50448 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-stock-2           	    1830	     50497 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-stock-2           	    1785	     53081 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-banked-2          	    1455	     52121 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-banked-2          	    1693	    118350 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-banked-2          	    1478	     51942 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-banked-2          	    1561	     53742 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/dry-banked-2          	    1390	     51211 ns/op	   21464 B/op	     180 allocs/op
+BenchmarkMA2666Tree/8192/wire-stock-2          	    5918	     12646 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-stock-2          	    6908	     13222 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-stock-2          	   10000	     10157 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-stock-2          	   10000	     10008 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-stock-2          	    9828	     11135 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-banked-2         	    6093	     14329 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-banked-2         	    5978	     11900 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-banked-2         	    7209	     12289 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-banked-2         	    6459	     13228 ns/op	   41624 B/op	       3 allocs/op
+BenchmarkMA2666Tree/8192/wire-banked-2         	    4880	     14770 ns/op	   41624 B/op	       3 allocs/op
+PASS
+ok  	zeros3	19.311s
