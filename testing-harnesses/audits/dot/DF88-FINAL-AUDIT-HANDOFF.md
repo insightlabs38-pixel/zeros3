@@ -45,3 +45,10 @@ delete and settles an exact visible sibling, but intentionally
 reports unknown for a commit that truly never reached the
 server. Keep this separate from the compatible restore guard
 unless that recovery trade is chosen explicitly.
+
+[MA2633](ma2633/README.md) independently confirmed that stock
+native namespace replication's post-commit fallback can create
+a duplicate version or supersede a newer destination writer.
+[LR769](lr769/README.md) recovered exact recent key-change
+evidence after pruning from one bounded journal suffix scan;
+it is not a production guard or a new persistent ledger.

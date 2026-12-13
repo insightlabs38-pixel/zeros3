@@ -1,0 +1,25 @@
+=== RUN   TestLR769JournalSuffixSharing
+=== RUN   TestLR769JournalSuffixSharing/off
+    lr769_test.go:187: LR769 mode=off rep=0 span=60660 records=182 separate_reads=64 shared_reads=2 separate_bytes=1941248 shared_bytes=60664 separate_ns=7887303 shared_ns=246789
+    lr769_test.go:187: LR769 mode=off rep=1 span=60660 records=182 separate_reads=64 shared_reads=2 separate_bytes=1941248 shared_bytes=60664 separate_ns=8094478 shared_ns=271566
+    lr769_test.go:187: LR769 mode=off rep=2 span=60660 records=182 separate_reads=64 shared_reads=2 separate_bytes=1941248 shared_bytes=60664 separate_ns=7436349 shared_ns=401951
+    lr769_test.go:187: LR769 mode=off rep=3 span=60660 records=182 separate_reads=64 shared_reads=2 separate_bytes=1941248 shared_bytes=60664 separate_ns=7124082 shared_ns=372898
+    lr769_test.go:187: LR769 mode=off rep=4 span=60660 records=182 separate_reads=64 shared_reads=2 separate_bytes=1941248 shared_bytes=60664 separate_ns=7431692 shared_ns=214781
+=== RUN   TestLR769JournalSuffixSharing/put
+    lr769_test.go:187: LR769 mode=put rep=0 span=22860 records=182 separate_reads=64 shared_reads=2 separate_bytes=731648 shared_bytes=22864 separate_ns=1958549 shared_ns=40180
+    lr769_test.go:187: LR769 mode=put rep=1 span=22860 records=182 separate_reads=64 shared_reads=2 separate_bytes=731648 shared_bytes=22864 separate_ns=1887492 shared_ns=45037
+    lr769_test.go:187: LR769 mode=put rep=2 span=22860 records=182 separate_reads=64 shared_reads=2 separate_bytes=731648 shared_bytes=22864 separate_ns=1610187 shared_ns=223555
+    lr769_test.go:187: LR769 mode=put rep=3 span=22860 records=182 separate_reads=64 shared_reads=2 separate_bytes=731648 shared_bytes=22864 separate_ns=1547363 shared_ns=166059
+    lr769_test.go:187: LR769 mode=put rep=4 span=22860 records=182 separate_reads=64 shared_reads=2 separate_bytes=731648 shared_bytes=22864 separate_ns=1333213 shared_ns=187431
+=== RUN   TestLR769JournalSuffixSharing/auto
+    lr769_test.go:187: LR769 mode=auto rep=0 span=20786 records=182 separate_reads=64 shared_reads=2 separate_bytes=665280 shared_bytes=20790 separate_ns=1780262 shared_ns=38187
+    lr769_test.go:187: LR769 mode=auto rep=1 span=20786 records=182 separate_reads=64 shared_reads=2 separate_bytes=665280 shared_bytes=20790 separate_ns=1595766 shared_ns=36644
+    lr769_test.go:187: LR769 mode=auto rep=2 span=20786 records=182 separate_reads=64 shared_reads=2 separate_bytes=665280 shared_bytes=20790 separate_ns=1593969 shared_ns=38948
+    lr769_test.go:187: LR769 mode=auto rep=3 span=20786 records=182 separate_reads=64 shared_reads=2 separate_bytes=665280 shared_bytes=20790 separate_ns=1596727 shared_ns=38747
+    lr769_test.go:187: LR769 mode=auto rep=4 span=20786 records=182 separate_reads=64 shared_reads=2 separate_bytes=665280 shared_bytes=20790 separate_ns=1202968 shared_ns=37316
+--- PASS: TestLR769JournalSuffixSharing (0.08s)
+    --- PASS: TestLR769JournalSuffixSharing/off (0.05s)
+    --- PASS: TestLR769JournalSuffixSharing/put (0.01s)
+    --- PASS: TestLR769JournalSuffixSharing/auto (0.01s)
+PASS
+ok  	zeros3	0.087s
