@@ -1,0 +1,60 @@
+=== RUN   TestMA2543IssueLedger
+=== RUN   TestMA2543IssueLedger/clean
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=0 arm=0 ns=3677804 bytes=2883602 allocs=2
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=0 arm=1 ns=2022519 bytes=2883763 allocs=2
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=0 arm=2 ns=17 bytes=16 allocs=1
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=0 arm=3 ns=21 bytes=16 allocs=1
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=1 arm=1 ns=1190023 bytes=2883602 allocs=2
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=1 arm=2 ns=17 bytes=16 allocs=1
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=1 arm=3 ns=22 bytes=16 allocs=1
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=1 arm=0 ns=3472473 bytes=2883600 allocs=2
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=2 arm=2 ns=18 bytes=16 allocs=1
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=2 arm=3 ns=19 bytes=16 allocs=1
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=2 arm=0 ns=1407372 bytes=2883601 allocs=2
+    ledger_test.go:57: MA2543 lane=clean roots=120000 count=0 rep=2 arm=1 ns=2292113 bytes=2883603 allocs=2
+=== RUN   TestMA2543IssueLedger/rare
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=0 arm=0 ns=6141066 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=0 arm=1 ns=5810395 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=0 arm=2 ns=43626931 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=0 arm=3 ns=12747 bytes=752 allocs=7
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=1 arm=1 ns=3816021 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=1 arm=2 ns=2747481 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=1 arm=3 ns=479 bytes=752 allocs=7
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=1 arm=0 ns=2442326 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=2 arm=2 ns=2060211 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=2 arm=3 ns=444 bytes=752 allocs=7
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=2 arm=0 ns=2385473 bytes=2884080 allocs=8
+    ledger_test.go:57: MA2543 lane=rare roots=120000 count=3 rep=2 arm=1 ns=1019010 bytes=2884080 allocs=8
+=== RUN   TestMA2543IssueLedger/sparse
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=0 arm=0 ns=2767084 bytes=2971493 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=0 arm=1 ns=2073303 bytes=2971488 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=0 arm=2 ns=1757579 bytes=2971488 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=0 arm=3 ns=155645 bytes=130224 allocs=21
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=1 arm=1 ns=1756517 bytes=2971488 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=1 arm=2 ns=1383719 bytes=2971489 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=1 arm=3 ns=168641 bytes=130224 allocs=21
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=1 arm=0 ns=2449642 bytes=2971488 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=2 arm=2 ns=1396373 bytes=2971493 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=2 arm=3 ns=173953 bytes=130224 allocs=21
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=2 arm=0 ns=1920385 bytes=2971488 allocs=492
+    ledger_test.go:57: MA2543 lane=sparse roots=120000 count=480 rep=2 arm=1 ns=1526080 bytes=2971493 allocs=492
+=== RUN   TestMA2543IssueLedger/dense
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=0 arm=0 ns=7630344 bytes=7728224 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=0 arm=1 ns=9602189 bytes=7728224 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=0 arm=2 ns=5370644 bytes=7728246 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=0 arm=3 ns=18537916 bytes=8551600 allocs=43
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=1 arm=1 ns=6115807 bytes=7728224 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=1 arm=2 ns=7784903 bytes=7728224 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=1 arm=3 ns=33761503 bytes=8551600 allocs=43
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=1 arm=0 ns=52511945 bytes=7728224 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=2 arm=2 ns=29192070 bytes=7728224 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=2 arm=3 ns=50582144 bytes=8551600 allocs=43
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=2 arm=0 ns=101003538 bytes=7728224 allocs=18023
+    ledger_test.go:57: MA2543 lane=dense roots=120000 count=18000 rep=2 arm=1 ns=14269505 bytes=7728224 allocs=18023
+--- PASS: TestMA2543IssueLedger (3.69s)
+    --- PASS: TestMA2543IssueLedger/clean (0.97s)
+    --- PASS: TestMA2543IssueLedger/rare (1.04s)
+    --- PASS: TestMA2543IssueLedger/sparse (0.82s)
+    --- PASS: TestMA2543IssueLedger/dense (0.85s)
+PASS
+ok  	command-line-arguments	3.696s

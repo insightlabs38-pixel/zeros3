@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58130,7 +58130,12 @@
+ 	if length <= 0 || length > maxSyncChunkBytes {
+ 		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
+-	return sum, hex.EncodeToString(sum[:]), nil
++	var canonical [64]byte
++	hex.Encode(canonical[:], sum[:])
++	if bytes.Equal([]byte(hexDigest), canonical[:]) {
++		return sum, hexDigest, nil
++	}
++	return sum, string(canonical[:]), nil
+ }
+ 
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key

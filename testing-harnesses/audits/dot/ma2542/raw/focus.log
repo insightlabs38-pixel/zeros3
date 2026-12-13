@@ -1,0 +1,30 @@
+=== RUN   TestMA2542NativeNormalize
+=== RUN   TestMA2542NativeNormalize/curl-8.24.0
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=0 arm=0 ns=10747 bytes=10240 allocs=160
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=0 arm=1 ns=8816 bytes=10240 allocs=160
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=0 arm=2 ns=5646 bytes=0 allocs=0
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=1 arm=1 ns=9286 bytes=10240 allocs=160
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=1 arm=2 ns=5584 bytes=0 allocs=0
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=1 arm=0 ns=11269 bytes=10240 allocs=160
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=2 arm=2 ns=5302 bytes=0 allocs=0
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=2 arm=0 ns=9741 bytes=10240 allocs=160
+    ma2542_test.go:73: MA2542 lane=curl-8.24.0 refs=80 rep=2 arm=1 ns=10576 bytes=10240 allocs=160
+=== RUN   TestMA2542NativeNormalize/cmake-4.3.6
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=0 arm=0 ns=23731 bytes=23680 allocs=370
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=0 arm=1 ns=23087 bytes=23680 allocs=370
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=0 arm=2 ns=12214 bytes=0 allocs=0
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=1 arm=1 ns=21818 bytes=23680 allocs=370
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=1 arm=2 ns=13127 bytes=0 allocs=0
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=1 arm=0 ns=24264 bytes=23681 allocs=370
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=2 arm=2 ns=12785 bytes=0 allocs=0
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=2 arm=0 ns=23777 bytes=23681 allocs=370
+    ma2542_test.go:73: MA2542 lane=cmake-4.3.6 refs=185 rep=2 arm=1 ns=24890 bytes=23681 allocs=370
+--- PASS: TestMA2542NativeNormalize (1.14s)
+    --- PASS: TestMA2542NativeNormalize/curl-8.24.0 (0.59s)
+    --- PASS: TestMA2542NativeNormalize/cmake-4.3.6 (0.55s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.18s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.02s)
+PASS
+ok  	zeros3	1.347s
