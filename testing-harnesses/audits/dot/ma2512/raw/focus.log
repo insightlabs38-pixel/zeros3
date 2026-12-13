@@ -1,0 +1,32 @@
+=== RUN   TestMA2512OwnerHintsRelease
+=== RUN   TestMA2512OwnerHintsRelease/curl-8.24.0
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=0 arm=0 ns=56877977 bytes=22403800 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=0 arm=1 ns=43857422 bytes=13400448 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=0 arm=2 ns=41696148 bytes=13436776 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=1 arm=1 ns=44860872 bytes=13468520 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=1 arm=2 ns=43387136 bytes=13425080 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=1 arm=0 ns=39506222 bytes=13392304 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=2 arm=2 ns=47206483 bytes=13465704 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=2 arm=0 ns=48299614 bytes=13503912 wire=2043952
+    ma2512_test.go:135: MA2512 lane=curl-8.24.0 files=560 wants=561 rep=2 arm=1 ns=50810321 bytes=13578736 wire=2043952
+=== RUN   TestMA2512OwnerHintsRelease/cmake-4.3.6
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=0 arm=0 ns=57437481 bytes=12798000 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=0 arm=1 ns=45028094 bytes=13010608 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=0 arm=2 ns=43390357 bytes=13099016 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=1 arm=1 ns=40312242 bytes=13042744 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=1 arm=2 ns=40252171 bytes=12809352 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=1 arm=0 ns=45710949 bytes=13267760 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=2 arm=2 ns=44035806 bytes=12796144 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=2 arm=0 ns=44055526 bytes=13084448 wire=1160684
+    ma2512_test.go:135: MA2512 lane=cmake-4.3.6 files=560 wants=558 rep=2 arm=1 ns=47420629 bytes=12909168 wire=1160684
+--- PASS: TestMA2512OwnerHintsRelease (3.73s)
+    --- PASS: TestMA2512OwnerHintsRelease/curl-8.24.0 (1.48s)
+    --- PASS: TestMA2512OwnerHintsRelease/cmake-4.3.6 (2.24s)
+=== RUN   TestMA2512OwnerHintMutationFallsThrough
+--- PASS: TestMA2512OwnerHintMutationFallsThrough (0.06s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.18s)
+=== RUN   TestDF86DirSyncWindowsShareDeliveredChunks
+--- PASS: TestDF86DirSyncWindowsShareDeliveredChunks (0.75s)
+PASS
+ok  	zeros3	4.731s

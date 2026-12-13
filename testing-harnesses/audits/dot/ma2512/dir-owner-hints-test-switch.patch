@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62012,6 +62012,10 @@
+ // returns the chunks it delivered, which the next window (negotiated while
+ // this one transferred) need not send again.
+ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool) map[string]bool {
++	return runDirSyncWindowOwnerHints(w, caps, previous, true)
++}
++
++func runDirSyncWindowOwnerHints(w *dirSyncWindow, caps bulkCaps, previous map[string]bool, useOwnerHints bool) map[string]bool {
+ 	for _, job := range w.jobs {
+ 		if !job.done && (job.solo || w.failed != nil) {
+ 			job.stats, job.err = syncFile(job.cfg)
+@@ -62030,12 +62034,17 @@
+ 	cfg := live[0].cfg
+ 	workers, _ := resolveTransferWorkers(cfg.Workers)
+ 	var want []syncChunkDescriptor
++	var owners []uint16 // one source index, aligned with want, not a second digest map
++	index := useOwnerHints && len(live) >= 32 && len(live) <= maxNativeBatchObjects
+ 	queued := make(map[string]bool)
+-	for _, job := range live {
++	for i, job := range live {
+ 		for _, d := range job.plan.unique {
+ 			if w.missing[d.SHA256] && !previous[d.SHA256] && !queued[d.SHA256] {
+ 				queued[d.SHA256] = true
+ 				want = append(want, d)
++				if index {
++					owners = append(owners, uint16(i))
++				}
+ 			}
+ 		}
+ 	}
+@@ -62057,7 +62066,14 @@
+ 		return !job.done
+ 	}
+ 	var items []transferWork
++	batchStart := 0
+ 	for _, batch := range planBulkBatches(want, bulkPolicyFor(caps)) {
++		var batchOwners []uint16
++		if index {
++			// The batch planner returns consecutive slices of want in order.
++			batchOwners = owners[batchStart:batchStart+len(batch)]
++			batchStart += len(batch)
++		}
+ 		items = append(items, transferWork{SHA256: batch[0].SHA256, Length: bulkDescriptorBytes(batch), Do: func(ctx context.Context) error {
+ 			size := bulkFrameSize(bulkKindData, batch)
+ 			release, err := bulkBudget.acquire(ctx, size)
+@@ -62098,7 +62114,7 @@
+ 			}
+ 			var count int
+ 			var total int64
+-			for _, d := range batch {
++			for i, d := range batch {
+ 				sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
+ 				if err != nil {
+ 					return err
+@@ -62107,7 +62123,11 @@
+ 				frame = appendBulkDesc(frame, sum, int(d.Length))
+ 				frame = frame[:len(frame)+int(d.Length)]
+ 				placed := false
+-				for _, job := range live {
++				start := 0
++				if batchOwners != nil {
++					start = int(batchOwners[i])
++				}
++				for _, job := range live[start:] {
+ 					if _, ok := job.plan.offsetBySHA[d.SHA256]; !ok || !alive(job) {
+ 						continue
+ 					}
