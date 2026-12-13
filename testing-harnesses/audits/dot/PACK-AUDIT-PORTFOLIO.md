@@ -43,4 +43,4 @@ generated stamps. Use a tested combination where available.
 
 [MA2850](ma2850/README.md) confirmed the descriptor-column CPU gain
 in real serial publication, but it is still held for the independent
-[retirement snapshot lifetime check](ma2851/PLAN.md).
+[segment replacement amortization](ma2852/PLAN.md).
