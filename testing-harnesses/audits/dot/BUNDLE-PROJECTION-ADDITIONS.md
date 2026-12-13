@@ -16,6 +16,9 @@ their generated source-map or producer-stamp hunks to combine branches.
 - [MA2704](ma2704/README.md) adds the exact small-leaf multiset change
   on top of MA2695. Engine `d4349155…`; seven focused and seven race
   checks, both Linux builds, and the actual older and dense peers.
+- [MA2707](ma2707/README.md) adds export scratch, lazy compressors,
+  and guarded sorting on top of MA2700. Engine `1cf4fcae…`; 12 focused
+  checks, 9 race checks, and both Linux builds. Paired CLI timing is separate.
 - [MA2692](ma2692/README.md) removes intermediate hex refs from verified
   binary manifests. On the wide compact fixture, 5.69 to 2.62 ms and
   7.91 to 5.74 MB allocated. JSON remains the existing one-pass path.

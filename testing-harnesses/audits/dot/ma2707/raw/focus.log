@@ -1,0 +1,101 @@
+=== RUN   TestMA2690DeltaExportExact
+=== RUN   TestMA2690DeltaExportExact/self
+    delta_classification_test.go:111: MA2690 self changes=false compress=false payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 self changes=false compress=true payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=false payload=0 refs=90 bytes=527 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=true payload=0 refs=90 bytes=527 exact
+=== RUN   TestMA2690DeltaExportExact/no-new-records
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=false payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=true payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=false payload=0 refs=90 bytes=527 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=true payload=0 refs=90 bytes=527 exact
+=== RUN   TestMA2690DeltaExportExact/partial
+    delta_classification_test.go:111: MA2690 partial changes=false compress=false payload=20 refs=90 bytes=69596 exact
+    delta_classification_test.go:111: MA2690 partial changes=false compress=true payload=20 refs=90 bytes=62107 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=false payload=20 refs=90 bytes=28048 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=true payload=20 refs=90 bytes=20559 exact
+=== RUN   TestMA2690DeltaExportExact/disjoint
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=false payload=70 refs=0 bytes=101382 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=true payload=70 refs=0 bytes=71557 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=false payload=70 refs=0 bytes=109730 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=true payload=70 refs=0 bytes=79905 exact
+--- PASS: TestMA2690DeltaExportExact (0.06s)
+    --- PASS: TestMA2690DeltaExportExact/self (0.00s)
+    --- PASS: TestMA2690DeltaExportExact/no-new-records (0.01s)
+    --- PASS: TestMA2690DeltaExportExact/partial (0.01s)
+    --- PASS: TestMA2690DeltaExportExact/disjoint (0.02s)
+=== RUN   TestMA2706ProductionBundleSortExact
+--- PASS: TestMA2706ProductionBundleSortExact (0.33s)
+=== RUN   TestMA2693ExactSnapshotExportPlanningAndWire
+=== RUN   TestMA2693ExactSnapshotExportPlanningAndWire/packed=true
+    export_inventory_test.go:45: MA2693 packed=true refs=420 occurrences=423 records=423 section=66144 exact
+=== RUN   TestMA2693ExactSnapshotExportPlanningAndWire/packed=false
+    export_inventory_test.go:45: MA2693 packed=false refs=420 occurrences=423 records=423 section=66144 exact
+--- PASS: TestMA2693ExactSnapshotExportPlanningAndWire (0.09s)
+    --- PASS: TestMA2693ExactSnapshotExportPlanningAndWire/packed=true (0.04s)
+    --- PASS: TestMA2693ExactSnapshotExportPlanningAndWire/packed=false (0.04s)
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/json
+    wide_manifest_test.go:97: MA2685 mode=json manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/binary
+    wide_manifest_test.go:97: MA2685 mode=binary manifests=4 digest_occurrences=16384 exact=true
+=== RUN   TestMA2685WideManifestProjectionKeepsExactOrder/compact
+    wide_manifest_test.go:97: MA2685 mode=compact manifests=4 digest_occurrences=16384 exact=true
+--- PASS: TestMA2685WideManifestProjectionKeepsExactOrder (0.47s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/json (0.08s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/binary (0.27s)
+    --- PASS: TestMA2685WideManifestProjectionKeepsExactOrder/compact (0.12s)
+=== RUN   TestMA2697WorkerCompressionExact
+--- PASS: TestMA2697WorkerCompressionExact (0.08s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: K: 3583 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3599 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: F: 4126 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: L: 3583 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.03s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (2.07s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (0.79s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (0.43s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (0.44s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (0.42s)
+=== RUN   TestDF90ImportFormatEffects
+=== RUN   TestDF90ImportFormatEffects/fresh
+=== RUN   TestDF90ImportFormatEffects/packed
+=== RUN   TestDF90ImportFormatEffects/compressed
+=== RUN   TestDF90ImportFormatEffects/segment
+=== RUN   TestDF90ImportFormatEffects/segment-spill
+=== RUN   TestDF90ImportFormatEffects/segment-features
+--- PASS: TestDF90ImportFormatEffects (1.09s)
+    --- PASS: TestDF90ImportFormatEffects/fresh (0.09s)
+    --- PASS: TestDF90ImportFormatEffects/packed (0.11s)
+    --- PASS: TestDF90ImportFormatEffects/compressed (0.11s)
+    --- PASS: TestDF90ImportFormatEffects/segment (0.54s)
+    --- PASS: TestDF90ImportFormatEffects/segment-spill (0.10s)
+    --- PASS: TestDF90ImportFormatEffects/segment-features (0.11s)
+=== RUN   TestDF90ImportProofsRepairAndFailClosed
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/repair
+=== RUN   TestDF90ImportProofsRepairAndFailClosed/base_fails_closed
+--- PASS: TestDF90ImportProofsRepairAndFailClosed (0.12s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/repair (0.04s)
+    --- PASS: TestDF90ImportProofsRepairAndFailClosed/base_fails_closed (0.04s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (0.26s)
+=== RUN   TestBundleDeltaLife_RealProcessKillDuringDeltaImport
+--- PASS: TestBundleDeltaLife_RealProcessKillDuringDeltaImport (23.56s)
+=== RUN   TestBundleDeltaScale_MergeOneMillionChunks
+    zeros3_test.go:43121: classified 1000000 target vs 1000000 base descriptors in 82.855861ms: 50000 payload, 950000 base-ref; inventories 68.6 MiB (36.0 B/descriptor), merge allocated 0 bytes
+--- PASS: TestBundleDeltaScale_MergeOneMillionChunks (1.02s)
+PASS
+ok  	zeros3	33.217s

@@ -1,0 +1,233 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133,20 +133,20 @@
+ //    67822    Snapshots and restore
+ //    69752    Structural diff and inspect (introspection)
+ //    72372    Portable snapshot bundles (`zeros3 bundle`)
+-//    74295    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75203    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94558    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106342    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113598    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114684    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115818    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116998    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117942    Verified decoded-window cache (B9)
+-//   120228    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121518    Windowed and estimated similarity deltas (extracted dcore)
+-//   123699    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131820    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138092    CLI dispatch, HTTP server/startup, and main
++//    74409    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75317    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94672    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106456    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113712    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114798    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115932    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117112    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118056    Verified decoded-window cache (B9)
++//   120342    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121632    Windowed and estimated similarity deltas (extracted dcore)
++//   123813    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131934    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138206    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -72428,11 +72428,68 @@
+ 	length uint32
+ }
+ 
++// sortBundleInventory selects the stock sorter for small, already mostly
++// ordered or prefix-skewed inputs. Both paths sort the exact full digest.
++func sortBundleInventory(ds []bundleChunkDesc) {
++	cmpDigest := func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) }
++	if len(ds) >= 1024 {
++		first := ds[0]
++		prev := first
++		var descents, same int
++		for i := 1; i <= 32; i++ {
++			cur := ds[(len(ds)-1)*i/32]
++			if first.sha[0] == cur.sha[0] {
++				same++
++			}
++			if cmpDigest(prev, cur) > 0 {
++				descents++
++			}
++			prev = cur
++		}
++		if descents >= 4 && same < 28 && sortBundlePrefix(ds, cmpDigest) {
++			return
++		}
++	}
++	slices.SortFunc(ds, cmpDigest)
++}
++
++func sortBundlePrefix(ds []bundleChunkDesc, cmpDigest func(bundleChunkDesc, bundleChunkDesc) int) bool {
++	var end, next [256]int
++	for _, d := range ds {
++		end[d.sha[0]]++
++	}
++	var n int
++	for i, count := range end {
++		if count > len(ds)*3/4 {
++			return false
++		}
++		next[i], n = n, n+count
++		end[i] = n
++	}
++	start := 0
++	for k, stop := range end {
++		for i := next[k]; i < stop; {
++			dest := ds[i].sha[0]
++			if int(dest) == k {
++				i++
++				next[k] = i
++				continue
++			}
++			to := next[dest]
++			ds[to], ds[i] = ds[i], ds[to]
++			next[dest]++
++		}
++		slices.SortFunc(ds[start:stop], cmpDigest)
++		start = stop
++	}
++	return true
++}
++
+ // planBundleChunks sorts descs by digest and removes repeats in place,
+ // rejecting a digest recorded with two different lengths. The result is the
+ // bundle's chunk record order.
+ func planBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+-	slices.SortFunc(descs, func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) })
++	sortBundleInventory(descs)
+ 	out := descs[:0]
+ 	for _, d := range descs {
+ 		if n := len(out); n > 0 && out[n-1].sha == d.sha {
+@@ -72708,12 +72765,10 @@
+ 	if sp.refs, err = bundleManifestRefs(sp.d); err != nil {
+ 		return sp, err
+ 	}
++	var h = packHandles{scratch: true}
++	defer h.close()
+ 	for _, r := range sp.refs {
+-		_, m, err := s.readBundleManifest(r)
+-		if err != nil {
+-			return sp, err
+-		}
+-		if sp.plan, err = appendManifestChunks(sp.plan, m); err != nil {
++		if _, err = s.readStoredBundleRows(r, &h, &sp.plan); err != nil {
+ 			return sp, err
+ 		}
+ 	}
+@@ -72727,16 +72782,65 @@
+ 	return sp, nil
+ }
+ 
++// readStoredBundleRows proves the same stored manifest as readBundleManifest,
++// but uses the raw binary chunk rows when a full manifest is not required.
++// Returned packed data may alias h's scratch and is valid until its next read.
++func (s *Store) readStoredBundleRows(ref bundleManifestRef, h *packHandles, plan *[]bundleChunkDesc) ([]byte, error) {
++	data, proven, err := s.loadManifestBytesV(ref.uuid, ref.sha, h)
++	if err != nil {
++		return nil, manifestUnavailable(err)
++	}
++	var m manifestV1
++	var rows []byte
++	wire := isBinaryManifest(data)
++	if wire {
++		m, rows, err = decodeBinaryManifestRows(data, false)
++	} else {
++		err = unmarshalManifest(data, &m)
++	}
++	if err != nil {
++		return nil, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", ref.uuid, err))
++	}
++	if len(data) > maxBundleManifest {
++		return nil, bundleErr("manifest %s of %d bytes is too large for a bundle", ref.uuid, len(data))
++	}
++	if !proven && sha256.Sum256(data) != ref.sha {
++		return nil, bundleErr("manifest %s does not match its recorded sha256", ref.uuid)
++	}
++	if !wire {
++		_, err = validateBundleManifestPlan(ref.uuid, m, plan)
++		return data, err
++	}
++	if m.ManifestUUID != ref.uuid {
++		return nil, bundleErr("manifest record %s contains manifest %s", ref.uuid, m.ManifestUUID)
++	}
++	if plan != nil {
++		if len(rows)/manifestBinChunk > maxBundleChunkOccurrences-len(*plan) {
++			return nil, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		p := *plan
++		for i := 0; i < len(rows); i += manifestBinChunk {
++			r := rows[i : i+manifestBinChunk]
++			p = append(p, bundleChunkDesc{sha: [32]byte(r[:sha256.Size]), length: binary.LittleEndian.Uint32(r[sha256.Size:])})
++		}
++		*plan = p
++	}
++	return data, nil
++}
++
+ // writeBundleManifestRecords writes refs' manifest records (UUID order),
+ // re-reading and re-validating each manifest. Full and delta bundles share
+ // this identical section.
+ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef) error {
++	var h = packHandles{scratch: true}
++	defer h.close()
++	rec := make([]byte, bundleManifestHdr)
+ 	for _, r := range refs {
+-		data, _, err := s.readBundleManifest(r)
++		data, err := s.readStoredBundleRows(r, &h, nil)
+ 		if err != nil {
+ 			return err
+ 		}
+-		rec := make([]byte, bundleManifestHdr)
++		clear(rec[:36])
+ 		copy(rec, r.uuid)
+ 		copy(rec[36:], r.sha[:])
+ 		binary.BigEndian.PutUint32(rec[68:], uint32(len(data)))
+@@ -72785,6 +72889,11 @@
+ 	if len(data) != int(c.length) {
+ 		return bundleCodedChunk{}, bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
+ 	}
++	// Bundle workers have no block, native, or preset template. The small
++	// independent encoder does not need the standard flate writer.
++	if comp != nil && comp.fw == nil && (!pdSmallRecords || len(data) > packPresetMaxRecord) {
++		comp.fw = newPackCompressor().fw
++	}
+ 	payload, codec := comp.encode(data)
+ 	return bundleCodedChunk{payload: append(buf[:0], payload...), codec: codec}, nil
+ }
+@@ -72832,7 +72941,7 @@
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			comp := newCompressor(compress)
++			var comp *packCompressor
+ 			h := &packHandles{scratch: true}
+ 			defer h.close()
+ 			for j := range jobs {
+@@ -72846,6 +72955,11 @@
+ 				}
+ 				func() {
+ 					defer func() { sl.panic = recover() }()
++					if compress && comp == nil {
++						// The bundle uses independent coding. Small-record DEFLATE
++						// may never need the standard-library flate writer.
++						comp = &packCompressor{}
++					}
+ 					sl.rec, sl.err = s.codeBundleChunk(plan[j.i], comp, h, sl.rec.payload)
+ 				}()
+ 				sl.done <- struct{}{}
+@@ -111925,7 +112039,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e8c0bb4f63e0b3f92793dd74b4b9646862949fba53f4f04b23ad3788dc1168bd"
++const rgProducerSource = "d5972528509253ed78562bfa27bc0854aacd04398d2a8cf9dd7a1b016a2a87b2"
+ 
+ // END rgProducerSource
+ 
