@@ -104,9 +104,9 @@ import (
 //    37169    Z2-10: content-aware tier policy and rebalance
 //    38216    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
 //    38903    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40356    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41710    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43133    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    40357    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41711    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43134    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
