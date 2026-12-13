@@ -1,0 +1,59 @@
+=== RUN   TestLR761SignedSingleScan
+=== RUN   TestLR761SignedSingleScan/signed
+    lr761_test.go:91: LR761 mode=0 rep=0 arm=0 size=84152320 upload=84152320 elapsed_ns=520178364 cpu_ns=692298000 alloc=132864896
+=== RUN   TestLR761SignedSingleScan/signed#01
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#02
+    lr761_test.go:91: LR761 mode=0 rep=0 arm=1 size=84152320 upload=84152320 elapsed_ns=536087173 cpu_ns=746680000 alloc=97561352
+=== RUN   TestLR761SignedSingleScan/signed#03
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#04
+    lr761_test.go:91: LR761 mode=0 rep=0 arm=2 size=84152320 upload=84152320 elapsed_ns=462217614 cpu_ns=676658000 alloc=98118264
+=== RUN   TestLR761SignedSingleScan/signed#05
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#06
+    lr761_test.go:91: LR761 mode=0 rep=1 arm=1 size=84152320 upload=84152320 elapsed_ns=497467214 cpu_ns=666219000 alloc=97582808
+=== RUN   TestLR761SignedSingleScan/signed#07
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#08
+    lr761_test.go:91: LR761 mode=0 rep=1 arm=2 size=84152320 upload=84152320 elapsed_ns=507504538 cpu_ns=738420000 alloc=98123936
+=== RUN   TestLR761SignedSingleScan/signed#09
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#10
+    lr761_test.go:91: LR761 mode=0 rep=1 arm=0 size=84152320 upload=84152320 elapsed_ns=789293403 cpu_ns=983323000 alloc=97538736
+=== RUN   TestLR761SignedSingleScan/signed#11
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#12
+    lr761_test.go:91: LR761 mode=0 rep=2 arm=2 size=84152320 upload=84152320 elapsed_ns=470364699 cpu_ns=680243000 alloc=98062208
+=== RUN   TestLR761SignedSingleScan/signed#13
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#14
+    lr761_test.go:91: LR761 mode=0 rep=2 arm=0 size=84152320 upload=84152320 elapsed_ns=498749425 cpu_ns=681188000 alloc=97539224
+=== RUN   TestLR761SignedSingleScan/signed#15
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+=== RUN   TestLR761SignedSingleScan/signed#16
+    lr761_test.go:91: LR761 mode=0 rep=2 arm=1 size=84152320 upload=84152320 elapsed_ns=924998567 cpu_ns=1117639000 alloc=97539808
+=== RUN   TestLR761SignedSingleScan/signed#17
+    lr761_test.go:76: sync: HEAD destination failed: peer response exceeds its size limit (84152320 > 67108864 bytes)
+--- FAIL: TestLR761SignedSingleScan (14.15s)
+    --- PASS: TestLR761SignedSingleScan/signed (0.97s)
+    --- FAIL: TestLR761SignedSingleScan/signed#01 (0.72s)
+    --- PASS: TestLR761SignedSingleScan/signed#02 (0.89s)
+    --- FAIL: TestLR761SignedSingleScan/signed#03 (0.49s)
+    --- PASS: TestLR761SignedSingleScan/signed#04 (1.11s)
+    --- FAIL: TestLR761SignedSingleScan/signed#05 (0.50s)
+    --- PASS: TestLR761SignedSingleScan/signed#06 (0.86s)
+    --- FAIL: TestLR761SignedSingleScan/signed#07 (0.94s)
+    --- PASS: TestLR761SignedSingleScan/signed#08 (0.85s)
+    --- FAIL: TestLR761SignedSingleScan/signed#09 (0.51s)
+    --- PASS: TestLR761SignedSingleScan/signed#10 (1.11s)
+    --- FAIL: TestLR761SignedSingleScan/signed#11 (0.52s)
+    --- PASS: TestLR761SignedSingleScan/signed#12 (0.70s)
+    --- FAIL: TestLR761SignedSingleScan/signed#13 (0.87s)
+    --- PASS: TestLR761SignedSingleScan/signed#14 (0.72s)
+    --- FAIL: TestLR761SignedSingleScan/signed#15 (0.51s)
+    --- PASS: TestLR761SignedSingleScan/signed#16 (1.32s)
+    --- FAIL: TestLR761SignedSingleScan/signed#17 (0.50s)
+FAIL
+exit status 1
+FAIL	zeros3	14.167s

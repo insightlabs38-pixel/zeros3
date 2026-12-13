@@ -1,0 +1,9 @@
+=== RUN   TestMA2602SignedResyncOverBodyLimit
+    ma2602_test.go:51: MA2602 total=68157440 upload_first=1098549 upload_again=0 chunks=976 versions=2
+--- PASS: TestMA2602SignedResyncOverBodyLimit (3.50s)
+=== RUN   TestSync_ConflictAbsentDestinationStaysAbsentUntilCommit
+--- PASS: TestSync_ConflictAbsentDestinationStaysAbsentUntilCommit (0.03s)
+=== RUN   TestSync_ConflictUnchangedDestinationCommitsCleanly
+--- PASS: TestSync_ConflictUnchangedDestinationCommitsCleanly (0.09s)
+PASS
+ok  	zeros3	4.680s
