@@ -19,3 +19,7 @@ These are independent patches and studies, not a merged AG bundle.
   older group ID are not consumed by the tomb proof. Slice capacity
   98.3 KB→3.50 KB on key-local bursts, to 24.6 KB on stripes,
   unchanged for separated waves; exact native group bytes and reopens.
+- [MA2746](ma2746/README.md) saved healthy-selection allocation
+  by sorting only victims, but sorting pointers alone lost seven
+  of eight sparse-history wall pairs. The exact tomb-only mark
+  shortcut and sequence-ID alternative remain separate.

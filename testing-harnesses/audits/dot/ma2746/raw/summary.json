@@ -1,0 +1,186 @@
+{
+  "10": {
+    "both": {
+      "alloc": {
+        "losses": 0,
+        "other": 32446496.0,
+        "ratio": 0.9999654828262263,
+        "stock": 32447568.0,
+        "wins": 8
+      },
+      "cpu_ns": {
+        "losses": 2,
+        "other": 22110000.0,
+        "ratio": 0.891510671391206,
+        "stock": 24720000.0,
+        "wins": 6
+      },
+      "elapsed_ns": {
+        "losses": 0,
+        "other": 16203103.5,
+        "ratio": 0.9170133893812293,
+        "stock": 18025040.5,
+        "wins": 8
+      }
+    },
+    "exact": {
+      "bytes": "286805",
+      "copied": "240",
+      "groups": "45",
+      "retired": "205",
+      "sha256": "82e98576396fb4076c6fe9aa1677fdebea33fc94af0a3c043fa0d6fae3720339"
+    },
+    "guard": {
+      "alloc": {
+        "losses": 3,
+        "other": 32447520.0,
+        "ratio": 0.9999976577672506,
+        "stock": 32447568.0,
+        "wins": 5
+      },
+      "cpu_ns": {
+        "losses": 2,
+        "other": 21526000.0,
+        "ratio": 0.9378165252114589,
+        "stock": 24720000.0,
+        "wins": 6
+      },
+      "elapsed_ns": {
+        "losses": 2,
+        "other": 15895839.5,
+        "ratio": 0.9318212240416265,
+        "stock": 18025040.5,
+        "wins": 6
+      }
+    },
+    "sort": {
+      "alloc": {
+        "losses": 0,
+        "other": 32446448.0,
+        "ratio": 0.9999652363060473,
+        "stock": 32447568.0,
+        "wins": 8
+      },
+      "cpu_ns": {
+        "losses": 6,
+        "other": 26967500.0,
+        "ratio": 1.1364545369503718,
+        "stock": 24720000.0,
+        "wins": 2
+      },
+      "elapsed_ns": {
+        "losses": 7,
+        "other": 20045511.5,
+        "ratio": 1.1273661174672194,
+        "stock": 18025040.5,
+        "wins": 1
+      }
+    }
+  },
+  "62": {
+    "both": {
+      "alloc": {
+        "losses": 1,
+        "other": 25700736.0,
+        "ratio": 0.9999760324422641,
+        "stock": 25701360.0,
+        "wins": 7
+      },
+      "cpu_ns": {
+        "losses": 2,
+        "other": 18257500.0,
+        "ratio": 0.9556090190917993,
+        "stock": 18443500.0,
+        "wins": 6
+      },
+      "elapsed_ns": {
+        "losses": 2,
+        "other": 13386353.5,
+        "ratio": 0.9596868929670848,
+        "stock": 13476419.0,
+        "wins": 6
+      }
+    },
+    "exact": {
+      "bytes": "1593449",
+      "copied": "1367",
+      "groups": "25",
+      "retired": "206",
+      "sha256": "b2c48a7d0c94ee6315819ed0039c34f69d855174ff3b5aaf919bfb7f1907d2c0"
+    },
+    "guard": {
+      "alloc": {
+        "losses": 4,
+        "other": 25701384.0,
+        "ratio": 0.9999999999943807,
+        "stock": 25701360.0,
+        "wins": 4
+      },
+      "cpu_ns": {
+        "losses": 4,
+        "other": 18173000.0,
+        "ratio": 0.9944655113558286,
+        "stock": 18443500.0,
+        "wins": 4
+      },
+      "elapsed_ns": {
+        "losses": 3,
+        "other": 13740191.5,
+        "ratio": 0.997303670405298,
+        "stock": 13476419.0,
+        "wins": 5
+      }
+    },
+    "sort": {
+      "alloc": {
+        "losses": 3,
+        "other": 25700888.0,
+        "ratio": 0.9999764992862713,
+        "stock": 25701360.0,
+        "wins": 5
+      },
+      "cpu_ns": {
+        "losses": 3,
+        "other": 17116500.0,
+        "ratio": 0.9463781151053423,
+        "stock": 18443500.0,
+        "wins": 5
+      },
+      "elapsed_ns": {
+        "losses": 4,
+        "other": 12712560.5,
+        "ratio": 0.9636759877171588,
+        "stock": 13476419.0,
+        "wins": 4
+      }
+    }
+  },
+  "healthy": {
+    "exact": {
+      "groups": "384"
+    },
+    "sort": {
+      "alloc": {
+        "losses": 0,
+        "other": 6656.0,
+        "ratio": 0.02459791863765374,
+        "stock": 270592.0,
+        "wins": 6
+      },
+      "cpu_ns": {
+        "losses": 0,
+        "other": 231500.0,
+        "ratio": 0.20624978371457245,
+        "stock": 1574000.0,
+        "wins": 6
+      },
+      "elapsed_ns": {
+        "losses": 0,
+        "other": 229934.5,
+        "ratio": 0.23836100823132908,
+        "stock": 1096197.5,
+        "wins": 6
+      }
+    }
+  }
+}
