@@ -1,0 +1,16 @@
+=== RUN   TestMA2697WorkerCompressionExact
+--- PASS: TestMA2697WorkerCompressionExact (0.61s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (10.24s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (2.50s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.21s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.80s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (2.72s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (2.78s)
+PASS
+ok  	zeros3	14.661s

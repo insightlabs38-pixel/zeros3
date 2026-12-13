@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2697WorkerCompression/2/one-big/stock-2         	     100	   2717712 ns/op	 1920669 B/op	     121 allocs/op
+BenchmarkMA2697WorkerCompression/2/one-big/stock-2         	     100	   1285143 ns/op	 1920569 B/op	     121 allocs/op
+BenchmarkMA2697WorkerCompression/2/one-big/stock-2         	     127	   1381983 ns/op	 1920563 B/op	     121 allocs/op
+BenchmarkMA2697WorkerCompression/2/one-big/stock-2         	     100	   1235365 ns/op	 1920632 B/op	     121 allocs/op
+BenchmarkMA2697WorkerCompression/2/one-big/lazy-2          	     158	    843147 ns/op	 1172410 B/op	     109 allocs/op
+BenchmarkMA2697WorkerCompression/2/one-big/lazy-2          	     163	    811127 ns/op	 1172392 B/op	     109 allocs/op
+BenchmarkMA2697WorkerCompression/2/one-big/lazy-2          	     169	    805147 ns/op	 1172392 B/op	     109 allocs/op
+BenchmarkMA2697WorkerCompression/2/one-big/lazy-2          	     177	    839632 ns/op	 1172392 B/op	     109 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/stock-2      	      64	   2075160 ns/op	 1646841 B/op	     415 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/stock-2      	      50	   2208320 ns/op	 1645955 B/op	     414 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/stock-2      	      74	   1833170 ns/op	 1646829 B/op	     415 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/stock-2      	      67	   5604523 ns/op	 1644783 B/op	     413 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/lazy-2       	      85	   1349433 ns/op	  150551 B/op	     391 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/lazy-2       	      94	   1418167 ns/op	  150536 B/op	     391 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/lazy-2       	      79	   2020695 ns/op	  150480 B/op	     391 allocs/op
+BenchmarkMA2697WorkerCompression/2/small-only/lazy-2       	      86	   1310459 ns/op	  150584 B/op	     391 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/stock-2             	      12	  10880527 ns/op	 3619070 B/op	     480 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/stock-2             	      18	   9168667 ns/op	 3618890 B/op	     480 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/stock-2             	      14	  10412500 ns/op	 3621866 B/op	     480 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/stock-2             	      13	  10678209 ns/op	 3618640 B/op	     478 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/lazy-2              	      12	  10174622 ns/op	 3619388 B/op	     482 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/lazy-2              	      18	  10050813 ns/op	 3627428 B/op	     482 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/lazy-2              	      12	  37651919 ns/op	 3619232 B/op	     481 allocs/op
+BenchmarkMA2697WorkerCompression/2/all/lazy-2              	      12	  10798257 ns/op	 3630367 B/op	     482 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/stock-2         	      24	   5293401 ns/op	 6413016 B/op	     209 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/stock-2         	      40	   3348228 ns/op	 6412143 B/op	     207 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/stock-2         	      54	   2512343 ns/op	 6411765 B/op	     206 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/stock-2         	      46	   2566018 ns/op	 6411633 B/op	     206 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/lazy-2          	     163	   1041221 ns/op	 1173140 B/op	     116 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/lazy-2          	     151	    898362 ns/op	 1173060 B/op	     115 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/lazy-2          	     147	    876508 ns/op	 1173022 B/op	     115 allocs/op
+BenchmarkMA2697WorkerCompression/8/one-big/lazy-2          	     141	    911419 ns/op	 1173104 B/op	     115 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/stock-2      	      49	   2527475 ns/op	 6397887 B/op	     770 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/stock-2      	      48	   8312338 ns/op	 6338257 B/op	     708 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/stock-2      	      54	   2985695 ns/op	 6385310 B/op	     758 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/stock-2      	      52	   2420637 ns/op	 6397203 B/op	     768 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/lazy-2       	      96	   1352357 ns/op	  420768 B/op	     680 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/lazy-2       	      87	   1331032 ns/op	  424475 B/op	     685 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/lazy-2       	      86	   1334830 ns/op	  424388 B/op	     685 allocs/op
+BenchmarkMA2697WorkerCompression/8/small-only/lazy-2       	      86	   1412384 ns/op	  424386 B/op	     684 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/stock-2             	      15	   7858737 ns/op	11402420 B/op	     921 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/stock-2             	      19	   7260547 ns/op	11387349 B/op	     917 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/stock-2             	      18	   9619828 ns/op	11344136 B/op	     919 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/stock-2             	      19	   9650538 ns/op	11394179 B/op	     918 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/lazy-2              	      20	  26286113 ns/op	11381288 B/op	     926 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/lazy-2              	      16	   8158442 ns/op	11407451 B/op	     929 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/lazy-2              	      18	   7935580 ns/op	11365008 B/op	     923 allocs/op
+BenchmarkMA2697WorkerCompression/8/all/lazy-2              	      20	   7475820 ns/op	11367650 B/op	     925 allocs/op
+PASS
+ok  	zeros3	10.214s

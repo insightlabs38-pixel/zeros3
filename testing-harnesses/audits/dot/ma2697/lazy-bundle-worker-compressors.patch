@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72196,6 +72196,11 @@
+ 	if len(data) != int(c.length) {
+ 		return bundleCodedChunk{}, bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
+ 	}
++	// Bundle workers have no block, native, or preset template. The small
++	// independent encoder does not need the standard flate writer.
++	if comp != nil && comp.fw == nil && (!pdSmallRecords || len(data) > packPresetMaxRecord) {
++		comp.fw = newPackCompressor().fw
++	}
+ 	payload, codec := comp.encode(data)
+ 	return bundleCodedChunk{payload: append(buf[:0], payload...), codec: codec}, nil
+ }
+@@ -72243,7 +72248,7 @@
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			comp := newCompressor(compress)
++			var comp *packCompressor
+ 			h := &packHandles{scratch: true}
+ 			defer h.close()
+ 			for j := range jobs {
+@@ -72257,6 +72262,11 @@
+ 				}
+ 				func() {
+ 					defer func() { sl.panic = recover() }()
++					if compress && comp == nil {
++						// The bundle uses independent coding. Small-record DEFLATE
++						// may never need the standard-library flate writer.
++						comp = &packCompressor{}
++					}
+ 					sl.rec, sl.err = s.codeBundleChunk(plan[j.i], comp, h, sl.rec.payload)
+ 				}()
+ 				sl.done <- struct{}{}
