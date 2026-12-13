@@ -49,3 +49,11 @@ measured 232.2→195.2 MB cumulative allocations across complete deep
 Verify with identical reports, six focus and five race groups.
 The checksum and index-removal layers do not replace any physical
 proof. An isolated process peak follow-up is separate.
+
+[MA2568](ma2568/README.md) independently measured process peak with
+one execution per trial and identical complete report SHA. For
+120k roots, the two 3,000 MiB soft-limit stock medians were
+184.5/185.8 MiB RSS versus 164.6 MiB combined; at a 192 MiB soft
+limit the medians were 178.3/186.2 versus 161.1 MiB, with some
+individual overlap. These are process measurements, not a memory
+bound for arbitrary stores.
