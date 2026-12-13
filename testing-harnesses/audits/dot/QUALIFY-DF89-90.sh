@@ -27,7 +27,7 @@ fi
 case "$mode" in sealed|bundle|cold) :;; *) usage >&2;exit 2;;esac
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
-mkdir -p "$tmp"/{src,older}
+mkdir -p "$tmp"/{src,older/dense-src,older/pre-src}
 src="$tmp/src"
 first="$tmp/owner.go"
 if [[ "$kind" == source ]];then
@@ -50,7 +50,7 @@ cp "$first" "$src/zeros3.go"
 apply() { patch --batch --forward --fuzz=0 "$src/zeros3.go" <"$audit_root/$1";hash "$src/zeros3.go" "$2"; }
 apply ma2667/df89-df90-reviewed-audit-overlay.patch 40d7acc3f55b9286b34db09e0e532ff48fba8462
 apply ma2676/df89-df90-bounded-memory-addon.patch 54f01f573f2c01c3208f668510d04d474c40e26a
-cp "$src/zeros3.go" "$tmp/older/dense.go"
+cp "$src/zeros3.go" "$tmp/older/dense-src/zeros3.go"
 apply ma2682/df89-df90-replay-and-sparse-projection-addon.patch f49307ea8eff969b10a2042093dfc12e7f6a265d
 case "$mode" in
   bundle)
@@ -77,14 +77,14 @@ if [[ "$kind" == checkout ]];then
       go.mod|go.sum|*.go) git -C "$checkout" show "$owner:$f" >"$src/$f";;
     esac
   done < <(git -C "$checkout" ls-tree -z --name-only "$owner")
-  git -C "$checkout" show "$oldpeer:zeros3.go" >"$tmp/older/pre.go"
+  git -C "$checkout" show "$oldpeer:zeros3.go" >"$tmp/older/pre-src/zeros3.go"
 else
   cp -- "$pinned/go.mod" "$src/go.mod"
   for f in "$pinned"/*.go;do [[ ${f##*/} == zeros3.go ]] || cp -L -- "$f" "$src/${f##*/}";done
-  cp -- "$pre_source" "$tmp/older/pre.go"
+  cp -- "$pre_source" "$tmp/older/pre-src/zeros3.go"
 fi
 hash "$src/zeros3_test.go" e3c95486192ec14bcd7a920bb70e0d43c0e1af2d
-hash "$tmp/older/pre.go" 26d4845f8fcf95fcc08a7be1edf800038a39836a
+hash "$tmp/older/pre-src/zeros3.go" 26d4845f8fcf95fcc08a7be1edf800038a39836a
 copy_audit() {
   for f in "$@";do cp -- "$audit_root/$f" "$src/${f##*/}";done
 }
@@ -111,8 +111,8 @@ export GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS="${GOMAXPROCS:-2}" GOFLAGS='-p=1
 }
 export GOOS=linux GOARCH=amd64
 # Compatibility executables are ordinary Go builds from checked sources.
-CGO_ENABLED=0 go build -o "$tmp/older/dense" "$tmp/older/dense.go"
-CGO_ENABLED=0 go build -o "$tmp/older/pre" "$tmp/older/pre.go"
+CGO_ENABLED=0 go build -o "$tmp/older/dense" "$tmp/older/dense-src/zeros3.go"
+CGO_ENABLED=0 go build -o "$tmp/older/pre" "$tmp/older/pre-src/zeros3.go"
 export MA2681_DENSE="$tmp/older/dense" ZEROS3_TEST_PRE_FB16="$tmp/older/pre"
 export MA2668_SOURCE="$first" MA2679_SOURCE="$first" MA2683_SOURCE="$first"
 export MA2668_CMAKE="$fixtures/cmake-4.3.6.tar.gz" MA2679_CMAKE="$fixtures/cmake-4.3.6.tar.gz"
