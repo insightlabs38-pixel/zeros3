@@ -1,0 +1,42 @@
+# Whole-verification audit handoff
+
+Read-only owner base: `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`.
+The starting sealed verification engine is MA2682 `f49307ea…`.
+Patch only the matching blobs; none of this changes an owner branch.
+
+## Exact bookkeeping
+
+- [MA2705](ma2705/README.md) bounds stale next-use heap work. Its
+  sealed result is `c0384497…`. Real archive schedules, use counts,
+  corruption checks, and peak retained bytes match. Five focused
+  and four race checks pass; both Linux binaries build.
+- [MA2709](ma2709/README.md) reuses one digest-index array and avoids
+  a healthy bitmap. Code-only add-on on MA2705: `18156409…`.
+  Grouping/planning allocates one 4 MiB array less at a million
+  entries. The smaller timing control is slower; don't call it a
+  uniform speedup. Refresh the source stamp when composing it.
+
+## Scheduling is separate
+
+- [LR790](lr790/README.md): normal curl/CMake release pairs tie;
+  their stock retained peak never reaches 256 KiB.
+- [LR791](lr791/README.md): at 64 MiB under real reordered bytes,
+  a read-count scorer saves ~8% reads in one pressured case while
+  requesting ~5% more indexed stored bytes. No policy change.
+- [LR794](lr794/README.md) and [LR796](lr796/README.md) align ordered
+  verification streams before applying the incumbent cache policy.
+  A controlled two-object rotation needs 1,385 rather than 1,921
+  reads, with 181.60 rather than 261.26 MB of indexed stored bytes.
+  Other cases primarily reduce planned retained bytes or tie.
+  The sparse solver reproduces all tested archive schedules' metrics
+  while allocating 0.195 MB rather than 18.06 MB on its isolated
+  sparse-input fixture. These figures are not whole-verify speedups.
+
+- [LR798](lr798/README.md) ran the planner plus actual warm hash/read pass:
+  all six rotated pairs needed 28% fewer reads and allocated 30% less;
+  paired median elapsed was only 3% lower (5/6 wins). The aligned
+  control stayed on the incumbent schedule. Initial deep scan and physical
+  I/O were not measured in this phase.
+- [LR799](lr799/README.md) found the flat-position and compact predecessor
+  combination slower on sparse controlled streams, but better on repeated
+  digests. Keep the existing sparse solver for real archive trials.

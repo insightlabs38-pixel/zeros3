@@ -1,0 +1,53 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR799SparsePositions/1500/false/slices-2         	     680	    169789 ns/op	  194928 B/op	    1517 allocs/op
+BenchmarkLR799SparsePositions/1500/false/slices-2         	     606	    175983 ns/op	  194928 B/op	    1517 allocs/op
+BenchmarkLR799SparsePositions/1500/false/slices-2         	     759	    184379 ns/op	  194928 B/op	    1517 allocs/op
+BenchmarkLR799SparsePositions/1500/false/slices-2         	     130	    780467 ns/op	  194928 B/op	    1517 allocs/op
+BenchmarkLR799SparsePositions/1500/false/flat-2           	     493	    240819 ns/op	  195216 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/1500/false/flat-2           	     528	    229639 ns/op	  195216 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/1500/false/flat-2           	     519	    245612 ns/op	  195216 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/1500/false/flat-2           	     428	    237334 ns/op	  195216 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/1500/false/compact-2        	     547	    245546 ns/op	  187024 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/1500/false/compact-2        	     534	    233332 ns/op	  187024 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/1500/false/compact-2        	     522	    234250 ns/op	  187024 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/1500/false/compact-2        	     476	    234015 ns/op	  187024 B/op	      18 allocs/op
+BenchmarkLR799SparsePositions/6000/false/slices-2         	     163	    781995 ns/op	  807296 B/op	    6033 allocs/op
+BenchmarkLR799SparsePositions/6000/false/slices-2         	     134	   2846674 ns/op	  807296 B/op	    6033 allocs/op
+BenchmarkLR799SparsePositions/6000/false/slices-2         	     142	    751304 ns/op	  807296 B/op	    6033 allocs/op
+BenchmarkLR799SparsePositions/6000/false/slices-2         	     166	    693099 ns/op	  807296 B/op	    6033 allocs/op
+BenchmarkLR799SparsePositions/6000/false/flat-2           	     100	   1068439 ns/op	  808448 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/6000/false/flat-2           	     100	   1019089 ns/op	  808448 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/6000/false/flat-2           	     100	   1397781 ns/op	  808448 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/6000/false/flat-2           	     100	   1143727 ns/op	  808448 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/6000/false/compact-2        	     120	   1001826 ns/op	  759296 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/6000/false/compact-2        	     132	    919496 ns/op	  759296 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/6000/false/compact-2        	     120	    994509 ns/op	  759296 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/6000/false/compact-2        	     122	    951505 ns/op	  759296 B/op	      34 allocs/op
+BenchmarkLR799SparsePositions/800/true/slices-2           	     255	   1243567 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR799SparsePositions/800/true/slices-2           	     262	    450906 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR799SparsePositions/800/true/slices-2           	     212	    702696 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR799SparsePositions/800/true/slices-2           	     267	    475698 ns/op	 1137554 B/op	     279 allocs/op
+BenchmarkLR799SparsePositions/800/true/flat-2             	     224	    555555 ns/op	 1122408 B/op	      22 allocs/op
+BenchmarkLR799SparsePositions/800/true/flat-2             	     217	    614703 ns/op	 1122408 B/op	      22 allocs/op
+BenchmarkLR799SparsePositions/800/true/flat-2             	     234	    592633 ns/op	 1122408 B/op	      22 allocs/op
+BenchmarkLR799SparsePositions/800/true/flat-2             	     198	    512006 ns/op	 1122408 B/op	      22 allocs/op
+BenchmarkLR799SparsePositions/800/true/compact-2          	     285	    387590 ns/op	  737384 B/op	      21 allocs/op
+BenchmarkLR799SparsePositions/800/true/compact-2          	     304	    384216 ns/op	  737384 B/op	      21 allocs/op
+BenchmarkLR799SparsePositions/800/true/compact-2          	     325	    373616 ns/op	  737384 B/op	      21 allocs/op
+BenchmarkLR799SparsePositions/800/true/compact-2          	     302	    556377 ns/op	  737384 B/op	      21 allocs/op
+BenchmarkLR799SparsePositions/1500/true/slices-2          	       8	  19361779 ns/op	 4224320 B/op	     329 allocs/op
+BenchmarkLR799SparsePositions/1500/true/slices-2          	      52	   2283848 ns/op	 4224322 B/op	     329 allocs/op
+BenchmarkLR799SparsePositions/1500/true/slices-2          	      64	   2584282 ns/op	 4224323 B/op	     329 allocs/op
+BenchmarkLR799SparsePositions/1500/true/slices-2          	      51	   2133254 ns/op	 4224320 B/op	     329 allocs/op
+BenchmarkLR799SparsePositions/1500/true/flat-2            	      58	   2413797 ns/op	 4192912 B/op	      29 allocs/op
+BenchmarkLR799SparsePositions/1500/true/flat-2            	      56	   2402987 ns/op	 4192912 B/op	      29 allocs/op
+BenchmarkLR799SparsePositions/1500/true/flat-2            	      49	   2448392 ns/op	 4192912 B/op	      29 allocs/op
+BenchmarkLR799SparsePositions/1500/true/flat-2            	      67	   2402846 ns/op	 4192912 B/op	      29 allocs/op
+BenchmarkLR799SparsePositions/1500/true/compact-2         	      73	   1495362 ns/op	 3324560 B/op	      29 allocs/op
+BenchmarkLR799SparsePositions/1500/true/compact-2         	      88	   1443057 ns/op	 3324560 B/op	      29 allocs/op
+BenchmarkLR799SparsePositions/1500/true/compact-2         	      84	   1325972 ns/op	 3324560 B/op	      29 allocs/op
+BenchmarkLR799SparsePositions/1500/true/compact-2         	      94	   1346452 ns/op	 3324560 B/op	      29 allocs/op
+PASS
+ok  	command-line-arguments	9.554s

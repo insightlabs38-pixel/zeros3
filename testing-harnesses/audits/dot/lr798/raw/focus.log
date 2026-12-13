@@ -1,0 +1,32 @@
+=== RUN   TestLR798PairedVerificationPlanningAndReads
+=== RUN   TestLR798PairedVerificationPlanningAndReads/rotated-2
+    paired_verify_test.go:155: LR798 rotated-2 pair=0 policy=stock aligned=false reads=1921 stored_est=261258656 plan_ns=275425 pass_ns=229615900 allocated=270100144
+    paired_verify_test.go:155: LR798 rotated-2 pair=0 policy=guarded aligned=true reads=1385 stored_est=181600564 plan_ns=567687 pass_ns=206865367 allocated=188222224
+    paired_verify_test.go:155: LR798 rotated-2 pair=1 policy=guarded aligned=true reads=1385 stored_est=181600564 plan_ns=568558 pass_ns=214980051 allocated=188220784
+    paired_verify_test.go:155: LR798 rotated-2 pair=1 policy=stock aligned=false reads=1921 stored_est=261258656 plan_ns=254324 pass_ns=221176899 allocated=270100128
+    paired_verify_test.go:155: LR798 rotated-2 pair=2 policy=stock aligned=false reads=1921 stored_est=261258656 plan_ns=308075 pass_ns=370525824 allocated=270100128
+    paired_verify_test.go:155: LR798 rotated-2 pair=2 policy=guarded aligned=true reads=1385 stored_est=181600564 plan_ns=742741 pass_ns=210274656 allocated=188220784
+    paired_verify_test.go:155: LR798 rotated-2 pair=3 policy=guarded aligned=true reads=1385 stored_est=181600564 plan_ns=544703 pass_ns=220511042 allocated=188220784
+    paired_verify_test.go:155: LR798 rotated-2 pair=3 policy=stock aligned=false reads=1921 stored_est=261258656 plan_ns=275957 pass_ns=214093537 allocated=270100576
+    paired_verify_test.go:155: LR798 rotated-2 pair=4 policy=stock aligned=false reads=1921 stored_est=261258656 plan_ns=332162 pass_ns=219908142 allocated=270100352
+    paired_verify_test.go:155: LR798 rotated-2 pair=4 policy=guarded aligned=true reads=1385 stored_est=181600564 plan_ns=578724 pass_ns=210975451 allocated=188220784
+    paired_verify_test.go:155: LR798 rotated-2 pair=5 policy=guarded aligned=true reads=1385 stored_est=181600564 plan_ns=594829 pass_ns=214831692 allocated=188220784
+    paired_verify_test.go:155: LR798 rotated-2 pair=5 policy=stock aligned=false reads=1921 stored_est=261258656 plan_ns=267754 pass_ns=216531343 allocated=270100128
+=== RUN   TestLR798PairedVerificationPlanningAndReads/aligned-control
+    paired_verify_test.go:155: LR798 aligned-control pair=0 policy=stock aligned=false reads=1248 stored_est=164140735 plan_ns=179611 pass_ns=191596946 allocated=169876184
+    paired_verify_test.go:155: LR798 aligned-control pair=0 policy=guarded aligned=false reads=1248 stored_est=164140735 plan_ns=186102 pass_ns=182557410 allocated=169877144
+    paired_verify_test.go:155: LR798 aligned-control pair=1 policy=guarded aligned=false reads=1248 stored_est=164140735 plan_ns=240594 pass_ns=197555223 allocated=169876184
+    paired_verify_test.go:155: LR798 aligned-control pair=1 policy=stock aligned=false reads=1248 stored_est=164140735 plan_ns=173442 pass_ns=183438226 allocated=169876664
+    paired_verify_test.go:155: LR798 aligned-control pair=2 policy=stock aligned=false reads=1248 stored_est=164140735 plan_ns=170818 pass_ns=185001542 allocated=169878136
+    paired_verify_test.go:155: LR798 aligned-control pair=2 policy=guarded aligned=false reads=1248 stored_est=164140735 plan_ns=172882 pass_ns=180540142 allocated=169877144
+    paired_verify_test.go:155: LR798 aligned-control pair=3 policy=guarded aligned=false reads=1248 stored_est=164140735 plan_ns=198640 pass_ns=387584890 allocated=169876184
+    paired_verify_test.go:155: LR798 aligned-control pair=3 policy=stock aligned=false reads=1248 stored_est=164140735 plan_ns=663944 pass_ns=195149004 allocated=169876296
+    paired_verify_test.go:155: LR798 aligned-control pair=4 policy=stock aligned=false reads=1248 stored_est=164140735 plan_ns=243698 pass_ns=181980752 allocated=169876408
+    paired_verify_test.go:155: LR798 aligned-control pair=4 policy=guarded aligned=false reads=1248 stored_est=164140735 plan_ns=232912 pass_ns=177704219 allocated=169876184
+    paired_verify_test.go:155: LR798 aligned-control pair=5 policy=guarded aligned=false reads=1248 stored_est=164140735 plan_ns=175133 pass_ns=174280989 allocated=169876184
+    paired_verify_test.go:155: LR798 aligned-control pair=5 policy=stock aligned=false reads=1248 stored_est=164140735 plan_ns=203586 pass_ns=188313070 allocated=169876184
+--- PASS: TestLR798PairedVerificationPlanningAndReads (8.77s)
+    --- PASS: TestLR798PairedVerificationPlanningAndReads/rotated-2 (4.17s)
+    --- PASS: TestLR798PairedVerificationPlanningAndReads/aligned-control (3.75s)
+PASS
+ok  	zeros3	8.791s
