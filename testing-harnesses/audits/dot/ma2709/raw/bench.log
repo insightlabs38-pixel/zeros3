@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2709GroupAndPlan/262144/stock-2         	      13	  10938761 ns/op	 7049712 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/stock-2         	      14	  10786431 ns/op	 7049539 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/stock-2         	      14	  10545849 ns/op	 7049698 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/stock-2         	      13	  10328773 ns/op	 7049891 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/stock-2         	      14	  10241324 ns/op	 7049699 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/reused-2        	      14	  41087755 ns/op	 6001296 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/reused-2        	      14	  10797067 ns/op	 6001122 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/reused-2        	      14	  12633859 ns/op	 6001454 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/reused-2        	      15	  12084524 ns/op	 6001111 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/262144/reused-2        	      15	  11864223 ns/op	 6001483 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/stock-2        	      12	  16298759 ns/op	13341569 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/stock-2        	      13	  11629542 ns/op	13341164 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/stock-2        	      12	  11869866 ns/op	13340985 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/stock-2        	      13	  12112643 ns/op	13341345 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/stock-2        	      13	  11435482 ns/op	13340985 B/op	     202 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/reused-2       	      14	  15086696 ns/op	 9147014 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/reused-2       	      13	  11789872 ns/op	 9146681 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/reused-2       	      14	  10752113 ns/op	 9146689 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/reused-2       	      14	  10497061 ns/op	 9146681 B/op	     201 allocs/op
+BenchmarkMA2709GroupAndPlan/1048576/reused-2       	      14	  10939397 ns/op	 9147682 B/op	     201 allocs/op
+PASS
+ok  	zeros3	4.348s

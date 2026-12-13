@@ -1,0 +1,47 @@
+=== RUN   TestMA2709GroupingScratchExact
+    group_scratch_test.go:53: MA2709 table=2048 groups=1 refs=161280 reads=161280 budget=0 exact
+    group_scratch_test.go:53: MA2709 table=2048 groups=1 refs=161280 reads=46647 budget=8388608 exact
+    group_scratch_test.go:53: MA2709 table=2048 groups=1 refs=161280 reads=6328 budget=67108864 exact
+    group_scratch_test.go:53: MA2709 table=262144 groups=56 refs=161280 reads=161280 budget=0 exact
+    group_scratch_test.go:53: MA2709 table=262144 groups=56 refs=161280 reads=57904 budget=8388608 exact
+    group_scratch_test.go:53: MA2709 table=262144 groups=56 refs=161280 reads=57904 budget=67108864 exact
+    group_scratch_test.go:53: MA2709 table=1048576 groups=56 refs=161280 reads=161280 budget=0 exact
+    group_scratch_test.go:53: MA2709 table=1048576 groups=56 refs=161280 reads=57904 budget=8388608 exact
+    group_scratch_test.go:53: MA2709 table=1048576 groups=56 refs=161280 reads=57904 budget=67108864 exact
+--- PASS: TestMA2709GroupingScratchExact (2.48s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/13 06:54:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (3.55s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (1.78s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (1.77s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (1.27s)
+=== RUN   TestDF88WholeDamageBetweenReads
+=== RUN   TestDF88WholeDamageBetweenReads/loose
+2026/12/13 06:54:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:55:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeDamageBetweenReads/production
+--- PASS: TestDF88WholeDamageBetweenReads (27.21s)
+    --- PASS: TestDF88WholeDamageBetweenReads/loose (13.85s)
+    --- PASS: TestDF88WholeDamageBetweenReads/production (13.36s)
+=== RUN   TestDF88WholeWindowsEqualOnePlan
+=== RUN   TestDF88WholeWindowsEqualOnePlan/loose
+2026/12/13 06:55:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeWindowsEqualOnePlan/production
+--- PASS: TestDF88WholeWindowsEqualOnePlan (4.66s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/loose (2.35s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/production (2.31s)
+PASS
+ok  	zeros3	40.199s

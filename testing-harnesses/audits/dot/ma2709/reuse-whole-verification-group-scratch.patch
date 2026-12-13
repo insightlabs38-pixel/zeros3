@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39850,9 +39850,12 @@
+ // reference planned on it reports the failure.
+ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
+ 	uuids := slices.Sorted(maps.Keys(rr.manifests))
+-	bad := make([]bool, rr.tbl.len())
+-	for _, i := range rr.invalidChunks {
+-		bad[i] = true
++	var bad []bool
++	if len(rr.invalidChunks) != 0 {
++		bad = make([]bool, rr.tbl.len())
++		for _, i := range rr.invalidChunks {
++			bad[i] = true
++		}
+ 	}
+ 	found := make([][]VerifyIssue, len(uuids))
+ 	// Members are collected from metadata in blocks on the workers, then
+@@ -39866,7 +39869,11 @@
+ 		}
+ 		return nil
+ 	})
+-	var ms []wholeMember
++	var count int
++	for _, pt := range parts {
++		count += len(pt)
++	}
++	ms := make([]wholeMember, 0, count)
+ 	for _, pt := range parts {
+ 		ms = append(ms, pt...)
+ 	}
+@@ -39883,8 +39890,10 @@
+ 		// The plan and its execution state grow with references (DF88): they
+ 		// are made for one window of groups at a time, of about wholePlanRefs
+ 		// references (a larger group alone), in the order of one whole plan.
+-		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
+-		scratch := wholeScratch(rr.tbl)
++		scratch := make([]int32, rr.tbl.len())
++		groups := wholeGroupsInto(ms, s.wholeOrder(rr.tbl, ms), scratch)
++		// The planner initializes the touched scratch entries for every
++		// window, regardless of the old grouping values.
+ 		budget, workers := verifyReuseBudget(), maintWorkers()
+ 		for start := 0; start < len(groups); {
+ 			end := wholeGroupWindowEnd(ms, groups, start, wholePlanRefs)
+@@ -39951,7 +39960,7 @@
+ 	skip := false
+ 	for i := 0; i < n; i++ {
+ 		idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32]))
+-		if idx < 0 || bad[idx] {
++		if idx < 0 || bad != nil && bad[idx] {
+ 			skip = true
+ 			break
+ 		}
+@@ -40029,7 +40038,8 @@
+ // references by logical offset, and decides with a byte budget which reads are
+ // kept for their next use.
+ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *wholePlan {
+-	return planWholeGroups(tbl, ms, wholeGroups(tbl, ms, at), budget, wholeScratch(tbl))
++	scratch := make([]int32, tbl.len())
++	return planWholeGroups(tbl, ms, wholeGroupsInto(ms, at, scratch), budget, scratch)
+ }
+ 
+ // wholeScratch is planWholeGroups' per-digest scratch: -1 everywhere.
+@@ -40044,6 +40054,12 @@
+ // wholeGroups is planWhole's grouping: members that share a chunk, transitively,
+ // in one group, groups in the physical order of their first chunks.
+ func wholeGroups(tbl *digestTable, ms []wholeMember, at []packLoc) [][]int32 {
++	return wholeGroupsInto(ms, at, make([]int32, tbl.len()))
++}
++
++// wholeGroupsInto uses zeroed caller-owned scratch. Its 1-based member
++// ordinals are not retained, so whole planning can reuse the same array.
++func wholeGroupsInto(ms []wholeMember, at []packLoc, owner []int32) [][]int32 {
+ 	parent := make([]int32, len(ms))
+ 	for j := range parent {
+ 		parent[j] = int32(j)
+@@ -40056,17 +40072,13 @@
+ 		}
+ 		return j
+ 	}
+-	owner := make([]int32, tbl.len())
+-	for i := range owner {
+-		owner[i] = -1
+-	}
+ 	nrefs := 0
+ 	for j := range ms {
+ 		nrefs += len(ms[j].refs)
+ 		for _, c := range ms[j].refs {
+-			if o := owner[c]; o < 0 {
+-				owner[c] = int32(j)
+-			} else if a, b := root(o), root(int32(j)); a != b {
++			if o := owner[c]; o == 0 {
++				owner[c] = int32(j) + 1
++			} else if a, b := root(o-1), root(int32(j)); a != b {
+ 				parent[max(a, b)] = min(a, b)
+ 			}
+ 		}
