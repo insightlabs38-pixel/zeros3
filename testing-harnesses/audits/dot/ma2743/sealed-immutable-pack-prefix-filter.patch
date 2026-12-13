@@ -1,0 +1,292 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96,57 +96,57 @@
+ //      619    Content-defined chunking (CDC)
+ //      896    Content-addressed chunk storage (CAS)
+ //     2987    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11528    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14765    Small-object segments (inline manifests, store level 11)
+-//    16466    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    17192    Manifests (immutable, JSON)
+-//    18907    Visibility journal (append-only, checksummed)
+-//    21468    Store: format, namespace, and object CRUD
+-//    22327    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28688    Version history/restore, history pruning, ListObjectsV2
+-//    29327    SigV4 authentication (header and presigned-URL)
+-//    30568    Request payload checksums and S3-shaped XML error/response types
+-//    31293    HTTP routing and S3 operation handlers
+-//    32154    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33416    CopyObject
+-//    33702    Multipart upload
+-//    35623    Stats and reachability scanning
+-//    39658    Verify
+-//    40487    Store locking and safe offline GC
+-//    40819    Offline compaction (`zeros3 compact`)
+-//    42479    Pack reclamation and repacking (`zeros3 repack`)
+-//    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45046    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57816    Delta sync client, credentials, and parallel transfer
+-//    61101    Bulk logical-chunk transport (v2)
+-//    62015    Recursive directory sync
+-//    62945    Remote replication (`zeros3 replicate`)
+-//    64125    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64827    Namespace (prefix/bucket) replication
+-//    67120    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67328    Snapshots and restore
+-//    69206    Structural diff and inspect (introspection)
+-//    71826    Portable snapshot bundles (`zeros3 bundle`)
+-//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//    11600    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    14837    Small-object segments (inline manifests, store level 11)
++//    16543    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    17269    Manifests (immutable, JSON)
++//    18984    Visibility journal (append-only, checksummed)
++//    21545    Store: format, namespace, and object CRUD
++//    22404    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28765    Version history/restore, history pruning, ListObjectsV2
++//    29404    SigV4 authentication (header and presigned-URL)
++//    30645    Request payload checksums and S3-shaped XML error/response types
++//    31370    HTTP routing and S3 operation handlers
++//    32231    Conditional operations (PUT/GET/HEAD preconditions)
++//    33493    CopyObject
++//    33779    Multipart upload
++//    35700    Stats and reachability scanning
++//    39735    Verify
++//    40564    Store locking and safe offline GC
++//    40896    Offline compaction (`zeros3 compact`)
++//    42556    Pack reclamation and repacking (`zeros3 repack`)
++//    44663    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45123    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48202    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48714    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49227    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50439    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54412    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    56935    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57893    Delta sync client, credentials, and parallel transfer
++//    61178    Bulk logical-chunk transport (v2)
++//    62092    Recursive directory sync
++//    63022    Remote replication (`zeros3 replicate`)
++//    64202    Peer-assisted corruption repair (`zeros3 repair`)
++//    64904    Namespace (prefix/bucket) replication
++//    67197    Copy-on-write namespace fork (`zeros3 fork`)
++//    67405    Snapshots and restore
++//    69283    Structural diff and inspect (introspection)
++//    71903    Portable snapshot bundles (`zeros3 bundle`)
++//    73724    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74604    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    93959    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   105701    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   112957    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114043    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115177    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116357    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117301    Verified decoded-window cache (B9)
++//   119587    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120877    Windowed and estimated similarity deltas (extracted dcore)
++//   123058    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131179    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137451    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -5307,10 +5307,11 @@
+ // be hotter than an older level's, so lookups compare across levels by
+ // physical tier (hot > warm > cold) and let the older level win a tie.
+ type packState struct {
+-	packs  []packInfo
+-	levels []*locIndex
+-	bad    []packProblem
+-	clash  []string
++	packIDs *packIDPrefix
++	packs   []packInfo
++	levels  []*locIndex
++	bad     []packProblem
++	clash   []string
+ 	// extended is set by the first withPack that appends to packs in place.
+ 	// Snapshots are immutable and readers never look beyond their own length,
+ 	// so the first successor may share spare capacity (amortized O(1) per
+@@ -5355,7 +5356,7 @@
+ 	for _, i := range idx {
+ 		gone[i>>6] |= 1 << (uint32(i) & 63)
+ 	}
+-	return &packState{packs: slices.Clip(st.packs), levels: st.levels, bad: st.bad, clash: st.clash, gone: gone}
++	return &packState{packIDs: st.packIDs, packs: slices.Clip(st.packs), levels: st.levels, bad: st.bad, clash: st.clash, gone: gone}
+ }
+ 
+ // best returns a digest's primary record: the hottest copy, the oldest
+@@ -5574,12 +5575,83 @@
+ 	return st.withPackF(info, entries, nil)
+ }
+ 
++// A pack ID filter is an immutable negative hint over a known snapshot
++// prefix. Hits still do exact tier/ID and retirement checks. Appends
++// check the unfiltered suffix; replacement inside the prefix drops it.
++type packIDPrefix struct {
++	rows int
++	bits []uint64
++	mask uint64
++}
++
++const packIDMinPacks = 2048
++const packIDMinTail = 256
++
++func packIDHint(id string, t tier) uint64 {
++	h := uint64(t) + 0x9e3779b97f4a7c15
++	if len(id) >= 16 {
++		h ^= binary.LittleEndian.Uint64([]byte(id[:8]))
++		h ^= bits.RotateLeft64(binary.LittleEndian.Uint64([]byte(id[len(id)-8:])), 37)
++	} else {
++		for i := range len(id) {
++			h = (h ^ uint64(id[i])) * 1099511628211
++		}
++	}
++	h = (h ^ (h >> 30)) * 0xbf58476d1ce4e5b9
++	h = (h ^ (h >> 27)) * 0x94d049bb133111eb
++	return h ^ (h >> 31)
++}
++
++func newPackIDPrefix(p []packInfo) *packIDPrefix {
++	// At most 2 MiB; a saturated filter only costs more exact scans.
++	n := 1 << bits.Len(uint(min(max(len(p)*8, 64), (1<<24)-1)-1))
++	f := &packIDPrefix{rows: len(p), bits: make([]uint64, n/64), mask: uint64(n - 1)}
++	for _, item := range p {
++		h := packIDHint(item.id, item.tier)
++		step := (h >> 32) | 1
++		for range 3 {
++			z := h & f.mask
++			f.bits[z>>6] |= 1 << (z & 63)
++			h += step
++		}
++	}
++	return f
++}
++func (f *packIDPrefix) maybe(id string, t tier) bool {
++	h := packIDHint(id, t)
++	step := (h >> 32) | 1
++	for range 3 {
++		z := h & f.mask
++		if f.bits[z>>6]&(1<<(z&63)) == 0 {
++			return false
++		}
++		h += step
++	}
++	return true
++}
++func packIDAlreadyPresent(st *packState, f *packIDPrefix, info packInfo) bool {
++	start := 0
++	if f != nil && !f.maybe(info.id, info.tier) {
++		start = f.rows
++	}
++	for i, p := range st.packs[start:] {
++		if p.id == info.id && p.tier == info.tier && !st.isGone(uint32(start+i)) {
++			return true
++		}
++	}
++	return false
++}
++
+ // withPackF is withPack leaving the levels in frozen to a background merge.
+ func (st *packState) withPackF(info packInfo, entries []packEntry, frozen map[*locIndex]bool) (*packState, error) {
+-	for i, p := range st.packs {
+-		if p.id == info.id && p.tier == info.tier && !st.isGone(uint32(i)) {
+-			return st, nil
+-		}
++	prefix := st.packIDs
++	if packIDAlreadyPresent(st, prefix, info) {
++		return st, nil
++	}
++	// Do not build or refresh on an identity hit: the current snapshot
++	// would not retain the new filter anyway.
++	if len(st.packs) >= packIDMinPacks && (prefix == nil || len(st.packs)-prefix.rows >= max(packIDMinTail, len(st.packs)/128)) {
++		prefix = newPackIDPrefix(st.packs)
+ 	}
+ 	if len(st.packs) >= packIdxMask {
+ 		return nil, errors.New("pack locator is full: too many packs")
+@@ -5588,7 +5660,7 @@
+ 	if !st.extended.CompareAndSwap(false, true) {
+ 		packs = slices.Clip(packs)
+ 	}
+-	next := &packState{packs: append(packs, info), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
++	next := &packState{packIDs: prefix, packs: append(packs, info), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
+ 	return st.addRecords(next, uint32(len(st.packs)), info.tier, entries, frozen)
+ }
+ 
+@@ -5597,7 +5669,7 @@
+ // a growing segment costs one new locator level per commit group and nothing
+ // proportional to the number of packs.
+ func (st *packState) withRecords(idx uint32, t tier, entries []packEntry, frozen map[*locIndex]bool) (*packState, error) {
+-	next := &packState{packs: st.packs, levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
++	next := &packState{packIDs: st.packIDs, packs: st.packs, levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
+ 	return st.addRecords(next, idx, t, entries, frozen)
+ }
+ 
+@@ -5681,7 +5753,7 @@
+ // settled returns st with every planned merge applied in place of the
+ // background (tests and tools without a Store).
+ func (st *packState) settled() *packState {
+-	next := &packState{packs: slices.Clip(st.packs), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
++	next := &packState{packIDs: st.packIDs, packs: slices.Clip(st.packs), levels: slices.Clone(st.levels), bad: st.bad, clash: slices.Clip(st.clash), gone: st.gone}
+ 	for {
+ 		i, j, ok := locPlan(next.levels, nil, next.goneIn, false)
+ 		if !ok {
+@@ -5886,7 +5958,7 @@
+ 	if !cur.extended.CompareAndSwap(false, true) {
+ 		packs = slices.Clip(packs)
+ 	}
+-	next := &packState{packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
++	next := &packState{packIDs: cur.packIDs, packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
+ 		levels: slices.Concat(cur.levels[:p], locNonEmpty(merged), cur.levels[p+len(rng):])}
+ 	for _, c := range clashes {
+ 		next.clash = append(next.clash, clashMessage(c[0].sum, &c[0], &c[1], next.packs))
+@@ -7455,7 +7527,7 @@
+ 	if !cur.extended.CompareAndSwap(false, true) {
+ 		packs = slices.Clip(packs)
+ 	}
+-	next := &packState{packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
++	next := &packState{packIDs: cur.packIDs, packs: packs, bad: cur.bad, clash: slices.Clip(cur.clash), gone: cur.gone,
+ 		levels: slices.Concat(cur.levels[:op.a], repl, cur.levels[op.b+1:])}
+ 	if out != nil {
+ 		next.clash = append(next.clash, out.clash...)
+@@ -15599,7 +15671,12 @@
+ 	}
+ 	packs := slices.Clone(st.packs)
+ 	packs[idx] = info
+-	s.packSt.Store(&packState{packs: packs, levels: st.levels, bad: st.bad, clash: st.clash, gone: st.gone})
++	prefix := st.packIDs
++	if prefix != nil && idx < prefix.rows {
++		// A segment seal changes the registered ID in this slot.
++		prefix = nil
++	}
++	s.packSt.Store(&packState{packIDs: prefix, packs: packs, levels: st.levels, bad: st.bad, clash: st.clash, gone: st.gone})
+ 	return nil
+ }
+ 
+@@ -111207,7 +111284,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "8a211f39d70a8b768e26db649c9c94388c986c4e1ffb98bf667e96745f1c3a9e"
+ 
+ // END rgProducerSource
+ 
