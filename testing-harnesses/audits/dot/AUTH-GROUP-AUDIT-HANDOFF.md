@@ -57,3 +57,9 @@ These are independent patches and studies, not a merged AG bundle.
 - [LR813](lr813/README.md): a copy-free reclaim ceiling was
   nonzero only for 80% clustered short-pin retirement at 4 KiB,
   not equal-death stripes. No discard mechanism selected.
+- [MA2759](ma2759/README.md): bounded seal-entry preallocation
+  cut reload allocations 17–22%, with exact records and tombs.
+  Default-size and composability checks follow.
+- [LR814](lr814/README.md): incremental suffix reads avoid repeated
+  known prefixes when other handles observe active append growth.
+  Native cross-handle measurement is separate (MA2763).
