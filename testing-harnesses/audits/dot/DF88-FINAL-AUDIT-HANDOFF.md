@@ -87,3 +87,10 @@ MA2635's acknowledgement recovery.
 fallback summary and an optional CLI add-on that refuses
 plain PUT when native discovery fails. Default compatibility
 and native success semantics are unchanged.
+
+[MA2651](ma2651/README.md) and [MA2652](ma2652/README.md)
+are optional source-roster experiments. They lift the
+incoming alias-description limit in the targeted case,
+not the ordinary outgoing commit limit. [MA2654](ma2654/README.md)
+qualifies an exact local split on that lab base without
+changing either actual limit.
