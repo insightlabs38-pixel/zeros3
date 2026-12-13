@@ -103,23 +103,37 @@ The descriptor uses the store's canonical order, manifests are written in UUID
 order, and chunks are written in SHA-256 order. Physical layout does not affect
 the output, so an unchanged snapshot exports byte-identically for
 `-compression off` and, with the same Go DEFLATE implementation, for
-`-compression auto`.
+`-compression auto`. A chunk whose first stored copy is a plain DEFLATE pack
+record is carried in that coding after the record has been decoded and its
+SHA-256 checked; this build's packs and bundles share one encoder, so the
+artifact is unchanged.
 
 ### Import and publication guarantee
 
 Import is offline and requires exclusive store ownership. Missing chunks are
-published through the grouped durable CAS path. Existing loose, packed, warm,
-or cold copies are reused only after a verified read; an unreadable copy can be
-repaired from the verified bundle payload.
+published through the grouped durable CAS path: when the store's write policy
+packs small objects and the bundle's payload reaches the direct-pack size, they
+are staged into packs holding each record's verified bundle coding (raw or
+DEFLATE, not coded again); the staged pack is re-read and must hash to the
+bytes written before it is published. Otherwise they become loose chunks.
+Existing loose, packed, warm, or cold copies are reused only after a verified
+read; an unreadable copy can be repaired from the verified bundle payload.
 
-Manifests are staged under their original UUIDs. An identical existing
-manifest is reused, while the same UUID with different bytes aborts the import.
+Manifests keep their original UUIDs. An identical existing manifest file is
+reused, while the same UUID with different bytes aborts the import. In a store
+already at the segment format level, a manifest of at most 64 KiB is stored as
+an inline manifest record (named by the SHA-256 the descriptor records, as
+ordinary writes store small manifests), committed in groups; otherwise it is
+staged as `manifests/<uuid>.json`. Packed import may raise a store to the
+compressed-pack format level, as an ordinary write would; an import never
+raises a store to the segment level, and records no feature beyond those of
+the manifest encodings it carries.
 
 The snapshot descriptor is published **last**, after the footer hash and EOF
 have been verified. This is the atomic logical-publication boundary. An
 interrupted import may leave unreachable immutable chunks or manifests, but it
-never exposes a partial snapshot and does not modify the ordinary namespace,
-journal, or `FORMAT.json`.
+never exposes a partial snapshot and does not modify the ordinary namespace or
+journal.
 
 Re-importing the same bundle is idempotent. Reusing a SnapshotID with a
 different descriptor is rejected.
@@ -223,10 +237,10 @@ byte-identical, regardless of loose/packed/tier layout of either snapshot.
   **before any payload is read**. A missing or changed base, damaged base
   manifest, or unreadable base-referenced chunk fails the import before target
   publication. A delta cannot repair a damaged base because it contains no
-  payload for base-reference records. Payload chunks use the same grouped CAS
-  import path as full bundles, manifests keep their UUIDs, and the target
-  descriptor is published last. Namespace, journal, history, tier policy, and
-  `FORMAT.json` remain unchanged.
+  payload for base-reference records. Payload chunks and manifests use the same
+  import path as full bundles (packs, inline manifest records), manifests keep
+  their UUIDs, and the target descriptor is published last. Namespace,
+  journal, history and tier policy remain unchanged.
 * **Chains.** An imported target is an ordinary snapshot and can become the base
   of the next delta. Each delta names exactly one base, so chains such as
   `S0 -> S1 -> S2` must be imported in order. There is no automatic chain

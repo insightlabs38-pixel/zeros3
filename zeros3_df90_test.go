@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -542,6 +543,51 @@ func TestDF90ImportStagedPackCorruptionFailsClosed(t *testing.T) {
 			bundleImportT(t, dst, path)
 			bundleRestoreCheck(t, dst, snap, bodies)
 		})
+	}
+}
+
+// TestDF90ImportFormatEffects: packed import raises a fresh store at most to
+// the compressed-pack level (readable by every build that reads bundles) and
+// records no pack feature; a store already at the segment level, where
+// manifests become inline records, keeps its level.
+func TestDF90ImportFormatEffects(t *testing.T) {
+	useProductionLayout(t)
+	text := bytes.Repeat([]byte("format effects of a packed import\n"), 40_000)
+	src, snap := bundleFixture(t, map[string][]byte{"text": text, "rand": genRandomBytes(530, 1<<20)})
+	path, ex := bundleExportT(t, src, snap, true)
+	if ex.CompressedRecords == 0 {
+		t.Fatalf("fixture: %+v", ex)
+	}
+	format := func(dir string) storeFormat {
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		return s.formatSnapshot()
+	}
+	// The manifest encodings' own features are raised by every import (as in
+	// the baseline); nothing else is added.
+	added := func(before, after storeFormat) []string {
+		return slices.DeleteFunc(slices.Clone(after.Features), func(f string) bool {
+			return slices.Contains(before.Features, f) || f == manifestBinFeature || f == manifestCompactFeature || f == multipartAdoptFeature
+		})
+	}
+	fresh := t.TempDir()
+	before := format(fresh)
+	bundleImportT(t, fresh, path)
+	after := format(fresh)
+	if after.StoreFormatVersion != storeFormatVersionCompressed || len(added(before, after)) != 0 {
+		t.Fatalf("fresh store format %d %v -> %d %v", before.StoreFormatVersion, before.Features, after.StoreFormatVersion, after.Features)
+	}
+	if ents, _ := os.ReadDir(filepath.Join(fresh, "manifests")); len(ents) != 2 {
+		t.Fatalf("fresh store keeps manifest files: %d", len(ents))
+	}
+	seg := df90SegmentLevelStore(t)
+	before = format(seg)
+	bundleImportT(t, seg, path)
+	if after = format(seg); after.StoreFormatVersion != before.StoreFormatVersion || len(added(before, after)) != 0 {
+		t.Fatalf("segment-level store format %d %v -> %d %v", before.StoreFormatVersion, before.Features, after.StoreFormatVersion, after.Features)
 	}
 }
 
