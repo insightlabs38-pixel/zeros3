@@ -33,3 +33,6 @@ These are independent patches and studies, not a merged AG bundle.
   including no repeated writes after reopen, growth/tomb controls,
   B9 focus/race checks and both Linux builds. Apply independently
   or wait for the MA2755 composition holdout.
+- [MA2753](ma2753/README.md): sorting selected scalar IDs reduces
+  the held selector but not total native sparse/dense rewrite time.
+  Keep stock ordering with actual victims; test a no-victim fast path.
