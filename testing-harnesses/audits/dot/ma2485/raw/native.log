@@ -1,0 +1,16 @@
+=== RUN   TestMA2485RetainedSnapshotAndHistoryVerdicts
+    ma2485_test.go:84: MA2485 row rep=0 mode=0 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=159888303 bytes=132739640
+    ma2485_test.go:84: MA2485 row rep=0 mode=1 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=166770374 bytes=132645624
+    ma2485_test.go:84: MA2485 row rep=0 mode=2 kept=10 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=132936666 bytes=109943048
+    ma2485_test.go:84: MA2485 row rep=1 mode=1 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=160991841 bytes=122047120
+    ma2485_test.go:84: MA2485 row rep=1 mode=2 kept=10 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=134751224 bytes=109945448
+    ma2485_test.go:84: MA2485 row rep=1 mode=0 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=154228812 bytes=122048000
+    ma2485_test.go:84: MA2485 row rep=2 mode=2 kept=10 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=578670987 bytes=109940368
+    ma2485_test.go:84: MA2485 row rep=2 mode=0 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=193425842 bytes=122053776
+    ma2485_test.go:84: MA2485 row rep=2 mode=1 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=184089920 bytes=132637144
+    ma2485_test.go:84: MA2485 row rep=3 mode=0 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=164700160 bytes=122054048
+    ma2485_test.go:84: MA2485 row rep=3 mode=1 kept=10250 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=161667831 bytes=132645352
+    ma2485_test.go:84: MA2485 row rep=3 mode=2 kept=10 manifests=10250 snapshot_roots=24600 historical_roots=2050 ns=147893506 bytes=120533568
+--- PASS: TestMA2485RetainedSnapshotAndHistoryVerdicts (2.79s)
+PASS
+ok  	zeros3	2.799s

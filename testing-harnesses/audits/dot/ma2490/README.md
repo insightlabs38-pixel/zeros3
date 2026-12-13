@@ -1,0 +1,3 @@
+# MA2490: authentic compressed-record-heavy Verify holdout
+
+MA2476 showed less than 0.4% whole allocation change where only about 28 KB of compressed input actually reused. Re-run the same worker-owned scratch mechanism on exact active cbc3466 with two complete unmodified published curl source tar streams, comparing default packs and native recompressed packs. Within each physical layout require exact full Verify reports with A/A controls and measure the actual compressed stored bytes that did not need a fresh input buffer. This tests the missing activation case; keep ordinary serving, raw and native-dictionary record lifetimes unchanged. No default or upstream edits.
