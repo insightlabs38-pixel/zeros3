@@ -38,3 +38,10 @@ after create → lost acknowledgement → intervening delete, both
 with retained history and after pruning. The existing-object
 sequence add-on does not cover this. Do not treat historical
 rows alone as a durable absent-key fence.
+
+[MA2632](ma2632/README.md) is the independently tested
+read-only absent-create settlement policy. It preserves a
+delete and settles an exact visible sibling, but intentionally
+reports unknown for a commit that truly never reached the
+server. Keep this separate from the compatible restore guard
+unless that recovery trade is chosen explicitly.

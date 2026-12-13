@@ -1,0 +1,31 @@
+=== RUN   TestMA2625RestoreWhileReplyIsLost
+    ma2625_test.go:41: MA2625 hit=true original_seq=2 restore_seq=5 final_seq=5 restore_current=true after_exact=true synced=1 failed=1
+--- PASS: TestMA2625RestoreWhileReplyIsLost (0.05s)
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate/retained_history
+    ma2630_test.go:82: MA2630 deleted_before_reply=true archive_sequence=4 final_absent=true resurrected_exact=false neighbor_exact=true synced=1 failed=1
+=== RUN   TestMA2630DeleteAfterUnacknowledgedCreate/pruned_history
+    ma2630_test.go:80: MA2630 pruned_history deleted_before_reply=true archive_sequence=4 final_absent=true resurrected_exact=false neighbor_exact=true synced=1 failed=1
+--- PASS: TestMA2630DeleteAfterUnacknowledgedCreate (0.06s)
+    --- PASS: TestMA2630DeleteAfterUnacknowledgedCreate/retained_history (0.03s)
+    --- PASS: TestMA2630DeleteAfterUnacknowledgedCreate/pruned_history (0.03s)
+=== RUN   TestMA2632AbsentRecoveryTradeoff
+=== RUN   TestMA2632AbsentRecoveryTradeoff/normal
+    ma2632_test.go:44: MA2632 mode=normal hit=true sync=2 failed=0 replay_posts=0
+=== RUN   TestMA2632AbsentRecoveryTradeoff/reply_lost
+    ma2632_test.go:44: MA2632 mode=reply_lost hit=true sync=2 failed=0 replay_posts=0
+=== RUN   TestMA2632AbsentRecoveryTradeoff/not_delivered
+    ma2632_test.go:44: MA2632 mode=not_delivered hit=true sync=0 failed=2 replay_posts=0
+=== RUN   TestMA2632AbsentRecoveryTradeoff/different_writer
+    ma2632_test.go:44: MA2632 mode=different_writer hit=true sync=1 failed=1 replay_posts=0
+--- PASS: TestMA2632AbsentRecoveryTradeoff (0.11s)
+    --- PASS: TestMA2632AbsentRecoveryTradeoff/normal (0.03s)
+    --- PASS: TestMA2632AbsentRecoveryTradeoff/reply_lost (0.03s)
+    --- PASS: TestMA2632AbsentRecoveryTradeoff/not_delivered (0.02s)
+    --- PASS: TestMA2632AbsentRecoveryTradeoff/different_writer (0.03s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.76s)
+=== RUN   TestDF88DirSyncUploadFailureAccounting
+--- PASS: TestDF88DirSyncUploadFailureAccounting (0.53s)
+PASS
+ok  	zeros3	2.561s

@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62433,6 +62433,10 @@
+ 	return chunks
+ }
+ 
++// An absent key observed before and after an ambiguous commit does
++// not establish whether the first publication ever took effect.
++var errSyncAbsentCommitUnresolved = errors.New("sync: create outcome unknown; destination absent after missing commit reply")
++
+ // resolveDirSyncCommit settles one file whose window commit returned no
+ // per-object answer (the request failed or its reply was unusable), when the
+ // window's batch may or may not have committed it. The file is committed on
+@@ -62449,7 +62453,7 @@
+ 	// An older peer does not promise to compare the original generation
+ 	// at its journal commit point, so do not replay an ambiguous write on
+ 	// that peer. A fresh descriptor can still prove the version advanced.
+-	canReplay := req.ExpectAbsent || req.ExpectedPublication != 0
++	canReplay := !req.ExpectAbsent && req.ExpectedPublication != 0
+ 	if canReplay {
+ 		body, err := json.Marshal(req)
+ 		if err != nil {
+@@ -62476,11 +62480,22 @@
+ 	if err != nil {
+ 		return fmt.Errorf("sync: describe destination failed: %w", err)
+ 	}
+-	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.VersionID != "" &&
++	desc, describeErr := nativeObjectDescription(items[0], obj)
++	if describeErr == nil && desc.VersionID != "" &&
+ 		(req.ExpectAbsent || job.observedVersion != "" && desc.VersionID != job.observedVersion) &&
+ 		desc.ContentType == req.ContentType && maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
+ 		return nil
+ 	}
++	if req.ExpectAbsent {
++		if items[0].Status == http.StatusNotFound {
++			return errSyncAbsentCommitUnresolved
++		}
++		if describeErr != nil || desc.VersionID == "" {
++			return fmt.Errorf("sync: create outcome unknown; describe status %d", items[0].Status)
++		}
++		return fmt.Errorf("sync: %w", errSyncRemoteConflict)
++	}
++
+ 	if !canReplay {
+ 		return errors.New("sync: existing destination commit outcome unknown; peer lacks publication-checked replay")
+ 	}
