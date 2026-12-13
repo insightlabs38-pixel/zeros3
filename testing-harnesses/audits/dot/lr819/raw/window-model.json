@@ -1,0 +1,228 @@
+{
+  "natural/range": {
+    "16384": {
+      "fifo": {
+        "bytes": 5390190,
+        "hits": 4,
+        "reads": 284
+      },
+      "lru": {
+        "bytes": 5390190,
+        "hits": 4,
+        "reads": 284
+      },
+      "unbounded": {
+        "bytes": 5390190,
+        "hits": 4,
+        "reads": 284
+      }
+    },
+    "131072": {
+      "fifo": {
+        "bytes": 32082470,
+        "hits": 41,
+        "reads": 247
+      },
+      "lru": {
+        "bytes": 32082470,
+        "hits": 41,
+        "reads": 247
+      },
+      "unbounded": {
+        "bytes": 32082470,
+        "hits": 41,
+        "reads": 247
+      }
+    }
+  },
+  "natural/whole": {
+    "16384": {
+      "fifo": {
+        "bytes": 4900686,
+        "hits": 3,
+        "reads": 216
+      },
+      "lru": {
+        "bytes": 4900686,
+        "hits": 3,
+        "reads": 216
+      },
+      "unbounded": {
+        "bytes": 4900686,
+        "hits": 3,
+        "reads": 216
+      }
+    },
+    "131072": {
+      "fifo": {
+        "bytes": 27918336,
+        "hits": 6,
+        "reads": 213
+      },
+      "lru": {
+        "bytes": 27918336,
+        "hits": 6,
+        "reads": 213
+      },
+      "unbounded": {
+        "bytes": 27918336,
+        "hits": 6,
+        "reads": 213
+      }
+    }
+  },
+  "tiny/authored": {
+    "16384": {
+      "fifo": {
+        "bytes": 2360224,
+        "hits": 5152,
+        "reads": 144
+      },
+      "lru": {
+        "bytes": 2360224,
+        "hits": 5152,
+        "reads": 144
+      },
+      "unbounded": {
+        "bytes": 2360224,
+        "hits": 5152,
+        "reads": 144
+      }
+    },
+    "131072": {
+      "fifo": {
+        "bytes": 12582912,
+        "hits": 5200,
+        "reads": 96
+      },
+      "lru": {
+        "bytes": 12582912,
+        "hits": 5200,
+        "reads": 96
+      },
+      "unbounded": {
+        "bytes": 12582912,
+        "hits": 5200,
+        "reads": 96
+      }
+    }
+  },
+  "tiny/synthetic-repeated-window": {
+    "16384": {
+      "fifo": {
+        "bytes": 44040192,
+        "evicting_requests": 96,
+        "evictions": 1920,
+        "hits": 768,
+        "reads": 2688
+      },
+      "lru": {
+        "bytes": 39321600,
+        "evicting_requests": 96,
+        "evictions": 1632,
+        "hits": 1056,
+        "reads": 2400
+      },
+      "unbounded": {
+        "bytes": 39321600,
+        "hits": 1056,
+        "reads": 2400
+      }
+    },
+    "131072": {
+      "fifo": {
+        "bytes": 352321536,
+        "evicting_requests": 96,
+        "evictions": 1920,
+        "hits": 768,
+        "reads": 2688
+      },
+      "lru": {
+        "bytes": 314572800,
+        "evicting_requests": 96,
+        "evictions": 1632,
+        "hits": 1056,
+        "reads": 2400
+      },
+      "unbounded": {
+        "bytes": 314572800,
+        "hits": 1056,
+        "reads": 2400
+      }
+    }
+  },
+  "tiny/synthetic-window-interleave": {
+    "16384": {
+      "fifo": {
+        "bytes": 48758784,
+        "evicting_requests": 96,
+        "evictions": 2208,
+        "hits": 480,
+        "reads": 2976
+      },
+      "lru": {
+        "bytes": 48758784,
+        "evicting_requests": 96,
+        "evictions": 2208,
+        "hits": 480,
+        "reads": 2976
+      },
+      "unbounded": {
+        "bytes": 42467328,
+        "hits": 864,
+        "reads": 2592
+      }
+    },
+    "131072": {
+      "fifo": {
+        "bytes": 390070272,
+        "evicting_requests": 96,
+        "evictions": 2208,
+        "hits": 480,
+        "reads": 2976
+      },
+      "lru": {
+        "bytes": 390070272,
+        "evicting_requests": 96,
+        "evictions": 2208,
+        "hits": 480,
+        "reads": 2976
+      },
+      "unbounded": {
+        "bytes": 339738624,
+        "hits": 864,
+        "reads": 2592
+      }
+    }
+  },
+  "wide/authored": {
+    "16384": {
+      "fifo": {
+        "bytes": 12825856,
+        "reads": 195
+      },
+      "lru": {
+        "bytes": 12825856,
+        "reads": 195
+      },
+      "unbounded": {
+        "bytes": 12825856,
+        "reads": 195
+      }
+    },
+    "131072": {
+      "fifo": {
+        "bytes": 25581024,
+        "reads": 195
+      },
+      "lru": {
+        "bytes": 25581024,
+        "reads": 195
+      },
+      "unbounded": {
+        "bytes": 25581024,
+        "reads": 195
+      }
+    }
+  }
+}
