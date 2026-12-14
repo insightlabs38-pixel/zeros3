@@ -4,7 +4,7 @@
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:07:09+00:00; expires 2026-12-14T15:52:09+00:00.
 - [MA3186](ma3186/README.md) seals guarded anchor-relative session keys plus prior compact UUIDs under one stamp. 29,126 exact ranks/IDs, signed and fallback proof in both phases, 12 focused/race groups and Linux builds.
-- [MA3188](ma3188/PLAN.md) tests sharing same-snapshot immutable session arrays only after a fresh frame and every-page reproof; independent expiry and unchanged conservative quota count.
+- [MA3188](ma3188/README.md) shares immutable arrays only after fresh reproof: 24.01→6.02 MB live heap at four CMake sessions, 1,437 pages rehashed, exact normal/race signed controls. [MA3189](ma3189/PLAN.md) adds compact-index and real-corpus controls.
 - [MA3185](ma3185/README.md) matches 7,168 signed results; skipping discarded portable framing lowered open allocation without changing live heap. Prealloc held. [MA3187](ma3187/PLAN.md) qualifies hash-only copy avoidance; [MA3186](ma3186/PLAN.md) exercises a separate anchored-key guard with opaque fallback.
 - [MA3184](ma3184/README.md) measured 14.69→9.02 MB live Go heap in four signed CMake-path sessions with anchored keys; all 7,168 replies matched, timing not separated from controls. [MA3185](ma3185/PLAN.md) tests unused portable frame materialization on open separately.
 - [MA3183](ma3183/README.md) seals the cache guard: at most two large whole background deltas get 4 MiB extra each; third/foreground/range keep 8 MiB. Exact signed foreground, early close, seven focused/race groups and both Linux builds passed.
