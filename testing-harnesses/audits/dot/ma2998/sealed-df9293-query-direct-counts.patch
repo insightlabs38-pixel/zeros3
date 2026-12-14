@@ -1,0 +1,273 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    58355    Delta sync client, credentials, and parallel transfer
+-//    61782    Bulk logical-chunk transport (v2)
+-//    62696    Recursive directory sync
+-//    63626    Remote replication (`zeros3 replicate`)
+-//    64806    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65508    Namespace (prefix/bucket) replication
+-//    67801    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68009    Snapshots and restore
+-//    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    61823    Bulk logical-chunk transport (v2)
++//    62737    Recursive directory sync
++//    63667    Remote replication (`zeros3 replicate`)
++//    64847    Peer-assisted corruption repair (`zeros3 repair`)
++//    65549    Namespace (prefix/bucket) replication
++//    67842    Copy-on-write namespace fork (`zeros3 fork`)
++//    68050    Snapshots and restore
++//    70029    Structural diff and inspect (introspection)
++//    72680    Portable snapshot bundles (`zeros3 bundle`)
++//    74502    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75382    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94737    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106492    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113748    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114834    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115968    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117200    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118144    Verified decoded-window cache (B9)
++//   120430    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121720    Windowed and estimated similarity deltas (extracted dcore)
++//   123901    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132022    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138294    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -59296,13 +59296,6 @@
+ 		return -1
+ 	}
+ 
+-	// Roots in visit order; a manifest root names its distinct manifest.
+-	type memberRoot struct {
+-		kind               uint8 // 0 current, 1 historical, 2 multipart, 3 snapshot
+-		man                int32 // distinct manifest, or -1
+-		part               *multipartPart
+-		bucket, key, extra string
+-	}
+ 	type manKey struct {
+ 		sha [32]byte
+ 		id  string
+@@ -59319,22 +59312,24 @@
+ 		manList = append(manList, k)
+ 		return i
+ 	}
+-	roots := make([]memberRoot, 0, len(curObjs)+len(histObjs))
+-	for _, o := range curObjs {
+-		roots = append(roots, memberRoot{kind: 0, man: manOf(o.entry.manifestUUID, o.entry.manifestSHA256), bucket: o.bucket, key: o.key})
+-	}
+-	for _, o := range histObjs {
+-		roots = append(roots, memberRoot{kind: 1, man: manOf(o.entry.manifestUUID, o.entry.manifestSHA256), bucket: o.bucket, key: o.key, extra: o.entry.versionID})
+-	}
+-	for _, up := range s.snapshotUploads() {
+-		for _, p := range up.parts {
+-			roots = append(roots, memberRoot{kind: 2, man: -1, part: p, extra: up.uploadID})
+-		}
++	current := make([]int32, len(curObjs))
++	for i, o := range curObjs {
++		current[i] = manOf(o.entry.manifestUUID, o.entry.manifestSHA256)
++	}
++	history := make([]int32, len(histObjs))
++	for i, o := range histObjs {
++		history[i] = manOf(o.entry.manifestUUID, o.entry.manifestSHA256)
+ 	}
++	ups := s.snapshotUploads()
+ 	snaps, _ := s.scanSnapshotRoots()
++	nSnap := 0
++	for _, sn := range snaps {
++		nSnap += len(sn.roots)
++	}
++	snapshot := make([]int32, 0, nSnap)
+ 	for _, sn := range snaps {
+-		for _, se := range sn.roots {
+-			roots = append(roots, memberRoot{kind: 3, man: manOf(se.uuid, se.sha), key: se.key, extra: sn.id})
++		for _, e := range sn.roots {
++			snapshot = append(snapshot, manOf(e.uuid, e.sha))
+ 		}
+ 	}
+ 
+@@ -59369,65 +59364,111 @@
+ 			hits[i] = got
+ 		})
+ 
+-	// Root identities are formed only for roots that name some digest of q.
+-	ids := map[rootRef]int32{}
+-	type pair struct{ q, root int32 }
+-	var pairs []pair
+-	for i := range roots {
+-		r := &roots[i]
+-		var got []int32
+-		if r.man >= 0 {
+-			if !readable[r.man] {
+-				continue
+-			}
+-			got = hits[r.man]
+-		} else {
+-			for _, c := range r.part.chunks {
++	gotFor := func(i int32) []int32 {
++		if !readable[i] {
++			return nil
++		}
++		return hits[i]
++	}
++	counter := reachabilityRootCounter{own: own, counts: counts, elsewhere: elsewhere, first: make(map[rootRef]int)}
++	var partHits [][]int32
++	previous := func(i int) []int32 {
++		if i < 0 {
++			return partHits[-i-1]
++		}
++		return hits[i]
++	}
++	emit := func(got []int32, i int, ref rootRef) {
++		counter.add(ref, i, got, previous)
++	}
++	for i, o := range curObjs {
++		if got := gotFor(current[i]); len(got) != 0 {
++			emit(got, int(current[i]), rootRef{"current", o.bucket + "/" + o.key})
++		}
++	}
++	for i, o := range histObjs {
++		if got := gotFor(history[i]); len(got) != 0 {
++			emit(got, int(history[i]), rootRef{"historical", fmt.Sprintf("%s/%s@%s", o.bucket, o.key, o.entry.versionID)})
++		}
++	}
++	for _, up := range ups {
++		for _, p := range up.parts {
++			var got []int32
++			for _, c := range p.chunks {
+ 				if j := probe(c.SHA256); j >= 0 {
+ 					got = append(got, j)
+ 				}
+ 			}
++			if len(got) != 0 {
++				if len(got) > 1 {
++					slices.Sort(got)
++					got = slices.Compact(got)
++				}
++				partHits = append(partHits, got)
++				emit(got, -len(partHits), rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)})
++			}
+ 		}
+-		if len(got) == 0 {
+-			continue
+-		}
+-		var ref rootRef
+-		switch r.kind {
+-		case 0:
+-			ref = rootRef{"current", r.bucket + "/" + r.key}
+-		case 1:
+-			ref = rootRef{"historical", fmt.Sprintf("%s/%s@%s", r.bucket, r.key, r.extra)}
+-		case 2:
+-			ref = rootRef{"multipart", fmt.Sprintf("%s/part%d", r.extra, r.part.partNumber)}
+-		default:
+-			ref = rootRef{"snapshot", r.extra + ":" + r.key}
+-		}
+-		id, ok := ids[ref]
+-		if !ok {
+-			id = int32(len(ids))
+-			ids[ref] = id
++	}
++	nSnap = 0
++	for _, sn := range snaps {
++		for _, e := range sn.roots {
++			if got := gotFor(snapshot[nSnap]); len(got) != 0 {
++				emit(got, int(snapshot[nSnap]), rootRef{"snapshot", sn.id + ":" + e.key})
++			}
++			nSnap++
+ 		}
++	}
++
++	return counts, elsewhere, nil
++}
++
++// reachabilityRootCounter visits each distinct root identity once per
++// queried digest, without retaining or sorting every matching pair.
++// Ordinals resolve immutable hit lists already held by this query.
++type reachabilityRootCounter struct {
++	own       rootRef
++	counts    []int
++	elsewhere []bool
++	first     map[rootRef]int
++	added     map[rootRef]map[int32]struct{}
++}
++
++func (c *reachabilityRootCounter) add(ref rootRef, i int, got []int32, previous func(int) []int32) {
++	first, dup := c.first[ref]
++	other := ref != c.own
++	if !dup {
++		c.first[ref] = i
+ 		for _, j := range got {
+-			pairs = append(pairs, pair{j, id})
++			c.counts[j]++
++			c.elsewhere[j] = c.elsewhere[j] || other
+ 		}
++		return
+ 	}
+-	ownID, ownHit := ids[own]
+-	slices.SortFunc(pairs, func(a, b pair) int {
+-		if a.q != b.q {
+-			return int(a.q - b.q)
++	if first == i {
++		return
++	}
++	// Different rows can designate the same logical identity. Keep an
++	// exact union without building a membership map for ordinary roots.
++	base := previous(first)
++	extra := c.added[ref]
++	for _, j := range got {
++		if _, ok := slices.BinarySearch(base, j); ok {
++			continue
+ 		}
+-		return int(a.root - b.root)
+-	})
+-	for i, p := range pairs {
+-		if i > 0 && pairs[i-1] == p {
++		if _, ok := extra[j]; ok {
+ 			continue
+ 		}
+-		counts[p.q]++
+-		if !ownHit || p.root != ownID {
+-			elsewhere[p.q] = true
++		if extra == nil {
++			if c.added == nil {
++				c.added = make(map[rootRef]map[int32]struct{})
++			}
++			extra = make(map[int32]struct{})
++			c.added[ref] = extra
+ 		}
++		extra[j] = struct{}{}
++		c.counts[j]++
++		c.elsewhere[j] = c.elsewhere[j] || other
+ 	}
+-	return counts, elsewhere, nil
+ }
+ 
+ // readVerifiedManifestRows is readVerifiedManifest for a caller that needs
+@@ -112034,7 +112075,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "be887e1f461219082069052e89f07d276d182c0cbec64d57493db7a48eba4349"
+ 
+ // END rgProducerSource
+ 
