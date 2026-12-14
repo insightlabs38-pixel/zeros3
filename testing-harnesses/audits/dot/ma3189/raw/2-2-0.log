@@ -1,0 +1,4 @@
+=== RUN   TestMA3189SharedIndexHeap
+    audit_snapshot_heap_test.go:151: MA3189_RESULT corpus=lr803/fixture/libarchive-3.8.9.tar.gz rows=1683 arm=0 exact=448 proof=b956aa12431b47270e6ea787eaf2d6cee1adc32541bcbf4871adbfc2b703dd48 reused=0 rehashed_pages=0 charge=731352 live=798064 released=798448 open_alloc=18265928 open_ns=24108913 open_cpu_ns=29730000 signed_alloc=7838728 ns=140442807 cpu=163379000 gc=5 pause_ns=3585243
+--- PASS: TestMA3189SharedIndexHeap (0.49s)
+PASS

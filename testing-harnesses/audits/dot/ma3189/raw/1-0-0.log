@@ -1,0 +1,4 @@
+=== RUN   TestMA3189SharedIndexHeap
+    audit_snapshot_heap_test.go:151: MA3189_RESULT corpus=lr735/fixture/cmake-4.3.6.tar.gz rows=29126 arm=0 exact=448 proof=7bbe5e6b3deab6d8e7cb14ed05690f14f3161ce5f737181d5388a99b05b54e62 reused=0 rehashed_pages=0 charge=8953928 live=9014416 released=9009760 open_alloc=366553360 open_ns=413685119 open_cpu_ns=564633000 signed_alloc=7892440 ns=87755268 cpu=99522000 gc=0 pause_ns=0
+--- PASS: TestMA3189SharedIndexHeap (2.43s)
+PASS

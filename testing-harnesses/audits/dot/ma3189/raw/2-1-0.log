@@ -1,0 +1,4 @@
+=== RUN   TestMA3189SharedIndexHeap
+    audit_snapshot_heap_test.go:151: MA3189_RESULT corpus=lr735/fixture/curl-8.24.0.tar.gz rows=4574 arm=0 exact=448 proof=880a73dabbf9e6ef403e34581d44c8887c1b5df8a6da636161170c6583c3da5c reused=0 rehashed_pages=0 charge=1128392 live=1159136 released=1157120 open_alloc=47223344 open_ns=57357247 open_cpu_ns=77684000 signed_alloc=7757384 ns=76832427 cpu=97144000 gc=5 pause_ns=737261
+--- PASS: TestMA3189SharedIndexHeap (0.43s)
+PASS

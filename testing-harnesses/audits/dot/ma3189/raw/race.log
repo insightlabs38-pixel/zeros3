@@ -1,0 +1,8 @@
+=== RUN   TestMA3189ReproofRefusesMissingPageAndKeepsTokensIndependent
+    audit_snapshot_heap_test.go:244: MA3188 signed missing page refused; exact reproof and independent leases
+--- PASS: TestMA3189ReproofRefusesMissingPageAndKeepsTokensIndependent (0.02s)
+=== RUN   TestMA3189LegacyDistinctAndConcurrent
+    audit_snapshot_heap_test.go:311: MA3189 three concurrent legacy reproofs, distinct index isolation, three exact signed replies and four-session cap
+--- PASS: TestMA3189LegacyDistinctAndConcurrent (0.02s)
+PASS
+ok  	zeros3	1.103s
