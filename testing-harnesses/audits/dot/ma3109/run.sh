@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock;flock -w 3600 9
 test ! -f ma3109/run.exit || exit 0
-for d in ma3084 ma3090 ma3096 ma3097 ma3099 ma3102 ma3107;do test "$(cat "$d/run.exit")" = 0;done
+for dep in ma3084 ma3090 ma3096 ma3097 ma3099 ma3102 ma3107;do test "$(cat "$dep/run.exit")" = 0;done
 
 . ./run-tools/run_phase.sh
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 3200000000 --age-hours 1

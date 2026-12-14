@@ -235,6 +235,7 @@ plan=[
  ("3116",["3108"],build("3116","sealed-df94-persisted-point-history-projection.patch",[r"MA3116 exact persisted version lookups=240 and restored bodies=3",r"MA3116 exact signed historical descriptors=5 missing=1",r"^--- PASS: TestVersions_FullLifecycleAcrossRestart"])),
  ("3117",["3044"],[("raw/focus.log",r"MA3117 exact signed batches=120",1),("raw/race.log",r"MA3117 exact signed batches=120",1)]),
  ("3118",["3116"],[("raw/focus.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1),("raw/race.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1)]),
+ ("3120",["3111"],[("raw/replay.log",r"MA3120 exact release archive page layouts=6 checked point decodes=3072",1),("raw/replay.log",r"MA3120_LANE",6)]),
 ]
 completed=set()
 output=[]

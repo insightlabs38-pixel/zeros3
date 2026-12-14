@@ -1,0 +1,27 @@
+=== RUN   TestMA3111ReleaseHistoryPages
+=== RUN   TestMA3111ReleaseHistoryPages/curl-changed
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-changed objects=640 archives=808 pages=6 nsbytes=140286 rawpage=84614 group=1 level=0 container=84788 extents=86016 pointwire=1768578 pointexpanded=1766914
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-changed objects=640 archives=808 pages=6 nsbytes=140286 rawpage=84614 group=1 level=1 container=78075 extents=81920 pointwire=1627802 pointexpanded=1766914
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-changed objects=640 archives=808 pages=6 nsbytes=140286 rawpage=84614 group=1 level=6 container=73507 extents=73728 pointwire=1531961 pointexpanded=1766914
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-changed objects=640 archives=808 pages=6 nsbytes=140286 rawpage=84614 group=4 level=1 container=76972 extents=77824 pointwire=5611712 pointexpanded=6176768
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-changed objects=640 archives=808 pages=6 nsbytes=140286 rawpage=84614 group=8 level=1 container=76686 extents=77824 pointwire=9814272 pointexpanded=10833664
+=== RUN   TestMA3111ReleaseHistoryPages/curl-forced
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-forced objects=640 archives=3200 pages=20 nsbytes=378121 rawpage=321771 group=1 level=0 container=322351 extents=323584 pointwire=2053803 pointexpanded=2052139
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-forced objects=640 archives=3200 pages=20 nsbytes=378121 rawpage=321771 group=1 level=1 container=258881 extents=262144 pointwire=1655823 pointexpanded=2052139
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-forced objects=640 archives=3200 pages=20 nsbytes=378121 rawpage=321771 group=1 level=6 container=245397 extents=245760 pointwire=1569111 pointexpanded=2052139
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-forced objects=640 archives=3200 pages=20 nsbytes=378121 rawpage=321771 group=4 level=1 container=254747 extents=258048 pointwire=6524510 pointexpanded=8218822
+    audit_history_pages_test.go:265: MA3111_LANE lane=curl-forced objects=640 archives=3200 pages=20 nsbytes=378121 rawpage=321771 group=8 level=1 container=254390 extents=258048 pointwire=11804943 pointexpanded=14941958
+=== RUN   TestMA3111ReleaseHistoryPages/cmake-holdout
+    audit_history_pages_test.go:265: MA3111_LANE lane=cmake-holdout objects=640 archives=1 pages=1 nsbytes=65280 rawpage=138 group=1 level=0 container=167 extents=4096 pointwire=19840 pointexpanded=18176
+    audit_history_pages_test.go:265: MA3111_LANE lane=cmake-holdout objects=640 archives=1 pages=1 nsbytes=65280 rawpage=138 group=1 level=1 container=167 extents=4096 pointwire=19840 pointexpanded=18176
+    audit_history_pages_test.go:265: MA3111_LANE lane=cmake-holdout objects=640 archives=1 pages=1 nsbytes=65280 rawpage=138 group=1 level=6 container=167 extents=4096 pointwire=19840 pointexpanded=18176
+    audit_history_pages_test.go:265: MA3111_LANE lane=cmake-holdout objects=640 archives=1 pages=1 nsbytes=65280 rawpage=138 group=4 level=1 container=167 extents=4096 pointwire=19840 pointexpanded=18176
+    audit_history_pages_test.go:265: MA3111_LANE lane=cmake-holdout objects=640 archives=1 pages=1 nsbytes=65280 rawpage=138 group=8 level=1 container=167 extents=4096 pointwire=19840 pointexpanded=18176
+=== NAME  TestMA3111ReleaseHistoryPages
+    audit_history_pages_test.go:271: MA3111 exact release archive page layouts=15 checked point decodes=1920
+--- PASS: TestMA3111ReleaseHistoryPages (2.78s)
+    --- PASS: TestMA3111ReleaseHistoryPages/curl-changed (0.98s)
+    --- PASS: TestMA3111ReleaseHistoryPages/curl-forced (0.47s)
+    --- PASS: TestMA3111ReleaseHistoryPages/cmake-holdout (0.05s)
+PASS
+ok  	zeros3	2.809s
