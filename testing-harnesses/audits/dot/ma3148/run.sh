@@ -27,5 +27,7 @@ for label in stock compact reference;do
 done
 grep -h MA3148_RESULT ../raw/{stock,compact,reference}.log >../raw/measurements.txt
 test "$(wc -l <../raw/measurements.txt)" = 3
-test "$(grep -oE 'outcome=[a-f0-9]{64}' ../raw/measurements.txt | sort -u |wc -l)" = 1
+for field in outcome applied written keys versions;do
+ test "$(grep -oE "$field=[a-f0-9]+" ../raw/measurements.txt | sort -u |wc -l)" = 1
+done
 printf '0\n' >../run.exit

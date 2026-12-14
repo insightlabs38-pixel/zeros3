@@ -19,3 +19,10 @@ record and piece hashes plus every current byte on reopen. Count
 raw/compact descriptor charges, actual sampled Go heap, memory-class
 accounting, GC cycles and CPU separately. A smaller descriptor count
 alone is not a peak RSS or CPU win.
+
+Disable the plan cache for the pressure screen to isolate cold
+generation, rather than comparing its absolute CPU/RSS with the
+owner's full end-to-end workload. Measure resource samples only
+during the pass and keep fixture creation/reopen verification out
+of that interval. Also require the same reported applied/written
+totals across the fresh processes.

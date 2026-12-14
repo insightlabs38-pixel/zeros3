@@ -1,0 +1,12 @@
+=== RUN   TestMA3131AppliedPacking
+=== RUN   TestMA3131AppliedPacking/libarchive
+=== RUN   TestMA3131AppliedPacking/libarchive/stock
+    audit_applied_test.go:112: MA3131_LANE family=libarchive corrected=false reads=15 options=27 applied=2 delta=2 rep=0 planned=10291861 planned_write=10280960 meta=10901 physical=11685888 packs=10272768 manifest=0 rewrite=9871820 compact=365886 loose=0 same_stock=10291861 same_corrected=10291861 same_stock_write=10280960 same_corrected_write=10280960 decisions_sha=f9dffb232819fd9e4303c0fcd9bc04129ab5b670bc3c4f5797e13a344ac46572 stored_form_sha=4d35d118672f139e6a95ace5fa8801f094e7a5816cec048c93145871f5710382
+=== RUN   TestMA3131AppliedPacking/libarchive/corrected
+    audit_applied_test.go:112: MA3131_LANE family=libarchive corrected=true reads=15 options=27 applied=2 delta=2 rep=0 planned=10291861 planned_write=10280960 meta=10901 physical=11685888 packs=10272768 manifest=0 rewrite=9871820 compact=365886 loose=0 same_stock=10291861 same_corrected=10291861 same_stock_write=10280960 same_corrected_write=10280960 decisions_sha=f9dffb232819fd9e4303c0fcd9bc04129ab5b670bc3c4f5797e13a344ac46572 stored_form_sha=4d35d118672f139e6a95ace5fa8801f094e7a5816cec048c93145871f5710382
+--- PASS: TestMA3131AppliedPacking (21.30s)
+    --- PASS: TestMA3131AppliedPacking/libarchive (21.30s)
+        --- PASS: TestMA3131AppliedPacking/libarchive/stock (10.92s)
+        --- PASS: TestMA3131AppliedPacking/libarchive/corrected (9.16s)
+PASS
+ok  	zeros3	21.328s
