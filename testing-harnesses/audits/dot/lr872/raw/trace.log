@@ -1,0 +1,14 @@
+=== RUN   TestLR872ActualCacheTrace
+    audit_cache_priority_test.go:118: LR872 scope=curl events=116 options=0 writes=50 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_priority_test.go:118: LR872 scope=cmake events=112 options=0 writes=48 exact=59cf0ebe2e3847d3b6edb7b50947b4bc6d6444e0a740585893042dad135bca7a
+    audit_cache_priority_test.go:118: LR872 scope=curl events=66 options=18 writes=0 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_priority_test.go:118: LR872 scope=curl events=66 options=18 writes=0 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_priority_test.go:118: LR872 scope=cmake events=64 options=16 writes=0 exact=59cf0ebe2e3847d3b6edb7b50947b4bc6d6444e0a740585893042dad135bca7a
+    audit_cache_priority_test.go:118: LR872 scope=libarchive events=157 options=0 writes=71 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_priority_test.go:118: LR872 scope=libarchive events=86 options=38 writes=0 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_priority_test.go:118: LR872 scope=curl events=66 options=18 writes=0 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_priority_test.go:118: LR872 scope=libarchive events=86 options=38 writes=0 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_priority_test.go:118: LR872 scope=cmake events=64 options=16 writes=0 exact=59cf0ebe2e3847d3b6edb7b50947b4bc6d6444e0a740585893042dad135bca7a
+--- PASS: TestLR872ActualCacheTrace (2.67s)
+PASS
+ok  	zeros3	2.680s

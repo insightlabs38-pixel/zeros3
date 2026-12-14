@@ -1,0 +1,57 @@
+func TestMA3193NativeBoundedScopes(t *testing.T){
+ parent:=os.Getenv("MA3193_ROOT")
+ old,e:=os.ReadFile(filepath.Join(parent,"lr752/tmp/cmake-4.2.3.tar.gz"));mustOK(t,e)
+ if fmt.Sprintf("%x",sha256.Sum256(old))!=ma3193CMakeSHA{t.Fatal("CMake archive hash differs")}
+ type pair struct{scope string; key string; a,b []byte}
+ var cases []pair
+ for _,f:=range []struct{name,a,b string}{
+  {"curl","lr735/fixture/curl-8.23.0.tar.gz","lr735/fixture/curl-8.24.0.tar.gz"},
+  {"cmake","lr752/tmp/cmake-4.2.3.tar.gz","lr735/fixture/cmake-4.3.6.tar.gz"},
+  {"libarchive","lr803/fixture/libarchive-3.8.8.tar.gz","lr803/fixture/libarchive-3.8.9.tar.gz"},
+ }{
+  a,b:=ma3191Read(t,filepath.Join(parent,f.a)),ma3191Read(t,filepath.Join(parent,f.b))
+  var names []string
+  for n,x:=range a{if y,ok:=b[n];ok&&!bytes.Equal(x,y){names=append(names,n)}}
+  sort.Strings(names)
+  if len(names)<4{t.Fatal("too few changed real members",f.name,len(names))}
+  for i,n:=range names[:min(8,len(names))]{cases=append(cases,pair{f.name,fmt.Sprintf("%s/real-%02d",f.name,i),a[n],b[n]})}
+ }
+ old=nil
+ l:=newAuthLab(t)
+ for _,c:=range cases{l.put(c.key,c.a);l.put(c.key,c.b)}
+ l.reclaim()
+ defer func(){ma3193Mode=0;ma3193Budget=0}()
+ proofs:=map[string][32]byte{}
+ for bi,capKiB:=range []int64{32,64,128,256}{
+  ord:=[]int{0,1,2};if bi%2==1{ord=[]int{2,1,0}}
+  for _,mode:=range ord{
+   // Only the temporary disposable plan cache of this fixture is cleared.
+   mustOK(t,os.RemoveAll(filepath.Join(l.dir,rgPlanCacheDir)))
+   ma3193Budget=capKiB<<10;ma3193Mode=mode
+   options,features,writes,stored,evictions,encs,physical:=int64(0),int64(0),int64(0),int64(0),int64(0),int64(0),int64(0)
+   var wall,timeCPU time.Duration
+   for _,scope:=range []string{"curl","cmake","curl","curl","cmake","libarchive","libarchive","curl","libarchive","cmake"}{
+    p:=OptimizePolicy{};p.Prefix=scope+"/"
+    start:=time.Now();cpu:=fb13CPU()
+    g:=df24Graph(t,l.s,p)
+    if g.pc==nil||g.pc.budget!=ma3193Budget{t.Fatal("bounded cache not exercised")}
+    g.pc.finish(false)
+    wall+=time.Since(start);timeCPU+=fb13CPU()-cpu
+    st:=g.pc.st
+    if st.Corrupt!=0{t.Fatal("cache corruption",st.Corrupt)}
+    sig:=df24Sig(g)
+    if want,ok:=proofs[scope];ok&&want!=sig{t.Fatal("graph changed",scope,capKiB,mode)}
+    proofs[scope]=sig
+    options+=int64(st.OptionHits);features+=int64(st.FeatureHits)
+    writes+=int64(st.Written);stored+=st.WrittenBytes
+    evictions+=int64(st.Evicted);encs+=int64(g.encs)
+    physical=max(physical,st.Bytes)
+   }
+   if writes==0||physical>ma3193Budget{t.Fatal("physical cache budget not exercised",writes,physical,ma3193Budget)}
+   t.Logf("MA3193_RESULT budget_kib=%d arm=%d option_hits=%d feature_hits=%d written=%d written_bytes=%d evicted=%d encodes=%d peak_physical=%d wall_ns=%d cpu_ns=%d exact=10",capKiB,mode,options,features,writes,stored,evictions,encs,physical,wall.Nanoseconds(),timeCPU.Nanoseconds())
+  }
+ }
+ l.exact("bounded actual optimizer traces")
+}
+
+const ma3193CMakeSHA = "7efaccde8c5a6b2968bad6ce0fe60e19b6e10701a12fce948c2bf79bac8a11e9"

@@ -4,7 +4,7 @@
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:41:06+00:00; expires 2026-12-14T16:26:06+00:00.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
-- [LR872](lr872/PLAN.md) screens equal-budget block pricing on scoped optimizer traces before proposing any new disk-cache rule.
+- [LR872](lr872/README.md) found a block-density signal in fixed traces; [MA3193](ma3193/PLAN.md) tests actual bounded optimizer misses and writes, not modeled timing.
 - [MA3191](ma3191/PLAN.md) independently tests reusing the warm optimizer plan-cache reader after DF96 pooled only the writer.
 - [MA3190](ma3190/README.md) holds metadata decoder scratch: 10,752 exact signed replies, but combined changes slowed both libarchive open pairs. [LR871](lr871/README.md) found up to 49% CMake cold page-proof overlap but at most 3.3% on curl/libarchive; no new cross-snapshot default.
 - [MA3186](ma3186/README.md) seals guarded anchor-relative session keys plus prior compact UUIDs under one stamp. 29,126 exact ranks/IDs, signed and fallback proof in both phases, 12 focused/race groups and Linux builds.
