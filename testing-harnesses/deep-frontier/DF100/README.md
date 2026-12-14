@@ -16,7 +16,7 @@ open replays every archive record and then every prune frame. Even on top of a c
 prune frames alone costs 0.7 s and 401 MB (decoding history pages plus JSON prune payloads). Restore costs
 2.1-2.3 RTT/key serially: the ordered commit plus the witness read issued after entry k-1 finishes.
 
-**Retained changes (engine ac32b546, zeros3.go blob 76bad2d4).**
+**Retained changes (frozen engine d8592b01, zeros3.go blob c362973f).**
 1. *Checkpoint after a large prune.* Once a prune has retired at least nsPublishFloor (16k) versions, it
    publishes the existing V4 namespace checkpoint (nsConsolidate(true)), bound to the journal offset,
    sequence and CRC of its last frame, provided the open owns its segments and publishes checkpoints. There
@@ -76,5 +76,18 @@ test, assertion or lane changed.
 **Qualification (contributor).** Targeted race on the page writers, the prune checkpoint under concurrent
 writes and the DF89 restore/memo tests: clean (raw/race-df100.txt). Focused regression on the frozen engine
 (487 tests: snapshot, bundle, prune, history, checkpoint, namespace, restore, sync, commit, maintenance,
-FB02/FB11, DF89/90/93; raw/focus-*.txt): see STATE for the counts. Not run, by policy: validate.sh lanes
-(DF99's, on the combined tree), authority-race, broad race, root.
+FB02/FB11, DF89/90/93; raw/focus-*.txt) on engine ac32b546: native 475 pass, 12 skip, 0 fail;
+ZEROS3_G1_RETIRE_ALL 471/12/4. The 4 are native-lane authority tests (RevertRestoresCDC,
+ClosureSyncReplication, BaseRetentionAfterNamespacePruning, ZN7ModelHistory), which fail identically on
+baseline 0fdbf475 under retire-all (raw/focus-retire-pin-check.txt). The frozen engine d8592b01 differs from
+ac32b546 only in source-map comments (toc_check 55/55, 40/40) and rgProducerSource. After the
+regeneration, TestDF45ProducerIdentity and TestDF100* pass, rgProducerSums is unchanged, and gofmt and vet
+are clean. Not run, by policy: validate.sh lanes (DF99's, on the combined tree), authority-race, broad race,
+root.
+
+**For DF99 (integrator).** Changed paths: zeros3.go, zeros3_df100_test.go, docs/ZEROS3_PROTOCOL.md,
+testing-harnesses/deep-frontier/DF100/. Wire: syncCommitRequest gains witness_snapshot and witness_session;
+syncDiscoveryResponse gains commit_snapshot_witness (set after `d.NativeStream = true`). Your integration
+item stands: refuse non-empty witness fields on authority imports. No persistent-format change: the V4
+checkpoint, descriptor bytes, page layout and feature markers are as before. Regenerate the source map
+(DF98 code/srcmap.py) and rgProducerSource on the combined tree.
