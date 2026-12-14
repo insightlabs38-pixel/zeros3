@@ -244,6 +244,9 @@ plan=[
  ("3126",["3117","3121"],build("3126","sealed-df9596-typed-describe-dispatch.patch",[r"MA3126 exact signed native envelopes=2 v1 descriptors=12",r"^--- PASS: TestFB08NativeControlSignedAndBounded",r"^--- PASS: TestAuthorityNativeClosureTransferAndInterruption"])),
  ("3127",["3121"],[("raw/focus.log",r"MA3127 exact full option graphs=4 holding controls=",1),("raw/race.log",r"MA3127 exact full option graphs=4 holding controls=",1)]),
  ("3128",["3110","3122"],[("raw/focus.log",r"MA3128 exact signed archived lookups=4608 ordinary writes=1008",1),("raw/focus.log",r"MA3128_PAIR",48)]),
+ ("3130",["3121"],[("raw/exact.log",r"MA3130 exact native ordered packing cases=774",1)]),
+ ("3131",["3130"],[("raw/applied.log",r"MA3131_LANE",4),("raw/applied.log",r"^PASS$",1)]),
+ ("3132",["3121"],[("raw/focus.log",r"MA3132 exact inventory binding cases=8",1),("raw/race.log",r"MA3132 exact inventory binding cases=8",1),("raw/race.log",r"^--- PASS: TestFB07PhysicalRepairPublicationCut",1)]),
 ]
 completed=set()
 output=[]

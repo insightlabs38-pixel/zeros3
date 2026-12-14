@@ -1,0 +1,98 @@
+{
+  "balanced:single": {
+    "tier_digest_order": {
+      "median_pct_epoch": 50.63,
+      "p95_pct_epoch": 94.93,
+      "undet_at_quarter_pct": 75.41
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 49.79,
+      "p95_pct_epoch": 95.03,
+      "undet_at_quarter_pct": 74.86
+    }
+  },
+  "balanced:local4": {
+    "tier_digest_order": {
+      "median_pct_epoch": 29.25,
+      "p95_pct_epoch": 75.87,
+      "undet_at_quarter_pct": 53.98
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 16.06,
+      "p95_pct_epoch": 52.62,
+      "undet_at_quarter_pct": 32.05
+    }
+  },
+  "balanced:cold_local4": {
+    "tier_digest_order": {
+      "median_pct_epoch": 30.42,
+      "p95_pct_epoch": 75.8,
+      "undet_at_quarter_pct": 55.35
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 15.96,
+      "p95_pct_epoch": 52.65,
+      "undet_at_quarter_pct": 31.48
+    }
+  },
+  "balanced:cross_tier": {
+    "tier_digest_order": {
+      "median_pct_epoch": 17.55,
+      "p95_pct_epoch": 44.68,
+      "undet_at_quarter_pct": 32.13
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 20.69,
+      "p95_pct_epoch": 63.74,
+      "undet_at_quarter_pct": 42.23
+    }
+  },
+  "skewed:single": {
+    "tier_digest_order": {
+      "median_pct_epoch": 50.59,
+      "p95_pct_epoch": 95.21,
+      "undet_at_quarter_pct": 75.28
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 50.38,
+      "p95_pct_epoch": 95.04,
+      "undet_at_quarter_pct": 75.18
+    }
+  },
+  "skewed:local4": {
+    "tier_digest_order": {
+      "median_pct_epoch": 31.56,
+      "p95_pct_epoch": 85.87,
+      "undet_at_quarter_pct": 57.54
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 25.85,
+      "p95_pct_epoch": 79.0,
+      "undet_at_quarter_pct": 51.03
+    }
+  },
+  "skewed:cold_local4": {
+    "tier_digest_order": {
+      "median_pct_epoch": 17.58,
+      "p95_pct_epoch": 58.08,
+      "undet_at_quarter_pct": 36.55
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 16.78,
+      "p95_pct_epoch": 56.09,
+      "undet_at_quarter_pct": 34.67
+    }
+  },
+  "skewed:cross_tier": {
+    "tier_digest_order": {
+      "median_pct_epoch": 20.39,
+      "p95_pct_epoch": 63.01,
+      "undet_at_quarter_pct": 42.62
+    },
+    "byte_fair_tiers": {
+      "median_pct_epoch": 20.56,
+      "p95_pct_epoch": 63.79,
+      "undet_at_quarter_pct": 41.82
+    }
+  }
+}
