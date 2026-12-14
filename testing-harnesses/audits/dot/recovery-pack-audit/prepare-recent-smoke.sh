@@ -8,12 +8,15 @@ for pass in initial repeat;do
  echo "Prepare $pass"
  python3 "$home/prepare.py" "$1" "$2" "$3" "$t/work"
 done
-for stage in ma2854 ma2864 ma2868 ma2869 ma2870 ma2884 ma2896 ma2903 lr808;do
+for stage in ma2854 ma2864 ma2868 ma2869 ma2870 ma2884 ma2896 ma2897 ma2899 ma2903 ma2906 ma2907 ma2908 lr808 lr815 lr817;do
  test -d "$t/work/$stage/raw" && test -d "$t/work/$stage/src" && test -d "$t/work/$stage/tmp"
 done
 test -s "$t/work/ma2864/sealed-dense-locator-fence.patch"
 test -s "$t/work/ma2860/raw/byte-proof.txt"
 test -s "$t/work/ma2850/raw/summary.json"
+test -s "$t/work/ma2897/sealed-df91-group-seal-fusion.patch"
+test -s "$t/work/ma2899/sealed-df91-group-reclaim-scratch.patch"
+test -s "$t/work/ma2906/raw/seed-accounting.json"
 (cd "$t/work"; bash ma2884/upstream-overlay.sh; cat ma2884/raw/upstream-proof.txt)
 if find "$t/work" -name run.exit -print -quit | grep -q .;then echo "unexpected native receipt";exit 2;fi
 echo "Newest stage phase directories and durable byte oracles restored; no native passing marker fabricated."
