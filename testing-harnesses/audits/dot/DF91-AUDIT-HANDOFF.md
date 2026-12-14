@@ -23,6 +23,10 @@ lookups; [LR813](lr813/README.md) saves little group space;
 [LR815](lr815/README.md) holds seal removal (2.6× requested startup bytes);
 [LR814](lr814/README.md) shows discard only pays for clustered
 expiry and current recovery cannot recognize intentional holes.
+Native reclaim issue: [MA2906](ma2906/README.md) confirmed repeated
+zero-gain copying of entirely live groups. The narrow guard is separate
+and its clean qualification is [MA2908](ma2908/PLAN.md).
+
 Worker hold: [MA2877](ma2877/README.md) improved startup wall but
 some peer tail pairs worsened.
 
