@@ -1,0 +1,210 @@
+{
+  "signed_gets": 2880,
+  "signed_queries": 120,
+  "comparisons": {
+    "clustered": {
+      "direct": {
+        "batchcpu": {
+          "medians": [
+            19432000.0,
+            13595000.0
+          ],
+          "lower": 10,
+          "paired": 0.6804616445174185
+        },
+        "batchwall": {
+          "medians": [
+            11601541.0,
+            8962040.0
+          ],
+          "lower": 10,
+          "paired": 0.7233989499013618
+        },
+        "getp50": {
+          "medians": [
+            88619.5,
+            95162.5
+          ],
+          "lower": 5,
+          "paired": 1.0436620929060476
+        },
+        "getp95": {
+          "medians": [
+            206346.5,
+            200284.5
+          ],
+          "lower": 7,
+          "paired": 0.7683051303930201
+        },
+        "overlap": {
+          "medians": [
+            4.5,
+            1.5
+          ],
+          "lower": 7,
+          "paired": 0.41666666666666663
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            2.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "batchcpu": {
+          "medians": [
+            19432000.0,
+            20587500.0
+          ],
+          "lower": 3,
+          "paired": 1.0357701763796658
+        },
+        "batchwall": {
+          "medians": [
+            11601541.0,
+            12438268.5
+          ],
+          "lower": 3,
+          "paired": 1.033164962791095
+        },
+        "getp50": {
+          "medians": [
+            88619.5,
+            103711.0
+          ],
+          "lower": 1,
+          "paired": 1.1027188404038126
+        },
+        "getp95": {
+          "medians": [
+            206346.5,
+            253786.0
+          ],
+          "lower": 6,
+          "paired": 0.8872370762183738
+        },
+        "overlap": {
+          "medians": [
+            4.5,
+            2.0
+          ],
+          "lower": 6,
+          "paired": 0.42708333333333337
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    },
+    "interleaved": {
+      "direct": {
+        "batchcpu": {
+          "medians": [
+            26360000.0,
+            19528500.0
+          ],
+          "lower": 8,
+          "paired": 0.7404895022588251
+        },
+        "batchwall": {
+          "medians": [
+            15230209.0,
+            12265711.5
+          ],
+          "lower": 7,
+          "paired": 0.7864464734813039
+        },
+        "getp50": {
+          "medians": [
+            92559.5,
+            95084.0
+          ],
+          "lower": 5,
+          "paired": 0.9730015466055982
+        },
+        "getp95": {
+          "medians": [
+            270158.5,
+            269913.0
+          ],
+          "lower": 5,
+          "paired": 1.0390969487645674
+        },
+        "overlap": {
+          "medians": [
+            3.0,
+            1.0
+          ],
+          "lower": 5,
+          "paired": 0.625
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            2.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "batchcpu": {
+          "medians": [
+            26360000.0,
+            25207000.0
+          ],
+          "lower": 5,
+          "paired": 1.0016334879763926
+        },
+        "batchwall": {
+          "medians": [
+            15230209.0,
+            15165066.0
+          ],
+          "lower": 6,
+          "paired": 0.975597282172347
+        },
+        "getp50": {
+          "medians": [
+            92559.5,
+            99615.5
+          ],
+          "lower": 5,
+          "paired": 0.9652762784451915
+        },
+        "getp95": {
+          "medians": [
+            270158.5,
+            239537.0
+          ],
+          "lower": 6,
+          "paired": 0.9434648183694566
+        },
+        "overlap": {
+          "medians": [
+            3.0,
+            6.0
+          ],
+          "lower": 4,
+          "paired": 1.0
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    }
+  }
+}

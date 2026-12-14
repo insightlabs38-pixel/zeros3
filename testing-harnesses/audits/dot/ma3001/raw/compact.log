@@ -1,0 +1,70 @@
+=== RUN   TestMA3001MixedServing
+=== RUN   TestMA3001MixedServing/clustered
+    compact_test.go:136: MA3001 lane=clustered pair=0 arm=0 batchcpu=27888000 batchwall=14264901 getp50=64247 getp95=504126 overlap=48 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=0 arm=1 batchcpu=15971000 batchwall=9933669 getp50=112805 getp95=218982 overlap=3 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=0 arm=2 batchcpu=22283000 batchwall=12887097 getp50=110017 getp95=262218 overlap=25 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=1 arm=1 batchcpu=15795000 batchwall=10643016 getp50=110047 getp95=267522 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=1 arm=2 batchcpu=23000000 batchwall=14795650 getp50=118820 getp95=299871 overlap=3 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=1 arm=0 batchcpu=21172000 batchwall=12352265 getp50=73035 getp95=177289 overlap=2 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=2 arm=2 batchcpu=22019000 batchwall=11395908 getp50=51768 getp95=151180 overlap=42 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=2 arm=0 batchcpu=18840000 batchwall=11726266 getp50=100102 getp95=217921 overlap=2 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=2 arm=1 batchcpu=13016000 batchwall=8586768 getp50=96242 getp95=175641 overlap=3 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=3 arm=0 batchcpu=20432000 batchwall=12564848 getp50=110829 getp95=321278 overlap=6 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=3 arm=1 batchcpu=12316000 batchwall=8135593 getp50=94083 getp95=178601 overlap=2 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=3 arm=2 batchcpu=20530000 batchwall=12966558 getp50=111219 getp95=226919 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=4 arm=1 batchcpu=15699000 batchwall=10285949 getp50=102746 getp95=223826 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=4 arm=2 batchcpu=20641000 batchwall=12590171 getp50=98289 getp95=260216 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=4 arm=0 batchcpu=18708000 batchwall=11094566 getp50=91258 getp95=168512 overlap=6 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=5 arm=2 batchcpu=18628000 batchwall=11524048 getp50=103103 getp95=228317 overlap=4 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=5 arm=0 batchcpu=18593000 batchwall=11476816 getp50=100633 getp95=194772 overlap=2 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=5 arm=1 batchcpu=12399000 batchwall=8259861 getp50=80262 getp95=181396 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=6 arm=0 batchcpu=18114000 batchwall=11071631 getp50=85029 getp95=190019 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=6 arm=1 batchcpu=12196000 batchwall=8050163 getp50=68213 getp95=214356 overlap=2 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=6 arm=2 batchcpu=19323000 batchwall=11985143 getp50=107032 getp95=177239 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=7 arm=1 batchcpu=13032000 batchwall=6699468 getp50=58499 getp95=107002 overlap=48 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=7 arm=2 batchcpu=20534000 batchwall=12286366 getp50=93923 getp95=272784 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=7 arm=0 batchcpu=18952000 batchwall=11364725 getp50=85981 getp95=187390 overlap=3 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=8 arm=2 batchcpu=19299000 batchwall=11830213 getp50=94528 getp95=247356 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=8 arm=0 batchcpu=19912000 batchwall=11437241 getp50=66340 getp95=293866 overlap=20 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=8 arm=1 batchcpu=14158000 batchwall=9337312 getp50=83832 getp95=214706 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=9 arm=0 batchcpu=29843000 batchwall=16219397 getp50=93722 getp95=640442 overlap=30 choices=0
+    compact_test.go:136: MA3001 lane=clustered pair=9 arm=1 batchcpu=15879000 batchwall=10257706 getp50=111730 getp95=186213 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=clustered pair=9 arm=2 batchcpu=22126000 batchwall=13076365 getp50=104319 getp95=283641 overlap=7 choices=0
+=== RUN   TestMA3001MixedServing/interleaved
+    compact_test.go:136: MA3001 lane=interleaved pair=0 arm=0 batchcpu=28499000 batchwall=16859950 getp50=120733 getp95=323008 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=0 arm=1 batchcpu=18254000 batchwall=11172420 getp50=84418 getp95=181133 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=0 arm=2 batchcpu=21977000 batchwall=12283317 getp50=69705 getp95=335897 overlap=20 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=1 arm=1 batchcpu=14354000 batchwall=7355762 getp50=36315 getp95=85238 overlap=48 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=1 arm=2 batchcpu=25788000 batchwall=15443182 getp50=106651 getp95=380475 overlap=2 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=1 arm=0 batchcpu=23649000 batchwall=13229867 getp50=39510 getp95=402438 overlap=2 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=2 arm=2 batchcpu=23563000 batchwall=13623041 getp50=101153 getp95=224469 overlap=12 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=2 arm=0 batchcpu=30326000 batchwall=17725379 getp50=118339 getp95=307275 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=2 arm=1 batchcpu=30572000 batchwall=17866643 getp50=75324 getp95=275056 overlap=16 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=3 arm=0 batchcpu=26150000 batchwall=14376950 getp50=39570 getp95=155394 overlap=48 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=3 arm=1 batchcpu=18628000 batchwall=11908180 getp50=99551 getp95=260163 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=3 arm=2 batchcpu=26371000 batchwall=15376721 getp50=107292 getp95=337490 overlap=7 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=4 arm=1 batchcpu=19429000 batchwall=12024858 getp50=105569 getp95=170458 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=4 arm=2 batchcpu=19862000 batchwall=11153540 getp50=36225 getp95=103717 overlap=48 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=4 arm=0 batchcpu=26570000 batchwall=16282959 getp50=130718 getp95=233042 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=5 arm=2 batchcpu=24626000 batchwall=14953411 getp50=98078 getp95=202225 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=5 arm=0 batchcpu=20891000 batchwall=11737612 getp50=40532 getp95=133031 overlap=48 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=5 arm=1 batchcpu=19628000 batchwall=12506565 getp50=105960 getp95=320785 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=6 arm=0 batchcpu=27967000 batchwall=17446638 getp50=104207 getp95=319523 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=6 arm=1 batchcpu=20968000 batchwall=13513514 getp50=142836 getp95=378011 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=6 arm=2 batchcpu=29146000 batchwall=17013453 getp50=111268 getp95=254605 overlap=1 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=7 arm=1 batchcpu=17518000 batchwall=11189404 getp50=83086 getp95=264770 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=7 arm=2 batchcpu=18846000 batchwall=10486272 getp50=35093 getp95=158880 overlap=48 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=7 arm=0 batchcpu=25164000 batchwall=14304391 getp50=80912 getp95=395307 overlap=19 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=8 arm=2 batchcpu=26481000 batchwall=15697846 getp50=106932 getp95=210028 overlap=2 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=8 arm=0 batchcpu=26619000 batchwall=16083468 getp50=123937 getp95=223077 overlap=4 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=8 arm=1 batchcpu=21626000 batchwall=12716512 getp50=90617 getp95=334115 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=9 arm=0 batchcpu=23601000 batchwall=13330619 getp50=37386 getp95=230398 overlap=48 choices=0
+    compact_test.go:136: MA3001 lane=interleaved pair=9 arm=1 batchcpu=27505000 batchwall=18498317 getp50=153882 getp95=587077 overlap=1 choices=2
+    compact_test.go:136: MA3001 lane=interleaved pair=9 arm=2 batchcpu=31038000 batchwall=18656755 getp50=92650 getp95=305723 overlap=5 choices=0
+=== NAME  TestMA3001MixedServing
+    compact_test.go:142: MA3001 complete get=2880 queries=120
+--- PASS: TestMA3001MixedServing (6.99s)
+    --- PASS: TestMA3001MixedServing/clustered (3.66s)
+    --- PASS: TestMA3001MixedServing/interleaved (3.30s)
+PASS
+ok  	zeros3	6.995s

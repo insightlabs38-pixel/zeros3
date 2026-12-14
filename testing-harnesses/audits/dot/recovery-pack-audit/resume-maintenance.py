@@ -112,6 +112,8 @@ plan=[
  ("3002",["2999","3000"],build("3002","sealed-df9293-catalog-scratch.patch",[r"MA3002 hash limit parity exact=30",r"^--- PASS: TestDF89SnapshotMemoRereadsPages",r"^--- PASS: TestDF93SnapshotRootMemo",r"^--- PASS: TestDF92DF93Combined"])),
  ("3003",["2967"],[("raw/compact.log",r"MA3003 complete plans=54 exports=18",1),("raw/compact.log",r"MA3003 map handoff exact=65538",1),("raw/compact.log",r"^--- PASS: TestMA3003CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
  ("3005",["3003"],[("raw/compact.log",r"MA3005 complete plans=54 exports=18",1),("raw/compact.log",r"MA3005 witness alternatives exact=10",1),("raw/compact.log",r"^--- PASS: TestMA3005CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3004",["2989","2998","3001"],build("3004","sealed-df9293-portfolio-with-direct-counts.patch",[r"MA2998 official archive signed=36",r"MA2998 repeated identities exact",r"^--- PASS: TestDF92DF93Combined",r"MA2948 complete signed=96",r"MA2971 clean disappearance exact=2"])),
+ ("3006",["3005"],[("raw/compact.log",r"MA3006 complete plans=108 exports=36",1),("raw/compact.log",r"^--- PASS: TestMA3006CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
