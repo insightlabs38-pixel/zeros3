@@ -22,3 +22,4 @@
 ## Retention planner
 - [MA3142](ma3142/PLAN.md) checks both narrower prune-planning ideas on six pinned curl releases, using only genuinely changed members. It does not apply a prune.
 - [MA3133](ma3133/README.md) held the tight donor-cache cap after exact native repair controls: zero singleton retention is useful, but forced eviction raised donor work. [MA3143](ma3143/PLAN.md) tests last-use cleanup separately.
+- [MA3144](ma3144/PLAN.md) tests bypassing the second whole-source copy on the authoritative materializer, without changing priming, fallback, digest proof, or HTTP buffer lifetime.
