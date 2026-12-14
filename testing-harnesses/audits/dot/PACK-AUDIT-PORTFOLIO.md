@@ -54,3 +54,8 @@ at 1.114M naturally persisted rows on the default resident threshold.
 [MA2875](ma2875/README.md) is the independent exact descriptor reserve
 qualified on top of the dense fence. Its combined patch is the one
 to replay against the raw base; the increment targets exact MA2864.
+
+[MA2880](ma2880/README.md) is the independent large-run metadata
+buffer patch layered on the dense fence. It excludes MA2875 and
+workers; [MA2884](ma2884/PLAN.md) explicitly composes the compatible
+changes and requalifies them on the closed DF91 read-only pin.

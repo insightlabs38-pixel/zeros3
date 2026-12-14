@@ -1,0 +1,235 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96,57 +96,57 @@
+ //      619    Content-defined chunking (CDC)
+ //      896    Content-addressed chunk storage (CAS)
+ //     2987    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11692    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14929    Small-object segments (inline manifests, store level 11)
+-//    16630    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    17356    Manifests (immutable, JSON)
+-//    19071    Visibility journal (append-only, checksummed)
+-//    21632    Store: format, namespace, and object CRUD
+-//    22491    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28852    Version history/restore, history pruning, ListObjectsV2
+-//    29491    SigV4 authentication (header and presigned-URL)
+-//    30732    Request payload checksums and S3-shaped XML error/response types
+-//    31457    HTTP routing and S3 operation handlers
+-//    32318    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33580    CopyObject
+-//    33866    Multipart upload
+-//    35787    Stats and reachability scanning
+-//    39822    Verify
+-//    40651    Store locking and safe offline GC
+-//    40983    Offline compaction (`zeros3 compact`)
+-//    42643    Pack reclamation and repacking (`zeros3 repack`)
+-//    44750    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45210    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48289    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48801    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49314    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50526    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54499    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57022    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57980    Delta sync client, credentials, and parallel transfer
+-//    61265    Bulk logical-chunk transport (v2)
+-//    62179    Recursive directory sync
+-//    63109    Remote replication (`zeros3 replicate`)
+-//    64289    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64991    Namespace (prefix/bucket) replication
+-//    67284    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67492    Snapshots and restore
+-//    69370    Structural diff and inspect (introspection)
+-//    71990    Portable snapshot bundles (`zeros3 bundle`)
+-//    73811    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74691    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94046    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105788    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113044    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114130    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115264    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116444    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117388    Verified decoded-window cache (B9)
+-//   119674    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120964    Windowed and estimated similarity deltas (extracted dcore)
+-//   123145    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131266    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137538    CLI dispatch, HTTP server/startup, and main
++//    11758    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    14995    Small-object segments (inline manifests, store level 11)
++//    16696    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    17422    Manifests (immutable, JSON)
++//    19137    Visibility journal (append-only, checksummed)
++//    21698    Store: format, namespace, and object CRUD
++//    22557    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28918    Version history/restore, history pruning, ListObjectsV2
++//    29557    SigV4 authentication (header and presigned-URL)
++//    30798    Request payload checksums and S3-shaped XML error/response types
++//    31523    HTTP routing and S3 operation handlers
++//    32384    Conditional operations (PUT/GET/HEAD preconditions)
++//    33646    CopyObject
++//    33932    Multipart upload
++//    35853    Stats and reachability scanning
++//    39888    Verify
++//    40717    Store locking and safe offline GC
++//    41049    Offline compaction (`zeros3 compact`)
++//    42709    Pack reclamation and repacking (`zeros3 repack`)
++//    44816    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45276    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48355    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48867    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49380    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50592    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54565    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57088    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58046    Delta sync client, credentials, and parallel transfer
++//    61331    Bulk logical-chunk transport (v2)
++//    62245    Recursive directory sync
++//    63175    Remote replication (`zeros3 replicate`)
++//    64355    Peer-assisted corruption repair (`zeros3 repair`)
++//    65057    Namespace (prefix/bucket) replication
++//    67350    Copy-on-write namespace fork (`zeros3 fork`)
++//    67558    Snapshots and restore
++//    69436    Structural diff and inspect (introspection)
++//    72056    Portable snapshot bundles (`zeros3 bundle`)
++//    73877    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74757    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94112    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   105854    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113110    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114196    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115330    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116510    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117454    Verified decoded-window cache (B9)
++//   119740    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121030    Windowed and estimated similarity deltas (extracted dcore)
++//   123211    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131332    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137604    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -6279,6 +6279,58 @@
+ 
+ // openLocRun reads a run's resident sections and validates them; the rows
+ // are checked as they are read.
++// readLocRunTables decodes the fingerprint section without retaining its
++// second, raw copy. The successive Peek views die before Discard/Peek.
++func readLocRunTables(br *bufio.Reader, fps []uint16, table []uint32, wantCRC uint32) error {
++	chunk := min(64<<10, br.Size())
++	var sum uint32
++	read := 0
++	peek := func(n int) ([]byte, error) {
++		p, err := br.Peek(n)
++		if err == io.EOF && (read != 0 || len(p) != 0) {
++			err = io.ErrUnexpectedEOF
++		}
++		if err != nil {
++			return nil, err
++		}
++		read += n
++		sum = crc32.Update(sum, castagnoliTable, p)
++		return p, nil
++	}
++	for i := 0; i < len(fps); {
++		n := min(chunk/2, len(fps)-i)
++		p, err := peek(2 * n)
++		if err != nil {
++			return err
++		}
++		for j := range n {
++			fps[i+j] = binary.LittleEndian.Uint16(p[2*j:])
++		}
++		if _, err = br.Discard(2 * n); err != nil {
++			return err
++		}
++		i += n
++	}
++	for i := 1; i < len(table); {
++		n := min(chunk/4, len(table)-i)
++		p, err := peek(4 * n)
++		if err != nil {
++			return err
++		}
++		for j := range n {
++			table[i+j] = binary.LittleEndian.Uint32(p[4*j:])
++		}
++		if _, err = br.Discard(4 * n); err != nil {
++			return err
++		}
++		i += n
++	}
++	if sum != wantCRC {
++		return errors.New("fingerprint section checksum mismatch")
++	}
++	return nil
++}
++
+ func openLocRun(dir, name string, stats *locRunStats) (*locRun, error) {
+ 	f, err := os.Open(filepath.Join(dir, name))
+ 	if err != nil {
+@@ -6311,23 +6363,34 @@
+ 	r := &locRun{name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
+ 	nbk := 1 << nb
+ 	br := newSectionReader(f, locRunHeader+int64(count)*locRunRow, size, 1<<20)
+-	raw := make([]byte, int(count)*2+nbk*4)
+-	if _, err := io.ReadFull(br, raw); err != nil {
+-		return fail(err)
+-	}
+-	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[28:]) {
+-		return fail(errors.New("fingerprint section checksum mismatch"))
+-	}
++	large := r.count >= 65536
++	var raw []byte
+ 	r.fps = make([]uint16, r.count)
+-	for i := range r.fps {
+-		r.fps[i] = binary.LittleEndian.Uint16(raw[i*2:])
++	r.tbl = make([]uint32, nbk+1)
++	wantCRC := binary.LittleEndian.Uint32(hdr[28:])
++	if large {
++		if err := readLocRunTables(br, r.fps, r.tbl, wantCRC); err != nil {
++			return fail(err)
++		}
++	} else {
++		raw = make([]byte, int(count)*2+nbk*4)
++		if _, err := io.ReadFull(br, raw); err != nil {
++			return fail(err)
++		}
++		if crc32.Checksum(raw, castagnoliTable) != wantCRC {
++			return fail(errors.New("fingerprint section checksum mismatch"))
++		}
++		for i := range r.fps {
++			r.fps[i] = binary.LittleEndian.Uint16(raw[i*2:])
++		}
++		for i := 1; i <= nbk; i++ {
++			r.tbl[i] = binary.LittleEndian.Uint32(raw[r.count*2+(i-1)*4:])
++		}
+ 	}
+ 	// The table holds every bucket's end: it must be monotone and end at
+ 	// count, or a lookup could index past the fingerprints. Within a bucket
+ 	// rows are digest-sorted, so the fingerprints ascend.
+-	r.tbl = make([]uint32, nbk+1)
+ 	for b := 1; b <= nbk; b++ {
+-		r.tbl[b] = binary.LittleEndian.Uint32(raw[r.count*2+(b-1)*4:])
+ 		if r.tbl[b] < r.tbl[b-1] || !slices.IsSorted(r.fps[r.tbl[b-1]:min(r.tbl[b], uint32(r.count))]) {
+ 			return fail(errors.New("bucket table is not monotone"))
+ 		}
+@@ -6342,6 +6405,9 @@
+ 	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[32:]) {
+ 		return fail(errors.New("pack table checksum mismatch"))
+ 	}
++	if large && np != 0 {
++		r.packs = make([]locRunPack, 0, int(np))
++	}
+ 	rows := 0
+ 	for i := range int(np) {
+ 		p, err := getLocRunPack(raw[i*locRunPackEntry:])
+@@ -111371,7 +111437,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd92c8df59a71d2ea1e8c840c21563734ca48fd73053e0e7a27c8d41f156e689"
++const rgProducerSource = "63e74e3bd68a70ef64acbb2dfc84729949d60b0ad0c4fbc2fffadc4299506fa6"
+ 
+ // END rgProducerSource
+ 
