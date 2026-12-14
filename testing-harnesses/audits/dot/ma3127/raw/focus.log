@@ -1,0 +1,24 @@
+=== RUN   TestMA3127TransientBoundary
+=== RUN   TestMA3127TransientBoundary/width=4/families=3
+    audit_lifetime_test.go:74: MA3127_CASE width=4 families=3 stock_est=30 stock_raw_descriptors=62832 stock_compact_descriptors=0
+=== RUN   TestMA3127TransientBoundary/width=4/families=6
+    audit_lifetime_test.go:74: MA3127_CASE width=4 families=6 stock_est=61 stock_raw_descriptors=137984 stock_compact_descriptors=0
+=== RUN   TestMA3127TransientBoundary/width=11/families=3
+    audit_lifetime_test.go:74: MA3127_CASE width=11 families=3 stock_est=0 stock_raw_descriptors=0 stock_compact_descriptors=0
+=== RUN   TestMA3127TransientBoundary/width=11/families=6
+    audit_lifetime_test.go:74: MA3127_CASE width=11 families=6 stock_est=0 stock_raw_descriptors=0 stock_compact_descriptors=0
+=== NAME  TestMA3127TransientBoundary
+    audit_lifetime_test.go:82: MA3127 exact full option graphs=4 holding controls=2
+--- PASS: TestMA3127TransientBoundary (5.54s)
+    --- PASS: TestMA3127TransientBoundary/width=4/families=3 (0.33s)
+    --- PASS: TestMA3127TransientBoundary/width=4/families=6 (0.57s)
+    --- PASS: TestMA3127TransientBoundary/width=11/families=3 (1.95s)
+    --- PASS: TestMA3127TransientBoundary/width=11/families=6 (2.68s)
+=== RUN   TestDF28WarmVerifyExact
+--- PASS: TestDF28WarmVerifyExact (4.69s)
+=== RUN   TestDF53PredictedTrialsExact
+--- PASS: TestDF53PredictedTrialsExact (4.10s)
+=== RUN   TestDF96OptimizeLeavesServingCache
+--- PASS: TestDF96OptimizeLeavesServingCache (0.71s)
+PASS
+ok  	zeros3	15.084s
