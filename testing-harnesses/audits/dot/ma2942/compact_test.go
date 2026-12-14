@@ -117,11 +117,15 @@ func TestMA2942LegacyMigrationHeadroom(t *testing.T) {
 					}
 					want := body(i)
 					q, p, args := mustAuthTestRequest("GET", "/audit/"+key(i), nil)
-					q.Header.Set("Range", "bytes=7-70")
+					beg, end := 7, 71
+					if cfg.repeat > 0 && j%2 == 1 {
+						beg, end = 109, 183
+					}
+					q.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", beg, end-1))
 					signTestRequest(t, q, signer, p, args, nil, time.Now(), nil)
 					r := httptest.NewRecorder()
 					svr.ServeHTTP(r, q)
-					if r.Code != http.StatusPartialContent || !bytes.Equal(r.Body.Bytes(), want[7:71]) {
+					if r.Code != http.StatusPartialContent || !bytes.Equal(r.Body.Bytes(), want[beg:end]) {
 						t.Fatal("native signed data changed", i, r.Code)
 					}
 				}
@@ -157,6 +161,17 @@ func TestMA2942LegacyMigrationHeadroom(t *testing.T) {
 					}
 				} else if h == nil || len(h.Pieces) != cfg.repeat+1 || h.Size != int64(len(body(i))) {
 					t.Fatal("wrong migrated authority shape", i)
+				} else {
+					prefix := sha256.Sum256(body(i)[:128])
+					for j, piece := range h.Pieces {
+						want := sharedID
+						if j == 0 {
+							want = prefix
+						}
+						if piece.SHA != want || piece.Len != 128 {
+							t.Fatal("migrated piece changed", i, j)
+						}
+					}
 				}
 			}
 			after := ma2942Usage(t, v.authDir())

@@ -19,6 +19,7 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Mostly stale group reclaim | [MA2899](ma2899/README.md) | Bounded shared read scratch; exact native ext4 results, 16% less allocation in the applied benchmark. |
 | Proportional legacy regroup | [MA2928](ma2928/README.md) | Eliminates empty migration index allocation with exact sparse/dense movement and tomb shadowing; incremental to MA2909. |
 | Direct counted authority listing | [MA2929](ma2929/README.md) | 89–92% less allocation in the listing component; independent sorted roster, signed, race and Linux builds. |
+| Large-roster reachability | [MA2938](ma2938/README.md) | Standalone fenced membership beyond MA2929; small roster stock, exact graph/race/build. |
 | Additional typed reclaim scratch | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
 
