@@ -5,6 +5,7 @@
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:43:32+00:00; expires 2026-12-14T01:28:32+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
+- [LR813](lr813/PLAN.md) stages exact compact ext4 authority seal models; [LR814](lr814/PLAN.md) measures an explicitly non-native discard upper bound without changing live authority storage.
 - [MA2890](ma2890/PLAN.md) independently prices verified two-pass group replay without a temporary descriptor array, with exact same-group superseding tomb controls.
 - [LR812](lr812/README.md) held generation-sorted authority compaction after hosted independent replay at the real 75% live threshold. [MA2888](ma2888/PLAN.md) separately prices reclaim scratch without weakening full validation.
 - [MA2885](ma2885/README.md) confirmed strong native seal and grouped reload allocation wins at 24K real ext4 records. [MA2889](ma2889/CHECKPOINT.md) passed ext4 normal exact signed and grouped/legacy checks; race/builds pending; [MA2886](ma2886/PLAN.md) isolates fused serialization independently.
