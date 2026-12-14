@@ -31,6 +31,7 @@ func TestMA2934FullRepack(t *testing.T) {
 	mustOK(t, e)
 	mustOK(t, s.CreateBucket("audit"))
 	refs := make([][32]byte, n)
+	bodyPieces := make([][]authPiece, n)
 	bodyFor := func(i int) []byte { return bytes.Repeat(genRandomBytes(int64(2934000+i), 2048), 12) }
 	keyFor := func(i int) string { return fmt.Sprintf("o/%07d", i) }
 	for i := range n {
@@ -45,6 +46,7 @@ func TestMA2934FullRepack(t *testing.T) {
 		ps, e := chunkPieces(m)
 		mustOK(t, e)
 		refs[i] = sha256.Sum256(b)
+		bodyPieces[i] = ps
 		mustOK(t, s.authPublish(&authRecord{SHA: refs[i], Form: authFormPin, Gen: 1, Size: m.TotalLength, Pieces: ps}))
 		if i%32 == 31 {
 			s.sealSegments()
@@ -70,9 +72,15 @@ func TestMA2934FullRepack(t *testing.T) {
 	}
 	mustOK(t, s.authRetireMany(retire, false))
 	var copied [][32]byte
+	copySeen := map[[32]byte]bool{}
 	for i := 0; i < n; i += 10 {
 		if (i/32)%2 == 0 && !deleted[i] {
-			copied = append(copied, refs[i])
+			for _, part := range bodyPieces[i] {
+				if !copySeen[part.SHA] {
+					copySeen[part.SHA] = true
+					copied = append(copied, part.SHA)
+				}
+			}
 		}
 	}
 	if len(copied) < 32 {

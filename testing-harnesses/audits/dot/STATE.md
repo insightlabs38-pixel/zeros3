@@ -2,7 +2,7 @@
 
 ## Active audit · closed DF91 grouped authority and local locator
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:11:26+00:00; expires 2026-12-14T02:56:26+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:46:34+00:00; expires 2026-12-14T03:31:34+00:00.
 - Resume lane: MA2931 gated bundle qualification, MA2934 copy-proof scratch and MA2935 reachability roster. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
@@ -36,6 +36,7 @@
 - [MA2929](ma2929/README.md) sealed standalone counted listing: signed144 per phase, 11 normal/race groups, unchanged ext4 tree and both Linux builds.
 - [MA2933](ma2933/README.md) holds carry-source descriptors/classification: exact signed288/trees, <0.4% allocation differences and mixed wall.
 - [MA2931](ma2931/PLAN.md) is queued for final one-stamp maintenance composition; all independent and whole-Repack gates have passed.
+- [MA2936](ma2936/PLAN.md) queues exact validate-only scan for sealed zero-current-frame victims, charging all CRCs and checking a real unrelated-live control.
 - [MA2935](ma2935/PLAN.md) queues sorted/fenced reachability membership beyond MA2929, with independent current/orphan rosters.
 - [LR823](lr823/README.md) held global bitmap projection; [MA2932](ma2932/README.md) measured 22% less paired wall on two fully superseded sealed victims, with all CRC parsing preserved and signed96; keep experimental.
 - [LR824](lr824/README.md) held universal input reordering: genuine modeled open reductions only beyond the existing handle table, and gap reads amplified bytes.
