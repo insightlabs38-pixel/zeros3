@@ -1,0 +1,871 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106,47 +106,47 @@
+ //    28706    Version history/restore, history pruning, ListObjectsV2
+ //    29345    SigV4 authentication (header and presigned-URL)
+ //    30586    Request payload checksums and S3-shaped XML error/response types
+-//    31311    HTTP routing and S3 operation handlers
+-//    32172    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33434    CopyObject
+-//    33720    Multipart upload
+-//    35641    Stats and reachability scanning
+-//    39709    Verify
+-//    40538    Store locking and safe offline GC
+-//    40870    Offline compaction (`zeros3 compact`)
+-//    42530    Pack reclamation and repacking (`zeros3 repack`)
+-//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58366    Delta sync client, credentials, and parallel transfer
+-//    61793    Bulk logical-chunk transport (v2)
+-//    62707    Recursive directory sync
+-//    63637    Remote replication (`zeros3 replicate`)
+-//    64817    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65519    Namespace (prefix/bucket) replication
+-//    67812    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68020    Snapshots and restore
+-//    69999    Structural diff and inspect (introspection)
+-//    72650    Portable snapshot bundles (`zeros3 bundle`)
+-//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//    31364    HTTP routing and S3 operation handlers
++//    32225    Conditional operations (PUT/GET/HEAD preconditions)
++//    33487    CopyObject
++//    33773    Multipart upload
++//    35747    Stats and reachability scanning
++//    39815    Verify
++//    40644    Store locking and safe offline GC
++//    40976    Offline compaction (`zeros3 compact`)
++//    42636    Pack reclamation and repacking (`zeros3 repack`)
++//    44743    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45203    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48770    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49282    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49795    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51007    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54980    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57503    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58472    Delta sync client, credentials, and parallel transfer
++//    62031    Bulk logical-chunk transport (v2)
++//    62945    Recursive directory sync
++//    63875    Remote replication (`zeros3 replicate`)
++//    65055    Peer-assisted corruption repair (`zeros3 repair`)
++//    65757    Namespace (prefix/bucket) replication
++//    68050    Copy-on-write namespace fork (`zeros3 fork`)
++//    68258    Snapshots and restore
++//    70287    Structural diff and inspect (introspection)
++//    72938    Portable snapshot bundles (`zeros3 bundle`)
++//    74760    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75640    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    95013    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106821    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   114197    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115283    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116417    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117649    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118593    Verified decoded-window cache (B9)
++//   120879    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   122169    Windowed and estimated similarity deltas (extracted dcore)
++//   124428    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132549    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138821    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -31259,7 +31259,50 @@
+ 	return append(b, "</CompleteMultipartUploadResult>"...)
+ }
+ 
+-func (r listPartsResult) appendXML(b []byte) []byte {
++func (r listPartsResult) appendCapturedParts(page listPartsPage) []byte {
++	// One ordinary row is under 184 bytes; escaped tags can grow normally.
++	b := r.appendPartsHeader(make([]byte, 0, 512+len(page.parts)*184))
++	for _, p := range page.parts {
++		b = append(b, "<Part>"...)
++		b = xmlAppendInt(b, "PartNumber", int64(p.partNumber))
++		b = append(b, "<LastModified>"...)
++		b = appendISO8601(b, p.uploadedAt)
++		b = append(b, "</LastModified>"...)
++		b = xmlAppendETag(b, p.etag)
++		b = xmlAppendInt(b, "Size", p.size)
++		b = append(b, "</Part>"...)
++	}
++	return append(b, "</ListPartsResult>"...)
++}
++
++func (r listMultipartUploadsResult) appendCapturedUploads(page listMultipartUploadsPage) []byte {
++	// A byte-length hint is cheap; the existing escaping code remains the
++	// authority for plain and escaped variable-width fields and grows as needed.
++	size := 512
++	for _, u := range page.uploads {
++		size += 96 + len(u.key) + len(u.uploadID)
++	}
++	for _, prefix := range page.commonPrefixes {
++		size += 45 + len(prefix)
++	}
++	b := r.appendUploadsHeader(make([]byte, 0, size))
++	for _, u := range page.uploads {
++		b = append(b, "<Upload>"...)
++		b = xmlAppendElem(b, "Key", u.key)
++		b = xmlAppendElem(b, "UploadId", u.uploadID)
++		b = append(b, "<Initiated>"...)
++		b = appendISO8601(b, u.createdAt)
++		b = append(b, "</Initiated></Upload>"...)
++	}
++	for _, prefix := range page.commonPrefixes {
++		b = append(b, "<CommonPrefixes>"...)
++		b = xmlAppendElem(b, "Prefix", prefix)
++		b = append(b, "</CommonPrefixes>"...)
++	}
++	return append(b, "</ListMultipartUploadsResult>"...)
++}
++
++func (r listPartsResult) appendPartsHeader(b []byte) []byte {
+ 	b = append(b, xml.Header+"<ListPartsResult>"...)
+ 	b = xmlAppendElem(b, "Bucket", r.Bucket)
+ 	b = xmlAppendElem(b, "Key", r.Key)
+@@ -31268,6 +31311,11 @@
+ 	b = xmlAppendInt(b, "NextPartNumberMarker", int64(r.NextPartNumberMarker))
+ 	b = xmlAppendInt(b, "MaxParts", int64(r.MaxParts))
+ 	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
++	return b
++}
++
++func (r listPartsResult) appendXML(b []byte) []byte {
++	b = r.appendPartsHeader(b)
+ 	for _, p := range r.Part {
+ 		b = append(b, "<Part>"...)
+ 		b = xmlAppendInt(b, "PartNumber", int64(p.PartNumber))
+@@ -31279,7 +31327,7 @@
+ 	return append(b, "</ListPartsResult>"...)
+ }
+ 
+-func (r listMultipartUploadsResult) appendXML(b []byte) []byte {
++func (r listMultipartUploadsResult) appendUploadsHeader(b []byte) []byte {
+ 	b = append(b, xml.Header+"<ListMultipartUploadsResult>"...)
+ 	b = xmlAppendElem(b, "Bucket", r.Bucket)
+ 	b = xmlAppendElem(b, "KeyMarker", r.KeyMarker)
+@@ -31292,6 +31340,11 @@
+ 	}
+ 	b = xmlAppendInt(b, "MaxUploads", int64(r.MaxUploads))
+ 	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
++	return b
++}
++
++func (r listMultipartUploadsResult) appendXML(b []byte) []byte {
++	b = r.appendUploadsHeader(b)
+ 	for _, u := range r.Upload {
+ 		b = append(b, "<Upload>"...)
+ 		b = xmlAppendElem(b, "Key", u.Key)
+@@ -34346,12 +34399,9 @@
+ 
+ // ListPartsPage returns the page of uploadID's parts with part number
+ // strictly greater than partNumberMarker, in ascending part-number order,
+-// capped at maxParts entries. It re-sorts up.parts (a plain map) on every
+-// call rather than maintaining a separate index -- parts-per-upload is
+-// bounded by maxPartNumber (10000) and this mirrors the ordering approach
+-// ListParts and ListMultipartUploads already use, so a page is always
+-// correct even immediately after a part is replaced (UploadPart overwrites
+-// the map entry in place, so a replaced part number never appears twice).
++// capped at maxParts entries. The fast selectors read only the current
++// part map under Store.mu; neither an index nor part pointers are cached.
++// Very small or out-of-domain rosters retain the original sort.
+ func (s *Store) ListPartsPage(bucket, key, uploadID string, partNumberMarker, maxParts int) (listPartsPage, error) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -34362,6 +34412,11 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
++	if len(up.parts) >= 128 {
++		if page, ok := boundedMultipartPartPage(up.parts, partNumberMarker, maxParts); ok {
++			return page, nil
++		}
++	}
+ 	nums := make([]int, 0, len(up.parts))
+ 	for n := range up.parts {
+ 		if n > partNumberMarker {
+@@ -34385,6 +34440,68 @@
+ 	return page, nil
+ }
+ 
++// boundedMultipartPartPage uses an ephemeral bitmap over the normal part
++// numbers. If a cheap bounded numeric probe proves there is one further part,
++// the page is final even if an out-of-domain key exists above the valid range.
++func boundedMultipartPartPage(parts map[int]*multipartPart, marker, limit int) (listPartsPage, bool) {
++	first := maxPartNumber + 1
++	if marker < maxPartNumber {
++		first = max(1, marker+1)
++	}
++	remaining := maxPartNumber - first + 1
++	capacity := min(limit, len(parts), remaining)
++	var result listPartsPage
++	var last int
++	add := func(n int) bool {
++		if len(result.parts) == limit {
++			result.truncated = true
++			result.nextPartNumberMarker = last
++			return false
++		}
++		result.parts = append(result.parts, parts[n])
++		last = n
++		return true
++	}
++	// In the valid domain, this many probes suffice for a complete page and
++	// one lookahead. Never return the numeric probe's partial prefix.
++	if marker >= 0 && limit < len(parts) {
++		bound := min(remaining, limit+1+max(0, maxPartNumber-len(parts)))
++		if bound <= len(parts)/3 {
++			result.parts = make([]*multipartPart, 0, capacity)
++			for n := first; n < first+bound; n++ {
++				if _, ok := parts[n]; ok && !add(n) {
++					return result, true
++				}
++			}
++			result.parts = result.parts[:0]
++		}
++	}
++	var present [maxPartNumber/64 + 1]uint64
++	for n := range parts {
++		// Older journal-backed lists are allowed the exact existing sort
++		// behavior if a roster has a key outside the normal domain.
++		if n < 1 || n > maxPartNumber {
++			return listPartsPage{}, false
++		}
++		if n > marker {
++			present[n/64] |= uint64(1) << uint(n%64)
++		}
++	}
++	if result.parts == nil {
++		result.parts = make([]*multipartPart, 0, capacity)
++	}
++	for w, m := range present {
++		for m != 0 {
++			n := w*64 + bits.TrailingZeros64(m)
++			if !add(n) {
++				return result, true
++			}
++			m &= m - 1
++		}
++	}
++	return result, true
++}
++
+ // AbortMultipartUpload permanently invalidates uploadID. Its already-
+ // published part chunks are not deleted -- like a deleted object's former
+ // chunks, they simply become ordinary unreferenced, reclaimable CAS
+@@ -34488,36 +34605,37 @@
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
++	var page listMultipartUploadsPage
++	if maxUploads <= 0 {
++		s.mu.Unlock()
++		return page, nil
++	}
++	if keyMarker == "" {
++		uploadIDMarker = ""
++	}
++
++	// This is the same Store.mu snapshot of immutable upload identities.
++	// Filter the existing compound cursor before retaining/sorting candidates.
+ 	var out []*multipartUpload
+ 	for _, up := range s.uploads {
+-		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) {
++		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) &&
++			afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+ 			out = append(out, up)
+ 		}
+ 	}
+ 	s.mu.Unlock()
+-	sort.Slice(out, func(i, j int) bool {
+-		if out[i].key != out[j].key {
+-			return out[i].key < out[j].key
++	slices.SortFunc(out, func(a, b *multipartUpload) int {
++		if c := cmp.Compare(a.key, b.key); c != 0 {
++			return c
+ 		}
+-		return out[i].uploadID < out[j].uploadID
++		return cmp.Compare(a.uploadID, b.uploadID)
+ 	})
+ 
+-	var page listMultipartUploadsPage
+-	if maxUploads <= 0 {
+-		return page, nil
+-	}
+-	if keyMarker == "" {
+-		uploadIDMarker = ""
+-	}
+-
+ 	var lastGroupPrefix string
+ 	haveGroup := false
+ 	var lastKey, lastUploadID string
+ 	haveLast := false
+ 	for _, up := range out {
+-		if !afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+-			continue
+-		}
+ 		remainder := up.key[len(prefix):]
+ 		if delimiter != "" {
+ 			if idx := strings.Index(remainder, delimiter); idx >= 0 {
+@@ -35547,13 +35665,7 @@
+ 		MaxParts:             maxParts,
+ 		IsTruncated:          page.truncated,
+ 	}
+-	for _, p := range page.parts {
+-		result.Part = append(result.Part, partXML{
+-			PartNumber: p.partNumber, LastModified: iso8601(p.uploadedAt),
+-			ETag: `"` + p.etag + `"`, Size: p.size,
+-		})
+-	}
+-	writeXML(w, http.StatusOK, result)
++	writeXMLBody(w, http.StatusOK, result.appendCapturedParts(page))
+ }
+ 
+ func (srv *Server) handleAbortMultipartUpload(w http.ResponseWriter, bucket, key, uploadID string) {
+@@ -35582,13 +35694,7 @@
+ 		Prefix: prefix, Delimiter: delimiter,
+ 		MaxUploads: maxUploads, IsTruncated: page.truncated,
+ 	}
+-	for _, up := range page.uploads {
+-		result.Upload = append(result.Upload, uploadXML{Key: up.key, UploadId: up.uploadID, Initiated: iso8601(up.createdAt)})
+-	}
+-	for _, cp := range page.commonPrefixes {
+-		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: cp})
+-	}
+-	writeXML(w, http.StatusOK, result)
++	writeXMLBody(w, http.StatusOK, result.appendCapturedUploads(page))
+ }
+ 
+ // handleCompleteMultipartUpload verifies an x-amz-checksum-<algo> header as
+@@ -60392,7 +60498,7 @@
+ 			writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key is not present in this snapshot")
+ 			return
+ 		}
+-		bucket, manUUID, sum = ix.bucket, ix.mans[i], ix.sums[i]
++		bucket, manUUID, sum = ix.bucket, ix.manifestID(i), ix.sums[i]
+ 	} else {
+ 		d, err := srv.store.readSnapshot(id)
+ 		if err != nil {
+@@ -60445,9 +60551,9 @@
+ // decodeSnapshotDescriptor proved strictly ascending, with each entry's
+ // manifest UUID and SHA-256. Describes that name the session then
+ // binary-search it, so a restore of N entries decodes the snapshot once, not
+-// N times. It is not a store-wide memo: an index exists only while the
+-// session that asked for it is open, is never shared between sessions, and is
+-// dropped when the restore closes it, when it sits idle, when the snapshot is
++// N times. Large paged indexes can share immutable arrays only with another
++// live token after rereading and proving its entire snapshot. It is not a
++// store-wide cache. Each lease is dropped on close, idle expiry, when the snapshot is
+ // deleted, or when the snapshot file no longer matches what was read. A
+ // describe whose session is gone falls back to reading the snapshot in full,
+ // so a lost session costs time, never correctness. The table is bounded in
+@@ -60461,10 +60567,13 @@
+ 
+ type snapshotIndex struct {
+ 	id, bucket string
+-	keys       []string   // ascending
+-	mans       []string   // manifest UUID per key
++	keys       []string // ascending, used when anchor encoding does not pay
++	keyData    string
++	keyOffsets []uint32
++	mans       [][16]byte // canonical manifest UUID per key
+ 	sums       [][32]byte // manifest SHA-256 per key
+ 	file       os.FileInfo
++	proof      *snapshotMemo // same immutable file and page identities, not a saved verdict
+ 	cost       int64
+ 	used       time.Time
+ }
+@@ -60484,25 +60593,146 @@
+ // newSnapshotIndex builds the index of a descriptor decodeSnapshotDescriptor
+ // accepted, whose entries it proved strictly ascending.
+ func newSnapshotIndex(id string, d snapshotDescriptorV1, fi os.FileInfo) (*snapshotIndex, error) {
+-	ix := &snapshotIndex{id: id, bucket: d.SourceBucket, keys: make([]string, len(d.Entries)),
+-		mans: make([]string, len(d.Entries)), sums: make([][32]byte, len(d.Entries)), file: fi}
+-	// Two string headers, one digest and one 36-byte UUID (a 48-byte
+-	// allocation) per entry, plus the key bytes.
+-	ix.cost = int64(len(d.Entries)) * (16 + 16 + 32 + 48)
++	ix := &snapshotIndex{id: id, bucket: d.SourceBucket,
++		mans: make([][16]byte, len(d.Entries)), sums: make([][32]byte, len(d.Entries)), file: fi}
++	// Key header, binary UUID and digest. An individual lookup formats
++	// only the selected UUID; no UUID text is retained by this index.
++	ix.cost = int64(len(d.Entries)) * (16 + 32)
++	if !ix.packSessionKeys(d.Entries) {
++		ix.keys = make([]string, len(d.Entries))
++		ix.cost += 16 * int64(len(d.Entries))
++	}
+ 	for i, e := range d.Entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: entry %q has a malformed manifest_sha256", errSnapshotCorrupt, e.Key)
+ 		}
+-		ix.keys[i], ix.mans[i], ix.sums[i] = e.Key, e.ManifestUUID, sum
+-		ix.cost += int64(len(e.Key))
++		uuid, ok := nsParseUUID(e.ManifestUUID)
++		if !ok {
++			return nil, fmt.Errorf("%w: entry %q has a malformed manifest_uuid", errSnapshotCorrupt, e.Key)
++		}
++		if ix.keyOffsets == nil {
++			ix.keys[i] = e.Key
++			ix.cost += int64(len(e.Key))
++		}
++		ix.mans[i], ix.sums[i] = uuid, sum
+ 	}
+ 	return ix, nil
+ }
+ 
++func (ix *snapshotIndex) manifestID(i int) string {
++	var scratch [36]byte
++	return string(nsAppendUUID(scratch[:0], ix.mans[i][:]))
++}
++
++// Keep short and weakly compressible key lists on the ordinary lookup.
++const snapshotSessionKeyBlock = 8
++
++func snapshotSessionKeyPrefix(entries []snapshotEntryV1, i int) int {
++	base := i - i%snapshotSessionKeyBlock
++	if i == base {
++		return 0
++	}
++	k, anchor := entries[i].Key, entries[base].Key
++	var p int
++	for p < 255 && p < len(anchor) && p < len(k) && anchor[p] == k[p] {
++		p++
++	}
++	return p
++}
++func (ix *snapshotIndex) packSessionKeys(entries []snapshotEntryV1) bool {
++	n := len(entries)
++	if n < 4096 {
++		return false
++	}
++	var packed, flat int64
++	for i, e := range entries {
++		flat += int64(len(e.Key))
++		packed += int64(1 + len(e.Key) - snapshotSessionKeyPrefix(entries, i))
++	}
++	offsets := 4 * int64(n+1)
++	if packed > math.MaxUint32 || 4*(packed+offsets) > 3*(flat+offsets) {
++		return false
++	}
++	ix.keyOffsets = make([]uint32, n+1)
++	var b strings.Builder
++	b.Grow(int(packed))
++	for i, e := range entries {
++		ix.keyOffsets[i] = uint32(b.Len())
++		prefix := snapshotSessionKeyPrefix(entries, i)
++		b.WriteByte(byte(prefix))
++		b.WriteString(e.Key[prefix:])
++	}
++	ix.keyOffsets[n] = uint32(b.Len())
++	ix.keyData = b.String()
++	ix.cost += int64(b.Len()) + offsets
++	return true
++}
++func (ix *snapshotIndex) keyCount() int {
++	if ix.keyOffsets != nil {
++		return len(ix.keyOffsets) - 1
++	}
++	return len(ix.keys)
++}
++func (ix *snapshotIndex) keyCompare(i int, key string) int {
++	seg := ix.keyData[ix.keyOffsets[i]:ix.keyOffsets[i+1]]
++	p := int(seg[0])
++	m := min(p, len(key))
++	anchor := ix.keyOffsets[i-i%snapshotSessionKeyBlock] + 1
++	if c := strings.Compare(ix.keyData[anchor:anchor+uint32(m)], key[:m]); c != 0 {
++		return c
++	}
++	if m < p {
++		return 1
++	}
++	return strings.Compare(seg[1:], key[m:])
++}
+ func (ix *snapshotIndex) find(key string) (int, bool) {
+-	i := sort.SearchStrings(ix.keys, key)
+-	return i, i < len(ix.keys) && ix.keys[i] == key
++	if ix.keyOffsets == nil {
++		i := sort.SearchStrings(ix.keys, key)
++		return i, i < len(ix.keys) && ix.keys[i] == key
++	}
++	n := ix.keyCount()
++	i := sort.Search(n, func(i int) bool { return ix.keyCompare(i, key) >= 0 })
++	return i, i < n && ix.keyCompare(i, key) == 0
++}
++
++// Bound the additional proof list, and avoid allocating session proof state
++// for small trees or legacy snapshots. This does not relax the token budget.
++const minSnapshotSessionShareRows = 1024
++const maxSnapshotSessionProofPages = 4096
++
++func (t *snapshotSessionTable) copyLiveSession(id string) *snapshotIndex {
++	now := time.Now()
++	t.mu.Lock()
++	defer t.mu.Unlock()
++	for _, old := range t.sessions {
++		if old.id == id && old.proof != nil && now.Sub(old.used) <= snapshotSessionIdle {
++			copied := *old
++			return &copied
++		}
++	}
++	return nil
++}
++
++func (s *Store) reproveSessionIndex(id string, ix *snapshotIndex) bool {
++	s.snapshotMu.RLock()
++	defer s.snapshotMu.RUnlock()
++	path := s.snapshotPath(id) // valid ID from a live old session
++	fi, err := os.Stat(path)
++	if err != nil || fi.Size() != ix.file.Size() || !fi.ModTime().Equal(ix.file.ModTime()) || !os.SameFile(fi, ix.file) {
++		return false
++	}
++	sum, _, err := hashBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
++	if err != nil || sum != ix.proof.frame || !s.snapshotPagesIntact(ix.proof, nil, nil) {
++		return false
++	}
++	after, err := os.Stat(path)
++	if err != nil || after.Size() != fi.Size() || !after.ModTime().Equal(fi.ModTime()) || !os.SameFile(after, fi) {
++		return false
++	}
++	ix.file = after
++	return true
+ }
+ 
+ // open validates snapshot id in full and registers its index under a new
+@@ -60511,13 +60741,21 @@
+ 	if t == nil {
+ 		return "", nil, errSnapshotSessionsBusy
+ 	}
+-	d, fi, err := s.readSnapshotStat(id)
+-	if err != nil {
+-		return "", nil, err
+-	}
+-	ix, err := newSnapshotIndex(id, d, fi)
+-	if err != nil {
+-		return "", nil, err
++	ix := t.copyLiveSession(id)
++	if ix != nil && !s.reproveSessionIndex(id, ix) {
++		ix = nil
++	}
++	if ix == nil {
++		var proof *snapshotMemo
++		d, _, fi, err := s.readSnapshotFrameStatProof(id, false, &proof)
++		if err != nil {
++			return "", nil, err
++		}
++		ix, err = newSnapshotIndex(id, d, fi)
++		if err != nil {
++			return "", nil, err
++		}
++		ix.proof = proof
+ 	}
+ 	token := newUUIDv7()
+ 	t.mu.Lock()
+@@ -60629,7 +60867,7 @@
+ 		writeSnapshotLookupError(w, err)
+ 		return
+ 	}
+-	writeSyncJSON(w, http.StatusOK, snapshotSessionResponse{Session: token, Entries: len(ix.keys)})
++	writeSyncJSON(w, http.StatusOK, snapshotSessionResponse{Session: token, Entries: ix.keyCount()})
+ }
+ 
+ // writeSnapshotLookupError maps the shared snapshot lookup error
+@@ -68516,7 +68754,36 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
++// Hash the exact legacy frame without making a second copy of its JSON payload.
++func snapshotPortableIdentityHash(d snapshotDescriptorV1) ([32]byte, error) {
++	var sum [32]byte
++	payload, err := json.Marshal(d)
++	if err != nil {
++		return sum, err
++	}
++	if len(payload) > maxSnapshotPayload {
++		return sum, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
++	}
++	var head [snapshotHeaderSize]byte
++	copy(head[0:4], snapshotMagic)
++	binary.BigEndian.PutUint16(head[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(head[6:10], uint32(len(payload)))
++	crc := crc32.Update(crc32.Update(0, castagnoliTable, head[:]), castagnoliTable, payload)
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc)
++	h := sha256.New()
++	h.Write(head[:])
++	h.Write(payload)
++	h.Write(tail[:])
++	_ = h.Sum(sum[:0])
++	return sum, nil
++}
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotMode(data, notePage, true)
++}
++
++func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), needPortable bool) (snapshotDescriptorV1, []byte, error) {
++
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -68550,6 +68817,13 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if !needPortable {
++		sum, err := snapshotPortableIdentityHash(d)
++		if err != nil || sum != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -69088,7 +69362,7 @@
+ // decodeSnapshotDescriptor. Used by show, the restore per-object
+ // descriptor endpoint (section 15i), and delete's existence check.
+ func (s *Store) readSnapshot(id string) (snapshotDescriptorV1, error) {
+-	d, _, _, err := s.readSnapshotFrameStat(id)
++	d, _, _, err := s.readSnapshotFrameStatMode(id, false)
+ 	return d, err
+ }
+ 
+@@ -69096,7 +69370,7 @@
+ // taken under the same lock as the read, so it describes exactly the bytes
+ // that were validated (FB-02 M-A6's restore sessions compare it later).
+ func (s *Store) readSnapshotStat(id string) (snapshotDescriptorV1, os.FileInfo, error) {
+-	d, _, fi, err := s.readSnapshotFrameStat(id)
++	d, _, fi, err := s.readSnapshotFrameStatMode(id, false)
+ 	return d, fi, err
+ }
+ 
+@@ -69108,6 +69382,12 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++	return s.readSnapshotFrameStatMode(id, true)
++}
++func (s *Store) readSnapshotFrameStatMode(id string, needPortable bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++	return s.readSnapshotFrameStatProof(id, needPortable, nil)
++}
++func (s *Store) readSnapshotFrameStatProof(id string, needPortable bool, proof **snapshotMemo) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -69127,19 +69407,27 @@
+ 	}
+ 	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+ 	var pages [][32]byte
+-	d, legacy, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
++	d, legacy, err := s.decodeStoredSnapshotMode(data, func(sum [32]byte) {
+ 		if paged {
+ 			pages = append(pages, sum)
+ 		}
+-	})
++	}, needPortable)
+ 	if err != nil {
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+ 	if d.SnapshotID != id {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+ 	}
+-	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
+-		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
++	missing := s.snapMemoGet(id) == nil
++	share := proof != nil && paged && len(d.Entries) >= minSnapshotSessionShareRows && len(pages) > 0 && len(pages) <= maxSnapshotSessionProofPages
++	if missing || share {
++		frame := sha256.Sum256(data)
++		if missing {
++			s.snapMemoPut(id, &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
++		}
++		if share {
++			*proof = &snapshotMemo{frame: frame, pages: pages}
++		}
+ 	}
+ 	fireTestHook(hookSnapshotDecoded)
+ 	return d, legacy, fi, nil
+@@ -99463,14 +99751,21 @@
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
++	return s.authReachContext(res, true)
++}
++
++// Whole-store scans need inventory and diagnostics; a point proof
++// follows only the requested root and validates that exact closure.
++func (s *Store) authReachContext(res *reachabilityResult, inventory bool) *authReachCtx {
+ 	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
+-	if s.authMay() {
++	if inventory && s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+ 		if err != nil {
+ 			res.addIssue("invalid", "bodies", err.Error())
+ 		} else {
+ 			res.authListed = list
++
+ 		}
+ 		for _, f := range list {
+ 			a.files[f] = true
+@@ -99489,6 +99784,7 @@
+ 	if r, ok := a.recs[sha]; ok {
+ 		return r, nil
+ 	}
++
+ 	r, err := a.s.authLoad(sha)
+ 	if err == nil {
+ 		a.recs[sha] = r
+@@ -99508,6 +99804,10 @@
+ // mark adds a body's own chunks to want and walks its bases. It returns the
+ // recorded depth; a fault anywhere in the closure marks the root faulty.
+ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int) (int, error) {
++	return a.markSized(sha, want, path, depth, nil)
++}
++
++func (a *authReachCtx) markSized(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int, length *int64) (int, error) {
+ 	if a.faulty[sha] {
+ 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+ 	}
+@@ -99532,6 +99832,9 @@
+ 		a.fault(sha, err)
+ 		return 0, err
+ 	}
++	if length != nil && rec.Size != *length {
++		return 0, errAuthMismatch
++	}
+ 	path[sha] = true
+ 	defer delete(path, sha)
+ 	own, cerr := a.s.authOwnChunks(rec)
+@@ -104317,20 +104620,36 @@
+ 	if derr != nil {
+ 		return false, nil
+ 	}
++
+ 	if r, lerr := s.authLoad(sha); lerr != nil || r == nil {
+ 		return false, nil
+ 	}
+-	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
+-	var chunks []chunkRef
+-	rec, lerr := s.authLoad(sha)
+-	if lerr != nil {
+-		return true, lerr
++	// The earlier read chooses authority versus CDC. This independent
++	// read is the root the proof validates, even if its form changed.
++	root, proofErr := s.authLoad(sha)
++	if proofErr != nil {
++		return true, proofErr
+ 	}
+-	if rec.Size != man.TotalLength {
++	if root == nil {
++		return true, fmt.Errorf("%w: %x", errAuthMissing, sha[:6])
++	}
++	if root.Size != man.TotalLength {
+ 		return true, errAuthMismatch
+ 	}
+-	if _, merr := a.mark(sha, func(c []chunkRef) { chunks = append(chunks, c...) }, map[[32]byte]bool{}, 1); merr != nil {
++	if root.Form == authFormPin && root.Depth == 0 && len(root.Bases) == 0 && len(root.Pieces) <= 16 {
++		for _, piece := range root.Pieces {
++			if n, err := s.casStat(piece.SHA); err != nil || n != piece.Len {
++				return true, fmt.Errorf("component %x unavailable", piece.SHA[:6])
++			}
++		}
++		return true, nil
++	}
++	var res reachabilityResult
++	a := s.authReachContext(&res, false)
++	a.recs[sha] = root
++	var chunks []chunkRef
++	take := func(c []chunkRef) { chunks = append(chunks, c...) }
++	if _, merr := a.markSized(sha, take, map[[32]byte]bool{}, 1, &man.TotalLength); merr != nil {
+ 		return true, merr
+ 	}
+ 	for _, c := range chunks {
+@@ -112161,16 +112480,16 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
+-	'D': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
+-	'E': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
++	'D': "6169541d6206c129a17fa59df825271d7303a068faaed63124925353f1aeea11",
++	'E': "6169541d6206c129a17fa59df825271d7303a068faaed63124925353f1aeea11",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
+-	'P': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
+-	'R': "cdb47d8de3fab5014078f717c5c1b448c471ed4c1d86cda74d237128c909893e",
+-	'S': "afaed9643a9681cd90e44db389d5848c5b12d5cf739651f029f37476567b2063",
++	'O': "7e1c265d2c359ca7873adbd5a1a9f005bc296a33ad41811624fdea8bcb1585e4",
++	'P': "7e1c265d2c359ca7873adbd5a1a9f005bc296a33ad41811624fdea8bcb1585e4",
++	'R': "d296b57c539e1df76e2bbe38a292345ed2324b12e951271847c26cff8d3ec3d3",
++	'S': "07ee8f74ecb32bcbc754bcd46b9aeba662934cd6be83b7f006dd9debf88a56af",
+ }
+ 
+ // END rgProducerSums
+@@ -112179,7 +112498,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "e2876e2d05540eac6452c6ea56caa5748d04e0fb51ce87535e0afd22efeee965"
+ 
+ // END rgProducerSource
+ 
+@@ -112413,6 +112732,29 @@
+ 	return 0
+ }
+ 
++// Reuse the DEFLATE workspace on warm plan-cache reads. Reset the input
++// wrapper before putting the reader back so the cached compressed bytes
++// are not kept alive by a pooled inflater.
++var rgPlanInflaters sync.Pool
++
++func rgPlanInflate(p []byte) ([]byte, error) {
++	src := bytes.NewReader(p)
++	var r io.ReadCloser
++	if old := rgPlanInflaters.Get(); old != nil {
++		r = old.(io.ReadCloser)
++		if err := r.(flate.Resetter).Reset(src, nil); err != nil {
++			return nil, err
++		}
++	} else {
++		r = flate.NewReader(src)
++	}
++	b, err := io.ReadAll(io.LimitReader(r, rgPlanCacheEntry+1))
++	src.Reset(nil) // reader keeps the wrapper, not this entry's compressed bytes
++	_ = r.Close()
++	rgPlanInflaters.Put(r)
++	return b, err
++}
++
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+@@ -112425,7 +112767,7 @@
+ 	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+-		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
++		payload, err = rgPlanInflate(payload)
+ 		ok = len(payload) <= rgPlanCacheEntry
+ 	}
+ 	if err != nil || !ok {

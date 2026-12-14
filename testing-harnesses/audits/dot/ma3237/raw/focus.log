@@ -1,0 +1,336 @@
+=== RUN   TestMA3186GuardedArchiveKeys
+    audit_combined_snapshots_test.go:123: MA3186 exact native keys=29126 signed replies=19
+--- PASS: TestMA3186GuardedArchiveKeys (3.14s)
+=== RUN   TestMA3186OpaqueAndSmallKeepStockKeys
+    audit_combined_snapshots_test.go:150: MA3186 exact stock fallback keys=64
+    audit_combined_snapshots_test.go:150: MA3186 exact stock fallback keys=8192
+--- PASS: TestMA3186OpaqueAndSmallKeepStockKeys (0.01s)
+=== RUN   TestMA3192PagedReproof
+    audit_combined_snapshots_test.go:183: MA3203 exact compact index proof without portable frame copy
+    audit_combined_snapshots_test.go:253: MA3192 exact signed replies=48 with concurrent share, full reproof, missing page, cap, independent expiry, and portable golden
+--- PASS: TestMA3192PagedReproof (1.10s)
+=== RUN   TestMA3192GuardAndDistinctID
+    audit_combined_snapshots_test.go:293: MA3192 small and legacy use stock; 1024-row distinct snapshots never share indexes
+--- PASS: TestMA3192GuardAndDistinctID (0.36s)
+=== RUN   TestMA3218WidePartsReopen
+=== RUN   TestMA3218WidePartsReopen/dense129
+    audit_durable_roster_test.go:128: MA3218 exact wide reopen parts=129 signed_pages_each_epoch=36
+=== RUN   TestMA3218WidePartsReopen/sparse257
+    audit_durable_roster_test.go:128: MA3218 exact wide reopen parts=257 signed_pages_each_epoch=48
+--- PASS: TestMA3218WidePartsReopen (0.15s)
+    --- PASS: TestMA3218WidePartsReopen/dense129 (0.05s)
+    --- PASS: TestMA3218WidePartsReopen/sparse257 (0.10s)
+=== RUN   TestMA3228DeriveDeltaBetweenRoutingAndProof
+=== RUN   TestMA3228DeriveDeltaBetweenRoutingAndProof/grouped
+    audit_fresh_root_transition_test.go:48: MA3228 exact fresh delta proof then full bytes layout=TestMA3228DeriveDeltaBetweenRoutingAndProof/grouped
+=== RUN   TestMA3228DeriveDeltaBetweenRoutingAndProof/legacy
+    audit_fresh_root_transition_test.go:48: MA3228 exact fresh delta proof then full bytes layout=TestMA3228DeriveDeltaBetweenRoutingAndProof/legacy
+--- PASS: TestMA3228DeriveDeltaBetweenRoutingAndProof (0.02s)
+    --- PASS: TestMA3228DeriveDeltaBetweenRoutingAndProof/grouped (0.01s)
+    --- PASS: TestMA3228DeriveDeltaBetweenRoutingAndProof/legacy (0.01s)
+=== RUN   TestMA2411ExactCursorFilter
+--- PASS: TestMA2411ExactCursorFilter (2.68s)
+=== RUN   TestMA2410PartPagePreservesOrder
+--- PASS: TestMA2410PartPagePreservesOrder (0.47s)
+=== RUN   TestMA2435SignedMultipartWireBytes
+--- PASS: TestMA2435SignedMultipartWireBytes (0.04s)
+=== RUN   TestMA3195CheckedInflaterConcurrent
+    audit_plan_cache_inflate_test.go:50: MA3195 exact independently decoded payloads=288 with concurrent reader reuse
+--- PASS: TestMA3195CheckedInflaterConcurrent (0.08s)
+=== RUN   TestMA3209PointLengthUsesWalkedRoot
+=== RUN   TestMA3209PointLengthUsesWalkedRoot/grouped
+    audit_point_walk_test.go:27: MA3209 exact point copy and restore with size refusal layout=TestMA3209PointLengthUsesWalkedRoot/grouped
+=== RUN   TestMA3209PointLengthUsesWalkedRoot/legacy
+    audit_point_walk_test.go:27: MA3209 exact point copy and restore with size refusal layout=TestMA3209PointLengthUsesWalkedRoot/legacy
+--- PASS: TestMA3209PointLengthUsesWalkedRoot (0.90s)
+    --- PASS: TestMA3209PointLengthUsesWalkedRoot/grouped (0.70s)
+    --- PASS: TestMA3209PointLengthUsesWalkedRoot/legacy (0.21s)
+=== RUN   TestMA3228FailureParity
+=== RUN   TestMA3228FailureParity/grouped
+=== RUN   TestMA3228FailureParity/legacy
+--- PASS: TestMA3228FailureParity (0.00s)
+    --- PASS: TestMA3228FailureParity/grouped (0.00s)
+    --- PASS: TestMA3228FailureParity/legacy (0.00s)
+=== RUN   TestMA3228ThresholdTrace
+=== RUN   TestMA3228ThresholdTrace/grouped
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=0 arm=0 alloc=487680 cpu_ns=573000 elapsed_ns=682631 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=0 arm=1 alloc=199680 cpu_ns=588000 elapsed_ns=415628 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=0 arm=2 alloc=487680 cpu_ns=788000 elapsed_ns=569210 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=1 arm=1 alloc=199680 cpu_ns=589000 elapsed_ns=391311 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=1 arm=2 alloc=487680 cpu_ns=828000 elapsed_ns=569229 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=1 arm=0 alloc=487680 cpu_ns=411000 elapsed_ns=408497 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=2 arm=2 alloc=487680 cpu_ns=429000 elapsed_ns=428567 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=2 arm=0 alloc=487680 cpu_ns=691000 elapsed_ns=690673 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=2 arm=1 alloc=199680 cpu_ns=539000 elapsed_ns=540797 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=3 arm=0 alloc=487680 cpu_ns=413000 elapsed_ns=413044 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=3 arm=2 alloc=487680 cpu_ns=579000 elapsed_ns=471953 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=3 arm=1 alloc=199680 cpu_ns=343000 elapsed_ns=342327 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=4 arm=1 alloc=199680 cpu_ns=682000 elapsed_ns=425853 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=4 arm=0 alloc=487680 cpu_ns=529000 elapsed_ns=452954 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=4 arm=2 alloc=487680 cpu_ns=758000 elapsed_ns=525724 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=5 arm=2 alloc=487680 cpu_ns=404000 elapsed_ns=403299 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=5 arm=1 alloc=199680 cpu_ns=1422000 elapsed_ns=1118289 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-1 round=5 arm=0 alloc=487680 cpu_ns=420000 elapsed_ns=392813 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=0 arm=0 alloc=745920 cpu_ns=814000 elapsed_ns=813990 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=0 arm=1 alloc=403200 cpu_ns=762000 elapsed_ns=758836 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=0 arm=2 alloc=745920 cpu_ns=708000 elapsed_ns=707399 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=1 arm=1 alloc=403200 cpu_ns=514000 elapsed_ns=513886 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=1 arm=2 alloc=745920 cpu_ns=1396000 elapsed_ns=1377851 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=1 arm=0 alloc=745920 cpu_ns=687000 elapsed_ns=687017 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=2 arm=2 alloc=745920 cpu_ns=695000 elapsed_ns=694950 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=2 arm=0 alloc=745920 cpu_ns=1021000 elapsed_ns=861531 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=2 arm=1 alloc=403200 cpu_ns=502000 elapsed_ns=500536 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=3 arm=0 alloc=745920 cpu_ns=839000 elapsed_ns=838577 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=3 arm=2 alloc=745920 cpu_ns=883000 elapsed_ns=883744 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=3 arm=1 alloc=403200 cpu_ns=726000 elapsed_ns=726137 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=4 arm=1 alloc=403200 cpu_ns=601000 elapsed_ns=600807 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=4 arm=0 alloc=745920 cpu_ns=679000 elapsed_ns=679646 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=4 arm=2 alloc=745920 cpu_ns=691000 elapsed_ns=690483 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=5 arm=2 alloc=745920 cpu_ns=700000 elapsed_ns=699006 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=5 arm=1 alloc=403200 cpu_ns=572000 elapsed_ns=570983 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-3 round=5 arm=0 alloc=745920 cpu_ns=831000 elapsed_ns=830945 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=0 arm=0 alloc=1295040 cpu_ns=1552000 elapsed_ns=1552455 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=0 arm=1 alloc=839040 cpu_ns=1263000 elapsed_ns=1262407 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=0 arm=2 alloc=1295040 cpu_ns=1688000 elapsed_ns=1689181 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=1 arm=1 alloc=839040 cpu_ns=1708000 elapsed_ns=1371181 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=1 arm=2 alloc=1295040 cpu_ns=1570000 elapsed_ns=1570221 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=1 arm=0 alloc=1295040 cpu_ns=1741000 elapsed_ns=1741060 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=2 arm=2 alloc=1295040 cpu_ns=1564000 elapsed_ns=1564753 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=2 arm=0 alloc=1295040 cpu_ns=1515000 elapsed_ns=1515259 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=2 arm=1 alloc=839040 cpu_ns=1144000 elapsed_ns=1144919 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=3 arm=0 alloc=1295040 cpu_ns=1935000 elapsed_ns=1934722 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=3 arm=2 alloc=1295040 cpu_ns=1402000 elapsed_ns=1401477 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=3 arm=1 alloc=839040 cpu_ns=1034000 elapsed_ns=1033661 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=4 arm=1 alloc=839040 cpu_ns=1051000 elapsed_ns=1051769 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=4 arm=0 alloc=1295040 cpu_ns=1654000 elapsed_ns=1553937 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=4 arm=2 alloc=1295040 cpu_ns=1319000 elapsed_ns=1318521 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=5 arm=2 alloc=1295040 cpu_ns=1616000 elapsed_ns=1616381 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=5 arm=1 alloc=839040 cpu_ns=1020000 elapsed_ns=1020161 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-8 round=5 arm=0 alloc=1295040 cpu_ns=1402000 elapsed_ns=1401296 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=0 arm=0 alloc=2216640 cpu_ns=4329000 elapsed_ns=3687650 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=0 arm=1 alloc=1568640 cpu_ns=4021000 elapsed_ns=3438072 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=0 arm=2 alloc=2216640 cpu_ns=4127000 elapsed_ns=3303269 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=1 arm=1 alloc=1568640 cpu_ns=2625000 elapsed_ns=2446404 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=1 arm=2 alloc=2216640 cpu_ns=4544000 elapsed_ns=3578865 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=1 arm=0 alloc=2216640 cpu_ns=4010000 elapsed_ns=3460817 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=2 arm=2 alloc=2216640 cpu_ns=4510000 elapsed_ns=3654104 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=2 arm=0 alloc=2216640 cpu_ns=4810000 elapsed_ns=3846069 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=2 arm=1 alloc=1568640 cpu_ns=3624000 elapsed_ns=3014517 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=3 arm=0 alloc=2216640 cpu_ns=4406000 elapsed_ns=3524163 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=3 arm=2 alloc=2216640 cpu_ns=5958000 elapsed_ns=4815352 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=3 arm=1 alloc=1568640 cpu_ns=3614000 elapsed_ns=3249088 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=4 arm=1 alloc=1568640 cpu_ns=3299000 elapsed_ns=2824591 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=4 arm=0 alloc=2216640 cpu_ns=4668000 elapsed_ns=3891753 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=4 arm=2 alloc=2216640 cpu_ns=3813000 elapsed_ns=3303720 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=5 arm=2 alloc=2216640 cpu_ns=3933000 elapsed_ns=3340190 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=5 arm=1 alloc=1568640 cpu_ns=3422000 elapsed_ns=2744665 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-16 round=5 arm=0 alloc=2216640 cpu_ns=3847000 elapsed_ns=3250424 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=0 arm=0 alloc=2713920 cpu_ns=4693000 elapsed_ns=4225537 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=0 arm=1 alloc=2717760 cpu_ns=3640000 elapsed_ns=3175651 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=0 arm=2 alloc=2713920 cpu_ns=4659000 elapsed_ns=3593918 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=1 arm=1 alloc=2717760 cpu_ns=3644000 elapsed_ns=3220699 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=1 arm=2 alloc=2713920 cpu_ns=3598000 elapsed_ns=3075775 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=1 arm=0 alloc=2713920 cpu_ns=4266000 elapsed_ns=3413476 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=2 arm=2 alloc=2713920 cpu_ns=4538000 elapsed_ns=3723394 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=2 arm=0 alloc=2713920 cpu_ns=4098000 elapsed_ns=3340135 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=2 arm=1 alloc=2717760 cpu_ns=4600000 elapsed_ns=3965980 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=3 arm=0 alloc=2713920 cpu_ns=4735000 elapsed_ns=3952149 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=3 arm=2 alloc=2713920 cpu_ns=4023000 elapsed_ns=3386023 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=3 arm=1 alloc=2717760 cpu_ns=4909000 elapsed_ns=3872053 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=4 arm=1 alloc=2717760 cpu_ns=3844000 elapsed_ns=3277069 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=4 arm=0 alloc=2713920 cpu_ns=3918000 elapsed_ns=3352839 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=4 arm=2 alloc=2713920 cpu_ns=5205000 elapsed_ns=4276058 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=5 arm=2 alloc=2713920 cpu_ns=4191000 elapsed_ns=3480793 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=5 arm=1 alloc=2717760 cpu_ns=5227000 elapsed_ns=4073507 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/grouped-17 round=5 arm=0 alloc=2713920 cpu_ns=4339000 elapsed_ns=3605500 pieces=17 exact=120
+=== RUN   TestMA3228ThresholdTrace/legacy
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=0 arm=0 alloc=904784 cpu_ns=1700000 elapsed_ns=1700408 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=0 arm=1 alloc=616800 cpu_ns=1402000 elapsed_ns=1401036 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=0 arm=2 alloc=904800 cpu_ns=1909000 elapsed_ns=1908563 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=1 arm=1 alloc=616800 cpu_ns=2112000 elapsed_ns=2112330 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=1 arm=2 alloc=904800 cpu_ns=2006000 elapsed_ns=1967321 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=1 arm=0 alloc=904800 cpu_ns=1787000 elapsed_ns=1787520 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=2 arm=2 alloc=904800 cpu_ns=1561000 elapsed_ns=1560507 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=2 arm=0 alloc=904800 cpu_ns=1925000 elapsed_ns=1924366 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=2 arm=1 alloc=616800 cpu_ns=2017000 elapsed_ns=1807971 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=3 arm=0 alloc=904800 cpu_ns=1587000 elapsed_ns=1586416 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=3 arm=2 alloc=904800 cpu_ns=1733000 elapsed_ns=1732446 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=3 arm=1 alloc=616800 cpu_ns=1706000 elapsed_ns=1705356 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=4 arm=1 alloc=616800 cpu_ns=1971000 elapsed_ns=1756262 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=4 arm=0 alloc=904800 cpu_ns=1775000 elapsed_ns=1813239 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=4 arm=2 alloc=904800 cpu_ns=1509000 elapsed_ns=1509209 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=5 arm=2 alloc=904800 cpu_ns=1491000 elapsed_ns=1490331 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=5 arm=1 alloc=616800 cpu_ns=1400000 elapsed_ns=1400415 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-1 round=5 arm=0 alloc=904800 cpu_ns=1652000 elapsed_ns=1651294 pieces=1 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=0 arm=0 alloc=1143840 cpu_ns=2141000 elapsed_ns=2140553 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=0 arm=1 alloc=801120 cpu_ns=1833000 elapsed_ns=1833199 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=0 arm=2 alloc=1143840 cpu_ns=2081000 elapsed_ns=1945829 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=1 arm=1 alloc=801120 cpu_ns=1701000 elapsed_ns=1722321 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=1 arm=2 alloc=1143840 cpu_ns=1722000 elapsed_ns=1721580 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=1 arm=0 alloc=1143840 cpu_ns=1957000 elapsed_ns=1957917 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=2 arm=2 alloc=1143840 cpu_ns=2282000 elapsed_ns=2213653 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=2 arm=0 alloc=1143840 cpu_ns=2941000 elapsed_ns=2940541 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=2 arm=1 alloc=801120 cpu_ns=1689000 elapsed_ns=1688240 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=3 arm=0 alloc=1143840 cpu_ns=2108000 elapsed_ns=2107463 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=3 arm=2 alloc=1143840 cpu_ns=2370000 elapsed_ns=2058990 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=3 arm=1 alloc=801120 cpu_ns=1569000 elapsed_ns=1567807 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=4 arm=1 alloc=801120 cpu_ns=1632000 elapsed_ns=1630833 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=4 arm=0 alloc=1143840 cpu_ns=1855000 elapsed_ns=1855112 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=4 arm=2 alloc=1143840 cpu_ns=2114000 elapsed_ns=2008123 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=5 arm=2 alloc=1143840 cpu_ns=2014000 elapsed_ns=2066461 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=5 arm=1 alloc=801120 cpu_ns=1500000 elapsed_ns=1501448 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-3 round=5 arm=0 alloc=1143840 cpu_ns=2099000 elapsed_ns=2098680 pieces=3 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=0 arm=0 alloc=1650736 cpu_ns=4301000 elapsed_ns=3469676 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=0 arm=1 alloc=1194720 cpu_ns=2751000 elapsed_ns=2750864 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=0 arm=2 alloc=1650752 cpu_ns=4202000 elapsed_ns=3130778 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=1 arm=1 alloc=1194720 cpu_ns=2447000 elapsed_ns=2462920 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=1 arm=2 alloc=1650736 cpu_ns=4007000 elapsed_ns=3346650 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=1 arm=0 alloc=1650736 cpu_ns=5324000 elapsed_ns=4438338 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=2 arm=2 alloc=1650736 cpu_ns=4000000 elapsed_ns=3302913 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=2 arm=0 alloc=1650736 cpu_ns=4012000 elapsed_ns=3366861 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=2 arm=1 alloc=1194720 cpu_ns=2744000 elapsed_ns=2743955 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=3 arm=0 alloc=1650736 cpu_ns=403000 elapsed_ns=3034061 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=3 arm=2 alloc=1650720 cpu_ns=4752000 elapsed_ns=3505725 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=3 arm=1 alloc=1194720 cpu_ns=2719000 elapsed_ns=2541228 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=4 arm=1 alloc=1194720 cpu_ns=2995000 elapsed_ns=2583151 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=4 arm=0 alloc=1650720 cpu_ns=2460000 elapsed_ns=2458624 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=4 arm=2 alloc=1650720 cpu_ns=4777000 elapsed_ns=3693769 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=5 arm=2 alloc=1650720 cpu_ns=4122000 elapsed_ns=3489701 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=5 arm=1 alloc=1194720 cpu_ns=3331000 elapsed_ns=2728421 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-8 round=5 arm=0 alloc=1650720 cpu_ns=2887000 elapsed_ns=2671815 pieces=8 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=0 arm=0 alloc=2533936 cpu_ns=5466000 elapsed_ns=4648671 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=0 arm=1 alloc=1885936 cpu_ns=4105000 elapsed_ns=3631986 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=0 arm=2 alloc=2533952 cpu_ns=4874000 elapsed_ns=4246975 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=1 arm=1 alloc=1885952 cpu_ns=4647000 elapsed_ns=3985409 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=1 arm=2 alloc=2533936 cpu_ns=4825000 elapsed_ns=4101885 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=1 arm=0 alloc=2533920 cpu_ns=4623000 elapsed_ns=4195307 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=2 arm=2 alloc=2533936 cpu_ns=5675000 elapsed_ns=4877737 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=2 arm=0 alloc=2533936 cpu_ns=4858000 elapsed_ns=4182758 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=2 arm=1 alloc=1885936 cpu_ns=5468000 elapsed_ns=4336008 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=3 arm=0 alloc=2533952 cpu_ns=5646000 elapsed_ns=5083527 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=3 arm=2 alloc=2533936 cpu_ns=5122000 elapsed_ns=4512826 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=3 arm=1 alloc=1885952 cpu_ns=4821000 elapsed_ns=4157089 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=4 arm=1 alloc=1885952 cpu_ns=5249000 elapsed_ns=4487148 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=4 arm=0 alloc=2533920 cpu_ns=6481000 elapsed_ns=6135546 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=4 arm=2 alloc=2533952 cpu_ns=5656000 elapsed_ns=4535670 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=5 arm=2 alloc=2533936 cpu_ns=5459000 elapsed_ns=4670914 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=5 arm=1 alloc=1885952 cpu_ns=4390000 elapsed_ns=3956196 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-16 round=5 arm=0 alloc=2533936 cpu_ns=5726000 elapsed_ns=5163989 pieces=16 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=0 arm=0 alloc=3031232 cpu_ns=6953000 elapsed_ns=5546416 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=0 arm=1 alloc=3035072 cpu_ns=6054000 elapsed_ns=5002305 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=0 arm=2 alloc=3031232 cpu_ns=6161000 elapsed_ns=5130349 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=1 arm=1 alloc=3035056 cpu_ns=5995000 elapsed_ns=4977738 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=1 arm=2 alloc=3031232 cpu_ns=7152000 elapsed_ns=5753339 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=1 arm=0 alloc=3031216 cpu_ns=8278000 elapsed_ns=6742454 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=2 arm=2 alloc=3031232 cpu_ns=8745000 elapsed_ns=7345234 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=2 arm=0 alloc=3031232 cpu_ns=10378000 elapsed_ns=8478195 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=2 arm=1 alloc=3035072 cpu_ns=8212000 elapsed_ns=6566056 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=3 arm=0 alloc=3031232 cpu_ns=6989000 elapsed_ns=5653428 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=3 arm=2 alloc=3031216 cpu_ns=8585000 elapsed_ns=8085317 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=3 arm=1 alloc=3035088 cpu_ns=12820000 elapsed_ns=10382465 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=4 arm=1 alloc=3035056 cpu_ns=7235000 elapsed_ns=5808022 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=4 arm=0 alloc=3031216 cpu_ns=7952000 elapsed_ns=5857557 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=4 arm=2 alloc=3031232 cpu_ns=7926000 elapsed_ns=9299796 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=5 arm=2 alloc=3031216 cpu_ns=7134000 elapsed_ns=5643944 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=5 arm=1 alloc=3035056 cpu_ns=5885000 elapsed_ns=5427422 pieces=17 exact=120
+    audit_small_pin_test.go:171: MA3228_RESULT corpus=TestMA3228ThresholdTrace/legacy-17 round=5 arm=0 alloc=3031232 cpu_ns=10462000 elapsed_ns=8192378 pieces=17 exact=120
+--- PASS: TestMA3228ThresholdTrace (0.66s)
+    --- PASS: TestMA3228ThresholdTrace/grouped (0.25s)
+    --- PASS: TestMA3228ThresholdTrace/legacy (0.41s)
+=== RUN   TestMA3187PortableHashAndRestore
+=== RUN   TestMA3187PortableHashAndRestore/false
+    audit_snapshot_digest_test.go:66: MA3187 exact portable frame and signed responses=7 paged=false
+=== RUN   TestMA3187PortableHashAndRestore/true
+    audit_snapshot_digest_test.go:66: MA3187 exact portable frame and signed responses=7 paged=true
+--- PASS: TestMA3187PortableHashAndRestore (0.01s)
+    --- PASS: TestMA3187PortableHashAndRestore/false (0.01s)
+    --- PASS: TestMA3187PortableHashAndRestore/true (0.00s)
+=== RUN   TestAuthorityRevertRestoresCDC
+--- PASS: TestAuthorityRevertRestoresCDC (0.31s)
+=== RUN   TestAuthorityGCFailsClosedOnMissingBase
+=== RUN   TestAuthorityGCFailsClosedOnMissingBase/grouped
+=== RUN   TestAuthorityGCFailsClosedOnMissingBase/legacy
+--- PASS: TestAuthorityGCFailsClosedOnMissingBase (0.31s)
+    --- PASS: TestAuthorityGCFailsClosedOnMissingBase/grouped (0.15s)
+    --- PASS: TestAuthorityGCFailsClosedOnMissingBase/legacy (0.16s)
+=== RUN   TestAuthorityCopyAndRestoreOfBodyOnlyContent
+=== RUN   TestAuthorityCopyAndRestoreOfBodyOnlyContent/grouped
+=== RUN   TestAuthorityCopyAndRestoreOfBodyOnlyContent/legacy
+--- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent (0.34s)
+    --- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent/grouped (0.15s)
+    --- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent/legacy (0.19s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (2.00s)
+=== RUN   TestDF24PlanCacheApplyEquivalent
+--- PASS: TestDF24PlanCacheApplyEquivalent (1.03s)
+=== RUN   TestDF24PlanCacheRestart
+--- PASS: TestDF24PlanCacheRestart (0.26s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: N: 3599 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: P: 566 declarations, digest 7e1c265d2c359ca7, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 565 declarations, digest 7e1c265d2c359ca7, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: L: 3586 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4132 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 158 declarations, digest 07ee8f74ecb32bcb, escapes []
+    zeros3_df45_test.go:152: E: 158 declarations, digest 6169541d6206c129, escapes []
+    zeros3_df45_test.go:152: R: 68 declarations, digest d296b57c539e1df7, escapes []
+    zeros3_df45_test.go:152: K: 3586 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 158 declarations, digest 6169541d6206c129, escapes []
+--- PASS: TestDF45ProducerIdentity (5.14s)
+=== RUN   TestDF68ResponseTypesMatchEncodingXML
+--- PASS: TestDF68ResponseTypesMatchEncodingXML (0.28s)
+=== RUN   TestFB02_SnapshotSessionDescribeEqualsFresh
+--- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh (0.01s)
+=== RUN   TestFB02_SnapshotSessionRestoreDecodesOnce
+--- PASS: TestFB02_SnapshotSessionRestoreDecodesOnce (0.05s)
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=true
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=false
+--- PASS: TestFB02_SnapshotSessionDeletedMidRestore (0.02s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=true (0.01s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=false (0.01s)
+=== RUN   TestFB02_SnapshotSessionCorruptDescriptor
+--- PASS: TestFB02_SnapshotSessionCorruptDescriptor (0.00s)
+=== RUN   TestFB02_SnapshotSessionMissingManifest
+2026/12/14 13:39:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestFB02_SnapshotSessionMissingManifest (0.00s)
+=== RUN   TestFB02_SnapshotSessionBounds
+--- PASS: TestFB02_SnapshotSessionBounds (0.01s)
+=== RUN   TestFB02_SnapshotSessionCost
+    zeros3_fb02_snapshot_session_test.go:343: 200 entries: descriptor file 48596 B, index cost 14600 B (0.30x)
+--- PASS: TestFB02_SnapshotSessionCost (0.01s)
+=== RUN   TestFB02_SnapshotSessionOldServer
+--- PASS: TestFB02_SnapshotSessionOldServer (0.01s)
+=== RUN   TestFB11SnapshotDeltaGolden
+--- PASS: TestFB11SnapshotDeltaGolden (0.00s)
+=== RUN   TestFB11SnapshotPageIndexGolden
+--- PASS: TestFB11SnapshotPageIndexGolden (0.00s)
+=== RUN   TestAuthoritySimilarityMultipartAndCopy
+--- PASS: TestAuthoritySimilarityMultipartAndCopy (0.00s)
+=== RUN   TestMultipart_Concurrency_DifferentPartNumbersAllSurvive
+--- PASS: TestMultipart_Concurrency_DifferentPartNumbersAllSurvive (0.21s)
+=== RUN   TestListParts_Pagination_RestartThenPaginate
+--- PASS: TestListParts_Pagination_RestartThenPaginate (0.00s)
+=== RUN   TestListParts_Pagination_OverwrittenPartNoDuplicate
+--- PASS: TestListParts_Pagination_OverwrittenPartNoDuplicate (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk
+--- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1 (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit
+--- PASS: TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit (0.00s)
+=== RUN   FuzzFB02SnapshotIndex
+=== RUN   FuzzFB02SnapshotIndex/seed#0
+=== RUN   FuzzFB02SnapshotIndex/seed#1
+=== RUN   FuzzFB02SnapshotIndex/seed#2
+--- PASS: FuzzFB02SnapshotIndex (0.00s)
+    --- PASS: FuzzFB02SnapshotIndex/seed#0 (0.00s)
+    --- PASS: FuzzFB02SnapshotIndex/seed#1 (0.00s)
+    --- PASS: FuzzFB02SnapshotIndex/seed#2 (0.00s)
+PASS
+ok  	zeros3	19.658s
