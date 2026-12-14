@@ -27,7 +27,7 @@ func TestMA3085MixedHistory(t *testing.T){
     defer ma3085Arm.Store(0)
     orders:=[5][3]uint32{{0,1,2},{2,0,1},{1,2,0},{0,2,1},{2,1,0}}
     var total int
-    for _,shape:=range []string{"wide-short","wide-long","same-key-long"}{
+    for _,shape:=range []string{"new-only","wide-short","wide-long","same-key-long"}{
         for rep,order:=range orders{
             var oracle map[string]ma3085View
             var firstErrs []string
@@ -51,15 +51,22 @@ func TestMA3085MixedHistory(t *testing.T){
                 }
                 keys:=make([]string,320)
                 stem:="head/"
-                if shape!="wide-short"{stem+=strings.Repeat("branch/",74)}
+                if shape=="wide-long"||shape=="same-key-long"{stem+=strings.Repeat("branch/",74)}
                 for i:=range keys{keys[i]=fmt.Sprintf("%s%04d",stem,i)}
                 if shape=="same-key-long"{keys=keys[:20]}
-                for _,k:=range keys{_,e:=s.PutObject("bkt",k,payloads[0],"",nil);must(e)}
-                last,e:=s.lookupObject("bkt",keys[len(keys)-1]);must(e)
-                beforeSeq:=last.seq
+                if shape!="new-only"{
+                    for _,k:=range keys{_,e:=s.PutObject("bkt",k,payloads[0],"",nil);must(e)}
+                }
+                s.journal.mu.Lock()
+                beforeSeq:=s.journal.nextSeq-1
+                s.journal.mu.Unlock()
                 requests:=make([]rootCommitReq,0,4*len(keys)+16)
                 for i,k:=range keys{
                     a:=roots[1+i%2];b:=roots[2-i%2]
+                    if shape=="new-only" {
+                        requests=append(requests,rootCommitReq{bucket:"bkt",key:k,manUUID:a.uuid,manSHA:a.hash,man:a.man})
+                        continue
+                    }
                     requests=append(requests,rootCommitReq{bucket:"bkt",key:k,deleteRoot:true})
                     if i%5==0{requests=append(requests,rootCommitReq{bucket:"bkt",key:k,deleteRoot:true})}
                     requests=append(requests,rootCommitReq{bucket:"bkt",key:k,manUUID:a.uuid,manSHA:a.hash,man:a.man})

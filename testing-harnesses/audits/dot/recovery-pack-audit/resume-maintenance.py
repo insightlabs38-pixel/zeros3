@@ -201,9 +201,10 @@ plan=[
  ("3082",["3080"],[("raw/timing.log",r"MA3082 exact signed span reads=78000",1),("raw/timing.log",r"MA3082_PAIR",200)]),
  ("3083",["3079","3075"],build("3083","sealed-df94-list-checked-first-page-fill.patch",[r"MA3083 exact checked page fills",r"MA3083 exact pending fill bound",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
  ("3084",["3081"],build("3084","sealed-df94-root-submission-completion.patch",[r"MA3084 exact grouped completion",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
- ("3085",["3067"],[("raw/timing.log",r"MA3085 exact durable/reopen group members=",1),("raw/timing.log",r"MA3085_PAIR",45)]),
+ ("3085",["3067"],[("raw/timing.log",r"MA3085 exact durable/reopen group members=",1),("raw/timing.log",r"MA3085_PAIR",60)]),
  ("3086",["3081"],[("raw/timing.log",r"MA3086 exact signed real batches=60",2),("raw/timing.log",r"MA3086_PAIR",40)]),
  ("3087",["3067","3070","3083"],build("3087","sealed-df94-portfolio-with-checked-list.patch",[r"MA3083 exact checked page fills",r"MA3070 exact iterator seeks=1206",r"MA2998 official archive signed=36",r"^--- PASS: TestDF94MatchLocalEquivalence"])+[("raw/inverse.txt",r"Exact inverse of checked namespace delta to MA3067",1)]),
+ ("3088",["3082"],build("3088","sealed-df94-explicit-tiny-namespace-cache.patch",[r"MA3088 exact concurrent signed reads=512",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestMA3088CacheBound"])),
 ]
 completed=set()
 output=[]

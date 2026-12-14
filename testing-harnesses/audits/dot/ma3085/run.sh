@@ -16,5 +16,5 @@ cd ma3085/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_history_test.go);$GOMAXPROCS"
 run_phase timing ../raw/timing.log go test -short -v -run '^TestMA3085MixedHistory$' -timeout=850s -count=1
 grep -q 'MA3085 exact durable/reopen group members=' ../raw/timing.log
-test "$(grep -c MA3085_PAIR ../raw/timing.log)" = 45
+test "$(grep -c MA3085_PAIR ../raw/timing.log)" = 60
 printf '0\n' >../run.exit
