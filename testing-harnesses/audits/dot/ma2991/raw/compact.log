@@ -1,0 +1,182 @@
+=== RUN   TestMA2991PackOrderedQueries
+=== RUN   TestMA2991PackOrderedQueries/clustered
+    compact_test.go:107: MA2991 opens lane=clustered arm=0 count=128 choices=0
+    compact_test.go:107: MA2991 opens lane=clustered arm=1 count=110 choices=0
+    compact_test.go:107: MA2991 opens lane=clustered arm=2 count=127 choices=0
+    compact_test.go:107: MA2991 opens lane=clustered arm=3 count=125 choices=0
+    compact_test.go:127: MA2991 lane=clustered pair=0 arm=0 cpu=25749000 wall=16011711 alloc=6672040 mallocs=18368
+    compact_test.go:127: MA2991 lane=clustered pair=0 arm=1 cpu=21267000 wall=14370641 alloc=6834744 mallocs=18359
+    compact_test.go:127: MA2991 lane=clustered pair=0 arm=2 cpu=21635000 wall=13810049 alloc=6672040 mallocs=18368
+    compact_test.go:127: MA2991 lane=clustered pair=0 arm=3 cpu=17622000 wall=11779411 alloc=6670592 mallocs=18353
+    compact_test.go:127: MA2991 lane=clustered pair=1 arm=1 cpu=22032000 wall=14656445 alloc=6836728 mallocs=18371
+    compact_test.go:127: MA2991 lane=clustered pair=1 arm=2 cpu=19097000 wall=12507980 alloc=6670184 mallocs=18367
+    compact_test.go:127: MA2991 lane=clustered pair=1 arm=3 cpu=19285000 wall=12507065 alloc=6669424 mallocs=18358
+    compact_test.go:127: MA2991 lane=clustered pair=1 arm=0 cpu=111808000 wall=76107854 alloc=6669664 mallocs=18359
+    compact_test.go:127: MA2991 lane=clustered pair=2 arm=2 cpu=369148000 wall=274836183 alloc=6671816 mallocs=18368
+    compact_test.go:127: MA2991 lane=clustered pair=2 arm=3 cpu=182698000 wall=127764955 alloc=6670168 mallocs=18367
+    compact_test.go:127: MA2991 lane=clustered pair=2 arm=0 cpu=33054000 wall=23504272 alloc=6672088 mallocs=18363
+    compact_test.go:127: MA2991 lane=clustered pair=2 arm=1 cpu=25087000 wall=16595016 alloc=6833736 mallocs=18347
+    compact_test.go:127: MA2991 lane=clustered pair=3 arm=3 cpu=22039000 wall=15018046 alloc=6664104 mallocs=18290
+    compact_test.go:127: MA2991 lane=clustered pair=3 arm=0 cpu=31441000 wall=21277280 alloc=6669328 mallocs=18358
+    compact_test.go:127: MA2991 lane=clustered pair=3 arm=1 cpu=20209000 wall=14171232 alloc=6833264 mallocs=18360
+    compact_test.go:127: MA2991 lane=clustered pair=3 arm=2 cpu=20370000 wall=13188545 alloc=6669880 mallocs=18356
+    compact_test.go:127: MA2991 lane=clustered pair=4 arm=0 cpu=21179000 wall=13899524 alloc=6669736 mallocs=18361
+    compact_test.go:127: MA2991 lane=clustered pair=4 arm=1 cpu=20846000 wall=13866794 alloc=6832544 mallocs=18357
+    compact_test.go:127: MA2991 lane=clustered pair=4 arm=2 cpu=22605000 wall=14688350 alloc=6668960 mallocs=18357
+    compact_test.go:127: MA2991 lane=clustered pair=4 arm=3 cpu=17105000 wall=11434678 alloc=6670960 mallocs=18359
+    compact_test.go:127: MA2991 lane=clustered pair=5 arm=1 cpu=28731000 wall=19188575 alloc=6831240 mallocs=18339
+    compact_test.go:127: MA2991 lane=clustered pair=5 arm=2 cpu=25854000 wall=17749707 alloc=6669464 mallocs=18362
+    compact_test.go:127: MA2991 lane=clustered pair=5 arm=3 cpu=26105000 wall=16764029 alloc=6663656 mallocs=18286
+    compact_test.go:127: MA2991 lane=clustered pair=5 arm=0 cpu=23539000 wall=16088819 alloc=6671392 mallocs=18359
+    compact_test.go:127: MA2991 lane=clustered pair=6 arm=2 cpu=18469000 wall=12310686 alloc=6668096 mallocs=18347
+    compact_test.go:127: MA2991 lane=clustered pair=6 arm=3 cpu=21516000 wall=13593242 alloc=6664584 mallocs=18299
+    compact_test.go:127: MA2991 lane=clustered pair=6 arm=0 cpu=27275000 wall=19312135 alloc=6664744 mallocs=18269
+    compact_test.go:127: MA2991 lane=clustered pair=6 arm=1 cpu=22432000 wall=14656382 alloc=6831856 mallocs=18345
+    compact_test.go:127: MA2991 lane=clustered pair=7 arm=3 cpu=18933000 wall=12772801 alloc=6669896 mallocs=18368
+    compact_test.go:127: MA2991 lane=clustered pair=7 arm=0 cpu=17902000 wall=12001630 alloc=6669616 mallocs=18364
+    compact_test.go:127: MA2991 lane=clustered pair=7 arm=1 cpu=19590000 wall=13231359 alloc=6833528 mallocs=18368
+    compact_test.go:127: MA2991 lane=clustered pair=7 arm=2 cpu=16608000 wall=11112961 alloc=6671408 mallocs=18361
+=== RUN   TestMA2991PackOrderedQueries/interleaved
+    compact_test.go:107: MA2991 opens lane=interleaved arm=0 count=7179 choices=0
+    compact_test.go:107: MA2991 opens lane=interleaved arm=1 count=128 choices=0
+    compact_test.go:107: MA2991 opens lane=interleaved arm=2 count=125 choices=1
+    compact_test.go:107: MA2991 opens lane=interleaved arm=3 count=7213 choices=0
+    compact_test.go:127: MA2991 lane=interleaved pair=0 arm=0 cpu=37923000 wall=22940901 alloc=8885096 mallocs=46743
+    compact_test.go:127: MA2991 lane=interleaved pair=0 arm=1 cpu=32556000 wall=22702944 alloc=6831552 mallocs=18315
+    compact_test.go:127: MA2991 lane=interleaved pair=0 arm=2 cpu=28321000 wall=19861429 alloc=6834992 mallocs=18360
+    compact_test.go:127: MA2991 lane=interleaved pair=0 arm=3 cpu=39976000 wall=23733901 alloc=8880976 mallocs=46688
+    compact_test.go:127: MA2991 lane=interleaved pair=1 arm=1 cpu=27504000 wall=19133867 alloc=6835192 mallocs=18361
+    compact_test.go:127: MA2991 lane=interleaved pair=1 arm=2 cpu=27655000 wall=19329300 alloc=6833520 mallocs=18366
+    compact_test.go:127: MA2991 lane=interleaved pair=1 arm=3 cpu=46297000 wall=26919463 alloc=8875416 mallocs=46644
+    compact_test.go:127: MA2991 lane=interleaved pair=1 arm=0 cpu=44562000 wall=25647493 alloc=8876896 mallocs=46637
+    compact_test.go:127: MA2991 lane=interleaved pair=2 arm=2 cpu=26216000 wall=17581563 alloc=6836792 mallocs=18371
+    compact_test.go:127: MA2991 lane=interleaved pair=2 arm=3 cpu=38650000 wall=22464061 alloc=8878760 mallocs=46686
+    compact_test.go:127: MA2991 lane=interleaved pair=2 arm=0 cpu=38649000 wall=22685843 alloc=8877480 mallocs=46640
+    compact_test.go:127: MA2991 lane=interleaved pair=2 arm=1 cpu=27292000 wall=18941134 alloc=6834432 mallocs=18353
+    compact_test.go:127: MA2991 lane=interleaved pair=3 arm=3 cpu=44474000 wall=26825862 alloc=8877056 mallocs=46665
+    compact_test.go:127: MA2991 lane=interleaved pair=3 arm=0 cpu=43861000 wall=24778929 alloc=8871984 mallocs=46600
+    compact_test.go:127: MA2991 lane=interleaved pair=3 arm=1 cpu=32281000 wall=22314167 alloc=6833504 mallocs=18366
+    compact_test.go:127: MA2991 lane=interleaved pair=3 arm=2 cpu=31237000 wall=22071090 alloc=6834976 mallocs=18361
+    compact_test.go:127: MA2991 lane=interleaved pair=4 arm=0 cpu=38996000 wall=23142400 alloc=8875432 mallocs=46644
+    compact_test.go:127: MA2991 lane=interleaved pair=4 arm=1 cpu=29097000 wall=19534179 alloc=6833152 mallocs=18361
+    compact_test.go:127: MA2991 lane=interleaved pair=4 arm=2 cpu=30446000 wall=21677255 alloc=6835608 mallocs=18367
+    compact_test.go:127: MA2991 lane=interleaved pair=4 arm=3 cpu=49530000 wall=28222473 alloc=8875880 mallocs=46613
+    compact_test.go:127: MA2991 lane=interleaved pair=5 arm=1 cpu=36968000 wall=26895026 alloc=6836168 mallocs=18372
+    compact_test.go:127: MA2991 lane=interleaved pair=5 arm=2 cpu=22336000 wall=15383563 alloc=6835648 mallocs=18368
+    compact_test.go:127: MA2991 lane=interleaved pair=5 arm=3 cpu=36044000 wall=21121716 alloc=8875936 mallocs=46626
+    compact_test.go:127: MA2991 lane=interleaved pair=5 arm=0 cpu=53054000 wall=30479230 alloc=8871960 mallocs=46599
+    compact_test.go:127: MA2991 lane=interleaved pair=6 arm=2 cpu=21401000 wall=15147901 alloc=6833656 mallocs=18363
+    compact_test.go:127: MA2991 lane=interleaved pair=6 arm=3 cpu=35586000 wall=21508097 alloc=8872296 mallocs=46581
+    compact_test.go:127: MA2991 lane=interleaved pair=6 arm=0 cpu=41081000 wall=24005198 alloc=8880640 mallocs=46685
+    compact_test.go:127: MA2991 lane=interleaved pair=6 arm=1 cpu=24332000 wall=15625672 alloc=6833576 mallocs=18360
+    compact_test.go:127: MA2991 lane=interleaved pair=7 arm=3 cpu=50962000 wall=30429321 alloc=8877928 mallocs=46676
+    compact_test.go:127: MA2991 lane=interleaved pair=7 arm=0 cpu=50014000 wall=29250901 alloc=8880432 mallocs=46683
+    compact_test.go:127: MA2991 lane=interleaved pair=7 arm=1 cpu=33888000 wall=21988892 alloc=6833096 mallocs=18359
+    compact_test.go:127: MA2991 lane=interleaved pair=7 arm=2 cpu=27038000 wall=17970927 alloc=6835456 mallocs=18357
+=== RUN   TestMA2991PackOrderedQueries/partial
+    compact_test.go:107: MA2991 opens lane=partial arm=0 count=2060 choices=0
+    compact_test.go:107: MA2991 opens lane=partial arm=1 count=128 choices=0
+    compact_test.go:107: MA2991 opens lane=partial arm=2 count=2073 choices=0
+    compact_test.go:107: MA2991 opens lane=partial arm=3 count=2072 choices=0
+    compact_test.go:127: MA2991 lane=partial pair=0 arm=0 cpu=28738000 wall=18262197 alloc=7275280 mallocs=26130
+    compact_test.go:127: MA2991 lane=partial pair=0 arm=1 cpu=20818000 wall=14590426 alloc=6835544 mallocs=18367
+    compact_test.go:127: MA2991 lane=partial pair=0 arm=2 cpu=22487000 wall=14396990 alloc=7277432 mallocs=26133
+    compact_test.go:127: MA2991 lane=partial pair=0 arm=3 cpu=22831000 wall=14783335 alloc=7277152 mallocs=26128
+    compact_test.go:127: MA2991 lane=partial pair=1 arm=1 cpu=18694000 wall=13027042 alloc=6832488 mallocs=18354
+    compact_test.go:127: MA2991 lane=partial pair=1 arm=2 cpu=24974000 wall=15312837 alloc=7277608 mallocs=26133
+    compact_test.go:127: MA2991 lane=partial pair=1 arm=3 cpu=20218000 wall=12915956 alloc=7275992 mallocs=26138
+    compact_test.go:127: MA2991 lane=partial pair=1 arm=0 cpu=26184000 wall=15965571 alloc=7276576 mallocs=26118
+    compact_test.go:127: MA2991 lane=partial pair=2 arm=2 cpu=20032000 wall=12844594 alloc=7275336 mallocs=26107
+    compact_test.go:127: MA2991 lane=partial pair=2 arm=3 cpu=19982000 wall=12822792 alloc=7273504 mallocs=26107
+    compact_test.go:127: MA2991 lane=partial pair=2 arm=0 cpu=26431000 wall=16070540 alloc=7276256 mallocs=26115
+    compact_test.go:127: MA2991 lane=partial pair=2 arm=1 cpu=22319000 wall=14815925 alloc=6834760 mallocs=18359
+    compact_test.go:127: MA2991 lane=partial pair=3 arm=3 cpu=27553000 wall=16688217 alloc=7273904 mallocs=26108
+    compact_test.go:127: MA2991 lane=partial pair=3 arm=0 cpu=26681000 wall=16236458 alloc=7273120 mallocs=26079
+    compact_test.go:127: MA2991 lane=partial pair=3 arm=1 cpu=17876000 wall=12490297 alloc=6835352 mallocs=18363
+    compact_test.go:127: MA2991 lane=partial pair=3 arm=2 cpu=21707000 wall=13858035 alloc=7276544 mallocs=26120
+    compact_test.go:127: MA2991 lane=partial pair=4 arm=0 cpu=20898000 wall=13290889 alloc=7275352 mallocs=26106
+    compact_test.go:127: MA2991 lane=partial pair=4 arm=1 cpu=19887000 wall=13354540 alloc=6832488 mallocs=18355
+    compact_test.go:127: MA2991 lane=partial pair=4 arm=2 cpu=38206000 wall=24668765 alloc=7274808 mallocs=26122
+    compact_test.go:127: MA2991 lane=partial pair=4 arm=3 cpu=28359000 wall=17583447 alloc=7273448 mallocs=26083
+    compact_test.go:127: MA2991 lane=partial pair=5 arm=1 cpu=24104000 wall=16251245 alloc=6833528 mallocs=18368
+    compact_test.go:127: MA2991 lane=partial pair=5 arm=2 cpu=22073000 wall=14125403 alloc=7277208 mallocs=26127
+    compact_test.go:127: MA2991 lane=partial pair=5 arm=3 cpu=26288000 wall=16078215 alloc=7271672 mallocs=26082
+    compact_test.go:127: MA2991 lane=partial pair=5 arm=0 cpu=27076000 wall=16436654 alloc=7272088 mallocs=26088
+    compact_test.go:127: MA2991 lane=partial pair=6 arm=2 cpu=23247000 wall=15934771 alloc=7274400 mallocs=26095
+    compact_test.go:127: MA2991 lane=partial pair=6 arm=3 cpu=25010000 wall=15322351 alloc=7274752 mallocs=26097
+    compact_test.go:127: MA2991 lane=partial pair=6 arm=0 cpu=21002000 wall=13376569 alloc=7274128 mallocs=26113
+    compact_test.go:127: MA2991 lane=partial pair=6 arm=1 cpu=18251000 wall=12723291 alloc=6835416 mallocs=18366
+    compact_test.go:127: MA2991 lane=partial pair=7 arm=3 cpu=28755000 wall=17441619 alloc=7270624 mallocs=26071
+    compact_test.go:127: MA2991 lane=partial pair=7 arm=0 cpu=26280000 wall=17100387 alloc=7279472 mallocs=26158
+    compact_test.go:127: MA2991 lane=partial pair=7 arm=1 cpu=28608000 wall=20779478 alloc=6833432 mallocs=18365
+    compact_test.go:127: MA2991 lane=partial pair=7 arm=2 cpu=29318000 wall=17287447 alloc=7274808 mallocs=26098
+=== NAME  TestMA2991PackOrderedQueries
+    compact_test.go:133: MA2991 complete signed=96
+--- PASS: TestMA2991PackOrderedQueries (29.56s)
+    --- PASS: TestMA2991PackOrderedQueries/clustered (10.08s)
+    --- PASS: TestMA2991PackOrderedQueries/interleaved (10.03s)
+    --- PASS: TestMA2991PackOrderedQueries/partial (9.44s)
+=== RUN   TestMA2991CandidateOracle
+=== RUN   TestMA2991CandidateOracle/offset_order
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=/loose
+2026/12/14 00:44:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=zmf2
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=zmf2/loose
+2026/12/14 00:44:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=zmf2/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=off
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=off/loose
+2026/12/14 00:44:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2991CandidateOracle/offset_order/manifest=off/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2991CandidateOracle/guarded_order
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=/loose
+2026/12/14 00:44:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=zmf2
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=zmf2/loose
+2026/12/14 00:44:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=zmf2/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=off
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=off/loose
+2026/12/14 00:44:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2991CandidateOracle/guarded_order/manifest=off/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2991CandidateOracle/concurrent
+--- PASS: TestMA2991CandidateOracle (2.60s)
+    --- PASS: TestMA2991CandidateOracle/offset_order (0.16s)
+        --- PASS: TestMA2991CandidateOracle/offset_order/manifest= (0.06s)
+            --- PASS: TestMA2991CandidateOracle/offset_order/manifest=/loose (0.03s)
+            --- PASS: TestMA2991CandidateOracle/offset_order/manifest=/production (0.03s)
+        --- PASS: TestMA2991CandidateOracle/offset_order/manifest=zmf2 (0.05s)
+            --- PASS: TestMA2991CandidateOracle/offset_order/manifest=zmf2/loose (0.03s)
+            --- PASS: TestMA2991CandidateOracle/offset_order/manifest=zmf2/production (0.03s)
+        --- PASS: TestMA2991CandidateOracle/offset_order/manifest=off (0.05s)
+            --- PASS: TestMA2991CandidateOracle/offset_order/manifest=off/loose (0.03s)
+            --- PASS: TestMA2991CandidateOracle/offset_order/manifest=off/production (0.03s)
+    --- PASS: TestMA2991CandidateOracle/guarded_order (0.17s)
+        --- PASS: TestMA2991CandidateOracle/guarded_order/manifest= (0.05s)
+            --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=/loose (0.03s)
+            --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=/production (0.03s)
+        --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=zmf2 (0.06s)
+            --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=zmf2/loose (0.03s)
+            --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=zmf2/production (0.03s)
+        --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=off (0.06s)
+            --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=off/loose (0.03s)
+            --- PASS: TestMA2991CandidateOracle/guarded_order/manifest=off/production (0.03s)
+    --- PASS: TestMA2991CandidateOracle/concurrent (2.26s)
+PASS
+ok  	zeros3	32.174s
