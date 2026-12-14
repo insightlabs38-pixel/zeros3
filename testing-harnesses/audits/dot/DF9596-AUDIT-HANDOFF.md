@@ -18,3 +18,6 @@
 
 - [LR859](lr859/README.md) held changed traversal under mixed failure-domain outcomes. [MA3137](ma3137/PLAN.md) separates assigned pack lengths, sparse allocated blocks and signed remote bytes.
 - [MA3132](ma3132/README.md) matched target-only binding plus signed repair in race; [MA3141](ma3141/PLAN.md) independently qualifies the clean patch. [MA3133](ma3133/PLAN.md) independently prices retained donor data. No verification or repair policy is removed.
+
+## Retention planner
+- [MA3142](ma3142/PLAN.md) checks both narrower prune-planning ideas on six pinned curl releases, using only genuinely changed members. It does not apply a prune.

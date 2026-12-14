@@ -235,6 +235,7 @@ plan=[
  ("3116",["3108"],build("3116","sealed-df94-persisted-point-history-projection.patch",[r"MA3116 exact persisted version lookups=240 and restored bodies=3",r"MA3116 exact signed historical descriptors=5 missing=1",r"^--- PASS: TestVersions_FullLifecycleAcrossRestart"])),
  ("3117",["3044"],[("raw/focus.log",r"MA3117 exact signed batches=120",1),("raw/race.log",r"MA3117 exact signed batches=120",1)]),
  ("3118",["3116"],[("raw/focus.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1),("raw/race.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1)]),
+ ("3119",["3113"],[("raw/focus.log",r"MA3119 exact applied-engine prune plans=960",1),("raw/race.log",r"MA3119 exact applied-engine prune plans=960",1)]),
  ("3120",["3111"],[("raw/replay.log",r"MA3120 exact release archive page layouts=6 checked point decodes=3072",1),("raw/replay.log",r"MA3120_LANE",6)]),
  ("3121",["3044"],[("raw/exact-source.log",r"MA3121 exact DF95/96 root blobs=365; DF94 unchanged roots=362",1),("raw/exact-source.log",r"zeros3.go: exact f116e8feb7e5f94ae39034b7d017d6f2b774aee7",1)]),
  ("3122",["3116","3121"],build("3122","sealed-df9596-persisted-point-history-projection.patch",[r"MA3116 exact persisted version lookups=240 and restored bodies=3",r"MA3116 exact signed historical descriptors=5 missing=1",r"^--- PASS: TestDF95FirstSearch"])),
@@ -256,6 +257,7 @@ plan=[
  ("3139",["3121"],[("raw/focus.log",r"MA3139 exact real joint planner pairs=2",1),("raw/race.log",r"MA3139 exact real joint planner pairs=2",1)]),
  ("3140",["3125"],[("raw/focus.log",r"MA3140 exact signed foreground ranges=576",1),("raw/focus.log",r"MA3140_LANE",8)]),
  ("3141",["3121","3132"],build("3141","sealed-df9596-bounded-repair-inventory.patch",[r"MA3132 exact inventory binding cases=8",r"MA3141 valid binding",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
+ ("3142",["3119","3121"],[("raw/focus.log",r"MA3142 exact real release plans=192",1),("raw/focus.log",r"MA3142_LANE",48)]),
 ]
 completed=set()
 output=[]

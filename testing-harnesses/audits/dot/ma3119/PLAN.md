@@ -11,6 +11,6 @@ count fast path. Do not scan beyond the requested key/prefix.
 Demand exact report order, empty/nonempty slices, counters, corruption
 status, and exact removal IDs against the owner, including irregular
 sequence and archive times. Compare no-op, mixed and fully selected
-retention on real consolidated release histories. This is a planner
+retention in a real consolidated test namespace of generated histories. This is a planner
 optimization only; no change to apply, data retention policy, or the
 journal.

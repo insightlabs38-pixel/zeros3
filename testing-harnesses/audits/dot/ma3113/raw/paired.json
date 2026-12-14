@@ -1,0 +1,440 @@
+{
+  "drop-all": {
+    "selected": 2100,
+    "reference": {
+      "ns": {
+        "median": 1180192,
+        "paired_relative": 1.0
+      },
+      "bytes": {
+        "median": 1112316,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 9699,
+        "paired_relative": 1.0
+      }
+    },
+    "borrowed-selection": {
+      "ns": {
+        "median": 1189297,
+        "paired_relative": 0.9574
+      },
+      "bytes": {
+        "median": 1092154,
+        "paired_relative": 0.9819
+      },
+      "allocs": {
+        "median": 9279,
+        "paired_relative": 0.9567
+      }
+    },
+    "ordered-enumeration": {
+      "ns": {
+        "median": 1004565,
+        "paired_relative": 0.9497
+      },
+      "bytes": {
+        "median": 1088592,
+        "paired_relative": 0.9787
+      },
+      "allocs": {
+        "median": 9680,
+        "paired_relative": 0.998
+      }
+    },
+    "combined": {
+      "ns": {
+        "median": 972787,
+        "paired_relative": 0.8243
+      },
+      "bytes": {
+        "median": 1068434,
+        "paired_relative": 0.9605
+      },
+      "allocs": {
+        "median": 9260,
+        "paired_relative": 0.9547
+      }
+    },
+    "identical-control": {
+      "ns": {
+        "median": 1103829,
+        "paired_relative": 0.8676
+      },
+      "bytes": {
+        "median": 1112314,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 9699,
+        "paired_relative": 1.0
+      }
+    }
+  },
+  "keep-three": {
+    "selected": 840,
+    "reference": {
+      "ns": {
+        "median": 923536,
+        "paired_relative": 1.0
+      },
+      "bytes": {
+        "median": 940284,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 9699,
+        "paired_relative": 1.0
+      }
+    },
+    "borrowed-selection": {
+      "ns": {
+        "median": 1008916,
+        "paired_relative": 1.0073
+      },
+      "bytes": {
+        "median": 920122,
+        "paired_relative": 0.9786
+      },
+      "allocs": {
+        "median": 9279,
+        "paired_relative": 0.9567
+      }
+    },
+    "ordered-enumeration": {
+      "ns": {
+        "median": 811012,
+        "paired_relative": 0.8579
+      },
+      "bytes": {
+        "median": 916562,
+        "paired_relative": 0.9748
+      },
+      "allocs": {
+        "median": 9680,
+        "paired_relative": 0.998
+      }
+    },
+    "combined": {
+      "ns": {
+        "median": 845250,
+        "paired_relative": 0.8826
+      },
+      "bytes": {
+        "median": 896402,
+        "paired_relative": 0.9533
+      },
+      "allocs": {
+        "median": 9260,
+        "paired_relative": 0.9547
+      }
+    },
+    "identical-control": {
+      "ns": {
+        "median": 932832,
+        "paired_relative": 0.984
+      },
+      "bytes": {
+        "median": 940284,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 9699,
+        "paired_relative": 1.0
+      }
+    }
+  },
+  "fully-protected": {
+    "selected": 0,
+    "reference": {
+      "ns": {
+        "median": 969764,
+        "paired_relative": 1.0
+      },
+      "bytes": {
+        "median": 825594,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 9698,
+        "paired_relative": 1.0
+      }
+    },
+    "borrowed-selection": {
+      "ns": {
+        "median": 928275,
+        "paired_relative": 0.9555
+      },
+      "bytes": {
+        "median": 805434,
+        "paired_relative": 0.9756
+      },
+      "allocs": {
+        "median": 9278,
+        "paired_relative": 0.9567
+      }
+    },
+    "ordered-enumeration": {
+      "ns": {
+        "median": 800698,
+        "paired_relative": 0.8212
+      },
+      "bytes": {
+        "median": 801888,
+        "paired_relative": 0.9713
+      },
+      "allocs": {
+        "median": 9679,
+        "paired_relative": 0.998
+      }
+    },
+    "combined": {
+      "ns": {
+        "median": 680769,
+        "paired_relative": 0.694
+      },
+      "bytes": {
+        "median": 781714,
+        "paired_relative": 0.9469
+      },
+      "allocs": {
+        "median": 9259,
+        "paired_relative": 0.9547
+      }
+    },
+    "identical-control": {
+      "ns": {
+        "median": 904345,
+        "paired_relative": 0.9633
+      },
+      "bytes": {
+        "median": 825594,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 9698,
+        "paired_relative": 1.0
+      }
+    }
+  },
+  "timed-prefix": {
+    "selected": 120,
+    "reference": {
+      "ns": {
+        "median": 141323,
+        "paired_relative": 1.0
+      },
+      "bytes": {
+        "median": 138856,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 1414,
+        "paired_relative": 1.0
+      }
+    },
+    "borrowed-selection": {
+      "ns": {
+        "median": 143458,
+        "paired_relative": 0.9008
+      },
+      "bytes": {
+        "median": 135976,
+        "paired_relative": 0.9793
+      },
+      "allocs": {
+        "median": 1354,
+        "paired_relative": 0.9576
+      }
+    },
+    "ordered-enumeration": {
+      "ns": {
+        "median": 136947,
+        "paired_relative": 0.969
+      },
+      "bytes": {
+        "median": 130168,
+        "paired_relative": 0.9374
+      },
+      "allocs": {
+        "median": 1399,
+        "paired_relative": 0.9894
+      }
+    },
+    "combined": {
+      "ns": {
+        "median": 124073,
+        "paired_relative": 0.8371
+      },
+      "bytes": {
+        "median": 127288,
+        "paired_relative": 0.9167
+      },
+      "allocs": {
+        "median": 1339,
+        "paired_relative": 0.947
+      }
+    },
+    "identical-control": {
+      "ns": {
+        "median": 152288,
+        "paired_relative": 0.9166
+      },
+      "bytes": {
+        "median": 138856,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 1414,
+        "paired_relative": 1.0
+      }
+    }
+  },
+  "single-timed-no-match": {
+    "selected": 0,
+    "reference": {
+      "ns": {
+        "median": 2009,
+        "paired_relative": 1.0
+      },
+      "bytes": {
+        "median": 2320,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 31,
+        "paired_relative": 1.0
+      }
+    },
+    "borrowed-selection": {
+      "ns": {
+        "median": 2072,
+        "paired_relative": 1.1635
+      },
+      "bytes": {
+        "median": 2272,
+        "paired_relative": 0.9793
+      },
+      "allocs": {
+        "median": 30,
+        "paired_relative": 0.9677
+      }
+    },
+    "ordered-enumeration": {
+      "ns": {
+        "median": 1576,
+        "paired_relative": 0.8853
+      },
+      "bytes": {
+        "median": 1888,
+        "paired_relative": 0.8138
+      },
+      "allocs": {
+        "median": 26,
+        "paired_relative": 0.8387
+      }
+    },
+    "combined": {
+      "ns": {
+        "median": 1528,
+        "paired_relative": 0.8546
+      },
+      "bytes": {
+        "median": 1840,
+        "paired_relative": 0.7931
+      },
+      "allocs": {
+        "median": 25,
+        "paired_relative": 0.8065
+      }
+    },
+    "identical-control": {
+      "ns": {
+        "median": 1921,
+        "paired_relative": 1.078
+      },
+      "bytes": {
+        "median": 2320,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 31,
+        "paired_relative": 1.0
+      }
+    }
+  },
+  "missing-key": {
+    "selected": 0,
+    "reference": {
+      "ns": {
+        "median": 264,
+        "paired_relative": 1.0
+      },
+      "bytes": {
+        "median": 128,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 5,
+        "paired_relative": 1.0
+      }
+    },
+    "borrowed-selection": {
+      "ns": {
+        "median": 270,
+        "paired_relative": 1.0114
+      },
+      "bytes": {
+        "median": 128,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 5,
+        "paired_relative": 1.0
+      }
+    },
+    "ordered-enumeration": {
+      "ns": {
+        "median": 187,
+        "paired_relative": 0.7204
+      },
+      "bytes": {
+        "median": 16,
+        "paired_relative": 0.125
+      },
+      "allocs": {
+        "median": 1,
+        "paired_relative": 0.2
+      }
+    },
+    "combined": {
+      "ns": {
+        "median": 185,
+        "paired_relative": 0.6856
+      },
+      "bytes": {
+        "median": 16,
+        "paired_relative": 0.125
+      },
+      "allocs": {
+        "median": 1,
+        "paired_relative": 0.2
+      }
+    },
+    "identical-control": {
+      "ns": {
+        "median": 272,
+        "paired_relative": 1.0303
+      },
+      "bytes": {
+        "median": 128,
+        "paired_relative": 1.0
+      },
+      "allocs": {
+        "median": 5,
+        "paired_relative": 1.0
+      }
+    }
+  }
+}
