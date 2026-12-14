@@ -95,58 +95,58 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      619    Content-defined chunking (CDC)
 //      896    Content-addressed chunk storage (CAS)
-//     2987    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11528    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14765    Small-object segments (inline manifests, store level 11)
-//    16466    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17192    Manifests (immutable, JSON)
-//    18907    Visibility journal (append-only, checksummed)
-//    21468    Store: format, namespace, and object CRUD
-//    22327    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28688    Version history/restore, history pruning, ListObjectsV2
-//    29327    SigV4 authentication (header and presigned-URL)
-//    30568    Request payload checksums and S3-shaped XML error/response types
-//    31293    HTTP routing and S3 operation handlers
-//    32154    Conditional operations (PUT/GET/HEAD preconditions)
-//    33416    CopyObject
-//    33702    Multipart upload
-//    35623    Stats and reachability scanning
-//    39658    Verify
-//    40487    Store locking and safe offline GC
-//    40819    Offline compaction (`zeros3 compact`)
-//    42479    Pack reclamation and repacking (`zeros3 repack`)
-//    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    45046    Online maintenance: epochs, pins, live GC and repack (B4)
-//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
-//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
-//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    57816    Delta sync client, credentials, and parallel transfer
-//    61101    Bulk logical-chunk transport (v2)
-//    62015    Recursive directory sync
-//    62945    Remote replication (`zeros3 replicate`)
-//    64125    Peer-assisted corruption repair (`zeros3 repair`)
-//    64827    Namespace (prefix/bucket) replication
-//    67120    Copy-on-write namespace fork (`zeros3 fork`)
-//    67328    Snapshots and restore
-//    69206    Structural diff and inspect (introspection)
-//    71826    Portable snapshot bundles (`zeros3 bundle`)
-//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   105630    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   116338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   117282    Verified decoded-window cache (B9)
-//   119568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   120858    Windowed and estimated similarity deltas (extracted dcore)
-//   123039    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   131160    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   137432    CLI dispatch, HTTP server/startup, and main
+//     2999    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11540    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14777    Small-object segments (inline manifests, store level 11)
+//    16478    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17204    Manifests (immutable, JSON)
+//    18920    Visibility journal (append-only, checksummed)
+//    21481    Store: format, namespace, and object CRUD
+//    22344    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28705    Version history/restore, history pruning, ListObjectsV2
+//    29344    SigV4 authentication (header and presigned-URL)
+//    30585    Request payload checksums and S3-shaped XML error/response types
+//    31310    HTTP routing and S3 operation handlers
+//    32171    Conditional operations (PUT/GET/HEAD preconditions)
+//    33433    CopyObject
+//    33719    Multipart upload
+//    35640    Stats and reachability scanning
+//    39675    Verify
+//    40504    Store locking and safe offline GC
+//    40836    Offline compaction (`zeros3 compact`)
+//    42496    Pack reclamation and repacking (`zeros3 repack`)
+//    44603    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    45063    Online maintenance: epochs, pins, live GC and repack (B4)
+//    48630    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49142    Physical tiers: status and pack movement (`zeros3 tier`)
+//    49655    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    50867    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    54840    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57363    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58321    Delta sync client, credentials, and parallel transfer
+//    61606    Bulk logical-chunk transport (v2)
+//    62520    Recursive directory sync
+//    63450    Remote replication (`zeros3 replicate`)
+//    64630    Peer-assisted corruption repair (`zeros3 repair`)
+//    65332    Namespace (prefix/bucket) replication
+//    67625    Copy-on-write namespace fork (`zeros3 fork`)
+//    67833    Snapshots and restore
+//    69711    Structural diff and inspect (introspection)
+//    72331    Portable snapshot bundles (`zeros3 bundle`)
+//    74153    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75033    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    94388    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   106136    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   113392    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   114478    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   115612    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   116844    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   117788    Verified decoded-window cache (B9)
+//   120074    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   121364    Windowed and estimated similarity deltas (extracted dcore)
+//   123545    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   131666    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   137938    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -1493,6 +1493,15 @@ func (s *Store) casPublishClaimed(files []casStaged, claims []*pubClaim, replace
 			s.pub.release(f.sum, claims[i])
 		}
 	}()
+	// DF92: maintenance removes empty shard directories only holding shardMu exclusively, and clears their
+	// readiness bits as it does; from the readiness check to the last rename a ready bit means the directory exists.
+	s.shardMu.RLock()
+	shardHeld := true
+	defer func() {
+		if shardHeld {
+			s.shardMu.RUnlock()
+		}
+	}()
 	more, err := s.casEnsureShardDirs(files)
 	newDirs = append(newDirs, more...)
 	if err != nil {
@@ -1528,6 +1537,7 @@ func (s *Store) casPublishClaimed(files []casStaged, claims []*pubClaim, replace
 			}
 		}
 		f.tmp = ""
+		s.linv.published(f.sum)
 		observeLayout("loose-chunk", s.root, 1)
 		if !replace {
 			created = append(created, final)
@@ -1537,6 +1547,8 @@ func (s *Store) casPublishClaimed(files []casStaged, claims []*pubClaim, replace
 			fireTestHook(hookCASAfterFirstRename)
 		}
 	}
+	shardHeld = false
+	s.shardMu.RUnlock() // every touched directory now holds a file: none can be removed as empty
 	fireTestHook(hookCASBeforeDirSync)
 	list := make([]string, 0, len(dirs))
 	for d := range dirs {
@@ -17996,6 +18008,7 @@ func (s *Store) publishManifest(m manifestV1) (id string, sum [32]byte, err erro
 	if err := writeFileDurable(filepath.Join(s.root, "tmp"), path, data); err != nil {
 		return "", sum, err
 	}
+	s.linv.publishedManifest(path)
 	observeLayout("manifest-file", s.root, 1)
 	if err := s.syncDirShared(filepath.Join(s.root, "manifests")); err != nil {
 		return "", sum, err
@@ -21755,7 +21768,11 @@ type Store struct {
 	maintIdleAt atomic.Pointer[maintIdleKey]
 	// markMemo (DF48) holds the verified closures of the manifests the last online mark found live.
 	markMemo atomic.Pointer[markMemo]
-	markPass uint64 // online marks so far (under maintMu): selects the memo's fresh slice
+	markPass uint64   // online marks so far (under maintMu): selects the memo's fresh slice
+	linv     looseInv // DF92: physical inventory of loose chunk files
+	// shardMu (DF92): loose publication holds it shared from its shard readiness check to its last rename;
+	// maintenance removes empty shard directories holding it exclusively (looseRemoveDirs).
+	shardMu sync.RWMutex
 	// graph (DF49) is the incremental live graph of the last online mark (under maintMu). graphClosed: Close
 	// found maintMu held; the pass holding it drops the graph (and its generation reference) when it ends.
 	graph       *liveGraph
@@ -46164,6 +46181,13 @@ type MaintReport struct {
 	// reclaimed part of their closure; they are removed (DF39).
 	BrokenRevived int `json:"broken_revived,omitempty"`
 
+	// DF92: how loose chunks were enumerated ("delta": the inventory plus one rotation slice listed; "full": every
+	// shard listed), the directories listed, and files an explicit pass's listing found that the inventory lacked.
+	InventoryMode      string `json:"inventory,omitempty"`
+	InventoryDirs      int    `json:"inventory_dirs_listed,omitempty"`
+	InventoryUntracked int    `json:"inventory_untracked,omitempty"`
+	ShardDirsRemoved   int    `json:"shard_dirs_removed,omitempty"` // empty chunks/ shard directories removed
+
 	BytesReclaimed      int64            `json:"bytes_reclaimed"`     // unlinked
 	NetBytesReclaimed   int64            `json:"net_bytes_reclaimed"` // unlinked minus written
 	RetainedPinned      int              `json:"retained_pinned"`     // dead at the mark, kept because an operation referenced it
@@ -46668,7 +46692,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 
 	var files []doomedFile
 	if opt.GC {
-		if files, err = s.maintDeadFiles(ep, &rr, live, opt.MaxDeletes); err != nil {
+		if files, err = s.maintDeadFiles(ep, &rr, live, opt, &rep); err != nil {
 			return rep, err
 		}
 	}
@@ -46802,6 +46826,9 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	if err := s.maintUnlinkFiles(ep, files, &rep); err != nil {
 		return rep, err
 	}
+	if rr.OK() { // with damage, a repair by hand may put a file back where it was: keep the directories
+		s.looseRemoveDirs(&rep)
+	}
 	if opt.GC {
 		ag, err := s.agCompact(false)
 		if err != nil {
@@ -46832,8 +46859,11 @@ func (s *Store) maintDefer(files []doomedFile, rep *MaintReport) {
 
 // maintDeadFiles lists what GC would remove: orphan representation roots and
 // authority bodies, then loose chunks and manifest files that no root names
-// and that already existed at T0.
-func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liveSet, budget int) ([]doomedFile, error) {
+// and that already existed at T0. Loose chunks are enumerated from the
+// physical inventory (DF92, looseInv) on a scheduled pass, by a full walk
+// otherwise; eligibility is the same either way.
+func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liveSet, opt MaintOptions, rep *MaintReport) ([]doomedFile, error) {
+	budget := opt.MaxDeletes
 	var out []doomedFile
 	add := func(f doomedFile) bool {
 		if len(out) >= budget {
@@ -46861,7 +46891,235 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 			add(doomedFile{authPinKey(sha), s.authPath(sha), fi.Size(), fileAuthBody, sha})
 		}
 	}
-	walk := func(dir string, visit func(path string, d fs.DirEntry) bool) error {
+	n0 := len(out)
+	if err := s.looseDead(opt.reuse, live, old, add, rep); err != nil {
+		return nil, fmt.Errorf("maintenance: scanning chunks: %w", err)
+	}
+	if h := looseDeadAudit; h != nil {
+		h(s, opt.reuse, live, ep.t0, out[n0:])
+	}
+	n1 := len(out)
+	s.manifestDead(rr, old, add)
+	if h := manifestDeadAudit; h != nil {
+		h(s, opt.reuse, rr, ep.t0, out[n1:])
+	}
+	return out, nil
+}
+
+// ---- DF92: physical inventory of loose chunk files ------------------------
+//
+// A scheduled pass used to find dead loose chunks by walking chunks/ (256 x 256
+// shard directories): one open, two getdents and a close per directory, every
+// pass, however little had changed, and the shard directories outlive the files
+// they held. The inventory is what that walk would list, kept in process memory:
+// every digest-named regular file under chunks/, by digest when it sits at its
+// chunkPath and by path otherwise. Dead candidates are the inventory entries the
+// pass's live set does not hold; each is then checked exactly as the walk checked
+// it (lstat: present, a regular file, modified before T0), and pins, condemnation
+// and the drain decide as before. So the inventory only chooses what is looked at:
+// an entry for a file that is gone is dropped by that lstat, and a file it lacks
+// is not deleted (a leak until the next listing of its shard, never a loss).
+//
+// What keeps it complete. A loose chunk file is created only by casPublishClaimed
+// (rename into place), which records the digest (published) once the inventory is
+// armed; maintenance drains those records at its next pass. The store's writer
+// lock (section 13d3 leases) is held exclusively by the maintaining process, so no
+// other process of this build creates files beside it. Files that appear in any
+// other way (an older build, a copy into the tree, a restore by hand) are found by
+// listing: every scheduled pass lists the first-level shards of one rotation slice
+// (sha[0] % markMemoRotation, the DF48 schedule) and chunks/ itself, replacing those
+// shards' entries, so every file is seen within markMemoRotation scheduled passes.
+// Removal needs no record: a missing file fails the lstat. An explicit pass, the
+// first pass of a process, and a pass after the record backlog overflowed list
+// everything (the full walk), which also rebuilds the inventory; the explicit pass
+// reports how many files the inventory lacked (InventoryUntracked).
+//
+// Ordering. Records are appended after the rename, and a pass drains them before it
+// lists: a file renamed before the drain is either drained or listed (readdir returns
+// every entry present for the whole listing); one renamed later is drained next pass.
+
+// looseDeadAudit, when set (tests), sees each pass's loose chunk candidates with the live set and T0 they
+// were judged by, so a full walk can be compared at the same capture.
+var looseDeadAudit func(s *Store, scheduled bool, live *liveSet, t0 time.Time, got []doomedFile)
+
+// manifestDeadAudit is looseDeadAudit for manifest files.
+var manifestDeadAudit func(s *Store, scheduled bool, rr *reachabilityResult, t0 time.Time, got []doomedFile)
+
+// looseInvPendingCap bounds the records kept between two passes (32 B each); beyond it
+// the next pass lists everything instead (a churn that large costs a walk anyway).
+var looseInvPendingCap = 1 << 18
+
+type looseInv struct {
+	armed atomic.Bool // records are kept (an inventory exists or is being listed)
+
+	mu      sync.Mutex
+	pending [][32]byte // digests published since the last drain
+	pendMan []string   // manifest file paths published since the last drain
+	over    bool       // pending overflowed
+
+	// Owned by maintenance (maintMu).
+	ok    bool
+	files [256]map[[32]byte]struct{} // files at their chunkPath, by sha[0]
+	odd   [257]map[string][32]byte   // other digest-named files by path: under chunks/<aa> (aa), elsewhere (256)
+	pass  uint64
+	// rmdirs: shard directories a listing saw empty, for looseRemoveDirs. A directory an unlink empties is left
+	// until a listing sees it still empty (up to markMemoRotation passes later): removing it at once made a
+	// store that overwrites small objects recreate (mkdir + parent fsync) the directories it had just removed.
+	rmdirs []string
+	// mans: the files under manifests/ named <uuid>.json, by path (the same scheme; manifests/ is one
+	// directory, listed whole on the rotation's first slice).
+	mans map[string]string
+}
+
+// publishedManifest records a manifest file written into place.
+func (v *looseInv) publishedManifest(path string) {
+	if !v.armed.Load() {
+		return
+	}
+	v.mu.Lock()
+	if !v.over {
+		if len(v.pending)+len(v.pendMan) >= looseInvPendingCap {
+			v.over, v.pending, v.pendMan = true, nil, nil
+		} else {
+			v.pendMan = append(v.pendMan, path)
+		}
+	}
+	v.mu.Unlock()
+}
+
+// looseRmdirCap bounds the directories kept for removal; the rest are found again by a later listing.
+// looseRmdirPass bounds those one pass removes (an rmdir costs ~0.1 ms on ext4: 2048 is ~0.2 s).
+const (
+	looseRmdirCap  = 1 << 16
+	looseRmdirPass = 2048
+)
+
+func (v *looseInv) noteEmpty(dirs []string) {
+	v.rmdirs = append(v.rmdirs, dirs[:min(len(dirs), max(looseRmdirCap-len(v.rmdirs), 0))]...)
+}
+
+// published records a loose chunk file renamed into place.
+func (v *looseInv) published(sum [32]byte) {
+	if !v.armed.Load() {
+		return
+	}
+	v.mu.Lock()
+	if !v.over {
+		if len(v.pending)+len(v.pendMan) >= looseInvPendingCap {
+			v.over, v.pending, v.pendMan = true, nil, nil
+		} else {
+			v.pending = append(v.pending, sum)
+		}
+	}
+	v.mu.Unlock()
+}
+
+func (v *looseInv) take() ([][32]byte, []string, bool) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	p, m, o := v.pending, v.pendMan, v.over
+	v.pending, v.pendMan, v.over = nil, nil, false
+	return p, m, o
+}
+
+// forget drops a file maintenance removed.
+func (v *looseInv) forget(path string, sum [32]byte, atChunkPath bool) {
+	if atChunkPath {
+		delete(v.files[sum[0]], sum)
+		return
+	}
+	for i := range v.odd {
+		if v.odd[i] != nil {
+			delete(v.odd[i], path)
+		}
+	}
+}
+
+// listManifests lists manifests/ as the GC walk visits it: every <uuid>.json non-directory below, by path.
+func (s *Store) listManifests() (map[string]string, error) {
+	out := map[string]string{}
+	err := filepath.WalkDir(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if os.IsNotExist(err) {
+				return nil
+			}
+			return err
+		}
+		if !d.IsDir() {
+			if uuid, ok := strings.CutSuffix(d.Name(), ".json"); ok {
+				out[path] = uuid
+			}
+		}
+		return nil
+	})
+	if os.IsNotExist(err) {
+		err = nil
+	}
+	return out, err
+}
+
+// manifestDead offers add the manifest files no root names that existed at T0 (old), in path order, from the
+// inventory looseDead just brought up to date (full: listed in this pass).
+func (s *Store) manifestDead(rr *reachabilityResult, old func(fs.FileInfo) bool, add func(doomedFile) bool) {
+	v := &s.linv
+	type cand struct{ path, uuid string }
+	var cands []cand
+	for path, uuid := range v.mans {
+		if !rr.refManifest(uuid) {
+			cands = append(cands, cand{path, uuid})
+		}
+	}
+	slices.SortFunc(cands, func(a, b cand) int { return strings.Compare(a.path, b.path) })
+	for _, c := range cands {
+		fi, err := os.Lstat(c.path)
+		if err != nil || fi.IsDir() {
+			if os.IsNotExist(err) || err == nil {
+				delete(v.mans, c.path)
+			}
+			continue
+		}
+		if !old(fi) {
+			continue
+		}
+		if !add(doomedFile{uuidPinKey(c.uuid), c.path, fi.Size(), fileManifest, [32]byte{}}) {
+			return
+		}
+	}
+}
+
+func (v *looseInv) count() (n int) {
+	for i := range v.files {
+		n += len(v.files[i])
+	}
+	for i := range v.odd {
+		n += len(v.odd[i])
+	}
+	return n
+}
+
+// looseList lists chunks/ and the first-level shards want selects (all when nil):
+// every digest-named non-directory below, as the GC walk visits them. Directory
+// entries of chunks/ that are not a two-digit shard are listed with it (group 256).
+func (s *Store) looseList(want func(aa byte) bool) (files [256]map[[32]byte]struct{}, odd [257]map[string][32]byte, listed [256]bool, empty []string, dirs int, err error) {
+	root := filepath.Join(s.root, "chunks")
+	ents, err := os.ReadDir(root)
+	if err != nil {
+		if os.IsNotExist(err) {
+			for i := range listed {
+				listed[i] = want == nil || want(byte(i))
+			}
+			return files, odd, listed, nil, 1, nil
+		}
+		return files, odd, listed, nil, 1, err
+	}
+	dirs = 1
+	putOdd := func(g int, path string, sum [32]byte) {
+		if odd[g] == nil {
+			odd[g] = map[string][32]byte{}
+		}
+		odd[g][path] = sum
+	}
+	walk := func(g int, dir string) error {
 		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				if os.IsNotExist(err) {
@@ -46870,11 +47128,21 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 				return err
 			}
 			if d.IsDir() {
+				dirs++
 				return nil
 			}
-			if !visit(path, d) {
-				return filepath.SkipAll
+			sum, ok := hexDigest(d.Name())
+			if !ok {
+				return nil
 			}
+			if g < 256 && path == s.chunkPath(sum) {
+				if files[g] == nil {
+					files[g] = map[[32]byte]struct{}{}
+				}
+				files[g][sum] = struct{}{}
+				return nil
+			}
+			putOdd(g, path, sum)
 			return nil
 		})
 		if os.IsNotExist(err) {
@@ -46882,35 +47150,271 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 		}
 		return err
 	}
-	err := walk(filepath.Join(s.root, "chunks"), func(path string, d fs.DirEntry) bool {
-		sum, ok := hexDigest(d.Name())
-		if !ok || live.has(sum) {
-			return true
+	// shard lists chunks/<aa> two levels deep (walking anything deeper); empty shard directories are noted.
+	shard := func(aa int, dir string) error {
+		bbs, err := os.ReadDir(dir)
+		if err != nil {
+			if os.IsNotExist(err) {
+				return nil
+			}
+			return err
 		}
-		fi, err := d.Info()
-		if err != nil || !old(fi) {
-			return true
+		dirs++
+		if len(bbs) == 0 {
+			empty = append(empty, dir)
 		}
-		return add(doomedFile{sum, path, fi.Size(), fileChunk, [32]byte{}})
-	})
-	if err != nil {
-		return nil, fmt.Errorf("maintenance: scanning chunks: %w", err)
+		for _, b := range bbs {
+			sub := filepath.Join(dir, b.Name())
+			if !b.IsDir() {
+				if sum, ok := hexDigest(b.Name()); ok {
+					putOdd(aa, sub, sum)
+				}
+				continue
+			}
+			ents, err := os.ReadDir(sub)
+			if err != nil {
+				if os.IsNotExist(err) {
+					continue
+				}
+				return err
+			}
+			dirs++
+			if len(ents) == 0 && looseShardName(b.Name()) {
+				empty = append(empty, sub)
+			}
+			for _, e := range ents {
+				path := filepath.Join(sub, e.Name())
+				if e.IsDir() {
+					if err := walk(aa, path); err != nil {
+						return err
+					}
+					continue
+				}
+				sum, ok := hexDigest(e.Name())
+				if !ok {
+					continue
+				}
+				if path != s.chunkPath(sum) {
+					putOdd(aa, path, sum)
+					continue
+				}
+				if files[aa] == nil {
+					files[aa] = map[[32]byte]struct{}{}
+				}
+				files[aa][sum] = struct{}{}
+			}
+		}
+		return nil
 	}
-	err = walk(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry) bool {
-		uuid, ok := strings.CutSuffix(d.Name(), ".json")
-		if !ok || rr.refManifest(uuid) {
-			return true
-		}
-		fi, err := d.Info()
-		if err != nil || !old(fi) {
-			return true
-		}
-		return add(doomedFile{uuidPinKey(uuid), path, fi.Size(), fileManifest, [32]byte{}})
-	})
-	if err != nil {
-		return nil, fmt.Errorf("maintenance: scanning manifests: %w", err)
+	for i := range listed {
+		listed[i] = want == nil || want(byte(i))
 	}
-	return out, nil
+	for _, e := range ents {
+		path := filepath.Join(root, e.Name())
+		if name := e.Name(); e.IsDir() && looseShardName(name) {
+			aa := servedHexVal[name[0]]<<4 | servedHexVal[name[1]]
+			if listed[aa] {
+				if err := shard(int(aa), path); err != nil {
+					return files, odd, listed, empty, dirs, err
+				}
+			}
+			continue
+		}
+		if e.IsDir() {
+			if err := walk(256, path); err != nil {
+				return files, odd, listed, empty, dirs, err
+			}
+			continue
+		}
+		if sum, ok := hexDigest(e.Name()); ok {
+			putOdd(256, path, sum)
+		}
+	}
+	return files, odd, listed, empty, dirs, nil
+}
+
+// looseShardName reports a shard directory name: two lowercase hex digits.
+func looseShardName(name string) bool {
+	return len(name) == 2 && servedHexVal[name[0]]|servedHexVal[name[1]] <= 15 && name == strings.ToLower(name)
+}
+
+// looseRemoveDirs removes the shard directories listings saw empty, while they are still empty, holding
+// shardMu exclusively (in short batches) and clearing their readiness bits, then the first-level shards left
+// empty. An empty shard directory costs a filesystem block and a listing per walk, and
+// a store's chunks/ otherwise only grows towards all 65,792 of them.
+func (s *Store) looseRemoveDirs(rep *MaintReport) {
+	dirs := s.linv.rmdirs
+	if len(dirs) > looseRmdirPass { // spread a backlog (an aged tree's first listing) over passes
+		dirs, s.linv.rmdirs = dirs[:looseRmdirPass], slices.Clone(dirs[looseRmdirPass:])
+	} else {
+		s.linv.rmdirs = nil
+	}
+	if len(dirs) == 0 {
+		return
+	}
+	root := filepath.Join(s.root, "chunks")
+	slices.Sort(dirs)
+	dirs = slices.Compact(dirs)
+	var leaves, tops []string
+	for _, d := range dirs {
+		if !looseShardName(filepath.Base(d)) {
+			continue
+		}
+		if up := filepath.Dir(d); up == root {
+			tops = append(tops, d)
+		} else if filepath.Dir(up) == root && looseShardName(filepath.Base(up)) {
+			leaves = append(leaves, d)
+		}
+	}
+	remove := func(list []string, removed func(string)) {
+		const batch = 64
+		for lo := 0; lo < len(list); lo += batch {
+			s.shardMu.Lock()
+			for _, d := range list[lo:min(lo+batch, len(list))] {
+				if os.Remove(d) == nil {
+					s.casForgetDirs([]string{d})
+					rep.ShardDirsRemoved++
+					if removed != nil {
+						removed(d)
+					}
+				}
+			}
+			s.shardMu.Unlock()
+		}
+	}
+	remove(leaves, func(d string) { tops = append(tops, filepath.Dir(d)) })
+	slices.Sort(tops)
+	remove(slices.Compact(tops), nil)
+}
+
+// looseDead offers add the loose chunk files the live set does not hold that existed
+// at T0 (old), in path order: from the inventory on a scheduled pass that has one,
+// from a full listing otherwise (see above).
+func (s *Store) looseDead(scheduled bool, live *liveSet, old func(fs.FileInfo) bool, add func(doomedFile) bool, rep *MaintReport) error {
+	v := &s.linv
+	pend, pendMan, over := v.take()
+	if scheduled && v.ok && !over {
+		for _, path := range pendMan {
+			v.mans[path] = strings.TrimSuffix(filepath.Base(path), ".json")
+		}
+		for _, sum := range pend {
+			m := v.files[sum[0]]
+			if m == nil {
+				m = map[[32]byte]struct{}{}
+				v.files[sum[0]] = m
+			}
+			m[sum] = struct{}{}
+		}
+		rot := max(markMemoRotation, 1)
+		slice := byte(v.pass % uint64(rot))
+		v.pass++
+		files, odd, listed, empty, dirs, err := s.looseList(func(aa byte) bool { return int(aa)%rot == int(slice) })
+		if err != nil {
+			return err
+		}
+		for i := range listed {
+			if listed[i] {
+				v.files[i], v.odd[i] = files[i], odd[i]
+			}
+		}
+		v.odd[256] = odd[256]
+		v.noteEmpty(empty)
+		if slice == 0 {
+			mans, err := s.listManifests()
+			if err != nil {
+				return err
+			}
+			v.mans = mans
+			dirs++
+		}
+		rep.InventoryMode, rep.InventoryDirs = "delta", dirs
+	} else {
+		v.armed.Store(true) // before listing: a file published meanwhile is listed or recorded
+		files, odd, _, empty, dirs, err := s.looseList(nil)
+		if err != nil {
+			v.ok = false
+			return err
+		}
+		mans, err := s.listManifests()
+		if err != nil {
+			v.ok = false
+			return err
+		}
+		dirs++
+		if v.ok && !scheduled { // an explicit pass audits the inventory against its listing
+			drained := make(map[[32]byte]bool, len(pend))
+			for _, sum := range pend {
+				drained[sum] = true
+			}
+			for i := range files {
+				for sum := range files[i] {
+					if _, ok := v.files[i][sum]; !ok && !drained[sum] {
+						rep.InventoryUntracked++
+					}
+				}
+			}
+			for i := range odd {
+				for path := range odd[i] {
+					if _, ok := v.odd[i][path]; !ok {
+						rep.InventoryUntracked++
+					}
+				}
+			}
+			drainedMan := map[string]bool{}
+			for _, path := range pendMan {
+				drainedMan[path] = true
+			}
+			for path := range mans {
+				if _, ok := v.mans[path]; !ok && !drainedMan[path] {
+					rep.InventoryUntracked++
+				}
+			}
+		}
+		v.files, v.odd, v.mans, v.ok = files, odd, mans, true
+		v.noteEmpty(empty)
+		rep.InventoryMode, rep.InventoryDirs = "full", dirs
+	}
+	type cand struct {
+		path string
+		sum  [32]byte
+		odd  int
+	}
+	var cands []cand
+	for i := range v.files {
+		for sum := range v.files[i] {
+			if !live.has(sum) {
+				cands = append(cands, cand{s.chunkPath(sum), sum, -1})
+			}
+		}
+	}
+	for i := range v.odd {
+		for path, sum := range v.odd[i] {
+			if !live.has(sum) {
+				cands = append(cands, cand{path, sum, i})
+			}
+		}
+	}
+	slices.SortFunc(cands, func(a, b cand) int { return strings.Compare(a.path, b.path) })
+	for _, c := range cands {
+		fi, err := os.Lstat(c.path)
+		if err != nil || fi.IsDir() {
+			if os.IsNotExist(err) || err == nil {
+				if c.odd < 0 {
+					delete(v.files[c.sum[0]], c.sum)
+				} else {
+					delete(v.odd[c.odd], c.path)
+				}
+			}
+			continue
+		}
+		if !old(fi) {
+			continue
+		}
+		if !add(doomedFile{c.sum, c.path, fi.Size(), fileChunk, [32]byte{}}) {
+			break
+		}
+	}
+	return nil
 }
 
 // maintSelectPacks picks the packs of this pass among those published by T0:
@@ -47384,6 +47888,7 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 				dirs[filepath.Dir(f.path)] = true
 			case fileChunk:
 				rep.ChunksDeleted++
+				s.linv.forget(f.path, f.key, f.path == s.chunkPath(f.key))
 			case fileManifest:
 				rep.ManifestsDeleted++
 			}
@@ -73419,6 +73924,7 @@ func (s *Store) commitStagedManifests(staged []stagedManifest) error {
 			return err
 		}
 		m.tmp = ""
+		s.linv.publishedManifest(final)
 		fireTestHook(hookBundleManifestPublished)
 	}
 	return syncDir(filepath.Join(s.root, "manifests"))
@@ -111213,7 +111719,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
+const rgProducerSource = "3fba180a1940dd3fc43c2c76bf143dc0c63922c5b02188c791c3ebc8a94fa5bb"
 
 // END rgProducerSource
 

@@ -1,0 +1,28 @@
+epoch          arm      cpu_ms   wall_ms  allocMiB      n  ratio
+warm           base     3421.7    2124.0     876.5      2       
+warm           cand     3574.7    2283.9     901.2      2   1.04
+warm           cand2    3325.2    2160.3     901.4      2 AA 0.93
+quiet          base      846.5     560.4     124.0      8       
+quiet          cand      493.7     223.7      87.6      8   0.58
+quiet          cand2     411.8     198.1      87.7      8 AA 0.83
+low            base      909.2     606.1     128.0      8       
+low            cand      467.4     225.0      91.6      8   0.51
+low            cand2     510.8     255.4      91.6      8 AA 1.09
+reclaim        base      822.4     541.2     127.3      6       
+reclaim        cand      522.5     246.1      92.3      6   0.64
+reclaim        cand2     481.5     228.6      92.4      6 AA 0.92
+after-reclaim  base      837.6     549.2     126.8      2       
+after-reclaim  cand      491.7     236.5      91.7      2   0.59
+after-reclaim  cand2     512.4     244.1      91.7      2 AA 1.04
+restart        base     2685.5    1942.5     733.3      2       
+restart        cand     2563.8    1815.6     758.0      2   0.95
+restart        cand2    2489.3    1802.4     758.0      2 AA 0.97
+after-restart  base      871.3     575.1     130.6      2       
+after-restart  cand      472.9     237.8      95.7      2   0.54
+after-restart  cand2     450.5     226.1      95.7      2 AA 0.95
+churn          base     2368.5    1431.6     475.7      2       
+churn          cand     1981.2    1094.9     441.1      2   0.84
+churn          cand2    1881.6    1075.5     440.0      2 AA 0.95
+after-churn    base      949.0     653.2     140.8      2       
+after-churn    cand      681.9     352.1     103.7      2   0.72
+after-churn    cand2     612.8     312.4     103.6      2 AA 0.90
