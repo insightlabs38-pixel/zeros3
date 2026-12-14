@@ -32,7 +32,7 @@
 - [MA3030](ma3030/README.md) is the preferred current integrated portfolio: 31 normal/race groups, exact signed/error/restore proofs, exact reapply and Linux amd64/arm64 builds. [MA3031](ma3031/README.md) cut shared full/delta verifier allocation 8.3%/5.5%, exact72 reports and portable restore.
 - [MA3032](ma3032/README.md) cut mostly unique full verifier allocation 5.5% and CPU 11%, exact72 reports and seven I/O controls. [MA3033](ma3033/README.md) sealed the standalone reader/writer planner patch: 11 normal/race groups, reader-order and exact seven I/O controls, canonical full/delta restore, exact reapply and both builds.
 - [MA3034](ma3034/README.md) matched 120 verified reports and actual restore; typed-only full verification allocation fell 7–11%, combined scratch+typed 10–15%. [MA3036](ma3036/PLAN.md) checks real packed repeat import before selecting changes.
-- [MA3035](ma3035/PLAN.md) tests the already verified packed binary-row plan helper for shared base manifests in changes-only delta verification/import, without removing base SHA or chunk readability checks.
+- [MA3035](ma3035/README.md) cut delta verification CPU 9–20% and allocation 11–20%, exact72 reports and restore. [MA3037](ma3037/PLAN.md) prespecifies the clean typed bundle reader and optional scratch gate.
 - [LR837](lr837/README.md) compares fully validated binary rows with owned digest strings as representation accounting, without changing JSON or checksum semantics.
 - [DF92/93 audit handoff](DF9293-AUDIT-HANDOFF.md) maps the preferred verified portfolio, standalone results, and branches left untouched.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.

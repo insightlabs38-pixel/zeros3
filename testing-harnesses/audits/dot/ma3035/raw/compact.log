@@ -1,0 +1,111 @@
+=== RUN   TestMA3035VerifyReplay
+=== RUN   TestMA3035VerifyReplay/shared
+    compact_test.go:89: MA3035 lane=shared kind=full pair=0 arm=0 cpu=50374000 wall=30350894 alloc=25825344 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=0 arm=1 cpu=50462000 wall=31506482 alloc=25815040 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=0 arm=2 cpu=53507000 wall=35813371 alloc=25815040 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=1 arm=1 cpu=51337000 wall=32749868 alloc=25815040 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=1 arm=2 cpu=46047000 wall=27826437 alloc=25815040 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=1 arm=0 cpu=47885000 wall=30401721 alloc=25815104 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=2 arm=2 cpu=52375000 wall=30453338 alloc=25824880 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=2 arm=0 cpu=51170000 wall=33810784 alloc=25824448 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=2 arm=1 cpu=42633000 wall=25096976 alloc=25824448 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=3 arm=0 cpu=46321000 wall=26624754 alloc=25815040 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=3 arm=1 cpu=54578000 wall=31990436 alloc=25815040 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=3 arm=2 cpu=53423000 wall=31580333 alloc=25815152 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=4 arm=1 cpu=43874000 wall=26955912 alloc=25815152 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=4 arm=2 cpu=42639000 wall=26114296 alloc=25815632 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=4 arm=0 cpu=42057000 wall=26122854 alloc=25815520 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=5 arm=2 cpu=50758000 wall=32377799 alloc=25824560 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=5 arm=0 cpu=45097000 wall=28124931 alloc=25824448 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=full pair=5 arm=1 cpu=689024000 wall=618538322 alloc=25824448 occ=18890 unique=393 bytes=27476232
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=0 arm=0 cpu=78143000 wall=75148970 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=0 arm=1 cpu=53351000 wall=53148312 alloc=32782200 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=0 arm=2 cpu=57407000 wall=59390436 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=1 arm=1 cpu=38976000 wall=38380838 alloc=32946056 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=1 arm=2 cpu=44319000 wall=42117553 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=1 arm=0 cpu=42697000 wall=42539989 alloc=36710704 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=2 arm=2 cpu=41798000 wall=40842976 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=2 arm=0 cpu=38063000 wall=37259396 alloc=36710704 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=2 arm=1 cpu=34802000 wall=33876478 alloc=32946056 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=3 arm=0 cpu=38040000 wall=37563183 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=3 arm=1 cpu=35492000 wall=35368382 alloc=32946056 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=3 arm=2 cpu=34069000 wall=33346595 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=4 arm=1 cpu=29393000 wall=29263168 alloc=32782200 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=4 arm=2 cpu=37013000 wall=36248715 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=4 arm=0 cpu=32152000 wall=32044171 alloc=36874560 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=5 arm=2 cpu=31922000 wall=31628185 alloc=36710704 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=5 arm=0 cpu=32483000 wall=32037611 alloc=36710704 occ=18890 unique=393 bytes=83085
+    compact_test.go:89: MA3035 lane=shared kind=delta pair=5 arm=1 cpu=29718000 wall=29623710 alloc=32946056 occ=18890 unique=393 bytes=83085
+=== RUN   TestMA3035VerifyReplay/unique
+    compact_test.go:89: MA3035 lane=unique kind=full pair=0 arm=0 cpu=47172000 wall=43353697 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=0 arm=1 cpu=47444000 wall=44294472 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=0 arm=2 cpu=48519000 wall=45344093 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=1 arm=1 cpu=45883000 wall=42461897 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=1 arm=2 cpu=55758000 wall=52265128 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=1 arm=0 cpu=49343000 wall=45973926 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=2 arm=2 cpu=44607000 wall=41387311 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=2 arm=0 cpu=55874000 wall=51276626 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=2 arm=1 cpu=371325000 wall=339334675 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=3 arm=0 cpu=149313000 wall=144800287 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=3 arm=1 cpu=40971000 wall=37668577 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=3 arm=2 cpu=45213000 wall=42412336 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=4 arm=1 cpu=45413000 wall=42360659 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=4 arm=2 cpu=64100000 wall=59284839 alloc=24261656 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=4 arm=0 cpu=54843000 wall=51413662 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=5 arm=2 cpu=50809000 wall=48021715 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=5 arm=0 cpu=49914000 wall=46500667 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=full pair=5 arm=1 cpu=47903000 wall=44934524 alloc=24256392 occ=9216 unique=9216 bytes=7824677
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=0 arm=0 cpu=144794000 wall=138341248 alloc=55835616 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=0 arm=1 cpu=127553000 wall=123297059 alloc=44580088 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=0 arm=2 cpu=158318000 wall=150982033 alloc=55835616 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=1 arm=1 cpu=114450000 wall=108111182 alloc=44575256 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=1 arm=2 cpu=160170000 wall=153296217 alloc=55835184 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=1 arm=0 cpu=132607000 wall=125593395 alloc=55840448 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=2 arm=2 cpu=136536000 wall=131025946 alloc=55835184 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=2 arm=0 cpu=172143000 wall=160449290 alloc=55835184 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=2 arm=1 cpu=108856000 wall=104252041 alloc=44574824 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=3 arm=0 cpu=999646000 wall=927020910 alloc=55835616 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=3 arm=1 cpu=189954000 wall=179416265 alloc=44575256 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=3 arm=2 cpu=149750000 wall=142269051 alloc=55835616 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=4 arm=1 cpu=152113000 wall=138359213 alloc=44575256 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=4 arm=2 cpu=115757000 wall=109007046 alloc=55840880 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=4 arm=0 cpu=120547000 wall=116034686 alloc=55835184 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=5 arm=2 cpu=118757000 wall=114470410 alloc=55835184 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=5 arm=0 cpu=130265000 wall=125517499 alloc=55835184 occ=9216 unique=9216 bytes=14561
+    compact_test.go:89: MA3035 lane=unique kind=delta pair=5 arm=1 cpu=97296000 wall=91655377 alloc=44574824 occ=9216 unique=9216 bytes=14561
+=== NAME  TestMA3035VerifyReplay
+    compact_test.go:95: MA3035 exact verifier reports=72
+--- PASS: TestMA3035VerifyReplay (10.82s)
+    --- PASS: TestMA3035VerifyReplay/shared (5.45s)
+    --- PASS: TestMA3035VerifyReplay/unique (5.35s)
+=== RUN   TestMA3035RestoreOracles
+=== RUN   TestMA3035RestoreOracles/lifecycle
+=== RUN   TestMA3035RestoreOracles/lifecycle/paged=false
+=== RUN   TestMA3035RestoreOracles/lifecycle/paged=false/segment-dest
+=== RUN   TestMA3035RestoreOracles/lifecycle/paged=true
+=== RUN   TestMA3035RestoreOracles/lifecycle/paged=true/segment-dest
+=== RUN   TestMA3035RestoreOracles/delta_restore
+    zeros3_test.go:42190: delta 0.29 MiB vs full 1.05 MiB; payload 0.29 MiB, base-reused 0.76 MiB (72.7%)
+=== RUN   TestMA3035RestoreOracles/import_fmt
+=== RUN   TestMA3035RestoreOracles/import_fmt/fresh
+=== RUN   TestMA3035RestoreOracles/import_fmt/packed
+=== RUN   TestMA3035RestoreOracles/import_fmt/compressed
+=== RUN   TestMA3035RestoreOracles/import_fmt/segment
+=== RUN   TestMA3035RestoreOracles/import_fmt/segment-spill
+=== RUN   TestMA3035RestoreOracles/import_fmt/segment-features
+--- PASS: TestMA3035RestoreOracles (4.20s)
+    --- PASS: TestMA3035RestoreOracles/lifecycle (2.74s)
+        --- PASS: TestMA3035RestoreOracles/lifecycle/paged=false (0.58s)
+        --- PASS: TestMA3035RestoreOracles/lifecycle/paged=false/segment-dest (1.03s)
+        --- PASS: TestMA3035RestoreOracles/lifecycle/paged=true (0.60s)
+        --- PASS: TestMA3035RestoreOracles/lifecycle/paged=true/segment-dest (0.52s)
+    --- PASS: TestMA3035RestoreOracles/delta_restore (0.08s)
+    --- PASS: TestMA3035RestoreOracles/import_fmt (1.39s)
+        --- PASS: TestMA3035RestoreOracles/import_fmt/fresh (0.10s)
+        --- PASS: TestMA3035RestoreOracles/import_fmt/packed (0.10s)
+        --- PASS: TestMA3035RestoreOracles/import_fmt/compressed (0.77s)
+        --- PASS: TestMA3035RestoreOracles/import_fmt/segment (0.15s)
+        --- PASS: TestMA3035RestoreOracles/import_fmt/segment-spill (0.11s)
+        --- PASS: TestMA3035RestoreOracles/import_fmt/segment-features (0.10s)
+PASS
+ok  	zeros3	15.036s
