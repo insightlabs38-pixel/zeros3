@@ -1,0 +1,420 @@
+MA3115_ROUND pair=A B C arm=A
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=998000 ns=875958 bytes=133600 allocs=992 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=827000 ns=629381 bytes=99488 allocs=838 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=337000 ns=320267 bytes=61488 allocs=829 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1349000 ns=1271658 bytes=755288 allocs=4925 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2992000 ns=2915868 bytes=763408 allocs=4932 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1400000 ns=1349200 bytes=741616 allocs=4930 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=9822000 ns=3318465 bytes=1699416 allocs=10797 read_p95=2086455
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7528000 ns=3300022 bytes=1357896 allocs=10678 read_p95=1748201
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6814000 ns=3066130 bytes=1340248 allocs=10610 read_p95=1863915
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=654000 ns=663088 bytes=120432 allocs=942 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=2189000 ns=1746599 bytes=172224 allocs=879 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1446000 ns=1365996 bytes=100760 allocs=861 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8490000 ns=6446511 bytes=843144 allocs=4978 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8166000 ns=6282640 bytes=848616 allocs=4976 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4890000 ns=3572812 bytes=892320 allocs=4972 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=17920000 ns=5620633 bytes=1820816 allocs=10728 read_p95=4112729
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=23659000 ns=7961858 bytes=1475720 allocs=10630 read_p95=3524254
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=154288000 ns=77822848 bytes=1474000 allocs=10603 read_p95=38030810
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.47s)
+    --- PASS: TestMA3115Applied/txn=false (0.06s)
+    --- PASS: TestMA3115Applied/txn=true (0.41s)
+PASS
+MA3115_ROUND pair=A B C arm=B
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=7760000 ns=7180356 bytes=130208 allocs=981 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=961000 ns=929719 bytes=95936 allocs=830 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=455000 ns=429326 bytes=92400 allocs=820 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3739000 ns=3609542 bytes=624248 allocs=4784 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1622000 ns=1464104 bytes=664632 allocs=4786 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2269000 ns=2110356 bytes=643792 allocs=4794 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=13380000 ns=6899373 bytes=1878264 allocs=10712 read_p95=6680843
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5925000 ns=3138364 bytes=1302040 allocs=10714 read_p95=1828342
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=10743000 ns=5103120 bytes=1217024 allocs=10408 read_p95=2686753
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=810000 ns=807234 bytes=182400 allocs=935 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=460000 ns=418650 bytes=167984 allocs=864 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=479000 ns=455736 bytes=97192 allocs=853 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=11305000 ns=11078313 bytes=744464 allocs=4836 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=600000 ns=1421590 bytes=750760 allocs=4840 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1271000 ns=1211152 bytes=728024 allocs=4828 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7843000 ns=2614605 bytes=1994072 allocs=10612 read_p95=1875212
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6342000 ns=2677340 bytes=1423080 allocs=10648 read_p95=1532095
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5282000 ns=1828052 bytes=1388272 allocs=10514 read_p95=1338153
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.25s)
+    --- PASS: TestMA3115Applied/txn=false (0.16s)
+    --- PASS: TestMA3115Applied/txn=true (0.09s)
+PASS
+MA3115_ROUND pair=A B C arm=C
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1768000 ns=1608134 bytes=133672 allocs=996 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=508000 ns=449637 bytes=67144 allocs=839 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=406000 ns=370718 bytes=94752 allocs=831 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1537000 ns=1355019 bytes=756160 allocs=4935 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2687000 ns=2548500 bytes=763656 allocs=4936 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4703000 ns=3120866 bytes=743264 allocs=4945 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=10362000 ns=4675687 bytes=1947088 allocs=10745 read_p95=2440644
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6637000 ns=3009108 bytes=1396840 allocs=10806 read_p95=1641931
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=12659000 ns=5331574 bytes=1362728 allocs=10726 read_p95=4225789
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=677000 ns=600774 bytes=120504 allocs=944 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=929000 ns=510859 bytes=103816 allocs=867 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=455000 ns=416827 bytes=135520 allocs=862 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1294000 ns=1239295 bytes=842136 allocs=4969 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2134000 ns=1605506 bytes=848432 allocs=4973 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2653000 ns=2104828 bytes=826784 allocs=4971 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8624000 ns=2498600 bytes=1877976 allocs=10968 read_p95=2389847
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7653000 ns=3460948 bytes=1471904 allocs=10603 read_p95=1513147
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5407000 ns=2250697 bytes=1468864 allocs=10593 read_p95=2006319
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.17s)
+    --- PASS: TestMA3115Applied/txn=false (0.10s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS
+MA3115_ROUND pair=C B A arm=C
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=2342000 ns=2036575 bytes=133440 allocs=991 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=465000 ns=393782 bytes=100176 allocs=845 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=912000 ns=617884 bytes=64320 allocs=838 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1484000 ns=1201098 bytes=724464 allocs=4927 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1331000 ns=1121898 bytes=760536 allocs=4921 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3913000 ns=2529918 bytes=741880 allocs=4934 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=9402000 ns=5109320 bytes=1668080 allocs=10703 read_p95=1890615
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5896000 ns=2389106 bytes=1321040 allocs=10564 read_p95=1511019
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=9894000 ns=4199951 bytes=1318400 allocs=10566 read_p95=2068002
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=3971000 ns=2692713 bytes=120504 allocs=944 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=495000 ns=394695 bytes=70920 allocs=865 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=633000 ns=490247 bytes=100648 allocs=858 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2807000 ns=2304999 bytes=843224 allocs=4979 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1788000 ns=1942103 bytes=914152 allocs=4977 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4300000 ns=2883334 bytes=826784 allocs=4971 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=13501000 ns=7654324 bytes=2118464 allocs=10730 read_p95=3230446
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6727000 ns=2911116 bytes=1501312 allocs=10722 read_p95=1826864
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6088000 ns=2515141 bytes=1497768 allocs=10713 read_p95=2523543
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.15s)
+    --- PASS: TestMA3115Applied/txn=false (0.06s)
+    --- PASS: TestMA3115Applied/txn=true (0.09s)
+PASS
+MA3115_ROUND pair=C B A arm=B
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1212000 ns=932283 bytes=130032 allocs=984 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=748000 ns=434014 bytes=93120 allocs=821 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=539000 ns=455586 bytes=59480 allocs=819 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1214000 ns=1040155 bytes=657128 allocs=4786 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2100000 ns=1790875 bytes=664360 allocs=4803 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3088000 ns=1891898 bytes=643680 allocs=4793 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=16316000 ns=3090401 bytes=2116640 allocs=10602 read_p95=4317111
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7260000 ns=2762577 bytes=1169416 allocs=10518 read_p95=1888402
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5525000 ns=2569336 bytes=1258704 allocs=10553 read_p95=1369771
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=858000 ns=799834 bytes=181800 allocs=930 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=702000 ns=418229 bytes=66680 allocs=850 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=332000 ns=300467 bytes=164120 allocs=847 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1370000 ns=1314663 bytes=744464 allocs=4836 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1574000 ns=1334208 bytes=750680 allocs=4839 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=832000 ns=2186581 bytes=729096 allocs=4838 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7821000 ns=3078544 bytes=1719280 allocs=10584 read_p95=1539092
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6167000 ns=2373472 bytes=1380848 allocs=10518 read_p95=1637945
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5606000 ns=2544906 bytes=1385576 allocs=10524 read_p95=1505731
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.11s)
+    --- PASS: TestMA3115Applied/txn=false (0.05s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS
+MA3115_ROUND pair=C B A arm=A
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1134000 ns=968131 bytes=132888 allocs=988 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=484000 ns=441435 bytes=98560 allocs=849 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=383000 ns=356326 bytes=97600 allocs=841 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1673000 ns=1606778 bytes=724776 allocs=4928 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1540000 ns=1596644 bytes=730064 allocs=4926 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3067000 ns=2096957 bytes=742688 allocs=4941 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5937000 ns=2389265 bytes=1683568 allocs=10773 read_p95=1407037
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7483000 ns=3428139 bytes=1378960 allocs=10758 read_p95=2839443
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6139000 ns=2311508 bytes=1323728 allocs=10556 read_p95=1572286
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=674000 ns=610218 bytes=186040 allocs=945 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=669000 ns=449977 bytes=103816 allocs=867 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=424000 ns=388405 bytes=100744 allocs=861 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1013000 ns=1211293 bytes=843144 allocs=4978 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1343000 ns=1762181 bytes=913984 allocs=4974 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=785000 ns=1800250 bytes=827048 allocs=4975 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6432000 ns=1804611 bytes=1840088 allocs=10846 read_p95=1701180
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5189000 ns=2460442 bytes=1470488 allocs=10594 read_p95=1466878
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5784000 ns=2611216 bytes=1503168 allocs=10720 read_p95=1751020
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.10s)
+    --- PASS: TestMA3115Applied/txn=false (0.05s)
+    --- PASS: TestMA3115Applied/txn=true (0.05s)
+PASS
+MA3115_ROUND pair=B A C arm=B
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1495000 ns=1200602 bytes=129872 allocs=983 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=562000 ns=526192 bytes=95248 allocs=823 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=371000 ns=339521 bytes=92752 allocs=824 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1367000 ns=1244412 bytes=659160 allocs=4788 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3207000 ns=2626062 bytes=665192 allocs=4791 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1253000 ns=1205444 bytes=643928 allocs=4797 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8425000 ns=2642627 bytes=2117584 allocs=10612 read_p95=2663639
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6749000 ns=3253136 bytes=1223288 allocs=10430 read_p95=1801170
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=9125000 ns=3670419 bytes=1243000 allocs=10478 read_p95=3585361
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=720000 ns=657290 bytes=181800 allocs=930 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=402000 ns=367437 bytes=167272 allocs=856 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=439000 ns=408219 bytes=163976 allocs=846 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1398000 ns=1331888 bytes=744464 allocs=4836 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1175000 ns=1110671 bytes=750120 allocs=4834 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6796000 ns=7037772 bytes=794648 allocs=4839 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6766000 ns=2132870 bytes=1724440 allocs=10610 read_p95=2040962
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6835000 ns=3367978 bytes=1375928 allocs=10477 read_p95=1560509
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6422000 ns=2456828 bytes=1425144 allocs=10640 read_p95=1153096
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.12s)
+    --- PASS: TestMA3115Applied/txn=false (0.05s)
+    --- PASS: TestMA3115Applied/txn=true (0.07s)
+PASS
+MA3115_ROUND pair=B A C arm=A
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1235000 ns=877030 bytes=133760 allocs=993 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=596000 ns=352476 bytes=67056 allocs=841 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=435000 ns=341299 bytes=63608 allocs=833 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1410000 ns=1185980 bytes=722296 allocs=4922 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1336000 ns=1161789 bytes=728424 allocs=4926 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3518000 ns=2032693 bytes=747192 allocs=4937 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7976000 ns=2155248 bytes=1703848 allocs=10729 read_p95=1557589
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7063000 ns=2576288 bytes=1321872 allocs=10577 read_p95=1443292
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6225000 ns=2447549 bytes=1357528 allocs=10695 read_p95=1289196
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=592000 ns=650884 bytes=186040 allocs=945 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=881000 ns=627739 bytes=171512 allocs=871 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=423000 ns=403187 bytes=67752 allocs=856 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1715000 ns=1460583 bytes=843192 allocs=4979 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3933000 ns=3380207 bytes=848696 allocs=4977 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3208000 ns=2507334 bytes=826968 allocs=4974 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8424000 ns=3100836 bytes=1826680 allocs=10777 read_p95=3052675
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7717000 ns=2675977 bytes=1511848 allocs=10716 read_p95=2427894
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5242000 ns=2320802 bytes=1470720 allocs=10600 read_p95=1735322
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.10s)
+    --- PASS: TestMA3115Applied/txn=false (0.04s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS
+MA3115_ROUND pair=B A C arm=C
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1862000 ns=1609952 bytes=133488 allocs=991 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=495000 ns=479948 bytes=64544 allocs=834 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=328000 ns=318324 bytes=61824 allocs=832 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1383000 ns=1273006 bytes=722952 allocs=4928 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1684000 ns=1651816 bytes=760552 allocs=4921 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1023000 ns=983230 bytes=741616 allocs=4930 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7096000 ns=1916169 bytes=1946856 allocs=10735 read_p95=2030341
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6686000 ns=2709668 bytes=1251952 allocs=10587 read_p95=1651125
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5704000 ns=2396371 bytes=1321048 allocs=10565 read_p95=1728115
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=593000 ns=527364 bytes=185984 allocs=943 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=445000 ns=412832 bytes=103912 allocs=870 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=410000 ns=377313 bytes=67752 allocs=856 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3196000 ns=2302660 bytes=843224 allocs=4979 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=591000 ns=1349116 bytes=848616 allocs=4976 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2059000 ns=1576583 bytes=827032 allocs=4975 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7060000 ns=2541565 bytes=1819544 allocs=10723 read_p95=2086901
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5754000 ns=2343477 bytes=1470528 allocs=10595 read_p95=1861942
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4926000 ns=2282766 bytes=1469720 allocs=10600 read_p95=2246070
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.09s)
+    --- PASS: TestMA3115Applied/txn=false (0.04s)
+    --- PASS: TestMA3115Applied/txn=true (0.05s)
+PASS
+MA3115_ROUND pair=C A B arm=C
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=935000 ns=714310 bytes=133672 allocs=996 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=473000 ns=318950 bytes=101032 allocs=851 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=468000 ns=379891 bytes=95056 allocs=840 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2203000 ns=1864842 bytes=757240 allocs=4926 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2537000 ns=1605812 bytes=763408 allocs=4932 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2363000 ns=1413438 bytes=742064 allocs=4934 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6478000 ns=2383568 bytes=1671504 allocs=10712 read_p95=1520690
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=10375000 ns=3974536 bytes=1330688 allocs=10603 read_p95=1541971
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5166000 ns=1669672 bytes=1385920 allocs=10813 read_p95=1390532
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=742000 ns=667735 bytes=121176 allocs=951 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=416000 ns=392371 bytes=171512 allocs=871 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=417000 ns=391038 bytes=100520 allocs=857 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1187000 ns=1142480 bytes=842136 allocs=4969 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=368000 ns=1178483 bytes=848368 allocs=4972 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=3796000 ns=3199430 bytes=827160 allocs=4976 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=9904000 ns=5863736 bytes=1850808 allocs=10754 read_p95=2693273
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4976000 ns=3372575 bytes=1469136 allocs=10588 read_p95=2955398
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5732000 ns=2413792 bytes=1540888 allocs=10846 read_p95=1551555
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.11s)
+    --- PASS: TestMA3115Applied/txn=false (0.05s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS
+MA3115_ROUND pair=C A B arm=A
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1003000 ns=762898 bytes=134224 allocs=999 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=660000 ns=542015 bytes=98352 allocs=845 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=337000 ns=288074 bytes=63608 allocs=833 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1607000 ns=1297041 bytes=757240 allocs=4926 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2109000 ns=1281489 bytes=763760 allocs=4936 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1454000 ns=1212079 bytes=741616 allocs=4930 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=11099000 ns=5458986 bytes=1721824 allocs=10909 read_p95=3806304
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=19605000 ns=15884861 bytes=1320608 allocs=10551 read_p95=8229731
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5828000 ns=2392205 bytes=1331648 allocs=10613 read_p95=1545331
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=535000 ns=470308 bytes=186152 allocs=946 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=503000 ns=475360 bytes=171848 allocs=874 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=345000 ns=314769 bytes=168216 allocs=861 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1559000 ns=1306977 bytes=843144 allocs=4978 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=704000 ns=1642361 bytes=849224 allocs=4982 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1951000 ns=1595662 bytes=826784 allocs=4971 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6701000 ns=2619372 bytes=2089392 allocs=10740 read_p95=1434529
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4752000 ns=2154343 bytes=1486768 allocs=10670 read_p95=1422411
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5504000 ns=2946705 bytes=1520088 allocs=10770 read_p95=2084577
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.10s)
+    --- PASS: TestMA3115Applied/txn=false (0.06s)
+    --- PASS: TestMA3115Applied/txn=true (0.04s)
+PASS
+MA3115_ROUND pair=C A B arm=B
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=2946000 ns=2099130 bytes=129984 allocs=984 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=648000 ns=417488 bytes=60192 allocs=818 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=2074000 ns=1697915 bytes=57616 allocs=814 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1439000 ns=1337413 bytes=625096 allocs=4792 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1385000 ns=1271824 bytes=629704 allocs=4782 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1168000 ns=1092950 bytes=643480 allocs=4790 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8587000 ns=2214693 bytes=1593400 allocs=10654 read_p95=1754480
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7684000 ns=3372365 bytes=1235528 allocs=10483 read_p95=2271499
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6891000 ns=2953044 bytes=1215024 allocs=10411 read_p95=2910771
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1103000 ns=971422 bytes=116936 allocs=936 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=393000 ns=365820 bytes=100264 allocs=859 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=321000 ns=311659 bytes=131280 allocs=847 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5250000 ns=4425070 bytes=744216 allocs=4832 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1280000 ns=1217091 bytes=815208 allocs=4831 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2853000 ns=2276366 bytes=794568 allocs=4838 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6735000 ns=2059650 bytes=1718240 allocs=10591 read_p95=1950185
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5706000 ns=2702938 bytes=1375720 allocs=10468 read_p95=1863779
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6491000 ns=2649398 bytes=1437280 allocs=10699 read_p95=1562406
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.11s)
+    --- PASS: TestMA3115Applied/txn=false (0.06s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS
+MA3115_ROUND pair=A C B arm=A
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=7840000 ns=4583843 bytes=133760 allocs=993 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1317000 ns=1182805 bytes=99488 allocs=838 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=547000 ns=439341 bytes=94160 allocs=829 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1932000 ns=1599357 bytes=722408 allocs=4923 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1185000 ns=1113787 bytes=728312 allocs=4925 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2892000 ns=2104852 bytes=742704 allocs=4940 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5268000 ns=1776018 bytes=1674248 allocs=10723 read_p95=1654795
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7586000 ns=3126105 bytes=1320824 allocs=10570 read_p95=2222350
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=5796000 ns=2344709 bytes=1314376 allocs=10555 read_p95=1724740
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=548000 ns=485675 bytes=186040 allocs=945 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=378000 ns=337868 bytes=104520 allocs=874 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=456000 ns=397403 bytes=69984 allocs=861 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1413000 ns=1366572 bytes=842152 allocs=4969 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2008000 ns=1965428 bytes=847760 allocs=4966 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2243000 ns=1727460 bytes=826968 allocs=4974 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8406000 ns=3268373 bytes=2123592 allocs=10750 read_p95=1925447
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=10278000 ns=5014155 bytes=1503960 allocs=10609 read_p95=1549482
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6298000 ns=2638411 bytes=1511288 allocs=10723 read_p95=1596887
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.10s)
+    --- PASS: TestMA3115Applied/txn=false (0.05s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS
+MA3115_ROUND pair=A C B arm=C
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=916000 ns=714855 bytes=133672 allocs=996 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=681000 ns=481575 bytes=98112 allocs=845 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=376000 ns=356947 bytes=97248 allocs=837 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1279000 ns=1174763 bytes=722168 allocs=4921 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1528000 ns=1350322 bytes=729768 allocs=4921 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1185000 ns=1137136 bytes=742064 allocs=4934 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=8946000 ns=2386652 bytes=1943360 allocs=10726 read_p95=1793524
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6998000 ns=2406626 bytes=1364864 allocs=10749 read_p95=2197281
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7589000 ns=2859073 bytes=1326208 allocs=10583 read_p95=2226561
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=589000 ns=481004 bytes=120432 allocs=942 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=460000 ns=370658 bytes=104616 allocs=878 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=347000 ns=323792 bytes=168344 allocs=862 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2050000 ns=1724515 bytes=843224 allocs=4979 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=2705000 ns=3212685 bytes=848432 allocs=4973 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=335000 ns=1551755 bytes=826784 allocs=4971 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=19077000 ns=10617363 bytes=1883504 allocs=10957 read_p95=5371845
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=7365000 ns=2702532 bytes=1478424 allocs=10611 read_p95=1355520
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4878000 ns=2429897 bytes=1498160 allocs=10689 read_p95=1511655
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.10s)
+    --- PASS: TestMA3115Applied/txn=false (0.04s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS
+MA3115_ROUND pair=A C B arm=B
+=== RUN   TestMA3115Applied
+=== RUN   TestMA3115Applied/txn=false
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=1665000 ns=1201649 bytes=129200 allocs=976 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=846000 ns=496072 bytes=62816 allocs=826 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=475000 ns=376482 bytes=92920 allocs=826 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1859000 ns=1515736 bytes=657240 allocs=4789 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1216000 ns=1362070 bytes=664776 allocs=4787 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1133000 ns=1083075 bytes=644040 allocs=4798 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6691000 ns=2078047 bytes=1592728 allocs=10640 read_p95=1575440
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6597000 ns=2652452 bytes=1252392 allocs=10538 read_p95=1713279
+    audit_applied_test.go:125: MA3115_BATCH txn=false lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=4837000 ns=2122394 bytes=1281448 allocs=10614 read_p95=1446137
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=false
+=== RUN   TestMA3115Applied/txn=true
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=0 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=693000 ns=649297 bytes=181800 allocs=930 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=1 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=538000 ns=506552 bytes=167272 allocs=856 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=small batch=2 wire=0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88 cpu=275000 ns=272149 bytes=63512 allocs=841 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1285000 ns=1235430 bytes=744464 allocs=4836 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=547000 ns=1663765 bytes=750808 allocs=4841 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=standard batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=1460000 ns=1345410 bytes=793560 allocs=4829 read_p95=0
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=0 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=10818000 ns=3780460 bytes=1796664 allocs=10648 read_p95=2696038
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=1 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6558000 ns=2712643 bytes=1372488 allocs=10456 read_p95=2353011
+    audit_applied_test.go:125: MA3115_BATCH txn=true lane=mixed-read batch=2 wire=1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319 cpu=6106000 ns=2741135 bytes=1377904 allocs=10484 read_p95=1427057
+    audit_applied_test.go:148: MA3115 exact signed batches=9 archived=18 txn=true
+--- PASS: TestMA3115Applied (0.10s)
+    --- PASS: TestMA3115Applied/txn=false (0.04s)
+    --- PASS: TestMA3115Applied/txn=true (0.06s)
+PASS

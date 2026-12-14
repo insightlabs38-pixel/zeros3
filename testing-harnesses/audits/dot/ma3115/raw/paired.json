@@ -1,0 +1,214 @@
+{
+  "false:mixed-read": {
+    "wire": "1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319",
+    "metrics": {
+      "ns": {
+        "stock": 2447549,
+        "candidate": 2953044,
+        "placebo": 2406626,
+        "candidate_paired": 1.1562,
+        "placebo_paired": 1.0264
+      },
+      "cpu": {
+        "stock": 7063000,
+        "candidate": 7684000,
+        "placebo": 7589000,
+        "candidate_paired": 1.1826,
+        "placebo_paired": 1.3094
+      },
+      "bytes": {
+        "stock": 1357528,
+        "candidate": 1258704,
+        "placebo": 1364864,
+        "candidate_paired": 0.9278,
+        "placebo_paired": 1.0287
+      },
+      "allocs": {
+        "stock": 10678,
+        "candidate": 10553,
+        "placebo": 10712,
+        "candidate_paired": 0.9878,
+        "placebo_paired": 1.0063
+      },
+      "read_p95": {
+        "stock": 1724740,
+        "candidate": 2271499,
+        "placebo": 1890615,
+        "candidate_paired": 1.2011,
+        "placebo_paired": 1.2025
+      }
+    }
+  },
+  "false:small": {
+    "wire": "0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88",
+    "metrics": {
+      "ns": {
+        "stock": 542015,
+        "candidate": 526192,
+        "placebo": 479948,
+        "candidate_paired": 1.4772,
+        "placebo_paired": 0.7144
+      },
+      "cpu": {
+        "stock": 660000,
+        "candidate": 846000,
+        "placebo": 508000,
+        "candidate_paired": 1.162,
+        "placebo_paired": 0.7167
+      },
+      "bytes": {
+        "stock": 98560,
+        "candidate": 93120,
+        "placebo": 98112,
+        "candidate_paired": 0.9448,
+        "placebo_paired": 0.9862
+      },
+      "allocs": {
+        "stock": 841,
+        "candidate": 824,
+        "placebo": 845,
+        "candidate_paired": 0.9798,
+        "placebo_paired": 1.0012
+      }
+    }
+  },
+  "false:standard": {
+    "wire": "1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319",
+    "metrics": {
+      "ns": {
+        "stock": 1349200,
+        "candidate": 1362070,
+        "placebo": 1273006,
+        "candidate_paired": 1.0493,
+        "placebo_paired": 1.0734
+      },
+      "cpu": {
+        "stock": 1607000,
+        "candidate": 1385000,
+        "placebo": 1484000,
+        "candidate_paired": 0.9695,
+        "placebo_paired": 0.9809
+      },
+      "bytes": {
+        "stock": 730064,
+        "candidate": 657128,
+        "placebo": 741880,
+        "candidate_paired": 0.9001,
+        "placebo_paired": 1.002
+      },
+      "allocs": {
+        "stock": 4928,
+        "candidate": 4790,
+        "placebo": 4928,
+        "candidate_paired": 0.9724,
+        "placebo_paired": 1.0004
+      }
+    }
+  },
+  "true:mixed-read": {
+    "wire": "1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319",
+    "metrics": {
+      "ns": {
+        "stock": 2675977,
+        "candidate": 2614605,
+        "placebo": 2702532,
+        "candidate_paired": 0.9181,
+        "placebo_paired": 0.8757
+      },
+      "cpu": {
+        "stock": 7717000,
+        "candidate": 6491000,
+        "placebo": 6727000,
+        "candidate_paired": 0.8768,
+        "placebo_paired": 0.8762
+      },
+      "bytes": {
+        "stock": 1511288,
+        "candidate": 1423080,
+        "placebo": 1498160,
+        "candidate_paired": 0.9427,
+        "placebo_paired": 0.9974
+      },
+      "allocs": {
+        "stock": 10720,
+        "candidate": 10591,
+        "placebo": 10689,
+        "candidate_paired": 0.9861,
+        "placebo_paired": 0.9975
+      },
+      "read_p95": {
+        "stock": 1701180,
+        "candidate": 1560509,
+        "placebo": 2086901,
+        "candidate_paired": 0.9047,
+        "placebo_paired": 0.9466
+      }
+    }
+  },
+  "true:small": {
+    "wire": "0383dedc6aaf59c1d5153cf8ffadd23c6ecec66d050a626420e8c96edb106c88",
+    "metrics": {
+      "ns": {
+        "stock": 470308,
+        "candidate": 418229,
+        "placebo": 412832,
+        "candidate_paired": 0.7778,
+        "placebo_paired": 0.8343
+      },
+      "cpu": {
+        "stock": 592000,
+        "candidate": 479000,
+        "placebo": 460000,
+        "candidate_paired": 0.7813,
+        "placebo_paired": 0.829
+      },
+      "bytes": {
+        "stock": 120432,
+        "candidate": 167272,
+        "placebo": 120432,
+        "candidate_paired": 1.3948,
+        "placebo_paired": 0.9695
+      },
+      "allocs": {
+        "stock": 874,
+        "candidate": 856,
+        "placebo": 870,
+        "candidate_paired": 0.9828,
+        "placebo_paired": 0.9977
+      }
+    }
+  },
+  "true:standard": {
+    "wire": "1795e13a2861f74e02fe67391e581fe674efb9ec6c7a8b872905bc4e846dc319",
+    "metrics": {
+      "ns": {
+        "stock": 1762181,
+        "candidate": 1345410,
+        "placebo": 1605506,
+        "candidate_paired": 0.7571,
+        "placebo_paired": 0.7386
+      },
+      "cpu": {
+        "stock": 2008000,
+        "candidate": 1370000,
+        "placebo": 2059000,
+        "candidate_paired": 0.6399,
+        "placebo_paired": 0.7614
+      },
+      "bytes": {
+        "stock": 843144,
+        "candidate": 750120,
+        "placebo": 843224,
+        "candidate_paired": 0.8896,
+        "placebo_paired": 1.0
+      },
+      "allocs": {
+        "stock": 4976,
+        "candidate": 4836,
+        "placebo": 4973,
+        "candidate_paired": 0.9719,
+        "placebo_paired": 0.9998
+      }
+    }
+  }
+}
