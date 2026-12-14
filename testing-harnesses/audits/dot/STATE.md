@@ -24,7 +24,7 @@
 - [MA2909](ma2909/README.md) sealed the single-stamp bundle: three exact ext4 fixtures, 13 normal and 13 race groups, 256 exact signed reads each and Linux amd64/arm64 builds.
 - [MA2912](ma2912/README.md) found identical allocation and mixed warm-reload timing for the new per-frame counts; 24,000 exact locations.
 - [MA2913](ma2913/README.md) saved 16% allocation on two actual seals and 69% on repeated-sequence stress beyond reserved baseline; [MA2917](ma2917/PLAN.md) tests applied full reopen.
-- [MA2914](ma2914/PLAN.md) compares stat wrappers in grouped signed reads without skipping refresh, holding the same descriptor under the same lock.
+- [MA2914](ma2914/README.md) confirmed one-piece Control gain after counted stat replay; [MA2918](ma2918/PLAN.md) tests mixed/concurrent reads before any selection.
 - [MA2915](ma2915/PLAN.md) tests using caller scratch for very small grouped frames, with the raw migration ownership path unchanged.
 - [MA2916](ma2916/PLAN.md) checks whether a peer can read only appended authority bytes while retaining identical absolute native frame checks and rollover.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/README.md) held direct replay: 7% fewer allocation bytes but 12% slower full reopen against sealed reservation; all 336 signed exact.

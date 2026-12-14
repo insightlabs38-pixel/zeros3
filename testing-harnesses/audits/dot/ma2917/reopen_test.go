@@ -69,7 +69,7 @@ func ma2917Full(t *testing.T, target int64) {
 	mustOK(t, live.Close())
 
 	before := hashTree(t, groupDir)
-	if before != "f3231c4ce2099342304cb4d45790ab6c48718885a72dc0db8bce1bb17aa9606e" {
+	if target == 1<<20 && before != "f3231c4ce2099342304cb4d45790ab6c48718885a72dc0db8bce1bb17aa9606e" {
 		t.Fatal("real grouped baseline changed", before)
 	}
 	var want map[[32]byte]agSlot
@@ -98,7 +98,12 @@ func ma2917Full(t *testing.T, target int64) {
 			idx := &v.auth.ag
 			idx.mu.RLock()
 			if idx.decided() != n {
+				idx.mu.RUnlock()
 				t.Fatal("wrong native authority index count", idx.decided())
+			}
+			if target == 64<<10 && len(idx.groups) < 30 {
+				idx.mu.RUnlock()
+				t.Fatal("small target did not produce real many-group control", len(idx.groups))
 			}
 			if want == nil {
 				want = make(map[[32]byte]agSlot, len(idx.win))
