@@ -11,4 +11,4 @@
   no-fill optimizer reads / pooled plan-cache DEFLATE. Do not rerun
   those owner experiments as new findings. Remaining warm-block
   storage and read/GC interference are distinct opportunities.
-- MA3122 carries the checked version lookup forward and tests both owner lanes. MA3123 measures the remaining first-pass nonzero-locality trial descriptors under a strict staging budget, before any production choice.
+- [MA3122](ma3122/README.md) carries the checked version lookup forward, with exact signed and recovery checks, both owner lanes and both Linux builds. MA3123 measures the remaining first-pass nonzero-locality trial descriptors under a strict staging budget, before any production choice.

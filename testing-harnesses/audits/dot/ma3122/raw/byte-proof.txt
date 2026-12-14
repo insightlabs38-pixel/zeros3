@@ -1,0 +1,10 @@
+    audit_point_test.go:59: MA3116 exact encoding and validation controls=7
+    audit_point_test.go:112: MA3116 exact persisted version lookups=240 and restored bodies=3
+    audit_point_test.go:151: MA3116 exact signed historical descriptors=5 missing=1
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.00s)
+--- PASS: TestRestore_ZeroCopy_OverExistingCurrent (0.02s)
+    audit_point_test.go:59: MA3116 exact encoding and validation controls=7
+    audit_point_test.go:112: MA3116 exact persisted version lookups=240 and restored bodies=3
+    audit_point_test.go:151: MA3116 exact signed historical descriptors=5 missing=1
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.01s)
+--- PASS: TestRestore_ZeroCopy_OverExistingCurrent (0.10s)
