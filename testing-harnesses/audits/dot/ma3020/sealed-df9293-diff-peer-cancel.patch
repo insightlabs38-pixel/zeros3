@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132,21 +132,21 @@
+ //    67801    Copy-on-write namespace fork (`zeros3 fork`)
+ //    68009    Snapshots and restore
+ //    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    72643    Portable snapshot bundles (`zeros3 bundle`)
++//    74465    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75345    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94700    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106455    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113711    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114797    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115931    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117163    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118107    Verified decoded-window cache (B9)
++//   120393    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121683    Windowed and estimated similarity deltas (extracted dcore)
++//   123864    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131985    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138257    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -70181,16 +70181,20 @@
+ func diffObjects(cfgA, cfgB syncClientConfig) (objectDiffResult, error) {
+ 	var descB syncObjectDescriptor
+ 	var errB error
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
+ 	done := make(chan struct{})
+ 	go func() {
+ 		defer close(done)
+-		descB, errB = fetchSourceDescriptor(cfgB)
++		descB, errB = requestSyncDescriptorContext(ctx, cfgB, false, false, "")
+ 	}()
+ 	descA, errA := fetchSourceDescriptor(cfgA)
+-	<-done
++	// B cannot affect the selected error here; its private request
++	// context is canceled before returning.
+ 	if errA != nil {
+ 		return objectDiffResult{}, fmt.Errorf("diff: object A (s3://%s/%s): %w", cfgA.Bucket, cfgA.Key, errA)
+ 	}
++	<-done
+ 	if errB != nil {
+ 		return objectDiffResult{}, fmt.Errorf("diff: object B (s3://%s/%s): %w", cfgB.Bucket, cfgB.Key, errB)
+ 	}
+@@ -112034,7 +112038,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "62411e4995de047d30496ecaecd6e1a964ac0ed9901d78752eaa6afc51b6da88"
+ 
+ // END rgProducerSource
+ 
