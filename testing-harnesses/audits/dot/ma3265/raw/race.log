@@ -1,0 +1,19 @@
+=== RUN   TestMA3265HedgeRetryTradeoff
+=== RUN   TestMA3265HedgeRetryTradeoff/false/false
+    audit_reach_upload_test.go:112: MA3265 exact hedge single=false transient=false before_owner=false transport_attempts=5 hedge_byte_charge=16384
+=== RUN   TestMA3265HedgeRetryTradeoff/false/true
+    audit_reach_upload_test.go:112: MA3265 exact hedge single=false transient=true before_owner=true transport_attempts=2 hedge_byte_charge=16384
+=== RUN   TestMA3265HedgeRetryTradeoff/true/false
+    audit_reach_upload_test.go:112: MA3265 exact hedge single=true transient=false before_owner=false transport_attempts=1 hedge_byte_charge=16384
+=== RUN   TestMA3265HedgeRetryTradeoff/true/true
+    audit_reach_upload_test.go:112: MA3265 exact hedge single=true transient=true before_owner=false transport_attempts=1 hedge_byte_charge=16384
+--- PASS: TestMA3265HedgeRetryTradeoff (0.79s)
+    --- PASS: TestMA3265HedgeRetryTradeoff/false/false (0.63s)
+    --- PASS: TestMA3265HedgeRetryTradeoff/false/true (0.09s)
+    --- PASS: TestMA3265HedgeRetryTradeoff/true/false (0.04s)
+    --- PASS: TestMA3265HedgeRetryTradeoff/true/true (0.04s)
+=== RUN   TestMA3265NormalDemandKeepsRetry
+    audit_reach_upload_test.go:127: MA3265 exact ordinary retry=2
+--- PASS: TestMA3265NormalDemandKeepsRetry (0.05s)
+PASS
+ok  	zeros3	1.890s
