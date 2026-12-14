@@ -1,0 +1,198 @@
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 6.404121275s
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=236.72 cpu_ms=279.98 alloc_mb=64.656 mallocs=450855
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=239.54 cpu_ms=285.32 alloc_mb=65.394 mallocs=452460
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=236.93 cpu_ms=281.81 alloc_mb=65.951 mallocs=454239
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.77 cpu_ms=0.84 alloc_mb=0.462 mallocs=1777
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.54 cpu_ms=3.36 alloc_mb=0.976 mallocs=3550
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.05 cpu_ms=0.13 alloc_mb=0.052 mallocs=6
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=188.20 cpu_ms=314.98 alloc_mb=71.147 mallocs=404616
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=203.62 cpu_ms=336.49 alloc_mb=71.136 mallocs=404612
+DF93 round=1 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=190.01 cpu_ms=305.03 alloc_mb=71.133 mallocs=404612
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 6.657242515s
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=35.37 cpu_ms=103.53 alloc_mb=22.054 mallocs=62544
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=43.89 cpu_ms=109.96 alloc_mb=22.970 mallocs=64188
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=35.88 cpu_ms=96.06 alloc_mb=23.530 mallocs=65987
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.85 cpu_ms=0.89 alloc_mb=0.397 mallocs=1786
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.05 cpu_ms=2.46 alloc_mb=0.873 mallocs=3474
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.04 cpu_ms=0.04 alloc_mb=0.026 mallocs=3
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=143.38 cpu_ms=234.83 alloc_mb=47.104 mallocs=304109
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=141.97 cpu_ms=235.22 alloc_mb=47.107 mallocs=304111
+DF93 round=1 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=137.99 cpu_ms=226.51 alloc_mb=47.107 mallocs=304111
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 7.469858273s
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=237.83 cpu_ms=280.18 alloc_mb=64.658 mallocs=450881
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=241.04 cpu_ms=283.08 alloc_mb=65.397 mallocs=452484
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=237.29 cpu_ms=284.30 alloc_mb=65.957 mallocs=454289
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=1.05 cpu_ms=1.48 alloc_mb=0.459 mallocs=1750
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.67 cpu_ms=1.90 alloc_mb=0.690 mallocs=3413
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.06 cpu_ms=0.15 alloc_mb=0.052 mallocs=6
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=181.16 cpu_ms=293.97 alloc_mb=71.135 mallocs=404632
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=186.02 cpu_ms=303.14 alloc_mb=71.139 mallocs=404636
+DF93 round=1 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=185.99 cpu_ms=300.72 alloc_mb=71.140 mallocs=404633
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m10.711338593s
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=71.40 cpu_ms=88.27 alloc_mb=18.431 mallocs=169842
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=70.92 cpu_ms=84.63 alloc_mb=18.819 mallocs=170660
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=74.15 cpu_ms=90.18 alloc_mb=19.198 mallocs=171631
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.89 cpu_ms=1.30 alloc_mb=0.303 mallocs=987
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.99 cpu_ms=1.19 alloc_mb=0.514 mallocs=1855
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.03 alloc_mb=0.026 mallocs=6
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=159.45 cpu_ms=222.57 alloc_mb=55.475 mallocs=372036
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=154.79 cpu_ms=213.33 alloc_mb=55.473 mallocs=372039
+DF93 round=1 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=158.54 cpu_ms=217.32 alloc_mb=55.469 mallocs=372034
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m11.303542998s
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=6.69 cpu_ms=13.26 alloc_mb=5.131 mallocs=6061
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=6.57 cpu_ms=16.36 alloc_mb=5.557 mallocs=6909
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=8.54 cpu_ms=17.66 alloc_mb=5.812 mallocs=7827
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.47 cpu_ms=0.64 alloc_mb=0.306 mallocs=1022
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.60 cpu_ms=1.09 alloc_mb=0.461 mallocs=1809
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.02 alloc_mb=0.013 mallocs=3
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=136.28 cpu_ms=182.33 alloc_mb=45.850 mallocs=331720
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=136.00 cpu_ms=180.26 alloc_mb=45.845 mallocs=331719
+DF93 round=1 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=132.28 cpu_ms=178.87 alloc_mb=45.847 mallocs=331719
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m9.363847694s
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=70.40 cpu_ms=81.11 alloc_mb=18.464 mallocs=169817
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=68.37 cpu_ms=80.41 alloc_mb=18.815 mallocs=170632
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=68.44 cpu_ms=81.52 alloc_mb=19.243 mallocs=171685
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.73 cpu_ms=0.81 alloc_mb=0.303 mallocs=987
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.19 cpu_ms=1.94 alloc_mb=0.514 mallocs=1847
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.03 cpu_ms=0.03 alloc_mb=0.026 mallocs=6
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=154.47 cpu_ms=214.41 alloc_mb=55.474 mallocs=372011
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=156.02 cpu_ms=215.12 alloc_mb=55.477 mallocs=372016
+DF93 round=1 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=149.09 cpu_ms=205.02 alloc_mb=55.474 mallocs=372011
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 6.359666865s
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=32.69 cpu_ms=88.83 alloc_mb=22.054 mallocs=62543
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=41.73 cpu_ms=104.04 alloc_mb=22.970 mallocs=64188
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=42.67 cpu_ms=96.50 alloc_mb=23.459 mallocs=65951
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.81 cpu_ms=0.88 alloc_mb=0.326 mallocs=1754
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.93 cpu_ms=1.62 alloc_mb=0.875 mallocs=3488
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.04 cpu_ms=0.04 alloc_mb=0.026 mallocs=3
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=146.78 cpu_ms=239.34 alloc_mb=47.104 mallocs=304110
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=134.55 cpu_ms=223.58 alloc_mb=47.104 mallocs=304109
+DF93 round=2 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=136.91 cpu_ms=223.26 alloc_mb=47.101 mallocs=304108
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 6.746681784s
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=239.51 cpu_ms=278.91 alloc_mb=64.656 mallocs=450852
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=233.40 cpu_ms=278.27 alloc_mb=65.397 mallocs=452465
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=241.03 cpu_ms=291.14 alloc_mb=65.960 mallocs=454286
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.76 cpu_ms=1.30 alloc_mb=0.391 mallocs=1745
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.95 cpu_ms=3.99 alloc_mb=0.832 mallocs=3481
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.05 cpu_ms=0.14 alloc_mb=0.052 mallocs=6
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=184.22 cpu_ms=297.43 alloc_mb=71.137 mallocs=404610
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=185.68 cpu_ms=298.37 alloc_mb=71.135 mallocs=404613
+DF93 round=2 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=183.88 cpu_ms=297.66 alloc_mb=71.137 mallocs=404609
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 7.274831502s
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=277.43 cpu_ms=316.56 alloc_mb=64.660 mallocs=450838
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=268.15 cpu_ms=312.59 alloc_mb=65.395 mallocs=452442
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=252.12 cpu_ms=309.00 alloc_mb=65.957 mallocs=454257
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.92 cpu_ms=1.04 alloc_mb=0.391 mallocs=1746
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.64 cpu_ms=1.84 alloc_mb=0.696 mallocs=3458
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.05 cpu_ms=0.07 alloc_mb=0.052 mallocs=6
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=200.35 cpu_ms=321.93 alloc_mb=71.141 mallocs=404589
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=191.39 cpu_ms=318.71 alloc_mb=71.139 mallocs=404585
+DF93 round=2 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=202.72 cpu_ms=322.86 alloc_mb=71.138 mallocs=404587
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m7.812181939s
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=6.87 cpu_ms=13.80 alloc_mb=5.130 mallocs=6053
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=7.67 cpu_ms=17.00 alloc_mb=5.550 mallocs=6869
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=8.64 cpu_ms=18.76 alloc_mb=5.864 mallocs=7864
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.59 cpu_ms=1.24 alloc_mb=0.270 mallocs=1016
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.52 cpu_ms=1.13 alloc_mb=0.498 mallocs=1822
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.02 alloc_mb=0.013 mallocs=3
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=135.09 cpu_ms=183.19 alloc_mb=45.845 mallocs=331719
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=130.13 cpu_ms=176.55 alloc_mb=45.847 mallocs=331719
+DF93 round=2 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=130.27 cpu_ms=175.18 alloc_mb=45.850 mallocs=331720
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m8.118889393s
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=64.81 cpu_ms=76.27 alloc_mb=18.448 mallocs=169851
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=69.08 cpu_ms=82.87 alloc_mb=18.834 mallocs=170668
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=67.11 cpu_ms=84.96 alloc_mb=19.240 mallocs=171685
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.63 cpu_ms=1.41 alloc_mb=0.296 mallocs=919
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.98 cpu_ms=1.89 alloc_mb=0.484 mallocs=1907
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.02 alloc_mb=0.026 mallocs=6
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=147.98 cpu_ms=205.94 alloc_mb=55.469 mallocs=372042
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=158.36 cpu_ms=218.89 alloc_mb=55.478 mallocs=372048
+DF93 round=2 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=152.96 cpu_ms=208.44 alloc_mb=55.475 mallocs=372043
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m11.201915601s
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=72.17 cpu_ms=85.07 alloc_mb=18.464 mallocs=169863
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=71.26 cpu_ms=86.12 alloc_mb=18.833 mallocs=170679
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=73.08 cpu_ms=87.46 alloc_mb=19.201 mallocs=171656
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.60 cpu_ms=0.71 alloc_mb=0.266 mallocs=983
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.94 cpu_ms=1.12 alloc_mb=0.477 mallocs=1843
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.03 alloc_mb=0.026 mallocs=6
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=156.29 cpu_ms=215.88 alloc_mb=55.478 mallocs=372058
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=156.51 cpu_ms=209.95 alloc_mb=55.473 mallocs=372055
+DF93 round=2 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=155.17 cpu_ms=215.05 alloc_mb=55.469 mallocs=372055
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 6.862849168s
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=248.41 cpu_ms=289.76 alloc_mb=64.656 mallocs=450842
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=257.32 cpu_ms=300.17 alloc_mb=65.395 mallocs=452448
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=248.85 cpu_ms=296.56 alloc_mb=66.024 mallocs=454258
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=1.06 cpu_ms=1.42 alloc_mb=0.530 mallocs=1783
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.57 cpu_ms=2.25 alloc_mb=0.699 mallocs=3486
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.05 cpu_ms=0.11 alloc_mb=0.052 mallocs=6
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=191.67 cpu_ms=309.40 alloc_mb=71.131 mallocs=404595
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=206.11 cpu_ms=333.97 alloc_mb=71.137 mallocs=404597
+DF93 round=3 arm=pinAA env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=191.56 cpu_ms=309.82 alloc_mb=71.139 mallocs=404597
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 7.077223691s
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=247.53 cpu_ms=290.47 alloc_mb=64.658 mallocs=450871
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=252.60 cpu_ms=301.02 alloc_mb=65.397 mallocs=452481
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=245.90 cpu_ms=295.73 alloc_mb=66.023 mallocs=454282
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.99 cpu_ms=1.61 alloc_mb=0.462 mallocs=1776
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.79 cpu_ms=3.63 alloc_mb=0.908 mallocs=3547
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.05 cpu_ms=0.14 alloc_mb=0.052 mallocs=6
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=185.88 cpu_ms=297.52 alloc_mb=71.143 mallocs=404631
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=192.38 cpu_ms=311.23 alloc_mb=71.133 mallocs=404628
+DF93 round=3 arm=pin env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=192.98 cpu_ms=317.47 alloc_mb=71.132 mallocs=404623
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] build n=5000 hist=3 snaps=4 uploads=20 big=32MiB in 7.008465957s
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=37.50 cpu_ms=102.73 alloc_mb=22.053 mallocs=62542
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=34.54 cpu_ms=98.11 alloc_mb=22.970 mallocs=64189
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=inspect-big reps=3 wall_ms=37.24 cpu_ms=102.45 alloc_mb=23.533 mallocs=66011
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.76 cpu_ms=1.34 alloc_mb=0.462 mallocs=1776
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.83 cpu_ms=1.65 alloc_mb=0.674 mallocs=3486
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] big chunks a=522 b=520
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.04 cpu_ms=0.04 alloc_mb=0.026 mallocs=3
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-global reps=3 wall_ms=140.16 cpu_ms=234.96 alloc_mb=47.104 mallocs=304109
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=135.56 cpu_ms=221.11 alloc_mb=47.104 mallocs=304110
+DF93 round=3 arm=cand env=[DF93_LOOSE=1,DF93_N=5000,DF93_BIG=32,DF93_REPS=3] op=stats-key reps=3 wall_ms=141.72 cpu_ms=244.91 alloc_mb=47.104 mallocs=304108
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m10.870306892s
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=67.36 cpu_ms=79.86 alloc_mb=18.448 mallocs=169875
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=69.26 cpu_ms=80.94 alloc_mb=18.836 mallocs=170692
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=67.66 cpu_ms=79.64 alloc_mb=19.230 mallocs=171662
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.56 cpu_ms=0.64 alloc_mb=0.343 mallocs=1030
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.05 cpu_ms=1.71 alloc_mb=0.473 mallocs=1806
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.03 alloc_mb=0.026 mallocs=6
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=156.22 cpu_ms=217.69 alloc_mb=55.478 mallocs=372069
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=159.59 cpu_ms=212.97 alloc_mb=55.475 mallocs=372068
+DF93 round=3 arm=pinAA env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=154.45 cpu_ms=206.94 alloc_mb=55.477 mallocs=372072
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m9.919149194s
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=68.60 cpu_ms=80.50 alloc_mb=18.431 mallocs=169842
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=67.63 cpu_ms=82.71 alloc_mb=18.849 mallocs=170656
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=67.41 cpu_ms=83.27 alloc_mb=19.217 mallocs=171635
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.57 cpu_ms=0.67 alloc_mb=0.229 mallocs=975
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=1.13 cpu_ms=1.88 alloc_mb=0.595 mallocs=1932
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.03 alloc_mb=0.026 mallocs=6
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=148.41 cpu_ms=200.45 alloc_mb=55.474 mallocs=372030
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=154.65 cpu_ms=211.68 alloc_mb=55.477 mallocs=372034
+DF93 round=3 arm=pin env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=159.49 cpu_ms=215.03 alloc_mb=55.476 mallocs=372034
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] build n=2000 hist=3 snaps=4 uploads=20 big=16MiB in 1m7.920420164s
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-small reps=3 wall_ms=9.18 cpu_ms=16.03 alloc_mb=5.131 mallocs=6056
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=reach-http-big reps=3 wall_ms=8.06 cpu_ms=16.52 alloc_mb=5.597 mallocs=6881
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=inspect-big reps=3 wall_ms=9.63 cpu_ms=18.61 alloc_mb=5.879 mallocs=7870
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=describe-http-big reps=3 wall_ms=0.50 cpu_ms=0.63 alloc_mb=0.343 mallocs=1029
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-http-big reps=3 wall_ms=0.68 cpu_ms=1.29 alloc_mb=0.542 mallocs=1897
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] big chunks a=260 b=261
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.02 alloc_mb=0.013 mallocs=3
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-global reps=3 wall_ms=136.17 cpu_ms=181.70 alloc_mb=45.842 mallocs=331717
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-prefix reps=3 wall_ms=129.49 cpu_ms=175.63 alloc_mb=45.847 mallocs=331720
+DF93 round=3 arm=cand env=[ZEROS3_G1_RETIRE_ALL=1,DF93_N=2000,DF93_SNAPS=4,DF93_BIG=16,DF93_REPS=3] op=stats-key reps=3 wall_ms=133.62 cpu_ms=183.19 alloc_mb=45.850 mallocs=331719
