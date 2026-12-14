@@ -82,6 +82,7 @@ plan=[
  ("2969",["2967"],bench("2969",144)),
  ("2972",["2969"],bench("2972",360)),
  ("2973",["2968","2971"],build("2973","sealed-df9293-portfolio-with-stats-continuation.patch",[r"MA2971 clean disappearance exact=2",r"^--- PASS: TestDF92DF93Combined",r"MA2948 complete signed=96"])),
+ ("2974",["2967"],[("raw/compact.log",r"MA2974 complete exact=6",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
