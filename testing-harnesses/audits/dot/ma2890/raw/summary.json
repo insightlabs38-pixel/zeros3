@@ -1,0 +1,34 @@
+[
+  {
+    "lane": "default",
+    "pairs": 7,
+    "alternatives": {
+      "direct": {
+        "cpu": {
+          "ratio": 0.66398,
+          "wins": 7,
+          "candidate": 40484000,
+          "baseline": 61363000
+        },
+        "wall": {
+          "ratio": 0.73473,
+          "wins": 7,
+          "candidate": 31259753,
+          "baseline": 43085263
+        },
+        "alloc": {
+          "ratio": 0.4455,
+          "wins": 7,
+          "candidate": 44961104,
+          "baseline": 100922048
+        },
+        "mallocs": {
+          "ratio": 0.89113,
+          "wins": 7,
+          "candidate": 1768,
+          "baseline": 1984
+        }
+      }
+    }
+  }
+]
