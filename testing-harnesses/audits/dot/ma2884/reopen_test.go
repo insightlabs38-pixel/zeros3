@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -22,7 +23,15 @@ func TestMA2884AppliedReopen(t *testing.T) {
 		t.Skip("release corpus absent")
 	}
 	useLooseLayout(t, "native full-reopen comparison on immutable packs")
-	roots := t.TempDir()
+	roots, e := os.MkdirTemp(filepath.Join("..", "tmp"), "df91-ext4.")
+	mustOK(t, e)
+	defer os.RemoveAll(roots)
+	var fs syscall.Statfs_t
+	mustOK(t, syscall.Statfs(roots, &fs))
+	if fs.Type != 0xef53 {
+		t.Fatalf("ext4 fixture required, magic=%x", fs.Type)
+	}
+	t.Logf("MA2884 fixture filesystem magic=%x", fs.Type)
 	s, e := OpenStore(roots)
 	mustOK(t, e)
 	storeID := s.formatSnapshot().StoreID

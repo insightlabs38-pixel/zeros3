@@ -59,3 +59,7 @@ to replay against the raw base; the increment targets exact MA2864.
 buffer patch layered on the dense fence. It excludes MA2875 and
 workers; [MA2884](ma2884/PLAN.md) explicitly composes the compatible
 changes and requalifies them on the closed DF91 read-only pin.
+
+Performance scope: Go testing.T.TempDir used runtime tmpfs here.
+Native byte/signed/race proof is unaffected; media timing and ext4
+space claims require explicit workspace-backed fixtures.

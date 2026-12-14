@@ -1,0 +1,6 @@
+Go child TMPDIR filesystem magic: ef53 (workspace ext4).
+Go testing.T.TempDir filesystem magic: 1021994 (runtime tmpfs).
+Private 16 MiB fixture, after fsync and POSIX_FADV_DONTNEED:
+workspace ext4: 4,096 -> 0 resident sample pages.
+runtime tmpfs: 4,096 -> 4,096 resident sample pages.
+Full original advice experiment: 16,440/16,440 fixture pages warm in all 14 arms.
