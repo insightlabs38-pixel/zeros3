@@ -1,0 +1,14 @@
+=== RUN   TestMA3250PackedExpiryReclaim
+=== RUN   TestMA3250PackedExpiryReclaim/mixed-single-pack
+    audit_packed_expiry_reclaim_test.go:72: MA3250 no-write discard ceiling target=8388608 full_dead_blocks_bytes=999424 dead_record_bytes=1003952
+    audit_packed_expiry_reclaim_test.go:109: MA3250 split target=8388608 before=1155072 expiry=1155072 no_rewrite=1155072 no_rewrite_packs=2/2 no_rewrite_removed=0 copied_when_enabled=143644
+    audit_packed_expiry_reclaim_test.go:140: MA3250 exact target=8388608 physical-before=1155072 physical-after=151552 packs-before=2 packs-after=2 written=143644 reclaimed=1149000 retired=1
+=== RUN   TestMA3250PackedExpiryReclaim/smaller-multi-pack
+    audit_packed_expiry_reclaim_test.go:72: MA3250 no-write discard ceiling target=262144 full_dead_blocks_bytes=987136 dead_record_bytes=1003952
+    audit_packed_expiry_reclaim_test.go:109: MA3250 split target=262144 before=1167360 expiry=1167360 no_rewrite=294912 no_rewrite_packs=5/2 no_rewrite_removed=3 copied_when_enabled=143644
+    audit_packed_expiry_reclaim_test.go:140: MA3250 exact target=262144 physical-before=1167360 physical-after=151552 packs-before=5 packs-after=2 written=143644 reclaimed=287208 retired=1
+--- PASS: TestMA3250PackedExpiryReclaim (0.32s)
+    --- PASS: TestMA3250PackedExpiryReclaim/mixed-single-pack (0.16s)
+    --- PASS: TestMA3250PackedExpiryReclaim/smaller-multi-pack (0.16s)
+PASS
+ok  	zeros3	1.346s
