@@ -1,0 +1,16 @@
+=== RUN   TestMA3214SignedPartPressure
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=9 rep=0 arm=0 lists=24 writes=42 list_client_p95_ns=9165583 list_scheduled_p95_ns=10727843 put_client_p95_ns=8463631 put_scheduled_p95_ns=13842047
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=9 rep=0 arm=1 lists=24 writes=42 list_client_p95_ns=1458995 list_scheduled_p95_ns=2302556 put_client_p95_ns=1708463 put_scheduled_p95_ns=2234753
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=9 rep=0 arm=2 lists=24 writes=42 list_client_p95_ns=6178531 list_scheduled_p95_ns=6729454 put_client_p95_ns=5433695 put_scheduled_p95_ns=6394321
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=9 rep=1 arm=1 lists=24 writes=42 list_client_p95_ns=58570664 list_scheduled_p95_ns=220769399 put_client_p95_ns=70032091 put_scheduled_p95_ns=324927585
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=9 rep=1 arm=2 lists=24 writes=42 list_client_p95_ns=19402383 list_scheduled_p95_ns=35969945 put_client_p95_ns=30868337 put_scheduled_p95_ns=128894729
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=9 rep=1 arm=0 lists=24 writes=42 list_client_p95_ns=8609872 list_scheduled_p95_ns=9041978 put_client_p95_ns=5265171 put_scheduled_p95_ns=9484522
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=3 rep=0 arm=0 lists=24 writes=42 list_client_p95_ns=16339978 list_scheduled_p95_ns=119452063 put_client_p95_ns=34887538 put_scheduled_p95_ns=143338153
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=3 rep=0 arm=1 lists=24 writes=42 list_client_p95_ns=2793664 list_scheduled_p95_ns=6194055 put_client_p95_ns=4033592 put_scheduled_p95_ns=5170887
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=3 rep=0 arm=2 lists=24 writes=42 list_client_p95_ns=9522296 list_scheduled_p95_ns=79388925 put_client_p95_ns=22449104 put_scheduled_p95_ns=106821872
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=3 rep=1 arm=1 lists=24 writes=42 list_client_p95_ns=2592904 list_scheduled_p95_ns=3280007 put_client_p95_ns=2767870 put_scheduled_p95_ns=3173187
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=3 rep=1 arm=2 lists=24 writes=42 list_client_p95_ns=10142029 list_scheduled_p95_ns=89979426 put_client_p95_ns=26422010 put_scheduled_p95_ns=120004968
+    audit_signed_part_pressure_test.go:153: MA3214 interval_ms=3 rep=1 arm=0 lists=24 writes=42 list_client_p95_ns=9145627 list_scheduled_p95_ns=111313489 put_client_p95_ns=22066085 put_scheduled_p95_ns=132808080
+--- PASS: TestMA3214SignedPartPressure (3.26s)
+PASS
+ok  	zeros3	4.308s
