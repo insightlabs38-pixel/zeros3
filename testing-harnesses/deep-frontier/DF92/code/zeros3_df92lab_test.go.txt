@@ -1,0 +1,251 @@
+//go:build df92lab
+
+package main
+
+import (
+	"context"
+	"strconv"
+	"syscall"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strings"
+	"testing"
+	"time"
+)
+
+// DF92 lab (build tag df92lab): physical inventory census and the cost of scheduled passes on an
+// authority-backed store (the DF82 trace fixture), plus a store written with loose small objects.
+// DF92_FIXTURE=dir (built once, then copied per run), DF92_N objects, DF92_LOOSE=1 for loose small objects.
+
+type df92Census struct {
+	Dirs, Files int
+	Bytes       int64
+	ByTop       map[string][3]int64 // dirs, files, bytes
+}
+
+func df92Count(root string) df92Census {
+	c := df92Census{ByTop: map[string][3]int64{}}
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == root {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, p)
+		top, _, _ := strings.Cut(rel, string(filepath.Separator))
+		v := c.ByTop[top]
+		if d.IsDir() {
+			c.Dirs++
+			v[0]++
+		} else {
+			c.Files++
+			v[1]++
+			if fi, err := d.Info(); err == nil {
+				c.Bytes += fi.Size()
+				v[2] += fi.Size()
+			}
+		}
+		c.ByTop[top] = v
+		return nil
+	})
+	return c
+}
+
+func df92WalkCost(root string) (time.Duration, int, int) {
+	t := time.Now()
+	nd, nf := 0, 0
+	for _, sub := range []string{"chunks", "manifests"} {
+		filepath.WalkDir(filepath.Join(root, sub), func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if d.IsDir() {
+				nd++
+			} else {
+				nf++
+				d.Info()
+			}
+			return nil
+		})
+	}
+	return time.Since(t), nd, nf
+}
+
+func TestDF92LabTrace(t *testing.T) {
+	fix := os.Getenv("DF92_FIXTURE")
+	if fix == "" {
+		t.Skip("lab: set DF92_FIXTURE=dir")
+	}
+	n := df92Env("DF92_N", 20000)
+	seed := 900000
+	if os.Getenv("DF92_LOOSE") != "" {
+		smallObjectSegments = false
+		defer func() { smallObjectSegments = true }()
+	}
+	if _, err := os.Stat(fix); os.IsNotExist(err) {
+		s, err := openStoreWith(fix, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		var bodies []df92Obj
+		for i := range n {
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[i%5000] ^= byte(i)
+			b[(i*7)%5900+50] ^= byte(i>>8) | 1
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			if os.Getenv("DF92_NOAUTH") == "" {
+				bodies = append(bodies, df92Obj{g, b})
+			}
+		}
+		if len(bodies) > 0 {
+			df92BodiesSeed(t, s, bodies, 64, seed)
+		}
+		_, err = s.maintainOnline(t.Context(), defaultMaintOptions())
+		mustOK(t, err)
+		mustOK(t, s.Close())
+	}
+	dir := t.TempDir()
+	mustOK(t, exec.Command("cp", "-a", fix+"/.", dir).Run())
+	c := df92Count(dir)
+	b, _ := json.Marshal(c)
+	fmt.Println("DF92CENSUS", string(b))
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	seq := 0
+	change := func(k int) {
+		for j := range k {
+			seq++
+			i := (seq * 7919) % n
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[(i+seq)%5000] ^= byte(seq) | 1
+			b[100] = byte(seq >> 8)
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			if j%2 == 0 && os.Getenv("DF92_NOAUTH") == "" {
+				df92BodiesSeed(t, s, []df92Obj{{g, b}}, 64, seed)
+			}
+		}
+	}
+	type row struct {
+		Epoch                string
+		CPU, Wall, AllocMiB  float64
+		HeapMiB              uint64
+		Graph                string
+		Reclaimed            int64
+		Chunks, Mans, Bodies int
+		WalkMS               float64
+		WalkDirs, WalkFiles  int
+		Inv                  string
+		InvDirs              int
+	}
+	pass := func(epoch string) {
+		opt := defaultMaintOptions()
+		opt.reuse = true
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		if pp := os.Getenv("DF92_PROF"); pp != "" && strings.HasPrefix(epoch, os.Getenv("DF92_PROF_EPOCH")) {
+			f, _ := os.Create(pp + "." + epoch)
+			pprof.StartCPUProfile(f)
+			defer func() { pprof.StopCPUProfile(); f.Close() }()
+		}
+		c0, w0 := df92CPU(), time.Now()
+		rep, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+		cpu, w := df92CPU()-c0, time.Since(w0)
+		runtime.ReadMemStats(&m1)
+		var wt time.Duration
+		var wd, wf int
+		if os.Getenv("DF92_NOWALK") == "" {
+			wt, wd, wf = df92WalkCost(dir)
+		}
+		r := row{epoch, cpu.Seconds() * 1000, w.Seconds() * 1000, float64(m1.TotalAlloc-m0.TotalAlloc) / (1 << 20),
+			m1.HeapAlloc >> 20, rep.GraphMark, rep.BytesReclaimed, rep.ChunksDeleted, rep.ManifestsDeleted, rep.AuthBodiesDeleted,
+			wt.Seconds() * 1000, wd, wf, rep.InventoryMode, rep.InventoryDirs}
+		b, _ := json.Marshal(r)
+		fmt.Println("DF92ROW", string(b))
+	}
+	pass("warm")
+	for e := range df92Env("DF92_QUIET", 4) {
+		pass(fmt.Sprintf("quiet%d", e))
+	}
+	for e := range 4 {
+		change(n / 200)
+		pass(fmt.Sprintf("low%d", e))
+	}
+	prune := func() {
+		one := 1
+		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &one})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+	}
+	for e := range 3 {
+		change(n / 200)
+		prune()
+		pass(fmt.Sprintf("reclaim%d", e))
+	}
+	pass("after-reclaim")
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	pass("restart")
+	pass("after-restart")
+	change(n / 5)
+	pass("churn20")
+	pass("after-churn")
+	c = df92Count(dir)
+	b, _ = json.Marshal(c)
+	fmt.Println("DF92CENSUS-END", string(b))
+}
+
+func df92Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+func df92CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+type df92Obj struct {
+	g int
+	b []byte
+}
+
+// df92BodiesSeed gives each object a delta record against one of a few shared base pins (DF82 lab).
+func df92BodiesSeed(t *testing.T, s *Store, bodies []df92Obj, groups, seed int) {
+	bases := make([][]byte, groups)
+	bshas := make([][32]byte, groups)
+	for g := range groups {
+		bases[g] = b4Body(seed+g, 6000)
+		sha, err := g1Pin(s, bases[g])
+		mustOK(t, err)
+		bshas[g] = sha
+	}
+	for _, o := range bodies {
+		g, target := o.g, o.b
+		if cur, err := s.authLoad(sha256Sum(target)); err != nil || cur != nil {
+			continue
+		}
+		blob, refs, err := xdEncode([]xdSrc{{bshas[g], bases[g]}}, target, 0)
+		if err != nil || len(refs) == 0 {
+			t.Fatalf("encode: %v", err)
+		}
+		rec := &authRecord{SHA: sha256Sum(target), Size: int64(len(target)), Gen: 1, Form: authFormDelta, Depth: 1, Bases: refs}
+		if rec.Pieces, err = s.authWritePieces(context.Background(), blob); err != nil {
+			t.Fatal(err)
+		}
+		mustOK(t, s.authPublish(rec))
+	}
+}

@@ -1528,6 +1528,7 @@ func (s *Store) casPublishClaimed(files []casStaged, claims []*pubClaim, replace
 			}
 		}
 		f.tmp = ""
+		s.linv.published(f.sum)
 		observeLayout("loose-chunk", s.root, 1)
 		if !replace {
 			created = append(created, final)
@@ -21755,7 +21756,8 @@ type Store struct {
 	maintIdleAt atomic.Pointer[maintIdleKey]
 	// markMemo (DF48) holds the verified closures of the manifests the last online mark found live.
 	markMemo atomic.Pointer[markMemo]
-	markPass uint64 // online marks so far (under maintMu): selects the memo's fresh slice
+	markPass uint64   // online marks so far (under maintMu): selects the memo's fresh slice
+	linv     looseInv // DF92: physical inventory of loose chunk files
 	// graph (DF49) is the incremental live graph of the last online mark (under maintMu). graphClosed: Close
 	// found maintMu held; the pass holding it drops the graph (and its generation reference) when it ends.
 	graph       *liveGraph
@@ -46164,6 +46166,12 @@ type MaintReport struct {
 	// reclaimed part of their closure; they are removed (DF39).
 	BrokenRevived int `json:"broken_revived,omitempty"`
 
+	// DF92: how loose chunks were enumerated ("delta": the inventory plus one rotation slice listed; "full": every
+	// shard listed), the directories listed, and files an explicit pass's listing found that the inventory lacked.
+	InventoryMode      string `json:"inventory,omitempty"`
+	InventoryDirs      int    `json:"inventory_dirs_listed,omitempty"`
+	InventoryUntracked int    `json:"inventory_untracked,omitempty"`
+
 	BytesReclaimed      int64            `json:"bytes_reclaimed"`     // unlinked
 	NetBytesReclaimed   int64            `json:"net_bytes_reclaimed"` // unlinked minus written
 	RetainedPinned      int              `json:"retained_pinned"`     // dead at the mark, kept because an operation referenced it
@@ -46668,7 +46676,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 
 	var files []doomedFile
 	if opt.GC {
-		if files, err = s.maintDeadFiles(ep, &rr, live, opt.MaxDeletes); err != nil {
+		if files, err = s.maintDeadFiles(ep, &rr, live, opt, &rep); err != nil {
 			return rep, err
 		}
 	}
@@ -46832,8 +46840,11 @@ func (s *Store) maintDefer(files []doomedFile, rep *MaintReport) {
 
 // maintDeadFiles lists what GC would remove: orphan representation roots and
 // authority bodies, then loose chunks and manifest files that no root names
-// and that already existed at T0.
-func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liveSet, budget int) ([]doomedFile, error) {
+// and that already existed at T0. Loose chunks are enumerated from the
+// physical inventory (DF92, looseInv) on a scheduled pass, by a full walk
+// otherwise; eligibility is the same either way.
+func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liveSet, opt MaintOptions, rep *MaintReport) ([]doomedFile, error) {
+	budget := opt.MaxDeletes
 	var out []doomedFile
 	add := func(f doomedFile) bool {
 		if len(out) >= budget {
@@ -46861,6 +46872,9 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 			add(doomedFile{authPinKey(sha), s.authPath(sha), fi.Size(), fileAuthBody, sha})
 		}
 	}
+	if err := s.looseDead(opt.reuse, live, old, add, rep); err != nil {
+		return nil, fmt.Errorf("maintenance: scanning chunks: %w", err)
+	}
 	walk := func(dir string, visit func(path string, d fs.DirEntry) bool) error {
 		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
@@ -46882,21 +46896,7 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 		}
 		return err
 	}
-	err := walk(filepath.Join(s.root, "chunks"), func(path string, d fs.DirEntry) bool {
-		sum, ok := hexDigest(d.Name())
-		if !ok || live.has(sum) {
-			return true
-		}
-		fi, err := d.Info()
-		if err != nil || !old(fi) {
-			return true
-		}
-		return add(doomedFile{sum, path, fi.Size(), fileChunk, [32]byte{}})
-	})
-	if err != nil {
-		return nil, fmt.Errorf("maintenance: scanning chunks: %w", err)
-	}
-	err = walk(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry) bool {
+	err := walk(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry) bool {
 		uuid, ok := strings.CutSuffix(d.Name(), ".json")
 		if !ok || rr.refManifest(uuid) {
 			return true
@@ -46911,6 +46911,284 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 		return nil, fmt.Errorf("maintenance: scanning manifests: %w", err)
 	}
 	return out, nil
+}
+
+// ---- DF92: physical inventory of loose chunk files ------------------------
+//
+// A scheduled pass used to find dead loose chunks by walking chunks/ (256 x 256
+// shard directories): one open, two getdents and a close per directory, every
+// pass, however little had changed, and the shard directories outlive the files
+// they held. The inventory is what that walk would list, kept in process memory:
+// every digest-named regular file under chunks/, by digest when it sits at its
+// chunkPath and by path otherwise. Dead candidates are the inventory entries the
+// pass's live set does not hold; each is then checked exactly as the walk checked
+// it (lstat: present, a regular file, modified before T0), and pins, condemnation
+// and the drain decide as before. So the inventory only chooses what is looked at:
+// an entry for a file that is gone is dropped by that lstat, and a file it lacks
+// is not deleted (a leak until the next listing of its shard, never a loss).
+//
+// What keeps it complete. A loose chunk file is created only by casPublishClaimed
+// (rename into place), which records the digest (published) once the inventory is
+// armed; maintenance drains those records at its next pass. The store's writer
+// lock (section 13d3 leases) is held exclusively by the maintaining process, so no
+// other process of this build creates files beside it. Files that appear in any
+// other way (an older build, a copy into the tree, a restore by hand) are found by
+// listing: every scheduled pass lists the first-level shards of one rotation slice
+// (sha[0] % markMemoRotation, the DF48 schedule) and chunks/ itself, replacing those
+// shards' entries, so every file is seen within markMemoRotation scheduled passes.
+// Removal needs no record: a missing file fails the lstat. An explicit pass, the
+// first pass of a process, and a pass after the record backlog overflowed list
+// everything (the full walk), which also rebuilds the inventory; the explicit pass
+// reports how many files the inventory lacked (InventoryUntracked).
+//
+// Ordering. Records are appended after the rename, and a pass drains them before it
+// lists: a file renamed before the drain is either drained or listed (readdir returns
+// every entry present for the whole listing); one renamed later is drained next pass.
+
+// looseInvPendingCap bounds the records kept between two passes (32 B each); beyond it
+// the next pass lists everything instead (a churn that large costs a walk anyway).
+var looseInvPendingCap = 1 << 18
+
+type looseInv struct {
+	armed atomic.Bool // records are kept (an inventory exists or is being listed)
+
+	mu      sync.Mutex
+	pending [][32]byte // digests published since the last drain
+	over    bool       // pending overflowed
+
+	// Owned by maintenance (maintMu).
+	ok    bool
+	files [256]map[[32]byte]struct{} // files at their chunkPath, by sha[0]
+	odd   [257]map[string][32]byte   // other digest-named files by path: under chunks/<aa> (aa), elsewhere (256)
+	pass  uint64
+}
+
+// published records a loose chunk file renamed into place.
+func (v *looseInv) published(sum [32]byte) {
+	if !v.armed.Load() {
+		return
+	}
+	v.mu.Lock()
+	if !v.over {
+		if len(v.pending) >= looseInvPendingCap {
+			v.over, v.pending = true, nil
+		} else {
+			v.pending = append(v.pending, sum)
+		}
+	}
+	v.mu.Unlock()
+}
+
+func (v *looseInv) take() ([][32]byte, bool) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	p, o := v.pending, v.over
+	v.pending, v.over = nil, false
+	return p, o
+}
+
+// forget drops a file maintenance removed.
+func (v *looseInv) forget(path string, sum [32]byte) {
+	if m := v.files[sum[0]]; m != nil {
+		delete(m, sum)
+	}
+	for i := range v.odd {
+		if v.odd[i] != nil {
+			delete(v.odd[i], path)
+		}
+	}
+}
+
+func (v *looseInv) count() (n int) {
+	for i := range v.files {
+		n += len(v.files[i])
+	}
+	for i := range v.odd {
+		n += len(v.odd[i])
+	}
+	return n
+}
+
+// looseList lists chunks/ and the first-level shards want selects (all when nil):
+// every digest-named non-directory below, as the GC walk visits them. Directory
+// entries of chunks/ that are not a two-digit shard are listed with it (group 256).
+func (s *Store) looseList(want func(aa byte) bool) (files [256]map[[32]byte]struct{}, odd [257]map[string][32]byte, listed [256]bool, dirs int, err error) {
+	root := filepath.Join(s.root, "chunks")
+	ents, err := os.ReadDir(root)
+	if err != nil {
+		if os.IsNotExist(err) {
+			for i := range listed {
+				listed[i] = want == nil || want(byte(i))
+			}
+			return files, odd, listed, 1, nil
+		}
+		return files, odd, listed, 1, err
+	}
+	dirs = 1
+	putOdd := func(g int, path string, sum [32]byte) {
+		if odd[g] == nil {
+			odd[g] = map[string][32]byte{}
+		}
+		odd[g][path] = sum
+	}
+	walk := func(g int, dir string) error {
+		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				if os.IsNotExist(err) {
+					return nil
+				}
+				return err
+			}
+			if d.IsDir() {
+				dirs++
+				return nil
+			}
+			sum, ok := hexDigest(d.Name())
+			if !ok {
+				return nil
+			}
+			if g < 256 && path == s.chunkPath(sum) {
+				if files[g] == nil {
+					files[g] = map[[32]byte]struct{}{}
+				}
+				files[g][sum] = struct{}{}
+				return nil
+			}
+			putOdd(g, path, sum)
+			return nil
+		})
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	for i := range listed {
+		listed[i] = want == nil || want(byte(i))
+	}
+	for _, e := range ents {
+		path := filepath.Join(root, e.Name())
+		var aa [1]byte
+		if n, herr := hex.Decode(aa[:], []byte(e.Name())); e.IsDir() && herr == nil && n == 1 && len(e.Name()) == 2 && hex.EncodeToString(aa[:]) == e.Name() {
+			if listed[aa[0]] {
+				if err := walk(int(aa[0]), path); err != nil {
+					return files, odd, listed, dirs, err
+				}
+			}
+			continue
+		}
+		if e.IsDir() {
+			if err := walk(256, path); err != nil {
+				return files, odd, listed, dirs, err
+			}
+			continue
+		}
+		if sum, ok := hexDigest(e.Name()); ok {
+			putOdd(256, path, sum)
+		}
+	}
+	return files, odd, listed, dirs, nil
+}
+
+// looseDead offers add the loose chunk files the live set does not hold that existed
+// at T0 (old), in path order: from the inventory on a scheduled pass that has one,
+// from a full listing otherwise (see above).
+func (s *Store) looseDead(scheduled bool, live *liveSet, old func(fs.FileInfo) bool, add func(doomedFile) bool, rep *MaintReport) error {
+	v := &s.linv
+	pend, over := v.take()
+	if scheduled && v.ok && !over {
+		for _, sum := range pend {
+			m := v.files[sum[0]]
+			if m == nil {
+				m = map[[32]byte]struct{}{}
+				v.files[sum[0]] = m
+			}
+			m[sum] = struct{}{}
+		}
+		rot := max(markMemoRotation, 1)
+		slice := byte(v.pass % uint64(rot))
+		v.pass++
+		files, odd, listed, dirs, err := s.looseList(func(aa byte) bool { return int(aa)%rot == int(slice) })
+		if err != nil {
+			return err
+		}
+		for i := range listed {
+			if listed[i] {
+				v.files[i], v.odd[i] = files[i], odd[i]
+			}
+		}
+		v.odd[256] = odd[256]
+		rep.InventoryMode, rep.InventoryDirs = "delta", dirs
+	} else {
+		v.armed.Store(true) // before listing: a file published meanwhile is listed or recorded
+		files, odd, _, dirs, err := s.looseList(nil)
+		if err != nil {
+			v.ok = false
+			return err
+		}
+		if v.ok && !scheduled { // an explicit pass audits the inventory against its listing
+			drained := make(map[[32]byte]bool, len(pend))
+			for _, sum := range pend {
+				drained[sum] = true
+			}
+			for i := range files {
+				for sum := range files[i] {
+					if _, ok := v.files[i][sum]; !ok && !drained[sum] {
+						rep.InventoryUntracked++
+					}
+				}
+			}
+			for i := range odd {
+				for path := range odd[i] {
+					if _, ok := v.odd[i][path]; !ok {
+						rep.InventoryUntracked++
+					}
+				}
+			}
+		}
+		v.files, v.odd, v.ok = files, odd, true
+		rep.InventoryMode, rep.InventoryDirs = "full", dirs
+	}
+	type cand struct {
+		path string
+		sum  [32]byte
+		odd  int
+	}
+	var cands []cand
+	for i := range v.files {
+		for sum := range v.files[i] {
+			if !live.has(sum) {
+				cands = append(cands, cand{s.chunkPath(sum), sum, -1})
+			}
+		}
+	}
+	for i := range v.odd {
+		for path, sum := range v.odd[i] {
+			if !live.has(sum) {
+				cands = append(cands, cand{path, sum, i})
+			}
+		}
+	}
+	slices.SortFunc(cands, func(a, b cand) int { return strings.Compare(a.path, b.path) })
+	for _, c := range cands {
+		fi, err := os.Lstat(c.path)
+		if err != nil || fi.IsDir() {
+			if os.IsNotExist(err) || err == nil {
+				if c.odd < 0 {
+					delete(v.files[c.sum[0]], c.sum)
+				} else {
+					delete(v.odd[c.odd], c.path)
+				}
+			}
+			continue
+		}
+		if !old(fi) {
+			continue
+		}
+		if !add(doomedFile{c.sum, c.path, fi.Size(), fileChunk, [32]byte{}}) {
+			break
+		}
+	}
+	return nil
 }
 
 // maintSelectPacks picks the packs of this pass among those published by T0:
@@ -47384,6 +47662,7 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 				dirs[filepath.Dir(f.path)] = true
 			case fileChunk:
 				rep.ChunksDeleted++
+				s.linv.forget(f.path, f.key)
 			case fileManifest:
 				rep.ManifestsDeleted++
 			}
