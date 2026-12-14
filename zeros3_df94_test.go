@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"fmt"
+	"io"
 	"math"
 	mrand "math/rand/v2"
 	"runtime/debug"
+	"slices"
 	"testing"
 )
 
@@ -373,5 +376,91 @@ func TestDF94DiagonalForgottenAfterCopy(t *testing.T) {
 	}
 	if !df94OpsEqual(wops, got) {
 		t.Fatalf("windowed program differs:\n%+v\n%+v", wops, got)
+	}
+}
+
+// df94RefWTable is the windowed index table as the pre-DF94 build makes it: every sampled anchor of the base inserted
+// one by one, in position order, after the scan.
+func df94RefWTable(base []byte, p dwDcoreParams, like *dwDcoreWIndex) ([]uint64, int64) {
+	x := &dwDcoreWIndex{p: p, size: int64(len(base)), nbits: like.nbits, table: make([]uint64, len(like.table)), tmask: like.tmask, tshift: like.tshift}
+	var stored int64
+	if len(base) < p.Window {
+		return x.table, 0
+	}
+	h := dwDcore_rollInit(base[:p.Window])
+	for i := 0; i+p.Window <= len(base); i++ {
+		if x.sampled(h) && x.insertM(dwDcore_mix64(h), int64(i)) {
+			stored++
+		}
+		if i+p.Window < len(base) {
+			h = dwDcore_rollNext(h, base[i], base[i+p.Window], p.Window)
+		}
+	}
+	return x.table, stored
+}
+
+type df94FailAt struct {
+	b   []byte
+	bad int64
+}
+
+func (r df94FailAt) ReadAt(p []byte, off int64) (int, error) {
+	if off+int64(len(p)) > r.bad {
+		return 0, fmt.Errorf("df94: injected read failure at %d", off)
+	}
+	return copy(p, r.b[off:]), nil
+}
+
+// TestDF94WIndexBuildBatched: the windowed index, whose anchors are now mixed by the scan workers and inserted in
+// prefetched batches, is the table the one-by-one insert built, for any worker count, sampling level and reader;
+// a failing read returns its error.
+func TestDF94WIndexBuildBatched(t *testing.T) {
+	rng := mrand.New(mrand.NewPCG(94, 7))
+	base := make([]byte, 3<<20+12345) // four scan chunks, the last one partial
+	for i := range base {
+		base[i] = byte(rng.IntN(256))
+	}
+	for k := 0; k < 400; k++ { // repeats: tags that fill their Slots and drop
+		n := 64 + rng.IntN(4096)
+		src, dst := rng.IntN(len(base)-n), rng.IntN(len(base)-n)
+		copy(base[dst:dst+n], base[src:src+n])
+	}
+	for i := 1 << 20; i < 1<<20+3000; i++ { // periodic run across a chunk boundary
+		base[i] = byte(i % 7)
+	}
+	want := sha256.Sum256(base)
+	for _, maxA := range []int{4 << 20, 1 << 16} {
+		p := dwDcoreDefaultParams()
+		p.MaxAnchors = maxA
+		for _, w := range []int{1, 2, 4, 7} {
+			for _, mem := range []bool{true, false} {
+				var r io.ReaderAt = bytes.NewReader(base)
+				if mem {
+					r = dwDcore_mem(base)
+				}
+				x, err := dwDcoreBuildWIndex(r, int64(len(base)), p, w, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				ref, stored := df94RefWTable(base, p, x)
+				if !slices.Equal(x.table, ref) || x.Anchors != stored || x.SHA != want || x.BuildReads < int64(len(base)) {
+					t.Fatalf("maxAnchors %d workers %d mem %v: table differs from the serial build (anchors %d vs %d)", maxA, w, mem, x.Anchors, stored)
+				}
+				if stored == 0 || (maxA == 1<<16) != (x.nbits > 0) {
+					t.Fatalf("maxAnchors %d: stored %d nbits %d", maxA, stored, x.nbits)
+				}
+			}
+		}
+	}
+	for _, bad := range []int64{10, 1<<20 + 5, 3 << 20} {
+		for _, w := range []int{1, 4} {
+			if _, err := dwDcoreBuildWIndex(df94FailAt{base, bad}, int64(len(base)), dwDcoreDefaultParams(), w, nil); err == nil {
+				t.Fatalf("read failure at %d (workers %d) not reported", bad, w)
+			}
+			k := sha256.Sum256(base)
+			if _, err := dwDcoreBuildWIndex(df94FailAt{base, bad}, int64(len(base)), dwDcoreDefaultParams(), w, &k); err == nil {
+				t.Fatalf("read failure at %d (workers %d, known digest) not reported", bad, w)
+			}
+		}
 	}
 }

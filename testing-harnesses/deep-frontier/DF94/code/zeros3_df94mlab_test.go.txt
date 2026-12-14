@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -870,4 +871,39 @@ func TestDF94BuildLab(t *testing.T) {
 			t1.Sub(t0).Seconds(), t2.Sub(t1).Seconds(), t3.Sub(t2).Seconds(), t4.Sub(t3).Seconds(), float64(t3.Sub(t2).Nanoseconds())/float64(total), float64(t4.Sub(t3).Nanoseconds())/float64(total), anchors, dropped)
 	}
 	_ = sink
+}
+
+// TestDF94WBuildLab times the windowed index build over DF94_WBASE (workers DF94_WW, default 4) and prints a digest
+// of the table, so two engines can be compared for time and identity.
+func TestDF94WBuildLab(t *testing.T) {
+	path := os.Getenv("DF94_WBASE")
+	if path == "" {
+		t.Skip("set DF94_WBASE")
+	}
+	base, err := os.ReadFile(path)
+	mustOK(t, err)
+	w := 4
+	if v, _ := strconv.Atoi(os.Getenv("DF94_WW")); v > 0 {
+		w = v
+	}
+	sha := sha256.Sum256(base)
+	p := dwDcoreDefaultWParams().Anchor
+	for rep := 0; rep < 5; rep++ {
+		runtime.GC()
+		var r0, r1 syscall.Rusage
+		syscall.Getrusage(syscall.RUSAGE_SELF, &r0)
+		t0 := time.Now()
+		x, err := dwDcoreBuildWIndex(dwDcore_mem(base), int64(len(base)), p, w, &sha)
+		mustOK(t, err)
+		el := time.Since(t0)
+		syscall.Getrusage(syscall.RUSAGE_SELF, &r1)
+		cpu := time.Duration(r1.Utime.Nano()+r1.Stime.Nano()-r0.Utime.Nano()-r0.Stime.Nano()) * time.Nanosecond
+		h := sha256.New()
+		var b [8]byte
+		for _, e := range x.table {
+			binary.LittleEndian.PutUint64(b[:], e)
+			h.Write(b[:])
+		}
+		fmt.Printf("DF94W\tworkers=%d\tbytes=%d\twall=%.3f\tcpu=%.3f\tanchors=%d\ttable=%x\n", w, len(base), el.Seconds(), cpu.Seconds(), x.Anchors, h.Sum(nil)[:8])
+	}
 }

@@ -144,9 +144,9 @@ import (
 //   118118    Verified decoded-window cache (B9)
 //   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
 //   121694    Windowed and estimated similarity deltas (extracted dcore)
-//   123936    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   132057    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138329    CLI dispatch, HTTP server/startup, and main
+//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138346    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -112037,8 +112037,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "ab5127c0d0c16daa6c104596e2bcaaf57d8f1c5d77b5bc12ac96700c6bacf393",
-	'P': "ab5127c0d0c16daa6c104596e2bcaaf57d8f1c5d77b5bc12ac96700c6bacf393",
+	'O': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
+	'P': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
 }
@@ -112049,7 +112049,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "a0102e52bc7b5bca0d8ab83e2de692ff03111c7143586be4c0081ac54f9338fc"
+const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
 
 // END rgProducerSource
 
@@ -122635,6 +122635,7 @@ type dwDcoreWIndex struct {
 	// BuildReads counts bytes read from the base while indexing.
 	BuildReads int64
 	Anchors    int64
+	touch      uint64 // insertBatched's prefetch loads land here (unused)
 }
 
 // BuildWIndex indexes base with `workers` parallel range scanners and hashes
@@ -122665,8 +122666,8 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 	var reads atomic.Int64
 	nchunks := (size + chunk - 1) / chunk
 	var next atomic.Int64
-	// Workers hash chunks in any order but only collect the sampled anchors; one pass inserts them in chunk order,
-	// so the table (and every match made with it) is the same on every run whatever the scheduling.
+	// Workers hash chunks in any order but only collect the sampled anchors (mixed); one pass inserts them in chunk
+	// order, so the table (and every match made with it) is the same on every run whatever the scheduling.
 	found := make([]dwDcore_chunkAnchors, nchunks)
 	mem, _ := base.(dwDcore_mem)
 	for w := 0; w < workers; w++ {
@@ -122704,11 +122705,11 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 				ca := &found[c]
 				if x.nbits < 63 { // about owned>>nbits sampled anchors (DF84: no regrowth)
 					n := int(owned>>x.nbits) + int(owned>>x.nbits)/8 + 16
-					ca.h, ca.off = make([]uint64, 0, n), make([]int64, 0, n)
+					ca.m, ca.off = make([]uint64, 0, n), make([]int64, 0, n)
 				}
 				for i := int64(0); i < owned; i++ {
 					if x.sampled(h) {
-						ca.h, ca.off = append(ca.h, h), append(ca.off, start+i)
+						ca.m, ca.off = append(ca.m, dwDcore_mix64(h)), append(ca.off, start+i)
 					}
 					if i+1 < owned {
 						h = dwDcore_rollNext(h, b[i], b[i+int64(p.Window)], p.Window)
@@ -122749,18 +122750,14 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 	}
 	x.BuildReads = reads.Load()
 	for c := range found {
-		for k, h := range found[c].h {
-			if x.insertSeq(h, found[c].off[k]) {
-				x.Anchors++
-			}
-		}
+		x.Anchors += x.insertBatched(found[c].m, found[c].off)
 		found[c] = dwDcore_chunkAnchors{}
 	}
 	return x, nil
 }
 
 type dwDcore_chunkAnchors struct {
-	h   []uint64
+	m   []uint64 // mixed anchor hashes
 	off []int64
 }
 
@@ -122779,8 +122776,28 @@ func (x *dwDcoreWIndex) sampled(h uint64) bool {
 	return x.nbits == 0 || (h*dwDcore_sampleK)>>(64-x.nbits) == 0
 }
 
-func (x *dwDcoreWIndex) insertSeq(h uint64, off int64) bool {
-	m := dwDcore_mix64(h)
+// insertBatched inserts mixed anchors in order, 64 at a time: the batch's home slots are loaded first, so their
+// cache misses overlap (the in-memory index's insertMixed, DF39), and the inserts find their lines cached.
+// The table is the one inserting them one by one makes. It returns how many were stored.
+func (x *dwDcoreWIndex) insertBatched(ms []uint64, offs []int64) (stored int64) {
+	for len(ms) > 0 {
+		k := min(len(ms), 64)
+		var touch uint64
+		for _, m := range ms[:k] {
+			touch += x.table[m>>x.tshift]
+		}
+		x.touch += touch
+		for j, m := range ms[:k] {
+			if x.insertM(m, offs[j]) {
+				stored++
+			}
+		}
+		ms, offs = ms[k:], offs[k:]
+	}
+	return stored
+}
+
+func (x *dwDcoreWIndex) insertM(m uint64, off int64) bool {
 	slot := m >> x.tshift
 	tag := (m >> 8) & 0xffffff
 	n := 0

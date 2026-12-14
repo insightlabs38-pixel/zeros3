@@ -1,0 +1,24 @@
+# Windowed index build (dwDcoreBuildWIndex), DF84 lab (code/zeros3_df84lab_test.go.txt of DF84, stage o) and TestDF94WBuildLab. c2 = engine at C2; pipe = C4 first try (insert overlapped with the scan); b = adopted C4 (anchors mixed by the scan workers, inserted after the scan in 64-anchor prefetched batches). Interleaved, fresh process per run.
+# microbench, kubectl-1.30.0 (49 MiB, 2.22 M anchors), workers 4, table digest 33ca48c05dd3d403 in every arm:
+#  c2: wall 0.20-0.33 s, cpu 0.42-0.70 s; pipe: wall 0.12-0.17 s, cpu 0.41-0.51 s; b: wall 0.17-0.19 s, cpu 0.40-0.45 s (second interleaved session: c2 wall 0.20-0.24, cpu 0.42-0.48)
+# pipe in the kub pass (profile): insert 3.43 -> 5.59 s, scan workers 3.86 -> 6.93 s (contention with the scan and with concurrent encodes); rejected
+family	arm	rep	o_cpu_s	o_wall_s	rss_peak_mib	digest
+kub	c2	w84b.1	67.376	45.878	1472	97495980174287d7c4a555c8
+kub	c2	w84b.2	65.537	44.712	1480	97495980174287d7c4a555c8
+kub	c2	w84b.3	67.978	46.283	1467	97495980174287d7c4a555c8
+kub	pipe	w84b.1	69.962	44.732	1478	97495980174287d7c4a555c8
+kub	pipe	w84b.2	74.814	47.398	1474	97495980174287d7c4a555c8
+kub	pipe	w84b.3	71.578	45.318	1461	97495980174287d7c4a555c8
+kub	b	w84c.1	67.182	45.445	1484	97495980174287d7c4a555c8
+kub	b	w84c.2	66.367	44.897	1471	97495980174287d7c4a555c8
+kub	b	w84c.3	63.480	43.084	1482	97495980174287d7c4a555c8
+kub	c2	w84c.1	66.525	45.433	1485	97495980174287d7c4a555c8
+kub	c2	w84c.2	66.098	44.986	1484	97495980174287d7c4a555c8
+kub	c2	w84c.3	65.902	44.828	1482	97495980174287d7c4a555c8
+blk48	b	blk.1	28.663	20.257	901	85dd43e8eda2be78f9d27e7e
+blk48	b	blk.2	32.332	22.569	901	85dd43e8eda2be78f9d27e7e
+blk48	b	blk.3	29.506	20.888	905	85dd43e8eda2be78f9d27e7e
+blk48	c2	blk.1	32.797	23.159	898	85dd43e8eda2be78f9d27e7e
+blk48	c2	blk.2	31.302	22.422	903	85dd43e8eda2be78f9d27e7e
+blk48	c2	blk.3	31.269	22.277	904	85dd43e8eda2be78f9d27e7e
+# blk48 generated: genblk.py /home/user/fx/obj/blk blk48 48 6 2000 1 kubectl-1.30.0 (pool = kubectl binary)
