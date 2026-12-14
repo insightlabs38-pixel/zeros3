@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//   106533    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118282    Verified decoded-window cache (B9)
++//   120568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121858    Windowed and estimated similarity deltas (extracted dcore)
++//   124117    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132238    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138510    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -99463,14 +99463,21 @@
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
++	return s.authReachContext(res, true)
++}
++
++// Whole-store scans need inventory and diagnostics; a point proof
++// follows only the requested root and validates that exact closure.
++func (s *Store) authReachContext(res *reachabilityResult, inventory bool) *authReachCtx {
+ 	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
+-	if s.authMay() {
++	if inventory && s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+ 		if err != nil {
+ 			res.addIssue("invalid", "bodies", err.Error())
+ 		} else {
+ 			res.authListed = list
++
+ 		}
+ 		for _, f := range list {
+ 			a.files[f] = true
+@@ -99489,6 +99496,7 @@
+ 	if r, ok := a.recs[sha]; ok {
+ 		return r, nil
+ 	}
++
+ 	r, err := a.s.authLoad(sha)
+ 	if err == nil {
+ 		a.recs[sha] = r
+@@ -99508,6 +99516,10 @@
+ // mark adds a body's own chunks to want and walks its bases. It returns the
+ // recorded depth; a fault anywhere in the closure marks the root faulty.
+ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int) (int, error) {
++	return a.markSized(sha, want, path, depth, nil)
++}
++
++func (a *authReachCtx) markSized(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int, length *int64) (int, error) {
+ 	if a.faulty[sha] {
+ 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+ 	}
+@@ -99532,6 +99544,9 @@
+ 		a.fault(sha, err)
+ 		return 0, err
+ 	}
++	if length != nil && rec.Size != *length {
++		return 0, errAuthMismatch
++	}
+ 	path[sha] = true
+ 	defer delete(path, sha)
+ 	own, cerr := a.s.authOwnChunks(rec)
+@@ -104317,20 +104332,36 @@
+ 	if derr != nil {
+ 		return false, nil
+ 	}
++
+ 	if r, lerr := s.authLoad(sha); lerr != nil || r == nil {
+ 		return false, nil
+ 	}
+-	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
+-	var chunks []chunkRef
+-	rec, lerr := s.authLoad(sha)
+-	if lerr != nil {
+-		return true, lerr
++	// The earlier read chooses authority versus CDC. This independent
++	// read is the root the proof validates, even if its form changed.
++	root, proofErr := s.authLoad(sha)
++	if proofErr != nil {
++		return true, proofErr
+ 	}
+-	if rec.Size != man.TotalLength {
++	if root == nil {
++		return true, fmt.Errorf("%w: %x", errAuthMissing, sha[:6])
++	}
++	if root.Size != man.TotalLength {
+ 		return true, errAuthMismatch
+ 	}
+-	if _, merr := a.mark(sha, func(c []chunkRef) { chunks = append(chunks, c...) }, map[[32]byte]bool{}, 1); merr != nil {
++	if root.Form == authFormPin && root.Depth == 0 && len(root.Bases) == 0 && len(root.Pieces) <= 16 {
++		for _, piece := range root.Pieces {
++			if n, err := s.casStat(piece.SHA); err != nil || n != piece.Len {
++				return true, fmt.Errorf("component %x unavailable", piece.SHA[:6])
++			}
++		}
++		return true, nil
++	}
++	var res reachabilityResult
++	a := s.authReachContext(&res, false)
++	a.recs[sha] = root
++	var chunks []chunkRef
++	take := func(c []chunkRef) { chunks = append(chunks, c...) }
++	if _, merr := a.markSized(sha, take, map[[32]byte]bool{}, 1, &man.TotalLength); merr != nil {
+ 		return true, merr
+ 	}
+ 	for _, c := range chunks {
+@@ -112179,7 +112210,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "a1023bc1a8fe4e1a7a30b6e04ae8e21b25029fc20afb1754d39609b552966a63"
+ 
+ // END rgProducerSource
+ 
