@@ -321,7 +321,7 @@ plan=[
  ("lr872",["3121"],[("raw/trace.log",r"LR872 scope=",10),("raw/trace.json",None,1),("raw/fixed-trace.json",r'"known_sizes"',8)]),
  ("3193",["lr872"],[("raw/measurements.txt",r"MA3193_RESULT",12),("raw/proof.log",r"^--- PASS: TestMA3193NativeBoundedScopes",1)]),
  ("3194",["3192"],[(phase,r"MA3194 exact signed recovered frame",1) for phase in ["raw/focus.log","raw/race.log"]]),
- ("3195",["3191"],build("3195","sealed-df9596-plan-cache-reader-reuse.patch",[r"MA3195 exact independently decoded payloads=288",r"^--- PASS: TestDF96PlanCachePooledWriter"])+[("reverse-df9596-plan-cache-reader-reuse.patch",None,1),("raw/reapply.log",r"MA3195 exact forward and inverse",1)]),
+ ("3195",["3191"],build("3195","sealed-df9596-plan-cache-reader-reuse.patch",[r"MA3195 exact independently decoded payloads=288"])+[(phase,r"^--- PASS: TestDF96PlanCachePooledWriter",1) for phase in ["raw/focus.log","raw/race.log"]]+[("reverse-df9596-plan-cache-reader-reuse.patch",None,1),("raw/reapply.log",r"MA3195 exact forward and inverse",1)]),
  ("lr873",["lr872"],[("raw/measurements.txt",r"LR873_COMPARE",1),("raw/measurements.txt",r"LR873 rechecked=",2),("raw/proof.log",r"^--- PASS: TestLR873RealCacheBlocks",1)]),
  ("lr874",["lr873"],[("raw/measurements.txt",r"LR874 phase=",9),("raw/proof.log",r"LR874 exact repeat graphs=4",1)]),
  ("3196",["3195"],[(phase,r"^--- PASS: TestDF28",4)for phase in ["raw/focus.log","raw/race.log"]]),
@@ -335,6 +335,7 @@ plan=[
  ("3200",["3199"],[(phase,r"MA3200 exact shadow graphs=54",1)for phase in ["raw/focus.log","raw/race.log"]]+[("raw/measurements.txt",r"MA3200_RESULT",54)]),
  ("3201",["3200"],[(phase,r"MA3201 exact expired packed-reader fallback",1)for phase in ["raw/focus.log","raw/race.log"]]),
  ("lr879",["lr878"],[("raw/measurements.txt",r"LR879 family=",2),("raw/measurements.txt",r"LR873 rechecked=734",1)]),
+ ("3202",["3200"],[(phase,r"MA3202 exact cut/reopen/regeneration scopes=3",1)for phase in ["raw/focus.log","raw/race.log"]]),
 ]
 completed=set()
 output=[]

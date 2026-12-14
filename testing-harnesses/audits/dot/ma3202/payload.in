@@ -1,0 +1,103 @@
+ dir:=filepath.Join(l.dir,rgPlanCacheDir)
+ files,e:=os.ReadDir(dir);mustOK(t,e)
+ var entries []lr873Entry
+ var estimated int64
+ for _,f:=range files{
+  n:=f.Name()
+  if len(n)!=65||(n[0]!='D'&&n[0]!='E'){continue}
+  path:=filepath.Join(dir,n)
+  bytes,e:=os.ReadFile(path);mustOK(t,e)
+  if len(bytes)>512{continue}
+  entries=append(entries,lr873Entry{n,bytes})
+  estimated+=lr873Physical(t,path)
+ }
+ if len(entries)<30{t.Fatal("unexercised tiny group",len(entries))}
+ out:=t.TempDir()
+ source:=filepath.Join(out,"group.tmp")
+ _,blocks:=lr873Build(t,source,entries)
+ final:=filepath.Join(dir,".audit-tiny-v1")
+ before:=ma3202Bytes(t,dir)
+ packed,e:=os.ReadFile(source);mustOK(t,e)
+ for _,mode:=range []int{0,1,2,3}{
+  limit:=before+blocks
+  if mode==0{limit=before}
+  e:=ma3202Publish(t,dir,final,packed,entries,limit,mode)
+  if mode==0&&!errors.Is(e,errMA3202Space){t.Fatal("cap did not block staged replacement",e)}
+  if (mode==1||mode==2)&&!errors.Is(e,errMA3202Cut){t.Fatal("cut was not reached",mode,e)}
+  if mode==3{mustOK(t,e)}
+  _,stat:=os.Stat(final)
+  if (mode<=1)!=os.IsNotExist(stat){t.Fatal("unexpected atomic publication",mode,stat)}
+  for _,entry:=range entries{
+   b,readErr:=os.ReadFile(filepath.Join(dir,entry.name))
+   if mode<3&&(readErr!=nil||!bytes.Equal(b,entry.bytes)){t.Fatal("original missing before retirement",mode,readErr)}
+   if mode==3&&!os.IsNotExist(readErr){t.Fatal("original not retired",readErr)}
+  }
+  if mode<3{
+   for _,scope:=range scopes{
+    policy:=OptimizePolicy{};policy.Prefix=scope+"/"
+    native:=df24Graph(t,l.s,policy)
+    if df24Sig(native)!=proofs[scope].digest||native.encs!=0{t.Fatal("interrupted capture changed a live warm graph",scope,mode)}
+   }
+   if mode==2{ // The published group and all originals survived the cut.
+    idx:=ma3197Load(t,final,dir)
+    if len(idx.rows)!=len(entries){t.Fatal("cut exposed incomplete group")}
+    mustOK(t,idx.file.Close())
+    mustOK(t,os.Remove(final));mustOK(t,syncDir(dir))
+   }
+  }
+ }
+ after:=ma3202Bytes(t,dir)
+ if after!=before-estimated+blocks{t.Fatal("physical result differs",before,after,estimated,blocks)}
+ l.close();l.open() // new store handle, same persisted optional cache file
+ idx:=ma3197Load(t,final,dir)
+ defer ma3197Shadow.Store(nil);defer ma3200RouteHints.Store(false)
+ ma3197Shadow.Store(idx);ma3200RouteHints.Store(true)
+ for _,scope:=range scopes{
+  ma3197ShadowHits.Store(0)
+  p:=OptimizePolicy{};p.Prefix=scope+"/"
+  g:=df24Graph(t,l.s,p)
+  if df24Sig(g)!=proofs[scope].digest||g.encs!=0||ma3197ShadowHits.Load()==0{t.Fatal("live restart reuse failed",scope)}
+ }
+ ma3197Shadow.Store(nil);ma3200RouteHints.Store(false)
+ mustOK(t,idx.file.Close());mustOK(t,os.Remove(final))
+ for _,scope:=range scopes{
+  p:=OptimizePolicy{};p.Prefix=scope+"/"
+  g:=df24Graph(t,l.s,p)
+  if df24Sig(g)!=proofs[scope].digest||g.pc.st.ShortlistMisses==0{t.Fatal("dropping group failed ordinary regeneration",scope,g.pc.st)}
+ }
+ l.exact("retained objects after optional packed cache retirement")
+ t.Logf("MA3202 exact cut/reopen/regeneration scopes=3 tiny=%d before=%d after=%d replacement=%d",len(entries),before,after,blocks)
+}
+var errMA3202Space=errors.New("fixture cache replacement lacks room")
+var errMA3202Cut=errors.New("fixture pause before next cache step")
+
+func ma3202Bytes(t *testing.T,dir string)int64{
+ t.Helper()
+ files,e:=os.ReadDir(dir);mustOK(t,e)
+ var total int64
+ for _,f:=range files{if !f.IsDir(){total+=lr873Physical(t,filepath.Join(dir,f.Name()))}}
+ return total
+}
+// Only the sequential fixture owns these files. This is not a
+// compare-and-swap primitive for concurrent optimizer processes.
+func ma3202Publish(t *testing.T,dir,final string,data []byte,files []lr873Entry,capBytes int64,cut int)error{
+ t.Helper()
+ charge:=(int64(len(data))+4095)&^4095
+ if ma3202Bytes(t,dir)+charge>capBytes{return errMA3202Space}
+ f,e:=os.CreateTemp(dir,"tmp-audit-tiny-");if e!=nil{return e}
+ tmp:=f.Name();defer os.Remove(tmp)
+ _,e=f.Write(data);if e==nil{e=f.Sync()}
+ if closeErr:=f.Close();e==nil{e=closeErr}
+ if e!=nil{return e}
+ if cut==1{return errMA3202Cut}
+ if e=os.Rename(tmp,final);e!=nil{return e}
+ if e=syncDir(dir);e!=nil{return e}
+ if cut==2{return errMA3202Cut}
+ for _,x:=range files{
+  p:=filepath.Join(dir,x.name)
+  old,e:=os.ReadFile(p);if e!=nil{return e}
+  if !bytes.Equal(old,x.bytes){return fmt.Errorf("loose entry changed during offline fixture")}
+  if e=os.Remove(p);e!=nil{return e}
+ }
+ return syncDir(dir)
+}
