@@ -1,0 +1,10 @@
+=== RUN   TestMA3264IndependentProofsDuplicateOnePieceRead
+=== RUN   TestMA3264IndependentProofsDuplicateOnePieceRead/false
+    audit_reach_upload_test.go:105: MA3264 exact proofs=8 parallel=false shared_piece_storage_calls=1 pool_cap=1048576
+=== RUN   TestMA3264IndependentProofsDuplicateOnePieceRead/true
+    audit_reach_upload_test.go:105: MA3264 exact proofs=8 parallel=true shared_piece_storage_calls=8 pool_cap=1048576
+--- PASS: TestMA3264IndependentProofsDuplicateOnePieceRead (0.01s)
+    --- PASS: TestMA3264IndependentProofsDuplicateOnePieceRead/false (0.01s)
+    --- PASS: TestMA3264IndependentProofsDuplicateOnePieceRead/true (0.01s)
+PASS
+ok  	zeros3	0.021s
