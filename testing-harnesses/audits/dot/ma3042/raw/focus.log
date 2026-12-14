@@ -1,0 +1,37 @@
+=== RUN   TestMA3042SameOpenFile
+    identity_test.go:52: MA3042 exact open inode and bounds=5
+--- PASS: TestMA3042SameOpenFile (0.00s)
+=== RUN   TestMA3042Signed
+=== RUN   TestMA3042Signed/sessions=true
+=== RUN   TestMA3042Signed/sessions=false
+=== NAME  TestMA3042Signed
+    identity_test.go:63: MA3042 exact signed groups=5
+--- PASS: TestMA3042Signed (0.08s)
+    --- PASS: TestMA3042Signed/sessions=true (0.01s)
+    --- PASS: TestMA3042Signed/sessions=false (0.01s)
+=== RUN   TestMA3042ReadCost
+    identity_test.go:80: MA3042 timing arm=true pair=0 wallns=3273670 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=0 wallns=4386292 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=1 wallns=4005530 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=1 wallns=3925831 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=2 wallns=4378765 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=2 wallns=4161701 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=3 wallns=3982666 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=3 wallns=3403846 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=4 wallns=4514114 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=4 wallns=3794804 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=5 wallns=4814475 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=5 wallns=4551942 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=6 wallns=4426373 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=6 wallns=3809895 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=7 wallns=4590875 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=7 wallns=3056550 signed=16
+    identity_test.go:80: MA3042 timing arm=true pair=8 wallns=4032961 signed=16
+    identity_test.go:80: MA3042 timing arm=false pair=8 wallns=4341034 signed=16
+    identity_test.go:84: MA3042 exact signed session opens=288
+--- PASS: TestMA3042ReadCost (0.08s)
+=== RUN   TestMA3042Trace
+    identity_test.go:90: trace arm uses a dedicated file
+--- SKIP: TestMA3042Trace (0.00s)
+PASS
+ok  	zeros3	0.166s

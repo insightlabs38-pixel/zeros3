@@ -12,9 +12,11 @@ test "$(git hash-object ma3044/upstream/zeros3.go)" = 5b26f4bbe9120694084db55cb7
 for f in "$r"/ma2729/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" "ma3045/src/${f##*/}";done
 for stage in ma2884 ma2967 ma3044;do
  while read -r h f; do
-  if [[ "$f" != zeros3_df92_test.go ]]; then ln -sfn "$r/$stage/upstream/$f" "ma3045/src/$f"; fi
+  if [[ "$f" != zeros3_df92_test.go && "$f" != zeros3.go ]]; then ln -sfn "$r/$stage/upstream/$f" "ma3045/src/$f"; fi
  done <"$stage/upstream-root.git-blobs"
 done
+if [[ -L ma3045/src/zeros3.go ]];then unlink ma3045/src/zeros3.go;fi
+cp ma3044/upstream/zeros3.go ma3045/src/zeros3.go
 src=ma2967/upstream/zeros3_df92_test.go
 test ! -L ma3045/src/zeros3_df92_test.go
 python3 ma3045/apply.py "$src" ma3045/tmp/patched.go ma3045/src/zeros3_df92_test.go
