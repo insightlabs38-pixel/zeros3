@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"reflect"
+	"sort"
+	"strings"
 	"testing"
 )
 
@@ -75,6 +77,13 @@ func TestMA3247PartSortExact(t *testing.T) {
 				}
 				result, e := s.reachabilityScanOpts(opt)
 				mustOK(t, e)
+				if !observed {
+					// Independent captures walk the upload map in unrelated
+					// order. Normalize only inter-upload order, preserving
+					// all within-upload diagnostic order and multiplicity.
+					key := func(v VerifyIssue) string { k, _, _ := strings.Cut(v.Subject, "/part"); return k }
+					sort.SliceStable(result.Issues, func(i, j int) bool { return key(result.Issues[i]) < key(result.Issues[j]) })
+				}
 				return result, trace
 			}
 			for _, observed := range []bool{false, true} {

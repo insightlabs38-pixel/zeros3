@@ -37,4 +37,23 @@ s=s[:i]+'''    rule:=multipartExpiryRule{Bucket:"b",Prefix:"pending",Days:1}
     t.Logf("MA3250 split target=%d before=%d expiry=%d no_rewrite=%d no_rewrite_packs=%d/%d no_rewrite_removed=%d copied_when_enabled=%d",
       target,blocksBefore,afterAbort,afterNoRewrite,packsBefore,packN,noRewrite.PacksRetired,r.BytesWritten)
 '''+s[j:]
+i=s.index("func ma3250PackBlocks(")
+j=s.index("func TestMA3250PackedExpiryReclaim",i)
+f=s[i:j]
+f=f.replace("return physical, n", """var diskBlocks int64
+    diskFiles:=0
+    entries,e:=os.ReadDir(tierPackDir(s.root,tierHot))
+    mustOK(t,e)
+    for _,entry:=range entries {
+        if entry.IsDir()||!isPackFileName(entry.Name()){continue}
+        st,e:=entry.Info();mustOK(t,e)
+        diskBlocks+=512*st.Sys().(*syscall.Stat_t).Blocks
+        diskFiles++
+    }
+    if diskFiles!=n||diskBlocks!=physical{
+        t.Fatalf("physical inventory differs from opened sealed packs: %d/%d files, %d/%d bytes",diskFiles,n,diskBlocks,physical)
+    }
+    return diskBlocks, diskFiles""")
+assert "diskFiles" in f
+s=s[:i]+f+s[j:]
 b.write_text(s)

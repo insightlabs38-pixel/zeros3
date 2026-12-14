@@ -8,3 +8,7 @@ enable up to eight. Independently prove affected sealed extents
 and shared ordinary/part payloads at the end. Compare the same two
 pack target shapes. This distinguishes journal visibility from disk
 reclamation, and dead-only file retirement from live-byte copying.
+The pack result must agree with an independent hot-tier directory
+listing, not just the currently visible locator. Count all valid
+sealed pack files directly so a retired but still linked file cannot
+look like recovered blocks.

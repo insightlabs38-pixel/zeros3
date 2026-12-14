@@ -16,7 +16,7 @@ test ! -L ma3248/src/zeros3.go
 python3 ma3248/generate.py ma3240/src/zeros3.go ma3248/src/zeros3.go
 cp ma3248/ma3248_test.go ma3248/src/audit_reach_upload_test.go
 cp ma3240/ma3240_test.go ma3248/src/audit_reach_base_test.go
-cp ma3247/ma3247_test.go ma3248/src/audit_reach_sort_test.go
+{ printf 'package main\nimport ("fmt";"testing")\n'; sed -n '/^func ma3247Shape(/,/^func TestMA3247/{ /^func TestMA3247/!p; }' ma3247/ma3247_test.go; } >ma3248/src/audit_reach_sort_test.go
 cp ma3238/ma3238_test.go ma3248/src/audit_reach_maintenance_test.go
 cd ma3248/src
 gofmt -w zeros3.go audit_reach_upload_test.go
