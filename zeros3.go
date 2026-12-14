@@ -121,32 +121,32 @@ import (
 //    49219    Physical tiers: status and pack movement (`zeros3 tier`)
 //    49732    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    50944    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    54917    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    57440    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58409    Delta sync client, credentials, and parallel transfer
-//    61836    Bulk logical-chunk transport (v2)
-//    62750    Recursive directory sync
-//    63680    Remote replication (`zeros3 replicate`)
-//    64860    Peer-assisted corruption repair (`zeros3 repair`)
-//    65562    Namespace (prefix/bucket) replication
-//    67855    Copy-on-write namespace fork (`zeros3 fork`)
-//    68063    Snapshots and restore
-//    70042    Structural diff and inspect (introspection)
-//    72693    Portable snapshot bundles (`zeros3 bundle`)
-//    74515    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    75395    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    94768    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   106735    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   114088    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   115174    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   116308    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   117540    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   118484    Verified decoded-window cache (B9)
-//   120770    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   122060    Windowed and estimated similarity deltas (extracted dcore)
-//   124319    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   132440    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138712    CLI dispatch, HTTP server/startup, and main
+//    55226    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57749    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58718    Delta sync client, credentials, and parallel transfer
+//    62145    Bulk logical-chunk transport (v2)
+//    63059    Recursive directory sync
+//    63989    Remote replication (`zeros3 replicate`)
+//    65169    Peer-assisted corruption repair (`zeros3 repair`)
+//    65871    Namespace (prefix/bucket) replication
+//    68164    Copy-on-write namespace fork (`zeros3 fork`)
+//    68372    Snapshots and restore
+//    70351    Structural diff and inspect (introspection)
+//    73002    Portable snapshot bundles (`zeros3 bundle`)
+//    74824    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75704    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    95077    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   107044    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   114397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   115483    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   116617    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117849    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118793    Verified decoded-window cache (B9)
+//   121079    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   122369    Windowed and estimated similarity deltas (extracted dcore)
+//   124628    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132749    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   139021    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -51026,6 +51026,23 @@ type remoteLink struct {
 	busyFrom  time.Time
 	busyBytes int64
 	rtt, bw   float64 // seconds, bytes per second; 0 until sampled
+	// flow is the rate one GET's body arrives at, sampled as each GET of at
+	// least remoteFlowMin completes: its bytes over the time from its
+	// response headers to its last byte (DF98). Concurrent GETs share the
+	// link, so it is a fair share, not the link's capacity; unlike bw it is
+	// sampled while the link stays busy. Only hedge pricing reads it.
+	flow float64
+}
+
+const remoteFlowMin = 64 << 10
+
+func (l *remoteLink) sampleFlow(n int64, d time.Duration) {
+	if n < remoteFlowMin || d <= 0 {
+		return
+	}
+	l.mu.Lock()
+	l.flow = ewma(l.flow, float64(n)/d.Seconds())
+	l.mu.Unlock()
 }
 
 const remoteLinkAlpha = 0.25
@@ -51183,6 +51200,9 @@ type remoteStats struct {
 	DiskHits, DiskMisses, DiskWrites, DiskCorrupt, DiskEvictions atomic.Int64
 	DiskSkips                                                    atomic.Int64 // pages not cached: the filesystem was short of space
 	Readaheads                                                   atomic.Int64 // sequential windows requested (remoteStore.readahead)
+	// Hedges are demand GETs sent for pages a speculative fill still owned
+	// (remoteStore.hedge); HedgeWins answered before those pages did.
+	Hedges, HedgeWins, HedgeBytes atomic.Int64
 }
 
 // RemoteStatsSnapshot is remoteStats as plain numbers.
@@ -51213,6 +51233,8 @@ type RemoteStatsSnapshot struct {
 	DiskEvictions int64   `json:"disk_evictions"`
 	DiskSkips     int64   `json:"disk_skips,omitempty"`
 	DiskBytes     int64   `json:"disk_bytes"`
+	Hedges        int64   `json:"hedges,omitempty"`
+	HedgeWins     int64   `json:"hedge_wins,omitempty"`
 }
 
 // remoteFills is the lifetime of the work that writes a remote store's page
@@ -51277,6 +51299,13 @@ func (f *remoteFills) doneDemand() {
 	defer f.mu.Unlock()
 	f.demand--
 	f.wake()
+}
+
+// closing reports whether shut has begun.
+func (f *remoteFills) closing() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.closed
 }
 
 // settle returns once every background fill started before the call has finished.
@@ -51358,6 +51387,8 @@ type remoteStore struct {
 	lru   remotePage // sentinel: lru.next is the most recently used ready page
 	used  int64      // bytes of ready pages
 	ahead atomic.Int64
+	// hedging counts hedge GETs in flight (remoteStore.hedge).
+	hedging atomic.Int64
 
 	// streams detects sequential cached readers that no planner prefetches
 	// for (the verify -deep whole-object pass, a pack-order scan through the
@@ -51405,6 +51436,17 @@ type remotePage struct {
 	err        error
 	ready      chan struct{}
 	prev, next *remotePage
+	run        atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: not sent yet, seeds)
+}
+
+// remoteRun is one fill GET in progress: which page it starts at, when it
+// was sent and how many of its bytes have arrived. A demand reader waiting on
+// one of its pages prices waiting against a hedge (remoteStore.hedge).
+type remoteRun struct {
+	first   int64 // page index of the run's first byte
+	sent    time.Time
+	firstAt atomic.Int64 // unix nanoseconds the first page arrived (0: none yet)
+	arrived atomic.Int64 // bytes published so far
 }
 
 var remoteStores sync.Map // filepath.Clean(store root) -> *remoteStore
@@ -51485,7 +51527,8 @@ func (r *remoteStore) snapshot() RemoteStatsSnapshot {
 		Failures: s.Failures.Load(), PageHits: s.PageHits.Load(), PageMisses: s.PageMisses.Load(), Evictions: s.Evictions.Load(),
 		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used,
 		LinkRTTms: rtt * 1000, LinkMBps: bw / 1e6, DiskHits: s.DiskHits.Load(), DiskMisses: s.DiskMisses.Load(),
-		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes()}
+		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes(),
+		Hedges: s.Hedges.Load(), HedgeWins: s.HedgeWins.Load()}
 }
 
 // keyRoot is where this store's objects live in the bucket: the prefix, then
@@ -51651,6 +51694,7 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, 
 	var got int64
 	defer func() { r.link.end(got) }()
 	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, hdr, func(resp *http.Response) error {
+		t0 := time.Now()
 		switch resp.StatusCode {
 		case http.StatusPartialContent:
 			if err := checkContentRange(resp.Header.Get("Content-Range"), off, n, size); err != nil {
@@ -51693,6 +51737,7 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, 
 		if extra, _ := io.Copy(io.Discard, io.LimitReader(resp.Body, 1)); extra != 0 {
 			return errors.New("body is longer than the requested range")
 		}
+		r.link.sampleFlow(n, time.Since(t0))
 		return nil
 	})
 	if err == nil {
@@ -51998,6 +52043,10 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
 			p.data = make([]byte, min(remotePageBytes, size-start))
 			run, dst = append(run, p), append(dst, p.data)
 		}
+		rr := &remoteRun{first: run[0].k.idx, sent: time.Now()}
+		for _, p := range run {
+			p.run.Store(rr)
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -52006,6 +52055,10 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
 				if name != "" {
 					r.disk.put(name, run[i].k.idx, run[i].data)
 				}
+				if i == 0 {
+					rr.firstAt.Store(time.Now().UnixNano())
+				}
+				rr.arrived.Add(int64(len(run[i].data)))
 				r.settle(run[i:i+1], nil)
 				done = i + 1
 			})
@@ -52067,6 +52120,26 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 			r.fill(context.Background(), key, size, pages, owned, first, false)
 		}
 	}
+	if remoteHedge && int64(len(p)) <= remoteHedgeMax {
+		if buf, at := r.hedge(key, size, pages); buf != nil {
+			// The hedge answered first for pages [at, at+len(buf)); the rest
+			// of the read is in ready pages.
+			for _, pg := range pages {
+				start := pg.k.idx * remotePageBytes
+				src, base := buf, at
+				if start < at || start >= at+int64(len(buf)) {
+					<-pg.ready
+					if pg.err != nil {
+						return pg.err
+					}
+					src, base = pg.data, start
+				}
+				lo, hi := max(off, start), min(off+int64(len(p)), start+remotePageBytes, base+int64(len(src)))
+				copy(p[lo-off:hi-off], src[lo-base:hi-base])
+			}
+			return nil
+		}
+	}
 	for _, pg := range pages {
 		<-pg.ready
 		if pg.err != nil {
@@ -52077,6 +52150,202 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 		copy(p[lo-off:hi-off], pg.data[lo-start:hi-start])
 	}
 	return nil
+}
+
+// remoteHedge lets a small demand read send its own GET for pages another
+// fill still owns, when the owning GET will deliver them later than a fresh
+// request would (remoteStore.hedge; DF98). false waits for them (the control).
+// remoteHedgeFirst is the wait before a hedge while no GET has answered yet;
+// reads longer than remoteHedgeMax never hedge. Set before readers start.
+var (
+	remoteHedge       = true
+	remoteHedgeFirst  = 50 * time.Millisecond
+	remoteHedgeUnsent = 2 * time.Millisecond // re-price a page whose GET is not handed out yet after this
+	// remoteHedgeMinGain is the least wait a hedge must save. On a fast
+	// link scheduling jitter exceeds the round trip, and a hedge that saves
+	// a few milliseconds only duplicates bytes (DF98: a loaded loopback test
+	// hedged a sequential reader's own read-ahead window).
+	remoteHedgeMinGain       = 20 * time.Millisecond
+	remoteHedgeMax     int64 = 64 << 10
+)
+
+// hedge serves a small demand read whose pages include pending ones another
+// fill owns: a prefetch, read-ahead or plan run, or a larger reader's demand
+// run. Waiting costs whatever of the owning GET still precedes the page;
+// behind a multi-MiB run on a shared link that is several round trips (DF80:
+// foreground 4 KiB p99 168 ms isolated, 259-483 ms beside whole readers; DF98
+// traced the long waits to pages deep in other readers' runs). hedge prices
+// the wait from the owning GET's position and progress against a fresh
+// request (a round trip plus the bytes at a fair share of the link); it
+// waits while the pages are due sooner, re-pricing as they arrive, and
+// otherwise sends one ranged GET for the pending pages and takes whichever
+// answers first (Dean and Barroso's hedged request, priced per request
+// instead of at a fixed percentile). The loser is cancelled (the hedge) or
+// left to publish its pages for later readers (the fill, which owns them). A
+// hedge never touches the caches: its bytes serve this read only and are
+// verified by the caller exactly like page bytes. Hedges hold at most
+// remoteDemandSlots requests at once and their bytes stay within 1/16 of the
+// store's other GET bytes plus 1 MiB, so sustained overload cannot turn into
+// duplicated load; a closing store sends none. It returns nil when the read
+// should simply wait for the pages.
+func (r *remoteStore) hedge(key string, size int64, pages []*remotePage) ([]byte, int64) {
+	lo, hi := int64(-1), int64(-1)
+	var pend []*remotePage
+	for _, pg := range pages {
+		if closedChan(pg.ready) {
+			continue
+		}
+		if lo < 0 {
+			lo = pg.k.idx
+		}
+		hi = pg.k.idx
+		pend = append(pend, pg)
+	}
+	if len(pend) == 0 || r.fills.closing() {
+		return nil, 0 // a closing store drains its fills; it starts nothing new
+	}
+	at, end := lo*remotePageBytes, min(size, (hi+1)*remotePageBytes)
+	ready := make(chan struct{})
+	stop := make(chan struct{})
+	defer close(stop)
+	go func() {
+		for _, pg := range pend {
+			select {
+			case <-pg.ready:
+			case <-stop:
+				return
+			}
+		}
+		close(ready)
+	}()
+	for tries := 0; ; tries++ {
+		d, now, reprice := r.hedgeDelay(pend, end-at)
+		if d < 0 || tries > 32 {
+			return nil, 0 // nearly there, or the estimate keeps receding: wait
+		}
+		if now {
+			break
+		}
+		t := time.NewTimer(d)
+		select {
+		case <-ready:
+			t.Stop()
+			return nil, 0
+		case <-t.C:
+		}
+		if !reprice {
+			break
+		}
+	}
+	n := end - at
+	if !reserveBudget(&r.hedging, 1, int64(max(1, remoteDemandSlots))) {
+		return nil, 0
+	}
+	defer r.hedging.Add(-1)
+	if h := r.stats.HedgeBytes.Load(); h+n > (r.stats.GetBytes.Load()-h)/16+1<<20 {
+		return nil, 0
+	}
+	r.stats.Hedges.Add(1)
+	r.stats.HedgeBytes.Add(n)
+	ctx, cancel := context.WithCancel(r.life)
+	defer cancel()
+	buf := make([]byte, n)
+	got := make(chan error, 1)
+	go func() { got <- r.getInto(ctx, key, size, at, [][]byte{buf}, nil) }()
+	select {
+	case <-ready:
+		cancel()
+		<-got
+		return nil, 0
+	case err := <-got:
+		if err != nil {
+			return nil, 0 // the fill still owns the pages: wait for them
+		}
+		r.stats.HedgeWins.Add(1)
+		return buf, at
+	}
+}
+
+// hedgeDelay prices waiting for the pending pages against a hedge of n bytes:
+// hedge at once (now), wait d and price again (reprice), wait d and then
+// hedge (an unmeasured link), or wait them out (d < 0).
+func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (d time.Duration, now, reprice bool) {
+	r.link.mu.Lock()
+	rtt, bw, flow, infl := r.link.rtt, r.link.bw, r.link.flow, r.link.inflight
+	r.link.mu.Unlock()
+	if rtt <= 0 {
+		return remoteHedgeFirst, false, false // nothing answered yet
+	}
+	// A hedge answers after about a round trip plus its bytes at a fair
+	// share of the link; a pending page after the bytes its GET must still
+	// deliver ahead of it, at the rate that GET has been arriving, or, before
+	// it answers, a round trip after it was handed out plus those bytes at a
+	// fair share. Without a bandwidth estimate (a store of point reads never
+	// fills a busy period) an unanswered GET is waited for until its first
+	// byte, or hedged once it is late: no answer 1.5 round trips after it
+	// was handed out (queued behind speculative slots, or slow). Hedging
+	// on a fixed delay there instead duplicated 28 of 109 isolated point
+	// reads at 80 ms, every one losing.
+	// The bandwidth estimate may be unknown (a store of point reads never
+	// fills a busy period): then a hedge costs its round trip and a flowing
+	// GET is timed by its own arrival rate alone.
+	share, cost := math.Inf(1), rtt
+	switch {
+	case flow > 0:
+		share = flow
+	case bw > 0:
+		share = bw / float64(infl+1)
+	}
+	if !math.IsInf(share, 1) {
+		cost += float64(n) / share
+	}
+	due := 0.0
+	nowNs := time.Now().UnixNano()
+	var first time.Duration // the soonest an unanswered GET is late
+	for _, pg := range pend {
+		rr := pg.run.Load()
+		if rr == nil {
+			// Its owner acquired it but has not sent the GET yet (it is
+			// splitting runs or reading the disk cache): price it shortly.
+			return remoteHedgeUnsent, false, true
+		}
+		got := rr.arrived.Load()
+		t1 := rr.firstAt.Load()
+		need := float64((pg.k.idx-rr.first+1)*remotePageBytes - got)
+		if t1 == 0 || got == 0 {
+			late := max(time.Duration(1.5*rtt*float64(time.Second)), time.Duration(rtt*float64(time.Second))+remoteHedgeMinGain) - time.Since(rr.sent)
+			if late <= 0 {
+				return 0, true, false
+			}
+			if first == 0 || late < first {
+				first = late
+			}
+			if !math.IsInf(share, 1) {
+				due = max(due, max(0, rtt-time.Since(rr.sent).Seconds())+need/share)
+			}
+			continue
+		}
+		rate := share
+		if el := float64(nowNs-t1) / 1e9; el > 0 {
+			rate = float64(got) / el
+			if !math.IsInf(share, 1) {
+				rate = max(rate, share/4)
+			}
+		}
+		eta := need / rate
+		due = max(due, eta)
+	}
+	switch {
+	case due > cost+max(rtt/2, remoteHedgeMinGain.Seconds()): // waiting clearly costs more than asking again
+		return 0, true, false
+	case first > 0:
+		// An owner has not answered: price again when it is late, or
+		// sooner to see it answer, so a stalled GET is still hedged.
+		return min(first, max(time.Duration(rtt/4*float64(time.Second)), remoteHedgeUnsent)), false, true
+	case due <= rtt/4: // about to arrive: never duplicate a GET that is nearly done
+		return -1, false, false
+	}
+	return time.Duration(max(due/2, 0.002) * float64(time.Second)), false, true
 }
 
 // readahead follows the cached reads of key that no planner covers (the
@@ -52268,6 +52537,43 @@ type remoteDiskCache struct {
 	closed bool           // no file is opened after close
 	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
 	open   int            // handles on that list
+	// spare is the filesystem room the last statfs granted page writes, and
+	// spareAt when; put spends it before asking again (DF98).
+	spare   int64
+	spareAt time.Time
+}
+
+// remoteDiskSpareMax bounds the room one statfs grants the disk cache: an
+// eighth of the space floor (at least 512 KiB), so pages written on credit can
+// never take the filesystem below the 2-floor margin cacheSpare keeps by more
+// than the floor's own slack, and remoteDiskSpareAge bounds how long a grant
+// lasts while other writers fill the filesystem. Before DF98 every page put
+// called statfs (DF80 IDEAS 7).
+var (
+	remoteDiskSpareMax = func(total int64) int64 { return spaceFloorAuto(total) / 8 }
+	remoteDiskSpareAge = time.Second
+)
+
+// takeSpare reports whether the filesystem has room for n more bytes of
+// pages, from the last grant when it still covers them, else from a fresh
+// statfs. c.mu is held.
+func (c *remoteDiskCache) takeSpare(n int64) bool {
+	if c.spare >= n && time.Since(c.spareAt) < remoteDiskSpareAge {
+		c.spare -= n
+		return true
+	}
+	avail, total, err := statfsSpace(c.dir)
+	if err != nil {
+		c.spare = 0
+		return true // as cacheSpare: an unknown filesystem does not stop the cache
+	}
+	room := avail - 2*spaceFloorAuto(total)
+	if room < n {
+		c.spare = 0
+		return false
+	}
+	c.spare, c.spareAt = min(room, max(n, remoteDiskSpareMax(total)))-n, time.Now()
+	return true
 }
 
 // remoteDiskOpenFiles bounds the cache files held open at once: one remote
@@ -52467,16 +52773,18 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 		}
 		c.mu.Unlock()
 	}()
-	if !cacheSpare(c.dir, c.slot()) {
+	c.mu.Lock()
+	ok := c.takeSpare(c.slot())
+	if !ok {
 		// The filesystem is short of space: give back half of the cache and
 		// skip the page unless that made room.
-		c.mu.Lock()
 		c.evictTo(name, c.used/2)
-		c.mu.Unlock()
-		if !cacheSpare(c.dir, c.slot()) {
-			c.stats.DiskSkips.Add(1)
-			return
-		}
+		ok = c.takeSpare(c.slot())
+	}
+	c.mu.Unlock()
+	if !ok {
+		c.stats.DiskSkips.Add(1)
+		return
 	}
 	buf := make([]byte, len(data)+8)
 	copy(buf, data)
@@ -54024,7 +54332,8 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits,
 		Invalidated: a.Invalidated - b.Invalidated, CacheBytes: a.CacheBytes, LinkRTTms: a.LinkRTTms, LinkMBps: a.LinkMBps,
 		DiskHits: a.DiskHits - b.DiskHits, DiskMisses: a.DiskMisses - b.DiskMisses, DiskWrites: a.DiskWrites - b.DiskWrites,
-		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
+		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes,
+		Hedges: a.Hedges - b.Hedges, HedgeWins: a.HedgeWins - b.HedgeWins}
 }
 
 // offloadObject uploads one group as one object, verifies it, and publishes
@@ -112412,7 +112721,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d7116a7806ad3b100801c0e545c35c60d9374af1948fc71c897193470dd3b080"
+const rgProducerSource = "a4c5d421376a772aede497229cc1e1ad3a391d584ce50b1b13bc42d8380902c4"
 
 // END rgProducerSource
 
