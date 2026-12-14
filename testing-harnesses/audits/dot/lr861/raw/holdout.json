@@ -1,0 +1,158 @@
+{
+  "wram1": {
+    "normal_mean_both_holdouts": true,
+    "trained_window": 65536,
+    "trained_mean": 98689.50588235294,
+    "holdouts": {
+      "curl": {
+        "mean_ratio": 0.9073083778966132,
+        "p95_ratio": 1.0,
+        "input": 127559680,
+        "unique_difference": 622920,
+        "unique_ratio": 1.00500152015959,
+        "reference_count": 1122,
+        "distinct_count": 1098,
+        "forced_chunks": 168,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": 622920,
+          "reference16_unique40": 629304,
+          "reference32_unique64": 633800,
+          "reference64_unique96": 640904
+        }
+      },
+      "libarchive": {
+        "mean_ratio": 0.9395109395109394,
+        "p95_ratio": 1.0,
+        "input": 83363840,
+        "unique_difference": 7517364,
+        "unique_ratio": 1.1027524148655383,
+        "reference_count": 777,
+        "distinct_count": 739,
+        "forced_chunks": 104,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": 7517364,
+          "reference16_unique40": 7525076,
+          "reference32_unique64": 7530004,
+          "reference64_unique96": 7537076
+        }
+      }
+    }
+  },
+  "wram2": {
+    "normal_mean_both_holdouts": true,
+    "trained_window": 57344,
+    "trained_mean": 110376.42105263157,
+    "holdouts": {
+      "curl": {
+        "mean_ratio": 1.0200400801603207,
+        "p95_ratio": 1.0,
+        "input": 127559680,
+        "unique_difference": -61011,
+        "unique_ratio": 0.9995101333293894,
+        "reference_count": 998,
+        "distinct_count": 968,
+        "forced_chunks": 242,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": -61011,
+          "reference16_unique40": -61811,
+          "reference32_unique64": -62419,
+          "reference64_unique96": -63443
+        }
+      },
+      "libarchive": {
+        "mean_ratio": 1.0339943342776203,
+        "p95_ratio": 1.0,
+        "input": 83363840,
+        "unique_difference": 6052084,
+        "unique_ratio": 1.0827239769112,
+        "reference_count": 706,
+        "distinct_count": 640,
+        "forced_chunks": 140,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": 6052084,
+          "reference16_unique40": 6054700,
+          "reference32_unique64": 6056116,
+          "reference64_unique96": 6057748
+        }
+      }
+    }
+  },
+  "wram4": {
+    "normal_mean_both_holdouts": true,
+    "trained_window": 49152,
+    "trained_mean": 107546.2564102564,
+    "holdouts": {
+      "curl": {
+        "mean_ratio": 1.0430327868852458,
+        "p95_ratio": 1.0,
+        "input": 127559680,
+        "unique_difference": 666542,
+        "unique_ratio": 1.005351767883859,
+        "reference_count": 976,
+        "distinct_count": 955,
+        "forced_chunks": 258,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": 666542,
+          "reference16_unique40": 664870,
+          "reference32_unique64": 663598,
+          "reference64_unique96": 661454
+        }
+      },
+      "libarchive": {
+        "mean_ratio": 1.0863095238095237,
+        "p95_ratio": 1.0,
+        "input": 83363840,
+        "unique_difference": 5400343,
+        "unique_ratio": 1.0738155401750142,
+        "reference_count": 672,
+        "distinct_count": 598,
+        "forced_chunks": 157,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": 5400343,
+          "reference16_unique40": 5400735,
+          "reference32_unique64": 5400599,
+          "reference64_unique96": 5399799
+        }
+      }
+    }
+  },
+  "wram8": {
+    "normal_mean_both_holdouts": false,
+    "trained_window": 40960,
+    "trained_mean": 111848.10666666667,
+    "holdouts": {
+      "curl": {
+        "mean_ratio": 1.0560165975103732,
+        "p95_ratio": 1.0,
+        "input": 127559680,
+        "unique_difference": 1147626,
+        "unique_ratio": 1.0092144650591883,
+        "reference_count": 964,
+        "distinct_count": 948,
+        "forced_chunks": 271,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": 1147626,
+          "reference16_unique40": 1145482,
+          "reference32_unique64": 1143850,
+          "reference64_unique96": 1141098
+        }
+      },
+      "libarchive": {
+        "mean_ratio": 1.1736334405144695,
+        "p95_ratio": 1.0,
+        "input": 83363840,
+        "unique_difference": 3696645,
+        "unique_ratio": 1.0505282437634547,
+        "reference_count": 622,
+        "distinct_count": 518,
+        "forced_chunks": 168,
+        "modeled_index_bytes_difference": {
+          "reference0_unique0": 3696645,
+          "reference16_unique40": 3693037,
+          "reference32_unique64": 3690181,
+          "reference64_unique96": 3685221
+        }
+      }
+    }
+  }
+}

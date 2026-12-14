@@ -28,3 +28,16 @@ differs by more than 10% from Gear. Uncompressed release tars
 also cannot settle the preprint's structured-map/Redis findings.
 A separate structured snapshot panel would need its own training
 prefix and independently verified holdout, not tuning this one.
+
+## Result: keep Gear for these release archives
+
+All 16,384 scalar/gated cuts matched. One-, two- and four-byte arms pass
+both mean-size gates. The best curl arm (two bytes) uses 61,011 fewer
+unique bytes out of 124.55 MB, but needs 242 max-size chunks versus
+Gear's 148, and uses 6.05 MB more on libarchive (+8.27%). The four-byte
+arm uses 5.40 MB more on libarchive (+7.38%) and 0.67 MB more on curl.
+The eight-byte arm fails the libarchive size gate (+17.4% mean) and
+is not a matched comparison. Four hypothetical per-reference/per-ID
+charges did not change the decision. Those charges are not packed disk
+allocation. No replacement of Gear, no throughput claim, and no
+conclusion about the paper's other workloads or accelerated implementation.

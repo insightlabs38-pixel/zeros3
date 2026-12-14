@@ -1,0 +1,31 @@
+=== RUN   TestMA3144WholeSourceBuffer
+=== RUN   TestMA3144WholeSourceBuffer/xd
+    audit_copy_test.go:45: MA3144_LANE form=xd key=base candidate=false direct=0 copied=921600
+    audit_copy_test.go:45: MA3144_LANE form=xd key=base candidate=true direct=659456 copied=262144
+    audit_copy_test.go:45: MA3144_LANE form=xd key=v1 candidate=false direct=0 copied=933751
+    audit_copy_test.go:45: MA3144_LANE form=xd key=v1 candidate=true direct=671607 copied=262144
+    audit_copy_test.go:45: MA3144_LANE form=xd key=v2 candidate=false direct=0 copied=955674
+    audit_copy_test.go:45: MA3144_LANE form=xd key=v2 candidate=true direct=693530 copied=262144
+=== RUN   TestMA3144WholeSourceBuffer/windowed
+    audit_copy_test.go:45: MA3144_LANE form=windowed key=v0 candidate=false direct=0 copied=3145735
+    audit_copy_test.go:45: MA3144_LANE form=windowed key=v0 candidate=true direct=2883591 copied=262144
+    audit_copy_test.go:45: MA3144_LANE form=windowed key=v1 candidate=false direct=0 copied=3145815
+    audit_copy_test.go:45: MA3144_LANE form=windowed key=v1 candidate=true direct=2883671 copied=262144
+    audit_copy_test.go:45: MA3144_LANE form=windowed key=v2 candidate=false direct=0 copied=3145815
+    audit_copy_test.go:45: MA3144_LANE form=windowed key=v2 candidate=true direct=2883671 copied=262144
+=== RUN   TestMA3144WholeSourceBuffer/plain
+    audit_copy_test.go:45: MA3144_LANE form=plain key=v0 candidate=false direct=0 copied=675840
+    audit_copy_test.go:45: MA3144_LANE form=plain key=v0 candidate=true direct=0 copied=675840
+=== NAME  TestMA3144WholeSourceBuffer
+    audit_copy_test.go:54: MA3144 exact whole-source materializations=14
+--- PASS: TestMA3144WholeSourceBuffer (4.81s)
+    --- PASS: TestMA3144WholeSourceBuffer/xd (1.10s)
+    --- PASS: TestMA3144WholeSourceBuffer/windowed (3.70s)
+    --- PASS: TestMA3144WholeSourceBuffer/plain (0.01s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:207: {Entries:13 Bytes:64538 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.35s)
+=== RUN   TestDF96OptimizeLeavesServingCache
+--- PASS: TestDF96OptimizeLeavesServingCache (1.18s)
+PASS
+ok  	zeros3	6.365s
