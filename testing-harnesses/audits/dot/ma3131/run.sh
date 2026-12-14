@@ -17,6 +17,10 @@ cp ma3131/applied_test.go ma3131/src/audit_applied_test.go
 cd ma3131/src
 gofmt -w zeros3.go audit_applied_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_applied_test.go ../fixtures.sha256);$GOMAXPROCS"
-run_phase applied ../raw/applied.log go test -short -v -run '^TestMA3131AppliedPacking$' -count=1 -timeout=680s
+for family in curl libarchive;do
+  run_phase "$family" "../raw/$family.log" go test -short -v -run "^TestMA3131AppliedPacking$/^${family}$" -count=1 -timeout=460s
+  test "$(grep -c "MA3131_LANE family=$family" "../raw/$family.log")" = 2
+done
+cat ../raw/{curl,libarchive}.log >../raw/applied.log
 test "$(grep -c MA3131_LANE ../raw/applied.log)" = 4
 printf '0\n' >../run.exit

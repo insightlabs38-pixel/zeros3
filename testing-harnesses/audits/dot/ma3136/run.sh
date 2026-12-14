@@ -22,7 +22,14 @@ printf "%s  %s\n" 7efaccde8c5a6b2968bad6ce0fe60e19b6e10701a12fce948c2bf79bac8a11
 cd ma3136/src
 gofmt -w zeros3.go audit_holdout_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*_test.go ../../lr735/raw/archives.sha256);$GOMAXPROCS"
-targets='^TestMA3136ReleaseWarmLifetime$'
-run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=360s
-grep -q 'MA3136 exact held-out graph comparisons=8' ../raw/focus.log
-printf '0\n' >../run.exit
+for family in curl cmake;do
+  run_phase "$family" "../raw/$family.log" go test -short -v -run "^TestMA3136ReleaseWarmLifetime$/^${family}$" -count=1 -timeout=240s
+  test "$(grep -c "MA3136_LANE family=$family" "../raw/$family.log")" = 4
+  grep -q 'MA3136 exact held-out graph comparisons=4' "../raw/$family.log"
+done
+cat ../raw/{curl,cmake}.log >../raw/focus.log
+test "$(grep -c MA3136_LANE ../raw/focus.log)" = 8
+printf 'MA3136 exact held-out graph comparisons=8
+' >>../raw/focus.log
+printf '0
+' >../run.exit
