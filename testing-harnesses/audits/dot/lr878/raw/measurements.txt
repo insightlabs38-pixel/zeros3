@@ -1,0 +1,16 @@
+    audit_long_cache_census_test.go:144: LR878 graph family=three keys=5 versions=36 cache_writes=277 warm_option_hits=169 warm_encodes=0 exact=bd67257f2abb95c4068c31eebdcdac5267f4f5146ee61b29982069c05c9173b0
+    audit_long_cache_census_test.go:146: LR878 kind=D family=three count=36 logical=7020 allocated=147456
+    audit_long_cache_census_test.go:146: LR878 kind=E family=three count=36 logical=15743 allocated=147456
+    audit_long_cache_census_test.go:146: LR878 kind=F family=three count=36 logical=3127520 allocated=3198976
+    audit_long_cache_census_test.go:146: LR878 kind=P family=three count=169 logical=2230127 allocated=2568192
+    audit_long_cache_census_test.go:146: LR878_RESULT family=three threshold=512 selected=71 total_loose=6062080 loose_selected=290816 logical_selected=22233 packed_selected=28672 settled=5799936
+    audit_long_cache_census_test.go:146: LR878_RESULT family=three threshold=1024 selected=72 total_loose=6062080 loose_selected=294912 logical_selected=22763 packed_selected=28672 settled=5795840
+    audit_long_cache_census_test.go:146: LR878_RESULT family=three threshold=4096 selected=103 total_loose=6062080 loose_selected=421888 logical_selected=87177 packed_selected=94208 settled=5734400
+    audit_long_cache_census_test.go:144: LR878 graph family=vue keys=12 versions=120 cache_writes=857 warm_option_hits=497 warm_encodes=0 exact=221d704a0cc64d961b62ed569c1a883079beabfd2ce788004db75e61e30d80d5
+    audit_long_cache_census_test.go:146: LR878 kind=D family=vue count=120 logical=21995 allocated=491520
+    audit_long_cache_census_test.go:146: LR878 kind=E family=vue count=120 logical=48813 allocated=491520
+    audit_long_cache_census_test.go:146: LR878 kind=F family=vue count=120 logical=2305181 allocated=2588672
+    audit_long_cache_census_test.go:146: LR878 kind=P family=vue count=497 logical=449718 allocated=2048000
+    audit_long_cache_census_test.go:146: LR878_RESULT family=vue threshold=512 selected=455 total_loose=5619712 loose_selected=1863680 logical_selected=150040 packed_selected=172032 settled=3928064
+    audit_long_cache_census_test.go:146: LR878_RESULT family=vue threshold=1024 selected=618 total_loose=5619712 loose_selected=2531328 logical_selected=269650 packed_selected=299008 settled=3387392
+    audit_long_cache_census_test.go:146: LR878_RESULT family=vue threshold=4096 selected=734 total_loose=5619712 loose_selected=3006464 logical_selected=508167 packed_selected=540672 settled=3153920
