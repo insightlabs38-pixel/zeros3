@@ -1,0 +1,19 @@
+=== RUN   TestMA3248MultipartRunExact
+=== RUN   TestMA3248MultipartRunExact/0
+    audit_reach_upload_test.go:107: MA3248 exact mixed manifest/multipart run slots=0
+=== RUN   TestMA3248MultipartRunExact/1
+    audit_reach_upload_test.go:107: MA3248 exact mixed manifest/multipart run slots=1
+=== RUN   TestMA3248MultipartRunExact/128
+    audit_reach_upload_test.go:107: MA3248 exact mixed manifest/multipart run slots=128
+=== RUN   TestMA3248MultipartRunExact/2048
+    audit_reach_upload_test.go:107: MA3248 exact mixed manifest/multipart run slots=2048
+--- PASS: TestMA3248MultipartRunExact (0.20s)
+    --- PASS: TestMA3248MultipartRunExact/0 (0.04s)
+    --- PASS: TestMA3248MultipartRunExact/1 (0.03s)
+    --- PASS: TestMA3248MultipartRunExact/128 (0.04s)
+    --- PASS: TestMA3248MultipartRunExact/2048 (0.09s)
+=== RUN   TestMA3248ActualMaintenance
+    audit_reach_maintenance_test.go:116: MA3238 exact physical-before=1196032 physical-after=147456 chunks_deleted=27 live_chunks=3 reclaimed_report=1003520
+--- PASS: TestMA3248ActualMaintenance (0.12s)
+PASS
+ok  	zeros3	1.364s
