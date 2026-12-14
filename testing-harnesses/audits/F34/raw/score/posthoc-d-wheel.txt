@@ -1,0 +1,35 @@
+== d-wheel.strong  arms: Ax2 Cx3 C4Wx3 P2x1 Z4x3 Z4Wx3 ZIx3 ZIMx3 ZINx3 ZSx3
+class pass    A_p50ms     S      C4W      Z4W   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold      19.95  0.03   0.986    1.053 
+r1    warm      13.89  0.12   0.020*   0.898 
+r1    fresh     13.48  0.17   1.164    1.197*
+r4k   cold      27.84  0.13   1.269*   1.162*
+r4k   warm      23.87  0.05   0.018*   1.049 
+r4k   fresh     12.62  0.05   1.086    0.964 
+r4ka  cold      21.86  0.18   0.973    0.994 
+r4ka  warm      17.59  0.09   0.019*   1.006 
+r4ka  fresh     12.46  0.16   1.107    0.976 
+r64k  cold      40.15  0.04   0.951    0.924 
+r64k  warm      35.52  0.36   0.044*   0.972 
+r64k  fresh     42.16  0.21   0.903    0.986 
+r1m   cold     353.19  0.05   1.020    0.953 
+r1m   warm     353.15  0.02   0.025*   1.070 
+r1m   fresh    126.36  0.02   0.796*   0.958 
+rep   cold      10.58  0.28   0.035*   0.854 
+rep   warm       9.25  0.12   0.033*   1.006 
+rep   fresh     26.63  0.12   0.014*   1.052 
+near  cold      11.09  0.28   1.000    1.002 
+near  warm       8.92  0.19   0.035*   1.106 
+near  fresh     24.19  0.24   0.916    1.155 
+whole cold    8725.47  0.08   1.024    0.954 
+whole warm    8648.33  0.04   0.968    0.990 
+whole fresh   8496.88  0.01   0.949    0.963 
+conc4 cold      35.32  0.04   0.966    1.020 
+conc4 warm      22.29  0.30   0.019*   0.996 
+conc4 fresh     24.52  0.07   1.047    1.015 
+whole cold   16374.76  0.09   0.746*   0.723*  p99_us
+whole warm   16111.15  0.06   0.727*   0.754*  p99_us
+whole fresh  16108.06  0.00   0.747*   0.777*  p99_us
+whole cold   11093.57  0.05   0.707*   0.677*  cpu_us
+whole warm   10918.39  0.03   0.690*   0.687*  cpu_us
+whole fresh  10838.38  0.02   0.671*   0.711*  cpu_us

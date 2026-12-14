@@ -1,12 +1,11 @@
 # F34 state
 
-Status: ACTIVE (claimed)
+Status: F34_COMPLETE
 Owner token: a95885c1a5ba559ae788956334f21656
-Lease: heartbeat 2026-12-14T14:53:38Z, expires 2026-12-14T15:53:38Z (60 min, renewed about every 40 min while work runs)
+Lease: released 2026-12-14T15:06:11Z (no renewer running).
 Branch: audit/f34-random-access-representation, directory testing-harnesses/audits/F34 only.
 Engine pin: research/next 619728c8156c3cf814211c0eee9e356c83e35194 (DF92_COMPLETE DF93_COMPLETE DF92_DF93_INTEGRATED; fast PASS, authority PASS).
-Not pinned: research/next 2cb714ae5 (DF94_COMPLETE): its own receipt records validate fast FAIL (1 fail, called a baseline flake), so it does not meet the fast+authority PASS bar.
-Predecessor: F33_COMPLETE f7068dc33 (remote STATE.md: lease released 2026-12-14T03:21Z).
-Checkpoints: claim; incumbent profile on 11 dev stores; prototypes; FROZEN.md committed (hypotheses, arms, scoring, held-out rule); scored dev phases 1-2 done (raw/reads, raw/score); held-out corpora fetched.
-Resume point: held-out builds (code/buildq4.sh) and held-out reads (plans/ph), then post-hoc p3, README.
-Remaining: held-out confirmation, race run, README/IDEAS, close.
+Predecessor: F33_COMPLETE f7068dc33 (lease released 2026-12-14T03:21Z).
+Checkpoints: claim 3ddec6bd3; FROZEN.md 404d19bdc (2026-12-14T08:25:57Z); scored dev runs 785c39774; held-out builds and reads, post-hoc arms, final patch qualification and close (this commit).
+Verdict: README.md (ZIP restart index: learned form ZS confirmed on dev and held-out; stored form ZI and composed candidate failed frozen bars; no default changed).
+Remaining: none for F34. Next in the sequential campaign: F35.
