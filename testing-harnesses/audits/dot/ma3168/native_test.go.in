@@ -1,0 +1,124 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"slices"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func ma3168Delay(pattern,count int64)int64{
+	switch pattern {
+	case 0:return 2
+	case 1:return 12
+	case 2:return 40
+	case 3:if count<=2{return 2};return 40
+	case 4:if count<=2{return 40};return 2
+	default:panic("unknown held-out link pattern")
+	}
+}
+
+func ma3168ResetSample(r *remoteStore) {
+	r.link.mu.Lock()
+	defer r.link.mu.Unlock()
+	if r.link.inflight!=0 {panic("test link still busy")}
+	r.link.rtt,r.link.bw=0,0
+}
+
+func ma3168PlainFiles(sel []packInventoryFile)(int,int,error){
+	infos:=make([]packInfo,len(sel))
+	errs:=make([]error,len(sel))
+	parallelFor(len(sel),2,1,func(i int){infos[i],_,errs[i]=verifyPackFile(sel[i].path)})
+	n:=0
+	for i,p:=range infos {if errs[i]!=nil{return 0,0,errs[i]};n+=p.records}
+	return len(infos),n,nil
+}
+
+func ma3168Pilot(r *remoteStore, files []packInventoryFile, all []ma3147Part, paths map[string]packInventoryFile, locals []packInventoryFile)(p,n,b int,grouped bool,rtt float64,err error){
+	var pilot []packInventoryFile
+	visited:=map[string]bool{}
+	var rem []packInventoryFile
+	for _,f:=range files{
+		if body:=remoteBodyAt(f.path);body!=nil&&len(pilot)<2{
+			pilot=append(pilot,f)
+			visited[body.side.ID]=true
+		}else{
+			rem=append(rem,f)
+		}
+	}
+	if len(pilot)!=2{return 0,0,0,false,0,fmt.Errorf("expected two locally listed pilot packs")}
+	p,n,err=ma3168PlainFiles(pilot)
+	if err!=nil{return}
+	r.link.mu.Lock()
+	rtt=r.link.rtt*1000
+	r.link.mu.Unlock()
+	grouped=rtt>=15
+	if !grouped{
+		rp,rn,e:=ma3168PlainFiles(rem)
+		return p+rp,n+rn,0,false,rtt,e
+	}
+	left:=make([]ma3147Part,0,len(all)-2)
+	for _,part:=range all{
+		if !visited[part.side.ID] {left=append(left,part)}
+	}
+	rp,rn,rb,e:=ma3165Grouped(r,paths,left,locals,2)
+	return p+rp,n+rn,rb,true,rtt,e
+}
+
+/* REAL SIGNED FIXTURE */
+	rs,e:=remoteStoreFor(dir);mustOK(t,e)
+	files,e=listPackInventory(dir,ver);mustOK(t,e)
+	paths:=map[string]packInventoryFile{}
+	var locals []packInventoryFile
+	for _,p:=range files{
+		if r:=remoteBodyAt(p.path);r!=nil {paths[r.side.ID]=p} else {locals=append(locals,p)}
+	}
+	anchor,e:=scrubSealedPacks(dir,ver,0,2,"");mustOK(t,e)
+	if anchor.Packs!=len(files)||anchor.IssueCount!=0{
+		t.Fatal("held-out healthy cohort unavailable")
+	}
+	var useful int64
+	for _,p:=range all {useful+=int64(len(p.want))}
+	nruns:=0
+	for shape:=int64(0);shape<5;shape++ {
+		pattern.Store(shape)
+		for round,order:=range [5][3]int{{0,1,2},{2,1,0},{1,0,2},{0,2,1},{2,0,1}}{
+			for _,a:=range order{
+				sent.Store(0)
+				ma3168ResetSample(rs)
+				start:=time.Now()
+				from:=rs.snapshot()
+				var used bool
+				var buffers int
+				var rtt float64
+				if a==1 {
+					p,n,b,g,rttPilot,err:=ma3168Pilot(rs,files,all,paths,locals)
+					mustOK(t,err)
+					buffers,used,rtt=b,g,rttPilot
+					if p!=anchor.Packs||n!=anchor.IndexedRecords||buffers>2 {
+						t.Fatal("pilot changed complete proof coverage or scratch allowance")
+					}
+				}else{
+					rep,err:=scrubSealedPacks(dir,ver,0,2,"");mustOK(t,err)
+					if rep.Packs!=anchor.Packs||rep.IndexedRecords!=anchor.IndexedRecords||rep.IssueCount!=0||rep.AssignedBytes!=anchor.AssignedBytes{
+						t.Fatal("stock proof changed")
+					}
+				}
+				stat:=remoteStatsDelta(rs.snapshot(),from)
+				if stat.Gets>12 || (!used&&stat.Gets!=12) || stat.GetBytes<useful || stat.GetBytes>useful+useful/100 {
+					t.Fatalf("pilot changed transfer constraints: %+v",stat)
+				}
+				t.Logf("MA3168_LANE shape=%d round=%d arm=%d ns=%d gets=%d wire=%d group=%t reserve=%d pilot_us=%d",shape,round,a,time.Since(start).Nanoseconds(),stat.Gets,stat.GetBytes,used,buffers*(4<<20),int64(rtt*1000))
+				nruns++
+			}
+		}
+	}
+	pattern.Store(0)
+	mustOK(t,s.Close());s,e=OpenStore(dir);mustOK(t,e)
+	df22ReadAll(t,s,bodies)
+	t.Logf("MA3168 exact shaped scrub passes=%d",nruns)
+}

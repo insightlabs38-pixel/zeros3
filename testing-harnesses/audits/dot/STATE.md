@@ -3,6 +3,7 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T13:56:13+00:00; expires 2026-12-14T14:41:13+00:00.
+- [MA3148](ma3148/README.md) matched reopened content across three cold optimizer arms, but recorded zero eligible descriptors. No treatment inference. [MA3165](ma3165/README.md) matched 60 signed whole scrub passes: grouping beat stock at 25 ms/two workers (0.718×), but slowed zero-delay/two-worker by 24%. No default change; [MA3168](ma3168/PLAN.md) tests a guard and link shifts.
 - [MA3131](ma3131/README.md) found no pack layout, rewrite or ext4 capacity change on either applied release history after correcting batch estimates. MA3141 qualifies standalone bounded repair binding (7.91 MB to 32.8 KB in the tested binder, eight focused/race groups each and both builds); MA3147 checks signed grouping separately. MA3150 tests deterministic capped diagnostics without changing verification or repair eligibility.
 - [LR863](lr863/README.md) holds byte-ranked scrub scheduling after 864 equal-work modeled comparisons per policy; unknown service is enough to erase the gains. This does not change physical proofs.
 - [MA3124](ma3124/README.md) matches six focused/race exact graph/apply cases per phase; compact locality-zero descriptors shrink, but the ordinary full allocation difference is only about 2% on this fixture. [LR864](lr864/README.md) separates cursor position from cohort coverage; native MA3153 tests ordinary publication.

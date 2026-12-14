@@ -11612,6 +11612,10 @@
       "blob": "5a89caa5c2cf9dad115af0d9f203f2a8b88ad200",
       "source": "ma3148/PLAN.md"
     },
+    "ma3148/README.md": {
+      "blob": "bc0b8b8c9962a58ca2633eb32777883f9111fccc",
+      "source": "ma3148/README.md"
+    },
     "ma3148/acquire.py": {
       "blob": "6ea4e486503440733fcc6bb04660be7e27a9071e",
       "source": "ma3148/acquire.py"
@@ -11624,9 +11628,45 @@
       "blob": "a5a7bd663bdab581640257f31d2c2433be94c6f7",
       "source": "ma3148/raw/acquisition-proof.json"
     },
+    "ma3148/raw/build.log": {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source": "ma3148/raw/build.log"
+    },
+    "ma3148/raw/build.log.build.sha256": {
+      "blob": "cefab86e274dae6ff72042c33836480f37033d05",
+      "source": "ma3148/raw/build.log.build.sha256"
+    },
+    "ma3148/raw/compact.log": {
+      "blob": "1dd494e5e7e9cb0f9bac3d5a463bbabd8b7801bf",
+      "source": "ma3148/raw/compact.log"
+    },
+    "ma3148/raw/compact.log.compact.sha256": {
+      "blob": "cc77bc840d973ce51d6a478a5e1e3d21f9de9f18",
+      "source": "ma3148/raw/compact.log.compact.sha256"
+    },
     "ma3148/raw/manifest.tsv": {
       "blob": "bba2ccf26674d744661b62398e566efeb25bd100",
       "source": "ma3148/raw/manifest.tsv"
+    },
+    "ma3148/raw/measurements.txt": {
+      "blob": "e68aba26bd7de3298af33a191aaf619f55ce7dd8",
+      "source": "ma3148/raw/measurements.txt"
+    },
+    "ma3148/raw/reference.log": {
+      "blob": "fde0da43e35469fa24b594b73e21938a16c806be",
+      "source": "ma3148/raw/reference.log"
+    },
+    "ma3148/raw/reference.log.reference.sha256": {
+      "blob": "10b87b8aa566fa2431fa724aaf979d52a52c49ee",
+      "source": "ma3148/raw/reference.log.reference.sha256"
+    },
+    "ma3148/raw/stock.log": {
+      "blob": "1426b5d7922752bbcd79d98d60b93c6732f062b6",
+      "source": "ma3148/raw/stock.log"
+    },
+    "ma3148/raw/stock.log.stock.sha256": {
+      "blob": "ef964a6b57691beb6d8561a6b2efc0d2a8ed8c0d",
+      "source": "ma3148/raw/stock.log.stock.sha256"
     },
     "ma3148/raw/tarball-lock.json": {
       "blob": "b079b1b568a2cb4e7278f587bc9a3c93b6e5e8b7",
@@ -12296,6 +12336,10 @@
       "blob": "64db55c1709a53acb58a22e7e9d8c7846fb3a4ee",
       "source": "ma3165/PLAN.md"
     },
+    "ma3165/README.md": {
+      "blob": "5d1817592db4ccb83a8ffa32f978410c2b22f890",
+      "source": "ma3165/README.md"
+    },
     "ma3165/generate.py": {
       "blob": "7df13b92e5260785c7b29415132c02ef56322961",
       "source": "ma3165/generate.py"
@@ -12303,6 +12347,18 @@
     "ma3165/native_test.go.in": {
       "blob": "61161c80f4c4afe57c2b70597447a18df2a320e7",
       "source": "ma3165/native_test.go.in"
+    },
+    "ma3165/raw/native.log": {
+      "blob": "7c216f4734c81aee26e95f84bd3c1008f2e87e7c",
+      "source": "ma3165/raw/native.log"
+    },
+    "ma3165/raw/native.log.native.sha256": {
+      "blob": "e3acfee9850b23c90395e185f72587c20a73d308",
+      "source": "ma3165/raw/native.log.native.sha256"
+    },
+    "ma3165/raw/paired.json": {
+      "blob": "4f8a285fdee983c47eb85bb5e6cfbffe2df756c9",
+      "source": "ma3165/raw/paired.json"
     },
     "ma3165/run.sh": {
       "blob": "115721af34421e1103927816b0707bd3b32f8699",
@@ -12343,6 +12399,26 @@
     "ma3167/run.sh": {
       "blob": "39ed345a848a72ee671b126fade95ca3d7f8bf95",
       "source": "ma3167/run.sh"
+    },
+    "ma3168/PLAN.md": {
+      "blob": "7f23da02b5ce1adcab1552243d2b213b1ac1a3a4",
+      "source": "ma3168/PLAN.md"
+    },
+    "ma3168/generate.py": {
+      "blob": "0f50fc8701ef93deaca16aeefbcfbcf83e04c089",
+      "source": "ma3168/generate.py"
+    },
+    "ma3168/native_test.go.in": {
+      "blob": "c0a370beba2ba818451225588ed3488627fcb2c7",
+      "source": "ma3168/native_test.go.in"
+    },
+    "ma3168/run.sh": {
+      "blob": "648f528f5840e7cdabc84486b8b8826e53c70928",
+      "source": "ma3168/run.sh"
+    },
+    "ma3168/summarize.py": {
+      "blob": "888d9861a447b13262e5f8b60601dd52c84a757d",
+      "source": "ma3168/summarize.py"
     },
     "recovery-pack-audit/compare-maintenance-arms.py": {
       "blob": "ebbc54e60a5a4b93375aede4a8eaee194c51d7f9",
@@ -12401,7 +12477,7 @@
       "source": "recovery-pack-audit/prepare-post-ma3030-smoke.txt"
     },
     "recovery-pack-audit/resume-maintenance.py": {
-      "blob": "efa45c2004a0d1c5d69c975b2d5d7a27a614c60d",
+      "blob": "261a2ac5b8e71fe25f832786273ef02f59ac4ca1",
       "source": "recovery-pack-audit/resume-maintenance.py"
     },
     "recovery-pack-audit/run-pairs.sh": {
