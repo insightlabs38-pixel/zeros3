@@ -1,0 +1,13 @@
+=== RUN   TestMA3255BackgroundCanChangeServingVictim
+=== RUN   TestMA3255BackgroundCanChangeServingVictim/false
+    audit_reach_upload_test.go:112: MA3255 exact CLOCK background=false retained_A=false retained_B=true serving_extra_misses=0
+=== RUN   TestMA3255BackgroundCanChangeServingVictim/true
+    audit_reach_upload_test.go:112: MA3255 exact CLOCK background=true retained_A=true retained_B=false serving_extra_misses=1
+--- PASS: TestMA3255BackgroundCanChangeServingVictim (0.03s)
+    --- PASS: TestMA3255BackgroundCanChangeServingVictim/false (0.01s)
+    --- PASS: TestMA3255BackgroundCanChangeServingVictim/true (0.01s)
+=== RUN   TestMA3255BackgroundCanMoveAdmissionFeedback
+    audit_reach_upload_test.go:137: MA3255 exact feedback reads=4096 admissions=0 throttle=4/3
+--- PASS: TestMA3255BackgroundCanMoveAdmissionFeedback (0.06s)
+PASS
+ok  	zeros3	1.126s
