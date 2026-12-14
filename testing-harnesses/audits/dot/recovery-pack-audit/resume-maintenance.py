@@ -301,6 +301,7 @@ plan=[
  ("3176",["3156"],[("raw/native.log",r"MA3176 exact packed footprint",2),("raw/reuse.json",r'"model_hits"',8)]),
  ("3177",["3173"],build("3177","sealed-df9596-retained-version-point.patch",[r"MA3177 exact retained signed replies=240",r"^--- PASS: TestVersions_FullLifecycleAcrossRestart"])),
  ("3178",["3174"],[("raw/measurements.txt",r"MA3178_RESULT",6)]),
+ ("3179",["3175"],[("raw/measurements.txt",r"MA3179_RESULT",18),("raw/paired.json",r'"compact/reference"',6)]),
 ]
 completed=set()
 output=[]
