@@ -1,0 +1,8 @@
+=== RUN   TestMA3273RootCaptureKeepsAllVisibleSessions
+    audit_capture_density_test.go:56: MA3273 exact current and multipart proofs, Stats and 66 visible sessions
+--- PASS: TestMA3273RootCaptureKeepsAllVisibleSessions (0.01s)
+=== RUN   TestMA3238ActualLooseExpiryReclaim
+    audit_shared_root_lifecycle_test.go:116: MA3238 exact physical-before=1196032 physical-after=147456 chunks_deleted=27 live_chunks=3 reclaimed_report=1003520
+--- PASS: TestMA3238ActualLooseExpiryReclaim (0.02s)
+PASS
+ok  	zeros3	0.035s
