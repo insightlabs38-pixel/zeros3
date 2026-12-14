@@ -303,6 +303,7 @@ plan=[
  ("3178",["3174"],[("raw/measurements.txt",r"MA3178_RESULT",6)]),
  ("3179",["3175"],[("raw/measurements.txt",r"MA3179_RESULT",18),("raw/paired.json",r'"compact/reference"',6)]),
  ("3180",["3176"],[("raw/native.log",r"MA3180 exact materializations=20",1),("raw/native.log",r"MA3180_LANE",20)]),
+ ("3181",["3179"],build("3181","sealed-df9596-compact-snapshot-session-ids.patch",[r"MA3181 exact signed descriptor comparisons=67 paged=false",r"MA3181 exact signed descriptor comparisons=67 paged=true",r"^--- PASS: TestFB02_SnapshotSessionBounds"])+[("raw/fuzz.log",r"^PASS$",1),("raw/fuzz-reapply.log",r"MA3181 exact companion round trip",1),("snapshot-index-fuzz-accessor.patch",None,1)]),
  ("lr869",["3176"],[("raw/model.json",r'"peak_payload"',456)]),
 ]
 completed=set()

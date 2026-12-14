@@ -3,6 +3,8 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T14:31:52+00:00; expires 2026-12-14T15:16:52+00:00.
+- [MA3178](ma3178/README.md) exercised trimming on all ten Vue releases with identical output. At 384 MiB live heap was higher than both controls; 640 MiB was 3–7 MB lower. The Three.js magnitude did not transfer; keep default.
+- [MA3179](ma3179/README.md) replicated ~45% live heap reduction for four wide sessions in six balanced pairs, 8,064 exact signed replies and no repeat of the large compact timing outlier. [MA3181](ma3181/PLAN.md) qualifies only the compact UUID patch.
 - [MA3177](ma3177/README.md) seals the retained-version read patch after 240 exact signed old replies per phase during same-key writes and consolidation, 14 normal/race groups and both Linux builds.
 - [LR869](lr869/README.md) tests recent scan/size-aware mechanisms at equal payload budgets. Warm-seeded protection improves the filtered curl sequence but loses 12.82 MB on moving-hot controls; hold LRU until real logical traces.
 - [MA3176](ma3176/README.md) identifies 479 verified raw reads from 214 distinct records for each exact whole curl delta read, 37.23 MB of duplicate payload. No compressed-input lever here; [MA3180](ma3180/PLAN.md) tests actual capped request-local reuse without serving-cache fills.
