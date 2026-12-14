@@ -7,7 +7,7 @@
 - [LR874](lr874/PLAN.md) charges entire container replacements after actual release-file changes; measures write cost, not just static saved blocks.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
 - [LR875](lr875/PLAN.md) verifies warm point-read cost of the same packed and loose cache frames while holding decoder policy fixed.
-- [LR873](lr873/PLAN.md) measures ext4 block waste in the real optimizer cache and verifies packed frame bytes on reopen, without a production format change.
+- [LR873](lr873/README.md) measures 18.7% fewer ext4 file bytes grouping tiny cache frames, 48.2% grouping all 169; every checked frame exact after reopen. No production format change.
 - [LR872](lr872/README.md) found a block-density signal in fixed traces; [MA3193](ma3193/README.md) cut actual encodes across 120 exact graphs, but 128 KiB CPU rose ~1.5×; no admission default change.
 - [MA3196](ma3196/PLAN.md) covers non-short upgrade, retention, scoped cache behavior and safe simulated free-space checks on the new reader.
 - [MA3191](ma3191/README.md) reused warm optimizer cache readers: 35–37% less allocation in eight paired graph runs, exact options and cache hits. [MA3195](ma3195/README.md) seals the reader-only change with exact focus/race, both builds and inverse.
