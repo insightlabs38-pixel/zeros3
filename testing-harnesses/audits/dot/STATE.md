@@ -3,6 +3,7 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T14:31:52+00:00; expires 2026-12-14T15:16:52+00:00.
+- [MA3177](ma3177/README.md) seals the retained-version read patch after 240 exact signed old replies per phase during same-key writes and consolidation, 14 normal/race groups and both Linux builds.
 - [LR869](lr869/README.md) tests recent scan/size-aware mechanisms at equal payload budgets. Warm-seeded protection improves the filtered curl sequence but loses 12.82 MB on moving-hot controls; hold LRU until real logical traces.
 - [MA3176](ma3176/README.md) identifies 479 verified raw reads from 214 distinct records for each exact whole curl delta read, 37.23 MB of duplicate payload. No compressed-input lever here; [MA3180](ma3180/PLAN.md) tests actual capped request-local reuse without serving-cache fills.
 - [MA3172](ma3172/README.md) seals the protected-row prune patch: 20 focus and 20 race groups, both Linux builds, exact forward/inverse. Real application and reopen preserved 24 current/32 retained while removing 16 in each comparison store.

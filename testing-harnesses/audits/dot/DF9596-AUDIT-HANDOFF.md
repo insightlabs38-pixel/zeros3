@@ -23,7 +23,7 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 ## Recent evidence and active qualification
 - [MA3174 optimizer estimate retention](ma3174/README.md): 124 unselected programs dropped, 31–37 MB lower sampled live Go heap on Three.js with exact outputs; no cumulative allocation or CPU claim. [MA3178](ma3178/PLAN.md) holds out Vue at two Go targets.
-- [MA3173 retained-version lookup](ma3173/README.md): the tested generation pin let a real same-key writer and consolidation finish during the signed read stall, without changing bytes. The [clean patch gate](ma3177/PLAN.md) is separate.
+- [MA3173 retained-version lookup](ma3173/README.md): the tested generation pin let a real same-key writer and consolidation finish during the signed read stall, without changing bytes. The [clean standalone patch](ma3177/README.md) passed 240 exact signed reads per phase during real writes, race and both builds.
 - [MA3175 restore index](ma3175/README.md): 10.48 MB less actual live Go heap over four 32,768-row sessions, exact signed bytes. Compact timing was much slower in one three-arm observation. Keep default pending [MA3179](ma3179/PLAN.md). [LR868](lr868/README.md) examines key storage separately.
 - [MA3148](ma3148/README.md) did not exercise its treatment. [MA3169](ma3169/README.md) verified all 31 targets took the other ranking path; MA3174 addresses the actual retained programs.
 - [MA3149](ma3149/README.md) finds no reduction in complete forecasts after actually partitioning. MA3159 tests exact net-zero transitions before pursuing it.
