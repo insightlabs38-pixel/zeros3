@@ -4,10 +4,11 @@
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:01:26+00:00; expires 2026-12-14T00:46:26+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
-- [MA2861](ma2861/PLAN.md) exercises split native runs and same pack ID in different tiers. [MA2862](ma2862/PLAN.md) prices direct last-ordinal uncovered sweep against the strong fence.
-- [MA2858](ma2858/README.md) found the combined directory filter+reserve reduced CPU 10–13%; zero production changes. [MA2859](ma2859/PLAN.md) isolates bounded file-identity worker count versus a same-work serial arm.
+- [LR808](lr808/PLAN.md) prices real physical directory locality and metadata allocation. [MA2866](ma2866/PLAN.md) independently checks the directory scan changes through full open and signed reads.
+- [MA2861](ma2861/README.md) passed split native runs and same ID across tiers. [MA2862](ma2862/README.md) isolated exact direct uncovered sweep; held outside the dense patch.
+- [MA2858](ma2858/README.md) found the combined directory filter+reserve reduced CPU 10–13%; zero production changes. [MA2859](ma2859/README.md) confirmed faster fresh identity workers; [MA2865](ma2865/PLAN.md) prices actual reopen and excludes warm/remote identity.
 - [LR807](lr807/README.md) measured exact temporary prefix fences with full construction charged. Next qualify in native binding; no format change.
-- [MA2857](ma2857/README.md) confirmed exact native guarded fence binding plus ordinal accounts across dense, half and sparse coverage. [MA2860](ma2860/README.md) confirmed 14% dense full-reopen CPU and all 252 exact signed reads; sparse near parity. [MA2863](ma2863/PLAN.md) extends the coverage holdout.
+- [MA2857](ma2857/README.md) confirmed exact native guarded fence binding plus ordinal accounts across dense, half and sparse coverage. [MA2860](ma2860/README.md) confirmed 14% dense full-reopen CPU and all 252 exact signed reads; sparse near parity. [MA2863](ma2863/README.md) reproduced dense benefit and held lower coverage; [MA2864](ma2864/PLAN.md) qualifies the conservative clean patch.
 - [MA2856](ma2856/README.md) confirmed one reusable scratch lowers fresh file-identity allocation 8.4%; warm parity. Test-only.
 - [MA2855](ma2855/README.md) held the independent no-run shortcut after full native reload was near parity, with exact writable fallback.
 - [MA2854](ma2854/README.md) validated exact ordinal accounts: 15–18% less dense bind CPU, but an empty-inventory regression and sparse allocation increase. No default.

@@ -1,0 +1,162 @@
+[
+  {
+    "lane": "dense",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 0.87005,
+          "wins": 4,
+          "candidate": 20719000,
+          "baseline": 23448000
+        },
+        "wall": {
+          "ratio": 0.88391,
+          "wins": 4,
+          "candidate": 20306067,
+          "baseline": 22757663
+        },
+        "alloc": {
+          "ratio": 0.88967,
+          "wins": 7,
+          "candidate": 12697304,
+          "baseline": 14271880
+        },
+        "mallocs": {
+          "ratio": 0.92744,
+          "wins": 7,
+          "candidate": 53710,
+          "baseline": 57912
+        }
+      }
+    }
+  },
+  {
+    "lane": "high",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 0.96056,
+          "wins": 4,
+          "candidate": 25343000,
+          "baseline": 27756000
+        },
+        "wall": {
+          "ratio": 0.95711,
+          "wins": 6,
+          "candidate": 21443581,
+          "baseline": 23646927
+        },
+        "alloc": {
+          "ratio": 0.93194,
+          "wins": 7,
+          "candidate": 12240752,
+          "baseline": 13134752
+        },
+        "mallocs": {
+          "ratio": 0.94841,
+          "wins": 7,
+          "candidate": 57794,
+          "baseline": 60938
+        }
+      }
+    }
+  },
+  {
+    "lane": "half",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 1.00271,
+          "wins": 3,
+          "candidate": 27645000,
+          "baseline": 26596000
+        },
+        "wall": {
+          "ratio": 0.99893,
+          "wins": 4,
+          "candidate": 20407313,
+          "baseline": 19711800
+        },
+        "alloc": {
+          "ratio": 0.93055,
+          "wins": 7,
+          "candidate": 11650056,
+          "baseline": 12519496
+        },
+        "mallocs": {
+          "ratio": 0.96686,
+          "wins": 7,
+          "candidate": 61857,
+          "baseline": 63977
+        }
+      }
+    }
+  },
+  {
+    "lane": "sparse",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 1.00437,
+          "wins": 3,
+          "candidate": 35181000,
+          "baseline": 35028000
+        },
+        "wall": {
+          "ratio": 0.99873,
+          "wins": 4,
+          "candidate": 20161599,
+          "baseline": 20187243
+        },
+        "alloc": {
+          "ratio": 0.97878,
+          "wins": 7,
+          "candidate": 9800048,
+          "baseline": 10012480
+        },
+        "mallocs": {
+          "ratio": 0.99765,
+          "wins": 7,
+          "candidate": 69479,
+          "baseline": 69643
+        }
+      }
+    }
+  },
+  {
+    "lane": "empty",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 1.0,
+          "wins": 3,
+          "candidate": 30256000,
+          "baseline": 30924000
+        },
+        "wall": {
+          "ratio": 0.99131,
+          "wins": 4,
+          "candidate": 17758013,
+          "baseline": 18072345
+        },
+        "alloc": {
+          "ratio": 1.0,
+          "wins": 4,
+          "candidate": 9374752,
+          "baseline": 9374752
+        },
+        "mallocs": {
+          "ratio": 1.0,
+          "wins": 3,
+          "candidate": 69952,
+          "baseline": 69952
+        }
+      }
+    }
+  }
+]
