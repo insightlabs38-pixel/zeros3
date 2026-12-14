@@ -89,7 +89,7 @@ func TestMA3073CapturedPages(t *testing.T){
                     for wave:=0;wave<6;wave++{
                         for j:=0;j<100;j++{access(j*29%hot,true,true)}
                         start:=hot+8
-                        if shape=="rotated-over" {start+=((wave*157)%(table.pages()/2))}
+                        if shape=="rotated-over" {start+=((wave*157)%(table.pages()/3))}
                         lim:=budget*6/5
                         if shape=="fit" {lim=budget*2/3}
                         end,span:=start,0

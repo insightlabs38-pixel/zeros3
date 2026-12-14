@@ -1,0 +1,41 @@
+=== RUN   TestMA3072SignedMixed
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=0 arm=0 list-p50=734982 list-p95=14280808 put-p50=1035296 put-p95=14270774 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=0 arm=1 list-p50=384642 list-p95=2003882 put-p50=735673 put-p95=4352820 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=0 arm=2 list-p50=305843 list-p95=1575784 put-p50=633869 put-p95=1640161 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=1 arm=2 list-p50=262097 list-p95=1462793 put-p50=437341 put-p95=1439708 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=1 arm=0 list-p50=284760 list-p95=1035476 put-p50=508369 put-p95=1051090 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=1 arm=1 list-p50=331301 list-p95=1420249 put-p50=614830 put-p95=1542483 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=2 arm=1 list-p50=269988 list-p95=1184042 put-p50=426085 put-p95=1050514 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=2 arm=2 list-p50=308301 list-p95=1252810 put-p50=438363 put-p95=1610847 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=2 arm=0 list-p50=302047 list-p95=1498056 put-p50=590734 put-p95=1609916 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=3 arm=0 list-p50=294225 list-p95=1394780 put-p50=465634 put-p95=1600201 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=3 arm=2 list-p50=230559 list-p95=1348200 put-p50=463882 put-p95=1080575 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=3 arm=1 list-p50=280644 list-p95=1287197 put-p50=527178 put-p95=1110090 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=4 arm=2 list-p50=332313 list-p95=1410034 put-p50=552216 put-p95=1720983 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=4 arm=1 list-p50=258331 list-p95=1424965 put-p50=650805 put-p95=1114155 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=4 arm=0 list-p50=286474 list-p95=1191272 put-p50=454107 put-p95=1241844 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=5 arm=1 list-p50=313384 list-p95=1170065 put-p50=482400 put-p95=1220917 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=5 arm=0 list-p50=306644 list-p95=1366607 put-p50=526226 put-p95=1425551 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=5 arm=2 list-p50=301186 list-p95=1308910 put-p50=511944 put-p95=1234167 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=0 arm=0 list-p50=394687 list-p95=1309947 put-p50=685827 put-p95=1546870 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=0 arm=1 list-p50=360996 list-p95=1221117 put-p50=739288 put-p95=1191913 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=0 arm=2 list-p50=379560 list-p95=1278554 put-p50=703319 put-p95=1432017 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=1 arm=2 list-p50=377621 list-p95=1321730 put-p50=699118 put-p95=1362451 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=1 arm=0 list-p50=362849 list-p95=1329542 put-p50=680049 put-p95=1420769 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=1 arm=1 list-p50=307345 list-p95=1165413 put-p50=681060 put-p95=1407289 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=2 arm=1 list-p50=374486 list-p95=1291469 put-p50=427456 put-p95=1215548 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=2 arm=2 list-p50=323300 list-p95=1134882 put-p50=568160 put-p95=1476384 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=2 arm=0 list-p50=406466 list-p95=1394504 put-p50=804446 put-p95=1374760 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=3 arm=0 list-p50=353284 list-p95=1127050 put-p50=607449 put-p95=1220997 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=3 arm=2 list-p50=349984 list-p95=1225419 put-p50=404302 put-p95=1446468 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=3 arm=1 list-p50=391553 list-p95=1281253 put-p50=436706 put-p95=1047154 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=4 arm=2 list-p50=368798 list-p95=1321089 put-p50=654875 put-p95=1283818 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=4 arm=1 list-p50=348683 list-p95=1240652 put-p50=550267 put-p95=1375355 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=4 arm=0 list-p50=329098 list-p95=1456658 put-p50=529066 put-p95=1410794 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=5 arm=1 list-p50=370100 list-p95=1282180 put-p50=529511 put-p95=1381135 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=5 arm=0 list-p50=342157 list-p95=1277598 put-p50=618811 put-p95=1246285 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=5 arm=2 list-p50=381667 list-p95=1351875 put-p50=546832 put-p95=1496905 reads=268
+    audit_mix_test.go:127: MA3072 exact concurrent signed lists=8640 writes=1008
+--- PASS: TestMA3072SignedMixed (1.63s)
+PASS
+ok  	zeros3	1.654s

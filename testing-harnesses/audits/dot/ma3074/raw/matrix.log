@@ -1,0 +1,234 @@
+=== RUN   TestMA3074Exact
+    match_test.go:70: MA3074 exact comparator pairs=132617
+--- PASS: TestMA3074Exact (1.07s)
+=== RUN   TestMA3074Exact
+    match_test.go:70: MA3074 exact comparator pairs=132617
+--- PASS: TestMA3074Exact (0.29s)
+=== RUN   TestMA3074Exact
+    match_test.go:70: MA3074 exact comparator pairs=132617
+--- PASS: TestMA3074Exact (0.28s)
+=== RUN   TestMA3074Exact
+    match_test.go:70: MA3074 exact comparator pairs=132617
+--- PASS: TestMA3074Exact (0.29s)
+=== RUN   TestMA3074Exact
+    match_test.go:70: MA3074 exact comparator pairs=132617
+--- PASS: TestMA3074Exact (0.32s)
+=== RUN   TestMA3074Exact
+    match_test.go:70: MA3074 exact comparator pairs=132617
+--- PASS: TestMA3074Exact (0.29s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3074
+BenchmarkMA3074/tiny/stock
+BenchmarkMA3074/tiny/stock         	23370032	         5.894 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stock         	23738586	         5.384 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stock         	28048004	         6.169 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stock         	16714028	         7.615 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stock         	12887367	         8.619 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stock         	20891126	         5.384 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stockControl
+BenchmarkMA3074/tiny/stockControl  	19390120	         5.910 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stockControl  	27173822	         5.171 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stockControl  	26513428	         5.557 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stockControl  	22641222	         6.068 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stockControl  	24597292	         5.265 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/stockControl  	17956053	         7.632 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/direct
+BenchmarkMA3074/tiny/direct        	25015216	         6.216 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/direct        	22679164	         7.729 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/direct        	24370610	         7.009 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/direct        	21152476	         5.971 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/direct        	21885872	         5.511 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/direct        	23798508	         6.603 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/word
+BenchmarkMA3074/tiny/word          	24312804	         7.073 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/word          	 5880436	        19.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/word          	16601941	         9.180 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/word          	24380305	         7.153 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/word          	20863746	         6.270 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/word          	21322608	         6.114 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/gated
+BenchmarkMA3074/tiny/gated         	15217824	         8.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/gated         	24321094	         5.774 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/gated         	22727702	         6.268 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/gated         	22604359	         5.795 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/gated         	24017733	         6.348 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/gated         	20074946	         6.035 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/equalFirst
+BenchmarkMA3074/tiny/equalFirst    	17737528	         8.950 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/equalFirst    	18201969	         7.495 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/equalFirst    	18076303	         8.574 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/equalFirst    	13683877	         8.601 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/equalFirst    	16821326	        10.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/tiny/equalFirst    	 7635230	        16.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stock
+BenchmarkMA3074/early/stock        	30498751	         4.770 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stock        	27903949	         4.800 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stock        	31753148	         4.549 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stock        	33408112	         4.507 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stock        	25447092	         4.867 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stock        	22468880	         6.226 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stockControl
+BenchmarkMA3074/early/stockControl 	25010373	         4.849 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stockControl 	23284315	         5.936 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stockControl 	25114814	         6.570 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stockControl 	26740539	         7.169 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stockControl 	30138196	         6.258 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/stockControl 	27866072	         6.297 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/direct
+BenchmarkMA3074/early/direct       	19713732	         6.631 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/direct       	23600456	        10.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/direct       	15776755	         9.598 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/direct       	21125042	         5.878 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/direct       	24569794	         6.756 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/direct       	22833039	         6.050 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/word
+BenchmarkMA3074/early/word         	27191730	         5.770 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/word         	25305471	         5.248 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/word         	25513704	         5.036 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/word         	25069663	         5.510 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/word         	28809429	         4.537 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/word         	30694597	         4.870 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/gated
+BenchmarkMA3074/early/gated        	26236050	         4.922 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/gated        	25151613	         6.066 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/gated        	23817918	         5.696 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/gated        	26026801	         5.802 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/gated        	23180806	         6.979 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/gated        	 7771513	        15.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/equalFirst
+BenchmarkMA3074/early/equalFirst   	20977256	         6.725 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/equalFirst   	28144748	         7.093 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/equalFirst   	28935781	         5.330 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/equalFirst   	24012843	         5.960 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/equalFirst   	25055125	         5.552 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/early/equalFirst   	22923414	         5.621 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stock
+BenchmarkMA3074/modest/stock       	 6122157	        20.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stock       	 6255213	        19.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stock       	 6363010	        20.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stock       	 7281986	        18.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stock       	 7219494	        17.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stock       	 7522645	        18.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stockControl
+BenchmarkMA3074/modest/stockControl         	 7344390	        21.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stockControl         	 7257290	        19.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stockControl         	 7462504	        25.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stockControl         	 2713393	        52.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stockControl         	 4743643	        29.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/stockControl         	 6035338	        21.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/direct
+BenchmarkMA3074/modest/direct               	19943128	         7.570 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/direct               	18295341	         8.529 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/direct               	16388058	         7.773 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/direct               	17894943	         7.335 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/direct               	18012210	         7.330 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/direct               	19124367	         6.166 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/word
+BenchmarkMA3074/modest/word                 	15652179	         9.630 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/word                 	10633789	        12.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/word                 	13592259	        10.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/word                 	15516576	        10.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/word                 	15011816	         9.491 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/word                 	14437460	         9.599 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/gated
+BenchmarkMA3074/modest/gated                	 5587614	        32.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/gated                	 3618045	        35.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/gated                	 5399749	        23.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/gated                	 5938476	        21.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/gated                	 6176805	        23.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/gated                	 5670987	        21.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/equalFirst
+BenchmarkMA3074/modest/equalFirst           	 5940260	        22.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/equalFirst           	 6194248	        22.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/equalFirst           	 6095530	        25.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/equalFirst           	 5307705	        24.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/equalFirst           	 5525034	        26.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/modest/equalFirst           	 6117264	        23.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stock
+BenchmarkMA3074/long/stock                  	  585345	       195.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stock                  	  747283	       192.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stock                  	  698840	       184.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stock                  	  730890	       183.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stock                  	  805598	       316.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stock                  	  252993	       524.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stockControl
+BenchmarkMA3074/long/stockControl           	  388023	       307.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stockControl           	  677840	       201.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stockControl           	  682159	       206.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stockControl           	  699838	       194.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stockControl           	  747987	       185.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/stockControl           	  731868	       186.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/direct
+BenchmarkMA3074/long/direct                 	 5793795	        22.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/direct                 	 5769597	        25.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/direct                 	 4297461	        36.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/direct                 	 4528142	        26.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/direct                 	 4551828	        27.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/direct                 	 4796878	        26.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/word
+BenchmarkMA3074/long/word                   	 1545170	        84.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/word                   	 1718490	        75.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/word                   	 1763970	        76.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/word                   	  714939	       203.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/word                   	  838999	       147.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/word                   	 1668273	        79.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/gated
+BenchmarkMA3074/long/gated                  	 1592245	        80.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/gated                  	 1728584	        84.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/gated                  	 1635801	        78.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/gated                  	 1797854	        72.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/gated                  	 1829836	        72.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/gated                  	 1784011	        74.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/equalFirst
+BenchmarkMA3074/long/equalFirst             	  777740	       180.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/equalFirst             	  781406	       187.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/equalFirst             	  687708	       187.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/equalFirst             	  745909	       186.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/equalFirst             	  733341	       189.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/long/equalFirst             	  320814	       351.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stock
+BenchmarkMA3074/equal/stock                 	 6124136	        20.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stock                 	 5634588	        22.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stock                 	 4638778	        42.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stock                 	 5229433	        22.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stock                 	 6092226	        22.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stock                 	 6017850	        21.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stockControl
+BenchmarkMA3074/equal/stockControl          	 6239244	        21.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stockControl          	 6531322	        19.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stockControl          	 6357823	        20.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stockControl          	 5492383	        23.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stockControl          	 5301478	        24.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/stockControl          	 5558442	        21.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/direct
+BenchmarkMA3074/equal/direct                	18467038	         7.401 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/direct                	19106877	         7.208 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/direct                	17890963	         7.304 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/direct                	18075300	         7.337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/direct                	18829458	         7.390 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/direct                	17456521	         7.226 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/word
+BenchmarkMA3074/equal/word                  	10684226	        21.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/word                  	 7891704	        15.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/word                  	 8726362	        13.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/word                  	 9016970	        13.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/word                  	10225672	        13.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/word                  	11266269	        12.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/gated
+BenchmarkMA3074/equal/gated                 	 6744205	        21.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/gated                 	 6797713	        21.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/gated                 	 6731983	        20.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/gated                 	 6524049	        19.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/gated                 	 6968804	        19.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/gated                 	 5986654	        19.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/equalFirst
+BenchmarkMA3074/equal/equalFirst            	16536445	         7.957 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/equalFirst            	16668072	         7.723 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/equalFirst            	16414261	         7.721 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/equalFirst            	16353732	         7.851 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/equalFirst            	13290591	         8.654 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3074/equal/equalFirst            	12324618	        12.88 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	29.675s

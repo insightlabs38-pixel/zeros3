@@ -1,0 +1,17 @@
+=== RUN   TestMA3072SignedMixed
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=0 arm=0 list-p50=1853719 list-p95=5284137 put-p50=2306403 put-p95=3784345 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=0 arm=1 list-p50=1824664 list-p95=3748800 put-p50=2629099 put-p95=4193190 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=false rep=0 arm=2 list-p50=1590632 list-p95=4038377 put-p50=1970730 put-p95=3813769 reads=2
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=0 arm=0 list-p50=2927415 list-p95=47625127 put-p50=6351529 put-p95=143852860 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=0 arm=1 list-p50=2232004 list-p95=4992777 put-p50=2806662 put-p95=5115022 reads=268
+    audit_mix_test.go:122: MA3072_PAIR uncached=true rep=0 arm=2 list-p50=2032874 list-p95=5480809 put-p50=2113501 put-p95=4391184 reads=268
+    audit_mix_test.go:127: MA3072 exact concurrent signed lists=1440 writes=168
+--- PASS: TestMA3072SignedMixed (1.93s)
+=== RUN   TestMA3069PinnedView
+    audit_view_test.go:99: MA3069 exact held/new generations despite durable publish and delete
+--- PASS: TestMA3069PinnedView (0.13s)
+=== RUN   TestMA3069SignedAndHold
+    audit_view_test.go:130: MA3069 exact signed controls=18
+--- PASS: TestMA3069SignedAndHold (0.11s)
+PASS
+ok  	zeros3	3.396s

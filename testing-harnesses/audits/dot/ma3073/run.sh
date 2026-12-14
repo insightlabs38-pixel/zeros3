@@ -11,7 +11,8 @@ for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3073/src/;do
 test ! -L ma3073/src/zeros3.go
 test "$(git hash-object ma3044/upstream/zeros3.go)" = 5b26f4bbe9120694084db55cb7cb761681b8af66
 sha256sum -c lr847/archive.sha256
-ln -sfn "$r/ma3044/upstream/zeros3.go" ma3073/src/zeros3.go
+test ! -L ma3073/src/zeros3.go || unlink ma3073/src/zeros3.go
+cp "$r/ma3044/upstream/zeros3.go" ma3073/src/zeros3.go
 cp ma3073/pages_test.go ma3073/src/audit_pages_test.go
 gofmt -w ma3073/src/audit_pages_test.go
 cd ma3073/src
