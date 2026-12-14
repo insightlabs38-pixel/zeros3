@@ -184,6 +184,8 @@ plan=[
  ("3064",["3044","3059"],build("3064","sealed-df94-dictionary-index-simplification.patch",[r"MA3064 exact gram profiles=5",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip"])),
  ("3066",["3062"],[("raw/vector-proof.txt",r"exact fixture blobs 3/3",1),("raw/binaries.txt",r"go1.27.0 [0-9a-f]{64}$",5),("raw/retest-summary.json",r'"completed": true',1)]),
  ("3067",["3046","3049","3055","3057","3060","3063","3064"],build("3067","sealed-df94-comprehensive-audit-release.patch",[r"MA2998 official archive signed=36",r"MA3057 exact seeded streams=25",r"MA3060 exact reach controls=3080",r"MA3063 exact stock frames and reconstruction=12",r"MA3064 exact gram profiles=5",r"^--- PASS: TestDF92LooseInventoryConcurrentPublish"])+[("raw/compose.log",r"Exact semantic inverse to MA3046",1)]),
+ ("3068",["3067"],[("raw/timing.log",r"MA3068 exact signed HTTP pages=",1),("raw/timing.log",r"MA3068_PAIR",175)]),
+ ("3069",["3067"],[("raw/timing.log",r"MA3069 exact held/new generations",1),("raw/timing.log",r"MA3069 exact signed controls=18",1),("raw/timing.log",r"MA3069_PAIR",36)]),
 ]
 completed=set()
 output=[]

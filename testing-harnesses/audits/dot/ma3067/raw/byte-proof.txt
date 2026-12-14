@@ -1,0 +1,26 @@
+    abrupt_test.go:154: MA2948 complete signed=96
+    direct_archive_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    cancel_test.go:89: MA3020 exact A errors=12 canceled=12
+    identity_test.go:50: MA3049 exact open inode and bounds=5
+    reset_test.go:37: MA3057 exact seeded streams=25
+    reach_test.go:64: MA3060 exact reach controls=3080
+    fused_test.go:75: MA3063 exact stock frames and reconstruction=12
+    grams_test.go:45: MA3064 exact gram profiles=5
+--- PASS: TestDF16NativePrimedLifecycle (3.36s)
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (2.65s)
+--- PASS: TestDF92LooseInventoryConcurrentPublish (0.03s)
+--- PASS: TestDF92DF93Combined (0.12s)
+--- PASS: TestDF94MatchLocalEquivalence (0.83s)
+    abrupt_test.go:154: MA2948 complete signed=96
+    direct_archive_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    cancel_test.go:89: MA3020 exact A errors=12 canceled=12
+    identity_test.go:50: MA3049 exact open inode and bounds=5
+    reset_test.go:37: MA3057 exact seeded streams=25
+    reach_test.go:64: MA3060 exact reach controls=3080
+    fused_test.go:75: MA3063 exact stock frames and reconstruction=12
+    grams_test.go:45: MA3064 exact gram profiles=5
+--- PASS: TestDF16NativePrimedLifecycle (46.23s)
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (10.01s)
+--- PASS: TestDF92LooseInventoryConcurrentPublish (0.15s)
+--- PASS: TestDF92DF93Combined (0.49s)
+--- PASS: TestDF94MatchLocalEquivalence (4.96s)

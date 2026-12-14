@@ -1,9 +1,12 @@
 # DF94 independent audit handoff
 
-**Preferred:** [MA3046](ma3046/README.md), a single patch against
+**Preferred:** [MA3067](ma3067/README.md), one patch against
 `2cb714ae5c9124f409be5d433bbe2ff805f057f5`. Do not stack stamped
-patches. All 42 focused and 42 race groups passed on this source,
-along with exact patch reapply, portable restore and both Linux builds.
+patches. This incorporates the [MA3046](ma3046/README.md) baseline and
+the five qualified snapshot/codec additions as one stamp. The combined
+candidate passed 16 focused and 16 race groups, exact zero-fuzz
+reapplication, portable restore and both Linux builds. MA3046's earlier
+42+42 receipts apply to MA3046, not the expanded release.
 
 - Preserves DF94's matching, source-cache cap, and window-index changes.
 - Includes [MA3039](ma3039/README.md) and [MA3040](ma3040/README.md);
@@ -19,8 +22,8 @@ along with exact patch reapply, portable restore and both Linux builds.
   The entire fast selection was not rerun.
 - [MA3041](ma3041/README.md) held the flat snapshot-session index;
   [MA3049](ma3049/README.md) is an independent qualified same-handle identity patch; do not stack these stamped files.
-- [MA3057](ma3057/README.md) independently qualifies same-dictionary DEFLATE writer reuse, 6–16% lower two-program allocation with mixed CPU. Not included in MA3046.
-- [MA3060](ma3060/README.md) independently qualifies the exact forward residual bound; the slower backward variant is absent. Not included in MA3046.
+- [MA3057](ma3057/README.md) independently qualifies same-dictionary DEFLATE writer reuse, 6–16% lower two-program allocation with mixed CPU. Included in MA3067, not MA3046.
+- [MA3060](ma3060/README.md) independently qualifies the exact forward residual bound; the slower backward variant is absent. Included in MA3067, not MA3046.
 - [MA3063](ma3063/README.md) independently qualifies fused reservation for four or more frames: 26–57% lower tested multi-frame allocation, no framing-policy change.
 - [MA3064](ma3064/README.md) independently qualifies exact dictionary-index eviction/lazy-filter changes: gram-free encodes saved about 2 MiB and the repeated test shape used 47% less CPU.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
