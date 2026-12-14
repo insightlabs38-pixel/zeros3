@@ -1,0 +1,48 @@
+=== RUN   TestMA3299EpochSignedFirstPart
+=== RUN   TestMA3299EpochSignedFirstPart/false
+    audit_writer_mu_test.go:108: MA3299 exact fast=false original_pinned=1 replayed_first_part=1 visible_after_reopen=33
+=== RUN   TestMA3299EpochSignedFirstPart/true
+    audit_writer_mu_test.go:108: MA3299 exact fast=true original_pinned=1 replayed_first_part=1 visible_after_reopen=33
+--- PASS: TestMA3299EpochSignedFirstPart (0.02s)
+    --- PASS: TestMA3299EpochSignedFirstPart/false (0.01s)
+    --- PASS: TestMA3299EpochSignedFirstPart/true (0.01s)
+=== RUN   TestMA3299CapturePrices
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=0 arm=0 rows=32769 ns=2417975 bytes=3943688 mallocs=32794
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=0 arm=1 rows=1 ns=535517 bytes=273608 mallocs=23
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=0 arm=2 rows=32769 ns=1547723 bytes=3943624 mallocs=32791
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=1 arm=0 rows=32769 ns=1934056 bytes=3943624 mallocs=32791
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=1 arm=1 rows=1 ns=433654 bytes=273608 mallocs=23
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=1 arm=2 rows=32769 ns=1809818 bytes=3943624 mallocs=32791
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=2 arm=0 rows=32769 ns=1366410 bytes=3943624 mallocs=32791
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=2 arm=1 rows=1 ns=425942 bytes=273608 mallocs=23
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=2 arm=2 rows=32769 ns=1381914 bytes=3943624 mallocs=32791
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=3 arm=0 rows=32769 ns=1633153 bytes=3943624 mallocs=32791
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=3 arm=1 rows=1 ns=414875 bytes=273608 mallocs=23
+    audit_writer_mu_test.go:160: MA3299 sample density=0 round=3 arm=2 rows=32769 ns=1816939 bytes=3943624 mallocs=32791
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=0 arm=0 rows=32769 ns=3924156 bytes=4842632 mallocs=42158
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=0 arm=1 rows=4683 ns=1546652 bytes=1696936 mallocs=14069
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=0 arm=2 rows=32769 ns=3741771 bytes=4842568 mallocs=42155
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=1 arm=0 rows=32769 ns=2699079 bytes=4842568 mallocs=42155
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=1 arm=1 rows=4683 ns=1771321 bytes=1696936 mallocs=14069
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=1 arm=2 rows=32769 ns=2639860 bytes=4842568 mallocs=42155
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=2 arm=0 rows=32769 ns=2148228 bytes=4842568 mallocs=42155
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=2 arm=1 rows=4683 ns=1208101 bytes=1696936 mallocs=14069
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=2 arm=2 rows=32769 ns=2134448 bytes=4842568 mallocs=42155
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=3 arm=0 rows=32769 ns=2196121 bytes=4842568 mallocs=42155
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=3 arm=1 rows=4683 ns=1396946 bytes=1696936 mallocs=14069
+    audit_writer_mu_test.go:160: MA3299 sample density=7 round=3 arm=2 rows=32769 ns=2607001 bytes=4842568 mallocs=42155
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=0 arm=0 rows=32769 ns=13904203 bytes=10235144 mallocs=98330
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=0 arm=1 rows=32769 ns=12570883 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=0 arm=2 rows=32769 ns=11623525 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=1 arm=0 rows=32769 ns=9258379 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=1 arm=1 rows=32769 ns=7878949 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=1 arm=2 rows=32769 ns=8909582 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=2 arm=0 rows=32769 ns=8096587 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=2 arm=1 rows=32769 ns=8881810 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=2 arm=2 rows=32769 ns=9149603 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=3 arm=0 rows=32769 ns=8111009 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=3 arm=1 rows=32769 ns=6784359 bytes=10235080 mallocs=98327
+    audit_writer_mu_test.go:160: MA3299 sample density=1 round=3 arm=2 rows=32769 ns=8437051 bytes=10235080 mallocs=98327
+--- PASS: TestMA3299CapturePrices (0.32s)
+PASS
+ok  	zeros3	0.346s

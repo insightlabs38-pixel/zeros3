@@ -1,0 +1,10 @@
+=== RUN   TestMA3299EpochSignedFirstPart
+=== RUN   TestMA3299EpochSignedFirstPart/false
+    audit_writer_mu_test.go:108: MA3299 exact fast=false original_pinned=1 replayed_first_part=1 visible_after_reopen=33
+=== RUN   TestMA3299EpochSignedFirstPart/true
+    audit_writer_mu_test.go:108: MA3299 exact fast=true original_pinned=1 replayed_first_part=1 visible_after_reopen=33
+--- PASS: TestMA3299EpochSignedFirstPart (0.06s)
+    --- PASS: TestMA3299EpochSignedFirstPart/false (0.03s)
+    --- PASS: TestMA3299EpochSignedFirstPart/true (0.03s)
+PASS
+ok  	zeros3	1.093s
