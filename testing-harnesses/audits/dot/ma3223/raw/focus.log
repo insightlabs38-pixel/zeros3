@@ -1,0 +1,16 @@
+=== RUN   TestMA3223DetachedHeaderExact
+    audit_retained_roster_test.go:40: MA3223 exact displayed rows=4 header_row_bytes=56 pointer_row_bytes=8
+--- PASS: TestMA3223DetachedHeaderExact (0.00s)
+=== RUN   TestMA3223RetainedMultipartParts
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=0 mode=none initial=467088 staged=18040256 retired=468408 retained_part_slots=0
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=0 mode=pointer initial=467048 staged=18040928 retired=18040408 retained_part_slots=65536
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=0 mode=header initial=467288 staged=18042256 retired=470040 retained_part_slots=0
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=1 mode=header initial=467400 staged=18041920 retired=470072 retained_part_slots=0
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=1 mode=none initial=467416 staged=18041056 retired=469080 retained_part_slots=0
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=1 mode=pointer initial=467416 staged=18041424 retired=18040536 retained_part_slots=65536
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=2 mode=pointer initial=467416 staged=18041408 retired=18040520 retained_part_slots=65536
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=2 mode=header initial=467416 staged=18041984 retired=470008 retained_part_slots=0
+    audit_retained_roster_test.go:109: MA3223_RESULT rep=2 mode=none initial=467416 staged=18046456 retired=474608 retained_part_slots=0
+--- PASS: TestMA3223RetainedMultipartParts (0.41s)
+PASS
+ok  	zeros3	0.431s
