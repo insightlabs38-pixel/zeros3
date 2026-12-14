@@ -68,9 +68,7 @@ keys, sizes, SHA-256, content type, metadata). Data chosen before tuning: dev ge
   - partial failure (conflict continues, an injected error stops the batch, NotAttempted items are re-imported, listing order kept);
   - lost reply (no duplicate versions);
   - protocol: corrupt item, stale precondition, duplicate item, bad magic, zero or too many items, unsigned, oversized, truncated;
-  - admission;
-  - mixed-namespace partition.
-  - partitioned native windows under conflict and failure.
+  - admission; mixed-namespace partition; partitioned native windows under conflict and failure.
 - **zeros3_df88_test.go**: when a fault interceptor is installed, df88ReplicateCur hides the batched-import and native-batch
   capabilities. The DF88 conflict/failure test therefore still injects at the per-object paths the pin used; no assertion changed.
 - **Focused regression** (473 tests, raw/focus.re; raw/focus-*.txt): native 437 pass / 36 skip / 0 fail. Retire-all: 433 / 39 / 1.
@@ -78,3 +76,25 @@ keys, sizes, SHA-256, content type, metadata). Data chosen before tuning: dev ge
   the DF88 and DF99 tests were rerun clean in both modes (raw/focus-note.txt).
 - **Targeted race** on the pipeline, batch and partition tests: clean (raw/race-df99.txt). gofmt, vet, toc_check 55/55 and 40/40,
   TestDF45ProducerIdentity (rgProducerSource regenerated, sums unchanged).
+
+## Pair-3 integration (DF99 integrator; research/df99-100-integration)
+- **Review of DF100_READY 1ef1136f (engine d8592b01)**: snapshot descriptor codec, overlapped page writes, prune checkpoint, and the
+  agreed restore witness. The witness is checked in commitSyncRequest only (session or summary read, 409 SnapshotWitnessFailed,
+  nothing written); the client falls back to today's witness. No authority, import or replication hunks.
+- **Merge f4014699**: the two discovery-field conflicts were unions. The source map and rgProducerSource were regenerated from the
+  combined source (toc_check 55/55 and 40/40; sums unchanged). Authority imports, per object and batched, now refuse witness
+  fields (400) rather than publish without the check they ask for (TestDF99AuthorityImportRefusesWitness, mutation-checked).
+- **Lanes on f4014699, each once** (raw/integration-*):
+  - Combined affected regression (728 tests, the DF99 and DF100 selections without TestAuthority*): native 685/43/0, retire-all
+    681/47/0.
+  - `validate.sh fast`: 2031 pass, 292 skip, 1 fail.
+  - `validate.sh authority`: native 109/11/0; strict retire-all 2238/286/2 plus 4 unexpected skips.
+  - An earlier launch of the fast lane was stopped seconds in, before any result, to detach it from the tool's time limit.
+- **Failures isolated against the baseline 0fdbf475** (4-way load, interleaved):
+  - TestBulkReplicate_ThroughStandardReverseProxy (fast): integrated 9/460, baseline 10/460.
+  - TestFB10JournalCursorAndBenignX14 (authority): integrated 0/120, baseline 1/120.
+  - TestDF92LooseInventoryConcurrentPublish (authority): the known load flake DF95 and DF97 recorded.
+  - Both isolated failures are pre-existing load flakes, and neither batch touches their code.
+- **Introduced defect, fixed after the lanes**: four DF99 tests called t.Skip under retire-all, which the strict skip policy
+  rejects. They now assert the chunk fallback (and the refusals that need no closure) in that mode instead. All DF99 tests were
+  rerun in both modes with no skips. This is the only change after the tested tree (test file only); no lane was rerun.

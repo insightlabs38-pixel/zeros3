@@ -143,9 +143,6 @@ func TestDF99AuthorityBatchEquivalent(t *testing.T) {
 // writer's version and reports a conflict; the failed key reports its error; every other key replicates
 // with exactly one new version; publication stays in listing order.
 func TestDF99AuthorityBatchPartialFailure(t *testing.T) {
-	if authCommitHook != nil {
-		t.Skip("closures are not used when every manifest is retired")
-	}
 	src, cur, newDest := df99Chains(t, 12)
 	dst := newDest(true)
 	keys := slices.Sorted(maps.Keys(cur))
@@ -170,6 +167,11 @@ func TestDF99AuthorityBatchPartialFailure(t *testing.T) {
 		}
 		return nil
 	}, nil)
+	if authCommitHook != nil {
+		// Every manifest retired: no closure is used, nothing is imported, every key replicates by chunks.
+		df99AllReplicated(t, res, batches, attempts, dst, cur, before)
+		return
+	}
 	if batches == 0 || !failedOnce {
 		t.Fatalf("no batch exercised the failure: %d batches, attempts %v", batches, attempts)
 	}
@@ -206,9 +208,6 @@ func TestDF99AuthorityBatchPartialFailure(t *testing.T) {
 // lost. The client imports each item again with its original precondition; the destination answers
 // idempotently, so every key replicates with exactly one new version and no duplicate history.
 func TestDF99AuthorityBatchLostReply(t *testing.T) {
-	if authCommitHook != nil {
-		t.Skip("closures are not used when every manifest is retired")
-	}
 	src, cur, newDest := df99Chains(t, 8)
 	dst := newDest(true)
 	keys := slices.Sorted(maps.Keys(cur))
@@ -217,7 +216,7 @@ func TestDF99AuthorityBatchLostReply(t *testing.T) {
 		before[k] = df88Versions(dst.s, k)
 	}
 	lost := 0
-	res, batches, _ := df99Replicate(t, src, dst, 32, nil, func(w http.ResponseWriter, r *http.Request, inner http.Handler) bool {
+	res, batches, attempts := df99Replicate(t, src, dst, 32, nil, func(w http.ResponseWriter, r *http.Request, inner http.Handler) bool {
 		if r.URL.Path != zeros3AuthImportBatchPath {
 			return false
 		}
@@ -232,6 +231,10 @@ func TestDF99AuthorityBatchLostReply(t *testing.T) {
 		conn.Close()
 		return true
 	})
+	if authCommitHook != nil {
+		df99AllReplicated(t, res, batches, attempts, dst, cur, before)
+		return
+	}
 	if batches == 0 || lost == 0 {
 		t.Fatal("no batch was sent")
 	}
@@ -244,6 +247,23 @@ func TestDF99AuthorityBatchLostReply(t *testing.T) {
 		}
 		if n := df88Versions(dst.s, k); n != before[k]+1 {
 			t.Fatalf("%s has %d versions, was %d: a lost reply published twice", k, n, before[k])
+		}
+	}
+}
+
+// df99AllReplicated checks a run with every manifest retired (ZEROS3_G1_RETIRE_ALL): no closure was used,
+// so nothing was imported or batched, and every key replicated by chunks with exactly one new version.
+func df99AllReplicated(t *testing.T, res nsReplicateResult, batches int, attempts []string, dst *authLab, cur map[string][]byte, before map[string]int) {
+	t.Helper()
+	if !res.OK() || res.Replicated != len(cur) || batches != 0 || len(attempts) != 0 || res.Stats.AuthorityBytes != 0 {
+		t.Fatalf("retired manifests: %+v, %d batches, imports %v", res, batches, attempts)
+	}
+	for k, want := range cur {
+		if _, got, err := dst.s.GetObject("b", k); err != nil || !bytes.Equal(got, want) {
+			t.Fatalf("%s differs: %v", k, err)
+		}
+		if n := df88Versions(dst.s, k); n != before[k]+1 {
+			t.Fatalf("%s has %d versions, was %d", k, n, before[k])
 		}
 	}
 }
@@ -272,9 +292,6 @@ func df99Prepared(t *testing.T, srcURL, dstURL, key string) (replicationPlan, *a
 // over-count batches are refused before anything is imported; a stream that ends inside an item keeps
 // the items before it and leaves the rest to the client.
 func TestDF99AuthorityBatchProtocol(t *testing.T) {
-	if authCommitHook != nil {
-		t.Skip("closures are not used when every manifest is retired")
-	}
 	src, cur, newDest := df99Chains(t, 6)
 	dst := newDest(true)
 	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
@@ -283,6 +300,63 @@ func TestDF99AuthorityBatchProtocol(t *testing.T) {
 	dts := httptest.NewServer(NewServer(dst.s, creds, defaultRegion))
 	defer dts.Close()
 	dcfg := syncClientConfig{Endpoint: dts.URL, Bucket: "b", Creds: creds, Region: defaultRegion}
+	// Refused before anything is imported.
+	raw := func(stream []byte, signed bool, decoded int64) int {
+		r, _ := http.NewRequest(http.MethodPost, dts.URL+zeros3AuthImportBatchPath, nil)
+		if !signed {
+			r.Body = io.NopCloser(bytes.NewReader(stream))
+			r.ContentLength = int64(len(stream))
+			mustOK(t, signSigV4Request(r, creds, defaultRegion, df99SHA(stream), time.Now()))
+		} else {
+			r.Header.Set("Content-Encoding", "aws-chunked")
+			r.Header.Set("X-Amz-Decoded-Content-Length", fmt.Sprint(decoded))
+			signer, err := newAWSChunkSigner(r, dcfg)
+			mustOK(t, err)
+			var body bytes.Buffer
+			if len(stream) > 0 {
+				body.Write(signer.frame(stream))
+			}
+			body.Write(signer.frame(nil))
+			r.Body = io.NopCloser(&body)
+			r.ContentLength = int64(body.Len())
+		}
+		resp, err := http.DefaultClient.Do(r)
+		mustOK(t, err)
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	head := func(n uint64) []byte { return binary.AppendUvarint([]byte(authImportBatchMagic), n) }
+	for name, c := range map[string]struct {
+		stream []byte
+		signed bool
+		want   int
+	}{
+		"bad magic":  {append([]byte("ZS3AIB9\n"), 1), true, http.StatusBadRequest},
+		"zero items": {head(0), true, http.StatusBadRequest},
+		"too many":   {head(maxAuthImportBatchItems + 1), true, http.StatusBadRequest},
+		"unsigned":   {head(1), false, http.StatusForbidden},
+	} {
+		if got := raw(c.stream, c.signed, int64(len(c.stream))); got != c.want {
+			t.Fatalf("%s: status %d, want %d", name, got, c.want)
+		}
+	}
+	r, _ := http.NewRequest(http.MethodPost, dts.URL+zeros3AuthImportBatchPath, nil)
+	r.Header.Set("Content-Encoding", "aws-chunked")
+	r.Header.Set("X-Amz-Decoded-Content-Length", fmt.Sprint(maxAuthImportBatchBytes+1))
+	if _, err := newAWSChunkSigner(r, dcfg); err != nil {
+		t.Fatal(err)
+	}
+	r.Body = io.NopCloser(strings.NewReader(""))
+	if resp, err := http.DefaultClient.Do(r); err == nil {
+		if resp.StatusCode != http.StatusRequestEntityTooLarge {
+			t.Fatalf("oversized: status %d", resp.StatusCode)
+		}
+		resp.Body.Close()
+	}
+
+	if authCommitHook != nil {
+		return // every manifest retired: no closure to import; the refusals above hold regardless
+	}
 	keys := slices.Sorted(maps.Keys(cur))
 	preps := map[string]*authPrepared{}
 	for _, k := range keys[:5] {
@@ -336,60 +410,6 @@ func TestDF99AuthorityBatchProtocol(t *testing.T) {
 		if _, got, err := dst.s.GetObject("b", k); err != nil || !bytes.Equal(got, cur[k]) {
 			t.Fatalf("%s differs", k)
 		}
-	}
-
-	// Refused before anything is imported.
-	raw := func(stream []byte, signed bool, decoded int64) int {
-		r, _ := http.NewRequest(http.MethodPost, dts.URL+zeros3AuthImportBatchPath, nil)
-		if !signed {
-			r.Body = io.NopCloser(bytes.NewReader(stream))
-			r.ContentLength = int64(len(stream))
-			mustOK(t, signSigV4Request(r, creds, defaultRegion, df99SHA(stream), time.Now()))
-		} else {
-			r.Header.Set("Content-Encoding", "aws-chunked")
-			r.Header.Set("X-Amz-Decoded-Content-Length", fmt.Sprint(decoded))
-			signer, err := newAWSChunkSigner(r, dcfg)
-			mustOK(t, err)
-			var body bytes.Buffer
-			if len(stream) > 0 {
-				body.Write(signer.frame(stream))
-			}
-			body.Write(signer.frame(nil))
-			r.Body = io.NopCloser(&body)
-			r.ContentLength = int64(body.Len())
-		}
-		resp, err := http.DefaultClient.Do(r)
-		mustOK(t, err)
-		resp.Body.Close()
-		return resp.StatusCode
-	}
-	head := func(n uint64) []byte { return binary.AppendUvarint([]byte(authImportBatchMagic), n) }
-	for name, c := range map[string]struct {
-		stream []byte
-		signed bool
-		want   int
-	}{
-		"bad magic":  {append([]byte("ZS3AIB9\n"), 1), true, http.StatusBadRequest},
-		"zero items": {head(0), true, http.StatusBadRequest},
-		"too many":   {head(maxAuthImportBatchItems + 1), true, http.StatusBadRequest},
-		"unsigned":   {head(1), false, http.StatusForbidden},
-	} {
-		if got := raw(c.stream, c.signed, int64(len(c.stream))); got != c.want {
-			t.Fatalf("%s: status %d, want %d", name, got, c.want)
-		}
-	}
-	r, _ := http.NewRequest(http.MethodPost, dts.URL+zeros3AuthImportBatchPath, nil)
-	r.Header.Set("Content-Encoding", "aws-chunked")
-	r.Header.Set("X-Amz-Decoded-Content-Length", fmt.Sprint(maxAuthImportBatchBytes+1))
-	if _, err := newAWSChunkSigner(r, dcfg); err != nil {
-		t.Fatal(err)
-	}
-	r.Body = io.NopCloser(strings.NewReader(""))
-	if resp, err := http.DefaultClient.Do(r); err == nil {
-		if resp.StatusCode != http.StatusRequestEntityTooLarge {
-			t.Fatalf("oversized: status %d", resp.StatusCode)
-		}
-		resp.Body.Close()
 	}
 
 	// A stream whose second item is cut short: the first item publishes, the second and third are left
@@ -607,37 +627,35 @@ func TestDF99AuthorityPartitionConflictAndFailure(t *testing.T) {
 // TestDF99AuthorityImportRefusesWitness (pair-3 integration): an authority import, per object or in a
 // batch, refuses DF100's restore witness fields instead of publishing without the check they ask for.
 func TestDF99AuthorityImportRefusesWitness(t *testing.T) {
-	if authCommitHook != nil {
-		t.Skip("closures are not used when every manifest is retired")
-	}
-	src, cur, newDest := df99Chains(t, 2)
-	dst := newDest(true)
+	dst := newAuthLab(t)
 	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
-	sts := httptest.NewServer(NewServer(src.s, creds, defaultRegion))
-	defer sts.Close()
 	dts := httptest.NewServer(NewServer(dst.s, creds, defaultRegion))
 	defer dts.Close()
-	key := slices.Sorted(maps.Keys(cur))[0]
-	p, a := df99Prepared(t, sts.URL, dts.URL, key)
-	n := binary.BigEndian.Uint32(a.body)
-	var head authImportRequest
-	mustOK(t, json.Unmarshal(a.body[4:4+n], &head))
-	head.WitnessSnapshot = "snapshot-that-must-be-checked"
-	header, err := json.Marshal(head)
-	mustOK(t, err)
-	body := binary.BigEndian.AppendUint32(nil, uint32(len(header)))
-	body = append(append(body, header...), a.body[4+n:]...)
-	w := &authPrepared{body: body, total: int64(len(body)), n: a.n, header: int64(len(header)) + 4, digest: df99SHA(body)}
-	v := df88Versions(dst.s, key)
-	if _, _, err := w.commit(p); err == nil || !strings.Contains(err.Error(), "status 400") {
-		t.Fatalf("per-object import with a witness: %v", err)
+	dcfg := syncClientConfig{Endpoint: dts.URL, Bucket: "b", Key: "k", Creds: creds, Region: defaultRegion}
+	// The witness is refused right after the header is read, before any closure byte: the header alone,
+	// otherwise valid, is enough.
+	for _, w := range []authImportRequest{
+		{syncCommitRequest: syncCommitRequest{WitnessSnapshot: "snapshot-that-must-be-checked"}},
+		{syncCommitRequest: syncCommitRequest{WitnessSession: "session-that-must-be-checked"}},
+	} {
+		w.Version, w.SHA256 = authXferVersion, df99SHA([]byte("k"))
+		w.Protocol, w.CDC, w.Hash, w.Bucket, w.Key = zeros3SyncProtocolVersion, zeros3SyncCDCFormat, zeros3SyncHashAlgorithm, "b", "k"
+		w.Chunks = []syncChunkDescriptor{{SHA256: df99SHA([]byte("k")), Length: 1}}
+		header, err := json.Marshal(w)
+		mustOK(t, err)
+		body := append(binary.BigEndian.AppendUint32(nil, uint32(len(header))), header...)
+		a := &authPrepared{body: body, total: int64(len(body)), header: int64(len(body)), digest: df99SHA(body)}
+		p := replicationPlan{cfg: replicateConfig{Dest: dcfg}}
+		if _, _, err := a.commit(p); err == nil || !strings.Contains(err.Error(), "status 400") || !strings.Contains(err.Error(), "witness") {
+			t.Fatalf("per-object import with a witness: %v", err)
+		}
+		reply, err := postAuthorityImportBatch(dcfg, []*authPrepared{a})
+		mustOK(t, err)
+		if o := reply.Items[0]; o.Status != http.StatusBadRequest || o.Code != "InvalidArgument" || !strings.Contains(o.Message, "witness") {
+			t.Fatalf("batched import with a witness: %+v", reply)
+		}
 	}
-	reply, err := postAuthorityImportBatch(syncClientConfig{Endpoint: dts.URL, Bucket: "b", Creds: creds, Region: defaultRegion}, []*authPrepared{w})
-	mustOK(t, err)
-	if reply.Items[0].Status != http.StatusBadRequest || reply.Items[0].Code != "InvalidArgument" {
-		t.Fatalf("batched import with a witness: %+v", reply)
-	}
-	if df88Versions(dst.s, key) != v {
+	if df88Versions(dst.s, "k") != 0 {
 		t.Fatal("an import carrying a witness was published")
 	}
 }
