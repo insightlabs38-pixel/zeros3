@@ -2,8 +2,8 @@
 
 ## Active audit · closed DF91 grouped authority and local locator
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:46:34+00:00; expires 2026-12-14T03:31:34+00:00.
-- Resume lane: MA2934 copy-proof scratch, MA2936 CRC-only sealed validation, MA2937 targeted Copy/Restore, and MA2938/2939 reachability. MA2931 combined bundle is qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T03:17:07+00:00; expires 2026-12-14T04:02:07+00:00.
+- Resume lane: MA2940 core plus independent delta qualification, MA2939/MA2944 reachability working-set benchmarks, MA2945 ext4 migration validation, then MA2946/2947 gated compatibility and closure profiling. MA2931, MA2938, MA2941, MA2943 are qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 611 pinned inputs twice; damaged receipt control was refused.
 - [MA2946](ma2946/PLAN.md) prepared single-stamp compatibility test for exact MA2943 + fenced reachability, targeted Copy/Restore, and Repack scratch; gated on MA2940/2943 completion.

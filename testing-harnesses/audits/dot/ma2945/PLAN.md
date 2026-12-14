@@ -20,3 +20,11 @@ The arranged after-batch error and reopen is a filesystem recovery
 check, not an abrupt power-loss proof. Before recommending a
 change to the durable retirement point, also independently check
 interruption before final directory sync and subsequent restart.
+
+Interpret the result as a storage option only if the real wide
+fixture at least halves temporary authority blocks, with identical
+final trees and group writes. Compare actual directory sync counts
+and paired elapsed cost separately. A material latency penalty may
+be acceptable only for explicit low-headroom operation, not as a
+blanket default. Retaining the frame vector explicitly rules out
+claiming a bounded-memory migration.
