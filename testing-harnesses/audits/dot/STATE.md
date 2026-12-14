@@ -3,7 +3,7 @@
 ## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T03:55:17+00:00; expires 2026-12-14T04:40:17+00:00.
-- Resume lane: MA2958 confirms the bounded prototype under Go heap pressure; MA2959 checks allocation-free validation as a separate, potentially general improvement. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
+- Resume lane: MA2958 confirms the bounded prototype under Go heap pressure; MA2959 checks validation-only parsing; MA2960 compares the exact retained and direct modes to an 8 MiB prefix. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 777 pinned inputs twice through the final qualified portfolio; damaged receipt control was refused.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.
