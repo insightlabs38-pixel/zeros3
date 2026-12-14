@@ -1,0 +1,15 @@
+=== RUN   TestMA3137NativeScrubAccounting
+=== RUN   TestMA3137NativeScrubAccounting/false
+    audit_scrub_cost_test.go:86: MA3137_LANE bundled=false packs=13 bundled_objects=0 assigned=13058501 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+=== RUN   TestMA3137NativeScrubAccounting/true
+    audit_scrub_cost_test.go:86: MA3137_LANE bundled=true packs=13 bundled_objects=3 assigned=13058503 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+=== NAME  TestMA3137NativeScrubAccounting
+    audit_scrub_cost_test.go:90: MA3137 exact scrub and reopen lanes=2
+--- PASS: TestMA3137NativeScrubAccounting (2.65s)
+    --- PASS: TestMA3137NativeScrubAccounting/false (1.97s)
+    --- PASS: TestMA3137NativeScrubAccounting/true (0.68s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.00s)
+PASS
+ok  	zeros3	2.673s
