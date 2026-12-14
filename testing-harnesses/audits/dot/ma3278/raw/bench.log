@@ -1,0 +1,60 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3278CaptureDensity/1024/0/arm0-2         	     308	    223728 ns/op	  309345 B/op	    5300 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm0-2         	     312	    227625 ns/op	  309495 B/op	    5300 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm0-2         	     306	    467366 ns/op	  309349 B/op	    5300 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm1-2         	     655	    279149 ns/op	   69250 B/op	     168 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm1-2         	    1058	     59928 ns/op	   69194 B/op	     168 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm1-2         	    1395	     57474 ns/op	   69194 B/op	     168 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm2-2         	     292	    285005 ns/op	  309301 B/op	    5300 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm2-2         	     321	    219491 ns/op	  309466 B/op	    5300 allocs/op
+BenchmarkMA3278CaptureDensity/1024/0/arm2-2         	     291	    247461 ns/op	  309415 B/op	    5300 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm0-2         	     232	    306741 ns/op	  342184 B/op	    6035 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm0-2         	     232	    304259 ns/op	  342324 B/op	    6035 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm0-2         	     231	    329499 ns/op	  342366 B/op	    6035 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm1-2         	     608	    125409 ns/op	  107997 B/op	     622 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm1-2         	     498	    140489 ns/op	  108030 B/op	     622 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm1-2         	     548	    122379 ns/op	  108013 B/op	     622 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm2-2         	     206	    349798 ns/op	  342310 B/op	    6035 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm2-2         	     217	    333539 ns/op	  342151 B/op	    6035 allocs/op
+BenchmarkMA3278CaptureDensity/1024/7/arm2-2         	     219	    327300 ns/op	  342145 B/op	    6035 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm0-2         	     100	    884832 ns/op	  539003 B/op	   10420 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm0-2         	     100	    660344 ns/op	  538849 B/op	   10420 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm0-2         	     100	    600877 ns/op	  538610 B/op	   10420 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm1-2         	     152	    491045 ns/op	  447839 B/op	    3261 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm1-2         	     157	    475910 ns/op	  448076 B/op	    3261 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm1-2         	     154	    475165 ns/op	  447666 B/op	    3261 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm2-2         	     100	   2270226 ns/op	  538670 B/op	   10420 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm2-2         	       7	  13421751 ns/op	  540448 B/op	   10421 allocs/op
+BenchmarkMA3278CaptureDensity/1024/1/arm2-2         	      72	    836356 ns/op	  539282 B/op	   10420 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm0-2        	       3	  21168416 ns/op	15291072 B/op	  327867 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm0-2        	       4	  21063365 ns/op	15284732 B/op	  327863 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm0-2        	       3	  21541081 ns/op	15288333 B/op	  327866 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm1-2        	      28	   2351585 ns/op	   69147 B/op	     168 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm1-2        	      36	   2329837 ns/op	   69380 B/op	     168 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm1-2        	      36	   1934872 ns/op	   69142 B/op	     168 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm2-2        	       3	  21817871 ns/op	15288333 B/op	  327866 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm2-2        	       3	  25284998 ns/op	15288312 B/op	  327865 allocs/op
+BenchmarkMA3278CaptureDensity/65536/0/arm2-2        	       3	  24017750 ns/op	15285573 B/op	  327865 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm0-2        	       2	  31450604 ns/op	17380040 B/op	  374678 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm0-2        	       3	  26249799 ns/op	17385528 B/op	  374680 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm0-2        	       2	  31136755 ns/op	17384292 B/op	  374681 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm1-2        	       6	  15291878 ns/op	 4277773 B/op	   28293 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm1-2        	       4	 104816696 ns/op	 4279106 B/op	   28294 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm1-2        	       7	  10253800 ns/op	 4277262 B/op	   28292 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm2-2        	       2	  30923077 ns/op	17384292 B/op	  374681 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm2-2        	       2	  32519509 ns/op	17384292 B/op	  374681 allocs/op
+BenchmarkMA3278CaptureDensity/65536/7/arm2-2        	       3	  28364899 ns/op	17385522 B/op	  374680 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm0-2        	       1	  61325895 ns/op	29971152 B/op	  655550 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm0-2        	       2	  77823374 ns/op	29971296 B/op	  655549 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm0-2        	       1	  61247180 ns/op	29962792 B/op	  655543 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm1-2        	       2	  55134630 ns/op	31970328 B/op	  196835 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm1-2        	       2	  52105443 ns/op	31966084 B/op	  196832 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm1-2        	       2	  52917078 ns/op	31966076 B/op	  196832 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm2-2        	       2	  63560592 ns/op	29962944 B/op	  655545 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm2-2        	       1	 312513180 ns/op	29971008 B/op	  655545 allocs/op
+BenchmarkMA3278CaptureDensity/65536/1/arm2-2        	       1	  61928699 ns/op	29962792 B/op	  655543 allocs/op
+PASS
+ok  	zeros3	7.742s
