@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3244ColdChurn/curl/false/arm0-2         	      22	   3639497 ns/op	 2516724 B/op	      85 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm0-2         	      22	  12390047 ns/op	 2516704 B/op	      85 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm0-2         	      25	   3565543 ns/op	 2516704 B/op	      85 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm1-2         	      39	   4069309 ns/op	 1140448 B/op	      75 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm1-2         	      44	   3276498 ns/op	 1140448 B/op	      75 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm1-2         	      42	   2873726 ns/op	 1140456 B/op	      75 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm2-2         	      25	   3537788 ns/op	 2516717 B/op	      85 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm2-2         	      26	   3749019 ns/op	 2516708 B/op	      85 allocs/op
+BenchmarkMA3244ColdChurn/curl/false/arm2-2         	      26	   3555890 ns/op	 2516704 B/op	      85 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm0-2          	      12	   7028288 ns/op	 4707417 B/op	     238 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm0-2          	      13	   6511878 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm0-2          	      13	   6439791 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm1-2          	      18	   5034924 ns/op	 1954896 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm1-2          	      22	   4653719 ns/op	 1954896 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm1-2          	      21	   4575531 ns/op	 1954896 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm2-2          	      14	   6060485 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm2-2          	      14	   7920313 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3244ColdChurn/curl/true/arm2-2          	      13	  38651022 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm0-2   	      91	   1118549 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm0-2   	      92	   1378017 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm0-2   	      94	    998754 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm1-2   	     100	    851726 ns/op	  471410 B/op	      63 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm1-2   	     100	    810207 ns/op	  471408 B/op	      63 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm1-2   	     100	    910139 ns/op	  471408 B/op	      63 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm2-2   	     100	   1058011 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm2-2   	      87	   1201153 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/false/arm2-2   	     100	   1197692 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm0-2    	      42	   2226284 ns/op	 1398176 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm0-2    	      56	   2052154 ns/op	 1398176 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm0-2    	      60	   1866377 ns/op	 1398176 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm1-2    	      68	   1528627 ns/op	  783782 B/op	     206 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm1-2    	      72	   1530603 ns/op	  784554 B/op	     206 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm1-2    	      64	   5999362 ns/op	  783776 B/op	     206 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm2-2    	      42	   2375275 ns/op	 1398176 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm2-2    	      62	   2142381 ns/op	 1398176 B/op	     218 allocs/op
+BenchmarkMA3244ColdChurn/libarchive/true/arm2-2    	      52	   2221258 ns/op	 1398176 B/op	     218 allocs/op
+PASS
+ok  	zeros3	5.928s

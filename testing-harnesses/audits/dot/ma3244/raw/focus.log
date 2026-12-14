@@ -1,0 +1,10 @@
+=== RUN   TestMA3244FusedCaptureExact
+=== RUN   TestMA3244FusedCaptureExact/libarchive
+    audit_fused_capture_test.go:115: MA3244 exact pages=360 and identical arena bytes
+=== RUN   TestMA3244FusedCaptureExact/curl
+    audit_fused_capture_test.go:115: MA3244 exact pages=360 and identical arena bytes
+--- PASS: TestMA3244FusedCaptureExact (1.12s)
+    --- PASS: TestMA3244FusedCaptureExact/libarchive (0.11s)
+    --- PASS: TestMA3244FusedCaptureExact/curl (0.99s)
+PASS
+ok  	zeros3	1.140s
