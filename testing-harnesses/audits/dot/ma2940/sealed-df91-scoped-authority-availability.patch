@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105630    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117282    Verified decoded-window cache (B9)
+-//   119568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120858    Windowed and estimated similarity deltas (extracted dcore)
+-//   123039    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131160    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137432    CLI dispatch, HTTP server/startup, and main
++//   105635    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   112891    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   113977    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115111    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116343    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117287    Verified decoded-window cache (B9)
++//   119573    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120863    Windowed and estimated similarity deltas (extracted dcore)
++//   123044    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131165    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137437    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -98597,8 +98597,13 @@
+ 	onBody func(rec *authRecord, own []chunkRef)
+ }
+ 
++func (s *Store) newAuthReachScratch(res *reachabilityResult) *authReachCtx {
++	return &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++}
++
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := s.newAuthReachScratch(res)
++	a.files = map[[32]byte]bool{}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -103449,7 +103454,7 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	a := s.newAuthReachScratch(&res)
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {
+@@ -111213,7 +111218,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
++const rgProducerSource = "e3502cd4265256970ad8107378fd3a298ace595432bde3d586edaa7bbcf8e671"
+ 
+ // END rgProducerSource
+ 
