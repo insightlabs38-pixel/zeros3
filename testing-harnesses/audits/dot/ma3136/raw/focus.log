@@ -1,0 +1,25 @@
+=== RUN   TestMA3136ReleaseWarmLifetime
+=== RUN   TestMA3136ReleaseWarmLifetime/curl
+    audit_holdout_test.go:91: MA3136_LANE family=curl paths=16 candidates=3 reuse_policy=false raw=96208 compact=0 stock_option_hits=0 candidate_option_hits=0
+    audit_holdout_test.go:91: MA3136_LANE family=curl paths=16 candidates=3 reuse_policy=true raw=0 compact=0 stock_option_hits=32 candidate_option_hits=32
+    audit_holdout_test.go:91: MA3136_LANE family=curl paths=16 candidates=0 reuse_policy=false raw=96208 compact=0 stock_option_hits=0 candidate_option_hits=0
+    audit_holdout_test.go:91: MA3136_LANE family=curl paths=16 candidates=0 reuse_policy=true raw=0 compact=0 stock_option_hits=32 candidate_option_hits=32
+=== NAME  TestMA3136ReleaseWarmLifetime
+    audit_holdout_test.go:100: MA3136 exact held-out graph comparisons=4
+--- PASS: TestMA3136ReleaseWarmLifetime (0.60s)
+    --- PASS: TestMA3136ReleaseWarmLifetime/curl (0.60s)
+PASS
+ok  	zeros3	0.617s
+=== RUN   TestMA3136ReleaseWarmLifetime
+=== RUN   TestMA3136ReleaseWarmLifetime/cmake
+    audit_holdout_test.go:91: MA3136_LANE family=cmake paths=16 candidates=3 reuse_policy=false raw=369152 compact=0 stock_option_hits=0 candidate_option_hits=0
+    audit_holdout_test.go:91: MA3136_LANE family=cmake paths=16 candidates=3 reuse_policy=true raw=0 compact=0 stock_option_hits=40 candidate_option_hits=40
+    audit_holdout_test.go:91: MA3136_LANE family=cmake paths=16 candidates=0 reuse_policy=false raw=369152 compact=0 stock_option_hits=0 candidate_option_hits=0
+    audit_holdout_test.go:91: MA3136_LANE family=cmake paths=16 candidates=0 reuse_policy=true raw=0 compact=0 stock_option_hits=40 candidate_option_hits=40
+=== NAME  TestMA3136ReleaseWarmLifetime
+    audit_holdout_test.go:100: MA3136 exact held-out graph comparisons=4
+--- PASS: TestMA3136ReleaseWarmLifetime (2.18s)
+    --- PASS: TestMA3136ReleaseWarmLifetime/cmake (2.18s)
+PASS
+ok  	zeros3	2.193s
+MA3136 exact held-out graph comparisons=8
