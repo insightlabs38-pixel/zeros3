@@ -4,7 +4,7 @@
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T16:12:23+00:00; expires 2026-12-14T16:57:23+00:00.
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
-- [LR874](lr874/PLAN.md) charges entire container replacements after actual release-file changes; measures write cost, not just static saved blocks.
+- [LR874](lr874/README.md) prices real edit churn: one tiny pack wrote 5.5 KB vs 354 B loose for one edit but needed 8 KiB of replacement blocks versus 12 KiB held by the three new loose files; no media or latency claim.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
 - [LR875](lr875/PLAN.md) verifies warm point-read cost of the same packed and loose cache frames while holding decoder policy fixed.
 - [LR873](lr873/README.md) measures 18.7% fewer ext4 file bytes grouping tiny cache frames, 48.2% grouping all 169; every checked frame exact after reopen. No production format change.
