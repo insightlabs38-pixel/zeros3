@@ -21,7 +21,7 @@
 - [MA2906 source receipt](ma2906/raw/seed-accounting.json) independently verified CRCs, exact seal rows and both all-live 1 MiB groups erroneously eligible on the actual ext4 seed. Native physical proof now in MA2906; clean qualification underway.
 - [MA2908](ma2908/README.md) sealed the narrow guard: exact ext4/no-copy/signed proof in 11 normal and 11 race groups, true incremental versus reload, cross-process, producer and both Linux builds.
 - [MA2909](ma2909/PLAN.md) preflights a single freshly stamped grouped bundle, gated behind independent MA2908 native qualification.
-- [MA2912](ma2912/PLAN.md) stages a warm reload cost guardrail for the new per-frame counts.
+- [MA2912](ma2912/README.md) found identical allocation and mixed warm-reload timing for the new per-frame counts; 24,000 exact locations.
 - [MA2913](ma2913/PLAN.md) tests one bounded raw and one value-only seal scratch across native grouped reload, against the stronger MA2889 baseline; no two-pass replay.
 - [MA2914](ma2914/PLAN.md) compares stat wrappers in grouped signed reads without skipping refresh, holding the same descriptor under the same lock.
 - [MA2915](ma2915/PLAN.md) tests using caller scratch for very small grouped frames, with the raw migration ownership path unchanged.
