@@ -1,0 +1,27 @@
+=== RUN   TestMA3305PublicationAtRosterCut
+=== RUN   TestMA3305PublicationAtRosterCut/false
+2026/12/14 18:24:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:24:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:24:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_writer_mu_test.go:169: MA3305 exact fast=false completed_at_cut=false original=4 separate_new=1 pinned=true
+=== RUN   TestMA3305PublicationAtRosterCut/true
+2026/12/14 18:24:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:24:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:24:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_writer_mu_test.go:169: MA3305 exact fast=true completed_at_cut=true original=4 separate_new=1 pinned=true
+--- PASS: TestMA3305PublicationAtRosterCut (0.19s)
+    --- PASS: TestMA3305PublicationAtRosterCut/false (0.13s)
+    --- PASS: TestMA3305PublicationAtRosterCut/true (0.06s)
+=== RUN   TestMA3305DenseRosterSame
+    audit_writer_mu_test.go:207: MA3305 sample n=8 fast=false total_ns=11257 lock_ns=8222 sealed=7
+    audit_writer_mu_test.go:207: MA3305 sample n=8 fast=true total_ns=5839 lock_ns=2464 sealed=7
+    audit_writer_mu_test.go:207: MA3305 sample n=8 fast=false total_ns=8042 lock_ns=2965 sealed=7
+    audit_writer_mu_test.go:207: MA3305 sample n=8192 fast=false total_ns=1509660 lock_ns=1498062 sealed=7207
+    audit_writer_mu_test.go:207: MA3305 sample n=8192 fast=true total_ns=1331787 lock_ns=5368 sealed=7207
+    audit_writer_mu_test.go:207: MA3305 sample n=8192 fast=false total_ns=1626020 lock_ns=1620031 sealed=7207
+    audit_writer_mu_test.go:207: MA3305 sample n=32768 fast=false total_ns=6460966 lock_ns=6443809 sealed=28828
+    audit_writer_mu_test.go:207: MA3305 sample n=32768 fast=true total_ns=6240273 lock_ns=11607 sealed=28828
+    audit_writer_mu_test.go:207: MA3305 sample n=32768 fast=false total_ns=6409588 lock_ns=6394816 sealed=28828
+--- PASS: TestMA3305DenseRosterSame (0.06s)
+PASS
+ok  	zeros3	0.255s

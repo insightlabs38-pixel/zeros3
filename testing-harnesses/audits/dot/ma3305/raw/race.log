@@ -1,0 +1,16 @@
+=== RUN   TestMA3305PublicationAtRosterCut
+=== RUN   TestMA3305PublicationAtRosterCut/false
+2026/12/14 18:25:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:25:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:25:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_writer_mu_test.go:169: MA3305 exact fast=false completed_at_cut=false original=4 separate_new=1 pinned=true
+=== RUN   TestMA3305PublicationAtRosterCut/true
+2026/12/14 18:25:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:25:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:25:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_writer_mu_test.go:169: MA3305 exact fast=true completed_at_cut=true original=4 separate_new=1 pinned=true
+--- PASS: TestMA3305PublicationAtRosterCut (1.12s)
+    --- PASS: TestMA3305PublicationAtRosterCut/false (0.59s)
+    --- PASS: TestMA3305PublicationAtRosterCut/true (0.53s)
+PASS
+ok  	zeros3	2.150s
