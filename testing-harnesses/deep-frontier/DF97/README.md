@@ -91,5 +91,7 @@ New: zeros3_df97_test.go.
   raw/regression-retire-all-df97-after-fix.txt; the retire-all regression receipt predates it.
 - Targeted race (DF97, DF87 bodies, DF88 body/whole): clean (raw/race-df97.txt). gofmt, vet, toc_check (55/55, 40/40)
   and TestDF45ProducerIdentity (rgProducerSource regenerated; sums unchanged) pass.
-- validate.sh lanes are run once on the combined DF97+DF98 tree (integrator). Not run, by policy: authority-race,
+- Integration (raw/integration-*, combined tree 9ab97cc35, each lane once): combined affected regression 218/27/0 native
+  and retire-all; validate.sh fast and authority pass except TestDF92LooseInventoryConcurrentPublish, a pre-existing load
+  flake (0/40 isolated on both trees; loaded 97/240 integrated vs 108/240 baseline). See STATE.md. Not run, by policy: authority-race,
   broad race, root.
