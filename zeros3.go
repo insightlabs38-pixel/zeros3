@@ -67803,6 +67803,7 @@ func (g *authReplGate) release(size int64) {
 
 // authReplStep is one object of replicateAuthorityPipelined.
 type authReplStep struct {
+	obj         xmlContent
 	key, dstKey string
 	p           replicationPlan
 	prep        *authPrepared
@@ -67836,7 +67837,7 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 	go func() {
 		for _, obj := range objects {
 			gate.admit(max(obj.Size, 0))
-			st := &authReplStep{key: obj.Key, epoch: int(finished.Load()), ready: make(chan struct{})}
+			st := &authReplStep{obj: obj, key: obj.Key, epoch: int(finished.Load()), ready: make(chan struct{})}
 			go func() {
 				defer close(st.ready)
 				st.prepare(cfg, session)
@@ -67848,6 +67849,12 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 	// made is among them, because a plan starts only once the object authReplLookahead before it finished.
 	recent := make([]*authReplStep, authReplLookahead)
 	i := 0
+	record := func(st *authReplStep) { // st's outcome is already in result
+		recent[i%len(recent)] = st
+		finished.Add(1)
+		gate.release(max(objects[i].Size, 0))
+		i++
+	}
 	done := func(st *authReplStep) {
 		result.add(st.key, st.dstKey, st.stats, st.err)
 		recent[i%len(recent)] = st
@@ -67855,9 +67862,17 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 		gate.release(max(objects[i].Size, 0))
 		i++
 	}
-	// DF99: imports that are ready together go to the destination as one batch, when it offers batches.
+	// DF99: imports that are ready together go to the destination as one batch, when it offers batches;
+	// objects that are ready together and declined the authority path go as one native window.
+	src, _ := session.discover(cfg.Source)
 	dst, _ := session.discover(cfg.Dest)
 	batchItems, batchBytes := min(dst.AuthorityImportBatch, maxAuthImportBatchItems), dst.AuthorityImportBatchBytes
+	nativeWidth := 0
+	workers, werr := resolveTransferWorkers(cfg.Workers)
+	if cfg.NativeBatch && !cfg.DestMustBeAbsent && werr == nil && src.NativeBatchVersion == nativeBatchVersion &&
+		dst.NativeBatchVersion == nativeBatchVersion && src.MaxBatchObjects > 0 && dst.MaxBatchObjects > 0 {
+		nativeWidth = min(src.MaxBatchObjects, dst.MaxBatchObjects, maxNativeBatchObjects, authReplLookahead)
+	}
 	var held *authReplStep
 	next := func(wait bool) *authReplStep { // the next step in listing order once prepared, or nil
 		if held == nil {
@@ -67884,6 +67899,30 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 	for i < len(objects) {
 		st := next(true)
 		held = nil
+		if nativeWidth > 1 && st.declined() {
+			run := []*authReplStep{st}
+			for len(run) < nativeWidth {
+				nx := next(false)
+				if nx == nil || !nx.declined() {
+					break
+				}
+				held = nil
+				run = append(run, nx)
+			}
+			if len(run) > 1 {
+				if !finishDeclinedRun(cfg, src, dst, workers, run, result) {
+					for _, st := range run {
+						st.finish(recent, i)
+						done(st)
+					}
+					continue
+				}
+				for _, st := range run {
+					record(st)
+				}
+				continue
+			}
+		}
 		batch := []*authReplStep{st}
 		if batchItems > 1 && st.batchable(recent, i) {
 			size := 8 + st.prep.total
@@ -67904,6 +67943,39 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 		}
 		finishAuthBatch(cfg.Dest, batch, recent, i, done)
 	}
+}
+
+// declined reports whether a step goes by chunks: planned, not skipped, and the authority path declined
+// before any import (the source object is not authoritative, a peer lacks authority transfer, or the
+// closure would cost more than the missing chunks).
+func (st *authReplStep) declined() bool {
+	return !st.final && !st.p.skip && st.prep == nil
+}
+
+// finishDeclinedRun replicates consecutive declined steps as one native window (DF99): one describe of
+// each side, one negotiation, bulk relay and one ordered commit batch, instead of about three round trips
+// per object. The window observes the destination again and commits under those preconditions, with
+// replicateNativeNamespace's per-object outcomes and accounting; each step adds the closure bytes its
+// declined probe downloaded. It reports false, changing nothing in result, when the window as a whole
+// failed; the caller then finishes the steps one by one, as replicateNativeNamespace's fallback does.
+func finishDeclinedRun(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers int, run []*authReplStep, result *nsReplicateResult) bool {
+	w := &nativeReplWindow{objects: make([]xmlContent, len(run))}
+	for k, st := range run {
+		w.objects[k] = st.obj
+	}
+	window := *result
+	err := planNativeReplWindow(cfg, w)
+	if err == nil {
+		_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+	}
+	if err != nil {
+		return false
+	}
+	for _, st := range run {
+		window.Stats.AuthorityProbeBytes += st.native.AuthorityProbeBytes
+	}
+	*result = window
+	return true
 }
 
 // batchable reports whether the i-th step is an import that may join a batch: prepared, and its plan
@@ -68595,12 +68667,15 @@ func runNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryRes
 			result.Replicated++
 			result.Stats.LogicalBytes += committed.Size
 			result.Stats.Unchanged += btoi(committed.Unchanged)
+			// A chunk is credited to the first committed object that carried it; later objects reuse it,
+			// as the per-object path counts them (their negotiation would find it delivered) (DF99).
+			mine := make(map[string]bool)
 			for _, chunk := range request.Chunks {
 				result.Stats.TotalChunks++
-				if missing[chunk.SHA256] {
+				if missing[chunk.SHA256] && (!credited[chunk.SHA256] || mine[chunk.SHA256]) {
 					result.Stats.MissingChunkOccur++
 					if !credited[chunk.SHA256] {
-						credited[chunk.SHA256] = true
+						credited[chunk.SHA256], mine[chunk.SHA256] = true, true
 						result.Stats.UniqueChunksUploaded++
 						result.Stats.UploadedBytes += chunk.Length
 					}
