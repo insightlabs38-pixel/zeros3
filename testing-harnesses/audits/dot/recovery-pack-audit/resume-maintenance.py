@@ -77,6 +77,7 @@ plan=[
  ("2966",["2965"],bench("2966",96)),
  ("2967",[],[("raw/upstream-proof.txt",r"Exact DF92/93 root overlay: 4",1)]),
  ("2968",["2965","2967"],build("2968","sealed-df9293-audit-portfolio-with-regroup.patch",[r"MA2951 complete signed=48",r"MA2948 complete signed=96",r"MA2941 complete signed=72",r"MA2962 owning exact three widths",r"^--- PASS: TestDF92DF93Combined"])+[("raw/retire-combined.log",r"^--- PASS: TestDF92DF93Combined",1)]),
+ ("2969",["2967"],bench("2969",144)),
 ]
 completed=set()
 output=[]
