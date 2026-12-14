@@ -1,31 +1,19 @@
-# LR813: copy-free reclaim ceiling
+# LR813 — Native authority seal gap and kind bitmaps save 2.6% in ext4 shadow files
 
-[DisCoGC (FAST ’26)](https://www.usenix.org/system/files/fast26-bian.pdf)
-finds physically contiguous garbage ranges and batches reclaim;
-alignment and index overhead matter. [ScaleLFS (FAST ’25)](https://www.usenix.org/system/files/fast25-ha.pdf)
-addresses victim selection and validity metadata separately, and
-shows why approximate costs can safely rank candidates but cannot
-establish that a page has no current reference.
+Both default-size DF91 seal groups were encoded as actual synced
+ext4 shadows, keeping all original group body bytes, and charging
+unchanged active group allocation. Each decoded model reconstructed
+the original canonical seal payload exactly. No live group format
+was changed.
 
-For each of 23 frozen group files from MA2755/MA2761, CRC-check and
-scan every frame; verify sealed frame rosters, exact offsets and
-lengths. Preserve headers, seal/trailer, winners and all tombs.
-Compare independent live-page and dead-interval calculations.
-A shadow is merely a disposable sparse byte projection checked
-for exact protected bytes, not a valid engine reopen or a proposed
-writer. No native store file is modified.
+| Layout | Charged ext4 allocation |
+|---|---:|
+| Current group set | 3,117,056 B |
+| Forward gap | 3,076,096 B |
+| Gap and record-kind bitmap | 3,059,712 B |
+| Packed zero-gap plus kind | 3,035,136 B |
 
-All three original snapshots had no superseded frames. Overlay
-deterministic counterfactual retirement on the original offsets:
-20% or 80% near-even stripes vs equal-sized file-local prefixes,
-plus a random 50% control. Of all cases, only 80% clustered short
-pins crossed 4 KiB allocation boundaries: 105,280 dead frame bytes
-allowed 65,536 physical bytes (16 blocks), while an equally dead
-stripe allowed none. The 50% random short-pin case had 65,424
-dead bytes and no aligned blocks. Neither source-derived fixture
-freed blocks; all 16/64 KiB projections were zero.
-
-Group targets here are small (8/16 KiB), not default-size evidence.
-No new record format or discard operation. Any future design must
-show actual high-death clustering at the default group size and
-explicitly support fallback scanning and deep verify around holes.
+Best reduction is 81,920 B (2.63%) for this tiny-record group cohort.
+The last encoding used 0.865× median CPU in an isolated warmed table
+decode, but only five of seven pairs improved, and it excludes full
+reload and compatibility costs. Hold a new serialized group format.
