@@ -17,3 +17,4 @@
 - [MA3134](ma3134/PLAN.md) checks the two disjoint graph history paths together without stacking stamped patches. [MA3135](ma3135/PLAN.md) isolates repeated no-effect existence checks in CDC cost construction; preserve full read spans and validate any lookup-count reduction natively.
 - [MA3136](ma3136/PLAN.md) is the real release holdout for transient program lifetime. Count complete option-cache hits in the primed lanes; do not claim process-RSS savings from tracked arrays.
 - [MA3127](ma3127/README.md) confirms both lifetime-positive and null controls, and exact complete graphs in normal/race. It is not a claim about peak heap or a reason to port before the release holdout.
+- [MA3137](ma3137/PLAN.md) isolates scrub assignment from sparse allocated blocks and actual signed remote wire reads, independently of the inventory and repair-cache candidates.

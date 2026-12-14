@@ -251,6 +251,7 @@ plan=[
  ("3134",["3112","3114","3121"],build("3134","sealed-df9596-checked-history-roots.patch",[r"MA3112 exact history marks and unchanged report roots=6",r"MA3114 exact persisted mark reports=9 small=3 wide=6",r"^--- PASS: TestDF82GraphRepresentationRoots"])),
  ("3135",["3121"],[("raw/focus.log",r"MA3135 exact native graph arms=4",1),("raw/race.log",r"MA3135 exact native graph arms=4",1)]),
  ("3136",["3120","3127"],[("raw/focus.log",r"MA3136 exact held-out graph comparisons=8",1),("raw/focus.log",r"MA3136_LANE",8)]),
+ ("3137",["3121"],[("raw/focus.log",r"MA3137 exact scrub and reopen lanes=2",1),("raw/race.log",r"MA3137 exact scrub and reopen lanes=2",1)]),
 ]
 completed=set()
 output=[]
