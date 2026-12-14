@@ -25,6 +25,12 @@ func TestMA3301EpochSignedFirstPart(t *testing.T) {
 			c := fr.Client()
 			active := doCreateMultipartUpload(t, c, fr.URL, sign, "b", "older")
 			late := doCreateMultipartUpload(t, c, fr.URL, sign, "b", "late")
+			blank := doCreateMultipartUpload(t, c, fr.URL, sign, "b", "zero-byte-part")
+			blankETag, zeroCode, detail := doUploadPart(t, c, fr.URL, sign, "b", "zero-byte-part", blank, 1, []byte{})
+			if zeroCode != http.StatusOK {
+				t.Fatal("zero-byte part not accepted", zeroCode, string(detail))
+			}
+
 			var after string
 			for i := range 32 {
 				id := doCreateMultipartUpload(t, c, fr.URL, sign, "b", fmt.Sprintf("empty/%02d", i))
@@ -67,9 +73,9 @@ func TestMA3301EpochSignedFirstPart(t *testing.T) {
 				ep, e := s.maintBegin()
 				mustOK(t, e)
 				defer s.maintEnd(ep)
-				expected := 34
+				expected := 35
 				if fast {
-					expected = 1
+					expected = 2
 				}
 				if len(ep.uploads) != expected {
 					t.Fatal("wrong T0 capture rows", len(ep.uploads), expected)
@@ -116,8 +122,8 @@ func TestMA3301EpochSignedFirstPart(t *testing.T) {
 				}
 				got, e := s.reachabilityScanOpts(reachOpts{deep: true, snapRoots: true, dependencies: true, mark: &maintMark{ep: ep, mans: m, parts: p, jEnd: end}})
 				mustOK(t, e)
-				if !got.OK() || got.MultipartRootCount != 2 {
-					t.Fatal("wrong two-root epoch", got.MultipartRootCount, got.Issues)
+				if !got.OK() || got.MultipartRootCount != 3 {
+					t.Fatal("wrong three-root epoch", got.MultipartRootCount, got.Issues)
 				}
 				got.materializeChunkMaps()
 				for _, ch := range afterParts[0].chunks {
@@ -150,12 +156,17 @@ func TestMA3301EpochSignedFirstPart(t *testing.T) {
 			if len(afterPart) != 1 || afterPart[0].etag != afterETag {
 				t.Fatal("post-cut ETag did not survive reopen")
 			}
+			blankPart, e := reopened.ListParts("b", "zero-byte-part", blank)
+			mustOK(t, e)
+			if len(blankPart) != 1 || blankPart[0].size != 0 || blankPart[0].etag != blankETag {
+				t.Fatal("zero-byte part changed")
+			}
 			page, e := reopened.ListMultipartUploads("b", "", "", "", "", 1000)
 			mustOK(t, e)
-			if len(page.uploads) != 33 {
+			if len(page.uploads) != 34 {
 				t.Fatal("empty sessions lost", len(page.uploads))
 			}
-			t.Logf("MA3301 exact fast=%t original_pinned=1 replayed_first_part=1 post_cut_pinned=1 visible_after_reopen=33", fast)
+			t.Logf("MA3301 exact fast=%t original_pinned=1 replayed_first_part=1 post_cut_pinned=1 zero_part=1 visible_after_reopen=34", fast)
 		})
 	}
 }

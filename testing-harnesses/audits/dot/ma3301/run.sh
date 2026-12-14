@@ -12,7 +12,7 @@ export TMPDIR="$r/ma3301/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cach
 owner="$r/ma3259/upstream/zeros3.go"
 map="$r/ma2510/tmp/srcmap.py";updater="$r/ma2567/tmp/official-updater"
 test "$(git hash-object "$owner")" = aa73397937384e88f2646b2417ef8ce3327ffb0d
-test "$(git hash-object "$map")" = 8e63c0e23d232da5e420bdc9b86fe249ae293881
+test "$(git hash-object "$map")" = 7e63c0e23d232da5e420bdc9b86fe249ae293881
 for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3301/src/;done
 for n in zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do ln -sfn "$r/ma3121/upstream/$n" "ma3301/src/$n";done
 test ! -L ma3301/src/zeros3.go
