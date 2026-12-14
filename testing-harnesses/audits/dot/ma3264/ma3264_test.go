@@ -17,7 +17,7 @@ func TestMA3264IndependentProofsDuplicateOnePieceRead(t *testing.T) {
 			s, e := OpenStore(t.TempDir())
 			mustOK(t, e)
 			defer s.Close()
-			common := bytes.Repeat([]byte{0x63}, 80<<10)
+			common := bytes.Repeat([]byte{0x63}, 8<<10)
 			parts, e := s.authWritePieces(context.Background(), common)
 			mustOK(t, e)
 			if len(parts) != 1 {

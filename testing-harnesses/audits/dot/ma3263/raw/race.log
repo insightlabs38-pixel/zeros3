@@ -1,0 +1,21 @@
+=== RUN   TestMA3260SamePageHedgeFanOut
+    audit_hedge_stock_test.go:62: MA3260 exact same-page readers=16 hedges_before_release=2 wins_before_release=2 hedge_bytes=32768 ranged_origin_requests=3
+--- PASS: TestMA3260SamePageHedgeFanOut (0.33s)
+=== RUN   TestMA3263OneFlightPerExactPage
+=== RUN   TestMA3263OneFlightPerExactPage/false
+    audit_reach_upload_test.go:104: MA3263 exact grouped readers=16 joined=15 upstream=2 bytes=16384 failure=false
+=== RUN   TestMA3263OneFlightPerExactPage/true
+    audit_reach_upload_test.go:104: MA3263 exact grouped readers=16 joined=15 upstream=6 bytes=16384 failure=true
+--- PASS: TestMA3263OneFlightPerExactPage (1.75s)
+    --- PASS: TestMA3263OneFlightPerExactPage/false (0.27s)
+    --- PASS: TestMA3263OneFlightPerExactPage/true (1.48s)
+=== RUN   TestMA3263DisjointAndCloseControls
+=== RUN   TestMA3263DisjointAndCloseControls/disjoint-and-byte-budget
+=== RUN   TestMA3263DisjointAndCloseControls/closing-during-hedge
+=== RUN   TestMA3263DisjointAndCloseControls/owner-wins
+--- PASS: TestMA3263DisjointAndCloseControls (1.76s)
+    --- PASS: TestMA3263DisjointAndCloseControls/disjoint-and-byte-budget (1.42s)
+    --- PASS: TestMA3263DisjointAndCloseControls/closing-during-hedge (0.22s)
+    --- PASS: TestMA3263DisjointAndCloseControls/owner-wins (0.10s)
+PASS
+ok  	zeros3	4.877s
