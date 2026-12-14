@@ -219,6 +219,11 @@ plan=[
  ("3100",["3044"],[("raw/matrix.log",r"MA3100 exact cut controls=20000",1),("raw/matrix.log",r"^BenchmarkMA3100/.*ns/op",140)]),
  ("3101",["3089"],[("raw/timing.log",r"MA3101 exact durable/reopen group members=46250",1),("raw/timing.log",r"MA3101_PAIR",100)]),
  ("3102",["3091"],build("3102","sealed-df94-bulk-delete-xml-reservation.patch",[r"MA3102 exact XML oracle and prefix=48",r"MA3102 exact signed XML=72",r"^--- PASS: TestDeleteObjects_HistoryPruneGC"])),
+ ("3103",["3100"],[("raw/matrix.log",r"MA3103 exact cut controls=20000",1),("raw/matrix.log",r"^BenchmarkMA3103/.*ns/op",140)]),
+ ("3104",["3044"],[("raw/focus.log",r"MA3104 exact live graph epochs=12",1),("raw/race.log",r"MA3104 exact live graph epochs=12",1)]),
+ ("3105",["3044"],[("raw/focus.log",r"MA3105 exact native history marks=18",1),("raw/race.log",r"MA3105 exact native history marks=18",1)]),
+ ("3106",["3044"],[("raw/focus.log",r"MA3106 exact persisted graph marks=27",1),("raw/race.log",r"MA3106 exact persisted graph marks=27",1)]),
+ ("3107",["3103"],build("3107","sealed-df94-bounded-one-scan-root-cut.patch",[r"MA3107 exact bounded authenticated members=18",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
 ]
 completed=set()
 output=[]

@@ -33,5 +33,6 @@ receipts remain distinct.
 - [MA3090](ma3090/README.md) separately qualifies smaller queued root metadata; native size fell from 368 to 224 bytes with exact wire and archived payloads. It is not in MA3087.
 - [MA3096](ma3096/README.md) separately qualifies exact transaction record roster reservation, with no durability, format or default policy change. Not included in MA3087.
 - [MA3097](ma3097/README.md) separately qualifies definite rejection before publication, leaving the next valid write healthy. Do not stack it with another stamped patch.
+- [MA3102](ma3102/README.md) separately qualifies bulk DELETE XML reservation, with exact signed and encoding/xml controls. This does not change queue or durability.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.
