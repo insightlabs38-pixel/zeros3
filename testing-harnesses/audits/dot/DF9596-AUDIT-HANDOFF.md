@@ -11,7 +11,7 @@
 
 - [MA3123](ma3123/README.md) compacted the measured first-pass nonzero descriptors, with exact applied/reopened outcomes and complete graphs. Tiny-cap rematching raised allocation. [MA3127](ma3127/README.md) scoped what survives a warm block. Neither is a peak-RSS claim. [MA3136](ma3136/README.md) confirmed cold-only lifetime on real releases; [MA3146](ma3146/PLAN.md) qualifies cleanup; [MA3138](ma3138/README.md) holds second-pass reserve-on-admit alone: it admitted extra raw programs under pressure.
 - [LR858](lr858/README.md) and [MA3130](ma3130/README.md) isolate and verify tail pricing across 774 ordered cases. [MA3131](ma3131/PLAN.md) reprices identical selections as well as measuring actual finalization on curl/libarchive. [MA3139](ma3139/PLAN.md) studies forecast invalidation without changing the price.
-- [MA3125](ma3125/README.md) holds universal program-cache no-fill: fitting windowed cache allocated more than twice as much in the probe-only arm. [LR860](lr860/README.md) explores bounded borrowing; [MA3140](ma3140/PLAN.md) requires actual optimizer source traffic and exact signed foreground reads.
+- [MA3125](ma3125/README.md) holds universal program-cache no-fill: fitting windowed cache allocated more than twice as much in the probe-only arm. [LR860](lr860/README.md) explores bounded borrowing; [MA3140](ma3140/README.md) found no serving eviction or post-pass hit difference around a real optimizer pass.
 - [MA3135](ma3135/README.md) verified fewer checks on repeated pieces, no change for the natural curl control. [MA3134](ma3134/README.md) qualifies the composed checked history-root patch on the current owner, with both Linux builds.
 
 ## Scrub and repair

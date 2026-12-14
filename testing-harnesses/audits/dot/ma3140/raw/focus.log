@@ -1,0 +1,34 @@
+=== RUN   TestMA3140OptimizeBetweenSignedReads
+=== RUN   TestMA3140OptimizeBetweenSignedReads/xd
+=== RUN   TestMA3140OptimizeBetweenSignedReads/xd/cap131072/arm0
+    audit_optimizer_test.go:93: MA3140_LANE form=xd cap=131072 arm=0 sources=3 source_bytes=2811025 plan_admits=5 plan_evictions=0 plan_probe_hits=0 fg_after_hits=72 fg_after_first=0
+=== RUN   TestMA3140OptimizeBetweenSignedReads/xd/cap131072/arm1
+    audit_optimizer_test.go:93: MA3140_LANE form=xd cap=131072 arm=1 sources=3 source_bytes=2811025 plan_admits=0 plan_evictions=0 plan_probe_hits=3 fg_after_hits=72 fg_after_first=0
+=== RUN   TestMA3140OptimizeBetweenSignedReads/xd/cap16777216/arm0
+    audit_optimizer_test.go:93: MA3140_LANE form=xd cap=16777216 arm=0 sources=3 source_bytes=2811025 plan_admits=5 plan_evictions=0 plan_probe_hits=0 fg_after_hits=72 fg_after_first=0
+=== RUN   TestMA3140OptimizeBetweenSignedReads/xd/cap16777216/arm1
+    audit_optimizer_test.go:93: MA3140_LANE form=xd cap=16777216 arm=1 sources=3 source_bytes=2811025 plan_admits=0 plan_evictions=0 plan_probe_hits=3 fg_after_hits=72 fg_after_first=0
+=== RUN   TestMA3140OptimizeBetweenSignedReads/windowed
+=== RUN   TestMA3140OptimizeBetweenSignedReads/windowed/cap131072/arm0
+    audit_optimizer_test.go:93: MA3140_LANE form=windowed cap=131072 arm=0 sources=3 source_bytes=9437365 plan_admits=0 plan_evictions=0 plan_probe_hits=0 fg_after_hits=39 fg_after_first=3
+=== RUN   TestMA3140OptimizeBetweenSignedReads/windowed/cap131072/arm1
+    audit_optimizer_test.go:93: MA3140_LANE form=windowed cap=131072 arm=1 sources=3 source_bytes=9437365 plan_admits=0 plan_evictions=0 plan_probe_hits=2 fg_after_hits=39 fg_after_first=3
+=== RUN   TestMA3140OptimizeBetweenSignedReads/windowed/cap16777216/arm0
+    audit_optimizer_test.go:93: MA3140_LANE form=windowed cap=16777216 arm=0 sources=3 source_bytes=9437365 plan_admits=94 plan_evictions=0 plan_probe_hits=0 fg_after_hits=78 fg_after_first=0
+=== RUN   TestMA3140OptimizeBetweenSignedReads/windowed/cap16777216/arm1
+    audit_optimizer_test.go:93: MA3140_LANE form=windowed cap=16777216 arm=1 sources=3 source_bytes=9437365 plan_admits=0 plan_evictions=0 plan_probe_hits=6 fg_after_hits=78 fg_after_first=0
+=== NAME  TestMA3140OptimizeBetweenSignedReads
+    audit_optimizer_test.go:100: MA3140 exact signed foreground ranges=576
+--- PASS: TestMA3140OptimizeBetweenSignedReads (30.82s)
+    --- PASS: TestMA3140OptimizeBetweenSignedReads/xd (2.96s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/xd/cap131072/arm0 (1.43s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/xd/cap131072/arm1 (0.54s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/xd/cap16777216/arm0 (0.51s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/xd/cap16777216/arm1 (0.48s)
+    --- PASS: TestMA3140OptimizeBetweenSignedReads/windowed (27.86s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/windowed/cap131072/arm0 (8.24s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/windowed/cap131072/arm1 (6.99s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/windowed/cap16777216/arm0 (6.58s)
+        --- PASS: TestMA3140OptimizeBetweenSignedReads/windowed/cap16777216/arm1 (6.06s)
+PASS
+ok  	zeros3	30.839s
