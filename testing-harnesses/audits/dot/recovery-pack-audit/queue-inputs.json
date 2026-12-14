@@ -19672,6 +19672,10 @@
       "blob": "3b6ecc6d386f0171a99117a9152100c2982f7d9d",
       "source": "ma3302/PLAN.md"
     },
+    "ma3302/README.md": {
+      "blob": "339506760a738c736e3f235bc0095faf82bd63ab",
+      "source": "ma3302/README.md"
+    },
     "ma3302/generate.py": {
       "blob": "3a84105c7695826cc2328b2c8ab5d0169d5853c1",
       "source": "ma3302/generate.py"
@@ -19680,9 +19684,61 @@
       "blob": "422b3d274beacdfc8351ef4b7750f559e023e31d",
       "source": "ma3302/ma3302_test.go"
     },
+    "ma3302/raw/build-artifacts.txt": {
+      "blob": "f6c72cc9cf9ef8653e4c474e0dbe16cfcee3614a",
+      "source": "ma3302/raw/build-artifacts.txt"
+    },
+    "ma3302/raw/engine.blob": {
+      "blob": "a986a5298ac7eb8286ab3d34e4fb68b2d4e37d2e",
+      "source": "ma3302/raw/engine.blob"
+    },
+    "ma3302/raw/engine.blob.stamp-input.sha256": {
+      "blob": "24618e012ac4dc2650872c530b07f123b78079b3",
+      "source": "ma3302/raw/engine.blob.stamp-input.sha256"
+    },
+    "ma3302/raw/focus.log": {
+      "blob": "4075e450db470e2056e51627101c55c2eac5eda5",
+      "source": "ma3302/raw/focus.log"
+    },
+    "ma3302/raw/linux-amd64.log": {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source": "ma3302/raw/linux-amd64.log"
+    },
+    "ma3302/raw/linux-arm64.log": {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source": "ma3302/raw/linux-arm64.log"
+    },
+    "ma3302/raw/race.log": {
+      "blob": "41f2c9ffae9f67beabed21ae3564fefb9f1f1228",
+      "source": "ma3302/raw/race.log"
+    },
+    "ma3302/raw/reapply.log": {
+      "blob": "8f936c07c639ee6fcece1df91f9853174c6bc89a",
+      "source": "ma3302/raw/reapply.log"
+    },
+    "ma3302/raw/stamp.log": {
+      "blob": "acfabdb67697f11206e6e9bb5df5dc0b885b2eea",
+      "source": "ma3302/raw/stamp.log"
+    },
+    "ma3302/raw/stamp.log.stamp.sha256": {
+      "blob": "b66daeaaffc570202c158031af45e3859ad40b9c",
+      "source": "ma3302/raw/stamp.log.stamp.sha256"
+    },
+    "ma3302/reverse-df9798-lazy-remote-original-barrier.patch": {
+      "blob": "976e977b871f5588554fe9a49945d058ff25cf6d",
+      "source": "ma3302/reverse-df9798-lazy-remote-original-barrier.patch"
+    },
+    "ma3302/run.exit": {
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "source": "ma3302/run.exit"
+    },
     "ma3302/run.sh": {
       "blob": "5fd70e3c6049cf29dc6987ede3300da189189e76",
       "source": "ma3302/run.sh"
+    },
+    "ma3302/sealed-df9798-lazy-remote-original-barrier.patch": {
+      "blob": "1138478d3fc4c3a509b913e2bb9ace897fc255a3",
+      "source": "ma3302/sealed-df9798-lazy-remote-original-barrier.patch"
     },
     "ma3303/PLAN.md": {
       "blob": "c4e12eaa59cd3a9d35b0dc740c43410b795517b7",
@@ -19715,6 +19771,22 @@
     "ma3304/raw/runtime.log": {
       "blob": "9d6372e11ebc5f171c902f2f050e2b2b7c199ac1",
       "source": "ma3304/raw/runtime.log"
+    },
+    "ma3305/PLAN.md": {
+      "blob": "9f0db086f51322d008fae2caaf98b326a357d1df",
+      "source": "ma3305/PLAN.md"
+    },
+    "ma3305/generate.py": {
+      "blob": "f3166956c6e987b9ee80024c9cfe2d50741fcce3",
+      "source": "ma3305/generate.py"
+    },
+    "ma3305/ma3305_test.go": {
+      "blob": "26e2488c820e45b613ae3056335622131c836123",
+      "source": "ma3305/ma3305_test.go"
+    },
+    "ma3305/run.sh": {
+      "blob": "27ebc3944877c63e692b991e621daf2d9a2af301",
+      "source": "ma3305/run.sh"
     },
     "recovery-pack-audit/README.md": {
       "blob": "dc06fa80d09aeaa49f75f684fb8afd98b9bbae5b",
@@ -19813,11 +19885,11 @@
       "source": "run-tools/compare-heldout-pairs.py"
     },
     "run-tools/hydrate-df9798.sh": {
-      "blob": "98adef6251bdfafc317dd57a63354d8ed99711a9",
+      "blob": "ce6b9d8353fc9e130bc638024b593bbc9f458860",
       "source": "run-tools/hydrate-df9798.sh"
     },
     "run-tools/recover-df9798.py": {
-      "blob": "c519543cf2a292cf63328a3b5ea242e100c86774",
+      "blob": "d4ef210bb293e8fa003f2599ef8505c7a117357b",
       "source": "run-tools/recover-df9798.py"
     },
     "run-tools/register-current-publication.py": {
@@ -19833,7 +19905,7 @@
       "source": "run-tools/resume-df9596-multipart.sh"
     },
     "run-tools/resume-df9798-current.sh": {
-      "blob": "03e066d7061582dfaa4a046693f15f1ef825871b",
+      "blob": "8d83a770f36ab9b6173f210a9cdce85a2d3d287d",
       "source": "run-tools/resume-df9798-current.sh"
     },
     "run-tools/resume-native-smoke.txt": {

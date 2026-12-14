@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112,41 +112,41 @@
+ //    33720    Multipart upload
+ //    35641    Stats and reachability scanning
+ //    39709    Verify
+-//    40581    Store locking and safe offline GC
+-//    40913    Offline compaction (`zeros3 compact`)
+-//    42573    Pack reclamation and repacking (`zeros3 repack`)
+-//    44680    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45140    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48707    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49219    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49732    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50944    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55226    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57749    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58718    Delta sync client, credentials, and parallel transfer
+-//    62145    Bulk logical-chunk transport (v2)
+-//    63059    Recursive directory sync
+-//    63989    Remote replication (`zeros3 replicate`)
+-//    65169    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65871    Namespace (prefix/bucket) replication
+-//    68164    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68372    Snapshots and restore
+-//    70351    Structural diff and inspect (introspection)
+-//    73002    Portable snapshot bundles (`zeros3 bundle`)
+-//    74824    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75704    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    95077    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   107044    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   114397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   115483    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116617    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117849    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118793    Verified decoded-window cache (B9)
+-//   121079    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   122369    Windowed and estimated similarity deltas (extracted dcore)
+-//   124628    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132749    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   139021    CLI dispatch, HTTP server/startup, and main
++//    40578    Store locking and safe offline GC
++//    40910    Offline compaction (`zeros3 compact`)
++//    42570    Pack reclamation and repacking (`zeros3 repack`)
++//    44677    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45137    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48704    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49216    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49729    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50941    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55240    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57763    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58729    Delta sync client, credentials, and parallel transfer
++//    62156    Bulk logical-chunk transport (v2)
++//    63070    Recursive directory sync
++//    64000    Remote replication (`zeros3 replicate`)
++//    65180    Peer-assisted corruption repair (`zeros3 repair`)
++//    65882    Namespace (prefix/bucket) replication
++//    68175    Copy-on-write namespace fork (`zeros3 fork`)
++//    68383    Snapshots and restore
++//    70362    Structural diff and inspect (introspection)
++//    73013    Portable snapshot bundles (`zeros3 bundle`)
++//    74835    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75715    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    95088    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   107055    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   114408    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115494    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116628    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117860    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118804    Verified decoded-window cache (B9)
++//   121090    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   122380    Windowed and estimated similarity deltas (extracted dcore)
++//   124639    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132760    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   139032    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -39833,7 +39833,7 @@
+ 		// once the fills it started have finished, holding no fan-out slot
+ 		// (DF55's invariant; DF87).
+ 		if remoteBodyCount.Load() > 0 {
+-			if rs, err := remoteStoreFor(s.root); err == nil {
++			if rs := activeRemoteStore(s.root); rs != nil {
+ 				rs.fills.settle()
+ 			}
+ 		}
+@@ -40336,10 +40336,7 @@
+ 	if !remoteReadahead || remoteBodyCount.Load() == 0 {
+ 		return nil // planned prefetch is read-ahead: off under its control
+ 	}
+-	f := &wholePrefetch{s: s, st: s.packSnap(), ahead: remoteAheadBytes, pages: map[wholePage]struct{}{}}
+-	if rs, err := remoteStoreFor(s.root); err == nil {
+-		f.ahead = rs.aheadBytes()
+-	}
++	f := &wholePrefetch{s: s, st: s.packSnap(), ahead: remoteCachedAhead(s.root), pages: map[wholePage]struct{}{}}
+ 	// remoteStore.prefetch drops ranges past half the cache; with the window
+ 	// posted again at its middle, up to 1.5 windows are in flight, so a
+ 	// third of the cache keeps every planned range admitted.
+@@ -51180,6 +51177,7 @@
+ }
+ 
+ func readRemoteConfig(root string) (remoteConfig, error) {
++
+ 	var c remoteConfig
+ 	data, err := os.ReadFile(filepath.Join(root, remoteConfigName))
+ 	if err != nil {
+@@ -51467,6 +51465,22 @@
+ 	return r
+ }
+ 
++// activeRemoteStore only observes initialized clients. A planner
++// does not need to instantiate a client to use the default window,
++// and an absent client cannot have background fills left to settle.
++func activeRemoteStore(root string) *remoteStore {
++	if v, ok := remoteStores.Load(filepath.Clean(root)); ok {
++		return v.(*remoteStore)
++	}
++	return nil
++}
++func remoteCachedAhead(root string) int64 {
++	if r := activeRemoteStore(root); r != nil {
++		return r.aheadBytes()
++	}
++	return remoteAheadBytes
++}
++
+ // remoteStoreFor returns the store root's remote client, built once from its
+ // REMOTE.json and the environment.
+ func remoteStoreFor(root string) (*remoteStore, error) {
+@@ -58569,10 +58583,7 @@
+ 	}
+ 	j, half := max(i, m.ahead), -1
+ 	var planned int64
+-	ahead := remoteAheadBytes
+-	if rs, err := remoteStoreFor(m.s.root); err == nil {
+-		ahead = rs.aheadBytes()
+-	}
++	ahead := remoteCachedAhead(m.s.root)
+ 	for ; j < m.m.chunkCount() && m.m.start(j) <= m.rng.end && planned < ahead; j++ {
+ 		length := m.m.length(j)
+ 		if planned += length; half < 0 && planned >= ahead/2 {
+@@ -112721,7 +112732,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a4c5d421376a772aede497229cc1e1ad3a391d584ce50b1b13bc42d8380902c4"
++const rgProducerSource = "4e003f98ec6bf8f972d9045e58c51b22626e5cbc50b1ec5e64cd331b2b9213be"
+ 
+ // END rgProducerSource
+ 
