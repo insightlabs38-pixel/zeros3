@@ -164,6 +164,29 @@ func TestDF97Build(t *testing.T) {
 				put(bucket(b), rel, p)
 				n++
 			}
+		case "gen": // gen:N[:bucket]: N small objects (1-9 KiB) from a seeded generator, every fifth a copy
+			cnt, _ := strconv.Atoi(f[1])
+			bk := bucket(b)
+			var prev []byte
+			for i := range cnt {
+				sz := 1024 + (i*7919)%8192
+				data := make([]byte, sz)
+				x := uint64(i)*0x9e3779b97f4a7c15 + 1
+				for k := range data {
+					x ^= x << 13
+					x ^= x >> 7
+					x ^= x << 17
+					data[k] = 'a' + byte(x%26)
+				}
+				if i%5 == 4 && prev != nil {
+					data = prev
+				}
+				prev = data
+				if _, err := s.PutObject(bk, fmt.Sprintf("o/%07d", i), data, "application/octet-stream", nil); err != nil {
+					t.Fatal(err)
+				}
+				n++
+			}
 		case "big":
 			put(bucket(""), f[2], f[1])
 			n++
@@ -192,6 +215,10 @@ func TestDF97Verify(t *testing.T) {
 		n, _ := strconv.ParseInt(v, 10, 64)
 		verifyWholeReuseBudget = n << 20
 	}
+	verifyBodyStatsHook = func(d int64, p *authPiecePool) {
+		fmt.Printf("DF97POOL decoded=%d pool_peak_mib=%.1f cap_mib=%.1f frames_end=%d\n", d, float64(p.peak)/(1<<20), float64(p.cap)/(1<<20), len(p.frames))
+	}
+	defer func() { verifyBodyStatsHook = nil }()
 	modes := strings.Split(df97Or(os.Getenv("DF97_MODES"), "deep"), ",")
 	for i, mode := range modes {
 		s, err := OpenStoreSharedPrefix(dir)
