@@ -1,0 +1,418 @@
+{
+  "build release=libarchive-3.8.7.tar.gz members=false": {
+    "allocation": {
+      "aa_spread": 1.0,
+      "lower_pairs": 5,
+      "paired_median": 0.7500039338446537,
+      "ratio_to_faster_stock": 0.7500039338446537
+    },
+    "cpu": {
+      "aa_spread": 1.1655472145397077,
+      "lower_pairs": 2,
+      "paired_median": 1.0215848905765963,
+      "ratio_to_faster_stock": 1.385141322263598
+    },
+    "wall": {
+      "aa_spread": 1.1844192496277532,
+      "lower_pairs": 2,
+      "paired_median": 1.0260685366900957,
+      "ratio_to_faster_stock": 1.3103840456283047
+    }
+  },
+  "build release=libarchive-3.8.7.tar.gz members=true": {
+    "allocation": {
+      "aa_spread": 1.0,
+      "lower_pairs": 5,
+      "paired_median": 0.7500039338446537,
+      "ratio_to_faster_stock": 0.7500039338446537
+    },
+    "cpu": {
+      "aa_spread": 1.0835221265669839,
+      "lower_pairs": 1,
+      "paired_median": 1.3000238066896799,
+      "ratio_to_faster_stock": 1.352053855263978
+    },
+    "wall": {
+      "aa_spread": 1.0991158326393136,
+      "lower_pairs": 1,
+      "paired_median": 1.2437634559060353,
+      "ratio_to_faster_stock": 1.267791718830695
+    }
+  },
+  "build release=libarchive-3.8.8.tar.gz members=false": {
+    "allocation": {
+      "aa_spread": 1.0,
+      "lower_pairs": 5,
+      "paired_median": 0.7500039338446537,
+      "ratio_to_faster_stock": 0.7500039338446537
+    },
+    "cpu": {
+      "aa_spread": 1.2634584875727128,
+      "lower_pairs": 1,
+      "paired_median": 1.187822793526914,
+      "ratio_to_faster_stock": 1.3250752192561295
+    },
+    "wall": {
+      "aa_spread": 1.2892404121841017,
+      "lower_pairs": 1,
+      "paired_median": 1.1778108858476288,
+      "ratio_to_faster_stock": 1.2873385122747092
+    }
+  },
+  "build release=libarchive-3.8.8.tar.gz members=true": {
+    "allocation": {
+      "aa_spread": 1.0,
+      "lower_pairs": 5,
+      "paired_median": 0.7500039338446537,
+      "ratio_to_faster_stock": 0.7500039338446537
+    },
+    "cpu": {
+      "aa_spread": 1.5441264000865753,
+      "lower_pairs": 3,
+      "paired_median": 0.9447731755424064,
+      "ratio_to_faster_stock": 1.238753565942506
+    },
+    "wall": {
+      "aa_spread": 1.4936795134421998,
+      "lower_pairs": 3,
+      "paired_median": 0.9528845998293913,
+      "ratio_to_faster_stock": 1.1970744770041228
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0": {
+    "cpu": {
+      "aa_spread": 1.5909255373037123,
+      "lower_pairs": 3,
+      "paired_median": 0.8990615573678918,
+      "ratio_to_faster_stock": 1.1647007742962587
+    },
+    "wall": {
+      "aa_spread": 1.5761916572555186,
+      "lower_pairs": 3,
+      "paired_median": 0.9002132409540605,
+      "ratio_to_faster_stock": 1.1595609205484012
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256": {
+    "cpu": {
+      "aa_spread": 1.4089624939113492,
+      "lower_pairs": 4,
+      "paired_median": 0.923601408371989,
+      "ratio_to_faster_stock": 1.1039454456892352
+    },
+    "wall": {
+      "aa_spread": 1.4098258290666614,
+      "lower_pairs": 4,
+      "paired_median": 0.9228470526149708,
+      "ratio_to_faster_stock": 1.110075864927029
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32": {
+    "cpu": {
+      "aa_spread": 1.4035433070866141,
+      "lower_pairs": 2,
+      "paired_median": 1.0521668287298624,
+      "ratio_to_faster_stock": 1.1555068113599631
+    },
+    "wall": {
+      "aa_spread": 1.3966282644454378,
+      "lower_pairs": 2,
+      "paired_median": 1.0801254734829029,
+      "ratio_to_faster_stock": 1.2138585193339737
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0": {
+    "cpu": {
+      "aa_spread": 1.2092765457708412,
+      "lower_pairs": 4,
+      "paired_median": 0.7288520819412739,
+      "ratio_to_faster_stock": 0.7878865308633213
+    },
+    "wall": {
+      "aa_spread": 1.207421641763145,
+      "lower_pairs": 4,
+      "paired_median": 0.7301239864332704,
+      "ratio_to_faster_stock": 0.7855267494249882
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256": {
+    "cpu": {
+      "aa_spread": 1.460971615720524,
+      "lower_pairs": 4,
+      "paired_median": 0.7571153477774305,
+      "ratio_to_faster_stock": 0.9316196903533148
+    },
+    "wall": {
+      "aa_spread": 1.4614141110243342,
+      "lower_pairs": 4,
+      "paired_median": 0.7575913090492782,
+      "ratio_to_faster_stock": 0.9323729692416454
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32": {
+    "cpu": {
+      "aa_spread": 1.1610248757264616,
+      "lower_pairs": 5,
+      "paired_median": 0.5871588628498285,
+      "ratio_to_faster_stock": 0.7939108593528318
+    },
+    "wall": {
+      "aa_spread": 1.1616729843013585,
+      "lower_pairs": 5,
+      "paired_median": 0.5903054252531241,
+      "ratio_to_faster_stock": 0.7935139138151458
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0": {
+    "cpu": {
+      "aa_spread": 1.3898056960340697,
+      "lower_pairs": 1,
+      "paired_median": 1.2438603330177647,
+      "ratio_to_faster_stock": 1.3468796093789737
+    },
+    "wall": {
+      "aa_spread": 1.3513647665430049,
+      "lower_pairs": 0,
+      "paired_median": 1.240693645697311,
+      "ratio_to_faster_stock": 1.3682666938233452
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256": {
+    "cpu": {
+      "aa_spread": 1.4693357324936271,
+      "lower_pairs": 3,
+      "paired_median": 0.9397699954518874,
+      "ratio_to_faster_stock": 1.0348686535516551
+    },
+    "wall": {
+      "aa_spread": 1.4600474110592818,
+      "lower_pairs": 3,
+      "paired_median": 0.9424615015359666,
+      "ratio_to_faster_stock": 1.0347385317583842
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32": {
+    "cpu": {
+      "aa_spread": 1.022442168258718,
+      "lower_pairs": 2,
+      "paired_median": 1.009973242520068,
+      "ratio_to_faster_stock": 1.0442655935613683
+    },
+    "wall": {
+      "aa_spread": 1.060839533247531,
+      "lower_pairs": 2,
+      "paired_median": 1.0072372214605143,
+      "ratio_to_faster_stock": 1.0378771426721132
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0": {
+    "cpu": {
+      "aa_spread": 1.0414297103374968,
+      "lower_pairs": 4,
+      "paired_median": 0.90003279763857,
+      "ratio_to_faster_stock": 0.9059307066338742
+    },
+    "wall": {
+      "aa_spread": 1.0611723953488066,
+      "lower_pairs": 3,
+      "paired_median": 0.9003315350125746,
+      "ratio_to_faster_stock": 0.9074191611718879
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256": {
+    "cpu": {
+      "aa_spread": 1.0281805895459692,
+      "lower_pairs": 5,
+      "paired_median": 0.8951817480576695,
+      "ratio_to_faster_stock": 0.9468014417171737
+    },
+    "wall": {
+      "aa_spread": 1.028310603024945,
+      "lower_pairs": 5,
+      "paired_median": 0.895845950675296,
+      "ratio_to_faster_stock": 0.9479426853969286
+    }
+  },
+  "match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32": {
+    "cpu": {
+      "aa_spread": 1.0898980537534755,
+      "lower_pairs": 5,
+      "paired_median": 0.9350471819836659,
+      "ratio_to_faster_stock": 0.9566309420176102
+    },
+    "wall": {
+      "aa_spread": 1.0908745451049005,
+      "lower_pairs": 5,
+      "paired_median": 0.9356315627507591,
+      "ratio_to_faster_stock": 0.9606628688667903
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0": {
+    "cpu": {
+      "aa_spread": 1.4641610056504348,
+      "lower_pairs": 4,
+      "paired_median": 0.9288015863180071,
+      "ratio_to_faster_stock": 1.087420197330238
+    },
+    "wall": {
+      "aa_spread": 1.4637322003483266,
+      "lower_pairs": 4,
+      "paired_median": 0.9329324135778397,
+      "ratio_to_faster_stock": 1.0863164177888387
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256": {
+    "cpu": {
+      "aa_spread": 1.4079018777813959,
+      "lower_pairs": 2,
+      "paired_median": 1.066167290886392,
+      "ratio_to_faster_stock": 1.1478494623655915
+    },
+    "wall": {
+      "aa_spread": 1.41614016648559,
+      "lower_pairs": 2,
+      "paired_median": 1.0580005010061775,
+      "ratio_to_faster_stock": 1.1479036763121513
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32": {
+    "cpu": {
+      "aa_spread": 1.1076275152082358,
+      "lower_pairs": 2,
+      "paired_median": 1.024098367397294,
+      "ratio_to_faster_stock": 1.099438465138044
+    },
+    "wall": {
+      "aa_spread": 1.1167612442731203,
+      "lower_pairs": 2,
+      "paired_median": 1.0489864738762158,
+      "ratio_to_faster_stock": 1.1102269568339458
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0": {
+    "cpu": {
+      "aa_spread": 1.1616570788072593,
+      "lower_pairs": 5,
+      "paired_median": 0.5225065895032462,
+      "ratio_to_faster_stock": 0.6125180897250362
+    },
+    "wall": {
+      "aa_spread": 1.1591732008895972,
+      "lower_pairs": 5,
+      "paired_median": 0.5226652019287658,
+      "ratio_to_faster_stock": 0.60881839818888
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256": {
+    "cpu": {
+      "aa_spread": 1.2714064068631925,
+      "lower_pairs": 5,
+      "paired_median": 0.8308481009538363,
+      "ratio_to_faster_stock": 0.988135438532445
+    },
+    "wall": {
+      "aa_spread": 1.2622096676743901,
+      "lower_pairs": 5,
+      "paired_median": 0.832198317270924,
+      "ratio_to_faster_stock": 0.9858805408822328
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32": {
+    "cpu": {
+      "aa_spread": 1.1973397255703897,
+      "lower_pairs": 3,
+      "paired_median": 0.750487439506017,
+      "ratio_to_faster_stock": 0.8111509501613482
+    },
+    "wall": {
+      "aa_spread": 1.2053494987788667,
+      "lower_pairs": 3,
+      "paired_median": 0.7501395208354608,
+      "ratio_to_faster_stock": 0.8085078634266791
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0": {
+    "cpu": {
+      "aa_spread": 1.475979305247598,
+      "lower_pairs": 1,
+      "paired_median": 1.325395091399024,
+      "ratio_to_faster_stock": 1.6945060359694506
+    },
+    "wall": {
+      "aa_spread": 1.4851428352552674,
+      "lower_pairs": 0,
+      "paired_median": 1.3022540403396108,
+      "ratio_to_faster_stock": 1.6299319715510026
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256": {
+    "cpu": {
+      "aa_spread": 1.5870685616117446,
+      "lower_pairs": 3,
+      "paired_median": 0.9273574113417224,
+      "ratio_to_faster_stock": 1.1931289514493617
+    },
+    "wall": {
+      "aa_spread": 1.534072664644935,
+      "lower_pairs": 3,
+      "paired_median": 0.9326923555944256,
+      "ratio_to_faster_stock": 1.1701610627702965
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32": {
+    "cpu": {
+      "aa_spread": 1.3239881741258028,
+      "lower_pairs": 1,
+      "paired_median": 1.115458852430251,
+      "ratio_to_faster_stock": 1.2961565908859212
+    },
+    "wall": {
+      "aa_spread": 1.326470969968905,
+      "lower_pairs": 0,
+      "paired_median": 1.1207385975256845,
+      "ratio_to_faster_stock": 1.3036829060335848
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0": {
+    "cpu": {
+      "aa_spread": 1.046227319093691,
+      "lower_pairs": 5,
+      "paired_median": 0.7626407558441994,
+      "ratio_to_faster_stock": 0.8483354455812804
+    },
+    "wall": {
+      "aa_spread": 1.0460709857907702,
+      "lower_pairs": 5,
+      "paired_median": 0.7594517119629033,
+      "ratio_to_faster_stock": 0.8468362009644104
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256": {
+    "cpu": {
+      "aa_spread": 1.3872858789396287,
+      "lower_pairs": 3,
+      "paired_median": 0.8599468921944844,
+      "ratio_to_faster_stock": 1.026469536186956
+    },
+    "wall": {
+      "aa_spread": 1.3851378173196789,
+      "lower_pairs": 3,
+      "paired_median": 0.8603429398360118,
+      "ratio_to_faster_stock": 1.0260182408334306
+    }
+  },
+  "match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32": {
+    "cpu": {
+      "aa_spread": 1.1855222986275573,
+      "lower_pairs": 3,
+      "paired_median": 0.9550759830800564,
+      "ratio_to_faster_stock": 1.0311502674517912
+    },
+    "wall": {
+      "aa_spread": 1.1861905108055446,
+      "lower_pairs": 3,
+      "paired_median": 0.9544036064907375,
+      "ratio_to_faster_stock": 1.0309070646620486
+    }
+  }
+}

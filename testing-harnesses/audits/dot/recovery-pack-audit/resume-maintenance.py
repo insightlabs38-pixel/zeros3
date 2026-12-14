@@ -190,7 +190,7 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    gate = held_gate(stage) if n in {"3037","3041","3045","3047","3048","3050","3051","3053"} else (False, False, False)
+    gate = held_gate(stage) if n in {"3037","3041","3045","3047","3048","3050","3051","3053","3061"} else (False, False, False)
     if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
     elif gate[0] and gate[1] and not prerequisites:
