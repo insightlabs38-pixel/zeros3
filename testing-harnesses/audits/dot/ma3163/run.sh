@@ -22,7 +22,7 @@ test "$(git hash-object ma3163/src/zeros3.go)" = f116e8feb7e5f94ae39034b7d017d6f
 cd ma3163/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_materialization_profile_test.go ../../ma3131/fixtures.sha256);$GOMAXPROCS;profilerate=1"
 run_phase profile ../raw/profile.log go test -short -v -run '^TestMA3163ReleaseAllocationAttribution$' -memprofilerate=1 -count=1 -timeout=1100s
-run_phase buckets ../raw/buckets.log go test -short -v -run '^TestMA3163AggregatesSameStackSizeClasses$' -memprofilerate=1 -count=1 -timeout=60s
+bash "$r/ma3163/check-buckets.sh"
 grep -q 'MA3163 exact aggregated same-stack bytes=786432' ../raw/buckets.log
 grep -q 'MA3163 exact fully profiled materializations=2' ../raw/profile.log
 test "$(grep -c MA3163_LANE ../raw/profile.log)" = 3

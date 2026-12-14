@@ -9,7 +9,8 @@ Total attribution matched the independent Go counter within 2 KB.
 
 The harness now sums runtime rows by stack before differencing:
 Go tracks allocation size too, so equal stack labels are not unique.
-A separate size-class control tests the harness itself. These are
+A separate minimal size-class control confirms exactly 786,432 bytes
+for two allocation sizes on one stack without repeating either full profile. These are
 cumulative allocations, not retained heap, disk I/O, or timing.
 MA3176 separates actual codec and repeated-read occurrence before any
 reader or buffer change.
