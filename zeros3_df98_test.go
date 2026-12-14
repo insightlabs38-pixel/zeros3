@@ -138,8 +138,13 @@ func TestDF98HedgeServesBuriedPage(t *testing.T) {
 				}
 				o.release(0)
 			}
-			if err := <-read; err != nil {
-				t.Fatal(err)
+			select {
+			case err := <-read:
+				if err != nil {
+					t.Fatal(err)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("the read waited for the held fill instead of hedging")
 			}
 			if !bytes.Equal(got, o.data[off:off+int64(len(got))]) {
 				t.Fatal("hedged read returned the wrong bytes")
@@ -416,4 +421,39 @@ func TestDF98NoHedgeWhileClosing(t *testing.T) {
 	if err := <-read; err != nil || !bytes.Equal(got, o.data[300<<10:304<<10]) {
 		t.Fatalf("read: %v", err)
 	}
+}
+
+// TestDF98CloseDuringHedge: close while a hedge and the fill it races are
+// both held. close waits for the fill (DF88's fence), the reader is served
+// exactly by whichever answers, the hedge is cancelled or finished, and no
+// slot, budget or page is left behind.
+func TestDF98CloseDuringHedge(t *testing.T) {
+	rs, o := df98Store(t, 1<<20)
+	size := int64(len(o.data))
+	o.holdAt(0)
+	o.holdAt(300 << 10 &^ (remotePageBytes - 1))
+	rs.prefetch(df98Key, size, [][2]int64{{0, 512 << 10}})
+	<-o.seen
+	got := make([]byte, 4<<10)
+	read := make(chan error, 1)
+	go func() { read <- rs.readAt(df98Key, size, got, 300<<10, true) }()
+	for rs.stats.Hedges.Load() == 0 {
+		time.Sleep(time.Millisecond)
+	}
+	closed := make(chan struct{})
+	go func() { rs.close(); close(closed) }()
+	select {
+	case <-closed:
+		t.Fatal("close returned with a fill in flight")
+	case <-time.After(30 * time.Millisecond):
+	}
+	o.release(0)
+	<-closed
+	if err := <-read; err != nil || !bytes.Equal(got, o.data[300<<10:304<<10]) {
+		t.Fatalf("read: %v", err)
+	}
+	if rs.hedging.Load() != 0 {
+		t.Fatal("a hedge slot was left held")
+	}
+	df88Quiet(t, rs)
 }

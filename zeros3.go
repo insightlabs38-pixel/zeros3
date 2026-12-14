@@ -121,32 +121,32 @@ import (
 //    49176    Physical tiers: status and pack movement (`zeros3 tier`)
 //    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55120    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    57643    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58612    Delta sync client, credentials, and parallel transfer
-//    62039    Bulk logical-chunk transport (v2)
-//    62953    Recursive directory sync
-//    63883    Remote replication (`zeros3 replicate`)
-//    65063    Peer-assisted corruption repair (`zeros3 repair`)
-//    65765    Namespace (prefix/bucket) replication
-//    68058    Copy-on-write namespace fork (`zeros3 fork`)
-//    68266    Snapshots and restore
-//    70245    Structural diff and inspect (introspection)
-//    72896    Portable snapshot bundles (`zeros3 bundle`)
-//    74718    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    75598    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    94971    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   106748    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   114101    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   115187    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   116321    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   117553    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   118497    Verified decoded-window cache (B9)
-//   120783    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   122073    Windowed and estimated similarity deltas (extracted dcore)
-//   124332    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   132453    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138725    CLI dispatch, HTTP server/startup, and main
+//    55124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57647    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58616    Delta sync client, credentials, and parallel transfer
+//    62043    Bulk logical-chunk transport (v2)
+//    62957    Recursive directory sync
+//    63887    Remote replication (`zeros3 replicate`)
+//    65067    Peer-assisted corruption repair (`zeros3 repair`)
+//    65769    Namespace (prefix/bucket) replication
+//    68062    Copy-on-write namespace fork (`zeros3 fork`)
+//    68270    Snapshots and restore
+//    70249    Structural diff and inspect (introspection)
+//    72900    Portable snapshot bundles (`zeros3 bundle`)
+//    74722    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75602    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    94975    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   106752    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   114105    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   115191    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   116325    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117557    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118501    Verified decoded-window cache (B9)
+//   120787    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   122077    Windowed and estimated similarity deltas (extracted dcore)
+//   124336    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132457    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138729    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -52096,9 +52096,10 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 // remoteHedgeFirst is the wait before a hedge while the link is unmeasured;
 // reads longer than remoteHedgeMax never hedge. Set before readers start.
 var (
-	remoteHedge            = true
-	remoteHedgeFirst       = 50 * time.Millisecond
-	remoteHedgeMax   int64 = 64 << 10
+	remoteHedge             = true
+	remoteHedgeFirst        = 50 * time.Millisecond
+	remoteHedgeUnsent       = 2 * time.Millisecond // re-price a page whose GET is not sent yet after this
+	remoteHedgeMax    int64 = 64 << 10
 )
 
 // hedge serves a small demand read whose pages include pending ones another
@@ -52127,9 +52128,6 @@ func (r *remoteStore) hedge(key string, size int64, pages []*remotePage) ([]byte
 		if closedChan(pg.ready) {
 			continue
 		}
-		if pg.run.Load() == nil {
-			return nil, 0 // its fill is still reading the disk cache: due soon
-		}
 		if lo < 0 {
 			lo = pg.k.idx
 		}
@@ -52155,7 +52153,7 @@ func (r *remoteStore) hedge(key string, size int64, pages []*remotePage) ([]byte
 	}()
 	for tries := 0; ; tries++ {
 		d, now, reprice := r.hedgeDelay(pend, end-at)
-		if d < 0 || tries > 8 {
+		if d < 0 || tries > 16 {
 			return nil, 0 // nearly there, or the estimate keeps receding: wait
 		}
 		if now {
@@ -52220,6 +52218,11 @@ func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (d time.Duration, 
 	nowNs := time.Now().UnixNano()
 	for _, pg := range pend {
 		rr := pg.run.Load()
+		if rr == nil {
+			// Its owner acquired it but has not sent the GET yet (it is
+			// splitting runs or reading the disk cache): price it shortly.
+			return remoteHedgeUnsent, false, true
+		}
 		got := rr.arrived.Load()
 		need := float64((pg.k.idx-rr.first+1)*remotePageBytes - got)
 		var eta float64
@@ -54227,7 +54230,8 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits,
 		Invalidated: a.Invalidated - b.Invalidated, CacheBytes: a.CacheBytes, LinkRTTms: a.LinkRTTms, LinkMBps: a.LinkMBps,
 		DiskHits: a.DiskHits - b.DiskHits, DiskMisses: a.DiskMisses - b.DiskMisses, DiskWrites: a.DiskWrites - b.DiskWrites,
-		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
+		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes,
+		Hedges: a.Hedges - b.Hedges, HedgeWins: a.HedgeWins - b.HedgeWins}
 }
 
 // offloadObject uploads one group as one object, verifies it, and publishes
@@ -112425,7 +112429,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "c3aea7eb2d7de36d2cb0822a775b044df0ab6193cb4f0e4aa6be8a444eb74a12"
+const rgProducerSource = "3aa68c3187919f091149a36f10deef74b5819982c852b3bf0320f51071472320"
 
 // END rgProducerSource
 

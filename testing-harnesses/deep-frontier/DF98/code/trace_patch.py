@@ -1,6 +1,7 @@
 # trace_patch.py SRC DST: lab-only instrumentation of zeros3.go (never committed
 # to the engine). Each cached remote read of at most 64 KiB prints one line to
-# stderr: "DF98T len total_us owned pend_spec pend_demand semwait_us hedged won".
+# stderr: "DF98T len total_us owned pend_sent pend_unsent semwait_us hedged won unsent_reprices"
+# (the first DF98 trace, raw/trace-t*.txt, split pending pages by speculative/demand owner instead).
 import sys
 s = open(sys.argv[1]).read()
 def rep(a, b):
@@ -14,10 +15,10 @@ rep("""	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageByte
 		ps, pd := 0, 0
 		for _, pg := range pages {
 			if !closedChan(pg.ready) && !slices.Contains(owned, pg.k.idx) {
-				if rr := pg.run.Load(); rr != nil && rr.spec {
-					ps++
+				if rr := pg.run.Load(); rr != nil {
+					ps++ // owned by a sent GET (prefetch, read-ahead or another reader's demand run)
 				} else {
-					pd++
+					pd++ // its fill has not sent a GET yet (disk-cache phase)
 				}
 			}
 		}
@@ -46,5 +47,25 @@ rep("""		select {
 			}
 		case <-ctx.Done():
 			if bg {""")
-s += "\ntype df98SemWaitKey struct{}\n"
+rep("""			return remoteHedgeUnsent, false, true""", """			df98NoRun.Add(1)
+			return remoteHedgeUnsent, false, true""")
+rep("""		h0, w0 := r.stats.Hedges.Load(), r.stats.HedgeWins.Load()""", """		h0, w0, nr0 := r.stats.Hedges.Load(), r.stats.HedgeWins.Load(), df98NoRun.Load()""")
+rep("""r.stats.HedgeWins.Load()-w0)""", """r.stats.HedgeWins.Load()-w0, df98NoRun.Load()-nr0)""")
+rep('DF98T %d %d %d %d %d %d %d %d\\n"', 'DF98T %d %d %d %d %d %d %d %d %d\\n"')
+s += "\ntype df98SemWaitKey struct{}\n\nvar df98NoRun atomic.Int64\n"
 open(sys.argv[2], "w").write(s)
+# Second DF98 trace: how long a fill's disk-cache phase keeps its pages unsent
+# ("DF98D us pages" when over 20 ms).
+s2 = open(sys.argv[2]).read()
+for a, b in (("""		// Pages the disk cache holds intact are published without a request.
+		kept := owned[:0]""", """		// Pages the disk cache holds intact are published without a request.
+		td, nd := time.Now(), len(owned)
+		kept := owned[:0]"""), ("""		owned = kept
+	}""", """		owned = kept
+		if d := time.Since(td); d > 20*time.Millisecond {
+			fmt.Fprintf(os.Stderr, "DF98D %d %d\\n", d.Microseconds(), nd)
+		}
+	}""")):
+    assert s2.count(a) == 1, a[:50]
+    s2 = s2.replace(a, b)
+open(sys.argv[2], "w").write(s2)

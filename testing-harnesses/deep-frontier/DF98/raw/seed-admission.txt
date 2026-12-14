@@ -1,0 +1,8 @@
+TestDF98LabSeedAdmission (code/zeros3_df98lab_test.go.txt + code/seed_patch.py), 24 MB offloaded, disk cache 8 MiB, memory 2 MiB, hot set 4 objects (4.8 MB).
+Run 1 (switch covers seeded pages only):
+seed evicts true: warm hot read 0 GETs 0 B; verify -deep 156 GETs 48178792 B (disk writes 2879, evictions 36, skips 0); hot re-read 17 GETs 4805148 B, disk hits 0
+seed evicts false: warm hot read 0 GETs 0 B; verify -deep 168 GETs 45879600 B (disk writes 1573, evictions 31, skips 0); hot re-read 20 GETs 4805148 B, disk hits 0
+Run 2 (switch covers seeded pages and speculative fills):
+seed evicts true: warm hot read 0 GETs 0 B; verify -deep 184 GETs 48374492 B (disk writes 2879, evictions 35, skips 0); hot re-read 20 GETs 4805148 B, disk hits 0
+seed evicts false: warm hot read 0 GETs 0 B; verify -deep 135 GETs 42373312 B (disk writes 910, evictions 21, skips 0); hot re-read 20 GETs 4657692 B, disk hits 9
+Disk put micro (BenchmarkDF98DiskPut, interleaved base e2a62797 / candidate, ns/op): 9728/9430, 10601/10545, 11143/9750; allocs 3 -> 2. BenchmarkDF98Statfs: 494 ns/op.
