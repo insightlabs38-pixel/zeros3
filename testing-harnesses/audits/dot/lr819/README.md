@@ -1,28 +1,20 @@
-# LR819: separate request-window capacity, eviction, and delayed hits
+# LR819 · Lifetime separation has an oracle gap, not an adopted policy
 
-[Merlin (OSDI 2026)](https://www.usenix.org/conference/osdi26/presentation/li-liujia)
-distinguishes object-level locality at different cache sizes, rather
-than assuming a universal winner. [RFB (NSDI 2026)](https://www.usenix.org/system/files/nsdi26-keren.pdf)
-separates recency, frequency and burstiness and treats a request
-waiting behind an in-flight miss differently from a ready cache hit.
-These are hypotheses, not candidates to install in a request-local FIFO.
+On nine paired extents/authority traces, future-aware placement of
+already-deciding survivors cut modeled active copy bytes 67–69%
+versus the spotless-only baseline. Its final modeled disk ranged
+from 1.5% lower to 2.7% higher, with up to two additional live
+groups at peak and 167–186 tombs on the stable-hot cohorts.
+This is a hindsight diagnostic, not a deployable saving or a
+bound on all possible policies.
 
-Replay real known record extents in request order, with eight entries
-and completed fetches admitted before the next modeled access.
-No timing or in-flight behavior is simulated. At both 16 and 128 KiB,
-none of the 432 natural signed requests, 96 planted tiny ones or
-108 planted wide ones would evict a window. FIFO, LRU and unbounded
-all delivered identical hit/read/byte counts. Changing eviction
-cannot explain MA2792's waiting latency on those traces.
+Simple recent-update intervals had no split on uniform traces,
+copied within ±1.7% of baseline on every workload, and retained
+3% more disk on two stable-hot seeds. Exact final live keys and
+generations matched; no format, writer stream, or default changes.
+It is worth looking for a stronger online signal, but a recent
+interval alone does not recover the oracle’s gain.
 
-Positive and negative stress use only real distinct record offsets
-but intentionally generated within-request access order:
-
-- A recurring hot window interleaved with independent placements:
-  2,688 FIFO reads → 2,400 LRU reads at 128 KiB, matching unbounded.
-- By rotating the hot windows farther apart, FIFO and LRU both
-  need 2,976 reads, while an unbounded cache needs 2,592. This is a
-  capacity issue rather than an eviction-policy win.
-
-Keep the lightweight FIFO. Measure true eviction and time spent
-waiting on in-flight reads before adding eviction state or feedback.
+[Design sources](PLAN.md) include the FAST 2027 MINOS
+prepublication and the FAST 2026 DOGI paper. Reproduce via
+`node lr819/model.js` and the paired `node lr817/model.js`.

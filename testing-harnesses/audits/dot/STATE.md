@@ -15,6 +15,7 @@
 - [LR816](lr816/README.md) holds input caps pending an ext4 check of stock over-rewriting; [MA2906](ma2906/README.md) confirmed 2 MiB copied on each of three no-write calls for no net disk gain. Narrow guard removed the writes and kept actual retirement identical. [MA2905](ma2905/README.md) held lazy membership probing: exact signed/physical output but no allocation or timing win.
 - [LR817](lr817/README.md) isolated repeat idle compaction in nine independent traces; narrow fully-live guard held modeled physical size after three maintenance calls, broad denominator held on tomb debt.
 - [LR818](lr818/README.md) modeled 34–40% fewer active copies with a 32 KiB floor on hot histories, no uniform benefit and some idle tomb debt; no default.
+- [LR819](lr819/README.md) tested survivor co-location from MINOS/DOGI: known-future geometry greatly reduced modeled copying; recent intervals did not transfer the gain.
 - [MA2910](ma2910/PLAN.md) stages native spread and hot-history floor tests, gated on MA2908 standalone proof; checks 216,000 authority outcomes after reopen.
 - [MA2906 source receipt](ma2906/raw/seed-accounting.json) independently verified CRCs, exact seal rows and both all-live 1 MiB groups erroneously eligible on the actual ext4 seed. Native physical proof now in MA2906; clean qualification underway.
 - [MA2908](ma2908/CHECKPOINT.md) passed all 11 normal groups including exact incremental versus full reload; it adds cross-process, online, race and both Linux build checks.
