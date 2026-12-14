@@ -9,7 +9,7 @@ test "$(git hash-object ma3259/upstream/zeros3_df98_test.go)" = baed5f2fdc72d2ad
 test "$(git hash-object ma2510/tmp/srcmap.py)" = 7e63c0e23d232da5e420bdc9b86fe249ae293881
 test -x ma2567/tmp/official-updater
 gofmt="$(dirname "$PWD")/toolchain/go/bin/gofmt"
-for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286 ma3287 ma3288; do
+for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286 ma3287 ma3288 ma3289; do
  mkdir -p "$n"/{src,raw,tmp}
 done
 # Reconstruct exact qualified engines from audited and hash-pinned forward patches.

@@ -2,7 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; r="$PWD"; d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock; flock -w 7200 9
-test ! -f ma3279/run.exit || exit 0
+mode="${1:---run}"
+[[ "$mode" == --run || "$mode" == --materials ]]
+if [[ "$mode" == --run && -f ma3279/run.exit ]]; then exit 0; fi
 . ./run-tools/run_phase.sh
 for stage in ma3259 ma3276; do test "$(cat "$stage/run.exit")" = 0; done
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 1650000000 --age-hours .75
@@ -37,6 +39,7 @@ if [[ ! -s "$MA3279_ROOT/cases.json" ]]; then
 fi
 run_phase fixture ../raw/fixture.log ../tmp/stock.test -test.v -test.run '^TestMA3279CreateFixture$' -test.timeout=360s
 test -s "$MA3279_ROOT/cases.json"
+if [[ "$mode" == --materials ]]; then exit 0; fi
 for round in 0 1 2 3 4; do
  case "$round" in 0|3) seq="0 1 2";;1|4) seq="1 2 0";;*) seq="2 0 1";; esac
  for arm in $seq; do
