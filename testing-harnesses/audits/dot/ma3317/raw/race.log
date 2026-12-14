@@ -1,0 +1,21 @@
+=== RUN   TestMA3317SignedTransferScratch
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=0 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=244156035 alloc=91959016 mallocs=72798
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=1 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=239105098 alloc=92364056 mallocs=71210
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=2 versions=37 spools=36 blocks=2 block_bytes=248562 elapsed_ns=280902504 alloc=90005400 mallocs=72460
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=3 versions=37 spools=37 blocks=2 block_bytes=249462 elapsed_ns=217766799 alloc=90062296 mallocs=72154
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=4 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=301789321 alloc=91638808 mallocs=71892
+--- PASS: TestMA3317SignedTransferScratch (16.90s)
+=== RUN   TestDF99AuthorityBatchEquivalent
+=== RUN   TestDF99AuthorityBatchEquivalent/base=true
+=== RUN   TestDF99AuthorityBatchEquivalent/base=false
+--- PASS: TestDF99AuthorityBatchEquivalent (5.34s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=true (1.14s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=false (0.50s)
+=== RUN   TestDF99AuthorityBatchPartialFailure
+--- PASS: TestDF99AuthorityBatchPartialFailure (4.22s)
+=== RUN   TestDF99AuthorityBatchLostReply
+--- PASS: TestDF99AuthorityBatchLostReply (2.67s)
+=== RUN   TestDF99AuthorityPartitionMixed
+--- PASS: TestDF99AuthorityPartitionMixed (2.18s)
+PASS
+ok  	zeros3	32.383s

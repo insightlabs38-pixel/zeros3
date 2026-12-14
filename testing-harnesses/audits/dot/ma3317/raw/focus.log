@@ -1,0 +1,31 @@
+=== RUN   TestMA3317SignedTransferScratch
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=0 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=97476538 alloc=81104608 mallocs=71132
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=1 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=63962607 alloc=80710856 mallocs=68608
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=2 versions=37 spools=37 blocks=2 block_bytes=249462 elapsed_ns=64316029 alloc=78418872 mallocs=68524
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=3 versions=37 spools=37 blocks=2 block_bytes=248562 elapsed_ns=56149240 alloc=78304848 mallocs=68930
+    audit_transfer_scratch_test.go:61: MA3317 exact round=0 arm=4 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=54614746 alloc=80229048 mallocs=68200
+    audit_transfer_scratch_test.go:61: MA3317 exact round=1 arm=0 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=52928275 alloc=80124072 mallocs=68208
+    audit_transfer_scratch_test.go:61: MA3317 exact round=1 arm=1 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=101987928 alloc=80106920 mallocs=68964
+    audit_transfer_scratch_test.go:61: MA3317 exact round=1 arm=2 versions=37 spools=37 blocks=2 block_bytes=255115 elapsed_ns=62483962 alloc=78285400 mallocs=67924
+    audit_transfer_scratch_test.go:61: MA3317 exact round=1 arm=3 versions=37 spools=37 blocks=2 block_bytes=255115 elapsed_ns=53935337 alloc=78164864 mallocs=68100
+    audit_transfer_scratch_test.go:61: MA3317 exact round=1 arm=4 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=60480913 alloc=80126352 mallocs=68228
+    audit_transfer_scratch_test.go:61: MA3317 exact round=2 arm=0 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=56746834 alloc=80350752 mallocs=69228
+    audit_transfer_scratch_test.go:61: MA3317 exact round=2 arm=1 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=58744075 alloc=80196152 mallocs=69119
+    audit_transfer_scratch_test.go:61: MA3317 exact round=2 arm=2 versions=37 spools=37 blocks=2 block_bytes=249462 elapsed_ns=57924044 alloc=78373848 mallocs=68236
+    audit_transfer_scratch_test.go:61: MA3317 exact round=2 arm=3 versions=37 spools=37 blocks=2 block_bytes=248562 elapsed_ns=50045118 alloc=77890424 mallocs=67325
+    audit_transfer_scratch_test.go:61: MA3317 exact round=2 arm=4 versions=37 spools=37 blocks=2 block_bytes=2097152 elapsed_ns=55733322 alloc=80165680 mallocs=68325
+--- PASS: TestMA3317SignedTransferScratch (8.87s)
+=== RUN   TestDF99AuthorityBatchEquivalent
+=== RUN   TestDF99AuthorityBatchEquivalent/base=true
+=== RUN   TestDF99AuthorityBatchEquivalent/base=false
+--- PASS: TestDF99AuthorityBatchEquivalent (0.94s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=true (0.33s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=false (0.14s)
+=== RUN   TestDF99AuthorityBatchPartialFailure
+--- PASS: TestDF99AuthorityBatchPartialFailure (0.52s)
+=== RUN   TestDF99AuthorityBatchLostReply
+--- PASS: TestDF99AuthorityBatchLostReply (0.31s)
+=== RUN   TestDF99AuthorityPartitionMixed
+--- PASS: TestDF99AuthorityPartitionMixed (0.27s)
+PASS
+ok  	zeros3	10.928s
