@@ -33,6 +33,8 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3207 point Copy/Restore](ma3207/README.md): skips unrelated authority inventory at the point call; whole-store diagnostics and exact closure remain. Both layouts, source predicates, recovery, race and builds passed.
 
+- [MA3209 point Copy/Restore plus root size](ma3209/README.md): validates length on the same root the walk uses. Pick this or the simpler MA3207 patch, not both; whole-store inventory and all component checks remain.
+
 ## Recent evidence and active qualification
 - [MA3174 optimizer estimate retention](ma3174/README.md): 124 unselected programs dropped, 31–37 MB lower sampled live Go heap on Three.js with exact outputs; no cumulative allocation or CPU claim. [MA3178](ma3178/README.md) exercised a held-out Vue family at two Go targets but did not repeat the large heap improvement. Keep default.
 - [MA3173 retained-version lookup](ma3173/README.md): the tested generation pin let a real same-key writer and consolidation finish during the signed read stall, without changing bytes. The [clean standalone patch](ma3177/README.md) passed 240 exact signed reads per phase during real writes, race and both builds.
