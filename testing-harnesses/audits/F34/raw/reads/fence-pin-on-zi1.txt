@@ -1,0 +1,7 @@
+F34RREAD store=d-wheel.strong.zi1 arm=fence bin=9022d2a4c0d7 env=F34_SEED=3434 F34_CLASSES=r4k,whole F34_MAXOPS=4 F34_PASSES=cold F34_MAXSEC=60  start=2026-12-14T08:53:19Z
+F34RUN	store=/home/user/f34/scratch/read.14916/store	targets=4	classes=r4k,whole	seed=3434	maxops=4	gomaxprocs=4
+    zeros3_f34read_test.go:313: chunk read failed: open /home/user/f34/scratch/read.14916/store/chunks/67/68/6768f435fe36e8f3bb622d234c80fd5f227e9ab733a7b02f0735f547bb02e606: no such file or directory (authoritative body: representation: corrupt: zip table segment type)
+--- FAIL: TestF34Read (0.03s)
+FAIL
+F34TIME	wall=0.04	user=0.00	sys=0.03	maxrss_kib=73044
+F34END 2026-12-14T08:53:19Z

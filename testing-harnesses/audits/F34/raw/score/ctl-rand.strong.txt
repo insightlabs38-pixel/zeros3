@@ -1,0 +1,116 @@
+== ctl-rand.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       0.06  0.08   1.032    1.339*
+r1    warm       0.07  0.07   1.015    1.108*
+r1    fresh      0.04  0.13   0.971    1.000 
+r4k   cold       0.07  0.06   1.000    1.061 
+r4k   warm       0.05  0.13   0.918    1.042 
+r4k   fresh      0.04  0.07   0.977    0.955 
+r4ka  cold       0.06  0.05   1.031    1.031 
+r4ka  warm       0.06  0.05   1.017    0.984 
+r4ka  fresh      0.04  0.20   1.000    0.975 
+r64k  cold       0.11  0.19   1.045    0.939 
+r64k  warm       0.15  0.15   1.088    1.019 
+r64k  fresh      0.09  0.12   1.035    1.042 
+r1m   cold       1.64  0.15   0.964    1.189*
+r1m   warm       1.50  0.41   0.759    0.518*
+r1m   fresh      0.84  0.92   1.292    0.726 
+rep   cold       0.00  0.00   1.000    1.000 
+rep   warm       0.00  0.29   1.000    0.750*
+rep   fresh      0.00  0.29   1.333    0.750*
+near  cold       0.05  0.11   0.978    0.940 
+near  warm       0.00  0.51   1.000    0.800 
+near  fresh      0.04  0.18   1.000    0.918 
+whole cold      15.33  1.14   1.373    0.970 
+whole warm       5.84  0.33   0.906    0.891 
+whole fresh      4.57  0.33   1.277    1.013 
+conc4 cold       0.07  0.14   1.000    0.831*
+conc4 warm       0.08  0.24   0.925    0.921 
+conc4 fresh      0.05  0.15   0.893    0.839*
+== ctl-rand.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       0.94  0.41   0.969    1.167   p99_us
+r1    warm       0.25  2.60   1.043    0.992   p99_us
+r1    fresh      0.16  1.62   0.864    1.994   p99_us
+r4k   cold       0.33  0.81   0.471    0.569   p99_us
+r4k   warm       0.17  0.11   0.784*   0.883*  p99_us
+r4k   fresh      0.16  0.11   0.892*   0.980   p99_us
+r4ka  cold       0.19  0.22   0.970    1.030   p99_us
+r4ka  warm       0.17  0.61   0.982    0.612   p99_us
+r4ka  fresh      0.15  0.25   1.000    1.006   p99_us
+r64k  cold       0.39  0.21   1.162    1.158   p99_us
+r64k  warm       0.54  0.47   1.576    0.777   p99_us
+r64k  fresh      0.42  0.22   0.915    1.128   p99_us
+r1m   cold       4.82  0.15   1.156    1.170*  p99_us
+r1m   warm       4.55  0.97   1.345    0.940   p99_us
+r1m   fresh      2.34  1.25   1.236    0.662   p99_us
+rep   cold       0.12  0.89   0.803    0.486   p99_us
+rep   warm       0.01  0.13   2.375*   4.000*  p99_us
+rep   fresh      0.15  0.10   1.104    1.220*  p99_us
+near  cold       0.18  0.46   0.927    0.743   p99_us
+near  warm       0.07  0.38   0.861    1.134   p99_us
+near  fresh      0.15  0.72   0.699    0.863   p99_us
+whole cold      23.10  0.98   1.263    0.679   p99_us
+whole warm       9.48  0.83   1.138    0.444   p99_us
+whole fresh      6.64  0.93   1.751    0.972   p99_us
+conc4 cold       0.56  0.37   1.382    0.793   p99_us
+conc4 warm       0.38  0.55   1.271    0.538*  p99_us
+conc4 fresh      0.13  0.18   1.159    0.977   p99_us
+== ctl-rand.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       0.10  0.07   0.906*   1.113*  cpu_us
+r1    warm       0.07  0.09   0.943    1.024   cpu_us
+r1    fresh      0.05  0.18   0.954    1.078   cpu_us
+r4k   cold       0.09  0.20   1.005    0.955   cpu_us
+r4k   warm       0.05  0.17   0.951    1.043   cpu_us
+r4k   fresh      0.04  0.18   0.972    0.986   cpu_us
+r4ka  cold       0.08  0.05   1.022    1.132*  cpu_us
+r4ka  warm       0.06  0.18   1.028    0.980   cpu_us
+r4ka  fresh      0.05  0.23   1.005    0.961   cpu_us
+r64k  cold       0.14  0.16   1.026    1.042   cpu_us
+r64k  warm       0.18  0.23   1.019    0.927   cpu_us
+r64k  fresh      0.10  0.27   1.040    0.813   cpu_us
+r1m   cold       2.74  0.22   0.951    0.985   cpu_us
+r1m   warm       2.22  0.46   0.963    0.940   cpu_us
+r1m   fresh      1.11  0.82   1.102    0.594   cpu_us
+rep   cold       0.02  0.35   0.861    0.752   cpu_us
+rep   warm       0.01  0.08   0.938    1.115*  cpu_us
+rep   fresh      0.03  0.11   0.870*   0.964   cpu_us
+near  cold       0.05  0.38   1.045    0.796   cpu_us
+near  warm       0.01  0.50   0.990    0.859   cpu_us
+near  fresh      0.05  0.31   1.047    0.892   cpu_us
+whole cold      25.68  0.95   1.265    0.809   cpu_us
+whole warm      12.54  0.65   1.064    0.584   cpu_us
+whole fresh     12.40  0.46   1.556    0.968   cpu_us
+conc4 cold       0.10  0.27   0.981    0.809   cpu_us
+conc4 warm       0.09  0.29   0.900    0.796   cpu_us
+conc4 fresh      0.05  0.09   0.955    0.894*  cpu_us
+== ctl-rand.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold      42.01  0.03   0.986    0.983   hwm_kib
+r1    warm      44.86  0.02   0.989    0.988   hwm_kib
+r1    fresh     45.28  0.02   0.991    0.990   hwm_kib
+r4k   cold      45.96  0.01   0.990    0.987   hwm_kib
+r4k   warm      46.10  0.02   0.990    0.985   hwm_kib
+r4k   fresh     46.55  0.01   0.989    0.986   hwm_kib
+r4ka  cold      47.34  0.03   0.990    0.973   hwm_kib
+r4ka  warm      47.41  0.03   0.990    0.974   hwm_kib
+r4ka  fresh     47.60  0.02   0.991    0.978   hwm_kib
+r64k  cold      49.05  0.02   0.990    0.975   hwm_kib
+r64k  warm      55.25  0.01   0.996    0.988   hwm_kib
+r64k  fresh     56.41  0.02   0.999    0.993   hwm_kib
+r1m   cold      64.71  0.01   1.002    1.049   hwm_kib
+r1m   warm      73.34  0.03   1.026    0.991   hwm_kib
+r1m   fresh     77.32  0.06   1.001    0.983   hwm_kib
+rep   cold      61.35  0.20   0.999    1.172   hwm_kib
+rep   warm      61.36  0.20   0.999    1.171   hwm_kib
+rep   fresh     61.36  0.20   0.999    1.171   hwm_kib
+near  cold      48.96  0.16   1.013    1.029   hwm_kib
+near  warm      49.47  0.16   1.013    1.018   hwm_kib
+near  fresh     50.88  0.14   0.994    0.990   hwm_kib
+whole cold      80.58  0.16   1.057    0.897   hwm_kib
+whole warm      83.98  0.07   1.006    0.943   hwm_kib
+whole fresh     84.26  0.10   1.077    1.020   hwm_kib
+conc4 cold      68.44  0.16   0.921    1.116   hwm_kib
+conc4 warm      69.71  0.16   0.929    1.107   hwm_kib
+conc4 fresh     70.04  0.16   0.925    1.103   hwm_kib

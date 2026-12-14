@@ -1,0 +1,30 @@
+F34BUILD fam=ctl-rand pol=strong stages=ogsk tag=b1 bin=162c01fdfea8 env= start=2026-12-14T07:40:05Z
+F34STAGE	put	cpu=0.080	wall=0.042	rchar=25180241	wchar=12608763	write_bytes=12730368	keys=3	versions=3	logical=12582912
+F34OUT	records=0	pin=0	rep=0	delta=0	digest=e3b0c44298fc1c149afbf4c8
+F34STAGE	optimize	cpu=0.219	wall=0.207	rchar=88531537	wchar=661768	write_bytes=696320	applied=0	failed=0	written=0	nodes=3	options=3	policy=strong
+F34OPTREP	{"Discovery":{"method":"region","contents":3,"features":49217,"index_bytes":656219,"extract_seconds":0.076554917,"rank_seconds":0.002509204,"verify_seconds":0.002523833,"verified_matches":0,"singles":0,"multi_sets":0,"multi_estimated_gain":0,"windowed_second_cover":0},"CDCOnly":{"name":"cdc","bytes":12602400,"component_bytes":12602400,"meta_bytes":0,"logical_component_bytes":12582912,"components":203,"cold_4k_us":466.40624166666674,"cold_64k_us":761.0901166666666,"sparse_us":613.7481791666667,"whole_us":23170.666666666668,"records_4k":1.0833333333333333,"decoded_4k":90056.20833333333,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":3,"required_nodes":3,"write_bytes":0,"objective":12602400,"survivor_bytes":12602400,"survivors":3,"survivor_pinned":0},"Planned":{"name":"global","bytes":12602400,"component_bytes":12602400,"meta_bytes":0,"logical_component_bytes":12582912,"components":203,"cold_4k_us":466.40624166666674,"cold_64k_us":761.0901166666666,"sparse_us":613.7481791666667,"whole_us":23170.666666666668,"records_4k":1.0833333333333333,"decoded_4k":90056.20833333333,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":3,"required_nodes":3,"write_bytes":0,"objective":12602400,"survivor_bytes":12602400,"survivors":3,"survivor_pinned":0},"Oracle":null,"OracleParts":0,"Ablations":null}
+F34OPTSTAT	{"Canon":{"containers":0,"rejected":0,"streams":0,"shared":0,"plain_bytes":0,"recipe_bytes":0,"seconds":0.000202557,"temp_peak":0,"materialized":0},"Splice":{"objects":0,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.000528721},"Encodes":0,"Components":203,"Bridges":0,"Retired":0,"EncodeSeconds":0,"CandidateSeconds":0.205646217,"SearchSeconds":0.000154758,"ApplySeconds":0.000013637,"Seconds":0.206783618,"HeapMiB":32,"WorkBytes":12582912}
+F34MAINT	0	{"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":0,"started":"2026-12-14T07:40:06.171139729Z","finished":"2026-12-14T07:40:06.172612023Z","mark_seq":4,"reconciled_seq":4,"journal_roots":0,"live_set_ok":true,"mark_us":72,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"rebuild: explicit","graph_bytes":14024,"candidate_packs":0,"raw_candidate_source_bytes":12596956,"raw_probe_bytes":564154,"raw_declined":3,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"full","inventory_dirs_listed":2,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+F34MAINT	1	{"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":0,"started":"2026-12-14T07:40:06.1732507Z","finished":"2026-12-14T07:40:06.173550686Z","mark_seq":4,"reconciled_seq":4,"journal_roots":0,"live_set_ok":true,"mark_us":11,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"audit","graph_bytes":14024,"candidate_packs":0,"raw_candidate_source_bytes":12596956,"raw_declined":3,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"full","inventory_dirs_listed":2,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+F34STAGE	maint	cpu=0.004	wall=0.003	rchar=606424	wchar=1687	write_bytes=0	passes=2
+F34LIVE	s1	rand0.bin	39e63ec1c2d9a7e8fb27da2796fedbf48dd7b9491d06d830a684a750c1ce9999
+F34LIVE	s1	rand1.bin	bb9c87fba612a09be56cdf9ac539c5096debcaae3b67d3fd452304befa2982f4
+F34LIVE	s1	rand2.bin	dd9b213f47c795563fafffee7e50c127c8dc470fbdff78f5fbd4d20f6da2523c
+F34CODEC	s1	role=cdc	codec=0	n=203	stored=12582912	logical=12582912
+F34ROW	s1	role=cdc	n=203	stored=12582912	logical=12582912	phys=12596716
+F34ROW	s1	role=packframe	file=12596956	records=12596716	frame=240	alloc=12607488
+F34FILE	s1	FORMAT.json	size=366	alloc=4096
+F34FILE	s1	journal/txn	size=32	alloc=4096
+F34FILE	s1	journal/visibility	size=5025	alloc=12288
+F34FILE	s1	plan-cache	size=661699	alloc=671744
+F34FILE	s1	segments.lock	size=0	alloc=0
+F34FILE	s1	segments/0000000000000001	size=8335	alloc=12288
+F34FILE	s1	tiers	size=208	alloc=8192
+F34SNAP	s1	file=13272621	alloc=13320192	phys_noplan=12648448	plan_alloc=671744	plan_file=661699	manifests=3	chunk_refs=203	forms=map[]
+F34STAGE	compact	cpu=0.001	wall=0.001	rchar=43014	wchar=376	write_bytes=4096	{"dry_run":false,"tier":"hot","layout":"locality","loose_chunks":0,"unreachable_loose":0,"skipped":0,"deferred_chunks":0,"chunks_packed":0,"packs_written":0,"pack_bytes":0,"raw_records":0,"compressed_records":0,"logical_bytes":0,"stored_bytes":0,"loose_removed":0,"loose_bytes_removed":0}
+F34CHECK	reads=3	exact=3	verify_deep=ok	heap_sys=62324736
+--- PASS: TestF34Lab (0.33s)
+PASS
+F34TIME	wall=0.34	user=0.36	sys=0.07	maxrss_kib=100564
+F34END 2026-12-14T07:40:06Z
+13272997

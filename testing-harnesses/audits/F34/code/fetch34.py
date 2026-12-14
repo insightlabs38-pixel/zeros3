@@ -23,7 +23,7 @@ def pypi(name, vs, kind):
         d = get(f'https://pypi.org/pypi/{name}/{v}/json')
         fs = [f for f in d['urls'] if (kind == 'sdist' and f['packagetype'] == 'sdist') or
               (kind == 'pywheel' and f['packagetype'] == 'bdist_wheel' and f['filename'].endswith('py3-none-any.whl')) or
-              (kind == 'wheel' and 'manylinux' in f['filename'] and 'x86_64' in f['filename'] and f['filename'].startswith(name.replace('-','_')) and 'musllinux' not in f['filename'])]
+              (kind == 'wheel' and 'manylinux' in f['filename'] and 'x86_64' in f['filename'] and f['filename'].startswith(name.replace('-','_')))]  # F34 post-freeze fix: combined manylinux+musllinux tag files count (maturin)
         out.append((v, fs[0]['url']))
     return out
 def _num(v): return [int(x) for x in v.split('.')]

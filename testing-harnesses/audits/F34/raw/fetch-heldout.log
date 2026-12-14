@@ -1,0 +1,36 @@
+h-tgz typescript.tgz 5.9.3 4377468
+h-tgz typescript.tgz 6.0.2 4515770
+h-tgz typescript.tgz 6.0.3 4515854
+h-tgz typescript.tgz 7.0.2 365612
+h-sdist black.tar.gz 26.5.0 677762
+h-sdist black.tar.gz 26.5.1 679439
+h-sdist black.tar.gz 26.10.0 728037
+h-sdist black.tar.gz 26.10.1 741979
+h-gotgz biome.tgz 2.6.6 34298406
+h-gotgz biome.tgz 2.6.7 34811356
+h-gotgz biome.tgz 2.6.8 35396484
+h-gotgz biome.tgz 2.6.9 35536247
+Traceback (most recent call last):
+  File "/home/user/f34/stage/code/fetch34.py", line 99, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/f34/stage/code/fetch34.py", line 80, in main
+    for i, item in enumerate(src()):
+                             ~~~^^
+  File "/home/user/f34/stage/code/fetch34.py", line 60, in <lambda>
+    'h-wheel':   ('object', lambda: latest_pypi('maturin', 4, CUT, 'wheel'), 'maturin.whl'),
+                                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/f34/stage/code/fetch34.py", line 41, in latest_pypi
+    return pypi(name, vs[-n:], kind)
+  File "/home/user/f34/stage/code/fetch34.py", line 27, in pypi
+    out.append((v, fs[0]['url']))
+                   ~~^^^
+IndexError: list index out of range
+h-wheel maturin.whl 1.14.0 10616603
+h-wheel maturin.whl 1.14.1 10627576
+h-wheel maturin.whl 1.15.0 10541186
+h-wheel maturin.whl 1.16.0 10763361
+h-pywheel setuptools.whl 84.0.0 818216
+h-pywheel setuptools.whl 84.1.0 819380
+h-pywheel setuptools.whl 84.2.0 875816
+h-pywheel setuptools.whl 84.2.1 876263

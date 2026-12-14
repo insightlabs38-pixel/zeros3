@@ -1,0 +1,8 @@
+F34RREAD store=d-tgz.strong.b1 arm=pin bin=162c01fdfea8 env=F34_CLASSES=r4k,whole F34_MAXOPS=64 F34_PASSES=warm  start=2026-12-14T07:37:16Z
+F34RUN	store=/home/user/f34/scratch/read.5580/store	targets=4	classes=r4k,whole	seed=3434	maxops=64	gomaxprocs=4
+F34READ	r4k	warm	n=64	p50_us=16329	p95_us=31735	p99_us=39178	max_us=39178	mean_us=17737.8	cpu_us=14935.4	alloc_b=3190993	mallocs=473	stored_b=2064	logical_b=2060	chunks=5.59	units=6.64	unit_b=903	plain_b=454656	out_b=9755	restarts=1.00	sources=64	rchar_b=98737	read_b=0	bytes_out=4096	hwm_kib=68548	wall_s=1.136	heap_inuse=36003840
+F34READ	whole	warm	n=4	p50_us=422235	p95_us=641701	p99_us=641701	max_us=641701	mean_us=431279.8	cpu_us=953065.8	alloc_b=122563798	mallocs=15172	stored_b=86266	logical_b=80878	chunks=422.25	units=519.75	unit_b=66208	plain_b=12925293	out_b=2927300	restarts=8.00	sources=4	rchar_b=1735669	read_b=0	bytes_out=2927304	hwm_kib=121352	wall_s=1.727	heap_inuse=73072640
+--- PASS: TestF34Read (2.88s)
+PASS
+F34TIME	wall=2.89	user=4.69	sys=0.11	maxrss_kib=120976
+F34END 2026-12-14T07:37:18Z

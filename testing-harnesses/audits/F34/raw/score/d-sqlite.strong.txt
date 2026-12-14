@@ -1,0 +1,116 @@
+== d-sqlite.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       0.49  0.04   0.996    0.988 
+r1    warm       0.08  0.06   0.975    1.013 
+r1    fresh      0.33  0.07   1.018    0.970 
+r4k   cold       0.42  0.05   1.015    1.111*
+r4k   warm       0.06  0.16   1.035    1.123 
+r4k   fresh      0.34  0.05   1.032    1.027 
+r4ka  cold       0.39  0.13   0.972    1.000 
+r4ka  warm       0.05  0.20   1.057    1.226*
+r4ka  fresh      0.27  0.19   1.049    1.114 
+r64k  cold       0.50  0.07   1.036    0.955 
+r64k  warm       0.18  0.06   1.056    0.933 
+r64k  fresh      0.28  0.09   0.964    1.174*
+r1m   cold       3.31  0.15   0.984    1.114 
+r1m   warm       1.91  0.10   1.021    1.201*
+r1m   fresh      1.17  0.24   1.041    1.341*
+rep   cold       0.03  0.09   0.914    1.062 
+rep   warm       0.03  0.16   1.000    1.138 
+rep   fresh      0.03  0.06   1.065    1.000 
+near  cold       0.15  0.10   1.055    1.148*
+near  warm       0.03  0.06   0.970    1.265*
+near  fresh      0.20  0.17   1.044    1.172 
+whole cold      94.71  0.70   1.072    1.747 
+whole warm      38.59  0.10   0.943    0.876*
+whole fresh     35.33  0.41   0.878    1.432 
+conc4 cold       0.48  0.12   1.006    0.989 
+conc4 warm       0.08  0.26   1.099    1.141 
+conc4 fresh      0.39  0.04   1.026    1.028 
+== d-sqlite.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       2.33  0.28   1.128    0.921   p99_us
+r1    warm       0.24  0.34   0.996    0.955   p99_us
+r1    fresh      1.19  0.02   0.951    1.325*  p99_us
+r4k   cold       1.52  0.51   1.122    0.708   p99_us
+r4k   warm       0.27  0.20   0.969    1.201   p99_us
+r4k   fresh      0.87  1.73   1.009    0.972   p99_us
+r4ka  cold       1.15  0.10   0.987    1.065   p99_us
+r4ka  warm       0.24  0.55   0.858    0.967   p99_us
+r4ka  fresh      1.59  0.07   1.046    1.000   p99_us
+r64k  cold       6.38  0.04   0.993    0.970   p99_us
+r64k  warm       0.58  0.02   1.136*   1.145*  p99_us
+r64k  fresh      1.92  0.06   0.948    0.946   p99_us
+r1m   cold      18.92  0.12   1.044    1.129*  p99_us
+r1m   warm       3.54  0.15   0.996    1.029   p99_us
+r1m   fresh      4.18  0.75   0.962    0.772   p99_us
+rep   cold       1.05  0.15   0.938    1.039   p99_us
+rep   warm       0.07  0.18   0.932    1.338*  p99_us
+rep   fresh      0.74  0.22   0.995    1.113   p99_us
+near  cold       1.06  0.02   0.843*   0.979   p99_us
+near  warm       0.12  0.35   0.925    1.132   p99_us
+near  fresh      1.40  0.10   0.924    1.306*  p99_us
+whole cold     106.42  0.02   1.065    1.004   p99_us
+whole warm      85.86  0.98   0.509    1.537   p99_us
+whole fresh     48.21  0.57   0.931    0.959   p99_us
+conc4 cold       1.51  0.29   1.462*   1.262   p99_us
+conc4 warm       0.23  0.38   1.015    1.325   p99_us
+conc4 fresh      1.56  0.09   1.027    0.953   p99_us
+== d-sqlite.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       0.51  0.06   1.048    0.985   cpu_us
+r1    warm       0.08  0.10   1.021    1.004   cpu_us
+r1    fresh      0.35  0.08   1.015    1.124*  cpu_us
+r4k   cold       0.59  0.06   0.997    1.009   cpu_us
+r4k   warm       0.07  0.08   0.985    1.304*  cpu_us
+r4k   fresh      0.32  0.16   1.031    1.028   cpu_us
+r4ka  cold       0.47  0.09   0.978    0.980   cpu_us
+r4ka  warm       0.07  0.06   1.061    1.093   cpu_us
+r4ka  fresh      0.36  0.08   0.998    1.030   cpu_us
+r64k  cold       1.06  0.06   0.986    0.959   cpu_us
+r64k  warm       0.23  0.03   1.068    1.043   cpu_us
+r64k  fresh      0.55  0.02   1.018    1.043   cpu_us
+r1m   cold       6.77  0.10   1.042    1.134*  cpu_us
+r1m   warm       2.20  0.10   1.010    1.178*  cpu_us
+r1m   fresh      1.97  0.53   0.954    0.968   cpu_us
+rep   cold       0.16  0.10   0.981    1.056   cpu_us
+rep   warm       0.03  0.17   1.023    1.411*  cpu_us
+rep   fresh      0.12  0.12   1.065    1.164*  cpu_us
+near  cold       0.25  0.12   1.039    1.081   cpu_us
+near  warm       0.04  0.11   0.966    1.217*  cpu_us
+near  fresh      0.36  0.03   1.001    1.205*  cpu_us
+whole cold     124.29  0.33   0.971    1.281   cpu_us
+whole warm      67.57  0.58   0.623    1.275   cpu_us
+whole fresh     49.03  0.26   0.945    1.123   cpu_us
+conc4 cold       0.48  0.14   1.067    1.032   cpu_us
+conc4 warm       0.08  0.18   1.043    1.005   cpu_us
+conc4 fresh      0.37  0.04   1.060    0.999   cpu_us
+== d-sqlite.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold     109.88  0.00   1.000    0.991   hwm_kib
+r1    warm     113.98  0.00   1.001    0.994   hwm_kib
+r1    fresh    126.21  0.00   1.001    0.997   hwm_kib
+r4k   cold     128.64  0.01   1.000    0.996   hwm_kib
+r4k   warm     128.87  0.01   1.002    0.997   hwm_kib
+r4k   fresh    134.66  0.00   0.999    0.992   hwm_kib
+r4ka  cold     135.16  0.00   1.000    0.992   hwm_kib
+r4ka  warm     135.21  0.00   1.000    0.992   hwm_kib
+r4ka  fresh    135.51  0.00   1.000    0.992   hwm_kib
+r64k  cold     139.29  0.00   1.000    0.998   hwm_kib
+r64k  warm     151.92  0.00   0.999    0.997   hwm_kib
+r64k  fresh    160.77  0.00   0.999    0.996   hwm_kib
+r1m   cold     160.89  0.00   1.001    0.998   hwm_kib
+r1m   warm     181.68  0.00   0.996    0.996   hwm_kib
+r1m   fresh    188.62  0.00   0.996    0.996   hwm_kib
+rep   cold     165.58  0.06   1.005    1.033   hwm_kib
+rep   warm     165.58  0.06   1.005    1.033   hwm_kib
+rep   fresh    165.61  0.06   1.005    1.033   hwm_kib
+near  cold     148.14  0.06   1.010    0.965   hwm_kib
+near  warm     148.14  0.06   1.010    0.965   hwm_kib
+near  fresh    148.16  0.06   1.010    0.965   hwm_kib
+whole cold     246.07  0.02   1.012    1.003   hwm_kib
+whole warm     264.49  0.09   0.987    1.096   hwm_kib
+whole fresh    256.52  0.03   1.000    1.004   hwm_kib
+conc4 cold     201.24  0.14   0.988    1.050   hwm_kib
+conc4 warm     202.04  0.14   0.988    1.046   hwm_kib
+conc4 fresh    209.04  0.14   0.991    1.013   hwm_kib

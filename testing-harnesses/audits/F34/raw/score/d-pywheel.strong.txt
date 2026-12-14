@@ -1,0 +1,116 @@
+== d-pywheel.strong  arms: Ax2 Cx3 P2x1 ZIx3
+class pass    A_p50ms     S        C       P2       ZI   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       2.58  0.01   0.649*   0.988    0.751*
+r1    warm       2.30  0.05   0.048*   1.025    0.758*
+r1    fresh      1.46  0.18   0.799*   0.973    0.753*
+r4k   cold       3.37  0.09   0.769*   1.160*   0.723*
+r4k   warm       2.91  0.12   0.091*   1.080    0.656*
+r4k   fresh      3.73  0.03   0.557*   1.092    0.728*
+r4ka  cold       4.68  0.14   0.559*   0.775*   0.702*
+r4ka  warm       3.34  0.06   0.092*   0.906*   0.798*
+r4ka  fresh      3.46  0.01   0.672*   1.035    0.792*
+r64k  cold      15.47  0.01   0.723*   1.087    0.962 
+r64k  warm      12.53  0.09   0.568*   1.043    1.024 
+r64k  fresh     10.51  0.07   0.785*   1.061    0.949 
+r1m   cold     189.13  0.06   1.063    1.098    1.220*
+r1m   warm     213.80  0.15   0.860    0.868    0.885 
+r1m   fresh   1829.93  0.10   0.084*   0.964    1.104 
+rep   cold       5.88  0.02   0.033*   0.997    0.842*
+rep   warm       5.88  0.01   0.030*   1.032    0.824*
+rep   fresh      2.54  0.06   0.074*   1.063    0.744*
+near  cold       2.65  0.04   0.708*   0.906*   0.754*
+near  warm       2.53  0.04   0.492*   0.859*   0.668*
+near  fresh      5.82  0.03   0.338*   0.890*   0.748*
+whole cold    1014.81  0.09   1.146*   1.047    1.064 
+whole warm    1020.37  0.10   1.116*   0.962    1.009 
+whole fresh   1058.43  0.11   1.017    0.887*   1.099 
+conc4 cold       8.29  0.40   0.557*   1.454    1.050 
+conc4 warm      16.31  0.07   0.014*   0.376*   0.397*
+conc4 fresh      5.90  0.01   0.416*   0.974    0.620*
+== d-pywheel.strong  arms: Ax2 Cx3 P2x1 ZIx3
+class pass    A_p50ms     S        C       P2       ZI   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold    1061.60  0.00   0.009*   1.002    1.044   p99_us
+r1    warm    1049.47  0.05   0.001*   0.957    1.012   p99_us
+r1    fresh   1048.87  0.05   0.014*   1.049    1.039   p99_us
+r4k   cold    1045.44  0.05   0.014*   1.015    1.043   p99_us
+r4k   warm    1051.19  0.09   0.003*   1.007    0.967   p99_us
+r4k   fresh   1102.09  0.02   0.013*   0.944    0.955   p99_us
+r4ka  cold    1144.08  0.01   0.009*   0.888*   0.986   p99_us
+r4ka  warm    1044.60  0.04   0.004*   1.019    1.093   p99_us
+r4ka  fresh   1112.00  0.00   0.008*   0.959    1.095   p99_us
+r64k  cold    2046.18  0.07   0.014*   1.102*   0.992   p99_us
+r64k  warm    1973.52  0.06   0.014*   1.047    1.048   p99_us
+r64k  fresh   1990.22  0.16   0.011*   0.889    0.990   p99_us
+r1m   cold    1878.19  0.05   0.127*   1.059    1.000   p99_us
+r1m   warm    2044.10  0.14   0.114*   0.881    1.035   p99_us
+r1m   fresh   2185.54  0.14   0.111*   0.885    1.036   p99_us
+rep   cold    1049.03  0.02   0.010*   0.931    0.972   p99_us
+rep   warm    1084.68  0.04   0.000*   0.911    0.928   p99_us
+rep   fresh   1030.24  0.01   0.020*   1.086    1.047   p99_us
+near  cold    1008.57  0.21   0.007*   1.174    0.950   p99_us
+near  warm     994.19  0.11   0.011*   1.208*   1.075   p99_us
+near  fresh   1097.11  0.02   0.012*   0.940    0.924   p99_us
+whole cold    1929.18  0.04   1.107*   1.088    1.053   p99_us
+whole warm    2097.66  0.11   1.034    0.890*   1.007   p99_us
+whole fresh   1995.04  0.22   1.146    0.870    1.161   p99_us
+conc4 cold    3841.21  0.05   0.004*   1.070    1.047   p99_us
+conc4 warm    4090.04  0.01   0.001*   0.967    0.921   p99_us
+conc4 fresh   4015.15  0.06   0.004*   1.001    0.931   p99_us
+== d-pywheel.strong  arms: Ax2 Cx3 P2x1 ZIx3
+class pass    A_p50ms     S        C       P2       ZI   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold     834.55  0.03   0.003*   0.971    1.033   cpu_us
+r1    warm     810.06  0.04   0.000*   0.938    1.024   cpu_us
+r1    fresh    784.63  0.02   0.002*   1.122*   1.114*  cpu_us
+r4k   cold     659.92  0.01   0.006*   1.081    0.969   cpu_us
+r4k   warm     649.77  0.02   0.002*   1.117*   0.991   cpu_us
+r4k   fresh   1284.38  0.01   0.002*   0.961    0.972   cpu_us
+r4ka  cold    1081.21  0.00   0.004*   0.898*   1.033   cpu_us
+r4ka  warm    1026.77  0.04   0.001*   0.957    1.097   cpu_us
+r4ka  fresh   1060.49  0.01   0.003*   0.991    1.025   cpu_us
+r64k  cold    1300.82  0.02   0.027*   0.974    0.984   cpu_us
+r64k  warm    1244.19  0.02   0.024*   1.083    1.055   cpu_us
+r64k  fresh   1301.38  0.05   0.022*   0.946    1.008   cpu_us
+r1m   cold    1739.34  0.03   0.349*   1.062    1.110*  cpu_us
+r1m   warm    1914.53  0.07   0.307*   0.930    1.014   cpu_us
+r1m   fresh   3796.38  0.11   0.141*   0.940    1.082   cpu_us
+rep   cold     604.77  0.01   0.001*   0.925    0.903*  cpu_us
+rep   warm     593.54  0.01   0.000*   0.942    0.931   cpu_us
+rep   fresh    588.09  0.04   0.002*   1.110*   1.036   cpu_us
+near  cold     569.09  0.15   0.008*   1.100    0.961   cpu_us
+near  warm     562.79  0.04   0.006*   1.132*   1.094   cpu_us
+near  fresh   1197.27  0.01   0.003*   0.968    0.951   cpu_us
+whole cold    4309.25  0.08   1.144*   1.028    1.074   cpu_us
+whole warm    4575.08  0.12   1.093    0.916    1.018   cpu_us
+whole fresh   4507.46  0.14   1.101    0.900    1.125   cpu_us
+conc4 cold    1187.11  0.05   0.004*   1.037    1.000   cpu_us
+conc4 warm    1236.96  0.00   0.001*   0.982    0.942   cpu_us
+conc4 fresh    832.03  0.04   0.004*   0.990    0.995   cpu_us
+== d-pywheel.strong  arms: Ax2 Cx3 P2x1 ZIx3
+class pass    A_p50ms     S        C       P2       ZI   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold     366.15  0.06   0.272*   0.997    1.021   hwm_kib
+r1    warm     347.17  0.03   0.311*   1.038    1.018   hwm_kib
+r1    fresh    391.28  0.02   0.295*   0.899*   0.915   hwm_kib
+r4k   cold     361.61  0.03   0.418*   0.976    0.976   hwm_kib
+r4k   warm     358.44  0.05   0.425*   1.035    0.990   hwm_kib
+r4k   fresh    353.65  0.01   0.433*   1.047    1.017   hwm_kib
+r4ka  cold     386.86  0.22   0.365*   1.025    0.868   hwm_kib
+r4ka  warm     361.69  0.01   0.453*   0.981    0.995   hwm_kib
+r4ka  fresh    357.61  0.01   0.466*   1.019    1.025   hwm_kib
+r64k  cold     357.19  0.02   0.608*   1.025    1.037   hwm_kib
+r64k  warm     355.70  0.01   0.668*   1.173*   1.097   hwm_kib
+r64k  fresh    366.72  0.02   0.685*   0.934    1.017   hwm_kib
+r1m   cold     358.31  0.05   0.799*   0.977    1.067   hwm_kib
+r1m   warm     362.46  0.04   0.830*   0.946    1.057   hwm_kib
+r1m   fresh    390.47  0.00   0.786*   0.940    1.031   hwm_kib
+rep   cold     349.10  0.07   0.705*   0.984    1.038   hwm_kib
+rep   warm     357.14  0.13   0.614*   0.935    1.051   hwm_kib
+rep   fresh    338.22  0.04   0.654*   1.013    0.991   hwm_kib
+near  cold     317.36  0.02   0.515*   0.958    0.992   hwm_kib
+near  warm     343.55  0.08   0.497*   0.999    0.938   hwm_kib
+near  fresh    355.20  0.07   0.460*   1.015    0.956   hwm_kib
+whole cold     333.24  0.03   1.168*   0.979    1.141*  hwm_kib
+whole warm     366.67  0.00   1.193*   0.932    1.166*  hwm_kib
+whole fresh    359.11  0.01   1.193*   0.963    1.194*  hwm_kib
+conc4 cold     712.70  0.02   0.457*   0.969    1.004   hwm_kib
+conc4 warm     689.37  0.00   0.299*   0.997    1.014   hwm_kib
+conc4 fresh    696.29  0.01   0.296*   0.974    1.007   hwm_kib

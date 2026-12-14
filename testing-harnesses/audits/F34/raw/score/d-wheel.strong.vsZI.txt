@@ -1,0 +1,58 @@
+== d-wheel.strong  arms: Ax2 Cx3 P2x1 ZIx3 ZIMx3 ZINx3 ZSx3
+class pass    A_p50ms     S        C      ZIM      ZIN   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold      13.99  0.10   0.937    1.008    0.939 
+r1    warm      10.63  0.16   0.018*   0.019*   1.087 
+r1    fresh     10.88  0.06   1.086    1.041    1.055 
+r4k   cold      22.98  0.04   1.065    1.045    1.062 
+r4k   warm      21.30  0.06   0.013*   0.014*   0.991 
+r4k   fresh     10.40  0.08   0.968    0.975    1.005 
+r4ka  cold      16.84  0.03   0.884*   0.948    1.046 
+r4ka  warm      13.39  0.04   0.020*   0.020*   1.028 
+r4ka  fresh      8.56  0.20   1.085    1.022    1.004 
+r64k  cold      31.20  0.04   1.017    0.980    0.990 
+r64k  warm      25.80  0.04   0.039*   0.042*   0.983 
+r64k  fresh     31.52  0.03   0.927    0.944    1.017 
+r1m   cold     281.00  0.04   0.948    0.974    0.982 
+r1m   warm     296.72  0.08   0.017*   0.016*   0.904*
+r1m   fresh     88.60  0.08   0.829*   0.804*   0.959 
+rep   cold       8.05  0.10   0.031*   0.031*   0.959 
+rep   warm       8.05  0.09   0.030*   0.028*   0.962 
+rep   fresh     23.61  0.08   0.013*   0.012*   0.978 
+near  cold       8.76  0.09   1.006    0.951    0.965 
+near  warm       6.97  0.04   0.036*   0.037*   1.017 
+near  fresh     18.63  0.00   1.015    0.945    0.981 
+whole cold    6585.58  0.03   1.014    1.003    0.999 
+whole warm    6631.94  0.09   1.005    0.993    0.967 
+whole fresh   6897.91  0.08   0.978    0.960    1.003 
+conc4 cold      20.99  0.39   0.982    1.020    1.239 
+conc4 warm      16.86  0.24   0.017*   0.017*   1.041 
+conc4 fresh     20.22  0.14   0.961    0.921    0.951 
+== d-wheel.strong  arms: Ax2 Cx3 P2x1 ZIx3 ZIMx3 ZINx3 ZSx3
+class pass    A_p50ms     S        C      ZIM      ZIN   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold      33.30  0.12   0.997    1.083    1.024   mean_us
+r1    warm      28.59  0.08   0.007*   0.007*   1.002   mean_us
+r1    fresh     30.55  0.03   0.988    1.035    1.059   mean_us
+r4k   cold      38.72  0.03   1.030    1.042    1.035   mean_us
+r4k   warm      35.27  0.05   0.009*   0.009*   1.023   mean_us
+r4k   fresh     38.18  0.08   1.019    1.024    1.045   mean_us
+r4ka  cold      41.92  0.11   0.935    0.979    1.007   mean_us
+r4ka  warm      37.38  0.05   0.008*   0.008*   0.988   mean_us
+r4ka  fresh     39.91  0.12   1.035    0.991    0.999   mean_us
+r64k  cold      67.50  0.09   0.992    1.000    0.981   mean_us
+r64k  warm      62.99  0.05   0.018*   0.018*   0.972   mean_us
+r64k  fresh     61.05  0.01   0.897*   0.902*   1.005   mean_us
+r1m   cold     627.03  0.03   0.824*   0.848*   1.011   mean_us
+r1m   warm     610.34  0.01   0.008*   0.008*   0.965   mean_us
+r1m   fresh    235.86  0.03   0.688*   0.685*   0.957   mean_us
+rep   cold      13.91  0.04   0.209*   0.201*   0.968   mean_us
+rep   warm      12.53  0.13   0.022*   0.020*   0.891   mean_us
+rep   fresh     33.48  0.12   0.172*   0.152*   0.969   mean_us
+near  cold      29.33  0.05   0.987    0.941    0.998   mean_us
+near  warm      26.06  0.08   0.010*   0.010*   0.969   mean_us
+near  fresh     46.16  0.05   1.020    0.963    0.970   mean_us
+whole cold    5418.00  0.01   1.000    0.981    0.998   mean_us
+whole warm    5367.22  0.08   0.982    1.003    0.994   mean_us
+whole fresh   5410.33  0.04   0.982    0.996    1.016   mean_us
+conc4 cold      65.50  0.03   0.944    0.899*   1.038   mean_us
+conc4 warm      55.65  0.18   0.006*   0.005*   1.028   mean_us
+conc4 fresh     51.71  0.03   1.046    0.970    1.006   mean_us

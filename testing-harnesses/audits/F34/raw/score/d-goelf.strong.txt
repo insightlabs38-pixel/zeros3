@@ -1,0 +1,116 @@
+== d-goelf.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       1.82  0.06   1.037    0.956 
+r1    warm       1.05  0.16   1.037    1.232*
+r1    fresh      1.12  0.11   1.031    1.436*
+r4k   cold       2.46  0.06   0.989    1.054 
+r4k   warm       1.85  0.15   1.049    0.885 
+r4k   fresh      1.27  0.16   0.871    0.847*
+r4ka  cold       1.44  0.02   0.917    1.016 
+r4ka  warm       1.36  0.27   0.839    0.777 
+r4ka  fresh      1.37  0.26   0.939    0.886 
+r64k  cold       1.68  0.37   0.913    0.907 
+r64k  warm       1.46  0.10   0.991    1.011 
+r64k  fresh      1.72  0.20   0.888    0.950 
+r1m   cold      20.86  0.07   0.983    1.061 
+r1m   warm      10.41  0.04   1.014    0.939 
+r1m   fresh      7.11  0.34   0.944    1.018 
+rep   cold       0.91  0.07   0.989    0.951 
+rep   warm       0.84  0.10   1.013    0.999 
+rep   fresh      2.07  0.07   0.993    0.979 
+near  cold       0.92  0.40   0.915    0.940 
+near  warm       0.86  0.11   1.068    0.890*
+near  fresh      1.13  0.22   0.970    1.186 
+whole cold     116.33  0.23   0.975    0.934 
+whole warm     111.04  0.28   0.955    0.919 
+whole fresh    105.75  0.39   0.992    0.970 
+conc4 cold       1.75  0.05   1.127*   1.035 
+conc4 warm       1.12  0.08   1.041    1.117*
+conc4 fresh      1.28  0.04   1.036    0.959 
+== d-goelf.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold      74.94  0.09   1.041    1.047   p99_us
+r1    warm      57.83  0.10   0.977    0.898*  p99_us
+r1    fresh     48.08  0.02   1.052    0.997   p99_us
+r4k   cold      43.74  0.07   0.957    0.907*  p99_us
+r4k   warm      41.51  0.07   0.965    0.908*  p99_us
+r4k   fresh     61.71  0.04   0.981    0.970   p99_us
+r4ka  cold      54.35  0.05   0.923    0.959   p99_us
+r4ka  warm      53.24  0.14   0.943    0.942   p99_us
+r4ka  fresh     52.13  0.01   0.956    1.014   p99_us
+r64k  cold      69.31  0.08   0.975    0.956   p99_us
+r64k  warm      52.26  0.05   1.002    1.006   p99_us
+r64k  fresh     10.29  0.10   0.981    1.058   p99_us
+r1m   cold     147.09  0.11   0.965    1.003   p99_us
+r1m   warm     138.96  0.02   0.983    0.964   p99_us
+r1m   fresh     36.47  0.19   0.982    1.093   p99_us
+rep   cold      12.70  0.08   1.014    0.887*  p99_us
+rep   warm       3.87  0.44   0.577*   0.539*  p99_us
+rep   fresh      4.76  0.09   1.048    0.979   p99_us
+near  cold      57.59  0.04   0.994    0.996   p99_us
+near  warm      46.38  0.03   1.002    0.954   p99_us
+near  fresh      4.71  0.05   1.019    0.976   p99_us
+whole cold     828.63  0.05   0.988    0.926   p99_us
+whole warm     823.56  0.06   1.007    0.942   p99_us
+whole fresh    817.68  0.04   0.991    0.988   p99_us
+conc4 cold      39.70  0.06   0.996    1.075   p99_us
+conc4 warm      29.11  0.08   1.041    0.972   p99_us
+conc4 fresh     54.58  0.04   0.988    0.959   p99_us
+== d-goelf.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold       6.77  0.02   1.034    1.003   cpu_us
+r1    warm       5.24  0.02   1.016    0.981   cpu_us
+r1    fresh      3.91  0.02   1.003    1.006   cpu_us
+r4k   cold       6.04  0.03   0.954    0.945   cpu_us
+r4k   warm       4.75  0.07   0.971    0.934   cpu_us
+r4k   fresh      5.66  0.03   0.954    0.957   cpu_us
+r4ka  cold       5.12  0.04   0.952    0.949   cpu_us
+r4ka  warm       4.00  0.07   0.975    0.933   cpu_us
+r4ka  fresh      4.63  0.00   0.972    1.023   cpu_us
+r64k  cold       6.00  0.09   0.963    0.980   cpu_us
+r64k  warm       4.75  0.06   0.993    0.992   cpu_us
+r64k  fresh      3.00  0.03   0.990    0.963   cpu_us
+r1m   cold      35.30  0.07   0.973    0.989   cpu_us
+r1m   warm      29.05  0.03   0.987    0.949   cpu_us
+r1m   fresh     15.22  0.09   0.982    0.993   cpu_us
+rep   cold       1.92  0.08   0.969    0.919   cpu_us
+rep   warm       1.22  0.16   0.927    0.830*  cpu_us
+rep   fresh      2.25  0.05   0.991    0.956   cpu_us
+near  cold       8.61  0.02   0.996    0.970   cpu_us
+near  warm       7.34  0.03   1.028    0.959   cpu_us
+near  fresh      1.65  0.03   1.010    0.923   cpu_us
+whole cold     354.89  0.04   0.996    0.951   cpu_us
+whole warm     339.29  0.05   0.932    0.999   cpu_us
+whole fresh    334.74  0.11   0.983    0.972   cpu_us
+conc4 cold       3.79  0.05   1.003    1.003   cpu_us
+conc4 warm       2.51  0.05   0.993    0.984   cpu_us
+conc4 fresh      4.05  0.03   0.996    0.986   cpu_us
+== d-goelf.strong  arms: Ax3 Cx3 P2x1
+class pass    A_p50ms     S        C       P2   (p50 ratio; cpu ratio in [] when metric=cpu)
+r1    cold     150.14  0.01   1.000    0.998   hwm_kib
+r1    warm     150.52  0.02   0.995    1.005   hwm_kib
+r1    fresh    150.91  0.02   0.992    1.005   hwm_kib
+r4k   cold     143.85  0.05   0.968    1.007   hwm_kib
+r4k   warm     145.92  0.01   1.005    0.999   hwm_kib
+r4k   fresh    154.58  0.07   1.030    0.974   hwm_kib
+r4ka  cold     143.70  0.06   1.017    0.959   hwm_kib
+r4ka  warm     143.72  0.09   0.980    0.991   hwm_kib
+r4ka  fresh    152.47  0.03   0.990    1.007   hwm_kib
+r64k  cold     147.19  0.06   1.001    1.022   hwm_kib
+r64k  warm     149.98  0.05   1.000    1.041   hwm_kib
+r64k  fresh    155.82  0.04   1.000    0.975   hwm_kib
+r1m   cold     161.69  0.06   0.992    1.001   hwm_kib
+r1m   warm     169.21  0.06   0.984    0.994   hwm_kib
+r1m   fresh    168.99  0.02   0.997    1.004   hwm_kib
+rep   cold     158.90  0.08   0.991    1.043   hwm_kib
+rep   warm     142.73  0.06   0.980    0.951   hwm_kib
+rep   fresh    141.42  0.00   0.980    1.003   hwm_kib
+near  cold     142.02  0.07   1.065    1.017   hwm_kib
+near  warm     152.80  0.04   1.023    0.963   hwm_kib
+near  fresh    153.71  0.02   1.013    0.957   hwm_kib
+whole cold     239.12  0.01   0.991    0.958   hwm_kib
+whole warm     239.26  0.04   1.029    1.104*  hwm_kib
+whole fresh    255.25  0.05   1.004    0.983   hwm_kib
+conc4 cold     225.00  0.01   1.000    0.915   hwm_kib
+conc4 warm     180.40  0.08   1.059    0.948   hwm_kib
+conc4 fresh    169.93  0.01   1.019    1.005   hwm_kib
