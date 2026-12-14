@@ -1,0 +1,24 @@
+=== RUN   TestMA3221BoundedExpiry
+=== RUN   TestMA3221BoundedExpiry/""/false
+    audit_bounded_expiry_test.go:63: MA3221 format="" candidate=false elapsed_ns=1983265 syncs=128 bytes=9728 frames=128
+=== RUN   TestMA3221BoundedExpiry/""/true
+    audit_bounded_expiry_test.go:63: MA3221 format="" candidate=true elapsed_ns=777294 syncs=8 bytes=9728 frames=128
+=== RUN   TestMA3221BoundedExpiry/"j2"/false
+    audit_bounded_expiry_test.go:63: MA3221 format="j2" candidate=false elapsed_ns=1823404 syncs=128 bytes=26112 frames=128
+=== RUN   TestMA3221BoundedExpiry/"j2"/true
+    audit_bounded_expiry_test.go:63: MA3221 format="j2" candidate=true elapsed_ns=779107 syncs=8 bytes=10752 frames=128
+--- PASS: TestMA3221BoundedExpiry (0.05s)
+    --- PASS: TestMA3221BoundedExpiry/""/false (0.01s)
+    --- PASS: TestMA3221BoundedExpiry/""/true (0.01s)
+    --- PASS: TestMA3221BoundedExpiry/"j2"/false (0.01s)
+    --- PASS: TestMA3221BoundedExpiry/"j2"/true (0.01s)
+=== RUN   TestMA3221ShortWriteRollback
+=== RUN   TestMA3221ShortWriteRollback/""
+    audit_bounded_expiry_test.go:146: MA3221 exact rollback and stale candidate recheck
+=== RUN   TestMA3221ShortWriteRollback/"j2"
+    audit_bounded_expiry_test.go:146: MA3221 exact rollback and stale candidate recheck
+--- PASS: TestMA3221ShortWriteRollback (0.01s)
+    --- PASS: TestMA3221ShortWriteRollback/"" (0.01s)
+    --- PASS: TestMA3221ShortWriteRollback/"j2" (0.00s)
+PASS
+ok  	zeros3	1.084s
