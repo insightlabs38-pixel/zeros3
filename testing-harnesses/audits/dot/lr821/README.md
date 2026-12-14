@@ -19,3 +19,7 @@ will determine whether a deadline trial is worth running.
 
 Reproduce with `node lr821/model.js`; raw outcomes include the
 number of groups selected after their deadline in `raw/hosted-result.json`.
+
+The timer starts only after a group's actual stock-threshold eligibility.
+Moving that check before setting the timer reproduced every previously
+published metric across all twelve deadline-arm runs; no result changed.

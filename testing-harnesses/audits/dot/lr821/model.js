@@ -23,12 +23,13 @@ function trial(flavor,seed,policy,limit,guard){
   if(!g.sealed||g.dead) return false;
   const dead=g.used-g.live;
   if(g.tombs===0 && dead===0) return false;
+  if(!(g.live<threshold*(total(g)-16)))return false;
   if(g.tombs===0 && dead < 32*1024 && guard!=="spotless"){
    if(g.eligibleSince===null)g.eligibleSince=clock;
    const limit=guard==="age2"?2:4;
    if(clock-g.eligibleSince<limit)return false;
   }
-  return g.live<threshold*(total(g)-16);
+  return true;
  }
  function gc(){
   if(16+active.used>(64<<10)&&active.live<threshold*active.used){active.sealed=true;active=newGroup()}
