@@ -16,5 +16,6 @@ along with exact patch reapply, portable restore and both Linux builds.
 - [MA3041](ma3041/README.md) held the flat snapshot-session index;
   [MA3049](ma3049/README.md) is an independent qualified same-handle identity patch; do not stack these stamped files.
 - [MA3057](ma3057/README.md) independently qualifies same-dictionary DEFLATE writer reuse, 6–16% lower two-program allocation with mixed CPU. Not included in MA3046.
+- [MA3060](ma3060/README.md) independently qualifies the exact forward residual bound; the slower backward variant is absent. Not included in MA3046.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.
