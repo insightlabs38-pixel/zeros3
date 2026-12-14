@@ -1,0 +1,28 @@
+=== RUN   TestMA3296ExactMarkMerge
+=== RUN   TestMA3296ExactMarkMerge/none
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=false direct=false roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=false direct=true roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=true direct=false roots=78 issues=0 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=true direct=true roots=78 issues=0 events=79
+=== RUN   TestMA3296ExactMarkMerge/mixed
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=false direct=false roots=78 issues=8 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=false direct=true roots=78 issues=8 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=true direct=false roots=78 issues=8 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=true direct=true roots=78 issues=8 events=79
+=== RUN   TestMA3296ExactMarkMerge/all
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=false direct=false roots=78 issues=156 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=false direct=true roots=78 issues=156 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=true direct=false roots=78 issues=156 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=true direct=true roots=78 issues=156 events=79
+=== RUN   TestMA3296ExactMarkMerge/empty
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=false direct=false roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=false direct=true roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=true direct=false roots=78 issues=0 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=true direct=true roots=78 issues=0 events=79
+--- PASS: TestMA3296ExactMarkMerge (0.29s)
+    --- PASS: TestMA3296ExactMarkMerge/none (0.07s)
+    --- PASS: TestMA3296ExactMarkMerge/mixed (0.08s)
+    --- PASS: TestMA3296ExactMarkMerge/all (0.07s)
+    --- PASS: TestMA3296ExactMarkMerge/empty (0.06s)
+PASS
+ok  	zeros3	1.317s

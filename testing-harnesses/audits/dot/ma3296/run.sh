@@ -20,7 +20,7 @@ gofmt -w zeros3.go audit_*test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*test.go);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -short -v -run '^TestMA3296(ExactMarkMerge|NativeMarkAllocation)$' -count=1 -timeout=300s
 run_phase race ../raw/race.log go test -race -short -v -run '^TestMA3296ExactMarkMerge$' -count=1 -timeout=320s
-test "$(grep -c 'MA3296 exact density=' ../raw/focus.log)" = 16
-test "$(grep -c 'MA3296 exact density=' ../raw/race.log)" = 16
+test "$(grep -c 'MA3296 exact fault=' ../raw/focus.log)" = 16
+test "$(grep -c 'MA3296 exact fault=' ../raw/race.log)" = 16
 test "$(grep -c 'MA3296 sample' ../raw/focus.log)" = 32
 printf '0\n' >../run.exit

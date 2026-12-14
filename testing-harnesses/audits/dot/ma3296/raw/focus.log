@@ -1,0 +1,62 @@
+=== RUN   TestMA3296ExactMarkMerge
+=== RUN   TestMA3296ExactMarkMerge/none
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=false direct=false roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=false direct=true roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=true direct=false roots=78 issues=0 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=none observer=true direct=true roots=78 issues=0 events=79
+=== RUN   TestMA3296ExactMarkMerge/mixed
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=false direct=false roots=78 issues=8 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=false direct=true roots=78 issues=8 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=true direct=false roots=78 issues=8 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=mixed observer=true direct=true roots=78 issues=8 events=79
+=== RUN   TestMA3296ExactMarkMerge/all
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=false direct=false roots=78 issues=156 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=false direct=true roots=78 issues=156 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=true direct=false roots=78 issues=156 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=all observer=true direct=true roots=78 issues=156 events=79
+=== RUN   TestMA3296ExactMarkMerge/empty
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=false direct=false roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=false direct=true roots=78 issues=0 events=0
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=true direct=false roots=78 issues=0 events=79
+    audit_writer_mu_test.go:67: MA3296 exact fault=empty observer=true direct=true roots=78 issues=0 events=79
+--- PASS: TestMA3296ExactMarkMerge (0.09s)
+    --- PASS: TestMA3296ExactMarkMerge/none (0.03s)
+    --- PASS: TestMA3296ExactMarkMerge/mixed (0.02s)
+    --- PASS: TestMA3296ExactMarkMerge/all (0.02s)
+    --- PASS: TestMA3296ExactMarkMerge/empty (0.02s)
+=== RUN   TestMA3296NativeMarkAllocation
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=0 arm=0 ns=386714 alloc=124456 mallocs=1101
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=0 arm=1 ns=415969 alloc=93904 mallocs=445
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=0 arm=2 ns=147633 alloc=95928 mallocs=189
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=0 arm=3 ns=128053 alloc=115840 mallocs=1092
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=1 arm=0 ns=256327 alloc=115840 mallocs=1092
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=1 arm=1 ns=185900 alloc=102120 mallocs=447
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=1 arm=2 ns=266353 alloc=87712 mallocs=187
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=1 arm=3 ns=152641 alloc=124392 mallocs=1098
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=2 arm=0 ns=237159 alloc=115840 mallocs=1092
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=2 arm=1 ns=216307 alloc=102120 mallocs=447
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=2 arm=2 ns=244740 alloc=95928 mallocs=189
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=2 arm=3 ns=144268 alloc=124392 mallocs=1098
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=3 arm=0 ns=178429 alloc=115840 mallocs=1092
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=3 arm=1 ns=115835 alloc=102120 mallocs=447
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=3 arm=2 ns=122375 alloc=95928 mallocs=189
+    audit_writer_mu_test.go:93: MA3296 sample n=257 round=3 arm=3 ns=318231 alloc=115840 mallocs=1092
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=0 arm=0 ns=4393923 alloc=1549704 mallocs=32758
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=0 arm=1 ns=2915905 alloc=829760 mallocs=8421
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=0 arm=2 ns=2606378 alloc=633104 mallocs=227
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=0 arm=3 ns=4930934 alloc=1549656 mallocs=32755
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=1 arm=0 ns=3566578 alloc=1549656 mallocs=32755
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=1 arm=1 ns=2155777 alloc=829760 mallocs=8421
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=1 arm=2 ns=1454518 alloc=624888 mallocs=225
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=1 arm=3 ns=3360367 alloc=1549992 mallocs=32759
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=2 arm=0 ns=4201748 alloc=1549320 mallocs=32751
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=2 arm=1 ns=1815403 alloc=829760 mallocs=8421
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=2 arm=2 ns=1503101 alloc=624888 mallocs=225
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=2 arm=3 ns=3112983 alloc=1540840 mallocs=32747
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=3 arm=0 ns=3165622 alloc=1549320 mallocs=32751
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=3 arm=1 ns=2433627 alloc=829760 mallocs=8421
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=3 arm=2 ns=1385723 alloc=624888 mallocs=225
+    audit_writer_mu_test.go:93: MA3296 sample n=8193 round=3 arm=3 ns=3826160 alloc=1540840 mallocs=32747
+--- PASS: TestMA3296NativeMarkAllocation (0.09s)
+PASS
+ok  	zeros3	0.192s
