@@ -1,0 +1,25 @@
+=== RUN   TestMA3180PieceCapReplay
+    audit_cap_replay_test.go:95: MA3180_LANE round=0 arm=0 cap=8388608 high=8388462 reads=479 stored=63430719 allocated=94893720 cpu=116794000 ns=89495883
+    audit_cap_replay_test.go:95: MA3180_LANE round=0 arm=1 cap=12582912 high=12582635 reads=367 stored=47030559 allocated=77981912 cpu=90917000 ns=70890994
+    audit_cap_replay_test.go:95: MA3180_LANE round=0 arm=2 cap=16777216 high=16777104 reads=292 stored=36097029 allocated=66642680 cpu=73818000 ns=62741914
+    audit_cap_replay_test.go:95: MA3180_LANE round=0 arm=3 cap=8388608 high=8388462 reads=479 stored=63430719 allocated=94915456 cpu=106950000 ns=81241195
+    audit_cap_replay_test.go:95: MA3180_LANE round=1 arm=1 cap=12582912 high=12580871 reads=367 stored=47030559 allocated=77981800 cpu=86018000 ns=66988271
+    audit_cap_replay_test.go:95: MA3180_LANE round=1 arm=3 cap=8388608 high=8388462 reads=479 stored=63430719 allocated=94893784 cpu=108130000 ns=82330798
+    audit_cap_replay_test.go:95: MA3180_LANE round=1 arm=0 cap=8388608 high=8388598 reads=478 stored=63380069 allocated=94835696 cpu=121035000 ns=92410622
+    audit_cap_replay_test.go:95: MA3180_LANE round=1 arm=2 cap=16777216 high=16777104 reads=292 stored=36097029 allocated=66643056 cpu=77916000 ns=62720978
+    audit_cap_replay_test.go:95: MA3180_LANE round=2 arm=2 cap=16777216 high=16777104 reads=292 stored=36097029 allocated=66665016 cpu=146651000 ns=113970642
+    audit_cap_replay_test.go:95: MA3180_LANE round=2 arm=0 cap=8388608 high=8388598 reads=478 stored=63380069 allocated=94846848 cpu=863515000 ns=635748979
+    audit_cap_replay_test.go:95: MA3180_LANE round=2 arm=3 cap=8388608 high=8388462 reads=479 stored=63430719 allocated=94893672 cpu=178108000 ns=148511093
+    audit_cap_replay_test.go:95: MA3180_LANE round=2 arm=1 cap=12582912 high=12582635 reads=367 stored=47030559 allocated=77981800 cpu=113387000 ns=92234456
+    audit_cap_replay_test.go:95: MA3180_LANE round=3 arm=3 cap=8388608 high=8388462 reads=479 stored=63430719 allocated=94894152 cpu=118165000 ns=89491823
+    audit_cap_replay_test.go:95: MA3180_LANE round=3 arm=2 cap=16777216 high=16777104 reads=292 stored=36097029 allocated=66642944 cpu=81638000 ns=66601319
+    audit_cap_replay_test.go:95: MA3180_LANE round=3 arm=1 cap=12582912 high=12581254 reads=367 stored=47030559 allocated=77981536 cpu=86424000 ns=69961817
+    audit_cap_replay_test.go:95: MA3180_LANE round=3 arm=0 cap=8388608 high=8388462 reads=479 stored=63430719 allocated=94915456 cpu=125412000 ns=96885575
+    audit_cap_replay_test.go:95: MA3180_LANE round=4 arm=0 cap=8388608 high=8388462 reads=478 stored=63380069 allocated=94835696 cpu=108012000 ns=81329093
+    audit_cap_replay_test.go:95: MA3180_LANE round=4 arm=3 cap=8388608 high=8388462 reads=479 stored=63430719 allocated=94915456 cpu=122027000 ns=95047760
+    audit_cap_replay_test.go:95: MA3180_LANE round=4 arm=1 cap=12582912 high=12581254 reads=367 stored=47030559 allocated=78003584 cpu=88134000 ns=68686921
+    audit_cap_replay_test.go:95: MA3180_LANE round=4 arm=2 cap=16777216 high=16777104 reads=292 stored=36097029 allocated=66642944 cpu=80490000 ns=65776684
+    audit_cap_replay_test.go:98: MA3180 exact materializations=20
+--- PASS: TestMA3180PieceCapReplay (15.27s)
+PASS
+ok  	zeros3	15.296s
