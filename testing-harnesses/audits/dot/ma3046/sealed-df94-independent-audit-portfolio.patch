@@ -1,0 +1,2179 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103,50 +103,50 @@
+ //    18920    Visibility journal (append-only, checksummed)
+ //    21481    Store: format, namespace, and object CRUD
+ //    22345    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28706    Version history/restore, history pruning, ListObjectsV2
+-//    29345    SigV4 authentication (header and presigned-URL)
+-//    30586    Request payload checksums and S3-shaped XML error/response types
+-//    31311    HTTP routing and S3 operation handlers
+-//    32172    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33434    CopyObject
+-//    33720    Multipart upload
+-//    35641    Stats and reachability scanning
+-//    39709    Verify
+-//    40538    Store locking and safe offline GC
+-//    40870    Offline compaction (`zeros3 compact`)
+-//    42530    Pack reclamation and repacking (`zeros3 repack`)
+-//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58355    Delta sync client, credentials, and parallel transfer
+-//    61782    Bulk logical-chunk transport (v2)
+-//    62696    Recursive directory sync
+-//    63626    Remote replication (`zeros3 replicate`)
+-//    64806    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65508    Namespace (prefix/bucket) replication
+-//    67801    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68009    Snapshots and restore
+-//    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118118    Verified decoded-window cache (B9)
+-//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121694    Windowed and estimated similarity deltas (extracted dcore)
+-//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138346    CLI dispatch, HTTP server/startup, and main
++//    28727    Version history/restore, history pruning, ListObjectsV2
++//    29366    SigV4 authentication (header and presigned-URL)
++//    30607    Request payload checksums and S3-shaped XML error/response types
++//    31332    HTTP routing and S3 operation handlers
++//    32193    Conditional operations (PUT/GET/HEAD preconditions)
++//    33455    CopyObject
++//    33741    Multipart upload
++//    35676    Stats and reachability scanning
++//    39749    Verify
++//    40578    Store locking and safe offline GC
++//    40910    Offline compaction (`zeros3 compact`)
++//    42570    Pack reclamation and repacking (`zeros3 repack`)
++//    44677    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45137    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48704    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49216    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49729    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50941    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54914    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57437    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58395    Delta sync client, credentials, and parallel transfer
++//    61863    Bulk logical-chunk transport (v2)
++//    62777    Recursive directory sync
++//    63707    Remote replication (`zeros3 replicate`)
++//    64887    Peer-assisted corruption repair (`zeros3 repair`)
++//    65589    Namespace (prefix/bucket) replication
++//    67882    Copy-on-write namespace fork (`zeros3 fork`)
++//    68090    Snapshots and restore
++//    70117    Structural diff and inspect (introspection)
++//    72799    Portable snapshot bundles (`zeros3 bundle`)
++//    74744    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75632    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94987    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106840    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   114111    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115197    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116331    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117851    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118795    Verified decoded-window cache (B9)
++//   121081    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   122371    Windowed and estimated similarity deltas (extracted dcore)
++//   124630    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132751    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   139023    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -27849,6 +27849,7 @@
+ 	}
+ 	s.mu.Unlock()
+ 	s.repQueueStop(10 * time.Second)
++	s.closeGroupedAuthority()
+ 	s.dumpReadCacheStats()
+ 	if s.segs != nil {
+ 		s.segs.close()
+@@ -27863,6 +27864,26 @@
+ 	return err
+ }
+ 
++// closeGroupedAuthority tears down this Store's authority descriptors only.
++// Match writer lock order and fence reloads before closing any read handle.
++func (s *Store) closeGroupedAuthority() {
++	s.auth.pubMu.Lock()
++	defer s.auth.pubMu.Unlock()
++	groups := &s.auth.ag
++	groups.mu.Lock()
++	defer groups.mu.Unlock()
++	groups.closed = true
++	for _, g := range groups.groups {
++		g.f.Close()
++	}
++	groups.groups = nil
++	groups.win = nil
++	groups.wide = nil
++	groups.older = nil
++	groups.loaded = false
++	groups.last = 0
++}
++
+ // CreateBucket makes a bucket durably visible. It is idempotent: creating
+ // an already-existing bucket succeeds without appending a duplicate
+ // journal record.
+@@ -33959,6 +33980,20 @@
+ 	return [32]byte(h.Sum(nil)), n, nil
+ }
+ 
++func hashBoundedFileWithScratch(path string, limit int64, buf []byte) (sum [32]byte, n int64, err error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return sum, 0, err
++	}
++	defer f.Close()
++	h := sha256.New()
++	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), buf)
++	if err != nil {
++		return sum, n, err
++	}
++	return [32]byte(h.Sum(nil)), n, nil
++}
++
+ func (s *Store) writeJournalPartPages(refs []chunkRef, size int64) (string, error) {
+ 	if len(refs) < journalPartPageMin || len(refs) > journalPartMaxRefs {
+ 		return "", errors.New("multipart reference count is outside page bounds")
+@@ -35788,6 +35823,11 @@
+ 		}
+ 		info, err := d.Info()
+ 		if err != nil {
++			// A file listed earlier may be gone by the time its metadata is
++			// read. Omit that entry, not the rest of the directory walk.
++			if os.IsNotExist(err) {
++				return nil
++			}
+ 			return err
+ 		}
+ 		t.totalBytes += info.Size()
+@@ -44042,7 +44082,7 @@
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))
+-		parallelForState(len(req), maintWorkers(), 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++		parallelForState(len(req), maintWorkers(), 32, func() *packHandles { return &packHandles{scratch: dest == nil} }, (*packHandles).close,
+ 			func(h *packHandles, i int) {
+ 				var err error
+ 				if dest == nil {
+@@ -44280,7 +44320,7 @@
+ 	if enc.fanout != nil {
+ 		gateWorkers = enc.fanout(gateWorkers)
+ 	}
+-	parallelForState(len(need), gateWorkers, 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(len(need), gateWorkers, 32, func() *packHandles { return &packHandles{scratch: dest == nil} }, (*packHandles).close,
+ 		func(h *packHandles, i int) {
+ 			c := need[i]
+ 			if proven[c.sum] {
+@@ -59296,13 +59336,6 @@
+ 		return -1
+ 	}
+ 
+-	// Roots in visit order; a manifest root names its distinct manifest.
+-	type memberRoot struct {
+-		kind               uint8 // 0 current, 1 historical, 2 multipart, 3 snapshot
+-		man                int32 // distinct manifest, or -1
+-		part               *multipartPart
+-		bucket, key, extra string
+-	}
+ 	type manKey struct {
+ 		sha [32]byte
+ 		id  string
+@@ -59319,22 +59352,24 @@
+ 		manList = append(manList, k)
+ 		return i
+ 	}
+-	roots := make([]memberRoot, 0, len(curObjs)+len(histObjs))
+-	for _, o := range curObjs {
+-		roots = append(roots, memberRoot{kind: 0, man: manOf(o.entry.manifestUUID, o.entry.manifestSHA256), bucket: o.bucket, key: o.key})
+-	}
+-	for _, o := range histObjs {
+-		roots = append(roots, memberRoot{kind: 1, man: manOf(o.entry.manifestUUID, o.entry.manifestSHA256), bucket: o.bucket, key: o.key, extra: o.entry.versionID})
+-	}
+-	for _, up := range s.snapshotUploads() {
+-		for _, p := range up.parts {
+-			roots = append(roots, memberRoot{kind: 2, man: -1, part: p, extra: up.uploadID})
+-		}
++	current := make([]int32, len(curObjs))
++	for i, o := range curObjs {
++		current[i] = manOf(o.entry.manifestUUID, o.entry.manifestSHA256)
++	}
++	history := make([]int32, len(histObjs))
++	for i, o := range histObjs {
++		history[i] = manOf(o.entry.manifestUUID, o.entry.manifestSHA256)
+ 	}
++	ups := s.snapshotUploads()
+ 	snaps, _ := s.scanSnapshotRoots()
++	nSnap := 0
++	for _, sn := range snaps {
++		nSnap += len(sn.roots)
++	}
++	snapshot := make([]int32, 0, nSnap)
+ 	for _, sn := range snaps {
+-		for _, se := range sn.roots {
+-			roots = append(roots, memberRoot{kind: 3, man: manOf(se.uuid, se.sha), key: se.key, extra: sn.id})
++		for _, e := range sn.roots {
++			snapshot = append(snapshot, manOf(e.uuid, e.sha))
+ 		}
+ 	}
+ 
+@@ -59369,65 +59404,111 @@
+ 			hits[i] = got
+ 		})
+ 
+-	// Root identities are formed only for roots that name some digest of q.
+-	ids := map[rootRef]int32{}
+-	type pair struct{ q, root int32 }
+-	var pairs []pair
+-	for i := range roots {
+-		r := &roots[i]
+-		var got []int32
+-		if r.man >= 0 {
+-			if !readable[r.man] {
+-				continue
+-			}
+-			got = hits[r.man]
+-		} else {
+-			for _, c := range r.part.chunks {
++	gotFor := func(i int32) []int32 {
++		if !readable[i] {
++			return nil
++		}
++		return hits[i]
++	}
++	counter := reachabilityRootCounter{own: own, counts: counts, elsewhere: elsewhere, first: make(map[rootRef]int)}
++	var partHits [][]int32
++	previous := func(i int) []int32 {
++		if i < 0 {
++			return partHits[-i-1]
++		}
++		return hits[i]
++	}
++	emit := func(got []int32, i int, ref rootRef) {
++		counter.add(ref, i, got, previous)
++	}
++	for i, o := range curObjs {
++		if got := gotFor(current[i]); len(got) != 0 {
++			emit(got, int(current[i]), rootRef{"current", o.bucket + "/" + o.key})
++		}
++	}
++	for i, o := range histObjs {
++		if got := gotFor(history[i]); len(got) != 0 {
++			emit(got, int(history[i]), rootRef{"historical", fmt.Sprintf("%s/%s@%s", o.bucket, o.key, o.entry.versionID)})
++		}
++	}
++	for _, up := range ups {
++		for _, p := range up.parts {
++			var got []int32
++			for _, c := range p.chunks {
+ 				if j := probe(c.SHA256); j >= 0 {
+ 					got = append(got, j)
+ 				}
+ 			}
++			if len(got) != 0 {
++				if len(got) > 1 {
++					slices.Sort(got)
++					got = slices.Compact(got)
++				}
++				partHits = append(partHits, got)
++				emit(got, -len(partHits), rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)})
++			}
+ 		}
+-		if len(got) == 0 {
+-			continue
+-		}
+-		var ref rootRef
+-		switch r.kind {
+-		case 0:
+-			ref = rootRef{"current", r.bucket + "/" + r.key}
+-		case 1:
+-			ref = rootRef{"historical", fmt.Sprintf("%s/%s@%s", r.bucket, r.key, r.extra)}
+-		case 2:
+-			ref = rootRef{"multipart", fmt.Sprintf("%s/part%d", r.extra, r.part.partNumber)}
+-		default:
+-			ref = rootRef{"snapshot", r.extra + ":" + r.key}
+-		}
+-		id, ok := ids[ref]
+-		if !ok {
+-			id = int32(len(ids))
+-			ids[ref] = id
++	}
++	nSnap = 0
++	for _, sn := range snaps {
++		for _, e := range sn.roots {
++			if got := gotFor(snapshot[nSnap]); len(got) != 0 {
++				emit(got, int(snapshot[nSnap]), rootRef{"snapshot", sn.id + ":" + e.key})
++			}
++			nSnap++
+ 		}
++	}
++
++	return counts, elsewhere, nil
++}
++
++// reachabilityRootCounter visits each distinct root identity once per
++// queried digest, without retaining or sorting every matching pair.
++// Ordinals resolve immutable hit lists already held by this query.
++type reachabilityRootCounter struct {
++	own       rootRef
++	counts    []int
++	elsewhere []bool
++	first     map[rootRef]int
++	added     map[rootRef]map[int32]struct{}
++}
++
++func (c *reachabilityRootCounter) add(ref rootRef, i int, got []int32, previous func(int) []int32) {
++	first, dup := c.first[ref]
++	other := ref != c.own
++	if !dup {
++		c.first[ref] = i
+ 		for _, j := range got {
+-			pairs = append(pairs, pair{j, id})
++			c.counts[j]++
++			c.elsewhere[j] = c.elsewhere[j] || other
+ 		}
++		return
+ 	}
+-	ownID, ownHit := ids[own]
+-	slices.SortFunc(pairs, func(a, b pair) int {
+-		if a.q != b.q {
+-			return int(a.q - b.q)
++	if first == i {
++		return
++	}
++	// Different rows can designate the same logical identity. Keep an
++	// exact union without building a membership map for ordinary roots.
++	base := previous(first)
++	extra := c.added[ref]
++	for _, j := range got {
++		if _, ok := slices.BinarySearch(base, j); ok {
++			continue
+ 		}
+-		return int(a.root - b.root)
+-	})
+-	for i, p := range pairs {
+-		if i > 0 && pairs[i-1] == p {
++		if _, ok := extra[j]; ok {
+ 			continue
+ 		}
+-		counts[p.q]++
+-		if !ownHit || p.root != ownID {
+-			elsewhere[p.q] = true
++		if extra == nil {
++			if c.added == nil {
++				c.added = make(map[rootRef]map[int32]struct{})
++			}
++			extra = make(map[int32]struct{})
++			c.added[ref] = extra
+ 		}
++		extra[j] = struct{}{}
++		c.counts[j]++
++		c.elsewhere[j] = c.elsewhere[j] || other
+ 	}
+-	return counts, elsewhere, nil
+ }
+ 
+ // readVerifiedManifestRows is readVerifiedManifest for a caller that needs
+@@ -68612,10 +68693,11 @@
+ // reports precisely as before. Memos are created only by a successful full decode and are never written
+ // to disk; a fresh process decodes each snapshot once.
+ type snapshotMemo struct {
+-	frame   [32]byte
+-	pages   [][32]byte // paged layout: every page of the tree; nil for a legacy frame
+-	fp      [32]byte   // graphSnapPrint of the decoded descriptor
+-	summary snapshotSummary
++	frameBytes int
++	frame      [32]byte
++	pages      [][32]byte // paged layout: every page of the tree; nil for a legacy frame
++	fp         [32]byte   // graphSnapPrint of the decoded descriptor
++	summary    snapshotSummary
+ 	// roots (DF93): each entry's key and manifest identity, in entry order, attached (copy-on-write) by
+ 	// the reachability query after it decoded these very bytes; nil until then or beyond the budget.
+ 	roots     []snapshotRoot
+@@ -68658,6 +68740,11 @@
+ 		return nil, []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
+ 	}
+ 	present := make(map[string]bool, len(ents))
++	var pageScratch []byte
++	scratchBytes := 256 << 10
++	if full != nil && s.smallSnapshotCatalogScratch(ents) {
++		scratchBytes = metaPageLimit + 1
++	}
+ 	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
+ 	for _, e := range ents {
+ 		if e.IsDir() {
+@@ -68671,7 +68758,7 @@
+ 			continue
+ 		}
+ 		present[id] = true
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked, &pageScratch, scratchBytes)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -68689,17 +68776,51 @@
+ 	return valid, issues
+ }
+ 
++// smallSnapshotCatalogScratch chooses only a scratch size, never proof reuse.
++func (s *Store) smallSnapshotCatalogScratch(ents []os.DirEntry) bool {
++	if len(ents) == 0 || len(ents) > 64 {
++		return false
++	}
++	s.snapMemoMu.Lock()
++	defer s.snapMemoMu.Unlock()
++	for _, e := range ents {
++		if e.IsDir() {
++			return false
++		}
++		name := e.Name()
++		if !strings.HasSuffix(name, ".snap") {
++			return false
++		}
++		id := strings.TrimSuffix(name, ".snap")
++		m := s.snapMemo[id]
++		if m == nil || m.frameBytes <= 0 || m.frameBytes > metaPageLimit {
++			return false
++		}
++	}
++	return true
++}
++
+ // readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+ // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+ // validation failure, with detail the issue text the full scan reports for it.
+-func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool, scratch *[]byte, scratchBytes int) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	if m := s.snapMemoGet(id); !full && m != nil {
+-		frame, _, err := hashBoundedFile(path, limit)
++		var frame [32]byte
++		var err error
++		if scratch != nil {
++			n := scratchBytes
++			if cap(*scratch) < n {
++				*scratch = make([]byte, n)
++			}
++			frame, _, err = hashBoundedFileWithScratch(path, limit, (*scratch)[:n])
++		} else {
++			frame, _, err = hashBoundedFile(path, limit)
++		}
+ 		if err != nil {
+ 			return e, "", err, nil
+ 		}
+-		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
++		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked, scratch) {
+ 			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+ 		}
+ 	}
+@@ -68731,7 +68852,7 @@
+ 	if d.SnapshotID != id {
+ 		return snapshotCatalogEntry{}, "descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt
+ 	}
+-	m := &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)}
++	m := &snapshotMemo{frame: frame, frameBytes: len(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)}
+ 	s.snapMemoPut(id, m)
+ 	return snapshotCatalogEntry{id: id, memo: m, desc: &d}, "", nil
+ }
+@@ -68739,7 +68860,7 @@
+ // snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+ // per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+ // checked, when not nil, holds pages the same scan already re-read and is extended.
+-func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
++func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool, scratch *[]byte) bool {
+ 	if m.pages == nil {
+ 		return true
+ 	}
+@@ -68747,9 +68868,19 @@
+ 		return false
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	buf := make([]byte, metaPageLimit+1)
++	var buf []byte
+ 	for _, sum := range m.pages {
+ 		if !checked[sum] {
++			if buf == nil {
++				if scratch == nil {
++					buf = make([]byte, metaPageLimit+1)
++				} else {
++					if *scratch == nil {
++						*scratch = make([]byte, metaPageLimit+1)
++					}
++					buf = (*scratch)[:metaPageLimit+1]
++				}
++			}
+ 			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
+ 			if err != nil || got != sum {
+ 				return false
+@@ -68823,18 +68954,16 @@
+ 	}
+ }
+ 
+-// snapMemoAttachRoots gives the memo m of snapshot id, if it is still the current one, the root table of
+-// the descriptor whose full decode created m. The memo is replaced, never changed in place.
+-func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescriptorV1) {
+-	roots := make([]snapshotRoot, len(d.Entries))
+-	cost := int64(len(roots)) * 64 // two string headers and the digest
+-	for i, e := range d.Entries {
+-		sum, err := decodeHexSHA256(e.ManifestSHA256)
+-		if err != nil { // a valid descriptor has none
+-			return
+-		}
+-		roots[i] = snapshotRoot{key: e.Key, uuid: e.ManifestUUID, sha: sum}
+-		cost += int64(len(e.Key) + len(e.ManifestUUID))
++// snapMemoAttachRoots shares an already validated immutable root slice with
++// the memo that was created by the same descriptor decode. A partial slice
++// is never memoized; published memos are replaced rather than modified.
++func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, entries int, roots []snapshotRoot) {
++	if len(roots) != entries {
++		return
++	}
++	cost := int64(len(roots)) * 64
++	for _, e := range roots {
++		cost += int64(len(e.key) + len(e.uuid))
+ 	}
+ 	s.snapMemoMu.Lock()
+ 	defer s.snapMemoMu.Unlock()
+@@ -68877,7 +69006,7 @@
+ 	for i, e := range entries {
+ 		if e.desc != nil {
+ 			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, snapshotRootsOf(e.desc)}
+-			s.snapMemoAttachRoots(e.id, e.memo, e.desc)
++			s.snapMemoAttachRoots(e.id, e.memo, len(e.desc.Entries), out[i].roots)
+ 		} else {
+ 			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.roots}
+ 		}
+@@ -69052,7 +69181,7 @@
+ 	}
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+-	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil)
++	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil, 0)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+ 			return snapshotSummary{}, errNoSuchSnapshot
+@@ -69128,7 +69257,7 @@
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+ 	}
+ 	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
+-		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
++		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), frameBytes: len(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+ 	}
+ 	fireTestHook(hookSnapshotDecoded)
+ 	return d, legacy, fi, nil
+@@ -70071,34 +70200,81 @@
+ // digests and the shared ones; one more pass over B's occurrences adds B's
+ // reuse. Digests are compared by their exact text, as before.
+ func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
+-	const inA, inB = 1, 2
+-	sides := make(map[string]uint8, max(len(a.Chunks), len(b.Chunks)))
+-	uniqueB := 0
+-	for _, c := range b.Chunks {
+-		if sides[c.SHA256] == 0 {
+-			sides[c.SHA256] = inB
+-			uniqueB++
++	n := min(len(a.Chunks), len(b.Chunks))
++	sameChunks := len(a.Chunks) == len(b.Chunks) && a.Size == b.Size
++	diverged := len(a.Chunks) != len(b.Chunks)
++	var off int64
++	onlyOne := false
++	start := 0
++	// Samples can reject this branch. The ordered prefix proof must
++	// finish before a one-digest count is returned.
++	if sameChunks && n >= 128 {
++		first := a.Chunks[0].SHA256
++		if a.Chunks[n/2].SHA256 == first && a.Chunks[n-1].SHA256 == first {
++			for start < n {
++				x, y := a.Chunks[start], b.Chunks[start]
++				if x.SHA256 != first || x != y {
++					break
++				}
++				off += x.Length
++				start++
++			}
++			onlyOne = start == n
++		}
++	}
++	for i := start; i < n; i++ {
++		x, y := a.Chunks[i], b.Chunks[i]
++		if x.SHA256 != y.SHA256 {
++			diverged = true
++			sameChunks = false
++			break
++		}
++		if x != y {
++			sameChunks = false
+ 		}
++		off += x.Length
+ 	}
+-	uniqueA, shared := 0, 0
++	var uniqueA, uniqueB, shared int
+ 	var aReuse, bReuse int64
+-	for _, c := range a.Chunks {
+-		f := sides[c.SHA256]
+-		if f&inB != 0 {
+-			aReuse += c.Length
+-		}
+-		if f&inA == 0 {
+-			sides[c.SHA256] = f | inA
+-			uniqueA++
++	if sameChunks {
++		if onlyOne {
++			uniqueA, uniqueB, shared = 1, 1, 1
++		} else {
++			set := make(map[string]struct{}, len(a.Chunks))
++			for _, c := range a.Chunks {
++				set[c.SHA256] = struct{}{}
++			}
++			uniqueA, uniqueB, shared = len(set), len(set), len(set)
++		}
++		aReuse, bReuse = off, off
++	} else {
++		const inA, inB = 1, 2
++		sides := make(map[string]uint8, max(len(a.Chunks), len(b.Chunks)))
++		for _, c := range b.Chunks {
++			if sides[c.SHA256] == 0 {
++				sides[c.SHA256] = inB
++				uniqueB++
++			}
++		}
++		for _, c := range a.Chunks {
++			f := sides[c.SHA256]
+ 			if f&inB != 0 {
+-				shared++
++				aReuse += c.Length
++			}
++			if f&inA == 0 {
++				sides[c.SHA256] = f | inA
++				uniqueA++
++				if f&inB != 0 {
++					shared++
++				}
+ 			}
+ 		}
+-	}
+-	for _, c := range b.Chunks {
+-		if sides[c.SHA256]&inA != 0 {
+-			bReuse += c.Length
++		for _, c := range b.Chunks {
++			if sides[c.SHA256]&inA != 0 {
++				bReuse += c.Length
++			}
+ 		}
++
+ 	}
+ 
+ 	result := objectDiffResult{
+@@ -70115,10 +70291,6 @@
+ 	// carry them, or else the same ordered chunk digests; never the ETag,
+ 	// which differs between multipart and single-part writes of the same
+ 	// bytes (FB-02 M-A5, F5-REPL-02).
+-	sameChunks := len(a.Chunks) == len(b.Chunks) && a.Size == b.Size
+-	for i := 0; sameChunks && i < len(a.Chunks); i++ {
+-		sameChunks = a.Chunks[i] == b.Chunks[i]
+-	}
+ 	idA, idB := descriptorIdentity(a), descriptorIdentity(b)
+ 	if idA.known && idB.known {
+ 		result.ContentEqual = idA.sha == idB.sha && idA.size == idB.size
+@@ -70128,22 +70300,6 @@
+ 	result.ExactMatch = result.ContentEqual
+ 	result.MetadataEqual = a.ContentType == b.ContentType && stringMapsEqual(a.Metadata, b.Metadata)
+ 
+-	n := len(a.Chunks)
+-	if len(b.Chunks) < n {
+-		n = len(b.Chunks)
+-	}
+-	var off int64
+-	diverged := false
+-	for i := 0; i < n; i++ {
+-		if a.Chunks[i].SHA256 != b.Chunks[i].SHA256 {
+-			diverged = true
+-			break
+-		}
+-		off += a.Chunks[i].Length
+-	}
+-	if !diverged && len(a.Chunks) != len(b.Chunks) {
+-		diverged = true
+-	}
+ 	result.HasDivergence = diverged
+ 	result.FirstDivergingOffset = off
+ 	return result
+@@ -70181,16 +70337,20 @@
+ func diffObjects(cfgA, cfgB syncClientConfig) (objectDiffResult, error) {
+ 	var descB syncObjectDescriptor
+ 	var errB error
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
+ 	done := make(chan struct{})
+ 	go func() {
+ 		defer close(done)
+-		descB, errB = fetchSourceDescriptor(cfgB)
++		descB, errB = requestSyncDescriptorContext(ctx, cfgB, false, false, "")
+ 	}()
+ 	descA, errA := fetchSourceDescriptor(cfgA)
+-	<-done
++	// B cannot affect the selected error here; its private request
++	// context is canceled before returning.
+ 	if errA != nil {
+ 		return objectDiffResult{}, fmt.Errorf("diff: object A (s3://%s/%s): %w", cfgA.Bucket, cfgA.Key, errA)
+ 	}
++	<-done
+ 	if errB != nil {
+ 		return objectDiffResult{}, fmt.Errorf("diff: object B (s3://%s/%s): %w", cfgB.Bucket, cfgB.Key, errB)
+ 	}
+@@ -72911,16 +73071,16 @@
+ 	if sp.refs, err = bundleManifestRefs(sp.d); err != nil {
+ 		return sp, err
+ 	}
++	builder := bundlePlanRows{}
++	var h = packHandles{scratch: true}
++	defer h.close()
+ 	for _, r := range sp.refs {
+-		_, m, err := s.readBundleManifest(r)
+-		if err != nil {
+-			return sp, err
+-		}
+-		if sp.plan, err = appendManifestChunks(sp.plan, m); err != nil {
++		if err := s.readBundlePlanRows(r, &h, &builder); err != nil {
+ 			return sp, err
+ 		}
+ 	}
+-	sp.occurrences = int64(len(sp.plan))
++	sp.occurrences = int64(builder.occurrences)
++	sp.plan = builder.rows
+ 	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
+ 		return sp, err
+ 	}
+@@ -72930,6 +73090,119 @@
+ 	return sp, nil
+ }
+ 
++// readBundlePlanRows keeps the complete raw SHA proof and the
++// portable bundle's validation rules; it avoids owning binary rows.
++func (s *Store) readBundlePlanRows(r bundleManifestRef, h *packHandles, p *bundlePlanRows) error {
++	data, err := s.loadManifestBytesH(r.uuid, r.sha, h)
++	if err != nil {
++		return manifestUnavailable(err)
++	}
++	if isBinaryManifest(data) {
++		m, rows, err := decodeBinaryManifestRows(data, false)
++		if err != nil {
++			return manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err))
++		}
++		if len(data) > maxBundleManifest {
++			return bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++		}
++		if sha256.Sum256(data) != r.sha {
++			return bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++		}
++		if m.ManifestUUID != r.uuid {
++			return bundleErr("manifest record %s contains manifest %s", r.uuid, m.ManifestUUID)
++		}
++		n := len(rows) / manifestBinChunk
++		if p.occurrences+n > maxBundleChunkOccurrences {
++			return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		p.occurrences += n
++		for i := 0; i < len(rows); i += manifestBinChunk {
++			row := rows[i : i+manifestBinChunk]
++			p.feed(bundleChunkDesc{sha: [32]byte(row[:sha256.Size]), length: binary.LittleEndian.Uint32(row[sha256.Size:])})
++		}
++		return nil
++	}
++	var m manifestV1
++	if err := unmarshalManifest(data, &m); err != nil {
++		return manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err))
++	}
++	if len(data) > maxBundleManifest {
++		return bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++	}
++	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++		return err
++	}
++	return p.appendManifest(m)
++}
++
++type bundlePlanRows struct {
++	rows        []bundleChunkDesc
++	index       map[[32]byte]uint32
++	occurrences int
++	tried       bool
++}
++
++func (p *bundlePlanRows) add(d bundleChunkDesc) {
++	if p.index != nil {
++		if n, ok := p.index[d.sha]; ok {
++			if n == d.length {
++				return
++			}
++		} else if len(p.index) >= 65536 {
++			p.index = nil
++		} else {
++			p.index[d.sha] = d.length
++		}
++	}
++	p.rows = append(p.rows, d)
++}
++func (p *bundlePlanRows) appendManifest(m manifestV1) error {
++	if p.occurrences+len(m.Chunks) > maxBundleChunkOccurrences {
++		return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++	}
++	p.occurrences += len(m.Chunks)
++	for _, c := range m.Chunks {
++		sha, _ := decodeHexSHA256(c.SHA256)
++		p.feed(bundleChunkDesc{sha: sha, length: uint32(c.Length)})
++	}
++	return nil
++}
++
++func (p *bundlePlanRows) feed(d bundleChunkDesc) {
++	p.add(d)
++	if !p.tried && len(p.rows) >= 8192 {
++		p.tried = true
++		if bundlePlanDuplicatePrefix(p.rows) {
++			p.index = make(map[[32]byte]uint32, 2048)
++			old := p.rows
++			p.rows = p.rows[:0]
++			for _, d := range old {
++				p.add(d)
++			}
++		}
++	}
++}
++
++// bundlePlanDuplicatePrefix is a bounded, one-time performance witness.
++// Full digest and length equality, never this map, decides whether a row
++// can be skipped; the final plan retains canonical sorting and validation.
++func bundlePlanDuplicatePrefix(rows []bundleChunkDesc) bool {
++	var seen [2048]uint64
++	repeats := 0
++	for _, c := range rows[:8192] {
++		h := binary.LittleEndian.Uint32(c.sha[:4]) & 131071
++		word, mask := h>>6, uint64(1)<<(h&63)
++		if seen[word]&mask != 0 {
++			repeats++
++			if repeats >= 2048 {
++				return true
++			}
++		}
++		seen[word] |= mask
++	}
++	return false
++}
++
+ // writeBundleManifestRecords writes refs' manifest records (UUID order),
+ // re-reading and re-validating each manifest. Full and delta bundles share
+ // this identical section.
+@@ -73252,6 +73525,16 @@
+ 	return nil
+ }
+ 
++func readBundlePayload(r io.Reader, p []byte, sum [32]byte) error {
++	if _, err := io.ReadFull(r, p); err != nil {
++		if err == io.EOF || err == io.ErrUnexpectedEOF {
++			return bundleErr("truncated chunk %x payload", sum)
++		}
++		return err
++	}
++	return nil
++}
++
+ // bundleReadN reads n bytes in bounded steps so a lying length on a short
+ // file fails before a large allocation.
+ func bundleReadN(r io.Reader, n int, what string) ([]byte, error) {
+@@ -73479,51 +73762,50 @@
+ // verifying each, hands each verified manifest to emit (may be nil) and
+ // returns the chunk occurrences they require. Shared by full and delta
+ // bundles, whose manifest sections are identical.
+-func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
+-	var plan []bundleChunkDesc
++func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error, p *bundlePlanRows) error {
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+-			return nil, err
++			return err
+ 		}
+ 		uuid := string(rec[:36])
+ 		if !validSnapshotUUID(uuid) {
+-			return nil, bundleErr("manifest record %d has a malformed UUID", i)
++			return bundleErr("manifest record %d has a malformed UUID", i)
+ 		}
+ 		if uuid != ref.uuid {
+ 			if i > 0 && uuid == refs[i-1].uuid {
+-				return nil, bundleErr("duplicate manifest record %s", uuid)
++				return bundleErr("duplicate manifest record %s", uuid)
+ 			}
+ 			if _, ok := slices.BinarySearchFunc(refs, uuid, func(r bundleManifestRef, id string) int { return strings.Compare(r.uuid, id) }); !ok {
+-				return nil, bundleErr("manifest %s is not referenced by the snapshot", uuid)
++				return bundleErr("manifest %s is not referenced by the snapshot", uuid)
+ 			}
+-			return nil, bundleErr("manifest %s is out of order or %s is missing", uuid, ref.uuid)
++			return bundleErr("manifest %s is out of order or %s is missing", uuid, ref.uuid)
+ 		}
+ 		if [32]byte(rec[36:68]) != ref.sha {
+-			return nil, bundleErr("manifest %s declares a hash that conflicts with the snapshot", uuid)
++			return bundleErr("manifest %s declares a hash that conflicts with the snapshot", uuid)
+ 		}
+ 		n := binary.BigEndian.Uint32(rec[68:])
+ 		if n == 0 || n > maxBundleManifest {
+-			return nil, bundleErr("manifest %s length %d is out of bounds", uuid, n)
++			return bundleErr("manifest %s length %d is out of bounds", uuid, n)
+ 		}
+ 		data, err := bundleReadN(hr, int(n), "manifest "+uuid)
+ 		if err != nil {
+-			return nil, err
++			return err
+ 		}
+ 		m, err := parseBundleManifest(uuid, data, ref.sha)
+ 		if err != nil {
+-			return nil, err
++			return err
+ 		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
+-			return nil, err
++		if err = p.appendManifest(m); err != nil {
++			return err
+ 		}
+ 		if emit != nil {
+ 			if err := emit(uuid, data); err != nil {
+-				return nil, err
++				return err
+ 			}
+ 		}
+ 	}
+-	return plan, nil
++	return nil
+ }
+ 
+ // readBundle fully parses and verifies one bundle: header bounds, the
+@@ -73562,12 +73844,13 @@
+ 	}
+ 	st := bundleDescriptorStats(d, len(refs))
+ 
+-	plan, err := readBundleManifests(hr, refs, sink.manifest)
+-	if err != nil {
++	p := bundlePlanRows{}
++	if err := readBundleManifests(hr, refs, sink.manifest, &p); err != nil {
+ 		return BundleStats{}, err
+ 	}
+-	st.ChunkOccurrences = int64(len(plan))
+-	if plan, err = planBundleChunks(plan); err != nil {
++	st.ChunkOccurrences = int64(p.occurrences)
++	plan, err := planBundleChunks(p.rows)
++	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
+@@ -73617,7 +73900,7 @@
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if err := readBundlePayload(hr, r.payload, sum); err != nil {
+ 			return BundleStats{}, pipe.fail(err)
+ 		}
+ 		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+@@ -74668,7 +74951,7 @@
+ 	return d, frame, nil
+ }
+ 
+-func deltaManifestDiff(target, base []bundleManifestRef) (novel, shared []bundleManifestRef, err error) {
++func deltaManifestDiff(target, base []bundleManifestRef, keepShared bool) (novel, shared []bundleManifestRef, err error) {
+ 	for _, r := range target {
+ 		for len(base) > 0 && base[0].uuid < r.uuid {
+ 			base = base[1:]
+@@ -74677,7 +74960,7 @@
+ 			novel = append(novel, r)
+ 		} else if base[0].sha != r.sha {
+ 			return nil, nil, bundleErr("manifest %s has a different digest in the base snapshot", r.uuid)
+-		} else {
++		} else if keepShared {
+ 			shared = append(shared, r)
+ 		}
+ 	}
+@@ -74791,6 +75074,10 @@
+ 	return nil
+ }
+ 
++func deltaOmitUnusedShared(edits, refs int) bool {
++	return refs > 0 && edits <= refs/8
++}
++
+ // ---- export -----------------------------------------------------------------
+ 
+ // exportDelta streams target as a delta against base to w. Both inventories
+@@ -74830,7 +75117,8 @@
+ 		if err != nil || len(frame) > maxBundleDescriptor {
+ 			return BundleStats{}, bundleErr("snapshot edit record exceeds the format limit")
+ 		}
+-		refs, _, err = deltaManifestDiff(tp.refs, bp.refs)
++		omit := deltaOmitUnusedShared(st.ChangedKeys, len(tp.refs))
++		refs, _, err = deltaManifestDiff(tp.refs, bp.refs, !omit)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+@@ -74931,13 +75219,13 @@
+ // chunk (as in a full bundle); base-referenced chunks only through baseRef.
+ // Slices are valid only during the call; any callback may be nil.
+ type deltaSink struct {
+-	descriptor   func(d snapshotDescriptorV1, frame []byte) error
+-	manifest     func(uuid string, data []byte) error
+-	chunk        func(sum [32]byte, data []byte) error
+-	payload      func(n int64)                                              // as bundleSink.payload: the header's payload bytes
+-	record       func(sum [32]byte, data, payload []byte, codec byte) error // as bundleSink.record
+-	baseRef      func(sum [32]byte, length uint32) error
+-	baseManifest func(bundleManifestRef) ([]byte, manifestV1, error)
++	descriptor func(d snapshotDescriptorV1, frame []byte) error
++	manifest   func(uuid string, data []byte) error
++	chunk      func(sum [32]byte, data []byte) error
++	payload    func(n int64)                                              // as bundleSink.payload: the header's payload bytes
++	record     func(sum [32]byte, data, payload []byte, codec byte) error // as bundleSink.record
++	baseRef    func(sum [32]byte, length uint32) error
++	basePlan   func(bundleManifestRef, *bundlePlanRows) error
+ }
+ 
+ // readDeltaBundle fully parses and verifies one delta bundle against its
+@@ -74975,7 +75263,7 @@
+ 	var d snapshotDescriptorV1
+ 	var patch snapshotDelta
+ 	if hdr.version == deltaChangesVersion {
+-		if len(bp.frame) == 0 || sha256.Sum256(bp.frame) != hdr.baseSHA || sink.baseManifest == nil {
++		if len(bp.frame) == 0 || sha256.Sum256(bp.frame) != hdr.baseSHA || sink.basePlan == nil {
+ 			return BundleStats{}, bundleErr("changes-only delta verification requires the exact stored base descriptor and manifests")
+ 		}
+ 		patch, err = decodeSnapshotDelta(frame)
+@@ -74999,7 +75287,7 @@
+ 		if len(refs) != patch.Manifests || st.SnapshotLogicalBytes != patch.Bytes {
+ 			return BundleStats{}, bundleErr("snapshot edit summary disagrees with the reconstructed descriptor")
+ 		}
+-		transferred, shared, err = deltaManifestDiff(refs, bp.refs)
++		transferred, shared, err = deltaManifestDiff(refs, bp.refs, true)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+@@ -75018,21 +75306,19 @@
+ 	}
+ 	st.BaseSnapshotID, st.BaseDescriptorSHA256 = hdr.baseID, hex.EncodeToString(hdr.baseSHA[:])
+ 
+-	plan, err := readBundleManifests(hr, transferred, sink.manifest)
+-	if err != nil {
++	p := bundlePlanRows{}
++	if err := readBundleManifests(hr, transferred, sink.manifest, &p); err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	for _, r := range shared {
+-		_, m, err := sink.baseManifest(r)
+-		if err != nil {
+-			return BundleStats{}, err
+-		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
++		if err := sink.basePlan(r, &p); err != nil {
+ 			return BundleStats{}, err
+ 		}
+ 	}
+-	st.ChunkOccurrences = int64(len(plan))
+-	if plan, err = planBundleChunks(plan); err != nil {
++
++	st.ChunkOccurrences = int64(p.occurrences)
++	plan, err := planBundleChunks(p.rows)
++	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
+@@ -75126,7 +75412,7 @@
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if err := readBundlePayload(hr, r.payload, sum); err != nil {
+ 			return BundleStats{}, pipe.fail(err)
+ 		}
+ 		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+@@ -75268,7 +75554,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	defer store.Close()
+-	return readDeltaBundleWithBase(f, store.resolveDeltaBase, deltaSink{baseRef: store.checkBaseRef, baseManifest: store.readBundleManifest})
++	var h = packHandles{scratch: true}
++	defer h.close()
++	return readDeltaBundleWithBase(f, store.resolveDeltaBase, deltaSink{baseRef: store.checkBaseRef,
++		basePlan: func(r bundleManifestRef, p *bundlePlanRows) error { return store.readBundlePlanRows(r, &h, p) }})
+ }
+ 
+ // ---- import -------------------------------------------------------------------
+@@ -75283,12 +75572,14 @@
+ 		im.res.BaseSnapshotID = h.baseID
+ 		return s.resolveDeltaBase(h)
+ 	}
++	var baseH = packHandles{scratch: true}
++	defer baseH.close()
+ 	st, err := readDeltaBundleWithBase(r, resolve, deltaSink{
+-		descriptor:   im.descriptor,
+-		manifest:     im.manifest,
+-		record:       im.record,
+-		payload:      im.setPayload,
+-		baseManifest: s.readBundleManifest,
++		descriptor: im.descriptor,
++		manifest:   im.manifest,
++		record:     im.record,
++		payload:    im.setPayload,
++		basePlan:   func(r bundleManifestRef, p *bundlePlanRows) error { return s.readBundlePlanRows(r, &baseH, p) },
+ 		baseRef: func(sum [32]byte, n uint32) error {
+ 			if err := im.proofs().submit(func(_ *importProofs, h *packHandles) error { return s.checkBaseRefH(sum, n, h) }); err != nil {
+ 				return err
+@@ -96488,23 +96779,33 @@
+ }
+ 
+ func unmarshalAuthRecord(b []byte) (*authRecord, error) {
++	var r authRecord
++	if e := decodeAuthRecord(b, &r, true); e != nil {
++		return nil, e
++	}
++	return &r, nil
++}
++
++// Validation-only decoding preserves all shape checks without retaining the
++// decoded arrays. Representation roots still go through the full validator.
++func decodeAuthRecord(b []byte, r *authRecord, keep bool) error {
+ 	if len(b) < 8+32+4 || len(b) > authMaxRecord {
+-		return nil, errAuthCorrupt
++		return errAuthCorrupt
+ 	}
+ 	body, tail := b[:len(b)-4], b[len(b)-4:]
+ 	if crc32.Checksum(body, castagnoliTable) != binary.LittleEndian.Uint32(tail) {
+-		return nil, fmt.Errorf("%w: checksum", errAuthCorrupt)
++		return fmt.Errorf("%w: checksum", errAuthCorrupt)
+ 	}
+ 	if string(body[:4]) != authMagic || body[4] != authRecVersion {
+-		return nil, fmt.Errorf("%w: magic or version", errAuthCorrupt)
++		return fmt.Errorf("%w: magic or version", errAuthCorrupt)
+ 	}
+-	r := &authRecord{Form: body[5], Depth: body[6]}
++	r.Form, r.Depth = body[5], body[6]
+ 	if r.Form < authFormPin || r.Form > authFormDelta || r.Depth > authHardDepth {
+-		return nil, fmt.Errorf("%w: form or depth", errAuthCorrupt)
++		return fmt.Errorf("%w: form or depth", errAuthCorrupt)
+ 	}
+ 	pos := 7
+ 	if len(body)-pos < 32 {
+-		return nil, errAuthCorrupt
++		return errAuthCorrupt
+ 	}
+ 	copy(r.SHA[:], body[pos:])
+ 	pos += 32
+@@ -96519,46 +96820,50 @@
+ 	sz, ok1 := uv()
+ 	gen, ok2 := uv()
+ 	if !ok1 || !ok2 || sz == 0 || int64(sz) < 0 {
+-		return nil, errAuthCorrupt
++		return errAuthCorrupt
+ 	}
+ 	r.Size, r.Gen = int64(sz), gen
+ 	if pos >= len(body) {
+-		return nil, errAuthCorrupt
++		return errAuthCorrupt
+ 	}
+ 	ns := int(body[pos])
+ 	pos++
+ 	if ns > 16 || len(body)-pos < ns*8 {
+-		return nil, errAuthCorrupt
++		return errAuthCorrupt
+ 	}
+ 	for i := 0; i < ns; i++ {
+-		r.Sketch = append(r.Sketch, binary.LittleEndian.Uint64(body[pos:]))
++		if keep {
++			r.Sketch = append(r.Sketch, binary.LittleEndian.Uint64(body[pos:]))
++		}
+ 		pos += 8
+ 	}
+ 	if pos >= len(body) {
+-		return nil, errAuthCorrupt
++		return errAuthCorrupt
+ 	}
+ 	nb := int(body[pos])
+ 	pos++
+ 	if nb > xdMaxBases {
+-		return nil, errAuthLimit
++		return errAuthLimit
+ 	}
+ 	for i := 0; i < nb; i++ {
+ 		if len(body)-pos < 32 {
+-			return nil, errAuthCorrupt
++			return errAuthCorrupt
+ 		}
+ 		var x xdBaseRef
+ 		copy(x.SHA[:], body[pos:])
+ 		pos += 32
+ 		s, ok := uv()
+ 		if !ok || int64(s) < 1 || int64(s) > authMaxContent {
+-			return nil, errAuthCorrupt
++			return errAuthCorrupt
+ 		}
+ 		x.Size = int64(s)
+-		r.Bases = append(r.Bases, x)
++		if keep {
++			r.Bases = append(r.Bases, x)
++		}
+ 	}
+ 	np, ok := uv()
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+-		return nil, errAuthCorrupt
++		return errAuthCorrupt
+ 	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
+@@ -96567,44 +96872,46 @@
+ 		pos += 32
+ 		l, ok := uv()
+ 		if !ok || l < 1 || l > maxPackedChunkBytes {
+-			return nil, errAuthCorrupt
++			return errAuthCorrupt
+ 		}
+ 		p.Len = int64(l)
+ 		psum += p.Len
+-		r.Pieces = append(r.Pieces, p)
++		if keep {
++			r.Pieces = append(r.Pieces, p)
++		}
+ 	}
+ 	switch r.Form {
+ 	case authFormPin:
+-		if psum != r.Size || len(r.Bases) != 0 || r.Depth != 0 {
+-			return nil, fmt.Errorf("%w: pin lengths", errAuthCorrupt)
++		if psum != r.Size || nb != 0 || r.Depth != 0 {
++			return fmt.Errorf("%w: pin lengths", errAuthCorrupt)
+ 		}
+ 	case authFormDelta:
+-		if len(r.Pieces) == 0 || len(r.Bases) == 0 || r.Depth == 0 {
+-			return nil, fmt.Errorf("%w: delta shape", errAuthCorrupt)
++		if np == 0 || nb == 0 || r.Depth == 0 {
++			return fmt.Errorf("%w: delta shape", errAuthCorrupt)
+ 		}
+ 	case authFormRep:
+ 		// B8: a rep may reference bodies (canonical streams); they are its bases and set its depth.
+-		if len(r.Pieces) != 0 || (len(r.Bases) == 0) != (r.Depth == 0) {
+-			return nil, fmt.Errorf("%w: rep shape", errAuthCorrupt)
++		if np != 0 || (nb == 0) != (r.Depth == 0) {
++			return fmt.Errorf("%w: rep shape", errAuthCorrupt)
+ 		}
+ 		rl, ok := uv()
+ 		if !ok || rl > uint64(len(body)-pos) {
+-			return nil, errAuthCorrupt
++			return errAuthCorrupt
+ 		}
+ 		root, err := unmarshalRepRoot(body[pos : pos+int(rl)])
+ 		if err != nil {
+-			return nil, err
++			return err
+ 		}
+ 		pos += int(rl)
+ 		if root.ObjSHA != r.SHA || root.ObjSize != r.Size {
+-			return nil, fmt.Errorf("%w: rep root names another object", errAuthCorrupt)
++			return fmt.Errorf("%w: rep root names another object", errAuthCorrupt)
+ 		}
+ 		r.Root = root
+ 	}
+ 	if pos != len(body) {
+-		return nil, fmt.Errorf("%w: %d trailing bytes", errAuthCorrupt, len(body)-pos)
++		return fmt.Errorf("%w: %d trailing bytes", errAuthCorrupt, len(body)-pos)
+ 	}
+-	return r, nil
++	return nil
+ }
+ 
+ // ---- store-level state ----------------------------------------------------
+@@ -96753,19 +97060,44 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	live, decided, err := s.agLive()
+-	if err != nil {
++	if err := s.agRefresh(); err != nil {
+ 		return nil, err
+ 	}
+-	out := slices.DeleteFunc(files, func(sha [32]byte) bool { return decided[sha] })
+-	for sha := range live {
+-		out = append(out, sha)
++	// Filter legacy records and collect grouped winners against one consistent
++	// snapshot without materializing maps the caller will never keep.
++	grouped := &s.auth.ag
++	grouped.mu.RLock()
++	out := slices.DeleteFunc(files, func(sha [32]byte) bool {
++		_, known := grouped.get(sha)
++		return known
++	})
++	live := 0
++	for _, l := range grouped.win {
++		if l.kind == agRecordFrame {
++			live++
++		}
++	}
++	for _, l := range grouped.wide {
++		if l.kind == agRecordFrame {
++			live++
++		}
++	}
++	out = slices.Grow(out, live)
++	for sha, l := range grouped.win {
++		if l.kind == agRecordFrame {
++			out = append(out, sha)
++		}
++	}
++	for sha, l := range grouped.wide {
++		if l.kind == agRecordFrame {
++			out = append(out, sha)
++		}
+ 	}
++	grouped.mu.RUnlock()
+ 	slices.SortFunc(out, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+ 	return out, nil
+ }
+ 
+-// authLegacyFiles lists the record files (one file per record, the pre-B9 layout).
+ func (s *Store) authLegacyFiles() ([][32]byte, error) {
+ 	shards, err := os.ReadDir(s.authDir())
+ 	if err != nil {
+@@ -99398,21 +99730,31 @@
+ 
+ // ---- reachability -----------------------------------------------------------
+ 
++type authReachDone struct {
++	size  int64
++	depth uint8
++}
++
+ type authReachCtx struct {
++	done    map[[32]byte]authReachDone
++	ordered [][32]byte
++	fence   []int
+ 	s       *Store
+ 	res     *reachabilityResult
+ 	files   map[[32]byte]bool // body records present, listed once per scan
+ 	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+ 	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
+ 	// onBody (DF82, the live graph's builder) is told each record the scan found live, with its own chunks.
+ 	onBody func(rec *authRecord, own []chunkRef)
+ }
+ 
++func (s *Store) newAuthReachScratch(res *reachabilityResult) *authReachCtx {
++	return &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, faulty: map[[32]byte]bool{}, done: map[[32]byte]authReachDone{}}
++}
++
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := s.newAuthReachScratch(res)
++
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -99421,9 +99763,24 @@
+ 		} else {
+ 			res.authListed = list
+ 		}
+-		for _, f := range list {
+-			a.files[f] = true
++		if len(list) < 4096 {
++			a.files = map[[32]byte]bool{}
++			for _, f := range list {
++				a.files[f] = true
++			}
++		} else {
++			a.ordered = list
++			a.fence = make([]int, 257)
++			cursor := 0
++			for hi := range 256 {
++				a.fence[hi] = cursor
++				for cursor < len(list) && int(list[cursor][0]) == hi {
++					cursor++
++				}
++			}
++			a.fence[256] = len(list)
+ 		}
++
+ 		// A damaged region of an unsealed group hides whatever frames it held:
+ 		// a live record there is simply absent from the listing.
+ 		for _, d := range s.agDamagedRegions() {
+@@ -99433,7 +99790,7 @@
+ 	return a
+ }
+ 
+-// load returns a record once per scan; a record is immutable while the scan holds the store.
++// load caches the pending record; completed nodes use their checked size and depth instead.
+ func (a *authReachCtx) load(sha [32]byte) (*authRecord, error) {
+ 	if r, ok := a.recs[sha]; ok {
+ 		return r, nil
+@@ -99460,8 +99817,8 @@
+ 	if a.faulty[sha] {
+ 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+ 	}
+-	if a.visited[sha] {
+-		return a.depth[sha], nil
++	if done, ok := a.done[sha]; ok {
++		return int(done.depth), nil
+ 	}
+ 	if path[sha] {
+ 		err := fmt.Errorf("%w: dependency cycle at %x", errAuthCorrupt, sha[:6])
+@@ -99500,7 +99857,7 @@
+ 			a.fault(sha, fmt.Errorf("dependency %x: %w", b.SHA[:6], err))
+ 			return 0, err
+ 		}
+-		if brec, _ := a.load(b.SHA); brec != nil && brec.Size != b.Size {
++		if done, ok := a.done[b.SHA]; !ok || done.size != b.Size {
+ 			err := fmt.Errorf("%w: base %x size", errAuthMismatch, b.SHA[:6])
+ 			a.fault(sha, err)
+ 			return 0, err
+@@ -99512,13 +99869,11 @@
+ 		a.fault(sha, err)
+ 		return 0, err
+ 	}
+-	a.visited[sha] = true
+-	a.live[sha] = true
+-	a.depth[sha] = int(rec.Depth)
++	a.done[sha] = authReachDone{size: rec.Size, depth: rec.Depth}
+ 	if a.onBody != nil {
+ 		a.onBody(rec, own)
+ 	}
+-	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
++	delete(a.recs, sha) // only in-progress and faulted nodes retain full records
+ 	if len(own) > 0 {
+ 		want(own)
+ 	}
+@@ -99557,6 +99912,27 @@
+ 	return own, nil
+ }
+ 
++func (a *authReachCtx) listed(sha [32]byte) bool {
++	if a.fence == nil {
++		return a.files[sha]
++	}
++	i := int(sha[0])
++	v := a.ordered[a.fence[i]:a.fence[i+1]]
++	lo, hi := 0, len(v)
++	for lo < hi {
++		m := int(uint(lo+hi) >> 1)
++		d := bytes.Compare(v[m][:], sha[:])
++		if d < 0 {
++			lo = m + 1
++		} else if d > 0 {
++			hi = m
++		} else {
++			return true
++		}
++	}
++	return false
++}
++
+ // observe reports whether the manifest's content is served by an authoritative
+ // body; only a fully validated closure replaces the manifest's CDC chunk list.
+ func (a *authReachCtx) observe(man manifestV1, want func([]chunkRef)) (handled bool) {
+@@ -99567,15 +99943,24 @@
+ 	if err != nil {
+ 		return false
+ 	}
+-	if !a.files[sha] {
++	if !a.listed(sha) {
+ 		return false
+ 	}
+-	rec, err := a.load(sha)
+-	if err == nil && rec == nil {
+-		return false // retired since the listing
++	var size int64
++	if done, ok := a.done[sha]; ok {
++		size = done.size
++	} else {
++		rec, e := a.load(sha)
++		err = e
++		if err == nil && rec == nil {
++			return false
++		} // retired since the listing
++		if rec != nil {
++			size = rec.Size
++		}
+ 	}
+-	if err == nil && rec.Size != man.TotalLength {
+-		err = fmt.Errorf("%w: record is %d bytes, manifest says %d", errAuthMismatch, rec.Size, man.TotalLength)
++	if err == nil && size != man.TotalLength {
++		err = fmt.Errorf("%w: record is %d bytes, manifest says %d", errAuthMismatch, size, man.TotalLength)
+ 	}
+ 	if err != nil {
+ 		a.fault(sha, err)
+@@ -99593,12 +99978,16 @@
+ 
+ // finish records body files no live manifest or dependent reaches.
+ func (a *authReachCtx) finish() {
+-	files := slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	files := a.ordered
++	if a.fence == nil {
++		files = slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	}
+ 	a.res.AuthFiles = len(files)
+ 	a.res.AuthFaults = len(a.faulty)
+ 	for _, f := range files {
++		_, live := a.done[f]
+ 		switch {
+-		case a.live[f]:
++		case live:
+ 			a.res.AuthLive = append(a.res.AuthLive, hex.EncodeToString(f[:]))
+ 		case !a.faulty[f]:
+ 			a.res.AuthOrphans = append(a.res.AuthOrphans, hex.EncodeToString(f[:]))
+@@ -104270,7 +104659,7 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	a := s.newAuthReachScratch(&res)
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {
+@@ -112049,7 +112438,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
++const rgProducerSource = "e05519cd13f924aa82534cf7db974b216a3b3bcdf70a91cef9c7a6a86ef20107"
+ 
+ // END rgProducerSource
+ 
+@@ -116016,20 +116405,23 @@
+ }
+ 
+ type agGroup struct {
+-	seq     uint64
+-	f       *os.File // read handle; closed only under the index write lock
+-	end     int64    // end of the last valid frame
+-	size    int64    // file size when last looked at
+-	sealed  bool
+-	live    int64    // bytes of frames that decide their content
+-	ents    []agEnt  // every frame, kept for unsealed groups (the seal index)
+-	damaged []string // invalid regions skipped by the scan
++	seq        uint64
++	f          *os.File // read handle; closed only under the index write lock
++	end        int64    // end of the last valid frame
++	size       int64    // file size when last looked at
++	sealed     bool
++	hasTomb    bool     // keep existing compaction policy for groups containing tombs
++	live       int64    // bytes of frames that decide their content
++	frameBytes int64    // indexed record and tomb frame bytes, excluding the seal
++	ents       []agEnt  // every frame, kept for unsealed groups (the seal index)
++	damaged    []string // invalid regions skipped by the scan
+ }
+ 
+ // agLog is the derived index of every group file.
+ type agLog struct {
+ 	mu        sync.RWMutex
+ 	loaded    bool
++	closed    bool
+ 	appending bool // an in-process append is between its write and its index update
+ 	groups    map[uint64]*agGroup
+ 	last      uint64
+@@ -116038,7 +116430,7 @@
+ 	// whose group sequence or offset does not fit 32 bits. A content is in at most one of the two.
+ 	win   map[[32]byte]agSlot
+ 	wide  map[[32]byte]agLoc
+-	older map[[32]byte][]uint64 // groups holding superseded frames of a content (with multiplicity)
++	older map[[32]byte][]uint64 // groups holding superseded frames; adjacent duplicates are omitted
+ }
+ 
+ // agSlot is an agLoc packed for the resident index.
+@@ -116148,8 +116540,20 @@
+ 	return binary.LittleEndian.AppendUint64(b, seq)
+ }
+ 
++// Large normal groups know their exact seal size. Keep tiny and unusual
++// group allocations on the append path.
++func agSealVarintLen(x uint64) int { return max(1, (bits.Len64(x)+6)/7) }
++
+ func agSealPayload(ents []agEnt) []byte {
+-	b := binary.AppendUvarint(nil, uint64(len(ents)))
++	var b []byte
++	if len(ents) >= 64 && len(ents) <= 1<<16 {
++		n := agSealVarintLen(uint64(len(ents)))
++		for _, e := range ents {
++			n += 33 + agSealVarintLen(uint64(e.loc.off)) + agSealVarintLen(uint64(e.loc.n))
++		}
++		b = make([]byte, 0, n)
++	}
++	b = binary.AppendUvarint(b, uint64(len(ents)))
+ 	for _, e := range ents {
+ 		b = append(b, e.loc.kind)
+ 		b = append(b, e.sha[:]...)
+@@ -116160,7 +116564,16 @@
+ }
+ 
+ // agReadSeal returns the frames a sealed group's index lists, or ok false (the caller scans instead).
++type agSealScratch struct {
++	raw   []byte
++	typed []agEnt
++}
++
+ func agReadSeal(f *os.File, seq uint64, size int64) (ents []agEnt, end int64, ok bool) {
++	return agReadSealWithScratch(f, seq, size, nil)
++}
++
++func agReadSealWithScratch(f *os.File, seq uint64, size int64, scratch *agSealScratch) (ents []agEnt, end int64, ok bool) {
+ 	if size < agHeaderLen+agFrameOver+agTrailerLen {
+ 		return nil, 0, false
+ 	}
+@@ -116172,7 +116585,16 @@
+ 	if so < agHeaderLen || so > size-agTrailerLen-agFrameOver {
+ 		return nil, 0, false
+ 	}
+-	buf := make([]byte, size-agTrailerLen-so)
++	l := size - agTrailerLen - so
++	var buf []byte
++	if scratch != nil && l <= 1<<20 {
++		if int64(cap(scratch.raw)) < l {
++			scratch.raw = make([]byte, l)
++		}
++		buf = scratch.raw[:l]
++	} else {
++		buf = make([]byte, l)
++	}
+ 	if _, err := f.ReadAt(buf, so); err != nil {
+ 		return nil, 0, false
+ 	}
+@@ -116185,6 +116607,16 @@
+ 		return nil, 0, false
+ 	}
+ 	p = p[k:]
++	if cnt >= 64 && cnt <= 1<<16 {
++		if scratch != nil && cnt <= 1<<14 {
++			if cap(scratch.typed) < int(cnt) {
++				scratch.typed = make([]agEnt, 0, int(cnt))
++			}
++			ents = scratch.typed[:0]
++		} else {
++			ents = make([]agEnt, 0, int(cnt))
++		}
++	}
+ 	prev := int64(agHeaderLen)
+ 	for i := uint64(0); i < cnt; i++ {
+ 		if len(p) < 33 {
+@@ -116215,6 +116647,22 @@
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+ func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanInto(b, seq, from, nil)
++}
++
++// agScanInto may reuse typed capacity; returned rows are caller-owned until that scratch is reused.
++func agScanInto(b []byte, seq uint64, from int64, scratch []agEnt) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanWithOrigin(b, seq, from, 0, scratch)
++}
++
++// agScanAt is for a borrowed physical suffix, never borrowed output rows.
++func agScanAt(b []byte, seq uint64, from, base int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanWithOrigin(b, seq, from, base, nil)
++}
++
++// agScanWithOrigin reads relative indices and emits absolute frame locations and damage bounds.
++func agScanWithOrigin(b []byte, seq uint64, from, base int64, scratch []agEnt) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	ents = scratch[:0]
+ 	off := from
+ 	for off < int64(len(b)) {
+ 		kind, p, n, ok := agParse(b[off:])
+@@ -116232,23 +116680,27 @@
+ 				i += int64(j) + 1
+ 			}
+ 			if next < 0 {
+-				return ents, off, false, damaged
++				return ents, off + base, false, damaged
+ 			}
+-			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, off, next))
++			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, off+base, next+base))
+ 			off = next
+ 			continue
+ 		}
+ 		if kind == agSealFrame {
+-			return ents, off + n, true, damaged
++			return ents, off + n + base, true, damaged
+ 		}
+-		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off, n, kind}})
++		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off + base, n, kind}})
+ 		off += n
+ 	}
+-	return ents, off, false, damaged
++	return ents, off + base, false, damaged
+ }
+ 
+ // agOpenGroup indexes one group file.
+ func agOpenGroup(path string, seq uint64) (*agGroup, error) {
++	return agOpenGroupWithScratch(path, seq, nil)
++}
++
++func agOpenGroupWithScratch(path string, seq uint64, scratch *agSealScratch) (*agGroup, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -116264,7 +116716,7 @@
+ 		f.Close()
+ 		return nil, fmt.Errorf("%w: %s header", errAG, filepath.Base(path))
+ 	}
+-	if ents, end, ok := agReadSeal(f, seq, g.size); ok {
++	if ents, end, ok := agReadSealWithScratch(f, seq, g.size, scratch); ok {
+ 		g.ents, g.end, g.sealed = ents, end, true
+ 		return g, nil
+ 	}
+@@ -116280,11 +116732,19 @@
+ // apply makes frames the latest of their contents (caller holds mu for writing).
+ func (x *agLog) apply(g *agGroup, ents []agEnt) {
+ 	for _, e := range ents {
++		g.frameBytes += e.loc.n
++		g.hasTomb = g.hasTomb || e.loc.kind == agTombFrame
+ 		if prev, ok := x.get(e.sha); ok {
+ 			if pg := x.groups[prev.seq]; pg != nil {
+ 				pg.live -= prev.n
+ 			}
+-			x.older[e.sha] = append(x.older[e.sha], prev.seq)
++			// Compaction only tests group membership and removes a whole
++			// group's entries. Repeated frames in the same group still
++			// subtract their own live bytes above, but need one entry.
++			older := x.older[e.sha]
++			if len(older) == 0 || older[len(older)-1] != prev.seq {
++				x.older[e.sha] = append(older, prev.seq)
++			}
+ 		}
+ 		x.put(e.sha, e.loc)
+ 		g.live += e.loc.n
+@@ -116312,6 +116772,9 @@
+ // agReload rebuilds the index from the group files (caller holds mu for writing).
+ func (s *Store) agReloadLocked() error {
+ 	x := &s.auth.ag
++	if x.closed {
++		return errStoreClosed
++	}
+ 	x.reset()
+ 	ents, err := os.ReadDir(s.agDir())
+ 	if err != nil && !os.IsNotExist(err) {
+@@ -116328,8 +116791,12 @@
+ 		}
+ 	}
+ 	slices.Sort(seqs)
++	var scratch *agSealScratch
++	if len(seqs) >= 2 {
++		scratch = &agSealScratch{}
++	}
+ 	for _, q := range seqs {
+-		g, err := agOpenGroup(s.agPath(q), q)
++		g, err := agOpenGroupWithScratch(s.agPath(q), q, scratch)
+ 		if err != nil {
+ 			x.reset()
+ 			return err
+@@ -116352,6 +116819,10 @@
+ func (s *Store) agRefresh() error {
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
++	if x.closed {
++		x.mu.RUnlock()
++		return errStoreClosed
++	}
+ 	stale := !x.loaded
+ 	if !stale && !x.appending {
+ 		if g := x.groups[x.last]; g == nil {
+@@ -116370,6 +116841,9 @@
+ 	}
+ 	x.mu.Lock()
+ 	defer x.mu.Unlock()
++	if x.closed {
++		return errStoreClosed
++	}
+ 	if !x.loaded {
+ 		return s.agReloadLocked()
+ 	}
+@@ -116388,12 +116862,19 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			// Read from the last validated frame end, not the previous physical
++			// size, which may include a torn frame. Preserve the full path when
++			// a writer truncated the file or the saved boundary cannot be used.
++			base := int64(0)
++			if g.end >= agHeaderLen && g.end <= fi.Size() && fi.Size() >= g.size {
++				base = g.end
++			}
++			b, err := io.ReadAll(io.NewSectionReader(g.f, base, fi.Size()-base))
+ 			if err != nil {
+ 				return err
+ 			}
+ 			g.size = fi.Size()
+-			ents, end, sealed, dmg := agScan(b, g.seq, g.end)
++			ents, end, sealed, dmg := agScanAt(b, g.seq, g.end-base, base)
+ 			g.end, g.damaged = end, append(g.damaged, dmg...)
+ 			x.apply(g, ents)
+ 			if sealed {
+@@ -116430,6 +116911,10 @@
+ 	}
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
++	if x.closed {
++		x.mu.RUnlock()
++		return agLoc{}, false, errStoreClosed
++	}
+ 	loc, known = x.get(sha)
+ 	x.mu.RUnlock()
+ 	return loc, known, nil
+@@ -116441,6 +116926,9 @@
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
+ 	defer x.mu.RUnlock()
++	if x.closed {
++		return nil, errStoreClosed
++	}
+ 	g := x.groups[loc.seq]
+ 	if g == nil {
+ 		return nil, os.ErrNotExist
+@@ -116541,6 +117029,10 @@
+ // agAppendHooks is agAppend; pub fires the record-file publication hooks and faults at the equivalent
+ // points (frame written, fsynced, indexed) so the record crash matrices cover grouped publication.
+ func (s *Store) agAppendHooks(frames [][]byte, check func() error, pub bool) error {
++	return s.agAppendHooksEach(frames, check, pub, nil)
++}
++
++func (s *Store) agAppendHooksEach(frames [][]byte, check func() error, pub bool, synced func(int) error) error {
+ 	for _, d := range []string{s.authDir(), s.agDir()} {
+ 		if _, err := os.Stat(d); os.IsNotExist(err) {
+ 			if err := os.Mkdir(d, 0o755); err != nil && !os.IsExist(err) {
+@@ -116566,13 +117058,17 @@
+ 		}
+ 	}
+ 	x := &s.auth.ag
++	// The regroup callback consumes only a row count. agWrite uses its byte
++	// buffer synchronously; apply copies locations into the index.
++	var scratch []byte
++	var rows []agEnt
+ 	for len(frames) > 0 {
+ 		g, err := s.agActive()
+ 		if err != nil {
+ 			return err
+ 		}
+-		var buf []byte
+-		var ents []agEnt
++		buf, ents := scratch[:0], rows[:0]
++		scratch, rows = nil, nil
+ 		off := g.end
+ 		for len(frames) > 0 && (len(ents) == 0 || off+int64(len(frames[0])) <= agTargetBytes) {
+ 			fr := frames[0]
+@@ -116594,9 +117090,22 @@
+ 		x.apply(g, ents)
+ 		x.appending = false
+ 		x.mu.Unlock()
++		if synced != nil {
++			if err := synced(len(ents)); err != nil {
++				return err
++			}
++		}
+ 		if pub {
+ 			fireTestHook(hookAuthAfterRename)
+ 		}
++		if synced != nil && len(frames) != 0 {
++			if int64(cap(buf)) <= agTargetBytes+agTargetBytes/2 {
++				scratch = buf
++			}
++			if cap(ents) <= 1<<15 {
++				rows = ents
++			}
++		}
+ 	}
+ 	return nil
+ }
+@@ -116674,10 +117183,34 @@
+ }
+ 
+ // agSeal appends the group's index and trailer; a group that was damaged keeps its valid frames only.
++func agSealFrameWithRoom(ents []agEnt) []byte {
++	payload := agSealVarintLen(uint64(len(ents)))
++	for _, e := range ents {
++		payload += 33 + agSealVarintLen(uint64(e.loc.off)) + agSealVarintLen(uint64(e.loc.n))
++	}
++	b := make([]byte, 0, agFrameOver+payload+agTrailerLen)
++	b = append(b, agFrameMagic...)
++	b = append(b, agSealFrame)
++	b = binary.LittleEndian.AppendUint32(b, uint32(payload))
++	b = binary.AppendUvarint(b, uint64(len(ents)))
++	for _, e := range ents {
++		b = append(b, e.loc.kind)
++		b = append(b, e.sha[:]...)
++		b = binary.AppendUvarint(b, uint64(e.loc.off))
++		b = binary.AppendUvarint(b, uint64(e.loc.n))
++	}
++	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b[4:], castagnoliTable))
++}
++
+ func (s *Store) agSeal(g *agGroup) error {
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
+-	fr := agFrame(agSealFrame, agSealPayload(g.ents))
++	var fr []byte
++	if len(g.ents) >= 64 && len(g.ents) <= 1<<16 {
++		fr = agSealFrameWithRoom(g.ents)
++	} else {
++		fr = agFrame(agSealFrame, agSealPayload(g.ents))
++	}
+ 	x.mu.RUnlock()
+ 	at := g.end
+ 	if g.size > g.end && len(g.damaged) > 0 {
+@@ -116759,6 +117292,13 @@
+ // agDropLegacy unlinks legacy record files of contents the log decides.
+ func (s *Store) agDropLegacy(shas [][32]byte) error {
+ 	dirs := map[string]bool{}
++	if err := s.agUnlinkLegacy(shas, dirs); err != nil {
++		return err
++	}
++	return agSyncLegacyDirs(dirs)
++}
++
++func (s *Store) agUnlinkLegacy(shas [][32]byte, dirs map[string]bool) error {
+ 	for _, sha := range shas {
+ 		fireTestHook(hookAGBeforeFileDel)
+ 		if err := os.Remove(s.authPath(sha)); err == nil {
+@@ -116767,6 +117307,10 @@
+ 			return err
+ 		}
+ 	}
++	return nil
++}
++
++func agSyncLegacyDirs(dirs map[string]bool) error {
+ 	for _, d := range slices.Sorted(maps.Keys(dirs)) {
+ 		if err := syncDir(d); err != nil {
+ 			return err
+@@ -116910,6 +117454,11 @@
+ 			rep.DamagedRetained++ // never rewritten: verify reports it, repair is explicit
+ 			continue
+ 		}
++		// Seal metadata is not reclaimable by copying every record into another group.
++		// Preserve the ordinary threshold if there is any stale data or tomb work.
++		if g.frameBytes > 0 && g.live == g.frameBytes && !g.hasTomb {
++			continue
++		}
+ 		if g.sealed && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
+ 			victims = append(victims, g)
+ 		}
+@@ -116933,6 +117482,35 @@
+ 
+ // agRewrite copies the deciding frames of victims to the log end, makes them durable, swaps the index
+ // and only then unlinks the victims.
++func agValidateSealedVictim(b []byte, frameBytes int64) bool {
++	if len(b) < agHeaderLen+agFrameOver+agTrailerLen {
++		return false
++	}
++	end := int64(len(b) - agTrailerLen)
++	footer := b[end:]
++	if string(footer[8:]) != agTrailMagic {
++		return false
++	}
++	seal := int64(binary.LittleEndian.Uint64(footer[:8]))
++	if seal < agHeaderLen || seal > end-agFrameOver || seal-agHeaderLen != frameBytes {
++		return false
++	}
++	for at := int64(agHeaderLen); at < end; {
++		kind, _, n, ok := agParse(b[at:end])
++		if !ok {
++			return false
++		}
++		if kind == agSealFrame {
++			return at == seal && at+n == end
++		}
++		if at >= seal || at+n > seal {
++			return false
++		}
++		at += n
++	}
++	return false
++}
++
+ func (s *Store) agRewrite(victims []*agGroup, rep *AGReport) error {
+ 	x := &s.auth.ag
+ 	in := map[uint64]bool{}
+@@ -116941,12 +117519,50 @@
+ 	}
+ 	var frames [][]byte
+ 	var legacy [][32]byte
++	var reusable []byte
++	var scanScratch []agEnt
+ 	for _, g := range victims {
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		x.mu.RLock()
++		live := g.live
++		reuse := g.sealed && g.end > 0 && g.end <= 8<<20 && live >= 0 && live <= g.end/2
++		x.mu.RUnlock()
++		var b, owned []byte
++		var err error
++		if reuse {
++			reusable = slices.Grow(reusable[:0], int(g.end))[:int(g.end)]
++			_, err = io.ReadFull(io.NewSectionReader(g.f, 0, g.end), reusable)
++			b = reusable
++			owned = make([]byte, 0, int(live))
++		} else {
++			b, err = io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		}
+ 		if err != nil {
+ 			return err
+ 		}
+-		ents, _, _, dmg := agScan(b, g.seq, agHeaderLen)
++		if live == 0 {
++			x.mu.RLock()
++			same := g.sealed && x.groups[g.seq] == g && g.live == 0
++			bytes := g.frameBytes
++			x.mu.RUnlock()
++			if same && agValidateSealedVictim(b, bytes) {
++				x.mu.RLock()
++				stillNone := x.groups[g.seq] == g && g.live == 0
++				x.mu.RUnlock()
++				if stillNone {
++					continue
++				}
++			}
++		}
++		var ents []agEnt
++		var dmg []string
++		if reuse {
++			ents, _, _, dmg = agScanInto(b, g.seq, agHeaderLen, scanScratch)
++			if cap(ents) <= 1<<16 {
++				scanScratch = ents[:0]
++			}
++		} else {
++			ents, _, _, dmg = agScan(b, g.seq, agHeaderLen)
++		}
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
+@@ -116965,7 +117581,13 @@
+ 				rep.TombsDropped++
+ 				continue
+ 			}
+-			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
++			frame := b[e.loc.off : e.loc.off+e.loc.n]
++			if reuse {
++				start := len(owned)
++				owned = append(owned, frame...)
++				frame = owned[start:len(owned):len(owned)]
++			}
++			frames = append(frames, frame)
+ 			rep.BytesCopied += e.loc.n
+ 		}
+ 	}
+@@ -117017,15 +117639,52 @@
+ 
+ // agRegroupLocked moves legacy record files into the log: each is validated, appended with its own
+ // generation, made durable, and only then unlinked.
++func agReadLegacyRecord(path string, scratch *bytes.Buffer) ([]byte, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	scratch.Reset()
++	if _, e = scratch.ReadFrom(f); e != nil {
++		return nil, e
++	}
++	return scratch.Bytes(), nil
++}
++
+ func (s *Store) agRegroupLocked(rep *AGReport) error {
+ 	files, err := s.authLegacyFiles()
+ 	if err != nil {
+ 		return err
+ 	}
+-	_, decided, err := s.agLive()
+-	if err != nil {
++	var decided map[[32]byte]bool
++	// The enclosing compaction still runs its own refresh even with no legacy files.
++	if len(files) == 0 {
++		return nil
++	}
++	if err = s.agRefresh(); err != nil {
+ 		return err
+ 	}
++	groups := &s.auth.ag
++	groups.mu.RLock()
++	if len(files) <= groups.decided()/4 {
++		decided = make(map[[32]byte]bool, len(files))
++		for _, sha := range files {
++			if _, known := groups.get(sha); known {
++				decided[sha] = true
++			}
++		}
++	} else {
++		decided = make(map[[32]byte]bool, groups.decided())
++		for sha := range groups.win {
++			decided[sha] = true
++		}
++		for sha := range groups.wide {
++			decided[sha] = true
++		}
++	}
++	groups.mu.RUnlock()
++	var scratch bytes.Buffer
+ 	var frames [][]byte
+ 	var moved, stale [][32]byte
+ 	for _, sha := range files {
+@@ -117033,25 +117692,43 @@
+ 			stale = append(stale, sha)
+ 			continue
+ 		}
+-		data, err := os.ReadFile(s.authPath(sha))
++		path := s.authPath(sha)
++		data, err := agReadLegacyRecord(path, &scratch)
++		if scratch.Cap() > 256<<10 {
++			scratch = bytes.Buffer{}
++		}
+ 		if err != nil {
+ 			return err
+ 		}
+-		if r, err := unmarshalAuthRecord(data); err != nil || r.SHA != sha {
++		var record authRecord
++		if err := decodeAuthRecord(data, &record, false); err != nil || record.SHA != sha {
+ 			continue // a corrupt file stays where verify reports it
+ 		}
+ 		frames = append(frames, agFrame(agRecordFrame, data))
+ 		moved = append(moved, sha)
+ 	}
++	nMoved := 0
++	dirs := map[string]bool{}
+ 	if len(frames) > 0 {
+ 		if err := s.ensureFeature(agFeature); err != nil {
+ 			return err
+ 		}
+-		if err := s.agAppend(frames, nil); err != nil {
++		// The callback runs after the group write, fsync and index publication.
++		// A retry may find a mix of equivalent grouped and legacy sources.
++		if err := s.agAppendHooksEach(frames, nil, false, func(n int) error {
++			err := s.agUnlinkLegacy(moved[nMoved:nMoved+n], dirs)
++			nMoved += n
++			return err
++		}); err != nil {
++			_ = agSyncLegacyDirs(dirs)
+ 			return err
+ 		}
+ 	}
+-	if err := s.agDropLegacy(append(moved, stale...)); err != nil {
++	if err := s.agUnlinkLegacy(stale, dirs); err != nil {
++		_ = agSyncLegacyDirs(dirs)
++		return err
++	}
++	if err := agSyncLegacyDirs(dirs); err != nil {
+ 		return err
+ 	}
+ 	rep.Regrouped += len(moved)

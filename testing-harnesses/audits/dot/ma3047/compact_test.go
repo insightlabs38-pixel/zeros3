@@ -76,6 +76,7 @@ func TestMA3047FrameQualification(t *testing.T){
      for _,arm:=range order {
       ma3047Cutoff=arm&1!=0;ma3047Reserve=arm&2!=0
       runtime.GC()
+      _=xdDeflate(c.target[:min(len(c.target),4096)],6) // warm the shared level-6 pool before timing
       var m0,m1 runtime.MemStats
       runtime.ReadMemStats(&m0)
       start,cpu:=time.Now(),ma3047CPU()

@@ -155,8 +155,9 @@ plan=[
  ("3046",["3039","3040","3044"],build("3046","sealed-df94-independent-audit-portfolio.patch",[r"MA3033 exact payload error controls=7",r"^--- PASS: TestDF90DeltaCorruptPackedBaseReference",r"^--- PASS: TestDF94MatchLocalEquivalence",r"^--- PASS: TestDF94PlanSrcLimitOutcomeExact",r"^--- PASS: TestDF94WIndexBuildBatched",r"MA3029 signed single-digest comparisons exact=18"])+[("raw/port.log",r"DF94 semantic inverse exact: 5b26f4bbe9120694084db55cb7cb761681b8af66",1)]),
  ("3047",["3044"],[("raw/compact.log",r"MA3047 exact cutoff controls=189",1),("raw/compact.log",r"MA3047 exact envelope/ref/layout cases=72",1),("raw/compact.log",r"^PASS$",1)]),
  ("3048",["3044"],[("raw/compact.log",r"MA3048 exact signed describes=30",1),("raw/compact.log",r"MA3048 exact signed open receipts=63",1),("raw/compact.log",r"^PASS$",1)]),
- ("3049",["3042","3044"],build("3049","sealed-df94-snapshot-single-open.patch",[r"MA3049 exact open inode and bounds=5",r"MA3049 exact signed groups=5",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle"])),
+ ("3049",["3042","3044"],build("3049","sealed-df94-snapshot-single-open.patch",[r"MA3049 exact open inode and bounds=5",r"MA3049 exact signed groups=5",r"MA3049 exact legacy path errors=3",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle"])),
  ("3050",["3044"],[("raw/compact.log",r"MA3050 exact ring query controls=163840",1),("raw/compact.log",r"MA3050 exact native match shapes=12",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3051",["3044"],[("raw/compact.log",r"MA3051 exact offsets and wide fallback controls=3",1),("raw/compact.log",r"MA3051 exact anchor cells=8388608",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]

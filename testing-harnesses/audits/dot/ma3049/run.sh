@@ -64,6 +64,7 @@ run_phase race ../raw/race.log go test -race -short -v -run "^($core)$" -count=1
 for log in ../raw/{focus,race}.log;do
  grep 'MA3049 exact open inode and bounds=5' "$log"
  grep 'MA3049 exact signed groups=5' "$log"
+ grep 'MA3049 exact legacy path errors=3' "$log"
  grep '^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle' "$log"
 done >../raw/byte-proof.txt
 for arch in amd64 arm64;do

@@ -1,0 +1,46 @@
+    compact_test.go:48: MA2971 clean disappearance exact=2
+--- PASS: TestDF92DF93Combined (0.12s)
+    abrupt_test.go:154: MA2948 complete signed=96
+--- PASS: TestDF93ReachabilityMatchesOracle (0.19s)
+--- PASS: TestDF93ReachabilityConcurrent (0.29s)
+    direct_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    direct_test.go:49: MA2998 repeated identities exact
+    catalog_test.go:26: MA3028 hash limit parity exact=30
+    catalog_test.go:73: MA3028 selector exact=8
+    single_digest_test.go:55: MA3029 signed single-digest comparisons exact=18
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.06s)
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (2.67s)
+    export_test.go:38: MA3010 map handoff exact=65538 and occurrence limit preserved
+--- PASS: TestDF94MatchLocalEquivalence (0.55s)
+--- PASS: TestDF94PlanSrcLimitOutcomeExact (6.65s)
+--- PASS: TestDF94WIndexBuildBatched (3.80s)
+--- PASS: TestDF90DeltaCorruptPackedBaseReference (0.10s)
+--- PASS: TestDF90DeltaCorruptInlineBaseManifest (0.09s)
+    reader_test.go:26: MA3033 exact payload error controls=7
+--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence (0.11s)
+    sparse_test.go:14: MA3015 threshold controls exact=6
+    cancel_test.go:89: MA3020 exact A errors=12 canceled=12
+--- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation (0.00s)
+    compact_test.go:48: MA2971 clean disappearance exact=2
+--- PASS: TestDF92DF93Combined (0.54s)
+    abrupt_test.go:154: MA2948 complete signed=96
+--- PASS: TestDF93ReachabilityMatchesOracle (1.31s)
+--- PASS: TestDF93ReachabilityConcurrent (0.41s)
+    direct_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    direct_test.go:49: MA2998 repeated identities exact
+    catalog_test.go:26: MA3028 hash limit parity exact=30
+    catalog_test.go:73: MA3028 selector exact=8
+    single_digest_test.go:55: MA3029 signed single-digest comparisons exact=18
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.14s)
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (11.07s)
+    export_test.go:38: MA3010 map handoff exact=65538 and occurrence limit preserved
+--- PASS: TestDF94MatchLocalEquivalence (5.21s)
+--- PASS: TestDF94PlanSrcLimitOutcomeExact (71.23s)
+--- PASS: TestDF94WIndexBuildBatched (31.46s)
+--- PASS: TestDF90DeltaCorruptPackedBaseReference (0.75s)
+--- PASS: TestDF90DeltaCorruptInlineBaseManifest (0.28s)
+    reader_test.go:26: MA3033 exact payload error controls=7
+--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence (0.76s)
+    sparse_test.go:14: MA3015 threshold controls exact=6
+    cancel_test.go:89: MA3020 exact A errors=12 canceled=12
+--- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation (0.00s)
