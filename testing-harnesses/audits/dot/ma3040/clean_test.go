@@ -1,0 +1,31 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"strings"
+	"testing"
+)
+
+func TestMA3040PayloadErrors(t *testing.T) {
+	sum := [32]byte{1, 2, 3, 4}
+	for i := range 5 {
+		input := bytes.Repeat([]byte{21}, i)
+		old := bundleReadFull(bytes.NewReader(input), make([]byte, 3), fmt.Sprintf("chunk %x payload", sum))
+		got := readBundlePayload(bytes.NewReader(input), make([]byte, 3), sum)
+		if fmt.Sprint(old) != fmt.Sprint(got) {
+			t.Fatal(i, old, got)
+		}
+	}
+	for _, e := range []error{bundleReadFull(testMA3040Closed{}, make([]byte, 3), "ignored"), readBundlePayload(testMA3040Closed{}, make([]byte, 3), sum)} {
+		if e != io.ErrClosedPipe || strings.Contains(e.Error(), "truncated") {
+			t.Fatal(e)
+		}
+	}
+	t.Log("MA3040 exact payload error controls=7")
+}
+
+type testMA3040Closed struct{}
+
+func (testMA3040Closed) Read(p []byte) (int, error) { return 0, io.ErrClosedPipe }
