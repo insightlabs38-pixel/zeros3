@@ -21,3 +21,10 @@ The artifact's nominal 8 KiB RAM presets use 7,936 and 128 bytes
 for the byte and word search windows respectively. Our test chooses
 new windows under ZeroS3's limits and implements bounded scalar
 lookahead, so results are not a parser-identical rerun of DedupBench.
+
+Interpretation gate: do not attribute footprint differences to the
+boundary rule on any holdout where its measured mean chunk size
+differs by more than 10% from Gear. Uncompressed release tars
+also cannot settle the preprint's structured-map/Redis findings.
+A separate structured snapshot panel would need its own training
+prefix and independently verified holdout, not tuning this one.

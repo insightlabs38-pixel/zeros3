@@ -5,10 +5,13 @@ package main
 import (
 	"compress/gzip"
 	"context"
+	"crypto/sha256"
+	"encoding/json"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"syscall"
 	"testing"
 	"time"
@@ -70,6 +73,17 @@ func TestMA3131AppliedPacking(t *testing.T) {
 					if price != report.Planned.LayoutBytes || rewrite != report.Planned.LayoutWriteBytes || shadow[0] > shadow[2] || shadow[1] > shadow[3] {
 						t.Fatal("same-choice price accounting changed", shadow, report.Planned.LayoutBytes, report.Planned.LayoutWriteBytes)
 					}
+					var changeLines []string
+					for _, ch := range report.Changes {
+						enc, err := json.Marshal(ch)
+						mustOK(t, err)
+						changeLines = append(changeLines, string(enc))
+					}
+					slices.Sort(changeLines)
+					decisions, err := json.Marshal(changeLines)
+					mustOK(t, err)
+					decisionSHA := sha256.Sum256(decisions)
+					storedForm := sha256.Sum256([]byte(df39Outcome(t, l.s)))
 					finish, e := l.s.finishAuthorityArchivePlacement(ctx, 0, p.PackSmall, p.MigrationWeight)
 					mustOK(t, e)
 					l.close()
@@ -95,7 +109,7 @@ func TestMA3131AppliedPacking(t *testing.T) {
 					}))
 					l.open()
 					l.exact("MA3131 finalizer reopen")
-					t.Logf("MA3131_LANE family=%s corrected=%v reads=%d options=%d applied=%d delta=%d rep=%d planned=%d planned_write=%d meta=%d physical=%d packs=%d manifest=%d rewrite=%d compact=%d loose=%d same_stock=%d same_corrected=%d same_stock_write=%d same_corrected_write=%d", fam.name, correct, 5*len(fam.paths), report.Options, report.Applied, report.Planned.Deltas, report.Planned.Reps, report.Planned.LayoutBytes, report.Planned.LayoutWriteBytes, report.Planned.MetaBytes, total, packs, manifests, finish.Repack.BytesWritten, finish.Compact.PackBytes, loose, shadow[0], shadow[2], shadow[1], shadow[3])
+					t.Logf("MA3131_LANE family=%s corrected=%v reads=%d options=%d applied=%d delta=%d rep=%d planned=%d planned_write=%d meta=%d physical=%d packs=%d manifest=%d rewrite=%d compact=%d loose=%d same_stock=%d same_corrected=%d same_stock_write=%d same_corrected_write=%d decisions_sha=%x stored_form_sha=%x", fam.name, correct, 5*len(fam.paths), report.Options, report.Applied, report.Planned.Deltas, report.Planned.Reps, report.Planned.LayoutBytes, report.Planned.LayoutWriteBytes, report.Planned.MetaBytes, total, packs, manifests, finish.Repack.BytesWritten, finish.Compact.PackBytes, loose, shadow[0], shadow[2], shadow[1], shadow[3], decisionSHA, storedForm)
 				})
 			}
 		})

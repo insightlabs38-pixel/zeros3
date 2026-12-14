@@ -10,6 +10,6 @@ or shortlist. Both arms start from the same program cap.
 First confirm the deterministic uneven-group boundary. Then compare
 complete option graphs with real long-ranked histories and constrained
 caps, tracking accepted compact bytes, zero-locality retention and
-fallback work. With one worker, avoid confusing order changes with
-accounting. If extra retained zero-locality data or rematches offset
-a gain, keep it experimental.
+fallback work. The native assessment uses two planner workers; a
+subsequent one-worker control can isolate scheduling effects. If
+extra zero-locality retention offsets a gain, keep it experimental.

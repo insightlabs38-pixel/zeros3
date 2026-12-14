@@ -1,0 +1,13 @@
+=== RUN   TestMA3138PredictedGroupBudget
+    audit_budget_test.go:72: MA3138_LANE cap=4096 candidate=false admitted=2528 rejected=71 raw_descriptor_charges=8176
+    audit_budget_test.go:72: MA3138_LANE cap=4096 candidate=true admitted=4032 rejected=70 raw_descriptor_charges=16296
+    audit_budget_test.go:72: MA3138_LANE cap=12288 candidate=false admitted=10144 rejected=67 raw_descriptor_charges=37072
+    audit_budget_test.go:72: MA3138_LANE cap=12288 candidate=true admitted=12224 rejected=64 raw_descriptor_charges=46536
+    audit_budget_test.go:72: MA3138_LANE cap=33554432 candidate=false admitted=123104 rejected=0 raw_descriptor_charges=574896
+    audit_budget_test.go:72: MA3138_LANE cap=33554432 candidate=true admitted=123104 rejected=0 raw_descriptor_charges=574896
+    audit_budget_test.go:78: MA3138 exact second-pass graph pairs=3
+--- PASS: TestMA3138PredictedGroupBudget (8.82s)
+=== RUN   TestDF53PredictedTrialsExact
+--- PASS: TestDF53PredictedTrialsExact (3.28s)
+PASS
+ok  	zeros3	12.124s

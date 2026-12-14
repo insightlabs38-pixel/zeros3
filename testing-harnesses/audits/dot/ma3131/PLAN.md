@@ -18,3 +18,5 @@ correcting the cost of identical choices from changing the choices.
 Count loose-chunk blocks separately from sealed-pack blocks and
 avoid treating full-store allocation (which includes unrelated metadata)
 as an exact oracle for the component-only model.
+
+Hash the emitted publication decisions and post-apply record/piece shapes separately, rather than inferring identical choices from aggregate option counts.
