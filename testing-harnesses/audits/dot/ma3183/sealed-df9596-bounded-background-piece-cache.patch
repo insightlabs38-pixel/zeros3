@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//   106519    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113872    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114958    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116092    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117324    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118268    Verified decoded-window cache (B9)
++//   120554    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121844    Windowed and estimated similarity deltas (extracted dcore)
++//   124103    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132224    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138496    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -96653,6 +96653,9 @@
+ 	reads, rangeReads, fallbacks, cacheHits, cacheMisses atomic.Int64
+ 	// active counts served authority reads in flight: prefetch only runs while the CPU has room for it.
+ 	active atomic.Int64
++	// At most two live whole background delta contexts may add 4 MiB
++	// of logical piece payload each. This is not a process memory limit.
++	bgPieceExtra atomic.Int32
+ 
+ 	ag agLog // B9 grouped records (section 16e4)
+ 
+@@ -97070,12 +97073,13 @@
+ 	fetched int64
+ 	// pieces is a request-local FIFO of verified chunks shared by every body of
+ 	// the closure (a base chunk is often read through several dependents).
+-	pmu        sync.Mutex // guards pieces, pieceLRU, pieceBytes and fetched
+-	pieces     map[[32]byte][]byte
+-	pieceLRU   list.List // of [32]byte, least recently used first (P8: a FIFO re-inflated roaming bases)
+-	pieceAt    map[[32]byte]*list.Element
+-	pieceBytes int64
+-	pieceCap   int64
++	pmu          sync.Mutex // guards pieces, pieceLRU, pieceBytes and fetched
++	pieces       map[[32]byte][]byte
++	pieceLRU     list.List // of [32]byte, least recently used first (P8: a FIFO re-inflated roaming bases)
++	pieceAt      map[[32]byte]*list.Element
++	pieceBytes   int64
++	pieceCap     int64
++	bgPieceExtra bool
+ 	// sparse lets a ranged read of at most authSpanReadMax bytes read only the blocks of restartable
+ 	// pieces it needs; spans holds them (same budget as pieces). Longer reads decode pieces whole.
+ 	sparse          bool
+@@ -97179,6 +97183,10 @@
+ // close waits for the context's prefetches, which may still be reading, and leaves the active count.
+ func (c *authCtx) close() {
+ 	c.pfwg.Wait()
++	if c.bgPieceExtra {
++		c.s.auth.bgPieceExtra.Add(-1)
++		c.bgPieceExtra = false
++	}
+ 	if c.release != nil {
+ 		c.release()
+ 		c.release = nil
+@@ -99402,6 +99410,15 @@
+ 	}
+ 	ctx := s.newAuthCtx()
+ 	ctx.probeOnly = bg
++	if bg && whole && rec.Form == authFormDelta && rec.Size >= 16<<20 {
++		for n := s.auth.bgPieceExtra.Load(); n < 2; n = s.auth.bgPieceExtra.Load() {
++			if s.auth.bgPieceExtra.CompareAndSwap(n, n+1) {
++				ctx.pieceCap += 4 << 20
++				ctx.bgPieceExtra = true
++				break
++			}
++		}
++	}
+ 	ctx.structuredRange = structuredRange
+ 	ctx.prefetch = authPrefetch && s.auth.active.Add(1) <= int64(max(1, runtime.GOMAXPROCS(0)/2))
+ 	if authPrefetch {
+@@ -112179,7 +112196,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "e59072038d846d8f659c9e8ef223b1d07aa7ee00bdc9b685ed59af6692144a13"
+ 
+ // END rgProducerSource
+ 
