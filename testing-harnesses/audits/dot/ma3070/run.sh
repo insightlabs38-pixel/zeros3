@@ -35,6 +35,7 @@ targets='^(TestMA3070IteratorReset|TestListObjectsV2_.*|TestDF68ListObjectsV2.*|
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=780s
 run_phase race ../raw/race.log go test -race -short -v -run "$targets" -count=1 -timeout=940s
 for phase in focus race;do grep -q 'MA3070 exact iterator seeks=1206' "../raw/$phase.log"; done
+grep -h -E 'MA3070 exact iterator seeks=1206|^--- PASS: TestDF68ListObjectsV2MatchesIncumbent|^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter' ../raw/{focus,race}.log >../raw/byte-proof.txt
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
  test -x "../tmp/build-$arch"
