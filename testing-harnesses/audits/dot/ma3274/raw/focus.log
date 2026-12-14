@@ -1,0 +1,46 @@
+=== RUN   TestMA3274AppliedPieceSharing
+=== RUN   TestMA3274AppliedPieceSharing/shared-pins
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=262144 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8946313
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=262144 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8376908
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=262144 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8254570
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=262144 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8312657
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=262144 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=7640298
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=262144 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8936918
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=2097152 workers=1 arm=0 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=3253795
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=2097152 workers=1 arm=1 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=3898657
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=2097152 workers=1 arm=2 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=3527828
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=2097152 workers=4 arm=0 proofs=8 reads=31 read_claimed_bytes=786432 elapsed_ns=3041195
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=2097152 workers=4 arm=1 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=2014707
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=shared-pins budget=2097152 workers=4 arm=2 proofs=8 reads=36 read_claimed_bytes=950272 elapsed_ns=2804628
+=== RUN   TestMA3274AppliedPieceSharing/disjoint-pins
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=262144 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=9919199
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=262144 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8692270
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=262144 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8640816
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=262144 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8739967
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=262144 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=9427182
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=262144 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8292582
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=9003298
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=8235491
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=10950479
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=6816912
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=5990956
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=5729744
+=== RUN   TestMA3274AppliedPieceSharing/deep-delta
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=262144 workers=1 arm=0 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=18547442
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=262144 workers=1 arm=1 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=14835355
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=262144 workers=1 arm=2 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=14054778
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=262144 workers=4 arm=0 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=14213799
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=262144 workers=4 arm=1 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=14647878
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=262144 workers=4 arm=2 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=13593333
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=2097152 workers=1 arm=0 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=8738815
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=2097152 workers=1 arm=1 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=9853085
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=2097152 workers=1 arm=2 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=9699859
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=2097152 workers=4 arm=0 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=11415059
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=2097152 workers=4 arm=1 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=11811932
+    audit_reach_upload_test.go:82: MA3274 exact applied shape=deep-delta budget=2097152 workers=4 arm=2 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=11543403
+--- PASS: TestMA3274AppliedPieceSharing (1.68s)
+    --- PASS: TestMA3274AppliedPieceSharing/shared-pins (0.09s)
+    --- PASS: TestMA3274AppliedPieceSharing/disjoint-pins (0.13s)
+    --- PASS: TestMA3274AppliedPieceSharing/deep-delta (1.46s)
+PASS
+ok  	zeros3	1.699s
