@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111,42 +111,42 @@
+ //    33434    CopyObject
+ //    33720    Multipart upload
+ //    35641    Stats and reachability scanning
+-//    39709    Verify
+-//    40538    Store locking and safe offline GC
+-//    40870    Offline compaction (`zeros3 compact`)
+-//    42530    Pack reclamation and repacking (`zeros3 repack`)
+-//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58355    Delta sync client, credentials, and parallel transfer
+-//    61782    Bulk logical-chunk transport (v2)
+-//    62696    Recursive directory sync
+-//    63626    Remote replication (`zeros3 replicate`)
+-//    64806    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65508    Namespace (prefix/bucket) replication
+-//    67801    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68009    Snapshots and restore
+-//    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    39714    Verify
++//    40543    Store locking and safe offline GC
++//    40875    Offline compaction (`zeros3 compact`)
++//    42535    Pack reclamation and repacking (`zeros3 repack`)
++//    44642    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45102    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48669    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49181    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49694    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50906    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54879    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57402    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58360    Delta sync client, credentials, and parallel transfer
++//    61787    Bulk logical-chunk transport (v2)
++//    62701    Recursive directory sync
++//    63631    Remote replication (`zeros3 replicate`)
++//    64811    Peer-assisted corruption repair (`zeros3 repair`)
++//    65513    Namespace (prefix/bucket) replication
++//    67806    Copy-on-write namespace fork (`zeros3 fork`)
++//    68014    Snapshots and restore
++//    69993    Structural diff and inspect (introspection)
++//    72644    Portable snapshot bundles (`zeros3 bundle`)
++//    74466    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75346    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94701    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106456    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113712    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114798    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115932    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117164    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118108    Verified decoded-window cache (B9)
++//   120394    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121684    Windowed and estimated similarity deltas (extracted dcore)
++//   123865    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131986    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138258    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -35788,6 +35788,11 @@
+ 		}
+ 		info, err := d.Info()
+ 		if err != nil {
++			// A file listed earlier may be gone by the time its metadata is
++			// read. Omit that entry, not the rest of the directory walk.
++			if os.IsNotExist(err) {
++				return nil
++			}
+ 			return err
+ 		}
+ 		t.totalBytes += info.Size()
+@@ -112034,7 +112039,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "6584281be36b728d90fa4d67b21ec25f274af59d49a05f58ce51960aaa92da3a"
+ 
+ // END rgProducerSource
+ 
