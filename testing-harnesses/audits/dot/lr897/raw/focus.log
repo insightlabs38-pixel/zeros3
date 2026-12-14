@@ -1,0 +1,44 @@
+=== RUN   TestLR897AppendLogProofPhase
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=0 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=11390377 alloc=8666584
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=1 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9877081 alloc=7949944
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=2 proofs=18 reads=49 claimed=1320540 pool=131072 selected=0 elapsed=4954976 alloc=1845000
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=3 proofs=18 reads=49 claimed=1320540 pool=131072 selected=3 elapsed=4829855 alloc=1882536
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=4 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9557298 alloc=8666584
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=4 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=10005976 alloc=8666584
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=3 proofs=18 reads=49 claimed=1320540 pool=131072 selected=3 elapsed=5002586 alloc=1882536
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=2 proofs=18 reads=49 claimed=1320540 pool=131072 selected=0 elapsed=4823727 alloc=1845000
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=1 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=10268641 alloc=7949944
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=131072 arm=0 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=10256328 alloc=8666584
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=0 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5803866 alloc=2568000
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=1 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5229779 alloc=1851360
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=2 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5477933 alloc=1851552
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=3 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5620539 alloc=2574144
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=4 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5369441 alloc=2568000
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=4 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5197371 alloc=2568000
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=3 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5356941 alloc=2574144
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=2 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=4742905 alloc=1851552
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=1 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5164511 alloc=1851360
+    audit_real_append_test.go:136: LR897 exact order=cohorts cap=1048576 arm=0 proofs=18 reads=49 claimed=1320540 pool=455922 selected=0 elapsed=5017739 alloc=2568000
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=0 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9874095 alloc=8140600
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=1 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9945384 alloc=7882712
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=2 proofs=18 reads=98 claimed=2926172 pool=131072 selected=0 elapsed=6835031 alloc=3826816
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=3 proofs=18 reads=98 claimed=2926172 pool=131072 selected=1 elapsed=6627609 alloc=3864352
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=4 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9759724 alloc=8140600
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=4 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9735557 alloc=8140600
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=3 proofs=18 reads=98 claimed=2926172 pool=131072 selected=1 elapsed=7015894 alloc=3864352
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=2 proofs=18 reads=98 claimed=2926172 pool=131072 selected=0 elapsed=6525954 alloc=3826816
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=1 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9787885 alloc=7882712
+    audit_real_append_test.go:136: LR897 exact order=digest cap=131072 arm=0 proofs=18 reads=195 claimed=6104668 pool=131072 selected=0 elapsed=9912870 alloc=8140600
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=0 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=6504612 alloc=2834872
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=1 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=5753359 alloc=2576984
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=2 proofs=18 reads=84 claimed=2467420 pool=1046375 selected=0 elapsed=6117379 alloc=3246296
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=3 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=6208977 alloc=2837016
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=4 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=5680398 alloc=2834872
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=4 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=5569687 alloc=2834872
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=3 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=6230320 alloc=2837016
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=2 proofs=18 reads=84 claimed=2467420 pool=1046375 selected=0 elapsed=35363158 alloc=3246296
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=1 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=19567640 alloc=2576984
+    audit_real_append_test.go:136: LR897 exact order=digest cap=1048576 arm=0 proofs=18 reads=68 claimed=1943132 pool=1044901 selected=0 elapsed=42405632 alloc=2834872
+--- PASS: TestLR897AppendLogProofPhase (0.42s)
+PASS
+ok  	zeros3	0.432s
