@@ -1,0 +1,88 @@
+=== RUN   TestMA3005MapHandoff
+    compact_test.go:46: MA3005 map handoff exact=65538 and occurrence limit preserved
+--- PASS: TestMA3005MapHandoff (0.18s)
+=== RUN   TestMA3005BundleReplay
+=== RUN   TestMA3005BundleReplay/small
+    compact_test.go:128: MA3005 lane=small pair=0 arm=0 cpu=564000 wall=559364 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=0 arm=1 cpu=335000 wall=333664 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=0 arm=2 cpu=650000 wall=463370 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=1 arm=1 cpu=875000 wall=512553 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=1 arm=2 cpu=589000 wall=569670 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=1 arm=0 cpu=423000 wall=421396 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=2 arm=2 cpu=375000 wall=343478 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=2 arm=0 cpu=546000 wall=544091 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=2 arm=1 cpu=412000 wall=410760 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=3 arm=0 cpu=347000 wall=345872 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=3 arm=1 cpu=301000 wall=299262 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=3 arm=2 cpu=304000 wall=303828 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=4 arm=1 cpu=289000 wall=287184 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=4 arm=2 cpu=497000 wall=495498 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=4 arm=0 cpu=383000 wall=380805 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=5 arm=2 cpu=368000 wall=364921 alloc=150264 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=5 arm=0 cpu=286000 wall=284890 alloc=140312 occ=64 unique=64 selected=0
+    compact_test.go:128: MA3005 lane=small pair=5 arm=1 cpu=363000 wall=361195 alloc=140312 occ=64 unique=64 selected=0
+=== RUN   TestMA3005BundleReplay/unique
+    compact_test.go:128: MA3005 lane=unique pair=0 arm=0 cpu=60853000 wall=56170747 alloc=23190720 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=0 arm=1 cpu=62326000 wall=58078232 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=0 arm=2 cpu=59515000 wall=56148514 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=1 arm=1 cpu=55301000 wall=54060547 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=1 arm=2 cpu=51991000 wall=51746714 alloc=23190720 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=1 arm=0 cpu=54214000 wall=53533126 alloc=23190720 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=2 arm=2 cpu=57229000 wall=56374981 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=2 arm=0 cpu=56157000 wall=55216361 alloc=23190720 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=2 arm=1 cpu=52257000 wall=52067939 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=3 arm=0 cpu=63711000 wall=63436642 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=3 arm=1 cpu=55686000 wall=55494593 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=3 arm=2 cpu=51137000 wall=50950992 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=4 arm=1 cpu=58105000 wall=56390429 alloc=23190720 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=4 arm=2 cpu=49516000 wall=48778266 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=4 arm=0 cpu=70878000 wall=67091021 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=5 arm=2 cpu=515026000 wall=499618527 alloc=23196000 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=5 arm=0 cpu=58891000 wall=58654331 alloc=23195984 occ=9216 unique=9216 selected=0
+    compact_test.go:128: MA3005 lane=unique pair=5 arm=1 cpu=56057000 wall=55016398 alloc=23190720 occ=9216 unique=9216 selected=0
+=== RUN   TestMA3005BundleReplay/shared
+    compact_test.go:128: MA3005 lane=shared pair=0 arm=0 cpu=5908000 wall=5926404 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=0 arm=1 cpu=8871000 wall=6744375 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=0 arm=2 cpu=9027000 wall=6754920 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=1 arm=1 cpu=6841000 wall=5779503 alloc=6006280 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=1 arm=2 cpu=5599000 wall=5372430 alloc=6006280 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=1 arm=0 cpu=5386000 wall=5364519 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=2 arm=2 cpu=5213000 wall=5179731 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=2 arm=0 cpu=5395000 wall=5391479 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=2 arm=1 cpu=4970000 wall=4966771 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=3 arm=0 cpu=5412000 wall=5371700 alloc=6006280 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=3 arm=1 cpu=5035000 wall=5033601 alloc=6006280 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=3 arm=2 cpu=5148000 wall=5106781 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=4 arm=1 cpu=5065000 wall=5063426 alloc=6006280 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=4 arm=2 cpu=5099000 wall=5071738 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=4 arm=0 cpu=5175000 wall=5135615 alloc=6006280 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=5 arm=2 cpu=5130000 wall=5128615 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=5 arm=0 cpu=5404000 wall=5371049 alloc=5996040 occ=19032 unique=393 selected=1
+    compact_test.go:128: MA3005 lane=shared pair=5 arm=1 cpu=5250000 wall=5248244 alloc=5996040 occ=19032 unique=393 selected=1
+=== NAME  TestMA3005BundleReplay
+    compact_test.go:156: MA3005 complete plans=54 exports=18
+--- PASS: TestMA3005BundleReplay (6.37s)
+    --- PASS: TestMA3005BundleReplay/small (0.03s)
+    --- PASS: TestMA3005BundleReplay/unique (3.08s)
+    --- PASS: TestMA3005BundleReplay/shared (3.24s)
+=== RUN   TestMA3005CandidateOracle
+=== RUN   TestMA3005CandidateOracle/round_trip
+=== RUN   TestMA3005CandidateOracle/writer_failure
+--- PASS: TestMA3005CandidateOracle (1.38s)
+    --- PASS: TestMA3005CandidateOracle/round_trip (0.85s)
+    --- PASS: TestMA3005CandidateOracle/writer_failure (0.53s)
+=== RUN   TestMA3005WitnessProof
+    compact_test.go:224: MA3005 witness kind=period-alias bitmap=false selected=true exact=93751 materialized=95631
+    compact_test.go:224: MA3005 witness kind=period-alias bitmap=true selected=false exact=93751 materialized=100000
+    compact_test.go:224: MA3005 witness kind=moderate bitmap=false selected=false exact=20705 materialized=100000
+    compact_test.go:224: MA3005 witness kind=moderate bitmap=true selected=true exact=20705 materialized=20705
+    compact_test.go:224: MA3005 witness kind=clustered bitmap=false selected=true exact=3226 materialized=3226
+    compact_test.go:224: MA3005 witness kind=clustered bitmap=true selected=true exact=3226 materialized=3226
+    compact_test.go:224: MA3005 witness kind=unique bitmap=false selected=false exact=100000 materialized=100000
+    compact_test.go:224: MA3005 witness kind=unique bitmap=true selected=false exact=100000 materialized=100000
+    compact_test.go:224: MA3005 witness kind=phase-shift bitmap=false selected=true exact=91908 materialized=91908
+    compact_test.go:224: MA3005 witness kind=phase-shift bitmap=true selected=true exact=91908 materialized=91908
+    compact_test.go:227: MA3005 witness alternatives exact=10
+--- PASS: TestMA3005WitnessProof (0.53s)
+PASS
+ok  	zeros3	8.468s
