@@ -211,6 +211,7 @@ plan=[
  ("3092",["3067"],[("raw/matrix.log",r"MA3092 exact descriptor rosters=3072",1),("raw/matrix.log",r"^BenchmarkMA3092/.*ns/op",140)]),
  ("3093",["3084"],[("raw/retention.log",r"MA3093 exact queue-tail retention controls=27",1),("raw/retention.log",r"MA3093_CASE",27)]),
  ("3094",["3067"],[("raw/replay.log",r"MA3094_GROUP",4),("raw/replay.log",r"MA3094 exact mixed replay",4)]),
+ ("3095",["3067"],[("raw/replay.log",r"MA3095_PACK",2),("raw/replay.log",r"MA3095 exact protected histories",1)]),
 ]
 completed=set()
 output=[]
