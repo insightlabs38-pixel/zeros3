@@ -1,17 +1,19 @@
-# LR810: measure batched directory barriers on real raw-pack files
+# LR810 — Exact suffix layout saves disk space but loses warm point speed
 
-36 native ext4 trials used identical already-file-synced and verified
-replacement packs. Only the rename/directory-sync/identity-check phase
-was timed. Grouping 96 names reduced destination directory sync calls
-from 96 to one for hot-only and from 96 to three for mixed tiers.
-Median namespace phase fell from 0.909 to 0.669 ms hot and
-0.883 to 0.666 ms mixed, faster in all six full-group pairs. All
-final pack IDs and payloads matched after reopen.
+Reconstructed all 1,114,112 canonical locator rows byte-for-byte,
+including the full digest and existing row CRC. The mapped lab files
+omit only whole bytes implied by the original bucket and fingerprint.
+They retain the entire original lookup metadata section and are not
+recognized ZeroS3 run files.
 
-The isolated saving is about **0.22–0.24 ms per 96 packs** here.
-That is not a whole-repack win and does not justify changing the
-production publication protocol on this evidence. A process-stop
-control left all three original anchors intact and reopened five
-visible new packs, but is not a power-cut test. The independent
-ordering model checked 102,051 persistence images over 450 schedules,
-conditional on file and directory barrier contracts. See SOURCES.md.
+| Native run | Implied bytes per row | Stock allocated | Suffix model allocated |
+|---:|---:|---:|---:|
+| 1,048,576 rows | 4 | 62,263,296 B | 58,068,992 B |
+| 65,536 rows | 3 | 3,895,296 B | 3,698,688 B |
+
+Measured ext4 allocation fell 6.6% for the locator files and 1.9%
+across packs plus locator files in this tiny-record cohort. Warm
+mapped point decode CPU was 1.289× and 1.221× stock on the two
+runs; the compared records and CRC results were exact. Do not
+change the format. The storage gain alone does not offset the
+lookup penalty, and ordinary larger payloads dilute the store gain.
