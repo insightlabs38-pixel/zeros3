@@ -7,6 +7,7 @@
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 750 pinned inputs twice; damaged receipt control was refused.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.
+- [LR827](lr827/README.md) models the bounded descriptor tradeoff: reject an extra pass on small records, wait for native live-heap evidence on wide records.
 - [MA2954](ma2954/PLAN.md) queues three real-size retained heap probes after the whole-compaction comparison; no peak RSS inference or durability changes.
 - [MA2953](ma2953/PLAN.md) stages a genuine whole-Repack paired isolated-binary comparison of the final qualified portfolio against exact MA2931 (not a sum of single-study ratios).
 - [MA2952](ma2952/CHECKPOINT.md) final one-stamp portfolio passed all 13 normal groups and signed464; race/Linux gates pending.
