@@ -16,7 +16,7 @@ wire formats remain unchanged. Measurements remain scoped to
 the individually benchmarked workloads.
 
 All 28 normal and 28 race groups passed: signed archive and
-abrupt publication, 12 exact peer cancellations, signed
+abrupt publication, 12 exact peer cancellations,
 restore/export, catalog corruption, sparse threshold and
 independent diff math. Exact reapply and both Linux builds
 passed. No fresh full root-suite run.
