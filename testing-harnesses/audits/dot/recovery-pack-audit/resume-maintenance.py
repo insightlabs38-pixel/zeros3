@@ -340,6 +340,8 @@ plan=[
  ("3204",["3121"],[("raw/measurements.txt",r"MA3204_RESULT",48),("raw/focus.log",r"MA3204 exact signed copy bodies=24",2),("raw/race.log",r"^--- PASS: TestMA3204BrokenClosureStillRefused",1)]),
  ("3205",["3204"],[("raw/measurements.txt",r"MA3205_RESULT",32),("raw/focus.log",r"MA3205 exact signed copy bodies=16",2),("raw/race.log",r"^--- PASS: TestMA3205BrokenClosureStillRefused",1)]),
  ("3206",["3203"],[(phase,r"^PASS$",1)for phase in ["raw/packed.log","raw/original.log"]]),
+ ("3207",["3204"],build("3207","sealed-df9596-copy-point-inventory.patch",[r"MA3207 exact point copy and restore layout=.*grouped",r"MA3207 exact point copy and restore layout=.*legacy"])+[("reverse-df9596-copy-point-inventory.patch",None,1),("raw/reapply.log",r"MA3207 exact forward and inverse",1)]),
+ ("3208",["3204"],[("raw/measurements.txt",r"MA3208_RESULT",72),("raw/proof.log",r"MA3208 exact signed copy bodies=36",2)]),
 ]
 completed=set()
 output=[]

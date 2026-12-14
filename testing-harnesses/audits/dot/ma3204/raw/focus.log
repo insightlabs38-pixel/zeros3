@@ -1,0 +1,64 @@
+=== RUN   TestMA3204PointCopyInventory
+=== RUN   TestMA3204PointCopyInventory/grouped
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=0 arm=0 inventory_rows=18 alloc=3389888 elapsed_ns=5673303 cpu_ns=5923000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=0 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4354367 cpu_ns=4263000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=1 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4191742 cpu_ns=4194000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=1 arm=0 inventory_rows=18 alloc=3389888 elapsed_ns=4738406 cpu_ns=4740000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=2 arm=0 inventory_rows=18 alloc=3389888 elapsed_ns=4282548 cpu_ns=4342000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=2 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4379775 cpu_ns=5475000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=3 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=5034211 cpu_ns=5036000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-0 round=3 arm=0 inventory_rows=18 alloc=3389888 elapsed_ns=12143635 cpu_ns=14827000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=0 arm=0 inventory_rows=1170 alloc=3944432 elapsed_ns=20322021 cpu_ns=21073000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=0 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=5224818 cpu_ns=5374000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=1 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4009457 cpu_ns=4011000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=1 arm=0 inventory_rows=1170 alloc=3944432 elapsed_ns=6291413 cpu_ns=6291000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=2 arm=0 inventory_rows=1170 alloc=3944432 elapsed_ns=5417347 cpu_ns=5453000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=2 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4363450 cpu_ns=4364000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=3 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=5584008 cpu_ns=5585000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-64 round=3 arm=0 inventory_rows=1170 alloc=3944432 elapsed_ns=4480096 cpu_ns=4512000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=0 arm=0 inventory_rows=9234 alloc=8009840 elapsed_ns=10579029 cpu_ns=12137000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=0 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=6030991 cpu_ns=7124000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=1 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4520036 cpu_ns=4522000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=1 arm=0 inventory_rows=9234 alloc=8009840 elapsed_ns=11520057 cpu_ns=12645000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=2 arm=0 inventory_rows=9234 alloc=8009840 elapsed_ns=10016943 cpu_ns=11102000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=2 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4503021 cpu_ns=6245000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=3 arm=1 inventory_rows=0 alloc=3351024 elapsed_ns=4459886 cpu_ns=4461000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/grouped-512 round=3 arm=0 inventory_rows=9234 alloc=8009840 elapsed_ns=7913947 cpu_ns=7960000 exact=18
+    audit_copy_inventory_test.go:100: MA3204 exact signed copy bodies=24
+=== RUN   TestMA3204PointCopyInventory/legacy
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=0 arm=0 inventory_rows=18 alloc=3467216 elapsed_ns=4899748 cpu_ns=4901000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=0 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=6267768 cpu_ns=6271000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=1 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=4401618 cpu_ns=4403000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=1 arm=0 inventory_rows=18 alloc=3467232 elapsed_ns=4736712 cpu_ns=4739000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=2 arm=0 inventory_rows=18 alloc=3467232 elapsed_ns=5004947 cpu_ns=6054000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=2 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=7306983 cpu_ns=7309000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=3 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=5478590 cpu_ns=6537000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-0 round=3 arm=0 inventory_rows=18 alloc=3467232 elapsed_ns=9819056 cpu_ns=10914000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=0 arm=0 inventory_rows=1170 alloc=4520432 elapsed_ns=15302162 cpu_ns=16842000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=0 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=8577015 cpu_ns=8615000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=1 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=5930260 cpu_ns=7259000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=1 arm=0 inventory_rows=1170 alloc=4520432 elapsed_ns=9621949 cpu_ns=10670000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=2 arm=0 inventory_rows=1170 alloc=4520432 elapsed_ns=13016044 cpu_ns=14167000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=2 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=4239403 cpu_ns=4240000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=3 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=5409947 cpu_ns=6463000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-64 round=3 arm=0 inventory_rows=1170 alloc=4520432 elapsed_ns=13315150 cpu_ns=14386000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=0 arm=0 inventory_rows=9234 alloc=9600024 elapsed_ns=28408757 cpu_ns=30555000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=0 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=5268122 cpu_ns=5271000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=1 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=9037809 cpu_ns=10115000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=1 arm=0 inventory_rows=9234 alloc=9600024 elapsed_ns=30677761 cpu_ns=33147000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=2 arm=0 inventory_rows=9234 alloc=9591808 elapsed_ns=29208773 cpu_ns=31343000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=2 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=4713410 cpu_ns=4737000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=3 arm=1 inventory_rows=0 alloc=3423280 elapsed_ns=4605818 cpu_ns=5712000 exact=18
+    audit_copy_inventory_test.go:85: MA3204_RESULT corpus=TestMA3204PointCopyInventory/legacy-512 round=3 arm=0 inventory_rows=9234 alloc=9608240 elapsed_ns=25157785 cpu_ns=28405000 exact=18
+    audit_copy_inventory_test.go:100: MA3204 exact signed copy bodies=24
+--- PASS: TestMA3204PointCopyInventory (1.06s)
+    --- PASS: TestMA3204PointCopyInventory/grouped (0.44s)
+    --- PASS: TestMA3204PointCopyInventory/legacy (0.62s)
+=== RUN   TestMA3204BrokenClosureStillRefused
+=== RUN   TestMA3204BrokenClosureStillRefused/grouped
+=== RUN   TestMA3204BrokenClosureStillRefused/legacy
+--- PASS: TestMA3204BrokenClosureStillRefused (1.02s)
+    --- PASS: TestMA3204BrokenClosureStillRefused/grouped (0.80s)
+    --- PASS: TestMA3204BrokenClosureStillRefused/legacy (0.22s)
+PASS
+ok  	zeros3	2.100s
