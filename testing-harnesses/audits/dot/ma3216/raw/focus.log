@@ -1,0 +1,14 @@
+=== RUN   TestMA3216ExactFlatRoster
+=== RUN   TestMA3216ExactFlatRoster/curl
+    audit_live_roster_test.go:216: MA3216 exact pages=450 cap=0 rebuilds=150
+    audit_live_roster_test.go:216: MA3216 exact pages=450 cap=32 rebuilds=6
+=== RUN   TestMA3216ExactFlatRoster/libarchive
+    audit_live_roster_test.go:216: MA3216 exact pages=450 cap=0 rebuilds=150
+    audit_live_roster_test.go:216: MA3216 exact pages=450 cap=32 rebuilds=6
+--- PASS: TestMA3216ExactFlatRoster (2.34s)
+    --- PASS: TestMA3216ExactFlatRoster/curl (1.95s)
+    --- PASS: TestMA3216ExactFlatRoster/libarchive (0.37s)
+=== RUN   TestMA3216CaptureFailsClosed
+--- PASS: TestMA3216CaptureFailsClosed (0.03s)
+PASS
+ok  	zeros3	2.401s

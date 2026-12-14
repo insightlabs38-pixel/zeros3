@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3216Roster/curl/false/live-2         	       2	  55289356 ns/op	 6626720 B/op	    1125 allocs/op
+BenchmarkMA3216Roster/curl/false/live-2         	       2	  49663216 ns/op	 6626720 B/op	    1125 allocs/op
+BenchmarkMA3216Roster/curl/false/live-2         	       2	  57889675 ns/op	 6626720 B/op	    1125 allocs/op
+BenchmarkMA3216Roster/curl/false/eager-2        	      51	   2411841 ns/op	  308896 B/op	      87 allocs/op
+BenchmarkMA3216Roster/curl/false/eager-2        	      45	   2142282 ns/op	  308896 B/op	      87 allocs/op
+BenchmarkMA3216Roster/curl/false/eager-2        	      49	  18602208 ns/op	  308896 B/op	      87 allocs/op
+BenchmarkMA3216Roster/curl/false/bounded-2      	      36	   3608174 ns/op	  308896 B/op	      87 allocs/op
+BenchmarkMA3216Roster/curl/false/bounded-2      	      26	   3084420 ns/op	  308896 B/op	      87 allocs/op
+BenchmarkMA3216Roster/curl/false/bounded-2      	      48	   2414935 ns/op	  308896 B/op	      87 allocs/op
+BenchmarkMA3216Roster/curl/true/live-2          	       1	  85643019 ns/op	 6626720 B/op	    1125 allocs/op
+BenchmarkMA3216Roster/curl/true/live-2          	       2	  75723896 ns/op	 6626720 B/op	    1125 allocs/op
+BenchmarkMA3216Roster/curl/true/live-2          	       2	  61971378 ns/op	 6626720 B/op	    1125 allocs/op
+BenchmarkMA3216Roster/curl/true/eager-2         	       1	 131375012 ns/op	 3405472 B/op	     150 allocs/op
+BenchmarkMA3216Roster/curl/true/eager-2         	       1	 122301743 ns/op	 3405472 B/op	     150 allocs/op
+BenchmarkMA3216Roster/curl/true/eager-2         	       1	 122158503 ns/op	 3405472 B/op	     150 allocs/op
+BenchmarkMA3216Roster/curl/true/bounded-2       	      24	   4145608 ns/op	  358048 B/op	      88 allocs/op
+BenchmarkMA3216Roster/curl/true/bounded-2       	      26	   4051322 ns/op	  358048 B/op	      88 allocs/op
+BenchmarkMA3216Roster/curl/true/bounded-2       	      18	   4933849 ns/op	  358048 B/op	      88 allocs/op
+BenchmarkMA3216Roster/libarchive/false/live-2   	       5	  16250850 ns/op	 1434032 B/op	     902 allocs/op
+BenchmarkMA3216Roster/libarchive/false/live-2   	       7	  15491452 ns/op	 1434032 B/op	     902 allocs/op
+BenchmarkMA3216Roster/libarchive/false/live-2   	       7	 105870555 ns/op	 1434048 B/op	     902 allocs/op
+BenchmarkMA3216Roster/libarchive/false/eager-2  	     141	    760926 ns/op	  109488 B/op	      75 allocs/op
+BenchmarkMA3216Roster/libarchive/false/eager-2  	     176	    641337 ns/op	  109488 B/op	      75 allocs/op
+BenchmarkMA3216Roster/libarchive/false/eager-2  	     151	    700381 ns/op	  109488 B/op	      75 allocs/op
+BenchmarkMA3216Roster/libarchive/false/bounded-2         	     147	    650467 ns/op	  109488 B/op	      75 allocs/op
+BenchmarkMA3216Roster/libarchive/false/bounded-2         	     150	    582091 ns/op	  109488 B/op	      75 allocs/op
+BenchmarkMA3216Roster/libarchive/false/bounded-2         	     157	    658185 ns/op	  109488 B/op	      75 allocs/op
+BenchmarkMA3216Roster/libarchive/true/live-2             	       6	  16933559 ns/op	 1472944 B/op	     905 allocs/op
+BenchmarkMA3216Roster/libarchive/true/live-2             	       7	  14548493 ns/op	 1472944 B/op	     905 allocs/op
+BenchmarkMA3216Roster/libarchive/true/live-2             	       6	  15945306 ns/op	 1472944 B/op	     905 allocs/op
+BenchmarkMA3216Roster/libarchive/true/eager-2            	       3	  32916141 ns/op	  964272 B/op	     138 allocs/op
+BenchmarkMA3216Roster/libarchive/true/eager-2            	       3	  32353760 ns/op	  964272 B/op	     138 allocs/op
+BenchmarkMA3216Roster/libarchive/true/eager-2            	       2	 250684522 ns/op	  964272 B/op	     138 allocs/op
+BenchmarkMA3216Roster/libarchive/true/bounded-2          	      33	   2694107 ns/op	  123056 B/op	      76 allocs/op
+BenchmarkMA3216Roster/libarchive/true/bounded-2          	      72	   1287604 ns/op	  123814 B/op	      76 allocs/op
+BenchmarkMA3216Roster/libarchive/true/bounded-2          	      94	   1275695 ns/op	  123056 B/op	      76 allocs/op
+PASS
+ok  	zeros3	7.153s

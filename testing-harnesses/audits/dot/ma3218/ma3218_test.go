@@ -24,7 +24,11 @@ func TestMA3218WidePartsReopen(t *testing.T) {
 			srv, signer := newTestServerAndSignerFor(t, s)
 			ts := httptest.NewServer(srv)
 			defer ts.Close()
-			defer s.Close()
+			defer func() {
+				if s != nil {
+					s.Close()
+				}
+			}()
 			c := ts.Client()
 			mustOK(t, doCreateBucket(t, c, ts.URL, signer, "b"))
 			id := doCreateMultipartUpload(t, c, ts.URL, signer, "b", "k")
@@ -104,7 +108,8 @@ func TestMA3218WidePartsReopen(t *testing.T) {
 			}
 			before := all(s, ts, signer)
 			ts.Close()
-			s.Close()
+			mustOK(t, s.Close())
+			s = nil
 			reopened, e := OpenStore(dir)
 			mustOK(t, e)
 			defer reopened.Close()
