@@ -1,0 +1,66 @@
+[
+  {
+    "lane": "warm",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 0.91506,
+          "wins": 6,
+          "candidate": 31242000,
+          "baseline": 34189000
+        },
+        "wall": {
+          "ratio": 0.92285,
+          "wins": 6,
+          "candidate": 29565066,
+          "baseline": 32584556
+        },
+        "alloc": {
+          "ratio": 0.93008,
+          "wins": 7,
+          "candidate": 20916824,
+          "baseline": 22489352
+        },
+        "mallocs": {
+          "ratio": 0.92743,
+          "wins": 7,
+          "candidate": 56975,
+          "baseline": 61433
+        }
+      }
+    }
+  },
+  {
+    "lane": "evict",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 0.67855,
+          "wins": 6,
+          "candidate": 383717000,
+          "baseline": 554542000
+        },
+        "wall": {
+          "ratio": 0.81011,
+          "wins": 4,
+          "candidate": 2090526193,
+          "baseline": 2352267153
+        },
+        "alloc": {
+          "ratio": 0.93008,
+          "wins": 7,
+          "candidate": 20916824,
+          "baseline": 22489352
+        },
+        "mallocs": {
+          "ratio": 0.92743,
+          "wins": 7,
+          "candidate": 56975,
+          "baseline": 61433
+        }
+      }
+    }
+  }
+]

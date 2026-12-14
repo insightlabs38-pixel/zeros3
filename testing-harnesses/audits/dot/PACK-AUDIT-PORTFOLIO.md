@@ -63,3 +63,7 @@ changes on the closed DF91 read-only pin and passes signed/race on ext4.
 Performance scope: Go testing.T.TempDir used runtime tmpfs here.
 Native byte/signed/race proof is unaffected; media timing and ext4
 space claims require explicit workspace-backed fixtures.
+
+[MA2887](ma2887/README.md) verifies the dense default-million reopen
+on real ext4, including measured nonresident sampled pages. Warm wall
+benefit reproduced; cold wall remains noisy.
