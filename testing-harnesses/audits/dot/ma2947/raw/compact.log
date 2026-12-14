@@ -1,0 +1,13 @@
+=== RUN   TestMA2947ClosureFootprint
+    compact_test.go:53: MA2947 release-migration objects=3 admitted=0
+    compact_test.go:87: MA2947 object=release/3.8.7 authority=none
+    compact_test.go:87: MA2947 object=release/3.8.8 authority=none
+    compact_test.go:87: MA2947 object=release/3.8.9 authority=none
+    compact_test.go:110: MA2947 object=chain/1 form=3 depth=1 components=3 distinct=3 consecutive_duplicates=0
+    compact_test.go:110: MA2947 object=chain/2 form=3 depth=2 components=4 distinct=4 consecutive_duplicates=0
+    compact_test.go:110: MA2947 object=chain/3 form=3 depth=3 components=5 distinct=5 consecutive_duplicates=0
+    compact_test.go:110: MA2947 object=repeat/references form=1 depth=0 components=97 distinct=2 consecutive_duplicates=95
+    compact_test.go:125: MA2947 complete signed=84
+--- PASS: TestMA2947ClosureFootprint (0.89s)
+PASS
+ok  	zeros3	0.910s
