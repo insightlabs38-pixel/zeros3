@@ -1,0 +1,272 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105630    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117282    Verified decoded-window cache (B9)
+-//   119568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120858    Windowed and estimated similarity deltas (extracted dcore)
+-//   123039    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131160    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137432    CLI dispatch, HTTP server/startup, and main
++//   105708    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   112964    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114050    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115184    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116416    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117360    Verified decoded-window cache (B9)
++//   119646    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120936    Windowed and estimated similarity deltas (extracted dcore)
++//   123117    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131238    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137510    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95939,19 +95939,44 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	live, decided, err := s.agLive()
+-	if err != nil {
++	if err := s.agRefresh(); err != nil {
+ 		return nil, err
+ 	}
+-	out := slices.DeleteFunc(files, func(sha [32]byte) bool { return decided[sha] })
+-	for sha := range live {
+-		out = append(out, sha)
++	// Filter legacy records and collect grouped winners against one consistent
++	// snapshot without materializing maps the caller will never keep.
++	grouped := &s.auth.ag
++	grouped.mu.RLock()
++	out := slices.DeleteFunc(files, func(sha [32]byte) bool {
++		_, known := grouped.get(sha)
++		return known
++	})
++	live := 0
++	for _, l := range grouped.win {
++		if l.kind == agRecordFrame {
++			live++
++		}
++	}
++	for _, l := range grouped.wide {
++		if l.kind == agRecordFrame {
++			live++
++		}
++	}
++	out = slices.Grow(out, live)
++	for sha, l := range grouped.win {
++		if l.kind == agRecordFrame {
++			out = append(out, sha)
++		}
++	}
++	for sha, l := range grouped.wide {
++		if l.kind == agRecordFrame {
++			out = append(out, sha)
++		}
+ 	}
++	grouped.mu.RUnlock()
+ 	slices.SortFunc(out, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+ 	return out, nil
+ }
+ 
+-// authLegacyFiles lists the record files (one file per record, the pre-B9 layout).
+ func (s *Store) authLegacyFiles() ([][32]byte, error) {
+ 	shards, err := os.ReadDir(s.authDir())
+ 	if err != nil {
+@@ -98584,30 +98609,51 @@
+ 
+ // ---- reachability -----------------------------------------------------------
+ 
++type authReachDone struct {
++	size  int64
++	depth uint8
++}
++
+ type authReachCtx struct {
++	done    map[[32]byte]authReachDone
++	ordered [][32]byte
++	fence   []int
+ 	s       *Store
+ 	res     *reachabilityResult
+ 	files   map[[32]byte]bool // body records present, listed once per scan
+ 	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+ 	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
+ 	// onBody (DF82, the live graph's builder) is told each record the scan found live, with its own chunks.
+ 	onBody func(rec *authRecord, own []chunkRef)
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, faulty: map[[32]byte]bool{}, done: map[[32]byte]authReachDone{}}
++
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+ 		if err != nil {
+ 			res.addIssue("invalid", "bodies", err.Error())
+ 		}
+-		for _, f := range list {
+-			a.files[f] = true
++		if len(list) < 4096 {
++			a.files = map[[32]byte]bool{}
++			for _, f := range list {
++				a.files[f] = true
++			}
++		} else {
++			a.ordered = list
++			a.fence = make([]int, 257)
++			cursor := 0
++			for hi := range 256 {
++				a.fence[hi] = cursor
++				for cursor < len(list) && int(list[cursor][0]) == hi {
++					cursor++
++				}
++			}
++			a.fence[256] = len(list)
+ 		}
++
+ 		// A damaged region of an unsealed group hides whatever frames it held:
+ 		// a live record there is simply absent from the listing.
+ 		for _, d := range s.agDamagedRegions() {
+@@ -98617,7 +98663,7 @@
+ 	return a
+ }
+ 
+-// load returns a record once per scan; a record is immutable while the scan holds the store.
++// load caches the pending record; completed nodes use their checked size and depth instead.
+ func (a *authReachCtx) load(sha [32]byte) (*authRecord, error) {
+ 	if r, ok := a.recs[sha]; ok {
+ 		return r, nil
+@@ -98644,8 +98690,8 @@
+ 	if a.faulty[sha] {
+ 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+ 	}
+-	if a.visited[sha] {
+-		return a.depth[sha], nil
++	if done, ok := a.done[sha]; ok {
++		return int(done.depth), nil
+ 	}
+ 	if path[sha] {
+ 		err := fmt.Errorf("%w: dependency cycle at %x", errAuthCorrupt, sha[:6])
+@@ -98684,7 +98730,7 @@
+ 			a.fault(sha, fmt.Errorf("dependency %x: %w", b.SHA[:6], err))
+ 			return 0, err
+ 		}
+-		if brec, _ := a.load(b.SHA); brec != nil && brec.Size != b.Size {
++		if done, ok := a.done[b.SHA]; !ok || done.size != b.Size {
+ 			err := fmt.Errorf("%w: base %x size", errAuthMismatch, b.SHA[:6])
+ 			a.fault(sha, err)
+ 			return 0, err
+@@ -98696,13 +98742,11 @@
+ 		a.fault(sha, err)
+ 		return 0, err
+ 	}
+-	a.visited[sha] = true
+-	a.live[sha] = true
+-	a.depth[sha] = int(rec.Depth)
++	a.done[sha] = authReachDone{size: rec.Size, depth: rec.Depth}
+ 	if a.onBody != nil {
+ 		a.onBody(rec, own)
+ 	}
+-	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
++	delete(a.recs, sha) // only in-progress and faulted nodes retain full records
+ 	if len(own) > 0 {
+ 		want(own)
+ 	}
+@@ -98741,6 +98785,27 @@
+ 	return own, nil
+ }
+ 
++func (a *authReachCtx) listed(sha [32]byte) bool {
++	if a.fence == nil {
++		return a.files[sha]
++	}
++	i := int(sha[0])
++	v := a.ordered[a.fence[i]:a.fence[i+1]]
++	lo, hi := 0, len(v)
++	for lo < hi {
++		m := int(uint(lo+hi) >> 1)
++		d := bytes.Compare(v[m][:], sha[:])
++		if d < 0 {
++			lo = m + 1
++		} else if d > 0 {
++			hi = m
++		} else {
++			return true
++		}
++	}
++	return false
++}
++
+ // observe reports whether the manifest's content is served by an authoritative
+ // body; only a fully validated closure replaces the manifest's CDC chunk list.
+ func (a *authReachCtx) observe(man manifestV1, want func([]chunkRef)) (handled bool) {
+@@ -98751,15 +98816,24 @@
+ 	if err != nil {
+ 		return false
+ 	}
+-	if !a.files[sha] {
++	if !a.listed(sha) {
+ 		return false
+ 	}
+-	rec, err := a.load(sha)
+-	if err == nil && rec == nil {
+-		return false // retired since the listing
++	var size int64
++	if done, ok := a.done[sha]; ok {
++		size = done.size
++	} else {
++		rec, e := a.load(sha)
++		err = e
++		if err == nil && rec == nil {
++			return false
++		} // retired since the listing
++		if rec != nil {
++			size = rec.Size
++		}
+ 	}
+-	if err == nil && rec.Size != man.TotalLength {
+-		err = fmt.Errorf("%w: record is %d bytes, manifest says %d", errAuthMismatch, rec.Size, man.TotalLength)
++	if err == nil && size != man.TotalLength {
++		err = fmt.Errorf("%w: record is %d bytes, manifest says %d", errAuthMismatch, size, man.TotalLength)
+ 	}
+ 	if err != nil {
+ 		a.fault(sha, err)
+@@ -98777,12 +98851,16 @@
+ 
+ // finish records body files no live manifest or dependent reaches.
+ func (a *authReachCtx) finish() {
+-	files := slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	files := a.ordered
++	if a.fence == nil {
++		files = slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	}
+ 	a.res.AuthFiles = len(files)
+ 	a.res.AuthFaults = len(a.faulty)
+ 	for _, f := range files {
++		_, live := a.done[f]
+ 		switch {
+-		case a.live[f]:
++		case live:
+ 			a.res.AuthLive = append(a.res.AuthLive, hex.EncodeToString(f[:]))
+ 		case !a.faulty[f]:
+ 			a.res.AuthOrphans = append(a.res.AuthOrphans, hex.EncodeToString(f[:]))
+@@ -111213,7 +111291,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
++const rgProducerSource = "9dd92afa3e4687884a02726eedefa7a0139a50d48f930ec68e87f63a3acb50dd"
+ 
+ // END rgProducerSource
+ 
