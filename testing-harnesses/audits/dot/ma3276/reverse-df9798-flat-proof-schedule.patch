@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    74824    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    75704    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    95077    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   107047    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   114400    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   115486    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116620    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117852    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118796    Verified decoded-window cache (B9)
+-//   121082    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   122372    Windowed and estimated similarity deltas (extracted dcore)
+-//   124631    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132752    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   139024    CLI dispatch, HTTP server/startup, and main
++//   107044    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   114397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115483    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116617    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117849    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118793    Verified decoded-window cache (B9)
++//   121079    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   122369    Windowed and estimated similarity deltas (extracted dcore)
++//   124628    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132749    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   139021    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -100046,22 +100046,22 @@
+ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
+ 	n := len(rr.AuthLive)
+ 	type job struct {
+-		sha [32]byte
+-		rec *authRecord
++		sha  [32]byte
++		rec  *authRecord
++		base [32]byte // first base, the visiting key
+ 	}
+ 	jobs := make([]job, n)
+-	hasBases := false
++	order := make([]int, n)
+ 	for i, hx := range rr.AuthLive {
+ 		jobs[i].sha, _ = decodeHexSHA256(hx)
+ 		if rec, err := s.authLoad(jobs[i].sha); err == nil && rec != nil {
+ 			jobs[i].rec = rec
+-			hasBases = hasBases || len(rec.Bases) > 0
++			if len(rec.Bases) > 0 {
++				jobs[i].base = rec.Bases[0].SHA
++			}
+ 		}
+ 	}
+-	var order []int
+-	if hasBases {
+-		order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
+-	}
++	order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
+ 	// The pass pool, not each context, keeps verified pieces: one copy serves
+ 	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
+ 	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
+@@ -100089,10 +100089,7 @@
+ 	errs := make([]error, n)
+ 	var decoded atomic.Int64 // delta frames the pass decoded (tests)
+ 	forEachBounded(n, workers, func(k int) error {
+-		i := k
+-		if order != nil {
+-			i = order[k]
+-		}
++		i := order[k]
+ 		ctx := s.newAuthScanCtx()
+ 		defer ctx.close()
+ 		ctx.vp, ctx.fp = pool, pool
+@@ -112724,7 +112721,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a69f79f8f78e7225c252a1e563c0df5562c3c1b495156487cd7de8b02d6a27e4"
++const rgProducerSource = "a4c5d421376a772aede497229cc1e1ad3a391d584ce50b1b13bc42d8380902c4"
+ 
+ // END rgProducerSource
+ 
