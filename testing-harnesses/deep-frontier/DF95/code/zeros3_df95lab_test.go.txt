@@ -1,0 +1,360 @@
+//go:build df95lab
+
+package main
+
+// DF95 solver lab (research harness; copied into the repository root for a run, never committed there).
+// DF95_MANIFEST = fetch53.py manifest. The family is PUT into a fresh store (or DF95_STORE, a populated store
+// copied per run), then the optimizer's planning phases run exactly as AuthorityOptimize does them, each timed:
+// build+generate, survivors/partition/CDC pricing, solve current/local/global, releaseGaps. Prints graph shape
+// (partitions, options, interaction edges), solver counters and a selection digest. DF95_REPS replays the three
+// solves on the same graph with the read memos cleared (pure solver cost, no plan cache), DF95_PROF profiles the
+// replays. DF95_APPLY=1 runs the full AuthorityOptimize instead (end to end, cold).
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df95CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df95RSS() int64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return ru.Maxrss
+}
+
+func df95Load(t *testing.T) (*Store, string, map[string][]byte) {
+	mf := os.Getenv("DF95_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF95_MANIFEST")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	type row struct {
+		key, path string
+		vi        int
+	}
+	var rows []row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b row) int { return a.vi - b.vi })
+	dir := t.TempDir()
+	if d := os.Getenv("DF95_KEEP"); d != "" {
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	cur := map[string][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if prev, ok := cur[r.key]; ok && string(prev) == string(b) {
+			continue
+		}
+		cur[r.key] = b
+		_, err = s.PutObject("b", r.key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	return s, dir, cur
+}
+
+func df95Digest(e *rgEval) string {
+	h := sha256.New()
+	for _, x := range e.sel {
+		h.Write(binary.LittleEndian.AppendUint32(nil, uint32(x)))
+	}
+	return fmt.Sprintf("%x", h.Sum(nil)[:6])
+}
+
+// df95Shape prints partition sizes, options per node and interaction edges of the graph.
+func df95Shape(g *rgGraph) {
+	sizes := []int{}
+	opts, edges, multi, maxOpts, movable := 0, 0, 0, 0, 0
+	for _, p := range g.parts {
+		sizes = append(sizes, len(p))
+		mv := false
+		for _, v := range p {
+			n := len(g.nodes[v].opts)
+			opts += n
+			maxOpts = max(maxOpts, n)
+			mv = mv || n > 1
+			for _, o := range g.nodes[v].opts {
+				edges += len(o.bases)
+				if len(o.bases) > 1 {
+					multi++
+				}
+			}
+		}
+		if mv {
+			movable++
+		}
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(sizes)))
+	top := sizes[:min(8, len(sizes))]
+	// shared components: held by options of more than one node
+	holders := map[int32]map[int32]bool{}
+	for i, nd := range g.nodes {
+		for _, o := range nd.opts {
+			for _, c := range o.comps {
+				if holders[c] == nil {
+					holders[c] = map[int32]bool{}
+				}
+				holders[c][int32(i)] = true
+			}
+		}
+	}
+	shared := 0
+	for _, h := range holders {
+		if len(h) > 1 {
+			shared++
+		}
+	}
+	fmt.Printf("DF95SHAPE\tnodes=%d\tparts=%d\tmovable=%d\ttop=%v\toptions=%d\tmaxopts=%d\tbaseedges=%d\tmultibase=%d\tcomps=%d\tshared=%d\n",
+		len(g.nodes), len(g.parts), movable, top, opts, maxOpts, edges, multi, len(g.cphys), shared)
+}
+
+// df95Plan replays the planning phases of AuthorityOptimize up to the search.
+func df95Plan(t *testing.T, s *Store, pol OptimizePolicy) *rgGraph {
+	ctx := t.Context()
+	c0, w0 := df95CPU(), time.Now()
+	g, err := s.rgBuild(ctx, pol)
+	mustOK(t, err)
+	mustOK(t, g.generate(ctx))
+	c1, w1 := df95CPU(), time.Now()
+	g.markSurvivors()
+	g.partition()
+	cdc := g.currentSel()
+	for i, nd := range g.nodes {
+		for o, opt := range nd.opts {
+			if opt.kind == rgCDC {
+				cdc[i] = int32(o)
+			}
+		}
+	}
+	ec := newRGEval(g, cdc)
+	for i, nd := range g.nodes {
+		if nd.live {
+			nd.cdcRead = ec.readCost(int32(i))
+			nd.cdcWhole = g.wholeCost(ec, int32(i))
+		}
+	}
+	c2, w2 := df95CPU(), time.Now()
+	fmt.Printf("DF95PHASE\tgenerate_cpu=%.3f\tgenerate_wall=%.3f\tprep_cpu=%.3f\tprep_wall=%.3f\n", (c1 - c0).Seconds(), w1.Sub(w0).Seconds(), (c2 - c1).Seconds(), w2.Sub(w1).Seconds())
+	df95Shape(g)
+	return g
+}
+
+// df95Solve runs current, local and the policy's algorithm, then releaseGaps, as AuthorityOptimize does.
+func df95Solve(g *rgGraph, tag string) *rgEval {
+	var ms0, ms1 runtime.MemStats
+	runtime.ReadMemStats(&ms0)
+	c0, w0 := df95CPU(), time.Now()
+	h0, m0 := g.readMemo.hits, g.readMemo.miss
+	g.solve("current", g.pol.ReadWeight)
+	c1 := df95CPU()
+	g.solve("local", g.pol.ReadWeight)
+	c2 := df95CPU()
+	e, _ := g.solve(g.pol.Algorithm, g.pol.ReadWeight)
+	c3 := df95CPU()
+	bl := g.releaseGaps(e)
+	c4, w4 := df95CPU(), time.Now()
+	runtime.ReadMemStats(&ms1)
+	st := e.state("x", true)
+	fmt.Printf("DF95SOLVE\t%s\tcpu=%.3f\twall=%.3f\tcurrent=%.3f\tlocal=%.3f\tglobal=%.3f\tgaps=%.3f\tevals=%d\tmemo_hits=%d\tmemo_miss=%d\talloc_mb=%.1f\tobjective=%.3f\tbytes=%d\tblocked=%d\tsel=%s\n",
+		tag, (c4 - c0).Seconds(), w4.Sub(w0).Seconds(), (c1 - c0).Seconds(), (c2 - c1).Seconds(), (c3 - c2).Seconds(), (c4 - c3).Seconds(), e.evals,
+		g.readMemo.hits-h0, g.readMemo.miss-m0, float64(ms1.TotalAlloc-ms0.TotalAlloc)/(1<<20), st.Objective, st.Bytes, len(bl), df95Digest(e))
+	return e
+}
+
+func TestDF95SolverLab(t *testing.T) {
+	s, dir, cur := df95Load(t)
+	pol := defaultServeOptimizePolicy()
+	if os.Getenv("DF95_APPLY") != "" {
+		runtime.GC()
+		c0, w0 := df95CPU(), time.Now()
+		rep, err := s.AuthorityOptimize(t.Context(), pol)
+		cpu, wall := df95CPU()-c0, time.Since(w0)
+		mustOK(t, err)
+		fmt.Printf("DF95OPT\tcpu=%.3f\twall=%.3f\tcand=%.3f\tsearch=%.3f\tapply=%.3f\tevals=%d\tparts=%d\tlargest=%d\tapplied=%d\tstore=%d\trss_kb=%d\tobjective=%.3f\tbytes=%d\toutcome=%s\n",
+			cpu.Seconds(), wall.Seconds(), rep.CandidateSeconds, rep.SearchSeconds, rep.ApplySeconds, rep.Evals, rep.Partitions, rep.LargestPartition, rep.Applied, dirBytes(t, dir), df95RSS(),
+			rep.Planned.Objective, rep.Planned.Bytes, strings.ReplaceAll(df39Outcome(t, s), " ", "_"))
+		b4Check(t, s, cur)
+		mustOK(t, s.Close())
+		b4Verify(t, dir, cur)
+		return
+	}
+	pol = pol.norm()
+	if m, _ := strconv.ParseInt(os.Getenv("DF95_MAXEVALS"), 10, 64); m > 0 {
+		pol.MaxEvals = m
+	}
+	g := df95Plan(t, s, pol)
+	defer g.close()
+	df95Solve(g, "first")
+	reps, _ := strconv.Atoi(os.Getenv("DF95_REPS"))
+	if reps > 0 {
+		g.pc, g.rtab = nil, nil // pure solver: no persistent read table, no settled-partition memo
+		if p := os.Getenv("DF95_PROF"); p != "" {
+			f, _ := os.Create(p)
+			pprof.StartCPUProfile(f)
+			defer func() { pprof.StopCPUProfile(); f.Close() }()
+		}
+		for r := range reps {
+			g.readMemo = rgReadMemo{}
+			df95Solve(g, fmt.Sprintf("replay%d", r))
+		}
+	}
+	fmt.Printf("DF95RSS\t%d\n", df95RSS())
+}
+
+// df95Trace replays the global search of every partition step by step (the same calls solve and searchB7
+// make, in the same order) and prints, per partition, size, evaluations, CPU and the objective after each step.
+func df95Trace(g *rgGraph) {
+	e := newRGEval(g, g.currentSel())
+	for pi, part := range g.parts {
+		movable := false
+		for _, v := range part {
+			movable = movable || len(g.nodes[v].opts) > 1
+		}
+		if !movable {
+			continue
+		}
+		for _, v := range part {
+			if !e.feasible(v) {
+				for o, opt := range g.nodes[v].opts {
+					if opt.kind == rgCDC {
+						e.set(v, int32(o))
+					}
+				}
+			}
+		}
+		saved := slices.Clone(e.sel)
+		j0 := e.objective()
+		var log []string
+		step := func(name string, f func()) {
+			ev, c := e.evals, df95CPU()
+			f()
+			log = append(log, fmt.Sprintf("%s:%d/%.3f/%.0f", name, e.evals-ev, (df95CPU() - c).Seconds(), e.objective()-j0))
+		}
+		generic := g.legacyRepIn(part) && !g.pol.B7Search
+		canon := g.canonIn(part)
+		if generic {
+			e.noRep = true
+		}
+		mx := g.pol.MaxEvals
+		step("arb", func() { e.arborescence(part) })
+		step("ls1", func() { e.localSearch(part, mx/2) })
+		ja, selA := e.objective(), slices.Clone(e.sel)
+		restoreSel(e, part, saved)
+		step("ls2", func() { e.localSearch(part, mx/2) })
+		if ja < e.objective() {
+			restoreSel(e, part, selA)
+		}
+		if g.multiIn(part) {
+			jb, selB := e.objective(), slices.Clone(e.sel)
+			restoreSel(e, part, saved)
+			e.maxBases = 1
+			step("arb1", func() { e.arborescence(part) })
+			step("ls3", func() { e.localSearch(part, mx/4) })
+			e.maxBases = 0
+			step("ls4", func() { e.localSearch(part, mx/4) })
+			if jb <= e.objective() {
+				restoreSel(e, part, selB)
+			}
+		}
+		step("groups", func() { g.searchGroups(e, part) })
+		e.noRep = false
+		fmt.Printf("DF95TRACE\tpart=%d\tsize=%d\tgeneric=%v\tcanon=%v\tmulti=%v\t%s\n", pi, len(part), generic, canon, g.multiIn(part), strings.Join(log, " "))
+	}
+}
+
+func TestDF95TraceLab(t *testing.T) {
+	s, _, _ := df95Load(t)
+	pol := defaultServeOptimizePolicy().norm()
+	g := df95Plan(t, s, pol)
+	defer g.close()
+	g.pc, g.rtab = nil, nil
+	df95Trace(g)
+}
+
+// TestDF95GapLab measures the incumbent's optimality gap per partition: after the production search (solve
+// "global"), an iterated local search (DF95_ILS kicks of DF95_KICK random allowed moves, each followed by the
+// production localSearch, keeping strict improvements) looks for a better feasible selection. Oracle for
+// partitions whose allowed product is at most 2^20.
+func TestDF95GapLab(t *testing.T) {
+	s, _, _ := df95Load(t)
+	pol := defaultServeOptimizePolicy().norm()
+	if m, _ := strconv.ParseInt(os.Getenv("DF95_MAXEVALS"), 10, 64); m > 0 {
+		pol.MaxEvals = m
+	}
+	g := df95Plan(t, s, pol)
+	defer g.close()
+	g.pc, g.rtab = nil, nil
+	c0 := df95CPU()
+	e, _ := g.solve("global", g.pol.ReadWeight)
+	fmt.Printf("DF95INC\tcpu=%.3f\tevals=%d\tobjective=%.1f\n", (df95CPU() - c0).Seconds(), e.evals, e.objective())
+	iters, _ := strconv.Atoi(os.Getenv("DF95_ILS"))
+	kick, _ := strconv.Atoi(os.Getenv("DF95_KICK"))
+	kick = max(kick, 2)
+	rng := uint64(0x9e3779b97f4a7c15)
+	next := func(n int) int {
+		rng ^= rng << 13
+		rng ^= rng >> 7
+		rng ^= rng << 17
+		return int(rng % uint64(n))
+	}
+	var gainSum float64
+	for pi, part := range g.parts {
+		if len(part) < 2 {
+			continue
+		}
+		j0 := e.objective()
+		best := slices.Clone(e.sel)
+		bestJ := j0
+		ev0, c1 := e.evals, df95CPU()
+		for range iters {
+			for range kick {
+				v := part[next(len(part))]
+				n := len(g.nodes[v].opts)
+				o := int32(next(n))
+				if e.allowed(v, o) {
+					e.set(v, o)
+				}
+			}
+			e.localSearch(part, g.pol.MaxEvals)
+			if j := e.objective(); j < bestJ-1 && e.feasibleAll(part) {
+				bestJ = j
+				copy(best, e.sel)
+			} else {
+				restoreSel(e, part, best)
+			}
+		}
+		restoreSel(e, part, best)
+		orc := "-"
+		if os.Getenv("DF95_ORACLE") != "" && e.oracle(part, 1<<14) {
+			orc = fmt.Sprintf("%.0f", e.objective()-j0)
+			restoreSel(e, part, best)
+		}
+		gainSum += j0 - bestJ
+		fmt.Printf("DF95GAP\tpart=%d\tsize=%d\tils_gain=%.0f\tils_evals=%d\tils_cpu=%.2f\toracle_delta=%s\n", pi, len(part), j0-bestJ, e.evals-ev0, (df95CPU() - c1).Seconds(), orc)
+	}
+	fmt.Printf("DF95GAPSUM\tgain=%.0f\tfinal=%.1f\n", gainSum, e.objective())
+}

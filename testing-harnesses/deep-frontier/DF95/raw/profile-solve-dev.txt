@@ -1,0 +1,101 @@
+File: base.test
+Build ID: bf320e9c51ccc9422451aae1682752a40857d63a
+Type: cpu
+Time: 2026-12-14 08:06:31 UTC
+Duration: 6.71s, Total samples = 6.68s (99.48%)
+Showing nodes accounting for 6.44s, 96.41% of 6.68s total
+Dropped 55 nodes (cum <= 0.03s)
+Showing top 30 nodes out of 40
+      flat  flat%   sum%        cum   cum%
+     1.41s 21.11% 21.11%      6.31s 94.46%  zeros3.(*rgGraph).touch
+     0.95s 14.22% 35.33%      1.24s 18.56%  slices.BinarySearchFunc[go.shape.[]zeros3.rgCopy,go.shape.struct { zeros3.tpos int64; zeros3.n int64; zeros3.off int64; zeros3.base int32 },go.shape.int64]
+     0.79s 11.83% 47.16%      1.95s 29.19%  runtime.mapassign_fast32
+     0.51s  7.63% 54.79%      0.51s  7.63%  zeros3.(*rgEval).opt (inline)
+     0.50s  7.49% 62.28%      0.60s  8.98%  slices.BinarySearchFunc[go.shape.[]zeros3.rgUnit,go.shape.struct { zeros3.tpos int64; zeros3.tend int64; zeros3.p0 int32; zeros3.p1 int32 },go.shape.int64]
+     0.49s  7.34% 69.61%      0.49s  7.34%  internal/runtime/maps.memHash32AES
+     0.35s  5.24% 74.85%      0.35s  5.24%  internal/runtime/maps.(*groupReference).key (inline)
+     0.32s  4.79% 79.64%      0.32s  4.79%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.24s  3.59% 83.23%      0.66s  9.88%  runtime.mapaccess2_fast32
+     0.23s  3.44% 86.68%      0.29s  4.34%  zeros3.(*rgGraph).touch.func2
+     0.14s  2.10% 88.77%      0.24s  3.59%  internal/runtime/maps.(*Map).putSlotSmallFast32
+     0.13s  1.95% 90.72%      0.13s  1.95%  internal/runtime/maps.(*Map).directoryIndex (inline)
+     0.08s  1.20% 91.92%      0.08s  1.20%  cmp.Compare[go.shape.int64] (inline)
+     0.08s  1.20% 93.11%      0.10s  1.50%  zeros3.(*rgGraph).touch.func1
+     0.06s   0.9% 94.01%      0.06s   0.9%  internal/runtime/maps.bitset.first (inline)
+     0.05s  0.75% 94.76%      0.05s  0.75%  internal/runtime/maps.h1 (inline)
+     0.04s   0.6% 95.36%      0.04s   0.6%  internal/runtime/maps.(*Iter).Next
+     0.02s   0.3% 95.66%      1.92s 28.74%  zeros3.rgTouch.mark (inline)
+     0.01s  0.15% 95.81%      0.04s   0.6%  runtime.mapaccess2_faststr
+     0.01s  0.15% 95.96%      2.01s 30.09%  zeros3.(*rgEval).cascade
+     0.01s  0.15% 96.11%      6.44s 96.41%  zeros3.(*rgEval).readCost
+     0.01s  0.15% 96.26%      2.91s 43.56%  zeros3.(*rgEval).try
+     0.01s  0.15% 96.41%      0.06s   0.9%  zeros3.(*rgGraph).features
+         0     0% 96.41%      0.04s   0.6%  runtime.mapIterNext
+         0     0% 96.41%      6.66s 99.70%  testing.tRunner
+         0     0% 96.41%      0.04s   0.6%  zeros3.(*rgEval).feasible
+         0     0% 96.41%      0.05s  0.75%  zeros3.(*rgEval).invalidate
+         0     0% 96.41%      1.58s 23.65%  zeros3.(*rgEval).lift
+         0     0% 96.41%      6.47s 96.86%  zeros3.(*rgEval).localSearch
+         0     0% 96.41%      6.44s 96.41%  zeros3.(*rgEval).objective
+
+== after C1 (dense set)
+File: c1.test
+Build ID: 2abe842b5dd4bb7533e79126cf4b86069d9ca2b7
+Type: cpu
+Time: 2026-12-14 08:23:33 UTC
+Duration: 3.70s, Total samples = 3.69s (99.63%)
+Showing nodes accounting for 3.62s, 98.10% of 3.69s total
+Dropped 33 nodes (cum <= 0.02s)
+Showing top 20 nodes out of 48
+      flat  flat%   sum%        cum   cum%
+     1.01s 27.37% 27.37%      3.48s 94.31%  zeros3.(*rgGraph).touch
+     0.83s 22.49% 49.86%      1.10s 29.81%  slices.BinarySearchFunc[go.shape.[]zeros3.rgCopy,go.shape.struct { zeros3.tpos int64; zeros3.n int64; zeros3.off int64; zeros3.base int32 },go.shape.int64]
+     0.39s 10.57% 60.43%      0.39s 10.57%  zeros3.(*rgEval).opt (inline)
+     0.31s  8.40% 68.83%      0.85s 23.04%  zeros3.(*rgGraph).touchUnits
+     0.28s  7.59% 76.42%      0.37s 10.03%  slices.BinarySearchFunc[go.shape.[]zeros3.rgUnit,go.shape.struct { zeros3.tpos int64; zeros3.tend int64; zeros3.p0 int32; zeros3.p1 int32 },go.shape.int64]
+     0.26s  7.05% 83.47%      0.30s  8.13%  zeros3.(*rgTouch).mark
+     0.19s  5.15% 88.62%      0.27s  7.32%  zeros3.(*rgGraph).touch.func1
+     0.09s  2.44% 91.06%      0.09s  2.44%  zeros3.(*rgGraph).touchUnits.func1
+     0.08s  2.17% 93.22%      0.08s  2.17%  cmp.Compare[go.shape.int64] (inline)
+     0.03s  0.81% 94.04%      0.03s  0.81%  zeros3.(*rgTouch).has (inline)
+     0.02s  0.54% 94.58%      0.02s  0.54%  runtime.futex
+     0.02s  0.54% 95.12%      0.02s  0.54%  runtime.memclrNoHeapPointers
+     0.02s  0.54% 95.66%      0.02s  0.54%  zeros3.(*rgEval).addComps
+     0.02s  0.54% 96.21%      0.03s  0.81%  zeros3.(*rgEval).emulateLocal
+     0.02s  0.54% 96.75%      0.03s  0.81%  zeros3.(*rgEval).invalidate
+     0.02s  0.54% 97.29%      0.03s  0.81%  zeros3.(*rgEval).updMeta
+     0.01s  0.27% 97.56%      0.03s  0.81%  runtime.growslice
+     0.01s  0.27% 97.83%      0.02s  0.54%  zeros3.(*rgEval).feasible
+     0.01s  0.27% 98.10%      0.02s  0.54%  zeros3.rgProbes
+         0     0% 98.10%      0.02s  0.54%  runtime.futexwakeup
+
+== after C1+C3 (inline searches)
+File: c3.test
+Build ID: 147e215d4136f61304902085088aac684c112a96
+Type: cpu
+Time: 2026-12-14 08:24:50 UTC
+Duration: 3.41s, Total samples = 3.39s (99.41%)
+Showing nodes accounting for 3.26s, 96.17% of 3.39s total
+Dropped 40 nodes (cum <= 0.02s)
+Showing top 20 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+     1.12s 33.04% 33.04%      3.10s 91.45%  zeros3.(*rgGraph).touch
+     0.46s 13.57% 46.61%      0.46s 13.57%  zeros3.(*rgEval).opt (inline)
+     0.46s 13.57% 60.18%      0.46s 13.57%  zeros3.rgFirstCopy (inline)
+     0.36s 10.62% 70.80%      0.83s 24.48%  zeros3.(*rgGraph).touchUnits
+     0.30s  8.85% 79.65%      0.35s 10.32%  zeros3.(*rgTouch).mark
+     0.23s  6.78% 86.43%      0.23s  6.78%  zeros3.rgFirstUnit (inline)
+     0.11s  3.24% 89.68%      0.11s  3.24%  slices.BinarySearchFunc[go.shape.[]zeros3.rgCopy,go.shape.struct { zeros3.tpos int64; zeros3.n int64; zeros3.off int64; zeros3.base int32 },go.shape.int64]
+     0.04s  1.18% 90.86%      0.04s  1.18%  zeros3.(*rgTouch).has (inline)
+     0.03s  0.88% 91.74%      0.03s  0.88%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.03s  0.88% 92.63%      0.03s  0.88%  runtime.memclrNoHeapPointers
+     0.03s  0.88% 93.51%      0.05s  1.47%  zeros3.(*rgEval).invalidate
+     0.03s  0.88% 94.40%      0.04s  1.18%  zeros3.(*rgGraph).cost
+     0.02s  0.59% 94.99%      0.06s  1.77%  runtime.mapaccess2_faststr
+     0.02s  0.59% 95.58%      0.03s  0.88%  zeros3.(*rgEval).closureKey
+     0.01s  0.29% 95.87%      0.02s  0.59%  runtime.(*mcache).refill
+     0.01s  0.29% 96.17%      3.19s 94.10%  zeros3.(*rgEval).objective
+         0     0% 96.17%      0.02s  0.59%  runtime.(*mcache).nextFree
+         0     0% 96.17%      0.03s  0.88%  runtime.growslice
+         0     0% 96.17%      0.02s  0.59%  runtime.mallocgc
+         0     0% 96.17%      0.02s  0.59%  runtime.mallocgcSmallNoscan

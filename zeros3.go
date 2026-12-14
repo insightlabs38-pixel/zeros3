@@ -137,16 +137,16 @@ import (
 //    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   118118    Verified decoded-window cache (B9)
-//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   121694    Windowed and estimated similarity deltas (extracted dcore)
-//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138346    CLI dispatch, HTTP server/startup, and main
+//   113801    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   114887    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   116021    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117253    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118197    Verified decoded-window cache (B9)
+//   120483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   121773    Windowed and estimated similarity deltas (extracted dcore)
+//   124032    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132153    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138425    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -107085,7 +107085,7 @@ type rgEval struct {
 	dep                      []int8
 	depOK                    []bool
 	evals                    int64
-	tmp                      rgTouch
+	tmp                      *rgTouch
 	single                   bool // ablation: single-node moves only
 	maxBases                 int  // restricted start: options with at most this many bases (0 = any)
 	noRep                    bool // generic incumbent: exclude new structural options
@@ -107605,37 +107605,81 @@ func (e *rgEval) objective() float64 {
 
 // rgTouch collects the records one read fetches: component -> bitmask of restartable blocks (all ones:
 // whole); own holds those the content's own record names (the rest are reached through COPYs and are
-// fetched by the dependency prefetch in parallel).
+// fetched by the dependency prefetch in parallel). DF95: the set is dense and generation-stamped (a
+// component's mask is valid while its stamp is the current generation; keys lists them in first-mark
+// order), so a reset is O(1) and a mark is an index, not a map insertion. Body records (key -1-v) are
+// only counted.
 type rgTouch struct {
-	m               map[int32]uint64
-	own             map[int32]bool
-	replay          *float64 // B8: modeled codec replay CPU of the read (µs)
-	whole           bool     // a whole-object read (replay priced per output byte)
-	structuredRange bool     // derived once from the top-level span
+	mask            []uint64
+	stamp, ownStamp []uint32 // by component: in the set, and named by the content's own record
+	nstamp          []uint32 // by node: its body record is in the set
+	gen             uint32
+	keys            []int32 // components in the set
+	nodes           int     // body records in the set
+	replay          float64 // B8: modeled codec replay CPU of the read (µs)
+	whole           bool    // a whole-object read (replay priced per output byte)
+	structuredRange bool    // derived once from the top-level span
 	// dicts holds the primed-frame dictionary ranges (node, offset, length) already expanded: a range
 	// is the same whatever part of the frame is read, and marks are idempotent, so each is walked once.
 	dicts map[[3]int64]bool
 }
 
-func newRGTouch() rgTouch {
-	return rgTouch{m: map[int32]uint64{}, own: map[int32]bool{}, replay: new(float64), dicts: map[[3]int64]bool{}}
+func newRGTouch() *rgTouch {
+	return &rgTouch{gen: 1, dicts: map[[3]int64]bool{}}
 }
 
-func (t rgTouch) reset() {
-	clear(t.m)
-	clear(t.own)
-	clear(t.dicts)
-	*t.replay = 0
-}
-
-func (t rgTouch) mark(c int32, m uint64, depth int) {
-	t.m[c] |= m
-	if depth == 0 {
-		t.own[c] = true
+func (t *rgTouch) reset() {
+	t.gen++
+	if t.gen == 0 { // wrapped: no stale stamp may equal a live generation
+		clear(t.stamp)
+		clear(t.ownStamp)
+		clear(t.nstamp)
+		t.gen = 1
+	}
+	t.keys, t.nodes, t.replay = t.keys[:0], 0, 0
+	if len(t.dicts) > 0 {
+		clear(t.dicts)
 	}
 }
 
-func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
+// has reports whether key c (a component, or -1-v for v's body record) is in the set.
+func (t *rgTouch) has(c int32) bool {
+	if c < 0 {
+		v := -1 - c
+		return int(v) < len(t.nstamp) && t.nstamp[v] == t.gen
+	}
+	return int(c) < len(t.stamp) && t.stamp[c] == t.gen
+}
+
+func (t *rgTouch) mark(c int32, m uint64, depth int) {
+	if c < 0 {
+		v := int(-1 - c)
+		if v >= len(t.nstamp) {
+			t.nstamp = append(t.nstamp, make([]uint32, v+1-len(t.nstamp)+len(t.nstamp)/2)...)
+		}
+		if t.nstamp[v] != t.gen {
+			t.nstamp[v] = t.gen
+			t.nodes++
+		}
+		return
+	}
+	if int(c) >= len(t.stamp) {
+		n := int(c) + 1 + len(t.stamp)/2
+		t.stamp = append(t.stamp, make([]uint32, n-len(t.stamp))...)
+		t.ownStamp = append(t.ownStamp, make([]uint32, n-len(t.ownStamp))...)
+		t.mask = append(t.mask, make([]uint64, n-len(t.mask))...)
+	}
+	if t.stamp[c] != t.gen {
+		t.stamp[c], t.mask[c] = t.gen, 0
+		t.keys = append(t.keys, c)
+	}
+	t.mask[c] |= m
+	if depth == 0 {
+		t.ownStamp[c] = t.gen
+	}
+}
+
+func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 	if a >= b || depth > authHardDepth+1 {
 		return
 	}
@@ -107643,7 +107687,7 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
 	if depth == 0 {
 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
 	}
-	_, touched := t.m[-1-v]
+	touched := t.has(-1 - v)
 	if o.kind != rgCDC {
 		t.mark(-1-v, 0, depth) // the body record file a read of v resolves
 	}
@@ -107654,7 +107698,7 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
 			for _, p := range o.comps {
 				t.mark(p, ^uint64(0), depth)
 			}
-			*t.replay += g.model.Copy * float64(g.nodes[v].size)
+			t.replay += g.model.Copy * float64(g.nodes[v].size)
 		}
 		return
 	}
@@ -107666,17 +107710,73 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
 		return
 	}
 	if o.replay != rgReplayNone {
-		*t.replay += g.replayUS(o, a, b, t.whole)
+		t.replay += g.replayUS(o, a, b, t.whole)
 	}
 	if o.canon && len(o.bases) == 1 {
 		g.canonTouch(e, v, o, a, b, t, depth)
 		return
 	}
-	k, _ := slices.BinarySearchFunc(o.units, a, func(u rgUnit, x int64) int { return cmp.Compare(u.tend, x+1) })
+	g.touchUnits(o, a, b, t, depth)
+	c := rgFirstCopy(o.copies, a)
+	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
+		cp := &o.copies[c]
+		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
+		g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
+	}
+	if len(o.dicts) == 0 {
+		return
+	}
+	dk := rgFirstCopy(o.dicts, a)
+	for k := dk; k < len(o.dicts) && o.dicts[k].tpos < b; k++ { // in frame order: one frame's segments are adjacent
+		if d := o.dicts[k]; a < d.tpos+d.n {
+			key := [3]int64{int64(o.bases[d.base]), d.off, o.dictN[k]}
+			if t.dicts != nil {
+				if t.dicts[key] {
+					continue
+				}
+				t.dicts[key] = true
+			}
+			g.touch(e, o.bases[d.base], d.off, d.off+o.dictN[k], t, depth+1)
+		}
+	}
+}
+
+// rgFirstUnit is the first unit ending after a (units ascend and do not overlap): the search
+// slices.BinarySearchFunc made, written out so the hot read model compares fields inline (DF95).
+func rgFirstUnit(us []rgUnit, a int64) int {
+	lo, hi := 0, len(us)
+	for lo < hi {
+		m := int(uint(lo+hi) >> 1)
+		if us[m].tend <= a {
+			lo = m + 1
+		} else {
+			hi = m
+		}
+	}
+	return lo
+}
+
+// rgFirstCopy is the first COPY ending after a (COPYs ascend and do not overlap).
+func rgFirstCopy(cs []rgCopy, a int64) int {
+	lo, hi := 0, len(cs)
+	for lo < hi {
+		m := int(uint(lo+hi) >> 1)
+		if cs[m].tpos+cs[m].n <= a {
+			lo = m + 1
+		} else {
+			hi = m
+		}
+	}
+	return lo
+}
+
+// touchUnits marks the own pieces of o's units that output [a, b) overlaps.
+func (g *rgGraph) touchUnits(o *rgOpt, a, b int64, t *rgTouch, depth int) {
+	k := rgFirstUnit(o.units, a)
 	for ; k < len(o.units) && o.units[k].tpos < b; k++ {
 		u := o.units[k]
 		if len(o.compiledCPU) > 0 {
-			*t.replay += o.compiledCPU[k]
+			t.replay += o.compiledCPU[k]
 		}
 		for p := u.p0; p < u.p1; p++ {
 			if o.chunky && g.model.Block > 0 && g.clen[o.pieces[p]] > g.model.Block {
@@ -107695,34 +107795,15 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
 			}
 		}
 	}
-	c, _ := slices.BinarySearchFunc(o.copies, a, func(x rgCopy, y int64) int { return cmp.Compare(x.tpos+x.n, y+1) })
-	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
-		cp := o.copies[c]
-		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
-		g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
-	}
-	dk, _ := slices.BinarySearchFunc(o.dicts, a, func(x rgCopy, y int64) int { return cmp.Compare(x.tpos+x.n, y+1) })
-	for k := dk; k < len(o.dicts) && o.dicts[k].tpos < b; k++ { // in frame order: one frame's segments are adjacent
-		if d := o.dicts[k]; a < d.tpos+d.n {
-			key := [3]int64{int64(o.bases[d.base]), d.off, o.dictN[k]}
-			if t.dicts != nil {
-				if t.dicts[key] {
-					continue
-				}
-				t.dicts[key] = true
-			}
-			g.touch(e, o.bases[d.base], d.off, d.off+o.dictN[k], t, depth+1)
-		}
-	}
 }
 
 // cost prices a touch set: one fetch per record (two for a partial restartable read: table, blocks) and
 // its decoded bytes.
-func (g *rgGraph) cost(t rgTouch) (us float64, recs int, decoded int64) {
+func (g *rgGraph) cost(t *rgTouch) (us float64, recs int, decoded int64) {
 	f := g.features(t)
 	md := g.model
 	us = md.Fixed + float64(f.nodes)*md.Node + float64(f.rec[0])*md.Rec + float64(f.infl[0])*md.Byte + float64(f.raw[0])*md.RawByte +
-		float64(f.rec[1])*md.RecB + float64(f.infl[1])*md.ByteB + float64(f.raw[1])*md.RawByte + *t.replay
+		float64(f.rec[1])*md.RecB + float64(f.infl[1])*md.ByteB + float64(f.raw[1])*md.RawByte + t.replay
 	return us, f.rec[0] + f.rec[1], f.infl[0] + f.infl[1] + f.raw[0] + f.raw[1]
 }
 
@@ -107733,14 +107814,12 @@ type rgFeatures struct {
 	infl, raw [2]int64
 }
 
-func (g *rgGraph) features(t rgTouch) (f rgFeatures) {
-	for c, m := range t.m {
-		if c < 0 {
-			f.nodes++
-			continue
-		}
+func (g *rgGraph) features(t *rgTouch) (f rgFeatures) {
+	f.nodes = t.nodes
+	for _, c := range t.keys {
+		m := t.mask[c]
 		k := 1
-		if t.own[c] {
+		if t.ownStamp[c] == t.gen {
 			k = 0
 		}
 		n := g.clen[c]
@@ -107802,19 +107881,19 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 	if !nd.live || nd.size == 0 {
 		return 0
 	}
-	t := newRGTouch()
+	t := e.tmp
+	t.reset()
 	t.whole = true
 	g.touch(e, v, 0, nd.size, t, 0)
+	t.whole = false
 	var recs, dec int64
-	for c := range t.m {
-		if c >= 0 {
-			recs++
-			if !g.craw[c] {
-				dec += g.clen[c]
-			}
+	for _, c := range t.keys {
+		recs++
+		if !g.craw[c] {
+			dec += g.clen[c]
 		}
 	}
-	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay
+	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + t.replay
 }
 
 // rgReadStats is the modeled physical work of a read.
@@ -112040,7 +112119,7 @@ var rgProducerSums = map[byte]string{
 	'O': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
 	'P': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
-	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+	'S': "f72e8af5c645cd2056fc23a0791c33b8b5ac1e82b23b149d0df534e082bdc030",
 }
 
 // END rgProducerSums
@@ -112049,7 +112128,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
+const rgProducerSource = "ff087699c0488739454457815b3640e198d166cd71b1157f8955bde86f1d046c"
 
 // END rgProducerSource
 
@@ -114922,7 +115001,7 @@ func (g *rgGraph) replayUS(o *rgOpt, a, b int64, whole bool) float64 {
 
 // canonTouch maps a read of a canonical wrapper onto its stream: output [a, b) needs plaintext from a warm-up
 // before the proportional position through the end of the unit.
-func (g *rgGraph) canonTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t rgTouch, depth int) {
+func (g *rgGraph) canonTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t *rgTouch, depth int) {
 	size := max(g.nodes[v].size, 1)
 	if o.replay == rgReplayExe { // offsets are the original's, then the unit table after them
 		g.touch(e, o.bases[0], max(0, a-exeLookBack), min(o.plain, b+exeBlock/2), t, depth+1)
@@ -121427,9 +121506,9 @@ func splFixed(t *splTable, kinds []repKind, size int64) float64 {
 
 // spliceTouch maps a read of a splice onto its deep stream: COPY bytes as they are, a page whole, a child's
 // slice from its codec's warm-up; replay CPU per page and per child restart.
-func (g *rgGraph) spliceTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t rgTouch, depth int) {
+func (g *rgGraph) spliceTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t *rgTouch, depth int) {
 	if t.whole && a == 0 && b >= g.nodes[v].size {
-		*t.replay += rgReplayCost[rgReplaySplice].Whole * float64(o.plain)
+		t.replay += rgReplayCost[rgReplaySplice].Whole * float64(o.plain)
 		g.touch(e, o.bases[0], 0, o.plain, t, depth+1)
 		return
 	}
@@ -121448,11 +121527,11 @@ func (g *rgGraph) spliceTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t rgTouc
 			case repPQCodecBrotli:
 				per = 0.05
 			}
-			*t.replay += 80 + per*float64(sg.plainLen+sg.outLen)
+			t.replay += 80 + per*float64(sg.plainLen+sg.outLen)
 			g.touch(e, o.bases[0], sg.plain, sg.plain+sg.plainLen, t, depth+1)
 		case splRep:
 			c := rgReplayCost[sg.codec]
-			*t.replay += c.Fixed + c.Byte*float64(hi-lo)
+			t.replay += c.Fixed + c.Byte*float64(hi-lo)
 			pa, pb := lo*sg.plainLen/sg.outLen, (hi*sg.plainLen+sg.outLen-1)/sg.outLen
 			g.touch(e, o.bases[0], sg.plain+max(0, pa-c.Warm), sg.plain+min(sg.plainLen, pb+64<<10), t, depth+1)
 		}
