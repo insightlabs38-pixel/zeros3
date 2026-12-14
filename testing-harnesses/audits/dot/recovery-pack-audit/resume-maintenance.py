@@ -202,6 +202,7 @@ plan=[
  ("3083",["3079","3075"],build("3083","sealed-df94-list-checked-first-page-fill.patch",[r"MA3083 exact checked page fills",r"MA3083 exact pending fill bound",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
  ("3084",["3081"],build("3084","sealed-df94-root-submission-completion.patch",[r"MA3084 exact grouped completion",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
  ("3085",["3067"],[("raw/timing.log",r"MA3085 exact durable/reopen group members=",1),("raw/timing.log",r"MA3085_PAIR",45)]),
+ ("3086",["3081"],[("raw/timing.log",r"MA3086 exact signed real batches=60",2),("raw/timing.log",r"MA3086_PAIR",40)]),
 ]
 completed=set()
 output=[]
