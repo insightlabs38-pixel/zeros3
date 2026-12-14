@@ -252,6 +252,7 @@ plan=[
  ("3135",["3121"],[("raw/focus.log",r"MA3135 exact native graph arms=4",1),("raw/race.log",r"MA3135 exact native graph arms=4",1)]),
  ("3136",["3120","3127"],[("raw/focus.log",r"MA3136 exact held-out graph comparisons=8",1),("raw/focus.log",r"MA3136_LANE",8)]),
  ("3137",["3121"],[("raw/focus.log",r"MA3137 exact scrub and reopen lanes=2",1),("raw/race.log",r"MA3137 exact scrub and reopen lanes=2",1)]),
+ ("3138",["3121"],[("raw/focus.log",r"MA3138 exact second-pass graph pairs=3",1),("raw/race.log",r"MA3138 exact second-pass graph pairs=3",1)]),
 ]
 completed=set()
 output=[]

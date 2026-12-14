@@ -18,3 +18,4 @@
 - [MA3136](ma3136/PLAN.md) is the real release holdout for transient program lifetime. Count complete option-cache hits in the primed lanes; do not claim process-RSS savings from tracked arrays.
 - [MA3127](ma3127/README.md) confirms both lifetime-positive and null controls, and exact complete graphs in normal/race. It is not a claim about peak heap or a reason to port before the release holdout.
 - [MA3137](ma3137/PLAN.md) isolates scrub assignment from sparse allocated blocks and actual signed remote wire reads, independently of the inventory and repair-cache candidates.
+- [MA3138](ma3138/PLAN.md) tests reserve-on-admit for second-pass base groups separately from MA3123's first-pass compression, at equal group caps and with exact optimizer graphs.
