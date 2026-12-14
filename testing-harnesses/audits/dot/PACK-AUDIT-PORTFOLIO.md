@@ -50,3 +50,7 @@ qualifies the closed-pack guard and immutable snapshot lifetime.
 persisted-locator binder, for reuse as a standalone patch. Partial
 coverage had near-parity whole reopen; [MA2869](ma2869/README.md) reproduced 7% less CPU and 8% less wall
 at 1.114M naturally persisted rows on the default resident threshold.
+
+[MA2875](ma2875/README.md) is the independent exact descriptor reserve
+qualified on top of the dense fence. Its combined patch is the one
+to replay against the raw base; the increment targets exact MA2864.

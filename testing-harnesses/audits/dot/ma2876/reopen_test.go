@@ -127,4 +127,39 @@ func TestMA2876AppliedReopen(t *testing.T) {
 		t.Fatal("read-only reopen changed physical packs", got, expected)
 	}
 	t.Logf("MA2876 complete signed=168 exact-pack-tree=%s", expected)
+	t.Run("run-checksum-refusals", ma2876ChecksumRefusals)
+}
+
+func ma2876ChecksumRefusals(t *testing.T) {
+	root := os.Getenv("MA2876_SMALL")
+	if root == "" {
+		root = filepath.Join("..", "..", "ma2777", "tmp", "archive-fixture")
+	}
+	const name = "r0000000000000001.zlr"
+	data, e := os.ReadFile(filepath.Join(root, locRunDirName, name))
+	mustOK(t, e)
+	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != "bfddd098c4ba8b20a46468d466e59989a4eb3a3526a09bf9fe5e6afc37732f45" {
+		t.Fatal("unexpected small-run fixture", got)
+	}
+	n := binary.LittleEndian.Uint64(data[8:])
+	nb := binary.LittleEndian.Uint32(data[24:])
+	fp := locRunHeader + int(n)*locRunRow
+	pack := fp + int(n)*2 + (1<<nb)*4
+	for _, i := range []int{0, fp, pack} {
+		original := data[i]
+		data[i] ^= 1
+		dest := t.TempDir()
+		mustOK(t, os.WriteFile(filepath.Join(dest, name), data, 0600))
+		data[i] = original
+		r, stock := openLocRun(dest, name, &locRunStats{})
+		if stock == nil || r != nil {
+			t.Fatal("stock wrongly accepts checksum mutation", i)
+		}
+		for _, arm := range []int{1, 4, 5} {
+			v, e := ma2874OpenLocRun(dest, name, &locRunStats{}, arm)
+			if v != nil || fmt.Sprint(e) != fmt.Sprint(stock) {
+				t.Fatal("checksum error ordering or type changed", i, arm, e, stock)
+			}
+		}
+	}
 }
