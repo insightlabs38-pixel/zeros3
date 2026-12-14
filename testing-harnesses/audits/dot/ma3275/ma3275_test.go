@@ -66,6 +66,7 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 	p := httputil.NewSingleHostReverseProxy(u) // preserve signed Host
 	var enabled atomic.Bool
 	var ownerN, hedgeN, otherN atomic.Int64
+	observed := make(chan string, 64)
 	ownerSeen, hedgeSeen := make(chan struct{}, 1), make(chan struct{}, 16)
 	owner, hedge := make(chan struct{}), make(chan struct{})
 	var oOnce, hOnce sync.Once
@@ -74,6 +75,10 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 	var spec ma3275Target
 	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		if enabled.Load() && req.Method == "GET" {
+			select {
+			case observed <- req.URL.Path + ":" + req.Header.Get("Range"):
+			default:
+			}
 			var a, b int64
 			_, e := fmt.Sscanf(req.Header.Get("Range"), "bytes=%d-%d", &a, &b)
 			if e == nil && a == spec.at-remotePageBytes && b+1 == spec.end {
@@ -179,7 +184,12 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 		select {
 		case <-hedgeSeen:
 		case <-time.After(5 * time.Second):
-			t.Fatalf("expected %d alternates, got %d, others %d", want, hedgeN.Load(), otherN.Load())
+			var log []string
+			for len(observed) > 0 {
+				log = append(log, <-observed)
+			}
+			t.Fatalf("expected %d alternates, got %d, others %d reads=%v target=%d:%d waits=%d hedges=%d hedgebytes=%d",
+				want, hedgeN.Load(), otherN.Load(), log, spec.at, spec.end, rs.stats.Waits.Load()-beforeWaits, rs.stats.Hedges.Load(), rs.stats.HedgeBytes.Load())
 		}
 	}
 	// Let the cohorts already waiting on the fill observe the held alternate.
