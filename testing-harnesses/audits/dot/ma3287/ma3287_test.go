@@ -60,7 +60,7 @@ func TestMA3287SignedWriterContention(t *testing.T) {
 				up := doCreateMultipartUpload(t, c, front.URL, sign, "b", "writer")
 				var lock sync.Mutex
 				var writers, captures []ma3287Event
-				ma3287Socket = func(current *Store, kind string, wait, hold time.Duration) {
+				onSocket := func(current *Store, kind string, wait, hold time.Duration) {
 					if current != s {
 						return
 					}
@@ -72,7 +72,8 @@ func TestMA3287SignedWriterContention(t *testing.T) {
 						captures = append(captures, ma3287Event{wait, hold})
 					}
 				}
-				defer func() { ma3287Socket = nil }()
+				ma3287Socket.Store(&onSocket)
+				defer ma3287Socket.Store(nil)
 				const scans = 5
 				due := time.Now().Add(4 * time.Millisecond)
 				marks := make(chan error, 1)
