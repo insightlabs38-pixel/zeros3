@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117282    Verified decoded-window cache (B9)
+-//   119568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120858    Windowed and estimated similarity deltas (extracted dcore)
+-//   123039    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131160    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137432    CLI dispatch, HTTP server/startup, and main
++//   116347    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117291    Verified decoded-window cache (B9)
++//   119577    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120867    Windowed and estimated similarity deltas (extracted dcore)
++//   123048    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131169    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137441    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
++const rgProducerSource = "728348acdc8156ab115af2b9b790385a4460e9d91a5e03c908b187b19069f177"
+ 
+ // END rgProducerSource
+ 
+@@ -115180,14 +115180,16 @@
+ }
+ 
+ type agGroup struct {
+-	seq     uint64
+-	f       *os.File // read handle; closed only under the index write lock
+-	end     int64    // end of the last valid frame
+-	size    int64    // file size when last looked at
+-	sealed  bool
+-	live    int64    // bytes of frames that decide their content
+-	ents    []agEnt  // every frame, kept for unsealed groups (the seal index)
+-	damaged []string // invalid regions skipped by the scan
++	seq        uint64
++	f          *os.File // read handle; closed only under the index write lock
++	end        int64    // end of the last valid frame
++	size       int64    // file size when last looked at
++	sealed     bool
++	hasTomb    bool     // keep existing compaction policy for groups containing tombs
++	live       int64    // bytes of frames that decide their content
++	frameBytes int64    // indexed record and tomb frame bytes, excluding the seal
++	ents       []agEnt  // every frame, kept for unsealed groups (the seal index)
++	damaged    []string // invalid regions skipped by the scan
+ }
+ 
+ // agLog is the derived index of every group file.
+@@ -115444,6 +115446,8 @@
+ // apply makes frames the latest of their contents (caller holds mu for writing).
+ func (x *agLog) apply(g *agGroup, ents []agEnt) {
+ 	for _, e := range ents {
++		g.frameBytes += e.loc.n
++		g.hasTomb = g.hasTomb || e.loc.kind == agTombFrame
+ 		if prev, ok := x.get(e.sha); ok {
+ 			if pg := x.groups[prev.seq]; pg != nil {
+ 				pg.live -= prev.n
+@@ -116074,6 +116078,11 @@
+ 			rep.DamagedRetained++ // never rewritten: verify reports it, repair is explicit
+ 			continue
+ 		}
++		// Seal metadata is not reclaimable by copying every record into another group.
++		// Preserve the ordinary threshold if there is any stale data or tomb work.
++		if g.frameBytes > 0 && g.live == g.frameBytes && !g.hasTomb {
++			continue
++		}
+ 		if g.sealed && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
+ 			victims = append(victims, g)
+ 		}

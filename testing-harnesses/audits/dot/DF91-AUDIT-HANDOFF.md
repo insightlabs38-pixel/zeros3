@@ -9,6 +9,7 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Scoped local locator startup | [MA2884](ma2884/README.md) | Dense fence, exact descriptor reserve, buffered run open; combined normal/race and exact signed ext4 on DF91. |
 | Grouped authority seal/index allocation | [MA2889](ma2889/README.md) | Separate bounded reservation; true 24,000 records, exact group bytes, signed and architecture checks. |
 | Durable seal cost | [MA2897](ma2897/README.md) | Exact fused seal, 14% less paired durable wall and 69% less allocation vs reservation; normal/race/build qualified. |
+| Prevent live-group rewrite churn | [MA2908](ma2908/README.md) | Eliminates repeated no-gain copies; exact stale reclaim, normal/race, cross-process and both Linux builds. |
 | Mostly stale group reclaim | [MA2899](ma2899/README.md) | Bounded shared read scratch; exact native ext4 results, 16% less allocation in the applied benchmark. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
 
@@ -25,7 +26,7 @@ lookups; [LR813](lr813/README.md) saves little group space;
 expiry and current recovery cannot recognize intentional holes.
 Native reclaim issue: [MA2906](ma2906/README.md) confirmed repeated
 zero-gain copying of entirely live groups. The narrow guard is separate
-and its clean qualification is [MA2908](ma2908/PLAN.md).
+and now qualifies independently in [MA2908](ma2908/README.md).
 
 Worker hold: [MA2877](ma2877/README.md) improved startup wall but
 some peer tail pairs worsened.

@@ -1,27 +1,16 @@
-# LR820: implicit pack offsets save bytes mainly in tiny-record stores
+# LR820 · Hold history-guided lifetime placement on independent seeds
 
-[CloudTS (FAST 2026)](https://www.usenix.org/system/files/fast26-zhang-kai.pdf)
-separates compressible repeated metadata from payloads.
-[RubikFS (FAST 2026)](https://www.usenix.org/system/files/fast26-huang.pdf)
-uses an index to restore file order after offline physical sorting.
-This experiment does not reorder payloads or borrow either format:
-it holds every hash and codec fixed, reconstructs cumulative record
-offsets, and tests deflating only the two sizes and codec column.
+Using an EWMA of real update gaps, with at least two updates and
+recent activity, activated 11–12 splits per cohort. The six new
+seeds preserved exact independent replay and zero final tombs.
+Stable-hot active copying fell 2.4–2.5% at a 2.1–2.3% modeled
+space cost. Uniform copied 1.6% more; rotating-hot copied
+0.1–0.8% more and kept 2.2% more space. Idle tail behavior did
+not reverse the result.
 
-The standalone encoding restored original native index bytes on
-787,722 physical records. Pack SHA-256 and both index/footer CRCs
-were checked before analysis. Each representation is charged a
-12-byte envelope, with unchanged rows as the baseline fallback.
-
-| Physical fixture | Existing index → split level 1 | Savings over pack files |
-|---|---:|---:|
-| Natural release archive | 20,852 → 14,004 B | 0.53% |
-| Natural object history | 31,252 → 20,345 B | 0.39% |
-| Wide packed archive reads | 14,976 → 9,552 B | 0.03% |
-| Authored 64-byte archive pieces | 6,815,744 → 4,201,024 B | 15.11% |
-
-These are logical projections, not allocated blocks or a faster
-open. Pack IDs hash the index: an actual format would change pack
-identities, require new bindings and temporarily retain old bytes.
-This does not justify that change on the natural fixtures. Preserve
-the exact accounting for any future genuinely tiny-record workload.
+The oracle gap from LR819 remains: more aggressive placement
+did not yield a robust online win, even though it activated.
+Do not adopt or port this classifier. A deployment-derived
+family or lifecycle signal and an amortized check against
+measured copy cost are needed before revisiting it.
+Reproduce with `node lr820/model.js`.
