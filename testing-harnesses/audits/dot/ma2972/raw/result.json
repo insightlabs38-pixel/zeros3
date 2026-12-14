@@ -1,0 +1,323 @@
+{
+  "signed": 360,
+  "comparisons": {
+    "dense": {
+      "one_lookup": {
+        "cpu": {
+          "stock": 105160000,
+          "candidate": 106661000,
+          "paired_ratio": 1.002404229848364,
+          "candidate_lower": 2
+        },
+        "wall": {
+          "stock": 81758865,
+          "candidate": 83233396,
+          "paired_ratio": 1.007410474729993,
+          "candidate_lower": 2
+        },
+        "alloc": {
+          "stock": 53335992,
+          "candidate": 53336008,
+          "paired_ratio": 1.0000002999850457,
+          "candidate_lower": 1
+        },
+        "mallocs": {
+          "stock": 288099,
+          "candidate": 288099,
+          "paired_ratio": 1.0,
+          "candidate_lower": 0
+        }
+      },
+      "vector": {
+        "cpu": {
+          "stock": 105160000,
+          "candidate": 99615000,
+          "paired_ratio": 0.9170832307835932,
+          "candidate_lower": 5
+        },
+        "wall": {
+          "stock": 81758865,
+          "candidate": 80390967,
+          "paired_ratio": 0.9260112145451213,
+          "candidate_lower": 5
+        },
+        "alloc": {
+          "stock": 53335992,
+          "candidate": 51697608,
+          "paired_ratio": 0.9692815405307423,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 288099,
+          "candidate": 279908,
+          "paired_ratio": 0.9715688010024331,
+          "candidate_lower": 5
+        }
+      },
+      "both": {
+        "cpu": {
+          "stock": 105160000,
+          "candidate": 111287000,
+          "paired_ratio": 1.111931364724661,
+          "candidate_lower": 1
+        },
+        "wall": {
+          "stock": 81758865,
+          "candidate": 88137167,
+          "paired_ratio": 1.1470773520148205,
+          "candidate_lower": 1
+        },
+        "alloc": {
+          "stock": 53335992,
+          "candidate": 51697608,
+          "paired_ratio": 0.9692818313007097,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 288099,
+          "candidate": 279908,
+          "paired_ratio": 0.9715688010024331,
+          "candidate_lower": 5
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "stock": 105160000,
+          "candidate": 116987000,
+          "paired_ratio": 1.1124667173830354,
+          "candidate_lower": 0
+        },
+        "wall": {
+          "stock": 81758865,
+          "candidate": 90455414,
+          "paired_ratio": 1.0704128668895072,
+          "candidate_lower": 0
+        },
+        "alloc": {
+          "stock": 53335992,
+          "candidate": 53336008,
+          "paired_ratio": 1.0,
+          "candidate_lower": 2
+        },
+        "mallocs": {
+          "stock": 288099,
+          "candidate": 288099,
+          "paired_ratio": 1.0,
+          "candidate_lower": 1
+        }
+      }
+    },
+    "mixed": {
+      "one_lookup": {
+        "cpu": {
+          "stock": 79344000,
+          "candidate": 74569000,
+          "paired_ratio": 0.9876972818939062,
+          "candidate_lower": 3
+        },
+        "wall": {
+          "stock": 58195913,
+          "candidate": 57291148,
+          "paired_ratio": 0.9908663459054752,
+          "candidate_lower": 3
+        },
+        "alloc": {
+          "stock": 38260704,
+          "candidate": 38369872,
+          "paired_ratio": 1.0004299852830427,
+          "candidate_lower": 1
+        },
+        "mallocs": {
+          "stock": 202846,
+          "candidate": 202854,
+          "paired_ratio": 1.0000197195874663,
+          "candidate_lower": 1
+        }
+      },
+      "vector": {
+        "cpu": {
+          "stock": 79344000,
+          "candidate": 78313000,
+          "paired_ratio": 1.0045279630579784,
+          "candidate_lower": 2
+        },
+        "wall": {
+          "stock": 58195913,
+          "candidate": 56675947,
+          "paired_ratio": 0.992194157781812,
+          "candidate_lower": 3
+        },
+        "alloc": {
+          "stock": 38260704,
+          "candidate": 37078264,
+          "paired_ratio": 0.9690951844482527,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 202846,
+          "candidate": 196705,
+          "paired_ratio": 0.9697258018398194,
+          "candidate_lower": 5
+        }
+      },
+      "both": {
+        "cpu": {
+          "stock": 79344000,
+          "candidate": 79439000,
+          "paired_ratio": 0.9749698597106532,
+          "candidate_lower": 4
+        },
+        "wall": {
+          "stock": 58195913,
+          "candidate": 58850197,
+          "paired_ratio": 0.9422882332370927,
+          "candidate_lower": 4
+        },
+        "alloc": {
+          "stock": 38260704,
+          "candidate": 37086496,
+          "paired_ratio": 0.9678795137736458,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 202846,
+          "candidate": 196707,
+          "paired_ratio": 0.9697205734456035,
+          "candidate_lower": 5
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "stock": 79344000,
+          "candidate": 79575000,
+          "paired_ratio": 0.9725751159507965,
+          "candidate_lower": 3
+        },
+        "wall": {
+          "stock": 58195913,
+          "candidate": 58335084,
+          "paired_ratio": 1.0023914222292551,
+          "candidate_lower": 2
+        },
+        "alloc": {
+          "stock": 38260704,
+          "candidate": 38315296,
+          "paired_ratio": 1.001426842537973,
+          "candidate_lower": 2
+        },
+        "mallocs": {
+          "stock": 202846,
+          "candidate": 202850,
+          "paired_ratio": 1.0000197193930371,
+          "candidate_lower": 1
+        }
+      }
+    },
+    "legacy": {
+      "one_lookup": {
+        "cpu": {
+          "stock": 190523000,
+          "candidate": 189417000,
+          "paired_ratio": 0.9797498603438645,
+          "candidate_lower": 3
+        },
+        "wall": {
+          "stock": 157233776,
+          "candidate": 154232274,
+          "paired_ratio": 0.9634438086636042,
+          "candidate_lower": 3
+        },
+        "alloc": {
+          "stock": 67969648,
+          "candidate": 67961432,
+          "paired_ratio": 0.9998791225450224,
+          "candidate_lower": 4
+        },
+        "mallocs": {
+          "stock": 537151,
+          "candidate": 537149,
+          "paired_ratio": 0.999996276652189,
+          "candidate_lower": 3
+        }
+      },
+      "vector": {
+        "cpu": {
+          "stock": 190523000,
+          "candidate": 178958000,
+          "paired_ratio": 0.9375391564837873,
+          "candidate_lower": 4
+        },
+        "wall": {
+          "stock": 157233776,
+          "candidate": 149624718,
+          "paired_ratio": 0.962897830797054,
+          "candidate_lower": 4
+        },
+        "alloc": {
+          "stock": 67969648,
+          "candidate": 61357864,
+          "paired_ratio": 0.9027242277317664,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 537151,
+          "candidate": 460682,
+          "paired_ratio": 0.857639658122204,
+          "candidate_lower": 5
+        }
+      },
+      "both": {
+        "cpu": {
+          "stock": 190523000,
+          "candidate": 177304000,
+          "paired_ratio": 0.9205551139025918,
+          "candidate_lower": 5
+        },
+        "wall": {
+          "stock": 157233776,
+          "candidate": 145967994,
+          "paired_ratio": 0.9230864668861528,
+          "candidate_lower": 5
+        },
+        "alloc": {
+          "stock": 67969648,
+          "candidate": 61357864,
+          "paired_ratio": 0.9027244860295323,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 537151,
+          "candidate": 460682,
+          "paired_ratio": 0.857639658122204,
+          "candidate_lower": 5
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "stock": 190523000,
+          "candidate": 200693000,
+          "paired_ratio": 1.0494637671944216,
+          "candidate_lower": 1
+        },
+        "wall": {
+          "stock": 157233776,
+          "candidate": 165821669,
+          "paired_ratio": 1.046932658643951,
+          "candidate_lower": 1
+        },
+        "alloc": {
+          "stock": 67969648,
+          "candidate": 67961432,
+          "paired_ratio": 0.9998795933149455,
+          "candidate_lower": 4
+        },
+        "mallocs": {
+          "stock": 537151,
+          "candidate": 537149,
+          "paired_ratio": 0.999996276652189,
+          "candidate_lower": 3
+        }
+      }
+    }
+  }
+}
