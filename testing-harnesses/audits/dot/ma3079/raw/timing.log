@@ -1,0 +1,72 @@
+=== RUN   TestMA3079SignedFill
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=0 arm=0 reads=1 ns=2633622
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=0 arm=1 reads=1 ns=1179730
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=0 arm=2 reads=1 ns=2825961
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=0 arm=3 reads=1 ns=1500433
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=1 arm=1 reads=1 ns=2005294
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=1 arm=2 reads=1 ns=1236035
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=1 arm=3 reads=1 ns=2544938
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=1 arm=0 reads=1 ns=1283877
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=2 arm=2 reads=1 ns=3404164
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=2 arm=3 reads=1 ns=1633293
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=2 arm=0 reads=1 ns=2287861
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=2 arm=1 reads=1 ns=1281974
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=3 arm=3 reads=1 ns=1733164
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=3 arm=0 reads=1 ns=1259880
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=3 arm=1 reads=1 ns=1793936
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=3 arm=2 reads=1 ns=1305999
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=4 arm=0 reads=1 ns=2886593
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=4 arm=1 reads=1 ns=1948879
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=4 arm=2 reads=1 ns=2164164
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=4 arm=3 reads=1 ns=1520343
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=5 arm=1 reads=1 ns=2051744
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=5 arm=2 reads=1 ns=3862846
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=5 arm=3 reads=1 ns=1248558
+    audit_fill_test.go:69: MA3079_SIGNED delay=0 rep=5 arm=0 reads=1 ns=2110187
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=0 arm=0 reads=1 ns=3749484
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=0 arm=1 reads=16 ns=4235749
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=0 arm=2 reads=1 ns=2945753
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=0 arm=3 reads=1 ns=3337434
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=1 arm=1 reads=16 ns=4479986
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=1 arm=2 reads=1 ns=3146736
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=1 arm=3 reads=1 ns=3117071
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=1 arm=0 reads=1 ns=3194478
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=2 arm=2 reads=1 ns=3569934
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=2 arm=3 reads=1 ns=2740834
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=2 arm=0 reads=1 ns=2636616
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=2 arm=1 reads=16 ns=4299093
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=3 arm=3 reads=1 ns=3530164
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=3 arm=0 reads=1 ns=3062068
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=3 arm=1 reads=16 ns=4530984
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=3 arm=2 reads=1 ns=3313597
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=4 arm=0 reads=1 ns=3334559
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=4 arm=1 reads=16 ns=3332436
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=4 arm=2 reads=1 ns=5103566
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=4 arm=3 reads=1 ns=3568321
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=5 arm=1 reads=16 ns=4543963
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=5 arm=2 reads=1 ns=3571006
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=5 arm=3 reads=1 ns=3325475
+    audit_fill_test.go:69: MA3079_SIGNED delay=2000 rep=5 arm=0 reads=1 ns=3741202
+    audit_fill_test.go:73: MA3079 exact signed bursts=768
+--- PASS: TestMA3079SignedFill (0.15s)
+=== RUN   TestMA3079DistinctAndFailure
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=0 reads=2 ns=4657414
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=0 reads=2 ns=2293559
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=1 reads=2 ns=2243443
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=1 reads=2 ns=4454959
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=2 reads=2 ns=4558739
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=2 reads=2 ns=2349042
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=3 reads=2 ns=2301741
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=3 reads=2 ns=4537283
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=4 reads=2 ns=4473006
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=4 reads=2 ns=2298611
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=5 reads=2 ns=2279343
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=5 reads=2 ns=4487347
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=6 reads=2 ns=4524388
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=6 reads=2 ns=2278872
+    audit_fill_test.go:144: MA3079_DISTINCT arm=3 run=7 reads=2 ns=2259999
+    audit_fill_test.go:144: MA3079_DISTINCT arm=2 run=7 reads=2 ns=4564894
+    audit_fill_test.go:181: MA3079 exact checked collisions and single failing leader
+--- PASS: TestMA3079DistinctAndFailure (0.07s)
+PASS
+ok  	zeros3	0.237s

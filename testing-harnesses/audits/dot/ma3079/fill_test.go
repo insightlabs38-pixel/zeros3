@@ -58,7 +58,7 @@ func TestMA3079DistinctAndFailure(t *testing.T){
     w:=&nsTableWriter{out:out}
     var payload [88]byte
     for i:=0;i<14400;i++{
-        key:=fmt.Sprintf("doc/%09d",i)
+        key:=fmt.Sprintf("bkt\x00doc/%09d",i)
         if err:=w.add([]byte(key),payload[:]);err!=nil{t.Fatal(err)}
     }
     if err:=w.flush();err!=nil{t.Fatal(err)}

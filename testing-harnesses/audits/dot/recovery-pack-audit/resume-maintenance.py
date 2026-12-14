@@ -196,6 +196,10 @@ plan=[
  ("3077",["3072"],[("raw/timing.log",r"MA3077 exact cold signed pages=756",1),("raw/timing.log",r"MA3077_PAIR",108),("raw/race.log",r"MA3077 exact cold signed pages=126",1)]),
  ("3078",["3073"],[("raw/replay.log",r"MA3078 exact returned pages=",1),("raw/replay.log",r"MA3078_PAIR",180)]),
  ("3079",["3077"],[("raw/timing.log",r"MA3079 exact signed bursts=768",1),("raw/race.log",r"MA3079 exact signed bursts=768",1),("raw/timing.log",r"MA3079 exact checked collisions and single failing leader",1),("raw/race.log",r"MA3079 exact checked collisions and single failing leader",1)]),
+ ("3080",["3078"],[("raw/replay.log",r"MA3080 exact returned pages=519516",1),("raw/replay.log",r"MA3080_PAIR",216)]),
+ ("3081",["3067"],[("raw/timing.log",r"MA3081 exact signed batch responses=1025",1),("raw/timing.log",r"MA3081_PAIR",150)]),
+ ("3082",["3080"],[("raw/timing.log",r"MA3082 exact signed span reads=78000",1),("raw/timing.log",r"MA3082_PAIR",200)]),
+ ("3083",["3079","3075"],build("3083","sealed-df94-list-checked-first-page-fill.patch",[r"MA3083 exact checked page fills",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
 ]
 completed=set()
 output=[]
