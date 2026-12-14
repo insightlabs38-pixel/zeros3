@@ -1,0 +1,22 @@
+DF93 arm=pin env=[retire,N=3000] build n=3000 hist=3 snaps=4 uploads=20 big=16MiB in 2m53.007935829s
+DF93 arm=pin env=[retire,N=3000] op=reach-http-small reps=3 wall_ms=108.94 cpu_ms=121.82 alloc_mb=27.154 mallocs=253672
+DF93 arm=pin env=[retire,N=3000] op=reach-http-big reps=3 wall_ms=107.18 cpu_ms=117.55 alloc_mb=27.537 mallocs=254479
+DF93 arm=pin env=[retire,N=3000] op=inspect-big reps=3 wall_ms=109.77 cpu_ms=125.35 alloc_mb=27.926 mallocs=255525
+DF93 arm=pin env=[retire,N=3000] op=describe-http-big reps=3 wall_ms=0.61 cpu_ms=0.61 alloc_mb=0.303 mallocs=991
+DF93 arm=pin env=[retire,N=3000] op=diff-http-big reps=3 wall_ms=1.20 cpu_ms=1.25 alloc_mb=0.484 mallocs=1910
+DF93 arm=pin env=[retire,N=3000] big chunks a=260 b=261
+DF93 arm=pin env=[retire,N=3000] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.03 alloc_mb=0.026 mallocs=6
+DF93 arm=pin env=[retire,N=3000] op=stats-global reps=3 wall_ms=261.54 cpu_ms=321.60 alloc_mb=85.297 mallocs=546830
+DF93 arm=pin env=[retire,N=3000] op=stats-prefix reps=3 wall_ms=281.92 cpu_ms=317.05 alloc_mb=85.300 mallocs=546834
+DF93 arm=pin env=[retire,N=3000] op=stats-key reps=3 wall_ms=272.97 cpu_ms=308.52 alloc_mb=85.293 mallocs=546835
+DF93 arm=cand env=[retire,N=3000] build n=3000 hist=3 snaps=4 uploads=20 big=16MiB in 2m29.958957525s
+DF93 arm=cand env=[retire,N=3000] op=reach-http-small reps=3 wall_ms=10.57 cpu_ms=25.05 alloc_mb=8.809 mallocs=8884
+DF93 arm=cand env=[retire,N=3000] op=reach-http-big reps=3 wall_ms=12.18 cpu_ms=22.64 alloc_mb=9.277 mallocs=9670
+DF93 arm=cand env=[retire,N=3000] op=inspect-big reps=3 wall_ms=11.82 cpu_ms=29.44 alloc_mb=9.633 mallocs=10734
+DF93 arm=cand env=[retire,N=3000] op=describe-http-big reps=3 wall_ms=0.49 cpu_ms=0.62 alloc_mb=0.303 mallocs=989
+DF93 arm=cand env=[retire,N=3000] op=diff-http-big reps=3 wall_ms=0.58 cpu_ms=1.19 alloc_mb=0.502 mallocs=1853
+DF93 arm=cand env=[retire,N=3000] big chunks a=260 b=261
+DF93 arm=cand env=[retire,N=3000] op=diff-build-big reps=60 wall_ms=0.02 cpu_ms=0.02 alloc_mb=0.013 mallocs=3
+DF93 arm=cand env=[retire,N=3000] op=stats-global reps=3 wall_ms=202.95 cpu_ms=273.89 alloc_mb=73.709 mallocs=486593
+DF93 arm=cand env=[retire,N=3000] op=stats-prefix reps=3 wall_ms=209.79 cpu_ms=276.44 alloc_mb=73.707 mallocs=486594
+DF93 arm=cand env=[retire,N=3000] op=stats-key reps=3 wall_ms=200.57 cpu_ms=269.00 alloc_mb=73.712 mallocs=486594

@@ -1,229 +1,229 @@
-# DF93 focused regression (native), tree bd3fdfd67+worktree; selection: changed call paths (inspect, diff, stats, snapshot catalog/memo, reachability scan users DF48/49/82/89, M8G, FB02, DF93)
---- PASS: FuzzDF48BinaryManifestRows
---- PASS: FuzzFB02AWSChunkTrailer
---- PASS: FuzzFB02PayloadCheck
---- PASS: FuzzFB02SnapshotIndex
---- PASS: FuzzFB02SyncIdentity
---- PASS: FuzzFB11SnapshotDelta
---- PASS: FuzzFB11SnapshotPageIndex
---- PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation
---- PASS: TestBulkSync_UsesBulkAndMatchesV1Stats
---- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot
---- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot
---- PASS: TestBundle_InspectDistinguishesParsedFromVerified
---- PASS: TestCLI_SnapshotRestore_EndToEnd
---- PASS: TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill
---- PASS: TestCLI_Snapshot_CreateListShowDelete
---- PASS: TestCLI_Snapshot_GC_PinsAcrossRestart
---- PASS: TestConcurrency_StatsDuringWrites
---- PASS: TestDF48GateOutOfJournalInputs
---- PASS: TestDF48MemoBudget
---- PASS: TestDF48MemoDamageDetectedWithinRotation
---- PASS: TestDF48MemoForgetsPrunedVersions
---- PASS: TestDF48MemoMarkMatchesFullScan
---- PASS: TestDF49ExplicitAuditCatchesDrift
---- PASS: TestDF49GraphConcurrentWrites
---- PASS: TestDF49GraphDamageWithinRotation
---- PASS: TestDF49GraphLooseChunkCheckedEveryMark
---- PASS: TestDF49GraphMatchesFullScan
---- PASS: TestDF49GraphRebuildsOnBrokenPremise
---- PASS: TestDF49GraphSnapshotDelete
---- PASS: TestDF49GraphTransientRoots
---- PASS: TestDF49UsageFollowsFlips
---- PASS: TestDF5ScopedMultiBaseSnapshot
---- PASS: TestDF82GraphAuthorityMatchesFullScan
---- PASS: TestDF82GraphConcurrentAuthority
---- PASS: TestDF82GraphRepresentationRoots
---- PASS: TestDF82GraphTransientRecords
---- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle
---- PASS: TestDF89GraphMarkUsesMemo
---- PASS: TestDF89HashFileHelpers
---- PASS: TestDF89RestorePipelineMatchesSequential
---- PASS: TestDF89SnapshotMemoFollowsStoredBytes
---- PASS: TestDF89SnapshotMemoRereadsPages
---- PASS: TestDF93BuildObjectDiffMatchesOracle
---- PASS: TestDF93DiffFetchesConcurrently
---- PASS: TestDF93ReachabilityConcurrent
---- PASS: TestDF93ReachabilityMatchesOracle
---- PASS: TestDF93ReachabilityQueryDirect
---- PASS: TestDF93SnapshotRootMemo
---- PASS: TestDF93StatsSnapshotRoots
---- PASS: TestDiff_CLI_SameServer_EndToEnd
---- PASS: TestDirSync_AggregateStatsExactMatchSumOfPerFileStats
---- PASS: TestEnvCredentials_Inspect_ExplicitFlagOverridesWrongEnv
---- PASS: TestEnvCredentials_Inspect_UsesEnvWhenFlagsOmitted
---- PASS: TestFB01InspectReportsEvidence
---- PASS: TestFB01RInspect
---- PASS: TestFB02_AuthorityImportRetryWritesNoManifest
---- PASS: TestFB02_BulkRequiresSignedPayload
---- PASS: TestFB02_CRC64NVMEMatchesBitwiseReference
---- PASS: TestFB02_ChecksumCheckValues
---- PASS: TestFB02_ChecksumHeaderRules
---- PASS: TestFB02_CommitIfUnchanged
---- PASS: TestFB02_ConcurrentIfUnchangedCommits
---- PASS: TestFB02_CreateOnlyRefusesETagEqualContentDifferent
---- PASS: TestFB02_DeleteObjectsBodyChecksum
---- PASS: TestFB02_FaultIfUnchangedCommit
---- PASS: TestFB02_FaultPartRecordAtCap
---- PASS: TestFB02_HeaderChecksumMatrix
---- PASS: TestFB02_IfUnchangedCrashCuts
---- PASS: TestFB02_LargePartsHTTP
---- PASS: TestFB02_MultipartChecksums
---- PASS: TestFB02_MultipartOriginEquivalence
---- PASS: TestFB02_NamespaceRerunWritesNothing
---- PASS: TestFB02_PartRecordBoundary
---- PASS: TestFB02_PeerResponsesAreBounded
---- PASS: TestFB02_ReplicateEquivalenceCases
---- PASS: TestFB02_SnapshotDescribeAndRestoreEquivalence
---- PASS: TestFB02_SnapshotSessionBounds
---- PASS: TestFB02_SnapshotSessionCorruptDescriptor
---- PASS: TestFB02_SnapshotSessionCost
---- PASS: TestFB02_SnapshotSessionDeletedMidRestore
---- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh
---- PASS: TestFB02_SnapshotSessionMissingManifest
---- PASS: TestFB02_SnapshotSessionOldServer
---- PASS: TestFB02_SnapshotSessionRestoreDecodesOnce
---- PASS: TestFB02_TrailerAWSDocumentationVector
---- PASS: TestFB02_TrailerModes
---- PASS: TestFB11SnapshotDeltaGolden
---- PASS: TestFB11SnapshotPageIndexGolden
---- PASS: TestFB11SnapshotPageSweepRandomized
---- PASS: TestFB11SnapshotPagesAndPortableCompatibility
---- PASS: TestGF8CompiledSnapshotRepair
---- PASS: TestInspect_CLI_EndToEnd
---- PASS: TestInspect_ChunksListing_OffsetsAndDigestsExact
---- PASS: TestInspect_ChunksListing_TruncatedByDefault
---- PASS: TestInspect_CopyObjectSharing
---- PASS: TestInspect_CurrentVersionSemantics
---- PASS: TestInspect_DeletionChangesReachabilityCorrectly
---- PASS: TestInspect_EmptyObject
---- PASS: TestInspect_ForkSharing_BeforeAndAfter
---- PASS: TestInspect_ForkThenLocalizedMutation_HistoricalRootStillShares
---- PASS: TestInspect_GCDoesNotChangeValidReportedSemantics
---- PASS: TestInspect_ManyChunks_MinAvgMaxExact
---- PASS: TestInspect_ObjectUniqueInStore_SolelyReachable
---- PASS: TestInspect_OneChunk
---- PASS: TestInspect_PartialChunkSharing_ExactSplit
---- PASS: TestInspect_ReadOnly_NoStoreMutation
---- PASS: TestInspect_RepeatedChunkIDs_ExactDedup
---- PASS: TestInspect_RetainedVersionSharing
---- PASS: TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion
---- PASS: TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere
---- PASS: TestInspect_WeirdKeys
---- PASS: TestM8G_CredentialSeparation_Diff
---- PASS: TestM8G_HostileAudit_CombinedFingerprint
---- PASS: TestM8G_HostileAudit_NoMutatingHTTPMethods
---- PASS: TestM8G_HostileEndpoint_MalformedDescriptorDoesNotPanic
---- PASS: TestM8G_HugeNamespace_1500Objects_RecursiveDryRun
---- PASS: TestNSOverlaySnapshotsAreImmutable
---- PASS: TestObjectDiff_AuthFailure
---- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation
---- PASS: TestObjectDiff_EmptyObjects
---- PASS: TestObjectDiff_IdenticalObjects_ExactMatch
---- PASS: TestObjectDiff_LocalizedDeletion
---- PASS: TestObjectDiff_LocalizedInsertion
---- PASS: TestObjectDiff_LocalizedMutation
---- PASS: TestObjectDiff_MetadataOnlyDifference
---- PASS: TestObjectDiff_MissingObjectA
---- PASS: TestObjectDiff_MissingObjectB
---- PASS: TestObjectDiff_PartialOverlap_ExactAccounting
---- PASS: TestObjectDiff_RepeatedIdenticalChunks_DuplicateHandling
---- PASS: TestObjectDiff_SameChunkSetDifferentOrder_NotExactMatch
---- PASS: TestObjectDiff_SameServer_TwoKeys
---- PASS: TestObjectDiff_TwoServers
---- PASS: TestObjectDiff_WeirdKeys
---- PASS: TestObjectDiff_WhollyUnrelatedObjects
---- PASS: TestP3_ReachabilityMatchesReference_Damage
---- PASS: TestP3_ReachabilityMatchesReference_Healthy
---- PASS: TestPack_StatsAndVerifyReportPhysicalLayout
---- PASS: TestPrune_SnapshotSurvivesPruneThenGC
---- PASS: TestReachability_CoversAllThreeRootCategories
---- PASS: TestReachability_DetectsCorruptionAmongLiveRoots
---- PASS: TestRepSnapshotRetainsRepresentation
---- PASS: TestRepStatsFields
---- PASS: TestRepack_StatsExposePackLiveness
---- PASS: TestRepair_ManyCorruptChunks_WorkerCountsProduceIdenticalStats
---- PASS: TestRepair_StatsExactAccounting
---- PASS: TestReplicateNamespace_StatsExactAccounting
---- PASS: TestReplicate_Negotiate_MixedPartialReuseExactStats
---- PASS: TestReplicate_StatsExactAccounting
---- PASS: TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
---- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats
---- PASS: TestSnapshotCreate_CapturedRootsMatchLiveManifest
---- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
---- PASS: TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
---- PASS: TestSnapshotCreate_EmptyBucketZeroObjects
---- PASS: TestSnapshotCreate_EmptyPrefix_WholeBucket
---- PASS: TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished
---- PASS: TestSnapshotCreate_ManyObjects
---- PASS: TestSnapshotCreate_MutationAfterCaptureNotReflected
---- PASS: TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir
---- PASS: TestSnapshotCreate_NoSuchBucket
---- PASS: TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
---- PASS: TestSnapshotCreate_OneObject
---- PASS: TestSnapshotCreate_OverOneThousandObjects
---- PASS: TestSnapshotCreate_PrefixScoping
---- PASS: TestSnapshotCreate_WeirdKeys
---- PASS: TestSnapshotCreate_WritesZeroNewCASPayload
---- PASS: TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError
---- PASS: TestSnapshotDelete_InvalidID
---- PASS: TestSnapshotDelete_RemovesDescriptorOnly
---- PASS: TestSnapshotDelete_SurvivesRestart
---- PASS: TestSnapshotDelete_UnknownID
---- PASS: TestSnapshotFormat_BadCRC
---- PASS: TestSnapshotFormat_BadMagic
---- PASS: TestSnapshotFormat_DeterministicEncode
---- PASS: TestSnapshotFormat_DuplicateEntryKey
---- PASS: TestSnapshotFormat_EmptyEntriesValid
---- PASS: TestSnapshotFormat_InvalidSnapshotID
---- PASS: TestSnapshotFormat_MalformedLength
---- PASS: TestSnapshotFormat_MalformedManifestSHA256
---- PASS: TestSnapshotFormat_MalformedManifestUUID
---- PASS: TestSnapshotFormat_OversizedDeclaredLength
---- PASS: TestSnapshotFormat_Truncated
---- PASS: TestSnapshotFormat_UnsortedEntries
---- PASS: TestSnapshotFormat_UnsupportedVersion
---- PASS: TestSnapshotFormat_ValidRoundTrip
---- PASS: TestSnapshotGC_CorruptDescriptorRefusesToSweep
---- PASS: TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection
---- PASS: TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther
---- PASS: TestSnapshotGC_NoSnapshotsUnchangedBehavior
---- PASS: TestSnapshotGC_PinsContentWithNoOtherRoot
---- PASS: TestSnapshotGC_PinsOtherwiseUnreachableChunks
---- PASS: TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal
---- PASS: TestSnapshotList_EmptyStore
---- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID
---- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore
---- PASS: TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
---- PASS: TestSnapshotRestore_DestinationBucketMissingFailsClearly
---- PASS: TestSnapshotRestore_EmptySnapshot
---- PASS: TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
---- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved
---- PASS: TestSnapshotRestore_NestedPrefix
---- PASS: TestSnapshotRestore_OneObject
---- PASS: TestSnapshotRestore_OverOneThousandObjects
---- PASS: TestSnapshotRestore_PreexistingDifferentDestinationConflict
---- PASS: TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
---- PASS: TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
---- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
---- PASS: TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
---- PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
---- PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
---- PASS: TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
---- PASS: TestSnapshotRestore_WeirdKeys
---- PASS: TestSnapshotRestore_ZeroNewCASPayload
---- PASS: TestSnapshotShow_EntriesOmittedByDefault
---- PASS: TestSnapshotShow_InvalidID
---- PASS: TestSnapshotShow_UnknownID
---- PASS: TestSnapshot_SurvivesRestart
---- PASS: TestSnapshot_VerifyReportsCorruptSnapshot
---- PASS: TestStats_ExactSharingArrangement
---- PASS: TestStats_JSONFieldNamesMatchSpec
---- PASS: TestStats_ReclaimableAfterDelete
---- PASS: TestSyncStats_FirstSyncAllNew
---- PASS: TestSyncStats_ResyncIdenticalContentToNewKeyIsFullyReused
---- PASS: TestValidSnapshotID
---- SKIP: TestDF78SeamStats
---- SKIP: TestFB02SnapshotProfile
---- SKIP: TestFB11SnapshotPagesPhysicalScale
-ok  	zeros3	57.767s
+# DF93 focused regression (native) on frozen tree 7623d038 (zeros3.go blob 1f64b4ab); selection: changed call paths (inspect, diff, stats, snapshot catalog/memo, reachability-scan users DF48/49/82/89, M8G, FB02, DF93); pass=224 skip=3 fail=0
+PASS: FuzzDF48BinaryManifestRows
+PASS: FuzzFB02AWSChunkTrailer
+PASS: FuzzFB02PayloadCheck
+PASS: FuzzFB02SnapshotIndex
+PASS: FuzzFB02SyncIdentity
+PASS: FuzzFB11SnapshotDelta
+PASS: FuzzFB11SnapshotPageIndex
+PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation
+PASS: TestBulkSync_UsesBulkAndMatchesV1Stats
+PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot
+PASS: TestBundle_CorruptBundleNeverPublishesSnapshot
+PASS: TestBundle_InspectDistinguishesParsedFromVerified
+PASS: TestCLI_SnapshotRestore_EndToEnd
+PASS: TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill
+PASS: TestCLI_Snapshot_CreateListShowDelete
+PASS: TestCLI_Snapshot_GC_PinsAcrossRestart
+PASS: TestConcurrency_StatsDuringWrites
+PASS: TestDF48GateOutOfJournalInputs
+PASS: TestDF48MemoBudget
+PASS: TestDF48MemoDamageDetectedWithinRotation
+PASS: TestDF48MemoForgetsPrunedVersions
+PASS: TestDF48MemoMarkMatchesFullScan
+PASS: TestDF49ExplicitAuditCatchesDrift
+PASS: TestDF49GraphConcurrentWrites
+PASS: TestDF49GraphDamageWithinRotation
+PASS: TestDF49GraphLooseChunkCheckedEveryMark
+PASS: TestDF49GraphMatchesFullScan
+PASS: TestDF49GraphRebuildsOnBrokenPremise
+PASS: TestDF49GraphSnapshotDelete
+PASS: TestDF49GraphTransientRoots
+PASS: TestDF49UsageFollowsFlips
+PASS: TestDF5ScopedMultiBaseSnapshot
+SKIP: TestDF78SeamStats
+PASS: TestDF82GraphAuthorityMatchesFullScan
+PASS: TestDF82GraphConcurrentAuthority
+PASS: TestDF82GraphRepresentationRoots
+PASS: TestDF82GraphTransientRecords
+PASS: TestDF89DF90SnapshotBundleRestoreLifecycle
+PASS: TestDF89GraphMarkUsesMemo
+PASS: TestDF89HashFileHelpers
+PASS: TestDF89RestorePipelineMatchesSequential
+PASS: TestDF89SnapshotMemoFollowsStoredBytes
+PASS: TestDF89SnapshotMemoRereadsPages
+PASS: TestDF93BuildObjectDiffMatchesOracle
+PASS: TestDF93DiffFetchesConcurrently
+PASS: TestDF93ReachabilityConcurrent
+PASS: TestDF93ReachabilityMatchesOracle
+PASS: TestDF93ReachabilityQueryDirect
+PASS: TestDF93SnapshotRootMemo
+PASS: TestDF93StatsSnapshotRoots
+PASS: TestDiff_CLI_SameServer_EndToEnd
+PASS: TestDirSync_AggregateStatsExactMatchSumOfPerFileStats
+PASS: TestEnvCredentials_Inspect_ExplicitFlagOverridesWrongEnv
+PASS: TestEnvCredentials_Inspect_UsesEnvWhenFlagsOmitted
+PASS: TestFB01InspectReportsEvidence
+PASS: TestFB01RInspect
+SKIP: TestFB02SnapshotProfile
+PASS: TestFB02_AuthorityImportRetryWritesNoManifest
+PASS: TestFB02_BulkRequiresSignedPayload
+PASS: TestFB02_CRC64NVMEMatchesBitwiseReference
+PASS: TestFB02_ChecksumCheckValues
+PASS: TestFB02_ChecksumHeaderRules
+PASS: TestFB02_CommitIfUnchanged
+PASS: TestFB02_ConcurrentIfUnchangedCommits
+PASS: TestFB02_CreateOnlyRefusesETagEqualContentDifferent
+PASS: TestFB02_DeleteObjectsBodyChecksum
+PASS: TestFB02_FaultIfUnchangedCommit
+PASS: TestFB02_FaultPartRecordAtCap
+PASS: TestFB02_HeaderChecksumMatrix
+PASS: TestFB02_IfUnchangedCrashCuts
+PASS: TestFB02_LargePartsHTTP
+PASS: TestFB02_MultipartChecksums
+PASS: TestFB02_MultipartOriginEquivalence
+PASS: TestFB02_NamespaceRerunWritesNothing
+PASS: TestFB02_PartRecordBoundary
+PASS: TestFB02_PeerResponsesAreBounded
+PASS: TestFB02_ReplicateEquivalenceCases
+PASS: TestFB02_SnapshotDescribeAndRestoreEquivalence
+PASS: TestFB02_SnapshotSessionBounds
+PASS: TestFB02_SnapshotSessionCorruptDescriptor
+PASS: TestFB02_SnapshotSessionCost
+PASS: TestFB02_SnapshotSessionDeletedMidRestore
+PASS: TestFB02_SnapshotSessionDescribeEqualsFresh
+PASS: TestFB02_SnapshotSessionMissingManifest
+PASS: TestFB02_SnapshotSessionOldServer
+PASS: TestFB02_SnapshotSessionRestoreDecodesOnce
+PASS: TestFB02_TrailerAWSDocumentationVector
+PASS: TestFB02_TrailerModes
+PASS: TestFB11SnapshotDeltaGolden
+PASS: TestFB11SnapshotPageIndexGolden
+PASS: TestFB11SnapshotPageSweepRandomized
+PASS: TestFB11SnapshotPagesAndPortableCompatibility
+SKIP: TestFB11SnapshotPagesPhysicalScale
+PASS: TestGF8CompiledSnapshotRepair
+PASS: TestInspect_CLI_EndToEnd
+PASS: TestInspect_ChunksListing_OffsetsAndDigestsExact
+PASS: TestInspect_ChunksListing_TruncatedByDefault
+PASS: TestInspect_CopyObjectSharing
+PASS: TestInspect_CurrentVersionSemantics
+PASS: TestInspect_DeletionChangesReachabilityCorrectly
+PASS: TestInspect_EmptyObject
+PASS: TestInspect_ForkSharing_BeforeAndAfter
+PASS: TestInspect_ForkThenLocalizedMutation_HistoricalRootStillShares
+PASS: TestInspect_GCDoesNotChangeValidReportedSemantics
+PASS: TestInspect_ManyChunks_MinAvgMaxExact
+PASS: TestInspect_ObjectUniqueInStore_SolelyReachable
+PASS: TestInspect_OneChunk
+PASS: TestInspect_PartialChunkSharing_ExactSplit
+PASS: TestInspect_ReadOnly_NoStoreMutation
+PASS: TestInspect_RepeatedChunkIDs_ExactDedup
+PASS: TestInspect_RetainedVersionSharing
+PASS: TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion
+PASS: TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere
+PASS: TestInspect_WeirdKeys
+PASS: TestM8G_CredentialSeparation_Diff
+PASS: TestM8G_HostileAudit_CombinedFingerprint
+PASS: TestM8G_HostileAudit_NoMutatingHTTPMethods
+PASS: TestM8G_HostileEndpoint_MalformedDescriptorDoesNotPanic
+PASS: TestM8G_HugeNamespace_1500Objects_RecursiveDryRun
+PASS: TestNSOverlaySnapshotsAreImmutable
+PASS: TestObjectDiff_AuthFailure
+PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation
+PASS: TestObjectDiff_EmptyObjects
+PASS: TestObjectDiff_IdenticalObjects_ExactMatch
+PASS: TestObjectDiff_LocalizedDeletion
+PASS: TestObjectDiff_LocalizedInsertion
+PASS: TestObjectDiff_LocalizedMutation
+PASS: TestObjectDiff_MetadataOnlyDifference
+PASS: TestObjectDiff_MissingObjectA
+PASS: TestObjectDiff_MissingObjectB
+PASS: TestObjectDiff_PartialOverlap_ExactAccounting
+PASS: TestObjectDiff_RepeatedIdenticalChunks_DuplicateHandling
+PASS: TestObjectDiff_SameChunkSetDifferentOrder_NotExactMatch
+PASS: TestObjectDiff_SameServer_TwoKeys
+PASS: TestObjectDiff_TwoServers
+PASS: TestObjectDiff_WeirdKeys
+PASS: TestObjectDiff_WhollyUnrelatedObjects
+PASS: TestP3_ReachabilityMatchesReference_Damage
+PASS: TestP3_ReachabilityMatchesReference_Healthy
+PASS: TestPack_StatsAndVerifyReportPhysicalLayout
+PASS: TestPrune_SnapshotSurvivesPruneThenGC
+PASS: TestReachability_CoversAllThreeRootCategories
+PASS: TestReachability_DetectsCorruptionAmongLiveRoots
+PASS: TestRepSnapshotRetainsRepresentation
+PASS: TestRepStatsFields
+PASS: TestRepack_StatsExposePackLiveness
+PASS: TestRepair_ManyCorruptChunks_WorkerCountsProduceIdenticalStats
+PASS: TestRepair_StatsExactAccounting
+PASS: TestReplicateNamespace_StatsExactAccounting
+PASS: TestReplicate_Negotiate_MixedPartialReuseExactStats
+PASS: TestReplicate_StatsExactAccounting
+PASS: TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
+PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats
+PASS: TestSnapshotCreate_CapturedRootsMatchLiveManifest
+PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+PASS: TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
+PASS: TestSnapshotCreate_EmptyBucketZeroObjects
+PASS: TestSnapshotCreate_EmptyPrefix_WholeBucket
+PASS: TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished
+PASS: TestSnapshotCreate_ManyObjects
+PASS: TestSnapshotCreate_MutationAfterCaptureNotReflected
+PASS: TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir
+PASS: TestSnapshotCreate_NoSuchBucket
+PASS: TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
+PASS: TestSnapshotCreate_OneObject
+PASS: TestSnapshotCreate_OverOneThousandObjects
+PASS: TestSnapshotCreate_PrefixScoping
+PASS: TestSnapshotCreate_WeirdKeys
+PASS: TestSnapshotCreate_WritesZeroNewCASPayload
+PASS: TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError
+PASS: TestSnapshotDelete_InvalidID
+PASS: TestSnapshotDelete_RemovesDescriptorOnly
+PASS: TestSnapshotDelete_SurvivesRestart
+PASS: TestSnapshotDelete_UnknownID
+PASS: TestSnapshotFormat_BadCRC
+PASS: TestSnapshotFormat_BadMagic
+PASS: TestSnapshotFormat_DeterministicEncode
+PASS: TestSnapshotFormat_DuplicateEntryKey
+PASS: TestSnapshotFormat_EmptyEntriesValid
+PASS: TestSnapshotFormat_InvalidSnapshotID
+PASS: TestSnapshotFormat_MalformedLength
+PASS: TestSnapshotFormat_MalformedManifestSHA256
+PASS: TestSnapshotFormat_MalformedManifestUUID
+PASS: TestSnapshotFormat_OversizedDeclaredLength
+PASS: TestSnapshotFormat_Truncated
+PASS: TestSnapshotFormat_UnsortedEntries
+PASS: TestSnapshotFormat_UnsupportedVersion
+PASS: TestSnapshotFormat_ValidRoundTrip
+PASS: TestSnapshotGC_CorruptDescriptorRefusesToSweep
+PASS: TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection
+PASS: TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther
+PASS: TestSnapshotGC_NoSnapshotsUnchangedBehavior
+PASS: TestSnapshotGC_PinsContentWithNoOtherRoot
+PASS: TestSnapshotGC_PinsOtherwiseUnreachableChunks
+PASS: TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal
+PASS: TestSnapshotList_EmptyStore
+PASS: TestSnapshotList_MultipleSnapshotsOrderedByID
+PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore
+PASS: TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
+PASS: TestSnapshotRestore_DestinationBucketMissingFailsClearly
+PASS: TestSnapshotRestore_EmptySnapshot
+PASS: TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
+PASS: TestSnapshotRestore_MetadataAndContentTypePreserved
+PASS: TestSnapshotRestore_NestedPrefix
+PASS: TestSnapshotRestore_OneObject
+PASS: TestSnapshotRestore_OverOneThousandObjects
+PASS: TestSnapshotRestore_PreexistingDifferentDestinationConflict
+PASS: TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
+PASS: TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
+PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+PASS: TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
+PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+PASS: TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
+PASS: TestSnapshotRestore_WeirdKeys
+PASS: TestSnapshotRestore_ZeroNewCASPayload
+PASS: TestSnapshotShow_EntriesOmittedByDefault
+PASS: TestSnapshotShow_InvalidID
+PASS: TestSnapshotShow_UnknownID
+PASS: TestSnapshot_SurvivesRestart
+PASS: TestSnapshot_VerifyReportsCorruptSnapshot
+PASS: TestStats_ExactSharingArrangement
+PASS: TestStats_JSONFieldNamesMatchSpec
+PASS: TestStats_ReclaimableAfterDelete
+PASS: TestSyncStats_FirstSyncAllNew
+PASS: TestSyncStats_ResyncIdenticalContentToNewKeyIsFullyReused
+PASS: TestValidSnapshotID
+ok  	zeros3	63.399s
