@@ -3,7 +3,7 @@
 ## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:11:26+00:00; expires 2026-12-14T02:56:26+00:00.
-- Resume lane: MA2928 selective regroup qualification, MA2929 direct authority listing, and MA2930 gated whole-repack holdout. MA2927 close and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
+- Resume lane: MA2929 direct authority listing race/builds, MA2932 narrow no-winner reclaim, and MA2930 gated whole-repack holdout. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
@@ -33,6 +33,8 @@
 - [MA2924](ma2924/README.md) cut grouped-only regroup allocation 3.94 MB→920 B and sparse 90%; [MA2928](ma2928/README.md) sealed proportional regroup with exact native reports/bytes, tomb controls, nine normal/race groups and both Linux builds.
 - [MA2926](ma2926/README.md) saved 89–92% native listed allocation and 47–52% CPU, exact signed/physical results; [MA2929](ma2929/PLAN.md) qualifies standalone.
 - [MA2930](ma2930/PLAN.md) stages whole `repackStore` validation with actual pack rewrites, gated on the scoped listing/regroup and handle-close proofs.
+- [MA2929 normal checkpoint](ma2929/CHECKPOINT.md): 144 exact signed ranges and 11 normal groups; race/build gates still in flight.
+- [MA2933](ma2933/PLAN.md) queues independently switchable source-roster staging and offline liveness classification on real pack rewrites.
 - [MA2931](ma2931/PLAN.md) preflights a final one-stamp maintenance composition, gated on independent fixes and whole-repack proof.
 - [LR823](lr823/README.md) held global bitmap projection; [MA2932](ma2932/PLAN.md) tests only fully superseded sealed victims with all CRC parsing preserved.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/README.md) held direct replay: 7% fewer allocation bytes but 12% slower full reopen against sealed reservation; all 336 signed exact.
