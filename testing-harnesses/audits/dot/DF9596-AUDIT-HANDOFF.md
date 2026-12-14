@@ -35,6 +35,10 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3209 point Copy/Restore plus root size](ma3209/README.md): validates length on the same root the walk uses. Pick this or the simpler MA3207 patch, not both; whole-store inventory and all component checks remain.
 
+- [MA3217 one-stamp portfolio](ma3217/README.md): choose this **instead of** combining MA3203, MA3209 and MA3211 patches. Each of the 33 focused/race groups passed, both Linux builds and inverse. Not combined with MA3157.
+
+- [MA3211 bounded multipart selectors](ma3211/README.md) are independently reusable; [MA3214](ma3214/README.md) shows signed LIST and PUT p95 improvement in the denser loopback trace, not across all loads. The experimental MA3216 pointer roster retains retired part maps until rebuild; keep it out of production.
+
 ## Recent evidence and active qualification
 - [MA3174 optimizer estimate retention](ma3174/README.md): 124 unselected programs dropped, 31–37 MB lower sampled live Go heap on Three.js with exact outputs; no cumulative allocation or CPU claim. [MA3178](ma3178/README.md) exercised a held-out Vue family at two Go targets but did not repeat the large heap improvement. Keep default.
 - [MA3173 retained-version lookup](ma3173/README.md): the tested generation pin let a real same-key writer and consolidation finish during the signed read stall, without changing bytes. The [clean standalone patch](ma3177/README.md) passed 240 exact signed reads per phase during real writes, race and both builds.
