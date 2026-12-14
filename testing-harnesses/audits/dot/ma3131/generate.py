@@ -13,5 +13,25 @@ with TemporaryDirectory() as d:
 i=s.index('func (e *rgEval) projectedPackBytes(')
 j=s.index('\n}\n',i)+3
 new=s[i:j].replace('projectedPackBytes(', 'ma3131CorrectedPackBytes(',1)
-stock=stock.replace('if e.layoutValid {','if ma3131CorrectTail {\n\t\treturn e.ma3131CorrectedPackBytes()\n\t}\n\tif e.layoutValid {',1)
-Path(sys.argv[2]).write_text(owner[:a]+'var ma3131CorrectTail bool\n\n'+stock+'\n'+new+owner[b:])
+stock=stock.replace('projectedPackBytes(', 'ma3131StockPackBytes(',1)
+header="""
+var ma3131CorrectTail bool
+var ma3131SamePlan [4]int64
+
+func (e *rgEval) projectedPackBytes()(int64,int64) {
+    if ma3131CorrectTail { return e.ma3131CorrectedPackBytes() }
+    return e.ma3131StockPackBytes()
+}
+"""
+body=owner[:a]+header+stock+'\n'+new+owner[b:]
+anchor='\trep.Planned = e.state(pol.Algorithm, true)'
+assert body.count(anchor)==1
+body=body.replace(anchor,anchor+"""
+    if pol.JointPlacement {
+        ref, alt := *e, *e
+        ref.layoutValid,alt.layoutValid=false,false
+        rp,rw:=ref.ma3131StockPackBytes()
+        ap,aw:=alt.ma3131CorrectedPackBytes()
+        ma3131SamePlan=[4]int64{rp,rw,ap,aw}
+    }""",1)
+Path(sys.argv[2]).write_text(body)

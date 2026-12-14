@@ -11,3 +11,10 @@ from a better layout: unchanged choices are a legitimate null result.
 
 Skip full-root reruns. Leave the opt-in policy unchanged; apply no
 change to any repo-owned store or branch. This is not a timing trial.
+
+Price each selected plan both ways using independent copies of its
+forecast cache, without changing the chosen plan. This separates
+correcting the cost of identical choices from changing the choices.
+Count loose-chunk blocks separately from sealed-pack blocks and
+avoid treating full-store allocation (which includes unrelated metadata)
+as an exact oracle for the component-only model.

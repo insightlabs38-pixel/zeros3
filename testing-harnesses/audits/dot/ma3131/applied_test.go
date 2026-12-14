@@ -6,8 +6,10 @@ import (
 	"compress/gzip"
 	"context"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -42,6 +44,7 @@ func TestMA3131AppliedPacking(t *testing.T) {
 			for _, correct := range []bool{false, true} {
 				t.Run(map[bool]string{false: "stock", true: "corrected"}[correct], func(t *testing.T) {
 					ma3131CorrectTail = correct
+					ma3131SamePlan = [4]int64{}
 					defer func() { ma3131CorrectTail = false }()
 					l := newAuthLab(t)
 					l.s.writeBinaryManifests = true
@@ -59,6 +62,14 @@ func TestMA3131AppliedPacking(t *testing.T) {
 					if report.Failed != 0 || report.Options == 0 || report.Planned.LayoutBytes == 0 {
 						t.Fatal("no applied joint optimization", report.Failed, report.Options, report.Planned.LayoutBytes)
 					}
+					shadow := ma3131SamePlan
+					price, rewrite := shadow[0], shadow[1]
+					if correct {
+						price, rewrite = shadow[2], shadow[3]
+					}
+					if price != report.Planned.LayoutBytes || rewrite != report.Planned.LayoutWriteBytes || shadow[0] > shadow[2] || shadow[1] > shadow[3] {
+						t.Fatal("same-choice price accounting changed", shadow, report.Planned.LayoutBytes, report.Planned.LayoutWriteBytes)
+					}
 					finish, e := l.s.finishAuthorityArchivePlacement(ctx, 0, p.PackSmall, p.MigrationWeight)
 					mustOK(t, e)
 					l.close()
@@ -66,9 +77,25 @@ func TestMA3131AppliedPacking(t *testing.T) {
 					if packs == 0 || total < packs {
 						t.Fatal("unqualified allocation accounting", total, packs)
 					}
+					loose := int64(0)
+					root := filepath.Join(l.dir, "chunks")
+					mustOK(t, filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+						if path == root && os.IsNotExist(err) {
+							return nil
+						}
+						if err != nil || !d.Type().IsRegular() {
+							return err
+						}
+						st, err := d.Info()
+						if err != nil {
+							return err
+						}
+						loose += st.Sys().(*syscall.Stat_t).Blocks * 512
+						return nil
+					}))
 					l.open()
 					l.exact("MA3131 finalizer reopen")
-					t.Logf("MA3131_LANE family=%s corrected=%v reads=%d options=%d applied=%d delta=%d rep=%d planned=%d planned_write=%d meta=%d physical=%d packs=%d manifest=%d rewrite=%d compact=%d", fam.name, correct, 5*len(fam.paths), report.Options, report.Applied, report.Planned.Deltas, report.Planned.Reps, report.Planned.LayoutBytes, report.Planned.LayoutWriteBytes, report.Planned.MetaBytes, total, packs, manifests, finish.Repack.BytesWritten, finish.Compact.PackBytes)
+					t.Logf("MA3131_LANE family=%s corrected=%v reads=%d options=%d applied=%d delta=%d rep=%d planned=%d planned_write=%d meta=%d physical=%d packs=%d manifest=%d rewrite=%d compact=%d loose=%d same_stock=%d same_corrected=%d same_stock_write=%d same_corrected_write=%d", fam.name, correct, 5*len(fam.paths), report.Options, report.Applied, report.Planned.Deltas, report.Planned.Reps, report.Planned.LayoutBytes, report.Planned.LayoutWriteBytes, report.Planned.MetaBytes, total, packs, manifests, finish.Repack.BytesWritten, finish.Compact.PackBytes, loose, shadow[0], shadow[2], shadow[1], shadow[3])
 				})
 			}
 		})
