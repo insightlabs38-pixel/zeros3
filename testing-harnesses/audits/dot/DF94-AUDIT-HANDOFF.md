@@ -13,6 +13,6 @@ along with exact patch reapply, portable restore and both Linux builds.
   fast-suite failure. The DF94 port release does not claim that suite
   passed, nor does it include a test-only fix.
 - [MA3041](ma3041/README.md) held the flat snapshot-session index;
-  [MA3049](ma3049/PLAN.md) is checking same-handle identity separately.
+  [MA3049](ma3049/README.md) is an independent qualified same-handle identity patch; do not stack these stamped files.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.
