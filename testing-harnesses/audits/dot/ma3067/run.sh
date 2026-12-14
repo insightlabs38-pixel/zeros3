@@ -28,7 +28,7 @@ while read -r h f; do
  if [[ "$f" != zeros3.go ]]; then ln -sfn "$r/ma3044/upstream/$f" "ma3067/src/$f";fi
 done <ma3044/upstream-root.git-blobs
 bash ma3067/compose.sh >ma3067/raw/compose.log
-test "$(cat ma3055/run.exit)" = 0 || test -s ma3055/raw/bounded.json
+test -s ma3055/bounded-concurrent-inventory-test.patch
 if [[ -L ma3067/src/zeros3_df92_test.go ]];then unlink ma3067/src/zeros3_df92_test.go;fi
 cp ma2967/upstream/zeros3_df92_test.go ma3067/src/zeros3_df92_test.go
 patch --batch --fuzz=0 ma3067/src/zeros3_df92_test.go <ma3055/bounded-concurrent-inventory-test.patch >>ma3067/raw/compose.log

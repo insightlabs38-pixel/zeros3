@@ -20,5 +20,6 @@ along with exact patch reapply, portable restore and both Linux builds.
 - [MA3057](ma3057/README.md) independently qualifies same-dictionary DEFLATE writer reuse, 6–16% lower two-program allocation with mixed CPU. Not included in MA3046.
 - [MA3060](ma3060/README.md) independently qualifies the exact forward residual bound; the slower backward variant is absent. Not included in MA3046.
 - [MA3063](ma3063/README.md) independently qualifies fused reservation for four or more frames: 26–57% lower tested multi-frame allocation, no framing-policy change.
+- [MA3064](ma3064/README.md) independently qualifies exact dictionary-index eviction/lazy-filter changes: gram-free encodes saved about 2 MiB and the repeated test shape used 47% less CPU.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.

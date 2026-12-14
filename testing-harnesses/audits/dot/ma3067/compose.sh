@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."; r="$PWD"
 target="$r/ma3067/tmp/unstamped.go"
 mkdir -p ma3067/tmp
 state="$(python3 recovery-pack-audit/resume-maintenance.py "$r")"
-for n in 3046 3049 3057 3060 3063 3064;do
+for n in 3046 3049 3055 3057 3060 3063 3064;do
  if ! grep -q "^ma$n durable_reuse" <<<"$state";then echo "not certified: ma$n" >&2;exit 2;fi
 done
 bash ma3044/upstream-overlay.sh

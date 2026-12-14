@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118118    Verified decoded-window cache (B9)
+-//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121694    Windowed and estimated similarity deltas (extracted dcore)
+-//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138346    CLI dispatch, HTTP server/startup, and main
++//   106453    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113724    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114810    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115944    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117176    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118120    Verified decoded-window cache (B9)
++//   120406    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121696    Windowed and estimated similarity deltas (extracted dcore)
++//   123955    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132076    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138348    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95704,8 +95704,7 @@
+ type xdDictIndex struct {
+ 	windowOnly bool
+ 	srcs       [][]byte
+-	pos        map[uint64][]uint32 // base<<28 | offset; nil when common
+-	common     map[uint64]bool
++	pos        map[uint64][]uint32 // base<<28 | offset; common grams are omitted
+ }
+ 
+ func xdGram(b []byte) uint64 {
+@@ -95715,11 +95714,14 @@
+ // xdBuildDictIndex records, for every gram of some frame's literals, where it occurs in the sources.
+ // A 2 MiB bit filter keeps the base scan to one probe per position for absent grams.
+ func xdBuildDictIndex(frames []xdEncFrame, srcs [][]byte) *xdDictIndex {
+-	x := &xdDictIndex{srcs: srcs, pos: map[uint64][]uint32{}, common: map[uint64]bool{}}
+-	filter := make([]uint64, 1<<18)
++	x := &xdDictIndex{srcs: srcs, pos: map[uint64][]uint32{}}
++	var filter []uint64
+ 	slot := func(g uint64) uint64 { return (g * 0x9e3779b97f4a7c15) >> 40 }
+ 	for _, f := range frames {
+ 		for _, r := range f.lits {
++			if filter == nil && r[1]-r[0] >= xdDictGram {
++				filter = make([]uint64, 1<<18)
++			}
+ 			for p := r[0]; p+xdDictGram <= r[1]; p++ {
+ 				g := xdGram(f.prog[p:])
+ 				x.pos[g] = nil
+@@ -95738,11 +95740,11 @@
+ 				continue
+ 			}
+ 			l, ok := x.pos[g]
+-			if !ok || x.common[g] {
++			if !ok {
+ 				continue
+ 			}
+ 			if len(l) >= xdDictGramCap {
+-				x.common[g], x.pos[g] = true, nil
++				delete(x.pos, g)
+ 				continue
+ 			}
+ 			x.pos[g] = append(l, uint32(bi)<<28|uint32(p))
+@@ -95795,7 +95797,7 @@
+ 			g := xdGram(f.prog[p:])
+ 			q, ok := seen[g]
+ 			seen[g] = p
+-			if ok && p-q <= xdDictMax || x.common[g] || len(x.pos[g]) == 0 {
++			if ok && p-q <= xdDictMax || len(x.pos[g]) == 0 {
+ 				continue
+ 			}
+ 			if !ok {
+@@ -112037,8 +112039,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
+-	'P': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
++	'O': "7566af95f0d52e25af19b363401277cc75e1069bc0b61675019f87364f340e44",
++	'P': "7566af95f0d52e25af19b363401277cc75e1069bc0b61675019f87364f340e44",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -112049,7 +112051,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
++const rgProducerSource = "de16060340b5c489e6997eb2b7f48f2ff356d9922bc3e55db9bc2c06b8c7025e"
+ 
+ // END rgProducerSource
+ 
