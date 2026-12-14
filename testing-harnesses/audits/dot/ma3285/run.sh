@@ -25,6 +25,7 @@ for p in (Path('ma3285/src/audit_capture_observed_test.go'),Path('ma3285/src/aud
 PY
 cd ma3285/src
 gofmt -w zeros3.go audit_*test.go
+git hash-object zeros3.go >../raw/engine.blob
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*test.go);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -short -v -run '^(TestMA3285RootCaptureKeepsAllVisibleSessions|TestMA3278PartSortExact|TestMA3268CleanObservedRun|TestMA3238ActualLooseExpiryReclaim)$' -count=1 -timeout=210s
 run_phase bench ../raw/bench.log go test -run '^$' -bench '^BenchmarkMA3285' -count=3 -benchmem -benchtime=65ms -timeout=300s

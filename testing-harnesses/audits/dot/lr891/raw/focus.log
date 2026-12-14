@@ -1,0 +1,30 @@
+=== RUN   TestLR891SignedMultipartModel
+=== RUN   TestLR891SignedMultipartModel/false/17
+    audit_multipart_reference_test.go:157: LR891 exact steps=120 detached=false seed=17 transitions=map[abort:14 complete:13 create:28 reopen:5 replace:37 upload:60]
+=== RUN   TestLR891SignedMultipartModel/false/41
+    audit_multipart_reference_test.go:157: LR891 exact steps=120 detached=false seed=41 transitions=map[abort:14 complete:12 create:30 reopen:5 replace:38 upload:59]
+=== RUN   TestLR891SignedMultipartModel/false/107
+    audit_multipart_reference_test.go:157: LR891 exact steps=120 detached=false seed=107 transitions=map[abort:12 complete:9 create:25 reopen:5 replace:52 upload:69]
+=== RUN   TestLR891SignedMultipartModel/true/17
+    audit_multipart_reference_test.go:157: LR891 exact steps=120 detached=true seed=17 transitions=map[abort:14 complete:13 create:28 reopen:5 replace:37 upload:60]
+=== RUN   TestLR891SignedMultipartModel/true/41
+    audit_multipart_reference_test.go:157: LR891 exact steps=120 detached=true seed=41 transitions=map[abort:14 complete:12 create:30 reopen:5 replace:38 upload:59]
+=== RUN   TestLR891SignedMultipartModel/true/107
+    audit_multipart_reference_test.go:157: LR891 exact steps=120 detached=true seed=107 transitions=map[abort:12 complete:9 create:25 reopen:5 replace:52 upload:69]
+--- PASS: TestLR891SignedMultipartModel (1.33s)
+    --- PASS: TestLR891SignedMultipartModel/false/17 (0.48s)
+    --- PASS: TestLR891SignedMultipartModel/false/41 (0.19s)
+    --- PASS: TestLR891SignedMultipartModel/false/107 (0.17s)
+    --- PASS: TestLR891SignedMultipartModel/true/17 (0.16s)
+    --- PASS: TestLR891SignedMultipartModel/true/41 (0.18s)
+    --- PASS: TestLR891SignedMultipartModel/true/107 (0.16s)
+=== RUN   TestLR891PinnedPartsDuringSignedWrites
+=== RUN   TestLR891PinnedPartsDuringSignedWrites/false
+    audit_multipart_reference_test.go:275: LR891 exact concurrent cut detached=false captured=3 current=2 visible=3
+=== RUN   TestLR891PinnedPartsDuringSignedWrites/true
+    audit_multipart_reference_test.go:275: LR891 exact concurrent cut detached=true captured=3 current=2 visible=3
+--- PASS: TestLR891PinnedPartsDuringSignedWrites (0.01s)
+    --- PASS: TestLR891PinnedPartsDuringSignedWrites/false (0.00s)
+    --- PASS: TestLR891PinnedPartsDuringSignedWrites/true (0.00s)
+PASS
+ok  	zeros3	1.357s

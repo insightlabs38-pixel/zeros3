@@ -9,7 +9,7 @@ test "$(git hash-object ma3259/upstream/zeros3_df98_test.go)" = baed5f2fdc72d2ad
 test "$(git hash-object ma2510/tmp/srcmap.py)" = 7e63c0e23d232da5e420bdc9b86fe249ae293881
 test -x ma2567/tmp/official-updater
 gofmt="$(dirname "$PWD")/toolchain/go/bin/gofmt"
-for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286; do
+for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286 ma3287; do
  mkdir -p "$n"/{src,raw,tmp}
 done
 # Reconstruct exact qualified engines from audited and hash-pinned forward patches.
@@ -32,12 +32,6 @@ if test -s ma3276/raw/engine.blob && test -s ma3276/sealed-df9798-flat-proof-sch
     for arch in amd64 arm64; do grep -q "build-$arch" ma3276/raw/build-artifacts.txt; done
   fi
 fi
-if test -f ma3278/run.exit; then
-  test "$(cat ma3278/run.exit)" = 0
-  python3 ma3278/generate.py ma3268/src/zeros3.go ma3278/src/zeros3.go
-  "$gofmt" -w ma3278/src/zeros3.go
-  test "$(git hash-object ma3278/src/zeros3.go)" = "$(cat ma3278/raw/engine.blob)"
-fi
 python3 ma3263/test-source.py ma3259/upstream/zeros3_df98_test.go ma3266/src/zeros3_df98_test.go
 python3 ma3266/build-tests.py ma3263/ma3263_test.go ma3266/src/audit_hedge_clean_test.go
 "$gofmt" -w ma3266/src/audit_hedge_clean_test.go
@@ -55,6 +49,24 @@ d=t.index('\nfunc ',c+1)
 Path('ma3262/src/audit_reach_inputs_test.go').write_text('package main\nimport ("context";"crypto/sha256";"fmt";"testing")\n'+s[a:b]+'\n'+t[c:d]+'\n')
 PY
 "$gofmt" -w ma3262/src/audit_reach_inputs_test.go
+if test -f ma3278/run.exit; then
+  test "$(cat ma3278/run.exit)" = 0
+  python3 ma3278/generate.py ma3268/src/zeros3.go ma3278/src/zeros3.go
+  "$gofmt" -w ma3278/src/zeros3.go
+  test "$(git hash-object ma3278/src/zeros3.go)" = "$(cat ma3278/raw/engine.blob)"
+fi
+if test -f ma3278/run.exit; then
+  python3 run-tools/restore-detached-test-inputs.py ma3278/src
+  "$gofmt" -w ma3278/src/audit_*test.go
+fi
+if test -f ma3285/run.exit; then
+  test "$(cat ma3285/run.exit)" = 0
+  cp ma3278/src/audit_reach_inputs_test.go ma3285/src/audit_reach_inputs_test.go
+  cp ma3278/src/audit_capture_density_test.go recovery-df9798/ma3285-density.go.txt
+  python3 ma3285/derive.py ma3278/src/zeros3.go ma3285/src/zeros3.go recovery-df9798/ma3285-density.go.txt
+  "$gofmt" -w ma3285/src/zeros3.go
+  test "$(git hash-object ma3285/src/zeros3.go)" = "$(cat ma3285/raw/engine.blob)"
+fi
 # The fetched blobs were separately checked against the remote checkpoint
 # manifest. Restore completion markers only if their recorded gates agree.
 for p in focus race; do
