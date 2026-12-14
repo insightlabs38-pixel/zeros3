@@ -29,7 +29,7 @@
 - [MA2915](ma2915/README.md) held tiny caller scratch: one less allocation but only 0.4% fewer signed allocated bytes and mixed/slower time.
 - [MA2916](ma2916/README.md) cut peer refresh from ~0.94 MB to 96 B per update with exact absolute/rollover/signed results; [MA2919](ma2919/README.md) sealed suffix refresh with 322 exact signed reads each, 11 normal/race groups, torn/truncate/rollover, real cross-process and both Linux builds.
 - [MA2922](ma2922/README.md) observed grouped descriptors surviving Store.Close; [MA2925](ma2925/README.md) confirmed 768 retained handles after three closes vs zero fixed, with exact signed/reopen; [MA2927](ma2927/PLAN.md) qualifies the clean fix.
-- [MA2923](ma2923/PLAN.md) preflights a single stamped bundle with both bounded reopen scratch and exact suffix refresh; it waits for both standalone native proofs.
+- [MA2923](ma2923/CHECKPOINT.md) passed combined normal physical and 610 signed checks; race and builds ongoing.
 - [MA2924](ma2924/README.md) cut grouped-only regroup allocation 3.94 MB→920 B and sparse 90%; [MA2928](ma2928/PLAN.md) qualifies exact tomb and native migration behavior.
 - [MA2926](ma2926/README.md) saved 89–92% native listed allocation and 47–52% CPU, exact signed/physical results; [MA2929](ma2929/PLAN.md) qualifies standalone.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/README.md) held direct replay: 7% fewer allocation bytes but 12% slower full reopen against sealed reservation; all 336 signed exact.
