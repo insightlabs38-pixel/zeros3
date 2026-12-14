@@ -26,7 +26,7 @@
 - [MA2913](ma2913/README.md) saved 16% allocation on two actual seals and 69% on repeated-sequence stress beyond reserved baseline; [MA2917](ma2917/README.md) saved 5.7% total default reopen allocation and 13.6% in real small-group holdout; [MA2921](ma2921/PLAN.md) qualifies the clean increment.
 - [MA2914](ma2914/README.md) confirmed one-piece Control gain after counted stat replay; [MA2918](ma2918/README.md) held Control() after 35,840 exact signed reads and 8% worse balanced peer p95.
 - [MA2915](ma2915/README.md) held tiny caller scratch: one less allocation but only 0.4% fewer signed allocated bytes and mixed/slower time.
-- [MA2916](ma2916/README.md) cut peer refresh from ~0.94 MB to 96 B per update with exact absolute/rollover/signed results; [MA2919](ma2919/CHECKPOINT.md) passed native normal torn/shrink/rollover/322 signed plus cross-process; race and Linux builds underway.
+- [MA2916](ma2916/README.md) cut peer refresh from ~0.94 MB to 96 B per update with exact absolute/rollover/signed results; [MA2919](ma2919/README.md) sealed suffix refresh with 322 exact signed reads each, 11 normal/race groups, torn/truncate/rollover, real cross-process and both Linux builds.
 - [MA2922](ma2922/PLAN.md) inventories true many-group descriptor retention and closure without changing a process limit.
 - [MA2923](ma2923/PLAN.md) preflights a single stamped bundle with both bounded reopen scratch and exact suffix refresh; it waits for both standalone native proofs.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/README.md) held direct replay: 7% fewer allocation bytes but 12% slower full reopen against sealed reservation; all 336 signed exact.

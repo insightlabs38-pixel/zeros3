@@ -11,6 +11,7 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Grouped authority seal/index allocation | [MA2889](ma2889/README.md) | Separate bounded reservation; true 24,000 records, exact group bytes, signed and architecture checks. |
 | Durable seal cost | [MA2897](ma2897/README.md) | Exact fused seal, 14% less paired durable wall and 69% less allocation vs reservation; normal/race/build qualified. |
 | Prevent live-group rewrite churn | [MA2908](ma2908/README.md) | Eliminates repeated no-gain copies; exact stale reclaim, normal/race, cross-process and both Linux builds. |
+| Read only new active authority bytes | [MA2919](ma2919/README.md) | Exact suffix refresh through native partial writes, truncation, rollover, signed/race and Linux builds. Separate current stamp. |
 | Mostly stale group reclaim | [MA2899](ma2899/README.md) | Bounded shared read scratch; exact native ext4 results, 16% less allocation in the applied benchmark. |
 | Additional typed reclaim scratch | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
