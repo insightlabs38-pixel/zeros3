@@ -9,7 +9,7 @@ test "$(git hash-object ma3259/upstream/zeros3_df98_test.go)" = baed5f2fdc72d2ad
 test "$(git hash-object ma2510/tmp/srcmap.py)" = 7e63c0e23d232da5e420bdc9b86fe249ae293881
 test -x ma2567/tmp/official-updater
 gofmt="$(dirname "$PWD")/toolchain/go/bin/gofmt"
-for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286 ma3287 ma3288 ma3289 ma3290 ma3291 ma3292 ma3293 lr898 ma3295 ma3296 ma3297 ma3298 ma3299 lr900 ma3300 ma3301; do
+for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286 ma3287 ma3288 ma3289 ma3290 ma3291 ma3292 ma3293 lr898 ma3295 ma3296 ma3297 ma3298 ma3299 lr900 ma3300 ma3301 lr901 ma3302; do
  mkdir -p "$n"/{src,raw,tmp}
 done
 # Reconstruct exact qualified engines from audited and hash-pinned forward patches.
@@ -22,7 +22,7 @@ for n in ma3266 ma3268; do
 done
 # Optional single-stamp artifacts can be reconstructed even when
 # only their normal/producer phase receipts had been published.
-for n in ma3276 ma3288 ma3292 ma3293 ma3298 ma3300 ma3301;do
+for n in ma3276 ma3288 ma3292 ma3293 ma3298 ma3300 ma3301 ma3302;do
   if ! test -s "$n/raw/engine.blob";then continue;fi
   if ! compgen -G "$n/sealed-*.patch" >/dev/null;then continue;fi
   dest="$n/src/zeros3.go"
@@ -36,6 +36,7 @@ for n in ma3276 ma3288 ma3292 ma3293 ma3298 ma3300 ma3301;do
     if [[ "$n" == ma3298 ]];then expect=10;fi
     if [[ "$n" == ma3300 ]];then expect=7;fi
     if [[ "$n" == ma3301 ]];then expect=8;fi
+    if [[ "$n" == ma3302 ]];then expect=7;fi
     if [[ "$n" == ma3288 || "$n" == ma3292 ]];then expect=14;fi
     for p in focus race; do test "$(grep -c '^--- PASS: Test' "$n/raw/$p.log")" = "$expect"; done
     for arch in amd64 arm64; do grep -q "build-$arch" "$n/raw/build-artifacts.txt"; done
