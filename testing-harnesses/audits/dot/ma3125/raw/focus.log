@@ -1,0 +1,29 @@
+=== RUN   TestMA3125ProgramIsolation
+=== RUN   TestMA3125ProgramIsolation/xd
+    audit_probe_test.go:126: MA3125_LANE form=xd cap=131072 arm=0 admits=12 evictions=0 first=12 probe_hits=0 ns=20611227 alloc=34503488
+    audit_probe_test.go:126: MA3125_LANE form=xd cap=131072 arm=1 admits=0 evictions=0 first=0 probe_hits=8 ns=26851801 alloc=35349928
+    audit_probe_test.go:126: MA3125_LANE form=xd cap=131072 arm=2 admits=0 evictions=0 first=0 probe_hits=0 ns=31312384 alloc=35437464
+    audit_probe_test.go:126: MA3125_LANE form=xd cap=16777216 arm=0 admits=12 evictions=0 first=12 probe_hits=0 ns=23167784 alloc=34547848
+    audit_probe_test.go:126: MA3125_LANE form=xd cap=16777216 arm=1 admits=0 evictions=0 first=0 probe_hits=8 ns=24088839 alloc=35414136
+    audit_probe_test.go:126: MA3125_LANE form=xd cap=16777216 arm=2 admits=0 evictions=0 first=0 probe_hits=0 ns=21256493 alloc=35534968
+=== RUN   TestMA3125ProgramIsolation/windowed
+    audit_probe_test.go:126: MA3125_LANE form=windowed cap=131072 arm=0 admits=97 evictions=0 first=481 probe_hits=0 ns=548628366 alloc=726087360
+    audit_probe_test.go:126: MA3125_LANE form=windowed cap=131072 arm=1 admits=0 evictions=0 first=0 probe_hits=4 ns=498342154 alloc=710737136
+    audit_probe_test.go:126: MA3125_LANE form=windowed cap=131072 arm=2 admits=0 evictions=0 first=0 probe_hits=0 ns=695049656 alloc=710593792
+    audit_probe_test.go:126: MA3125_LANE form=windowed cap=16777216 arm=0 admits=192 evictions=0 first=192 probe_hits=0 ns=901215754 alloc=323393544
+    audit_probe_test.go:126: MA3125_LANE form=windowed cap=16777216 arm=1 admits=0 evictions=0 first=0 probe_hits=12 ns=469772349 alloc=705899008
+    audit_probe_test.go:126: MA3125_LANE form=windowed cap=16777216 arm=2 admits=0 evictions=0 first=0 probe_hits=0 ns=493499932 alloc=710594752
+=== NAME  TestMA3125ProgramIsolation
+    audit_probe_test.go:133: MA3125 exact background authoritative reads=96
+--- PASS: TestMA3125ProgramIsolation (8.99s)
+    --- PASS: TestMA3125ProgramIsolation/xd (0.38s)
+    --- PASS: TestMA3125ProgramIsolation/windowed (8.61s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:207: {Entries:13 Bytes:64538 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.41s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (6.44s)
+=== RUN   TestDF96BackgroundLoadsProbeOnly
+--- PASS: TestDF96BackgroundLoadsProbeOnly (0.15s)
+PASS
+ok  	zeros3	15.998s

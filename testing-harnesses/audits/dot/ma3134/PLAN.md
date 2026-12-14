@@ -12,3 +12,11 @@ independent full graph scans, including representation roots,
 consolidation, prune, concurrent authority changes and damage
 fallback, then seal only if normal/race and both builds pass.
 Archive point lookup is not part of this patch.
+
+DF95/96 source review: checkpoint restore builds a fresh row,
+prune constructs a fresh retained slice, and commit append only
+writes beyond the prior slice length, setting its new entry's
+sequence before publication. Graph captures retain the overlay
+blocks and a generation reference. This supports prefix identity
+only for two direct overlay hits, not persisted-row storage identity
+or guessed equality across captures.

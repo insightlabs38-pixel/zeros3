@@ -23,3 +23,4 @@
 - [MA3128](ma3128/README.md) held the lock change after 4,608 exact signed lookups and 1,008 writes. Normal-cache long-history p95 did not improve, so keep MA3122's mutex behavior.
 - [MA3139](ma3139/PLAN.md) targets invalidation on changes in reference counts that leave the retained component set identical, independently of the actual pack-tail pricing.
 - [MA3140](ma3140/PLAN.md) follows MA3125 through the real optimizer, whose source pool can prevent repeated whole reads. Do not treat repeated direct source reads as end-to-end optimizer traffic.
+- [MA3125](ma3125/README.md) holds compiled-program no-fill: all exact reads passed, but under a fitting cache the windowed probe-only lane allocated more than twice as much. [MA3130](ma3130/README.md) passes all 774 ordered tail cases, without inferring a storage win.
