@@ -1,0 +1,74 @@
+=== RUN   TestMA2959SharedValidation
+=== RUN   TestMA2959SharedValidation/tiny2048
+    compact_test.go:218: MA2959 heap lane=tiny2048 arm=0 serialized=169984 baseline=1664928 sampled_high=2134272 delta=469344 samples=1 syncs=1
+    compact_test.go:218: MA2959 heap lane=tiny2048 arm=1 serialized=169984 baseline=1665360 sampled_high=2134592 delta=469232 samples=1 syncs=1
+    compact_test.go:218: MA2959 heap lane=tiny2048 arm=2 serialized=169984 baseline=1665360 sampled_high=1963696 delta=298336 samples=1 syncs=1
+    compact_test.go:218: MA2959 heap lane=tiny2048 arm=3 serialized=169984 baseline=1665408 sampled_high=1963728 delta=298320 samples=1 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=0 arm=0 cpu=30811000 wall=31019269 alloc=6572008 mallocs=57379 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=0 arm=1 cpu=31308000 wall=32631735 alloc=6179000 mallocs=53285 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=0 arm=2 cpu=42984000 wall=43568664 alloc=7886848 mallocs=75805 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=0 arm=3 cpu=40612000 wall=40590998 alloc=7493840 mallocs=71711 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=1 arm=1 cpu=32429000 wall=31469237 alloc=6178984 mallocs=53285 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=1 arm=2 cpu=38844000 wall=38055855 alloc=7886880 mallocs=75805 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=1 arm=3 cpu=42324000 wall=42329695 alloc=7494192 mallocs=71714 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=1 arm=0 cpu=30782000 wall=33743367 alloc=6571992 mallocs=57379 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=2 arm=2 cpu=36515000 wall=36175344 alloc=7886880 mallocs=75805 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=2 arm=3 cpu=37770000 wall=36625333 alloc=7493824 mallocs=71711 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=2 arm=0 cpu=37068000 wall=36592864 alloc=6571992 mallocs=57379 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=2 arm=1 cpu=30537000 wall=32154285 alloc=6178984 mallocs=53285 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=3 arm=3 cpu=46540000 wall=45832071 alloc=7493856 mallocs=71711 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=3 arm=0 cpu=71842000 wall=71528613 alloc=6571976 mallocs=57379 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=3 arm=1 cpu=28758000 wall=28626890 alloc=6178952 mallocs=53285 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=3 arm=2 cpu=38989000 wall=38446924 alloc=7886880 mallocs=75805 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=4 arm=0 cpu=28928000 wall=28362111 alloc=6571992 mallocs=57379 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=4 arm=1 cpu=31345000 wall=50557454 alloc=6179000 mallocs=53285 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=4 arm=2 cpu=53876000 wall=52788166 alloc=7886896 mallocs=75805 syncs=1
+    compact_test.go:220: MA2959 lane=tiny2048 pair=4 arm=3 cpu=43269000 wall=43453500 alloc=7493872 mallocs=71711 syncs=1
+=== RUN   TestMA2959SharedValidation/wide4096
+    compact_test.go:218: MA2959 heap lane=wide4096 arm=0 serialized=13709312 baseline=2637160 sampled_high=17573552 delta=14936392 samples=7 syncs=27
+    compact_test.go:218: MA2959 heap lane=wide4096 arm=1 serialized=13709312 baseline=2637480 sampled_high=17573872 delta=14936392 samples=7 syncs=27
+    compact_test.go:218: MA2959 heap lane=wide4096 arm=2 serialized=13709312 baseline=2637480 sampled_high=3466608 delta=829128 samples=7 syncs=27
+    compact_test.go:218: MA2959 heap lane=wide4096 arm=3 serialized=13709312 baseline=2637480 sampled_high=3466608 delta=829128 samples=7 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=0 arm=0 cpu=421383000 wall=439376145 alloc=143235768 mallocs=140761 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=0 arm=1 cpu=147034000 wall=288905965 alloc=99271568 mallocs=103902 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=0 arm=2 cpu=240843000 wall=240285394 alloc=132102936 mallocs=177712 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=0 arm=3 cpu=200477000 wall=213651225 alloc=88147864 mallocs=140870 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=1 arm=1 cpu=126188000 wall=163868348 alloc=99272016 mallocs=103907 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=1 arm=2 cpu=189280000 wall=194431282 alloc=132103776 mallocs=177721 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=1 arm=3 cpu=570557000 wall=484897920 alloc=88147400 mallocs=140862 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=1 arm=0 cpu=190798000 wall=206975730 alloc=143235560 mallocs=140758 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=2 arm=2 cpu=206485000 wall=207622730 alloc=132103816 mallocs=177723 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=2 arm=3 cpu=174522000 wall=191561279 alloc=88139016 mallocs=140858 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=2 arm=0 cpu=156236000 wall=179307475 alloc=143235320 mallocs=140755 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=2 arm=1 cpu=167659000 wall=194624590 alloc=99271776 mallocs=103905 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=3 arm=3 cpu=222441000 wall=241416236 alloc=88139160 mallocs=140859 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=3 arm=0 cpu=132429000 wall=164142762 alloc=143236168 mallocs=140767 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=3 arm=1 cpu=114183000 wall=151229032 alloc=99279768 mallocs=103904 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=3 arm=2 cpu=215998000 wall=219420721 alloc=132102928 mallocs=177711 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=4 arm=0 cpu=203034000 wall=231172724 alloc=143235552 mallocs=140757 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=4 arm=1 cpu=163764000 wall=196630863 alloc=99279992 mallocs=103907 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=4 arm=2 cpu=208769000 wall=226653100 alloc=132103176 mallocs=177714 syncs=27
+    compact_test.go:220: MA2959 lane=wide4096 pair=4 arm=3 cpu=303132000 wall=302361261 alloc=88139216 mallocs=140862 syncs=27
+=== NAME  TestMA2959SharedValidation
+    compact_test.go:228: MA2959 complete signed=192
+--- PASS: TestMA2959SharedValidation (39.16s)
+    --- PASS: TestMA2959SharedValidation/tiny2048 (4.08s)
+    --- PASS: TestMA2959SharedValidation/wide4096 (34.90s)
+=== RUN   TestAuthorityDeltaLifecycleAndReclaim
+    zeros3_authority_test.go:310: physical 11248376 -> 3872997 (0.344x), admitted 4/6
+    zeros3_g1_test.go:32: G1 covered: admission-from-cdc-exact
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.81s)
+=== RUN   TestAuthorityRepFormAcrossStructuralKinds
+    zeros3_authority_test.go:2295: rep-form admissions map[rep:9]; frozen kinds covered map[]
+    zeros3_g1_test.go:32: G1 covered: rep-lifecycle-exact,rep-shared-components
+--- PASS: TestAuthorityRepFormAcrossStructuralKinds (1.16s)
+=== RUN   TestB8RecordShape
+=== RUN   TestB8RecordShape/grouped
+2026/12/13 23:11:14 zeros3: authoritative body of manifest 01a272bf-5fec-7545-853e-4e7cacb1e5a5 unreadable, trying its CDC chunk list: authority: body record missing: b6ef0e3d27ce
+=== RUN   TestB8RecordShape/legacy
+2026/12/13 23:11:15 zeros3: authoritative body of manifest 01a272bf-61f1-7533-a12d-b6fede6af0a0 unreadable, trying its CDC chunk list: authority: body record missing: b6ef0e3d27ce
+--- PASS: TestB8RecordShape (0.93s)
+    --- PASS: TestB8RecordShape/grouped (0.51s)
+    --- PASS: TestB8RecordShape/legacy (0.41s)
+PASS
+ok  	zeros3	42.069s
