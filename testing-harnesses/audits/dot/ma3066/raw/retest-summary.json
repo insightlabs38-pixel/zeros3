@@ -1,0 +1,43 @@
+{
+  "build_seconds": 0.108643265,
+  "completed": true,
+  "costs_unknown": 2,
+  "exit": 0,
+  "failed": null,
+  "fast_excluded": null,
+  "finished": "2026-12-14T09:00:51Z",
+  "fresh": 11,
+  "go_version": "go version go1.27.0 linux/amd64",
+  "inventory": 2612,
+  "inventory_digest": "11e6a51d1e1e8f66632982e7c20470d43006f20312eef1b726723f2910ba2736",
+  "jobs": 2,
+  "mode": "normal",
+  "not_run": null,
+  "official_inventory_test": [
+    {
+      "attempts": 1,
+      "complete": true,
+      "cpu_seconds": 0.191597,
+      "max_rss_kib": 26780,
+      "seconds": 0.12,
+      "start": 0.98322117,
+      "status": "pass",
+      "test": "TestDF92LooseInventoryConcurrentPublish"
+    }
+  ],
+  "passed": 11,
+  "peak_scratch_mib": 0,
+  "raw_evidence_sha256": "9e77566c7392bb03de1b682766757f55a307399632d0c5b7de3eabed656466da",
+  "reused": 0,
+  "runner_exit": 0,
+  "schema": "t1run-v4",
+  "selected": 11,
+  "selection_digest": "c04c10086dfcf6cdce5709610cbe17c9a1ce67c4e71d28c8b5bfd53ee53f4ce3",
+  "selection_scope": "subset",
+  "statuses": {
+    "pass": 11
+  },
+  "test_cpu_seconds": 1.5900000000000003,
+  "unexpected_skips": null,
+  "wall_seconds": 2.260526877
+}
