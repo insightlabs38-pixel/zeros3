@@ -4,6 +4,9 @@ Read-only upstream: `9bbd2c9effb105864808a303958a8ee83587a633`,
 engine `95cb6df0d13e450dc925e13f1a1676e4a137261c`. Publication is
 only `audit/dot`. These are standalone research patches, not merges.
 
+For the newer integrated DF92/93 owner, use the independently
+qualified [MA2968 port](ma2968/README.md), not the DF91 stamp.
+
 | Use | Tested artifact | Evidence |
 |---|---|---|
 | **Preferred full qualified portfolio** | **[MA2965](ma2965/README.md)** | MA2952 plus validated legacy write scratch and validation-only parsing; one stamp, 17 normal and race groups, signed464 each and both builds. |
