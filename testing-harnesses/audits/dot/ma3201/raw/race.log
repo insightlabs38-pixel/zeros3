@@ -1,0 +1,9 @@
+=== RUN   TestMA3201LostReadOnlyCache
+    audit_stale_packed_advice_test.go:306: LR873 rechecked=169 bytes=529862 allocated=532480 proof=bad91b56501de40bdb75ca4220ddf965d65d3ab9315ef72b05367a9ce3d8c6e6
+    audit_stale_packed_advice_test.go:334: MA3201 recovered scope=curl actual_misses=18 encodes=54 advisory_hits=18
+    audit_stale_packed_advice_test.go:334: MA3201 recovered scope=cmake actual_misses=16 encodes=48 advisory_hits=16
+    audit_stale_packed_advice_test.go:334: MA3201 recovered scope=libarchive actual_misses=38 encodes=114 advisory_hits=38
+    audit_stale_packed_advice_test.go:347: MA3201 exact expired packed-reader fallback and regenerated warm graphs=3
+--- PASS: TestMA3201LostReadOnlyCache (36.75s)
+PASS
+ok  	zeros3	37.793s
