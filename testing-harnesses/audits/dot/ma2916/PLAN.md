@@ -21,3 +21,10 @@ The suffix is equivalent for bytes already parsed by the original
 scanner. It intentionally does not perform an incidental read of
 older validated prefixes; media errors there still surface on
 native point reads or deep Verify. Do not claim a full scrub.
+
+Compare with [NVLog (FAST 2025), recovery and committed-tail design](https://www.usenix.org/system/files/fast25-wang.pdf)
+and [LogDrive (OSDI 2026), sequencing versus durable state](https://www.usenix.org/system/files/osdi26-vickers.pdf).
+Those systems separate physical growth from a trusted logical
+boundary in different settings. ZeroS3's boundary here is merely
+this reader's previously validated frame end, not a persistent
+commit pointer or permission to omit validation of new frames.
