@@ -1,0 +1,31 @@
+{
+  "same_epoch_exact_cases": 3840,
+  "max_group_targets": 16,
+  "lanes": {
+    "distinct": {
+      "stock_records": 7368867,
+      "grouped_records": 7368867,
+      "prefetched_targets_not_emitted": 0
+    },
+    "clustered": {
+      "stock_records": 7204107,
+      "grouped_records": 790278,
+      "prefetched_targets_not_emitted": 2726
+    },
+    "interleaved": {
+      "stock_records": 7209162,
+      "grouped_records": 7209162,
+      "prefetched_targets_not_emitted": 0
+    },
+    "generation-churn": {
+      "stock_records": 7201812,
+      "grouped_records": 3618708,
+      "prefetched_targets_not_emitted": 138
+    },
+    "mixed": {
+      "stock_records": 5952135,
+      "grouped_records": 4245267,
+      "prefetched_targets_not_emitted": 259
+    }
+  }
+}
