@@ -141,6 +141,7 @@ plan=[
  ("3031",["3021"],[("raw/compact.log",r"MA3031 exact verifier reports=72",1),("raw/compact.log",r"^--- PASS: TestMA3031RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3032",["3021"],[("raw/compact.log",r"MA3032 exact verifier reports=72",1),("raw/compact.log",r"MA3032 exact payload error controls=7",1),("raw/compact.log",r"^--- PASS: TestMA3032RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3033",["3010","3031","3032"],build("3033","sealed-df9293-bundle-reader-and-planner.patch",[r"MA3033 exact payload error controls=7",r"^--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"^--- PASS: TestDF92DF93Combined"])), 
+ ("3034",["3031"],[("raw/compact.log",r"MA3034 exact verifier reports=120",1),("raw/compact.log",r"^--- PASS: TestMA3034RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
 ]
 completed=set()
 output=[]
