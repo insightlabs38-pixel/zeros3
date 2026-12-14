@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"syscall"
 	"testing"
 	"time"
@@ -23,6 +24,7 @@ func ma2911Body(i int) []byte {
 	return b[:]
 }
 func TestMA2911NativeAuthorityCompaction(t *testing.T) {
+	ma2911ExactScratch(t)
 	const n = 24000
 	if !agWanted || agTargetBytes != 1<<20 {
 		t.Fatal("expected native grouping defaults", agWanted, agTargetBytes)
@@ -109,4 +111,29 @@ func TestMA2911NativeAuthorityCompaction(t *testing.T) {
 		t.Fatal("native reclaim group bytes differ", hash)
 	}
 	t.Logf("MA2911 exact signed=48 compacted=%d reclaimed=%d copied=%d group-tree=%s", rep.Compacted, rep.BytesReclaimed, rep.BytesCopied, hash)
+}
+
+func ma2911ExactScratch(t *testing.T) {
+	const seq = 7
+	scratch := make([]agEnt, 0, 512)
+	for _, count := range []int{320, 31, 0, 11} {
+		body := agHeader(seq)
+		for i := range count {
+			sha := sha256.Sum256(ma2911Body(i))
+			if i%5 == 0 {
+				body = append(body, agTomb(sha, 2)...)
+				continue
+			}
+			r := authRecord{SHA: sha, Size: 128, Form: authFormPin, Gen: 1, Pieces: []authPiece{{SHA: sha, Len: 128}}}
+			p, e := r.marshal()
+			mustOK(t, e)
+			body = append(body, agFrame(agRecordFrame, p)...)
+		}
+		a, aEnd, aSeal, aDamage := agScan(body, seq, agHeaderLen)
+		b, bEnd, bSeal, bDamage := agScanInto(body, seq, agHeaderLen, scratch)
+		if !slices.Equal(a, b) || aEnd != bEnd || aSeal != bSeal || !slices.Equal(aDamage, bDamage) || len(b) != count {
+			t.Fatal("typed reuse retained previous frame rows", count)
+		}
+		scratch = b[:0]
+	}
 }
