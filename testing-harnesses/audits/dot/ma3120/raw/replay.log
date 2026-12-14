@@ -1,0 +1,14 @@
+=== RUN   TestMA3120ReleaseHistoryPages
+=== RUN   TestMA3120ReleaseHistoryPages/cmake-cross-minor
+    audit_history_pages_test.go:264: MA3120_LANE lane=cmake-cross-minor objects=1800 archives=190 pages=2 nsbytes=198447 rawpage=23003 group=1 level=0 container=23061 extents=24576 pointwire=6097012 pointexpanded=6090356 mean_point_ns=8745 arm=0
+    audit_history_pages_test.go:264: MA3120_LANE lane=cmake-cross-minor objects=1800 archives=190 pages=2 nsbytes=198447 rawpage=23003 group=1 level=1 container=20444 extents=20480 pointwire=5394040 pointexpanded=6090356 mean_point_ns=97346 arm=1
+    audit_history_pages_test.go:264: MA3120_LANE lane=cmake-cross-minor objects=1800 archives=190 pages=2 nsbytes=198447 rawpage=23003 group=1 level=6 container=19212 extents=20480 pointwire=5070208 pointexpanded=6090356 mean_point_ns=103988 arm=2
+    audit_history_pages_test.go:264: MA3120_LANE lane=cmake-cross-minor objects=1800 archives=190 pages=2 nsbytes=198447 rawpage=23003 group=4 level=6 container=19037 extents=20480 pointwire=9740800 pointexpanded=11781632 mean_point_ns=270268 arm=3
+    audit_history_pages_test.go:264: MA3120_LANE lane=cmake-cross-minor objects=1800 archives=190 pages=2 nsbytes=198447 rawpage=23003 group=8 level=6 container=19037 extents=20480 pointwire=9740800 pointexpanded=11781632 mean_point_ns=1745893 arm=4
+    audit_history_pages_test.go:264: MA3120_LANE lane=cmake-cross-minor objects=1800 archives=190 pages=2 nsbytes=198447 rawpage=23003 group=1 level=0 container=23061 extents=24576 pointwire=6097012 pointexpanded=6090356 mean_point_ns=8637 arm=5
+=== NAME  TestMA3120ReleaseHistoryPages
+    audit_history_pages_test.go:270: MA3120 exact release archive page layouts=6 checked point decodes=3072
+--- PASS: TestMA3120ReleaseHistoryPages (2.41s)
+    --- PASS: TestMA3120ReleaseHistoryPages/cmake-cross-minor (1.26s)
+PASS
+ok  	zeros3	2.446s
