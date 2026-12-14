@@ -109,8 +109,39 @@ func stream(body []byte, limit int, cut cutter) ([32]byte, int) {
 func with(s scanner) cutter {
 	return func(d []byte, i int, h uint64) (int, int, uint64) { return cdcCutUsing(s, d, i, h) }
 }
+func runCoverage(d []byte) (int, int, int) {
+	sizes := []int{16, 32, 80}
+	var n [3]int
+	for left := 0; left < len(d); {
+		right := left + 1
+		for right < len(d) && d[right] == d[left] {
+			right++
+		}
+		for i, size := range sizes {
+			if right-left >= size {
+				n[i] += right - left
+			}
+		}
+		left = right
+	}
+	return n[0], n[1], n[2]
+}
+
 func TestFrozenStreamingBoundaries(t *testing.T) {
 	for _, x := range shapes(t) {
+		a, b, c := runCoverage(x.body)
+		probes, hits := 0, 0
+		measured := with(func(p []byte, h, mask uint64) (int, uint64) {
+			if len(p) >= 80 && mask>>16 == 0 {
+				probes++
+				if bytes.Count(p[:32], p[:1]) == 32 {
+					hits++
+				}
+			}
+			return prefixGate(p, h, mask)
+		})
+		_, _ = stream(x.body, cdcMaxChunkSize, measured)
+		t.Logf("LR900 repeat geometry corpus=%s bytes=%d repeated16=%d repeated32=%d repeated80=%d eligible_phases=%d prefix_hits=%d", x.name, len(x.body), a, b, c, probes, hits)
 		want, n := stream(x.body, cdcMaxChunkSize, cdcCut)
 		for _, step := range []int{37, 4096, 65536, cdcMaxChunkSize} {
 			for arm, cut := range []cutter{cdcCut, with(prefixGate), with(eachKiB)} {

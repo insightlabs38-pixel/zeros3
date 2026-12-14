@@ -1,0 +1,33 @@
+=== RUN   TestMA3297UnrelatedRemoteConfigLookups
+    audit_writer_mu_test.go:67: MA3297 exact local peer=false trial=false probe=0 signed_probe=0 verify_probe=0 signed=8
+    audit_writer_mu_test.go:67: MA3297 exact local peer=true trial=false probe=10 signed_probe=8 verify_probe=2 signed=8
+    audit_writer_mu_test.go:67: MA3297 exact local peer=true trial=true probe=1 signed_probe=0 verify_probe=1 signed=8
+    audit_writer_mu_test.go:67: MA3297 exact local peer=true trial=false probe=10 signed_probe=8 verify_probe=2 signed=8
+    audit_writer_mu_test.go:118: MA3297 exact peer trial=false probe=1 signed=2 warm=16777216
+    audit_writer_mu_test.go:118: MA3297 exact peer trial=true probe=1 signed=2 warm=16777216
+    audit_writer_mu_test.go:118: MA3297 exact peer trial=false probe=1 signed=2 warm=16777216
+--- PASS: TestMA3297UnrelatedRemoteConfigLookups (2.18s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/14 18:02:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:02:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:02:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:02:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 18:02:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.49s)
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent/none
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent/logical
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent/payloads
+--- PASS: TestDF97WholeRemoteBatchesEqualIncumbent (30.88s)
+    --- PASS: TestDF97WholeRemoteBatchesEqualIncumbent/none (9.74s)
+    --- PASS: TestDF97WholeRemoteBatchesEqualIncumbent/logical (10.00s)
+    --- PASS: TestDF97WholeRemoteBatchesEqualIncumbent/payloads (11.14s)
+=== RUN   TestDF98HedgeServesBuriedPage
+=== RUN   TestDF98HedgeServesBuriedPage/true
+=== RUN   TestDF98HedgeServesBuriedPage/false
+--- PASS: TestDF98HedgeServesBuriedPage (0.20s)
+    --- PASS: TestDF98HedgeServesBuriedPage/true (0.08s)
+    --- PASS: TestDF98HedgeServesBuriedPage/false (0.12s)
+PASS
+ok  	zeros3	40.790s
