@@ -1,20 +1,15 @@
-# LR811: older group membership needs a set, not repeated sequence IDs
+# LR811 — Ext4 confirms exact suffix bytes, not a format win
 
-36 real grouped append/reopen/compaction traces over 384 keys and
-24 generations. An independent disk scan reconstructed the same
-older-group set for every key, with 5,592,320 hosted finite checks
-of the membership predicate. Every winner, retirement, and final
-group report/file digest matched within each workload.
+Repeated LR810 on an explicitly verified ext4 workspace root,
+not Go's tmpfs. Both the default-sized native pack corpus and
+synced suffix models lived on ext4. All 1,114,112 native locator
+rows—including their original full digest and row CRC—were
+reconstructed byte-for-byte.
 
-| Write order | Sequence entries, old → coalesced | Older-slice backing capacity |
-|---|---:|---:|
-| key-local bursts | 8,887 → 437 | 98.3 KB → 3.50 KB |
-| four-generation stripes | 8,887 → 2,343 | 98.3 KB → 24.6 KB |
-| separated generation waves | unchanged | unchanged |
-
-Capacity results held again after rebuilding the log on reopen.
-Compaction time improved in all six burst pairs, but append CPU
-and timing were mixed, so this is a retained metadata improvement,
-not a general ingestion gain. No change to on-disk frames or to
-the proof for discarding tombs. See SOURCES.md for the visibility,
-buffer-footprint and log-GC research that motivated the comparison.
+Real allocated locator blocks fell from 66,158,592 to 61,767,680
+bytes (6.6% smaller), the same effect as the provisional tmpfs
+model. Including the unchanged packs, it was 226,590,720 to
+222,199,808 bytes (1.9% smaller). Warm mapped point CPU was 1.153×
+stock for the 1,048,576-row run (only one of seven pairs faster)
+and 1.039× for the 65,536-row run. Hold the new on-disk format
+despite real disk savings; larger payloads dilute them further.
