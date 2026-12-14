@@ -28,6 +28,7 @@ python3 ma3031/apply.py ma3031/tmp/portfolio.go ma3031/src/zeros3.go
 gofmt -w ma3031/src/zeros3.go
 cd ma3031/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go compact_test.go);$GOMAXPROCS"
-run_phase compact ../raw/compact.log go test -short -v -run '^(TestMA3031MixedServing)$' -timeout=820s -count=1
+run_phase compact ../raw/compact.log go test -short -v -run '^(TestMA3031.*)$' -timeout=820s -count=1
+grep -q 'MA3031 exact verifier reports=72' ../raw/compact.log
 printf '0
 ' >../run.exit
