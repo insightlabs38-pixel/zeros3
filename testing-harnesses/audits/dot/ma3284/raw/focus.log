@@ -1,0 +1,44 @@
+=== RUN   TestMA3284NaturalSignedRangeReplay
+=== RUN   TestMA3284NaturalSignedRangeReplay/cohort/0s
+    audit_natural_replay_test.go:156: MA3284 exact scenario=cohort origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=11043761 max=11230713
+    audit_natural_replay_test.go:156: MA3284 exact scenario=cohort origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=1142582 max=2950088
+    audit_natural_replay_test.go:156: MA3284 exact scenario=cohort origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=19303393 max=19620861
+=== RUN   TestMA3284NaturalSignedRangeReplay/cohort/8ms
+    audit_natural_replay_test.go:156: MA3284 exact scenario=cohort origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=10838696 max=10977180
+    audit_natural_replay_test.go:156: MA3284 exact scenario=cohort origin_delay_ms=8 defer=true replies=16 calls=1 ranges=16384 bodies=16384 hedges=0 p50=10344917 max=10489886
+    audit_natural_replay_test.go:156: MA3284 exact scenario=cohort origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=12132672 max=12366315
+=== RUN   TestMA3284NaturalSignedRangeReplay/two-spans/0s
+    audit_natural_replay_test.go:156: MA3284 exact scenario=two-spans origin_delay_ms=0 defer=false replies=16 calls=4 ranges=98304 bodies=98304 hedges=0 p50=3956449 max=4121263
+    audit_natural_replay_test.go:156: MA3284 exact scenario=two-spans origin_delay_ms=0 defer=true replies=16 calls=4 ranges=98304 bodies=98304 hedges=0 p50=2111073 max=2231034
+    audit_natural_replay_test.go:156: MA3284 exact scenario=two-spans origin_delay_ms=0 defer=false replies=16 calls=4 ranges=98304 bodies=98304 hedges=0 p50=3146334 max=3229549
+=== RUN   TestMA3284NaturalSignedRangeReplay/two-spans/8ms
+    audit_natural_replay_test.go:156: MA3284 exact scenario=two-spans origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=12193714 max=12357176
+    audit_natural_replay_test.go:156: MA3284 exact scenario=two-spans origin_delay_ms=8 defer=true replies=16 calls=2 ranges=32768 bodies=32768 hedges=0 p50=10426254 max=10604784
+    audit_natural_replay_test.go:156: MA3284 exact scenario=two-spans origin_delay_ms=8 defer=false replies=16 calls=4 ranges=98304 bodies=98304 hedges=0 p50=12064925 max=12179247
+=== RUN   TestMA3284NaturalSignedRangeReplay/serial/0s
+    audit_natural_replay_test.go:156: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=91303 max=880011
+    audit_natural_replay_test.go:156: MA3284 exact scenario=serial origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=122124 max=850432
+    audit_natural_replay_test.go:156: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=89254 max=864704
+=== RUN   TestMA3284NaturalSignedRangeReplay/serial/8ms
+    audit_natural_replay_test.go:156: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=110230 max=9617315
+    audit_natural_replay_test.go:156: MA3284 exact scenario=serial origin_delay_ms=8 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=555327 max=47980649
+    audit_natural_replay_test.go:156: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=102274 max=9706270
+=== RUN   TestMA3284NaturalSignedRangeReplay/spread/0s
+    audit_natural_replay_test.go:156: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=16 ranges=973010 bodies=973010 hedges=0 p50=5072222 max=6367515
+    audit_natural_replay_test.go:156: MA3284 exact scenario=spread origin_delay_ms=0 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=4403599 max=4599164
+    audit_natural_replay_test.go:156: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=16 ranges=606208 bodies=606208 hedges=0 p50=3929399 max=4171619
+=== RUN   TestMA3284NaturalSignedRangeReplay/spread/8ms
+    audit_natural_replay_test.go:156: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=17 ranges=606208 bodies=606208 hedges=0 p50=21696806 max=29685432
+    audit_natural_replay_test.go:156: MA3284 exact scenario=spread origin_delay_ms=8 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10294537 max=18654224
+    audit_natural_replay_test.go:156: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=16 ranges=606208 bodies=606208 hedges=0 p50=20494739 max=21079061
+--- PASS: TestMA3284NaturalSignedRangeReplay (4.09s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/cohort/0s (0.82s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/cohort/8ms (0.47s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/two-spans/0s (0.39s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/two-spans/8ms (0.43s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/serial/0s (0.39s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/serial/8ms (0.74s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/spread/0s (0.40s)
+    --- PASS: TestMA3284NaturalSignedRangeReplay/spread/8ms (0.45s)
+PASS
+ok  	zeros3	4.099s
