@@ -2,7 +2,9 @@
 
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:07:09+00:00; expires 2026-12-14T15:52:09+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:41:06+00:00; expires 2026-12-14T16:26:06+00:00.
+- [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
+- [MA3190](ma3190/PLAN.md) tests leaf decoder scratch independently; [LR871](lr871/PLAN.md) quantifies shared page proof on adjacent releases.
 - [MA3186](ma3186/README.md) seals guarded anchor-relative session keys plus prior compact UUIDs under one stamp. 29,126 exact ranks/IDs, signed and fallback proof in both phases, 12 focused/race groups and Linux builds.
 - [MA3188](ma3188/README.md) shares immutable arrays only after fresh reproof: 24.01→6.02 MB live heap at four CMake sessions, 1,437 pages rehashed, exact normal/race signed controls. [MA3189](ma3189/PLAN.md) adds compact-index and real-corpus controls.
 - [MA3185](ma3185/README.md) matches 7,168 signed results; skipping discarded portable framing lowered open allocation without changing live heap. Prealloc held. [MA3187](ma3187/PLAN.md) qualifies hash-only copy avoidance; [MA3186](ma3186/PLAN.md) exercises a separate anchored-key guard with opaque fallback.

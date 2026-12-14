@@ -1,0 +1,143 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131,22 +131,22 @@
+ //    65519    Namespace (prefix/bucket) replication
+ //    67812    Copy-on-write namespace fork (`zeros3 fork`)
+ //    68020    Snapshots and restore
+-//    70038    Structural diff and inspect (introspection)
+-//    72689    Portable snapshot bundles (`zeros3 bundle`)
+-//    74511    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75391    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94764    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106541    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113894    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114980    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116114    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117346    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118290    Verified decoded-window cache (B9)
+-//   120576    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121866    Windowed and estimated similarity deltas (extracted dcore)
+-//   124125    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132246    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138518    CLI dispatch, HTTP server/startup, and main
++//    69999    Structural diff and inspect (introspection)
++//    72650    Portable snapshot bundles (`zeros3 bundle`)
++//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118251    Verified decoded-window cache (B9)
++//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121827    Windowed and estimated similarity deltas (extracted dcore)
++//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138479    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -68516,36 +68516,7 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
+-// Hash the exact legacy frame without making a second copy of its JSON payload.
+-func snapshotPortableIdentityHash(d snapshotDescriptorV1) ([32]byte, error) {
+-	var sum [32]byte
+-	payload, err := json.Marshal(d)
+-	if err != nil {
+-		return sum, err
+-	}
+-	if len(payload) > maxSnapshotPayload {
+-		return sum, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+-	}
+-	var head [snapshotHeaderSize]byte
+-	copy(head[0:4], snapshotMagic)
+-	binary.BigEndian.PutUint16(head[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(head[6:10], uint32(len(payload)))
+-	crc := crc32.Update(crc32.Update(0, castagnoliTable, head[:]), castagnoliTable, payload)
+-	var tail [4]byte
+-	binary.BigEndian.PutUint32(tail[:], crc)
+-	h := sha256.New()
+-	h.Write(head[:])
+-	h.Write(payload)
+-	h.Write(tail[:])
+-	_ = h.Sum(sum[:0])
+-	return sum, nil
+-}
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
+-	return s.decodeStoredSnapshotMode(data, notePage, true)
+-}
+-
+-func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), needPortable bool) (snapshotDescriptorV1, []byte, error) {
+-
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -68579,13 +68550,6 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
+-	if !needPortable {
+-		sum, err := snapshotPortableIdentityHash(d)
+-		if err != nil || sum != i.legacy {
+-			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+-		}
+-		return d, nil, nil
+-	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -69124,7 +69088,7 @@
+ // decodeSnapshotDescriptor. Used by show, the restore per-object
+ // descriptor endpoint (section 15i), and delete's existence check.
+ func (s *Store) readSnapshot(id string) (snapshotDescriptorV1, error) {
+-	d, _, _, err := s.readSnapshotFrameStatMode(id, false)
++	d, _, _, err := s.readSnapshotFrameStat(id)
+ 	return d, err
+ }
+ 
+@@ -69132,7 +69096,7 @@
+ // taken under the same lock as the read, so it describes exactly the bytes
+ // that were validated (FB-02 M-A6's restore sessions compare it later).
+ func (s *Store) readSnapshotStat(id string) (snapshotDescriptorV1, os.FileInfo, error) {
+-	d, _, fi, err := s.readSnapshotFrameStatMode(id, false)
++	d, _, fi, err := s.readSnapshotFrameStat(id)
+ 	return d, fi, err
+ }
+ 
+@@ -69144,9 +69108,6 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+-	return s.readSnapshotFrameStatMode(id, true)
+-}
+-func (s *Store) readSnapshotFrameStatMode(id string, needPortable bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -69166,11 +69127,11 @@
+ 	}
+ 	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+ 	var pages [][32]byte
+-	d, legacy, err := s.decodeStoredSnapshotMode(data, func(sum [32]byte) {
++	d, legacy, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
+ 		if paged {
+ 			pages = append(pages, sum)
+ 		}
+-	}, needPortable)
++	})
+ 	if err != nil {
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+@@ -112218,7 +112179,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d98990c974c7f7adad53e20306c2b35f06ece2e3ffe2473642a21a194eaedf3"
++const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
+ 
+ // END rgProducerSource
+ 
