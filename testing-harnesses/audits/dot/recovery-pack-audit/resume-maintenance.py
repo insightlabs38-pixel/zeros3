@@ -332,6 +332,8 @@ plan=[
  ("lr877",["lr873"],[("raw/extent-replay.json",r'"measured_inputs": 169',1),("raw/extent-replay.json",r'"covered":',10)]),
  ("3199",["3195","lr873"],[(phase,r"MA3199 exact shadow graphs=54",1)for phase in ["raw/focus.log","raw/race.log"]]+[("raw/measurements.txt",r"MA3199_RESULT",54)]),
  ("lr878",["3178","3148"],[("raw/measurements.txt",r"LR878_RESULT",6),("raw/measurements.txt",r"LR878 graph family=",2)]),
+ ("3200",["3199"],[(phase,r"MA3200 exact shadow graphs=54",1)for phase in ["raw/focus.log","raw/race.log"]]+[("raw/measurements.txt",r"MA3200_RESULT",54)]),
+ ("3201",["3200"],[(phase,r"MA3201 exact expired packed-reader fallback",1)for phase in ["raw/focus.log","raw/race.log"]]),
 ]
 completed=set()
 output=[]
