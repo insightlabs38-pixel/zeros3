@@ -1,0 +1,300 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110,43 +110,43 @@
+ //    32172    Conditional operations (PUT/GET/HEAD preconditions)
+ //    33434    CopyObject
+ //    33720    Multipart upload
+-//    35641    Stats and reachability scanning
+-//    39709    Verify
+-//    40538    Store locking and safe offline GC
+-//    40870    Offline compaction (`zeros3 compact`)
+-//    42530    Pack reclamation and repacking (`zeros3 repack`)
+-//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58355    Delta sync client, credentials, and parallel transfer
+-//    61782    Bulk logical-chunk transport (v2)
+-//    62696    Recursive directory sync
+-//    63626    Remote replication (`zeros3 replicate`)
+-//    64806    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65508    Namespace (prefix/bucket) replication
+-//    67801    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68009    Snapshots and restore
+-//    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    35655    Stats and reachability scanning
++//    39723    Verify
++//    40552    Store locking and safe offline GC
++//    40884    Offline compaction (`zeros3 compact`)
++//    42544    Pack reclamation and repacking (`zeros3 repack`)
++//    44651    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45111    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48678    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49190    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49703    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50915    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54888    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57411    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58369    Delta sync client, credentials, and parallel transfer
++//    61796    Bulk logical-chunk transport (v2)
++//    62710    Recursive directory sync
++//    63640    Remote replication (`zeros3 replicate`)
++//    64820    Peer-assisted corruption repair (`zeros3 repair`)
++//    65522    Namespace (prefix/bucket) replication
++//    67815    Copy-on-write namespace fork (`zeros3 fork`)
++//    68023    Snapshots and restore
++//    70050    Structural diff and inspect (introspection)
++//    72701    Portable snapshot bundles (`zeros3 bundle`)
++//    74523    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75403    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94758    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106513    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113769    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114855    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115989    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117221    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118165    Verified decoded-window cache (B9)
++//   120451    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121741    Windowed and estimated similarity deltas (extracted dcore)
++//   123922    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132043    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138315    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -33959,6 +33959,20 @@
+ 	return [32]byte(h.Sum(nil)), n, nil
+ }
+ 
++func hashBoundedFileWithScratch(path string, limit int64, buf []byte) (sum [32]byte, n int64, err error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return sum, 0, err
++	}
++	defer f.Close()
++	h := sha256.New()
++	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), buf)
++	if err != nil {
++		return sum, n, err
++	}
++	return [32]byte(h.Sum(nil)), n, nil
++}
++
+ func (s *Store) writeJournalPartPages(refs []chunkRef, size int64) (string, error) {
+ 	if len(refs) < journalPartPageMin || len(refs) > journalPartMaxRefs {
+ 		return "", errors.New("multipart reference count is outside page bounds")
+@@ -68612,10 +68626,11 @@
+ // reports precisely as before. Memos are created only by a successful full decode and are never written
+ // to disk; a fresh process decodes each snapshot once.
+ type snapshotMemo struct {
+-	frame   [32]byte
+-	pages   [][32]byte // paged layout: every page of the tree; nil for a legacy frame
+-	fp      [32]byte   // graphSnapPrint of the decoded descriptor
+-	summary snapshotSummary
++	frameBytes int
++	frame      [32]byte
++	pages      [][32]byte // paged layout: every page of the tree; nil for a legacy frame
++	fp         [32]byte   // graphSnapPrint of the decoded descriptor
++	summary    snapshotSummary
+ 	// roots (DF93): each entry's key and manifest identity, in entry order, attached (copy-on-write) by
+ 	// the reachability query after it decoded these very bytes; nil until then or beyond the budget.
+ 	roots     []snapshotRoot
+@@ -68658,6 +68673,11 @@
+ 		return nil, []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
+ 	}
+ 	present := make(map[string]bool, len(ents))
++	var pageScratch []byte
++	scratchBytes := 256 << 10
++	if full != nil && s.smallSnapshotCatalogScratch(ents) {
++		scratchBytes = metaPageLimit + 1
++	}
+ 	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
+ 	for _, e := range ents {
+ 		if e.IsDir() {
+@@ -68671,7 +68691,7 @@
+ 			continue
+ 		}
+ 		present[id] = true
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked, &pageScratch, scratchBytes)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -68689,17 +68709,51 @@
+ 	return valid, issues
+ }
+ 
++// smallSnapshotCatalogScratch chooses only a scratch size, never proof reuse.
++func (s *Store) smallSnapshotCatalogScratch(ents []os.DirEntry) bool {
++	if len(ents) == 0 || len(ents) > 64 {
++		return false
++	}
++	s.snapMemoMu.Lock()
++	defer s.snapMemoMu.Unlock()
++	for _, e := range ents {
++		if e.IsDir() {
++			return false
++		}
++		name := e.Name()
++		if !strings.HasSuffix(name, ".snap") {
++			return false
++		}
++		id := strings.TrimSuffix(name, ".snap")
++		m := s.snapMemo[id]
++		if m == nil || m.frameBytes <= 0 || m.frameBytes > metaPageLimit {
++			return false
++		}
++	}
++	return true
++}
++
+ // readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+ // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+ // validation failure, with detail the issue text the full scan reports for it.
+-func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool, scratch *[]byte, scratchBytes int) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	if m := s.snapMemoGet(id); !full && m != nil {
+-		frame, _, err := hashBoundedFile(path, limit)
++		var frame [32]byte
++		var err error
++		if scratch != nil {
++			n := scratchBytes
++			if cap(*scratch) < n {
++				*scratch = make([]byte, n)
++			}
++			frame, _, err = hashBoundedFileWithScratch(path, limit, (*scratch)[:n])
++		} else {
++			frame, _, err = hashBoundedFile(path, limit)
++		}
+ 		if err != nil {
+ 			return e, "", err, nil
+ 		}
+-		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
++		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked, scratch) {
+ 			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+ 		}
+ 	}
+@@ -68731,7 +68785,7 @@
+ 	if d.SnapshotID != id {
+ 		return snapshotCatalogEntry{}, "descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt
+ 	}
+-	m := &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)}
++	m := &snapshotMemo{frame: frame, frameBytes: len(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)}
+ 	s.snapMemoPut(id, m)
+ 	return snapshotCatalogEntry{id: id, memo: m, desc: &d}, "", nil
+ }
+@@ -68739,7 +68793,7 @@
+ // snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+ // per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+ // checked, when not nil, holds pages the same scan already re-read and is extended.
+-func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
++func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool, scratch *[]byte) bool {
+ 	if m.pages == nil {
+ 		return true
+ 	}
+@@ -68747,9 +68801,19 @@
+ 		return false
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	buf := make([]byte, metaPageLimit+1)
++	var buf []byte
+ 	for _, sum := range m.pages {
+ 		if !checked[sum] {
++			if buf == nil {
++				if scratch == nil {
++					buf = make([]byte, metaPageLimit+1)
++				} else {
++					if *scratch == nil {
++						*scratch = make([]byte, metaPageLimit+1)
++					}
++					buf = (*scratch)[:metaPageLimit+1]
++				}
++			}
+ 			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
+ 			if err != nil || got != sum {
+ 				return false
+@@ -68823,18 +68887,16 @@
+ 	}
+ }
+ 
+-// snapMemoAttachRoots gives the memo m of snapshot id, if it is still the current one, the root table of
+-// the descriptor whose full decode created m. The memo is replaced, never changed in place.
+-func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescriptorV1) {
+-	roots := make([]snapshotRoot, len(d.Entries))
+-	cost := int64(len(roots)) * 64 // two string headers and the digest
+-	for i, e := range d.Entries {
+-		sum, err := decodeHexSHA256(e.ManifestSHA256)
+-		if err != nil { // a valid descriptor has none
+-			return
+-		}
+-		roots[i] = snapshotRoot{key: e.Key, uuid: e.ManifestUUID, sha: sum}
+-		cost += int64(len(e.Key) + len(e.ManifestUUID))
++// snapMemoAttachRoots shares an already validated immutable root slice with
++// the memo that was created by the same descriptor decode. A partial slice
++// is never memoized; published memos are replaced rather than modified.
++func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, entries int, roots []snapshotRoot) {
++	if len(roots) != entries {
++		return
++	}
++	cost := int64(len(roots)) * 64
++	for _, e := range roots {
++		cost += int64(len(e.key) + len(e.uuid))
+ 	}
+ 	s.snapMemoMu.Lock()
+ 	defer s.snapMemoMu.Unlock()
+@@ -68877,7 +68939,7 @@
+ 	for i, e := range entries {
+ 		if e.desc != nil {
+ 			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, snapshotRootsOf(e.desc)}
+-			s.snapMemoAttachRoots(e.id, e.memo, e.desc)
++			s.snapMemoAttachRoots(e.id, e.memo, len(e.desc.Entries), out[i].roots)
+ 		} else {
+ 			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.roots}
+ 		}
+@@ -69052,7 +69114,7 @@
+ 	}
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+-	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil)
++	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil, 0)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+ 			return snapshotSummary{}, errNoSuchSnapshot
+@@ -69128,7 +69190,7 @@
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+ 	}
+ 	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
+-		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
++		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), frameBytes: len(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+ 	}
+ 	fireTestHook(hookSnapshotDecoded)
+ 	return d, legacy, fi, nil
+@@ -112034,7 +112096,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "f290d1c2a32d80a953798ec66f89f7abb06716723ef808018e438098360c0e5a"
+ 
+ // END rgProducerSource
+ 

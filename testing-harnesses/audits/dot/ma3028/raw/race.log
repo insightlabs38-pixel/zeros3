@@ -1,0 +1,128 @@
+=== RUN   TestMA3028HashBounds
+    clean_test.go:26: MA3028 hash limit parity exact=30
+--- PASS: TestMA3028HashBounds (0.05s)
+=== RUN   TestMA3028Selector
+=== RUN   TestMA3028Selector/none
+=== RUN   TestMA3028Selector/missing
+=== RUN   TestMA3028Selector/one
+=== RUN   TestMA3028Selector/at_bound
+=== RUN   TestMA3028Selector/over_bound
+=== RUN   TestMA3028Selector/unexpected
+=== RUN   TestMA3028Selector/large
+=== RUN   TestMA3028Selector/mixed
+=== NAME  TestMA3028Selector
+    clean_test.go:73: MA3028 selector exact=8
+--- PASS: TestMA3028Selector (0.01s)
+    --- PASS: TestMA3028Selector/none (0.00s)
+    --- PASS: TestMA3028Selector/missing (0.00s)
+    --- PASS: TestMA3028Selector/one (0.00s)
+    --- PASS: TestMA3028Selector/at_bound (0.00s)
+    --- PASS: TestMA3028Selector/over_bound (0.00s)
+    --- PASS: TestMA3028Selector/unexpected (0.00s)
+    --- PASS: TestMA3028Selector/large (0.00s)
+    --- PASS: TestMA3028Selector/mixed (0.00s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: L: 3574 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: F: 4117 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: N: 3590 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3574 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (31.92s)
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=false
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=true
+--- PASS: TestDF89SnapshotMemoFollowsStoredBytes (0.62s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=false (0.44s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=true (0.18s)
+=== RUN   TestDF89SnapshotMemoRereadsPages
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.14s)
+=== RUN   TestDF89GraphMarkUsesMemo
+=== RUN   TestDF89GraphMarkUsesMemo/paged=false
+=== RUN   TestDF89GraphMarkUsesMemo/paged=true
+=== NAME  TestDF89GraphMarkUsesMemo
+    zeros3_df49_test.go:57: pack usages: 4 incremental, verified against the full walk
+--- PASS: TestDF89GraphMarkUsesMemo (0.49s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=false (0.29s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=true (0.20s)
+=== RUN   TestDF92DF93Combined
+2026/12/14 02:08:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF92DF93Combined (0.50s)
+=== RUN   TestDF93ReachabilityMatchesOracle
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=/loose
+2026/12/14 02:08:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=zmf2
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=zmf2/loose
+2026/12/14 02:08:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=zmf2/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=off
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=off/loose
+2026/12/14 02:08:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestDF93ReachabilityMatchesOracle/manifest=off/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+--- PASS: TestDF93ReachabilityMatchesOracle (1.18s)
+    --- PASS: TestDF93ReachabilityMatchesOracle/manifest= (0.22s)
+        --- PASS: TestDF93ReachabilityMatchesOracle/manifest=/loose (0.11s)
+        --- PASS: TestDF93ReachabilityMatchesOracle/manifest=/production (0.10s)
+    --- PASS: TestDF93ReachabilityMatchesOracle/manifest=zmf2 (0.24s)
+        --- PASS: TestDF93ReachabilityMatchesOracle/manifest=zmf2/loose (0.12s)
+        --- PASS: TestDF93ReachabilityMatchesOracle/manifest=zmf2/production (0.12s)
+    --- PASS: TestDF93ReachabilityMatchesOracle/manifest=off (0.73s)
+        --- PASS: TestDF93ReachabilityMatchesOracle/manifest=off/loose (0.54s)
+        --- PASS: TestDF93ReachabilityMatchesOracle/manifest=off/production (0.18s)
+=== RUN   TestDF93ReachabilityQueryDirect
+--- PASS: TestDF93ReachabilityQueryDirect (0.09s)
+=== RUN   TestDF93ReachabilityConcurrent
+--- PASS: TestDF93ReachabilityConcurrent (0.38s)
+=== RUN   TestDF93SnapshotRootMemo
+=== RUN   TestDF93SnapshotRootMemo/paged=false
+=== RUN   TestDF93SnapshotRootMemo/paged=true
+--- PASS: TestDF93SnapshotRootMemo (0.53s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=false (0.28s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=true (0.25s)
+=== RUN   TestDF93StatsSnapshotRoots
+=== RUN   TestDF93StatsSnapshotRoots/paged=false
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/loose
+2026/12/14 02:08:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/production
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/loose
+2026/12/14 02:08:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/production
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+--- PASS: TestDF93StatsSnapshotRoots (0.44s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=false (0.21s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/loose (0.12s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/production (0.10s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=true (0.23s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/loose (0.12s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/production (0.11s)
+=== RUN   TestDF93DiffFetchesConcurrently
+--- PASS: TestDF93DiffFetchesConcurrently (0.06s)
+=== RUN   TestDF93BuildObjectDiffMatchesOracle
+--- PASS: TestDF93BuildObjectDiffMatchesOracle (1.04s)
+PASS
+ok  	zeros3	38.519s
