@@ -835,8 +835,8 @@ func df88ReplicateCur(t *testing.T, src, dst *authLab, lookahead int, intercept 
 		}
 		if intercept != nil && r.URL.Path == zeros3SyncInfoPath {
 			// The interceptor injects faults into per-object publishing requests, so this destination
-			// keeps them per object by not offering batched imports (DF99, whose tests inject the same
-			// faults into batches through authImportHook).
+			// keeps them per object by offering neither batched imports nor native batches (DF99, whose
+			// tests inject the same faults into batches and native windows).
 			rec := httptest.NewRecorder()
 			if !intercept(rec, r, key) {
 				inner.ServeHTTP(rec, r)
@@ -844,6 +844,7 @@ func df88ReplicateCur(t *testing.T, src, dst *authLab, lookahead int, intercept 
 			var d syncDiscoveryResponse
 			mustOK(t, json.Unmarshal(rec.Body.Bytes(), &d))
 			d.AuthorityImportBatch, d.AuthorityImportBatchBytes = 0, 0
+			d.NativeBatchVersion, d.MaxBatchObjects = 0, 0
 			writeSyncJSON(w, rec.Code, d)
 			return
 		}

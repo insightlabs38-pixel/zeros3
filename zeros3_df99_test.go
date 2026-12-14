@@ -528,3 +528,78 @@ func TestDF99AuthorityPartitionMixed(t *testing.T) {
 		t.Fatalf("stats differ:\nsequential %+v\npartitioned %+v", stats[0], stats[1])
 	}
 }
+
+// TestDF99AuthorityPartitionConflictAndFailure: in a partitioned -authority run, ordinary objects commit in
+// native windows. Another writer replaces one of them after the window observed it, and another's commit
+// fails: the first reports a conflict and keeps the other writer's version, the second reports its error,
+// every other key replicates with one new version.
+func TestDF99AuthorityPartitionConflictAndFailure(t *testing.T) {
+	src, chains, newDest := df99Chains(t, 3)
+	cur := maps.Clone(chains)
+	for i := range 8 {
+		key := fmt.Sprintf("cur/plain%02d", i)
+		body := genRandomBytes(int64(9700+i), 30_000+i)
+		src.put(key, body)
+		cur[key] = body
+	}
+	dst := newDest(true)
+	keys := slices.Sorted(maps.Keys(cur))
+	before := map[string]int{}
+	for _, k := range keys {
+		before[k] = df88Versions(dst.s, k)
+	}
+	changed, broken := "cur/plain02", "cur/plain05"
+	res, _, _ := df99Replicate(t, src, dst, 32, nil, func(w http.ResponseWriter, r *http.Request, inner http.Handler) bool {
+		if r.URL.Path != nativeBatchCommit {
+			return false
+		}
+		body, err := io.ReadAll(r.Body)
+		mustOK(t, err)
+		var batch nativeBatchEnvelope[syncCommitRequest]
+		mustOK(t, json.Unmarshal(body, &batch))
+		for _, item := range batch.Items {
+			if item.Key == changed {
+				if _, err := dst.s.PutObject("b", changed, []byte("another writer"), "text/plain", nil); err != nil {
+					t.Error(err)
+				}
+			}
+		}
+		rec := httptest.NewRecorder()
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		inner.ServeHTTP(rec, r)
+		var reply nativeBatchEnvelope[nativeBatchItem]
+		mustOK(t, json.Unmarshal(rec.Body.Bytes(), &reply))
+		for i, item := range batch.Items {
+			if item.Key == broken {
+				reply.Items[i] = nativeBatchItem{Status: http.StatusInternalServerError, Body: json.RawMessage(`{"code":"InternalError","message":"injected"}`)}
+			}
+		}
+		writeSyncJSON(w, http.StatusOK, reply)
+		return true
+	})
+	if res.Replicated != len(keys)-2 || res.Failed != 2 {
+		t.Fatalf("%+v", res)
+	}
+	for _, f := range res.Failures {
+		if f.Key != changed && f.Key != broken {
+			t.Fatalf("unexpected failure %+v", f)
+		}
+	}
+	for _, k := range keys {
+		_, got, err := dst.s.GetObject("b", k)
+		switch k {
+		case changed:
+			if string(got) != "another writer" {
+				t.Fatalf("%s: the other writer's version was replaced", k)
+			}
+		case broken:
+		default:
+			if err != nil || !bytes.Equal(got, cur[k]) {
+				t.Fatalf("%s differs: %v", k, err)
+			}
+			if n := df88Versions(dst.s, k); n != before[k]+1 {
+				t.Fatalf("%s has %d versions, was %d", k, n, before[k])
+			}
+		}
+	}
+}
