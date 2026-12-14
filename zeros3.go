@@ -117,36 +117,36 @@ import (
 //    42496    Pack reclamation and repacking (`zeros3 repack`)
 //    44603    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    45063    Online maintenance: epochs, pins, live GC and repack (B4)
-//    48629    Optimization scheduling: dirty families, bounded slices (DF27)
-//    49141    Physical tiers: status and pack movement (`zeros3 tier`)
-//    49654    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    50866    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    54839    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    57362    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58320    Delta sync client, credentials, and parallel transfer
-//    61605    Bulk logical-chunk transport (v2)
-//    62519    Recursive directory sync
-//    63449    Remote replication (`zeros3 replicate`)
-//    64629    Peer-assisted corruption repair (`zeros3 repair`)
-//    65331    Namespace (prefix/bucket) replication
-//    67624    Copy-on-write namespace fork (`zeros3 fork`)
-//    67832    Snapshots and restore
-//    69710    Structural diff and inspect (introspection)
-//    72330    Portable snapshot bundles (`zeros3 bundle`)
-//    74152    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    75032    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    94387    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   106135    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   113391    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   114477    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   115611    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   116843    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   117787    Verified decoded-window cache (B9)
-//   120073    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   121363    Windowed and estimated similarity deltas (extracted dcore)
-//   123544    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   131665    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   137937    CLI dispatch, HTTP server/startup, and main
+//    48630    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49142    Physical tiers: status and pack movement (`zeros3 tier`)
+//    49655    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    50867    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    54840    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57363    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58321    Delta sync client, credentials, and parallel transfer
+//    61606    Bulk logical-chunk transport (v2)
+//    62520    Recursive directory sync
+//    63450    Remote replication (`zeros3 replicate`)
+//    64630    Peer-assisted corruption repair (`zeros3 repair`)
+//    65332    Namespace (prefix/bucket) replication
+//    67625    Copy-on-write namespace fork (`zeros3 fork`)
+//    67833    Snapshots and restore
+//    69711    Structural diff and inspect (introspection)
+//    72331    Portable snapshot bundles (`zeros3 bundle`)
+//    74153    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75033    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    94388    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   106136    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   113392    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   114478    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   115612    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   116844    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   117788    Verified decoded-window cache (B9)
+//   120074    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   121364    Windowed and estimated similarity deltas (extracted dcore)
+//   123545    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   131666    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   137938    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -47023,9 +47023,10 @@ func (v *looseInv) take() ([][32]byte, []string, bool) {
 }
 
 // forget drops a file maintenance removed.
-func (v *looseInv) forget(path string, sum [32]byte) {
-	if m := v.files[sum[0]]; m != nil {
-		delete(m, sum)
+func (v *looseInv) forget(path string, sum [32]byte, atChunkPath bool) {
+	if atChunkPath {
+		delete(v.files[sum[0]], sum)
+		return
 	}
 	for i := range v.odd {
 		if v.odd[i] != nil {
@@ -47887,7 +47888,7 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 				dirs[filepath.Dir(f.path)] = true
 			case fileChunk:
 				rep.ChunksDeleted++
-				s.linv.forget(f.path, f.key)
+				s.linv.forget(f.path, f.key, f.path == s.chunkPath(f.key))
 			case fileManifest:
 				rep.ManifestsDeleted++
 			}
@@ -111718,7 +111719,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "731682064696b4ca150069d6193ca0a2ea8694acfffd90185a93fdf125693e73"
+const rgProducerSource = "3fba180a1940dd3fc43c2c76bf143dc0c63922c5b02188c791c3ebc8a94fa5bb"
 
 // END rgProducerSource
 
