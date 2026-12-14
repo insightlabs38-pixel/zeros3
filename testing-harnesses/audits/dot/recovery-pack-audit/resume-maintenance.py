@@ -186,6 +186,7 @@ plan=[
  ("3067",["3046","3049","3055","3057","3060","3063","3064"],build("3067","sealed-df94-comprehensive-audit-release.patch",[r"MA2998 official archive signed=36",r"MA3057 exact seeded streams=25",r"MA3060 exact reach controls=3080",r"MA3063 exact stock frames and reconstruction=12",r"MA3064 exact gram profiles=5",r"^--- PASS: TestDF92LooseInventoryConcurrentPublish"])+[("raw/compose.log",r"Exact semantic inverse to MA3046",1)]),
  ("3068",["3067"],[("raw/timing.log",r"MA3068 exact signed HTTP pages=",1),("raw/timing.log",r"MA3068_PAIR",175)]),
  ("3069",["3067"],[("raw/timing.log",r"MA3069 exact held/new generations",1),("raw/timing.log",r"MA3069 exact signed controls=18",1),("raw/timing.log",r"MA3069_PAIR",36)]),
+ ("3070",["3068"],build("3070","sealed-df94-list-iterator-scratch.patch",[r"MA3070 exact iterator seeks=1206",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
 ]
 completed=set()
 output=[]

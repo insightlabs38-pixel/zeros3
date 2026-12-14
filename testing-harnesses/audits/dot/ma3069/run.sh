@@ -11,7 +11,7 @@ for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3069/src/;do
 test ! -L ma3069/src/zeros3.go
 python3 ma3069/apply.py ma3062/src/zeros3.go ma3069/src/zeros3.go
 cp ma3069/view_test.go ma3069/src/audit_view_test.go
-gofmt -w ma3069/src/{zeros3,audit_list_test}.go
+gofmt -w ma3069/src/{zeros3,audit_view_test}.go
 cd ma3069/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_view_test.go);$GOMAXPROCS"
 run_phase timing ../raw/timing.log env MA3069_TIMING=1 go test -short -v -run '^TestMA3069' -timeout=850s -count=1
