@@ -3,7 +3,10 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
+	"net/http/httptest"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -217,4 +220,122 @@ func TestDF97FramePool(t *testing.T) {
 	if np.hasFrame(k) {
 		t.Fatal("nil pool")
 	}
+}
+
+// On offloaded packs, a share-group larger than the workers is split into batches of physically adjacent
+// members (wholeRemoteBatches); every member is in exactly one batch, local stores keep their groups, and
+// the batched pass reports what the incumbent reports: nothing on a healthy store, the same findings after
+// logical damage to manifests and after damage to every offloaded pack, at every budget and worker count.
+func TestDF97WholeRemoteBatchesEqualIncumbent(t *testing.T) {
+	g1CDCSpecific(t, "corruption")
+	oldC, oldD := remoteCacheBytes, remoteDiskCacheBytes
+	remoteCacheBytes, remoteDiskCacheBytes = 1<<20, 0
+	t.Cleanup(func() { remoteCacheBytes, remoteDiskCacheBytes = oldC, oldD })
+	for _, damage := range []string{"none", "logical", "payloads"} {
+		t.Run(damage, func(t *testing.T) {
+			s, r, rs := df97Offloaded(t, 16, 1_500_000)
+			rr := df87Scan(t, s)
+			if len(rr.Issues) != 0 {
+				t.Fatalf("fixture: %+v", rr.Issues)
+			}
+			uuids := slices.Sorted(maps.Keys(rr.manifests))
+			bad := make([]bool, rr.tbl.len())
+			var ms []wholeMember
+			var refBuf []uint32
+			for k, id := range uuids {
+				var found []VerifyIssue
+				ms = s.wholeCollect(&rr, bad, id, k, &refBuf, &found, ms)
+			}
+			at := s.wholeOrder(rr.tbl, ms)
+			groups := wholeGroups(rr.tbl, ms, at)
+			largest := 0
+			for _, g := range groups {
+				largest = max(largest, len(g))
+			}
+			batched := s.wholeRemoteBatches(groups, at, 2)
+			if largest < 3 || len(batched) <= len(groups) {
+				t.Fatalf("groups %d (largest %d), batches %d: no shared group was split", len(groups), largest, len(batched))
+			}
+			seen := map[int32]int{}
+			for _, g := range batched {
+				if len(g) > 2 && len(g) < largest {
+					t.Fatalf("batch of %d", len(g))
+				}
+				for _, j := range g {
+					seen[j]++
+				}
+			}
+			if len(seen) != len(ms) {
+				t.Fatalf("%d members batched, %d collected", len(seen), len(ms))
+			}
+			for j, n := range seen {
+				if n != 1 {
+					t.Fatalf("member %d in %d batches", j, n)
+				}
+			}
+			switch damage {
+			case "logical":
+				n := 0
+				for _, id := range uuids {
+					if m := rr.manifests[id]; len(m.ends) >= 2 && n < 3 {
+						c := *m
+						c.sums = slices.Clone(m.sums)
+						switch n {
+						case 0:
+							c.total++
+						case 1:
+							copy(c.sums[32:64], c.sums[:32])
+						case 2:
+							c.objSHA = strings.Repeat("ab", 32)
+						}
+						rr.manifests[id] = &c
+						n++
+					}
+				}
+			case "payloads":
+				if df55DamagePayloads(t, s, r) == 0 {
+					t.Fatal("nothing damaged")
+				}
+			}
+			want := df87Fmt(df87WholeIncumbent(s, &rr))
+			if damage != "none" && want == "" || damage == "none" && want != "" {
+				t.Fatalf("incumbent: %q", want)
+			}
+			for _, b := range df87Budgets {
+				for _, w := range []string{"1", "2", "4"} {
+					if got := df87Fmt(df87Whole(s, &rr, b, w, t)); got != want {
+						t.Fatalf("budget %d workers %s:\n got %s\nwant %s", b, w, got, want)
+					}
+				}
+			}
+			df80Idle(t, rs)
+		})
+	}
+}
+
+// df97Offloaded is df55Offloaded that also returns the remote endpoint's store.
+func df97Offloaded(t *testing.T, n, size int) (*Store, *df22Remote, *remoteStore) {
+	t.Helper()
+	r := newDF22Remote(t)
+	proxy := httptest.NewServer(&df22Fault{upstream: r.url})
+	t.Cleanup(proxy.Close)
+	dir, _ := df22Store(t, n, size)
+	if err := RemoteInit(dir, remoteConfig{Endpoint: proxy.URL, Bucket: r.bucket, Prefix: "df97", Region: "us-east-1"}); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	if rep, err := s.remoteOffload(opt); err != nil || rep.Packs == 0 {
+		t.Fatalf("offload: %+v %v", rep, err)
+	}
+	rs, err := remoteStoreFor(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s, r, rs
 }

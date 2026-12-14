@@ -39919,9 +39919,10 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 		// The plan and its execution state grow with references (DF88): they
 		// are made for one window of groups at a time, of about wholePlanRefs
 		// references (a larger group alone), in the order of one whole plan.
-		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
-		scratch := wholeScratch(rr.tbl)
+		at := s.wholeOrder(rr.tbl, ms)
 		budget, workers := verifyReuseBudget(), maintWorkers()
+		groups := s.wholeRemoteBatches(wholeGroups(rr.tbl, ms, at), at, workers)
+		scratch := wholeScratch(rr.tbl)
 		var win []wholeMember
 		var wg [][]int32
 		refs := 0
@@ -40124,12 +40125,54 @@ func wholeGroups(tbl *digestTable, ms []wholeMember, at []packLoc) [][]int32 {
 	return out
 }
 
+// wholeRemoteBatches splits each share-group that reads offloaded packs into
+// batches of up to workers members, in the physical order of their first
+// chunks (DF97). A group advances in lockstep by logical offset, so one window
+// of the plan reads the same offset of every member: on a history spread over
+// many offloaded packs, a short run in each, and the planned prefetch posts a
+// GET per run (80 ms / 1 Gbit, 8 MiB caches: 457 GETs and 7.5 s for 61 MB of
+// packs). A batch of physically adjacent members reads a few packs at a time
+// (252 GETs, 4.9 s, the same bytes); with workers members a batch still keeps
+// every hasher busy. Batches of one group share chunks: the plan keeps them
+// across the batch boundary within its budget, or reads them again. Local
+// groups keep the lockstep plan (batching them only raised the plan's peak).
+func (s *Store) wholeRemoteBatches(groups [][]int32, at []packLoc, workers int) [][]int32 {
+	if !remoteReadahead || remoteBodyCount.Load() == 0 {
+		return groups
+	}
+	st := s.packSnap()
+	remote := func(l packLoc) bool {
+		return l.pack > 0 && int(l.pack-1) < len(st.packs) && remoteBodyAt(st.packs[l.pack-1].path) != nil
+	}
+	bs := max(workers, 1)
+	var out [][]int32
+	for _, g := range groups {
+		if len(g) <= bs || !slices.ContainsFunc(g, func(j int32) bool { return remote(at[j]) }) {
+			out = append(out, g)
+			continue
+		}
+		g = slices.Clone(g)
+		slices.SortStableFunc(g, func(a, b int32) int {
+			return cmp.Or(cmp.Compare(at[a].pack, at[b].pack), cmp.Compare(at[a].off, at[b].off), cmp.Compare(a, b))
+		})
+		for len(g) > 0 {
+			k := min(bs, len(g))
+			out = append(out, g[:k:k])
+			g = g[k:]
+		}
+	}
+	return out
+}
+
 // planWholeGroups merges each group's references by logical offset, groups in
 // the given order, and decides with a byte budget which reads are kept for
-// their next use. Groups share no chunk, so nothing is kept across a group
-// boundary: planning a run of groups alone gives the same reads, uses and keeps
-// as planning it among the others (DF88 plans windows of groups). scratch is
-// wholeScratch's, returned as it was given.
+// their next use. Share-groups share no chunk, so nothing is kept across their
+// boundary: planning a run of them alone gives the same reads, uses and keeps
+// as planning it among the others (DF88 plans windows of groups). Batches of
+// one share-group (wholeRemoteBatches) do share chunks: the plan keeps those
+// across batches like any other reference, and a plan window that ends between
+// two batches reads them again in the next. scratch is wholeScratch's,
+// returned as it was given.
 func planWholeGroups(tbl *digestTable, ms []wholeMember, groups [][]int32, budget int64, scratch []int32) *wholePlan {
 	nrefs := 0
 	for _, g := range groups {
