@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118118    Verified decoded-window cache (B9)
+-//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121694    Windowed and estimated similarity deltas (extracted dcore)
+-//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138346    CLI dispatch, HTTP server/startup, and main
++//   106471    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113742    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114828    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115962    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117194    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118138    Verified decoded-window cache (B9)
++//   120424    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121714    Windowed and estimated similarity deltas (extracted dcore)
++//   123973    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132094    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138366    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95496,6 +95496,20 @@
+ 	return out.Bytes()
+ }
+ 
++// Reset reinstalls this writer's original dictionary. The caller passes
++// one writer per dictionary, and each call owns its output buffer.
++func xdDeflateDictReuse(w **flate.Writer, b, dict []byte) []byte {
++	var out bytes.Buffer
++	if *w == nil {
++		*w, _ = flate.NewWriterDict(&out, 6, dict)
++	} else {
++		(*w).Reset(&out)
++	}
++	_, _ = (*w).Write(b)
++	_ = (*w).Close()
++	return out.Bytes()
++}
++
+ // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
+ // and split programs, then (resid) the residual programs, then (idx) the best plain program and the split
+ // one primed with each candidate dictionary. Only a strictly smaller payload replaces the incumbent. It
+@@ -95566,8 +95580,14 @@
+ 		for _, s := range segs {
+ 			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+ 		}
++		var writer *flate.Writer
+ 		for _, k := range try {
+-			z := xdDeflateDict(progs[k].prog, dict)
++			var z []byte
++			if len(try) > 1 {
++				z = xdDeflateDictReuse(&writer, progs[k].prog, dict)
++			} else {
++				z = xdDeflateDict(progs[k].prog, dict)
++			}
+ 			if len(desc)+len(z) < len(best) {
+ 				mode, best, bestOps = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...), f.ops
+ 			}
+@@ -112037,8 +112057,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
+-	'P': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
++	'O': "fcf727bbf9356dc0d79c587300ffdae29e59fe6c1cb41c80b70376d3403db9ad",
++	'P': "fcf727bbf9356dc0d79c587300ffdae29e59fe6c1cb41c80b70376d3403db9ad",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -112049,7 +112069,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
++const rgProducerSource = "a0abf7c91786e4e75fdc66179b2e6f00c23e5b43e91ad27a2e94a126cde6caf1"
+ 
+ // END rgProducerSource
+ 
