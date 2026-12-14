@@ -5,8 +5,9 @@
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:01:26+00:00; expires 2026-12-14T00:46:26+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
-- [MA2871](ma2871/PLAN.md) prices pre-sizing and compact staging against the qualified dense and existing two-reader arms; the parallel default is still held.
-- [LR808](lr808/README.md) holds disk sharding after scan/point and physical directory-byte trade-offs. [MA2866](ma2866/README.md) measured full open near CPU parity with 4–6% lower allocations. [MA2870](ma2870/PLAN.md) isolates exact descriptor scratch and direct uncovered destination placement.
+- [MA2872](ma2872/PLAN.md) prices packed locator-run typed metadata reconstruction and checksum scratch separately.
+- [MA2871](ma2871/README.md) reduced two-reader staging overhead to 2% allocation above the fence, with all signed exact. [MA2873](ma2873/PLAN.md) holds out natural million-row reopen at one/two processors.
+- [LR808](lr808/README.md) holds disk sharding after scan/point and physical directory-byte trade-offs. [MA2866](ma2866/README.md) measured full open near CPU parity with 4–6% lower allocations. [MA2870](ma2870/README.md) saved 11.2% dense reopen allocation beyond the fence; split partial destination is smaller, no CPU claim.
 - [MA2861](ma2861/README.md) passed split native runs and same ID across tiers. [MA2862](ma2862/README.md) isolated exact direct uncovered sweep; held outside the dense patch.
 - [MA2858](ma2858/README.md) found the combined directory filter+reserve reduced CPU 10–13%; zero production changes. [MA2859](ma2859/README.md) confirmed faster fresh identity workers; [MA2865](ma2865/README.md) confirmed 26% less dense reopen wall at +5% CPU/+18% allocation with two fresh readers; no default.
 - [LR807](lr807/README.md) measured exact temporary prefix fences with full construction charged. Next qualify in native binding; no format change.

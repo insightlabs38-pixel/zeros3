@@ -28,7 +28,7 @@ cd /new/parent/run
 bash ma2820/run.sh
 ```
 
-Preparation checks the queue's 185 blob inputs, the archived fixture digests
+Preparation checks the queue's 191 blob inputs, the archived fixture digests
 and the pinned Go source tree; it neither runs tests nor restores old
 passing markers into the new workspace. Reuse a surviving native phase's
 marker only with the input key and final log intact. When only published
@@ -51,3 +51,5 @@ different machines comparable.
 MA2855 additionally uses the exact MA2777 native pack fixture. Reuse a verified copy or regenerate the MA2777 native seed and match its 32 pack SHA-256s before the reload comparison.
 
 MA2853 and MA2864 compare native pack trees to durable oracle receipts in this queue. MA2868 may restore an already-published MA2864 patch against the exact base, check its source blob, and run only the extra regression phase.
+
+[Recent restore smoke](prepare-recent-smoke.txt) verified 358 upstream blobs plus 189 staged inputs on two complete preparations, including current phase directories, retained byte oracles and the published patch. It intentionally does not restore native success across workspaces.
