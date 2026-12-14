@@ -328,6 +328,18 @@ func TestDF98HedgePricing(t *testing.T) {
 	if d, now, _ := rs.hedgeDelay([]*remotePage{page(64, slow)}, remotePageBytes); now || d >= 0 {
 		t.Fatalf("the page a flowing GET delivers next was not waited out (%v, %v)", d, now)
 	}
+	// On a fast link (1 ms) a hedge must still save remoteHedgeMinGain:
+	// an owner unanswered for 5 ms is re-checked, not duplicated.
+	rs.link.rtt = 0.001
+	quick := &remoteRun{first: 0, sent: time.Now().Add(-5 * time.Millisecond)}
+	if _, now, reprice := rs.hedgeDelay([]*remotePage{page(0, quick)}, remotePageBytes); now || !reprice {
+		t.Fatal("a GET 5 ms unanswered on a 1 ms link was hedged")
+	}
+	quick.sent = time.Now().Add(-30 * time.Millisecond)
+	if _, now, _ := rs.hedgeDelay([]*remotePage{page(0, quick)}, remotePageBytes); !now {
+		t.Fatal("a GET 30 ms unanswered on a 1 ms link was not hedged")
+	}
+	rs.link.rtt = 0.08
 	if b, _ := rs.hedge("k", 8<<20, []*remotePage{page(256, nil)}); b != nil {
 		t.Fatal("a page whose GET was not handed out was hedged")
 	}
