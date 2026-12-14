@@ -1,0 +1,19 @@
+# scripts/validate.sh fast on the frozen candidate 592342c18 (run once)
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 214 of 2290 selected tests have no recorded cost in /tmp/claude-0/s/407393415753/scratchpad/frozen/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+FAIL    0.01s TestDF92LooseInventoryConcurrentPublish
+--- FAIL TestDF92LooseInventoryConcurrentPublish (0.0s)
+=== RUN   TestDF92LooseInventoryConcurrentPublish
+2026/12/14 07:01:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df92_test.go:378: no loose chunk reclaimed by the scheduled passes
+--- FAIL: TestDF92LooseInventoryConcurrentPublish (0.01s)
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 214 of 2290 selected tests have no recorded cost in /tmp/claude-0/s/407393415753/scratchpad/frozen/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2290 selected of 2612, 2290 fresh, 0 reused: 1997 pass, 292 skip, 1 fail; 0 unexpected skips, 1 failing; build 37.5s wall 152.1s (test wall 442s, cpu 384s = 84% of 4 jobs, idle slots 0s, peak rss 1516 MiB, scratch 985 MiB) bin=6cfe8dcf1e07 id=db1c648b run=20261214T065841Z-fe3b022fb7f9
+  FAIL  158s  fast
+== FAILED stages: fast
+
+# The one failure, TestDF92LooseInventoryConcurrentPublish, is a pre-existing load-sensitive flake (timing of the scheduled passes), not DF94 scope:
+#  isolated -count=40: frozen 0/40, baseline (ce5504b48 = engine 619728c8) 0/40
+#  6 concurrent processes x -count=40: frozen 11+11+9+11+7+4 = 53/240, baseline 17+13+13+8+7+5 = 63/240
