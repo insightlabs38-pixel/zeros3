@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "one",
+    "pairs": 7,
+    "alternatives": {
+      "both": {
+        "cpu": {
+          "ratio": 0.96479,
+          "wins": 5,
+          "candidate": 19485000,
+          "baseline": 21207000
+        },
+        "wall": {
+          "ratio": 0.97822,
+          "wins": 5,
+          "candidate": 16952831,
+          "baseline": 17940824
+        },
+        "alloc": {
+          "ratio": 0.99934,
+          "wins": 7,
+          "candidate": 12493296,
+          "baseline": 12501488
+        },
+        "mallocs": {
+          "ratio": 0.98332,
+          "wins": 7,
+          "candidate": 30182,
+          "baseline": 30694
+        }
+      }
+    }
+  },
+  {
+    "lane": "wide",
+    "pairs": 7,
+    "alternatives": {
+      "both": {
+        "cpu": {
+          "ratio": 0.97444,
+          "wins": 4,
+          "candidate": 65120000,
+          "baseline": 66828000
+        },
+        "wall": {
+          "ratio": 0.98729,
+          "wins": 5,
+          "candidate": 55528669,
+          "baseline": 56530032
+        },
+        "alloc": {
+          "ratio": 0.97294,
+          "wins": 7,
+          "candidate": 56741776,
+          "baseline": 58319936
+        },
+        "mallocs": {
+          "ratio": 0.91027,
+          "wins": 7,
+          "candidate": 31168,
+          "baseline": 34238
+        }
+      }
+    }
+  },
+  {
+    "lane": "control",
+    "pairs": 7,
+    "alternatives": {
+      "both": {
+        "cpu": {
+          "ratio": 1.01832,
+          "wins": 3,
+          "candidate": 8169000,
+          "baseline": 7911000
+        },
+        "wall": {
+          "ratio": 1.01833,
+          "wins": 3,
+          "candidate": 8161373,
+          "baseline": 7867822
+        },
+        "alloc": {
+          "ratio": 1.06357,
+          "wins": 1,
+          "candidate": 4526584,
+          "baseline": 4256024
+        },
+        "mallocs": {
+          "ratio": 1.0002,
+          "wins": 1,
+          "candidate": 24551,
+          "baseline": 24546
+        }
+      }
+    }
+  }
+]
