@@ -53,16 +53,18 @@ func TestMA3297UnrelatedRemoteConfigLookups(t *testing.T) {
 			k := keys[i%len(keys)]
 			read(t, front, sign, k, localBodies[k], i%2 != 0)
 		}
+		signed := ma3297Opens.Load()
 		a, e := s.Verify(true)
 		mustOK(t, e)
 		if !a.OK() {
 			t.Fatal(a.Issues)
 		}
 		n := ma3297Opens.Load()
-		if (!mask || trial) && n != 0 || mask && !trial && n == 0 {
-			t.Fatal("unexpected config-open count", mask, trial, n)
+		if !mask && n != 0 || mask && trial && (signed != 0 || n != 1) ||
+			mask && !trial && (signed == 0 || n-signed != 2) {
+			t.Fatal("unexpected signed/verify config-open count", mask, trial, signed, n-signed)
 		}
-		t.Logf("MA3297 exact local peer=%t trial=%t probe=%d signed=8", mask, trial, n)
+		t.Logf("MA3297 exact local peer=%t trial=%t probe=%d signed_probe=%d verify_probe=%d signed=8", mask, trial, n, signed, n-signed)
 		return n
 	}
 	if s.hasRemoteBodies() {
