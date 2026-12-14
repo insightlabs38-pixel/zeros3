@@ -1,0 +1,60 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3247PartSort/0_128_0/arm0-2         	     675	     98335 ns/op	  164404 B/op	     820 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm0-2         	     777	     92029 ns/op	  164389 B/op	     820 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm0-2         	     636	     99210 ns/op	  164410 B/op	     820 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm1-2         	     678	     95893 ns/op	  156089 B/op	     433 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm1-2         	     864	     99287 ns/op	  156101 B/op	     433 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm1-2         	     724	     94871 ns/op	  156078 B/op	     433 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm2-2         	     538	    125654 ns/op	  164433 B/op	     820 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm2-2         	     698	     88337 ns/op	  164388 B/op	     820 allocs/op
+BenchmarkMA3247PartSort/0_128_0/arm2-2         	     748	    100458 ns/op	  164353 B/op	     820 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm0-2        	      44	   1676437 ns/op	 2381961 B/op	   14535 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm0-2        	      43	   1758612 ns/op	 2381846 B/op	   14535 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm0-2        	      40	   1711180 ns/op	 2381708 B/op	   14535 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm1-2        	      42	   1656276 ns/op	 2234977 B/op	    6340 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm1-2        	      46	   1472204 ns/op	 2234418 B/op	    6340 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm1-2        	      50	   1492137 ns/op	 2234795 B/op	    6340 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm2-2        	      43	  15988079 ns/op	 2382230 B/op	   14535 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm2-2        	      18	   3429976 ns/op	 2382509 B/op	   14535 allocs/op
+BenchmarkMA3247PartSort/1_2048_0/arm2-2        	      20	   3137260 ns/op	 2382911 B/op	   14535 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm0-2        	      51	   1551299 ns/op	 1281269 B/op	   10430 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm0-2        	      48	   1679395 ns/op	 1281999 B/op	   10431 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm0-2        	      69	   1360782 ns/op	 1281888 B/op	   10431 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm1-2        	      62	   1267476 ns/op	 1093344 B/op	    3259 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm1-2        	      61	   1197912 ns/op	 1093226 B/op	    3259 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm1-2        	      75	   1164344 ns/op	 1093989 B/op	    3260 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm2-2        	      73	   1447307 ns/op	 1281699 B/op	   10430 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm2-2        	      69	   1483676 ns/op	 1281530 B/op	   10430 allocs/op
+BenchmarkMA3247PartSort/8_1024_0/arm2-2        	      61	   1528978 ns/op	 1281803 B/op	   10430 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm0-2        	      45	   1339175 ns/op	  830796 B/op	    4022 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm0-2        	      63	   1728821 ns/op	  830723 B/op	    4022 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm0-2        	      55	   1269302 ns/op	  831118 B/op	    4022 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm1-2        	      73	   1170364 ns/op	  554239 B/op	    1459 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm1-2        	      64	   1135671 ns/op	  554431 B/op	    1459 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm1-2        	      68	   1239174 ns/op	  554638 B/op	    1459 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm2-2        	      56	   1349197 ns/op	  830654 B/op	    4022 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm2-2        	      52	   1595310 ns/op	  830386 B/op	    4022 allocs/op
+BenchmarkMA3247PartSort/34_256_0/arm2-2        	      51	   1734107 ns/op	  830549 B/op	    4022 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm0-2       	      38	  17688578 ns/op	  723653 B/op	     224 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm0-2       	      30	   2405709 ns/op	  723344 B/op	     224 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm0-2       	      32	   2040904 ns/op	  723307 B/op	     224 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm1-2       	      39	   1794731 ns/op	  723572 B/op	     221 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm1-2       	      43	   1892545 ns/op	  723300 B/op	     221 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm1-2       	      30	   2209806 ns/op	  723279 B/op	     221 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm2-2       	      39	   2027551 ns/op	  723637 B/op	     224 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm2-2       	      31	   2006844 ns/op	  723589 B/op	     224 allocs/op
+BenchmarkMA3247PartSort/10000_1_0/arm2-2       	      42	   1731311 ns/op	  723379 B/op	     224 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm0-2      	      73	   1174160 ns/op	  735299 B/op	    5322 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm0-2      	      82	   1343396 ns/op	  735262 B/op	    5322 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm0-2      	      57	   1186095 ns/op	  735396 B/op	    5322 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm1-2      	      62	   1169854 ns/op	  641062 B/op	    1742 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm1-2      	      76	   1219247 ns/op	  641036 B/op	    1742 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm1-2      	      92	   1281830 ns/op	  641374 B/op	    1742 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm2-2      	      55	   1280530 ns/op	  735264 B/op	    5322 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm2-2      	      76	   1161999 ns/op	  735288 B/op	    5322 allocs/op
+BenchmarkMA3247PartSort/8_512_2100/arm2-2      	      58	   1145838 ns/op	  735247 B/op	    5322 allocs/op
+PASS
+ok  	zeros3	6.387s
