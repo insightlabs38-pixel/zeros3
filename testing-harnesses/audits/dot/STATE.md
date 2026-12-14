@@ -3,7 +3,7 @@
 ## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:11:26+00:00; expires 2026-12-14T02:56:26+00:00.
-- Resume lane: MA2921 race/build, MA2925 deterministic descriptor-close proof, MA2924 native regroup holdout retry, then MA2923 composed proof. Use the existing phase receipts; read-only upstream remains closed DF91.
+- Resume lane: MA2925 deterministic descriptor-close proof, MA2924 native regroup retry, MA2926 authority list trial, and MA2923 composed proof. Use existing phase receipts; upstream remains closed DF91.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
@@ -24,13 +24,12 @@
 - [MA2908](ma2908/README.md) sealed the narrow guard: exact ext4/no-copy/signed proof in 11 normal and 11 race groups, true incremental versus reload, cross-process, producer and both Linux builds.
 - [MA2909](ma2909/README.md) sealed the single-stamp bundle: three exact ext4 fixtures, 13 normal and 13 race groups, 256 exact signed reads each and Linux amd64/arm64 builds.
 - [MA2912](ma2912/README.md) found identical allocation and mixed warm-reload timing for the new per-frame counts; 24,000 exact locations.
-- [MA2913](ma2913/README.md) saved 16% allocation on two actual seals and 69% on repeated-sequence stress beyond reserved baseline; [MA2917](ma2917/README.md) saved 5.7% total default reopen allocation and 13.6% in real small-group holdout; [MA2921](ma2921/CHECKPOINT.md) passed exact normal in both native geometries; race/builds ongoing.
+- [MA2913](ma2913/README.md) saved 16% allocation on two actual seals and 69% on repeated-sequence stress beyond reserved baseline; [MA2917](ma2917/README.md) saved 5.7% total default reopen allocation and 13.6% in real small-group holdout; [MA2921](ma2921/README.md) sealed bounded full-store reopen scratch with both exact ext4 geometries, eight normal/race groups and Linux builds.
 - [MA2914](ma2914/README.md) confirmed one-piece Control gain after counted stat replay; [MA2918](ma2918/README.md) held Control() after 35,840 exact signed reads and 8% worse balanced peer p95.
 - [MA2915](ma2915/README.md) held tiny caller scratch: one less allocation but only 0.4% fewer signed allocated bytes and mixed/slower time.
 - [MA2916](ma2916/README.md) cut peer refresh from ~0.94 MB to 96 B per update with exact absolute/rollover/signed results; [MA2919](ma2919/README.md) sealed suffix refresh with 322 exact signed reads each, 11 normal/race groups, torn/truncate/rollover, real cross-process and both Linux builds.
 - [MA2922](ma2922/README.md) observed grouped descriptors surviving Store.Close; [MA2925](ma2925/PLAN.md) quantifies deterministic scoped cleanup.
 - [MA2923](ma2923/PLAN.md) preflights a single stamped bundle with both bounded reopen scratch and exact suffix refresh; it waits for both standalone native proofs.
-- MA2921 clean qualification corrected one unused benchmark-loop variable before retry. No native result was produced on the compile-only attempt; MA2923 remains proof-gated.
 - MA2924 initial test-fixture hash was incorrectly flat for nested shard directories; recursive root hashing corrected before retry. No performance result from that setup failure.
 - [MA2924](ma2924/PLAN.md) tests proportional legacy membership in ordinary non-dry-run Repack’s group maintenance with empty, sparse and dense real ext4 cohorts.
 - [MA2926](ma2926/PLAN.md) tests direct sorted live-authority listing without transient maps, including loose files shadowed by real tombs.

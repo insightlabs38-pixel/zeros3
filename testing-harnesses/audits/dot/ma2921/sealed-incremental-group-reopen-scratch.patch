@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116428    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117372    Verified decoded-window cache (B9)
+-//   119658    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120948    Windowed and estimated similarity deltas (extracted dcore)
+-//   123129    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131250    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137522    CLI dispatch, HTTP server/startup, and main
++//   116461    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117405    Verified decoded-window cache (B9)
++//   119691    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120981    Windowed and estimated similarity deltas (extracted dcore)
++//   123162    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131283    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137555    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1cddf28c4d5500f9fb5b775e70990ad4496ec7e51fb671fd0958fcc048414b24"
++const rgProducerSource = "fa27447c988887e8cbadf79923827899467dd7b9c8b86b615ae8fa18eee800fa"
+ 
+ // END rgProducerSource
+ 
+@@ -115338,7 +115338,16 @@
+ }
+ 
+ // agReadSeal returns the frames a sealed group's index lists, or ok false (the caller scans instead).
++type agSealScratch struct {
++	raw   []byte
++	typed []agEnt
++}
++
+ func agReadSeal(f *os.File, seq uint64, size int64) (ents []agEnt, end int64, ok bool) {
++	return agReadSealWithScratch(f, seq, size, nil)
++}
++
++func agReadSealWithScratch(f *os.File, seq uint64, size int64, scratch *agSealScratch) (ents []agEnt, end int64, ok bool) {
+ 	if size < agHeaderLen+agFrameOver+agTrailerLen {
+ 		return nil, 0, false
+ 	}
+@@ -115350,7 +115359,16 @@
+ 	if so < agHeaderLen || so > size-agTrailerLen-agFrameOver {
+ 		return nil, 0, false
+ 	}
+-	buf := make([]byte, size-agTrailerLen-so)
++	l := size - agTrailerLen - so
++	var buf []byte
++	if scratch != nil && l <= 1<<20 {
++		if int64(cap(scratch.raw)) < l {
++			scratch.raw = make([]byte, l)
++		}
++		buf = scratch.raw[:l]
++	} else {
++		buf = make([]byte, l)
++	}
+ 	if _, err := f.ReadAt(buf, so); err != nil {
+ 		return nil, 0, false
+ 	}
+@@ -115364,7 +115382,14 @@
+ 	}
+ 	p = p[k:]
+ 	if cnt >= 64 && cnt <= 1<<16 {
+-		ents = make([]agEnt, 0, int(cnt))
++		if scratch != nil && cnt <= 1<<14 {
++			if cap(scratch.typed) < int(cnt) {
++				scratch.typed = make([]agEnt, 0, int(cnt))
++			}
++			ents = scratch.typed[:0]
++		} else {
++			ents = make([]agEnt, 0, int(cnt))
++		}
+ 	}
+ 	prev := int64(agHeaderLen)
+ 	for i := uint64(0); i < cnt; i++ {
+@@ -115436,6 +115461,10 @@
+ 
+ // agOpenGroup indexes one group file.
+ func agOpenGroup(path string, seq uint64) (*agGroup, error) {
++	return agOpenGroupWithScratch(path, seq, nil)
++}
++
++func agOpenGroupWithScratch(path string, seq uint64, scratch *agSealScratch) (*agGroup, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -115451,7 +115480,7 @@
+ 		f.Close()
+ 		return nil, fmt.Errorf("%w: %s header", errAG, filepath.Base(path))
+ 	}
+-	if ents, end, ok := agReadSeal(f, seq, g.size); ok {
++	if ents, end, ok := agReadSealWithScratch(f, seq, g.size, scratch); ok {
+ 		g.ents, g.end, g.sealed = ents, end, true
+ 		return g, nil
+ 	}
+@@ -115523,8 +115552,12 @@
+ 		}
+ 	}
+ 	slices.Sort(seqs)
++	var scratch *agSealScratch
++	if len(seqs) >= 2 {
++		scratch = &agSealScratch{}
++	}
+ 	for _, q := range seqs {
+-		g, err := agOpenGroup(s.agPath(q), q)
++		g, err := agOpenGroupWithScratch(s.agPath(q), q, scratch)
+ 		if err != nil {
+ 			x.reset()
+ 			return err
