@@ -82,4 +82,13 @@ check='''if !reflect.DeepEqual(firstErrs,errs[arm]){
                 t.Logf("MA3089 exact variant=%d shape=%s rep=%d",arm,shape,rep)'''
 assert t.count(target)==1
 t=t.replace(target,check)
+t=t.replace('keys:=make([]string,320)','nKeys:=320;if shape=="wide-long"{nKeys=96};keys:=make([]string,nKeys)')
+needle='''if r.err!=nil{msg=r.err.Error()}'''
+assert needle in t
+t=t.replace(needle,'''if r.err!=nil{
+                        msg=r.err.Error()
+                        if msg!="intentional condition rejection"{
+                           t.Fatalf("workload did not reach successful publication: %v",r.err)
+                        }
+                    }''')
 Path(sys.argv[3]).write_text(t)

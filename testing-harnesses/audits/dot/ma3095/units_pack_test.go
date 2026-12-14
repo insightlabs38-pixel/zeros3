@@ -42,10 +42,10 @@ func TestMA3095SealDebt(t *testing.T){
             if i<112 {deleted=append(deleted,key)}
         }
         for i:=0;i<3;i++{
-            code,body:=z209Do(t,ts,sign,http.MethodPost,"/bkt?delete",deleteRequestXML(true,deleted[i*37:min((i+1)*37,112)]))
+            code,body:=z209Do(t,ts,sign,http.MethodPost,"/bkt?delete",deleteRequestXML(true,deleted[i*37:min((i+1)*37,112)]...))
             if code!=200||strings.Contains(body,"<Error>"){t.Fatalf("signed delete %d %.200s",code,body)}
         }
-        code,_:=z209Do(t,ts,sign,http.MethodPost,"/bkt?delete",deleteRequestXML(true,deleted[111:]))
+        code,_:=z209Do(t,ts,sign,http.MethodPost,"/bkt?delete",deleteRequestXML(true,deleted[111:]...))
         if code!=200{t.Fatal("last delete failed",code)}
         if !s.txnOn()||s.txnUnits.Load()==0 {t.Fatal("txn path was not used")}
         var checkedUnits int64

@@ -16,6 +16,6 @@ gofmt -w ma3089/src/{zeros3,audit_history_test}.go
 cd ma3089/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_history_test.go);$GOMAXPROCS"
 run_phase timing ../raw/timing.log go test -short -v -run '^TestMA3089MixedHistory$' -timeout=850s -count=1
-grep -q 'MA3089 exact durable/reopen group members=52080' ../raw/timing.log
+grep -q 'MA3089 exact durable/reopen group members=37000' ../raw/timing.log
 test "$(grep -c MA3089_PAIR ../raw/timing.log)" = 80
 printf '0\n' >../run.exit

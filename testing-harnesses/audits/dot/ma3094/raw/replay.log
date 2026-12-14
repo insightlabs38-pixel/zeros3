@@ -1,0 +1,20 @@
+=== RUN   TestMA3094J2CompactShadow
+=== RUN   TestMA3094J2CompactShadow/long-grouped/compact=false
+    audit_compact_test.go:73: MA3094_GROUP family=long-grouped compact=false keys=192 journal-bytes=98599 ext4-increment=98304
+    audit_compact_test.go:119: MA3094 exact mixed replay family=long-grouped compact=false
+=== RUN   TestMA3094J2CompactShadow/long-grouped/compact=true
+    audit_compact_test.go:73: MA3094_GROUP family=long-grouped compact=true keys=192 journal-bytes=46016 ext4-increment=45056
+    audit_compact_test.go:119: MA3094 exact mixed replay family=long-grouped compact=true
+=== RUN   TestMA3094J2CompactShadow/short-uniform/compact=false
+    audit_compact_test.go:73: MA3094_GROUP family=short-uniform compact=false keys=192 journal-bytes=79974 ext4-increment=81920
+    audit_compact_test.go:119: MA3094 exact mixed replay family=short-uniform compact=false
+=== RUN   TestMA3094J2CompactShadow/short-uniform/compact=true
+    audit_compact_test.go:73: MA3094_GROUP family=short-uniform compact=true keys=192 journal-bytes=27392 ext4-increment=28672
+    audit_compact_test.go:119: MA3094 exact mixed replay family=short-uniform compact=true
+--- PASS: TestMA3094J2CompactShadow (0.06s)
+    --- PASS: TestMA3094J2CompactShadow/long-grouped/compact=false (0.02s)
+    --- PASS: TestMA3094J2CompactShadow/long-grouped/compact=true (0.02s)
+    --- PASS: TestMA3094J2CompactShadow/short-uniform/compact=false (0.01s)
+    --- PASS: TestMA3094J2CompactShadow/short-uniform/compact=true (0.01s)
+PASS
+ok  	zeros3	0.067s
