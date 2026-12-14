@@ -26,7 +26,8 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Scoped Copy/Restore proof | [MA2940](ma2940/README.md) | Removes unused inventory listing, not closure validation. Exact depth-three delta and native normal/race/build; strongest large-inventory endpoint gain. |
 | Incremental legacy retirement | [MA2948](ma2948/README.md) | MA2931 plus near-1 MiB temporary authority file blocks on two fixtures, exact abrupt-process restart and native/race/build. Not a power-loss claim. |
 | Compact completed authority state | [MA2950](ma2950/README.md) | MA2938 plus typed success size/depth, stable cycle checks; exact alias, delta, graph, race and architecture. |
-| Additional typed reclaim scratch | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
+| Legacy read scratch | [MA2951](ma2951/README.md) | MA2948 plus 9.5–12.6% less full migration allocation, scoped ownership, exact signed144 and abrupt-restart/race/build. |
+| Additional typed reclaim scratch | | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
 
 Do not stack the source-stamped combined patches. Regenerate one
