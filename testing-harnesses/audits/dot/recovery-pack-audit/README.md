@@ -107,3 +107,9 @@ prepared 998 exact inputs twice, restored the previous qualified
 portfolio and newly pinned four-file root overlay, and left the
 pending port and statistics phases uncompleted. Recovering a
 checkpoint is not a substitute for running a new native gate.
+
+[Latest query/inventory restore proof](prepare-post-ma2988-smoke.txt)
+verified 1,232 pinned inputs twice, rebuilt the exact DF92/93
+overlay and recognized the completed ordinal and tagged-query
+receipts. It preserved MA2989/MA2990 as pending rather than
+generating or reusing nonexistent passing phases.
