@@ -73,13 +73,13 @@ func (o *df98Origin) release(off int64) {
 	o.mu.Unlock()
 }
 
-func df98Store(t *testing.T, size int, mode int) (*remoteStore, *df98Origin) {
+func df98Store(t *testing.T, size int) (*remoteStore, *df98Origin) {
 	t.Helper()
 	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "AKIADF98HEDGE0000001")
 	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF98HedgeSecretKeyForZeroS3Tests01234567")
-	old, oldFixed := remoteHedge, remoteHedgeFixed
-	remoteHedge, remoteHedgeFixed = mode, 20*time.Millisecond
-	t.Cleanup(func() { remoteHedge, remoteHedgeFixed = old, oldFixed })
+	old, oldFirst := remoteHedge, remoteHedgeFirst
+	remoteHedge, remoteHedgeFirst = true, 20*time.Millisecond
+	t.Cleanup(func() { remoteHedge, remoteHedgeFirst = old, oldFirst })
 	data := make([]byte, size)
 	rng := rand.New(rand.NewPCG(98, uint64(size)))
 	for i := range data {
@@ -113,11 +113,13 @@ func df98WaitWaits(t *testing.T, rs *remoteStore, n int64) {
 // TestDF98HedgeServesBuriedPage: a 4 KiB demand read whose page is owned by a
 // speculative fill that has not answered is served by one hedge GET, exactly;
 // the fill still publishes its pages once it answers, and nothing is left
-// admitted, held or pending. Every hedge mode behaves so.
+// admitted, held or pending. With the control (remoteHedge false) the read
+// waits for the fill.
 func TestDF98HedgeServesBuriedPage(t *testing.T) {
-	for _, mode := range []int{1, 2, 3} {
-		t.Run(fmt.Sprint(mode), func(t *testing.T) {
-			rs, o := df98Store(t, 1<<20, mode)
+	for _, on := range []bool{true, false} {
+		t.Run(fmt.Sprint(on), func(t *testing.T) {
+			rs, o := df98Store(t, 1<<20)
+			remoteHedge = on
 			size := int64(len(o.data))
 			o.holdAt(0)
 			rs.prefetch(df98Key, size, [][2]int64{{0, 512 << 10}})
@@ -125,13 +127,28 @@ func TestDF98HedgeServesBuriedPage(t *testing.T) {
 			got := make([]byte, 4<<10)
 			off := int64(300<<10 + 123)
 			start := time.Now()
-			if err := rs.readAt(df98Key, size, got, off, true); err != nil {
+			read := make(chan error, 1)
+			go func() { read <- rs.readAt(df98Key, size, got, off, true) }()
+			if !on {
+				df98WaitWaits(t, rs, 1)
+				select {
+				case err := <-read:
+					t.Fatalf("control returned before the fill: %v", err)
+				case <-time.After(60 * time.Millisecond):
+				}
+				o.release(0)
+			}
+			if err := <-read; err != nil {
 				t.Fatal(err)
 			}
 			if !bytes.Equal(got, o.data[off:off+int64(len(got))]) {
 				t.Fatal("hedged read returned the wrong bytes")
 			}
-			if h, w := rs.stats.Hedges.Load(), rs.stats.HedgeWins.Load(); h != 1 || w != 1 {
+			want := int64(1)
+			if !on {
+				want = 0
+			}
+			if h, w := rs.stats.Hedges.Load(), rs.stats.HedgeWins.Load(); h != want || w != want {
 				t.Fatalf("hedges %d, wins %d after %v", h, w, time.Since(start))
 			}
 			o.release(0)
@@ -155,7 +172,7 @@ const df98Key = "obj"
 // is still out, the read takes the pages, the hedge is cancelled and its slot
 // returned; the read is exact.
 func TestDF98HedgeLosesToFill(t *testing.T) {
-	rs, o := df98Store(t, 1<<20, 1)
+	rs, o := df98Store(t, 1<<20)
 	size := int64(len(o.data))
 	o.holdAt(0)
 	o.holdAt(256 << 10) // the hedge's range starts at the read's page
@@ -185,7 +202,7 @@ func TestDF98HedgeLosesToFill(t *testing.T) {
 // TestDF98HedgeFailureWaits: a hedge that fails leaves the read to the fill,
 // which owns the pages; the read is exact.
 func TestDF98HedgeFailureWaits(t *testing.T) {
-	rs, o := df98Store(t, 1<<20, 1)
+	rs, o := df98Store(t, 1<<20)
 	size := int64(len(o.data))
 	o.holdAt(0)
 	o.mu.Lock()
@@ -213,47 +230,82 @@ func TestDF98HedgeFailureWaits(t *testing.T) {
 	df88Quiet(t, rs)
 }
 
-// TestDF98NoHedgeForDemandOrLargeReads: pages another demand reader owns, and
-// reads over remoteHedgeMax, wait; they send no hedge.
-func TestDF98NoHedgeForDemandOrLargeReads(t *testing.T) {
-	rs, o := df98Store(t, 1<<20, 1)
+// TestDF98HedgeDemandOwnerLargeReads: a small read waiting on a page that
+// another reader's demand run owns hedges like one on a speculative run; a
+// read over remoteHedgeMax waits. Every read is exact.
+func TestDF98HedgeDemandOwnerLargeReads(t *testing.T) {
+	rs, o := df98Store(t, 1<<20)
 	size := int64(len(o.data))
 	o.holdAt(0)
 	first := make(chan error, 1)
-	big := make([]byte, 128<<10)
+	big := make([]byte, 512<<10)
 	go func() { first <- rs.readAt(df98Key, size, big, 0, true) }()
 	<-o.seen
 	small := make([]byte, 4<<10)
-	second := make(chan error, 1)
-	go func() { second <- rs.readAt(df98Key, size, small, 8<<10, true) }()
-	df98WaitWaits(t, rs, 1)
-	time.Sleep(60 * time.Millisecond)
-	if rs.stats.Hedges.Load() != 0 {
-		t.Fatal("a read waiting on a demand fill hedged")
+	if err := rs.readAt(df98Key, size, small, 300<<10, true); err != nil || !bytes.Equal(small, o.data[300<<10:304<<10]) {
+		t.Fatalf("small: %v", err)
+	}
+	if rs.stats.HedgeWins.Load() != 1 {
+		t.Fatal("a small read behind a demand run did not hedge")
 	}
 	o.release(0)
 	if err := <-first; err != nil || !bytes.Equal(big, o.data[:len(big)]) {
 		t.Fatalf("first: %v", err)
 	}
-	if err := <-second; err != nil || !bytes.Equal(small, o.data[8<<10:12<<10]) {
-		t.Fatalf("second: %v", err)
-	}
-	// A large read on a speculative page waits too.
+	// A large read on a held speculative page waits.
 	o.holdAt(512 << 10)
 	rs.prefetch(df98Key, size, [][2]int64{{512 << 10, 1 << 20}})
 	<-o.seen
-	go func() { first <- rs.readAt(df98Key, size, big, 600<<10, true) }()
+	mid := make([]byte, 128<<10)
+	go func() { first <- rs.readAt(df98Key, size, mid, 600<<10, true) }()
 	df98WaitWaits(t, rs, 2)
 	time.Sleep(60 * time.Millisecond)
-	if rs.stats.Hedges.Load() != 0 {
+	if rs.stats.Hedges.Load() != 1 {
 		t.Fatal("a large read hedged")
 	}
 	o.release(512 << 10)
-	if err := <-first; err != nil || !bytes.Equal(big, o.data[600<<10:728<<10]) {
+	if err := <-first; err != nil || !bytes.Equal(mid, o.data[600<<10:728<<10]) {
 		t.Fatalf("large: %v", err)
 	}
 	rs.fills.settle()
 	df88Quiet(t, rs)
+}
+
+// TestDF98HedgePricing: on a measured link (80 ms, 12.5 MB/s) a page 4 MiB
+// into a GET that has not answered is due long after a fresh request, so
+// the read hedges at once; the first page of that GET, or a page the GET is
+// about to deliver, is waited for; a page whose run has not been sent yet
+// (its fill still reads the disk cache) is never hedged.
+func TestDF98HedgePricing(t *testing.T) {
+	rs := newRemoteStore(remoteConfig{StoreID: "df98", Endpoint: "http://127.0.0.1:1", Bucket: "b", Region: "us-east-1"})
+	defer rs.close()
+	rs.link.rtt, rs.link.bw = 0.08, 12.5e6
+	page := func(idx int64, rr *remoteRun) *remotePage {
+		p := &remotePage{k: remotePageKey{"k", idx}, ready: make(chan struct{})}
+		if rr != nil {
+			p.run.Store(rr)
+		}
+		return p
+	}
+	fresh := &remoteRun{first: 0, sent: time.Now()}
+	if _, now, _ := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); !now {
+		t.Fatal("a page 4 MiB into an unanswered GET was not hedged at once")
+	}
+	if d, now, _ := rs.hedgeDelay([]*remotePage{page(0, fresh)}, remotePageBytes); now || d == 0 {
+		t.Fatal("the first page of a fresh GET was hedged")
+	}
+	flowing := &remoteRun{first: 0, sent: time.Now().Add(-time.Second)}
+	flowing.firstAt.Store(time.Now().Add(-900 * time.Millisecond).UnixNano())
+	flowing.arrived.Store(255 * remotePageBytes) // ~4.6 MB/s
+	if d, now, _ := rs.hedgeDelay([]*remotePage{page(255, flowing)}, remotePageBytes); now || d >= 0 {
+		t.Fatalf("the page a flowing GET delivers next was not waited out (%v, %v)", d, now)
+	}
+	if b, _ := rs.hedge("k", 8<<20, []*remotePage{page(256, nil)}); b != nil {
+		t.Fatal("a page whose GET was not sent was hedged")
+	}
+	if rs.stats.Hedges.Load() != 0 {
+		t.Fatal("pricing sent a request")
+	}
 }
 
 // TestDF98HedgeBounded: many readers waiting on one held speculative run send
@@ -261,7 +313,7 @@ func TestDF98NoHedgeForDemandOrLargeReads(t *testing.T) {
 // the fill), and once hedges have moved 1 MiB plus 1/16 of the other GET
 // bytes no further hedge is sent; every read is exact.
 func TestDF98HedgeBounded(t *testing.T) {
-	rs, o := df98Store(t, 4<<20, 1)
+	rs, o := df98Store(t, 4<<20)
 	size := int64(len(o.data))
 	o.holdAt(0)
 	rs.prefetch(df98Key, size, [][2]int64{{0, 4 << 20}})
@@ -343,7 +395,7 @@ func TestDF98HedgeBounded(t *testing.T) {
 // TestDF98NoHedgeWhileClosing: a reader waiting on a speculative page while
 // the store closes sends nothing; close drains the fill and the reader is served.
 func TestDF98NoHedgeWhileClosing(t *testing.T) {
-	rs, o := df98Store(t, 1<<20, 1)
+	rs, o := df98Store(t, 1<<20)
 	size := int64(len(o.data))
 	shut := df88Hooks(t)
 	o.holdAt(0)

@@ -1,0 +1,32 @@
+//go:build df98lab
+
+package main
+
+// DF98 lab benchmarks (copy to the repository root as zeros3_df98lab_test.go
+// and run with -tags df98lab). Not part of any qualification lane.
+
+import (
+	"testing"
+)
+
+// BenchmarkDF98DiskPut: one remote disk-cache page put (16 KiB page, CRC,
+// pwrite, slot accounting, space check) into a cache larger than the run.
+func BenchmarkDF98DiskPut(b *testing.B) {
+	var st remoteStats
+	c := openRemoteDiskCache(b.TempDir(), 1<<40, &st)
+	defer c.close()
+	page := make([]byte, remotePageBytes)
+	b.SetBytes(remotePageBytes)
+	b.ReportAllocs()
+	for i := 0; b.Loop(); i++ {
+		c.put("a.rpc", int64(i%4096), page)
+	}
+}
+
+// BenchmarkDF98Statfs: the space check alone.
+func BenchmarkDF98Statfs(b *testing.B) {
+	dir := b.TempDir()
+	for b.Loop() {
+		cacheSpare(dir, remotePageBytes)
+	}
+}
