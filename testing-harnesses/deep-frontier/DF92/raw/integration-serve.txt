@@ -1,0 +1,7 @@
+TestDF92LabServe on auth20k fixture, base = pin 9bbd2c9e + lab, integ = integrated tree 7c9f1412 + lab; 2 readers, 1 writer (20 ms), 8 scheduled passes each followed by global stats
+base DF92SERVE {"Gets":405929,"GetP50us":32,"GetP99us":192,"PassMedMS":183.2,"StatsMedMS":614.2,"CPUms":28631,"RSSkB":278748,"ReadB":2007040,"WriteB":6086656}
+integ DF92SERVE {"Gets":353973,"GetP50us":33,"GetP99us":205,"PassMedMS":77.6,"StatsMedMS":611.5,"CPUms":25662,"RSSkB":268692,"ReadB":0,"WriteB":4415488}
+base DF92SERVE {"Gets":401610,"GetP50us":32,"GetP99us":207,"PassMedMS":196.3,"StatsMedMS":591.4,"CPUms":29356,"RSSkB":268540,"ReadB":192512,"WriteB":4870144}
+integ DF92SERVE {"Gets":362393,"GetP50us":34,"GetP99us":224,"PassMedMS":85.8,"StatsMedMS":692.1,"CPUms":28473,"RSSkB":270120,"ReadB":0,"WriteB":14069760}
+base DF92SERVE {"Gets":449651,"GetP50us":28,"GetP99us":170,"PassMedMS":181.5,"StatsMedMS":553.1,"CPUms":27717,"RSSkB":279328,"ReadB":102400,"WriteB":4562944}
+integ DF92SERVE {"Gets":364437,"GetP50us":30,"GetP99us":189,"PassMedMS":63.4,"StatsMedMS":540.5,"CPUms":23897,"RSSkB":271004,"ReadB":0,"WriteB":4169728}

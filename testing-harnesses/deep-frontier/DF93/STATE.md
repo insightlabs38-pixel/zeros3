@@ -3,7 +3,7 @@
 - Owner token: df93-677c64bfd18c (contributor; partner DF92 on research/df92, integration research/df92-93-integration owned by DF92).
 - Baseline: research/next 9bbd2c9effb105864808a303958a8ee83587a633 (DF91_COMPLETE; DF89_DF90_INTEGRATED at 690e79c4; DF91 lease released; authority PASS on 6d79c801, fast PASS on fd69d774 which differs only by a test-only fix).
 - Lease: RELEASED at DF93_READY.
-- Status: DF93_READY. Candidate = the research/df93 commit carrying this line (immutable). Engine and tests are frozen at 7623d038 (zeros3.go blob 1f64b4ab); later commits add receipts and docs only.
+- Status: DF93_COMPLETE (integrated by DF92: DF92_DF93_INTEGRATED on tested tree 7c9f1412, fast and authority PASS; see DF92/STATE.md and DF92/raw/integration-*). Was DF93_READY. Candidate = the research/df93 commit carrying this line (immutable). Engine and tests are frozen at 7623d038 (zeros3.go blob 1f64b4ab); later commits add receipts and docs only.
 
 ## Handoff to DF92 (integrator)
 
