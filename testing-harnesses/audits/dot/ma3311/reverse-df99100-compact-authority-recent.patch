@@ -1,0 +1,148 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127,26 +127,26 @@
+ //    62404    Bulk logical-chunk transport (v2)
+ //    63318    Recursive directory sync
+ //    64248    Remote replication (`zeros3 replicate`)
+-//    65619    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66321    Namespace (prefix/bucket) replication
+-//    68899    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69107    Snapshots and restore
+-//    71380    Structural diff and inspect (introspection)
+-//    74031    Portable snapshot bundles (`zeros3 bundle`)
+-//    75853    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    76733    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96106    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108073    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115426    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   116512    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   117646    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   118878    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   119822    Verified decoded-window cache (B9)
+-//   122108    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123398    Windowed and estimated similarity deltas (extracted dcore)
+-//   125657    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   133778    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140050    CLI dispatch, HTTP server/startup, and main
++//    65618    Peer-assisted corruption repair (`zeros3 repair`)
++//    66320    Namespace (prefix/bucket) replication
++//    68896    Copy-on-write namespace fork (`zeros3 fork`)
++//    69104    Snapshots and restore
++//    71377    Structural diff and inspect (introspection)
++//    74028    Portable snapshot bundles (`zeros3 bundle`)
++//    75850    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    76730    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96103    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108070    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115423    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   116509    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   117643    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   118875    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   119819    Verified decoded-window cache (B9)
++//   122105    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123395    Windowed and estimated similarity deltas (extracted dcore)
++//   125654    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   133775    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140047    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -64770,7 +64770,6 @@
+ }
+ 
+ func (a *authPrepared) close() {
+-
+ 	if a != nil && a.file != nil {
+ 		a.file.Close()
+ 		os.Remove(a.file.Name())
+@@ -67996,19 +67995,17 @@
+ 	}()
+ 	// recent holds the plans of the last authReplLookahead objects: every object finished after a plan was
+ 	// made is among them, because a plan starts only once the object authReplLookahead before it finished.
+-	recent := make([]authorityRecent, authReplLookahead)
++	recent := make([]*authReplStep, authReplLookahead)
+ 	i := 0
+ 	record := func(st *authReplStep) { // st's outcome is already in result
+-		recent[i%len(recent)] = st.recentWitness()
+-
++		recent[i%len(recent)] = st
+ 		finished.Add(1)
+ 		gate.release(charge(objects[i]))
+ 		i++
+ 	}
+ 	done := func(st *authReplStep) {
+ 		result.add(st.key, st.dstKey, st.stats, st.err)
+-		recent[i%len(recent)] = st.recentWitness()
+-
++		recent[i%len(recent)] = st
+ 		finished.Add(1)
+ 		gate.release(charge(objects[i]))
+ 		i++
+@@ -68131,7 +68128,7 @@
+ 
+ // batchable reports whether the i-th step is an import that may join a batch: prepared, and its plan
+ // not stale against the objects finished before the batch (a stale plan renegotiates in finish).
+-func (st *authReplStep) batchable(recent []authorityRecent, i int) bool {
++func (st *authReplStep) batchable(recent []*authReplStep, i int) bool {
+ 	return !st.final && !st.p.skip && st.prep != nil && !st.stale(recent, i)
+ }
+ 
+@@ -68154,7 +68151,7 @@
+ // earlier failure or the reply was lost, is finished on its own like an unbatched step: its import is
+ // sent again with its original precondition, which the destination answers idempotently if the batch
+ // had published it.
+-func finishAuthBatch(dest syncClientConfig, batch []*authReplStep, recent []authorityRecent, i int, done func(*authReplStep)) {
++func finishAuthBatch(dest syncClientConfig, batch []*authReplStep, recent []*authReplStep, i int, done func(*authReplStep)) {
+ 	preps := make([]*authPrepared, len(batch))
+ 	for k, st := range batch {
+ 		preps[k] = st.prep
+@@ -68181,13 +68178,13 @@
+ // stale reports whether an object finished after st's plan was made (steps st.epoch..i-1) carried a
+ // chunk st's plan found missing: the destination may hold it now, as it would have when a sequential run
+ // planned st.
+-func (st *authReplStep) stale(recent []authorityRecent, i int) bool {
++func (st *authReplStep) stale(recent []*authReplStep, i int) bool {
+ 	for j := max(st.epoch, i-len(recent)); j < i; j++ {
+ 		prev := recent[j%len(recent)]
+-		if !prev.ok {
++		if prev == nil || prev.err != nil {
+ 			continue
+ 		}
+-		for _, d := range prev.unique {
++		for _, d := range prev.p.plan.unique {
+ 			if st.p.missing[d.SHA256] {
+ 				return true
+ 			}
+@@ -68229,7 +68226,7 @@
+ // a closure is sent only if it is smaller than the chunks still missing (tryReplicateAuthority's budget);
+ // otherwise the chunks go (a stale plan only overstates what is missing, so a declined closure stays
+ // declined).
+-func (st *authReplStep) finish(recent []authorityRecent, i int) {
++func (st *authReplStep) finish(recent []*authReplStep, i int) {
+ 	if st.final {
+ 		return
+ 	}
+@@ -113750,7 +113747,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f56fa489fa7a02edbbd0767144c2ede48553e74f0effbc1da6bb736194d31d1b"
++const rgProducerSource = "48eac186fb6a651a5a57039654d8713a5a1ad036cb55121cfbe6273d89df3135"
+ 
+ // END rgProducerSource
+ 
+@@ -159157,14 +159154,3 @@
+ 	}
+ 	return c.get(id)
+ }
+-
+-// authorityRecent is the immutable stale-plan witness of a finished
+-// transfer. Do not retain the completed closure or ordered plan here.
+-type authorityRecent struct {
+-	unique []syncChunkDescriptor
+-	ok     bool
+-}
+-
+-func (st *authReplStep) recentWitness() authorityRecent {
+-	return authorityRecent{unique: st.p.plan.unique, ok: st.err == nil}
+-}

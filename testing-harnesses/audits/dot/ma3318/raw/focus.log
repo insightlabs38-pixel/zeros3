@@ -1,0 +1,125 @@
+=== RUN   TestMA3318PruneKeptSlices
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=0 arm=0 kept=8000 capacity=8000 ns=132209 bytes=65600
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=0 arm=1 kept=8000 capacity=8000 ns=110727 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=0 arm=2 kept=8000 capacity=8000 ns=109415 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=0 arm=3 kept=8000 capacity=8000 ns=243517 bytes=65600
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=1 arm=0 kept=8000 capacity=8000 ns=228795 bytes=65600
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=1 arm=1 kept=8000 capacity=8000 ns=204809 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=1 arm=2 kept=8000 capacity=8000 ns=206782 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=1 arm=3 kept=8000 capacity=8000 ns=210878 bytes=65600
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=2 arm=0 kept=8000 capacity=8000 ns=202565 bytes=65600
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=2 arm=1 kept=8000 capacity=8000 ns=134793 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=2 arm=2 kept=8000 capacity=8000 ns=151207 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=absent round=2 arm=3 kept=8000 capacity=8000 ns=198629 bytes=65600
+    audit_history_kept_test.go:79: MA3318 exact mode=absent rows=8000 removed=0
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=0 arm=0 kept=7992 capacity=8000 ns=1105055 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=0 arm=1 kept=7992 capacity=8000 ns=856180 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=0 arm=2 kept=7992 capacity=10240 ns=874618 bytes=1456512
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=0 arm=3 kept=7992 capacity=8000 ns=820686 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=1 arm=0 kept=7992 capacity=8000 ns=833556 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=1 arm=1 kept=7992 capacity=8000 ns=769549 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=1 arm=2 kept=7992 capacity=10240 ns=775198 bytes=1456512
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=1 arm=3 kept=7992 capacity=8000 ns=822269 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=2 arm=0 kept=7992 capacity=8000 ns=755569 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=2 arm=1 kept=7992 capacity=8000 ns=797852 bytes=1374592
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=2 arm=2 kept=7992 capacity=10240 ns=749219 bytes=1456512
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=sparse round=2 arm=3 kept=7992 capacity=8000 ns=750091 bytes=1374592
+    audit_history_kept_test.go:79: MA3318 exact mode=sparse rows=8000 removed=8
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=0 arm=0 kept=1600 capacity=8000 ns=720106 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=0 arm=1 kept=1600 capacity=8000 ns=643650 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=0 arm=2 kept=1600 capacity=2303 ns=674165 bytes=1125912
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=0 arm=3 kept=1600 capacity=8000 ns=631912 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=1 arm=0 kept=1600 capacity=8000 ns=674016 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=1 arm=1 kept=1600 capacity=8000 ns=654556 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=1 arm=2 kept=1600 capacity=2303 ns=691332 bytes=1125912
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=1 arm=3 kept=1600 capacity=8000 ns=660375 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=2 arm=0 kept=1600 capacity=8000 ns=733566 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=2 arm=1 kept=1600 capacity=8000 ns=688256 bytes=1159448
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=2 arm=2 kept=1600 capacity=2303 ns=689769 bytes=1125912
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=dense round=2 arm=3 kept=1600 capacity=8000 ns=609999 bytes=1159448
+    audit_history_kept_test.go:79: MA3318 exact mode=dense rows=8000 removed=6400
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=0 arm=0 kept=1599 capacity=1600 ns=757241 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=0 arm=1 kept=1599 capacity=1600 ns=767888 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=0 arm=2 kept=1599 capacity=1599 ns=694436 bytes=1299632
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=0 arm=3 kept=1599 capacity=1600 ns=830221 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=1 arm=0 kept=1599 capacity=1600 ns=714667 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=1 arm=1 kept=1599 capacity=1600 ns=692374 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=1 arm=2 kept=1599 capacity=1599 ns=702679 bytes=1299632
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=1 arm=3 kept=1599 capacity=1600 ns=688708 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=2 arm=0 kept=1599 capacity=1600 ns=692203 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=2 arm=1 kept=1599 capacity=1600 ns=763640 bytes=1333168
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=2 arm=2 kept=1599 capacity=1599 ns=728298 bytes=1299632
+    audit_history_kept_test.go:76: MA3318 sample n=8000 mode=repeated round=2 arm=3 kept=1599 capacity=1600 ns=697932 bytes=1333168
+    audit_history_kept_test.go:79: MA3318 exact mode=repeated rows=8000 removed=6401
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=0 arm=0 kept=180000 capacity=180000 ns=3964394 bytes=1441856
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=0 arm=1 kept=180000 capacity=180000 ns=3755859 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=0 arm=2 kept=180000 capacity=180000 ns=3442127 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=0 arm=3 kept=180000 capacity=180000 ns=3703550 bytes=1441856
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=1 arm=0 kept=180000 capacity=180000 ns=3619193 bytes=1441856
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=1 arm=1 kept=180000 capacity=180000 ns=3572963 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=1 arm=2 kept=180000 capacity=180000 ns=3313823 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=1 arm=3 kept=180000 capacity=180000 ns=3451500 bytes=1441856
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=2 arm=0 kept=180000 capacity=180000 ns=4051283 bytes=1441856
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=2 arm=1 kept=180000 capacity=180000 ns=3317649 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=2 arm=2 kept=180000 capacity=180000 ns=3340353 bytes=64
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=absent round=2 arm=3 kept=180000 capacity=180000 ns=3532763 bytes=1441856
+    audit_history_kept_test.go:79: MA3318 exact mode=absent rows=180000 removed=0
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=0 arm=0 kept=179820 capacity=180000 ns=26083938 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=0 arm=1 kept=179820 capacity=180000 ns=23849055 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=0 arm=2 kept=179820 capacity=225280 ns=21795330 bytes=24255456
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=0 arm=3 kept=179820 capacity=180000 ns=22625470 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=1 arm=0 kept=179820 capacity=180000 ns=21386845 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=1 arm=1 kept=179820 capacity=180000 ns=20777510 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=1 arm=2 kept=179820 capacity=225280 ns=22193123 bytes=24255456
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=1 arm=3 kept=179820 capacity=180000 ns=21783325 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=2 arm=0 kept=179820 capacity=180000 ns=20494333 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=2 arm=1 kept=179820 capacity=180000 ns=20623143 bytes=22453216
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=2 arm=2 kept=179820 capacity=225280 ns=21564130 bytes=24255456
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=sparse round=2 arm=3 kept=179820 capacity=180000 ns=24250373 bytes=22453216
+    audit_history_kept_test.go:79: MA3318 exact mode=sparse rows=180000 removed=180
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=0 arm=0 kept=36000 capacity=180000 ns=48307064 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=0 arm=1 kept=36000 capacity=180000 ns=43178725 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=0 arm=2 kept=36000 capacity=46080 ns=39292180 bytes=38983736
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=0 arm=3 kept=36000 capacity=180000 ns=32271269 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=1 arm=0 kept=36000 capacity=180000 ns=25751745 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=1 arm=1 kept=36000 capacity=180000 ns=34224718 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=1 arm=2 kept=36000 capacity=46080 ns=29361149 bytes=38983736
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=1 arm=3 kept=36000 capacity=180000 ns=24577801 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=2 arm=0 kept=36000 capacity=180000 ns=27970439 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=2 arm=1 kept=36000 capacity=180000 ns=29314700 bytes=39761976
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=2 arm=2 kept=36000 capacity=46080 ns=26789408 bytes=38983736
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=dense round=2 arm=3 kept=36000 capacity=180000 ns=23576722 bytes=39761976
+    audit_history_kept_test.go:79: MA3318 exact mode=dense rows=180000 removed=144000
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=0 arm=0 kept=35999 capacity=36000 ns=29947663 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=0 arm=1 kept=35999 capacity=36000 ns=30689060 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=0 arm=2 kept=35999 capacity=35999 ns=35041173 bytes=44522800
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=0 arm=3 kept=35999 capacity=36000 ns=30384221 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=1 arm=0 kept=35999 capacity=36000 ns=32099495 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=1 arm=1 kept=35999 capacity=36000 ns=28608926 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=1 arm=2 kept=35999 capacity=35999 ns=31232970 bytes=44522816
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=1 arm=3 kept=35999 capacity=36000 ns=33898056 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=2 arm=0 kept=35999 capacity=36000 ns=36026383 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=2 arm=1 kept=35999 capacity=36000 ns=423254829 bytes=45301056
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=2 arm=2 kept=35999 capacity=35999 ns=40067829 bytes=44522816
+    audit_history_kept_test.go:76: MA3318 sample n=180000 mode=repeated round=2 arm=3 kept=35999 capacity=36000 ns=43267089 bytes=45301040
+    audit_history_kept_test.go:79: MA3318 exact mode=repeated rows=180000 removed=144001
+--- PASS: TestMA3318PruneKeptSlices (1.99s)
+=== RUN   TestMA3318NativeCheckpoint
+=== RUN   TestMA3318NativeCheckpoint/large
+=== RUN   TestMA3318NativeCheckpoint/below_floor
+=== RUN   TestMA3318NativeCheckpoint/checkpoints_off
+=== RUN   TestMA3318NativeCheckpoint/concurrent_writes
+=== RUN   TestMA3318NativeCheckpoint/damaged_checkpoint
+    zeros3_df100_test.go:285: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/14 18:56:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63361, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:283: damaged checkpoint: served the oracle
+=== NAME  TestMA3318NativeCheckpoint
+    audit_history_kept_test.go:88: MA3318 exact native prune checkpoint
+--- PASS: TestMA3318NativeCheckpoint (0.11s)
+    --- PASS: TestMA3318NativeCheckpoint/large (0.02s)
+    --- PASS: TestMA3318NativeCheckpoint/below_floor (0.02s)
+    --- PASS: TestMA3318NativeCheckpoint/checkpoints_off (0.02s)
+    --- PASS: TestMA3318NativeCheckpoint/concurrent_writes (0.03s)
+    --- PASS: TestMA3318NativeCheckpoint/damaged_checkpoint (0.03s)
+PASS
+ok  	zeros3	2.113s

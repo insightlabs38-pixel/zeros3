@@ -9,7 +9,7 @@ normal/race plus both architectures. Publish only to audit/dot.
 |---|---|
 | [MA3309 shared-page scratch](ma3309/README.md) | Exact page bytes, stored descriptors and abrupt recovery; 3.18→1.89 MB allocated on 16k warm entries in MA3307. |
 | [MA3310 online T0 capture](ma3310/README.md) | Preserve later pins, zero-length parts and graph/memo results; move captured pack roster outside writer locks. |
-| [MA3311 compact authority ring](ma3311/PLAN.md) | In qualification. MA3308 had the same 110 required descriptors, without 32 full finished steps or their payloads. |
+| [MA3311 compact authority ring](ma3311/README.md) | Qualified ordinary/race and both builds; same 110 required digests without 32 full finished steps or their payloads in MA3308. |
 
 Do not stack producer stamps. Earlier owner's remote planner
 [MA3302](ma3302/README.md) remains a separately qualified option
