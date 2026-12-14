@@ -1,0 +1,87 @@
+=== RUN   TestMA3093HiddenPrefix
+=== RUN   TestMA3093HiddenPrefix/1/1/stock
+    retention_test.go:61: MA3093_CASE prefix=1 tail=1 shape=stock held=1 charged=65536
+=== RUN   TestMA3093HiddenPrefix/1/1/clear
+    retention_test.go:61: MA3093_CASE prefix=1 tail=1 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/1/1/reallocated
+    retention_test.go:61: MA3093_CASE prefix=1 tail=1 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/1/17/stock
+    retention_test.go:61: MA3093_CASE prefix=1 tail=17 shape=stock held=1 charged=65536
+=== RUN   TestMA3093HiddenPrefix/1/17/clear
+    retention_test.go:61: MA3093_CASE prefix=1 tail=17 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/1/17/reallocated
+    retention_test.go:61: MA3093_CASE prefix=1 tail=17 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/1/160/stock
+    retention_test.go:61: MA3093_CASE prefix=1 tail=160 shape=stock held=1 charged=65536
+=== RUN   TestMA3093HiddenPrefix/1/160/clear
+    retention_test.go:61: MA3093_CASE prefix=1 tail=160 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/1/160/reallocated
+    retention_test.go:61: MA3093_CASE prefix=1 tail=160 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/16/1/stock
+    retention_test.go:61: MA3093_CASE prefix=16 tail=1 shape=stock held=16 charged=1048576
+=== RUN   TestMA3093HiddenPrefix/16/1/clear
+    retention_test.go:61: MA3093_CASE prefix=16 tail=1 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/16/1/reallocated
+    retention_test.go:61: MA3093_CASE prefix=16 tail=1 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/16/17/stock
+    retention_test.go:61: MA3093_CASE prefix=16 tail=17 shape=stock held=16 charged=1048576
+=== RUN   TestMA3093HiddenPrefix/16/17/clear
+    retention_test.go:61: MA3093_CASE prefix=16 tail=17 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/16/17/reallocated
+    retention_test.go:61: MA3093_CASE prefix=16 tail=17 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/16/160/stock
+    retention_test.go:61: MA3093_CASE prefix=16 tail=160 shape=stock held=16 charged=1048576
+=== RUN   TestMA3093HiddenPrefix/16/160/clear
+    retention_test.go:61: MA3093_CASE prefix=16 tail=160 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/16/160/reallocated
+    retention_test.go:61: MA3093_CASE prefix=16 tail=160 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/255/1/stock
+    retention_test.go:61: MA3093_CASE prefix=255 tail=1 shape=stock held=255 charged=16711680
+=== RUN   TestMA3093HiddenPrefix/255/1/clear
+    retention_test.go:61: MA3093_CASE prefix=255 tail=1 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/255/1/reallocated
+    retention_test.go:61: MA3093_CASE prefix=255 tail=1 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/255/17/stock
+    retention_test.go:61: MA3093_CASE prefix=255 tail=17 shape=stock held=255 charged=16711680
+=== RUN   TestMA3093HiddenPrefix/255/17/clear
+    retention_test.go:61: MA3093_CASE prefix=255 tail=17 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/255/17/reallocated
+    retention_test.go:61: MA3093_CASE prefix=255 tail=17 shape=reallocated held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/255/160/stock
+    retention_test.go:61: MA3093_CASE prefix=255 tail=160 shape=stock held=255 charged=16711680
+=== RUN   TestMA3093HiddenPrefix/255/160/clear
+    retention_test.go:61: MA3093_CASE prefix=255 tail=160 shape=clear held=0 charged=0
+=== RUN   TestMA3093HiddenPrefix/255/160/reallocated
+    retention_test.go:61: MA3093_CASE prefix=255 tail=160 shape=reallocated held=0 charged=0
+=== NAME  TestMA3093HiddenPrefix
+    retention_test.go:66: MA3093 exact queue-tail retention controls=27
+--- PASS: TestMA3093HiddenPrefix (0.68s)
+    --- PASS: TestMA3093HiddenPrefix/1/1/stock (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/1/1/clear (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/1/1/reallocated (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/1/17/stock (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/1/17/clear (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/1/17/reallocated (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/1/160/stock (0.02s)
+    --- PASS: TestMA3093HiddenPrefix/1/160/clear (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/1/160/reallocated (0.02s)
+    --- PASS: TestMA3093HiddenPrefix/16/1/stock (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/16/1/clear (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/16/1/reallocated (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/16/17/stock (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/16/17/clear (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/16/17/reallocated (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/16/160/stock (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/16/160/clear (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/16/160/reallocated (0.23s)
+    --- PASS: TestMA3093HiddenPrefix/255/1/stock (0.23s)
+    --- PASS: TestMA3093HiddenPrefix/255/1/clear (0.02s)
+    --- PASS: TestMA3093HiddenPrefix/255/1/reallocated (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/255/17/stock (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/255/17/clear (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/255/17/reallocated (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/255/160/stock (0.00s)
+    --- PASS: TestMA3093HiddenPrefix/255/160/clear (0.01s)
+    --- PASS: TestMA3093HiddenPrefix/255/160/reallocated (0.04s)
+PASS
+ok  	command-line-arguments	0.684s

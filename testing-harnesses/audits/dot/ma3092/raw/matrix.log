@@ -1,0 +1,189 @@
+=== RUN   TestMA3092Exact
+    roster_test.go:74: MA3092 exact descriptor rosters=3072
+--- PASS: TestMA3092Exact (1.39s)
+=== RUN   TestMA3092Exact
+    roster_test.go:74: MA3092 exact descriptor rosters=3072
+--- PASS: TestMA3092Exact (0.70s)
+=== RUN   TestMA3092Exact
+    roster_test.go:74: MA3092 exact descriptor rosters=3072
+--- PASS: TestMA3092Exact (0.61s)
+=== RUN   TestMA3092Exact
+    roster_test.go:74: MA3092 exact descriptor rosters=3072
+--- PASS: TestMA3092Exact (1.43s)
+=== RUN   TestMA3092Exact
+    roster_test.go:74: MA3092 exact descriptor rosters=3072
+--- PASS: TestMA3092Exact (0.74s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3092
+BenchmarkMA3092/g1-w0-sfalse/stock
+BenchmarkMA3092/g1-w0-sfalse/stock         	 2139966	        47.79 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/stock         	 2328163	        51.20 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/stock         	 2082902	        53.41 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/stock         	 1757984	        56.67 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/stock         	 1910701	        51.06 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/same
+BenchmarkMA3092/g1-w0-sfalse/same          	 1894328	        51.56 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/same          	 1863697	        55.39 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/same          	 1000000	       850.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/same          	 2392204	        46.35 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/same          	 2134978	        50.01 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/reserve
+BenchmarkMA3092/g1-w0-sfalse/reserve       	 2609055	        40.83 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/reserve       	 2133349	        47.70 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/reserve       	 2150689	        46.53 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/reserve       	 2380830	        47.46 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/reserve       	 1984533	        52.23 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/spare
+BenchmarkMA3092/g1-w0-sfalse/spare         	 2124006	        44.10 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/spare         	 2645175	        42.32 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/spare         	 2111697	        47.52 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/spare         	 2276676	        46.14 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w0-sfalse/spare         	 2508860	        43.19 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/stock
+BenchmarkMA3092/g1-w2-sfalse/stock         	 1000000	       137.7 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/stock         	 1000000	       158.1 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/stock         	 1000000	       155.3 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/stock         	 1000000	       152.9 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/stock         	 1000000	       897.1 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/same
+BenchmarkMA3092/g1-w2-sfalse/same          	  745497	       146.5 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/same          	 1000000	       147.1 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/same          	 1000000	       177.0 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/same          	 1000000	       189.1 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/same          	  800607	       136.1 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/reserve
+BenchmarkMA3092/g1-w2-sfalse/reserve       	 1000000	       107.2 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/reserve       	 1287164	        83.49 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/reserve       	 1000000	        96.06 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/reserve       	 1259756	        84.74 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/reserve       	 1248247	        85.64 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/spare
+BenchmarkMA3092/g1-w2-sfalse/spare         	 1000000	       154.9 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/spare         	 1000000	       170.1 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/spare         	 1000000	       144.6 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/spare         	 1000000	       806.3 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g1-w2-sfalse/spare         	  891280	       144.8 ns/op	     320 B/op	       2 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/stock
+BenchmarkMA3092/g16-w1-sfalse/stock        	   86392	      1096 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/stock        	  105926	       941.2 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/stock        	  105309	       999.0 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/stock        	  105471	      1023 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/stock        	   98421	      1031 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/same
+BenchmarkMA3092/g16-w1-sfalse/same         	  121275	       926.3 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/same         	  113518	      1029 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/same         	   94053	      1062 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/same         	   98406	      1014 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/same         	  109734	      1012 ns/op	    3264 B/op	       6 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/reserve
+BenchmarkMA3092/g16-w1-sfalse/reserve      	  352722	       338.1 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/reserve      	  343900	       453.4 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/reserve      	  325534	       378.6 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/reserve      	  352131	       365.2 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/reserve      	  366331	       416.4 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/spare
+BenchmarkMA3092/g16-w1-sfalse/spare        	  108891	      5645 ns/op	    2112 B/op	       5 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/spare        	  191961	       845.0 ns/op	    2112 B/op	       5 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/spare        	  172825	       704.1 ns/op	    2112 B/op	       5 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/spare        	  158617	       658.4 ns/op	    2112 B/op	       5 allocs/op
+BenchmarkMA3092/g16-w1-sfalse/spare        	  188444	       855.3 ns/op	    2112 B/op	       5 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/stock
+BenchmarkMA3092/g32-w2-sfalse/stock        	   33507	      2788 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/stock        	   42091	      2557 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/stock        	   44317	      2525 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/stock        	   35643	      2827 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/stock        	   40335	      2886 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/same
+BenchmarkMA3092/g32-w2-sfalse/same         	   39357	      3837 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/same         	   44857	      2799 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/same         	   37622	      2779 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/same         	   41149	      2760 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/same         	   38643	      2930 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/reserve
+BenchmarkMA3092/g32-w2-sfalse/reserve      	  127324	       963.1 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/reserve      	   97563	       988.9 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/reserve      	  101820	      5953 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/reserve      	  110176	      1003 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/reserve      	  118695	      1036 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/spare
+BenchmarkMA3092/g32-w2-sfalse/spare        	   55275	      1736 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/spare        	   63442	      1969 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/spare        	   51210	      1784 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/spare        	   57092	      1992 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g32-w2-sfalse/spare        	   61984	      2307 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g128-w2-strue/stock
+BenchmarkMA3092/g128-w2-strue/stock        	   34839	      2933 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/stock        	   39098	      2839 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/stock        	   37687	      3492 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/stock        	   31744	      3367 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/stock        	   32278	      3372 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/same
+BenchmarkMA3092/g128-w2-strue/same         	   33342	      3055 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/same         	   37644	      3128 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/same         	   35545	      3060 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/same         	   35187	      3572 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/same         	   41761	     10641 ns/op	   14080 B/op	       7 allocs/op
+BenchmarkMA3092/g128-w2-strue/reserve
+BenchmarkMA3092/g128-w2-strue/reserve      	   70957	      1308 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-strue/reserve      	   84919	      1482 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-strue/reserve      	   70118	      1515 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-strue/reserve      	   92787	      1191 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-strue/reserve      	   92046	      1291 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-strue/spare
+BenchmarkMA3092/g128-w2-strue/spare        	   47214	      2170 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g128-w2-strue/spare        	   54880	      2203 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g128-w2-strue/spare        	   45445	      2239 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g128-w2-strue/spare        	   49879	      2073 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g128-w2-strue/spare        	   48036	      2139 ns/op	    9216 B/op	       6 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/stock
+BenchmarkMA3092/g128-w2-sfalse/stock       	   10905	      9775 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/stock       	   10000	      9635 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/stock       	   10000	      9660 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/stock       	   10000	      9576 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/stock       	   10000	      9857 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/same
+BenchmarkMA3092/g128-w2-sfalse/same        	   10000	      9058 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/same        	   10000	      9022 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/same        	   12050	      8942 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/same        	   10000	      9003 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/same        	   10000	     45726 ns/op	   57856 B/op	       9 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/reserve
+BenchmarkMA3092/g128-w2-sfalse/reserve     	   29200	      3441 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/reserve     	   35503	      3262 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/reserve     	   33048	      3412 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/reserve     	   28599	      3782 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/reserve     	   32112	      3370 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/spare
+BenchmarkMA3092/g128-w2-sfalse/spare       	   13917	      7401 ns/op	   39424 B/op	       8 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/spare       	   10000	     10099 ns/op	   39424 B/op	       8 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/spare       	   15180	      7366 ns/op	   39424 B/op	       8 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/spare       	   12428	      8685 ns/op	   39424 B/op	       8 allocs/op
+BenchmarkMA3092/g128-w2-sfalse/spare       	   15620	      8386 ns/op	   39424 B/op	       8 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/stock
+BenchmarkMA3092/g256-w4-sfalse/stock       	    2774	     38556 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/stock       	    3282	     43323 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/stock       	    2661	     44075 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/stock       	    2920	     44208 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/stock       	    2770	     48071 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/same
+BenchmarkMA3092/g256-w4-sfalse/same        	    2745	     43695 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/same        	    2100	    221914 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/same        	    2440	     39744 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/same        	    2727	     37123 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/same        	    3022	     43956 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/reserve
+BenchmarkMA3092/g256-w4-sfalse/reserve     	    7411	     15326 ns/op	   73728 B/op	       1 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/reserve     	   10000	     14449 ns/op	   73728 B/op	       1 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/reserve     	    7484	     14600 ns/op	   73728 B/op	       1 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/reserve     	    7845	     14676 ns/op	   73728 B/op	       1 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/reserve     	    8973	     14548 ns/op	   73728 B/op	       1 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/spare
+BenchmarkMA3092/g256-w4-sfalse/spare       	    2250	     40943 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/spare       	    2102	     46953 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/spare       	    1876	     48938 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/spare       	    2709	     39842 ns/op	  219520 B/op	      10 allocs/op
+BenchmarkMA3092/g256-w4-sfalse/spare       	    2347	     49644 ns/op	  219520 B/op	      10 allocs/op
+PASS
+ok  	command-line-arguments	25.280s
