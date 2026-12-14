@@ -43,3 +43,12 @@ The development run d-wheel/strong spent over 45 minutes in its 4 KiB range read
 reads of 12 MB wheels). For c-wheel only, every arm takes 32 range reads in total (F32_NREADS=32) instead of
 64 per version, so the held-out queue finishes. No threshold or other rule changes. The slow read itself is
 reported as a finding.
+
+## Amendment 2 (2026-12-14 ~00:30Z, before any held-out run started): arm A6 and H7
+Development found that served ranges of model (kind 8) representations, which the default policy selects for
+model checkpoints, reconstruct the whole object per range (d-model default: 14.7 MB stored read and 66 ms per
+4 KiB range). M2 (ZEROS3_MODEL_RANGES=1) routes them to the existing exact model range reader.
+- A6 default+M2: lab binary f32lab.m2.test (M1 code present, its switch off), ZEROS3_MODEL_RANGES=1, policy
+  default, stages ogsks, family c-model only (runs after the frozen queue).
+- H7: on c-model, A6 warm 4 KiB p50 <= 0.10 x A0 warm p50 and stored bytes per 4 KiB read <= 0.10 x A0;
+  every read exact and verify -deep ok; A6 s1 within 1% of A0 s1 (same decisions).
