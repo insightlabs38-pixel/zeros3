@@ -18,8 +18,10 @@ export MA3191_ROOT="$r"
 cd ma3191/src
 gofmt -w zeros3.go audit_cache_reader_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_cache_reader_test.go ../../lr871/archive-inputs.sha256);$GOMAXPROCS"
-run_phase focus ../raw/focus.log go test -short -v -run '^TestMA3191' -count=1 -timeout=340s
-grep 'MA3191_RESULT' ../raw/focus.log >../raw/measurements.txt
+grep -q -- '--- PASS: TestMA3191WarmGraph/curl' ../raw/initial-curl-proof.log
+grep -q -- '--- PASS: TestMA3191StandardWarmCache' ../raw/initial-curl-proof.log
+run_phase holdout ../raw/holdout.log go test -short -v -run '^TestMA3191WarmGraph$/^libarchive$' -count=1 -timeout=340s
+grep -h 'MA3191_RESULT' ../raw/{initial-curl-proof,holdout}.log >../raw/measurements.txt
 test "$(wc -l <../raw/measurements.txt)" = 16
 run_phase race ../raw/race.log go test -race -short -v -run '^TestMA3191StandardWarmCache$' -count=1 -timeout=340s
 printf '0\n' >../run.exit

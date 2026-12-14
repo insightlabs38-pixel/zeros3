@@ -1,0 +1,32 @@
+=== RUN   TestMA3191WarmGraph
+=== RUN   TestMA3191WarmGraph/curl
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=CMakeLists.txt previous=90425e9ff3654938d1780703df0ecd9b6d48db8b01f206f5ce3aff66bbcffb38 current=aa383aa1ba1b4b9a8d734ea7ced9a1f2763e0968f097046dabf5941a1cf4a08a
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=configure.ac previous=de8ef15283f37f5bbbbab5a5b019e3c82669bc61078530295521429f8cafc9ce current=335bc38a84025b4e43771792bfdb6356d5eb85680b715cda6f47162a15111911
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=docs/examples/Makefile.in previous=a09c506f4728e60e62fb204c0408b8a706848bb108c2fae3070edb429af8e44d current=2af67759393c97b542c18aa8b2fe0f72e59228e07b258316fe558e50a57ee604
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=docs/libcurl/libcurl-symbols.md previous=03e4cbb3a6233943087649470b74e21fda7acfe564e73465db7753a19a999109 current=360a4132ce8fa61d2028c88ad84cd0c80cee0d37cde667cb282851983bd9748f
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=include/curl/curl.h previous=ad8989a81e79b407355e14d673410d51420bfec48287f4b890d0b211d9235ec3 current=7aa151db3841d4baaff20138b6f7340fddd156e435e564d1e05ea5477c3c95a9
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=lib/cf-socket.c previous=310bc07d404aec6be2569a6984691647a429d9f9267ec31a834ed80c6732dab4 current=dd1b7713797da3bc1a523407d57575171108ca4e8ca0349893ade54a10f6d2d3
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=lib/ftp.c previous=6b580a184b878dab22b0fb44122cc313b7f6ed1839916b24232c6ffb2f21f1f6 current=e32e746466696d30532e0def038a6fd1034d20d5165a5a0c6d3be8d53ac1e67c
+    audit_cache_reader_test.go:75: MA3191 corpus=curl member=lib/http.c previous=40d0c67f9c8ba34431e19a3722f6af96a1d0f53c6debbea77bcbae7a44909ba1 current=75db5b8be11640c69d312171e9a2a836cd54365caed09263e00d63d6143dd2eb
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=0 arm=0 alloc=5672072 ns=6107598 cpu=7728000 feature=16 options=18 estimate=0 layouts=0 recycled=0 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=0 arm=1 alloc=3684808 ns=5552425 cpu=7272000 feature=16 options=18 estimate=0 layouts=0 recycled=49 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=1 arm=1 alloc=3723944 ns=6281005 cpu=7394000 feature=16 options=18 estimate=0 layouts=0 recycled=48 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=1 arm=0 alloc=5666464 ns=8000251 cpu=10152000 feature=16 options=18 estimate=0 layouts=0 recycled=0 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=2 arm=0 alloc=5666416 ns=6706747 cpu=8478000 feature=16 options=18 estimate=0 layouts=0 recycled=0 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=2 arm=1 alloc=3683464 ns=5292151 cpu=6366000 feature=16 options=18 estimate=0 layouts=0 recycled=49 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=3 arm=1 alloc=3642936 ns=4731585 cpu=5454000 feature=16 options=18 estimate=0 layouts=0 recycled=50 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=curl round=3 arm=0 alloc=5666416 ns=6476540 cpu=8447000 feature=16 options=18 estimate=0 layouts=0 recycled=0 exact=cb372a6a409310a7f74f6f04e6f2699b100ebff930b0eff09bdb0c33eea253cf
+=== RUN   TestMA3191WarmGraph/cmake
+    audit_cache_reader_test.go:67: too few changed real pairs 0
+--- FAIL: TestMA3191WarmGraph (1.22s)
+    --- PASS: TestMA3191WarmGraph/curl (0.56s)
+    --- FAIL: TestMA3191WarmGraph/cmake (0.65s)
+=== RUN   TestMA3191StandardWarmCache
+=== RUN   TestMA3191StandardWarmCache/Exact
+=== RUN   TestMA3191StandardWarmCache/Persistent
+--- PASS: TestMA3191StandardWarmCache (2.36s)
+    --- PASS: TestMA3191StandardWarmCache/Exact (2.11s)
+    --- PASS: TestMA3191StandardWarmCache/Persistent (0.25s)
+FAIL
+exit status 1
+FAIL	zeros3	3.596s

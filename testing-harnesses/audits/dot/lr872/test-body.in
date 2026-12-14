@@ -1,0 +1,50 @@
+func TestLR872ActualCacheTrace(t *testing.T){
+ parent:=os.Getenv("LR872_ROOT")
+ old,e:=os.ReadFile(filepath.Join(parent,"lr752/tmp/cmake-4.2.3.tar.gz"));mustOK(t,e)
+ if fmt.Sprintf("%x",sha256.Sum256(old))!="7efaccde8c5a6b2968bad6ce0fe60e19b6e10701a12fce948c2bf79bac8a11e9"{t.Fatal("CMake archive hash differs")}
+ old=nil
+ l:=newAuthLab(t)
+ for _,f:=range []struct{name,a,b string}{
+  {"curl","lr735/fixture/curl-8.23.0.tar.gz","lr735/fixture/curl-8.24.0.tar.gz"},
+  {"cmake","lr752/tmp/cmake-4.2.3.tar.gz","lr735/fixture/cmake-4.3.6.tar.gz"},
+  {"libarchive","lr803/fixture/libarchive-3.8.8.tar.gz","lr803/fixture/libarchive-3.8.9.tar.gz"},
+ }{
+  a,b:=ma3191Read(t,filepath.Join(parent,f.a)),ma3191Read(t,filepath.Join(parent,f.b))
+  var names []string
+  for n,x:=range a{if y,ok:=b[n];ok&&!bytes.Equal(x,y){names=append(names,n)}}
+  sort.Strings(names)
+  if len(names)<4{t.Fatal("not enough changed real members",f.name,len(names))}
+  names=names[:min(8,len(names))]
+  for i,n:=range names{key:=fmt.Sprintf("%s/real-%02d",f.name,i);l.put(key,a[n]);l.put(key,b[n])}
+ }
+ l.reclaim()
+ type batch struct{Scope string `json:"scope"`; Events [][]any `json:"events"`; Complete bool `json:"complete"`}
+ var batches []batch
+ var mu sync.Mutex
+ var events [][]any
+ proofs:=map[string][32]byte{}
+ for _,scope:=range []string{"curl","cmake","curl","curl","cmake","libarchive","libarchive","curl","libarchive","cmake"}{
+  policy:=OptimizePolicy{}
+  policy.Prefix=scope+"/"
+  events=nil
+  lr872Trace=func(op string,kind byte,k [32]byte,n int){
+   mu.Lock()
+   e:=[]any{op,string(kind),fmt.Sprintf("%x",k)}
+   if n>0{e=append(e,n)}
+   events=append(events,e)
+   mu.Unlock()
+  }
+  g:=df24Graph(t,l.s,policy)
+  lr872Trace=nil
+  if g.pc==nil||len(events)<10{t.Fatal("not enough actual cache events",scope,len(events))}
+  g.pc.finish(false)
+  sig:=df24Sig(g)
+  if prior,ok:=proofs[scope];ok&&(prior!=sig||g.pc.st.OptionHits==0||g.pc.st.Corrupt!=0){t.Fatal("warm scope changed",scope,g.pc.st)}
+  proofs[scope]=sig
+  batches=append(batches,batch{Scope:scope,Events:events})
+  t.Logf("LR872 scope=%s events=%d options=%d writes=%d exact=%x",scope,len(events),g.pc.st.OptionHits,g.pc.st.Written,sig)
+ }
+ l.exact("three physical release scopes")
+ out,e:=json.Marshal(batches);mustOK(t,e)
+ mustOK(t,os.WriteFile(os.Getenv("LR872_TRACE_OUT"),append(out,'\n'),0600))
+}

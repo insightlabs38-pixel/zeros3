@@ -35,7 +35,7 @@ func TestMA3191WarmGraph(t *testing.T){
  parent:=os.Getenv("MA3191_ROOT")
  for _,f:=range []struct{name,a,b string}{
   {"curl","lr735/fixture/curl-8.23.0.tar.gz","lr735/fixture/curl-8.24.0.tar.gz"},
-  {"cmake","lr735/fixture/cmake-4.3.5.tar.gz","lr735/fixture/cmake-4.3.6.tar.gz"},
+  {"libarchive","lr803/fixture/libarchive-3.8.8.tar.gz","lr803/fixture/libarchive-3.8.9.tar.gz"},
  }{
   t.Run(f.name,func(t *testing.T){
    a,b:=ma3191Read(t,filepath.Join(parent,f.a)),ma3191Read(t,filepath.Join(parent,f.b))

@@ -23,3 +23,9 @@ can suppress nested regeneration requests. Keep that dependency caveat
 explicit. If same-trace results are substantial, follow with an actual
 bounded optimizer run that re-generates the dependent misses; otherwise
 do not choose any replacement from this model.
+
+CMake 4.3.5→4.3.6 yielded no modified common members in the 64–256 KiB
+selection. Use [Kitware CMake 4.2.3](https://github.com/Kitware/CMake/releases/tag/v4.2.3)
+and 4.3.6 instead for that scope; the test pins the old archive by its
+previously acquired bytes. This is a broader release change than the
+curl and libarchive pairs. Do not call it an adjacent CMake pair.
