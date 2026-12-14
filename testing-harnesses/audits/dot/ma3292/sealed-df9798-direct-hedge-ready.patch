@@ -1,0 +1,130 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121,32 +121,32 @@
+ //    49219    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    49732    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    50944    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55226    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57749    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58718    Delta sync client, credentials, and parallel transfer
+-//    62145    Bulk logical-chunk transport (v2)
+-//    63059    Recursive directory sync
+-//    63989    Remote replication (`zeros3 replicate`)
+-//    65169    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65871    Namespace (prefix/bucket) replication
+-//    68164    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68372    Snapshots and restore
+-//    70351    Structural diff and inspect (introspection)
+-//    73002    Portable snapshot bundles (`zeros3 bundle`)
+-//    74824    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75704    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    95077    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   107044    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   114397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   115483    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116617    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117849    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118793    Verified decoded-window cache (B9)
+-//   121079    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   122369    Windowed and estimated similarity deltas (extracted dcore)
+-//   124628    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132749    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   139021    CLI dispatch, HTTP server/startup, and main
++//    55238    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57761    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58730    Delta sync client, credentials, and parallel transfer
++//    62157    Bulk logical-chunk transport (v2)
++//    63071    Recursive directory sync
++//    64001    Remote replication (`zeros3 replicate`)
++//    65181    Peer-assisted corruption repair (`zeros3 repair`)
++//    65883    Namespace (prefix/bucket) replication
++//    68176    Copy-on-write namespace fork (`zeros3 fork`)
++//    68384    Snapshots and restore
++//    70363    Structural diff and inspect (introspection)
++//    73014    Portable snapshot bundles (`zeros3 bundle`)
++//    74836    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75716    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    95089    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   107056    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   114409    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115495    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116629    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117861    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118805    Verified decoded-window cache (B9)
++//   121091    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   122381    Windowed and estimated similarity deltas (extracted dcore)
++//   124640    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132761    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   139033    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -52191,7 +52191,7 @@
+ func (r *remoteStore) hedge(key string, size int64, pages []*remotePage) ([]byte, int64) {
+ 	lo, hi := int64(-1), int64(-1)
+ 	var pend []*remotePage
+-	for _, pg := range pages {
++	for ix, pg := range pages {
+ 		if closedChan(pg.ready) {
+ 			continue
+ 		}
+@@ -52199,25 +52199,37 @@
+ 			lo = pg.k.idx
+ 		}
+ 		hi = pg.k.idx
+-		pend = append(pend, pg)
++		if len(pages) == 1 {
++			// Clamp capacity so a second pending pointer does not
++			// overwrite a ready page in the caller's vector.
++			pend = pages[ix : ix+1 : ix+1]
++		} else {
++			pend = append(pend, pg)
++		}
+ 	}
+ 	if len(pend) == 0 || r.fills.closing() {
+ 		return nil, 0 // a closing store drains its fills; it starts nothing new
+ 	}
+ 	at, end := lo*remotePageBytes, min(size, (hi+1)*remotePageBytes)
+-	ready := make(chan struct{})
+-	stop := make(chan struct{})
+-	defer close(stop)
+-	go func() {
+-		for _, pg := range pend {
+-			select {
+-			case <-pg.ready:
+-			case <-stop:
+-				return
++	var ready <-chan struct{}
++	if len(pend) == 1 {
++		ready = pend[0].ready
++	} else {
++		done := make(chan struct{})
++		ready = done
++		stop := make(chan struct{})
++		defer close(stop)
++		go func() {
++			for _, pg := range pend {
++				select {
++				case <-pg.ready:
++				case <-stop:
++					return
++				}
+ 			}
+-		}
+-		close(ready)
+-	}()
++			close(done)
++		}()
++	}
+ 	for tries := 0; ; tries++ {
+ 		d, now, reprice := r.hedgeDelay(pend, end-at)
+ 		if d < 0 || tries > 32 {
+@@ -112721,7 +112733,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a4c5d421376a772aede497229cc1e1ad3a391d584ce50b1b13bc42d8380902c4"
++const rgProducerSource = "bdac2b922ec6eab7544dabd07ec7d894363a2d44f27d4221de55b2620a473203"
+ 
+ // END rgProducerSource
+ 
