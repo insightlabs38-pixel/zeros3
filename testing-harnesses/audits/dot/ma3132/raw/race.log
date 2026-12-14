@@ -1,0 +1,24 @@
+=== RUN   TestMA3132BindRepairInventory
+    audit_bind_test.go:59: MA3132_LANE inventory=128 requested=0 matched=0 old_allocs=132 new_allocs=1
+    audit_bind_test.go:59: MA3132_LANE inventory=128 requested=1 matched=1 old_allocs=133 new_allocs=2
+    audit_bind_test.go:59: MA3132_LANE inventory=128 requested=16 matched=16 old_allocs=138 new_allocs=7
+    audit_bind_test.go:59: MA3132_LANE inventory=128 requested=256 matched=127 old_allocs=144 new_allocs=7
+    audit_bind_test.go:59: MA3132_LANE inventory=32768 requested=0 matched=0 old_allocs=32898 new_allocs=1
+    audit_bind_test.go:59: MA3132_LANE inventory=32768 requested=1 matched=1 old_allocs=32899 new_allocs=2
+    audit_bind_test.go:59: MA3132_LANE inventory=32768 requested=16 matched=16 old_allocs=32904 new_allocs=7
+    audit_bind_test.go:59: MA3132_LANE inventory=32768 requested=256 matched=256 old_allocs=32912 new_allocs=7
+    audit_bind_test.go:62: MA3132 exact inventory binding cases=8
+--- PASS: TestMA3132BindRepairInventory (1.98s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+=== RUN   TestFB07TargetedPhysicalRepair
+    zeros3_fb07_test.go:188: repaired three records in the original pack; one signed peer request, 9216 payload bytes; exact reopen
+--- PASS: TestFB07TargetedPhysicalRepair (0.02s)
+=== RUN   TestFB07PhysicalRepairPublicationCut
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.03s)
+=== RUN   TestFB07PhysicalRepairRecode
+    zeros3_fb07_test.go:342: DEFLATE recode: 14848 exact logical bytes from a raw local copy, 235 physical bytes restored
+--- PASS: TestFB07PhysicalRepairRecode (0.01s)
+PASS
+ok  	zeros3	3.121s
