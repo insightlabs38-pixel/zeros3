@@ -28,7 +28,8 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Incremental legacy retirement | [MA2948](ma2948/README.md) | MA2931 plus near-1 MiB temporary authority file blocks on two fixtures, exact abrupt-process restart and native/race/build. Not a power-loss claim. |
 | Compact completed authority state | [MA2950](ma2950/README.md) | MA2938 plus typed success size/depth, stable cycle checks; exact alias, delta, graph, race and architecture. |
 | Legacy read scratch | [MA2951](ma2951/README.md) | MA2948 plus 9.5–12.6% less full migration allocation, scoped ownership, exact signed144 and abrupt-restart/race/build. |
-| Additional typed reclaim scratch | | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
+| Legacy multi-group write scratch | [MA2963](ma2963/README.md) | Standalone includes MA2951; exact normal/race/restart and Linux builds. 49% less wide regroup allocation in MA2961. Not in MA2952. |
+| Additional typed reclaim scratch | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
 
 [Whole Repack confirmation](ma2953/README.md): MA2952 vs MA2931

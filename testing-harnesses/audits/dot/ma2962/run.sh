@@ -34,9 +34,10 @@ from pathlib import Path
 import sys
 s=Path(sys.argv[1]).read_text()
 a,b=s.index("func ma2959OriginalDecode("),s.index("// ---- store-level state",s.index("func ma2959OriginalDecode("))
-Path(sys.argv[2]).write_text('package main
+prefix="""package main
 import ("encoding/binary"; "fmt"; "hash/crc32")
-'+s[a:b].replace("ma2959OriginalDecode","ma2962OriginalDecode",1))
+"""
+Path(sys.argv[2]).write_text(prefix+s[a:b].replace("ma2959OriginalDecode","ma2962OriginalDecode",1))
 GO_TEST
 
 gofmt -w ma2962/tmp/unstamped.go ma2962/src/{compact,abrupt}_test.go
