@@ -1,22 +1,22 @@
-# LR808: catch the optional-compression fan-out coverage gap
+# LR808 — Hold physical sharding for pack inventories
 
-In a same-executable comparison, 36 full native passes produced
-the same replacement pack IDs and counters. Signed reads matched
-before and during the pass; all 224 objects reopened exactly.
-Matched active traces contained 312–313 and 1,224–1,229 planned
-arrivals per light and burst pair, respectively.
+Priced directory layout alone on the actual filesystem with
+release-derived immutable files hardlinked into three lab layouts.
+Enumerated names and randomized point bytes matched exactly. Report
+charges actual allocated directory blocks, not data payloads or
+filesystem inode-table reservation.
 
-**No new policy evaluated successfully.** The two-worker option was
-never selected in the workload. Our 1 MiB target mostly creates
-batches below the 128-record parallel-stage floor, and the current
-stage adapter distinguishes only 1 versus the full configured fan-out.
-The one narrowed call per active run was not evidence of a changed
-compression window. Quiet paired timing already ranged 0.64–1.81×
-and active foreground tails included large host outliers. None of
-these numbers supports an adaptive-fanout decision.
+| Files | Layout | Directory bytes | Full scan CPU | Warm point CPU |
+|---:|---|---:|---:|---:|
+| 4,096 | Flat | 454,656 | 1.000× | 1.000× |
+| 4,096 | 16 prefixes | 634,880 | 0.945× | 1.011× |
+| 4,096 | 256 prefixes | 1,052,672 | 1.180× | 1.046× |
+| 32,768 | Flat | 3,788,800 | 1.000× | 1.000× |
+| 32,768 | 16 prefixes | 3,870,720 | 0.829× | 1.056× |
+| 32,768 | 256 prefixes | 5,074,944 | 0.773× | 1.279× |
 
-Re-run with actually wide target packs, an adapter that honors an
-intermediate worker count, and counters proving changes inside the
-measured compression stage. Sources and baseline scope are in
-SOURCES.md. The contiguous gzip pieces reconstruct the complete
-paired receipt with `zcat raw/paired.log.[0-9][0-9].gz`.
+Large scan CPU improved all seven pairs with sharding, but no prefix
+layout consistently improved randomized opens; 256 prefixes lost
+point speed and raised directory space. Unlike the kernel-level
+learned directory research in [PLAN.md](PLAN.md), this model cannot
+skip the extra userspace pathname component. No new on-disk layout.

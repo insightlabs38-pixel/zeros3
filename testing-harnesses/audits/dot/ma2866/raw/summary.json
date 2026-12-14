@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "tiny",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 0.80114,
+          "wins": 6,
+          "candidate": 463000,
+          "baseline": 530000
+        },
+        "wall": {
+          "ratio": 0.78757,
+          "wins": 6,
+          "candidate": 299493,
+          "baseline": 341096
+        },
+        "alloc": {
+          "ratio": 1.00014,
+          "wins": 3,
+          "candidate": 814696,
+          "baseline": 815288
+        },
+        "mallocs": {
+          "ratio": 0.9962,
+          "wins": 4,
+          "candidate": 534,
+          "baseline": 533
+        }
+      }
+    }
+  },
+  {
+    "lane": "clean",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 1.00804,
+          "wins": 3,
+          "candidate": 29639000,
+          "baseline": 28743000
+        },
+        "wall": {
+          "ratio": 0.99024,
+          "wins": 4,
+          "candidate": 16982960,
+          "baseline": 16562509
+        },
+        "alloc": {
+          "ratio": 0.94321,
+          "wins": 7,
+          "candidate": 8841704,
+          "baseline": 9374008
+        },
+        "mallocs": {
+          "ratio": 0.9998,
+          "wins": 7,
+          "candidate": 69934,
+          "baseline": 69948
+        }
+      }
+    }
+  },
+  {
+    "lane": "clutter",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 1.01478,
+          "wins": 3,
+          "candidate": 36162000,
+          "baseline": 34000000
+        },
+        "wall": {
+          "ratio": 0.99042,
+          "wins": 4,
+          "candidate": 21558884,
+          "baseline": 20408137
+        },
+        "alloc": {
+          "ratio": 0.9564,
+          "wins": 7,
+          "candidate": 11676152,
+          "baseline": 12208472
+        },
+        "mallocs": {
+          "ratio": 0.99986,
+          "wins": 7,
+          "candidate": 102708,
+          "baseline": 102722
+        }
+      }
+    }
+  }
+]
