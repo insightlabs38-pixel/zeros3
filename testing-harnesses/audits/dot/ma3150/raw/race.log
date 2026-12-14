@@ -1,0 +1,30 @@
+=== RUN   TestMA3150ShuffledDiagnosticPrefix
+    audit_scrub_order_test.go:95: MA3150 canonical diagnostic oracle cases=32
+--- PASS: TestMA3150ShuffledDiagnosticPrefix (0.08s)
+=== RUN   TestMA3150NativeScrubDiagnosticPrefix
+    audit_scrub_order_test.go:180: MA3150 canonical native prefix passes=16 counted=378 retained=256 assigned=1282340 indexed=495 stock_prefix_mismatches=4/4
+--- PASS: TestMA3150NativeScrubDiagnosticPrefix (0.44s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+=== RUN   TestFB07TargetedPhysicalRepair
+    zeros3_fb07_test.go:188: repaired three records in the original pack; one signed peer request, 9216 payload bytes; exact reopen
+--- PASS: TestFB07TargetedPhysicalRepair (0.02s)
+=== RUN   TestFB07PhysicalRepairPublicationCut
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.03s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:308: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:308: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:308: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.05s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.01s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.01s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.02s)
+=== RUN   TestFB07PhysicalRepairRecode
+    zeros3_fb07_test.go:342: DEFLATE recode: 14848 exact logical bytes from a raw local copy, 235 physical bytes restored
+--- PASS: TestFB07PhysicalRepairRecode (0.01s)
+PASS
+ok  	zeros3	1.681s
