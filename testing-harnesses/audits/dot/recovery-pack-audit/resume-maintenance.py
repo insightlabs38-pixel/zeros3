@@ -140,6 +140,7 @@ plan=[
  ("3030",["3021","3028","3029"],build("3030","sealed-df9293-comprehensive-audit-portfolio.patch",[r"MA3028 selector exact=8",r"MA3029 signed single-digest comparisons exact=18",r"MA3020 exact A errors=12 canceled=12",r"MA3015 threshold controls exact=6",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"^--- PASS: TestDF92DF93Combined"])), 
  ("3031",["3021"],[("raw/compact.log",r"MA3031 exact verifier reports=72",1),("raw/compact.log",r"^--- PASS: TestMA3031RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3032",["3021"],[("raw/compact.log",r"MA3032 exact verifier reports=72",1),("raw/compact.log",r"MA3032 exact payload error controls=7",1),("raw/compact.log",r"^--- PASS: TestMA3032RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
+ ("3033",["3010","3031","3032"],build("3033","sealed-df9293-bundle-reader-and-planner.patch",[r"MA3033 exact payload error controls=7",r"^--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"^--- PASS: TestDF92DF93Combined"])), 
 ]
 completed=set()
 output=[]
