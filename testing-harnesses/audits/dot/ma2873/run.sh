@@ -17,11 +17,11 @@ cp ma2873/factorial_test.go ma2777/archive_locator_test.go ma2873/src/
 python3 ma2854/generate.py "$base" ma2873/tmp/ordinal.go
 python3 ma2857/generate.py ma2873/tmp/ordinal.go ma2873/tmp/fence.go
 python3 ma2864/clean.py "$base" ma2873/tmp/fence.go ma2873/tmp/clean.go
-python3 ma2859/generate.py ma2873/tmp/clean.go ma2873/tmp/observe.go
+python3 ma2870/apply.py ma2873/tmp/clean.go ma2873/tmp/reserved.go
+python3 ma2859/generate.py ma2873/tmp/reserved.go ma2873/tmp/observe.go
 python3 ma2865/overlap.py ma2873/tmp/observe.go ma2873/tmp/overlap.go
 python3 ma2871/apply.py ma2873/tmp/overlap.go ma2873/tmp/compact.go
-python3 ma2870/apply.py ma2873/tmp/compact.go ma2873/tmp/reserved.go
-python3 ma2873/apply.py ma2873/tmp/reserved.go ma2873/src/zeros3.go
+python3 ma2873/apply.py ma2873/tmp/compact.go ma2873/src/zeros3.go
 gofmt -w ma2873/src/zeros3.go
 cd ma2873/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go factorial_test.go archive_locator_test.go);$GOMAXPROCS"
