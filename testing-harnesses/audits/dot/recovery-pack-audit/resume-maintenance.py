@@ -280,6 +280,7 @@ plan=[
  ("3157",["3122","3126","3134","3141","3145","3146"],build("3157","sealed-df9596-independent-audit-portfolio.patch",[r"MA3116 exact persisted version lookups=240",r"MA3126 exact signed native envelopes=2",r"MA3114 exact persisted mark reports=9",r"MA3112 exact history marks and unchanged report roots=6",r"MA3132 exact inventory binding cases=8",r"MA3145 exact staged/existing CDC comparisons=8",r"MA3146 exact held-out graph comparisons=8",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])+[("raw/compose.log",r"MA3157 exact components=6 merged_semantic_spans=22",1)]),
  ("3158",["3121","3147"],[("raw/focus.log",r"MA3158 exact whole-member proofs=18",1),("raw/race.log",r"MA3158 exact whole-member proofs=18",1),("raw/race.log",r"MA3147 exact signed member bodies=72",1)]),
  ("3159",["3149"],[("raw/focus.log",r"MA3159 exact forecast controls=192",1),("raw/race.log",r"MA3159 exact partitioned current arms=6",1)]),
+ ("3160",["3151"],build("3160","sealed-df9596-lazy-local-repair-stage.patch",[r"MA3151 exact paired staging lanes=2",r"MA3160 exact remote staging controls=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
 ]
 completed=set()
 output=[]
