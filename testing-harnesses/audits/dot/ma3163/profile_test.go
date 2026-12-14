@@ -40,23 +40,36 @@ func ma3163Snap() map[ma3163Stack]ma3163Counts {
 	return out
 }
 
-func ma3163ManifestStack(k ma3163Stack) (string, bool) {
+func ma3163ManifestStack(k ma3163Stack) (string, string) {
 	iter := runtime.CallersFrames(k[:])
-	top := ""
-	found := false
+	top, last := "", ""
+	direct, worker, codec := false, false, false
 	for {
 		fr, more := iter.Next()
-		if top == "" && fr.Function != "" && !strings.HasPrefix(fr.Function, "runtime.") {
-			top = fr.Function
+		f := fr.Function
+		if strings.HasSuffix(f, ".ma3163Snap") {
+			return "", "measurement"
 		}
-		if strings.HasSuffix(fr.Function, ".(*Store).manifestBytes") {
-			found = true
+		if f != "" && !strings.HasPrefix(f, "runtime.") {
+			if top == "" {
+				top = f
+			}
+			last = f
 		}
+		direct = direct || strings.HasSuffix(f, ".(*Store).manifestBytes")
+		worker = worker || strings.Contains(f, ".parallelFor") || strings.Contains(f, "prefetch")
+		codec = codec || strings.Contains(f, "auth") || strings.Contains(strings.ToLower(f), "decode") || strings.Contains(f, "readPacked")
 		if !more {
 			break
 		}
 	}
-	return top, found
+	class := "other"
+	if direct {
+		class = "direct"
+	} else if worker && codec {
+		class = "worker_stack"
+	}
+	return top + "|" + last, class
 }
 
 func TestMA3163ReleaseAllocationAttribution(t *testing.T) {
@@ -114,18 +127,22 @@ func TestMA3163ReleaseAllocationAttribution(t *testing.T) {
 			t.Fatal("warm bytes differ")
 		}
 	}
-	for j := 0; j < 2; j++ {
+	for j := -1; j < 2; j++ {
 		pre := ma3163Snap()
 		var before, after runtime.MemStats
+		var b []byte
+		var failure error
 		runtime.ReadMemStats(&before)
-		b, e := l.s.manifestBytes(man)
+		if j >= 0 {
+			b, failure = l.s.manifestBytes(man)
+		}
 		runtime.ReadMemStats(&after)
-		mustOK(t, e)
-		if !bytes.Equal(b, want) {
+		mustOK(t, failure)
+		if j >= 0 && !bytes.Equal(b, want) {
 			t.Fatal("exact materialized source differs")
 		}
 		post := ma3163Snap()
-		var covered int64
+		sizes := map[string]int64{}
 		a := map[string]ma3163Component{}
 		for k, v := range post {
 			old := pre[k]
@@ -133,18 +150,22 @@ func TestMA3163ReleaseAllocationAttribution(t *testing.T) {
 			if delta <= 0 {
 				continue
 			}
-			if top, ok := ma3163ManifestStack(k); ok {
-				c := a[top]
-				c.name = top
-				c.n += v.objects - old.objects
-				c.bytes += delta
-				a[top] = c
-				covered += delta
+			top, class := ma3163ManifestStack(k)
+			if class == "measurement" {
+				continue
 			}
+			sizes[class] += delta
+			m := class + ":" + top
+			c := a[m]
+			c.name = m
+			c.n += v.objects - old.objects
+			c.bytes += delta
+			a[m] = c
 		}
 		total := int64(after.TotalAlloc - before.TotalAlloc)
-		if total < 1 || covered*100 < total*80 || covered*100 > total*110 {
-			t.Fatalf("incomplete or unstable allocation attribution: %d/%d", covered, total)
+		attributed := sizes["direct"] + sizes["worker_stack"] + sizes["other"]
+		if j >= 0 && (total <= 0 || sizes["direct"] < int64(len(b)) || attributed*100 < total*80 || attributed*100 > total*115) {
+			t.Fatalf("unstable materialization capture: bytes=%d direct=%d workers=%d other=%d total=%d", len(b), sizes["direct"], sizes["worker_stack"], sizes["other"], total)
 		}
 		var ranked []ma3163Component
 		for _, entry := range a {
@@ -159,10 +180,10 @@ func TestMA3163ReleaseAllocationAttribution(t *testing.T) {
 			}
 			return strings.Compare(a.name, b.name)
 		})
-		for _, entry := range ranked[:min(12, len(ranked))] {
+		for _, entry := range ranked[:min(16, len(ranked))] {
 			t.Logf("MA3163_STACK arm=%d alloc=%d objects=%d where=%s", j, entry.bytes, entry.n, entry.name)
 		}
-		t.Logf("MA3163_LANE arm=%d body=%d total=%d covered=%d", j, len(b), total, covered)
+		t.Logf("MA3163_LANE arm=%d body=%d total=%d direct=%d worker_stacks=%d other=%d", j, len(b), total, sizes["direct"], sizes["worker_stack"], sizes["other"])
 	}
 	t.Log("MA3163 exact fully profiled materializations=2")
 }

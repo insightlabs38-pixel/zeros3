@@ -23,5 +23,5 @@ cd ma3163/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_materialization_profile_test.go ../../ma3131/fixtures.sha256);$GOMAXPROCS;profilerate=1"
 run_phase profile ../raw/profile.log go test -short -v -run '^TestMA3163ReleaseAllocationAttribution$' -memprofilerate=1 -count=1 -timeout=1100s
 grep -q 'MA3163 exact fully profiled materializations=2' ../raw/profile.log
-test "$(grep -c MA3163_LANE ../raw/profile.log)" = 2
+test "$(grep -c MA3163_LANE ../raw/profile.log)" = 3
 printf '0\n' >../run.exit
