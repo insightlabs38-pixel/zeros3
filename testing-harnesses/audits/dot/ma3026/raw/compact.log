@@ -1,0 +1,301 @@
+=== RUN   TestMA3026Math
+=== RUN   TestMA3026Math/equal
+    compact_test.go:74: MA3026 lane=equal pair=0 arm=0 cpu=32594000 wall=25288125 alloc=27974128
+    compact_test.go:74: MA3026 lane=equal pair=0 arm=1 cpu=30560000 wall=23702397 alloc=27968072
+    compact_test.go:74: MA3026 lane=equal pair=0 arm=2 cpu=30944000 wall=23384618 alloc=27969112
+    compact_test.go:74: MA3026 lane=equal pair=1 arm=1 cpu=29435000 wall=22325553 alloc=27969168
+    compact_test.go:74: MA3026 lane=equal pair=1 arm=2 cpu=38157000 wall=26595294 alloc=27967296
+    compact_test.go:74: MA3026 lane=equal pair=1 arm=0 cpu=35470000 wall=25563670 alloc=27968336
+    compact_test.go:74: MA3026 lane=equal pair=2 arm=2 cpu=29433000 wall=22798686 alloc=27968280
+    compact_test.go:74: MA3026 lane=equal pair=2 arm=0 cpu=29655000 wall=22582932 alloc=27967864
+    compact_test.go:74: MA3026 lane=equal pair=2 arm=1 cpu=28900000 wall=21857979 alloc=27968560
+    compact_test.go:74: MA3026 lane=equal pair=3 arm=0 cpu=29541000 wall=22290730 alloc=27968336
+    compact_test.go:74: MA3026 lane=equal pair=3 arm=1 cpu=81697000 wall=71361593 alloc=27968544
+    compact_test.go:74: MA3026 lane=equal pair=3 arm=2 cpu=41065000 wall=26874183 alloc=27967656
+    compact_test.go:74: MA3026 lane=equal pair=4 arm=1 cpu=38001000 wall=26991019 alloc=27967864
+    compact_test.go:74: MA3026 lane=equal pair=4 arm=2 cpu=35147000 wall=23619397 alloc=27968072
+    compact_test.go:74: MA3026 lane=equal pair=4 arm=0 cpu=31132000 wall=24488941 alloc=27968904
+    compact_test.go:74: MA3026 lane=equal pair=5 arm=2 cpu=30424000 wall=24256020 alloc=27967976
+    compact_test.go:74: MA3026 lane=equal pair=5 arm=0 cpu=31801000 wall=24052754 alloc=27967504
+    compact_test.go:74: MA3026 lane=equal pair=5 arm=1 cpu=32897000 wall=25314154 alloc=27967656
+    compact_test.go:74: MA3026 lane=equal pair=6 arm=0 cpu=27955000 wall=21413550 alloc=27968752
+    compact_test.go:74: MA3026 lane=equal pair=6 arm=1 cpu=30013000 wall=23428534 alloc=27968600
+    compact_test.go:74: MA3026 lane=equal pair=6 arm=2 cpu=30519000 wall=22425289 alloc=27967864
+    compact_test.go:74: MA3026 lane=equal pair=7 arm=1 cpu=27813000 wall=22505254 alloc=27968752
+    compact_test.go:74: MA3026 lane=equal pair=7 arm=2 cpu=35713000 wall=26462443 alloc=27968280
+    compact_test.go:74: MA3026 lane=equal pair=7 arm=0 cpu=34862000 wall=25240423 alloc=27967920
+=== RUN   TestMA3026Math/repeated
+    compact_test.go:74: MA3026 lane=repeated pair=0 arm=0 cpu=34857000 wall=24108458 alloc=27968504
+    compact_test.go:74: MA3026 lane=repeated pair=0 arm=1 cpu=33178000 wall=22912828 alloc=27968336
+    compact_test.go:74: MA3026 lane=repeated pair=0 arm=2 cpu=33797000 wall=23081742 alloc=27967920
+    compact_test.go:74: MA3026 lane=repeated pair=1 arm=1 cpu=31170000 wall=22110740 alloc=27968544
+    compact_test.go:74: MA3026 lane=repeated pair=1 arm=2 cpu=26991000 wall=19610009 alloc=27967920
+    compact_test.go:74: MA3026 lane=repeated pair=1 arm=0 cpu=27126000 wall=19929455 alloc=27968280
+    compact_test.go:74: MA3026 lane=repeated pair=2 arm=2 cpu=24913000 wall=18390246 alloc=27968696
+    compact_test.go:74: MA3026 lane=repeated pair=2 arm=0 cpu=26239000 wall=19273045 alloc=27968280
+    compact_test.go:74: MA3026 lane=repeated pair=2 arm=1 cpu=29333000 wall=22489300 alloc=27969168
+    compact_test.go:74: MA3026 lane=repeated pair=3 arm=0 cpu=33475000 wall=23542216 alloc=27968336
+    compact_test.go:74: MA3026 lane=repeated pair=3 arm=1 cpu=33592000 wall=22980209 alloc=27967920
+    compact_test.go:74: MA3026 lane=repeated pair=3 arm=2 cpu=31913000 wall=22668640 alloc=27967448
+    compact_test.go:74: MA3026 lane=repeated pair=4 arm=1 cpu=31352000 wall=22000828 alloc=27967712
+    compact_test.go:74: MA3026 lane=repeated pair=4 arm=2 cpu=25449000 wall=19297268 alloc=27967600
+    compact_test.go:74: MA3026 lane=repeated pair=4 arm=0 cpu=26046000 wall=19012774 alloc=27968696
+    compact_test.go:74: MA3026 lane=repeated pair=5 arm=2 cpu=24943000 wall=18683298 alloc=27968752
+    compact_test.go:74: MA3026 lane=repeated pair=5 arm=0 cpu=28187000 wall=20752684 alloc=27968696
+    compact_test.go:74: MA3026 lane=repeated pair=5 arm=1 cpu=26450000 wall=19655742 alloc=27968544
+    compact_test.go:74: MA3026 lane=repeated pair=6 arm=0 cpu=26547000 wall=19308159 alloc=27968544
+    compact_test.go:74: MA3026 lane=repeated pair=6 arm=1 cpu=24313000 wall=18245028 alloc=27968336
+    compact_test.go:74: MA3026 lane=repeated pair=6 arm=2 cpu=25444000 wall=18646342 alloc=27969168
+    compact_test.go:74: MA3026 lane=repeated pair=7 arm=1 cpu=25815000 wall=19497615 alloc=27968336
+    compact_test.go:74: MA3026 lane=repeated pair=7 arm=2 cpu=27175000 wall=20496418 alloc=27968072
+    compact_test.go:74: MA3026 lane=repeated pair=7 arm=0 cpu=25772000 wall=19459376 alloc=27968960
+=== RUN   TestMA3026Math/late
+    compact_test.go:74: MA3026 lane=late pair=0 arm=0 cpu=62760000 wall=55009381 alloc=27968280
+    compact_test.go:74: MA3026 lane=late pair=0 arm=1 cpu=62466000 wall=55011264 alloc=27968128
+    compact_test.go:74: MA3026 lane=late pair=0 arm=2 cpu=60132000 wall=52710458 alloc=27968544
+    compact_test.go:74: MA3026 lane=late pair=1 arm=1 cpu=61030000 wall=53036981 alloc=27967712
+    compact_test.go:74: MA3026 lane=late pair=1 arm=2 cpu=64496000 wall=56202587 alloc=27968336
+    compact_test.go:74: MA3026 lane=late pair=1 arm=0 cpu=62056000 wall=53730806 alloc=27968336
+    compact_test.go:74: MA3026 lane=late pair=2 arm=2 cpu=802399000 wall=650100756 alloc=27968696
+    compact_test.go:74: MA3026 lane=late pair=2 arm=0 cpu=62283000 wall=53954473 alloc=27968960
+    compact_test.go:74: MA3026 lane=late pair=2 arm=1 cpu=66037000 wall=57413426 alloc=27969168
+    compact_test.go:74: MA3026 lane=late pair=3 arm=0 cpu=63145000 wall=55660808 alloc=27968752
+    compact_test.go:74: MA3026 lane=late pair=3 arm=1 cpu=66382000 wall=58232135 alloc=27968544
+    compact_test.go:74: MA3026 lane=late pair=3 arm=2 cpu=61872000 wall=54807152 alloc=27968752
+    compact_test.go:74: MA3026 lane=late pair=4 arm=1 cpu=59745000 wall=52719928 alloc=27968544
+    compact_test.go:74: MA3026 lane=late pair=4 arm=2 cpu=60850000 wall=53286121 alloc=27968544
+    compact_test.go:74: MA3026 lane=late pair=4 arm=0 cpu=65830000 wall=58343097 alloc=27968336
+    compact_test.go:74: MA3026 lane=late pair=5 arm=2 cpu=72569000 wall=64434141 alloc=27968544
+    compact_test.go:74: MA3026 lane=late pair=5 arm=0 cpu=68970000 wall=57669672 alloc=27967712
+    compact_test.go:74: MA3026 lane=late pair=5 arm=1 cpu=67127000 wall=56221572 alloc=27968128
+    compact_test.go:74: MA3026 lane=late pair=6 arm=0 cpu=65529000 wall=56153349 alloc=27968752
+    compact_test.go:74: MA3026 lane=late pair=6 arm=1 cpu=59546000 wall=52479465 alloc=27968544
+    compact_test.go:74: MA3026 lane=late pair=6 arm=2 cpu=72777000 wall=64614176 alloc=27968752
+    compact_test.go:74: MA3026 lane=late pair=7 arm=1 cpu=62340000 wall=54506288 alloc=27968544
+    compact_test.go:74: MA3026 lane=late pair=7 arm=2 cpu=66874000 wall=58553174 alloc=27968696
+    compact_test.go:74: MA3026 lane=late pair=7 arm=0 cpu=69686000 wall=58845584 alloc=27968336
+=== RUN   TestMA3026Math/disjoint
+    compact_test.go:74: MA3026 lane=disjoint pair=0 arm=0 cpu=148925000 wall=111779424 alloc=83892040
+    compact_test.go:74: MA3026 lane=disjoint pair=0 arm=1 cpu=185043000 wall=148805272 alloc=83891248
+    compact_test.go:74: MA3026 lane=disjoint pair=0 arm=2 cpu=141351000 wall=113320885 alloc=83891928
+    compact_test.go:74: MA3026 lane=disjoint pair=1 arm=1 cpu=161438000 wall=123733092 alloc=83892344
+    compact_test.go:74: MA3026 lane=disjoint pair=1 arm=2 cpu=149927000 wall=112862325 alloc=83892512
+    compact_test.go:74: MA3026 lane=disjoint pair=1 arm=0 cpu=156192000 wall=118871472 alloc=83891984
+    compact_test.go:74: MA3026 lane=disjoint pair=2 arm=2 cpu=138105000 wall=105443954 alloc=83891984
+    compact_test.go:74: MA3026 lane=disjoint pair=2 arm=0 cpu=187988000 wall=152976347 alloc=83892912
+    compact_test.go:74: MA3026 lane=disjoint pair=2 arm=1 cpu=773645000 wall=593813405 alloc=83892664
+    compact_test.go:74: MA3026 lane=disjoint pair=3 arm=0 cpu=148589000 wall=123198617 alloc=83893456
+    compact_test.go:74: MA3026 lane=disjoint pair=3 arm=1 cpu=121484000 wall=98824818 alloc=83893496
+    compact_test.go:74: MA3026 lane=disjoint pair=3 arm=2 cpu=136961000 wall=112975495 alloc=83892304
+    compact_test.go:74: MA3026 lane=disjoint pair=4 arm=1 cpu=126728000 wall=103719654 alloc=83893856
+    compact_test.go:74: MA3026 lane=disjoint pair=4 arm=2 cpu=126401000 wall=101612015 alloc=83892928
+    compact_test.go:74: MA3026 lane=disjoint pair=4 arm=0 cpu=135111000 wall=110401890 alloc=83892304
+    compact_test.go:74: MA3026 lane=disjoint pair=5 arm=2 cpu=132794000 wall=106568768 alloc=83892472
+    compact_test.go:74: MA3026 lane=disjoint pair=5 arm=0 cpu=138799000 wall=108782632 alloc=83892400
+    compact_test.go:74: MA3026 lane=disjoint pair=5 arm=1 cpu=146967000 wall=111284969 alloc=83891720
+    compact_test.go:74: MA3026 lane=disjoint pair=6 arm=0 cpu=148459000 wall=112629985 alloc=83891512
+    compact_test.go:74: MA3026 lane=disjoint pair=6 arm=1 cpu=152847000 wall=115374106 alloc=83836920
+    compact_test.go:74: MA3026 lane=disjoint pair=6 arm=2 cpu=166913000 wall=129120344 alloc=83891720
+    compact_test.go:74: MA3026 lane=disjoint pair=7 arm=1 cpu=136733000 wall=110955112 alloc=83891816
+    compact_test.go:74: MA3026 lane=disjoint pair=7 arm=2 cpu=130226000 wall=105114178 alloc=83892912
+    compact_test.go:74: MA3026 lane=disjoint pair=7 arm=0 cpu=127183000 wall=103318339 alloc=83893232
+=== RUN   TestMA3026Math/lengths
+    compact_test.go:74: MA3026 lane=lengths pair=0 arm=0 cpu=77755000 wall=68119566 alloc=27969112
+    compact_test.go:74: MA3026 lane=lengths pair=0 arm=1 cpu=65883000 wall=57752617 alloc=27968488
+    compact_test.go:74: MA3026 lane=lengths pair=0 arm=2 cpu=67916000 wall=58928362 alloc=27968904
+    compact_test.go:74: MA3026 lane=lengths pair=1 arm=1 cpu=108552000 wall=92240149 alloc=27969584
+    compact_test.go:74: MA3026 lane=lengths pair=1 arm=2 cpu=806109000 wall=634187311 alloc=27969224
+    compact_test.go:74: MA3026 lane=lengths pair=1 arm=0 cpu=82897000 wall=68918859 alloc=27968128
+    compact_test.go:74: MA3026 lane=lengths pair=2 arm=2 cpu=71409000 wall=62052361 alloc=27968128
+    compact_test.go:74: MA3026 lane=lengths pair=2 arm=0 cpu=62370000 wall=54301399 alloc=27968696
+    compact_test.go:74: MA3026 lane=lengths pair=2 arm=1 cpu=63656000 wall=54632399 alloc=27968336
+    compact_test.go:74: MA3026 lane=lengths pair=3 arm=0 cpu=63340000 wall=56336684 alloc=27968072
+    compact_test.go:74: MA3026 lane=lengths pair=3 arm=1 cpu=61419000 wall=53849520 alloc=27969280
+    compact_test.go:74: MA3026 lane=lengths pair=3 arm=2 cpu=95217000 wall=83379647 alloc=27968544
+    compact_test.go:74: MA3026 lane=lengths pair=4 arm=1 cpu=78120000 wall=66550900 alloc=27968128
+    compact_test.go:74: MA3026 lane=lengths pair=4 arm=2 cpu=84774000 wall=70669656 alloc=27968544
+    compact_test.go:74: MA3026 lane=lengths pair=4 arm=0 cpu=99197000 wall=86230068 alloc=27968560
+    compact_test.go:74: MA3026 lane=lengths pair=5 arm=2 cpu=86777000 wall=77543591 alloc=27968128
+    compact_test.go:74: MA3026 lane=lengths pair=5 arm=0 cpu=88082000 wall=76621257 alloc=27968544
+    compact_test.go:74: MA3026 lane=lengths pair=5 arm=1 cpu=111270000 wall=98774523 alloc=27968544
+    compact_test.go:74: MA3026 lane=lengths pair=6 arm=0 cpu=100093000 wall=87881081 alloc=27968960
+    compact_test.go:74: MA3026 lane=lengths pair=6 arm=1 cpu=87567000 wall=77321572 alloc=27968960
+    compact_test.go:74: MA3026 lane=lengths pair=6 arm=2 cpu=95164000 wall=86433510 alloc=27968696
+    compact_test.go:74: MA3026 lane=lengths pair=7 arm=1 cpu=81959000 wall=69250324 alloc=27968448
+    compact_test.go:74: MA3026 lane=lengths pair=7 arm=2 cpu=82352000 wall=71420366 alloc=27969168
+    compact_test.go:74: MA3026 lane=lengths pair=7 arm=0 cpu=81395000 wall=69312652 alloc=27969072
+=== RUN   TestMA3026Math/empty
+    compact_test.go:74: MA3026 lane=empty pair=0 arm=0 cpu=29000 wall=29564 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=0 arm=1 cpu=32000 wall=29605 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=0 arm=2 cpu=30000 wall=30085 alloc=4568
+    compact_test.go:74: MA3026 lane=empty pair=1 arm=1 cpu=29000 wall=28062 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=1 arm=2 cpu=29000 wall=27531 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=1 arm=0 cpu=29000 wall=26640 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=2 arm=2 cpu=31000 wall=28653 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=2 arm=0 cpu=28000 wall=25368 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=2 arm=1 cpu=28000 wall=25729 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=3 arm=0 cpu=28000 wall=25639 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=3 arm=1 cpu=28000 wall=25829 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=3 arm=2 cpu=28000 wall=26320 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=4 arm=1 cpu=27000 wall=25619 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=4 arm=2 cpu=27000 wall=25639 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=4 arm=0 cpu=27000 wall=24907 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=5 arm=2 cpu=27000 wall=25008 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=5 arm=0 cpu=26000 wall=24467 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=5 arm=1 cpu=29000 wall=26891 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=6 arm=0 cpu=29000 wall=27652 alloc=4568
+    compact_test.go:74: MA3026 lane=empty pair=6 arm=1 cpu=27000 wall=25058 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=6 arm=2 cpu=31000 wall=28563 alloc=4360
+    compact_test.go:74: MA3026 lane=empty pair=7 arm=1 cpu=28000 wall=26790 alloc=4568
+    compact_test.go:74: MA3026 lane=empty pair=7 arm=2 cpu=29000 wall=27020 alloc=4568
+    compact_test.go:74: MA3026 lane=empty pair=7 arm=0 cpu=27000 wall=25819 alloc=4360
+=== RUN   TestMA3026Math/single
+    compact_test.go:74: MA3026 lane=single pair=0 arm=0 cpu=35537000 wall=24853922 alloc=27968032
+    compact_test.go:74: MA3026 lane=single pair=0 arm=1 cpu=3284000 wall=3280990 alloc=4360
+    compact_test.go:74: MA3026 lane=single pair=0 arm=2 cpu=30848000 wall=22350623 alloc=27968184
+    compact_test.go:74: MA3026 lane=single pair=1 arm=1 cpu=3366000 wall=3363204 alloc=4568
+    compact_test.go:74: MA3026 lane=single pair=1 arm=2 cpu=36238000 wall=24963327 alloc=27968600
+    compact_test.go:74: MA3026 lane=single pair=1 arm=0 cpu=33730000 wall=23305881 alloc=27967656
+    compact_test.go:74: MA3026 lane=single pair=2 arm=2 cpu=36118000 wall=25954929 alloc=27968128
+    compact_test.go:74: MA3026 lane=single pair=2 arm=0 cpu=32602000 wall=23818443 alloc=27968488
+    compact_test.go:74: MA3026 lane=single pair=2 arm=1 cpu=4127000 wall=4098221 alloc=4568
+    compact_test.go:74: MA3026 lane=single pair=3 arm=0 cpu=34644000 wall=24407049 alloc=27968280
+    compact_test.go:74: MA3026 lane=single pair=3 arm=1 cpu=3691000 wall=3659410 alloc=4360
+    compact_test.go:74: MA3026 lane=single pair=3 arm=2 cpu=34390000 wall=23930842 alloc=27968544
+    compact_test.go:74: MA3026 lane=single pair=4 arm=1 cpu=3421000 wall=3417916 alloc=4568
+    compact_test.go:74: MA3026 lane=single pair=4 arm=2 cpu=33703000 wall=23362717 alloc=27969168
+    compact_test.go:74: MA3026 lane=single pair=4 arm=0 cpu=35241000 wall=24324444 alloc=27968072
+    compact_test.go:74: MA3026 lane=single pair=5 arm=2 cpu=33585000 wall=23009655 alloc=27968752
+    compact_test.go:74: MA3026 lane=single pair=5 arm=0 cpu=32728000 wall=22629142 alloc=27968752
+    compact_test.go:74: MA3026 lane=single pair=5 arm=1 cpu=4983000 wall=3992422 alloc=4360
+    compact_test.go:74: MA3026 lane=single pair=6 arm=0 cpu=32882000 wall=22834772 alloc=27968544
+    compact_test.go:74: MA3026 lane=single pair=6 arm=1 cpu=3322000 wall=3319117 alloc=4360
+    compact_test.go:74: MA3026 lane=single pair=6 arm=2 cpu=35477000 wall=23554796 alloc=27968544
+    compact_test.go:74: MA3026 lane=single pair=7 arm=1 cpu=3278000 wall=3275572 alloc=4568
+    compact_test.go:74: MA3026 lane=single pair=7 arm=2 cpu=36269000 wall=24881473 alloc=27968752
+    compact_test.go:74: MA3026 lane=single pair=7 arm=0 cpu=40330000 wall=29402421 alloc=27968280
+=== RUN   TestMA3026Math/foil
+    compact_test.go:74: MA3026 lane=foil pair=0 arm=0 cpu=40025000 wall=30551842 alloc=27968392
+    compact_test.go:74: MA3026 lane=foil pair=0 arm=1 cpu=60970000 wall=45919029 alloc=27968336
+    compact_test.go:74: MA3026 lane=foil pair=0 arm=2 cpu=472965000 wall=340101463 alloc=27968696
+    compact_test.go:74: MA3026 lane=foil pair=1 arm=1 cpu=308105000 wall=221286912 alloc=27968960
+    compact_test.go:74: MA3026 lane=foil pair=1 arm=2 cpu=37469000 wall=27955442 alloc=27968280
+    compact_test.go:74: MA3026 lane=foil pair=1 arm=0 cpu=38348000 wall=26323840 alloc=27968336
+    compact_test.go:74: MA3026 lane=foil pair=2 arm=2 cpu=41914000 wall=28930846 alloc=27968544
+    compact_test.go:74: MA3026 lane=foil pair=2 arm=0 cpu=41000000 wall=27655871 alloc=27968016
+    compact_test.go:74: MA3026 lane=foil pair=2 arm=1 cpu=35960000 wall=25786477 alloc=27967656
+    compact_test.go:74: MA3026 lane=foil pair=3 arm=0 cpu=35203000 wall=25526985 alloc=27968752
+    compact_test.go:74: MA3026 lane=foil pair=3 arm=1 cpu=41250000 wall=32045190 alloc=27967864
+    compact_test.go:74: MA3026 lane=foil pair=3 arm=2 cpu=38403000 wall=27173995 alloc=27968752
+    compact_test.go:74: MA3026 lane=foil pair=4 arm=1 cpu=33988000 wall=24419678 alloc=27968752
+    compact_test.go:74: MA3026 lane=foil pair=4 arm=2 cpu=32742000 wall=23557580 alloc=27968544
+    compact_test.go:74: MA3026 lane=foil pair=4 arm=0 cpu=32443000 wall=23928768 alloc=27968544
+    compact_test.go:74: MA3026 lane=foil pair=5 arm=2 cpu=55828000 wall=41588139 alloc=27968544
+    compact_test.go:74: MA3026 lane=foil pair=5 arm=0 cpu=37757000 wall=29338794 alloc=27968072
+    compact_test.go:74: MA3026 lane=foil pair=5 arm=1 cpu=30516000 wall=22294864 alloc=27968488
+    compact_test.go:74: MA3026 lane=foil pair=6 arm=0 cpu=34832000 wall=26163214 alloc=27968336
+    compact_test.go:74: MA3026 lane=foil pair=6 arm=1 cpu=30885000 wall=22249080 alloc=27968488
+    compact_test.go:74: MA3026 lane=foil pair=6 arm=2 cpu=48332000 wall=35603307 alloc=27968488
+    compact_test.go:74: MA3026 lane=foil pair=7 arm=1 cpu=36683000 wall=25468807 alloc=27967712
+    compact_test.go:74: MA3026 lane=foil pair=7 arm=2 cpu=36358000 wall=24555423 alloc=27968488
+    compact_test.go:74: MA3026 lane=foil pair=7 arm=0 cpu=37432000 wall=25468517 alloc=27967240
+=== RUN   TestMA3026Math/phase
+    compact_test.go:74: MA3026 lane=phase pair=0 arm=0 cpu=37591000 wall=28984521 alloc=27968488
+    compact_test.go:74: MA3026 lane=phase pair=0 arm=1 cpu=35319000 wall=26677373 alloc=27968280
+    compact_test.go:74: MA3026 lane=phase pair=0 arm=2 cpu=35686000 wall=26169613 alloc=27969168
+    compact_test.go:74: MA3026 lane=phase pair=1 arm=1 cpu=40601000 wall=29529012 alloc=27968544
+    compact_test.go:74: MA3026 lane=phase pair=1 arm=2 cpu=40165000 wall=28772061 alloc=27968072
+    compact_test.go:74: MA3026 lane=phase pair=1 arm=0 cpu=40792000 wall=30859124 alloc=27968488
+    compact_test.go:74: MA3026 lane=phase pair=2 arm=2 cpu=37477000 wall=26672911 alloc=27968128
+    compact_test.go:74: MA3026 lane=phase pair=2 arm=0 cpu=40188000 wall=31006285 alloc=27968280
+    compact_test.go:74: MA3026 lane=phase pair=2 arm=1 cpu=45887000 wall=32810292 alloc=27968752
+    compact_test.go:74: MA3026 lane=phase pair=3 arm=0 cpu=43017000 wall=30904261 alloc=27967864
+    compact_test.go:74: MA3026 lane=phase pair=3 arm=1 cpu=38061000 wall=28609677 alloc=27968696
+    compact_test.go:74: MA3026 lane=phase pair=3 arm=2 cpu=42169000 wall=32072531 alloc=27968224
+    compact_test.go:74: MA3026 lane=phase pair=4 arm=1 cpu=45965000 wall=33943217 alloc=27969112
+    compact_test.go:74: MA3026 lane=phase pair=4 arm=2 cpu=43707000 wall=34458478 alloc=27968904
+    compact_test.go:74: MA3026 lane=phase pair=4 arm=0 cpu=33374000 wall=25602339 alloc=27968696
+    compact_test.go:74: MA3026 lane=phase pair=5 arm=2 cpu=37271000 wall=27913343 alloc=27968544
+    compact_test.go:74: MA3026 lane=phase pair=5 arm=0 cpu=47063000 wall=34509540 alloc=27968752
+    compact_test.go:74: MA3026 lane=phase pair=5 arm=1 cpu=39893000 wall=29770409 alloc=27968752
+    compact_test.go:74: MA3026 lane=phase pair=6 arm=0 cpu=44294000 wall=32450600 alloc=27968544
+    compact_test.go:74: MA3026 lane=phase pair=6 arm=1 cpu=48699000 wall=35751720 alloc=27968752
+    compact_test.go:74: MA3026 lane=phase pair=6 arm=2 cpu=40524000 wall=29478601 alloc=27967864
+    compact_test.go:74: MA3026 lane=phase pair=7 arm=1 cpu=34698000 wall=26910213 alloc=27968904
+    compact_test.go:74: MA3026 lane=phase pair=7 arm=2 cpu=35605000 wall=27399715 alloc=27967656
+    compact_test.go:74: MA3026 lane=phase pair=7 arm=0 cpu=38138000 wall=28153541 alloc=27968696
+=== RUN   TestMA3026Math/late-phase
+    compact_test.go:74: MA3026 lane=late-phase pair=0 arm=0 cpu=43062000 wall=31601160 alloc=27968280
+    compact_test.go:74: MA3026 lane=late-phase pair=0 arm=1 cpu=36436000 wall=26982467 alloc=27968280
+    compact_test.go:74: MA3026 lane=late-phase pair=0 arm=2 cpu=40700000 wall=30808581 alloc=27968904
+    compact_test.go:74: MA3026 lane=late-phase pair=1 arm=1 cpu=43293000 wall=32261442 alloc=27968488
+    compact_test.go:74: MA3026 lane=late-phase pair=1 arm=2 cpu=37213000 wall=27626928 alloc=27968544
+    compact_test.go:74: MA3026 lane=late-phase pair=1 arm=0 cpu=41296000 wall=31342561 alloc=27967864
+    compact_test.go:74: MA3026 lane=late-phase pair=2 arm=2 cpu=36290000 wall=27353277 alloc=27968488
+    compact_test.go:74: MA3026 lane=late-phase pair=2 arm=0 cpu=27609000 wall=21042102 alloc=27968904
+    compact_test.go:74: MA3026 lane=late-phase pair=2 arm=1 cpu=26985000 wall=20147068 alloc=27968336
+    compact_test.go:74: MA3026 lane=late-phase pair=3 arm=0 cpu=28994000 wall=21482292 alloc=27969168
+    compact_test.go:74: MA3026 lane=late-phase pair=3 arm=1 cpu=29234000 wall=21534912 alloc=27968960
+    compact_test.go:74: MA3026 lane=late-phase pair=3 arm=2 cpu=30709000 wall=23013761 alloc=27969168
+    compact_test.go:74: MA3026 lane=late-phase pair=4 arm=1 cpu=32246000 wall=24061465 alloc=27968752
+    compact_test.go:74: MA3026 lane=late-phase pair=4 arm=2 cpu=37052000 wall=25958233 alloc=27968128
+    compact_test.go:74: MA3026 lane=late-phase pair=4 arm=0 cpu=35950000 wall=25523710 alloc=27968336
+    compact_test.go:74: MA3026 lane=late-phase pair=5 arm=2 cpu=36739000 wall=24903158 alloc=27968336
+    compact_test.go:74: MA3026 lane=late-phase pair=5 arm=0 cpu=29090000 wall=22262574 alloc=27967864
+    compact_test.go:74: MA3026 lane=late-phase pair=5 arm=1 cpu=32560000 wall=23581859 alloc=27968072
+    compact_test.go:74: MA3026 lane=late-phase pair=6 arm=0 cpu=38031000 wall=29110125 alloc=27968904
+    compact_test.go:74: MA3026 lane=late-phase pair=6 arm=1 cpu=36083000 wall=28535366 alloc=27968752
+    compact_test.go:74: MA3026 lane=late-phase pair=6 arm=2 cpu=32517000 wall=24847635 alloc=27968696
+    compact_test.go:74: MA3026 lane=late-phase pair=7 arm=1 cpu=32079000 wall=24247209 alloc=27968960
+    compact_test.go:74: MA3026 lane=late-phase pair=7 arm=2 cpu=31997000 wall=24354775 alloc=27967864
+    compact_test.go:74: MA3026 lane=late-phase pair=7 arm=0 cpu=31654000 wall=24568531 alloc=27968072
+=== RUN   TestMA3026Math/tail-phase
+    compact_test.go:74: MA3026 lane=tail-phase pair=0 arm=0 cpu=157144000 wall=112902161 alloc=111851736
+    compact_test.go:74: MA3026 lane=tail-phase pair=0 arm=1 cpu=165130000 wall=122414853 alloc=111851944
+    compact_test.go:74: MA3026 lane=tail-phase pair=0 arm=2 cpu=131669000 wall=89809619 alloc=111852984
+    compact_test.go:74: MA3026 lane=tail-phase pair=1 arm=1 cpu=127073000 wall=88202679 alloc=111852568
+    compact_test.go:74: MA3026 lane=tail-phase pair=1 arm=2 cpu=118078000 wall=88604907 alloc=111851528
+    compact_test.go:74: MA3026 lane=tail-phase pair=1 arm=0 cpu=121157000 wall=92084431 alloc=111851736
+    compact_test.go:74: MA3026 lane=tail-phase pair=2 arm=2 cpu=192107000 wall=163368634 alloc=111851056
+    compact_test.go:74: MA3026 lane=tail-phase pair=2 arm=0 cpu=111601000 wall=82172591 alloc=111851528
+    compact_test.go:74: MA3026 lane=tail-phase pair=2 arm=1 cpu=103717000 wall=76607414 alloc=111851320
+    compact_test.go:74: MA3026 lane=tail-phase pair=3 arm=0 cpu=100661000 wall=72962863 alloc=111850696
+    compact_test.go:74: MA3026 lane=tail-phase pair=3 arm=1 cpu=120201000 wall=92781018 alloc=111851320
+    compact_test.go:74: MA3026 lane=tail-phase pair=3 arm=2 cpu=115883000 wall=89900466 alloc=111851112
+    compact_test.go:74: MA3026 lane=tail-phase pair=4 arm=1 cpu=127148000 wall=92324688 alloc=111851736
+    compact_test.go:74: MA3026 lane=tail-phase pair=4 arm=2 cpu=163932000 wall=119698706 alloc=111851112
+    compact_test.go:74: MA3026 lane=tail-phase pair=4 arm=0 cpu=154199000 wall=117644773 alloc=111851680
+    compact_test.go:74: MA3026 lane=tail-phase pair=5 arm=2 cpu=121838000 wall=88945576 alloc=111851944
+    compact_test.go:74: MA3026 lane=tail-phase pair=5 arm=0 cpu=101834000 wall=77430548 alloc=111850904
+    compact_test.go:74: MA3026 lane=tail-phase pair=5 arm=1 cpu=120624000 wall=85180006 alloc=111853192
+    compact_test.go:74: MA3026 lane=tail-phase pair=6 arm=0 cpu=125877000 wall=93897622 alloc=111851472
+    compact_test.go:74: MA3026 lane=tail-phase pair=6 arm=1 cpu=263532000 wall=202918235 alloc=111851528
+    compact_test.go:74: MA3026 lane=tail-phase pair=6 arm=2 cpu=781402000 wall=625577981 alloc=111851736
+    compact_test.go:74: MA3026 lane=tail-phase pair=7 arm=1 cpu=144397000 wall=98566188 alloc=111851736
+    compact_test.go:74: MA3026 lane=tail-phase pair=7 arm=2 cpu=141487000 wall=97288763 alloc=111852360
+    compact_test.go:74: MA3026 lane=tail-phase pair=7 arm=0 cpu=121953000 wall=89607478 alloc=111851944
+=== NAME  TestMA3026Math
+    compact_test.go:80: MA3026 math exact=264
+--- PASS: TestMA3026Math (15.85s)
+    --- PASS: TestMA3026Math/equal (0.65s)
+    --- PASS: TestMA3026Math/repeated (0.52s)
+    --- PASS: TestMA3026Math/late (1.97s)
+    --- PASS: TestMA3026Math/disjoint (3.28s)
+    --- PASS: TestMA3026Math/lengths (2.32s)
+    --- PASS: TestMA3026Math/empty (0.01s)
+    --- PASS: TestMA3026Math/single (0.45s)
+    --- PASS: TestMA3026Math/foil (1.31s)
+    --- PASS: TestMA3026Math/phase (0.75s)
+    --- PASS: TestMA3026Math/late-phase (0.64s)
+    --- PASS: TestMA3026Math/tail-phase (3.94s)
+=== RUN   TestMA3026SignedArchives
+    compact_test.go:113: MA3026 signed diff pairs exact=18
+--- PASS: TestMA3026SignedArchives (0.21s)
+=== RUN   TestMA3026Oracle
+=== RUN   TestMA3026Oracle/independent
+=== RUN   TestMA3026Oracle/parallel_remote
+--- PASS: TestMA3026Oracle (0.15s)
+    --- PASS: TestMA3026Oracle/independent (0.14s)
+    --- PASS: TestMA3026Oracle/parallel_remote (0.01s)
+PASS
+ok  	zeros3	16.224s
