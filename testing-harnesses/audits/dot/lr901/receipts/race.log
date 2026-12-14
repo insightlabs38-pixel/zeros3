@@ -1,0 +1,17 @@
+=== RUN   TestLR901StreamingExact
+    holdout_test.go:28: LR900 corpus curl bytes=4194304 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    holdout_test.go:28: LR900 corpus compiler bytes=4194304 sha256=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce
+    holdout_test.go:28: LR900 corpus sqlite bytes=4194304 sha256=c9a40e0239a10a020c7181a981fb841efa9b0270fb093c262f89fbd89ab78547
+    holdout_test.go:28: LR901 public SQLite bytes=1067008 sha256=bdf635be69850bd3be09c9a2dbeef7ddfb80036bd3ef3381383cd03b61e4a61a
+    holdout_test.go:38: LR901 exact corpus=zeros chunks=16 offsets=019d260c079aba09843ffd0af3f6a5de61a0842e0557d9abe26f3ecb2b2620bb
+    holdout_test.go:38: LR901 exact corpus=spaces chunks=16 offsets=019d260c079aba09843ffd0af3f6a5de61a0842e0557d9abe26f3ecb2b2620bb
+    holdout_test.go:38: LR901 exact corpus=ff chunks=16 offsets=019d260c079aba09843ffd0af3f6a5de61a0842e0557d9abe26f3ecb2b2620bb
+    holdout_test.go:38: LR901 exact corpus=random chunks=62 offsets=e52bad0b52cc86cc37d9f83521a80c67b4ddaede042eba7f1bf91ca794b60267
+    holdout_test.go:38: LR901 exact corpus=mixed chunks=44 offsets=7faa2d01ba640fe0abc1436cd19120b9dc853723f1878abfe1b0588dedcbff5d
+    holdout_test.go:38: LR901 exact corpus=curl chunks=47 offsets=2fee186a408b9888e7248aa4e1fc69620fa769c15b15e5e0ab97c9471bb64658
+    holdout_test.go:38: LR901 exact corpus=compiler chunks=57 offsets=3b3dec4a87c4e9df3d2d6810a647a44945caa98b3d674d0c723b270957de0fec
+    holdout_test.go:38: LR901 exact corpus=sqlite chunks=38 offsets=22d9fb82c2312ccce4056d906171dd24d64f04875b4e739257844a108efa27b6
+    holdout_test.go:38: LR901 exact corpus=chinook chunks=9 offsets=8ce34e7cf9fea2ce94d190eda8062c373ab7fe34568053ec4faee971f486ae9e
+--- PASS: TestLR901StreamingExact (3.31s)
+PASS
+ok  	lr901/standalone	4.333s
