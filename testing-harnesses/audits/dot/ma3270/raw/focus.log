@@ -1,0 +1,21 @@
+=== RUN   TestMA3270IndependentProofsShareOnePieceRead
+=== RUN   TestMA3270IndependentProofsShareOnePieceRead/false
+    audit_reach_upload_test.go:99: MA3270 exact proofs=8 parallel=false shared_piece_storage_calls=1 pool_cap=1048576
+=== RUN   TestMA3270IndependentProofsShareOnePieceRead/true
+    audit_reach_upload_test.go:99: MA3270 exact proofs=8 parallel=true shared_piece_storage_calls=1 pool_cap=1048576
+--- PASS: TestMA3270IndependentProofsShareOnePieceRead (0.03s)
+    --- PASS: TestMA3270IndependentProofsShareOnePieceRead/false (0.01s)
+    --- PASS: TestMA3270IndependentProofsShareOnePieceRead/true (0.02s)
+=== RUN   TestMA3270FailedPieceFlightDoesNotRetainOrShareError
+    ma3270_failure_test.go:38: MA3270 exact failure retried by follower and only success kept
+--- PASS: TestMA3270FailedPieceFlightDoesNotRetainOrShareError (0.00s)
+=== RUN   TestMA3270PriorDF97ProofContract
+=== RUN   TestMA3270PriorDF97ProofContract/none
+=== RUN   TestMA3270PriorDF97ProofContract/delta-base-chunk
+=== RUN   TestMA3270PriorDF97ProofContract/delta-base-record
+--- PASS: TestMA3270PriorDF97ProofContract (2.98s)
+    --- PASS: TestMA3270PriorDF97ProofContract/none (1.64s)
+    --- PASS: TestMA3270PriorDF97ProofContract/delta-base-chunk (0.66s)
+    --- PASS: TestMA3270PriorDF97ProofContract/delta-base-record (0.68s)
+PASS
+ok  	zeros3	3.037s
