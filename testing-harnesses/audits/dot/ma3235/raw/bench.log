@@ -1,0 +1,60 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3235FirstPage/4096/32/arm0-2         	      92	    789779 ns/op	  155198 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm0-2         	      91	    799212 ns/op	  155197 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm0-2         	     100	    777931 ns/op	  155196 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm1-2         	     100	    885227 ns/op	  155196 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm1-2         	      52	   1533301 ns/op	  155200 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm1-2         	      90	    752461 ns/op	  155197 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm2-2         	      84	    820244 ns/op	  155197 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm2-2         	      85	    879924 ns/op	  155197 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/32/arm2-2         	      90	   3216862 ns/op	  155197 B/op	      19 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm0-2       	      22	  16946246 ns/op	  172237 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm0-2       	      73	    883862 ns/op	  172222 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm0-2       	      63	   1074779 ns/op	  172223 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm1-2       	      91	    823454 ns/op	  172221 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm1-2       	      85	    889649 ns/op	  172221 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm1-2       	      90	    830955 ns/op	  172221 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm2-2       	      99	    842118 ns/op	  172220 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm2-2       	     100	    903828 ns/op	  172221 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/4096/1000/arm2-2       	      99	    790537 ns/op	  172220 B/op	      24 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm0-2        	      15	   4663916 ns/op	  573014 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm0-2        	      19	   4114242 ns/op	  573008 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm0-2        	      20	   5071015 ns/op	  573007 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm1-2        	      79	   1133790 ns/op	  572989 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm1-2        	      67	   1056300 ns/op	  572990 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm1-2        	     100	   1072116 ns/op	  572988 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm2-2        	      21	   3878444 ns/op	  573006 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm2-2        	      18	   3707111 ns/op	  573009 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/32/arm2-2        	      21	   3775017 ns/op	  573006 B/op	      23 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm0-2      	      19	   3612468 ns/op	  590032 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm0-2      	      19	   3695719 ns/op	  590032 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm0-2      	      20	   3812825 ns/op	  590031 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm1-2      	      64	   1246759 ns/op	  590015 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm1-2      	      54	   9451033 ns/op	  590016 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm1-2      	      56	   1352904 ns/op	  590016 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm2-2      	      19	   4669996 ns/op	  590032 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm2-2      	      20	   4022319 ns/op	  590031 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/16384/1000/arm2-2      	      20	   5098687 ns/op	  590031 B/op	      28 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm0-2        	       3	  25306357 ns/op	 2776786 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm0-2        	       3	  23708697 ns/op	 2776786 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm0-2        	       3	  24852583 ns/op	 2776786 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm1-2        	      12	   6182830 ns/op	 2776670 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm1-2        	      14	   7613971 ns/op	 2776665 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm1-2        	      14	  10461759 ns/op	 2776665 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm2-2        	       3	  20056511 ns/op	 2776786 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm2-2        	       3	  22186809 ns/op	 2776786 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/32/arm2-2        	       3	  20961143 ns/op	 2776786 B/op	      29 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm0-2      	       3	  20406268 ns/op	 2793810 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm0-2      	       3	  23459953 ns/op	 2793810 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm0-2      	       4	  90261484 ns/op	 2793772 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm1-2      	       9	   7472977 ns/op	 2793707 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm1-2      	       8	   7569734 ns/op	 2793714 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm1-2      	      12	   5923244 ns/op	 2793694 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm2-2      	       3	  20819009 ns/op	 2793810 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm2-2      	       3	  21256692 ns/op	 2793810 B/op	      34 allocs/op
+BenchmarkMA3235FirstPage/65536/1000/arm2-2      	       3	  24078007 ns/op	 2793810 B/op	      34 allocs/op
+PASS
+ok  	zeros3	6.786s

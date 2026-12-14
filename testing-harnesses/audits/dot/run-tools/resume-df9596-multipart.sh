@@ -4,7 +4,7 @@
 # stages; their own native lock and phase fingerprints prevent repetition.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-stages=(ma3215 ma3217 ma3218 ma3219 ma3220 ma3221 ma3223 ma3224 ma3225 ma3226 ma3227 ma3228 ma3229 ma3230 ma3231 ma3232 ma3233 ma3234 ma3235 ma3236 ma3237 ma3238 ma3239)
+stages=(ma3215 ma3217 ma3218 ma3219 ma3220 ma3221 ma3223 ma3224 ma3225 ma3226 ma3227 ma3228 ma3229 ma3230 ma3231 ma3232 ma3233 ma3234 ma3235 ma3236 ma3237 ma3238 ma3239 ma3240 ma3241)
 case "${1:---status}" in
  --status)
   for s in "${stages[@]}"; do
