@@ -93,3 +93,11 @@ stage, first check for an existing native worker on the selected
 computer, then run only its missing phases. A durable receipt
 must match the recorded Git blobs; use it instead of rerunning
 an already qualified variant after a workspace disconnect.
+
+[Regroup recovery proof](prepare-post-ma2961-smoke.txt) revalidated
+the current read-only queue twice and preserved the complete
+MA2957–MA2961 receipts separately from the two pending patch
+qualifications. The bootstrap source archive was reconstructed
+from the immutable root files and checked against all published
+Git blob IDs. A shared resume-tool update must advance its
+queue pin in the same commit; otherwise preparation refuses it.
