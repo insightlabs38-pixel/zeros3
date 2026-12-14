@@ -1,0 +1,26 @@
+=== RUN   TestMA3164PhysicalRepairBareFile
+    audit_file_transfer_test.go:94: MA3164_LANE round=0 arm=0 bytes=12589520 cpu=31436000 wall=30345521 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=0 arm=1 bytes=12589520 cpu=34618000 wall=33670211 allocated=1470208
+    audit_file_transfer_test.go:94: MA3164_LANE round=0 arm=2 bytes=12589520 cpu=39625000 wall=39369696 allocated=1502984
+    audit_file_transfer_test.go:94: MA3164_LANE round=1 arm=2 bytes=12589520 cpu=31433000 wall=31294830 allocated=1502984
+    audit_file_transfer_test.go:94: MA3164_LANE round=1 arm=0 bytes=12589520 cpu=32971000 wall=30873466 allocated=1502984
+    audit_file_transfer_test.go:94: MA3164_LANE round=1 arm=1 bytes=12589520 cpu=32201000 wall=31365651 allocated=1470208
+    audit_file_transfer_test.go:94: MA3164_LANE round=2 arm=1 bytes=12589520 cpu=25487000 wall=25417723 allocated=1478424
+    audit_file_transfer_test.go:94: MA3164_LANE round=2 arm=2 bytes=12589520 cpu=30279000 wall=29420759 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=2 arm=0 bytes=12589520 cpu=31897000 wall=30400209 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=3 arm=2 bytes=12589520 cpu=32702000 wall=31234439 allocated=1502984
+    audit_file_transfer_test.go:94: MA3164_LANE round=3 arm=1 bytes=12589520 cpu=31532000 wall=31346954 allocated=1470208
+    audit_file_transfer_test.go:94: MA3164_LANE round=3 arm=0 bytes=12589520 cpu=36384000 wall=34902816 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=4 arm=1 bytes=12589520 cpu=30236000 wall=29313567 allocated=1470224
+    audit_file_transfer_test.go:94: MA3164_LANE round=4 arm=0 bytes=12589520 cpu=48613000 wall=48305713 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=4 arm=2 bytes=12589520 cpu=29978000 wall=28963090 allocated=1502984
+    audit_file_transfer_test.go:94: MA3164_LANE round=5 arm=0 bytes=12589520 cpu=34276000 wall=31398351 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=5 arm=2 bytes=12589520 cpu=33479000 wall=32120975 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=5 arm=1 bytes=12589520 cpu=28463000 wall=27756324 allocated=1478424
+    audit_file_transfer_test.go:94: MA3164_LANE round=6 arm=1 bytes=12589520 cpu=31131000 wall=30164008 allocated=1470208
+    audit_file_transfer_test.go:94: MA3164_LANE round=6 arm=2 bytes=12589520 cpu=51408000 wall=50354146 allocated=1511200
+    audit_file_transfer_test.go:94: MA3164_LANE round=6 arm=0 bytes=12589520 cpu=753020000 wall=680304109 allocated=1502984
+    audit_file_transfer_test.go:106: MA3164 exact whole repair runs=21
+--- PASS: TestMA3164PhysicalRepairBareFile (1.96s)
+PASS
+ok  	zeros3	1.977s

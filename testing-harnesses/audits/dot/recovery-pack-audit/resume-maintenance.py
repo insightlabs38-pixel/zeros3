@@ -287,6 +287,7 @@ plan=[
  ("3164",["lr865"],[("raw/focus.log",r"MA3164 exact whole repair runs=21",1),("raw/focus.log",r"MA3164_LANE",21)]),
  ("3165",["3158"],[("raw/native.log",r"MA3165 exact complete verification passes=60",1),("raw/native.log",r"MA3165_LANE",60),("raw/paired.json",r'"replay_only_gate"',4)]),
  ("3166",["3153"],[("raw/reapply.txt",r"MA3166 exact owner docs blob de5f5fbab4ce3d1c919e4d284bf084c8b00271fc",1),("operations-scrub-cursor.patch",r"^\+### Scrubbing sealed packs$",1)]),
+ ("3167",["3164"],[("raw/focus.log",r"MA3167 exact independent whole repairs=18",1),("raw/focus.log",r"MA3164_LANE",18),("raw/paired.json",r'"rounds": 6',1)]),
 ]
 completed=set()
 output=[]
