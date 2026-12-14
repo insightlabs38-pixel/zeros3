@@ -254,6 +254,7 @@ plan=[
  ("3137",["3121"],[("raw/focus.log",r"MA3137 exact scrub and reopen lanes=2",1),("raw/race.log",r"MA3137 exact scrub and reopen lanes=2",1)]),
  ("3138",["3121"],[("raw/focus.log",r"MA3138 exact second-pass graph pairs=3",1),("raw/race.log",r"MA3138 exact second-pass graph pairs=3",1)]),
  ("3139",["3121"],[("raw/focus.log",r"MA3139 exact real joint planner pairs=2",1),("raw/race.log",r"MA3139 exact real joint planner pairs=2",1)]),
+ ("3140",["3125"],[("raw/focus.log",r"MA3140 exact signed foreground ranges=576",1),("raw/focus.log",r"MA3140_LANE",8)]),
 ]
 completed=set()
 output=[]

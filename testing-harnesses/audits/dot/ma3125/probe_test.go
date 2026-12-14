@@ -38,6 +38,30 @@ func TestMA3125ProgramIsolation(t *testing.T) {
 				g1CDCSpecific(t, "hook")
 				l = df42WindowedLab(t)
 			}
+			hot, cold := "v1", "v2"
+			if form == "windowed" {
+				hot = ""
+				for _, k := range []string{"v2", "v1", "v0"} {
+					pm := l.man(k)
+					sum, e := decodeHexSHA256(pm.ObjectSHA256)
+					mustOK(t, e)
+					c := l.s.newAuthScanCtx()
+					body, _, e := c.body(sum, 0, 1)
+					win, ok := body.(*authWinBody)
+					c.close()
+					mustOK(t, e)
+					if ok && win.wr.segmented {
+						hot = k
+						break
+					}
+				}
+				if hot == "" {
+					t.Fatal("no actual segmented windowed reader")
+				}
+				if hot == cold {
+					cold = "v1"
+				}
+			}
 			pc := l.s.xdprogs
 			if pc == nil {
 				t.Fatal("fixture expected an enabled program cache")
@@ -49,10 +73,11 @@ func TestMA3125ProgramIsolation(t *testing.T) {
 					pc.mu.Lock()
 					pc.budget = cap
 					pc.mu.Unlock()
-					fg := byteRange{start: 0, end: 4095}
+					off := int64(len(l.want[hot]) / 3)
+					fg := byteRange{start: off, end: off + 4095}
 					for rep := 0; rep < 3; rep++ {
-						got := df42Read(t, l, "v1", fg)
-						if !bytes.Equal(got, l.want["v1"][:4096]) {
+						got := df42Read(t, l, hot, fg)
+						if !bytes.Equal(got, l.want[hot][off:off+4096]) {
 							t.Fatal("warm foreground bytes changed")
 						}
 					}
@@ -65,7 +90,7 @@ func TestMA3125ProgramIsolation(t *testing.T) {
 					runtime.ReadMemStats(&mem)
 					start := time.Now()
 					for rep := 0; rep < 4; rep++ {
-						for _, key := range []string{"v1", "v2"} {
+						for _, key := range []string{hot, cold} {
 							want := l.want[key]
 							rg := byteRange{start: 0, end: int64(len(want)) - 1}
 							rd, e := l.s.authOpenServedFor(l.man(key), [32]byte{}, rg, true)
@@ -95,7 +120,7 @@ func TestMA3125ProgramIsolation(t *testing.T) {
 					if arm == 2 && ma3125ProbeHits.Load() != 0 {
 						t.Fatal("disabled cache unexpectedly hit")
 					}
-					if got := df42Read(t, l, "v1", fg); !bytes.Equal(got, l.want["v1"][:4096]) {
+					if got := df42Read(t, l, hot, fg); !bytes.Equal(got, l.want[hot][off:off+4096]) {
 						t.Fatal("foreground bytes changed after background work")
 					}
 					t.Logf("MA3125_LANE form=%s cap=%d arm=%d admits=%d evictions=%d first=%d probe_hits=%d ns=%d alloc=%d",
