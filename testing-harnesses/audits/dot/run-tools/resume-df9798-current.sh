@@ -2,7 +2,7 @@
 # Resume only the DF97/98 frontier on a restored, attested local tree.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-stages=(ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286 ma3287 ma3288 ma3289 ma3290 ma3291 ma3292 ma3293 lr898 ma3295 ma3296 ma3297 ma3298 ma3299 lr900 ma3300 ma3301 lr901 ma3302)
+stages=(ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894 ma3282 ma3283 ma3284 lr897 ma3285 ma3286 ma3287 ma3288 ma3289 ma3290 ma3291 ma3292 ma3293 lr898 ma3295 ma3296 ma3297 ma3298 ma3299 lr900 ma3300 ma3301 lr901 ma3302 ma3303)
 case "${1:---status}" in
 --status) for s in "${stages[@]}"; do
  if [[ "$s" == ma3286 && -f "$s/run.exit" && ! -f "$s/unique.exit" && ! -f "$s/raw/unique.skip" ]];then state=repeat-controls-incomplete

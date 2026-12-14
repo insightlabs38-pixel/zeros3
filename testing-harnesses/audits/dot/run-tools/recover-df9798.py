@@ -49,7 +49,7 @@ if opts.overlay:
         args.error('overlay ref must be an immutable commit')
     basepaths={x['to']:x for x in items}
     scope={x['to'].split('/')[0] for x in items if re.fullmatch(r'(?:ma|lr)\d+',x['to'].split('/')[0])}
-    scope.update(('lr892','lr893','lr894','lr895','lr896','lr897','lr898','lr899','lr900','lr901','ma3282','ma3283','ma3284','ma3285','ma3286','ma3287','ma3288','ma3289','ma3290','ma3291','ma3292','ma3293','ma3294','ma3295','ma3296','ma3297','ma3298','ma3299','ma3300','ma3301','ma3302'))
+    scope.update(('lr892','lr893','lr894','lr895','lr896','lr897','lr898','lr899','lr900','lr901','ma3282','ma3283','ma3284','ma3285','ma3286','ma3287','ma3288','ma3289','ma3290','ma3291','ma3292','ma3293','ma3294','ma3295','ma3296','ma3297','ma3298','ma3299','ma3300','ma3301','ma3302','ma3303'))
     scope.difference_update(("ma3062","ma3263"))  # only their explicit bootstrap files are required
     selected_tools={'run-tools/resume-df9798-current.sh','run-tools/hydrate-df9798.sh','run-tools/register-current-publication.py','run-tools/restore-detached-test-inputs.py','run-tools/run-stamp-guard.sh'}
     for path,row in json.loads(opts.overlay.read_text())['inputs'].items():

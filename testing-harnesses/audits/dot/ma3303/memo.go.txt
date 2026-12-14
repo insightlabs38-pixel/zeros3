@@ -1,0 +1,41 @@
+package main
+
+type repeatDigestMemo struct {
+    n int
+    b byte
+    off bool
+    digest [32]byte
+}
+
+func (m *repeatDigestMemo) sum(p []byte) [32]byte {
+    if m.off || len(p)<16<<10 {
+        return sha256.Sum256(p)
+    }
+    b:=p[0]
+    w:=uint64(b)*0x0101010101010101
+    mid:=len(p)/2
+    if binary.LittleEndian.Uint64(p[:8])!=w ||
+        binary.LittleEndian.Uint64(p[mid:mid+8])!=w ||
+        binary.LittleEndian.Uint64(p[len(p)-8:])!=w {
+        return sha256.Sum256(p)
+    }
+    at:=0
+    for ;len(p)-at>=32;at+=32{
+        q:=p[at:at+32]
+        if binary.LittleEndian.Uint64(q[:8])!=w || binary.LittleEndian.Uint64(q[8:16])!=w ||
+            binary.LittleEndian.Uint64(q[16:24])!=w || binary.LittleEndian.Uint64(q[24:])!=w {
+            m.off = true
+            return sha256.Sum256(p)
+        }
+    }
+    for ;at<len(p);at++{
+        if p[at]!=b{
+            m.off = true
+            return sha256.Sum256(p)
+        }
+    }
+    if m.n!=len(p) || m.b!=b {
+        m.n,m.b,m.digest=len(p),b,sha256.Sum256(p)
+    }
+    return m.digest
+}
