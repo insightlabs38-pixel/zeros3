@@ -1,12 +1,13 @@
 # Audit checkpoint
 
-## Active pack audit · closed-pack binding and directory reload holdouts
+## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:43:32+00:00; expires 2026-12-14T01:28:32+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
+- [MA2901](ma2901/PLAN.md) isolates typed scan scratch beyond raw-buffer compaction. [MA2902](ma2902/PLAN.md) prices bounded metadata readers on verified ext4 cold/warm pages. [MA2903](ma2903/PLAN.md) prices borrowing an owned native append frame without skipping checks or sync.
 - [MA2895](ma2895/README.md) measured exact shorter negative authority paths; [MA2900](ma2900/PLAN.md) tests full signed server cost. [MA2898](ma2898/PLAN.md) measures pin decoder ownership separately.
-- [MA2892](ma2892/README.md) reduced older memberships 24,512→192 with exact deciding/live/reclaimed state. [MA2896](ma2896/PLAN.md) qualifies the clean patch.
+- [MA2892](ma2892/README.md) reduced older memberships 24,512→192 with exact deciding/live/reclaimed state. [MA2896](ma2896/CHECKPOINT.md) passed exact ext4 signed, grouped lifecycle and race checks; Linux builds pending.
 - [LR813](lr813/README.md) confirmed 2.63% less grouped-record footprint in exact ext4 shadow encodings; hold the format; [LR814](lr814/README.md) measured real ext4 discard: zero at 50% scattered expiry versus 516 KB/group contiguous; no current format change.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/PLAN.md) uses the stronger sealed reserve baseline and signed reopen.
 - [LR812](lr812/README.md) held generation-sorted authority compaction after hosted independent replay at the real 75% live threshold. [MA2888](ma2888/README.md) verified exact reusable reclaim scratch; [MA2893](ma2893/README.md) cut real compaction allocation 15.8% with exact signed and grouped bytes. [MA2899](ma2899/PLAN.md) qualifies the mostly-dead guard.
