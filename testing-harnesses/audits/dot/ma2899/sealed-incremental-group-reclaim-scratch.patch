@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116353    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117297    Verified decoded-window cache (B9)
+-//   119583    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120873    Windowed and estimated similarity deltas (extracted dcore)
+-//   123054    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131175    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137447    CLI dispatch, HTTP server/startup, and main
++//   116373    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117317    Verified decoded-window cache (B9)
++//   119603    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120893    Windowed and estimated similarity deltas (extracted dcore)
++//   123074    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131195    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137467    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "214010b485d8931c774fa828a26ba6f8f1483b7438d678078fee877a6ebd0dee"
++const rgProducerSource = "73402bd6e6544ca86a20f09506bb9babd8be170e156b7cdeb472237f23b865c4"
+ 
+ // END rgProducerSource
+ 
+@@ -116120,8 +116120,22 @@
+ 	}
+ 	var frames [][]byte
+ 	var legacy [][32]byte
++	var reusable []byte
+ 	for _, g := range victims {
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		x.mu.RLock()
++		live := g.live
++		reuse := g.sealed && g.end > 0 && g.end <= 8<<20 && live >= 0 && live <= g.end/2
++		x.mu.RUnlock()
++		var b, owned []byte
++		var err error
++		if reuse {
++			reusable = slices.Grow(reusable[:0], int(g.end))[:int(g.end)]
++			_, err = io.ReadFull(io.NewSectionReader(g.f, 0, g.end), reusable)
++			b = reusable
++			owned = make([]byte, 0, int(live))
++		} else {
++			b, err = io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		}
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -116144,7 +116158,13 @@
+ 				rep.TombsDropped++
+ 				continue
+ 			}
+-			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
++			frame := b[e.loc.off : e.loc.off+e.loc.n]
++			if reuse {
++				start := len(owned)
++				owned = append(owned, frame...)
++				frame = owned[start:len(owned):len(owned)]
++			}
++			frames = append(frames, frame)
+ 			rep.BytesCopied += e.loc.n
+ 		}
+ 	}
