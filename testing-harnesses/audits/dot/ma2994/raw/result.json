@@ -1,0 +1,210 @@
+{
+  "signed_gets": 1728,
+  "signed_queries": 72,
+  "comparisons": {
+    "clustered": {
+      "guarded": {
+        "batchcpu": {
+          "medians": [
+            48971500.0,
+            43741000.0
+          ],
+          "lower": 5,
+          "paired": 0.7445471802486654
+        },
+        "batchwall": {
+          "medians": [
+            27340975.0,
+            24696025.0
+          ],
+          "lower": 5,
+          "paired": 0.742896094462814
+        },
+        "getp50": {
+          "medians": [
+            120371.5,
+            100902.5
+          ],
+          "lower": 3,
+          "paired": 0.9318142398822358
+        },
+        "getp95": {
+          "medians": [
+            1853719.5,
+            366656.0
+          ],
+          "lower": 5,
+          "paired": 0.27715488621923184
+        },
+        "overlap": {
+          "medians": [
+            9.0,
+            8.0
+          ],
+          "lower": 2,
+          "paired": 2.2272727272727275
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "batchcpu": {
+          "medians": [
+            48971500.0,
+            49456000.0
+          ],
+          "lower": 4,
+          "paired": 0.9221326074978571
+        },
+        "batchwall": {
+          "medians": [
+            27340975.0,
+            27427866.5
+          ],
+          "lower": 4,
+          "paired": 0.9207876617151809
+        },
+        "getp50": {
+          "medians": [
+            120371.5,
+            109485.0
+          ],
+          "lower": 3,
+          "paired": 0.8284919480529012
+        },
+        "getp95": {
+          "medians": [
+            1853719.5,
+            1551446.5
+          ],
+          "lower": 3,
+          "paired": 1.0388515335826698
+        },
+        "overlap": {
+          "medians": [
+            9.0,
+            38.0
+          ],
+          "lower": 3,
+          "paired": 2.1378205128205128
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    },
+    "interleaved": {
+      "guarded": {
+        "batchcpu": {
+          "medians": [
+            75203000.0,
+            51889500.0
+          ],
+          "lower": 6,
+          "paired": 0.6981751304507653
+        },
+        "batchwall": {
+          "medians": [
+            38194780.5,
+            27479905.5
+          ],
+          "lower": 6,
+          "paired": 0.6935670615592806
+        },
+        "getp50": {
+          "medians": [
+            48678.0,
+            56530.0
+          ],
+          "lower": 3,
+          "paired": 1.1112830760041104
+        },
+        "getp95": {
+          "medians": [
+            231468.0,
+            342520.5
+          ],
+          "lower": 0,
+          "paired": 1.368411595819754
+        },
+        "overlap": {
+          "medians": [
+            48.0,
+            48.0
+          ],
+          "lower": 1,
+          "paired": 1.0
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            2.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "batchcpu": {
+          "medians": [
+            75203000.0,
+            71326500.0
+          ],
+          "lower": 4,
+          "paired": 0.9851054225205567
+        },
+        "batchwall": {
+          "medians": [
+            38194780.5,
+            37470419.5
+          ],
+          "lower": 3,
+          "paired": 1.0015323044020832
+        },
+        "getp50": {
+          "medians": [
+            48678.0,
+            52990.0
+          ],
+          "lower": 3,
+          "paired": 1.0101634939769828
+        },
+        "getp95": {
+          "medians": [
+            231468.0,
+            1242739.5
+          ],
+          "lower": 0,
+          "paired": 2.4752268208919808
+        },
+        "overlap": {
+          "medians": [
+            48.0,
+            46.5
+          ],
+          "lower": 3,
+          "paired": 0.96875
+        },
+        "choices": {
+          "medians": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    }
+  }
+}
