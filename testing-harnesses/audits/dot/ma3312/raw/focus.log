@@ -1,0 +1,13 @@
+=== RUN   TestMA3312SignedDescriptorCost
+=== RUN   TestMA3312SignedDescriptorCost/small
+    audit_descriptor_cost_test.go:138: MA3312 exact case=small items=32 authority=0 chunks=32 logical=262144 full=15543 http_body=15543 class_model=4983 identity_model=12695
+=== RUN   TestMA3312SignedDescriptorCost/mixed
+    audit_descriptor_cost_test.go:138: MA3312 exact case=mixed items=33 authority=17 chunks=76 logical=3571433 full=19784 http_body=19784 class_model=5414 identity_model=12823
+=== RUN   TestMA3312SignedDescriptorCost/wide
+    audit_descriptor_cost_test.go:138: MA3312 exact case=wide items=32 authority=0 chunks=1888 logical=134217728 full=188759 http_body=188759 class_model=4983 identity_model=12791
+--- PASS: TestMA3312SignedDescriptorCost (0.85s)
+    --- PASS: TestMA3312SignedDescriptorCost/small (0.01s)
+    --- PASS: TestMA3312SignedDescriptorCost/mixed (0.57s)
+    --- PASS: TestMA3312SignedDescriptorCost/wide (0.27s)
+PASS
+ok  	zeros3	0.860s
