@@ -1,0 +1,34 @@
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/""
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/""/first-incomplete
+2026/12/14 13:12:59 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 3560), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 75 bytes past offset 3560 (incomplete-frame) to /tmp/zeros3-build.zWp8du/TestMA3229ExpiryPhysicalPrefixCutsfirst-incomplete308427778/001/journal/quarantine/tail-20261214T181259.450188981Z
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=first-incomplete format="" replayed=0
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/""/first-complete
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=first-complete format="" replayed=1
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/""/tail-nearly-complete
+2026/12/14 13:12:59 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 3560), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 69 bytes past offset 4700 (incomplete-frame) to /tmp/zeros3-build.zWp8du/TestMA3229ExpiryPhysicalPrefixCutstail-nearly-complete1801653047/001/journal/quarantine/tail-20261214T181259.456334439Z
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=tail-nearly-complete format="" replayed=15
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/""/full-unacknowledged-bytes
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=full-unacknowledged-bytes format="" replayed=16
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/"j2"
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/"j2"/first-incomplete
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=first-incomplete format="j2" replayed=0
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/"j2"/first-complete
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=first-complete format="j2" replayed=0
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/"j2"/tail-nearly-complete
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=tail-nearly-complete format="j2" replayed=0
+=== RUN   TestMA3229ExpiryPhysicalPrefixCuts/"j2"/full-unacknowledged-bytes
+    audit_expiry_tail_cut_test.go:92: MA3229 exact cut=full-unacknowledged-bytes format="j2" replayed=16
+--- PASS: TestMA3229ExpiryPhysicalPrefixCuts (0.03s)
+    --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/"" (0.02s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/""/first-incomplete (0.00s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/""/first-complete (0.00s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/""/tail-nearly-complete (0.00s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/""/full-unacknowledged-bytes (0.00s)
+    --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/"j2" (0.02s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/"j2"/first-incomplete (0.01s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/"j2"/first-complete (0.00s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/"j2"/tail-nearly-complete (0.00s)
+        --- PASS: TestMA3229ExpiryPhysicalPrefixCuts/"j2"/full-unacknowledged-bytes (0.00s)
+PASS
+ok  	zeros3	1.068s

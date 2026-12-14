@@ -18,7 +18,7 @@ and original Copy/Restore and missing-base refusal. Both Linux
 builds, producer stamp and exact forward/inverse passed.
 
 180 interleaved method samples: allocation 26–59% lower at 1–16
-pieces, within 0.1% of unchanged at 17. Grouped elapsed medians
+pieces, within 0.2% of baseline at 17. Grouped elapsed medians
 0.67–0.82× original; legacy 0.81–0.98×, with a few shapes near
 duplicate-stock spread. These are proof costs, not HTTP latency.
 No broad 139-piece optimization or format change is included.
