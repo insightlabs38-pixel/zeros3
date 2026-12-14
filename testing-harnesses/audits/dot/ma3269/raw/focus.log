@@ -1,0 +1,10 @@
+=== RUN   TestMA3269IdleBackoffHoldsAlternateSlots
+=== RUN   TestMA3269IdleBackoffHoldsAlternateSlots/false
+    audit_reach_upload_test.go:134: MA3269 exact control eligible healthy upstream=1
+=== RUN   TestMA3269IdleBackoffHoldsAlternateSlots/true
+    audit_reach_upload_test.go:170: MA3269 exact denial logical_slots=2 active_alternate_http=0 failed_attempts=4/4 healthy_upstream=0
+--- PASS: TestMA3269IdleBackoffHoldsAlternateSlots (0.40s)
+    --- PASS: TestMA3269IdleBackoffHoldsAlternateSlots/false (0.04s)
+    --- PASS: TestMA3269IdleBackoffHoldsAlternateSlots/true (0.36s)
+PASS
+ok  	zeros3	0.409s

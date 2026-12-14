@@ -11,9 +11,9 @@ import (
 	"time"
 )
 
-const ma3269A = 16 * remotePageBytes
-const ma3269B = 24 * remotePageBytes
-const ma3269Good = 32 * remotePageBytes
+var ma3269A = 16 * remotePageBytes
+var ma3269B = 24 * remotePageBytes
+var ma3269Good = 32 * remotePageBytes
 
 type ma3269Host struct {
 	backend         *df98Origin
