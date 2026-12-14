@@ -3,6 +3,7 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:07:09+00:00; expires 2026-12-14T15:52:09+00:00.
+- [MA3184](ma3184/PLAN.md) checks whether native key-arena retention is worth sub-microsecond isolated lookup cost in actual signed sessions on verified CMake paths. Compact manifest IDs fixed in every arm.
 - [MA3182](ma3182/README.md) confirms 12 MiB request-local reuse on libarchive: two readers 1,449→718 checked records, allocation 258.83→147.19 MB with 25.17 MB peak held payload. [MA3183](ma3183/PLAN.md) bounds extra active bytes without changing serving. [LR870](lr870/README.md) holds archive key arenas after slower native lookups.
 - [MA3181](ma3181/README.md) seals the compact snapshot-session IDs with 134 exact signed checks per normal/race phase, 6,534 fuzz executions, both Linux builds and an exact inverse. No key arena change.
 - [LR870](lr870/PLAN.md) compares native point lookup on the validated LR868 archive name sets: flat arena, anchor-relative and stock. Keep snapshot-key changes separate from compact manifest UUIDs.

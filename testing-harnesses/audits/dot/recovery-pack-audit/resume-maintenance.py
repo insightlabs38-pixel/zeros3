@@ -308,6 +308,7 @@ plan=[
  ("3183",["3182"],build("3183","sealed-df9596-bounded-background-piece-cache.patch",[r"MA3183 exact whole readers=3 signed foreground=1"])),
  ("lr869",["3176"],[("raw/model.json",r'"peak_payload"',456)]),
  ("lr870",["lr868"],[("raw/native.log",r"LR870 exact dataset=",4),("raw/native.log",r"LR870_LANE",96)]),
+ ("3184",["lr870"],[("raw/measurements.txt",r"MA3184_RESULT",16)]),
 ]
 completed=set()
 output=[]
