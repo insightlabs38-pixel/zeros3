@@ -1,0 +1,9 @@
+=== RUN   TestMA3149PartitionedJointPlanner
+    audit_partition_test.go:52: MA3149_LANE weight=0.00 candidate=false forecasts=838 selected_bytes=717842
+    audit_partition_test.go:52: MA3149_LANE weight=0.00 candidate=true forecasts=838 selected_bytes=717842
+    audit_partition_test.go:52: MA3149_LANE weight=0.20 candidate=false forecasts=838 selected_bytes=718082
+    audit_partition_test.go:52: MA3149_LANE weight=0.20 candidate=true forecasts=838 selected_bytes=718082
+    audit_partition_test.go:59: MA3149 exact partitioned joint planner pairs=2
+--- PASS: TestMA3149PartitionedJointPlanner (18.11s)
+PASS
+ok  	zeros3	18.125s
