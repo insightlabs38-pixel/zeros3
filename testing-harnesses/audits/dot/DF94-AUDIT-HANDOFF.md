@@ -41,3 +41,4 @@ receipts remain distinct.
 - [MA3109](ma3109/README.md) is the one-stamp DF94 write-path portfolio: 40 focused/race groups per phase, exact wire and recovery, both builds. It already includes MA3084/90/96/97/99, MA3102, and MA3107. It is separate from MA3087 and does not apply to the DF95/96 owner.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.
+- [MA3114](ma3114/README.md) independently seals streaming for wide checked base rows, with 16 normal/race checks each, both Linux builds, and unchanged small/overlay behavior. Do not assume a combined stamped patch or timing win.

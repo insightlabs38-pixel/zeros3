@@ -247,6 +247,7 @@ plan=[
  ("3130",["3121"],[("raw/exact.log",r"MA3130 exact native ordered packing cases=774",1)]),
  ("3131",["3130"],[("raw/applied.log",r"MA3131_LANE",4),("raw/applied.log",r"^PASS$",1)]),
  ("3132",["3121"],[("raw/focus.log",r"MA3132 exact inventory binding cases=8",1),("raw/race.log",r"MA3132 exact inventory binding cases=8",1),("raw/race.log",r"^--- PASS: TestFB07PhysicalRepairPublicationCut",1)]),
+ ("3133",["3121"],[("raw/focus.log",r"MA3133 exact modeled donor uses=384",1),("raw/race.log",r"MA3133 exact modeled donor uses=384",1),("raw/race.log",r"^--- PASS: TestFB07TargetedPhysicalRepair",1)]),
 ]
 completed=set()
 output=[]
