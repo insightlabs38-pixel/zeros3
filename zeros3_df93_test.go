@@ -387,7 +387,7 @@ func TestDF93SnapshotRootMemo(t *testing.T) {
 			mustOK(t, os.WriteFile(path, bad, 0o600))
 			query(1)
 			mustOK(t, os.WriteFile(path, orig, 0o600))
-			query(0) // the original bytes again: their memo still answers
+			query(0)    // the original bytes again: their memo still answers
 			if !paged { // a valid descriptor with the same ID and fewer entries replaces the file
 				d, err := s.readSnapshot(ids[0])
 				mustOK(t, err)
