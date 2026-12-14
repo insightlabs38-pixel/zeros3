@@ -101,3 +101,9 @@ qualifications. The bootstrap source archive was reconstructed
 from the immutable root files and checked against all published
 Git blob IDs. A shared resume-tool update must advance its
 queue pin in the same commit; otherwise preparation refuses it.
+
+[Integrated DF92/93 recovery proof](prepare-post-df9293-smoke.txt)
+prepared 998 exact inputs twice, restored the previous qualified
+portfolio and newly pinned four-file root overlay, and left the
+pending port and statistics phases uncompleted. Recovering a
+checkpoint is not a substitute for running a new native gate.
