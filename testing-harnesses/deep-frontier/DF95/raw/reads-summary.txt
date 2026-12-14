@@ -1,0 +1,24 @@
+family mode form n  median(wall/model) p10 p90  spearman(model,wall)  median wall_us  median model_us
+dev cold4k all 240 0.69 0.47 1.23 0.67 826.5 1221
+dev cold4k cdc/d0 88 0.75 0.53 1.07 0.79 499.5 780
+dev cold4k delta/d1 120 0.63 0.47 1.28 0.21 920.5 1300
+dev cold4k delta/d2 32 0.89 0.46 1.99 -0.07 1407.0 1517
+dev cold64k all 92 0.61 0.45 1.13 0.47 1174.5 1820
+dev cold64k cdc/d0 22 0.54 0.42 0.77 0.66 790.0 1360
+dev cold64k delta/d1 54 0.61 0.49 1.13 0.24 1212.0 1830
+dev cold64k delta/d2 16 0.73 0.43 1.64 -0.41 1694.5 2188
+dev whole all 60 0.64 0.43 1.14 0.83 1480.5 2284
+dev whole cdc/d0 22 0.68 0.42 2.31 0.65 720.5 1042
+dev whole delta/d1 30 0.60 0.46 1.04 0.84 1690.0 2781
+dev whole delta/d2 8 0.63 0.27 1.39 0.38 2864.5 3949
+holdout cold4k all 240 0.69 0.47 1.21 0.77 723.0 999
+holdout cold4k cdc/d0 132 0.74 0.51 1.30 0.56 510.5 606
+holdout cold4k delta/d1 96 0.61 0.45 1.18 0.44 906.0 1446
+holdout cold4k delta/d2 12 0.58 0.44 0.87 0.83 1245.5 2413
+holdout cold64k all 66 0.58 0.44 0.75 0.69 1110.0 1965
+holdout cold64k cdc/d0 18 0.61 0.44 0.72 0.93 758.5 1194
+holdout cold64k delta/d1 42 0.57 0.44 0.84 0.43 1142.5 1993
+holdout cold64k delta/d2 6 0.60 0.44 0.70 -0.09 1396.0 2264
+holdout whole all 60 0.67 0.44 1.12 0.90 842.5 1247
+holdout whole cdc/d0 33 0.78 0.49 1.37 0.61 496 592
+holdout whole delta/d1 24 0.59 0.44 1.03 0.84 1836.0 2691

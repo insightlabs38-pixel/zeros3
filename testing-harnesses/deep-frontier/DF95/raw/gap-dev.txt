@@ -1,0 +1,16 @@
+(TestDF95GapLab DF95_ILS=40 DF95_KICK=3, dev; transcribed from the run output; the part 9 oracle ran with the lab's then limit 2^20 and took 266 s, the lab now uses 2^14 behind DF95_ORACLE)
+DF95INC	cpu=1.785	evals=302958	objective=9352041.2
+DF95GAP	part=0	size=31	ils_gain=0	ils_evals=307093	ils_cpu=0.21
+DF95GAP	part=1	size=24	ils_gain=10202	ils_evals=291275	ils_cpu=0.30
+DF95GAP	part=2	size=24	ils_gain=0	ils_evals=398937	ils_cpu=0.65
+DF95GAP	part=3	size=18	ils_gain=0	ils_evals=49651	ils_cpu=0.01
+DF95GAP	part=4	size=2	ils_gain=0	ils_evals=680	ils_cpu=0.00	oracle_delta=0
+DF95GAP	part=5	size=9	ils_gain=0	ils_evals=33123	ils_cpu=0.25
+DF95GAP	part=6	size=11	ils_gain=0	ils_evals=63947	ils_cpu=0.01
+DF95GAP	part=7	size=38	ils_gain=17948	ils_evals=315569	ils_cpu=0.45
+DF95GAP	part=8	size=22	ils_gain=0	ils_evals=225794	ils_cpu=0.18
+DF95GAP	part=9	size=6	ils_gain=0	ils_evals=884731	oracle_delta=-0
+DF95GAP	part=10	size=11	ils_gain=31761	ils_evals=151960	ils_cpu=0.41
+DF95GAP	part=11	size=11	ils_gain=554	ils_evals=70128	ils_cpu=0.33
+DF95GAP	part=12	size=13	ils_gain=0	ils_evals=32976	ils_cpu=0.03
+DF95GAPSUM	gain=60464	final=9291577.0

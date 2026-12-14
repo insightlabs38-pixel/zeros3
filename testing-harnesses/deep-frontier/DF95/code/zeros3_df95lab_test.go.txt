@@ -475,3 +475,51 @@ func TestDF95PartitionLab(t *testing.T) {
 		fmt.Printf("DF95PART\tpart=%d\tsize=%d\tbase_regions=%d\tregion_sizes=%v\tcross_components=%d\tcross_region_holders=%d\n", pi, len(part), len(regions), sizes[:min(10, len(sizes))], cross, crossHolders)
 	}
 }
+
+// TestDF95ReadLab compares the read model with actual reads on the optimized store: the family is loaded and
+// optimized (serve policy, applied), then for sampled live objects cold 4 KiB and 64 KiB ranges and cold whole
+// reads (page cache dropped, in-process caches purged; ZEROS3_B5_COLD=1) are timed beside the model's price of
+// the same read on a graph built over the applied state. Rows: DF95READ mode form depth model_us wall_us cpu_us.
+func TestDF95ReadLab(t *testing.T) {
+	s, _, _ := df95Load(t)
+	pol := defaultServeOptimizePolicy()
+	_, err := s.AuthorityOptimize(t.Context(), pol)
+	mustOK(t, err)
+	g, err := s.rgBuild(t.Context(), pol.norm())
+	mustOK(t, err)
+	defer g.close()
+	g.partition()
+	e := newRGEval(g, g.currentSel())
+	objs := b6Objects(t, s, 60)
+	for _, o := range objs {
+		sum, _ := decodeHexSHA256(o.sha)
+		v, ok := g.idx[sum]
+		if !ok {
+			continue
+		}
+		size := o.man.TotalLength
+		run := func(mode string, off, n int64, model float64) {
+			b5Purge(s)
+			b5Drop()
+			cpu0, t0 := procCPUSeconds(), time.Now()
+			got, err := b6Read(s, o.man, off, n)
+			wall, cpu := time.Since(t0), procCPUSeconds()-cpu0
+			mustOK(t, err)
+			if int64(len(got)) != n {
+				t.Fatal("short read")
+			}
+			fmt.Printf("DF95READ\t%s\t%s\t%d\t%d\t%.1f\t%d\t%d\n", mode, e.opt(v).label, e.depth(v), size, model, wall.Microseconds(), int64(cpu*1e6))
+		}
+		for i := range 4 {
+			off := (int64(i)*2 + 1) * (size - min(size, 4096)) / 8
+			run("cold4k", off, min(4096, size-off), g.readStats(e, v, off, off+min(4096, size-off)).US)
+		}
+		if size > 64<<10 {
+			for i := range 2 {
+				off := (int64(i)*2 + 1) * (size - 64<<10) / 4
+				run("cold64k", off, 64<<10, g.readStats(e, v, off, off+64<<10).US)
+			}
+		}
+		run("whole", 0, size, g.wholeCost(e, v))
+	}
+}
