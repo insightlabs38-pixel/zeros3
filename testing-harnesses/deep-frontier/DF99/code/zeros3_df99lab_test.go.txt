@@ -120,6 +120,9 @@ func TestDF99LabReplicate(t *testing.T) {
 		rounds = []string{"update", "rerun"}
 	}
 	for _, round := range rounds {
+		if round == "skip" { // setup only (a baseline for syscall counts)
+			continue
+		}
 		d := &df99DelayRT{rtt: rtt, reqs: map[string]int{}, dur: map[string]time.Duration{}}
 		client := &http.Client{Transport: d}
 		cfg := namespaceReplicateConfig{
