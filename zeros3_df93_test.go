@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand"
@@ -12,7 +13,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -378,7 +381,8 @@ func TestDF93SnapshotRootMemo(t *testing.T) {
 			}
 			query(-1)
 			query(0)
-			ids, _ := s.scanSnapshotRoots()
+			sets, _ := s.scanSnapshotRoots()
+			ids := []string{sets[0].id, sets[1].id}
 			path := s.snapshotPath(ids[0])
 			orig, err := os.ReadFile(path)
 			mustOK(t, err)
@@ -405,10 +409,283 @@ func TestDF93SnapshotRootMemo(t *testing.T) {
 			mustPutObject(t, s, "z", "k", genRandomBytes(93099, 10_000), "", nil)
 			df89Snap(t, s, "z", "") // with no budget, a full decode drops the tables and none is attached again
 			query(-1)
-			query(len(ids) + 1)
-			query(len(ids) + 1)
+			query(len(sets) + 1)
+			query(len(sets) + 1)
 			mustOK(t, s.deleteSnapshot(ids[1]))
 			query(-1)
 		})
+	}
+}
+
+// TestDF93StatsSnapshotRoots: the reachability scan stats runs, with snapshot roots from validated root
+// tables, equals the full-decode scan (every result field), and serialized stats are identical across the
+// first (decoding) and later (table) calls, after damage and restoration, legacy and paged, in both layouts.
+func TestDF93StatsSnapshotRoots(t *testing.T) {
+	for _, paged := range []bool{false, true} {
+		t.Run(fmt.Sprintf("paged=%v", paged), func(t *testing.T) {
+			forEachLayout(t, func(t *testing.T) {
+				s, err := OpenStore(t.TempDir())
+				mustOK(t, err)
+				t.Cleanup(func() { s.Close() })
+				if paged {
+					mustOK(t, s.enableSnapshotPages())
+				}
+				df93Populate(t, s)
+				scan := func(tables bool) reachabilityResult {
+					t.Helper()
+					rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, snapRoots: tables})
+					mustOK(t, err)
+					return rr
+				}
+				same := func(label string) {
+					t.Helper()
+					a, b := scan(false), scan(true)
+					// manTbl is filled from a map in iteration order: compare it as a set.
+					ka, kb := slices.Clone(a.manTbl.keys), slices.Clone(b.manTbl.keys)
+					cmp32 := func(x, y [32]byte) int { return slices.Compare(x[:], y[:]) }
+					slices.SortFunc(ka, cmp32)
+					slices.SortFunc(kb, cmp32)
+					if !slices.Equal(ka, kb) {
+						t.Fatalf("%s: live manifest sets differ", label)
+					}
+					a.manTbl, b.manTbl = nil, nil
+					if !reflect.DeepEqual(a, b) {
+						va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
+						for i := range va.NumField() {
+							if fa, fb := fmt.Sprintf("%+v", va.Field(i)), fmt.Sprintf("%+v", vb.Field(i)); fa != fb {
+								t.Errorf("field %s differs", va.Type().Field(i).Name)
+							}
+						}
+						t.Fatalf("%s: scan with root tables differs from the full scan\nfull %+v\ntables %+v", label, a, b)
+					}
+				}
+				stats := func() string {
+					t.Helper()
+					var out []byte
+					for _, sel := range []statsScope{{}, {bucket: "b"}, {bucket: "b", prefix: "small/"}, {bucket: "b", key: "ver"}, {bucket: "c"}} {
+						res, err := s.computeStats(sel)
+						mustOK(t, err)
+						j, _ := json.Marshal(res)
+						out = append(out, j...)
+					}
+					return string(out)
+				}
+				first := stats()
+				same("tables")
+				if again := stats(); again != first {
+					t.Fatalf("stats changed between calls:\n%s\n%s", first, again)
+				}
+				sets, _ := s.scanSnapshotRoots()
+				path := s.snapshotPath(sets[0].id)
+				orig, err := os.ReadFile(path)
+				mustOK(t, err)
+				bad := slices.Clone(orig)
+				bad[len(bad)/2] ^= 1
+				mustOK(t, os.WriteFile(path, bad, 0o600))
+				same("damaged")
+				if rr := scan(true); rr.OK() {
+					t.Fatal("a damaged snapshot must be an issue")
+				}
+				mustOK(t, os.WriteFile(path, orig, 0o600))
+				same("restored")
+				if again := stats(); again != first {
+					t.Fatalf("stats changed after restoration:\n%s\n%s", first, again)
+				}
+			})
+		})
+	}
+}
+
+// TestDF93DiffFetchesConcurrently: the server holds the first descriptor request until the second
+// arrives, which only a concurrent diff satisfies within the deadline; when both objects are missing the
+// error names object A; when only B is missing, B.
+func TestDF93DiffFetchesConcurrently(t *testing.T) {
+	_, srv, creds, region := newSyncTestServer(t)
+	mustOK(t, srv.store.CreateBucket("b"))
+	mustPutObject(t, srv.store, "b", "x", genRandomBytes(93101, 300_000), "", nil)
+	mustPutObject(t, srv.store, "b", "y", genRandomBytes(93102, 300_000), "", nil)
+	var mu sync.Mutex
+	arrived := 0
+	both := make(chan struct{})
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		arrived++
+		if arrived == 2 {
+			close(both)
+		}
+		mu.Unlock()
+		select {
+		case <-both:
+		case <-time.After(5 * time.Second):
+		}
+		srv.ServeHTTP(w, r)
+	}))
+	defer ts.Close()
+	cfg := func(key string) syncClientConfig {
+		return syncClientConfig{Endpoint: ts.URL, Bucket: "b", Key: key, Creds: creds, Region: region, HTTPClient: ts.Client()}
+	}
+	start := time.Now()
+	d, err := diffObjects(cfg("x"), cfg("y"))
+	mustOK(t, err)
+	if el := time.Since(start); el > 4*time.Second {
+		t.Fatalf("the two descriptor reads were not concurrent (%v)", el)
+	}
+	if d.ContentEqual || d.UniqueChunksA == 0 {
+		t.Fatalf("unexpected diff %+v", d)
+	}
+	plain := httptest.NewServer(srv)
+	defer plain.Close()
+	pcfg := func(key string) syncClientConfig {
+		return syncClientConfig{Endpoint: plain.URL, Bucket: "b", Key: key, Creds: creds, Region: region, HTTPClient: plain.Client()}
+	}
+	for range 20 {
+		_, err := diffObjects(pcfg("nope-a"), pcfg("nope-b"))
+		if err == nil || !strings.Contains(err.Error(), "object A (s3://b/nope-a)") {
+			t.Fatalf("both missing: %v", err)
+		}
+		_, err = diffObjects(pcfg("x"), pcfg("nope-b"))
+		if err == nil || !strings.Contains(err.Error(), "object B (s3://b/nope-b)") {
+			t.Fatalf("B missing: %v", err)
+		}
+	}
+}
+
+// df93BuildObjectDiffOracle is the pre-DF93 buildObjectDiff, unchanged apart from its name.
+func df93BuildObjectDiffOracle(a, b syncObjectDescriptor) objectDiffResult {
+	uniqueA := make(map[string]int64, len(a.Chunks))
+	for _, c := range a.Chunks {
+		uniqueA[c.SHA256] = c.Length
+	}
+	uniqueB := make(map[string]int64, len(b.Chunks))
+	for _, c := range b.Chunks {
+		uniqueB[c.SHA256] = c.Length
+	}
+
+	shared := 0
+	for sha := range uniqueA {
+		if _, ok := uniqueB[sha]; ok {
+			shared++
+		}
+	}
+
+	var aReuse, bReuse int64
+	for _, c := range a.Chunks {
+		if _, ok := uniqueB[c.SHA256]; ok {
+			aReuse += c.Length
+		}
+	}
+	for _, c := range b.Chunks {
+		if _, ok := uniqueA[c.SHA256]; ok {
+			bReuse += c.Length
+		}
+	}
+
+	result := objectDiffResult{
+		A: a, B: b,
+		SharedUniqueChunks:    shared,
+		UniqueChunksA:         len(uniqueA),
+		UniqueChunksB:         len(uniqueB),
+		APayloadReusableFromB: aReuse,
+		AOnlyPayload:          a.Size - aReuse,
+		BPayloadReusableFromA: bReuse,
+		BOnlyPayload:          b.Size - bReuse,
+	}
+	// Content equality is the object SHA-256 and size when both sides
+	// carry them, or else the same ordered chunk digests; never the ETag,
+	// which differs between multipart and single-part writes of the same
+	// bytes (FB-02 M-A5, F5-REPL-02).
+	sameChunks := len(a.Chunks) == len(b.Chunks) && a.Size == b.Size
+	for i := 0; sameChunks && i < len(a.Chunks); i++ {
+		sameChunks = a.Chunks[i] == b.Chunks[i]
+	}
+	idA, idB := descriptorIdentity(a), descriptorIdentity(b)
+	if idA.known && idB.known {
+		result.ContentEqual = idA.sha == idB.sha && idA.size == idB.size
+	} else {
+		result.ContentEqual = sameChunks
+	}
+	result.ExactMatch = result.ContentEqual
+	result.MetadataEqual = a.ContentType == b.ContentType && stringMapsEqual(a.Metadata, b.Metadata)
+
+	n := len(a.Chunks)
+	if len(b.Chunks) < n {
+		n = len(b.Chunks)
+	}
+	var off int64
+	diverged := false
+	for i := 0; i < n; i++ {
+		if a.Chunks[i].SHA256 != b.Chunks[i].SHA256 {
+			diverged = true
+			break
+		}
+		off += a.Chunks[i].Length
+	}
+	if !diverged && len(a.Chunks) != len(b.Chunks) {
+		diverged = true
+	}
+	result.HasDivergence = diverged
+	result.FirstDivergingOffset = off
+	return result
+}
+
+// TestDF93BuildObjectDiffMatchesOracle compares every field with the two-map version over random
+// descriptors: repeated digests (with equal and differing claimed lengths), permutations, prefixes,
+// unequal sizes, empty lists, known and unknown identities, non-canonical digest text and metadata.
+func TestDF93BuildObjectDiffMatchesOracle(t *testing.T) {
+	r := rand.New(rand.NewSource(9393))
+	pool := make([]string, 40)
+	for i := range pool {
+		pool[i] = fmt.Sprintf("%064x", r.Uint64())
+	}
+	pool[39] = "ABC" // non-canonical text is compared as text
+	gen := func() syncObjectDescriptor {
+		var d syncObjectDescriptor
+		n := r.Intn(30)
+		if r.Intn(8) == 0 {
+			n = 0
+		}
+		for range n {
+			d.Chunks = append(d.Chunks, syncChunkDescriptor{SHA256: pool[r.Intn(len(pool))], Length: int64(1 + r.Intn(4))})
+		}
+		for _, c := range d.Chunks {
+			d.Size += c.Length
+		}
+		if r.Intn(4) == 0 {
+			d.Size += int64(r.Intn(5)) // a size the chunks do not sum to
+		}
+		if r.Intn(2) == 0 {
+			d.ObjectSHA256 = pool[r.Intn(3)]
+		}
+		if r.Intn(3) == 0 {
+			d.Metadata = map[string]string{"k": pool[r.Intn(2)]}
+		}
+		d.ContentType = []string{"", "a/b"}[r.Intn(2)]
+		d.ETag = pool[r.Intn(2)]
+		return d
+	}
+	for i := range 20000 {
+		a := gen()
+		var b syncObjectDescriptor
+		switch i % 4 {
+		case 0:
+			b = gen()
+		case 1: // a permutation of a
+			b = a
+			b.Chunks = slices.Clone(a.Chunks)
+			r.Shuffle(len(b.Chunks), func(x, y int) { b.Chunks[x], b.Chunks[y] = b.Chunks[y], b.Chunks[x] })
+		case 2: // a prefix of a
+			b = a
+			b.Chunks = a.Chunks[:r.Intn(len(a.Chunks)+1)]
+		case 3: // a with one occurrence's length changed
+			b = a
+			b.Chunks = slices.Clone(a.Chunks)
+			if len(b.Chunks) > 0 {
+				b.Chunks[r.Intn(len(b.Chunks))].Length += 1
+			}
+		}
+		got, want := buildObjectDiff(a, b), df93BuildObjectDiffOracle(a, b)
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("case %d differs:\n got %+v\nwant %+v", i, got, want)
+		}
 	}
 }

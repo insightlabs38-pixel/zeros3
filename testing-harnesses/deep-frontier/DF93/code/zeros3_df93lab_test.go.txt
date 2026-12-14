@@ -12,6 +12,7 @@ package main
 
 import (
 	"fmt"
+	"math/rand"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -150,6 +151,32 @@ func TestDF93Lab(t *testing.T) {
 	db, _ := fetchSourceDescriptor(cfg("big/b"))
 	fmt.Printf("DF93 big chunks a=%d b=%d\n", len(da.Chunks), len(db.Chunks))
 	df93Measure(t, "diff-build-big", reps*20, func() error { buildObjectDiff(da, db); return nil })
+	// Synthetic large descriptors: 200k occurrences, 10% repeats, B shares 90% of A's digests.
+	mk := func(seed int64, share *syncObjectDescriptor) syncObjectDescriptor {
+		r := rand.New(rand.NewSource(seed))
+		var d syncObjectDescriptor
+		for i := range 200_000 {
+			var h string
+			switch {
+			case share != nil && r.Intn(10) != 0:
+				h = share.Chunks[i].SHA256
+			case i > 0 && r.Intn(10) == 0:
+				h = d.Chunks[r.Intn(i)].SHA256
+			default:
+				h = fmt.Sprintf("%016x%016x%016x%016x", r.Uint64(), r.Uint64(), r.Uint64(), r.Uint64())
+			}
+			l := int64(16384 + r.Intn(65536))
+			d.Chunks = append(d.Chunks, syncChunkDescriptor{SHA256: h, Length: l})
+			d.Size += l
+		}
+		return d
+	}
+	sa := mk(1, nil)
+	sb := mk(2, &sa)
+	for range 3 {
+		df93Measure(t, "diff-build-synth-old", reps, func() error { df93BuildObjectDiffOracle(sa, sb); return nil })
+		df93Measure(t, "diff-build-synth-new", reps, func() error { buildObjectDiff(sa, sb); return nil })
+	}
 	df93Measure(t, "stats-global", reps, func() error { _, err := s.computeStats(statsScope{}); return err })
 	df93Measure(t, "stats-prefix", reps, func() error { _, err := s.computeStats(statsScope{bucket: "b", prefix: "p/k0001"}); return err })
 	df93Measure(t, "stats-key", reps, func() error { _, err := s.computeStats(statsScope{bucket: "b", key: small}); return err })

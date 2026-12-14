@@ -38476,6 +38476,8 @@ type reachOpts struct {
 	memo *markMemoUse
 	// graph (DF49) collects the live graph of the persistent roots.
 	graph *graphBuilder
+	// snapRoots (DF93) takes snapshot roots from validated root tables (scanSnapshotRoots); ignored with graph.
+	snapRoots bool
 }
 
 // maintMark is the root set of an online pass (section 13d2).
@@ -38566,11 +38568,40 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// disk (never cached -- see Store.snapshotMu's doc comment). A corrupt or
 	// malformed snapshot flips OK() to false exactly like a corrupt manifest,
 	// which is what makes destructive GC's fail-closed gate refuse to sweep.
-	validSnaps, snapIssues := s.scanSnapshots()
-	for _, iss := range snapIssues {
-		issues = append(issues, iss)
-		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+	if o.snapRoots && o.graph == nil {
+		// DF93: each valid snapshot as roots, from a root table its re-hashed bytes match (a valid
+		// descriptor has no malformed manifest digest), with exactly the full scan's issues.
+		sets, snapIssues := s.scanSnapshotRoots()
+		for _, iss := range snapIssues {
+			issues = append(issues, iss)
+			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+		}
+		n := 0
+		for _, sn := range sets {
+			n += len(sn.roots)
+		}
+		steps = slices.Grow(steps, n)
+		for _, sn := range sets {
+			for _, se := range sn.roots {
+				res.SnapshotRootCount++
+				steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
+			}
+		}
 	}
+	var validSnaps []snapshotDescriptorV1
+	if !o.snapRoots || o.graph != nil {
+		var snapIssues []VerifyIssue
+		validSnaps, snapIssues = s.scanSnapshots()
+		for _, iss := range snapIssues {
+			issues = append(issues, iss)
+			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+		}
+	}
+	n := 0
+	for i := range validSnaps {
+		n += len(validSnaps[i].Entries)
+	}
+	steps = slices.Grow(steps, n)
 	for _, snap := range validSnaps {
 		if o.graph != nil {
 			gs := newGraphSnap(&snap, o.graph.g.sroots)
@@ -38604,6 +38635,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
 		})
 	}
+	steps = slices.Grow(steps, len(histObjs))
 	for _, o := range histObjs {
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
 	}
@@ -39490,7 +39522,7 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	obsTbl := newDigestTable(1024)
 	var obsFlags []scopeFlags
 	var scanErr error
-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, snapRoots: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
 		if m == nil {
 			if scanErr == nil {
 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
@@ -58793,10 +58825,10 @@ func (s *Store) queryChunkRootMembership(own rootRef, q []string) (counts []int,
 			roots = append(roots, memberRoot{kind: 2, man: -1, part: p, extra: up.uploadID})
 		}
 	}
-	snapIDs, snapRoots := s.scanSnapshotRoots()
-	for i, id := range snapIDs {
-		for _, se := range snapRoots[i] {
-			roots = append(roots, memberRoot{kind: 3, man: manOf(se.uuid, se.sha), key: se.key, extra: id})
+	snaps, _ := s.scanSnapshotRoots()
+	for _, sn := range snaps {
+		for _, se := range sn.roots {
+			roots = append(roots, memberRoot{kind: 3, man: manOf(se.uuid, se.sha), key: se.key, extra: sn.id})
 		}
 	}
 
@@ -68309,39 +68341,42 @@ func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescr
 	s.snapRootBytes += cost
 }
 
-// scanSnapshotRoots is scanSnapshots for the reachability query: every valid snapshot's ID and entries as
-// roots, in ID order. A snapshot whose stored bytes (and pages) re-hash to a memo holding a root table is
-// answered from it; any other is decoded in full and its memo then given the table. The set of valid
-// snapshots is the full scan's.
-func (s *Store) scanSnapshotRoots() (ids []string, roots [][]snapshotRoot) {
+// snapshotRootSet is one valid snapshot as roots: its ID, source bucket and entries.
+type snapshotRootSet struct {
+	id, bucket string
+	roots      []snapshotRoot
+}
+
+// scanSnapshotRoots is scanSnapshots for a reader that needs each valid snapshot only as roots (the
+// reachability query and stats, DF93): the valid snapshots in ID order and exactly the full scan's issues.
+// A snapshot whose stored bytes (and pages) re-hash to a memo holding a root table is answered from it;
+// any other is decoded in full and its memo then given the table.
+func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
 	full := func(id string) bool {
 		m := s.snapMemoGet(id)
 		return m == nil || m.roots == nil
 	}
-	entries, _ := s.scanSnapshotCatalog(full, nil)
+	entries, issues := s.scanSnapshotCatalog(full, nil)
 	for _, e := range entries {
 		if e.desc == nil && e.memo.roots == nil { // the memo was replaced between the two looks
-			return s.scanSnapshotRootsFull()
+			valid, issues := s.scanSnapshots()
+			out := make([]snapshotRootSet, len(valid))
+			for i := range valid {
+				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, snapshotRootsOf(&valid[i])}
+			}
+			return out, issues
 		}
 	}
-	ids, roots = make([]string, len(entries)), make([][]snapshotRoot, len(entries))
+	out := make([]snapshotRootSet, len(entries))
 	for i, e := range entries {
-		ids[i], roots[i] = e.id, e.memo.roots
 		if e.desc != nil {
-			roots[i] = snapshotRootsOf(e.desc)
+			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, snapshotRootsOf(e.desc)}
 			s.snapMemoAttachRoots(e.id, e.memo, e.desc)
+		} else {
+			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.roots}
 		}
 	}
-	return ids, roots
-}
-
-func (s *Store) scanSnapshotRootsFull() (ids []string, roots [][]snapshotRoot) {
-	valid, _ := s.scanSnapshots()
-	for i := range valid {
-		ids = append(ids, valid[i].SnapshotID)
-		roots = append(roots, snapshotRootsOf(&valid[i]))
-	}
-	return ids, roots
+	return out, issues
 }
 
 // snapshotRootsOf lists a descriptor's entries as roots; an entry whose manifest digest does not decode
@@ -69523,31 +69558,39 @@ type objectDiffResult struct {
 // math (what this section's own tests cross-check independently, per
 // M8G-B's own "cross-check diff metrics against independently computed
 // descriptor math" requirement) needs no HTTP server at all to test.
+//
+// DF93: one map of digest -> which sides name it replaces the two per-side
+// digest maps. B's digests go in first, so a single pass over A's occurrences
+// adds A's reuse (by occurrence and length, as before), counts A's distinct
+// digests and the shared ones; one more pass over B's occurrences adds B's
+// reuse. Digests are compared by their exact text, as before.
 func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
-	uniqueA := make(map[string]int64, len(a.Chunks))
-	for _, c := range a.Chunks {
-		uniqueA[c.SHA256] = c.Length
-	}
-	uniqueB := make(map[string]int64, len(b.Chunks))
+	const inA, inB = 1, 2
+	sides := make(map[string]uint8, max(len(a.Chunks), len(b.Chunks)))
+	uniqueB := 0
 	for _, c := range b.Chunks {
-		uniqueB[c.SHA256] = c.Length
-	}
-
-	shared := 0
-	for sha := range uniqueA {
-		if _, ok := uniqueB[sha]; ok {
-			shared++
+		if sides[c.SHA256] == 0 {
+			sides[c.SHA256] = inB
+			uniqueB++
 		}
 	}
-
+	uniqueA, shared := 0, 0
 	var aReuse, bReuse int64
 	for _, c := range a.Chunks {
-		if _, ok := uniqueB[c.SHA256]; ok {
+		f := sides[c.SHA256]
+		if f&inB != 0 {
 			aReuse += c.Length
+		}
+		if f&inA == 0 {
+			sides[c.SHA256] = f | inA
+			uniqueA++
+			if f&inB != 0 {
+				shared++
+			}
 		}
 	}
 	for _, c := range b.Chunks {
-		if _, ok := uniqueA[c.SHA256]; ok {
+		if sides[c.SHA256]&inA != 0 {
 			bReuse += c.Length
 		}
 	}
@@ -69555,8 +69598,8 @@ func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
 	result := objectDiffResult{
 		A: a, B: b,
 		SharedUniqueChunks:    shared,
-		UniqueChunksA:         len(uniqueA),
-		UniqueChunksB:         len(uniqueB),
+		UniqueChunksA:         uniqueA,
+		UniqueChunksB:         uniqueB,
 		APayloadReusableFromB: aReuse,
 		AOnlyPayload:          a.Size - aReuse,
 		BPayloadReusableFromA: bReuse,
@@ -69624,14 +69667,26 @@ func stringMapsEqual(a, b map[string]string) bool {
 // (B8) surfaces as a clear, distinctly-attributed error and never
 // invents replication semantics of any kind -- diff never contacts a
 // third endpoint, never negotiates, and never plans a transfer.
+//
+// DF93: the two descriptor reads are independent and read-only, so they are
+// issued together (one round trip of wall time instead of two). Attribution
+// stays deterministic: when both fail, object A's error is the one reported,
+// as when B was only read after A succeeded.
 func diffObjects(cfgA, cfgB syncClientConfig) (objectDiffResult, error) {
-	descA, err := fetchSourceDescriptor(cfgA)
-	if err != nil {
-		return objectDiffResult{}, fmt.Errorf("diff: object A (s3://%s/%s): %w", cfgA.Bucket, cfgA.Key, err)
+	var descB syncObjectDescriptor
+	var errB error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		descB, errB = fetchSourceDescriptor(cfgB)
+	}()
+	descA, errA := fetchSourceDescriptor(cfgA)
+	<-done
+	if errA != nil {
+		return objectDiffResult{}, fmt.Errorf("diff: object A (s3://%s/%s): %w", cfgA.Bucket, cfgA.Key, errA)
 	}
-	descB, err := fetchSourceDescriptor(cfgB)
-	if err != nil {
-		return objectDiffResult{}, fmt.Errorf("diff: object B (s3://%s/%s): %w", cfgB.Bucket, cfgB.Key, err)
+	if errB != nil {
+		return objectDiffResult{}, fmt.Errorf("diff: object B (s3://%s/%s): %w", cfgB.Bucket, cfgB.Key, errB)
 	}
 	return buildObjectDiff(descA, descB), nil
 }
