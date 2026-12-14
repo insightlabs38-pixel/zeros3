@@ -30,6 +30,9 @@ func TestMA3007WholeBundle(t *testing.T) {
 			mustOK(t, e)
 			mustOK(t, s.CreateBucket("b"))
 			n := 128
+			if lane == "mixed" {
+				n = 512
+			}
 			if lane == "unique" {
 				n = 2048
 			}
