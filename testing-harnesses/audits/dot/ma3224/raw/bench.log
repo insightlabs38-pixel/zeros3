@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3224ArenaCosts/curl/capture-pointer-2         	      68	   1671427 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3224ArenaCosts/curl/capture-pointer-2         	      63	   1464038 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3224ArenaCosts/curl/capture-pointer-2         	      68	   1445321 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3224ArenaCosts/curl/capture-arena-2           	      34	   2619560 ns/op	  491520 B/op	       2 allocs/op
+BenchmarkMA3224ArenaCosts/curl/capture-arena-2           	      43	   2661050 ns/op	  491520 B/op	       2 allocs/op
+BenchmarkMA3224ArenaCosts/curl/capture-arena-2           	      44	   2413459 ns/op	  491520 B/op	       2 allocs/op
+BenchmarkMA3224ArenaCosts/curl/warm-arena-2              	   35098	      2473 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3224ArenaCosts/curl/warm-arena-2              	   29802	     20033 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3224ArenaCosts/curl/warm-arena-2              	   34569	      2793 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/capture-pointer-2   	     234	    410141 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/capture-pointer-2   	     234	    497186 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/capture-pointer-2   	     226	    448865 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/capture-arena-2     	     129	    749037 ns/op	  212992 B/op	       2 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/capture-arena-2     	     129	    742092 ns/op	  212992 B/op	       2 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/capture-arena-2     	     138	    725478 ns/op	  212992 B/op	       2 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/warm-arena-2        	   38247	      2528 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/warm-arena-2        	   39253	      2425 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3224ArenaCosts/libarchive/warm-arena-2        	   35968	      2632 ns/op	    2560 B/op	      33 allocs/op
+PASS
+ok  	zeros3	3.158s

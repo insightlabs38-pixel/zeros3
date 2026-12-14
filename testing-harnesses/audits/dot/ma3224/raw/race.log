@@ -1,0 +1,10 @@
+=== RUN   TestMA3224ArenaPages
+=== RUN   TestMA3224ArenaPages/curl
+    audit_compact_roster_test.go:152: MA3224 exact_pages=120 rows=5613 charged=484765 name_bytes=260245
+=== RUN   TestMA3224ArenaPages/libarchive
+    audit_compact_roster_test.go:152: MA3224 exact_pages=120 rows=1639 charged=199029 name_bytes=133469
+--- PASS: TestMA3224ArenaPages (0.49s)
+    --- PASS: TestMA3224ArenaPages/curl (0.35s)
+    --- PASS: TestMA3224ArenaPages/libarchive (0.06s)
+PASS
+ok  	zeros3	1.534s
