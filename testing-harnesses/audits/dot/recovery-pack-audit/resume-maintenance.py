@@ -89,6 +89,7 @@ plan=[
  ("2978",["2967"],[("raw/compact.log",r"MA2978 complete exact=324",1),("raw/compact.log",r"^--- PASS: TestMA2978CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
  ("2979",["2978"],build("2979","sealed-df9293-canonical-loose-paths.patch",[r"MA2979 exact path classes=5",r"^--- PASS: TestDF92DF93Combined"])),
  ("2980",["2978"],[("raw/compact.log",r"MA2980 complete exact=324",1),("raw/compact.log",r"^--- PASS: TestMA2980CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
+ ("2981",["2979","2980"],bench("2981",144)),
 ]
 completed=set()
 output=[]
