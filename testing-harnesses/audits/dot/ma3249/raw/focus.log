@@ -1,0 +1,155 @@
+=== RUN   TestMA3249ReserveExact
+    audit_reserve_density_test.go:52: MA3249 exact density=0 pages=24
+    audit_reserve_density_test.go:52: MA3249 exact density=32 pages=24
+    audit_reserve_density_test.go:52: MA3249 exact density=4096 pages=24
+    audit_reserve_density_test.go:52: MA3249 exact density=16384 pages=24
+    audit_reserve_density_test.go:52: MA3249 exact density=32768 pages=24
+--- PASS: TestMA3249ReserveExact (1.21s)
+=== RUN   TestMA3249SignedFirstPageWriters
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/0/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=0 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=19565277 list_scheduled_p95_ns=32912156 writer_client_p95_ns=12209382 writer_scheduled_p95_ns=12757751
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/0/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=0 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=18204987 list_scheduled_p95_ns=20083691 writer_client_p95_ns=9704182 writer_scheduled_p95_ns=10292636
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/0/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=0 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=15849864 list_scheduled_p95_ns=15981020 writer_client_p95_ns=9851695 writer_scheduled_p95_ns=11046206
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/1/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=1 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=35956633 list_scheduled_p95_ns=686337829 writer_client_p95_ns=17813328 writer_scheduled_p95_ns=567932112
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/1/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=1 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=19284371 list_scheduled_p95_ns=24893277 writer_client_p95_ns=14703880 writer_scheduled_p95_ns=14804958
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/1/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=1 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=27682643 list_scheduled_p95_ns=40666501 writer_client_p95_ns=6387638 writer_scheduled_p95_ns=8606961
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/2/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=2 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=24328908 list_scheduled_p95_ns=62005282 writer_client_p95_ns=11580152 writer_scheduled_p95_ns=12480655
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/2/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=2 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=64048117 list_scheduled_p95_ns=797432805 writer_client_p95_ns=53881312 writer_scheduled_p95_ns=702728515
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/2/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=2 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=21503274 list_scheduled_p95_ns=57875387 writer_client_p95_ns=7037639 writer_scheduled_p95_ns=9778107
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/3/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=3 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=38042553 list_scheduled_p95_ns=207272281 writer_client_p95_ns=17704254 writer_scheduled_p95_ns=18266684
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/3/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=3 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=18895998 list_scheduled_p95_ns=30098455 writer_client_p95_ns=219685737 writer_scheduled_p95_ns=498134699
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/3/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=3 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=33636263 list_scheduled_p95_ns=82369518 writer_client_p95_ns=16018080 writer_scheduled_p95_ns=20453657
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/0/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=0 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=20621346 list_scheduled_p95_ns=43273962 writer_client_p95_ns=4681423 writer_scheduled_p95_ns=11125135
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/0/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=0 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=19031821 list_scheduled_p95_ns=28724873 writer_client_p95_ns=6821217 writer_scheduled_p95_ns=7059176
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/0/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=0 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=24429171 list_scheduled_p95_ns=43713090 writer_client_p95_ns=212267738 writer_scheduled_p95_ns=422237274
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/1/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=1 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=40233538 list_scheduled_p95_ns=163186047 writer_client_p95_ns=17071984 writer_scheduled_p95_ns=59576207
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/1/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=1 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=21573481 list_scheduled_p95_ns=49970212 writer_client_p95_ns=13239196 writer_scheduled_p95_ns=13268124
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/1/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=1 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=25570013 list_scheduled_p95_ns=63380571 writer_client_p95_ns=8984487 writer_scheduled_p95_ns=9667057
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/2/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=2 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=32409002 list_scheduled_p95_ns=52097962 writer_client_p95_ns=67652506 writer_scheduled_p95_ns=188194294
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/2/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=2 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=39339985 list_scheduled_p95_ns=368212698 writer_client_p95_ns=17994301 writer_scheduled_p95_ns=294476922
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/2/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=2 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=16485275 list_scheduled_p95_ns=17094753 writer_client_p95_ns=7561800 writer_scheduled_p95_ns=9556507
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/3/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=3 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=17196888 list_scheduled_p95_ns=17395840 writer_client_p95_ns=9430680 writer_scheduled_p95_ns=9820907
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/3/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=3 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=26399876 list_scheduled_p95_ns=35539897 writer_client_p95_ns=30757734 writer_scheduled_p95_ns=31988794
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/1000/3/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=1000 rep=3 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=46099550 list_scheduled_p95_ns=317162905 writer_client_p95_ns=27615974 writer_scheduled_p95_ns=250103453
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/0/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=0 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=22516677 list_scheduled_p95_ns=22883470 writer_client_p95_ns=11445634 writer_scheduled_p95_ns=11902917
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/0/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=0 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=18919134 list_scheduled_p95_ns=19144112 writer_client_p95_ns=7042575 writer_scheduled_p95_ns=7196216
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/0/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=0 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=72200996 list_scheduled_p95_ns=534766047 writer_client_p95_ns=41277600 writer_scheduled_p95_ns=487789622
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/1/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=1 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=17068245 list_scheduled_p95_ns=17838479 writer_client_p95_ns=6719638 writer_scheduled_p95_ns=7495539
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/1/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=1 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=24006248 list_scheduled_p95_ns=24139130 writer_client_p95_ns=11463450 writer_scheduled_p95_ns=12488062
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/1/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=1 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=87152369 list_scheduled_p95_ns=564618732 writer_client_p95_ns=59991941 writer_scheduled_p95_ns=145989925
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/2/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=2 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=23181114 list_scheduled_p95_ns=23786794 writer_client_p95_ns=10568705 writer_scheduled_p95_ns=14176054
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/2/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=2 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=16826537 list_scheduled_p95_ns=17117816 writer_client_p95_ns=9693841 writer_scheduled_p95_ns=10620386
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/2/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=2 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=33575585 list_scheduled_p95_ns=406554547 writer_client_p95_ns=13108642 writer_scheduled_p95_ns=418898499
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/3/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=3 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=20612978 list_scheduled_p95_ns=20922456 writer_client_p95_ns=9863581 writer_scheduled_p95_ns=10424415
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/3/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=3 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=37359009 list_scheduled_p95_ns=40089022 writer_client_p95_ns=9552397 writer_scheduled_p95_ns=10425047
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/32/3/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=32 rep=3 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=37901196 list_scheduled_p95_ns=361924686 writer_client_p95_ns=24354027 writer_scheduled_p95_ns=377055090
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/0/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=0 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=18650181 list_scheduled_p95_ns=19332814 writer_client_p95_ns=11766462 writer_scheduled_p95_ns=11849489
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/0/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=0 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=17913255 list_scheduled_p95_ns=18919143 writer_client_p95_ns=7726211 writer_scheduled_p95_ns=8114449
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/0/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=0 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=26886177 list_scheduled_p95_ns=384263647 writer_client_p95_ns=14144980 writer_scheduled_p95_ns=370652577
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/1/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=1 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=17676779 list_scheduled_p95_ns=18406458 writer_client_p95_ns=6168477 writer_scheduled_p95_ns=7064063
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/1/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=1 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=16237507 list_scheduled_p95_ns=16868439 writer_client_p95_ns=7389299 writer_scheduled_p95_ns=7737761
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/1/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=1 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=29917486 list_scheduled_p95_ns=398651197 writer_client_p95_ns=18796238 writer_scheduled_p95_ns=384545922
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/2/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=2 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=17493263 list_scheduled_p95_ns=17942111 writer_client_p95_ns=7512176 writer_scheduled_p95_ns=8407265
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/2/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=2 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=23841969 list_scheduled_p95_ns=24579598 writer_client_p95_ns=7524340 writer_scheduled_p95_ns=8295616
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/2/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=2 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=37013209 list_scheduled_p95_ns=385835286 writer_client_p95_ns=3086363 writer_scheduled_p95_ns=371417078
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/3/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=3 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=19418424 list_scheduled_p95_ns=19780721 writer_client_p95_ns=9804798 writer_scheduled_p95_ns=10663821
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/3/1
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=3 arm=1 exact_lists=20 exact_create_abort=36 list_client_p95_ns=16982913 list_scheduled_p95_ns=17483773 writer_client_p95_ns=2975246 writer_scheduled_p95_ns=4389428
+=== RUN   TestMA3249SignedFirstPageWriters/36000000/1000/3/2
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=36 limit=1000 rep=3 arm=2 exact_lists=20 exact_create_abort=36 list_client_p95_ns=31423381 list_scheduled_p95_ns=333830970 writer_client_p95_ns=9439122 writer_scheduled_p95_ns=321054493
+--- PASS: TestMA3249SignedFirstPageWriters (34.22s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/0/0 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/0/1 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/0/2 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/1/1 (0.98s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/1/2 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/1/0 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/2/2 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/2/0 (1.10s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/2/1 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/3/0 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/3/1 (0.99s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/3/2 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/0/0 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/0/1 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/0/2 (0.93s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/1/1 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/1/2 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/1/0 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/2/2 (0.61s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/2/0 (0.65s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/2/1 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/3/0 (0.55s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/3/1 (0.64s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/1000/3/2 (0.57s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/0/0 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/0/1 (0.72s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/0/2 (1.00s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/1/1 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/1/2 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/1/0 (1.09s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/2/2 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/2/0 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/2/1 (0.91s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/3/0 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/3/1 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/32/3/2 (0.89s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/0/0 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/0/1 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/0/2 (0.90s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/1/1 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/1/2 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/1/0 (0.95s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/2/2 (0.72s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/2/0 (0.72s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/2/1 (0.87s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/3/0 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/3/1 (0.71s)
+    --- PASS: TestMA3249SignedFirstPageWriters/36000000/1000/3/2 (0.93s)
+PASS
+ok  	zeros3	35.439s

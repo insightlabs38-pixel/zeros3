@@ -1,0 +1,51 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3249ReserveDensity/512/arm0-2         	      62	   1539160 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm0-2         	      50	   9931802 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm0-2         	      60	   1591897 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm1-2         	      67	   1515950 ns/op	    9784 B/op	      13 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm1-2         	      63	   1398207 ns/op	    9784 B/op	      13 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm1-2         	      46	   2891537 ns/op	    9784 B/op	      13 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm2-2         	      48	   1474231 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm2-2         	      54	   1168742 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3249ReserveDensity/512/arm2-2         	      49	   1644066 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm0-2        	      25	   3419771 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm0-2        	      21	   4438102 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm0-2        	      27	   2523588 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm1-2        	      26	   3497712 ns/op	  155192 B/op	      19 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm1-2        	      16	   4453483 ns/op	  155192 B/op	      19 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm1-2        	      18	  18332722 ns/op	  155192 B/op	      19 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm2-2        	      26	   2914833 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm2-2        	      31	   3080059 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3249ReserveDensity/4096/arm2-2        	      27	   2295207 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm0-2       	       7	   9209125 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm0-2       	       9	   9039430 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm0-2       	       8	   8476520 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm1-2       	      10	   6163343 ns/op	 1302072 B/op	      26 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm1-2       	      15	   4828236 ns/op	 1302072 B/op	      26 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm1-2       	      12	   6952521 ns/op	 1302072 B/op	      26 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm2-2       	      12	   6271012 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm2-2       	      12	   5990536 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3249ReserveDensity/32768/arm2-2       	      12	   7301218 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm0-2       	       4	  25249136 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm0-2       	       4	  15708798 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm0-2       	       7	  11130462 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm1-2       	       8	   7990912 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm1-2       	       9	   8989206 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm1-2       	       9	   8951025 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm2-2       	       5	  13062202 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm2-2       	       6	  10332839 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3249ReserveDensity/57344/arm2-2       	       8	  12162142 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm0-2       	       5	  17886876 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm0-2       	       6	  16986663 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm0-2       	       6	  10462348 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm1-2       	      12	   6650594 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm1-2       	       9	   9215734 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm1-2       	      10	   8180419 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm2-2       	       7	   9855749 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm2-2       	       6	  10384225 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3249ReserveDensity/65536/arm2-2       	       7	   8758759 ns/op	 2776688 B/op	      32 allocs/op
+PASS
+ok  	zeros3	8.372s
