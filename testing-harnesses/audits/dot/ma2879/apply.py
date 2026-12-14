@@ -36,7 +36,7 @@ func (r *locRun) ma2879Bounds(b uint32)(uint32,uint32){
 
 '''
 s=s[:a]+struct+x+s[b:]
-a=s.index('func (r *locRun) spanN(');b=s.index('\n}',s.index('func (r *locRun) readRow(',a))+2
+a=s.index('func (r *locRun) spanN(');b=s.index('\n}',s.index('func (r *locRun) checkRow(',a))+2
 x=s[a:b]
 for old,new in [
  ('lo[k], hi[k], fps[k] = r.tbl[b], r.tbl[b+1], fp','lo[k], hi[k] = r.ma2879Bounds(b)\n\t\tfps[k] = fp'),
