@@ -343,6 +343,7 @@ plan=[
  ("3207",["3204"],build("3207","sealed-df9596-copy-point-inventory.patch",[r"MA3207 exact point copy and restore layout=.*grouped",r"MA3207 exact point copy and restore layout=.*legacy"])+[("reverse-df9596-copy-point-inventory.patch",None,1),("raw/reapply.log",r"MA3207 exact forward and inverse",1)]),
  ("3208",["3204"],[("raw/measurements.txt",r"MA3208_RESULT",72),("raw/proof.log",r"MA3208 exact signed copy bodies=36",2)]),
  ("3209",["3205","3204"],build("3209","sealed-df9596-copy-root-sized-proof.patch",[r"MA3209 exact point copy and restore with size refusal layout=.*grouped",r"MA3209 exact point copy and restore with size refusal layout=.*legacy"])+[("reverse-df9596-copy-root-sized-proof.patch",None,1),("raw/reapply.log",r"MA3209 exact forward and inverse",1)]),
+ ("3210",["3200","3201"],[(phase,r"MA3210 exact generation fences=3",1)for phase in ["raw/focus.log","raw/race.log"]]),
 ]
 completed=set()
 output=[]
