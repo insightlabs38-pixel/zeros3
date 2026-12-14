@@ -83,5 +83,9 @@ It replays AuthorityOptimize's planning phases on the real graph. `code/ab.sh` r
   selected, 162 pass, 18 skip, 0 fail, both native (raw/regression-native.txt) and with ZEROS3_G1_RETIRE_ALL=1
   (raw/regression-retire-all.txt).
 
-## Qualification
-Pair 1 final lanes run once on the integrated DF95/DF96 tree (see STATE.md).
+## Qualification (integrated DF95+DF96 tree dffa1404, each lane once; raw/integration-*)
+- Combined affected regression, 272 tests (this selection plus DF96's): native 245 pass / 27 skip / 0 fail; retire-all 245/27/0.
+- `scripts/validate.sh fast`: PASS (2005 pass / 292 skip / 0 fail).
+- `scripts/validate.sh authority`: native 109/11/0, retire-all 2216/282/1. The one failure is TestDF92LooseInventoryConcurrentPublish,
+  the load flake DF94 already recorded. In isolation: 0/40 on both trees. Under 6-way load: 83/480 integrated vs 85/480 baseline.
+  Not worsened, not in scope, and the lane was not rerun.
