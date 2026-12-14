@@ -14,10 +14,13 @@ import (
 var ma3014Observed objectDiffResult
 
 func TestMA3019Math(t *testing.T) {
-	const n = 16384
 	var exact int
 	for _, lane := range []string{"equal", "repeated", "late", "disjoint", "lengths", "empty", "phase", "late-phase", "tail-phase"} {
 		t.Run(lane, func(t *testing.T) {
+			n := 16384
+			if lane == "tail-phase" {
+				n = 65536
+			}
 			a, b := syncObjectDescriptor{}, syncObjectDescriptor{}
 			for i := range n {
 				if lane == "empty" {
