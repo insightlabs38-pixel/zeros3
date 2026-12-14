@@ -1,0 +1,3 @@
+# MA3047 · Exact loser cutoff and append sizing for delta frames
+
+DF94 identified trial DEFLATE as 18% of the dev CPU. Test a strict encoded-output cutoff: once a trial emits at least the incumbent's payload length it cannot win, including ties. Preserve winners byte for byte and reset pooled writers after abort. Separately test one final envelope reservation after exact lengths exist. Preserve envelope bytes, references, and copy layout across real archive payloads, incompressible and late-compressing controls, small frames and wide raw cases. Neither variant changes candidate selection; require independent timing and allocation results.

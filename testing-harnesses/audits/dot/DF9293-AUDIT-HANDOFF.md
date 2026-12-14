@@ -27,4 +27,4 @@ failed a phase change, and [typed incoming import](ma3037/README.md)
 failed the mostly-unique packed-repeat CPU gate. [Read-side verified
 manifest rows](ma3031/PLAN.md) and [lazy payload diagnostics](ma3032/PLAN.md)
 are included via MA3033. The scoped shared-delta-base import experiment
-[MA3038](ma3038/README.md) is separate; MA3040 is under qualification.
+[MA3038](ma3038/README.md) is separate; [MA3040](ma3040/README.md) passed as a standalone. The DF94 port is independent.

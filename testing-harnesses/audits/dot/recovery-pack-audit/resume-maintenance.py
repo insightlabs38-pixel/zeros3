@@ -153,6 +153,7 @@ plan=[
  ("3044",["2967"],[("source/zeros3.go.udiff",r"^--- a/zeros3.go",1),("source/zeros3_df94_test.go.udiff",r"^--- /dev/null",1),("upstream-root.git-blobs",r"5b26f4bbe9120694084db55cb7cb761681b8af66 zeros3.go",1)]),
  ("3045",["3044"],[("concurrent-inventory-writer-readiness.patch",r"writer did not publish its first loose orphan",1),("raw/unconstrained.json",r'"arm": "fixed"',2),("raw/contended.json",r'"arm": "fixed"',6),("raw/race.log",r"^--- PASS: TestMA3045Fixed ",12)]),
  ("3046",["3039","3040","3044"],build("3046","sealed-df94-independent-audit-portfolio.patch",[r"MA3033 exact payload error controls=7",r"^--- PASS: TestDF90DeltaCorruptPackedBaseReference",r"^--- PASS: TestDF94MatchLocalEquivalence",r"^--- PASS: TestDF94PlanSrcLimitOutcomeExact",r"^--- PASS: TestDF94WIndexBuildBatched",r"MA3029 signed single-digest comparisons exact=18"])+[("raw/port.log",r"DF94 semantic inverse exact: 5b26f4bbe9120694084db55cb7cb761681b8af66",1)]),
+ ("3047",["3044"],[("raw/compact.log",r"MA3047 exact cutoff controls=189",1),("raw/compact.log",r"MA3047 exact envelope/ref/layout cases=72",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
@@ -161,7 +162,7 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n == "3037" else (False, False, False)
+    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n in {"3037","3041"} else (False, False, False)
     if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
     elif gate[0] and gate[1] and not prerequisites:
