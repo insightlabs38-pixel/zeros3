@@ -44,9 +44,9 @@
 - [MA2936](ma2936/README.md) measured 53%/14.5% lower full authority compaction allocation on real repeated/unrelated-live fixtures; exact signed360, full CRCs; [MA2943](ma2943/PLAN.md) qualifies a stricter stock fallback.
 - [MA2935](ma2935/README.md) confirms exact signed324, 6.9–7.6% less full warm scan allocation and 18–20% lower paired CPU on large rosters; keep small lists stock.
 - [MA2937](ma2937/README.md) confirmed 62.9→12.7 ms and 24.47 MB→328 KB for 16 copies +6 restores on a wide inventory; all signed88 and sealed stamps next.
-- [MA2942](ma2942/PLAN.md) measures true ext4 headroom during legacy grouping; no format or migration change.
+- [MA2942](ma2942/README.md) confirmed 1.51/6.64 MiB temporary physical authority co-residency on real ext4, signed96 and exact piece identities; no format or default change.
 - [MA2938](ma2938/README.md) sealed the large-roster fence with stock small-list handling, exact signed108 per pass, nine normal/race groups and both architectures.
-- [LR826](lr826/README.md) independently modeled bounded legacy co-residency; [MA2945](ma2945/PLAN.md) prepared real ext4 batch-sync/one-sync variants and an interruption/reopen oracle, gated on MA2942.
+- [LR826](lr826/README.md) independently modeled bounded legacy co-residency; [MA2945](ma2945/PLAN.md) prepared real ext4 batch-sync/one-sync variants and a warmed-handle/interrupt/reopen oracle; MA2942 wide headroom gate passed, native runner queued.
 - [MA2940](ma2940/PLAN.md) runs clean per-object availability qualification with actual depth-three delta Copy/Restore and unrelated concurrent publication in addition to the pinned-copy fixture.
 - [LR823](lr823/README.md) held global bitmap projection; [MA2932](ma2932/README.md) measured 22% less paired wall on two fully superseded sealed victims, with all CRC parsing preserved and signed96; keep experimental.
 - [LR824](lr824/README.md) held universal input reordering: genuine modeled open reductions only beyond the existing handle table, and gap reads amplified bytes.

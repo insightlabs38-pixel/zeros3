@@ -1,0 +1,12 @@
+=== RUN   TestMA2942LegacyMigrationHeadroom
+=== RUN   TestMA2942LegacyMigrationHeadroom/compact
+    compact_test.go:181: MA2942 lane=compact before={Legacy:50331648 Group:4096 Directories:1777664 Files:12288 Groups:1} before_first_unlink={Legacy:50331648 Group:1585152 Directories:1777664 Files:12288 Groups:2} reopened={Legacy:0 Group:1585152 Directories:1777664 Files:0 Groups:2} headroom_bytes=1581056 syncs=6 signed=48
+=== RUN   TestMA2942LegacyMigrationHeadroom/many-piece
+    compact_test.go:181: MA2942 lane=many-piece before={Legacy:8388608 Group:4096 Directories:1052672 Files:2048 Groups:1} before_first_unlink={Legacy:8388608 Group:6963200 Directories:1052672 Files:2048 Groups:7} reopened={Legacy:0 Group:6963200 Directories:1052672 Files:0 Groups:7} headroom_bytes=6959104 syncs=13 signed=48
+=== NAME  TestMA2942LegacyMigrationHeadroom
+    compact_test.go:184: MA2942 complete signed=96
+--- PASS: TestMA2942LegacyMigrationHeadroom (26.11s)
+    --- PASS: TestMA2942LegacyMigrationHeadroom/compact (14.45s)
+    --- PASS: TestMA2942LegacyMigrationHeadroom/many-piece (11.59s)
+PASS
+ok  	zeros3	26.121s

@@ -210,6 +210,7 @@ func TestMA2945NativeIncrementalHeadroom(t *testing.T) {
 				if !errors.Is(e, errMA2945Batch) {
 					t.Fatal("ordinary batch interruption did not fire", cfg.name, mode, e)
 				}
+				readExact(v) // the warmed handle keeps serving the same bodies before reopening
 				mustOK(t, v.Close())
 				v, e = OpenStore(root)
 				mustOK(t, e)
@@ -249,5 +250,5 @@ func TestMA2945NativeIncrementalHeadroom(t *testing.T) {
 			}
 		})
 	}
-	t.Log("MA2945 complete signed=384")
+	t.Log("MA2945 complete signed=480")
 }
