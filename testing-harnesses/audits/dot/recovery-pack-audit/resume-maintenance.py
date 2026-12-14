@@ -317,6 +317,7 @@ plan=[
  ("3190",["3187","3188"],[("raw/measurements.txt",r"MA3190_RESULT",24),("raw/focus.log",r"^--- PASS: TestMA3190TreatedMetadataControls",1),("raw/race.log",r"MA3190_RESULT",1)]),
  ("lr871",["3121"],[("raw/measurements.txt",r"LR871 family=",6)]),
  ("3191",["3121"],[("raw/measurements.txt",r"MA3191_RESULT",16),("raw/race.log",r"^--- PASS: TestMA3191StandardWarmCache",1)]),
+ ("3192",["3189","3187"],build("3192","sealed-df9596-paged-session-index-reproof.patch",[r"MA3192 exact signed replies=48",r"MA3192 small and legacy use stock"])+[("reverse-df9596-paged-session-index-reproof.patch",None,1),("raw/reapply.log",r"MA3192 exact forward and inverse",1)]),
 ]
 completed=set()
 output=[]

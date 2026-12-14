@@ -1,0 +1,83 @@
+func TestMA3192PagedReproof(t *testing.T) {
+ srv,_,cfg,closeFn:=newSnapshotTestServer(t,"b")
+ defer closeFn()
+ names:=ma3184Names(t)
+ if len(names)!=29126{t.Fatal("archive namespace changed",len(names))}
+ var keys []string
+ for i:=0;i<len(names)&&len(keys)<4096;i+=7{keys=append(keys,names[i])}
+ id:=ma3175WideSnapshot(t,srv.store,keys)
+ c,a:=fb02OpenSession(t,cfg,id)
+ if c!=200||a.Entries!=len(keys){t.Fatal("initial",c,a.Entries)}
+ first,e:=srv.snapSessions.lookup(srv.store,a.Session,id);mustOK(t,e)
+ if first==nil||first.proof==nil||len(first.proof.pages)<20{t.Fatal("proof did not exercise a real tree")}
+ leaf:=first.proof.pages[len(first.proof.pages)-1]
+ path:=filepath.Join(srv.store.root,snapshotPagesDir,hex.EncodeToString(leaf[:]))
+ moved:=path+".test-moved"
+ mustOK(t,os.Rename(path,moved))
+ bad,_:=fb02OpenSession(t,cfg,id)
+ mustOK(t,os.Rename(moved,path))
+ if bad!=http.StatusConflict{t.Fatal("page loss was not detected",bad)}
+
+ var wg sync.WaitGroup
+ var ids [3]string
+ var ix [3]*snapshotIndex
+ var errs [3]error
+ for i:=range ids{wg.Add(1);go func(){defer wg.Done();ids[i],ix[i],errs[i]=srv.snapSessions.open(srv.store,id)}()}
+ wg.Wait()
+ for i,x:=range ix{
+  mustOK(t,errs[i])
+  if x==nil||x==first||&x.sums[0]!=&first.sums[0]||&x.keys[0]!=&first.keys[0]||x.cost!=first.cost{t.Fatal("reuse or charge changed")}
+ }
+ if c,_:=fb02OpenSession(t,cfg,id);c!=http.StatusServiceUnavailable{t.Fatal("fifth lease accepted",c)}
+ count:=0
+ for _,i:=range []int{0,3,9,29,61,370,901,1089,1301,1783,2449,2713,3223,3539,3991,4095}{
+  k:=keys[i]
+  status,body:=fb02SnapshotGet(t,cfg,id,k,"")
+  if status!=200{t.Fatal("fresh failure",k,status)}
+  for _,token:=range ids{
+   status2,got:=fb02SnapshotGet(t,cfg,id,k,token)
+   if status2!=status||!bytes.Equal(got,body){t.Fatal("signed exact mismatch",k,status2)}
+   count++
+  }
+ }
+ if count!=48{t.Fatal("wrong proof count",count)}
+ srv.snapSessions.mu.Lock()
+ first.used=time.Now().Add(-snapshotSessionIdle-time.Minute)
+ srv.snapSessions.mu.Unlock()
+ old,e:=srv.snapSessions.lookup(srv.store,a.Session,id);mustOK(t,e)
+ keep,e:=srv.snapSessions.lookup(srv.store,ids[0],id);mustOK(t,e)
+ if old!=nil||keep==nil{t.Fatal("shared lease expiration not independent")}
+ for _,token:=range ids{closeSnapshotSession(cfg,token)}
+ if c,_:=fb02OpenSession(t,cfg,id);c!=http.StatusOK{t.Fatal("close did not restore capacity",c)}
+ direct,portable,e:=srv.store.readSnapshotFrame(id);mustOK(t,e)
+ check,e:=encodeSnapshotDescriptor(direct);mustOK(t,e)
+ if !bytes.Equal(portable,check){t.Fatal("portable frame changed")}
+ t.Log("MA3192 exact signed replies=48 with concurrent share, full reproof, missing page, cap, independent expiry, and portable golden")
+}
+
+func TestMA3192GuardAndDistinctID(t *testing.T){
+ srv,_,cfg,closeFn:=newSnapshotTestServer(t,"b")
+ defer closeFn()
+ for i:=0;i<32;i++{
+  _,e:=srv.store.PutObject("b",fmt.Sprintf("src/x%03d",i),genRandomBytes(1110+int64(i),411+i),"application/octet-stream",nil)
+  mustOK(t,e)
+ }
+ for _,pages:=range []bool{false,true}{
+  if pages{mustOK(t,srv.store.enableSnapshotPages())}
+  a,e:=createSnapshotRemote(cfg,"b","src");mustOK(t,e)
+  b,e:=createSnapshotRemote(cfg,"b","src");mustOK(t,e)
+  for _,y:=range []string{a.SnapshotID,b.SnapshotID}{
+   t1,x,e:=srv.snapSessions.open(srv.store,y);mustOK(t,e)
+   t2,z,e:=srv.snapSessions.open(srv.store,y);mustOK(t,e)
+   if x.proof!=nil||z.proof!=nil||&x.sums[0]==&z.sums[0]{t.Fatal("small or legacy unexpectedly shared",pages)}
+   srv.snapSessions.close(t1);srv.snapSessions.close(t2)
+  }
+ }
+ names:=ma3184Names(t)[:1024]
+ a:=ma3175WideSnapshot(t,srv.store,names)
+ b:=ma3175WideSnapshot(t,srv.store,names)
+ _,x,e:=srv.snapSessions.open(srv.store,a);mustOK(t,e)
+ _,y,e:=srv.snapSessions.open(srv.store,b);mustOK(t,e)
+ if a==b||x.proof==nil||y.proof==nil||&x.sums[0]==&y.sums[0]{t.Fatal("snapshot IDs collapsed")}
+ t.Log("MA3192 small and legacy use stock; 1024-row distinct snapshots never share indexes")
+}
