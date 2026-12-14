@@ -18,7 +18,7 @@ for arm in stock flat; do
   run_phase "$arm-profile" "ma3289/raw/$arm-profile.log" env MA3279_ROUND=0 MA3279_ARM=1 \
     "$r/ma3279/tmp/$arm.test" -test.v -test.run '^TestMA3279AppliedProofPhase$' -test.memprofile="$profile" -test.memprofilerate=64 -test.timeout=180s
   test "$(grep -c 'MA3279 exact' "ma3289/raw/$arm-profile.log")" = 2
-  go tool pprof -top -alloc_space -nodecount=24 "$r/ma3279/tmp/$arm.test" "$profile" >"ma3289/raw/$arm-top-bytes.txt"
-  go tool pprof -top -alloc_objects -nodecount=24 "$r/ma3279/tmp/$arm.test" "$profile" >"ma3289/raw/$arm-top-counts.txt"
+  go tool pprof -focus=verifyBodiesDeep -top -alloc_space -nodecount=24 "$r/ma3279/tmp/$arm.test" "$profile" >"ma3289/raw/$arm-top-bytes.txt"
+  go tool pprof -focus=verifyBodiesDeep -top -alloc_objects -nodecount=24 "$r/ma3279/tmp/$arm.test" "$profile" >"ma3289/raw/$arm-top-counts.txt"
 done
 printf '0\n' >ma3289/run.exit

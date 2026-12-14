@@ -1,0 +1,125 @@
+=== RUN   TestMA3270FailedPieceFlightDoesNotRetainOrShareError
+    audit_ma3270_failure_test_test.go:40: MA3270 exact failure retried by follower and only success kept
+--- PASS: TestMA3270FailedPieceFlightDoesNotRetainOrShareError (0.00s)
+=== RUN   TestMA3270PriorDF97ProofContract
+=== RUN   TestMA3270PriorDF97ProofContract/none
+=== RUN   TestMA3270PriorDF97ProofContract/delta-base-chunk
+=== RUN   TestMA3270PriorDF97ProofContract/delta-base-record
+--- PASS: TestMA3270PriorDF97ProofContract (18.24s)
+    --- PASS: TestMA3270PriorDF97ProofContract/none (6.87s)
+    --- PASS: TestMA3270PriorDF97ProofContract/delta-base-chunk (5.81s)
+    --- PASS: TestMA3270PriorDF97ProofContract/delta-base-record (5.56s)
+=== RUN   TestMA3280AppliedPieceSharing
+=== RUN   TestMA3280AppliedPieceSharing/shared-pins
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=21284331 alloc=6327240 mallocs=2036
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15338938 alloc=6087024 mallocs=2305
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14197144 alloc=6065328 mallocs=2034
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=19183793 alloc=6064800 mallocs=2031
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=16659428 alloc=6327432 mallocs=2035
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15346922 alloc=6064800 mallocs=2031
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15454538 alloc=6087152 mallocs=2306
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=1 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15823588 alloc=6326968 mallocs=2033
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=16887532 alloc=6327288 mallocs=2041
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15985268 alloc=6349512 mallocs=2315
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=16443850 alloc=6327752 mallocs=2043
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15306739 alloc=6327288 mallocs=2041
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13727243 alloc=6065584 mallocs=2041
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14404185 alloc=6589456 mallocs=2043
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14189178 alloc=6611936 mallocs=2318
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=262144 workers=4 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13660309 alloc=6327288 mallocs=2041
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=0 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=8833749 alloc=1377688 mallocs=912
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=1 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=7686811 alloc=1381992 mallocs=962
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=2 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=6920856 alloc=1115984 mallocs=912
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=3 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=10037343 alloc=1902024 mallocs=916
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=2 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=8757423 alloc=1902488 mallocs=918
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=0 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=7636355 alloc=1377688 mallocs=912
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=1 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=8001135 alloc=1381992 mallocs=962
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=1 arm=3 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=7711978 alloc=1377688 mallocs=912
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=0 proofs=8 reads=39 read_claimed_bytes=1048576 elapsed_ns=9197908 alloc=2527424 mallocs=1044
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=1 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=6987673 alloc=1382312 mallocs=970
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=2 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=6941391 alloc=1379912 mallocs=940
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=3 proofs=8 reads=38 read_claimed_bytes=1015808 elapsed_ns=10761849 alloc=2748184 mallocs=1040
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=2 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=10971565 alloc=1903448 mallocs=934
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=0 proofs=8 reads=37 read_claimed_bytes=983040 elapsed_ns=12250921 alloc=2706512 mallocs=1032
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=1 proofs=8 reads=24 read_claimed_bytes=557056 elapsed_ns=10429403 alloc=1644992 mallocs=973
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=shared-pins budget=2097152 workers=4 arm=3 proofs=8 reads=39 read_claimed_bytes=1048576 elapsed_ns=10272191 alloc=2527688 mallocs=1046
+=== RUN   TestMA3280AppliedPieceSharing/disjoint-pins
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14834440 alloc=6326976 mallocs=2034
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14251541 alloc=6611360 mallocs=2309
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13497681 alloc=6065328 mallocs=2034
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15402004 alloc=5802632 mallocs=2029
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13972310 alloc=6327432 mallocs=2035
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13674712 alloc=6064800 mallocs=2031
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13928023 alloc=6349320 mallocs=2308
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=1 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15497759 alloc=6326968 mallocs=2033
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14360405 alloc=6065120 mallocs=2039
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=17143202 alloc=6349512 mallocs=2315
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15380443 alloc=6327752 mallocs=2043
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14648368 alloc=6065120 mallocs=2039
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13549199 alloc=6065584 mallocs=2041
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15001535 alloc=6327288 mallocs=2041
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14601048 alloc=6087600 mallocs=2314
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=262144 workers=4 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15287181 alloc=6851624 mallocs=2045
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13831538 alloc=6331872 mallocs=2040
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13839420 alloc=6091928 mallocs=2312
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13709073 alloc=5813408 mallocs=2040
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13367580 alloc=5812944 mallocs=2038
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15400061 alloc=7381008 mallocs=2050
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14733887 alloc=6331872 mallocs=2040
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15601855 alloc=6091664 mallocs=2310
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=1 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=16158945 alloc=6856208 mallocs=2044
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=12648635 alloc=6332192 mallocs=2048
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=11807859 alloc=6616584 mallocs=2324
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13701372 alloc=6594824 mallocs=2052
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15182804 alloc=7381304 mallocs=2060
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=2 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=15122863 alloc=7119160 mallocs=2056
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=0 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=13860983 alloc=6594536 mallocs=2052
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=1 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=14818093 alloc=6617096 mallocs=2325
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=disjoint-pins budget=2097152 workers=4 arm=3 proofs=8 reads=136 read_claimed_bytes=4227072 elapsed_ns=19682053 alloc=6332192 mallocs=2048
+=== RUN   TestMA3280AppliedPieceSharing/deep-delta
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=0 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=52990218 alloc=15980616 mallocs=3788
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=1 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=48098220 alloc=15740824 mallocs=4061
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=2 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=53061175 alloc=16243304 mallocs=3792
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=3 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=51959453 alloc=15718440 mallocs=3785
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=2 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=51422734 alloc=15718904 mallocs=3787
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=0 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=53474919 alloc=15718440 mallocs=3785
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=1 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=50194642 alloc=16003120 mallocs=4064
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=1 arm=3 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=49504441 alloc=15718440 mallocs=3785
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=0 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=51320960 alloc=16008592 mallocs=3856
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=1 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=52863897 alloc=16024464 mallocs=4121
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=2 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=49954930 alloc=16005136 mallocs=3848
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=3 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=55367453 alloc=16526416 mallocs=3849
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=2 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=52669528 alloc=16011648 mallocs=3859
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=0 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=58961753 alloc=15739912 mallocs=3843
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=1 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=49459143 alloc=16033824 mallocs=4134
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=262144 workers=4 arm=3 proofs=8 reads=137 read_claimed_bytes=7408803 elapsed_ns=52571747 alloc=15739912 mallocs=3843
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=0 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=38513727 alloc=11112728 mallocs=2581
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=1 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=43984076 alloc=11122688 mallocs=2703
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=2 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=39004498 alloc=11113192 mallocs=2583
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=3 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=45721406 alloc=11112728 mallocs=2581
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=2 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=42973653 alloc=10588856 mallocs=2579
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=0 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=40435726 alloc=10850560 mallocs=2579
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=1 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=42721672 alloc=11122952 mallocs=2705
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=1 arm=3 proofs=8 reads=61 read_claimed_bytes=3057702 elapsed_ns=40205418 alloc=10850560 mallocs=2579
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=0 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=45862099 alloc=13530408 mallocs=3065
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=1 proofs=8 reads=108 read_claimed_bytes=5799554 elapsed_ns=43864006 alloc=13801480 mallocs=3275
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=2 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=50758963 alloc=14055208 mallocs=3071
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=3 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=50331267 alloc=14055704 mallocs=3071
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=2 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=46321872 alloc=13793040 mallocs=3069
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=0 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=49800979 alloc=13792576 mallocs=3067
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=1 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=48498228 alloc=14073160 mallocs=3290
+    audit_proof_applied_test.go:89: MA3280 exact applied shape=deep-delta budget=2097152 workers=4 arm=3 proofs=8 reads=109 read_claimed_bytes=5807396 elapsed_ns=43011515 alloc=13792576 mallocs=3067
+--- PASS: TestMA3280AppliedPieceSharing (9.20s)
+    --- PASS: TestMA3280AppliedPieceSharing/shared-pins (0.45s)
+    --- PASS: TestMA3280AppliedPieceSharing/disjoint-pins (0.54s)
+    --- PASS: TestMA3280AppliedPieceSharing/deep-delta (8.21s)
+=== RUN   TestMA3270IndependentProofsShareOnePieceRead
+=== RUN   TestMA3270IndependentProofsShareOnePieceRead/false
+    audit_proof_test.go:101: MA3270 exact proofs=8 parallel=false shared_piece_storage_calls=1 pool_cap=1048576
+=== RUN   TestMA3270IndependentProofsShareOnePieceRead/true
+    audit_proof_test.go:101: MA3270 exact proofs=8 parallel=true shared_piece_storage_calls=1 pool_cap=1048576
+--- PASS: TestMA3270IndependentProofsShareOnePieceRead (0.02s)
+    --- PASS: TestMA3270IndependentProofsShareOnePieceRead/false (0.01s)
+    --- PASS: TestMA3270IndependentProofsShareOnePieceRead/true (0.01s)
+PASS
+ok  	zeros3	28.528s
