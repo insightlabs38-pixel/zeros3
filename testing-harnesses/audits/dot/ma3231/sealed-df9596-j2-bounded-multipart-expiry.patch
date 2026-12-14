@@ -1,0 +1,166 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    42530    Pack reclamation and repacking (`zeros3 repack`)
+ //    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58366    Delta sync client, credentials, and parallel transfer
+-//    61793    Bulk logical-chunk transport (v2)
+-//    62707    Recursive directory sync
+-//    63637    Remote replication (`zeros3 replicate`)
+-//    64817    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65519    Namespace (prefix/bucket) replication
+-//    67812    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68020    Snapshots and restore
+-//    69999    Structural diff and inspect (introspection)
+-//    72650    Portable snapshot bundles (`zeros3 bundle`)
+-//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//    48735    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49247    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49760    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50972    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54945    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57468    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58437    Delta sync client, credentials, and parallel transfer
++//    61864    Bulk logical-chunk transport (v2)
++//    62778    Recursive directory sync
++//    63708    Remote replication (`zeros3 replicate`)
++//    64888    Peer-assisted corruption repair (`zeros3 repair`)
++//    65590    Namespace (prefix/bucket) replication
++//    67883    Copy-on-write namespace fork (`zeros3 fork`)
++//    68091    Snapshots and restore
++//    70070    Structural diff and inspect (introspection)
++//    72721    Portable snapshot bundles (`zeros3 bundle`)
++//    74543    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75423    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94796    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106573    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113926    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115012    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116146    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117378    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118322    Verified decoded-window cache (B9)
++//   120608    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121898    Windowed and estimated similarity deltas (extracted dcore)
++//   124157    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132278    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138550    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -46099,8 +46099,15 @@
+ }
+ 
+ func (s *Store) expireMultipart(ctx context.Context, rule *multipartExpiryRule, now time.Time) (int, error) {
++	candidates := s.eligibleMultipartExpiry(rule, now, maxMultipartExpiryPerPass)
++	// J2 has an existing sealed physical group envelope. Leave J1
++	// recovery semantics and very small bursts on their serial path.
++	if s.journal.group != nil && len(candidates) >= 8 {
++		return s.expireMultipartGrouped(ctx, candidates)
++	}
++
+ 	expired := 0
+-	for _, up := range s.eligibleMultipartExpiry(rule, now, maxMultipartExpiryPerPass) {
++	for _, up := range candidates {
+ 		if err := ctx.Err(); err != nil {
+ 			return expired, err
+ 		}
+@@ -46118,6 +46125,70 @@
+ 	return expired, nil
+ }
+ 
++func (s *Store) expireMultipartGrouped(ctx context.Context, candidates []*multipartUpload) (total int, err error) {
++	const groupSize = 16
++	for len(candidates) > 0 {
++		chunk := candidates[:min(groupSize, len(candidates))]
++		candidates = candidates[len(chunk):]
++		err = s.submitSerialMutation(func() error {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			s.commitMu.Lock()
++			defer s.commitMu.Unlock()
++			s.mu.Lock()
++			defer s.mu.Unlock()
++			var recs [groupSize]journalFrameIn
++			var ids [groupSize]string
++			n := 0
++			for _, old := range chunk {
++				up, err := s.lookupUploadLocked(old.bucket, old.key, old.uploadID)
++				if errors.Is(err, errNoSuchUpload) {
++					continue
++				}
++				if err != nil {
++					return err
++				}
++				if up.createdAt != old.createdAt {
++					continue
++				}
++				payload, err := json.Marshal(journalAbortMultipartPayload{UploadID: old.uploadID})
++				if err != nil {
++					return err
++				}
++				recs[n] = journalFrameIn{recType: recordTypeAbortMultipartUpload, payload: payload}
++				ids[n] = old.uploadID
++				n++
++			}
++			if n == 0 {
++				return nil
++			}
++			// Honor cancellation up to the durability boundary. An
++			// append already in flight must finish with its old guarantees.
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			_, err := func() (uint64, error) {
++				s.mu.Unlock()
++				defer s.mu.Lock()
++				return s.journal.appendFrames(recs[:n])
++			}()
++			if err != nil {
++				return err
++			}
++			for _, id := range ids[:n] {
++				delete(s.uploads, id)
++			}
++			total += n
++			return nil
++		})
++		if err != nil {
++			return total, err
++		}
++	}
++	return total, nil
++}
++
+ func (o MaintOptions) encoding() packEncoding {
+ 	return packEncoding{Compress: o.Compress, BlockLog: o.BlockLog, maxStageBytes: o.MaxStageBytes}
+ }
+@@ -112179,7 +112250,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "17e23f95de2a40d7801710d7003442c13ee17fd065abca28161f98b855b9c228"
+ 
+ // END rgProducerSource
+ 

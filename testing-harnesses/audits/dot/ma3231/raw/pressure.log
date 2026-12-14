@@ -1,0 +1,76 @@
+=== RUN   TestMA3231SignedContention
+=== RUN   TestMA3231SignedContention/0/0/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=0 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=2053317 put_client_p95_ns=432752 put_scheduled_p95_ns=1274768
+=== RUN   TestMA3231SignedContention/0/0/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=0 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=1895501 put_client_p95_ns=482467 put_scheduled_p95_ns=1348459
+=== RUN   TestMA3231SignedContention/0/0/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=0 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=1476429 put_client_p95_ns=3523685 put_scheduled_p95_ns=57428685
+=== RUN   TestMA3231SignedContention/0/1/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=1 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=20687570 put_client_p95_ns=14671511 put_scheduled_p95_ns=176214028
+=== RUN   TestMA3231SignedContention/0/1/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=1 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=2518544 put_client_p95_ns=899937 put_scheduled_p95_ns=1566719
+=== RUN   TestMA3231SignedContention/0/1/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=1 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=1802110 put_client_p95_ns=437323 put_scheduled_p95_ns=1365120
+=== RUN   TestMA3231SignedContention/0/2/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=2 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=1813987 put_client_p95_ns=386783 put_scheduled_p95_ns=1308443
+=== RUN   TestMA3231SignedContention/0/2/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=2 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=1970488 put_client_p95_ns=1041210 put_scheduled_p95_ns=2635996
+=== RUN   TestMA3231SignedContention/0/2/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=2 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=2100649 put_client_p95_ns=472772 put_scheduled_p95_ns=1297637
+=== RUN   TestMA3231SignedContention/0/3/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=3 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=2051741 put_client_p95_ns=2253190 put_scheduled_p95_ns=2723632
+=== RUN   TestMA3231SignedContention/0/3/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=3 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=1644126 put_client_p95_ns=486268 put_scheduled_p95_ns=1309686
+=== RUN   TestMA3231SignedContention/0/3/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=0 rep=3 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=1782736 put_client_p95_ns=960682 put_scheduled_p95_ns=2051608
+=== RUN   TestMA3231SignedContention/1200000/0/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=0 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=379288073 put_client_p95_ns=6716285 put_scheduled_p95_ns=228783187
+=== RUN   TestMA3231SignedContention/1200000/0/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=0 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=25607946 put_client_p95_ns=5598847 put_scheduled_p95_ns=40588984
+=== RUN   TestMA3231SignedContention/1200000/0/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=0 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=445383645 put_client_p95_ns=29548253 put_scheduled_p95_ns=478428182
+=== RUN   TestMA3231SignedContention/1200000/1/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=1 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=28640271 put_client_p95_ns=5780481 put_scheduled_p95_ns=44435305
+=== RUN   TestMA3231SignedContention/1200000/1/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=1 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=378842078 put_client_p95_ns=6769105 put_scheduled_p95_ns=227796628
+=== RUN   TestMA3231SignedContention/1200000/1/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=1 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=371375037 put_client_p95_ns=6712455 put_scheduled_p95_ns=222357954
+=== RUN   TestMA3231SignedContention/1200000/2/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=2 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=375256701 put_client_p95_ns=6706100 put_scheduled_p95_ns=226128496
+=== RUN   TestMA3231SignedContention/1200000/2/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=2 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=382473365 put_client_p95_ns=7215382 put_scheduled_p95_ns=233952824
+=== RUN   TestMA3231SignedContention/1200000/2/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=2 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=26011490 put_client_p95_ns=4934065 put_scheduled_p95_ns=49695606
+=== RUN   TestMA3231SignedContention/1200000/3/0
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=3 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=512706780 put_client_p95_ns=39262752 put_scheduled_p95_ns=462992634
+=== RUN   TestMA3231SignedContention/1200000/3/1
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=3 arm=1 width=16 signed=60 expired=128 expiry_elapsed_ns=23553630 put_client_p95_ns=4315743 put_scheduled_p95_ns=55466342
+=== RUN   TestMA3231SignedContention/1200000/3/2
+    audit_signed_expiry_contention_test.go:131: MA3231 delay_ns=1200000 rep=3 arm=2 width=1 signed=60 expired=128 expiry_elapsed_ns=376538182 put_client_p95_ns=6823937 put_scheduled_p95_ns=225151439
+--- PASS: TestMA3231SignedContention (6.47s)
+    --- PASS: TestMA3231SignedContention/0/0/0 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/0/1 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/0/2 (0.26s)
+    --- PASS: TestMA3231SignedContention/0/1/1 (0.28s)
+    --- PASS: TestMA3231SignedContention/0/1/2 (0.15s)
+    --- PASS: TestMA3231SignedContention/0/1/0 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/2/2 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/2/0 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/2/1 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/3/0 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/3/1 (0.14s)
+    --- PASS: TestMA3231SignedContention/0/3/2 (0.14s)
+    --- PASS: TestMA3231SignedContention/1200000/0/0 (0.40s)
+    --- PASS: TestMA3231SignedContention/1200000/0/1 (0.18s)
+    --- PASS: TestMA3231SignedContention/1200000/0/2 (0.66s)
+    --- PASS: TestMA3231SignedContention/1200000/1/1 (0.19s)
+    --- PASS: TestMA3231SignedContention/1200000/1/2 (0.40s)
+    --- PASS: TestMA3231SignedContention/1200000/1/0 (0.40s)
+    --- PASS: TestMA3231SignedContention/1200000/2/2 (0.39s)
+    --- PASS: TestMA3231SignedContention/1200000/2/0 (0.41s)
+    --- PASS: TestMA3231SignedContention/1200000/2/1 (0.22s)
+    --- PASS: TestMA3231SignedContention/1200000/3/0 (0.65s)
+    --- PASS: TestMA3231SignedContention/1200000/3/1 (0.21s)
+    --- PASS: TestMA3231SignedContention/1200000/3/2 (0.41s)
+PASS
+ok  	zeros3	6.487s

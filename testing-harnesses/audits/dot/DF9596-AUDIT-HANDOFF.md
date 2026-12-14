@@ -43,6 +43,8 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3233 direct multipart response](ma3233/README.md): standalone on this exact owner, no selector change; normal/race, durable signed wide pages, both builds and inverse. Current effect sizes are render-only.
 
+- [MA3231 J2-only grouped expiry](ma3231/README.md): standalone, exact sync/ack and restart cases, no J1 change. In-flight cancellation is a full group; do not silently include in an unrelated performance patch.
+
 ## Recent evidence and active qualification
 - [MA3174 optimizer estimate retention](ma3174/README.md): 124 unselected programs dropped, 31–37 MB lower sampled live Go heap on Three.js with exact outputs; no cumulative allocation or CPU claim. [MA3178](ma3178/README.md) exercised a held-out Vue family at two Go targets but did not repeat the large heap improvement. Keep default.
 - [MA3173 retained-version lookup](ma3173/README.md): the tested generation pin let a real same-key writer and consolidation finish during the signed read stall, without changing bytes. The [clean standalone patch](ma3177/README.md) passed 240 exact signed reads per phase during real writes, race and both builds.
