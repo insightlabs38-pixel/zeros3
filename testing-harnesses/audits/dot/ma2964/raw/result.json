@@ -1,0 +1,273 @@
+{
+  "signed": 192,
+  "comparisons": {
+    "tiny2048": {
+      "validation": {
+        "cpu": {
+          "stock": 32664000,
+          "candidate": 32322000,
+          "paired_ratio": 1.0365263124138153,
+          "candidate_lower": 2
+        },
+        "wall": {
+          "stock": 32486946,
+          "candidate": 31741059,
+          "paired_ratio": 1.0349245381289802,
+          "candidate_lower": 2
+        },
+        "alloc": {
+          "stock": 6571992,
+          "candidate": 6178968,
+          "paired_ratio": 0.9401946928724199,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 57379,
+          "candidate": 53285,
+          "paired_ratio": 0.9286498544763764,
+          "candidate_lower": 5
+        },
+        "syncs": {
+          "stock": 1,
+          "candidate": 1,
+          "paired_ratio": 1.0,
+          "candidate_lower": 0
+        },
+        "gc": {
+          "stock": 5,
+          "candidate": 5,
+          "paired_ratio": 1.0,
+          "candidate_lower": 1
+        },
+        "pause": {
+          "stock": 215433,
+          "candidate": 167694,
+          "paired_ratio": 0.7919470694076477,
+          "candidate_lower": 3
+        }
+      },
+      "buffer": {
+        "cpu": {
+          "stock": 32664000,
+          "candidate": 32528000,
+          "paired_ratio": 1.0493203526818515,
+          "candidate_lower": 2
+        },
+        "wall": {
+          "stock": 32486946,
+          "candidate": 31593817,
+          "paired_ratio": 0.9969173163773546,
+          "candidate_lower": 3
+        },
+        "alloc": {
+          "stock": 6571992,
+          "candidate": 6571992,
+          "paired_ratio": 1.0,
+          "candidate_lower": 2
+        },
+        "mallocs": {
+          "stock": 57379,
+          "candidate": 57379,
+          "paired_ratio": 1.0,
+          "candidate_lower": 1
+        },
+        "syncs": {
+          "stock": 1,
+          "candidate": 1,
+          "paired_ratio": 1.0,
+          "candidate_lower": 0
+        },
+        "gc": {
+          "stock": 5,
+          "candidate": 5,
+          "paired_ratio": 1.0,
+          "candidate_lower": 1
+        },
+        "pause": {
+          "stock": 215433,
+          "candidate": 201823,
+          "paired_ratio": 0.9531237455666851,
+          "candidate_lower": 3
+        }
+      },
+      "both": {
+        "cpu": {
+          "stock": 32664000,
+          "candidate": 30341000,
+          "paired_ratio": 0.9729981079434307,
+          "candidate_lower": 3
+        },
+        "wall": {
+          "stock": 32486946,
+          "candidate": 30510005,
+          "paired_ratio": 0.9947857389678736,
+          "candidate_lower": 3
+        },
+        "alloc": {
+          "stock": 6571992,
+          "candidate": 6178968,
+          "paired_ratio": 0.94019240390456,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 57379,
+          "candidate": 53285,
+          "paired_ratio": 0.9286498544763764,
+          "candidate_lower": 5
+        },
+        "syncs": {
+          "stock": 1,
+          "candidate": 1,
+          "paired_ratio": 1.0,
+          "candidate_lower": 0
+        },
+        "gc": {
+          "stock": 5,
+          "candidate": 4,
+          "paired_ratio": 1.0,
+          "candidate_lower": 2
+        },
+        "pause": {
+          "stock": 215433,
+          "candidate": 135172,
+          "paired_ratio": 0.638359567223458,
+          "candidate_lower": 5
+        }
+      }
+    },
+    "wide4096": {
+      "validation": {
+        "cpu": {
+          "stock": 162386000,
+          "candidate": 132182000,
+          "paired_ratio": 0.811041981126287,
+          "candidate_lower": 5
+        },
+        "wall": {
+          "stock": 203127820,
+          "candidate": 183957383,
+          "paired_ratio": 0.905623774232402,
+          "candidate_lower": 4
+        },
+        "alloc": {
+          "stock": 143235376,
+          "candidate": 99271344,
+          "paired_ratio": 0.6930644284411974,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 140755,
+          "candidate": 103899,
+          "paired_ratio": 0.7381620546339384,
+          "candidate_lower": 5
+        },
+        "syncs": {
+          "stock": 27,
+          "candidate": 27,
+          "paired_ratio": 1.0,
+          "candidate_lower": 0
+        },
+        "gc": {
+          "stock": 20,
+          "candidate": 11,
+          "paired_ratio": 0.5789473684210527,
+          "candidate_lower": 5
+        },
+        "pause": {
+          "stock": 1145222,
+          "candidate": 679575,
+          "paired_ratio": 0.6911953766726201,
+          "candidate_lower": 4
+        }
+      },
+      "buffer": {
+        "cpu": {
+          "stock": 162386000,
+          "candidate": 114756000,
+          "paired_ratio": 0.8050374233851957,
+          "candidate_lower": 4
+        },
+        "wall": {
+          "stock": 203127820,
+          "candidate": 157600602,
+          "paired_ratio": 0.8822808844818945,
+          "candidate_lower": 4
+        },
+        "alloc": {
+          "stock": 143235376,
+          "candidate": 73472728,
+          "paired_ratio": 0.5129503070153564,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 140755,
+          "candidate": 140323,
+          "paired_ratio": 0.9969379200591102,
+          "candidate_lower": 5
+        },
+        "syncs": {
+          "stock": 27,
+          "candidate": 27,
+          "paired_ratio": 1.0,
+          "candidate_lower": 0
+        },
+        "gc": {
+          "stock": 20,
+          "candidate": 14,
+          "paired_ratio": 0.7,
+          "candidate_lower": 5
+        },
+        "pause": {
+          "stock": 1145222,
+          "candidate": 836509,
+          "paired_ratio": 0.6016195986455027,
+          "candidate_lower": 4
+        }
+      },
+      "both": {
+        "cpu": {
+          "stock": 162386000,
+          "candidate": 109818000,
+          "paired_ratio": 0.7876591230551626,
+          "candidate_lower": 4
+        },
+        "wall": {
+          "stock": 203127820,
+          "candidate": 176308797,
+          "paired_ratio": 0.9521571202334665,
+          "candidate_lower": 3
+        },
+        "alloc": {
+          "stock": 143235376,
+          "candidate": 29508400,
+          "paired_ratio": 0.20601343299962607,
+          "candidate_lower": 5
+        },
+        "mallocs": {
+          "stock": 140755,
+          "candidate": 103466,
+          "paired_ratio": 0.7350786828176619,
+          "candidate_lower": 5
+        },
+        "syncs": {
+          "stock": 27,
+          "candidate": 27,
+          "paired_ratio": 1.0,
+          "candidate_lower": 0
+        },
+        "gc": {
+          "stock": 20,
+          "candidate": 5,
+          "paired_ratio": 0.2631578947368421,
+          "candidate_lower": 5
+        },
+        "pause": {
+          "stock": 1145222,
+          "candidate": 305629,
+          "paired_ratio": 0.264477105748929,
+          "candidate_lower": 5
+        }
+      }
+    }
+  }
+}
