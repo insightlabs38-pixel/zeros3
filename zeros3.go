@@ -59020,6 +59020,9 @@ type syncCommitRequest struct {
 	// still existed after the previous entry finished. Otherwise 409 SnapshotWitnessFailed, nothing
 	// written. Servers advertise it as commit_snapshot_witness; older ones would ignore the field.
 	WitnessSnapshot string `json:"witness_snapshot,omitempty"`
+	// WitnessSession is the restore's snapshot session (FB-02 M-A6): while it still matches the snapshot
+	// file the read is the session's O(1) check, as a describe naming it; otherwise a full read decides.
+	WitnessSession string `json:"witness_session,omitempty"`
 }
 
 type syncCommitResponse struct {
@@ -60568,7 +60571,11 @@ func (srv *Server) commitSyncRequest(w http.ResponseWriter, req syncCommitReques
 	if req.WitnessSnapshot != "" {
 		// DF100: this request was sent after the restore's previous entry finished, so a successful read
 		// here is the snapshot read the sequential restore would have made before this entry.
-		if _, err := srv.store.readSnapshotSummary(req.WitnessSnapshot); err != nil {
+		ix, err := srv.snapSessions.lookup(srv.store, req.WitnessSession, req.WitnessSnapshot)
+		if err == nil && ix == nil {
+			_, err = srv.store.readSnapshotSummary(req.WitnessSnapshot)
+		}
+		if err != nil {
 			writeSyncError(w, http.StatusConflict, "SnapshotWitnessFailed", err.Error())
 			return
 		}
@@ -61972,6 +61979,7 @@ type syncPrecondition struct {
 	expectedETag string
 	ifUnchanged  bool   // syncCommitRequest.IfUnchanged
 	witness      string // syncCommitRequest.WitnessSnapshot (DF100)
+	session      string // syncCommitRequest.WitnessSession
 }
 
 // commitSyncObject performs A6's atomic commit: the complete ordered
@@ -61991,7 +61999,7 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
-		WitnessSnapshot: pre.witness,
+		WitnessSnapshot: pre.witness, WitnessSession: pre.session,
 	})
 	if err != nil {
 		return syncCommitResponse{}, err
@@ -70461,7 +70469,7 @@ func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]b
 			return syncStats{}, err
 		}
 		pre := p.pre
-		pre.witness = ""
+		pre.witness, pre.session = "", ""
 		committed, err = commitSyncObject(destCommitCfg, plan, pre)
 	}
 	if err != nil {
@@ -70589,11 +70597,12 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 					return derr
 				})
 			}
-			if restoreCommitWitness && st.prep.destDiscovery.CommitSnapshotWitness && sameRestoreEndpoint(cfg.Snapshot, cfg.Dest) {
+			if restoreCommitWitness && snapSession != "" && st.prep.destDiscovery.CommitSnapshotWitness && sameRestoreEndpoint(cfg.Snapshot, cfg.Dest) {
 				// DF100: the commit request itself, sent after entry k-1 finished, carries the snapshot
-				// read. Only when the destination is the snapshot's own server: another server would read
-				// its own snapshot store.
-				st.prep.pre.witness, st.prep.rewitness = cfg.SnapshotID, witness
+				// read, through this restore's session as the describes do. Only when the destination is
+				// the snapshot's own server (another would read its own snapshot store), and only with a
+				// session (without one each read would decode the whole snapshot).
+				st.prep.pre.witness, st.prep.pre.session, st.prep.rewitness = cfg.SnapshotID, snapSession, witness
 			} else {
 				err = witness()
 			}
