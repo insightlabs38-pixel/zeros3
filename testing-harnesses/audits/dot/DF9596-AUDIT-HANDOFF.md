@@ -1,33 +1,27 @@
 # DF95/96 independent audit handoff
 
-[Exact owner baseline](ma3121/README.md): e2a62797. Publish only to audit/dot. The owner already retained dense touch sets, direct searches, no-fill chunk reads, and pooled plan-cache DEFLATE. The [DF94 archive](DF94-AUDIT-HANDOFF.md) has separate applicability; do not stack stamped patches.
+[Exact owner](ma3121/README.md): `e2a62797`, engine `f116e8fe`.
+Publish only to `audit/dot`. Do not stack separately stamped patches.
+The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
-## Independently qualified on the current owner
+## Independently reusable
+- [MA3122 checked archive lookup](ma3122/README.md): exact signed version lookups, restores, race and both builds. Keep the mutex; [MA3128](ma3128/README.md) did not clear the normal-cache long-history p95 control.
+- [MA3126 typed describe dispatch](ma3126/README.md): signed native and legacy replies, race and both builds. Prior allocation figures are for DF94, not current-owner throughput.
+- [MA3134 checked retained-root graph](ma3134/README.md): exact mixed and persisted history proofs with race and both builds; does not include archive lookup or lock changes.
+- [MA3141 scrub-repair inventory](ma3141/README.md): 7.91 MB to 32.8 KB allocated in the 32,768/128 binder, with exact signed repair/recovery, race and both builds. Whole repair is not timed.
 
-- [MA3122 checked archive lookup](ma3122/README.md): exact version lookups, signed descriptors, restored payloads, race and both Linux builds. Keep the existing mutex: [MA3128](ma3128/README.md) matched 4,608 signed lookups and 1,008 writes but did not improve normal-cache long-history p95 by dropping it.
-- [MA3126 typed describe dispatch](ma3126/README.md): signed native and legacy replies, bounded controls, race and both builds. Its prior allocation result was measured on DF94, not current-owner throughput.
+- [MA3145 CDC pricing](ma3145/README.md): exact repeated-piece shortcut with an independent compiled stock oracle, race and both builds; natural unique-only curl saw no reduction in checks.
 
-## Optimizer evidence and next controls
+## Active checks with downstream decisions
+- [MA3146](ma3146/PLAN.md) qualifies the cold-only final warm-block cleanup isolated by [MA3136](ma3136/README.md). [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
+- [MA3149](ma3149/PLAN.md) measures real joint-partition forecasts; don't extrapolate from the preliminary forecast kernel.
+- [MA3144](ma3144/README.md) preserves whole-source proofs while skipping 2.88 MB of staging copy in the large generated example. [MA3156](ma3156/PLAN.md) checks actual archive CPU before selecting anything.
+- [MA3147](ma3147/PLAN.md) verifies fresh bounded adjacent range grouping. [MA3143](ma3143/README.md) holds forced donor eviction; [MA3155](ma3155/PLAN.md) tests last-use donor retention with signed multi-pack repairs.
+- [MA3142](ma3142/PLAN.md) tests real release pruning plans. [MA3154](ma3154/PLAN.md) preserves original decoder errors in any current protected-row port. Neither applies a prune.
+- [LR866](lr866/PLAN.md) checks structured SQLite history separately from uncompressed tar, with independent training and held-out releases.
 
-- [MA3123](ma3123/README.md) compacted the measured first-pass nonzero descriptors, with exact applied/reopened outcomes and complete graphs. Tiny-cap rematching raised allocation. [MA3127](ma3127/README.md) scoped what survives a warm block. Neither is a peak-RSS claim. [MA3136](ma3136/README.md) confirmed cold-only lifetime on real releases; [MA3146](ma3146/PLAN.md) qualifies cleanup; [MA3138](ma3138/README.md) holds second-pass reserve-on-admit alone: it admitted extra raw programs under pressure.
-- [LR858](lr858/README.md) and [MA3130](ma3130/README.md) isolate and verify tail pricing across 774 ordered cases. [MA3131](ma3131/README.md) found no change in published choices or actual bytes on curl/libarchive. [MA3139](ma3139/PLAN.md) studies forecast invalidation without changing the price.
-- [MA3125](ma3125/README.md) holds universal program-cache no-fill: fitting windowed cache allocated more than twice as much in the probe-only arm. [LR860](lr860/README.md) explores bounded borrowing; [MA3140](ma3140/README.md) found no serving eviction or post-pass hit difference around a real optimizer pass.
-- [MA3135](ma3135/README.md) verified fewer checks on repeated pieces, no change for the natural curl control. [MA3134](ma3134/README.md) qualifies the composed checked history-root patch on the current owner, with both Linux builds.
-
-## Scrub and repair
-
-- [LR859](lr859/README.md) held changed traversal under mixed failure-domain outcomes. [MA3137](ma3137/README.md) separates assigned pack lengths, sparse allocated blocks and signed remote bytes; [MA3147](ma3147/PLAN.md) tests bounded adjacent ranges.
-- [MA3132](ma3132/README.md) matched target-only binding plus signed repair in race; [MA3141](ma3141/PLAN.md) independently qualifies the clean patch. [MA3133](ma3133/PLAN.md) independently prices retained donor data. No verification or repair policy is removed.
-
-## Retention planner
-- [MA3142](ma3142/PLAN.md) checks both narrower prune-planning ideas on six pinned curl releases, using only genuinely changed members. It does not apply a prune.
-- [MA3133](ma3133/README.md) held the tight donor-cache cap after exact native repair controls: zero singleton retention is useful, but forced eviction raised donor work. [MA3143](ma3143/PLAN.md) tests last-use cleanup separately.
-- [MA3144](ma3144/PLAN.md) tests bypassing the second whole-source copy on the authoritative materializer, without changing priming, fallback, digest proof, or HTTP buffer lifetime.
-
-## Chunking literature
-- [LR861](lr861/README.md) tests the FAST 2027 WideCDC preprint's overlapping wide-region idea with matched chunk sizes and actual release tars. Keep the current Gear format; vectorization is not inferred from this scalar experiment.
-- [LR862](lr862/README.md) bounds same-generation, fresh pack-proof overlap under declarative deadlines. It neither credits existing Verify reuse twice nor proposes a durable checksum cache.
-- [MA3145](ma3145/PLAN.md) qualifies a clean CDC pricing shortcut only after MA3135, with the incumbent compiled as an independent option oracle.
-- [MA3148](ma3148/PLAN.md) pins public npm metadata for an authentic DF53 Three.js slice; the memory-pressure acquisition and measurement are still separate. [MA3149](ma3149/PLAN.md) corrects the joint solver control to build the actual partition and ordering before drawing scan-count conclusions.
-
-- MA3141 separately qualifies bounded scrub-repair inventory binding: 7.91 MB to 32.8 KB allocated at the tested 32,768/128 roster, eight groups normal/race and both builds. LR863 keeps byte-ranked dispatch held on synthetic service inversion.
+## Keep incumbent defaults where controls failed
+- [MA3131](ma3131/README.md): exact batch arithmetic changes made no difference to applied layout or physical bytes on either release history.
+- [MA3125](ma3125/README.md), [MA3140](ma3140/README.md), [LR860](lr860/README.md): no universal background program-cache isolation; it lost on a fitting working set. [MA3138](ma3138/README.md) holds compact-only second-pass reserve.
+- [LR861](lr861/README.md): the two-byte candidate saved 61 KB unique on curl but added 6.05 MB on libarchive; retain Gear for these archive holds.
+- [MA3137](ma3137/README.md) separates nominal assigned pack bytes, sparse stubs and signed wire. [LR863](lr863/README.md) holds byte-ranked dispatch; [LR864](lr864/README.md) separates point cursor from cohort binding. No checksum-cache or new retention ledger.
