@@ -37,3 +37,9 @@ seed 3232) first and warm, whole reads, F32AMP read amplification; then verify -
 - H6 frontier: A4 vs A2 cuts replay units per 4 KiB read by >= 40% and warm p50 by >= 30%, costing <= 2% of A2 s1.
 A hypothesis that fails is reported as failed; no threshold is moved after this commit.
 Timings are single runs on a shared 4-vCPU cloud VM (A/A repeat on one family is reported as the noise check).
+
+## Amendment 1 (2026-12-14 ~00:05Z, before any held-out run started)
+The development run d-wheel/strong spent over 45 minutes in its 4 KiB range reads (about 15 GB read for 512
+reads of 12 MB wheels). For c-wheel only, every arm takes 32 range reads in total (F32_NREADS=32) instead of
+64 per version, so the held-out queue finishes. No threshold or other rule changes. The slow read itself is
+reported as a finding.
