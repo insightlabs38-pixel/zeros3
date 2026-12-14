@@ -1,0 +1,34 @@
+[
+  {
+    "lane": "ext4",
+    "pairs": 7,
+    "alternatives": {
+      "scratch": {
+        "cpu": {
+          "ratio": 0.88175,
+          "wins": 4,
+          "candidate": 44300000,
+          "baseline": 48555000
+        },
+        "wall": {
+          "ratio": 0.86326,
+          "wins": 6,
+          "candidate": 39121854,
+          "baseline": 43652635
+        },
+        "alloc": {
+          "ratio": 0.84171,
+          "wins": 7,
+          "candidate": 34408680,
+          "baseline": 40879592
+        },
+        "mallocs": {
+          "ratio": 0.99962,
+          "wins": 7,
+          "candidate": 185579,
+          "baseline": 185650
+        }
+      }
+    }
+  }
+]

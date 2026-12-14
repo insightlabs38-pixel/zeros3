@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "legacy",
+    "pairs": 7,
+    "alternatives": {
+      "direct": {
+        "cpu": {
+          "ratio": 0.93606,
+          "wins": 5,
+          "candidate": 19970000,
+          "baseline": 20518000
+        },
+        "wall": {
+          "ratio": 0.95248,
+          "wins": 5,
+          "candidate": 17847782,
+          "baseline": 18435206
+        },
+        "alloc": {
+          "ratio": 0.87458,
+          "wins": 7,
+          "candidate": 6455296,
+          "baseline": 7381040
+        },
+        "mallocs": {
+          "ratio": 0.6875,
+          "wins": 7,
+          "candidate": 45056,
+          "baseline": 65536
+        }
+      }
+    }
+  },
+  {
+    "lane": "grouped",
+    "pairs": 7,
+    "alternatives": {
+      "direct": {
+        "cpu": {
+          "ratio": 1.03996,
+          "wins": 3,
+          "candidate": 4767000,
+          "baseline": 4606000
+        },
+        "wall": {
+          "ratio": 1.03457,
+          "wins": 2,
+          "candidate": 4365815,
+          "baseline": 4217440
+        },
+        "alloc": {
+          "ratio": 1.0,
+          "wins": 0,
+          "candidate": 2162688,
+          "baseline": 2162688
+        },
+        "mallocs": {
+          "ratio": 1.0,
+          "wins": 0,
+          "candidate": 20480,
+          "baseline": 20480
+        }
+      }
+    }
+  },
+  {
+    "lane": "miss",
+    "pairs": 7,
+    "alternatives": {
+      "direct": {
+        "cpu": {
+          "ratio": 0.77922,
+          "wins": 6,
+          "candidate": 9064000,
+          "baseline": 11490000
+        },
+        "wall": {
+          "ratio": 0.7906,
+          "wins": 6,
+          "candidate": 8073264,
+          "baseline": 10366929
+        },
+        "alloc": {
+          "ratio": 0.7831,
+          "wins": 7,
+          "candidate": 3342336,
+          "baseline": 4268064
+        },
+        "mallocs": {
+          "ratio": 0.58333,
+          "wins": 7,
+          "candidate": 28672,
+          "baseline": 49152
+        }
+      }
+    }
+  }
+]

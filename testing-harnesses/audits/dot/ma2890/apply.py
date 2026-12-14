@@ -3,6 +3,11 @@ import sys
 s=Path(sys.argv[1]).read_text()
 a=s.index('func agReadSeal(');b=s.index('// agScan lists',a)
 x=s[a:b]
+# When pricing the already-sealed reserve baseline, the copied diagnostic
+# parser does not need its temporary entry reservation. The original function
+# stays intact outside this copy.
+reserve='\tif cnt >= 64 && cnt <= 1<<16 {\n\t\tents = make([]agEnt, 0, int(cnt))\n\t}\n'
+x=x.replace(reserve,'',1)
 i=x.index('\tp = p[k:]')
 j=x.index('\treturn ents, so + n + agTrailerLen, len(p) == 0')
 header=x[:i].replace('func agReadSeal(f *os.File, seq uint64, size int64) (ents []agEnt, end int64, ok bool)', 'func ma2890DirectSeal(f *os.File, seq uint64, size int64) (int64,func(func(agEnt)),bool)').replace('return nil, 0, false','return 0, nil, false')
