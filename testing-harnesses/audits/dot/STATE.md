@@ -25,6 +25,7 @@
 - [MA3014](ma3014/README.md) reduced comparison CPU 54% equal-unique and 29% equal-repeated (all pairs), exact math144 and signed archive pair18. [MA3016](ma3016/README.md) saved 98% allocation on repeated equal lists but failed a late phase-change control (+23% CPU), so keep fused-only math.
 - [MA3017](ma3017/PLAN.md) is qualifying fused-only object diff; the preregistered guard rejected adaptive reservation.
 - [MA3018](ma3018/PLAN.md) audits canceled redundant peer fetches after a definitive object-A query error, preserving success and error attribution.
+- [MA3019](ma3019/PLAN.md) tests whole-list sampling without late map migration, independently of the clean fused-only patch.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. [Recovered 1,451 pinned inputs twice through MA3009](recovery-pack-audit/prepare-post-ma3009-smoke.txt), classified pending stages without synthetic markers, and refused a damaged certificate.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.
