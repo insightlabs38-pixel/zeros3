@@ -21,7 +21,7 @@ func TestMA3124VerifyPrograms(t *testing.T) {
 	l.reclaim()
 	pol := df24NoCache(OptimizePolicy{})
 	pol.Candidates = 2
-	var sig string
+	var sig [32]byte
 	for mode := uint32(0); mode < 3; mode++ {
 		ma3124Mode.Store(mode)
 		ma3124Raw.Store(0)
@@ -47,6 +47,7 @@ func TestMA3124VerifyPrograms(t *testing.T) {
 			t.Fatalf("arm didn't use verify retention mode=%d raw=%d compact=%d refused=%d", mode, raw, compact, miss)
 		}
 		t.Logf("MA3124_MODE mode=%d raw=%d compact=%d refused=%d alloc=%d ns=%d", mode, raw, compact, miss, b.TotalAlloc-a.TotalAlloc, elapsed.Nanoseconds())
+		g.close()
 	}
 	t.Log("MA3124 exact verified program graphs=3")
 }
