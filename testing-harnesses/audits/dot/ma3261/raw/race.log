@@ -1,0 +1,22 @@
+=== RUN   TestMA3261RetainedFrameCharge
+=== RUN   TestMA3261RetainedFrameCharge/262144/1
+    audit_reach_upload_test.go:92: MA3261 exact proof budget=262144 workers=1 bodies=12 depth=4 local_frame_charge_peak=148069 nonresident_frame_charge_peak=86678 gate_quote_at_nonresident_max=2883796 pool_frame_charge_peak=65728 pool_total_charge_peak=130685
+=== RUN   TestMA3261RetainedFrameCharge/262144/4
+    audit_reach_upload_test.go:92: MA3261 exact proof budget=262144 workers=4 bodies=12 depth=4 local_frame_charge_peak=148069 nonresident_frame_charge_peak=86678 gate_quote_at_nonresident_max=2883796 pool_frame_charge_peak=65728 pool_total_charge_peak=130685
+=== RUN   TestMA3261RetainedFrameCharge/3145728/1
+    audit_reach_upload_test.go:92: MA3261 exact proof budget=3145728 workers=1 bodies=12 depth=4 local_frame_charge_peak=148069 nonresident_frame_charge_peak=0 gate_quote_at_nonresident_max=0 pool_frame_charge_peak=516861 pool_total_charge_peak=1572281
+=== RUN   TestMA3261RetainedFrameCharge/3145728/4
+    audit_reach_upload_test.go:92: MA3261 exact proof budget=3145728 workers=4 bodies=12 depth=4 local_frame_charge_peak=148069 nonresident_frame_charge_peak=0 gate_quote_at_nonresident_max=0 pool_frame_charge_peak=516861 pool_total_charge_peak=1572281
+=== RUN   TestMA3261RetainedFrameCharge/67108864/1
+    audit_reach_upload_test.go:92: MA3261 exact proof budget=67108864 workers=1 bodies=12 depth=4 local_frame_charge_peak=148069 nonresident_frame_charge_peak=0 gate_quote_at_nonresident_max=0 pool_frame_charge_peak=516861 pool_total_charge_peak=2067666
+=== RUN   TestMA3261RetainedFrameCharge/67108864/4
+    audit_reach_upload_test.go:92: MA3261 exact proof budget=67108864 workers=4 bodies=12 depth=4 local_frame_charge_peak=148069 nonresident_frame_charge_peak=0 gate_quote_at_nonresident_max=0 pool_frame_charge_peak=516861 pool_total_charge_peak=2067666
+--- PASS: TestMA3261RetainedFrameCharge (13.66s)
+    --- PASS: TestMA3261RetainedFrameCharge/262144/1 (0.13s)
+    --- PASS: TestMA3261RetainedFrameCharge/262144/4 (0.13s)
+    --- PASS: TestMA3261RetainedFrameCharge/3145728/1 (0.09s)
+    --- PASS: TestMA3261RetainedFrameCharge/3145728/4 (0.10s)
+    --- PASS: TestMA3261RetainedFrameCharge/67108864/1 (0.08s)
+    --- PASS: TestMA3261RetainedFrameCharge/67108864/4 (0.10s)
+PASS
+ok  	zeros3	14.736s
