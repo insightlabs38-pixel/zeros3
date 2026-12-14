@@ -1,0 +1,15 @@
+=== RUN   TestMA2954MeasureRetainedHeap
+=== RUN   TestMA2954MeasureRetainedHeap/n512
+    compact_test.go:201: MA2954 lane=n512 records=512 serialized=1713664 baseline_heap=1065376 sampled_high=2887584 sampled_delta=1822208 settled_heap=1126512 samples=1 syncs=3 signed=48
+=== RUN   TestMA2954MeasureRetainedHeap/n2048
+    compact_test.go:201: MA2954 lane=n2048 records=2048 serialized=6854656 baseline_heap=1782432 sampled_high=9259600 sampled_delta=7477168 settled_heap=2007888 samples=4 syncs=13 signed=48
+=== RUN   TestMA2954MeasureRetainedHeap/n4096
+    compact_test.go:201: MA2954 lane=n4096 records=4096 serialized=13709312 baseline_heap=2712480 sampled_high=17581184 sampled_delta=14868704 settled_heap=3168856 samples=7 syncs=27 signed=48
+=== NAME  TestMA2954MeasureRetainedHeap
+    compact_test.go:205: MA2954 complete signed=144
+--- PASS: TestMA2954MeasureRetainedHeap (37.11s)
+    --- PASS: TestMA2954MeasureRetainedHeap/n512 (1.88s)
+    --- PASS: TestMA2954MeasureRetainedHeap/n2048 (14.01s)
+    --- PASS: TestMA2954MeasureRetainedHeap/n4096 (21.04s)
+PASS
+ok  	zeros3	37.117s

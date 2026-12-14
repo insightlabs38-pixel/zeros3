@@ -3,12 +3,12 @@
 ## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T03:55:17+00:00; expires 2026-12-14T04:40:17+00:00.
-- Resume lane: MA2953 paired whole Repack against exact MA2931, then MA2954 live-heap sizing for bounded regroup. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
+- Resume lane: MA2955 tests bounded whole-regroup memory and exact abrupt restart based on the completed MA2953 comparison and MA2954 live-heap sizing. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 777 pinned inputs twice through the final qualified portfolio; damaged receipt control was refused.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.
 - [LR827](lr827/README.md) models the bounded descriptor tradeoff: reject an extra pass on small records, wait for native live-heap evidence on wide records.
-- [MA2954](ma2954/PLAN.md) queues three real-size retained heap probes after the whole-compaction comparison; no peak RSS inference or durability changes.
+- [MA2954](ma2954/README.md) confirmed retained heap scaling: 1.82/7.48/14.87 MB above baseline at 512/2048/4096 many-piece legacy records. Exact signed144; not peak RSS. [MA2955](ma2955/PLAN.md) tests byte-verified two-pass streaming and abrupt restart; first compile-only issue fixed.
 - [MA2953](ma2953/README.md) confirmed 16.9%/8.9% lower whole-Repack allocated bytes against MA2931, all 7 pairs each; real 13→2 rewrite CPU/wall parity; exact signed144, reports and trees.
 - [MA2952](ma2952/README.md) sealed the final one-stamp portfolio: all 13 normal/race groups, signed464 per phase and both Linux builds. MA2953 paired whole-Repack runs and MA2954 native live-heap samples are next.
 - [MA2946](ma2946/README.md) sealed one-stamp MA2943 + fenced reachability, targeted Copy/Restore and Repack scratch: 11 groups, exact signed308 per normal/race and both Linux builds.
