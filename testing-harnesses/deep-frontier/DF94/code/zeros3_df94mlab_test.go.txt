@@ -527,3 +527,347 @@ func TestDF94MatchLab(t *testing.T) {
 		f.Close()
 	}
 }
+
+// c32Index is a compact anchor table (lab): 32-bit entries tag8<<24 | (virtual offset + 1), for bases totalling
+// under 16 MiB. Same probing, Slots and MaxProbe rules as dwDcoreIndex; an 8-bit tag admits foreign entries to
+// verification (harmless: they fail the forward check) and to the Slots count (can drop a genuine entry).
+type c32Index struct {
+	x      *dwDcoreIndex // bases, starts, params, nbits (its table is not built)
+	table  []uint32
+	tmask  uint64
+	tshift uint
+	tbits  uint
+}
+
+func c32Build(bases [][]byte, p dwDcoreParams, load float64) *c32Index {
+	sizes := make([]int64, len(bases))
+	for i, b := range bases {
+		sizes[i] = int64(len(b))
+	}
+	starts, total, _ := dwDcore_layout(sizes)
+	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
+	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
+	}
+	est := int(x.total>>x.nbits) + len(bases) + 64
+	tbits := uint(4)
+	for float64(int(1)<<tbits)*load < float64(est) {
+		tbits++
+	}
+	c := &c32Index{x: x, table: make([]uint32, 1<<tbits), tmask: 1<<tbits - 1, tshift: 64 - tbits, tbits: tbits}
+	w := p.Window
+	for bi, b := range bases {
+		if len(b) < w {
+			continue
+		}
+		h := x.hash0(b)
+		vs := starts[bi]
+		const batch = 64
+		var ms [batch]uint64
+		var offs [batch]int64
+		n := 0
+		flush := func() {
+			var touch uint32
+			for _, m := range ms[:n] {
+				touch += c.table[m>>c.tshift]
+			}
+			_ = touch
+			for j, m := range ms[:n] {
+				c.insert(m, offs[j])
+			}
+			n = 0
+		}
+		for i := 0; ; i++ {
+			if x.sampled(h) {
+				ms[n], offs[n] = dwDcore_mix64(h), vs+int64(i)
+				if n++; n == batch {
+					flush()
+				}
+			}
+			if i+w >= len(b) {
+				flush()
+				break
+			}
+			h = dwDcore_rollNext(h, b[i], b[i+w], w)
+		}
+	}
+	return c
+}
+
+func (c *c32Index) insert(m uint64, voff int64) {
+	slot := m >> c.tshift
+	tag := uint32(m>>8) & 0xff
+	n := 0
+	for probe := 0; probe < c.x.p.MaxProbe; probe++ {
+		e := c.table[slot]
+		if e == 0 {
+			if n >= c.x.p.Slots {
+				return
+			}
+			c.table[slot] = tag<<24 | uint32(voff+1)
+			return
+		}
+		if e>>24 == tag {
+			if n++; n >= c.x.p.Slots {
+				return
+			}
+		}
+		slot = (slot + 1) & c.tmask
+	}
+}
+
+func (c *c32Index) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
+	x := c.x
+	m := dwDcore_mix64(h)
+	slot := m >> c.tshift
+	tag := uint32(m>>8) & 0xff
+	score := 0
+	for probe := 0; probe < x.p.MaxProbe; probe++ {
+		e := c.table[slot]
+		if e == 0 {
+			break
+		}
+		if e>>24 == tag {
+			v := int64(e&0xffffff) - 1
+			b, o := x.locate(v)
+			f, bk, ok := dc.get(v-int64(i), i)
+			if !ok {
+				src := x.bases[b]
+				f = dwDcore_commonPrefix(src[o:], t[i:])
+				if f >= x.p.Window {
+					bk = min(i-lo, int(o))
+					bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
+					dc.put(v-int64(i), i-bk, i+f)
+				}
+			}
+			if f >= x.p.Window {
+				sc := f + bk
+				if loc > 0 && (hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius) {
+					sc -= loc
+				}
+				if sc > score {
+					score, n, back, bi, off = sc, f+bk, bk, b, o-int64(bk)
+				}
+			}
+		}
+		slot = (slot + 1) & c.tmask
+	}
+	return
+}
+
+// MatchLocal is the DF94 engine matcher over the compact table.
+func (c *c32Index) MatchLocal(t []byte, loc int) []dwDcoreOp {
+	x := c.x
+	w := x.p.Window
+	var ops []dwDcoreOp
+	start := 0
+	stride := dwDcoreLocStride(loc)
+	var dc dwDcore_diags
+	emitLit := func(end int) {
+		if end > start {
+			ops = append(ops, dwDcoreOp{TPos: int64(start), N: int64(end - start), Base: -1, Lit: t[start:end]})
+		}
+	}
+	hb, hoff, hend := -1, int64(0), 0
+	if len(t) >= w {
+		h := x.hash0(t)
+		for i := 0; i+w <= len(t); {
+			n, back, bi, off := 0, 0, 0, int64(0)
+			if loc > 0 && hb >= 0 {
+				n, back, off = x.near(t, i, start, hb, hoff+int64(i-hend), hoff)
+				bi = hb
+			}
+			if x.sampled(h) && (stride == 1 || (i-start)%stride == 0) {
+				hint := int64(-1)
+				if hb >= 0 {
+					hint = x.starts[hb] + hoff + int64(i-hend)
+				}
+				if fn, fback, fbi, foff := c.bestNear(t, i, start, h, hint, loc, &dc); fn > n+loc && (loc == 0 || fn >= loc) {
+					n, back, bi, off = fn, fback, fbi, foff
+				}
+			}
+			if n >= x.p.MinCopy && (n >= w || loc > 0) {
+				s := i - back
+				emitLit(s)
+				if k := len(ops); k > 0 && ops[k-1].Base == bi && ops[k-1].Off+ops[k-1].N == off && start == s {
+					ops[k-1].N += int64(n)
+				} else {
+					ops = append(ops, dwDcoreOp{TPos: int64(s), N: int64(n), Base: bi, Off: off})
+				}
+				i = s + n
+				start = i
+				dc = dwDcore_diags{}
+				hb, hoff, hend = bi, off+int64(n), i
+				if i+w <= len(t) {
+					h = x.hash0(t[i:])
+				}
+				continue
+			}
+			if i+w >= len(t) {
+				break
+			}
+			h = dwDcore_rollNext(h, t[i], t[i+w], w)
+			i++
+		}
+	}
+	emitLit(len(t))
+	return ops
+}
+
+// TestDF94CompactLab compares the engine index (8-byte entries, load <= 1/2) with the compact table at loads 1/2 and
+// 2/3 over the captured calls: build and match time, table bytes, program digest and envelope bytes.
+func TestDF94CompactLab(t *testing.T) {
+	dir := os.Getenv("DF94_CAP")
+	if dir == "" || os.Getenv("DF94_COMPACT") == "" {
+		t.Skip("set DF94_CAP and DF94_COMPACT")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "calls.tsv"))
+	mustOK(t, err)
+	type pairK struct{ t, b string }
+	var order []pairK
+	locs := map[pairK][]int{}
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		k := pairK{f[0], f[1]}
+		loc, _ := strconv.Atoi(f[2])
+		if _, ok := locs[k]; !ok {
+			order = append(order, k)
+		}
+		if !slices.Contains(locs[k], loc) {
+			locs[k] = append(locs[k], loc)
+		}
+	}
+	cache := map[string][]byte{}
+	load := func(h string) []byte {
+		if b, ok := cache[h]; ok {
+			return b
+		}
+		b, err := os.ReadFile(filepath.Join(dir, "obj", h))
+		mustOK(t, err)
+		cache[h] = b
+		return b
+	}
+	opts := defaultServeOptimizePolicy().norm().xdOpts()
+	enc := os.Getenv("DF94_ENC") != "0"
+	for _, arm := range strings.Split(os.Getenv("DF94_COMPACT"), ",") {
+		var tb, tm time.Duration
+		var tbytes, env int64
+		h := sha256.New()
+		for _, k := range order {
+			tg := load(k.t)
+			var bs [][]byte
+			var srcs []xdSrc
+			for _, b := range strings.Split(k.b, ",") {
+				bb := load(b)
+				bs = append(bs, bb)
+				var sha [32]byte
+				hex.Decode(sha[:], []byte(b))
+				srcs = append(srcs, xdSrc{sha, bb})
+			}
+			prm := dwDcoreDefaultParams()
+			var progs [][]dwDcoreOp
+			t0 := time.Now()
+			var t1 time.Time
+			switch arm {
+			case "eng":
+				x, err := dwDcoreBuildIndex(bs, prm)
+				mustOK(t, err)
+				t1 = time.Now()
+				tbytes += int64(len(x.table)) * 8
+				for _, loc := range locs[k] {
+					progs = append(progs, x.MatchLocal(tg, loc))
+				}
+			default:
+				ld, _ := strconv.ParseFloat(arm[1:], 64)
+				c := c32Build(bs, prm, ld)
+				t1 = time.Now()
+				tbytes += int64(len(c.table)) * 4
+				for _, loc := range locs[k] {
+					progs = append(progs, c.MatchLocal(tg, loc))
+				}
+			}
+			tm += time.Since(t1)
+			tb += t1.Sub(t0)
+			tsum := sha256.Sum256(tg)
+			for _, ops := range progs {
+				var e [8]byte
+				for _, o := range ops {
+					binary.LittleEndian.PutUint64(e[:], uint64(o.TPos))
+					h.Write(e[:])
+					binary.LittleEndian.PutUint64(e[:], uint64(o.N))
+					h.Write(e[:])
+					binary.LittleEndian.PutUint64(e[:], uint64(o.Off)<<8|uint64(o.Base+1))
+					h.Write(e[:])
+				}
+				if enc {
+					blob, _, err := xdEncodeOpsPol(srcs, xdFromDw(ops), tg, tsum, opts)
+					mustOK(t, err)
+					env += int64(len(blob))
+				}
+			}
+		}
+		runtime.GC()
+		fmt.Printf("DF94C\t%s\tbuild=%.3f\tmatch=%.3f\ttableMB=%.1f\tenv=%d\tdigest=%x\n", arm, tb.Seconds(), tm.Seconds(), float64(tbytes)/1e6, env, h.Sum(nil)[:6])
+	}
+}
+
+// TestDF94BuildLab splits index construction over the captured single bases: rolling hash only, hash+mix, full
+// build into a fresh table, and full build into a recycled table.
+func TestDF94BuildLab(t *testing.T) {
+	dir := os.Getenv("DF94_CAP")
+	if dir == "" || os.Getenv("DF94_BUILD") == "" {
+		t.Skip("set DF94_CAP and DF94_BUILD")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "calls.tsv"))
+	mustOK(t, err)
+	seen := map[string]bool{}
+	var bases [][]byte
+	var total int64
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		if strings.Contains(f[1], ",") || seen[f[1]] {
+			continue
+		}
+		seen[f[1]] = true
+		b, err := os.ReadFile(filepath.Join(dir, "obj", f[1]))
+		mustOK(t, err)
+		bases = append(bases, b)
+		total += int64(len(b))
+	}
+	prm := dwDcoreDefaultParams()
+	var sink uint64
+	for rep := 0; rep < 3; rep++ {
+		t0 := time.Now()
+		for _, b := range bases {
+			h := dwDcore_rollInit(b[:prm.Window])
+			for i := 0; i+prm.Window < len(b); i++ {
+				h = dwDcore_rollNext(h, b[i], b[i+prm.Window], prm.Window)
+				sink += h
+			}
+		}
+		t1 := time.Now()
+		for _, b := range bases {
+			h := dwDcore_rollInit(b[:prm.Window])
+			for i := 0; i+prm.Window < len(b); i++ {
+				h = dwDcore_rollNext(h, b[i], b[i+prm.Window], prm.Window)
+				sink += dwDcore_mix64(h)
+			}
+		}
+		t2 := time.Now()
+		var anchors, dropped int
+		for _, b := range bases {
+			x, _ := dwDcoreBuildIndex([][]byte{b}, prm)
+			anchors += x.Anchors
+			dropped += x.Dropped
+		}
+		t3 := time.Now()
+		var buf []uint64
+		for _, b := range bases {
+			x, _ := dwDcoreBuildIndexInto([][]byte{b}, prm, &buf)
+			buf = x.table
+		}
+		t4 := time.Now()
+		fmt.Printf("DF94B\tbases=%d\tbytes=%d\troll=%.3f\tmix=%.3f\tfresh=%.3f\trecycled=%.3f\tns/B fresh=%.1f recycled=%.1f\tanchors=%d dropped=%d\n", len(bases), total,
+			t1.Sub(t0).Seconds(), t2.Sub(t1).Seconds(), t3.Sub(t2).Seconds(), t4.Sub(t3).Seconds(), float64(t3.Sub(t2).Nanoseconds())/float64(total), float64(t4.Sub(t3).Nanoseconds())/float64(total), anchors, dropped)
+	}
+	_ = sink
+}
