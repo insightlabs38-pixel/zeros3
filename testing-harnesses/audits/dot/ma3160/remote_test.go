@@ -10,7 +10,7 @@ import (
 func TestMA3160RemoteEagerCopyIsKept(t *testing.T) {
 	g1CDCSpecific(t, "cdcbaseline")
 	peer := newDF22Remote(t)
-	dir, bodies := df22Store(t, 4, 800_000)
+	dir, bodies := df22Store(t, 12, 1_200_000)
 	df22Init(t, dir, peer, "ma3160")
 	s, err := OpenStore(dir)
 	mustOK(t, err)
@@ -21,7 +21,7 @@ func TestMA3160RemoteEagerCopyIsKept(t *testing.T) {
 	}()
 	ver := s.formatSnapshot().StoreFormatVersion
 	opts := DefaultRemoteOffloadOptions()
-	opts.Apply = true
+	opts.Apply, opts.BundleBelow, opts.BundleTarget = true, 2<<20, 5<<20
 	res, err := s.remoteOffload(opts)
 	mustOK(t, err)
 	if res.Packs == 0 {
@@ -30,22 +30,29 @@ func TestMA3160RemoteEagerCopyIsKept(t *testing.T) {
 	files, err := listPackInventory(dir, ver)
 	mustOK(t, err)
 	var target packInventoryFile
+	var info packInfo
+	var row packEntry
+	var idx int
 	for _, f := range files {
-		if remoteBodyAt(f.path) != nil {
-			target = f
+		if remoteBodyAt(f.path) == nil {
+			continue
+		}
+		stats, rows, err := loadPackFile(f.path)
+		mustOK(t, err)
+		for i, e := range rows {
+			if e.codec == packCodecRaw || e.codec == packCodecDeflate {
+				target, info, row, idx = f, stats, e, i
+				break
+			}
+		}
+		if target.path != "" {
 			break
 		}
 	}
 	if target.path == "" {
-		t.Fatal("no matching remote sidecar")
+		t.Fatal("no offloaded pack with an independently readable repair record")
 	}
-	info, rows, err := loadPackFile(target.path)
-	mustOK(t, err)
-	if len(rows) == 0 {
-		t.Fatal("empty remote fixture")
-	}
-	row := rows[0]
-	req := map[int]packScrubIssue{0: {SHA256: hex.EncodeToString(row.sha[:]), Length: row.logical, Offset: row.off}}
+	req := map[int]packScrubIssue{idx: {SHA256: hex.EncodeToString(row.sha[:]), Length: row.logical, Offset: row.off}}
 	rs, err := remoteStoreFor(dir)
 	mustOK(t, err)
 	type driver func(*Store, context.Context, packInventoryFile, map[int]packScrubIssue,
