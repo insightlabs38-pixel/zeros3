@@ -1,0 +1,245 @@
+=== RUN   TestMA3286CounterbalancedReplays
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r0/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=395215 max=4811502
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=0 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r0/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=482648 max=3768734
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=1 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r0/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=769670 max=7056374
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=2 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r1/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=483248 max=5724356
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=1 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r1/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=396037 max=3870933
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=2 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r1/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=503348 max=3333153
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=0 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r2/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=424084 max=3800918
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=2 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r2/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=487635 max=3250099
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=0 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r2/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=380814 max=3730382
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=1 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r3/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=366974 max=3900358
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=0 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r3/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=468136 max=3990253
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=1 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r3/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=393018 max=4266024
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=2 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r4/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=460594 max=3702685
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=1 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r4/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=377084 max=4886429
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=2 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/0s/r4/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=0 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=1782746 max=4417476
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=0 shape=serial delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r0/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=425852 max=11646811
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=0 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r0/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=444369 max=15347027
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=1 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r0/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=469682 max=12357893
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=2 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r1/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=429372 max=11907467
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=1 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r1/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=470046 max=13587391
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=2 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r1/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=433679 max=13229393
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=0 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r2/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=423378 max=14017917
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=2 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r2/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=500444 max=12200047
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=0 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r2/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=480846 max=11819174
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=1 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r3/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=402552 max=13857159
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=0 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r3/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=405316 max=11668997
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=1 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r3/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=417849 max=12689035
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=2 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r4/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=409311 max=12267180
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=1 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r4/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=412441 max=12200711
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=2 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/serial/8ms/r4/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=serial origin_delay_ms=8 defer=false replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=388054 max=12407091
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=0 shape=serial delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r0/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=20 ranges=973010 bodies=973010 hedges=0 p50=54695833 max=56446891
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=0 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r0/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=14280654 max=15624559
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=1 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r0/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=18 ranges=606208 bodies=606208 hedges=0 p50=29584784 max=37069573
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=2 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r1/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=14096083 max=14608215
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=1 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r1/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=15 ranges=589824 bodies=589824 hedges=0 p50=27453843 max=35085284
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=2 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r1/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=16 ranges=606208 bodies=606208 hedges=0 p50=23771834 max=28504426
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=0 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r2/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=16 ranges=606208 bodies=606208 hedges=0 p50=24553387 max=27942094
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=2 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r2/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=17 ranges=973010 bodies=973010 hedges=0 p50=28561707 max=33133761
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=0 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r2/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=18388738 max=19169770
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=1 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r3/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=18 ranges=973010 bodies=973010 hedges=0 p50=30270913 max=40601239
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=0 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r3/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=12576081 max=15609136
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=1 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r3/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=17 ranges=671744 bodies=671744 hedges=0 p50=25637011 max=30818598
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=2 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r4/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=true replies=16 calls=9 ranges=212992 bodies=212992 hedges=0 p50=21682231 max=22590560
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=1 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r4/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=18 ranges=606208 bodies=606208 hedges=0 p50=33509428 max=36482002
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=2 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/0s/r4/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=0 defer=false replies=16 calls=17 ranges=606208 bodies=606208 hedges=0 p50=28941990 max=36115605
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=0 shape=spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r0/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=19 ranges=688128 bodies=671744 hedges=2 p50=45993132 max=53513471
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=0 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r0/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=23607100 max=31822768
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=1 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r0/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=20 ranges=1005778 bodies=973010 hedges=2 p50=36370597 max=51418969
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=2 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r1/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=20925612 max=27484114
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=1 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r1/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=22 ranges=1022162 bodies=973010 hedges=2 p50=38331499 max=47147060
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=2 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r1/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=19 ranges=622592 bodies=606208 hedges=1 p50=26890275 max=42698992
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=0 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r2/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=18 ranges=638976 bodies=622592 hedges=4 p50=47535231 max=62204004
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=2 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r2/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=20 ranges=638976 bodies=606208 hedges=2 p50=30854154 max=42664857
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=0 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r2/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=21983832 max=28421524
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=1 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r3/a0
+2026/12/14 17:29:07 http: proxy error: context canceled
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=21 ranges=1022162 bodies=973010 hedges=2 p50=38949178 max=54852301
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=0 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r3/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=20240640 max=28907157
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=1 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r3/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=17 ranges=606208 bodies=606208 hedges=0 p50=34906045 max=37342128
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=2 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r4/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=20357230 max=30206573
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=1 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r4/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=17 ranges=671744 bodies=671744 hedges=0 p50=41052941 max=46025349
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=2 shape=spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/spread/8ms/r4/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=spread origin_delay_ms=8 defer=false replies=16 calls=17 ranges=606208 bodies=606208 hedges=0 p50=28540412 max=40745166
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=0 shape=spread delay_ms=8
+--- PASS: TestMA3286CounterbalancedReplays (55.27s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r0/a0 (1.27s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r0/a1 (0.80s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r0/a2 (1.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r1/a1 (0.87s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r1/a2 (0.79s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r1/a0 (1.08s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r2/a2 (0.81s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r2/a0 (1.14s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r2/a1 (0.80s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r3/a0 (0.81s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r3/a1 (0.94s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r3/a2 (0.79s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r4/a1 (1.01s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r4/a2 (0.80s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/0s/r4/a0 (0.87s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r0/a0 (1.09s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r0/a1 (0.83s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r0/a2 (0.96s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r1/a1 (0.81s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r1/a2 (1.07s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r1/a0 (0.83s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r2/a2 (0.79s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r2/a0 (1.08s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r2/a1 (0.79s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r3/a0 (1.09s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r3/a1 (0.81s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r3/a2 (1.02s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r4/a1 (0.81s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r4/a2 (0.82s)
+    --- PASS: TestMA3286CounterbalancedReplays/serial/8ms/r4/a0 (1.01s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r0/a0 (0.82s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r0/a1 (0.92s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r0/a2 (0.84s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r1/a1 (0.77s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r1/a2 (0.92s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r1/a0 (0.81s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r2/a2 (1.02s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r2/a0 (0.79s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r2/a1 (0.98s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r3/a0 (0.81s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r3/a1 (0.79s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r3/a2 (1.04s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r4/a1 (0.83s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r4/a2 (1.14s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/0s/r4/a0 (0.91s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r0/a0 (0.95s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r0/a1 (0.94s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r0/a2 (1.02s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r1/a1 (0.97s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r1/a2 (1.00s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r1/a0 (0.90s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r2/a2 (0.93s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r2/a0 (0.86s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r2/a1 (0.84s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r3/a0 (0.98s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r3/a1 (0.86s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r3/a2 (1.23s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r4/a1 (0.82s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r4/a2 (0.99s)
+    --- PASS: TestMA3286CounterbalancedReplays/spread/8ms/r4/a0 (0.82s)
+PASS
+ok  	zeros3	56.311s
