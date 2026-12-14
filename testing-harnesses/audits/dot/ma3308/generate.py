@@ -15,7 +15,7 @@ slot="recent[i%len(recent)] = st"
 assert t.count(slot)==2
 t=t.replace(slot,'''recent[i%len(recent)] = st.ma3308Retired()
         if observe:=ma3308Observe.Load();observe!=nil{(*observe)(i,recent)}''')
-assert t.count("recent []*authReplStep")==3
+assert t.count("recent []*authReplStep")==4
 t=t.replace("recent []*authReplStep","recent []ma3308Recent")
 q='''if prev == nil || prev.err != nil {
 \t\t\tcontinue

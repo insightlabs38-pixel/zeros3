@@ -95,3 +95,11 @@ done
 test -s ma3272/raw/bench.log; test -s ma3273/raw/bench.log
 for s in ma3259 ma3266 ma3268 ma3270 ma3272 ma3273 ma3274; do printf '0\n' >"$s/run.exit";done
 printf 'Restored exact DF97/98 tree, qualified engines, required fixtures and seven remote receipt gates.\n'
+if test -s ma3306/owner-root.json; then
+    # Completion markers do not imply the computer retained the new root.
+    # Restore by object identity before a later owner-specific stage needs it.
+    if [[ ! -f ma3306/upstream/zeros3.go ||
+          "$(git hash-object ma3306/upstream/zeros3.go)" != be277f7dbbd5c1720a7eabbebb97b1e6712ebdf9 ]];then
+        python3 ma3306/hydrate.py
+    fi
+fi

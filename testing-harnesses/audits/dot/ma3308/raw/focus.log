@@ -1,0 +1,25 @@
+=== RUN   TestMA3308AuthorityRecentRetention
+    audit_authority_retention_test.go:92: MA3308 exact arm=0 finished=32 retained_steps=32 unique=110 body_bytes=231435 other_chunks=220 missing=102 versions=37 imports=36 batches=2
+    audit_authority_retention_test.go:92: MA3308 exact arm=1 finished=32 retained_steps=32 unique=110 body_bytes=0 other_chunks=220 missing=102 versions=37 imports=36 batches=2
+    audit_authority_retention_test.go:92: MA3308 exact arm=2 finished=32 retained_steps=0 unique=110 body_bytes=0 other_chunks=0 missing=0 versions=37 imports=36 batches=2
+    audit_authority_retention_test.go:92: MA3308 exact arm=3 finished=32 retained_steps=0 unique=110 body_bytes=0 other_chunks=0 missing=0 versions=37 imports=36 batches=2
+    audit_authority_retention_test.go:92: MA3308 exact arm=4 finished=32 retained_steps=32 unique=110 body_bytes=231435 other_chunks=220 missing=102 versions=37 imports=36 batches=2
+--- PASS: TestMA3308AuthorityRecentRetention (3.94s)
+=== RUN   TestMA3308RecentStaleMatrix
+    audit_authority_retention_test.go:128: MA3308 exact variant=false stale ring matrix
+    audit_authority_retention_test.go:128: MA3308 exact variant=true stale ring matrix
+--- PASS: TestMA3308RecentStaleMatrix (0.00s)
+=== RUN   TestDF99AuthorityBatchEquivalent
+=== RUN   TestDF99AuthorityBatchEquivalent/base=true
+=== RUN   TestDF99AuthorityBatchEquivalent/base=false
+--- PASS: TestDF99AuthorityBatchEquivalent (0.89s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=true (0.32s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=false (0.13s)
+=== RUN   TestDF99AuthorityBatchPartialFailure
+--- PASS: TestDF99AuthorityBatchPartialFailure (0.93s)
+=== RUN   TestDF99AuthorityBatchLostReply
+--- PASS: TestDF99AuthorityBatchLostReply (0.32s)
+=== RUN   TestDF99AuthorityPartitionMixed
+--- PASS: TestDF99AuthorityPartitionMixed (0.28s)
+PASS
+ok  	zeros3	6.380s
