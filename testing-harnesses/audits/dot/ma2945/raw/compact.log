@@ -1,0 +1,46 @@
+=== RUN   TestMA2945NativeIncrementalHeadroom
+=== RUN   TestMA2945NativeIncrementalHeadroom/compact
+    compact_test.go:200: MA2945 ext4 lane=compact arm=0 initial=52113408 peak_extra=1581056 final=3362816 group_syncs=6 dir_syncs=256
+    compact_test.go:200: MA2945 ext4 lane=compact arm=1 initial=52113408 peak_extra=1044480 final=3362816 group_syncs=6 dir_syncs=259
+    compact_test.go:200: MA2945 ext4 lane=compact arm=2 initial=52113408 peak_extra=1044480 final=3362816 group_syncs=6 dir_syncs=256
+    compact_test.go:250: MA2945 lane=compact pair=0 arm=0 cpu=701400000 wall=646996485 alloc=69383400 mallocs=360310 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=0 arm=1 cpu=207743000 wall=198747853 alloc=69396784 mallocs=360347 dirsync=259
+    compact_test.go:250: MA2945 lane=compact pair=0 arm=2 cpu=210516000 wall=201467741 alloc=69374880 mallocs=360305 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=1 arm=1 cpu=204747000 wall=196608848 alloc=69396080 mallocs=360340 dirsync=259
+    compact_test.go:250: MA2945 lane=compact pair=1 arm=2 cpu=207564000 wall=197268867 alloc=69374912 mallocs=360305 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=1 arm=0 cpu=236547000 wall=224018397 alloc=69374960 mallocs=360305 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=2 arm=2 cpu=220931000 wall=210786147 alloc=69383352 mallocs=360310 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=2 arm=0 cpu=237262000 wall=223265917 alloc=69374472 mallocs=360300 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=2 arm=1 cpu=208387000 wall=198649124 alloc=69388336 mallocs=360343 dirsync=259
+    compact_test.go:250: MA2945 lane=compact pair=3 arm=0 cpu=518614000 wall=468693943 alloc=69383336 mallocs=360309 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=3 arm=1 cpu=206130000 wall=196133611 alloc=69388528 mallocs=360346 dirsync=259
+    compact_test.go:250: MA2945 lane=compact pair=3 arm=2 cpu=210748000 wall=199975114 alloc=69374648 mallocs=360303 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=4 arm=1 cpu=196725000 wall=188058002 alloc=69379864 mallocs=360338 dirsync=259
+    compact_test.go:250: MA2945 lane=compact pair=4 arm=2 cpu=227272000 wall=229731603 alloc=69383304 mallocs=360309 dirsync=256
+    compact_test.go:250: MA2945 lane=compact pair=4 arm=0 cpu=614948000 wall=516201354 alloc=69383352 mallocs=360310 dirsync=256
+=== RUN   TestMA2945NativeIncrementalHeadroom/many-piece
+    compact_test.go:200: MA2945 ext4 lane=many-piece arm=0 initial=9445376 peak_extra=6959104 final=8015872 group_syncs=13 dir_syncs=255
+    compact_test.go:200: MA2945 ext4 lane=many-piece arm=1 initial=9445376 peak_extra=1044480 final=8015872 group_syncs=13 dir_syncs=264
+    compact_test.go:200: MA2945 ext4 lane=many-piece arm=2 initial=9445376 peak_extra=1044480 final=8015872 group_syncs=13 dir_syncs=255
+    compact_test.go:250: MA2945 lane=many-piece pair=0 arm=0 cpu=91111000 wall=116620118 alloc=78910008 mallocs=76317 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=0 arm=1 cpu=99145000 wall=142704254 alloc=78911080 mallocs=76466 dirsync=264
+    compact_test.go:250: MA2945 lane=many-piece pair=0 arm=2 cpu=94546000 wall=128911373 alloc=78910992 mallocs=76328 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=1 arm=1 cpu=156524000 wall=191415524 alloc=78910632 mallocs=76460 dirsync=264
+    compact_test.go:250: MA2945 lane=many-piece pair=1 arm=2 cpu=94614000 wall=138014164 alloc=78910312 mallocs=76320 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=1 arm=0 cpu=103877000 wall=300491195 alloc=78910024 mallocs=76317 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=2 arm=2 cpu=101919000 wall=139504518 alloc=78910264 mallocs=76320 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=2 arm=0 cpu=84353000 wall=87763197 alloc=78917968 mallocs=76316 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=2 arm=1 cpu=100176000 wall=113733238 alloc=78910960 mallocs=76462 dirsync=264
+    compact_test.go:250: MA2945 lane=many-piece pair=3 arm=0 cpu=102457000 wall=415414146 alloc=78909992 mallocs=76317 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=3 arm=1 cpu=236928000 wall=402319800 alloc=78919568 mallocs=76471 dirsync=264
+    compact_test.go:250: MA2945 lane=many-piece pair=3 arm=2 cpu=92165000 wall=180011798 alloc=78910248 mallocs=76320 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=4 arm=1 cpu=111393000 wall=209355091 alloc=78911336 mallocs=76469 dirsync=264
+    compact_test.go:250: MA2945 lane=many-piece pair=4 arm=2 cpu=111438000 wall=129757267 alloc=78918416 mallocs=76322 dirsync=255
+    compact_test.go:250: MA2945 lane=many-piece pair=4 arm=0 cpu=91181000 wall=126247286 alloc=78909816 mallocs=76314 dirsync=255
+=== NAME  TestMA2945NativeIncrementalHeadroom
+    compact_test.go:255: MA2945 complete signed=480
+--- PASS: TestMA2945NativeIncrementalHeadroom (42.34s)
+    --- PASS: TestMA2945NativeIncrementalHeadroom/compact (24.01s)
+    --- PASS: TestMA2945NativeIncrementalHeadroom/many-piece (18.17s)
+PASS
+ok  	zeros3	42.345s
