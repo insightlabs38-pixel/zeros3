@@ -65,3 +65,9 @@ expanded DF91 queue twice, verified 358 base blobs and each of the
 11 exact DF91 overlay blobs, and restored the fused seal and bounded
 reclaim patches and the grounded compaction-threshold input receipt.
 No native test success was carried across machines.
+
+[Expanded grouped-bundle restore](prepare-dec14-bundle-smoke.txt)
+prepared 369 inputs twice and verified all base and DF91 overlay
+blobs. It also recovered the two released reclaim patches and the
+unpublished suffix-refresh test harness with no native success
+markers. Resume only absent test phases after a reset.
