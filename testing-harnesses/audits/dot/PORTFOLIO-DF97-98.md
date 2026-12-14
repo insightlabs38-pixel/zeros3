@@ -1,0 +1,22 @@
+# DF97/98 audit patch selection
+
+Read-only owner `0fdbf475832f35958a30492e6ac991f73e5df0e1`,
+engine `aa73397937384e88f2646b2417ef8ce3327ffb0d`.
+[Baseline matches GitHub](ma3259/README.md) and passed the focused
+normal/race tests and both Linux builds. Do not concatenate
+standalone producer stamps.
+
+| Standalone patch | Proven scope |
+| --- | --- |
+| [Same-range remote hedge sharing](ma3266/README.md) | One transient flight for an exact pending page cohort, no cache publication. 16 exact readers used one alternate request before original release. Retry policy unchanged. 11 groups per normal/race lane, builds and inverse. |
+| [Compact multipart reachability run](ma3268/README.md) | Ordered read-only marking with unchanged current/history/snapshot/part observations and public empty-session visibility. Differential 65k mixed allocation 70.96→21.66 MB. Clean 15 groups per normal/race lane, builds and inverse. |
+
+[MA3271](ma3271/PLAN.md) validates the two changes under one
+producer stamp; until that passes, use standalone artifacts
+independently. The [retry-limit experiment](ma3265/README.md)
+is not part of either. The [per-proof piece-flight trial](ma3270/PLAN.md)
+addresses a separate duplicate read and is not promoted here.
+
+Earlier patches apply only to their own
+[DF95/96 base](PORTFOLIO-DF95-96.md). No production branch was
+changed by these audits.
