@@ -1,0 +1,49 @@
+=== RUN   TestMA2930FullRepack
+    compact_test.go:144: MA2930 lane=all-live pair=0 arm=stock cpu=111950000 wall=88399051 alloc=56835504 mallocs=278410 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=0 arm=regroup cpu=120453000 wall=95171192 alloc=54853472 mallocs=278285 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=0 arm=both cpu=123885000 wall=92330644 alloc=51542960 mallocs=278153 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=1 arm=regroup cpu=128388000 wall=95095077 alloc=54862168 mallocs=278288 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=1 arm=both cpu=109165000 wall=87719344 alloc=51552232 mallocs=278158 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=1 arm=stock cpu=680207000 wall=460078025 alloc=56848600 mallocs=278419 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=2 arm=both cpu=116122000 wall=93331815 alloc=51552136 mallocs=278157 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=2 arm=stock cpu=127642000 wall=98487556 alloc=56834840 mallocs=278410 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=2 arm=regroup cpu=113780000 wall=93943795 alloc=54855232 mallocs=278291 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=3 arm=stock cpu=124175000 wall=97091359 alloc=56835496 mallocs=278413 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=3 arm=regroup cpu=137956000 wall=108563364 alloc=54854432 mallocs=278287 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=3 arm=both cpu=118203000 wall=97092631 alloc=51559872 mallocs=278158 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=4 arm=regroup cpu=114581000 wall=89689528 alloc=54878120 mallocs=278291 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=4 arm=both cpu=101925000 wall=82191802 alloc=51559984 mallocs=278159 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=4 arm=stock cpu=114051000 wall=89761857 alloc=56826792 mallocs=278407 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=5 arm=both cpu=99158000 wall=80193997 alloc=51560512 mallocs=278160 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=5 arm=stock cpu=114707000 wall=88908729 alloc=56834840 mallocs=278410 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=5 arm=regroup cpu=109954000 wall=86510841 alloc=54861672 mallocs=278287 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=6 arm=stock cpu=120703000 wall=97825112 alloc=56826328 mallocs=278406 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=6 arm=regroup cpu=115256000 wall=92556125 alloc=54861688 mallocs=278287 picked=0 written=0
+    compact_test.go:144: MA2930 lane=all-live pair=6 arm=both cpu=123102000 wall=101062264 alloc=51551192 mallocs=278155 picked=0 written=0
+    compact_test.go:147: MA2930 exact lane=all-live pack-tree=e8e1769b309ec706a2f16fd260f5219d3b02ba2969a452f3aeac259dc796d4ff group-tree=222dcb221dbf074db4e2936cd95398aaad25c795b48d68e58931f0404c887fa5 picked=0 written=0
+    compact_test.go:144: MA2930 lane=partial pair=0 arm=stock cpu=556399000 wall=416773996 alloc=82271096 mallocs=284265 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=0 arm=regroup cpu=149046000 wall=117853046 alloc=80459464 mallocs=284136 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=0 arm=both cpu=133566000 wall=111371502 alloc=78727184 mallocs=284055 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=1 arm=regroup cpu=145001000 wall=115429207 alloc=80775624 mallocs=284155 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=1 arm=both cpu=142971000 wall=113106191 alloc=78018912 mallocs=284018 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=1 arm=stock cpu=134377000 wall=108330643 alloc=82053448 mallocs=284235 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=2 arm=both cpu=139848000 wall=111037950 alloc=78480776 mallocs=284046 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=2 arm=stock cpu=186274000 wall=145263450 alloc=82114352 mallocs=284247 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=2 arm=regroup cpu=215776000 wall=174956272 alloc=80532016 mallocs=284143 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=3 arm=stock cpu=202813000 wall=160859155 alloc=81957608 mallocs=284224 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=3 arm=regroup cpu=197491000 wall=154504103 alloc=81122656 mallocs=284181 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=3 arm=both cpu=218462000 wall=177022459 alloc=78728488 mallocs=284058 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=4 arm=regroup cpu=685662000 wall=629622167 alloc=80889712 mallocs=284161 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=4 arm=both cpu=167042000 wall=130236240 alloc=78284296 mallocs=284032 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=4 arm=stock cpu=154119000 wall=125270101 alloc=82529072 mallocs=284259 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=5 arm=both cpu=130815000 wall=106180138 alloc=78300480 mallocs=284026 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=5 arm=stock cpu=138227000 wall=112647949 alloc=82396288 mallocs=284260 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=5 arm=regroup cpu=149995000 wall=119341967 alloc=80831416 mallocs=284160 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=6 arm=stock cpu=140185000 wall=110460964 alloc=81787656 mallocs=284247 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=6 arm=regroup cpu=142698000 wall=112167419 alloc=80410064 mallocs=284143 picked=13 written=2
+    compact_test.go:144: MA2930 lane=partial pair=6 arm=both cpu=134493000 wall=107967936 alloc=78403208 mallocs=284059 picked=13 written=2
+    compact_test.go:147: MA2930 exact lane=partial pack-tree=24c67279fa45b3112f82c3a38be6aecdc4493426e68964b4691fdccfafbdfb59 group-tree=45f78980b43d35206e40fcb27eb8eee6290d62f630f3ae18a2eedb8680af6b64 picked=13 written=2
+    compact_test.go:151: MA2930 complete signed=216
+--- PASS: TestMA2930FullRepack (27.05s)
+PASS
+ok  	zeros3	27.055s

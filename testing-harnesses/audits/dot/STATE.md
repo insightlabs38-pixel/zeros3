@@ -3,7 +3,7 @@
 ## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:11:26+00:00; expires 2026-12-14T02:56:26+00:00.
-- Resume lane: MA2929 direct authority listing race/builds, MA2932 narrow no-winner reclaim, and MA2930 gated whole-repack holdout. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
+- Resume lane: MA2931 gated bundle qualification, MA2934 copy-proof scratch and MA2935 reachability roster. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
@@ -32,10 +32,11 @@
 - [MA2923](ma2923/README.md) sealed the bundle with suffix and reopen: 11 normal and 11 race groups, 610 exact signed checks per phase and both Linux builds.
 - [MA2924](ma2924/README.md) cut grouped-only regroup allocation 3.94 MB→920 B and sparse 90%; [MA2928](ma2928/README.md) sealed proportional regroup with exact native reports/bytes, tomb controls, nine normal/race groups and both Linux builds.
 - [MA2926](ma2926/README.md) saved 89–92% native listed allocation and 47–52% CPU, exact signed/physical results; [MA2929](ma2929/README.md) qualified standalone.
-- [MA2930](ma2930/PLAN.md) stages whole `repackStore` validation with actual pack rewrites, gated on the scoped listing/regroup and handle-close proofs.
+- [MA2930](ma2930/README.md) confirmed 9.3%/4.4% lower whole-command allocation and exact real 13→2 pack rewrite and signed216. CPU/wall varied; no blanket speed claim.
 - [MA2929](ma2929/README.md) sealed standalone counted listing: signed144 per phase, 11 normal/race groups, unchanged ext4 tree and both Linux builds.
-- [MA2933](ma2933/PLAN.md) queues independently switchable source-roster staging and offline liveness classification on real pack rewrites.
-- [MA2931](ma2931/PLAN.md) preflights a final one-stamp maintenance composition, gated on independent fixes and whole-repack proof.
+- [MA2933](ma2933/README.md) holds carry-source descriptors/classification: exact signed288/trees, <0.4% allocation differences and mixed wall.
+- [MA2931](ma2931/PLAN.md) is queued for final one-stamp maintenance composition; all independent and whole-Repack gates have passed.
+- [MA2935](ma2935/PLAN.md) queues sorted/fenced reachability membership beyond MA2929, with independent current/orphan rosters.
 - [LR823](lr823/README.md) held global bitmap projection; [MA2932](ma2932/README.md) measured 22% less paired wall on two fully superseded sealed victims, with all CRC parsing preserved and signed96; keep experimental.
 - [LR824](lr824/README.md) held universal input reordering: genuine modeled open reductions only beyond the existing handle table, and gap reads amplified bytes.
 - [MA2934](ma2934/PLAN.md) queues separate existing-copy and final replacement scratch tests; tier-placement proof stays stock.
