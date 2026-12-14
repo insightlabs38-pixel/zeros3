@@ -218,7 +218,7 @@ func TestMA2964OrdinaryRegroup(t *testing.T) {
 					if pair < 0 {
 						t.Logf("MA2964 heap lane=%s arm=%d serialized=%d baseline=%d sampled_high=%d delta=%d samples=%d syncs=%d", cfg.name, mode, physicalRecordBytes, before.HeapAlloc, peak.HeapAlloc, peak.HeapAlloc-before.HeapAlloc, count, syncs)
 					} else {
-						t.Logf("MA2964 lane=%s pair=%d arm=%d cpu=%d wall=%d alloc=%d mallocs=%d syncs=%d", cfg.name, pair, mode, cpu.Nanoseconds(), wall.Nanoseconds(), after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, syncs)
+						t.Logf("MA2964 lane=%s pair=%d arm=%d cpu=%d wall=%d alloc=%d mallocs=%d syncs=%d gc=%d pause=%d", cfg.name, pair, mode, cpu.Nanoseconds(), wall.Nanoseconds(), after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, syncs, after.NumGC-before.NumGC, after.PauseTotalNs-before.PauseTotalNs)
 					}
 				}
 			}
