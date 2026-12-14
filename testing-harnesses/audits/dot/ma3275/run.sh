@@ -30,7 +30,7 @@ for lane in stock grouped; do
   run_phase "$lane-focus" "../raw/$lane-focus.log" go test -short -v -run '^TestMA3275SignedOffloadedRangeCohort$' -count=3 -timeout=120s
   run_phase "$lane-race" "../raw/$lane-race.log" go test -short -race -v -run '^TestMA3275SignedOffloadedRangeCohort$' -count=3 -timeout=150s
   for p in focus race; do
-    test "$(grep -c 'MA3275 exact signed=17' "../raw/$lane-$p.log")" = 3
+    test "$(grep -c 'MA3275 exact signed=17' "../raw/$lane-$p.log")" = 6
   done
 done
 printf '0\n' >../run.exit

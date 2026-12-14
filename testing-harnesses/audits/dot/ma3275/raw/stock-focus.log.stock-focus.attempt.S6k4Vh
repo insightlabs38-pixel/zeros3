@@ -1,0 +1,12 @@
+=== RUN   TestMA3275SignedOffloadedRangeCohort
+    audit_signed_cohort_test.go:191: expected 2 alternates, got 1, others 1 reads=[/remote-packs/ma3275/01a27687-47e3-7b9c-910d-0e4eed35a22a/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=49152-81919 /remote-packs/ma3275/01a27687-47e3-7b9c-910d-0e4eed35a22a/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=81920-147455 /remote-packs/ma3275/01a27687-47e3-7b9c-910d-0e4eed35a22a/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=65536-81919] target=65536:81920 waits=103 hedges=1 hedgebytes=16384
+--- FAIL: TestMA3275SignedOffloadedRangeCohort (5.34s)
+=== RUN   TestMA3275SignedOffloadedRangeCohort
+    audit_signed_cohort_test.go:191: expected 2 alternates, got 1, others 1 reads=[/remote-packs/ma3275/01a27687-5cac-75a4-bacb-05395653bb88/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=49152-81919 /remote-packs/ma3275/01a27687-5cac-75a4-bacb-05395653bb88/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=81920-147455 /remote-packs/ma3275/01a27687-5cac-75a4-bacb-05395653bb88/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=65536-81919] target=65536:81920 waits=103 hedges=1 hedgebytes=16384
+--- FAIL: TestMA3275SignedOffloadedRangeCohort (5.20s)
+=== RUN   TestMA3275SignedOffloadedRangeCohort
+    audit_signed_cohort_test.go:191: expected 2 alternates, got 1, others 1 reads=[/remote-packs/ma3275/01a27687-70f9-73b3-a2fd-3b55ea68545b/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=49152-81919 /remote-packs/ma3275/01a27687-70f9-73b3-a2fd-3b55ea68545b/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=81920-147455 /remote-packs/ma3275/01a27687-70f9-73b3-a2fd-3b55ea68545b/packs/a47feaef6bb5e501ac7be64b0edb151c4b98de40550de056d83ead4a21b2993e.pack:bytes=65536-81919] target=65536:81920 waits=103 hedges=1 hedgebytes=16384
+--- FAIL: TestMA3275SignedOffloadedRangeCohort (5.18s)
+FAIL
+exit status 1
+FAIL	zeros3	15.791s

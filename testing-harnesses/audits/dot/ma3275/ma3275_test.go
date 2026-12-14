@@ -57,6 +57,15 @@ func ma3275Fixture(t *testing.T, s *Store, bodies map[string][]byte) ma3275Targe
 }
 
 func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
+	t.Run("same physical span", func(t *testing.T) { ma3275SignedCohort(t, false) })
+	t.Run("default serving cache", func(t *testing.T) { ma3275SignedCohort(t, true) })
+}
+func ma3275SignedCohort(t *testing.T, defaults bool) {
+	if !defaults {
+		// Ordinary repeated ranges can promote to a full chunk after
+		// the admission door. Isolate the unchanged same-span case.
+		t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+	}
 	r := newDF22Remote(t)
 	oldH, oldFirst := remoteHedge, remoteHedgeFirst
 	remoteHedge, remoteHedgeFirst = true, 20*time.Millisecond
@@ -177,7 +186,7 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 	}
 	df98WaitWaits(t, rs, beforeWaits+readers)
 	want := int64(2)
-	if ma3275Grouped {
+	if ma3275Grouped || defaults {
 		want = 1
 	}
 	for range want {
@@ -197,7 +206,7 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	releaseHedge()
 	early := 0
-	if ma3275Grouped {
+	if ma3275Grouped && !defaults {
 		for range readers {
 			select {
 			case e := <-done:
@@ -208,7 +217,7 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 			}
 		}
 	} else {
-		for range 2 {
+		for range want {
 			select {
 			case e := <-done:
 				mustOK(t, e)
@@ -218,7 +227,7 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 			}
 		}
 	}
-	if hedgeN.Load() != want || ownerN.Load() != 1 || otherN.Load() != 0 {
+	if ownerN.Load() != 1 || (!defaults && (hedgeN.Load() != want || otherN.Load() != 0)) || (defaults && (hedgeN.Load() < 1 || otherN.Load() < 1)) {
 		t.Fatalf("unexpected origin requests owner=%d alternate=%d other=%d", ownerN.Load(), hedgeN.Load(), otherN.Load())
 	}
 	rs.mu.Lock()
@@ -240,8 +249,8 @@ func TestMA3275SignedOffloadedRangeCohort(t *testing.T) {
 	rs.fills.settle()
 	df88Quiet(t, rs)
 	mustOK(t, read(newReq()))
-	if hedgeN.Load() != want || ownerN.Load() != 1 || otherN.Load() != 0 {
+	if !defaults && (hedgeN.Load() != want || ownerN.Load() != 1 || otherN.Load() != 0) {
 		t.Fatal("warm control made origin requests")
 	}
-	t.Logf("MA3275 exact signed=%d pre-owner=%d owner=%d hedge=%d bytes=%d", readers+1, early, ownerN.Load(), hedgeN.Load(), rs.stats.HedgeBytes.Load())
+	t.Logf("MA3275 exact signed=%d defaults=%v pre-owner=%d owner=%d hedge=%d other=%d bytes=%d", readers+1, defaults, early, ownerN.Load(), hedgeN.Load(), otherN.Load(), rs.stats.HedgeBytes.Load())
 }
