@@ -134,6 +134,8 @@ plan=[
  ("3024",["3022"],[("raw/compact.log",r"MA3024 math exact=264",1),("raw/compact.log",r"MA3024 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3024Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3025",["3023"],[("raw/compact.log",r"MA3025 scans=108 signed=12",1),("raw/compact.log",r"^--- PASS: TestMA3025DamageAndReplacement",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3026",["3024"],[("raw/compact.log",r"MA3026 math exact=264",1),("raw/compact.log",r"MA3026 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3026Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
+ ("3027",["3021"],[("raw/compact.log",r"MA3027 complete get=1728 queries=144",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3028",["3025"],build("3028","sealed-df9293-bounded-catalog-scratch.patch",[r"MA3028 selector exact=8",r"MA3028 hash limit parity exact=30",r"^--- PASS: TestDF89SnapshotMemoRereadsPages",r"^--- PASS: TestDF92DF93Combined"])), 
 ]
 completed=set()
 output=[]

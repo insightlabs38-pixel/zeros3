@@ -1,0 +1,142 @@
+=== RUN   TestMA3025MixedCatalog
+=== RUN   TestMA3025MixedCatalog/legacy-short
+    compact_test.go:74: MA3025 census lane=legacy-short small=12 large=0
+    compact_test.go:99: MA3025 lane=legacy-short pair=0 arm=0 cpu=515000 wall=807828 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=0 arm=1 cpu=393000 wall=389748 alloc=84944
+    compact_test.go:99: MA3025 lane=legacy-short pair=0 arm=2 cpu=307000 wall=303757 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-short pair=1 arm=1 cpu=303000 wall=299932 alloc=84944
+    compact_test.go:99: MA3025 lane=legacy-short pair=1 arm=2 cpu=645000 wall=643570 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=1 arm=0 cpu=355000 wall=352332 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=2 arm=2 cpu=301000 wall=298450 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-short pair=2 arm=0 cpu=351000 wall=347844 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=2 arm=1 cpu=304000 wall=301645 alloc=84944
+    compact_test.go:99: MA3025 lane=legacy-short pair=3 arm=0 cpu=392000 wall=388526 alloc=281624
+    compact_test.go:99: MA3025 lane=legacy-short pair=3 arm=1 cpu=349000 wall=346082 alloc=93160
+    compact_test.go:99: MA3025 lane=legacy-short pair=3 arm=2 cpu=404000 wall=400324 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=4 arm=1 cpu=299000 wall=297719 alloc=84944
+    compact_test.go:99: MA3025 lane=legacy-short pair=4 arm=2 cpu=350000 wall=347213 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-short pair=4 arm=0 cpu=391000 wall=388085 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=5 arm=2 cpu=352000 wall=349678 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=5 arm=0 cpu=362000 wall=357549 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-short pair=5 arm=1 cpu=298000 wall=295596 alloc=84944
+=== RUN   TestMA3025MixedCatalog/legacy-wide
+    compact_test.go:74: MA3025 census lane=legacy-wide small=0 large=12
+    compact_test.go:99: MA3025 lane=legacy-wide pair=0 arm=0 cpu=22537000 wall=20886950 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=0 arm=1 cpu=19591000 wall=18475825 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=0 arm=2 cpu=21298000 wall=19838319 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=1 arm=1 cpu=25022000 wall=23614111 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=1 arm=2 cpu=24428000 wall=23134499 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=1 arm=0 cpu=25108000 wall=22837371 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=2 arm=2 cpu=20775000 wall=19568803 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=2 arm=0 cpu=22613000 wall=21851174 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=2 arm=1 cpu=23860000 wall=22524158 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=3 arm=0 cpu=23125000 wall=22297807 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=3 arm=1 cpu=19904000 wall=19751579 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=3 arm=2 cpu=19199000 wall=19095299 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=4 arm=1 cpu=21251000 wall=21084308 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=4 arm=2 cpu=22967000 wall=22204558 alloc=281576
+    compact_test.go:99: MA3025 lane=legacy-wide pair=4 arm=0 cpu=19551000 wall=19387951 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=5 arm=2 cpu=20766000 wall=20020794 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=5 arm=0 cpu=18847000 wall=18175562 alloc=273360
+    compact_test.go:99: MA3025 lane=legacy-wide pair=5 arm=1 cpu=34983000 wall=34487336 alloc=281576
+=== RUN   TestMA3025MixedCatalog/paged
+    compact_test.go:74: MA3025 census lane=paged small=12 large=0
+    compact_test.go:99: MA3025 lane=paged pair=0 arm=0 cpu=930000 wall=931652 alloc=342512
+    compact_test.go:99: MA3025 lane=paged pair=0 arm=1 cpu=698000 wall=695907 alloc=154096
+    compact_test.go:99: MA3025 lane=paged pair=0 arm=2 cpu=684000 wall=682918 alloc=342512
+    compact_test.go:99: MA3025 lane=paged pair=1 arm=1 cpu=1972000 wall=1224743 alloc=145880
+    compact_test.go:99: MA3025 lane=paged pair=1 arm=2 cpu=656000 wall=654985 alloc=342512
+    compact_test.go:99: MA3025 lane=paged pair=1 arm=0 cpu=662000 wall=660113 alloc=334296
+    compact_test.go:99: MA3025 lane=paged pair=2 arm=2 cpu=731000 wall=729337 alloc=342512
+    compact_test.go:99: MA3025 lane=paged pair=2 arm=0 cpu=642000 wall=640704 alloc=334296
+    compact_test.go:99: MA3025 lane=paged pair=2 arm=1 cpu=653000 wall=651019 alloc=145880
+    compact_test.go:99: MA3025 lane=paged pair=3 arm=0 cpu=725000 wall=722286 alloc=334296
+    compact_test.go:99: MA3025 lane=paged pair=3 arm=1 cpu=612000 wall=610078 alloc=145880
+    compact_test.go:99: MA3025 lane=paged pair=3 arm=2 cpu=608000 wall=606182 alloc=334296
+    compact_test.go:99: MA3025 lane=paged pair=4 arm=1 cpu=632000 wall=630960 alloc=154096
+    compact_test.go:99: MA3025 lane=paged pair=4 arm=2 cpu=1072000 wall=1069309 alloc=342512
+    compact_test.go:99: MA3025 lane=paged pair=4 arm=0 cpu=649000 wall=648136 alloc=334296
+    compact_test.go:99: MA3025 lane=paged pair=5 arm=2 cpu=604000 wall=605391 alloc=334296
+    compact_test.go:99: MA3025 lane=paged pair=5 arm=0 cpu=665000 wall=662837 alloc=342512
+    compact_test.go:99: MA3025 lane=paged pair=5 arm=1 cpu=615000 wall=612762 alloc=154096
+=== RUN   TestMA3025MixedCatalog/mixed-large-first
+    compact_test.go:74: MA3025 census lane=mixed-large-first small=6 large=6
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=0 arm=0 cpu=7059000 wall=5941531 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=0 arm=1 cpu=6520000 wall=5455840 alloc=323648
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=0 arm=2 cpu=4961000 wall=4958661 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=1 arm=1 cpu=5417000 wall=5423381 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=1 arm=2 cpu=7224000 wall=6143343 alloc=323648
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=1 arm=0 cpu=5382000 wall=5210801 alloc=323648
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=2 arm=2 cpu=6203000 wall=4966784 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=2 arm=0 cpu=5531000 wall=5436491 alloc=323648
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=2 arm=1 cpu=5299000 wall=5184792 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=3 arm=0 cpu=4999000 wall=4997160 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=3 arm=1 cpu=6111000 wall=5930113 alloc=323648
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=3 arm=2 cpu=5264000 wall=5141457 alloc=323648
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=4 arm=1 cpu=5044000 wall=5041466 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=4 arm=2 cpu=6101000 wall=5915641 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=4 arm=0 cpu=5325000 wall=5078392 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=5 arm=2 cpu=4456000 wall=4453141 alloc=331864
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=5 arm=0 cpu=6081000 wall=5965988 alloc=323648
+    compact_test.go:99: MA3025 lane=mixed-large-first pair=5 arm=1 cpu=5102000 wall=4958492 alloc=331912
+=== RUN   TestMA3025MixedCatalog/mixed-small-first
+    compact_test.go:74: MA3025 census lane=mixed-small-first small=6 large=6
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=0 arm=0 cpu=7215000 wall=6159619 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=0 arm=1 cpu=5433000 wall=5398193 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=0 arm=2 cpu=4972000 wall=4969598 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=1 arm=1 cpu=6847000 wall=5793818 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=1 arm=2 cpu=5012000 wall=4965843 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=1 arm=0 cpu=5378000 wall=5375599 alloc=325304
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=2 arm=2 cpu=5845000 wall=5747638 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=2 arm=0 cpu=5205000 wall=5166254 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=2 arm=1 cpu=4954000 wall=4951901 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=3 arm=0 cpu=4628000 wall=4595615 alloc=325304
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=3 arm=1 cpu=4926000 wall=4922547 alloc=325304
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=3 arm=2 cpu=5847000 wall=5844430 alloc=325304
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=4 arm=1 cpu=5249000 wall=5209309 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=4 arm=2 cpu=5825000 wall=5780698 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=4 arm=0 cpu=5181000 wall=5178333 alloc=325304
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=5 arm=2 cpu=4893000 wall=4853183 alloc=333520
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=5 arm=0 cpu=5067000 wall=5024130 alloc=325304
+    compact_test.go:99: MA3025 lane=mixed-small-first pair=5 arm=1 cpu=5135000 wall=5131832 alloc=333520
+=== RUN   TestMA3025MixedCatalog/large-catalog
+    compact_test.go:74: MA3025 census lane=large-catalog small=72 large=0
+    compact_test.go:99: MA3025 lane=large-catalog pair=0 arm=0 cpu=2108000 wall=2107882 alloc=339656
+    compact_test.go:99: MA3025 lane=large-catalog pair=0 arm=1 cpu=2502000 wall=2500282 alloc=339656
+    compact_test.go:99: MA3025 lane=large-catalog pair=0 arm=2 cpu=2118000 wall=2035764 alloc=339656
+    compact_test.go:99: MA3025 lane=large-catalog pair=1 arm=1 cpu=1983000 wall=1980300 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=1 arm=2 cpu=1924000 wall=1921011 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=1 arm=0 cpu=1789000 wall=1787509 alloc=339656
+    compact_test.go:99: MA3025 lane=large-catalog pair=2 arm=2 cpu=1971000 wall=1868452 alloc=339656
+    compact_test.go:99: MA3025 lane=large-catalog pair=2 arm=0 cpu=1724000 wall=1722302 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=2 arm=1 cpu=1695000 wall=1693057 alloc=339656
+    compact_test.go:99: MA3025 lane=large-catalog pair=3 arm=0 cpu=1792000 wall=1788882 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=3 arm=1 cpu=2000000 wall=1922203 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=3 arm=2 cpu=2118000 wall=2115463 alloc=339656
+    compact_test.go:99: MA3025 lane=large-catalog pair=4 arm=1 cpu=1809000 wall=1807229 alloc=339704
+    compact_test.go:99: MA3025 lane=large-catalog pair=4 arm=2 cpu=1675000 wall=1672887 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=4 arm=0 cpu=1756000 wall=1672817 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=5 arm=2 cpu=1745000 wall=1742582 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=5 arm=0 cpu=1643000 wall=1641209 alloc=331440
+    compact_test.go:99: MA3025 lane=large-catalog pair=5 arm=1 cpu=1817000 wall=1815692 alloc=339656
+=== NAME  TestMA3025MixedCatalog
+    compact_test.go:116: MA3025 scans=108 signed=12
+--- PASS: TestMA3025MixedCatalog (6.16s)
+    --- PASS: TestMA3025MixedCatalog/legacy-short (0.06s)
+    --- PASS: TestMA3025MixedCatalog/legacy-wide (2.96s)
+    --- PASS: TestMA3025MixedCatalog/paged (0.83s)
+    --- PASS: TestMA3025MixedCatalog/mixed-large-first (1.26s)
+    --- PASS: TestMA3025MixedCatalog/mixed-small-first (0.86s)
+    --- PASS: TestMA3025MixedCatalog/large-catalog (0.19s)
+=== RUN   TestMA3025DamageAndReplacement
+=== RUN   TestMA3025DamageAndReplacement/header_same_id_changed
+=== RUN   TestMA3025DamageAndReplacement/header_same_id_changed/paged=false
+=== RUN   TestMA3025DamageAndReplacement/header_same_id_changed/paged=true
+=== RUN   TestMA3025DamageAndReplacement/page_corruption
+--- PASS: TestMA3025DamageAndReplacement (0.18s)
+    --- PASS: TestMA3025DamageAndReplacement/header_same_id_changed (0.16s)
+        --- PASS: TestMA3025DamageAndReplacement/header_same_id_changed/paged=false (0.09s)
+        --- PASS: TestMA3025DamageAndReplacement/header_same_id_changed/paged=true (0.07s)
+    --- PASS: TestMA3025DamageAndReplacement/page_corruption (0.02s)
+PASS
+ok  	zeros3	6.351s
