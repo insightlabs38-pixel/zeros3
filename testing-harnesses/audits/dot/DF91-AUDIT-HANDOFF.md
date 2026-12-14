@@ -5,7 +5,7 @@ engine `95cb6df0d13e450dc925e13f1a1676e4a137261c`. Publication is
 only `audit/dot`. These are standalone research patches, not merges.
 
 For the newer integrated DF92/93 owner, use the independently
-qualified [MA2973 portfolio](ma2973/README.md) with the stats-walk correction, not the DF91 stamp.
+qualified [MA2989 portfolio](ma2989/README.md) with the stats-walk correction and compact query, not the DF91 stamp.
 
 | Use | Tested artifact | Evidence |
 |---|---|---|
