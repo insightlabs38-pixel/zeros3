@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -65,4 +67,85 @@ func TestMA3231JournalSelectionAndSmallSets(t *testing.T) {
 			})
 		}
 	}
+}
+
+func TestMA3231GroupedMaintenanceKeepsSharedParts(t *testing.T) {
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
+	t.Setenv("ZEROS3_PUBLICATION", "split")
+	root := t.TempDir()
+	s := b4OpenMaint(t, root)
+	defer func() {
+		if s != nil {
+			s.Close()
+		}
+	}()
+	mustOK(t, s.CreateBucket("b"))
+	now := time.Now().UTC()
+	old := make([]string, 16)
+	sharedA, sharedB := b4Body(1201, 70<<10), b4Body(1202, 70<<10)
+	for i := range old {
+		id, e := s.createMultipartUpload("b", "old", "application/octet-stream", nil, now.Add(-96*time.Hour))
+		mustOK(t, e)
+		old[i] = id
+		body := b4Body(1210+i, 70<<10)
+		if i == 0 {
+			body = sharedA
+		}
+		if i == 1 {
+			body = sharedB
+		}
+		_, e = s.UploadPart("b", "old", id, 1, body)
+		mustOK(t, e)
+	}
+	keep, e := s.createMultipartUpload("b", "old", "application/octet-stream", nil, now)
+	mustOK(t, e)
+	_, e = s.UploadPart("b", "old", keep, 1, sharedA)
+	mustOK(t, e)
+	_, e = s.PutObject("b", "retained-object", sharedB, "application/octet-stream", nil)
+	mustOK(t, e)
+	opt := b4Opts()
+	opt.MultipartExpiry = &multipartExpiryRule{Bucket: "b", Prefix: "old", Days: 1}
+	result, e := s.maintainOnline(t.Context(), opt)
+	mustOK(t, e)
+	if !result.LiveSetOK || result.ExpiredUploads != 16 {
+		t.Fatal("wrong real maintenance outcome", result.LiveSetOK, result.ExpiredUploads)
+	}
+	mustOK(t, s.Close())
+	s = nil
+	s = b4OpenMaint(t, root)
+	for _, id := range old {
+		if _, e = s.ListPartsPage("b", "old", id, 0, 1); !errors.Is(e, errNoSuchUpload) {
+			t.Fatal("old upload survived", e)
+		}
+	}
+	s.mu.Lock()
+	live := s.uploads[keep]
+	var refs []chunkRef
+	if live != nil && live.parts[1] != nil {
+		refs = append(refs, live.parts[1].chunks...)
+	}
+	s.mu.Unlock()
+	if len(refs) == 0 {
+		t.Fatal("expected retained younger part refs")
+	}
+	var got bytes.Buffer
+	for _, r := range refs {
+		sum, e := decodeHexSHA256(r.SHA256)
+		mustOK(t, e)
+		data, e := s.casRead(sum)
+		mustOK(t, e)
+		if int64(len(data)) != r.Length {
+			t.Fatal("wrong retained record length")
+		}
+		got.Write(data)
+	}
+	if !bytes.Equal(got.Bytes(), sharedA) {
+		t.Fatal("retained multipart bytes changed")
+	}
+	_, body, e := s.GetObject("b", "retained-object")
+	mustOK(t, e)
+	if !bytes.Equal(body, sharedB) {
+		t.Fatal("ordinary object lost shared bytes")
+	}
+	t.Logf("MA3231 exact grouped maintenance expired=%d remaining shared bodies=2 chunks_deleted=%d", result.ExpiredUploads, result.ChunksDeleted)
 }

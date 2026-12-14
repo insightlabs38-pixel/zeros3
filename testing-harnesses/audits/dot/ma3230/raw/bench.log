@@ -1,0 +1,48 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3230TimestampArena/libarchive/base/1-2         	  711966	       137.1 ns/op	      72 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/1-2         	  807379	       143.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/1-2         	  846636	       136.3 ns/op	      72 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/32-2        	   36176	      2443 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/32-2        	   37051	      2557 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/32-2        	   41606	      2527 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/1000-2      	    1406	    461798 ns/op	   73152 B/op	    1001 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/1000-2      	    1462	     81530 ns/op	   73152 B/op	    1001 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/base/1000-2      	    1466	     63693 ns/op	   73152 B/op	    1001 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/1-2       	 1000000	        81.47 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/1-2       	 1293370	       103.8 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/1-2       	 1311312	        85.53 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/32-2      	   91132	      1100 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/32-2      	   94184	      1027 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/32-2      	   97545	       979.0 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/1000-2    	    2542	     34180 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/1000-2    	    3890	     24462 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/frozen/1000-2    	    2559	     35423 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/freeze/1-2       	    1178	    327960 ns/op	   68224 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/freeze/1-2       	     374	    217918 ns/op	   68224 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/libarchive/freeze/1-2       	    1233	     94314 ns/op	   68224 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/1-2               	  737206	       151.8 ns/op	      72 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/1-2               	  618889	       143.6 ns/op	      72 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/1-2               	  778932	       161.5 ns/op	      72 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/32-2              	   37878	      2482 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/32-2              	   42355	      2937 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/32-2              	   37200	      2647 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/1000-2            	    1282	     84382 ns/op	   73153 B/op	    1001 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/1000-2            	    1048	     78970 ns/op	   73153 B/op	    1001 allocs/op
+BenchmarkMA3230TimestampArena/curl/base/1000-2            	    1089	     80135 ns/op	   73152 B/op	    1001 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/1-2             	 1000000	        85.59 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/1-2             	 1000000	        97.87 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/1-2             	 1000000	       105.2 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/32-2            	   95355	      6173 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/32-2            	  109515	      1017 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/32-2            	  114044	      1002 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/1000-2          	    3534	     26651 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/1000-2          	    4142	     25171 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/frozen/1000-2          	    3327	     31009 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA3230TimestampArena/curl/freeze/1-2             	     446	    303446 ns/op	  229376 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/curl/freeze/1-2             	     313	    298520 ns/op	  229376 B/op	       2 allocs/op
+BenchmarkMA3230TimestampArena/curl/freeze/1-2             	     363	    244342 ns/op	  229376 B/op	       2 allocs/op
+PASS
+ok  	zeros3	7.946s

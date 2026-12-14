@@ -40,7 +40,7 @@ cmp "$tmp/zeros3.go" "$owner"
 printf 'MA3231 exact forward and inverse\n' >>ma3231/raw/reapply.log
 cd ma3231/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*_test.go);$GOMAXPROCS"
-targets='^(TestMA3231(JournalSelectionAndSmallSets|CancelAtSync)|TestMA3226(ExpiryWatermarkCut|J2AfterSyncBeforeApply)|TestMA3229ExpiryPhysicalPrefixCuts|TestDF45ProducerIdentity|TestFB05MultipartExpiryScopeAndRetry|TestF27J2SealedUnknownRecordTypeFailsClosed)$'
+targets='^(TestMA3231(JournalSelectionAndSmallSets|CancelAtSync|GroupedMaintenanceKeepsSharedParts)|TestMA3226(ExpiryWatermarkCut|J2AfterSyncBeforeApply)|TestMA3229ExpiryPhysicalPrefixCuts|TestDF45ProducerIdentity|TestFB05MultipartExpiryScopeAndRetry|TestF27J2SealedUnknownRecordTypeFailsClosed)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=430s
 run_phase race ../raw/race.log go test -race -short -v -run "$targets" -count=1 -timeout=450s
 run_phase pressure ../raw/pressure.log go test -v -run '^TestMA3231SignedContention$' -count=1 -timeout=340s
@@ -49,6 +49,7 @@ for p in focus race;do
  test "$(grep -c 'MA3231 exact eligibility' "../raw/$p.log")" = 10
  test "$(grep -c 'MA3231 exact cancel' "../raw/$p.log")" = 2
  test "$(grep -c 'MA3229 exact cut=' "../raw/$p.log")" = 8
+ grep -q 'MA3231 exact grouped maintenance expired=16' "../raw/$p.log"
 done
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
