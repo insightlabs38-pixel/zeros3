@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3236FullStats/256/arm0-2         	      69	   5213619 ns/op	  665778 B/op	    3668 allocs/op
+BenchmarkMA3236FullStats/256/arm0-2         	      70	    907438 ns/op	  665705 B/op	    3668 allocs/op
+BenchmarkMA3236FullStats/256/arm0-2         	     100	    839528 ns/op	  665194 B/op	    3668 allocs/op
+BenchmarkMA3236FullStats/256/arm1-2         	      54	   1309585 ns/op	  591946 B/op	    2878 allocs/op
+BenchmarkMA3236FullStats/256/arm1-2         	     100	    781565 ns/op	  591130 B/op	    2878 allocs/op
+BenchmarkMA3236FullStats/256/arm1-2         	     100	    798485 ns/op	  591363 B/op	    2878 allocs/op
+BenchmarkMA3236FullStats/256/arm2-2         	      79	    776115 ns/op	  665136 B/op	    3667 allocs/op
+BenchmarkMA3236FullStats/256/arm2-2         	     100	    806596 ns/op	  665334 B/op	    3667 allocs/op
+BenchmarkMA3236FullStats/256/arm2-2         	     100	    826068 ns/op	  665529 B/op	    3667 allocs/op
+BenchmarkMA3236FullStats/2048/arm0-2        	      12	   6488715 ns/op	 4680969 B/op	   27022 allocs/op
+BenchmarkMA3236FullStats/2048/arm0-2        	      10	   6250768 ns/op	 4680188 B/op	   27021 allocs/op
+BenchmarkMA3236FullStats/2048/arm0-2        	      10	   6307013 ns/op	 4681094 B/op	   27023 allocs/op
+BenchmarkMA3236FullStats/2048/arm1-2        	      15	   4247619 ns/op	 4042161 B/op	   20854 allocs/op
+BenchmarkMA3236FullStats/2048/arm1-2        	      13	   5026356 ns/op	 4042851 B/op	   20854 allocs/op
+BenchmarkMA3236FullStats/2048/arm1-2        	      14	   5230011 ns/op	 4041544 B/op	   20853 allocs/op
+BenchmarkMA3236FullStats/2048/arm2-2        	      12	   5947424 ns/op	 4679577 B/op	   27022 allocs/op
+BenchmarkMA3236FullStats/2048/arm2-2        	      13	   5436240 ns/op	 4680839 B/op	   27022 allocs/op
+BenchmarkMA3236FullStats/2048/arm2-2        	      13	   5443407 ns/op	 4680857 B/op	   27022 allocs/op
+PASS
+ok  	zeros3	2.181s

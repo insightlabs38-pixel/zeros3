@@ -1,0 +1,10 @@
+=== RUN   TestMA3236CompleteStats
+    audit_bucket_stats_test.go:69: MA3236 complete exact Stats scopes=7
+--- PASS: TestMA3236CompleteStats (0.03s)
+=== RUN   TestMA3236LateNamespaceDamage
+2026/12/14 13:36:12 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/14 13:36:12 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+    audit_bucket_stats_test.go:95: MA3236 exact late namespace failure without partial report
+--- PASS: TestMA3236LateNamespaceDamage (0.05s)
+PASS
+ok  	zeros3	0.084s
