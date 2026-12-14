@@ -68631,22 +68631,225 @@ var (
 // identical -- json.Marshal of a fixed-field-order struct with a
 // pre-sorted slice is deterministic, no canonicalization pass needed.
 func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
-	payload, err := json.Marshal(d)
+	frame, err := appendSnapshotJSON(make([]byte, snapshotHeaderSize, snapshotHeaderSize+snapshotJSONSize(d)+4), d)
 	if err != nil {
 		return nil, err
 	}
-	if len(payload) > maxSnapshotPayload {
-		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+	payload := len(frame) - snapshotHeaderSize
+	if payload > maxSnapshotPayload {
+		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", payload, maxSnapshotPayload)
 	}
-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
 	copy(frame[0:4], snapshotMagic)
 	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
-	frame = append(frame, payload...)
-	crc := crc32.Checksum(frame, castagnoliTable)
-	crcBytes := make([]byte, 4)
-	binary.BigEndian.PutUint32(crcBytes, crc)
-	return append(frame, crcBytes...), nil
+	binary.BigEndian.PutUint32(frame[6:10], uint32(payload))
+	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
+}
+
+// The descriptor codec (DF100). A descriptor's payload is json.Marshal of snapshotDescriptorV1: its
+// fields in declaration order, no whitespace, each value in json's own encoding. appendSnapshotJSON
+// writes exactly those bytes without reflection: a string json would write as itself between quotes
+// (snapJSONPlain) is copied, any other string and the time are encoded by json/time themselves, and
+// integers are decimal, as json writes them. parseSnapshotJSON reads only that canonical form with
+// plain strings; anything else (escapes, non-ASCII, unknown or reordered fields, whitespace, other
+// number forms) goes to json.Unmarshal, so every frame decodes, and fails, exactly as it did.
+
+// snapJSONPlain reports whether json.Marshal encodes s as itself between quotes: printable ASCII
+// except the quote, the backslash and the HTML characters json escapes.
+func snapJSONPlain(s []byte) bool {
+	for _, c := range s {
+		if c < 0x20 || c > 0x7e || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
+			return false
+		}
+	}
+	return true
+}
+
+func appendSnapJSONString(b []byte, s string) []byte {
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c < 0x20 || c > 0x7e || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
+			q, _ := json.Marshal(s) // a string always marshals
+			return append(b, q...)
+		}
+	}
+	b = append(b, '"')
+	b = append(b, s...)
+	return append(b, '"')
+}
+
+// snapshotJSONSize is the payload size for plain strings (a capacity hint).
+func snapshotJSONSize(d snapshotDescriptorV1) int {
+	n := 200 + len(d.SnapshotID) + len(d.SourceBucket) + len(d.SourcePrefix)
+	for i := range d.Entries {
+		e := &d.Entries[i]
+		n += 110 + 20 + len(e.Key) + len(e.ManifestUUID) + len(e.ManifestSHA256) + len(e.ETag) + len(e.ContentType)
+	}
+	return n
+}
+
+// appendSnapshotJSON appends json.Marshal(d) to b. A time json cannot encode is reported by json itself.
+func appendSnapshotJSON(b []byte, d snapshotDescriptorV1) ([]byte, error) {
+	created, err := d.CreatedAt.MarshalJSON()
+	if err != nil {
+		_, err = json.Marshal(d)
+		return nil, err
+	}
+	b = append(b, `{"snapshot_format_version":`...)
+	b = strconv.AppendInt(b, int64(d.SnapshotFormatVersion), 10)
+	b = append(b, `,"snapshot_id":`...)
+	b = appendSnapJSONString(b, d.SnapshotID)
+	b = append(b, `,"created_at":`...)
+	b = append(b, created...)
+	b = append(b, `,"source_bucket":`...)
+	b = appendSnapJSONString(b, d.SourceBucket)
+	b = append(b, `,"source_prefix":`...)
+	b = appendSnapJSONString(b, d.SourcePrefix)
+	b = append(b, `,"entries":`...)
+	if d.Entries == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i := range d.Entries {
+			e := &d.Entries[i]
+			if i > 0 {
+				b = append(b, ',')
+			}
+			b = append(b, `{"key":`...)
+			b = appendSnapJSONString(b, e.Key)
+			b = append(b, `,"manifest_uuid":`...)
+			b = appendSnapJSONString(b, e.ManifestUUID)
+			b = append(b, `,"manifest_sha256":`...)
+			b = appendSnapJSONString(b, e.ManifestSHA256)
+			b = append(b, `,"size":`...)
+			b = strconv.AppendInt(b, e.Size, 10)
+			b = append(b, `,"etag":`...)
+			b = appendSnapJSONString(b, e.ETag)
+			b = append(b, `,"content_type":`...)
+			b = appendSnapJSONString(b, e.ContentType)
+			b = append(b, '}')
+		}
+		b = append(b, ']')
+	}
+	return append(b, '}'), nil
+}
+
+// snapJSONReader is parseSnapshotJSON's cursor; ok turns false at the first byte outside the form.
+type snapJSONReader struct {
+	p  []byte
+	ok bool
+}
+
+func (r *snapJSONReader) lit(s string) {
+	if r.ok && len(r.p) >= len(s) && string(r.p[:len(s)]) == s {
+		r.p = r.p[len(s):]
+		return
+	}
+	r.ok = false
+}
+
+// raw returns a quoted plain string, quotes included.
+func (r *snapJSONReader) raw() []byte {
+	if !r.ok || len(r.p) == 0 || r.p[0] != '"' {
+		r.ok = false
+		return nil
+	}
+	end := bytes.IndexByte(r.p[1:], '"')
+	if end < 0 || !snapJSONPlain(r.p[1:1+end]) {
+		r.ok = false
+		return nil
+	}
+	q := r.p[:end+2]
+	r.p = r.p[end+2:]
+	return q
+}
+
+func (r *snapJSONReader) str() string {
+	q := r.raw()
+	if !r.ok {
+		return ""
+	}
+	return string(q[1 : len(q)-1])
+}
+
+// int reads a decimal integer as json writes one: an optional minus, then 0 or a digit string
+// without a leading zero, within int64.
+func (r *snapJSONReader) int() int64 {
+	if !r.ok {
+		return 0
+	}
+	i := 0
+	if i < len(r.p) && r.p[i] == '-' {
+		i++
+	}
+	start := i
+	for i < len(r.p) && r.p[i] >= '0' && r.p[i] <= '9' {
+		i++
+	}
+	if i == start || (r.p[start] == '0' && i > start+1) || (r.p[0] == '-' && i == start+1 && r.p[start] == '0') {
+		r.ok = false
+		return 0
+	}
+	v, err := strconv.ParseInt(string(r.p[:i]), 10, 64)
+	if err != nil {
+		r.ok = false
+		return 0
+	}
+	r.p = r.p[i:]
+	return v
+}
+
+// parseSnapshotJSON decodes p when it is exactly appendSnapshotJSON's output for plain strings, giving
+// what json.Unmarshal gives for it; ok is false for any other input.
+func parseSnapshotJSON(p []byte) (d snapshotDescriptorV1, ok bool) {
+	r := snapJSONReader{p: p, ok: true}
+	r.lit(`{"snapshot_format_version":`)
+	v := r.int()
+	if v != int64(int(v)) {
+		return d, false
+	}
+	d.SnapshotFormatVersion = int(v)
+	r.lit(`,"snapshot_id":`)
+	d.SnapshotID = r.str()
+	r.lit(`,"created_at":`)
+	if q := r.raw(); r.ok && d.CreatedAt.UnmarshalJSON(q) != nil {
+		return snapshotDescriptorV1{}, false
+	}
+	r.lit(`,"source_bucket":`)
+	d.SourceBucket = r.str()
+	r.lit(`,"source_prefix":`)
+	d.SourcePrefix = r.str()
+	r.lit(`,"entries":`)
+	if r.ok && bytes.HasPrefix(r.p, []byte("null")) {
+		r.p = r.p[4:]
+	} else {
+		r.lit("[")
+		d.Entries = make([]snapshotEntryV1, 0, min(len(r.p)/128, maxSnapshotEntries))
+		for r.ok && len(r.p) > 0 && r.p[0] != ']' {
+			if len(d.Entries) > 0 {
+				r.lit(",")
+			}
+			var e snapshotEntryV1
+			r.lit(`{"key":`)
+			e.Key = r.str()
+			r.lit(`,"manifest_uuid":`)
+			e.ManifestUUID = r.str()
+			r.lit(`,"manifest_sha256":`)
+			e.ManifestSHA256 = r.str()
+			r.lit(`,"size":`)
+			e.Size = r.int()
+			r.lit(`,"etag":`)
+			e.ETag = r.str()
+			r.lit(`,"content_type":`)
+			e.ContentType = r.str()
+			r.lit("}")
+			d.Entries = append(d.Entries, e)
+		}
+		r.lit("]")
+	}
+	r.lit("}")
+	if !r.ok || len(r.p) != 0 {
+		return snapshotDescriptorV1{}, false
+	}
+	return d, true
 }
 
 // decodeSnapshotDescriptor parses and fully structurally validates one
@@ -68682,9 +68885,11 @@ func decodeSnapshotDescriptor(data []byte) (snapshotDescriptorV1, error) {
 	if gotCRC := crc32.Checksum(data[:snapshotHeaderSize+int(n)], castagnoliTable); gotCRC != wantCRC {
 		return snapshotDescriptorV1{}, fmt.Errorf("%w: CRC32C mismatch", errSnapshotCorrupt)
 	}
-	var d snapshotDescriptorV1
-	if err := json.Unmarshal(payload, &d); err != nil {
-		return snapshotDescriptorV1{}, fmt.Errorf("%w: payload does not parse as JSON: %v", errSnapshotCorrupt, err)
+	d, ok := parseSnapshotJSON(payload)
+	if !ok {
+		if err := json.Unmarshal(payload, &d); err != nil {
+			return snapshotDescriptorV1{}, fmt.Errorf("%w: payload does not parse as JSON: %v", errSnapshotCorrupt, err)
+		}
 	}
 	if d.SnapshotFormatVersion != snapshotFormatVersion {
 		return snapshotDescriptorV1{}, fmt.Errorf("%w: payload declares unsupported snapshot_format_version %d", errSnapshotCorrupt, d.SnapshotFormatVersion)

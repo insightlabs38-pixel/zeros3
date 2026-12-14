@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/pprof"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -129,6 +130,11 @@ func TestDF100LabPublish(t *testing.T) {
 	mode := map[bool]string{false: "legacy", true: "paged"}[paged]
 	shape := map[bool]string{false: "random", true: "cluster"}[cluster]
 	rng := rand.New(rand.NewSource(100))
+	sorted := make([]string, n)
+	for i := range sorted {
+		sorted[i] = df100Key(i)
+	}
+	slices.Sort(sorted)
 	create := func(tag string) string {
 		e, err := s.captureSnapshotEntries("b", "src")
 		if err != nil {
@@ -161,11 +167,11 @@ func TestDF100LabPublish(t *testing.T) {
 		start := rng.Intn(n)
 		perm := rng.Perm(n)
 		for j := 0; j < changed; j++ {
-			k := perm[j]
+			key := sorted[perm[j]]
 			if cluster {
-				k = (start + j) % n
+				key = sorted[(start+j)%n]
 			}
-			if _, err := s.PutObject("b", df100Key(k), []byte(fmt.Sprintf("v%d-%d", i+1, j)), "application/octet-stream", nil); err != nil {
+			if _, err := s.PutObject("b", key, []byte(fmt.Sprintf("v%d-%d", i+1, j)), "application/octet-stream", nil); err != nil {
 				t.Fatal(err)
 			}
 		}
