@@ -76,3 +76,9 @@ markers. Resume only absent test phases after a reset.
 verified the released combined bundle, exact suffix-stage receipt and
 full-store warm reopen result. All 388 preparation inputs matched on
 two fresh attempts; pending native phases were not rerun.
+
+[Post-close restore](prepare-dec14-post-close-smoke.txt) reconstructed
+431 verified inputs twice, including the latest combined bundle,
+the deterministic grouped-handle cleanup, and the executable but
+still-gated full Repack harness. No native completion receipt
+was fabricated or used for an unfinished step.
