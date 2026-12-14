@@ -1,0 +1,18 @@
+# mutants on candidate d9308297 (raw/mutants.txt) and after the stall re-check (mutants2.txt). noestimate is equivalent after the stall fix: with no rate an unanswered GET adds no transfer term, so due stays below cost.
+slots: --- FAIL: TestDF98HedgeBounded (0.38s) 
+budget: --- FAIL: TestDF98HedgeBounded (0.83s) 
+closing: --- FAIL: TestDF98NoHedgeWhileClosing (0.09s) 
+off: --- FAIL: TestDF98HedgeServesBuriedPage (5.09s) panic: test timed out after 2m0s 
+maxlen: SURVIVED
+nearly: --- FAIL: TestDF98HedgePricing (0.00s) 
+position: --- FAIL: TestDF98HedgePricing (0.00s) 
+lateness: --- FAIL: TestDF98HedgePricing (0.00s) --- FAIL: TestDF98HedgeBounded (0.39s) 
+noestimate: SURVIVED
+flowmin: --- FAIL: TestDF98HedgePricing (0.00s) 
+flowunused: --- FAIL: TestDF98HedgePricing (0.00s) 
+# after stall re-check
+maxlen: --- FAIL: TestDF98HedgeDemandOwnerLargeReads (0.09s) 
+noestimate: SURVIVED
+stallcheck: --- FAIL: TestDF98HedgePricing (0.00s) 
+nearly: --- FAIL: TestDF98HedgePricing (0.00s) 
+lateness: --- FAIL: TestDF98HedgePricing (0.00s) --- FAIL: TestDF98HedgeBounded (0.38s) 

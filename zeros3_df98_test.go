@@ -297,12 +297,12 @@ func TestDF98HedgePricing(t *testing.T) {
 	if _, now, _ := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); !now {
 		t.Fatal("a page 4 MiB into an unanswered GET was not hedged at once")
 	}
-	if d, now, _ := rs.hedgeDelay([]*remotePage{page(0, fresh)}, remotePageBytes); now || d == 0 {
-		t.Fatal("the first page of a fresh GET was hedged")
+	if d, now, reprice := rs.hedgeDelay([]*remotePage{page(0, fresh)}, remotePageBytes); now || d <= 0 || !reprice {
+		t.Fatalf("the first page of a fresh GET was hedged, or not re-checked for a stall (%v %v %v)", d, now, reprice)
 	}
 	rs.link.bw = 0
-	if d, now, reprice := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); now || !reprice || d <= 0 || d > 120*time.Millisecond {
-		t.Fatalf("without an estimate a fresh GET was not waited for: %v %v %v", d, now, reprice)
+	if d, now, reprice := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); now || !reprice || d <= 0 || d > 21*time.Millisecond {
+		t.Fatalf("without an estimate a fresh GET was not re-checked within a quarter round trip: %v %v %v", d, now, reprice)
 	}
 	// A per-flow rate from completed GETs prices it again without bw.
 	rs.link.sampleFlow(1<<20, 400*time.Millisecond) // 2.6 MB/s

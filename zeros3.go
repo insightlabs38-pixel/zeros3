@@ -121,32 +121,32 @@ import (
 //    49176    Physical tiers: status and pack movement (`zeros3 tier`)
 //    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55179    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    57702    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58671    Delta sync client, credentials, and parallel transfer
-//    62098    Bulk logical-chunk transport (v2)
-//    63012    Recursive directory sync
-//    63942    Remote replication (`zeros3 replicate`)
-//    65122    Peer-assisted corruption repair (`zeros3 repair`)
-//    65824    Namespace (prefix/bucket) replication
-//    68117    Copy-on-write namespace fork (`zeros3 fork`)
-//    68325    Snapshots and restore
-//    70304    Structural diff and inspect (introspection)
-//    72955    Portable snapshot bundles (`zeros3 bundle`)
-//    74777    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    75657    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    95030    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   106807    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   114160    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   115246    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   116380    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   117612    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   118556    Verified decoded-window cache (B9)
-//   120842    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   122132    Windowed and estimated similarity deltas (extracted dcore)
-//   124391    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   132512    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138784    CLI dispatch, HTTP server/startup, and main
+//    55178    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57701    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58670    Delta sync client, credentials, and parallel transfer
+//    62097    Bulk logical-chunk transport (v2)
+//    63011    Recursive directory sync
+//    63941    Remote replication (`zeros3 replicate`)
+//    65121    Peer-assisted corruption repair (`zeros3 repair`)
+//    65823    Namespace (prefix/bucket) replication
+//    68116    Copy-on-write namespace fork (`zeros3 fork`)
+//    68324    Snapshots and restore
+//    70303    Structural diff and inspect (introspection)
+//    72954    Portable snapshot bundles (`zeros3 bundle`)
+//    74776    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75656    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    95029    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   106806    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   114159    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   115245    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   116379    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117611    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118555    Verified decoded-window cache (B9)
+//   120841    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   122131    Windowed and estimated similarity deltas (extracted dcore)
+//   124390    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132511    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138783    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -52269,12 +52269,11 @@ func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (d time.Duration, 
 			if late <= 0 {
 				return 0, true, false
 			}
-			if !math.IsInf(share, 1) {
-				due = max(due, max(0, rtt-time.Since(rr.sent).Seconds())+need/share)
-				continue
-			}
 			if first == 0 || late < first {
 				first = late
+			}
+			if !math.IsInf(share, 1) {
+				due = max(due, max(0, rtt-time.Since(rr.sent).Seconds())+need/share)
 			}
 			continue
 		}
@@ -52288,13 +52287,13 @@ func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (d time.Duration, 
 		eta := need / rate
 		due = max(due, eta)
 	}
-	if first > 0 {
-		// Price again when that GET is late, or sooner to see it answer.
-		return min(first, max(time.Duration(rtt/4*float64(time.Second)), remoteHedgeUnsent)), false, true
-	}
 	switch {
 	case due > cost+rtt/2: // waiting clearly costs more than asking again
 		return 0, true, false
+	case first > 0:
+		// An owner has not answered: price again when it is late, or
+		// sooner to see it answer, so a stalled GET is still hedged.
+		return min(first, max(time.Duration(rtt/4*float64(time.Second)), remoteHedgeUnsent)), false, true
 	case due <= rtt/4: // about to arrive: never duplicate a GET that is nearly done
 		return -1, false, false
 	}
