@@ -70,7 +70,34 @@ func TestMA3248MultipartRunExact(t *testing.T) {
 			for _, observe := range []bool{true, false} {
 				a, x := scan(false, observe)
 				b, y := scan(true, observe)
-				if !reflect.DeepEqual(a, b) || !reflect.DeepEqual(x, y) {
+				// The manifest digest table is filled by ranging a map,
+				// even in two stock runs. Compare only this table's
+				// canonical contents; other fields and events stay exact.
+				byDigest := func(v *digestTable) map[[32]byte]int64 {
+					m := make(map[[32]byte]int64, len(v.keys))
+					for i, k := range v.keys {
+						m[k] = v.lens[i]
+					}
+					return m
+				}
+				ma, mb := byDigest(a.manTbl), byDigest(b.manTbl)
+				a.manTbl, b.manTbl = nil, nil
+				if !reflect.DeepEqual(a, b) || !reflect.DeepEqual(x, y) || !reflect.DeepEqual(ma, mb) {
+					d, z := scan(false, observe)
+					md := byDigest(d.manTbl)
+					d.manTbl = nil
+					t.Logf("divergence observed=%v equal_events=%v event_counts=%d/%d/%d duplicate_stock_result=%v duplicate_stock_events=%v",
+						observe, reflect.DeepEqual(x, y), len(x), len(y), len(z), reflect.DeepEqual(a, d) && reflect.DeepEqual(ma, md), reflect.DeepEqual(x, z))
+					t.Logf("a/b issues=%v/%v counters=%d/%d current=%d/%d history=%d/%d snapshot=%d/%d",
+						a.Issues, b.Issues, a.MultipartRootCount, b.MultipartRootCount, a.CurrentRootCount, b.CurrentRootCount, a.HistoricalRootCount, b.HistoricalRootCount, a.SnapshotRootCount, b.SnapshotRootCount)
+					t.Logf("equal a/b fields: refs=%v manifestSHA=%v decoded=%v chunks=%v manifestTable=%v direct=%v",
+						reflect.DeepEqual(a.ReferencedManifests, b.ReferencedManifests), reflect.DeepEqual(a.ManifestSHA, b.ManifestSHA), reflect.DeepEqual(a.manifests, b.manifests), reflect.DeepEqual(a.tbl, b.tbl), reflect.DeepEqual(ma, mb), reflect.DeepEqual(a.directChunks, b.directChunks))
+					for i := range min(len(x), len(y)) {
+						if !reflect.DeepEqual(x[i], y[i]) {
+							t.Logf("first event divergence %d: %d %s/%s vs %d %s/%s", i, x[i].sc, x[i].b, x[i].k, y[i].sc, y[i].b, y[i].k)
+							break
+						}
+					}
 					t.Fatalf("changed result or proof sequence observed=%v", observe)
 				}
 				if a.CurrentRootCount != 2 || a.MultipartRootCount < 9 || a.SnapshotRootCount != 1 || a.HistoricalRootCount == 0 || !a.OK() {

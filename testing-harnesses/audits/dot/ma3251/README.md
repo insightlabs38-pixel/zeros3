@@ -18,7 +18,7 @@ sealed prefix recovery, grouped eligibility, exact reachability
 tables with and without an observer, shared loose and sealed data,
 independent directory block census, missing-base refusal, unknown
 J2 record refusal and producer identity. The cancellation-only
-test lives in a separate file and has a [separate pending check](../ma3254/PLAN.md);
+test lives in a separate file and has a [separate normal/race check](../ma3254/README.md);
 it is not counted in the 12 core groups. No fresh latency claim.
 
 All 12 core groups passed normally and under race. Physical test
