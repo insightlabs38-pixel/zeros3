@@ -129,4 +129,4 @@ Path(sys.argv[2]).write_text(s)
 
 if len(sys.argv) == 4:
     original = owner_scrub.replace("func scrubSealedPacks(", "func ma3150StockScrub(", 1)
-    Path(sys.argv[3]).write_text('package main\n\nimport ("cmp";"encoding/hex";"errors";"os";"slices";"sync")\n\n'+original)
+    Path(sys.argv[3]).write_text('package main\n\nimport ("cmp";"encoding/hex";"errors";"fmt";"os";"slices";"sync")\n\n'+original)
