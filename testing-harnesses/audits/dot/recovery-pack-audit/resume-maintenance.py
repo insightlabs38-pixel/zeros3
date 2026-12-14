@@ -214,6 +214,8 @@ plan=[
  ("3095",["3067"],[("raw/replay.log",r"MA3095_PACK",2),("raw/replay.log",r"MA3095 exact protected histories",1)]),
  ("3096",["3092"],build("3096","sealed-df94-transaction-record-roster.patch",[r"MA3096 exact authenticated members=18",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
  ("3097",["3067"],build("3097","sealed-df94-preflight-publication-unit.patch",[r"MA3097 exact definite-not-written guard",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
+ ("3098",["3066","3094"],[("raw/replay.log",r"MA3098 exact old stock accepts=2 fenced refusals=2",1),("raw/replay.log",r"^PASS$",1)]),
+ ("3099",["3093","3044"],build("3099","sealed-df94-release-completed-root-queue-prefix.patch",[r"MA3099 actual cut complete; retired-prefix-held=false",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])+[("raw/stock.log",r"MA3099 actual cut complete; retired-prefix-held=true",5)]),
 ]
 completed=set()
 output=[]
