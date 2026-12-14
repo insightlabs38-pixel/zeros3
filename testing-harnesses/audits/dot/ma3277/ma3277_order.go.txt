@@ -1,0 +1,69 @@
+// ma3277Order is a lab alternative, not the active verifier.
+func ma3277Order[J any](jobs []J, key func(J) ([32]byte, *authRecord), selective bool) []int {
+	n := len(jobs)
+	if n > math.MaxInt32 { return bodyProofOrder(jobs, key) }
+	var at map[[32]byte]int32
+	if selective {
+		at = make(map[[32]byte]int32)
+		for _, j := range jobs {
+			if _, rec := key(j); rec != nil {
+				for _, b := range rec.Bases { at[b.SHA] = 0 }
+			}
+		}
+		if len(at)==0 {
+			out:=make([]int,n)
+			for i:= range out {out[i]=i}
+			return out
+		}
+		for i,j := range jobs {
+			sha,_:=key(j)
+			if id,ok:=at[sha];ok && id==0 {at[sha]=int32(i+1)}
+		}
+	} else {
+		at = make(map[[32]byte]int32,n)
+		for i,j := range jobs {
+			sha,_:=key(j)
+			if at[sha]==0 {at[sha]=int32(i+1)}
+		}
+	}
+	type edge struct { next, dep int32 }
+	edges := []edge{{}} // zero is end of list
+	head, waits := make([]int32,n), make([]int32,n)
+	for i,j:=range jobs {
+		_,r:=key(j)
+		if r==nil {continue}
+		for _,b:=range r.Bases {
+			k:=at[b.SHA]-1
+			if k<0 || int(k)==i {continue}
+			prev:=head[k]
+			if prev!=0 && edges[prev].dep==int32(i) {continue}
+			if len(edges)>math.MaxInt32 {return bodyProofOrder(jobs,key)}
+			head[k]=int32(len(edges))
+			edges=append(edges,edge{prev,int32(i)})
+			waits[i]++
+		}
+	}
+	out:=make([]int,0,n)
+	var stack []int32
+	visit:=func(root int32){
+		stack=append(stack[:0],root)
+		for len(stack)>0 {
+			last:=len(stack)-1
+			k:=stack[last]
+			stack=stack[:last]
+			if waits[k]<0 {continue}
+			waits[k]=-1
+			out=append(out,int(k))
+			for e:=head[k];e!=0;e=edges[e].next {
+				d:=edges[e].dep
+				if waits[d] > 0 {
+					waits[d]--
+					if waits[d]==0 {stack=append(stack,d)}
+				}
+			}
+		}
+	}
+	for i,w:=range waits {if w==0 {visit(int32(i))}}
+	for i,w:=range waits {if w>=0 {visit(int32(i))}}
+	return out
+}
