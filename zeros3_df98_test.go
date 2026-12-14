@@ -276,11 +276,12 @@ func TestDF98HedgeDemandOwnerLargeReads(t *testing.T) {
 	df88Quiet(t, rs)
 }
 
-// TestDF98HedgePricing: on a measured link (80 ms, 12.5 MB/s) a page 4 MiB
-// into a GET that has not answered is due long after a fresh request, so
-// the read hedges at once; the first page of that GET, or a page the GET is
-// about to deliver, is waited for; a page whose run has not been sent yet
-// (its fill still reads the disk cache) is never hedged.
+// TestDF98HedgePricing: with a bandwidth estimate (80 ms, 12.5 MB/s) a page
+// 4 MiB into a GET that has not answered is hedged at once, and its first page
+// is waited for; without one, that GET is waited for (re-priced) until it is
+// late, then hedged. A page 3 MiB behind a GET flowing at 1.2 MB/s is hedged
+// at once, the page it delivers next is waited out, and a page whose GET has
+// not been handed out yet is never hedged.
 func TestDF98HedgePricing(t *testing.T) {
 	rs := newRemoteStore(remoteConfig{StoreID: "df98", Endpoint: "http://127.0.0.1:1", Bucket: "b", Region: "us-east-1"})
 	defer rs.close()
@@ -299,14 +300,26 @@ func TestDF98HedgePricing(t *testing.T) {
 	if d, now, _ := rs.hedgeDelay([]*remotePage{page(0, fresh)}, remotePageBytes); now || d == 0 {
 		t.Fatal("the first page of a fresh GET was hedged")
 	}
-	flowing := &remoteRun{first: 0, sent: time.Now().Add(-time.Second)}
-	flowing.firstAt.Store(time.Now().Add(-900 * time.Millisecond).UnixNano())
-	flowing.arrived.Store(255 * remotePageBytes) // ~4.6 MB/s
-	if d, now, _ := rs.hedgeDelay([]*remotePage{page(255, flowing)}, remotePageBytes); now || d >= 0 {
+	rs.link.bw = 0
+	if d, now, reprice := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); now || !reprice || d <= 0 || d > 120*time.Millisecond {
+		t.Fatalf("without an estimate a fresh GET was not waited for: %v %v %v", d, now, reprice)
+	}
+	late := &remoteRun{first: 0, sent: time.Now().Add(-130 * time.Millisecond)}
+	if _, now, _ := rs.hedgeDelay([]*remotePage{page(0, late)}, remotePageBytes); !now {
+		t.Fatal("a GET unanswered after 1.5 round trips was not hedged")
+	}
+	rs.link.bw = 12.5e6
+	slow := &remoteRun{first: 0, sent: time.Now().Add(-time.Second)}
+	slow.firstAt.Store(time.Now().Add(-900 * time.Millisecond).UnixNano())
+	slow.arrived.Store(64 * remotePageBytes) // ~1.2 MB/s
+	if _, now, _ := rs.hedgeDelay([]*remotePage{page(256, slow)}, remotePageBytes); !now {
+		t.Fatal("a page 3 MiB behind a slow flowing GET was not hedged")
+	}
+	if d, now, _ := rs.hedgeDelay([]*remotePage{page(64, slow)}, remotePageBytes); now || d >= 0 {
 		t.Fatalf("the page a flowing GET delivers next was not waited out (%v, %v)", d, now)
 	}
 	if b, _ := rs.hedge("k", 8<<20, []*remotePage{page(256, nil)}); b != nil {
-		t.Fatal("a page whose GET was not sent was hedged")
+		t.Fatal("a page whose GET was not handed out was hedged")
 	}
 	if rs.stats.Hedges.Load() != 0 {
 		t.Fatal("pricing sent a request")

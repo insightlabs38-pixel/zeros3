@@ -121,32 +121,32 @@ import (
 //    49176    Physical tiers: status and pack movement (`zeros3 tier`)
 //    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    57647    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58616    Delta sync client, credentials, and parallel transfer
-//    62043    Bulk logical-chunk transport (v2)
-//    62957    Recursive directory sync
-//    63887    Remote replication (`zeros3 replicate`)
-//    65067    Peer-assisted corruption repair (`zeros3 repair`)
-//    65769    Namespace (prefix/bucket) replication
-//    68062    Copy-on-write namespace fork (`zeros3 fork`)
-//    68270    Snapshots and restore
-//    70249    Structural diff and inspect (introspection)
-//    72900    Portable snapshot bundles (`zeros3 bundle`)
-//    74722    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    75602    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    94975    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   106752    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   114105    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   115191    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   116325    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   117557    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   118501    Verified decoded-window cache (B9)
-//   120787    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   122077    Windowed and estimated similarity deltas (extracted dcore)
-//   124336    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   132457    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138729    CLI dispatch, HTTP server/startup, and main
+//    55155    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57678    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58647    Delta sync client, credentials, and parallel transfer
+//    62074    Bulk logical-chunk transport (v2)
+//    62988    Recursive directory sync
+//    63918    Remote replication (`zeros3 replicate`)
+//    65098    Peer-assisted corruption repair (`zeros3 repair`)
+//    65800    Namespace (prefix/bucket) replication
+//    68093    Copy-on-write namespace fork (`zeros3 fork`)
+//    68301    Snapshots and restore
+//    70280    Structural diff and inspect (introspection)
+//    72931    Portable snapshot bundles (`zeros3 bundle`)
+//    74753    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75633    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    95006    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   106783    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   114136    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   115222    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   116356    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117588    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118532    Verified decoded-window cache (B9)
+//   120818    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   122108    Windowed and estimated similarity deltas (extracted dcore)
+//   124367    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132488    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138760    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -52093,12 +52093,12 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 // remoteHedge lets a small demand read send its own GET for pages another
 // fill still owns, when the owning GET will deliver them later than a fresh
 // request would (remoteStore.hedge; DF98). false waits for them (the control).
-// remoteHedgeFirst is the wait before a hedge while the link is unmeasured;
+// remoteHedgeFirst is the wait before a hedge while no GET has answered yet;
 // reads longer than remoteHedgeMax never hedge. Set before readers start.
 var (
 	remoteHedge             = true
 	remoteHedgeFirst        = 50 * time.Millisecond
-	remoteHedgeUnsent       = 2 * time.Millisecond // re-price a page whose GET is not sent yet after this
+	remoteHedgeUnsent       = 2 * time.Millisecond // re-price a page whose GET is not handed out yet after this
 	remoteHedgeMax    int64 = 64 << 10
 )
 
@@ -52153,7 +52153,7 @@ func (r *remoteStore) hedge(key string, size int64, pages []*remotePage) ([]byte
 	}()
 	for tries := 0; ; tries++ {
 		d, now, reprice := r.hedgeDelay(pend, end-at)
-		if d < 0 || tries > 16 {
+		if d < 0 || tries > 32 {
 			return nil, 0 // nearly there, or the estimate keeps receding: wait
 		}
 		if now {
@@ -52206,16 +52206,30 @@ func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (d time.Duration, 
 	r.link.mu.Lock()
 	rtt, bw, infl := r.link.rtt, r.link.bw, r.link.inflight
 	r.link.mu.Unlock()
-	if rtt <= 0 || bw <= 0 {
-		return remoteHedgeFirst, false, false
+	if rtt <= 0 {
+		return remoteHedgeFirst, false, false // nothing answered yet
 	}
 	// A hedge answers after about a round trip plus its bytes at a fair
 	// share of the link; a pending page after the bytes its GET must still
-	// deliver ahead of it, at the rate that GET has been arriving.
-	share := bw / float64(infl+1)
-	cost := rtt + float64(n)/share
+	// deliver ahead of it, at the rate that GET has been arriving, or, before
+	// it answers, a round trip after it was handed out plus those bytes at a
+	// fair share. Without a bandwidth estimate (a store of point reads never
+	// fills a busy period) an unanswered GET is waited for until its first
+	// byte, or hedged once it is late: no answer 1.5 round trips after it
+	// was handed out (queued behind speculative slots, or slow). Hedging
+	// on a fixed delay there instead duplicated 28 of 109 isolated point
+	// reads at 80 ms, every one losing.
+	// The bandwidth estimate may be unknown (a store of point reads never
+	// fills a busy period): then a hedge costs its round trip and a flowing
+	// GET is timed by its own arrival rate alone.
+	share, cost := math.Inf(1), rtt
+	if bw > 0 {
+		share = bw / float64(infl+1)
+		cost += float64(n) / share
+	}
 	due := 0.0
 	nowNs := time.Now().UnixNano()
+	var first time.Duration // the soonest an unanswered GET is late
 	for _, pg := range pend {
 		rr := pg.run.Load()
 		if rr == nil {
@@ -52224,18 +52238,35 @@ func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (d time.Duration, 
 			return remoteHedgeUnsent, false, true
 		}
 		got := rr.arrived.Load()
+		t1 := rr.firstAt.Load()
 		need := float64((pg.k.idx-rr.first+1)*remotePageBytes - got)
-		var eta float64
-		if t1 := rr.firstAt.Load(); t1 == 0 || got == 0 {
-			// Nothing arrived yet: the first byte is due a round trip after
-			// the send, then the bytes ahead at a fair share.
-			eta = max(0, rtt-time.Since(rr.sent).Seconds()) + need/share
-		} else if el := float64(nowNs-t1) / 1e9; el > 0 {
-			eta = need / max(float64(got)/el, share/4)
-		} else {
-			eta = need / share
+		if t1 == 0 || got == 0 {
+			late := time.Duration(1.5*rtt*float64(time.Second)) - time.Since(rr.sent)
+			if late <= 0 {
+				return 0, true, false
+			}
+			if bw > 0 {
+				due = max(due, max(0, rtt-time.Since(rr.sent).Seconds())+need/share)
+				continue
+			}
+			if first == 0 || late < first {
+				first = late
+			}
+			continue
 		}
+		rate := share
+		if el := float64(nowNs-t1) / 1e9; el > 0 {
+			rate = float64(got) / el
+			if bw > 0 {
+				rate = max(rate, share/4)
+			}
+		}
+		eta := need / rate
 		due = max(due, eta)
+	}
+	if first > 0 {
+		// Price again when that GET is late, or sooner to see it answer.
+		return min(first, max(time.Duration(rtt/4*float64(time.Second)), remoteHedgeUnsent)), false, true
 	}
 	switch {
 	case due > cost+rtt/2: // waiting clearly costs more than asking again
@@ -112429,7 +112460,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "3aa68c3187919f091149a36f10deef74b5819982c852b3bf0320f51071472320"
+const rgProducerSource = "196bffdc13319310883c6432839942615d6cdf4bdef46cdd77a92c2808e456e5"
 
 // END rgProducerSource
 
