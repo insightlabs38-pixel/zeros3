@@ -6,6 +6,8 @@
 - Resume lane: MA2934 copy-proof scratch, MA2936 CRC-only sealed validation, MA2937 targeted Copy/Restore, and MA2938/2939 reachability. MA2931 combined bundle is qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 558 pinned inputs twice; damaged receipt control was refused.
+- [MA2946](ma2946/PLAN.md) prepared single-stamp compatibility test for exact MA2943 + fenced reachability, targeted Copy/Restore, and Repack scratch; gated on MA2940/2943 completion.
+- [MA2947](ma2947/PLAN.md) prepared real full-closure component census against MA2940; distinguish actual release/dependency traces from the repeat-heavy positive control.
 - [MA2944](ma2944/PLAN.md) queues wide/lean and aliased-body checks of compact successful-mark summaries beyond merged maps.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.

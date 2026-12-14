@@ -54,6 +54,8 @@ plan=[
  ("2943",["2931","2936"],build("2943","sealed-df91-zero-current-victim-validation.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36"])),
  ("2944",["2929"],bench("2944",240)),
  ("2945",["2931","2942"],bench("2945",480)),
+ ("2946",["2938","2940","2941","2943"],build("2946","sealed-df91-maintenance-proof-portfolio.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36",r"MA2938 complete signed=108",r"MA2940 complete signed=44",r"MA2940 delta exact signed=24",r"MA2941 complete signed=72"])),
+ ("2947",["2940"],bench("2947",84)),
 ]
 completed=set()
 output=[]

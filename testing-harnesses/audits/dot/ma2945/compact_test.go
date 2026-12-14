@@ -139,6 +139,7 @@ func TestMA2945NativeIncrementalHeadroom(t *testing.T) {
 			mustOK(t, os.CopyFS(seed, os.DirFS(authdir)))
 			var baseline string
 			var worstStock int64
+			var stockSyncs int
 			restore := func() *Store {
 				mustOK(t, os.RemoveAll(authdir))
 				mustOK(t, os.CopyFS(authdir, os.DirFS(seed)))
@@ -190,8 +191,9 @@ func TestMA2945NativeIncrementalHeadroom(t *testing.T) {
 				if mode == 0 {
 					baseline = hashTree(t, v.agDir())
 					worstStock = peak - totalBytes(before)
+					stockSyncs = syncs
 				}
-				if syncs < 2 || r.Regrouped != cfg.n-1 || r.LegacyUnlinked != 1 {
+				if syncs < 2 || syncs != stockSyncs || r.Regrouped != cfg.n-1 || r.LegacyUnlinked != 1 {
 					t.Fatal("wrong actual grouping/alignment", cfg.name, mode, r, syncs)
 				}
 				assertEnd(v, baseline)
