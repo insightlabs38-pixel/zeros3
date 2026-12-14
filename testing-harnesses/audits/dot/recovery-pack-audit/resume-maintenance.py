@@ -132,6 +132,7 @@ plan=[
  ("3022",["3014"],[("raw/compact.log",r"MA3022 math exact=240",1),("raw/compact.log",r"MA3022 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3022Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3023",["3002","3008"],[("raw/compact.log",r"MA3023 scans=90 signed=10",1),("raw/compact.log",r"^--- PASS: TestMA3023DamageAndReplacement",1),("raw/compact.log",r"^PASS$",1)]),
  ("3024",["3022"],[("raw/compact.log",r"MA3024 math exact=264",1),("raw/compact.log",r"MA3024 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3024Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
+ ("3025",["3023"],[("raw/compact.log",r"MA3025 scans=108 signed=12",1),("raw/compact.log",r"^--- PASS: TestMA3025DamageAndReplacement",1),("raw/compact.log",r"^PASS$",1)]), 
 ]
 completed=set()
 output=[]
