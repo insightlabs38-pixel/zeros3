@@ -1,0 +1,13 @@
+=== RUN   TestMA3147SignedBundleTransport
+    audit_transport_test.go:150: MA3147_LANE selection=full cap=0 members=12 groups=12 gets=12 useful=13031826 received=13031826
+    audit_transport_test.go:150: MA3147_LANE selection=full cap=2097152 members=12 groups=10 gets=10 useful=13031826 received=13034014
+    audit_transport_test.go:150: MA3147_LANE selection=full cap=4194304 members=12 groups=7 gets=7 useful=13031826 received=13037478
+    audit_transport_test.go:150: MA3147_LANE selection=full cap=8388608 members=12 groups=7 gets=7 useful=13031826 received=13037478
+    audit_transport_test.go:150: MA3147_LANE selection=sparse cap=0 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_transport_test.go:150: MA3147_LANE selection=sparse cap=2097152 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_transport_test.go:150: MA3147_LANE selection=sparse cap=4194304 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_transport_test.go:150: MA3147_LANE selection=sparse cap=8388608 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_transport_test.go:163: MA3147 exact signed member bodies=72
+--- PASS: TestMA3147SignedBundleTransport (4.17s)
+PASS
+ok  	zeros3	5.236s

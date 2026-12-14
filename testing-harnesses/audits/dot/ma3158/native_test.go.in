@@ -1,0 +1,127 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"io"
+	"os"
+	"reflect"
+	"slices"
+	"testing"
+)
+
+type ma3158Overlay struct {
+	orig *packFile
+	body []byte
+	end int64
+}
+
+func (r ma3158Overlay) ReadAt(p []byte, at int64)(int,error){
+	n:=0
+	for len(p)>0 {
+		k:=len(p)
+		if at>=packHeaderSize&&at<r.end {
+			k=copy(p,r.body[at-packHeaderSize:])
+		} else {
+			if at<packHeaderSize {k=min(k,int(packHeaderSize-at))}
+			read,err:=r.orig.ReadAt(p[:k],at)
+			if err!=nil {return n+read,err}
+			k=read
+		}
+		if k==0 {return n,io.ErrUnexpectedEOF}
+		p=p[k:];at+=int64(k);n+=k
+	}
+	return n,nil
+}
+
+func ma3158Pinned(p remoteSidecar, body []byte)func(*packFile)io.ReaderAt{
+	return func(f *packFile)io.ReaderAt{
+		if f.body==nil || f.body.side!=p || remoteIndexRemote || int64(len(body))!=p.IndexOffset-packHeaderSize {
+			return nil
+		}
+		return ma3158Overlay{f,body,p.IndexOffset}
+	}
+}
+
+/* OWNED FIXTURE SETUP */
+	paths:=map[string]string{}
+	for _,f:=range files{
+		if b:=remoteBodyAt(f.path); b!=nil {
+			paths[b.side.ID]=f.path
+		}
+	}
+	exact:=0
+	for _,sel:=range []struct{name string; members []ma3147Part}{
+		{"dense",all},{"sparse",sparse},
+	}{
+		baseline:=rs.snapshot()
+		orig:=map[string][]packEntry{}
+		for _,p:=range sel.members {
+			inf,rows,err:=verifyPackFile(paths[p.side.ID])
+			mustOK(t,err)
+			if inf.id!=p.side.ID{t.Fatal("stock accepted wrong pack identity")}
+			orig[p.side.ID]=rows
+		}
+		old:=remoteStatsDelta(rs.snapshot(),baseline)
+		base:=rs.snapshot()
+		var peak int
+		var scratch []byte
+		var damaged bool
+		fallback:=func(p ma3147Part){
+			info,rows,err:=ma3158Verify(paths[p.side.ID],nil,nil,false,nil);mustOK(t,err)
+			if info.id!=p.side.ID||!reflect.DeepEqual(rows,orig[p.side.ID]){t.Fatal("ungrouped verifier differs")}
+			exact++
+		}
+		for _,g:=range ma3147Ranges(sel.members,4<<20){
+			if len(g.parts)==1 || g.hi-g.lo>4<<20 {
+				for _,p:=range g.parts{fallback(p)}
+				continue
+			}
+			if scratch==nil {scratch=make([]byte,4<<20)}
+			staged:=scratch[:g.hi-g.lo]
+			if err:=rs.readAtCtx(context.Background(),g.key,g.size,staged,g.lo,false);err!=nil {
+				for _,p:=range g.parts{fallback(p)}
+				continue
+			}
+			peak=cap(scratch)
+			for _,p:=range g.parts{
+				k:=p.side.Offset+packHeaderSize-g.lo
+				body:=staged[k:k+int64(len(p.want))]
+				if !bytes.Equal(body,p.want){t.Fatal("wrong input fixture")}
+				inf,rows,err:=ma3158Verify(paths[p.side.ID],nil,nil,false,ma3158Pinned(p.side,body))
+				mustOK(t,err)
+				if inf.id!=p.side.ID||!reflect.DeepEqual(rows,orig[p.side.ID]){t.Fatal("grouped verification output differs")}
+				exact++
+				if !damaged {
+					// Private test buffer only: an incorrect payload cannot become a successful proof.
+					body[2]^=1
+					_,_,probeErr:=ma3158Verify(paths[p.side.ID],nil,nil,false,ma3158Pinned(p.side,body))
+					body[2]^=1
+					if probeErr==nil {t.Fatal("verification accepted incorrect supplied bytes")}
+					damaged=true
+				}
+			}
+		}
+		now:=remoteStatsDelta(rs.snapshot(),base)
+		if peak>4<<20 || now.GetBytes<old.GetBytes || now.GetBytes-old.GetBytes>old.GetBytes/100{
+			t.Fatal("transfer or scratch bound exceeded")
+		}
+		if sel.name=="dense" && (now.Gets>=old.Gets||peak==0||!damaged) {t.Fatal("no grouped dense proof")}
+		if sel.name=="sparse" && (now.Gets!=old.Gets||peak!=0||damaged) {t.Fatal("sparse proof was not left alone")}
+		t.Logf("MA3158_LANE selection=%s stock_GETs=%d candidate_GETs=%d stock_bytes=%d candidate_bytes=%d peak_group=%d probe_rejected=%v",sel.name,old.Gets,now.Gets,old.GetBytes,now.GetBytes,peak,damaged)
+	}
+	// The same data with a stale extent witness must use ordinary fresh reads.
+	check:=all[0]
+	wrong:=check.side
+	wrong.ObjectSize++
+	origin:=rs.snapshot()
+	info,_,err:=ma3158Verify(paths[check.side.ID],nil,nil,false,ma3158Pinned(wrong,check.want))
+	mustOK(t,err)
+	if info.id!=check.side.ID || remoteStatsDelta(rs.snapshot(),origin).Gets==0 {
+		t.Fatal("changed physical identity did not use the ordinary verifier")
+	}
+	mustOK(t,s.Close())
+	s,e=OpenStore(dir);mustOK(t,e)
+	df22ReadAll(t,s,bodies)
+	t.Logf("MA3158 exact whole-member proofs=%d",exact)
+}

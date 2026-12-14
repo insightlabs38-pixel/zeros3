@@ -2,7 +2,7 @@
 
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T12:41:26+00:00; expires 2026-12-14T13:26:26+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T13:18:58+00:00; expires 2026-12-14T14:03:58+00:00.
 - [MA3131](ma3131/README.md) found no pack layout, rewrite or ext4 capacity change on either applied release history after correcting batch estimates. MA3141 qualifies standalone bounded repair binding (7.91 MB to 32.8 KB in the tested binder, eight focused/race groups each and both builds); MA3147 checks signed grouping separately. MA3150 tests deterministic capped diagnostics without changing verification or repair eligibility.
 - [LR863](lr863/README.md) holds byte-ranked scrub scheduling after 864 equal-work modeled comparisons per policy; unknown service is enough to erase the gains. This does not change physical proofs.
 - [MA3124](ma3124/README.md) matches six focused/race exact graph/apply cases per phase; compact locality-zero descriptors shrink, but the ordinary full allocation difference is only about 2% on this fixture. [LR864](lr864/README.md) separates cursor position from cohort coverage; native MA3153 tests ordinary publication.
@@ -12,6 +12,7 @@
 - [LR861](lr861/README.md) checks 16,384 exact gated cuts and eight archive holdouts. The two-byte trial sheds 61 KB unique on curl but adds 6.05 MB on libarchive; four-byte is also worse, eight-byte fails the held-out size gate. Keep Gear for these histories.
 - [MA3145](ma3145/README.md) qualifies the standalone repeated CDC pricing shortcut in six ordinary/race groups and both Linux builds. Same priced options against compiled incumbent; no CPU claim for natural unique pieces.
 - [MA3146](ma3146/README.md) seals the standalone release of six completed warm-trial maps; eight exact release graph comparisons normal/race, both builds and unchanged cache hits. MA3157 composes six already-qualified independent changes with one producer stamp and no experimental policies.
+- [MA3147](ma3147/README.md) verifies actual dense signed transport, 12→7 GETs for 5,652 extra bytes with a 4 MiB cap; sparse is unchanged. MA3158 tests full untouched proof with one bounded group, and ordinary fallback.
 - Latest [DF95/96 handoff](DF9596-AUDIT-HANDOFF.md): MA3122/3126 qualify separate ports; MA3128 keeps the mutex; MA3125 holds universal program-cache no-fill. MA3130 proves ordered arithmetic, MA3132 proves narrow scrub-repair binding. Release replay and standalone repair patch remain open.
 - [MA3126](ma3126/README.md) seals the typed describe port. [LR858](lr858/README.md) bounds the estimator discrepancy; MA3130 checks the native batching oracle. MA3122’s compact receipt now includes the owner regression it already ran.
 - [MA3092](ma3092/README.md) proved descriptor reservation in isolation; [MA3096](ma3096/README.md) qualified the separate exact transaction roster patch against real signed publication, race, recovery and both builds. [MA3093](ma3093/README.md) proved stale prefix reachability in the Go model; live queue qualification remains. [LR850](lr850/README.md) modeled failure cuts and held automatic transaction group partitioning.
