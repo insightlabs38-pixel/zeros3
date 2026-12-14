@@ -1,0 +1,60 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3219IdleGate/32/young/stock-2         	  124701	       592.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/stock-2         	  135946	       581.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/stock-2         	  130765	       551.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/cold-2          	  116193	       620.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/cold-2          	  115819	       673.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/cold-2          	  115436	       694.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/warm-2          	 1553941	        46.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/warm-2          	 1448094	        48.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/young/warm-2          	 1505985	        52.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/stock-2  	  173910	       368.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/stock-2  	  185828	       617.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/stock-2  	  192501	       444.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/cold-2   	  171403	       404.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/cold-2   	  199311	       349.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/cold-2   	  207238	       386.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/warm-2   	 1458054	        57.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/warm-2   	 1296630	        47.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/other-bucket/warm-2   	 1455013	        46.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/stock-2      	  600386	       157.7 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/stock-2      	  710328	       110.4 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/stock-2      	  696495	       105.4 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/cold-2       	  792814	        95.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/cold-2       	  677334	        92.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/cold-2       	  751164	       106.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/warm-2       	  734299	       102.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/warm-2       	  787431	        90.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/32/eligible/warm-2       	  762573	        94.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/stock-2      	      27	   3011666 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/stock-2      	       1	 214584468 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/stock-2      	      18	   4466280 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/cold-2       	      13	   5701939 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/cold-2       	      21	   3019214 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/cold-2       	      18	   3396272 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/warm-2       	 1378790	        46.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/warm-2       	 1587181	        46.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/young/warm-2       	 1534251	        44.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/stock-2         	      64	    983346 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/stock-2         	      57	  11855818 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/stock-2         	      58	   1395618 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/cold-2          	      63	   1092059 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/cold-2          	      54	   1345486 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/cold-2          	      55	   1461660 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/warm-2          	 1620525	        44.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/warm-2          	 1645604	        46.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/other-bucket/warm-2          	 1499930	        77.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/stock-2             	  248623	       272.5 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/stock-2             	  309519	       251.2 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/stock-2             	  261740	       239.6 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/cold-2              	  315416	       216.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/cold-2              	  299203	       209.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/cold-2              	  225283	       308.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/warm-2              	  222385	       387.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/warm-2              	  262555	       280.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3219IdleGate/65536/eligible/warm-2              	  355446	       208.9 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	11.971s
