@@ -1,0 +1,13 @@
+tree a76bc21b16dbb7ad00c7ab82dfb7bfb62cb29a6c; TestDF88BodyProofsWithinBudget, 5 runs each
+GOMAXPROCS=1 run 1: --- PASS: TestDF88BodyProofsWithinBudget (0.63s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.32s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.31s) ok  	zeros3	0.647s 
+GOMAXPROCS=1 run 2: --- PASS: TestDF88BodyProofsWithinBudget (0.58s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.33s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.25s) ok  	zeros3	0.592s 
+GOMAXPROCS=1 run 3: --- PASS: TestDF88BodyProofsWithinBudget (0.62s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.33s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.29s) ok  	zeros3	0.627s 
+GOMAXPROCS=1 run 4: --- PASS: TestDF88BodyProofsWithinBudget (0.67s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.39s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.28s) ok  	zeros3	0.687s 
+GOMAXPROCS=1 run 5: --- PASS: TestDF88BodyProofsWithinBudget (0.63s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.34s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.29s) ok  	zeros3	0.645s 
+GOMAXPROCS=default run 1: --- PASS: TestDF88BodyProofsWithinBudget (0.67s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.38s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.30s) ok  	zeros3	0.689s 
+GOMAXPROCS=default run 2: --- PASS: TestDF88BodyProofsWithinBudget (0.56s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.30s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.26s) ok  	zeros3	0.573s 
+GOMAXPROCS=default run 3: --- PASS: TestDF88BodyProofsWithinBudget (0.52s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.29s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.23s) ok  	zeros3	0.538s 
+GOMAXPROCS=default run 4: --- PASS: TestDF88BodyProofsWithinBudget (0.57s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.35s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.22s) ok  	zeros3	0.585s 
+GOMAXPROCS=default run 5: --- PASS: TestDF88BodyProofsWithinBudget (0.48s)     --- PASS: TestDF88BodyProofsWithinBudget/none (0.28s)     --- PASS: TestDF88BodyProofsWithinBudget/base-chunk (0.20s) ok  	zeros3	0.495s 
+
+seam disabled (rendezvous forced off), GOMAXPROCS=1, same tree: FAIL budget 67108864 workers 8: gate peak 2072192, largest body 2072192

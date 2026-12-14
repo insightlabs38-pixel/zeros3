@@ -499,6 +499,14 @@ func TestDF23DiskCacheRestart(t *testing.T) {
 	if first.Gets == 0 || first.DiskWrites == 0 || first.DiskBytes == 0 {
 		t.Fatalf("first pass: %+v", first)
 	}
+	// The warm pass reads demand-driven (DF91): sequential readahead sizes its
+	// window from the measured link and from which reads hit, so a warm pass
+	// can read ahead past every page the cold pass fetched and issue one
+	// speculative GET (seen: 55 pages, PrefetchPages 248 against 188). The
+	// cold pass keeps it, so its read-ahead pages must come back from disk too.
+	old := remoteReadahead
+	remoteReadahead = false
+	t.Cleanup(func() { remoteReadahead = old })
 	s, rs = df23Restart(t, dir)
 	defer s.Close()
 	df22ReadAll(t, s, bodies)

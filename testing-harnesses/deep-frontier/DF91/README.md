@@ -95,5 +95,15 @@ rendezvous for the 64 MiB / 8-worker case only: the first admitted proof holds i
 admitted. Preconditions: at least two bodies, none windowed, two fit the gate. No sleeps. The budget, overlap and
 incumbent assertions are unchanged.
 
+**DF23 authority-lane failure (not DF91).** TestDF23DiskCacheRestart failed the retire-all lane once on the second
+candidate ("warm restart fetched remotely: Gets:1"), as on DF86, in both layouts (4/160 grouped, 3/160 legacy under
+load). Cold-pass stats from 13 captured failures rule out a lost write: every page the cold pass fetched came back
+from disk. The warm pass's sequential readahead, sized from the measured link and from which reads hit, ran 50-55
+pages past anything the cold pass touched and fetched them in one speculative GET. Production behaviour is right.
+The warm pass now reads with readahead off; the cold pass keeps it, so its read-ahead pages must still come from
+disk. Assertions unchanged; 400/400 under the same load (raw/df23-readahead.txt).
+
 **Qualification (final frozen tree, see STATE and raw/).** Focused tests: raw/final-focused.txt. DF88 focused,
-GOMAXPROCS=1 and default: raw/final-df88.txt. Targeted race: raw/final-race.txt. Lanes: raw/final-validate-*.txt.
+GOMAXPROCS=1 and default: raw/final-df88.txt. Targeted race: raw/final-race.txt. Lanes: raw/final-validate-*.txt
+(first candidate: fast failed on the deadlock above; second: fast PASS, authority failed on DF23; final tree: the
+second plus the DF23 test fix, authority rerun once).

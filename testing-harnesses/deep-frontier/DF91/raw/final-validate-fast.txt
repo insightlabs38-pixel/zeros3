@@ -1,0 +1,7 @@
+tree fd69d774188ff8d00e5602db2eb04f29e4c5d4e5 (second frozen candidate): scripts/validate.sh fast
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run normal (subset, non-strict): 2271 selected of 2593, 2271 fresh, 0 reused: 1979 pass, 292 skip; 0 unexpected skips, 0 failing; build 2.1s wall 109.0s (test wall 413s, cpu 355s = 83% of 4 jobs, idle slots 0s, peak rss 1703 MiB, scratch 961 MiB) bin=8206c6ad3fdc id=1e6579cd run=20261213T232700Z-fee04a0af78e
+== fast: PASS (115s); fast rc=0
+The final tree differs from fd69d774 only in zeros3_df23_test.go (warm pass of TestDF23DiskCacheRestart reads
+without sequential readahead; see df23-readahead.txt) and in DF91 docs and receipts; fast was not rerun.
