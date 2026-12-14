@@ -16,6 +16,8 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3161 scrub worker scratch](ma3161/README.md): standalone sealed after exact allocation, signed, recall, cut, normal/race and both builds. Not part of MA3157; cumulative allocation, not throughput or RSS.
 
+- [MA3162 last-use repair donors](ma3162/README.md): 91% less retained donor slice capacity on the signed 16-pack replay, same transfers and exact repairs; both builds and race. Separate from MA3157.
+
 ## Active checks with downstream decisions
 - [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
 - [MA3149](ma3149/README.md) finds no reduction in complete forecasts after actually partitioning. MA3159 tests exact net-zero transitions before pursuing it.
