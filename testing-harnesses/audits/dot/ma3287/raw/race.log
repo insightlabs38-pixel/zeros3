@@ -1,0 +1,54 @@
+=== RUN   TestMA3287SignedWriterContention
+=== RUN   TestMA3287SignedWriterContention/density7/arm0
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=0 writes=40 captures=5 scheduled_writer_p95=27139514 writer_mu_p95=321 capture_hold_p95=31484126
+=== RUN   TestMA3287SignedWriterContention/density7/arm1
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=1 writes=40 captures=5 scheduled_writer_p95=27246328 writer_mu_p95=361 capture_hold_p95=21803989
+=== RUN   TestMA3287SignedWriterContention/density7/arm2
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=2 writes=40 captures=5 scheduled_writer_p95=22354839 writer_mu_p95=371 capture_hold_p95=402149903
+=== RUN   TestMA3287SignedWriterContention/density7/arm3
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=3 writes=40 captures=5 scheduled_writer_p95=22084954 writer_mu_p95=440 capture_hold_p95=28345166
+=== RUN   TestMA3287SignedWriterContention/density1/arm0
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=0 writes=40 captures=5 scheduled_writer_p95=28507696 writer_mu_p95=391 capture_hold_p95=48709253
+=== RUN   TestMA3287SignedWriterContention/density1/arm1
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=1 writes=40 captures=5 scheduled_writer_p95=65408536 writer_mu_p95=521 capture_hold_p95=405797711
+=== RUN   TestMA3287SignedWriterContention/density1/arm2
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=2 writes=40 captures=5 scheduled_writer_p95=38436710 writer_mu_p95=340 capture_hold_p95=49536771
+=== RUN   TestMA3287SignedWriterContention/density1/arm3
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=3 writes=40 captures=5 scheduled_writer_p95=35672083 writer_mu_p95=301 capture_hold_p95=43261935
+--- PASS: TestMA3287SignedWriterContention (6.33s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm0 (0.39s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm1 (0.29s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm2 (0.72s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm3 (0.38s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm0 (1.03s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm1 (1.41s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm2 (0.91s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm3 (1.21s)
+=== RUN   TestMA3287SignedWriterContention
+=== RUN   TestMA3287SignedWriterContention/density7/arm0
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=0 writes=40 captures=5 scheduled_writer_p95=21691735 writer_mu_p95=390 capture_hold_p95=26570983
+=== RUN   TestMA3287SignedWriterContention/density7/arm1
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=1 writes=40 captures=5 scheduled_writer_p95=20658166 writer_mu_p95=461 capture_hold_p95=17130846
+=== RUN   TestMA3287SignedWriterContention/density7/arm2
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=2 writes=40 captures=5 scheduled_writer_p95=20971993 writer_mu_p95=420 capture_hold_p95=22099354
+=== RUN   TestMA3287SignedWriterContention/density7/arm3
+    audit_writer_mu_test.go:134: MA3287 exact density=7 arm=3 writes=40 captures=5 scheduled_writer_p95=23275799 writer_mu_p95=310 capture_hold_p95=24377076
+=== RUN   TestMA3287SignedWriterContention/density1/arm0
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=0 writes=40 captures=5 scheduled_writer_p95=126558939 writer_mu_p95=281 capture_hold_p95=125493746
+=== RUN   TestMA3287SignedWriterContention/density1/arm1
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=1 writes=40 captures=5 scheduled_writer_p95=45130546 writer_mu_p95=410 capture_hold_p95=66814238
+=== RUN   TestMA3287SignedWriterContention/density1/arm2
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=2 writes=40 captures=5 scheduled_writer_p95=307792033 writer_mu_p95=481 capture_hold_p95=304646792
+=== RUN   TestMA3287SignedWriterContention/density1/arm3
+    audit_writer_mu_test.go:134: MA3287 exact density=1 arm=3 writes=40 captures=5 scheduled_writer_p95=25370138 writer_mu_p95=291 capture_hold_p95=34199238
+--- PASS: TestMA3287SignedWriterContention (5.53s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm0 (0.36s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm1 (0.25s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm2 (0.27s)
+    --- PASS: TestMA3287SignedWriterContention/density7/arm3 (0.33s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm0 (1.13s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm1 (0.99s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm2 (1.21s)
+    --- PASS: TestMA3287SignedWriterContention/density1/arm3 (0.99s)
+PASS
+ok  	zeros3	12.908s
