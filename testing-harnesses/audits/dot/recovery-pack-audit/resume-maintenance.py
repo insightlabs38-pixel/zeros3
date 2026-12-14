@@ -67,6 +67,7 @@ plan=[
  ("2956",["2955"],bench("2956",144)+[("raw/abrupt.log",r"MA2956 abrupt complete signed=96",1),("raw/abrupt.log",r"^PASS$",1)]),
  ("2957",["2956"],bench("2957",216)),
  ("2958",["2957"],bench("2958",96)),
+ ("2959",["2958"],bench("2959",192)),
 ]
 completed=set()
 output=[]

@@ -35,6 +35,11 @@ only `audit/dot`. These are standalone research patches, not merges.
 allocated 16.9% less all-live and 8.9% less during 13→2 pack
 replacements. Rewrite timing was near parity.
 
+[Constrained legacy regroup](ma2958/README.md) is a separate
+prototype, not in MA2952. At a 64 MiB Go soft limit, 16,384 wide
+records used 63% less CPU and 40% less wall time; at 3 GiB it
+regressed wall time 23%. Keep the default unchanged.
+
 Do not stack the source-stamped combined patches. Regenerate one
 stamp from the target and repeat the applicable proof when composing.
 The group patches are independent of the locator patch.
