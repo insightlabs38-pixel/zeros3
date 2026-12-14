@@ -1,8 +1,9 @@
 # Audit checkpoint
 
-## Active audit · integrated DF94 and snapshot sessions
+## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T11:03:25+00:00; expires 2026-12-14T11:48:25+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T11:35:21+00:00; expires 2026-12-14T12:20:21+00:00.
+- [MA3126](ma3126/README.md) seals the typed describe port. [LR858](lr858/README.md) bounds the estimator discrepancy; MA3130 checks the native batching oracle. MA3122’s compact receipt now includes the owner regression it already ran.
 - [MA3092](ma3092/README.md) proved descriptor reservation in isolation; [MA3096](ma3096/README.md) qualified the separate exact transaction roster patch against real signed publication, race, recovery and both builds. [MA3093](ma3093/README.md) proved stale prefix reachability in the Go model; live queue qualification remains. [LR850](lr850/README.md) modeled failure cuts and held automatic transaction group partitioning.
 - [MA3097](ma3097/README.md) qualified definite-not-written publication rejection in focused/race and both builds, with exact subsequent read after reopen. MA3098 older-reader fence, MA3099 live queue retention and MA3091 response allocation remain separate.
 - [MA3089](ma3089/README.md) passed 37,000 durable/reopen member results; lean history reduces allocation on long keys, but A/A is too noisy for a throughput claim. [LR851](lr851/README.md) validated an exact one-scan cut model; native MA3100 checks timing and metadata controls. MA3101 isolates typed archive-digest reuse.

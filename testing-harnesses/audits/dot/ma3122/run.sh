@@ -42,7 +42,7 @@ for p in focus race;do
  grep -q 'MA3116 exact persisted version lookups=240 and restored bodies=3' "../raw/$p.log"
  grep -q 'MA3116 exact signed historical descriptors=5 missing=1' "../raw/$p.log"
 done
-grep -h -E 'MA3116 exact|^--- PASS: Test(Restore_ZeroCopy|Versions_FullLifecycleAcrossRestart)' ../raw/{focus,race}.log >../raw/byte-proof.txt
+grep -h -E 'MA3116 exact|^--- PASS: Test(Restore_ZeroCopy|Versions_FullLifecycleAcrossRestart|DF95FirstSearch|DF96BackgroundLoadsProbeOnly|DF96PlanCachePooledWriter)' ../raw/{focus,race}.log >../raw/byte-proof.txt
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
  test -x "../tmp/build-$arch"
