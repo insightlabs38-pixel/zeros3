@@ -44,7 +44,7 @@ func TestMA3006BundleReplay(t *testing.T) {
 					}
 				}
 				for x := range 32 {
-					mustPutObject(t, s, fmt.Sprintf("small/%04d", x), genRandomBytes(int64(3009001+x), 480), "", nil)
+					mustPutObject(t, s, "b", fmt.Sprintf("small/%04d", x), genRandomBytes(int64(3009001+x), 480), "", nil)
 				}
 				base := df89Snap(t, s, "b", "")
 				for i := range 12 {
