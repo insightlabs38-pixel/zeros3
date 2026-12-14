@@ -1,0 +1,935 @@
+{
+  "signed": 144,
+  "comparisons": {
+    "warm": {
+      "prefix": {
+        "cpu": {
+          "median_values": [
+            138502500.0,
+            154228500.0
+          ],
+          "lower": 1,
+          "paired": 1.1920330299231905
+        },
+        "wall": {
+          "median_values": [
+            105025608.5,
+            118031683.0
+          ],
+          "lower": 1,
+          "paired": 1.1836730150265469
+        },
+        "alloc": {
+          "median_values": [
+            45434048.0,
+            43877412.0
+          ],
+          "lower": 4,
+          "paired": 0.9657315389450407
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "gc": {
+          "median_values": [
+            10.0,
+            9.0
+          ],
+          "lower": 3,
+          "paired": 0.9
+        },
+        "list_cpu": {
+          "median_values": [
+            38609000.0,
+            38867000.0
+          ],
+          "lower": 1,
+          "paired": 1.061715507932659
+        },
+        "list_wall": {
+          "median_values": [
+            36269772.0,
+            35461469.0
+          ],
+          "lower": 3,
+          "paired": 0.9778366987410037
+        },
+        "list_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "loose_cpu": {
+          "median_values": [
+            39813500.0,
+            39633000.0
+          ],
+          "lower": 1,
+          "paired": 1.026845276319211
+        },
+        "loose_wall": {
+          "median_values": [
+            36938361.5,
+            36005676.0
+          ],
+          "lower": 3,
+          "paired": 0.9749555608064578
+        },
+        "loose_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "check_cpu": {
+          "median_values": [
+            13922000.0,
+            16284000.0
+          ],
+          "lower": 1,
+          "paired": 1.1772396386222261
+        },
+        "check_wall": {
+          "median_values": [
+            7905998.0,
+            9117321.0
+          ],
+          "lower": 2,
+          "paired": 1.1698955520882832
+        },
+        "check_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "graph_cpu": {
+          "median_values": [
+            2000.0,
+            2000.0
+          ],
+          "lower": 1,
+          "paired": 1.0
+        },
+        "graph_wall": {
+          "median_values": [
+            4361.5,
+            4196.5
+          ],
+          "lower": 3,
+          "paired": 0.9304278042312724
+        },
+        "graph_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "eligible": {
+          "median_values": [
+            0.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            138502500.0,
+            148865000.0
+          ],
+          "lower": 1,
+          "paired": 1.148470212414888
+        },
+        "wall": {
+          "median_values": [
+            105025608.5,
+            111842071.0
+          ],
+          "lower": 1,
+          "paired": 1.1205267902933915
+        },
+        "alloc": {
+          "median_values": [
+            45434048.0,
+            45454760.0
+          ],
+          "lower": 1,
+          "paired": 1.0001853395382274
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "gc": {
+          "median_values": [
+            10.0,
+            10.0
+          ],
+          "lower": 1,
+          "paired": 1.0
+        },
+        "list_cpu": {
+          "median_values": [
+            38609000.0,
+            41431500.0
+          ],
+          "lower": 1,
+          "paired": 1.0710930724096748
+        },
+        "list_wall": {
+          "median_values": [
+            36269772.0,
+            37496340.0
+          ],
+          "lower": 2,
+          "paired": 1.03317188033091
+        },
+        "list_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "loose_cpu": {
+          "median_values": [
+            39813500.0,
+            41942500.0
+          ],
+          "lower": 2,
+          "paired": 1.0510715300877234
+        },
+        "loose_wall": {
+          "median_values": [
+            36938361.5,
+            37974994.5
+          ],
+          "lower": 2,
+          "paired": 1.0273289344419043
+        },
+        "loose_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "check_cpu": {
+          "median_values": [
+            13922000.0,
+            16479500.0
+          ],
+          "lower": 1,
+          "paired": 1.1908112813852973
+        },
+        "check_wall": {
+          "median_values": [
+            7905998.0,
+            8418153.0
+          ],
+          "lower": 2,
+          "paired": 1.0852290129950404
+        },
+        "check_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "graph_cpu": {
+          "median_values": [
+            2000.0,
+            3000.0
+          ],
+          "lower": 0,
+          "paired": 1.5
+        },
+        "graph_wall": {
+          "median_values": [
+            4361.5,
+            5052.5
+          ],
+          "lower": 1,
+          "paired": 1.2001062504852094
+        },
+        "graph_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "eligible": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    },
+    "quiet": {
+      "prefix": {
+        "cpu": {
+          "median_values": [
+            76642000.0,
+            89445000.0
+          ],
+          "lower": 2,
+          "paired": 1.1338492335002166
+        },
+        "wall": {
+          "median_values": [
+            49054380.0,
+            57690426.0
+          ],
+          "lower": 2,
+          "paired": 1.1420577529729006
+        },
+        "alloc": {
+          "median_values": [
+            19690756.0,
+            19120528.0
+          ],
+          "lower": 4,
+          "paired": 0.9712375382690832
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "gc": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "list_cpu": {
+          "median_values": [
+            11038000.0,
+            12113500.0
+          ],
+          "lower": 2,
+          "paired": 1.0658425420585385
+        },
+        "list_wall": {
+          "median_values": [
+            11018685.5,
+            12051898.5
+          ],
+          "lower": 2,
+          "paired": 1.0647388689687485
+        },
+        "list_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "loose_cpu": {
+          "median_values": [
+            12289500.0,
+            13840000.0
+          ],
+          "lower": 2,
+          "paired": 1.125598915023537
+        },
+        "loose_wall": {
+          "median_values": [
+            12269430.5,
+            13802295.5
+          ],
+          "lower": 2,
+          "paired": 1.1256137114519338
+        },
+        "loose_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "check_cpu": {
+          "median_values": [
+            45418000.0,
+            49698000.0
+          ],
+          "lower": 1,
+          "paired": 1.1120137787956266
+        },
+        "check_wall": {
+          "median_values": [
+            24957181.5,
+            26479595.0
+          ],
+          "lower": 2,
+          "paired": 1.0847805953780827
+        },
+        "check_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "graph_cpu": {
+          "median_values": [
+            62831000.0,
+            72421500.0
+          ],
+          "lower": 2,
+          "paired": 1.13141481309966
+        },
+        "graph_wall": {
+          "median_values": [
+            35078291.0,
+            40750832.0
+          ],
+          "lower": 2,
+          "paired": 1.135536748168955
+        },
+        "graph_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "eligible": {
+          "median_values": [
+            0.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            76642000.0,
+            75460500.0
+          ],
+          "lower": 2,
+          "paired": 0.9997109622506593
+        },
+        "wall": {
+          "median_values": [
+            49054380.0,
+            48830208.0
+          ],
+          "lower": 2,
+          "paired": 0.9965717963606275
+        },
+        "alloc": {
+          "median_values": [
+            19690756.0,
+            19682664.0
+          ],
+          "lower": 3,
+          "paired": 0.9993805953937449
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "gc": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "list_cpu": {
+          "median_values": [
+            11038000.0,
+            11239500.0
+          ],
+          "lower": 2,
+          "paired": 1.0077530355141622
+        },
+        "list_wall": {
+          "median_values": [
+            11018685.5,
+            11206599.0
+          ],
+          "lower": 2,
+          "paired": 1.0062084532356097
+        },
+        "list_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "loose_cpu": {
+          "median_values": [
+            12289500.0,
+            12582500.0
+          ],
+          "lower": 2,
+          "paired": 1.0077217062471109
+        },
+        "loose_wall": {
+          "median_values": [
+            12269430.5,
+            12529271.0
+          ],
+          "lower": 2,
+          "paired": 1.0047627328417177
+        },
+        "loose_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "check_cpu": {
+          "median_values": [
+            45418000.0,
+            46532000.0
+          ],
+          "lower": 1,
+          "paired": 1.0399322645761382
+        },
+        "check_wall": {
+          "median_values": [
+            24957181.5,
+            24012351.0
+          ],
+          "lower": 2,
+          "paired": 0.9779238950949025
+        },
+        "check_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "graph_cpu": {
+          "median_values": [
+            62831000.0,
+            60690000.0
+          ],
+          "lower": 2,
+          "paired": 0.997347396482356
+        },
+        "graph_wall": {
+          "median_values": [
+            35078291.0,
+            34127554.0
+          ],
+          "lower": 2,
+          "paired": 0.9914581222669083
+        },
+        "graph_calls": {
+          "median_values": [
+            3.0,
+            3.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "eligible": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    },
+    "reclaim": {
+      "prefix": {
+        "cpu": {
+          "median_values": [
+            33598000.0,
+            38041000.0
+          ],
+          "lower": 2,
+          "paired": 1.170269574612179
+        },
+        "wall": {
+          "median_values": [
+            21667128.5,
+            23269941.0
+          ],
+          "lower": 2,
+          "paired": 1.131607552348067
+        },
+        "alloc": {
+          "median_values": [
+            7549424.0,
+            7339416.0
+          ],
+          "lower": 4,
+          "paired": 0.9726681139398117
+        },
+        "deleted": {
+          "median_values": [
+            96.0,
+            96.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "reclaimed": {
+          "median_values": [
+            102864.0,
+            102864.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "gc": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "list_cpu": {
+          "median_values": [
+            4338500.0,
+            4481000.0
+          ],
+          "lower": 3,
+          "paired": 0.9629479834269791
+        },
+        "list_wall": {
+          "median_values": [
+            4095305.5,
+            4043993.0
+          ],
+          "lower": 2,
+          "paired": 0.9760877647009072
+        },
+        "list_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "loose_cpu": {
+          "median_values": [
+            5381500.0,
+            5681000.0
+          ],
+          "lower": 2,
+          "paired": 1.028267536208584
+        },
+        "loose_wall": {
+          "median_values": [
+            5125578.5,
+            5083405.0
+          ],
+          "lower": 2,
+          "paired": 0.9920327729153411
+        },
+        "loose_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "check_cpu": {
+          "median_values": [
+            15689500.0,
+            17553500.0
+          ],
+          "lower": 1,
+          "paired": 1.1302307284328104
+        },
+        "check_wall": {
+          "median_values": [
+            7914260.0,
+            8480558.0
+          ],
+          "lower": 1,
+          "paired": 1.0907207650026587
+        },
+        "check_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "graph_cpu": {
+          "median_values": [
+            24299000.0,
+            29997000.0
+          ],
+          "lower": 1,
+          "paired": 1.2574317246407394
+        },
+        "graph_wall": {
+          "median_values": [
+            13496101.5,
+            16120375.5
+          ],
+          "lower": 1,
+          "paired": 1.2378064670854299
+        },
+        "graph_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "eligible": {
+          "median_values": [
+            0.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            33598000.0,
+            35087000.0
+          ],
+          "lower": 3,
+          "paired": 0.9557657629895715
+        },
+        "wall": {
+          "median_values": [
+            21667128.5,
+            22000367.5
+          ],
+          "lower": 3,
+          "paired": 0.9480141885299662
+        },
+        "alloc": {
+          "median_values": [
+            7549424.0,
+            7547656.0
+          ],
+          "lower": 3,
+          "paired": 0.9998251521617725
+        },
+        "deleted": {
+          "median_values": [
+            96.0,
+            96.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "reclaimed": {
+          "median_values": [
+            102864.0,
+            102864.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "gc": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "list_cpu": {
+          "median_values": [
+            4338500.0,
+            4118500.0
+          ],
+          "lower": 3,
+          "paired": 0.970215773373053
+        },
+        "list_wall": {
+          "median_values": [
+            4095305.5,
+            4049862.0
+          ],
+          "lower": 2,
+          "paired": 0.9939145131143059
+        },
+        "list_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "loose_cpu": {
+          "median_values": [
+            5381500.0,
+            4978500.0
+          ],
+          "lower": 3,
+          "paired": 0.9335609672417665
+        },
+        "loose_wall": {
+          "median_values": [
+            5125578.5,
+            4814466.0
+          ],
+          "lower": 3,
+          "paired": 0.9362298075506215
+        },
+        "loose_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "check_cpu": {
+          "median_values": [
+            15689500.0,
+            16222000.0
+          ],
+          "lower": 2,
+          "paired": 1.038919662960184
+        },
+        "check_wall": {
+          "median_values": [
+            7914260.0,
+            7880801.5
+          ],
+          "lower": 2,
+          "paired": 0.9984011680391915
+        },
+        "check_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "graph_cpu": {
+          "median_values": [
+            24299000.0,
+            28407000.0
+          ],
+          "lower": 2,
+          "paired": 1.0824493735585072
+        },
+        "graph_wall": {
+          "median_values": [
+            13496101.5,
+            15422777.0
+          ],
+          "lower": 1,
+          "paired": 1.0881263281969664
+        },
+        "graph_calls": {
+          "median_values": [
+            1.0,
+            1.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "eligible": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    }
+  }
+}
