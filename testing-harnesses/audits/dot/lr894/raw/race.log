@@ -1,0 +1,74 @@
+=== RUN   TestLR894PieceStripedCompleteProof
+=== RUN   TestLR894PieceStripedCompleteProof/shared
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=131072 width=0 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=14078929 alloc=5770512
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=131072 width=1 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=12760552 alloc=5505880
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=131072 width=2 verified=8 reads=72 bytes=2129920 pool_peak=131072 elapsed_ns=8451685 alloc=2824096
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=131072 width=4 verified=8 reads=40 bytes=1081344 pool_peak=131072 elapsed_ns=7273780 alloc=1485968
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=131072 width=8 verified=8 reads=24 bytes=557056 pool_peak=131072 elapsed_ns=6460604 alloc=817784
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=131072 width=0 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=14160757 alloc=5770512
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=1048576 width=0 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=7214520 alloc=1089304
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=1048576 width=1 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6951645 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=1048576 width=2 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=7022331 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=1048576 width=4 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6499623 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=1048576 width=8 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6527746 alloc=819224
+    audit_proof_stripes_test.go:199: LR894 exact shape=shared cap=1048576 width=0 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=7183914 alloc=1089304
+=== RUN   TestLR894PieceStripedCompleteProof/disjoint
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=131072 width=0 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=14380964 alloc=5770512
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=131072 width=1 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=12401721 alloc=5500304
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=131072 width=2 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=12069035 alloc=5500304
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=131072 width=4 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=12624421 alloc=5500304
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=131072 width=8 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=12330695 alloc=5501176
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=131072 width=0 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=16284988 alloc=5770512
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=1048576 width=0 verified=8 reads=136 bytes=4227072 pool_peak=1024000 elapsed_ns=15742066 alloc=5775416
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=1048576 width=1 verified=8 reads=136 bytes=4227072 pool_peak=1024000 elapsed_ns=13289625 alloc=5505208
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=1048576 width=2 verified=8 reads=136 bytes=4227072 pool_peak=1048576 elapsed_ns=13561324 alloc=5505208
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=1048576 width=4 verified=8 reads=136 bytes=4227072 pool_peak=1048576 elapsed_ns=13387636 alloc=5505208
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=1048576 width=8 verified=8 reads=136 bytes=4227072 pool_peak=1048576 elapsed_ns=14055438 alloc=5505336
+    audit_proof_stripes_test.go:199: LR894 exact shape=disjoint cap=1048576 width=0 verified=8 reads=136 bytes=4227072 pool_peak=1024000 elapsed_ns=15325272 alloc=5775416
+=== RUN   TestLR894PieceStripedCompleteProof/shifted
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=131072 width=0 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=15650451 alloc=5770512
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=131072 width=1 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=14065819 alloc=5500304
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=131072 width=2 verified=8 reads=76 bytes=2260992 pool_peak=131072 elapsed_ns=8621761 alloc=2991344
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=131072 width=4 verified=8 reads=46 bytes=1277952 pool_peak=131072 elapsed_ns=7298687 alloc=1736864
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=131072 width=8 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=15390720 alloc=5501176
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=131072 width=0 verified=8 reads=136 bytes=4227072 pool_peak=131072 elapsed_ns=14368981 alloc=5770512
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=1048576 width=0 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=7316554 alloc=1089304
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=1048576 width=1 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6765013 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=1048576 width=2 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=7015231 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=1048576 width=4 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6494096 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=1048576 width=8 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6462257 alloc=819224
+    audit_proof_stripes_test.go:199: LR894 exact shape=shifted cap=1048576 width=0 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=7864830 alloc=1089304
+=== RUN   TestLR894PieceStripedCompleteProof/reverse
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=131072 width=0 verified=8 reads=115 bytes=3538944 pool_peak=131072 elapsed_ns=13244261 alloc=4892376
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=131072 width=1 verified=8 reads=115 bytes=3538944 pool_peak=131072 elapsed_ns=11965990 alloc=4622168
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=131072 width=2 verified=8 reads=111 bytes=3407872 pool_peak=131072 elapsed_ns=11391310 alloc=4454904
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=131072 width=4 verified=8 reads=61 bytes=1769472 pool_peak=131072 elapsed_ns=8862715 alloc=2364104
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=131072 width=8 verified=8 reads=36 bytes=950272 pool_peak=131072 elapsed_ns=7060399 alloc=1319576
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=131072 width=0 verified=8 reads=115 bytes=3538944 pool_peak=131072 elapsed_ns=11469277 alloc=4892376
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=1048576 width=0 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6964454 alloc=1089304
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=1048576 width=1 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6771743 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=1048576 width=2 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6436337 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=1048576 width=4 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6334345 alloc=819096
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=1048576 width=8 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6741628 alloc=819224
+    audit_proof_stripes_test.go:199: LR894 exact shape=reverse cap=1048576 width=0 verified=8 reads=24 bytes=557056 pool_peak=557056 elapsed_ns=6937833 alloc=1089304
+=== RUN   TestLR894PieceStripedCompleteProof/damaged
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=131072 width=0 verified=6 reads=119 bytes=3698688 pool_peak=131072 elapsed_ns=14752588 alloc=5083568
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=131072 width=1 verified=6 reads=119 bytes=3698688 pool_peak=131072 elapsed_ns=11943836 alloc=4818560
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=131072 width=2 verified=6 reads=71 bytes=2125824 pool_peak=131072 elapsed_ns=8699719 alloc=2811392
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=131072 width=4 verified=6 reads=39 bytes=1077248 pool_peak=131072 elapsed_ns=6475897 alloc=1473280
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=131072 width=8 verified=6 reads=23 bytes=552960 pool_peak=131072 elapsed_ns=5807491 alloc=805096
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=131072 width=0 verified=6 reads=119 bytes=3698688 pool_peak=131072 elapsed_ns=13276665 alloc=5083568
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=1048576 width=0 verified=6 reads=23 bytes=552960 pool_peak=552960 elapsed_ns=6686295 alloc=1071416
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=1048576 width=1 verified=6 reads=23 bytes=552960 pool_peak=552960 elapsed_ns=6615808 alloc=806136
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=1048576 width=2 verified=6 reads=23 bytes=552960 pool_peak=552960 elapsed_ns=6284289 alloc=806136
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=1048576 width=4 verified=6 reads=23 bytes=552960 pool_peak=552960 elapsed_ns=6488456 alloc=806408
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=1048576 width=8 verified=6 reads=23 bytes=552960 pool_peak=552960 elapsed_ns=5891397 alloc=806536
+    audit_proof_stripes_test.go:199: LR894 exact shape=damaged cap=1048576 width=0 verified=6 reads=23 bytes=552960 pool_peak=552960 elapsed_ns=6180362 alloc=1071416
+--- PASS: TestLR894PieceStripedCompleteProof (0.94s)
+    --- PASS: TestLR894PieceStripedCompleteProof/shared (0.17s)
+    --- PASS: TestLR894PieceStripedCompleteProof/disjoint (0.25s)
+    --- PASS: TestLR894PieceStripedCompleteProof/shifted (0.18s)
+    --- PASS: TestLR894PieceStripedCompleteProof/reverse (0.17s)
+    --- PASS: TestLR894PieceStripedCompleteProof/damaged (0.17s)
+PASS
+ok  	zeros3	1.968s
