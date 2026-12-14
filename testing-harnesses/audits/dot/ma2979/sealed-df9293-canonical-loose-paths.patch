@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    42530    Pack reclamation and repacking (`zeros3 repack`)
+ //    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58355    Delta sync client, credentials, and parallel transfer
+-//    61782    Bulk logical-chunk transport (v2)
+-//    62696    Recursive directory sync
+-//    63626    Remote replication (`zeros3 replicate`)
+-//    64806    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65508    Namespace (prefix/bucket) replication
+-//    67801    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68009    Snapshots and restore
+-//    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    48677    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49189    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49702    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50914    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54887    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57410    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58368    Delta sync client, credentials, and parallel transfer
++//    61795    Bulk logical-chunk transport (v2)
++//    62709    Recursive directory sync
++//    63639    Remote replication (`zeros3 replicate`)
++//    64819    Peer-assisted corruption repair (`zeros3 repair`)
++//    65521    Namespace (prefix/bucket) replication
++//    67814    Copy-on-write namespace fork (`zeros3 fork`)
++//    68022    Snapshots and restore
++//    70001    Structural diff and inspect (introspection)
++//    72652    Portable snapshot bundles (`zeros3 bundle`)
++//    74474    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75354    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94709    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106464    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113720    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114806    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115940    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117172    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118116    Verified decoded-window cache (B9)
++//   120402    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121692    Windowed and estimated similarity deltas (extracted dcore)
++//   123873    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131994    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138266    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -47136,6 +47136,7 @@
+ // entries of chunks/ that are not a two-digit shard are listed with it (group 256).
+ func (s *Store) looseList(want func(aa byte) bool) (files [256]map[[32]byte]struct{}, odd [257]map[string][32]byte, listed [256]bool, empty []string, dirs int, err error) {
+ 	root := filepath.Join(s.root, "chunks")
++	fast := s.chunksDir == "" || s.chunksDir == root
+ 	ents, err := os.ReadDir(root)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+@@ -47186,6 +47187,10 @@
+ 	}
+ 	// shard lists chunks/<aa> two levels deep (walking anything deeper); empty shard directories are noted.
+ 	shard := func(aa int, dir string) error {
++		var top string
++		if fast {
++			top = filepath.Base(dir)
++		}
+ 		bbs, err := os.ReadDir(dir)
+ 		if err != nil {
+ 			if os.IsNotExist(err) {
+@@ -47217,20 +47222,28 @@
+ 				empty = append(empty, sub)
+ 			}
+ 			for _, e := range ents {
+-				path := filepath.Join(sub, e.Name())
++				name := e.Name()
+ 				if e.IsDir() {
+-					if err := walk(aa, path); err != nil {
++					if err := walk(aa, filepath.Join(sub, name)); err != nil {
+ 						return err
+ 					}
+ 					continue
+ 				}
+-				sum, ok := hexDigest(e.Name())
++				sum, ok := hexDigest(name)
+ 				if !ok {
+ 					continue
+ 				}
+-				if path != s.chunkPath(sum) {
+-					putOdd(aa, path, sum)
+-					continue
++				if fast {
++					if name[:2] != top || name[2:4] != b.Name() {
++						putOdd(aa, filepath.Join(sub, name), sum)
++						continue
++					}
++				} else {
++					path := filepath.Join(sub, name)
++					if path != s.chunkPath(sum) {
++						putOdd(aa, path, sum)
++						continue
++					}
+ 				}
+ 				if files[aa] == nil {
+ 					files[aa] = map[[32]byte]struct{}{}
+@@ -112034,7 +112047,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "9d7079486716ef1d44bb09308d37fd304686ddddbc82dd33896668c3fd765ff6"
+ 
+ // END rgProducerSource
+ 
