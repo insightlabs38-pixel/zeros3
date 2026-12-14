@@ -15,7 +15,8 @@ Both Linux builds passed and the patch reapplied with no fuzz.
 [MA2860](../ma2860/README.md) and [MA2863](../ma2863/README.md) price the
 scope: dense synthetic native fixture improved about 13–14% CPU;
 partial coverage did not reproduce that speedup. The [default-million
-holdout](../ma2869/PLAN.md) covers natural persistence beyond this fixture.
+holdout](../ma2869/README.md) reproduced 7% CPU and 8% wall savings
+at 1.114M naturally persisted rows.
 
 [Standalone patch](sealed-dense-locator-fence.patch) ·
 [Byte proof](raw/byte-proof.txt) · [Builds](raw/build-artifacts.txt).
