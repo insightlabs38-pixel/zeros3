@@ -1,0 +1,67 @@
+{
+  "exhaustive_sequences": 131071,
+  "stock_checks": 1966082,
+  "cutoff_checks": 1677150,
+  "shapes": {
+    "solid": {
+      "before": {
+        "best": 65536,
+        "read": 65536
+      },
+      "after": {
+        "best": 65536,
+        "read": 65536
+      }
+    },
+    "disjoint": {
+      "before": {
+        "best": 0,
+        "read": 65536
+      },
+      "after": {
+        "best": 0,
+        "read": 32768
+      }
+    },
+    "alternating": {
+      "before": {
+        "best": 1,
+        "read": 65536
+      },
+      "after": {
+        "best": 1,
+        "read": 65536
+      }
+    },
+    "late_win": {
+      "before": {
+        "best": 65536,
+        "read": 65536
+      },
+      "after": {
+        "best": 65536,
+        "read": 65536
+      }
+    },
+    "late_tie": {
+      "before": {
+        "best": 16384,
+        "read": 65536
+      },
+      "after": {
+        "best": 16384,
+        "read": 40960
+      }
+    },
+    "divergent_tail": {
+      "before": {
+        "best": 10923,
+        "read": 65536
+      },
+      "after": {
+        "best": 10923,
+        "read": 38332
+      }
+    }
+  }
+}

@@ -173,6 +173,7 @@ plan=[
  ("3053",["3044"],[("raw/compact.log",r"MA3053 exact multi-frame shapes=8",1),("raw/compact.log",r"MA3053 exact parsed ranges=96",8),("raw/compact.log",r"^PASS$",1)]),
  ("3054",["3044"],[("raw/compact.log",r"MA3054 exact dict and envelope arms=15",1),("raw/compact.log",r"^PASS$",1)]),
  ("3055",["3044"],[("bounded-concurrent-inventory-test.patch",r"mark-overlap publication did not survive",1),("raw/bounded.json",r'"arm": "fixed"',4),("raw/focus.log",r"^--- PASS: TestMA3045Fixed ",12),("raw/race.log",r"^--- PASS: TestMA3045Fixed ",12)]),
+ ("3056",["3044"],[("raw/compact.log",r"MA3056 exact reach cases=2048",1),("raw/compact.log",r"MA3056 exact framed data=8",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
