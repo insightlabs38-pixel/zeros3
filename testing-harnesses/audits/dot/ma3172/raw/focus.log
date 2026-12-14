@@ -1,0 +1,186 @@
+=== RUN   TestMA3172MixedAppliedPrune
+=== RUN   TestMA3172MixedAppliedPrune/candidate-false
+    audit_prune_apply_test.go:116: MA3172 applied exact history candidate=false current=24 retained=32 removed=16 frames=6
+=== RUN   TestMA3172MixedAppliedPrune/candidate-true
+    audit_prune_apply_test.go:116: MA3172 applied exact history candidate=true current=24 retained=32 removed=16 frames=6
+--- PASS: TestMA3172MixedAppliedPrune (0.02s)
+    --- PASS: TestMA3172MixedAppliedPrune/candidate-false (0.01s)
+    --- PASS: TestMA3172MixedAppliedPrune/candidate-true (0.01s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: K: 3577 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4123 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: P: 564 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3590 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3577 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 563 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+--- PASS: TestDF45ProducerIdentity (5.25s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (0.33s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.02s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.00s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.00s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.00s)
+=== RUN   TestPrune_SelectTable
+=== RUN   TestPrune_SelectTable/empty
+=== RUN   TestPrune_SelectTable/one,_keep_0
+=== RUN   TestPrune_SelectTable/one,_keep_1
+=== RUN   TestPrune_SelectTable/several,_keep_0
+=== RUN   TestPrune_SelectTable/several,_keep_1
+=== RUN   TestPrune_SelectTable/keep_==_len
+=== RUN   TestPrune_SelectTable/keep_>_len
+=== RUN   TestPrune_SelectTable/age_none_eligible
+=== RUN   TestPrune_SelectTable/age_all_eligible
+=== RUN   TestPrune_SelectTable/age_exact_boundary_is_protected
+=== RUN   TestPrune_SelectTable/age_one_ns_past_boundary
+=== RUN   TestPrune_SelectTable/combined:_keep_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_age_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_both_protect
+--- PASS: TestPrune_SelectTable (0.00s)
+    --- PASS: TestPrune_SelectTable/empty (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_==_len (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_>_len (0.00s)
+    --- PASS: TestPrune_SelectTable/age_none_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_all_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_exact_boundary_is_protected (0.00s)
+    --- PASS: TestPrune_SelectTable/age_one_ns_past_boundary (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_keep_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_age_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_both_protect (0.00s)
+=== RUN   TestPrune_PlanScopeAndValidation
+--- PASS: TestPrune_PlanScopeAndValidation (0.00s)
+=== RUN   TestPrune_DeletedBucketHistoryIsPruneable
+--- PASS: TestPrune_DeletedBucketHistoryIsPruneable (0.00s)
+=== RUN   TestPrune_DryRunMakesNoChange
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_DryRunMakesNoChange (0.00s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.00s)
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops
+--- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops (0.00s)
+=== RUN   TestPrune_ExclusiveStoreOwnership
+--- PASS: TestPrune_ExclusiveStoreOwnership (0.00s)
+=== RUN   TestPrune_ParseRetentionAge
+--- PASS: TestPrune_ParseRetentionAge (0.00s)
+=== RUN   TestPrune_CrashBoundaries
+=== RUN   TestPrune_CrashBoundaries/before_format
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_format
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/before_first_frame
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_first_frame
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/between_frames
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_all_frames
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/frame_written,_outcome_unknown
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/torn_frame
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 2955), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 78 bytes past offset 2955 (incomplete-frame) to /tmp/zeros3-build.pRMLTn/TestPrune_CrashBoundariestorn_frame1673774992/001/journal/quarantine/tail-20261214T144701.924888646Z
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_CrashBoundaries (0.03s)
+    --- PASS: TestPrune_CrashBoundaries/before_format (0.00s)
+    --- PASS: TestPrune_CrashBoundaries/after_format (0.00s)
+    --- PASS: TestPrune_CrashBoundaries/before_first_frame (0.00s)
+    --- PASS: TestPrune_CrashBoundaries/after_first_frame (0.00s)
+    --- PASS: TestPrune_CrashBoundaries/between_frames (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/after_all_frames (0.00s)
+    --- PASS: TestPrune_CrashBoundaries/frame_written,_outcome_unknown (0.00s)
+    --- PASS: TestPrune_CrashBoundaries/torn_frame (0.01s)
+=== RUN   TestPrune_SnapshotSurvivesPruneThenGC
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.02s)
+=== RUN   TestPrune_SharedAndRestoredRootsStayPinned
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SharedAndRestoredRootsStayPinned (0.01s)
+=== RUN   TestPrune_PackedHistoryReclaimedByRepack
+--- PASS: TestPrune_PackedHistoryReclaimedByRepack (0.04s)
+=== RUN   TestPrune_StoreFormatVersions
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 09:47:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_StoreFormatVersions (0.01s)
+PASS
+ok  	zeros3	5.775s

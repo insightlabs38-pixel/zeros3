@@ -1,0 +1,8 @@
+    audit_prune_apply_test.go:116: MA3172 applied exact history candidate=false current=24 retained=32 removed=16 frames=6
+    audit_prune_apply_test.go:116: MA3172 applied exact history candidate=true current=24 retained=32 removed=16 frames=6
+--- PASS: TestPrune_CrashBoundaries (0.03s)
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.02s)
+    audit_prune_apply_test.go:116: MA3172 applied exact history candidate=false current=24 retained=32 removed=16 frames=6
+    audit_prune_apply_test.go:116: MA3172 applied exact history candidate=true current=24 retained=32 removed=16 frames=6
+--- PASS: TestPrune_CrashBoundaries (0.14s)
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.07s)
