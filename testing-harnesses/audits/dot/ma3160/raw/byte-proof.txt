@@ -1,0 +1,14 @@
+    audit_remote_staging_test.go:80: MA3160_LANE arm=0 staging=1201372 gets=2 wire=2400608
+    audit_remote_staging_test.go:80: MA3160_LANE arm=1 staging=1201372 gets=2 wire=2400608
+    audit_remote_staging_test.go:86: MA3160 exact remote staging controls=2
+    audit_repair_staging_test.go:94: MA3151_LANE arm=stock repair_staged=2182016 repeat_staged=2182016 failed_whole_proof_staged=2182016 healthy_repeats=3
+    audit_repair_staging_test.go:94: MA3151_LANE arm=local-lazy repair_staged=2182016 repeat_staged=0 failed_whole_proof_staged=0 healthy_repeats=3
+    audit_repair_staging_test.go:97: MA3151 exact paired staging lanes=2
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.02s)
+    audit_remote_staging_test.go:80: MA3160_LANE arm=0 staging=1201372 gets=2 wire=2400608
+    audit_remote_staging_test.go:80: MA3160_LANE arm=1 staging=1201372 gets=2 wire=2400608
+    audit_remote_staging_test.go:86: MA3160 exact remote staging controls=2
+    audit_repair_staging_test.go:94: MA3151_LANE arm=stock repair_staged=2182016 repeat_staged=2182016 failed_whole_proof_staged=2182016 healthy_repeats=3
+    audit_repair_staging_test.go:94: MA3151_LANE arm=local-lazy repair_staged=2182016 repeat_staged=0 failed_whole_proof_staged=0 healthy_repeats=3
+    audit_repair_staging_test.go:97: MA3151 exact paired staging lanes=2
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.03s)
