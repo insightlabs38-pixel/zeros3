@@ -6,8 +6,9 @@ only `audit/dot`. These are standalone research patches, not merges.
 
 | Use | Tested artifact | Evidence |
 |---|---|---|
+| **Preferred complete authority maintenance package** | **[MA2931](ma2931/README.md)** | Single stamp for MA2923 plus deterministic close, proportional regroup and counted listing; 13 normal/race groups, signed304 per phase and both Linux builds. |
 | Combined grouped authority | [MA2909](ma2909/README.md) | Core grouped bundle: fused seal, dedup, bounded raw/typed scratch and guard; 13 normal/race groups and both Linux builds. |
-| Combined authority, reopen and suffix | [MA2923](ma2923/README.md) | Preferred complete grouped bundle on DF91, including the warm reopen and peer suffix fixes; 610 exact signed checks per normal/race and both builds. |
+| Combined authority, reopen and suffix | [MA2923](ma2923/README.md) | Base grouped bundle on DF91, including the warm reopen and peer suffix fixes; 610 exact signed checks per normal/race and both builds. |
 | Bundle with bounded reopen scratch | [MA2921](ma2921/README.md) | Qualified increment to MA2909; 5.7% less default warm reopen allocation, exact normal/race and both Linux builds. |
 | Scoped local locator startup | [MA2884](ma2884/README.md) | Dense fence, exact descriptor reserve, buffered run open; combined normal/race and exact signed ext4 on DF91. |
 | Grouped authority seal/index allocation | [MA2889](ma2889/README.md) | Separate bounded reservation; true 24,000 records, exact group bytes, signed and architecture checks. |

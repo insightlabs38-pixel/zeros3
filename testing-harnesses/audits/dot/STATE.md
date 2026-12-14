@@ -3,7 +3,7 @@
 ## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:46:34+00:00; expires 2026-12-14T03:31:34+00:00.
-- Resume lane: MA2931 gated bundle qualification, MA2934 copy-proof scratch and MA2935 reachability roster. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
+- Resume lane: MA2934 copy-proof scratch, MA2936 CRC-only sealed validation, MA2937 targeted Copy/Restore, and MA2938/2939 reachability. MA2931 combined bundle is qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
@@ -35,7 +35,8 @@
 - [MA2930](ma2930/README.md) confirmed 9.3%/4.4% lower whole-command allocation and exact real 13→2 pack rewrite and signed216. CPU/wall varied; no blanket speed claim.
 - [MA2929](ma2929/README.md) sealed standalone counted listing: signed144 per phase, 11 normal/race groups, unchanged ext4 tree and both Linux builds.
 - [MA2933](ma2933/README.md) holds carry-source descriptors/classification: exact signed288/trees, <0.4% allocation differences and mixed wall.
-- [MA2931 normal checkpoint](ma2931/CHECKPOINT.md) passed 13 groups and 304 signed responses in one assembled source stamp; race and Linux still distinct gates.
+- [Exact paired receipts](recovery-pack-audit/compare-maintenance-arms.py) now require declared arm/geometry and signed proof before reporting ratios.
+- [MA2931](ma2931/README.md) sealed the final single-stamp maintenance bundle: 13 normal/race groups, signed304 in each, peer handle and both Linux builds.
 - [LR825](lr825/README.md) held the default negative filter; a 12-bit exact fence advances only with native roster-profile evidence.
 - [MA2939](ma2939/PLAN.md) queued merged successful-mark tables and fixed-depth stack, with distinct delta and graph checks.
 - [MA2936](ma2936/PLAN.md) queues exact validate-only scan for sealed zero-current-frame victims, charging all CRCs and checking a real unrelated-live control.

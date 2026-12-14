@@ -1,0 +1,37 @@
+{
+  "study": "2932",
+  "signed": 96,
+  "lanes": {
+    "history": {
+      "exact": {},
+      "comparisons": {
+        "no-live": {
+          "cpu": {
+            "paired_median": 0.7705493887874104,
+            "below_stock": 6,
+            "median_stock": 7117000,
+            "median_trial": 5397000
+          },
+          "wall": {
+            "paired_median": 0.7825656482961433,
+            "below_stock": 7,
+            "median_stock": 8321534,
+            "median_trial": 6781920
+          },
+          "alloc": {
+            "paired_median": 1.0,
+            "below_stock": 3,
+            "median_stock": 5128624,
+            "median_trial": 5128608
+          },
+          "mallocs": {
+            "paired_median": 1.0,
+            "below_stock": 2,
+            "median_stock": 325,
+            "median_trial": 325
+          }
+        }
+      }
+    }
+  }
+}
