@@ -1,0 +1,11 @@
+=== RUN   TestMA2976CandidateOracle
+=== RUN   TestMA2976CandidateOracle/scheduled_explicit_restart
+2026/12/14 00:10:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 00:10:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2976CandidateOracle/concurrent
+2026/12/14 00:10:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestMA2976CandidateOracle (0.15s)
+    --- PASS: TestMA2976CandidateOracle/scheduled_explicit_restart (0.05s)
+    --- PASS: TestMA2976CandidateOracle/concurrent (0.09s)
+PASS
+ok  	zeros3	0.156s

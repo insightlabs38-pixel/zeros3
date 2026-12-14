@@ -1,0 +1,209 @@
+{
+  "comparisons": {
+    "quiet": {
+      "compact": {
+        "cpu": {
+          "median_values": [
+            144964000,
+            152841000
+          ],
+          "lower": 2,
+          "paired": 1.0004199684679413
+        },
+        "wall": {
+          "median_values": [
+            136365843,
+            143457619
+          ],
+          "lower": 3,
+          "paired": 0.9904093406767449
+        },
+        "dirs": {
+          "median_values": [
+            17437,
+            17437
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "delta": {
+          "median_values": [
+            1264744,
+            1043920
+          ],
+          "lower": 5,
+          "paired": 0.8254002390997703
+        },
+        "fullcpu": {
+          "median_values": [
+            144892000,
+            130020000
+          ],
+          "lower": 2,
+          "paired": 1.0026914267646583
+        },
+        "fullwall": {
+          "median_values": [
+            135323715,
+            120485652
+          ],
+          "lower": 3,
+          "paired": 0.9957230297230455
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            144964000,
+            141366000
+          ],
+          "lower": 3,
+          "paired": 0.8971490337282872
+        },
+        "wall": {
+          "median_values": [
+            136365843,
+            134161458
+          ],
+          "lower": 3,
+          "paired": 0.8893801335972291
+        },
+        "dirs": {
+          "median_values": [
+            17437,
+            17437
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "delta": {
+          "median_values": [
+            1264744,
+            1264632
+          ],
+          "lower": 3,
+          "paired": 0.9999114445294858
+        },
+        "fullcpu": {
+          "median_values": [
+            144892000,
+            133191000
+          ],
+          "lower": 2,
+          "paired": 1.0271456223827995
+        },
+        "fullwall": {
+          "median_values": [
+            135323715,
+            123054241
+          ],
+          "lower": 2,
+          "paired": 1.016950480284489
+        }
+      }
+    },
+    "reclaim": {
+      "compact": {
+        "cpu": {
+          "median_values": [
+            205303000,
+            217430000
+          ],
+          "lower": 4,
+          "paired": 0.8795034210616279
+        },
+        "wall": {
+          "median_values": [
+            191070366,
+            203879132
+          ],
+          "lower": 4,
+          "paired": 0.8919660152846517
+        },
+        "dirs": {
+          "median_values": [
+            17437,
+            17437
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "delta": {
+          "median_values": [
+            1634072,
+            1413096
+          ],
+          "lower": 5,
+          "paired": 0.8647697286288487
+        },
+        "fullcpu": {
+          "median_values": [
+            134560000,
+            154409000
+          ],
+          "lower": 0,
+          "paired": 1.0600828150408208
+        },
+        "fullwall": {
+          "median_values": [
+            126207429,
+            142068091
+          ],
+          "lower": 0,
+          "paired": 1.0620043280278668
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            205303000,
+            199317000
+          ],
+          "lower": 3,
+          "paired": 0.9091575055796758
+        },
+        "wall": {
+          "median_values": [
+            191070366,
+            185687728
+          ],
+          "lower": 3,
+          "paired": 0.9176911766631567
+        },
+        "dirs": {
+          "median_values": [
+            17437,
+            17437
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "delta": {
+          "median_values": [
+            1634072,
+            1625592
+          ],
+          "lower": 2,
+          "paired": 1.0
+        },
+        "fullcpu": {
+          "median_values": [
+            134560000,
+            126906000
+          ],
+          "lower": 4,
+          "paired": 0.9537476320598146
+        },
+        "fullwall": {
+          "median_values": [
+            126207429,
+            119687709
+          ],
+          "lower": 4,
+          "paired": 0.9522937629315008
+        }
+      }
+    }
+  },
+  "exact_passes": 270
+}
