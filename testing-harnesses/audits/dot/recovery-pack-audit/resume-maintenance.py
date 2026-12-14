@@ -279,6 +279,7 @@ plan=[
  ("lr866",["lr861"],[("raw/fixtures.json",r'"exact_db_snapshots": 18',1),("raw/replay.json",r'"exact_gate_cases": 16384',1),("raw/holdout.json",r'"matched_in_all_layouts"',4)]),
  ("3157",["3122","3126","3134","3141","3145","3146"],build("3157","sealed-df9596-independent-audit-portfolio.patch",[r"MA3116 exact persisted version lookups=240",r"MA3126 exact signed native envelopes=2",r"MA3114 exact persisted mark reports=9",r"MA3112 exact history marks and unchanged report roots=6",r"MA3132 exact inventory binding cases=8",r"MA3145 exact staged/existing CDC comparisons=8",r"MA3146 exact held-out graph comparisons=8",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])+[("raw/compose.log",r"MA3157 exact components=6 merged_semantic_spans=22",1)]),
  ("3158",["3121","3147"],[("raw/focus.log",r"MA3158 exact whole-member proofs=18",1),("raw/race.log",r"MA3158 exact whole-member proofs=18",1),("raw/race.log",r"MA3147 exact signed member bodies=72",1)]),
+ ("3159",["3149"],[("raw/focus.log",r"MA3159 exact forecast controls=192",1),("raw/race.log",r"MA3159 exact partitioned current arms=6",1)]),
 ]
 completed=set()
 output=[]
