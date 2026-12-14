@@ -115,6 +115,7 @@ plan=[
  ("3004",["2989","2998","3001"],build("3004","sealed-df9293-portfolio-with-direct-counts.patch",[r"MA2998 official archive signed=36",r"MA2998 repeated identities exact",r"^--- PASS: TestDF92DF93Combined",r"MA2948 complete signed=96",r"MA2971 clean disappearance exact=2"])),
  ("3006",["3005"],[("raw/compact.log",r"MA3006 complete plans=108 exports=36",1),("raw/compact.log",r"^--- PASS: TestMA3006CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
  ("3007",["3006"],[("raw/compact.log",r"MA3007 whole bundles exact=108",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3008",["3000"],[("raw/compact.log",r"MA3008 complete scans=72 signed=16",1),("raw/compact.log",r"MA3008 hash limit parity exact=30",1),("raw/compact.log",r"^--- PASS: TestMA3008Oracles",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
