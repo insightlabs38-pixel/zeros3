@@ -6,6 +6,7 @@ only `audit/dot`. These are standalone research patches, not merges.
 
 | Use | Tested artifact | Evidence |
 |---|---|---|
+| **Combined maint/size/proof package** | **[MA2946](ma2946/README.md)** | MA2943 plus wide reachability, scoped Copy/Restore and Repack scratch from one stamp; exact signed308 per normal/race, both builds. |
 | **Preferred complete authority maintenance package** | **[MA2931](ma2931/README.md)** | Single stamp for MA2923 plus deterministic close, proportional regroup and counted listing; 13 normal/race groups, signed304 per phase and both Linux builds. |
 | Combined grouped authority | [MA2909](ma2909/README.md) | Core grouped bundle: fused seal, dedup, bounded raw/typed scratch and guard; 13 normal/race groups and both Linux builds. |
 | Combined authority, reopen and suffix | [MA2923](ma2923/README.md) | Base grouped bundle on DF91, including the warm reopen and peer suffix fixes; 610 exact signed checks per normal/race and both builds. |

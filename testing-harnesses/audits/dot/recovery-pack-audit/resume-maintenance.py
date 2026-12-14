@@ -61,6 +61,7 @@ plan=[
  ("2950",["2938","2944"],build("2950","sealed-df91-completed-authority-summary.patch",[r"MA2950 complete signed=120"])),
  ("2951",["2948","2949"],build("2951","sealed-df91-regroup-read-scratch.patch",[r"MA2951 complete signed=48",r"MA2948 complete signed=96"])),
  ("2952",["2946","2950","2951"],build("2952","sealed-df91-authority-performance-portfolio.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36",r"MA2950 complete signed=120",r"MA2951 complete signed=48",r"MA2948 complete signed=96",r"MA2940 complete signed=44",r"MA2940 delta exact signed=24",r"MA2941 complete signed=72"])),
+ ("2953",["2952"],[("raw/result.json",r'"signed": 144',1)]),
 ]
 completed=set()
 output=[]

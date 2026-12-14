@@ -10,6 +10,7 @@ def r(x,y):
 for f in ('visited','live','depth'):
  w,n=re.subn(r'(?m)^\t'+f+r'\s+map\[\[32\]byte\](?:bool|int)\n','',w)
  assert n==1,f
+r('// load returns a record once per scan; a record is immutable while the scan holds the store.', '// load caches the pending record; completed nodes use their checked size and depth instead.')
 r('type authReachCtx struct {','type authReachDone struct { size int64; depth uint8 }\n\ntype authReachCtx struct {\n\tdone map[[32]byte]authReachDone')
 r('visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}','faulty: map[[32]byte]bool{}, done: map[[32]byte]authReachDone{}')
 r('if a.visited[sha] {\n\t\treturn a.depth[sha], nil','if done,ok:=a.done[sha];ok {\n\t\treturn int(done.depth), nil')

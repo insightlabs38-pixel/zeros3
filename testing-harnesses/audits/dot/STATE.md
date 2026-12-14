@@ -7,8 +7,9 @@
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 660 pinned inputs twice; damaged receipt control was refused.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/PLAN.md) qualifies bounded read scratch and abrupt restart.
+- [MA2953](ma2953/PLAN.md) stages a genuine whole-Repack paired isolated-binary comparison of the final qualified portfolio against exact MA2931 (not a sum of single-study ratios).
 - [MA2952](ma2952/PLAN.md) stages one-stamp final composition: only exact qualified MA2946/2950/2951 inputs, expected signed464 each normal/race.
-- [MA2946](ma2946/PLAN.md) passed one-stamp normal compatibility on MA2943 + fenced reachability, targeted Copy/Restore and Repack scratch. [Checkpoint](ma2946/CHECKPOINT.md) signed308; race and both builds still in flight.
+- [MA2946](ma2946/README.md) sealed one-stamp MA2943 + fenced reachability, targeted Copy/Restore and Repack scratch: 11 groups, exact signed308 per normal/race and both Linux builds.
 - [MA2947](ma2947/PLAN.md) prepared real full-closure component census against MA2940; distinguish actual release/dependency traces from the repeat-heavy positive control.
 - [MA2944](ma2944/README.md) exact signed240 and matched graph/delta controls; saved 8.1%/6.3% allocation after the merged-map baseline. [MA2950](ma2950/PLAN.md) qualifies compact completed state beyond the fenced roster.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
