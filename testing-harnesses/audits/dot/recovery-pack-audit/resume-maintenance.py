@@ -233,6 +233,8 @@ plan=[
  ("3114",["3106"],build("3114","sealed-df94-stream-persisted-history-roots.patch",[r"MA3114 exact persisted mark reports=9",r"^--- PASS: TestDF82GraphRepresentationRoots",r"^--- PASS: TestDF49GraphDamageWithinRotation"])),
  ("3115",["3109"],[("raw/replay.log",r"MA3115 exact signed batches=9 archived=18",30),("raw/replay.log",r"MA3115_BATCH",270),("raw/paired.json",r'"candidate_paired"',1)]),
  ("3116",["3108"],build("3116","sealed-df94-persisted-point-history-projection.patch",[r"MA3116 exact persisted version lookups=240 and restored bodies=3",r"MA3116 exact signed historical descriptors=5 missing=1",r"^--- PASS: TestVersions_FullLifecycleAcrossRestart"])),
+ ("3117",["3044"],[("raw/focus.log",r"MA3117 exact signed batches=120",1),("raw/race.log",r"MA3117 exact signed batches=120",1)]),
+ ("3118",["3116"],[("raw/focus.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1),("raw/race.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1)]),
 ]
 completed=set()
 output=[]
