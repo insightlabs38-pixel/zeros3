@@ -218,9 +218,17 @@ func TestMA3111ReleaseHistoryPages(t *testing.T) {
 				}
 			}
 			mustOK(t, s.nsConsolidate(true))
+			s.mu.Lock()
 			g := s.ns.gen
 			hist := s.ns.hist
-			if hist == nil || hist.pages() == 0 {
+			if g != nil {
+				g.acquire()
+			}
+			s.mu.Unlock()
+			if g != nil {
+				defer g.release()
+			}
+			if hist == nil || hist.pages() == 0 || g == nil {
 				t.Fatal("no actual checkpoint history pages")
 			}
 			var pages [][]byte

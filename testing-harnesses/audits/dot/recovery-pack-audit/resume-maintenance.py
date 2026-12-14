@@ -229,6 +229,8 @@ plan=[
  ("3110",["3108"],[("raw/focus.log",r"MA3110 exact retained archive and successor",3),("raw/race.log",r"MA3110 exact retained archive and successor",3)]),
  ("3111",["3044"],[("raw/replay.log",r"MA3111 exact release archive page layouts=15 checked point decodes=1920",1),("raw/replay.log",r"MA3111_LANE",15)]),
  ("3112",["3105"],build("3112","sealed-df94-shared-history-graph-prefix.patch",[r"MA3112 exact history marks and unchanged report roots=6",r"^--- PASS: TestDF82GraphRepresentationRoots",r"^--- PASS: TestDF49GraphDamageWithinRotation"])),
+ ("3113",["3044"],[("raw/focus.log",r"MA3113 exact applied-engine prune plans=1200",1),("raw/race.log",r"MA3113 exact applied-engine prune plans=1200",1)]),
+ ("3114",["3106"],build("3114","sealed-df94-stream-persisted-history-roots.patch",[r"MA3114 exact persisted mark reports=9",r"^--- PASS: TestDF82GraphRepresentationRoots",r"^--- PASS: TestDF49GraphDamageWithinRotation"])),
 ]
 completed=set()
 output=[]

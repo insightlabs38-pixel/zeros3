@@ -1,0 +1,120 @@
+=== RUN   TestMA3106PersistedHistory
+=== RUN   TestMA3106PersistedHistory/width=32/arm=0
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=0 stage=0 streamed-rows=0 roots=65 ns=1145124 bytes=78184
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=0 stage=1 streamed-rows=0 roots=50 ns=1353818 bytes=100168
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=0 stage=2 streamed-rows=0 roots=35 ns=713184 bytes=52368
+=== RUN   TestMA3106PersistedHistory/width=32/arm=1
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=1 stage=0 streamed-rows=2 roots=65 ns=1705848 bytes=66896
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=1 stage=1 streamed-rows=2 roots=50 ns=1679509 bytes=88760
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=1 stage=2 streamed-rows=2 roots=35 ns=830225 bytes=51752
+=== RUN   TestMA3106PersistedHistory/width=32/arm=2
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=2 stage=0 streamed-rows=0 roots=65 ns=1069059 bytes=85504
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=2 stage=1 streamed-rows=0 roots=50 ns=1190823 bytes=102024
+    audit_persisted_graph_test.go:60: MA3106_MARK width=32 arm=2 stage=2 streamed-rows=0 roots=35 ns=812253 bytes=62824
+=== RUN   TestMA3106PersistedHistory/width=256/arm=0
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=0 stage=0 streamed-rows=0 roots=513 ns=5028632 bytes=450960
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=0 stage=1 streamed-rows=0 roots=386 ns=11104851 bytes=599312
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=0 stage=2 streamed-rows=0 roots=259 ns=3018064 bytes=284144
+=== RUN   TestMA3106PersistedHistory/width=256/arm=1
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=1 stage=0 streamed-rows=2 roots=513 ns=2773716 bytes=316128
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=1 stage=1 streamed-rows=2 roots=386 ns=4948431 bytes=479424
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=1 stage=2 streamed-rows=2 roots=259 ns=2199482 bytes=217088
+=== RUN   TestMA3106PersistedHistory/width=256/arm=2
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=2 stage=0 streamed-rows=0 roots=513 ns=4557913 bytes=456336
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=2 stage=1 streamed-rows=0 roots=386 ns=5332399 bytes=596304
+    audit_persisted_graph_test.go:60: MA3106_MARK width=256 arm=2 stage=2 streamed-rows=0 roots=259 ns=3543766 bytes=292464
+=== RUN   TestMA3106PersistedHistory/width=768/arm=0
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=0 stage=0 streamed-rows=0 roots=1537 ns=10007780 bytes=1180272
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=0 stage=1 streamed-rows=0 roots=1154 ns=16396157 bytes=1558304
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=0 stage=2 streamed-rows=0 roots=771 ns=7682788 bytes=719976
+=== RUN   TestMA3106PersistedHistory/width=768/arm=1
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=1 stage=0 streamed-rows=2 roots=1537 ns=7502437 bytes=751680
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=1 stage=1 streamed-rows=2 roots=1154 ns=14473758 bytes=1223904
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=1 stage=2 streamed-rows=2 roots=771 ns=6007290 bytes=488568
+=== RUN   TestMA3106PersistedHistory/width=768/arm=2
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=2 stage=0 streamed-rows=0 roots=1537 ns=10632030 bytes=1202800
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=2 stage=1 streamed-rows=0 roots=1154 ns=20040045 bytes=1555168
+    audit_persisted_graph_test.go:60: MA3106_MARK width=768 arm=2 stage=2 streamed-rows=0 roots=771 ns=9274425 bytes=724456
+=== NAME  TestMA3106PersistedHistory
+    audit_persisted_graph_test.go:66: MA3106 exact persisted graph marks=27
+    zeros3_df49_test.go:57: pack usages: 27 incremental, verified against the full walk
+--- PASS: TestMA3106PersistedHistory (1.80s)
+    --- PASS: TestMA3106PersistedHistory/width=32/arm=0 (0.15s)
+    --- PASS: TestMA3106PersistedHistory/width=32/arm=1 (0.05s)
+    --- PASS: TestMA3106PersistedHistory/width=32/arm=2 (0.05s)
+    --- PASS: TestMA3106PersistedHistory/width=256/arm=0 (0.16s)
+    --- PASS: TestMA3106PersistedHistory/width=256/arm=1 (0.12s)
+    --- PASS: TestMA3106PersistedHistory/width=256/arm=2 (0.14s)
+    --- PASS: TestMA3106PersistedHistory/width=768/arm=0 (0.38s)
+    --- PASS: TestMA3106PersistedHistory/width=768/arm=1 (0.37s)
+    --- PASS: TestMA3106PersistedHistory/width=768/arm=2 (0.37s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (7.76s)
+=== RUN   TestDF49GraphRebuildsOnBrokenPremise
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestDF49GraphRebuildsOnBrokenPremise (0.51s)
+=== RUN   TestDF49GraphTransientRoots
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphTransientRoots (0.05s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 26 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (3.19s)
+=== RUN   TestDF82GraphAuthorityMatchesFullScan
+    zeros3_df82_test.go:447: delta marks 204, side moves 17, record reads 592; live records 0
+    zeros3_df49_test.go:57: pack usages: 228 incremental, verified against the full walk
+--- PASS: TestDF82GraphAuthorityMatchesFullScan (5.15s)
+=== RUN   TestDF82GraphTransientRecords
+    zeros3_df49_test.go:57: pack usages: 2 incremental, verified against the full walk
+--- PASS: TestDF82GraphTransientRecords (0.06s)
+=== RUN   TestDF82GraphConcurrentAuthority
+    zeros3_df82_test.go:609: pass 0: rebuild: no graph
+    zeros3_df82_test.go:609: pass 1: delta
+    zeros3_df82_test.go:609: pass 2: delta
+    zeros3_df82_test.go:609: pass 3: delta
+    zeros3_df82_test.go:609: pass 4: audit
+    zeros3_df82_test.go:609: pass 5: delta
+    zeros3_df82_test.go:609: pass 6: delta
+    zeros3_df82_test.go:609: pass 7: delta
+    zeros3_df82_test.go:609: pass 8: delta
+    zeros3_df82_test.go:609: pass 9: audit
+    zeros3_df82_test.go:609: pass 10: delta
+    zeros3_df82_test.go:609: pass 11: delta
+    zeros3_df82_test.go:609: pass 12: delta
+    zeros3_df82_test.go:609: pass 13: delta
+    zeros3_df82_test.go:609: pass 14: audit
+    zeros3_df82_test.go:609: pass 15: delta
+    zeros3_df82_test.go:609: pass 16: delta
+    zeros3_df82_test.go:609: pass 17: delta
+    zeros3_df82_test.go:609: pass 18: delta
+    zeros3_df82_test.go:609: pass 19: audit
+    zeros3_df82_test.go:609: pass 20: delta
+    zeros3_df82_test.go:609: pass 21: delta
+    zeros3_df82_test.go:609: pass 22: delta
+    zeros3_df82_test.go:609: pass 23: delta
+    zeros3_df82_test.go:609: pass 24: audit
+    zeros3_df82_test.go:609: pass 25: delta
+    zeros3_df82_test.go:609: pass 26: delta
+    zeros3_df82_test.go:609: pass 27: delta
+    zeros3_df82_test.go:609: pass 28: delta
+    zeros3_df82_test.go:609: pass 29: audit
+    zeros3_df82_test.go:658: 23 delta marks, 0 explicit audits inconclusive (records changed during the scan)
+    zeros3_df49_test.go:57: pack usages: 11 incremental, verified against the full walk
+--- PASS: TestDF82GraphConcurrentAuthority (9.76s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (1.50s)
+PASS
+ok  	zeros3	31.303s
