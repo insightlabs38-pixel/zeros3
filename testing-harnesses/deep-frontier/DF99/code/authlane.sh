@@ -7,7 +7,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/lab.sh"
 TAG=$1 CACHE=$2 RTT=$3 MBIT=$4
-R="$ZB replicate -recursive -authority-closure -from http://127.0.0.1:$APX -to http://127.0.0.1:$BPX -from-access-key $AK -from-secret-key $SK -to-access-key $BK -to-secret-key $BSK -region $REG"
+R="$ZB replicate -recursive ${AUTHFLAG--authority-closure} -from http://127.0.0.1:$APX -to http://127.0.0.1:$BPX -from-access-key $AK -from-secret-key $SK -to-access-key $BK -to-secret-key $BSK -region $REG"
 cmpab() { sa cmp b r/ http://127.0.0.1:$BP $BK $BSK c r/ >"$W/cmp.out" 2>"$W/cmp.err" && echo "{\"cmp\":\"$1 ok\"}" || { echo "CMP FAIL $1" >&2; head -3 "$W/cmp.err" >&2; }; }
 stop_all; rm -rf "$W/a" "$W/b" "$W"/pa.jsonl "$W"/pb.jsonl
 cp -a "$CACHE/a" "$W/a"

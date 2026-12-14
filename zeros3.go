@@ -67657,6 +67657,9 @@ type namespaceReplicateConfig struct {
 	// IfUnchanged is forwarded, per object, to replicateConfig's own field
 	// of the same name (FB-02 M-A5).
 	IfUnchanged bool
+
+	// partitioned (DF99): replicateEach does not split this run again (see replicateAuthorityNamespace).
+	partitioned bool
 }
 
 // replicateNamespace is M8C's complete orchestration: enumerate the
@@ -67715,9 +67718,9 @@ func replicateNamespace(cfg namespaceReplicateConfig) (nsReplicateResult, error)
 // replicateEach replicates objects one at a time through the M8A primitive,
 // recording each failure and continuing.
 func replicateEach(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
-	if cfg.PreferAuthority && authReplLookahead > 1 && len(objects) > 1 &&
+	if cfg.PreferAuthority && authReplLookahead > 1 && len(objects) > 1 && !cfg.partitioned &&
 		!(cfg.Source.Endpoint == cfg.Dest.Endpoint && cfg.Source.Bucket == cfg.Dest.Bucket && forkNamespacesOverlap(cfg.SourcePrefix, cfg.DestPrefix)) {
-		replicateAuthorityPipelined(cfg, session, objects, result)
+		replicateAuthorityNamespace(cfg, session, objects, result)
 		return
 	}
 	for _, obj := range objects {
@@ -67756,6 +67759,66 @@ func (result *nsReplicateResult) add(key, dstKey string, stats syncStats, err er
 	result.Stats.AuthorityBytes += stats.AuthorityBytes
 	result.Stats.AuthorityProbeBytes += stats.AuthorityProbeBytes
 	result.Stats.Unchanged += stats.Unchanged
+}
+
+// replicateAuthorityNamespace is replicateEach for -authority namespaces whose destination cannot be read
+// by their own source (DF99). When both peers take native batches, it first describes the source objects
+// in batches and replicates those that are not authoritative there (most objects of most stores, for
+// which the authority path would only decline after its per-object prefix) as native namespace windows;
+// the authoritative ones, and any whose source description failed (so their own path reports it), go
+// through replicateAuthorityPipelined. Each subset publishes in its own order: native windows as always,
+// the authority pipeline in listing order; per-object preconditions and outcomes are unchanged.
+func replicateAuthorityNamespace(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
+	src, srcErr := session.discover(cfg.Source)
+	dst, dstErr := session.discover(cfg.Dest)
+	if srcErr != nil || dstErr != nil || !cfg.NativeBatch || cfg.DestMustBeAbsent || src.NativeBatchVersion != nativeBatchVersion ||
+		dst.NativeBatchVersion != nativeBatchVersion || src.MaxBatchObjects <= 0 || dst.MaxBatchObjects <= 0 {
+		replicateAuthorityPipelined(cfg, session, objects, result)
+		return
+	}
+	authority, plain := partitionAuthoritySources(cfg, src, objects)
+	cfg.partitioned = true
+	if len(plain) != 0 {
+		if err := replicateNativeNamespace(cfg, src, dst, plain, result, session); err != nil {
+			authority = objects // refused before any window ran (its worker setting): every object goes per object
+		}
+	}
+	if len(authority) > 1 {
+		replicateAuthorityPipelined(cfg, session, authority, result)
+	} else {
+		replicateEach(cfg, session, authority, result) // partitioned: the per-object loop
+	}
+}
+
+// partitionAuthoritySources splits objects by one batched description of their source: authority holds
+// those the source serves as authority objects (or could not describe), plain the rest, each in listing
+// order. Any batch failure keeps its objects in authority.
+func partitionAuthoritySources(cfg namespaceReplicateConfig, src syncDiscoveryResponse, objects []xmlContent) (authority, plain []xmlContent) {
+	width := min(src.MaxBatchObjects, maxNativeBatchObjects)
+	for start := 0; start < len(objects); {
+		n := min(width, len(objects)-start)
+		window := objects[start : start+n]
+		request := make([]nativeBatchObject, n)
+		for i, obj := range window {
+			request[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: obj.Key}
+		}
+		items, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, request)
+		if errors.Is(err, errNativeBatchSize) && n > 1 {
+			width = n / 2
+			continue
+		}
+		for i, obj := range window {
+			if err == nil {
+				if desc, derr := nativeObjectDescription(items[i], request[i]); derr == nil && !desc.Authoritative {
+					plain = append(plain, obj)
+					continue
+				}
+			}
+			authority = append(authority, obj)
+		}
+		start += n
+	}
+	return authority, plain
 }
 
 // authReplLookahead bounds recursive authority replication's pipeline (DF88): how many objects are

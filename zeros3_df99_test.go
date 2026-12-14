@@ -480,3 +480,51 @@ func TestDF99LookaheadAdmission(t *testing.T) {
 		t.Fatalf("mixed: %d admitted, want 6", n)
 	}
 }
+
+// TestDF99AuthorityPartitionMixed: a -authority namespace mixing authority objects with ordinary ones is
+// split by one batched source description: ordinary objects go as native windows (batched commits), the
+// authority objects through the pipeline. Contents, versions and stats equal the sequential loop's.
+func TestDF99AuthorityPartitionMixed(t *testing.T) {
+	src, chains, newDest := df99Chains(t, 6)
+	cur := maps.Clone(chains) // newDest places bases for chains only
+	for i := range 9 {
+		key := fmt.Sprintf("cur/plain%02d", i)
+		body := genRandomBytes(int64(9900+i), 40_000+i)
+		src.put(key, body) // after the migration: served as ordinary objects
+		cur[key] = body
+	}
+	keys := slices.Sorted(maps.Keys(cur))
+	var stats []syncStats
+	for _, la := range []int{1, 32} {
+		dst := newDest(true)
+		before := map[string]int{}
+		for _, k := range keys {
+			before[k] = df88Versions(dst.s, k)
+		}
+		commits := 0
+		res, _, _ := df99Replicate(t, src, dst, la, nil, func(w http.ResponseWriter, r *http.Request, inner http.Handler) bool {
+			if r.URL.Path == nativeBatchCommit {
+				commits++
+			}
+			return false
+		})
+		if !res.OK() || res.Replicated != len(keys) {
+			t.Fatalf("la %d: %+v", la, res)
+		}
+		if la > 1 && commits == 0 {
+			t.Fatalf("la %d: ordinary objects were not committed in native windows", la)
+		}
+		for _, k := range keys {
+			if _, got, err := dst.s.GetObject("b", k); err != nil || !bytes.Equal(got, cur[k]) {
+				t.Fatalf("la %d: %s differs: %v", la, k, err)
+			}
+			if n := df88Versions(dst.s, k); n != before[k]+1 {
+				t.Fatalf("la %d: %s has %d versions, was %d", la, k, n, before[k])
+			}
+		}
+		stats = append(stats, res.Stats)
+	}
+	if stats[0] != stats[1] {
+		t.Fatalf("stats differ:\nsequential %+v\npartitioned %+v", stats[0], stats[1])
+	}
+}
