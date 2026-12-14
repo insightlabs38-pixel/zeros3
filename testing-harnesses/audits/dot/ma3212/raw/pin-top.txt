@@ -1,0 +1,28 @@
+File: profile.test
+Build ID: 89b296313df20cf07e8e0e28c4df94f541a5f709
+Type: alloc_space
+Time: 2026-12-14 12:14:13 EST
+Showing nodes accounting for 37.57MB, 98.65% of 38.08MB total
+Dropped 38 nodes (cum <= 0.19MB)
+Showing top 20 nodes out of 45
+      flat  flat%   sum%        cum   cum%
+   10.53MB 27.66% 27.66%    10.53MB 27.66%  zeros3.unmarshalAuthRecord
+    7.08MB 18.59% 46.25%    11.72MB 30.77%  os.statNolog
+    4.64MB 12.18% 58.43%     4.64MB 12.18%  syscall.ByteSliceFromString
+    4.61MB 12.10% 70.53%     4.61MB 12.10%  internal/bytealg.MakeNoZero
+    4.20MB 11.02% 81.55%     4.20MB 11.02%  encoding/hex.EncodeToString (inline)
+    2.44MB  6.41% 87.96%     2.44MB  6.41%  zeros3.(*Store).agReadRecord
+    1.84MB  4.82% 92.78%     6.03MB 15.84%  zeros3.(*Store).authOwnChunks
+    0.79MB  2.07% 94.84%     0.79MB  2.07%  zeros3.(*Store).authAvailable.func1
+    0.31MB  0.82% 95.66%     0.31MB  0.82%  compress/flate.(*fastGen).addBlock
+    0.26MB  0.68% 96.34%     0.46MB  1.21%  compress/flate.NewWriter (inline)
+    0.23MB  0.61% 96.95%     0.23MB  0.61%  runtime/pprof.allFrames
+    0.23MB   0.6% 97.55%    13.76MB 36.13%  zeros3.(*authReachCtx).markSized
+    0.14MB  0.37% 97.92%     0.69MB  1.80%  runtime/pprof.(*profileBuilder).emitLocation
+    0.10MB  0.26% 98.19%    36.75MB 96.48%  zeros3.(*Store).authAvailable
+    0.08MB   0.2% 98.39%     6.71MB 17.62%  zeros3.(*authReachCtx).load
+    0.06MB  0.16% 98.55%     0.20MB  0.54%  compress/flate.(*compressor).init
+    0.02MB 0.062% 98.61%    13.10MB 34.40%  zeros3.(*Store).authLoad
+    0.01MB 0.032% 98.65%     1.34MB  3.52%  runtime/pprof.writeHeapInternal
+         0     0% 98.65%     0.31MB  0.82%  compress/flate.(*Writer).Close (inline)
+         0     0% 98.65%     0.31MB  0.82%  compress/flate.(*compressor).close
