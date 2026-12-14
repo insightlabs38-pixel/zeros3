@@ -265,6 +265,8 @@ plan=[
  ("3147",["3137","3121"],[("raw/focus.log",r"MA3147 exact signed member bodies=72",1),("raw/race.log",r"MA3147 exact signed member bodies=72",1)]),
  ("lr861",["3121"],[("raw/replay.json",r'"exact_gate_cases": 16384',1),("raw/replay.json",r'"Unique"',10)]),
  ("3149",["3121"],[("raw/focus.log",r"MA3149 exact partitioned joint planner pairs=2",1),("raw/race.log",r"MA3149 exact partitioned joint planner pairs=2",1)]),
+ ("3150",["3121"],[("raw/focus.log",r"MA3150 canonical diagnostic oracle cases=32",1),("raw/focus.log",r"MA3150 canonical native prefix passes=16",1),("raw/race.log",r"MA3150 canonical native prefix passes=16",1)]),
+ ("lr863",["3137"],[("raw/completion-model.json",r'"window_2w": 864',1),("raw/completion-model.json",r'"global": 864',1)]),
 ]
 completed=set()
 output=[]

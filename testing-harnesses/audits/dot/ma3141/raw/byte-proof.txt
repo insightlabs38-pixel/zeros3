@@ -1,0 +1,12 @@
+    audit_alloc_test.go:36: MA3141 valid binding retained=128 stock_b_op=7905144 candidate_b_op=32768
+    audit_binding_test.go:62: MA3132 exact inventory binding cases=8
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+--- PASS: TestFB07TargetedPhysicalRepair (0.01s)
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.01s)
+--- PASS: TestFB07PhysicalRepairRecode (0.00s)
+    audit_alloc_test.go:36: MA3141 valid binding retained=128 stock_b_op=7905112 candidate_b_op=32768
+    audit_binding_test.go:62: MA3132 exact inventory binding cases=8
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+--- PASS: TestFB07TargetedPhysicalRepair (0.08s)
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.03s)
+--- PASS: TestFB07PhysicalRepairRecode (0.02s)

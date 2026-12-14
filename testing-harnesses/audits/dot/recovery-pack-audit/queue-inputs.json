@@ -9,7 +9,7 @@
       "source": "DF94-AUDIT-HANDOFF.md"
     },
     "DF9596-AUDIT-HANDOFF.md": {
-      "blob": "70f3e6ac487f5cc8656f6d3464fe9c8dc9caef5a",
+      "blob": "eeef65de4b4962284b932ad39075db09379f0f3f",
       "source": "DF9596-AUDIT-HANDOFF.md"
     },
     "lr807/fences.go": {
@@ -607,6 +607,18 @@
     "lr862/replay.py": {
       "blob": "8196fb656dd46403b60f314bff1be40f94f57d17",
       "source": "lr862/replay.py"
+    },
+    "lr863/README.md": {
+      "blob": "377bac4da32b87d6779537ff96b8aae34d06c9ca",
+      "source": "lr863/README.md"
+    },
+    "lr863/dispatch.py": {
+      "blob": "bb72f72f380ff6ccc97efa002bab66aa940bc4c5",
+      "source": "lr863/dispatch.py"
+    },
+    "lr863/raw/completion-model.json": {
+      "blob": "7dd9a6ad3dfca9d08275eb13ee1399c3b255d4e7",
+      "source": "lr863/raw/completion-model.json"
     },
     "ma2510/tmp/srcmap.py": {
       "blob": "7e63c0e23d232da5e420bdc9b86fe249ae293881",
@@ -11072,6 +11084,10 @@
       "blob": "f90857b039c696da47257f7da661aaceb08f4f36",
       "source": "ma3141/PLAN.md"
     },
+    "ma3141/README.md": {
+      "blob": "7477c15cf9c3269bbf3a91be20c06b55e5499ba8",
+      "source": "ma3141/README.md"
+    },
     "ma3141/alloc_test.go": {
       "blob": "875ade5b3ecc37679111acd1f8bc34c22646dc09",
       "source": "ma3141/alloc_test.go"
@@ -11080,9 +11096,57 @@
       "blob": "8d43302cc7afa2c462d16d92224779762e8deb90",
       "source": "ma3141/clean.py"
     },
+    "ma3141/raw/build-artifacts.txt": {
+      "blob": "73de12f558445ba1f365ec6bc7a399e6d59bbca2",
+      "source": "ma3141/raw/build-artifacts.txt"
+    },
+    "ma3141/raw/byte-proof.txt": {
+      "blob": "470a7d0247ddb31fc94bf5ff874e2fb67efae164",
+      "source": "ma3141/raw/byte-proof.txt"
+    },
+    "ma3141/raw/engine.blob": {
+      "blob": "b464a826df74d786b7cb6d87ca72530e9e3cf61c",
+      "source": "ma3141/raw/engine.blob"
+    },
+    "ma3141/raw/focus.log": {
+      "blob": "0b13722f1c549ebc57a2fd8ad351396d589f9846",
+      "source": "ma3141/raw/focus.log"
+    },
+    "ma3141/raw/focus.log.focus.sha256": {
+      "blob": "ced8ba09334aa523b67c95a300abc8d3c19c8209",
+      "source": "ma3141/raw/focus.log.focus.sha256"
+    },
+    "ma3141/raw/linux-amd64.log.linux-amd64.sha256": {
+      "blob": "7bb38d66d98c325dffe4c7597f7b55b65d529abc",
+      "source": "ma3141/raw/linux-amd64.log.linux-amd64.sha256"
+    },
+    "ma3141/raw/linux-arm64.log.linux-arm64.sha256": {
+      "blob": "f3eb3033969ba49cc3d26a6c5646ae5ed4aed78b",
+      "source": "ma3141/raw/linux-arm64.log.linux-arm64.sha256"
+    },
+    "ma3141/raw/race.log": {
+      "blob": "cc3bee35d43bff1b69b5b0934ea4ef68259e3dcb",
+      "source": "ma3141/raw/race.log"
+    },
+    "ma3141/raw/race.log.race.sha256": {
+      "blob": "d68afdf7eae64fac6b17dececeeec5ef2d57d804",
+      "source": "ma3141/raw/race.log.race.sha256"
+    },
+    "ma3141/raw/reapply.log": {
+      "blob": "2c76fca6fb03d2ecb77cd42f17a3bafc840aa03a",
+      "source": "ma3141/raw/reapply.log"
+    },
+    "ma3141/raw/stamp.log": {
+      "blob": "b323c2364c5edb9a3a8b4c89682bfe2a13949be4",
+      "source": "ma3141/raw/stamp.log"
+    },
     "ma3141/run.sh": {
       "blob": "846fab45215fba2938e6c2296dde4bafde3aad6b",
       "source": "ma3141/run.sh"
+    },
+    "ma3141/sealed-df9596-bounded-repair-inventory.patch": {
+      "blob": "b346f3274f849e665886318477063ccc404fa466",
+      "source": "ma3141/sealed-df9596-bounded-repair-inventory.patch"
     },
     "ma3142/PLAN.md": {
       "blob": "3d8bec80f1bc2b9bc310e83bc77f6f5d2ecc4ae2",
@@ -11277,7 +11341,7 @@
       "source": "recovery-pack-audit/prepare-post-ma3030-smoke.txt"
     },
     "recovery-pack-audit/resume-maintenance.py": {
-      "blob": "d847b9f9ae26dcf561c9f0f5c1e5e12c00027ffb",
+      "blob": "abc01c62f7d39c6519910456b8fc661b1607b64e",
       "source": "recovery-pack-audit/resume-maintenance.py"
     },
     "recovery-pack-audit/run-pairs.sh": {
