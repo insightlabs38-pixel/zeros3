@@ -1,0 +1,13 @@
+=== RUN   TestMA3169WarmCoverage
+    audit_warm_coverage_test.go:105: MA3169 exact reopened optimizer output 92e2a9c078eac92e16eaf368bcae85ef6876323a68611e30a4646dcb818cacd9
+    audit_warm_coverage_test.go:106: MA3169 ranks_empty=0 ranks_short=0 ranks_long=31 estimate_programs=248 estimate_slots=1684866
+    audit_warm_coverage_test.go:108: MA3169 pass=1 blocks=1 bases=35
+    audit_warm_coverage_test.go:110: MA3169 pass=1 nonzero_locality=false trials=0 nonempty=0 descriptor_slots=0
+    audit_warm_coverage_test.go:110: MA3169 pass=1 nonzero_locality=true trials=0 nonempty=0 descriptor_slots=0
+    audit_warm_coverage_test.go:108: MA3169 pass=2 blocks=1 bases=35
+    audit_warm_coverage_test.go:110: MA3169 pass=2 nonzero_locality=false trials=124 nonempty=124 descriptor_slots=665867
+    audit_warm_coverage_test.go:110: MA3169 pass=2 nonzero_locality=true trials=248 nonempty=248 descriptor_slots=922809
+    audit_warm_coverage_test.go:113: MA3169 diagnostic resource budget cpu=13.650469s wall=8.45116188s sampled_objects=371811128 sampled_go=402733416 cumulative_alloc=4096000032
+--- PASS: TestMA3169WarmCoverage (8.75s)
+PASS
+ok  	zeros3	8.782s

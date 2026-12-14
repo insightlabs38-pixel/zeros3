@@ -294,6 +294,8 @@ plan=[
  ("3170",["3158","lr867"],[("raw/native.log",r"MA3147 exact signed member bodies=72",1),("raw/ranges.txt",r"^ordinal=",12)]),
  ("3171",["3160"],[("raw/native.log",r"MA3171 signed exact profiles=",2),("raw/native.log",r"MA3171 wide arm=",12)]),
  ("3172",["3154"],build("3172","sealed-df9596-protected-prune-plan.patch",[r"MA3172 applied exact history candidate=false",r"MA3172 applied exact history candidate=true",r"^--- PASS: TestPrune_CrashBoundaries",r"^--- PASS: TestPrune_SnapshotSurvivesPruneThenGC"])),
+ ("3173",["3154"],[(phase,r"MA3173 exact signed historic snapshot",2)for phase in ["raw/native.log","raw/race.log"]]),
+ ("3174",["3169"],[("raw/measurements.txt",r"MA3174_RESULT",3)]),
 ]
 completed=set()
 output=[]
