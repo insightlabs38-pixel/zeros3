@@ -67832,11 +67832,19 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 	session.discover(cfg.Dest)
 	gate := &authReplGate{}
 	gate.cond.L = &gate.mu
+	// A projection (-incremental) plan lists keys without sizes: each such object is charged a quarter of
+	// the budget, which keeps those runs at authReplMinAhead objects.
+	charge := func(obj xmlContent) int64 {
+		if cfg.Incremental {
+			return authReplSpoolBytes / authReplMinAhead
+		}
+		return max(obj.Size, 0)
+	}
 	order := make(chan *authReplStep, authReplLookahead)
 	var finished atomic.Int64
 	go func() {
 		for _, obj := range objects {
-			gate.admit(max(obj.Size, 0))
+			gate.admit(charge(obj))
 			st := &authReplStep{obj: obj, key: obj.Key, epoch: int(finished.Load()), ready: make(chan struct{})}
 			go func() {
 				defer close(st.ready)
@@ -67852,14 +67860,14 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 	record := func(st *authReplStep) { // st's outcome is already in result
 		recent[i%len(recent)] = st
 		finished.Add(1)
-		gate.release(max(objects[i].Size, 0))
+		gate.release(charge(objects[i]))
 		i++
 	}
 	done := func(st *authReplStep) {
 		result.add(st.key, st.dstKey, st.stats, st.err)
 		recent[i%len(recent)] = st
 		finished.Add(1)
-		gate.release(max(objects[i].Size, 0))
+		gate.release(charge(objects[i]))
 		i++
 	}
 	// DF99: imports that are ready together go to the destination as one batch, when it offers batches;

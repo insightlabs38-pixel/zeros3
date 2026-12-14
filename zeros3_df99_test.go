@@ -439,3 +439,44 @@ func TestDF99AuthorityBatchProtocol(t *testing.T) {
 		t.Fatal("truncated stream: the complete first item was not published")
 	}
 }
+
+// TestDF99LookaheadAdmission: the authority pipeline admits authReplMinAhead objects whatever their size,
+// more only while their listed sizes fit authReplSpoolBytes, and never more than authReplLookahead.
+func TestDF99LookaheadAdmission(t *testing.T) {
+	admitted := func(sizes ...int64) int { // how many admit without blocking, in order
+		g := &authReplGate{}
+		g.cond.L = &g.mu
+		n := 0
+		for _, size := range sizes {
+			done := make(chan struct{})
+			go func() { g.admit(size); close(done) }()
+			select {
+			case <-done:
+				n++
+			case <-time.After(50 * time.Millisecond):
+				g.mu.Lock() // unblock the waiter so the goroutine ends
+				g.admitted, g.bytes = 0, 0
+				g.mu.Unlock()
+				g.cond.Broadcast()
+				<-done
+				return n
+			}
+		}
+		return n
+	}
+	big := int64(authReplSpoolBytes / 2)
+	if n := admitted(big, big, big, big, big, big); n != authReplMinAhead {
+		t.Fatalf("large objects: %d admitted, want %d", n, authReplMinAhead)
+	}
+	small := make([]int64, authReplLookahead+4)
+	for i := range small {
+		small[i] = 1 << 20
+	}
+	if n := admitted(small...); n != authReplLookahead {
+		t.Fatalf("small objects: %d admitted, want %d", n, authReplLookahead)
+	}
+	mixed := []int64{1, 1, 1, 1, authReplSpoolBytes - 8, 1, 5, 1}
+	if n := admitted(mixed...); n != 6 {
+		t.Fatalf("mixed: %d admitted, want 6", n)
+	}
+}
