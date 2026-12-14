@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43991,7 +43991,7 @@
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))
+-		parallelForState(len(req), maintWorkers(), 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++		parallelForState(len(req), maintWorkers(), 32, func() *packHandles { return &packHandles{scratch: dest == nil} }, (*packHandles).close,
+ 			func(h *packHandles, i int) {
+ 				var err error
+ 				if dest == nil {
+@@ -44229,7 +44229,7 @@
+ 	if enc.fanout != nil {
+ 		gateWorkers = enc.fanout(gateWorkers)
+ 	}
+-	parallelForState(len(need), gateWorkers, 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(len(need), gateWorkers, 32, func() *packHandles { return &packHandles{scratch: dest == nil} }, (*packHandles).close,
+ 		func(h *packHandles, i int) {
+ 			c := need[i]
+ 			if proven[c.sum] {
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
++const rgProducerSource = "cd4584a12d24cc9a5b999d9523329e9cd1401e9d5c22d86ffd9a020d24e53516"
+ 
+ // END rgProducerSource
+ 

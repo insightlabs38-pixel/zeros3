@@ -48,7 +48,7 @@ plan=[
  ("2937",["2929"],bench("2937",88)),
  ("2938",["2935"],build("2938","sealed-df91-fenced-authority-reachability.patch",[r"MA2938 complete signed=108"])),
  ("2939",["2929"],bench("2939",432)),
- ("2940",["2937"],build("2940","sealed-df91-scoped-authority-availability.patch",[r"MA2940 complete signed=44"])),
+ ("2940",["2937"],build("2940","sealed-df91-scoped-authority-availability.patch",[r"MA2940 complete signed=44",r"MA2940 delta exact signed=24"])),
  ("2941",["2934"],build("2941","sealed-df91-repack-proof-scratch.patch",[r"MA2941 complete signed=72"])),
  ("2942",["2931"],bench("2942",96)),
  ("2943",["2931","2936"],build("2943","sealed-df91-zero-current-victim-validation.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36"])),

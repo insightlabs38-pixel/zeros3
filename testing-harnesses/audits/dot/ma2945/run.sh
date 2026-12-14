@@ -2,6 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 r="$PWD";d="$(dirname "$r")"
+python3 - <<'EOF_GATE'
+from pathlib import Path
+import re
+s=Path("ma2942/raw/compact.log").read_text()
+m=re.search(r"MA2942 lane=many-piece .* headroom_bytes=(\d+)",s)
+assert "MA2942 complete signed=96" in s and m and int(m[1]) > (1 << 20)
+EOF_GATE
 exec 9>native-stage-0329.lock; flock -w 3600 9
 test ! -f ma2945/run.exit || exit 0
 . ./run-tools/run_phase.sh

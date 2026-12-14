@@ -1,0 +1,77 @@
+=== RUN   TestMA2941FullRepack
+    compact_test.go:170: MA2941 lane=partial-raw pair=0 arm=sealed cpu=263359000 wall=206650123 alloc=26756944 mallocs=59707 picked=33 written=3
+    compact_test.go:173: MA2941 exact lane=partial-raw pack-tree=6321f94a346146dbffa4bcef859fbd3261baef7a988b527e140fed6ba92179e9 group-tree=215f511e17b79631c2c816713c9fc1b39471957c6131ae482a71961dc63e4df6 picked=33 written=3
+    compact_test.go:170: MA2941 lane=partial-blocked pair=0 arm=sealed cpu=3317028000 wall=2273241990 alloc=60483544 mallocs=63689 picked=33 written=3
+    compact_test.go:173: MA2941 exact lane=partial-blocked pack-tree=28d7a735e96e1fae59e8b03c49002b90afbc7247f87d5ca20f7426f4374a8057 group-tree=215f511e17b79631c2c816713c9fc1b39471957c6131ae482a71961dc63e4df6 picked=33 written=3
+    compact_test.go:175: MA2941 complete signed=72
+--- PASS: TestMA2941FullRepack (10.64s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3573 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3589 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3573 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: F: 4116 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (26.58s)
+=== RUN   TestDF47RawCarry
+--- PASS: TestDF47RawCarry (2.24s)
+=== RUN   TestDF91GroupedDefault
+=== RUN   TestDF91GroupedDefault/new-store
+=== RUN   TestDF91GroupedDefault/legacy-store
+--- PASS: TestDF91GroupedDefault (5.52s)
+    --- PASS: TestDF91GroupedDefault/new-store (2.05s)
+    --- PASS: TestDF91GroupedDefault/legacy-store (3.47s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:308: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:308: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:308: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.04s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.01s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.01s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.02s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.88s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (1.05s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (2.83s)
+=== RUN   TestRepack_DuplicatePackedLocations
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestRepack_DuplicatePackedLocations (0.40s)
+=== RUN   TestRepack_AbortsWhenReplacementFailsValidation
+=== RUN   TestRepack_AbortsWhenReplacementFailsValidation/truncate
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_AbortsWhenReplacementFailsValidation/flip-payload
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:05:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestRepack_AbortsWhenReplacementFailsValidation (0.43s)
+    --- PASS: TestRepack_AbortsWhenReplacementFailsValidation/truncate (0.22s)
+    --- PASS: TestRepack_AbortsWhenReplacementFailsValidation/flip-payload (0.21s)
+=== RUN   TestLocality_RepackCombinesPacksInPackOrderAndDedups
+--- PASS: TestLocality_RepackCombinesPacksInPackOrderAndDedups (0.01s)
+PASS
+ok  	zeros3	50.852s

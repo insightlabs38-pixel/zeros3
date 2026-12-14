@@ -50,11 +50,12 @@ patch --batch --fuzz=0 "$tmp/zeros3.go" <ma2940/sealed-df91-scoped-authority-ava
 cmp "$tmp/zeros3.go" ma2940/src/zeros3.go
 cd ma2940/src
 export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum zeros3.go compact_test.go)"
-core='TestMA2940NativeCopyRestore|TestB9CrossProcess|TestB9ConcurrentGrouped|TestB9MixedLegacyAndGrouped|TestAuthorityDeltaLifecycleAndReclaim|TestAuthorityBaseRetentionAfterNamespacePruning|TestDF82GraphAuthorityMatchesFullScan|TestDF45ProducerIdentity|TestDF91GroupedDefault'
+core='TestMA2940NativeCopyRestore|TestMA2940DeltaCopyRestore|TestB9CrossProcess|TestB9ConcurrentGrouped|TestB9MixedLegacyAndGrouped|TestAuthorityDeltaLifecycleAndReclaim|TestAuthorityBaseRetentionAfterNamespacePruning|TestDF82GraphAuthorityMatchesFullScan|TestDF45ProducerIdentity|TestDF91GroupedDefault'
 run_phase focus ../raw/focus.log go test -short -v -run "^($core)$" -count=1 -timeout=390s
 run_phase race ../raw/race.log go test -race -short -v -run "^($core)$" -count=1 -timeout=680s
 for log in ../raw/{focus,race}.log;do
  grep 'MA2940 complete signed=44' "$log"
+ grep "MA2940 delta exact signed=24 depth=3 unrelated-publications=96" "$log"
 done >../raw/byte-proof.txt
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go

@@ -140,3 +140,109 @@ func TestMA2940NativeCopyRestore(t *testing.T) {
 	}
 	t.Logf("MA2940 complete signed=%d", total)
 }
+
+func TestMA2940DeltaCopyRestore(t *testing.T) {
+	root, e := os.MkdirTemp(filepath.Join("..", "tmp"), "auth-copy-chain-ext4.")
+	mustOK(t, e)
+	defer os.RemoveAll(root)
+	var fs syscall.Statfs_t
+	mustOK(t, syscall.Statfs(root, &fs))
+	if fs.Type != 0xef53 || !agWanted {
+		t.Fatal("needs native ext4 grouping")
+	}
+	s, e := OpenStore(root)
+	mustOK(t, e)
+	mustOK(t, s.CreateBucket("audit"))
+	base := genRandomBytes(294000, 120000)
+	last := base
+	for j := range 3 {
+		next := bytes.Clone(last)
+		next[65531+j*187] ^= byte(21 + j)
+		df82Delta(t, s, last, next)
+		last = next
+	}
+	_, e = s.PutObject("audit", "history", last, "application/octet-stream", nil)
+	mustOK(t, e)
+	old, _, e := s.HeadObject("audit", "history")
+	mustOK(t, e)
+	man, e := s.readVerifiedManifest(old.manifestUUID, old.manifestSHA256)
+	mustOK(t, e)
+	_, e = s.PutObject("audit", "history", genRandomBytes(294009, 120000), "application/octet-stream", nil)
+	mustOK(t, e)
+	s.mu.Lock()
+	rows, e := s.histFind("audit", "history")
+	s.mu.Unlock()
+	mustOK(t, e)
+	if len(rows) != 1 {
+		t.Fatal("fixture expected an actual version archive", len(rows))
+	}
+	s.sealSegments()
+	mustOK(t, s.Close())
+	s, e = OpenStore(root)
+	mustOK(t, e)
+	defer s.Close()
+	r, e := s.authLoad(sha256.Sum256(last))
+	mustOK(t, e)
+	if r == nil || r.Form != authFormDelta || r.Depth != 3 {
+		t.Fatal("fixture did not retain a real three-deep delta", r)
+	}
+	ok, e := s.authAvailable(man)
+	mustOK(t, e)
+	if !ok {
+		t.Fatal("historical delta was not handled")
+	}
+	errCh := make(chan error, 1)
+	go func() {
+		for i := range 96 {
+			b := genRandomBytes(294010+int64(i), 128)
+			p, e := s.casWrite(b)
+			if e == nil {
+				e = s.authPublish(&authRecord{SHA: sha256.Sum256(b), Size: int64(len(b)), Gen: 1, Form: authFormPin, Pieces: []authPiece{{SHA: p, Len: int64(len(b))}}})
+			}
+			if e != nil {
+				errCh <- e
+				return
+			}
+		}
+		errCh <- nil
+	}()
+	rejoined := false
+	defer func() {
+		if !rejoined {
+			<-errCh
+		}
+	}()
+	for j := range 12 {
+		_, rest, e := s.RestoreObjectVersion("audit", "history", rows[0].versionID)
+		mustOK(t, e)
+		_, copied, e := s.CopyObject(CopyObjectRequest{SrcBucket: "audit", SrcKey: "history", DstBucket: "audit", DstKey: fmt.Sprintf("delta/%03d", j)})
+		mustOK(t, e)
+		if copied.ObjectSHA256 != man.ObjectSHA256 || rest.ObjectSHA256 != man.ObjectSHA256 {
+			t.Fatal("native delta identity changed", j)
+		}
+	}
+	e = <-errCh
+	rejoined = true
+	mustOK(t, e)
+	v, e := openStore(root, false, nsCheckpointDefault())
+	mustOK(t, e)
+	defer v.Close()
+	srv, signer := newTestServerAndSignerFor(t, v)
+	authBefore := v.auth.rangeReads.Load()
+	for j := range 24 {
+		name := fmt.Sprintf("delta/%03d", j%12)
+		start := 65000 + j*17
+		r, p, q := mustAuthTestRequest("GET", "/audit/"+name, nil)
+		r.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", start, start+511))
+		signTestRequest(t, r, signer, p, q, nil, time.Now(), nil)
+		dst := httptest.NewRecorder()
+		srv.ServeHTTP(dst, r)
+		if dst.Code != http.StatusPartialContent || !bytes.Equal(dst.Body.Bytes(), last[start:start+512]) {
+			t.Fatal("bad signed delta copy", j, dst.Code)
+		}
+	}
+	if v.auth.rangeReads.Load()-authBefore != 24 {
+		t.Fatal("signed holdout did not route through authority")
+	}
+	t.Log("MA2940 delta exact signed=24 depth=3 unrelated-publications=96")
+}
