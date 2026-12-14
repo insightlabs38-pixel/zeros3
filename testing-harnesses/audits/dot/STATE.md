@@ -2,7 +2,7 @@
 
 ## Active audit · integrated DF92/93 statistics and inventory
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T06:03:20+00:00; expires 2026-12-14T06:48:20+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T06:40:19+00:00; expires 2026-12-14T07:25:19+00:00.
 - Resume lane: MA2958 confirms the bounded prototype under Go heap pressure; MA2959 passed native validation-only parsing; MA2960 held the 8 MiB hybrid prefix after exact native comparison. MA2961 confirmed multi-group scratch reuse; MA2962 qualified the clean parser, MA2963 qualified retained-regroup scratch without two-pass regroup; MA2964 measured 79.4% lower cumulative allocation on the wide combined arm; MA2965 qualified the one-stamp portfolio. MA2966 confirmed the tuned low-memory niche, not a default; native work is now on the DF92/93 port and stats audit. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
 - [MA2967](ma2967/README.md) pinned the newly closed DF92/93 integration at `619728c8156c3cf814211c0eee9e356c83e35194`, and matched all four changed root file blobs. [MA2968](ma2968/README.md) sealed the port: 29 focused/race groups each, 464 signed each, retire-all integration and both builds; DF93 roster preserved.
 - [MA2970](ma2970/README.md) reproduced silently truncated chunk, manifest and generic totals after a real ext4 disappearance; narrow continuation kept all later accounting exact. [MA2971](ma2971/README.md) qualified the hook-free patch: 11 normal/race groups, exact integrated oracle, concurrent stats/verify and both Linux builds.
@@ -24,6 +24,7 @@
 - [MA3013](ma3013/README.md) is the preferred integrated audit portfolio: 24 normal/race groups including exact signed archive and abrupt regroup, bounded hash and portable restore; exact reapply and both Linux builds.
 - [MA3014](ma3014/README.md) reduced comparison CPU 54% equal-unique and 29% equal-repeated (all pairs), exact math144 and signed archive pair18. [MA3016](ma3016/PLAN.md) tests bounded reservation for repeated equal digests.
 - [MA3017](ma3017/PLAN.md) prespecifies release of fused object diff; adaptive reservation is conditional on repeated-row and transition controls.
+- [MA3018](ma3018/PLAN.md) audits canceled redundant peer fetches after a definitive object-A query error, preserving success and error attribution.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. [Recovered 1,451 pinned inputs twice through MA3009](recovery-pack-audit/prepare-post-ma3009-smoke.txt), classified pending stages without synthetic markers, and refused a damaged certificate.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.

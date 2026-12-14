@@ -125,6 +125,7 @@ plan=[
  ("3015",["3012"],build("3015","sealed-df9293-sparse-delta-shared-list.patch",[r"MA3015 threshold controls exact=6",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"^--- PASS: TestDF92DF93Combined"])), 
  ("3016",["3014"],[("raw/compact.log",r"MA3016 math exact=168",1),("raw/compact.log",r"MA3016 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3016Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3017",["3014","3016"],build("3017","sealed-df9293-object-diff.patch",[r"MA3017 signed diff pairs exact=18",r"^--- PASS: TestDF93BuildObjectDiffMatchesOracle",r"^--- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation",r"^--- PASS: TestDF92DF93Combined"])), 
+ ("3018",["2967"],[("raw/compact.log",r"MA3018 exact A errors=24 canceled=12",1),("raw/compact.log",r"^--- PASS: TestMA3018PositiveOracles",1),("raw/compact.log",r"^PASS$",1)]), 
 ]
 completed=set()
 output=[]
