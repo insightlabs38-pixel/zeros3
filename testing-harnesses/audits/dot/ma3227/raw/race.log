@@ -1,0 +1,10 @@
+=== RUN   TestMA3227CapturedSnapshot
+=== RUN   TestMA3227CapturedSnapshot/curl
+    audit_split_roster_test.go:98: MA3227 exact pages=60 snapshot mutation rejected label=curl
+=== RUN   TestMA3227CapturedSnapshot/libarchive
+    audit_split_roster_test.go:98: MA3227 exact pages=60 snapshot mutation rejected label=libarchive
+--- PASS: TestMA3227CapturedSnapshot (0.44s)
+    --- PASS: TestMA3227CapturedSnapshot/curl (0.30s)
+    --- PASS: TestMA3227CapturedSnapshot/libarchive (0.07s)
+PASS
+ok  	zeros3	1.507s

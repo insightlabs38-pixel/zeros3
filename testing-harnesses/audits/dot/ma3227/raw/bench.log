@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3227Capture/curl/1/false-2         	      31	   3884450 ns/op	    929295 lock-ns/op	  606211 B/op	       2 allocs/op
+BenchmarkMA3227Capture/curl/1/false-2         	      38	   4130176 ns/op	   1195397 lock-ns/op	  606208 B/op	       2 allocs/op
+BenchmarkMA3227Capture/curl/1/false-2         	      22	   4810578 ns/op	    994581 lock-ns/op	  606208 B/op	       2 allocs/op
+BenchmarkMA3227Capture/curl/1/true-2          	      27	   5656836 ns/op	   1558381 lock-ns/op	 2072576 B/op	      12 allocs/op
+BenchmarkMA3227Capture/curl/1/true-2          	      18	   4787736 ns/op	   1600439 lock-ns/op	 2072576 B/op	      12 allocs/op
+BenchmarkMA3227Capture/curl/1/true-2          	      37	  25505828 ns/op	  14340647 lock-ns/op	 2072576 B/op	      12 allocs/op
+BenchmarkMA3227Capture/curl/6/false-2         	       2	  47430214 ns/op	  30589322 lock-ns/op	 3588096 B/op	       2 allocs/op
+BenchmarkMA3227Capture/curl/6/false-2         	       3	  32518734 ns/op	  13782310 lock-ns/op	 3588096 B/op	       2 allocs/op
+BenchmarkMA3227Capture/curl/6/false-2         	       2	  54619230 ns/op	  24008408 lock-ns/op	 3588096 B/op	       2 allocs/op
+BenchmarkMA3227Capture/curl/6/true-2          	       2	  46952419 ns/op	  17267078 lock-ns/op	13377536 B/op	      19 allocs/op
+BenchmarkMA3227Capture/curl/6/true-2          	       3	  29531012 ns/op	   9777900 lock-ns/op	13377536 B/op	      19 allocs/op
+BenchmarkMA3227Capture/curl/6/true-2          	       3	  28264525 ns/op	   9872079 lock-ns/op	13377536 B/op	      19 allocs/op
+BenchmarkMA3227Capture/libarchive/1/false-2   	     100	    947136 ns/op	    178250 lock-ns/op	  245760 B/op	       2 allocs/op
+BenchmarkMA3227Capture/libarchive/1/false-2   	     100	   1035602 ns/op	    339471 lock-ns/op	  245760 B/op	       2 allocs/op
+BenchmarkMA3227Capture/libarchive/1/false-2   	     100	    932338 ns/op	    200549 lock-ns/op	  245762 B/op	       2 allocs/op
+BenchmarkMA3227Capture/libarchive/1/true-2    	     100	   1078717 ns/op	    124522 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3227Capture/libarchive/1/true-2    	     100	   1147899 ns/op	    150891 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3227Capture/libarchive/1/true-2    	     100	   1109696 ns/op	    163574 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3227Capture/libarchive/6/false-2   	      15	   5891894 ns/op	   1598255 lock-ns/op	 1400832 B/op	       2 allocs/op
+BenchmarkMA3227Capture/libarchive/6/false-2   	      19	   5783349 ns/op	   1311530 lock-ns/op	 1400832 B/op	       2 allocs/op
+BenchmarkMA3227Capture/libarchive/6/false-2   	      18	  41896059 ns/op	  33423639 lock-ns/op	 1400832 B/op	       2 allocs/op
+BenchmarkMA3227Capture/libarchive/6/true-2    	      10	  10339275 ns/op	   2708743 lock-ns/op	 4046848 B/op	      14 allocs/op
+BenchmarkMA3227Capture/libarchive/6/true-2    	      10	   8993679 ns/op	   1914956 lock-ns/op	 4046859 B/op	      14 allocs/op
+BenchmarkMA3227Capture/libarchive/6/true-2    	      13	   9013461 ns/op	   1305356 lock-ns/op	 4046848 B/op	      14 allocs/op
+PASS
+ok  	zeros3	4.874s
