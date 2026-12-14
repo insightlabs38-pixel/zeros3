@@ -97105,7 +97105,9 @@ type authCtx struct {
 	// it already keeps (planning sources, its own pieces).
 	probeOnly bool
 	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
-	vp      *authPiecePool
+	vp *authPiecePool
+	// fp (deep verify only, the same pool as vp) holds delta frames this pass decoded from such chunks (DF97).
+	fp      *authPiecePool
 	ccEpoch uint64
 	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
 	// program cache entries it inserts carry it, so a prune of that manifest evicts them.
@@ -98398,12 +98400,22 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 	if ops, ok := d.frames[i]; ok {
 		return ops, nil
 	}
-	f := d.hdr.frames[i]
-	buf := make([]byte, f.plen)
-	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
-		return nil, err
+	if fp := d.c.fp; fp != nil {
+		// deep verify (DF97): one decode of this frame in the pass serves every body that reads it
+		ops, err := fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}, func() ([]xdOp, int64, error) {
+			ops, err := d.decodeFrame(i)
+			if err == nil {
+				d.noteFrame(i)
+			}
+			return ops, xdFrameBytes(d.hdr.frames[i], ops), err
+		})
+		if err != nil {
+			return nil, err
+		}
+		d.retainFrame(i, ops)
+		return ops, nil
 	}
-	ops, err := xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
+	ops, err := d.decodeFrame(i)
 	if err != nil {
 		return nil, err
 	}
@@ -98463,6 +98475,9 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		if _, ok := d.frames[i]; ok || f.mode&xdModeLZRC == 0 || f.mode&xdModeDict != 0 || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
 			continue
 		}
+		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
+			continue // deep verify (DF97): decoded (or being decoded) for the pass already
+		}
 		buf := make([]byte, f.plen)
 		if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
 			return
@@ -98489,9 +98504,18 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 	work()
 	wg.Wait()
 	for _, j := range jobs {
-		if j.err == nil {
-			d.keepFrame(j.i, j.ops)
+		if j.err != nil {
+			continue
 		}
+		if fp := d.c.fp; fp != nil {
+			d.noteFrame(j.i)
+			ops, _ := fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(j.i)}, func() ([]xdOp, int64, error) {
+				return j.ops, xdFrameBytes(d.hdr.frames[j.i], j.ops), nil
+			})
+			d.retainFrame(j.i, ops)
+			continue
+		}
+		d.keepFrame(j.i, j.ops)
 	}
 }
 
@@ -99684,9 +99708,8 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 				jobs[i].base = rec.Bases[0].SHA
 			}
 		}
-		order[i] = i
 	}
-	slices.SortStableFunc(order, func(a, b int) int { return bytes.Compare(jobs[a].base[:], jobs[b].base[:]) })
+	order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
 	// The pass pool, not each context, keeps verified pieces: one copy serves
 	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
 	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
@@ -99712,11 +99735,12 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	// read buffers are the workers' (DF88: one per body was 256 KiB of garbage each)
 	bufs := sync.Pool{New: func() any { b := make([]byte, authReadPiece); return &b }}
 	errs := make([]error, n)
+	var decoded atomic.Int64 // delta frames the pass decoded (tests)
 	forEachBounded(n, workers, func(k int) error {
 		i := order[k]
 		ctx := s.newAuthScanCtx()
 		defer ctx.close()
-		ctx.vp = pool
+		ctx.vp, ctx.fp = pool, pool
 		if rec := jobs[i].rec; rec != nil {
 			ctx.sizeForProof(rec.Size)
 			ctx.pieceCap = authScanPieceBytes
@@ -99729,8 +99753,12 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 		buf := bufs.Get().(*[]byte)
 		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha, *buf)
 		bufs.Put(buf)
+		decoded.Add(ctx.st.progs.Load())
 		return nil
 	})
+	if verifyBodyStatsHook != nil {
+		verifyBodyStatsHook(decoded.Load(), pool)
+	}
 	for i, hx := range rr.AuthLive {
 		err := errs[i]
 		subject := "authority " + hx[:12]
@@ -99743,6 +99771,70 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 			res.addIssue("corrupt", subject, "reconstruction failed: "+err.Error())
 		}
 	}
+}
+
+// bodyProofOrder visits bodies in dependency order (DF97): a body comes right after the last of its live
+// bases, depth first, so its bases' frames and pieces are still in the pass's pools; bodies are otherwise
+// in their order of the list. A base that is not a live body (or a body whose record did not load) does
+// not hold its dependents back. Dependency records are acyclic; a cycle is visited in list order.
+func bodyProofOrder[J any](jobs []J, key func(J) ([32]byte, *authRecord)) []int {
+	n := len(jobs)
+	at := make(map[[32]byte]int, n)
+	for i, j := range jobs {
+		sha, _ := key(j)
+		if _, dup := at[sha]; !dup {
+			at[sha] = i
+		}
+	}
+	waits := make([]int, n)  // live bases not yet visited
+	deps := make([][]int, n) // dependents of each body
+	for i, j := range jobs {
+		_, rec := key(j)
+		if rec == nil {
+			continue
+		}
+		seen := map[int]bool{}
+		for _, b := range rec.Bases {
+			if k, ok := at[b.SHA]; ok && k != i && !seen[k] {
+				seen[k] = true
+				waits[i]++
+				deps[k] = append(deps[k], i)
+			}
+		}
+	}
+	order := make([]int, 0, n)
+	done := make([]bool, n)
+	var stack []int
+	visit := func(i int) {
+		stack = append(stack[:0], i)
+		for len(stack) > 0 {
+			k := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			if done[k] {
+				continue
+			}
+			done[k] = true
+			order = append(order, k)
+			// push ready dependents so the first in list order is visited next
+			for x := len(deps[k]) - 1; x >= 0; x-- {
+				d := deps[k][x]
+				if waits[d]--; waits[d] == 0 && !done[d] {
+					stack = append(stack, d)
+				}
+			}
+		}
+	}
+	for i := range n {
+		if waits[i] == 0 && !done[i] {
+			visit(i)
+		}
+	}
+	for i := range n { // cycles (corrupt records): their proofs report them
+		if !done[i] {
+			visit(i)
+		}
+	}
+	return order
 }
 
 // bodyProofBytes is what one deep body proof's context may hold (DF88): its
@@ -99759,6 +99851,9 @@ func bodyProofBytes(rec *authRecord) int64 {
 	}
 	return n + authReadPiece
 }
+
+// verifyBodyStatsHook sees each deep body pass's decoded delta frames and its pool, once the pass is done (tests).
+var verifyBodyStatsHook func(decoded int64, pool *authPiecePool)
 
 // verifyBodyGateHook sees each deep body pass's gate (tests).
 var verifyBodyGateHook func(g *byteGate)
@@ -99834,20 +99929,56 @@ func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte, buf []byte) error {
 // read from physical storage and checked against their digests during the pass
 // (DF87). It never outlives the pass and never holds a failed read. A nil pool
 // keeps nothing.
+//
+// DF97: the same budget and LRU also hold the delta frame programs the pass decoded from such chunks
+// (loadFrame), so a body pass of deep delta chains keeps frames and one of windowed bodies keeps chunks,
+// without a fixed split.
 type authPiecePool struct {
 	mu        sync.Mutex
 	at        map[[32]byte]*list.Element
-	lru       list.List // of *authPoolEnt, least recent first
+	frames    map[authFrameKey]*list.Element
+	fly       map[authFrameKey]*authFrameFlight
+	lru       list.List // of *authPoolEnt, least recent first: pieces
+	flru      list.List // the same for frames
 	used, cap int64
+	fused     int64 // bytes of frames (part of used)
+	peak      int64
 }
 
 type authPoolEnt struct {
-	sha  [32]byte
-	data []byte
+	sha     [32]byte
+	data    []byte
+	frame   authFrameKey
+	ops     []xdOp
+	n       int64
+	isFrame bool
 }
 
 func newAuthPiecePool(cap int64) *authPiecePool {
-	return &authPiecePool{at: map[[32]byte]*list.Element{}, cap: cap}
+	return &authPiecePool{at: map[[32]byte]*list.Element{}, frames: map[authFrameKey]*list.Element{}, fly: map[authFrameKey]*authFrameFlight{}, cap: cap}
+}
+
+// evictLocked drops least recently used entries beyond cap: frames while they hold more than half of it
+// (or no piece is left), pieces otherwise. Frames may use the room pieces leave, but do not take a small
+// pool from the chunks its bodies re-read (DF97: a 4 MiB pool of frames alone read 9x the bytes).
+func (p *authPiecePool) evictLocked() {
+	defer func() { p.peak = max(p.peak, p.used) }()
+	for p.used > p.cap {
+		l := &p.lru
+		if p.fused > p.cap/2 || l.Len() == 0 {
+			l = &p.flru
+		}
+		e := l.Front()
+		v := e.Value.(*authPoolEnt)
+		l.Remove(e)
+		if v.isFrame {
+			delete(p.frames, v.frame)
+			p.fused -= v.n
+		} else {
+			delete(p.at, v.sha)
+		}
+		p.used -= v.n
+	}
 }
 
 // get returns the kept bytes of sha when they have the expected length.
@@ -99878,15 +100009,74 @@ func (p *authPiecePool) put(sha *[32]byte, data []byte) {
 	if p.at[*sha] != nil {
 		return
 	}
-	p.at[*sha] = p.lru.PushBack(&authPoolEnt{*sha, data})
+	p.at[*sha] = p.lru.PushBack(&authPoolEnt{sha: *sha, data: data, n: int64(len(data))})
 	p.used += int64(len(data))
-	for p.used > p.cap {
-		e := p.lru.Front()
-		v := e.Value.(*authPoolEnt)
-		p.lru.Remove(e)
-		delete(p.at, v.sha)
-		p.used -= int64(len(v.data))
+	p.evictLocked()
+}
+
+// authFrameKey names one frame of one generation of a delta record.
+type authFrameKey struct {
+	sha   [32]byte
+	gen   uint64
+	frame int32
+}
+
+type authFrameFlight struct {
+	done chan struct{}
+	ops  []xdOp
+	err  error
+}
+
+// hasFrame reports whether frame k is kept or being decoded.
+func (p *authPiecePool) hasFrame(k authFrameKey) bool {
+	if p == nil {
+		return false
 	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.frames[k] != nil || p.fly[k] != nil
+}
+
+// loadFrame returns frame k's kept program, waits for a decode of k in flight, or runs decode (which
+// returns the program and its size) and keeps its result when it succeeds (DF97).
+//
+// A frame's program is a pure function of its envelope's pieces, each read and checked against its digest
+// in this pass, and, for a primed frame, of bases the envelope names by digest: a dependent's proof would
+// decode the same program from the same verified bytes. Every body is still reconstructed and
+// digest-checked by its own proof, and every frame a proof needs is decoded in the pass by the first proof
+// that reads it. A failed decode is never kept: a waiter decodes again and sees the failure itself.
+func (p *authPiecePool) loadFrame(k authFrameKey, decode func() ([]xdOp, int64, error)) ([]xdOp, error) {
+	p.mu.Lock()
+	if e := p.frames[k]; e != nil {
+		p.flru.MoveToBack(e)
+		p.mu.Unlock()
+		return e.Value.(*authPoolEnt).ops, nil
+	}
+	if f := p.fly[k]; f != nil {
+		p.mu.Unlock()
+		<-f.done
+		if f.err == nil {
+			return f.ops, nil
+		}
+		ops, _, err := decode()
+		return ops, err
+	}
+	f := &authFrameFlight{done: make(chan struct{})}
+	p.fly[k] = f
+	p.mu.Unlock()
+	ops, n, err := decode()
+	f.ops, f.err = ops, err
+	p.mu.Lock()
+	delete(p.fly, k)
+	if err == nil && n <= p.cap && p.frames[k] == nil {
+		p.frames[k] = p.flru.PushBack(&authPoolEnt{frame: k, ops: ops, n: n, isFrame: true})
+		p.used += n
+		p.fused += n
+		p.evictLocked()
+	}
+	p.mu.Unlock()
+	close(f.done)
+	return ops, err
 }
 
 // ---- admission, migration and reversion ---------------------------------------

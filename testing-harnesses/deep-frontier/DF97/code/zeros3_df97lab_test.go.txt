@@ -1,0 +1,442 @@
+//go:build df97lab
+
+package main
+
+// DF97 verify lab (research harness, build tag df97lab). Copy into the engine root as
+// zeros3_df97lab_test.go; never part of the ordinary suite.
+//
+// TestDF97Build: DF97_STORE=dir DF97_BUILD=spec[;spec...] builds a store once.
+//   tree:DIR[:bucket]   every version directory of DIR in name order; each file is put under its
+//                       relative path, so later versions overwrite (and retain) earlier ones
+//   flat:DIR[:bucket]   every file under DIR once (small objects)
+//   big:PATH:key        one object from a file
+// TestDF97Verify: DF97_STORE=dir runs DF97_MODES (default "deep") on a fresh store open, printing
+// DF97RUN with CPU, wall, rchar, read_bytes, peak RSS, alloc, GC, result counts and the issue list
+// digest; DF97_PHASES=1 instead runs Verify's phases one by one and prints DF97PHASE per phase.
+// DF97_PPROF=prefix writes a CPU profile per mode.
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/metrics"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df97Rusage() (cpu time.Duration) {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df97ProcIO() (rchar, readBytes int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) == 2 {
+			v, _ := strconv.ParseInt(f[1], 10, 64)
+			switch f[0] {
+			case "rchar:":
+				rchar = v
+			case "read_bytes:":
+				readBytes = v
+			}
+		}
+	}
+	return
+}
+
+func df97HWM() int64 {
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			v, _ := strconv.ParseInt(strings.Fields(l)[1], 10, 64)
+			return v
+		}
+	}
+	return 0
+}
+
+func df97ClearRefs() { os.WriteFile("/proc/self/clear_refs", []byte("5"), 0) }
+
+func df97Alloc() (bytes uint64, cycles uint64) {
+	s := []metrics.Sample{{Name: "/gc/heap/allocs:bytes"}, {Name: "/gc/cycles/total:gc-cycles"}}
+	metrics.Read(s)
+	return s[0].Value.Uint64(), s[1].Value.Uint64()
+}
+
+type df97Meter struct {
+	cpu        time.Duration
+	wall       time.Time
+	rc, rb     int64
+	alloc, gcs uint64
+}
+
+func df97Start() df97Meter {
+	runtime.GC()
+	df97ClearRefs()
+	m := df97Meter{cpu: df97Rusage(), wall: time.Now()}
+	m.rc, m.rb = df97ProcIO()
+	m.alloc, m.gcs = df97Alloc()
+	return m
+}
+
+func (m df97Meter) line() string {
+	rc, rb := df97ProcIO()
+	a, g := df97Alloc()
+	return fmt.Sprintf("cpu=%.3f wall=%.3f rchar=%d readb=%d hwm_kib=%d alloc=%d gcs=%d",
+		(df97Rusage() - m.cpu).Seconds(), time.Since(m.wall).Seconds(), rc-m.rc, rb-m.rb, df97HWM(), a-m.alloc, g-m.gcs)
+}
+
+func TestDF97Build(t *testing.T) {
+	dir, spec := os.Getenv("DF97_STORE"), os.Getenv("DF97_BUILD")
+	if dir == "" || spec == "" {
+		t.Skip("DF97_STORE and DF97_BUILD")
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	buckets := map[string]bool{}
+	bucket := func(b string) string {
+		if b == "" {
+			b = "b"
+		}
+		if !buckets[b] {
+			buckets[b] = true
+			s.CreateBucket(b)
+		}
+		return b
+	}
+	put := func(b, key, path string) {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.PutObject(b, key, data, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	files := func(root string) []string {
+		var out []string
+		filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if err == nil && d.Type().IsRegular() {
+				out = append(out, p)
+			}
+			return nil
+		})
+		slices.Sort(out)
+		return out
+	}
+	n := 0
+	for _, it := range strings.Split(spec, ";") {
+		f := strings.Split(it, ":")
+		b := ""
+		if len(f) > 2 {
+			b = f[2]
+		}
+		switch f[0] {
+		case "tree":
+			vs, _ := os.ReadDir(f[1])
+			for _, v := range vs {
+				vd := filepath.Join(f[1], v.Name())
+				for _, p := range files(vd) {
+					rel, _ := filepath.Rel(vd, p)
+					put(bucket(b), rel, p)
+					n++
+				}
+			}
+		case "flat":
+			for _, p := range files(f[1]) {
+				rel, _ := filepath.Rel(f[1], p)
+				put(bucket(b), rel, p)
+				n++
+			}
+		case "big":
+			put(bucket(""), f[2], f[1])
+			n++
+		default:
+			t.Fatalf("spec %q", it)
+		}
+	}
+	s.sealSegments()
+	t.Logf("DF97BUILD puts=%d", n)
+}
+
+func df97Digest(r VerifyResult) string {
+	h := sha256.New()
+	for _, iss := range r.Issues {
+		fmt.Fprintf(h, "%s|%s|%s\n", iss.Kind, iss.Subject, iss.Detail)
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12]
+}
+
+func TestDF97Verify(t *testing.T) {
+	dir := os.Getenv("DF97_STORE")
+	if dir == "" {
+		t.Skip("DF97_STORE")
+	}
+	if v := os.Getenv("DF97_REUSE_MIB"); v != "" {
+		n, _ := strconv.ParseInt(v, 10, 64)
+		verifyWholeReuseBudget = n << 20
+	}
+	modes := strings.Split(df97Or(os.Getenv("DF97_MODES"), "deep"), ",")
+	for i, mode := range modes {
+		s, err := OpenStoreSharedPrefix(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		deep := mode == "deep"
+		var pf *os.File
+		if p := os.Getenv("DF97_PPROF"); p != "" {
+			pf, _ = os.Create(fmt.Sprintf("%s-%d-%s.cpu", p, i, mode))
+			pprof.StartCPUProfile(pf)
+		}
+		if os.Getenv("DF97_PHASES") == "1" {
+			df97Phases(t, s, deep)
+		} else {
+			m := df97Start()
+			r, err := s.Verify(deep)
+			line := m.line()
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Printf("DF97RUN mode=%s %s ok=%v manifests=%d chunks=%d roots=%d/%d/%d/%d packs=%d reps=%d/%d auth=%d/%d issues=%d dig=%s unreach=%d/%d\n",
+				mode, line, r.OK(), r.ManifestsChecked, r.ChunksChecked, r.CurrentRootCount, r.HistoricalRootCount, r.SnapshotRootCount, r.MultipartRootCount,
+				r.PacksChecked, r.RepresentationRoots, r.RepresentationsVerified, r.AuthorityBodies, r.AuthoritiesVerified, len(r.Issues), df97Digest(r), r.UnreachableManifests, r.UnreachableChunks)
+			if os.Getenv("DF97_ISSUES") == "1" {
+				for _, iss := range r.Issues {
+					fmt.Printf("DF97ISSUE %s|%s|%s\n", iss.Kind, iss.Subject, iss.Detail)
+				}
+			}
+		}
+		if pf != nil {
+			pprof.StopCPUProfile()
+			pf.Close()
+		}
+		s.Close()
+	}
+}
+
+func df97Or(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// df97Phases runs Verify's phases separately (same order and arguments).
+func df97Phases(t *testing.T, s *Store, deep bool) {
+	s.purgeReadCaches()
+	res := VerifyResult{Deep: deep}
+	phase := func(name string, fn func()) {
+		m := df97Start()
+		fn()
+		fmt.Printf("DF97PHASE deep=%v phase=%s %s\n", deep, name, m.line())
+	}
+	var rr reachabilityResult
+	phase("scan", func() {
+		var err error
+		rr, err = s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
+	phase("packs", func() { s.verifyPacksProven(deep, &res, rr.remotePacks) })
+	phase("groups", func() { s.agVerify(&res) })
+	if deep {
+		phase("whole", func() { s.verifyWholeObjects(&rr, &res) })
+		phase("reps", func() { s.verifyRepresentationsDeep(rr, &res) })
+		phase("bodies", func() { s.verifyBodiesDeep(rr, &res) })
+	}
+	phase("account", func() {
+		s.scanChunkFilesTbl(rr.tbl)
+		s.scanManifestFiles(rr.ReferencedManifests)
+		s.tmpBytes()
+	})
+	fmt.Printf("DF97PHASES manifests=%d chunks=%d issues=%d\n", rr.ManifestsChecked, rr.ChunksChecked, len(rr.Issues)+len(res.Issues))
+}
+
+// TestDF97Census: the whole-object pass's work on DF97_STORE: referenced bytes of multi-chunk
+// manifests, distinct chunk bytes among them, and the bytes of the chunk-sequence prefix trie
+// (what a hash shared by identical prefixes would still have to hash).
+func TestDF97Census(t *testing.T) {
+	dir := os.Getenv("DF97_STORE")
+	if dir == "" {
+		t.Skip("DF97_STORE")
+	}
+	s, err := OpenStoreSharedPrefix(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rr, err := s.reachabilityScanOpts(reachOpts{keepManifests: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var refs, single, refBytes, trieBytes int64
+	distinct := map[[32]byte]int64{}
+	type node struct{ kids map[[32]byte]*node }
+	root := &node{kids: map[[32]byte]*node{}}
+	for _, m := range rr.manifests {
+		n := len(m.ends)
+		want, _ := decodeHexSHA256(m.objSHA)
+		if n == 1 && [32]byte(m.sums[:32]) == want {
+			single++
+			continue
+		}
+		cur := root
+		for i := 0; i < n; i++ {
+			sum := [32]byte(m.sums[i*32 : i*32+32])
+			l := m.ends[i]
+			if i > 0 {
+				l -= m.ends[i-1]
+			}
+			refs++
+			refBytes += l
+			distinct[sum] = l
+			nx := cur.kids[sum]
+			if nx == nil {
+				nx = &node{kids: map[[32]byte]*node{}}
+				cur.kids[sum] = nx
+				trieBytes += l
+			}
+			cur = nx
+		}
+	}
+	var db int64
+	for _, l := range distinct {
+		db += l
+	}
+	fmt.Printf("DF97CENSUS manifests=%d single=%d refs=%d refMB=%.1f distinct=%d distinctMB=%.1f trieMB=%.1f\n",
+		len(rr.manifests), single, refs, float64(refBytes)/1e6, len(distinct), float64(db)/1e6, float64(trieBytes)/1e6)
+}
+
+// TestDF97Plan (candidate engines only, tag df97plan): reads, references and peak kept bytes of
+// the whole-object plan at several budgets.
+func TestDF97Plan(t *testing.T) {
+	dir := os.Getenv("DF97_STORE")
+	if dir == "" {
+		t.Skip("DF97_STORE")
+	}
+	s, err := OpenStoreSharedPrefix(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rr, err := s.reachabilityScanOpts(reachOpts{keepManifests: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ms []wholeMember
+	for k, id := range slices.Sorted(maps.Keys(rr.manifests)) {
+		m := rr.manifests[id]
+		want, _ := decodeHexSHA256(m.objSHA)
+		n := len(m.ends)
+		if n == 0 || n == 1 && [32]byte(m.sums[:32]) == want {
+			continue
+		}
+		refs := make([]uint32, n)
+		for i := range refs {
+			refs[i] = uint32(rr.tbl.find([32]byte(m.sums[i*32 : i*32+32])))
+		}
+		ms = append(ms, wholeMember{k: int32(k), refs: refs, want: want, total: m.total})
+	}
+	for _, b := range []int64{0, 4 << 20, 16 << 20, 64 << 20, 256 << 20} {
+		t0 := time.Now()
+		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), b)
+		var rb int64
+		for _, c := range p.reads {
+			rb += rr.tbl.lens[c]
+		}
+		fmt.Printf("DF97PLAN budgetMiB=%d refs=%d reads=%d readMB=%.1f peakMB=%.1f plan_ms=%.1f\n", b>>20, len(p.seqM), len(p.reads), float64(rb)/1e6, float64(p.peak)/1e6, float64(time.Since(t0).Microseconds())/1000)
+	}
+}
+
+// TestDF97Optimize: DF97_STORE: authority optimize (DF97_POLICY=deep: archive, depth/bases 4) then
+// reclaim with the offline CLI (gc -apply) afterwards.
+func TestDF97Optimize(t *testing.T) {
+	dir := os.Getenv("DF97_STORE")
+	if dir == "" {
+		t.Skip("DF97_STORE")
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	pol := defaultServeOptimizePolicy()
+	if os.Getenv("DF97_POLICY") == "deep" {
+		pol.Profile = "archive"
+		pol.MaxDepth, pol.MaxBases, pol.Candidates, pol.MinSaving = 4, 4, 8, 0.02
+	}
+	rep, err := s.AuthorityOptimize(t.Context(), pol)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("DF97OPT applied=%d failed=%d written=%d\n", rep.Applied, rep.Failed, rep.Written)
+}
+
+// TestDF97Bodies: per-body proof work of the deep body pass on DF97_STORE (serial, the pass's order):
+// decoded frames (progs), windows, piece reads, against each delta body's own frame count.
+func TestDF97Bodies(t *testing.T) {
+	dir := os.Getenv("DF97_STORE")
+	if dir == "" {
+		t.Skip("DF97_STORE")
+	}
+	s, err := OpenStoreSharedPrefix(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rr, err := s.reachabilityScanOpts(reachOpts{deep: true, keepManifests: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var progs, own, wins, preads, pbytes, size int64
+	forms := map[string]int{}
+	deps := map[[32]byte]int{}
+	for _, hx := range rr.AuthLive {
+		sha, _ := decodeHexSHA256(hx)
+		rec, _ := s.authLoad(sha)
+		if rec == nil {
+			continue
+		}
+		for _, b := range rec.Bases {
+			deps[b.SHA]++
+		}
+		ctx := s.newAuthScanCtx()
+		ctx.sizeForProof(rec.Size)
+		ctx.pieceCap = authScanPieceBytes
+		buf := make([]byte, authReadPiece)
+		if err := s.verifyBodyIn(ctx, sha, buf); err != nil {
+			t.Fatal(err)
+		}
+		b := ctx.open[sha]
+		kind := fmt.Sprintf("%T/d%d/b%d", b, rec.Depth, len(rec.Bases))
+		forms[kind]++
+		if d, ok := b.(*authDeltaBody); ok {
+			own += int64(len(d.hdr.frames))
+		}
+		progs += ctx.st.progs.Load()
+		wins += ctx.st.windows.Load()
+		preads += ctx.st.pieceReads.Load()
+		pbytes += ctx.st.pieceBytes.Load()
+		size += rec.Size
+		ctx.close()
+	}
+	fmt.Printf("DF97BODIES n=%d sizeMB=%.1f forms=%v progs=%d ownFrames=%d windows=%d pieceReads=%d pieceMB=%.1f basesWithDeps=%d\n",
+		len(rr.AuthLive), float64(size)/1e6, forms, progs, own, wins, preads, float64(pbytes)/1e6, len(deps))
+}
