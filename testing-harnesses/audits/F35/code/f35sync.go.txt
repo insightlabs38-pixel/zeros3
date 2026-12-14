@@ -1,0 +1,85 @@
+package main
+
+// F35 lab seam (research tree only; never shipped). With no hook and no flush
+// model set it is a plain Sync call. Added to a disposable copy of the pinned
+// engine by mklab.py.
+
+import (
+	"runtime"
+	"sync"
+	"time"
+)
+
+var (
+	f35SyncHook func(pc uintptr, d time.Duration, err error)
+	f35PutHook  func(size int64, ingest, commit time.Duration, err error)
+	f35LabHook  func(*Store)
+	// f35PhaseHook gets lab-only phase timings (ids are listed in the lab file).
+	f35PhaseHook func(id int, d time.Duration)
+)
+
+func f35Phase(id int, d time.Duration) {
+	if h := f35PhaseHook; h != nil {
+		h(id, d)
+	}
+}
+
+// f35Flush models a device whose cache flush takes S of exclusive device
+// time and that merges concurrent flush requests the way the block layer's
+// flush machinery does: a request is served by the first flush cycle that
+// starts after it arrives, and every request waiting when a cycle starts
+// shares it. It runs after the real Sync, so the real device work is still
+// done; only the modelled flush service time is added.
+var f35Flush struct {
+	mu               sync.Mutex
+	cond             *sync.Cond
+	S                time.Duration
+	started, done    uint64
+	running          bool
+	cycles, requests uint64
+}
+
+func f35FlushWait() {
+	m := &f35Flush
+	m.mu.Lock()
+	if m.cond == nil {
+		m.cond = sync.NewCond(&m.mu)
+	}
+	m.requests++
+	need := m.started + 1
+	for m.done < need {
+		if !m.running {
+			m.running = true
+			m.started++
+			my := m.started
+			m.cycles++
+			m.mu.Unlock()
+			time.Sleep(m.S)
+			m.mu.Lock()
+			m.done = my
+			m.running = false
+			m.cond.Broadcast()
+			continue
+		}
+		m.cond.Wait()
+	}
+	m.mu.Unlock()
+}
+
+func f35Sync(f interface{ Sync() error }) error {
+	h := f35SyncHook
+	if h == nil && f35Flush.S == 0 {
+		return f.Sync()
+	}
+	t := time.Now()
+	err := f.Sync()
+	if err == nil && f35Flush.S > 0 {
+		f35FlushWait()
+	}
+	if h != nil {
+		d := time.Since(t)
+		pc, _, _, _ := runtime.Caller(1)
+		h(pc, d, err)
+	}
+	return err
+}

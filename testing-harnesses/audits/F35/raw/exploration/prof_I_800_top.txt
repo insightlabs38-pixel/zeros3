@@ -1,0 +1,49 @@
+File: zeros3.lab0
+Build ID: 775ae102706f8cd667d8126e464d06d097fa177a
+Type: cpu
+Time: 2026-12-14 21:28:12 UTC
+Duration: 12.12s, Total samples = 26.76s (220.82%)
+Showing nodes accounting for 25.29s, 94.51% of 26.76s total
+Dropped 379 nodes (cum <= 0.13s)
+Showing top 40 nodes out of 130
+      flat  flat%   sum%        cum   cum%
+    11.46s 42.83% 42.83%     11.46s 42.83%  crypto/internal/fips140/sha256.blockSHANI
+     5.64s 21.08% 63.90%      5.64s 21.08%  crypto/md5.block
+     5.40s 20.18% 84.08%      5.40s 20.18%  internal/runtime/syscall/linux.Syscall6
+     1.81s  6.76% 90.84%      1.82s  6.80%  main.cdcScan
+     0.69s  2.58% 93.42%      0.69s  2.58%  runtime.memmove
+     0.02s 0.075% 93.50%     11.48s 42.90%  crypto/internal/fips140/sha256.block
+     0.02s 0.075% 93.57%      0.58s  2.17%  main.f35Sync
+     0.02s 0.075% 93.65%      2.70s 10.09%  main.verifyPackStaged.func5
+     0.02s 0.075% 93.72%      5.41s 20.22%  syscall.RawSyscall6
+     0.01s 0.037% 93.76%      1.08s  4.04%  bufio.(*Reader).Read
+     0.01s 0.037% 93.80%     15.18s 56.73%  main.(*Server).ServeHTTP
+     0.01s 0.037% 93.83%      2.06s  7.70%  main.(*Server).handleGetObject
+     0.01s 0.037% 93.87%     12.85s 48.02%  main.(*Server).handlePutObject
+     0.01s 0.037% 93.91%     12.28s 45.89%  main.(*Server).ingestRequestBody
+     0.01s 0.037% 93.95%      0.52s  1.94%  main.(*Store).commitIngested
+     0.01s 0.037% 93.98%      0.34s  1.27%  main.(*Store).commitTxn
+     0.01s 0.037% 94.02%      0.31s  1.16%  main.(*Store).ingestPipelinedTo.func1
+     0.01s 0.037% 94.06%      0.82s  3.06%  main.(*packFile).ReadAt
+     0.01s 0.037% 94.10%      1.14s  4.26%  main.(*packSink).Put
+     0.01s 0.037% 94.13%      1.13s  4.22%  main.(*packSink).put
+     0.01s 0.037% 94.17%      0.60s  2.24%  main.(*packWriter).Write
+     0.01s 0.037% 94.21%      1.12s  4.19%  main.bodyReader.Read
+     0.01s 0.037% 94.25%      1.83s  6.84%  main.cdcCut
+     0.01s 0.037% 94.28%      1.07s  4.00%  main.decodePackPayloadD
+     0.01s 0.037% 94.32%      1.69s  6.32%  main.newPackWriter.func2
+     0.01s 0.037% 94.36%      1.09s  4.07%  net/http.(*body).readLocked
+     0.01s 0.037% 94.39%     15.56s 58.15%  net/http.(*conn).serve
+     0.01s 0.037% 94.43%      1.20s  4.48%  net/http.(*connReader).Read
+     0.01s 0.037% 94.47%      1.70s  6.35%  os.(*File).write (inline)
+     0.01s 0.037% 94.51%      0.19s  0.71%  os.statNolog
+         0     0% 94.51%      0.29s  1.08%  bufio.(*Writer).Flush
+         0     0% 94.51%      0.45s  1.68%  bufio.(*Writer).Write
+         0     0% 94.51%     11.49s 42.94%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 94.51%      5.64s 21.08%  crypto/md5.(*digest).Write
+         0     0% 94.51%      5.87s 21.94%  crypto/sha256.Sum256
+         0     0% 94.51%      0.56s  2.09%  internal/poll.(*FD).Fsync
+         0     0% 94.51%      0.56s  2.09%  internal/poll.(*FD).Fsync.func1 (inline)
+         0     0% 94.51%      0.83s  3.10%  internal/poll.(*FD).Pread
+         0     0% 94.51%      0.83s  3.10%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 94.51%      0.15s  0.56%  internal/poll.(*FD).Pwrite

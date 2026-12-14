@@ -1,0 +1,326 @@
+//go:build f35lab
+
+// F35 lab instrumentation for `zeros3 serve` (research tree only; never shipped).
+// F35_LAB_CTL=<addr> serves /status (cumulative counters), /maint (kick a pass),
+// /mark?m=, /marks and net/http/pprof. F35_LAB_OUT=<file.jsonl> samples counters
+// every F35_LAB_MS (default 250) ms. Nothing here changes engine behaviour.
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"math/bits"
+	"net/http"
+	_ "net/http/pprof"
+	"os"
+	"runtime"
+	"runtime/metrics"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"time"
+)
+
+type f35Site struct {
+	n, ns, maxNS, errs atomic.Int64
+	hist               [32]atomic.Int64 // log2(us)
+}
+
+var (
+	f35Sites   sync.Map // pc -> *f35Site
+	f35Names   sync.Map // pc -> string
+	f35PutCls  [4]f35PutStat
+	f35InSync  atomic.Int64
+	f35SyncSum atomic.Int64
+	f35Marks   struct {
+		sync.Mutex
+		s []string
+	}
+)
+
+type f35PutStat struct {
+	n, ingNS, comNS, errs atomic.Int64
+	ingH, comH, totH      [32]atomic.Int64
+}
+
+func f35Bucket(d time.Duration) int {
+	us := uint64(d / time.Microsecond)
+	return min(31, bits.Len64(us))
+}
+
+func f35Class(n int64) int {
+	switch {
+	case n < 1<<20:
+		return 0
+	case n < 2<<20:
+		return 1
+	case n < 32<<20:
+		return 2
+	}
+	return 3
+}
+
+func init() {
+	if us, err := strconv.Atoi(os.Getenv("F35_LAB_FLUSH_US")); err == nil && us > 0 {
+		f35Flush.S = time.Duration(us) * time.Microsecond
+	}
+	if os.Getenv("F35_LAB_CTL") == "" && os.Getenv("F35_LAB_OUT") == "" {
+		return
+	}
+	f35SyncHook = func(pc uintptr, d time.Duration, err error) {
+		v, ok := f35Sites.Load(pc)
+		if !ok {
+			v, _ = f35Sites.LoadOrStore(pc, &f35Site{})
+		}
+		st := v.(*f35Site)
+		st.n.Add(1)
+		st.ns.Add(int64(d))
+		for {
+			m := st.maxNS.Load()
+			if int64(d) <= m || st.maxNS.CompareAndSwap(m, int64(d)) {
+				break
+			}
+		}
+		if err != nil {
+			st.errs.Add(1)
+		}
+		st.hist[f35Bucket(d)].Add(1)
+		f35SyncSum.Add(int64(d))
+	}
+	f35PutHook = func(size int64, ing, com time.Duration, err error) {
+		c := &f35PutCls[f35Class(size)]
+		if err != nil {
+			c.errs.Add(1)
+			return
+		}
+		c.n.Add(1)
+		c.ingNS.Add(int64(ing))
+		c.comNS.Add(int64(com))
+		c.ingH[f35Bucket(ing)].Add(1)
+		c.comH[f35Bucket(com)].Add(1)
+		c.totH[f35Bucket(ing+com)].Add(1)
+	}
+	f35PhaseHook = func(id int, d time.Duration) {
+		if id < 0 || id >= len(f35Phases) {
+			return
+		}
+		ph := &f35Phases[id]
+		ph.n.Add(1)
+		ph.ns.Add(int64(d))
+		if id != 6 {
+			ph.hist[f35Bucket(d)].Add(1)
+		}
+	}
+	f35LabHook = func(s *Store) {
+		if ctl := os.Getenv("F35_LAB_CTL"); ctl != "" {
+			go f35Control(s, ctl)
+		}
+		if out := os.Getenv("F35_LAB_OUT"); out != "" {
+			go f35Sample(s, out)
+		}
+	}
+}
+
+func f35SiteName(pc uintptr) string {
+	if v, ok := f35Names.Load(pc); ok {
+		return v.(string)
+	}
+	fn := runtime.FuncForPC(pc)
+	name := "?"
+	if fn != nil {
+		_, line := fn.FileLine(pc)
+		name = fmt.Sprintf("%s:%d", strings.TrimPrefix(fn.Name(), "main."), line)
+	}
+	f35Names.Store(pc, name)
+	return name
+}
+
+func f35ReadKV(path string) map[string]int64 {
+	m := map[string]int64{}
+	f, err := os.Open(path)
+	if err != nil {
+		return m
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		fs := strings.Fields(strings.ReplaceAll(sc.Text(), ":", " "))
+		if len(fs) >= 2 {
+			v, _ := strconv.ParseInt(fs[len(fs)-1], 10, 64)
+			m[fs[0]] = v
+		}
+	}
+	return m
+}
+
+// f35Disk reads /proc/diskstats for F35_LAB_DEV (default vda).
+func f35Disk() map[string]int64 {
+	dev := os.Getenv("F35_LAB_DEV")
+	if dev == "" {
+		dev = "vda"
+	}
+	b, err := os.ReadFile("/proc/diskstats")
+	m := map[string]int64{}
+	if err != nil {
+		return m
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) >= 14 && f[2] == dev {
+			names := []string{"rd", "rd_merged", "rd_sect", "rd_ms", "wr", "wr_merged", "wr_sect", "wr_ms", "inflight", "io_ms", "wio_ms"}
+			for i, n := range names {
+				v, _ := strconv.ParseInt(f[3+i], 10, 64)
+				m[n] = v
+			}
+			if len(f) >= 20 {
+				for i, n := range []string{"disc", "disc_merged", "disc_sect", "disc_ms", "flush", "flush_ms"} {
+					if 14+i < len(f) {
+						v, _ := strconv.ParseInt(f[14+i], 10, 64)
+						m[n] = v
+					}
+				}
+			}
+		}
+	}
+	return m
+}
+
+func f35Status(s *Store) map[string]any {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
+	sites := map[string]any{}
+	f35Sites.Range(func(k, v any) bool {
+		st := v.(*f35Site)
+		h := make([]int64, 32)
+		for i := range h {
+			h[i] = st.hist[i].Load()
+		}
+		sites[f35SiteName(k.(uintptr))] = map[string]any{"n": st.n.Load(), "ns": st.ns.Load(), "max_ns": st.maxNS.Load(), "errs": st.errs.Load(), "hist": h}
+		return true
+	})
+	puts := []any{}
+	for i := range f35PutCls {
+		c := &f35PutCls[i]
+		ih, ch, th := make([]int64, 32), make([]int64, 32), make([]int64, 32)
+		for j := 0; j < 32; j++ {
+			ih[j], ch[j], th[j] = c.ingH[j].Load(), c.comH[j].Load(), c.totH[j].Load()
+		}
+		puts = append(puts, map[string]any{"n": c.n.Load(), "ing_ns": c.ingNS.Load(), "com_ns": c.comNS.Load(), "errs": c.errs.Load(), "ing_h": ih, "com_h": ch, "tot_h": th})
+	}
+	seg := map[string]int64{}
+	if m := s.segs; m != nil {
+		seg = map[string]int64{"batches": m.nBatches.Load(), "members": m.nMembers.Load(), "records": m.nRecords.Load(), "bytes": m.nBytes.Load(),
+			"rolls": m.nRolls.Load(), "seals": m.nSeals.Load(), "fails": m.nFails.Load(), "rotations": m.nRotations.Load()}
+	}
+	return map[string]any{
+		"t":        float64(time.Now().UnixNano()) / 1e9,
+		"utime_us": ru.Utime.Sec*1e6 + int64(ru.Utime.Usec), "stime_us": ru.Stime.Sec*1e6 + int64(ru.Stime.Usec),
+		"phases": f35PhaseSnap(), "sched": f35Sched(), "gcpause": f35Hist("/sched/pauses/total/gc:seconds"), "maxrss_kb": ru.Maxrss, "goroutines": runtime.NumGoroutine(), "heap_alloc": ms.HeapAlloc, "heap_sys": ms.HeapSys,
+		"total_alloc": ms.TotalAlloc, "mallocs": ms.Mallocs, "num_gc": ms.NumGC,
+		"io": f35ReadKV("/proc/self/io"), "disk": f35Disk(),
+		"dirsync_req": dirSyncRequested.Load(), "dirsync_exec": dirSyncExecuted.Load(),
+		"flush_model_us": f35Flush.S.Microseconds(), "flush_cycles": f35FlushCount(0), "flush_requests": f35FlushCount(1),
+		"sync_ns": f35SyncSum.Load(), "sites": sites, "puts": puts, "seg": seg,
+		"packs": len(s.packSnap().packs),
+	}
+}
+
+func f35Control(s *Store, addr string) {
+	http.HandleFunc("/status", func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(f35Status(s))
+	})
+	http.HandleFunc("/maint", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, s.triggerMaintenance())
+	})
+	http.HandleFunc("/mark", func(w http.ResponseWriter, r *http.Request) {
+		f35Marks.Lock()
+		f35Marks.s = append(f35Marks.s, fmt.Sprintf("%s:%.3f", r.URL.Query().Get("m"), float64(time.Now().UnixNano())/1e9))
+		f35Marks.Unlock()
+	})
+	http.HandleFunc("/marks", func(w http.ResponseWriter, r *http.Request) {
+		f35Marks.Lock()
+		json.NewEncoder(w).Encode(f35Marks.s)
+		f35Marks.Unlock()
+	})
+	http.ListenAndServe(addr, nil)
+}
+
+func f35Sample(s *Store, out string) {
+	f, err := os.Create(out)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	ms := 250
+	if v, err := strconv.Atoi(os.Getenv("F35_LAB_MS")); err == nil && v > 0 {
+		ms = v
+	}
+	enc := json.NewEncoder(f)
+	for range time.Tick(time.Duration(ms) * time.Millisecond) {
+		var ru syscall.Rusage
+		syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+		enc.Encode(map[string]any{"t": float64(time.Now().UnixNano()) / 1e9, "cpu_us": ru.Utime.Sec*1e6 + int64(ru.Utime.Usec) + ru.Stime.Sec*1e6 + int64(ru.Stime.Usec),
+			"sync_ns": f35SyncSum.Load(), "disk": f35Disk(), "g": runtime.NumGoroutine(), "io": f35ReadKV("/proc/self/io")})
+	}
+}
+
+func f35FlushCount(which int) uint64 {
+	f35Flush.mu.Lock()
+	defer f35Flush.mu.Unlock()
+	if which == 0 {
+		return f35Flush.cycles
+	}
+	return f35Flush.requests
+}
+
+// f35Hist returns a runtime/metrics histogram as cumulative counts over
+// fixed buckets (upper bounds in microseconds), so two snapshots subtract.
+func f35Hist(name string) map[string]uint64 {
+	sm := []metrics.Sample{{Name: name}}
+	metrics.Read(sm)
+	out := map[string]uint64{}
+	if sm[0].Value.Kind() != metrics.KindFloat64Histogram {
+		return out
+	}
+	h := sm[0].Value.Float64Histogram()
+	edges := []float64{10, 100, 1000, 5000, 20000, 100000, 1e12}
+	for i, c := range h.Counts {
+		ub := h.Buckets[i+1] * 1e6
+		for _, e := range edges {
+			if ub <= e {
+				out[strconv.FormatFloat(e, 'f', 0, 64)] += c
+				break
+			}
+		}
+	}
+	return out
+}
+
+func f35Sched() map[string]uint64 { return f35Hist("/sched/latencies:seconds") }
+
+type f35PhaseStat struct {
+	n, ns atomic.Int64
+	hist  [32]atomic.Int64
+}
+
+var f35Phases [8]f35PhaseStat
+
+var f35PhaseNames = [8]string{"", "segcommit", "journal_lock_wait", "seg_write", "seg_publish", "root_commit", "root_group_size", "root_leader_cycle"}
+
+func f35PhaseSnap() map[string]any {
+	out := map[string]any{}
+	for i := 1; i < len(f35Phases); i++ {
+		ph := &f35Phases[i]
+		h := make([]int64, len(ph.hist))
+		for j := range h {
+			h[j] = ph.hist[j].Load()
+		}
+		out[f35PhaseNames[i]] = map[string]any{"n": ph.n.Load(), "ns": ph.ns.Load(), "hist": h}
+	}
+	return out
+}

@@ -1,0 +1,318 @@
+# Unscored exploration runs (delta.py output). Device: p_*, k_*, prof_* and e_nb_mixed ran with the root fs mounted nobarrier; all others with barrier. x_*/y_* *_f2000 used the modelled 2 ms flush. lab0 build for p_/k_/prof_, lab1 after.
+== p_ingest wall 19.9s puts 92 fsync 331 (3.60/put) fsync_s 0.65 (0.03 s/s) dirsync 92/92 cpu 8.1s (0.41 cores)
+   write_bytes 1492 MiB wchar 1491 MiB dev_wr 1494 MiB dev_writes 1210 io_util 0.03 wio_s 2.0 seg {'batches': 92, 'bytes': 937276, 'fails': 0, 'members': 92, 'records': 184, 'rolls': 0, 'rotations': 0, 'seals': 0} packs 92
+   newPackWriter.func1:41445                     n=    55 (0.60/put)    0.37s mean 6.70ms
+   (*packBuilder).Finish:41718                   n=    92 (1.00/put)    0.23s mean 2.54ms
+   init.func10:14842                             n=    92 (1.00/put)    0.03s mean 0.33ms
+   syncDir:414                                   n=    92 (1.00/put)    0.02s mean 0.24ms
+   put 2-32M  n=92 ingest 43.65ms commit 0.46ms
+   ingest     n=92 drop=0 err=0 p50 52.3 p95 85.1 p99 103.8 ms
+== p_put_med wall 20.2s puts 804 fsync 2405 (2.99/put) fsync_s 2.03 (0.10 s/s) dirsync 801/804 cpu 12.5s (0.62 cores)
+   write_bytes 2038 MiB wchar 2033 MiB dev_wr 2054 MiB dev_writes 6117 io_util 0.06 wio_s 1.6 seg {'batches': 800, 'bytes': 1576564, 'fails': 0, 'members': 800, 'records': 1604, 'rolls': 0, 'rotations': 0, 'seals': 0} packs 804
+   (*packBuilder).Finish:41718                   n=   804 (1.00/put)    1.51s mean 1.87ms
+   syncDir:414                                   n=   801 (1.00/put)    0.28s mean 0.34ms
+   init.func10:14842                             n=   800 (1.00/put)    0.24s mean 0.30ms
+   put 1-2M   n=253 ingest 8.31ms commit 0.40ms
+   put 2-32M  n=551 ingest 11.98ms commit 0.44ms
+   put_med    n=804 drop=0 err=0 p50 13.0 p95 25.4 p99 40.9 ms
+== p_put_small wall 20.1s puts 804 fsync 808 (1.00/put) fsync_s 0.54 (0.03 s/s) dirsync 1/1 cpu 0.9s (0.05 cores)
+   write_bytes 36 MiB wchar 33 MiB dev_wr 41 MiB dev_writes 2266 io_util 0.02 wio_s 0.5 seg {'batches': 802, 'bytes': 33553806, 'fails': 0, 'members': 802, 'records': 2707, 'rolls': 1, 'rotations': 0, 'seals': 1} packs 1
+   init.func10:14842                             n=   804 (1.00/put)    0.54s mean 0.67ms
+   (*Journal).syncFile:20256                     n=     1 (0.00/put)    0.00s mean 0.29ms
+   syncDir:414                                   n=     3 (0.00/put)    0.00s mean 0.07ms
+   put <1M    n=804 ingest 0.20ms commit 0.89ms
+   put_small  n=804 drop=0 err=0 p50 1.8 p95 3.3 p99 9.1 ms
+== k_I_1200 wall 20.7s puts 7095 fsync 7425 (1.05/put) fsync_s 20.43 (0.99 s/s) dirsync 1822/2077 cpu 53.1s (2.57 cores)
+   write_bytes 8075 MiB wchar 10858 MiB dev_wr 8127 MiB dev_writes 20291 io_util 0.22 wio_s 20.2 seg {'batches': 3409, 'bytes': 212711332, 'fails': 0, 'members': 3409, 'records': 17218, 'rolls': 6, 'rotations': 0, 'seals': 6} packs 2077
+   (*packBuilder).Finish:41718                   n=  2071 (0.29/put)   11.84s mean 5.72ms
+   init.func10:14842                             n=  3421 (0.48/put)    4.21s mean 1.23ms
+   syncDir:414                                   n=  1834 (0.26/put)    2.59s mean 1.41ms
+   newPackWriter.func1:41445                     n=    93 (0.01/put)    1.78s mean 19.15ms
+   (*Journal).syncFile:20256                     n=     6 (0.00/put)    0.01s mean 1.62ms
+   put <1M    n=5024 ingest 155.98ms commit 33.59ms
+   put 1-2M   n=635 ingest 212.91ms commit 23.18ms
+   put 2-32M  n=1436 ingest 278.84ms commit 22.55ms
+   get_range  n=4067 drop=678 err=0 p50 120.1 p95 332.8 p99 406.5 ms
+   get_small  n=7098 drop=1256 err=0 p50 112.3 p95 329.8 p99 399.8 ms
+   head       n=1050 drop=171 err=0 p50 114.1 p95 322.8 p99 415.8 ms
+   ingest     n=203 drop=37 err=0 p50 609.5 p95 1168.6 p99 1306.3 ms
+   list       n=1058 drop=171 err=0 p50 115.9 p95 332.8 p99 412.6 ms
+   put_med    n=1868 drop=300 err=0 p50 384.1 p95 632.9 p99 773.9 ms
+   put_small  n=5024 drop=903 err=0 p50 310.4 p95 524.5 p99 605.8 ms
+== k_I_300 wall 20.2s puts 2074 fsync 3295 (1.59/put) fsync_s 2.89 (0.14 s/s) dirsync 618/620 cpu 18.0s (0.89 cores)
+   write_bytes 2331 MiB wchar 3102 MiB dev_wr 2355 MiB dev_writes 9236 io_util 0.09 wio_s 3.2 seg {'batches': 2025, 'bytes': 61672191, 'fails': 0, 'members': 2025, 'records': 6062, 'rolls': 2, 'rotations': 0, 'seals': 2} packs 620
+   init.func10:14842                             n=  2029 (0.98/put)    1.31s mean 0.65ms
+   (*packBuilder).Finish:41718                   n=   618 (0.30/put)    1.16s mean 1.88ms
+   syncDir:414                                   n=   622 (0.30/put)    0.25s mean 0.40ms
+   newPackWriter.func1:41445                     n=    24 (0.01/put)    0.17s mean 7.12ms
+   (*Journal).syncFile:20256                     n=     2 (0.00/put)    0.00s mean 0.45ms
+   put <1M    n=1456 ingest 0.18ms commit 1.21ms
+   put 1-2M   n=199 ingest 9.48ms commit 0.58ms
+   put 2-32M  n=419 ingest 20.49ms commit 0.73ms
+   get_range  n=1144 drop=0 err=0 p50 2.2 p95 12.1 p99 26.8 ms
+   get_small  n=2067 drop=0 err=0 p50 1.2 p95 10.3 p99 22.6 ms
+   head       n=292 drop=0 err=0 p50 1.2 p95 10.7 p99 25.6 ms
+   ingest     n=57 drop=0 err=0 p50 71.1 p95 148.5 p99 155.6 ms
+   list       n=321 drop=0 err=0 p50 1.3 p95 11.9 p99 30.7 ms
+   put_med    n=561 drop=0 err=0 p50 14.2 p95 39.6 p99 65.0 ms
+   put_small  n=1456 drop=0 err=0 p50 1.9 p95 16.8 p99 33.8 ms
+== k_I_600 wall 20.3s puts 4172 fsync 6186 (1.48/put) fsync_s 9.96 (0.49 s/s) dirsync 1213/1241 cpu 34.6s (1.71 cores)
+   write_bytes 4815 MiB wchar 6376 MiB dev_wr 4859 MiB dev_writes 17204 io_util 0.15 wio_s 10.2 seg {'batches': 3661, 'bytes': 124188333, 'fails': 0, 'members': 3661, 'records': 11768, 'rolls': 4, 'rotations': 0, 'seals': 4} packs 1241
+   (*packBuilder).Finish:41718                   n=  1237 (0.30/put)    4.34s mean 3.51ms
+   init.func10:14842                             n=  3669 (0.88/put)    4.07s mean 1.11ms
+   syncDir:414                                   n=  1221 (0.29/put)    1.05s mean 0.86ms
+   newPackWriter.func1:41445                     n=    55 (0.01/put)    0.50s mean 9.11ms
+   (*Journal).syncFile:20256                     n=     4 (0.00/put)    0.00s mean 0.58ms
+   put <1M    n=2935 ingest 0.24ms commit 3.54ms
+   put 1-2M   n=387 ingest 15.19ms commit 1.97ms
+   put 2-32M  n=850 ingest 34.64ms commit 2.43ms
+   get_range  n=2303 drop=0 err=0 p50 3.9 p95 37.9 p99 64.2 ms
+   get_small  n=4072 drop=0 err=0 p50 2.5 p95 33.9 p99 60.6 ms
+   head       n=564 drop=0 err=0 p50 3.0 p95 37.6 p99 65.9 ms
+   ingest     n=121 drop=0 err=0 p50 116.9 p95 218.8 p99 262.1 ms
+   list       n=615 drop=0 err=0 p50 2.4 p95 35.6 p99 53.0 ms
+   put_med    n=1116 drop=0 err=0 p50 23.8 p95 87.8 p99 140.1 ms
+   put_small  n=2935 drop=0 err=0 p50 4.5 p95 44.6 p99 82.5 ms
+== k_I_900 wall 20.3s puts 6248 fsync 7623 (1.22/put) fsync_s 17.62 (0.87 s/s) dirsync 1687/1844 cpu 49.4s (2.43 cores)
+   write_bytes 7156 MiB wchar 9548 MiB dev_wr 7210 MiB dev_writes 21147 io_util 0.21 wio_s 13.9 seg {'batches': 3992, 'bytes': 187298878, 'fails': 0, 'members': 3992, 'records': 16139, 'rolls': 5, 'rotations': 0, 'seals': 5} packs 1844
+   (*packBuilder).Finish:41718                   n=  1839 (0.29/put)    8.62s mean 4.69ms
+   init.func10:14842                             n=  4002 (0.64/put)    5.82s mean 1.45ms
+   syncDir:414                                   n=  1697 (0.27/put)    2.36s mean 1.39ms
+   newPackWriter.func1:41445                     n=    80 (0.01/put)    0.82s mean 10.24ms
+   (*Journal).syncFile:20256                     n=     5 (0.00/put)    0.01s mean 1.76ms
+   put <1M    n=4409 ingest 18.49ms commit 17.39ms
+   put 1-2M   n=566 ingest 61.87ms commit 11.39ms
+   put 2-32M  n=1273 ingest 101.43ms commit 12.75ms
+   get_range  n=3491 drop=6 err=0 p50 39.3 p95 174.0 p99 263.9 ms
+   get_small  n=6224 drop=11 err=0 p50 37.0 p95 174.6 p99 260.2 ms
+   head       n=881 drop=1 err=0 p50 39.1 p95 187.3 p99 267.7 ms
+   ingest     n=179 drop=1 err=0 p50 275.9 p95 657.4 p99 958.2 ms
+   list       n=933 drop=2 err=0 p50 36.0 p95 167.8 p99 265.7 ms
+   put_med    n=1660 drop=7 err=0 p50 117.6 p95 361.9 p99 481.9 ms
+   put_small  n=4409 drop=6 err=0 p50 58.6 p95 261.6 p99 350.9 ms
+== x_med_a1_f0 wall 16.1s puts 2252 fsync 1816 (0.81/put) fsync_s 11.52 (0.72 s/s) dirsync 161/161 cpu 35.8s (2.22 cores)
+   write_bytes 5628 MiB wchar 5623 MiB dev_wr 5640 MiB dev_writes 7886 io_util 0.45 wio_s 16.8 seg {'batches': 853, 'bytes': 5890066621, 'fails': 0, 'members': 853, 'records': 99185, 'rolls': 160, 'rotations': 0, 'seals': 161} packs 161
+   init.func10:14842                             n=  1174 (0.52/put)   10.32s mean 8.79ms
+   syncDir:414                                   n=   482 (0.21/put)    0.83s mean 1.72ms
+   (*Journal).syncFile:20256                     n=   160 (0.07/put)    0.37s mean 2.29ms
+   put 1-2M   n=747 ingest 7.81ms commit 806.90ms
+   put 2-32M  n=1505 ingest 17.46ms commit 797.29ms
+   put_med    n=2252 drop=0 err=0 p50 942.2 p95 1354.9 p99 1393.9 ms
+== x_med_a1_f2000 wall 16.9s puts 2056 fsync 1670 (0.81/put) fsync_s 16.74 (0.99 s/s) dirsync 148/148 cpu 32.0s (1.89 cores)
+   write_bytes 5157 MiB wchar 5152 MiB dev_wr 5167 MiB dev_writes 7119 io_util 0.42 wio_s 16.8 seg {'batches': 782, 'bytes': 5396639381, 'fails': 0, 'members': 782, 'records': 90699, 'rolls': 148, 'rotations': 0, 'seals': 148} packs 147
+   init.func10:14842                             n=  1078 (0.52/put)   13.15s mean 12.20ms
+   syncDir:414                                   n=   444 (0.22/put)    2.88s mean 6.48ms
+   (*Journal).syncFile:20256                     n=   148 (0.07/put)    0.72s mean 4.84ms
+   put 1-2M   n=686 ingest 6.53ms commit 1456.69ms
+   put 2-32M  n=1370 ingest 13.42ms commit 1440.61ms
+   put_med    n=2056 drop=222 err=0 p50 1742.3 p95 2120.7 p99 2143.5 ms
+== x_med_base_f0 wall 16.3s puts 2252 fsync 5565 (2.47/put) fsync_s 24.84 (1.52 s/s) dirsync 1702/2252 cpu 34.4s (2.11 cores)
+   write_bytes 5635 MiB wchar 5624 MiB dev_wr 5674 MiB dev_writes 19919 io_util 0.51 wio_s 23.2 seg {'batches': 1611, 'bytes': 4336876, 'fails': 0, 'members': 1611, 'records': 3863, 'rolls': 0, 'rotations': 0, 'seals': 0} packs 2252
+   (*packBuilder).Finish:41718                   n=  2252 (1.00/put)   18.15s mean 8.06ms
+   init.func10:14842                             n=  1611 (0.72/put)    3.36s mean 2.09ms
+   syncDir:414                                   n=  1702 (0.76/put)    3.32s mean 1.95ms
+   put 1-2M   n=747 ingest 548.03ms commit 14.37ms
+   put 2-32M  n=1505 ingest 562.38ms commit 16.12ms
+   put_med    n=2252 drop=0 err=0 p50 729.2 p95 1040.6 p99 1109.8 ms
+== x_med_base_f2000 wall 16.5s puts 2252 fsync 3667 (1.63/put) fsync_s 58.15 (3.52 s/s) dirsync 726/2252 cpu 35.2s (2.13 cores)
+   write_bytes 5632 MiB wchar 5623 MiB dev_wr 5662 MiB dev_writes 14892 io_util 0.50 wio_s 22.0 seg {'batches': 689, 'bytes': 4217947, 'fails': 0, 'members': 689, 'records': 2941, 'rolls': 0, 'rotations': 0, 'seals': 0} packs 2252
+   (*packBuilder).Finish:41718                   n=  2252 (1.00/put)   37.74s mean 16.76ms
+   init.func10:14842                             n=   689 (0.31/put)   11.01s mean 15.98ms
+   syncDir:414                                   n=   726 (0.32/put)    9.41s mean 12.96ms
+   put 1-2M   n=747 ingest 738.54ms commit 39.36ms
+   put 2-32M  n=1505 ingest 743.03ms commit 37.36ms
+   put_med    n=2252 drop=0 err=0 p50 804.6 p95 1277.3 p99 1325.0 ms
+== y_med_a1_f0 wall 15.2s puts 889 fsync 1220 (1.37/put) fsync_s 3.91 (0.26 s/s) dirsync 67/67 cpu 13.8s (0.91 cores)
+   write_bytes 2242 MiB wchar 2238 MiB dev_wr 2248 MiB dev_writes 4352 io_util 0.23 wio_s 6.2 seg {'batches': 818, 'bytes': 2343738453, 'fails': 0, 'members': 818, 'records': 39806, 'rolls': 67, 'rotations': 0, 'seals': 67} packs 67
+   init.func10:14842                             n=   952 (1.07/put)    3.80s mean 3.99ms
+   syncDir:414                                   n=   201 (0.23/put)    0.08s mean 0.39ms
+   (*Journal).syncFile:20256                     n=    67 (0.08/put)    0.03s mean 0.48ms
+   put 1-2M   n=285 ingest 5.52ms commit 7.37ms
+   put 2-32M  n=604 ingest 10.59ms commit 10.19ms
+   put_med    n=889 drop=0 err=0 p50 21.3 p95 41.1 p99 67.1 ms
+== y_med_a1_f2000 wall 15.2s puts 889 fsync 1154 (1.30/put) fsync_s 7.23 (0.48 s/s) dirsync 67/67 cpu 14.8s (0.98 cores)
+   write_bytes 2241 MiB wchar 2238 MiB dev_wr 2248 MiB dev_writes 4171 io_util 0.23 wio_s 6.3 seg {'batches': 752, 'bytes': 2343729929, 'fails': 0, 'members': 752, 'records': 39740, 'rolls': 67, 'rotations': 0, 'seals': 67} packs 67
+   init.func10:14842                             n=   886 (1.00/put)    6.24s mean 7.04ms
+   syncDir:414                                   n=   201 (0.23/put)    0.77s mean 3.85ms
+   (*Journal).syncFile:20256                     n=    67 (0.08/put)    0.22s mean 3.30ms
+   put 1-2M   n=285 ingest 5.89ms commit 13.49ms
+   put 2-32M  n=604 ingest 11.23ms commit 17.12ms
+   put_med    n=889 drop=0 err=0 p50 27.7 p95 57.1 p99 74.3 ms
+== y_med_base_f0 wall 15.2s puts 889 fsync 2617 (2.94/put) fsync_s 8.25 (0.54 s/s) dirsync 864/889 cpu 14.2s (0.93 cores)
+   write_bytes 2244 MiB wchar 2238 MiB dev_wr 2262 MiB dev_writes 9226 io_util 0.27 wio_s 9.6 seg {'batches': 864, 'bytes': 1736051, 'fails': 0, 'members': 864, 'records': 1753, 'rolls': 0, 'rotations': 0, 'seals': 0} packs 889
+   (*packBuilder).Finish:41718                   n=   889 (1.00/put)    6.36s mean 7.16ms
+   syncDir:414                                   n=   864 (0.97/put)    1.10s mean 1.27ms
+   init.func10:14842                             n=   864 (0.97/put)    0.79s mean 0.91ms
+   put 1-2M   n=285 ingest 17.19ms commit 1.05ms
+   put 2-32M  n=604 ingest 21.13ms commit 1.23ms
+   put_med    n=889 drop=0 err=0 p50 19.6 p95 50.9 p99 150.7 ms
+== y_med_base_f2000 wall 15.2s puts 889 fsync 2526 (2.84/put) fsync_s 14.68 (0.96 s/s) dirsync 815/889 cpu 13.9s (0.92 cores)
+   write_bytes 2244 MiB wchar 2238 MiB dev_wr 2262 MiB dev_writes 8975 io_util 0.23 wio_s 8.1 seg {'batches': 822, 'bytes': 1730612, 'fails': 0, 'members': 822, 'records': 1711, 'rolls': 0, 'rotations': 0, 'seals': 0} packs 889
+   (*packBuilder).Finish:41718                   n=   889 (1.00/put)    7.47s mean 8.41ms
+   init.func10:14842                             n=   822 (0.92/put)    3.64s mean 4.43ms
+   syncDir:414                                   n=   815 (0.92/put)    3.57s mean 4.38ms
+   put 1-2M   n=285 ingest 20.43ms commit 5.41ms
+   put 2-32M  n=604 ingest 26.75ms commit 5.44ms
+   put_med    n=889 drop=0 err=0 p50 30.8 p95 61.8 p99 83.8 ms
+== m_I600_maint wall 30.5s puts 6256 fsync 6805 (1.09/put) fsync_s 49.24 (1.61 s/s) dirsync 1512/1860 cpu 68.7s (2.25 cores)
+   write_bytes 7640 MiB wchar 10032 MiB dev_wr 7689 MiB dev_writes 26387 io_util 0.40 wio_s 43.2 seg {'batches': 3290, 'bytes': 187340013, 'fails': 0, 'members': 3290, 'records': 15452, 'rolls': 6, 'rotations': 0, 'seals': 6} packs 1860
+   (*packBuilder).Finish:41718                   n=  1854 (0.30/put)   24.70s mean 13.32ms
+   init.func10:14842                             n=  3302 (0.53/put)   14.25s mean 4.32ms
+   syncDir:414                                   n=  1536 (0.25/put)    6.78s mean 4.41ms
+   newPackWriter.func1:41445                     n=   104 (0.02/put)    3.46s mean 33.29ms
+   (*Journal).syncFile:20256                     n=     6 (0.00/put)    0.04s mean 7.10ms
+   writeFileDurable:434                          n=     2 (0.00/put)    0.00s mean 1.88ms
+   (*Store).writeSealSegment:26145               n=     1 (0.00/put)    0.00s mean 1.83ms
+   put <1M    n=4414 ingest 5.17ms commit 21.49ms
+   put 1-2M   n=568 ingest 51.96ms commit 14.38ms
+   put 2-32M  n=1274 ingest 94.01ms commit 15.16ms
+   get_range  n=3492 drop=0 err=0 p50 17.3 p95 66.6 p99 102.1 ms
+   get_small  n=6240 drop=0 err=0 p50 14.7 p95 63.2 p99 94.9 ms
+   head       n=883 drop=0 err=0 p50 14.5 p95 61.6 p99 98.3 ms
+   ingest     n=180 drop=0 err=0 p50 266.9 p95 488.1 p99 589.4 ms
+   list       n=932 drop=0 err=0 p50 16.0 p95 60.4 p99 84.0 ms
+   put_med    n=1662 drop=0 err=0 p50 79.2 p95 256.0 p99 347.1 ms
+   put_small  n=4414 drop=0 err=0 p50 31.6 p95 146.7 p99 195.1 ms
+== m_I600_none wall 30.4s puts 6256 fsync 7921 (1.27/put) fsync_s 36.84 (1.21 s/s) dirsync 1652/1848 cpu 53.4s (1.76 cores)
+   write_bytes 7181 MiB wchar 9568 MiB dev_wr 7237 MiB dev_writes 30086 io_util 0.36 wio_s 36.2 seg {'batches': 4316, 'bytes': 187472361, 'fails': 0, 'members': 4316, 'records': 16478, 'rolls': 6, 'rotations': 0, 'seals': 6} packs 1848
+   (*packBuilder).Finish:41718                   n=  1842 (0.29/put)   17.79s mean 9.66ms
+   init.func10:14842                             n=  4328 (0.69/put)   12.02s mean 2.78ms
+   syncDir:414                                   n=  1664 (0.27/put)    4.85s mean 2.91ms
+   newPackWriter.func1:41445                     n=    81 (0.01/put)    2.18s mean 26.88ms
+   (*Journal).syncFile:20256                     n=     6 (0.00/put)    0.01s mean 0.88ms
+   put <1M    n=4414 ingest 0.77ms commit 11.03ms
+   put 1-2M   n=568 ingest 28.44ms commit 5.94ms
+   put 2-32M  n=1274 ingest 57.77ms commit 6.94ms
+   get_range  n=3492 drop=0 err=0 p50 6.6 p95 48.4 p99 79.7 ms
+   get_small  n=6240 drop=0 err=0 p50 5.0 p95 43.1 p99 70.5 ms
+   head       n=883 drop=0 err=0 p50 6.5 p95 45.8 p99 73.6 ms
+   ingest     n=180 drop=0 err=0 p50 179.1 p95 383.4 p99 425.4 ms
+   list       n=932 drop=0 err=0 p50 4.4 p95 41.6 p99 68.4 ms
+   put_med    n=1662 drop=0 err=0 p50 41.0 p95 156.7 p99 241.4 ms
+   put_small  n=4414 drop=0 err=0 p50 12.5 p95 81.6 p99 128.0 ms
+== e_nb_mixed wall 20.2s puts 9922 fsync 11246 (1.13/put) fsync_s 13.93 (0.69 s/s) dirsync 1955/2025 cpu 37.5s (1.85 cores)
+   write_bytes 5391 MiB wchar 5359 MiB dev_wr 5473 MiB dev_writes 30922 io_util 0.20 wio_s 6.6 seg {'batches': 7226, 'bytes': 330355352, 'fails': 0, 'members': 7226, 'records': 27827, 'rolls': 10, 'rotations': 0, 'seals': 10} packs 2025
+   init.func10:14842                             n=  7246 (0.73/put)    7.08s mean 0.98ms
+   (*packBuilder).Finish:41718                   n=  2015 (0.20/put)    5.24s mean 2.60ms
+   syncDir:414                                   n=  1975 (0.20/put)    1.59s mean 0.81ms
+   (*Journal).syncFile:20256                     n=    10 (0.00/put)    0.01s mean 1.44ms
+   put <1M    n=7907 ingest 0.32ms commit 3.39ms
+   put 1-2M   n=667 ingest 14.76ms commit 2.12ms
+   put 2-32M  n=1348 ingest 23.70ms commit 2.60ms
+   put_med    n=2015 drop=0 err=0 p50 26.9 p95 79.3 p99 117.6 ms
+   put_small  n=7907 drop=0 err=0 p50 6.1 p95 36.6 p99 59.5 ms
+== e_put_small_1 wall 20.2s puts 7999 fsync 7477 (0.93/put) fsync_s 4.52 (0.22 s/s) dirsync 10/10 cpu 7.0s (0.34 cores)
+   write_bytes 348 MiB wchar 323 MiB dev_wr 402 MiB dev_writes 28871 io_util 0.18 wio_s 5.4 seg {'batches': 7417, 'bytes': 330919155, 'fails': 0, 'members': 7417, 'records': 26191, 'rolls': 10, 'rotations': 0, 'seals': 10} packs 10
+   init.func10:14842                             n=  7437 (0.93/put)    4.50s mean 0.61ms
+   (*Journal).syncFile:20256                     n=    10 (0.00/put)    0.01s mean 0.81ms
+   syncDir:414                                   n=    30 (0.00/put)    0.01s mean 0.26ms
+   put <1M    n=7999 ingest 0.16ms commit 1.62ms
+   put_small  n=7999 drop=0 err=0 p50 1.8 p95 3.5 p99 26.6 ms
+== e_put_small_8_put_med_2 wall 20.3s puts 9922 fsync 9625 (0.97/put) fsync_s 25.85 (1.28 s/s) dirsync 1864/2025 cpu 35.9s (1.77 cores)
+   write_bytes 5385 MiB wchar 5358 MiB dev_wr 5456 MiB dev_writes 36090 io_util 0.47 wio_s 25.1 seg {'batches': 5696, 'bytes': 330158029, 'fails': 0, 'members': 5696, 'records': 26297, 'rolls': 10, 'rotations': 0, 'seals': 10} packs 2025
+   (*packBuilder).Finish:41718                   n=  2015 (0.20/put)   13.08s mean 6.49ms
+   init.func10:14842                             n=  5716 (0.58/put)    9.59s mean 1.68ms
+   syncDir:414                                   n=  1884 (0.19/put)    3.17s mean 1.68ms
+   (*Journal).syncFile:20256                     n=    10 (0.00/put)    0.02s mean 1.83ms
+   put <1M    n=7907 ingest 1.50ms commit 8.64ms
+   put 1-2M   n=667 ingest 22.80ms commit 5.07ms
+   put 2-32M  n=1348 ingest 38.33ms commit 5.86ms
+   put_med    n=2015 drop=0 err=0 p50 41.1 p95 149.7 p99 243.3 ms
+   put_small  n=7907 drop=0 err=0 p50 13.2 p95 84.9 p99 143.6 ms
+== f_put_small_1 wall 20.2s puts 7999 fsync 7455 (0.93/put) fsync_s 4.57 (0.23 s/s) dirsync 10/10 cpu 7.0s (0.35 cores)
+   write_bytes 348 MiB wchar 323 MiB dev_wr 396 MiB dev_writes 27435 io_util 0.19 wio_s 5.5 seg {'batches': 7395, 'bytes': 330916308, 'fails': 0, 'members': 7395, 'records': 26169, 'rolls': 10, 'rotations': 0, 'seals': 10} packs 10
+   init.func10:14842                             n=  7415 (0.93/put)    4.55s mean 0.61ms
+   (*Journal).syncFile:20267                     n=    10 (0.00/put)    0.01s mean 0.99ms
+   syncDir:414                                   n=    30 (0.00/put)    0.01s mean 0.30ms
+   put <1M    n=7999 ingest 0.16ms commit 1.68ms
+   put_small  n=7999 drop=0 err=0 p50 1.9 p95 3.6 p99 44.5 ms
+   phases: journal_lock_wait n=7395 mean 0.00ms p99<0.0ms; root_commit n=7999 mean 1.66ms p99<65.5ms; root_group_size 1.08; root_leader_cycle n=7395 mean 0.74ms p99<4.1ms; seg_publish n=7395 mean 0.02ms p99<0.1ms; seg_write n=7395 mean 0.04ms p99<0.5ms; segcommit n=7395 mean 0.70ms p99<4.1ms
+   sched latency share: <=10us:0.4720 <=100us:0.2592 <=1000us:0.2685 <=5000us:0.0003 <=20000us:0.0000 <=100000us:0.0000 <=1000000000000us:0.0000
+   gc pauses: {'10': 61, '100': 70, '1000': 27} num_gc 79
+== f_put_small_8_put_med_2 wall 20.3s puts 9922 fsync 9420 (0.95/put) fsync_s 26.35 (1.30 s/s) dirsync 1861/2025 cpu 36.4s (1.80 cores)
+   write_bytes 5382 MiB wchar 5358 MiB dev_wr 5451 MiB dev_writes 35282 io_util 0.49 wio_s 24.8 seg {'batches': 5494, 'bytes': 330131995, 'fails': 0, 'members': 5494, 'records': 26095, 'rolls': 10, 'rotations': 0, 'seals': 10} packs 2025
+   (*packBuilder).Finish:41734                   n=  2015 (0.20/put)   13.57s mean 6.73ms
+   init.func10:14842                             n=  5514 (0.56/put)    9.60s mean 1.74ms
+   syncDir:414                                   n=  1881 (0.19/put)    3.17s mean 1.68ms
+   (*Journal).syncFile:20267                     n=    10 (0.00/put)    0.02s mean 1.99ms
+   put <1M    n=7907 ingest 1.37ms commit 8.65ms
+   put 1-2M   n=667 ingest 26.81ms commit 5.87ms
+   put 2-32M  n=1348 ingest 40.56ms commit 6.75ms
+   put_med    n=2015 drop=0 err=0 p50 47.0 p95 161.1 p99 205.1 ms
+   put_small  n=7907 drop=0 err=0 p50 16.6 p95 82.4 p99 117.9 ms
+   phases: journal_lock_wait n=5494 mean 0.00ms p99<0.0ms; root_commit n=9922 mean 8.19ms p99<65.5ms; root_group_size 1.81; root_leader_cycle n=5494 mean 1.94ms p99<16.4ms; seg_publish n=5494 mean 0.06ms p99<0.5ms; seg_write n=5494 mean 0.06ms p99<1.0ms; segcommit n=5494 mean 1.89ms p99<16.4ms
+   sched latency share: <=10us:0.4214 <=100us:0.1101 <=1000us:0.1812 <=5000us:0.1297 <=20000us:0.1137 <=100000us:0.0436 <=1000000000000us:0.0002
+   gc pauses: {'10': 4, '100': 10, '1000': 26} num_gc 20
+== g_nopipe wall 20.2s puts 9922 fsync 10145 (1.02/put) fsync_s 24.38 (1.20 s/s) dirsync 1889/2025 cpu 35.0s (1.73 cores)
+   write_bytes 5385 MiB wchar 5358 MiB dev_wr 5460 MiB dev_writes 38164 io_util 0.47 wio_s 23.9 seg {'batches': 6191, 'bytes': 330221970, 'fails': 0, 'members': 6191, 'records': 26792, 'rolls': 10, 'rotations': 0, 'seals': 10} packs 2025
+   (*packBuilder).Finish:41734                   n=  2015 (0.20/put)   12.07s mean 5.99ms
+   init.func10:14842                             n=  6211 (0.63/put)    9.25s mean 1.49ms
+   syncDir:414                                   n=  1909 (0.19/put)    3.05s mean 1.60ms
+   (*Journal).syncFile:20267                     n=    10 (0.00/put)    0.02s mean 1.86ms
+   put <1M    n=7907 ingest 0.38ms commit 5.50ms
+   put 1-2M   n=667 ingest 18.96ms commit 3.55ms
+   put 2-32M  n=1348 ingest 31.40ms commit 4.28ms
+   put_med    n=2015 drop=0 err=0 p50 35.6 p95 99.3 p99 141.9 ms
+   put_small  n=7907 drop=0 err=0 p50 10.1 p95 50.2 p99 75.5 ms
+   phases: journal_lock_wait n=6191 mean 0.00ms p99<0.0ms; root_commit n=9922 mean 5.19ms p99<65.5ms; root_group_size 1.60; root_leader_cycle n=6191 mean 1.64ms p99<16.4ms; seg_publish n=6191 mean 0.04ms p99<0.3ms; seg_write n=6191 mean 0.04ms p99<0.5ms; segcommit n=6191 mean 1.60ms p99<16.4ms
+   sched latency share: <=10us:0.4139 <=100us:0.1423 <=1000us:0.2052 <=5000us:0.1283 <=20000us:0.0935 <=100000us:0.0168 <=1000000000000us:0.0000
+   gc pauses: {'10': 7, '100': 14, '1000': 28, '5000': 1} num_gc 25
+== g_nopipe_syncwrite wall 20.2s puts 9922 fsync 8499 (0.86/put) fsync_s 33.19 (1.64 s/s) dirsync 1704/2025 cpu 35.9s (1.77 cores)
+   write_bytes 5379 MiB wchar 5357 MiB dev_wr 5445 MiB dev_writes 32320 io_util 0.45 wio_s 27.3 seg {'batches': 4730, 'bytes': 330033532, 'fails': 0, 'members': 4730, 'records': 25331, 'rolls': 10, 'rotations': 0, 'seals': 10} packs 2025
+   (*packBuilder).Finish:41734                   n=  2015 (0.20/put)   16.81s mean 8.34ms
+   init.func10:14842                             n=  4750 (0.48/put)   11.04s mean 2.32ms
+   syncDir:414                                   n=  1724 (0.17/put)    5.32s mean 3.09ms
+   (*Journal).syncFile:20267                     n=    10 (0.00/put)    0.02s mean 2.35ms
+   put <1M    n=7907 ingest 0.90ms commit 9.69ms
+   put 1-2M   n=667 ingest 24.13ms commit 6.27ms
+   put 2-32M  n=1348 ingest 39.02ms commit 8.42ms
+   put_med    n=2015 drop=0 err=0 p50 43.3 p95 122.6 p99 166.3 ms
+   put_small  n=7907 drop=0 err=0 p50 11.9 p95 52.0 p99 88.4 ms
+   phases: journal_lock_wait n=4730 mean 0.00ms p99<0.0ms; root_commit n=9922 mean 9.27ms p99<65.5ms; root_group_size 2.10; root_leader_cycle n=4730 mean 2.57ms p99<32.8ms; seg_publish n=4730 mean 0.05ms p99<0.5ms; seg_write n=4730 mean 0.09ms p99<2.0ms; segcommit n=4730 mean 2.50ms p99<32.8ms
+   sched latency share: <=10us:0.5280 <=100us:0.1173 <=1000us:0.1979 <=5000us:0.1068 <=20000us:0.0453 <=100000us:0.0047 <=1000000000000us:0.0000
+   gc pauses: {'10': 2, '100': 24, '1000': 31, '5000': 3} num_gc 30
+== t_nolog wall 10.2s puts 5025 fsync 5190 (1.03/put) fsync_s 12.24 (1.19 s/s) dirsync 1011/1076 cpu 18.0s (1.76 cores)
+   write_bytes 2862 MiB wchar 2848 MiB dev_wr 2900 MiB dev_writes 19338 io_util 0.46 wio_s 11.8 seg {'batches': 3083, 'bytes': 164400463, 'fails': 0, 'members': 3083, 'records': 13456, 'rolls': 5, 'rotations': 0, 'seals': 5} packs 1076
+   (*packBuilder).Finish:41734                   n=  1071 (0.21/put)    6.02s mean 5.62ms
+   init.func10:14842                             n=  3093 (0.62/put)    4.64s mean 1.50ms
+   syncDir:414                                   n=  1021 (0.20/put)    1.57s mean 1.53ms
+   (*Journal).syncFile:20267                     n=     5 (0.00/put)    0.01s mean 2.33ms
+   put <1M    n=3954 ingest 0.20ms commit 6.08ms
+   put 1-2M   n=353 ingest 20.03ms commit 3.52ms
+   put 2-32M  n=718 ingest 30.87ms commit 4.00ms
+Traceback (most recent call last):
+  File "/home/user/f35/work/code/delta.py", line 35, in <module>
+    print(f"   {k:10s} n={v['n']} drop={v.get('drop',0)} err={v.get('err',0)} p50 {v['p50']:.1f} p95 {v['p95']:.1f} p99 {v['p99']:.1f} ms")
+                          ~^^^^^
+KeyError: 'n'
+== t_oracle wall 10.6s puts 4906 fsync 3387 (0.69/put) fsync_s 20.00 (1.89 s/s) dirsync 785/1051 cpu 21.7s (2.05 cores)
+   write_bytes 2921 MiB wchar 2911 MiB dev_wr 2945 MiB dev_writes 12662 io_util 0.46 wio_s 15.7 seg {'batches': 1514, 'bytes': 160152987, 'fails': 0, 'members': 1514, 'records': 11648, 'rolls': 5, 'rotations': 0, 'seals': 5} packs 1051
+   (*packBuilder).Finish:41734                   n=  1046 (0.21/put)   11.99s mean 11.46ms
+   init.func10:14842                             n=  1524 (0.31/put)    4.84s mean 3.18ms
+   syncDir:414                                   n=   801 (0.16/put)    2.88s mean 3.60ms
+   newPackWriter.func1:41461                     n=     8 (0.00/put)    0.27s mean 33.91ms
+   (*Journal).syncFile:20267                     n=     5 (0.00/put)    0.01s mean 2.07ms
+   (*Store).writeSealSegment:26156               n=     1 (0.00/put)    0.00s mean 1.81ms
+   writeFileDurable:434                          n=     2 (0.00/put)    0.00s mean 0.51ms
+   put <1M    n=3862 ingest 10.28ms commit 23.97ms
+   put 1-2M   n=352 ingest 59.15ms commit 14.17ms
+   put 2-32M  n=692 ingest 85.11ms commit 16.50ms
+Traceback (most recent call last):
+  File "/home/user/f35/work/code/delta.py", line 35, in <module>
+    print(f"   {k:10s} n={v['n']} drop={v.get('drop',0)} err={v.get('err',0)} p50 {v['p50']:.1f} p95 {v['p95']:.1f} p99 {v['p99']:.1f} ms")
+                          ~^^^^^
+KeyError: 'n'
+== t_oracle2 wall 10.2s puts 5025 fsync 5091 (1.01/put) fsync_s 13.36 (1.30 s/s) dirsync 994/1076 cpu 17.9s (1.75 cores)
+   write_bytes 2862 MiB wchar 2847 MiB dev_wr 2900 MiB dev_writes 18979 io_util 0.45 wio_s 12.1 seg {'batches': 3001, 'bytes': 164389942, 'fails': 0, 'members': 3001, 'records': 13374, 'rolls': 5, 'rotations': 0, 'seals': 5} packs 1076
+   (*packBuilder).Finish:41734                   n=  1071 (0.21/put)    6.34s mean 5.92ms
+   init.func10:14842                             n=  3011 (0.60/put)    5.13s mean 1.70ms
+   syncDir:414                                   n=  1004 (0.20/put)    1.87s mean 1.87ms
+   (*Journal).syncFile:20267                     n=     5 (0.00/put)    0.01s mean 2.65ms
+   put <1M    n=3954 ingest 0.23ms commit 6.50ms
+   put 1-2M   n=353 ingest 18.65ms commit 4.78ms
+   put 2-32M  n=718 ingest 29.23ms commit 4.95ms
+Traceback (most recent call last):
+  File "/home/user/f35/work/code/delta.py", line 35, in <module>
+    print(f"   {k:10s} n={v['n']} drop={v.get('drop',0)} err={v.get('err',0)} p50 {v['p50']:.1f} p95 {v['p95']:.1f} p99 {v['p99']:.1f} ms")
+                          ~^^^^^
+KeyError: 'n'
