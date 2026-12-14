@@ -6,6 +6,7 @@
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
 - [LR874](lr874/README.md) prices real edit churn: one tiny pack wrote 5.5 KB vs 354 B loose for one edit but needed 8 KiB of replacement blocks versus 12 KiB held by the three new loose files; no media or latency claim.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
+- [MA3211](ma3211/PLAN.md) ports two qualified bounded multipart listing changes to this owner, leaving first-page heap policies out.
 - [MA3204](ma3204/README.md) removed 9,234 irrelevant rows per 18 Copy/Restore proofs at 512 entries, 58–64% less allocation; [MA3207](ma3207/PLAN.md) qualifies the clean change, [MA3208](ma3208/PLAN.md) tests signed end-to-end. [MA3205](ma3205/README.md) cut root loads 54→36 and allocation ~15% in 16 pairs; [MA3209](ma3209/PLAN.md) checks the combined context and length rejection.
 - [MA3210](ma3210/PLAN.md) checks packed hints and reads never cross a producer identity change, and exact old-key state can still reopen.
 - [MA3203](ma3203/README.md) seals four qualified snapshot/cache-reader changes with one stamp, 21 normal/race groups, Linux builds and inverse. [MA3206](ma3206/README.md) ran 39,920 anchored comparator and 9,673 owner-index executions with no failures.
