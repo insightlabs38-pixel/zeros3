@@ -337,6 +337,8 @@ plan=[
  ("lr879",["lr878"],[("raw/measurements.txt",r"LR879 family=",2),("raw/measurements.txt",r"LR873 rechecked=734",1)]),
  ("3202",["3200"],[(phase,r"MA3202 exact cut/reopen/regeneration scopes=3",1)for phase in ["raw/focus.log","raw/race.log"]]),
  ("3203",["3186","3187","3192","3195"],build("3203","sealed-df9596-snapshot-and-cache-reader-portfolio.patch",[r"MA3203 exact compact index proof",r"MA3186 exact native keys=29126",r"MA3192 exact signed replies=48",r"MA3195 exact independently decoded payloads=288",r"MA3187 exact portable frame and signed responses=7 paged=false",r"MA3187 exact portable frame and signed responses=7 paged=true"])+[("reverse-df9596-snapshot-and-cache-reader-portfolio.patch",None,1),("raw/reapply.log",r"MA3203 exact forward and inverse",1)]),
+ ("3204",["3121"],[("raw/measurements.txt",r"MA3204_RESULT",48),("raw/focus.log",r"MA3204 exact signed copy bodies=24",2),("raw/race.log",r"^--- PASS: TestMA3204BrokenClosureStillRefused",1)]),
+ ("3205",["3204"],[("raw/measurements.txt",r"MA3205_RESULT",32),("raw/focus.log",r"MA3205 exact signed copy bodies=16",2),("raw/race.log",r"^--- PASS: TestMA3205BrokenClosureStillRefused",1)]),
 ]
 completed=set()
 output=[]
