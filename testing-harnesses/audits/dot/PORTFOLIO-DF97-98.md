@@ -17,6 +17,10 @@ builds, and exact inverse). Do not stack the standalone stamps. The [retry-limit
 is not part of either. The [per-proof piece-flight trial](ma3270/README.md)
 addresses a separate duplicate read and is not promoted here.
 
+[MA3275](ma3275/README.md) corroborates the hedge patch with real
+signed offloaded ranges. Stock chunk promotion can split the wire
+shapes, so do not extrapolate the same-span result to default traffic.
+
 [MA3276](ma3276/README.md) is a separate, qualified full-body
 proof scheduling patch. It skips the graph for sets with no base
 declarations. It is not included in MA3271; do not stack stamps.
