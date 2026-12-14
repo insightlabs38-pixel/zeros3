@@ -1,0 +1,8 @@
+restore -mode reader, dsrc TIER=0 b3 of sc-dsrc-t0-new-r1, full remote verify; wall s per round (rotated)
+w0   6.73 6.76 5.97  median 6.73  rc [0, 0, 0]
+w1   5.74 5.83 5.68  median 5.74  rc [0, 0, 0]
+w2   5.97 5.49 5.29  median 5.49  rc [0, 0, 0]
+w4   5.23 5.56 5.24  median 5.24  rc [0, 0, 0]
+w8   5.22 5.36 4.97  median 5.22  rc [0, 0, 0]
+w16  5.03 5.19 4.79  median 5.03  rc [0, 0, 0]
+frozen rule: smallest worker count within 5% of best median (5.03) -> 4

@@ -1,0 +1,99 @@
+{
+ "packs": [
+  {
+   "rel": "packs/4495ff310b2665485088ccde9dbef9955757d6abb0f888ca261ae498e08b97b0.pack",
+   "id": "4495ff310b2665485088ccde9dbef9955757d6abb0f888ca261ae498e08b97b0",
+   "size": 301131,
+   "whole": "00aa31670fa2e7e0ea28cb53720d213f044d90089410cdbe39da92d4ef9db838",
+   "content_id_ok": true,
+   "blast": {
+    "issues": 1278,
+    "subjects": 1278,
+    "missing": 639,
+    "objects_checked": 1482,
+    "verify_s": 0.15
+   }
+  },
+  {
+   "rel": "packs/6df77ce715d6d38d78c797b0695e9ec03a7393d09df71390c4b07f31b86ce1c6.pack",
+   "id": "6df77ce715d6d38d78c797b0695e9ec03a7393d09df71390c4b07f31b86ce1c6",
+   "size": 363985,
+   "whole": "83ffd1bc1c7e5c630c741e705ba03c029c1431012c26b4f3845fe2fba590d537",
+   "content_id_ok": true,
+   "blast": {
+    "issues": 1675,
+    "subjects": 1675,
+    "missing": 741,
+    "objects_checked": 1380,
+    "verify_s": 0.16
+   }
+  },
+  {
+   "rel": "tiers/cold/packs/60674cd0e4b24fc5d925671087aed35f0d700a23a1223ec785b58baed4a2c66a.pack",
+   "id": "60674cd0e4b24fc5d925671087aed35f0d700a23a1223ec785b58baed4a2c66a",
+   "size": 291143,
+   "whole": "ddf1ad9430e9e75a06f3a66b75373884ca68f40e80efe49f03cfd5e4c4d68307",
+   "content_id_ok": true,
+   "blast": {
+    "issues": 1483,
+    "subjects": 1483,
+    "missing": 741,
+    "objects_checked": 1380,
+    "verify_s": 0.13
+   }
+  },
+  {
+   "rel": "tiers/cold/packs/8599a7e847fc7a1cfc1591075a50b2b2329dd4d553c7784b17f9dcaa8a62d5a6.pack",
+   "id": "8599a7e847fc7a1cfc1591075a50b2b2329dd4d553c7784b17f9dcaa8a62d5a6",
+   "size": 13960228,
+   "whole": "062d83f5309bb75e0b9a2852814a18dedf9a00d517805482227834483e5096e0",
+   "content_id_ok": true,
+   "blast": {
+    "issues": 1031,
+    "subjects": 1031,
+    "missing": 1031,
+    "objects_checked": 2121,
+    "verify_s": 0.16
+   }
+  }
+ ],
+ "total_bytes": 14916487,
+ "S1_per_pack_xor": {
+  "F1": {
+   "1": {
+    "recovered": 10,
+    "trials": 10
+   },
+   "2": {
+    "recovered": 9,
+    "trials": 10
+   },
+   "4": {
+    "recovered": 7,
+    "trials": 10
+   }
+  },
+  "F2_recoverable": 0,
+  "overhead_bytes": 3054275
+ },
+ "S2_cross_pack_xor": {
+  "groups": [
+   4
+  ],
+  "overhead_bytes": 13960228,
+  "F2_recovered": 4,
+  "F2_trials": 4,
+  "repair_read_bytes_mean": 25147593.25,
+  "F1": "detected by SHA-256 mismatch, repaired as a lost member (same cost as F2)"
+ },
+ "S3_selective_replica": {
+  "budget_bytes": 3054275,
+  "used_bytes": 956259,
+  "replicated_packs": 3,
+  "F2_recovered": 3,
+  "F2_trials": 4,
+  "blast_subjects_covered": 4436,
+  "blast_subjects_total": 5467,
+  "repair_read_bytes_mean": 318753.0
+ }
+}
