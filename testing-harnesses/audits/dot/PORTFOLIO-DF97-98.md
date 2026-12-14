@@ -17,6 +17,10 @@ builds, and exact inverse). Do not stack the standalone stamps. The [retry-limit
 is not part of either. The [per-proof piece-flight trial](ma3270/README.md)
 addresses a separate duplicate read and is not promoted here.
 
+[MA3276](ma3276/README.md) is a separate, qualified full-body
+proof scheduling patch. It skips the graph for sets with no base
+declarations. It is not included in MA3271; do not stack stamps.
+
 Earlier patches apply only to their own
 [DF95/96 base](PORTFOLIO-DF95-96.md). No production branch was
 changed by these audits.
