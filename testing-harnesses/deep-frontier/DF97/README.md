@@ -85,4 +85,11 @@ New: zeros3_df97_test.go.
 - TestDF97BodyProofOrder, TestDF97FramePool (single flight, failure not kept, cap).
 - TestDF97WholeRemoteBatchesEqualIncumbent: offloaded packs, healthy/logical/payload damage, budgets × workers 1/2/4.
 - Mutants killed: keeping failed decodes; mis-keyed frames (hangs the incumbent comparison).
-- Focused regression: see STATE.md.
+- Focused regression (raw/regression-selection.txt): native 153 pass / 22 skip / 0 fail.
+- Retire-all: 153 / 21 / 1. The one failure was TestDF97BodiesSharedFramesEqualIncumbent's fixture precondition (no
+  delta chains when objects commit as pins). It now skips there like DF87's. The rerun after the fix is in
+  raw/regression-retire-all-df97-after-fix.txt; the retire-all regression receipt predates it.
+- Targeted race (DF97, DF87 bodies, DF88 body/whole): clean (raw/race-df97.txt). gofmt, vet, toc_check (55/55, 40/40)
+  and TestDF45ProducerIdentity (rgProducerSource regenerated; sums unchanged) pass.
+- validate.sh lanes are run once on the combined DF97+DF98 tree (integrator). Not run, by policy: authority-race,
+  broad race, root.
