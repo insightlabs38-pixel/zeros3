@@ -19,5 +19,5 @@ gofmt -w zeros3.go audit_expiry_ack_cut_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*test.go);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -v -run '^TestMA3226' -count=1 -timeout=250s
 run_phase race ../raw/race.log go test -race -short -v -run '^TestMA3226' -count=1 -timeout=260s
-for p in focus race;do test "$(grep -c 'MA3226 exact durable=16' "../raw/$p.log")" = 2;done
+for p in focus race;do test "$(grep -c 'MA3226 exact durable=16' "../raw/$p.log")" = 2;grep -q "MA3226 exact J2 durable replay" "../raw/$p.log";done
 printf '0\n' >../run.exit

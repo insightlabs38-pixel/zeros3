@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"os"
 	"syscall"
 	"testing"
 	"time"
@@ -11,7 +12,8 @@ import (
 func TestMA3226ExpiryWatermarkCut(t *testing.T) {
 	for _, drop := range []bool{false, true} {
 		t.Run(fmt.Sprint(drop), func(t *testing.T) {
-			t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
+			t.Setenv("ZEROS3_JOURNAL_FORMAT", "")
+			t.Setenv("ZEROS3_JOURNAL_WATERMARK", "lazy")
 			t.Setenv("ZEROS3_PUBLICATION", "split")
 			root := t.TempDir()
 			s, e := OpenStore(root)
@@ -31,7 +33,7 @@ func TestMA3226ExpiryWatermarkCut(t *testing.T) {
 			young, e := s.createMultipartUpload("b", "pending", "application/octet-stream", nil, now)
 			mustOK(t, e)
 			if s.journal.wm == nil {
-				t.Fatal("missing J2 ack watermark in fixture")
+				t.Fatal("missing J1 ack watermark in fixture")
 			}
 			set := s.eligibleMultipartExpiry(rule, now, 128)
 			_, start := s.journalEnd()
@@ -81,4 +83,60 @@ func TestMA3226ExpiryWatermarkCut(t *testing.T) {
 			t.Logf("MA3226 exact durable=16 reported=%d remaining=8 drop_failure=%v", reported, drop)
 		})
 	}
+}
+
+func TestMA3226J2AfterSyncBeforeApply(t *testing.T) {
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
+	t.Setenv("ZEROS3_PUBLICATION", "split")
+	s, e := OpenStore(t.TempDir())
+	mustOK(t, e)
+	defer s.Close()
+	if s.journal.group == nil || s.journal.wm != nil {
+		t.Fatal("expected J2 framing without J1 watermark")
+	}
+	mustOK(t, s.CreateBucket("b"))
+	now := time.Date(2026, 11, 3, 0, 0, 0, 0, time.UTC)
+	rule := &multipartExpiryRule{Bucket: "b", Prefix: "pending", Days: 1}
+	for i := 0; i < 24; i++ {
+		_, e = s.createMultipartUpload("b", "pending", "application/octet-stream", nil, now.Add(-96*time.Hour))
+		mustOK(t, e)
+	}
+	younger, e := s.createMultipartUpload("b", "pending", "application/octet-stream", nil, now)
+	mustOK(t, e)
+	set := s.eligibleMultipartExpiry(rule, now, 128)
+	saved := t.TempDir()
+	var snapErr error
+	stillLive := 0
+	func() {
+		prev := testHook
+		defer func() { testHook = prev }()
+		testHook = func(point string) {
+			if point == hookAfterJournalSync {
+				stillLive = len(s.eligibleMultipartExpiry(rule, now, 128))
+				snapErr = os.CopyFS(saved, os.DirFS(s.root))
+			}
+		}
+		n, e := s.ma3221ExpireCandidates(t.Context(), set[:16])
+		mustOK(t, e)
+		if n != 16 {
+			t.Fatal("did not issue one J2 group", n)
+		}
+	}()
+	mustOK(t, snapErr)
+	if stillLive != 24 || len(s.eligibleMultipartExpiry(rule, now, 128)) != 8 {
+		t.Fatal("incorrect apply boundary", stillLive)
+	}
+	reopened, e := OpenStore(saved)
+	mustOK(t, e)
+	defer reopened.Close()
+	for i, u := range set {
+		_, e = reopened.ListPartsPage("b", u.key, u.uploadID, 0, 1)
+		if i < 16 && !errors.Is(e, errNoSuchUpload) || i >= 16 && e != nil {
+			t.Fatal("wrong J2 replay", i, e)
+		}
+	}
+	if _, e = reopened.ListPartsPage("b", "pending", younger, 0, 1); e != nil {
+		t.Fatal("unrelated acknowledged session lost", e)
+	}
+	t.Log("MA3226 exact J2 durable replay before in-memory apply")
 }
