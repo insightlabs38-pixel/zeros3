@@ -1,0 +1,115 @@
+func ma3197Load(t *testing.T,p,d string)*ma3197Index{
+ t.Helper()
+ f,e:=os.Open(p);mustOK(t,e);t.Cleanup(func(){f.Close()})
+ stat,e:=f.Stat();mustOK(t,e)
+ h:=make([]byte,12);_,e=f.ReadAt(h,0);mustOK(t,e)
+ if string(h[:8])!="Z3CTY001"{t.Fatal("packed head")}
+ n:=int(binary.LittleEndian.Uint32(h[8:]))
+ if n<1||n>4096{t.Fatal("packed count",n)}
+ b:=make([]byte,16+41*n);_,e=f.ReadAt(b,0);mustOK(t,e)
+ if crc32.Checksum(b[:len(b)-4],castagnoliTable)!=binary.LittleEndian.Uint32(b[len(b)-4:]){t.Fatal("packed index crc")}
+ out:=&ma3197Index{file:f,directory:d,rows:map[string]ma3197Pos{}}
+ var last string
+ next:=int64(len(b))
+ for i:=0;i<n;i++{
+  row:=b[12+i*41:12+(i+1)*41]
+  id:=string(row[0])+hex.EncodeToString(row[1:33])
+  offset:=int64(binary.LittleEndian.Uint32(row[33:37]))
+  length:=int(binary.LittleEndian.Uint32(row[37:41]))
+  if last>=id||offset!=next||length<45||length>512||offset+int64(length)>stat.Size(){t.Fatal("packed entry shape")}
+  out.rows[id]=ma3197Pos{offset,length}
+  next+=int64(length);last=id
+ }
+ if next!=stat.Size(){t.Fatal("packed file end differs")}
+ return out
+}
+func TestMA3197PackedTinyWarmGraphs(t *testing.T){
+ root:=os.Getenv("MA3197_ROOT")
+ old,e:=os.ReadFile(filepath.Join(root,"lr752/tmp/cmake-4.2.3.tar.gz"));mustOK(t,e)
+ if fmt.Sprintf("%x",sha256.Sum256(old))!=ma3197OldCMake{t.Fatal("old CMake hash differs")}
+ l:=newAuthLab(t)
+ for _,f:=range []struct{name,a,b string}{
+  {"curl","lr735/fixture/curl-8.23.0.tar.gz","lr735/fixture/curl-8.24.0.tar.gz"},
+  {"cmake","lr752/tmp/cmake-4.2.3.tar.gz","lr735/fixture/cmake-4.3.6.tar.gz"},
+  {"libarchive","lr803/fixture/libarchive-3.8.8.tar.gz","lr803/fixture/libarchive-3.8.9.tar.gz"},
+ }{
+  a,b:=ma3191Read(t,filepath.Join(root,f.a)),ma3191Read(t,filepath.Join(root,f.b))
+  var names []string
+  for n,x:=range a{if y,ok:=b[n];ok&&!bytes.Equal(x,y){names=append(names,n)}}
+  sort.Strings(names)
+  if len(names)<4{t.Fatal("too few actual pairs",f.name)}
+  for i,n:=range names[:min(8,len(names))]{k:=fmt.Sprintf("%s/real-%02d",f.name,i);l.put(k,a[n]);l.put(k,b[n])}
+ }
+ l.reclaim()
+ scopes:=[]string{"curl","cmake","libarchive"}
+ type proof struct{digest [32]byte; f,d,e,p int}
+ proofs:=map[string]proof{}
+ for i:=0;i<2;i++ {
+  for _,scope:=range scopes{
+   p:=OptimizePolicy{};p.Prefix=scope+"/"
+   g:=df24Graph(t,l.s,p)
+   if i==1{
+    st:=g.pc.st
+    if st.ShortlistHits==0||g.encs!=0||st.Corrupt!=0{t.Fatal("did not warm",scope,st)}
+    proofs[scope]=proof{df24Sig(g),st.FeatureHits,st.ShortlistHits,st.EstimateHits,st.OptionHits}
+   }
+  }
+ }
+ dir:=filepath.Join(l.dir,rgPlanCacheDir)
+ files,e:=os.ReadDir(dir);mustOK(t,e)
+ var entries []lr873Entry
+ var tinyPhysical int64
+ for _,f:=range files{
+  n:=f.Name()
+  if len(n)!=65||(n[0]!='D'&&n[0]!='E'){continue}
+  path:=filepath.Join(dir,n)
+  b,e:=os.ReadFile(path);mustOK(t,e)
+  if len(b)>512{continue}
+  entries=append(entries,lr873Entry{n,b})
+  tinyPhysical+=lr873Physical(t,path)
+ }
+ if len(entries)<30{t.Fatal("tiny cache not sufficiently exercised",len(entries))}
+ rootPack:=t.TempDir()
+ packed:=filepath.Join(rootPack,"tiny")
+ _,pbytes:=lr873Build(t,packed,entries)
+ backup:=filepath.Join(rootPack,"parked")
+ mustOK(t,os.Mkdir(backup,0700))
+ idx:=ma3197Load(t,packed,dir)
+ defer ma3197Shadow.Store(nil)
+ for round:=0;round<4;round++{
+  ord:=[]int{0,1};if round%2!=0{ord=[]int{1,0}}
+  for _,arm:=range ord{
+   if arm==1{
+    for _,x:=range entries{mustOK(t,os.Rename(filepath.Join(dir,x.name),filepath.Join(backup,x.name)))}
+    ma3197Shadow.Store(idx)
+   }
+   for _,scope:=range scopes{
+    p:=OptimizePolicy{};p.Prefix=scope+"/"
+    runtime.GC()
+    ma3197ShadowHits.Store(0)
+    var m0,m1 runtime.MemStats;runtime.ReadMemStats(&m0)
+    start:=time.Now();cp:=fb13CPU()
+    g:=df24Graph(t,l.s,p)
+    ns:=time.Since(start);cpu:=fb13CPU()-cp
+    runtime.ReadMemStats(&m1)
+    st:=g.pc.st
+    current:=proof{df24Sig(g),st.FeatureHits,st.ShortlistHits,st.EstimateHits,st.OptionHits}
+    if current!=proofs[scope]||g.encs!=0||st.Corrupt!=0{t.Fatal("shadow did not preserve warm graph",scope,st)}
+    used:=ma3197ShadowHits.Load()
+    if arm==1&&used==0{t.Fatal("no real packed gets")}
+    t.Logf("MA3197_RESULT corpus=%s round=%d arm=%d packed_hits=%d alloc=%d cpu_ns=%d elapsed_ns=%d features=%d shortlist=%d estimates=%d options=%d exact=%x",scope,round,arm,used,m1.TotalAlloc-m0.TotalAlloc,cpu.Nanoseconds(),ns.Nanoseconds(),current.f,current.d,current.e,current.p,current.digest)
+   }
+   if arm==1{
+    ma3197Shadow.Store(nil)
+    for _,x:=range entries{
+     if _,e:=os.Stat(filepath.Join(dir,x.name));!os.IsNotExist(e){t.Fatal("shadow rewrote original frame")}
+     mustOK(t,os.Rename(filepath.Join(backup,x.name),filepath.Join(dir,x.name)))
+    }
+   }
+  }
+ }
+ l.exact("actual shadow tiny frames")
+ t.Logf("MA3197 exact shadow graphs=24 tiny_frames=%d loose_blocks=%d packed_blocks=%d",len(entries),tinyPhysical,pbytes)
+}
+
+const ma3197OldCMake = "7efaccde8c5a6b2968bad6ce0fe60e19b6e10701a12fce948c2bf79bac8a11e9"

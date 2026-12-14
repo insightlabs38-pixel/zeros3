@@ -6,10 +6,10 @@
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
 - [LR874](lr874/README.md) prices real edit churn: one tiny pack wrote 5.5 KB vs 354 B loose for one edit but needed 8 KiB of replacement blocks versus 12 KiB held by the three new loose files; no media or latency claim.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
-- [LR875](lr875/PLAN.md) verifies warm point-read cost of the same packed and loose cache frames while holding decoder policy fixed.
+- [LR875](lr875/README.md) matched 10,016 warm packed/loose reads; sparse opens 576→1, but one full sweep timing outlier. [LR876](lr876/PLAN.md) adds duplicate loose and GC controls. [MA3197](ma3197/PLAN.md) tests tiny packed fallback in native optimizer graphs.
 - [LR873](lr873/README.md) measures 18.7% fewer ext4 file bytes grouping tiny cache frames, 48.2% grouping all 169; every checked frame exact after reopen. No production format change.
 - [LR872](lr872/README.md) found a block-density signal in fixed traces; [MA3193](ma3193/README.md) cut actual encodes across 120 exact graphs, but 128 KiB CPU rose ~1.5×; no admission default change.
-- [MA3196](ma3196/PLAN.md) covers non-short upgrade, retention, scoped cache behavior and safe simulated free-space checks on the new reader.
+- [MA3196](ma3196/README.md) passed all four non-short cache lifecycle checks in normal and race lanes.
 - [MA3191](ma3191/README.md) reused warm optimizer cache readers: 35–37% less allocation in eight paired graph runs, exact options and cache hits. [MA3195](ma3195/README.md) seals the reader-only change with exact focus/race, both builds and inverse.
 - [MA3190](ma3190/README.md) holds metadata decoder scratch: 10,752 exact signed replies, but combined changes slowed both libarchive open pairs. [LR871](lr871/README.md) found up to 49% CMake cold page-proof overlap but at most 3.3% on curl/libarchive; no new cross-snapshot default.
 - [MA3186](ma3186/README.md) seals guarded anchor-relative session keys plus prior compact UUIDs under one stamp. 29,126 exact ranks/IDs, signed and fallback proof in both phases, 12 focused/race groups and Linux builds.
