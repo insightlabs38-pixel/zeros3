@@ -239,6 +239,7 @@ plan=[
  ("3121",["3044"],[("raw/exact-source.log",r"MA3121 exact DF95/96 root blobs=365; DF94 unchanged roots=362",1),("raw/exact-source.log",r"zeros3.go: exact f116e8feb7e5f94ae39034b7d017d6f2b774aee7",1)]),
  ("3122",["3116","3121"],build("3122","sealed-df9596-persisted-point-history-projection.patch",[r"MA3116 exact persisted version lookups=240 and restored bodies=3",r"MA3116 exact signed historical descriptors=5 missing=1",r"^--- PASS: TestDF95FirstSearch"])),
  ("3123",["3121"],[("raw/focus.log",r"MA3123 exact applied and reopened outcomes=6",1),("raw/race.log",r"MA3123 exact full option graphs=2 and no leftover roster",1)]),
+ ("3125",["3121"],[("raw/focus.log",r"MA3125 exact background authoritative reads=96",1),("raw/race.log",r"MA3125 exact background authoritative reads=96",1)]),
 ]
 completed=set()
 output=[]

@@ -35,8 +35,9 @@ receipts remain distinct.
 - [MA3097](ma3097/README.md) separately qualifies definite rejection before publication, leaving the next valid write healthy. Do not stack it with another stamped patch.
 - [MA3102](ma3102/README.md) separately qualifies bulk DELETE XML reservation, with exact signed and encoding/xml controls. This does not change queue or durability.
 - [MA3099](ma3099/README.md) separately qualifies releasing completed queue roots after a real split, with a stock reachability witness and exact successor results.
-- [MA3107](ma3107/README.md) separately qualifies the exact bounded one-scan queue cut and preserves real authenticated group results. A combined write-path patch is still under validation.
+- [MA3107](ma3107/README.md) separately qualifies the exact bounded one-scan queue cut and preserves real authenticated group results. Included in the separate MA3109 portfolio.
 - [MA3116](ma3116/README.md) separately qualifies checked persisted version lookup, with exact signed historical descriptors and restores. No changed locking or format.
 - [MA3112](ma3112/README.md) independently qualifies same-array history prefix skipping in graph updates, with exact representation and corruption regressions. Do not combine stamped patches.
+- [MA3109](ma3109/README.md) is the one-stamp DF94 write-path portfolio: 40 focused/race groups per phase, exact wire and recovery, both builds. It already includes MA3084/90/96/97/99, MA3102, and MA3107. It is separate from MA3087 and does not apply to the DF95/96 owner.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.

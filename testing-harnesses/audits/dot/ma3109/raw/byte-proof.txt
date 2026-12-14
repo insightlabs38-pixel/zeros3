@@ -1,0 +1,22 @@
+    audit_3084_test.go:125: MA3084 exact grouped completion, failed member and 24 reopened histories
+    audit_3090_test.go:112: MA3090 exact wire digest=b4d855f4b61f9b0c6d9188e3690ebce2b8a1c67331fd7a0fcc3121e11d7d5c29 and archived content
+    audit_3096_test.go:66: MA3096 exact authenticated members=18 largest-group=17 after verified seal and reopen
+    audit_3097_test.go:55: MA3097 exact definite-not-written guard and healthy next unit
+    audit_3099_test.go:94: MA3099 actual cut complete; retired-prefix-held=false; suffix and subsequent write exact
+    audit_3102_test.go:45: MA3102 exact XML oracle and prefix=48
+    audit_3102_test.go:89: MA3102 exact signed XML=72
+    audit_3107_test.go:69: MA3107 exact bounded authenticated members=18 largest-group=3 after verified seal and reopen
+--- PASS: TestDF75RootGroupCut (0.00s)
+--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers (0.00s)
+--- PASS: TestDeleteObjects_HistoryPruneGC (0.01s)
+    audit_3084_test.go:125: MA3084 exact grouped completion, failed member and 24 reopened histories
+    audit_3090_test.go:112: MA3090 exact wire digest=b4d855f4b61f9b0c6d9188e3690ebce2b8a1c67331fd7a0fcc3121e11d7d5c29 and archived content
+    audit_3096_test.go:66: MA3096 exact authenticated members=18 largest-group=17 after verified seal and reopen
+    audit_3097_test.go:55: MA3097 exact definite-not-written guard and healthy next unit
+    audit_3099_test.go:94: MA3099 actual cut complete; retired-prefix-held=false; suffix and subsequent write exact
+    audit_3102_test.go:45: MA3102 exact XML oracle and prefix=48
+    audit_3102_test.go:89: MA3102 exact signed XML=72
+    audit_3107_test.go:69: MA3107 exact bounded authenticated members=18 largest-group=3 after verified seal and reopen
+--- PASS: TestDF75RootGroupCut (0.00s)
+--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers (0.00s)
+--- PASS: TestDeleteObjects_HistoryPruneGC (0.05s)

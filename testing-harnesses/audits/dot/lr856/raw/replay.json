@@ -1,0 +1,38 @@
+{
+  "stable": {
+    "cases": 512,
+    "raw_descriptor_bytes": 45045840,
+    "all_compact_bytes": 12870240,
+    "compared_monotone_retained": 4065968,
+    "reserved_retained": 4188976,
+    "monotone_dropped_ops": 550267,
+    "reserved_dropped_ops": 542579
+  },
+  "mixed": {
+    "cases": 512,
+    "raw_descriptor_bytes": 316406104,
+    "all_compact_bytes": 90401744,
+    "compared_monotone_retained": 511472,
+    "reserved_retained": 4187680,
+    "monotone_dropped_ops": 5618142,
+    "reserved_dropped_ops": 5388379
+  },
+  "one-large": {
+    "cases": 512,
+    "raw_descriptor_bytes": 162461656,
+    "all_compact_bytes": 46417616,
+    "compared_monotone_retained": 317456,
+    "reserved_retained": 4188912,
+    "monotone_dropped_ops": 2881260,
+    "reserved_dropped_ops": 2639294
+  },
+  "none-fits": {
+    "cases": 512,
+    "raw_descriptor_bytes": 1880044880,
+    "all_compact_bytes": 537155680,
+    "compared_monotone_retained": 0,
+    "reserved_retained": 0,
+    "monotone_dropped_ops": 33572230,
+    "reserved_dropped_ops": 33572230
+  }
+}
