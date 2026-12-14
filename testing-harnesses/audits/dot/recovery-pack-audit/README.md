@@ -71,3 +71,8 @@ prepared 369 inputs twice and verified all base and DF91 overlay
 blobs. It also recovered the two released reclaim patches and the
 unpublished suffix-refresh test harness with no native success
 markers. Resume only absent test phases after a reset.
+
+[Post-bundle restore](prepare-dec14-post-bundle-smoke.txt) additionally
+verified the released combined bundle, exact suffix-stage receipt and
+full-store warm reopen result. All 388 preparation inputs matched on
+two fresh attempts; pending native phases were not rerun.
