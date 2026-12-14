@@ -20,9 +20,11 @@ bash run-tools/resume-df9798-current.sh --run
 
 The recovery manifest is an immutable bootstrap, not a branch-wide
 checkout and not a feed of the latest decisions. Verify the current
-GitHub branch head and lease before resuming. Overlay newer published
-inputs and completed receipts if the branch advanced after the
-bootstrap. Preserve unfinished attempt logs and any different local
+GitHub branch head and lease before resuming. When the branch has advanced, fetch its queue-inputs.json,
+independently verify the manifest's blob hash and include it with
+`--overlay queue-inputs.json --overlay-ref <verified-commit>`.
+This selects only the scoped frontier and the named runner helpers.
+`--check-only` checks a local restoration without rewriting it. Preserve unfinished attempt logs and any different local
 input in the recovery backup instead of treating it as a receipt.
 Fetching source does not write to GitHub, and experiment commits are
 still published only through the connector to `audit/dot`.

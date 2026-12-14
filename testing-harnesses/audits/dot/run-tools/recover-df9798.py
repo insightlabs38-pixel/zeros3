@@ -13,15 +13,21 @@ def restore(x):
     if not re.fullmatch(r'[0-9a-f]{40}',x['ref']) or not re.fullmatch(r'[0-9a-f]{40}',x['sha']):
         raise Exception(name)
     dst=Path(name)
-    err=None
-    if dst.is_symlink():raise Exception('symlink: '+name)
+    if dst.is_symlink() or any(q.is_symlink() for q in dst.parents):
+        raise Exception('symlink: '+name)
     if dst.is_file():
-        if h(dst.read_bytes())==x['sha']:return
-        backup=Path('recovery-df9798/old')/name
+        old=dst.read_bytes()
+        prior=h(old)
+        if prior==x['sha']:return
+        if opts.check_only:raise Exception('unexpected local blob '+name)
+        backup=Path('recovery-df9798/old')/(name+'.'+prior)
+        if backup.is_symlink() or any(q.is_symlink() for q in backup.parents):
+            raise Exception('symlink backup '+name)
         backup.parent.mkdir(parents=True,exist_ok=True)
-        if not backup.exists():backup.write_bytes(dst.read_bytes())
+        if not backup.exists():backup.write_bytes(old)
+    elif opts.check_only:
+        raise Exception('missing local file '+name)
     dst.parent.mkdir(parents=True,exist_ok=True)
-    if any(p.is_symlink() for p in dst.parents):raise Exception('symlink directory: '+name)
     data=subprocess.check_output(['curl','-fsSL','--retry','2','--connect-timeout','10','--max-time','40',f'{base}/{x["ref"]}/{x["from"]}'])
     if h(data)!=x['sha']:raise Exception('git blob mismatch '+name)
     with tempfile.NamedTemporaryFile(dir=dst.parent,delete=False) as f:
@@ -31,8 +37,30 @@ def restore(x):
 args=argparse.ArgumentParser(description='Restore exact DF97/98 support files without publishing.')
 args.add_argument('--spec',type=Path,default=Path('recovery-pack-audit/df9798-minimum.json'))
 args.add_argument('--workers',type=int,default=12)
+args.add_argument('--overlay',type=Path,help='queue-inputs.json fetched and hash-verified at --overlay-ref')
+args.add_argument('--overlay-ref',help='exact already-verified audit/dot commit containing the overlay')
+args.add_argument('--check-only',action='store_true',help='verify local files without downloads or writes')
 opts=args.parse_args()
 items=json.loads(opts.spec.read_text())
+if bool(opts.overlay)!=bool(opts.overlay_ref):
+    args.error('--overlay and --overlay-ref must be used together')
+if opts.overlay:
+    if not re.fullmatch(r'[0-9a-f]{40}',opts.overlay_ref):
+        args.error('overlay ref must be an immutable commit')
+    basepaths={x['to']:x for x in items}
+    scope={x['to'].split('/')[0] for x in items if re.fullmatch(r'(?:ma|lr)\d+',x['to'].split('/')[0])}
+    scope.update(('lr892','lr893','lr894'))
+    selected_tools={'run-tools/resume-df9798-current.sh','run-tools/hydrate-df9798.sh','run-tools/register-current-publication.py'}
+    for path,row in json.loads(opts.overlay.read_text())['inputs'].items():
+        if path not in selected_tools and path not in basepaths and path.split('/')[0] not in scope:
+            continue
+        if '/upstream/' in path or '/src/' in path:
+            continue
+        if not isinstance(row,dict) or row.get('source')!=path:
+            continue  # original queue has derived data aliases; don't follow them
+        basepaths[path]={'ref':opts.overlay_ref,'from':'testing-harnesses/audits/dot/'+path,'to':path,'sha':row['blob']}
+    items=list(basepaths.values())
+
 if not items or len(items)>850 or not 1<=opts.workers<=24:
     raise SystemExit('Unexpected manifest length or worker count')
 assert len({x['to'] for x in items})==len(items)

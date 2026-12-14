@@ -9,7 +9,7 @@ test "$(git hash-object ma3259/upstream/zeros3_df98_test.go)" = baed5f2fdc72d2ad
 test "$(git hash-object ma2510/tmp/srcmap.py)" = 7e63c0e23d232da5e420bdc9b86fe249ae293881
 test -x ma2567/tmp/official-updater
 gofmt="$(dirname "$PWD")/toolchain/go/bin/gofmt"
-for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281; do
+for n in ma3262 ma3266 ma3268 ma3270 ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281 lr894; do
  mkdir -p "$n"/{src,raw,tmp}
 done
 # Reconstruct exact qualified engines from audited and hash-pinned forward patches.
@@ -20,6 +20,24 @@ for n in ma3266 ma3268; do
   patch --batch --fuzz=0 "$dest" < "$n"/sealed-*.patch >"recovery-df9798/$n-reapply.log"
   test "$(git hash-object "$dest")" = "$(cat "$n/raw/engine.blob")"
 done
+if test -s ma3276/raw/engine.blob && test -s ma3276/sealed-df9798-flat-proof-schedule.patch; then
+  dest=ma3276/src/zeros3.go
+  test ! -L "$dest"
+  cp "$owner" "$dest"
+  patch --batch --fuzz=0 "$dest" <ma3276/sealed-df9798-flat-proof-schedule.patch >recovery-df9798/ma3276-reapply.log
+  test "$(git hash-object "$dest")" = "$(cat ma3276/raw/engine.blob)"
+  if test -f ma3276/run.exit; then
+    test "$(cat ma3276/run.exit)" = 0
+    for p in focus race; do test "$(grep -c '^--- PASS: Test' "ma3276/raw/$p.log")" = 6; done
+    for arch in amd64 arm64; do grep -q "build-$arch" ma3276/raw/build-artifacts.txt; done
+  fi
+fi
+if test -f ma3278/run.exit; then
+  test "$(cat ma3278/run.exit)" = 0
+  python3 ma3278/generate.py ma3268/src/zeros3.go ma3278/src/zeros3.go
+  "$gofmt" -w ma3278/src/zeros3.go
+  test "$(git hash-object ma3278/src/zeros3.go)" = "$(cat ma3278/raw/engine.blob)"
+fi
 python3 ma3263/test-source.py ma3259/upstream/zeros3_df98_test.go ma3266/src/zeros3_df98_test.go
 python3 ma3266/build-tests.py ma3263/ma3263_test.go ma3266/src/audit_hedge_clean_test.go
 "$gofmt" -w ma3266/src/audit_hedge_clean_test.go

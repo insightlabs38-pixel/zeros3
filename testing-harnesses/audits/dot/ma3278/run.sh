@@ -40,6 +40,7 @@ Path("ma3278/src/audit_capture_observed_test.go").write_text(s)
 GENERATE_OBSERVER
 cd ma3278/src
 gofmt -w zeros3.go audit_*test.go
+git hash-object zeros3.go >../raw/engine.blob
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*test.go);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -v -run '^(TestMA3278RootCaptureKeepsAllVisibleSessions|TestMA3278PartSortExact|TestMA3268CleanObservedRun|TestMA3238ActualLooseExpiryReclaim)$' -count=1 -timeout=250s
 run_phase bench ../raw/bench.log go test -run '^$' -bench '^BenchmarkMA3278' -benchmem -count=3 -benchtime=60ms -timeout=240s
