@@ -70,7 +70,8 @@ plan=[
  ("2959",["2958"],bench("2959",192)),
  ("2960",["2958"],bench("2960",288)),
  ("2961",["2958"],bench("2961",192)),
- ("2962",["2959"],build("2962","sealed-df91-regroup-validation.patch",[r"MA2951 complete signed=48",r"MA2948 complete signed=96"])),
+ ("2962",["2959"],build("2962","sealed-df91-regroup-validation.patch",[r"MA2951 complete signed=48",r"MA2948 complete signed=96",r"MA2962 owning exact three widths"])),
+ ("2963",["2961"],build("2963","sealed-df91-regroup-write-scratch.patch",[r"MA2951 complete signed=48",r"MA2948 complete signed=96"])),
 ]
 completed=set()
 output=[]

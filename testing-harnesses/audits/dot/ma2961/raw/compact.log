@@ -1,0 +1,58 @@
+=== RUN   TestMA2961WriteReuse
+=== RUN   TestMA2961WriteReuse/tiny2048
+    compact_test.go:211: MA2961 heap lane=tiny2048 arm=0 serialized=169984 baseline=1659728 sampled_high=2350256 delta=690528 samples=1 syncs=1
+    compact_test.go:211: MA2961 heap lane=tiny2048 arm=1 serialized=169984 baseline=1660208 sampled_high=2350624 delta=690416 samples=1 syncs=1
+    compact_test.go:211: MA2961 heap lane=tiny2048 arm=2 serialized=169984 baseline=1660368 sampled_high=2180112 delta=519744 samples=1 syncs=1
+    compact_test.go:211: MA2961 heap lane=tiny2048 arm=3 serialized=169984 baseline=1660928 sampled_high=2180784 delta=519856 samples=1 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=0 arm=0 cpu=40163000 wall=39040138 alloc=6572120 mallocs=57380 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=0 arm=1 cpu=33197000 wall=33575764 alloc=6571976 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=0 arm=2 cpu=48345000 wall=46540782 alloc=7887088 mallocs=75807 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=0 arm=3 cpu=39784000 wall=39692538 alloc=7886992 mallocs=75806 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=1 arm=1 cpu=33271000 wall=33178225 alloc=6571976 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=1 arm=2 cpu=46627000 wall=45646909 alloc=7886864 mallocs=75805 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=1 arm=3 cpu=53690000 wall=54412566 alloc=7886896 mallocs=75805 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=1 arm=0 cpu=36641000 wall=35292669 alloc=6572024 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=2 arm=2 cpu=490988000 wall=444927004 alloc=7886896 mallocs=75805 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=2 arm=3 cpu=43903000 wall=42128781 alloc=7886896 mallocs=75805 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=2 arm=0 cpu=36444000 wall=36512303 alloc=6572008 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=2 arm=1 cpu=34091000 wall=33503945 alloc=6571976 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=3 arm=3 cpu=44765000 wall=43727168 alloc=7886896 mallocs=75805 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=3 arm=0 cpu=40457000 wall=38395159 alloc=6571976 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=3 arm=1 cpu=42629000 wall=41523721 alloc=6572008 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=3 arm=2 cpu=42309000 wall=42905724 alloc=7886864 mallocs=75805 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=4 arm=0 cpu=41038000 wall=39666379 alloc=6571992 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=4 arm=1 cpu=37884000 wall=54155229 alloc=6571992 mallocs=57379 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=4 arm=2 cpu=39402000 wall=38666606 alloc=7886880 mallocs=75805 syncs=1
+    compact_test.go:213: MA2961 lane=tiny2048 pair=4 arm=3 cpu=45772000 wall=44795180 alloc=7886896 mallocs=75805 syncs=1
+=== RUN   TestMA2961WriteReuse/wide4096
+    compact_test.go:211: MA2961 heap lane=wide4096 arm=0 serialized=13709312 baseline=2625680 sampled_high=18287728 delta=15662048 samples=7 syncs=27
+    compact_test.go:211: MA2961 heap lane=wide4096 arm=1 serialized=13709312 baseline=2626000 sampled_high=18799320 delta=16173320 samples=7 syncs=27
+    compact_test.go:211: MA2961 heap lane=wide4096 arm=2 serialized=13709312 baseline=2626000 sampled_high=4180784 delta=1554784 samples=7 syncs=27
+    compact_test.go:211: MA2961 heap lane=wide4096 arm=3 serialized=13709312 baseline=2626000 sampled_high=4692280 delta=2066280 samples=7 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=0 arm=0 cpu=142873000 wall=216125653 alloc=143235080 mallocs=140752 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=0 arm=1 cpu=155482000 wall=297004826 alloc=73472640 mallocs=140324 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=0 arm=2 cpu=207221000 wall=208898953 alloc=132103344 mallocs=177717 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=0 arm=3 cpu=154915000 wall=179026277 alloc=62343832 mallocs=177187 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=1 arm=1 cpu=127684000 wall=173580177 alloc=73480584 mallocs=140323 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=1 arm=2 cpu=214776000 wall=213830563 alloc=132102872 mallocs=177712 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=1 arm=3 cpu=163768000 wall=189676102 alloc=62335840 mallocs=177188 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=1 arm=0 cpu=207742000 wall=245352749 alloc=143235544 mallocs=140758 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=2 arm=2 cpu=204102000 wall=202863446 alloc=132103768 mallocs=177724 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=2 arm=3 cpu=186186000 wall=215123657 alloc=62335536 mallocs=177187 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=2 arm=0 cpu=211322000 wall=232490462 alloc=143235568 mallocs=140757 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=2 arm=1 cpu=111555000 wall=156971185 alloc=73480632 mallocs=140323 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=3 arm=3 cpu=168684000 wall=199845195 alloc=62335984 mallocs=177191 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=3 arm=0 cpu=253697000 wall=270648349 alloc=143234592 mallocs=140747 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=3 arm=1 cpu=117095000 wall=149997506 alloc=73472880 mallocs=140327 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=3 arm=2 cpu=197876000 wall=203391113 alloc=132103776 mallocs=177718 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=4 arm=0 cpu=124793000 wall=161356107 alloc=143235768 mallocs=140761 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=4 arm=1 cpu=110351000 wall=149360137 alloc=73480896 mallocs=140325 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=4 arm=2 cpu=259094000 wall=250558705 alloc=132103232 mallocs=177714 syncs=27
+    compact_test.go:213: MA2961 lane=wide4096 pair=4 arm=3 cpu=156370000 wall=178115538 alloc=62344088 mallocs=177190 syncs=27
+=== NAME  TestMA2961WriteReuse
+    compact_test.go:221: MA2961 complete signed=192
+--- PASS: TestMA2961WriteReuse (38.28s)
+    --- PASS: TestMA2961WriteReuse/tiny2048 (4.98s)
+    --- PASS: TestMA2961WriteReuse/wide4096 (33.15s)
+PASS
+ok  	zeros3	38.292s
