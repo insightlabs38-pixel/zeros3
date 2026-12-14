@@ -180,6 +180,7 @@ plan=[
  ("3060",["3044","3056"],build("3060","sealed-df94-forward-residual-bound.patch",[r"MA3060 exact reach controls=3080",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
  ("3061",["3044"],[("raw/compact.log",r"MA3061 exact offsets and wide fallback controls=3",1),("raw/compact.log",r"MA3061 exact anchor cells=8388608",1),("raw/compact.log",r"^PASS$",1)]),
  ("3062",["3044","3055"],[("raw/fixture-preflight.txt",r"exact fixture blobs 315/315",1),("raw/source-proof.txt",r"exact upstream root source inputs: 363",1),("raw/fast-summary.json",r'"completed": true',1)]),
+ ("3063",["3044","3058"],build("3063","sealed-df94-fused-envelope-reservation.patch",[r"MA3063 exact stock frames and reconstruction=12",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
 ]
 completed=set()
 output=[]
