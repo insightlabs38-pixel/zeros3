@@ -1,0 +1,61 @@
+=== RUN   TestMA2937NativeCopyRestore
+    compact_test.go:89: MA2937 files=256 lane=closure pair=0 arm=stock cpu=7350000 wall=5839051 alloc=2682800 mallocs=5108
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=0 arm=stock cpu=3686000 wall=13697683 alloc=861040 mallocs=2822
+    compact_test.go:89: MA2937 files=256 lane=closure pair=0 arm=bare cpu=427000 wall=426156 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=0 arm=bare cpu=2165000 wall=11862768 alloc=301560 mallocs=2244
+    compact_test.go:89: MA2937 files=256 lane=closure pair=1 arm=bare cpu=429000 wall=427298 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=1 arm=bare cpu=1825000 wall=10102385 alloc=309480 mallocs=2244
+    compact_test.go:89: MA2937 files=256 lane=closure pair=1 arm=stock cpu=6387000 wall=5407974 alloc=2691048 mallocs=5110
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=1 arm=stock cpu=3114000 wall=12403811 alloc=864120 mallocs=2799
+    compact_test.go:89: MA2937 files=256 lane=closure pair=2 arm=stock cpu=5932000 wall=5044328 alloc=2691016 mallocs=5110
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=2 arm=stock cpu=3142000 wall=12598446 alloc=851280 mallocs=2800
+    compact_test.go:89: MA2937 files=256 lane=closure pair=2 arm=bare cpu=391000 wall=388919 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=2 arm=bare cpu=2337000 wall=11681312 alloc=385848 mallocs=2244
+    compact_test.go:89: MA2937 files=256 lane=closure pair=3 arm=bare cpu=738000 wall=736366 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=3 arm=bare cpu=1844000 wall=10655834 alloc=287096 mallocs=2240
+    compact_test.go:89: MA2937 files=256 lane=closure pair=3 arm=stock cpu=7478000 wall=6360251 alloc=2691032 mallocs=5110
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=3 arm=stock cpu=3552000 wall=14014632 alloc=878464 mallocs=2802
+    compact_test.go:89: MA2937 files=256 lane=closure pair=4 arm=stock cpu=6807000 wall=5854745 alloc=2691032 mallocs=5110
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=4 arm=stock cpu=3654000 wall=12817889 alloc=849016 mallocs=2802
+    compact_test.go:89: MA2937 files=256 lane=closure pair=4 arm=bare cpu=404000 wall=401598 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=4 arm=bare cpu=2280000 wall=11401544 alloc=302776 mallocs=2237
+    compact_test.go:89: MA2937 files=256 lane=closure pair=5 arm=bare cpu=631000 wall=452946 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=5 arm=bare cpu=2804000 wall=10646865 alloc=287456 mallocs=2237
+    compact_test.go:89: MA2937 files=256 lane=closure pair=5 arm=stock cpu=7123000 wall=5704863 alloc=2691016 mallocs=5110
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=5 arm=stock cpu=3188000 wall=12094398 alloc=854008 mallocs=2799
+    compact_test.go:89: MA2937 files=256 lane=closure pair=6 arm=stock cpu=6379000 wall=5300460 alloc=2691032 mallocs=5110
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=6 arm=stock cpu=3715000 wall=12952012 alloc=900656 mallocs=2819
+    compact_test.go:89: MA2937 files=256 lane=closure pair=6 arm=bare cpu=355000 wall=353055 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=256 lane=copy-restore pair=6 arm=bare cpu=1763000 wall=10762440 alloc=293984 mallocs=2230
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=0 arm=stock cpu=227750000 wall=199323877 alloc=102466400 mallocs=9516
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=0 arm=stock cpu=57785000 wall=63930541 alloc=24610640 mallocs=3895
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=0 arm=bare cpu=562000 wall=557870 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=0 arm=bare cpu=6060000 wall=15019889 alloc=520216 mallocs=2257
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=1 arm=bare cpu=535000 wall=534475 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=1 arm=bare cpu=2521000 wall=13469036 alloc=529568 mallocs=2250
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=1 arm=stock cpu=222779000 wall=191967309 alloc=102499592 mallocs=9526
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=1 arm=stock cpu=58712000 wall=64223554 alloc=24608352 mallocs=3882
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=2 arm=stock cpu=218932000 wall=186254610 alloc=101745288 mallocs=9486
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=2 arm=stock cpu=58735000 wall=61749122 alloc=24246848 mallocs=3856
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=2 arm=bare cpu=689000 wall=687045 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=2 arm=bare cpu=3309000 wall=11058144 alloc=306984 mallocs=2253
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=3 arm=bare cpu=530000 wall=528404 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=3 arm=bare cpu=2223000 wall=11324473 alloc=315296 mallocs=2253
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=3 arm=stock cpu=222195000 wall=186188275 alloc=102155176 mallocs=9506
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=3 arm=stock cpu=52978000 wall=57105037 alloc=24546112 mallocs=3870
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=4 arm=stock cpu=560840000 wall=456663409 alloc=103286240 mallocs=9556
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=4 arm=stock cpu=71096000 wall=76952467 alloc=24030896 mallocs=3849
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=4 arm=bare cpu=1567000 wall=1563919 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=4 arm=bare cpu=3258000 wall=11939955 alloc=350168 mallocs=2250
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=5 arm=bare cpu=604000 wall=602457 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=5 arm=bare cpu=2859000 wall=12880326 alloc=328152 mallocs=2250
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=5 arm=stock cpu=236951000 wall=202108454 alloc=101827240 mallocs=9490
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=5 arm=stock cpu=57226000 wall=62852587 alloc=24468112 mallocs=3862
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=6 arm=stock cpu=234974000 wall=194054157 alloc=101663024 mallocs=9480
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=6 arm=stock cpu=54796000 wall=60062882 alloc=24353032 mallocs=3859
+    compact_test.go:89: MA2937 files=8192 lane=closure pair=6 arm=bare cpu=2191000 wall=1103569 alloc=343328 mallocs=2748
+    compact_test.go:117: MA2937 files=8192 lane=copy-restore pair=6 arm=bare cpu=3659000 wall=12693080 alloc=311992 mallocs=2256
+    compact_test.go:143: MA2937 complete signed=88
+--- PASS: TestMA2937NativeCopyRestore (15.09s)
+PASS
+ok  	zeros3	15.103s

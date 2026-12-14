@@ -1,0 +1,52 @@
+=== RUN   TestMA2936NoRows
+=== RUN   TestMA2936NoRows/history
+    compact_test.go:170: MA2936 lane=history pair=0 arm=stock cpu=9774000 wall=10464731 alloc=5129248 mallocs=325 zero-victims=0
+    compact_test.go:170: MA2936 lane=history pair=0 arm=no-live cpu=9271000 wall=10089368 alloc=5129248 mallocs=325 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=0 arm=crc-only cpu=3323000 wall=5456102 alloc=2393120 mallocs=320 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=1 arm=no-live cpu=4921000 wall=6456257 alloc=5129248 mallocs=325 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=1 arm=crc-only cpu=4726000 wall=6798083 alloc=2392896 mallocs=317 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=1 arm=stock cpu=15526000 wall=12248721 alloc=5129472 mallocs=328 zero-victims=0
+    compact_test.go:170: MA2936 lane=history pair=2 arm=crc-only cpu=5094000 wall=6358112 alloc=2392896 mallocs=317 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=2 arm=stock cpu=16422000 wall=14940611 alloc=5129472 mallocs=328 zero-victims=0
+    compact_test.go:170: MA2936 lane=history pair=2 arm=no-live cpu=11632000 wall=10110243 alloc=5129512 mallocs=327 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=3 arm=stock cpu=6951000 wall=8432813 alloc=5129472 mallocs=328 zero-victims=0
+    compact_test.go:170: MA2936 lane=history pair=3 arm=no-live cpu=14134000 wall=10599798 alloc=5129248 mallocs=325 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=3 arm=crc-only cpu=4244000 wall=5469384 alloc=2392896 mallocs=317 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=4 arm=no-live cpu=5942000 wall=6967558 alloc=5129248 mallocs=325 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=4 arm=crc-only cpu=3793000 wall=5191166 alloc=2392896 mallocs=317 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=4 arm=stock cpu=6259000 wall=7582204 alloc=5129248 mallocs=325 zero-victims=0
+    compact_test.go:170: MA2936 lane=history pair=5 arm=crc-only cpu=4786000 wall=6131545 alloc=2392896 mallocs=317 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=5 arm=stock cpu=12530000 wall=13222656 alloc=5129472 mallocs=328 zero-victims=0
+    compact_test.go:170: MA2936 lane=history pair=5 arm=no-live cpu=7166000 wall=7148734 alloc=5129248 mallocs=325 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=6 arm=stock cpu=6347000 wall=7330079 alloc=5129472 mallocs=328 zero-victims=0
+    compact_test.go:170: MA2936 lane=history pair=6 arm=no-live cpu=6700000 wall=7092594 alloc=5129248 mallocs=325 zero-victims=2
+    compact_test.go:170: MA2936 lane=history pair=6 arm=crc-only cpu=9207000 wall=8244901 alloc=2392896 mallocs=317 zero-victims=2
+    compact_test.go:173: MA2936 exact lane=history signed=144 groups=3 tree=9ff0c22d9facd64f7dc69934937d9c9a200b403e188f8c064020f1f7f8d5f140
+=== RUN   TestMA2936NoRows/unrelated
+    compact_test.go:170: MA2936 lane=unrelated pair=0 arm=stock cpu=12251000 wall=14080043 alloc=10384400 mallocs=4495 zero-victims=0
+    compact_test.go:170: MA2936 lane=unrelated pair=0 arm=no-live cpu=7760000 wall=9049255 alloc=10384408 mallocs=4496 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=0 arm=crc-only cpu=10105000 wall=10879767 alloc=8876856 mallocs=4491 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=1 arm=no-live cpu=14655000 wall=16673680 alloc=10384408 mallocs=4496 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=1 arm=crc-only cpu=7377000 wall=8574907 alloc=8877288 mallocs=4497 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=1 arm=stock cpu=12424000 wall=10947199 alloc=10384424 mallocs=4496 zero-victims=0
+    compact_test.go:170: MA2936 lane=unrelated pair=2 arm=crc-only cpu=8111000 wall=9936612 alloc=8876856 mallocs=4491 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=2 arm=stock cpu=10333000 wall=11697090 alloc=10384672 mallocs=4498 zero-victims=0
+    compact_test.go:170: MA2936 lane=unrelated pair=2 arm=no-live cpu=9569000 wall=12111086 alloc=10384184 mallocs=4493 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=3 arm=stock cpu=9206000 wall=11143939 alloc=10383960 mallocs=4490 zero-victims=0
+    compact_test.go:170: MA2936 lane=unrelated pair=3 arm=no-live cpu=9191000 wall=10015201 alloc=10384408 mallocs=4496 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=3 arm=crc-only cpu=8951000 wall=11117746 alloc=8876808 mallocs=4491 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=4 arm=no-live cpu=11556000 wall=13743270 alloc=10384896 mallocs=4501 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=4 arm=crc-only cpu=7781000 wall=9340395 alloc=8876632 mallocs=4488 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=4 arm=stock cpu=10978000 wall=10684206 alloc=10384392 mallocs=4496 zero-victims=0
+    compact_test.go:170: MA2936 lane=unrelated pair=5 arm=crc-only cpu=7811000 wall=9432926 alloc=8877080 mallocs=4494 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=5 arm=stock cpu=7525000 wall=9333776 alloc=10383944 mallocs=4490 zero-victims=0
+    compact_test.go:170: MA2936 lane=unrelated pair=5 arm=no-live cpu=9813000 wall=10914766 alloc=10384672 mallocs=4498 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=6 arm=stock cpu=9091000 wall=10628092 alloc=10384520 mallocs=4497 zero-victims=0
+    compact_test.go:170: MA2936 lane=unrelated pair=6 arm=no-live cpu=9374000 wall=9801118 alloc=10384424 mallocs=4496 zero-victims=2
+    compact_test.go:170: MA2936 lane=unrelated pair=6 arm=crc-only cpu=7220000 wall=9248725 alloc=8876616 mallocs=4488 zero-victims=2
+    compact_test.go:173: MA2936 exact lane=unrelated signed=216 groups=3 tree=901f54712502dc2dce4897bf3bd25ed37d9f28737054e99e14e26cfb14d89ac1
+--- PASS: TestMA2936NoRows (39.34s)
+    --- PASS: TestMA2936NoRows/history (17.27s)
+    --- PASS: TestMA2936NoRows/unrelated (22.07s)
+PASS
+ok  	zeros3	39.350s
