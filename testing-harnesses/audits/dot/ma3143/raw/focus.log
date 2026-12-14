@@ -1,0 +1,19 @@
+=== RUN   TestMA3143DonorLifetime
+    audit_lifetime_test.go:74: MA3143_LANE shape="disjoint" requests=64 donor_calls=64 peak_candidate_bytes=0
+    audit_lifetime_test.go:74: MA3143_LANE shape="repeated" requests=64 donor_calls=8 peak_candidate_bytes=262620
+    audit_lifetime_test.go:74: MA3143_LANE shape="mixed healthy" requests=64 donor_calls=8 peak_candidate_bytes=262620
+    audit_lifetime_test.go:76: MA3143 exact modeled donor sequence events=192
+--- PASS: TestMA3143DonorLifetime (0.01s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+=== RUN   TestFB07TargetedPhysicalRepair
+    zeros3_fb07_test.go:188: repaired three records in the original pack; one signed peer request, 9216 payload bytes; exact reopen
+--- PASS: TestFB07TargetedPhysicalRepair (0.01s)
+=== RUN   TestFB07PhysicalRepairPublicationCut
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.01s)
+=== RUN   TestFB07PhysicalRepairRecode
+    zeros3_fb07_test.go:342: DEFLATE recode: 14848 exact logical bytes from a raw local copy, 235 physical bytes restored
+--- PASS: TestFB07PhysicalRepairRecode (0.00s)
+PASS
+ok  	zeros3	0.046s
