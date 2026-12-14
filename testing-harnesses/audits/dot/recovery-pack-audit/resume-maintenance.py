@@ -130,6 +130,8 @@ plan=[
  ("3020",["3018"],build("3020","sealed-df9293-diff-peer-cancel.patch",[r"MA3020 exact A errors=12 canceled=12",r"^--- PASS: TestDF93DiffFetchesConcurrently",r"^--- PASS: TestM8G_CredentialSeparation_Diff",r"^--- PASS: TestObjectDiff_MissingObjectB"])), 
  ("3021",["3013","3015","3017","3020"],build("3021","sealed-df9293-portfolio-with-client-diff-sparse-delta.patch",[r"MA3010 map handoff exact=65538",r"MA3015 threshold controls exact=6",r"MA3020 exact A errors=12 canceled=12",r"^--- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation",r"^--- PASS: TestDF92DF93Combined"])),
  ("3022",["3014"],[("raw/compact.log",r"MA3022 math exact=240",1),("raw/compact.log",r"MA3022 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3022Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
+ ("3023",["3002","3008"],[("raw/compact.log",r"MA3023 scans=90 signed=10",1),("raw/compact.log",r"^--- PASS: TestMA3023DamageAndReplacement",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3024",["3022"],[("raw/compact.log",r"MA3024 math exact=264",1),("raw/compact.log",r"MA3024 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3024Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
 ]
 completed=set()
 output=[]
