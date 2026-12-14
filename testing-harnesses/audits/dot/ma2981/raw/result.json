@@ -1,0 +1,263 @@
+{
+  "signed": 144,
+  "comparisons": {
+    "warm": {
+      "prefix": {
+        "cpu": {
+          "median_values": [
+            133470500.0,
+            142376000.0
+          ],
+          "lower": 2,
+          "paired": 1.0176265433688017
+        },
+        "wall": {
+          "median_values": [
+            102330396.0,
+            111531506.0
+          ],
+          "lower": 2,
+          "paired": 1.0436711702687966
+        },
+        "alloc": {
+          "median_values": [
+            45442860.0,
+            43886104.0
+          ],
+          "lower": 4,
+          "paired": 0.9656549542926538
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            133470500.0,
+            130140000.0
+          ],
+          "lower": 2,
+          "paired": 0.9529235834552543
+        },
+        "wall": {
+          "median_values": [
+            102330396.0,
+            100900894.0
+          ],
+          "lower": 2,
+          "paired": 0.9891538678157876
+        },
+        "alloc": {
+          "median_values": [
+            45442860.0,
+            45438864.0
+          ],
+          "lower": 2,
+          "paired": 1.0000019366750785
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    },
+    "quiet": {
+      "prefix": {
+        "cpu": {
+          "median_values": [
+            71323000.0,
+            84025500.0
+          ],
+          "lower": 1,
+          "paired": 1.1822320110988
+        },
+        "wall": {
+          "median_values": [
+            46403512.0,
+            53424792.5
+          ],
+          "lower": 1,
+          "paired": 1.1620116672293928
+        },
+        "alloc": {
+          "median_values": [
+            19667540.0,
+            19101216.0
+          ],
+          "lower": 4,
+          "paired": 0.9707877488731709
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            71323000.0,
+            72048500.0
+          ],
+          "lower": 2,
+          "paired": 1.0009566980725297
+        },
+        "wall": {
+          "median_values": [
+            46403512.0,
+            46279312.0
+          ],
+          "lower": 2,
+          "paired": 0.991362314517451
+        },
+        "alloc": {
+          "median_values": [
+            19667540.0,
+            19659220.0
+          ],
+          "lower": 3,
+          "paired": 0.9997906763293838
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    },
+    "reclaim": {
+      "prefix": {
+        "cpu": {
+          "median_values": [
+            30524500.0,
+            30147500.0
+          ],
+          "lower": 2,
+          "paired": 0.9923403854908531
+        },
+        "wall": {
+          "median_values": [
+            19181222.5,
+            19033811.5
+          ],
+          "lower": 2,
+          "paired": 1.022601123015326
+        },
+        "alloc": {
+          "median_values": [
+            7437680.0,
+            7243880.0
+          ],
+          "lower": 4,
+          "paired": 0.9736780839710585
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      },
+      "placebo": {
+        "cpu": {
+          "median_values": [
+            30524500.0,
+            31952500.0
+          ],
+          "lower": 2,
+          "paired": 1.0369203580130815
+        },
+        "wall": {
+          "median_values": [
+            19181222.5,
+            19716354.5
+          ],
+          "lower": 2,
+          "paired": 1.0268658905870869
+        },
+        "alloc": {
+          "median_values": [
+            7437680.0,
+            7440324.0
+          ],
+          "lower": 2,
+          "paired": 1.0002197384298177
+        },
+        "deleted": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        },
+        "reclaimed": {
+          "median_values": [
+            0.0,
+            0.0
+          ],
+          "lower": 0,
+          "paired": null
+        }
+      }
+    }
+  }
+}
