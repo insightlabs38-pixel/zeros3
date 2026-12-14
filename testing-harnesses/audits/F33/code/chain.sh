@@ -46,6 +46,12 @@ settle() { "$ZBIN" gc -store "$W/store" -apply -json >"$O/gc$1.json" 2>&1
 S2=$(change "$D/g2"); settle 2; backup 2 $S2 $S0
 S3=$(change "$D/g3" prune); settle 3; backup 3 $S3 $S2
 echo "S0=$S0 S2=$S2 S3=$S3" >"$O/ids"
+# recovery side, bundle arm: import the full bundle and every delta into a new store, deep verify
+if [ $ARM = bun ]; then
+  sync; echo 3 >/proc/sys/vm/drop_caches 2>/dev/null
+  step R3B bash -c 'for f in "$2"/b0.zs3b "$2"/b2.zs3d "$2"/b3.zs3d; do "$0" bundle import -store "$1" -in "$f" -json >/dev/null || exit 1; done' "$ZBIN" "$W/restore-b" "$A"
+  step D3B "$ZBIN" verify -store "$W/restore-b" -deep -json
+fi
 # recovery side (managed arms): verify, restore reader + first read, restore local, release + collect
 PROBE=${PROBE:-fmt/doc.go}
 if [ $ARM = inc -o $ARM = new ]; then
@@ -76,4 +82,5 @@ du -sB1 "$A" >>"$O/du.art"   # hard links counted once over the whole tree
 curl -s -o /dev/null http://127.0.0.1:$CPORT/stats; curl -s -o /dev/null http://127.0.0.1:$QCPORT/stats; sleep 0.2
 cp "$W/proxy.jsonl" "$O/proxy.jsonl" 2>/dev/null; cp "$W/peerproxy.jsonl" "$O/peerproxy.jsonl" 2>/dev/null
 stop_f33
+[ "${KEEP:-0}" = 1 ] && { rm -rf "$W/keep/$TAG"; mkdir -p "$W/keep/$TAG"; cp -a "$W/backend" "$W/keep/$TAG/backend"; }
 find "$W/store" -type f | wc -l >"$O/store.files"

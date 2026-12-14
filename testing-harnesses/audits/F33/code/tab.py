@@ -3,7 +3,7 @@ import json, subprocess, sys, os
 w, tags = sys.argv[1], sys.argv[2:]
 here = os.path.dirname(os.path.abspath(__file__))
 out = subprocess.run([sys.executable, "-I", os.path.join(here, "summ.py"), w, *tags], capture_output=True, text=True, check=True).stdout
-order = "B0 B1 B2 B3 V3 V3P R3R T3R R3L D3L REL COL V3b".split()
+order = "B0 B1 B2 B3 V3 V3P R3R T3R R3L D3L R3B D3B REL COL V3b".split()
 rows = [json.loads(l) for l in out.splitlines() if l.strip()]
 rows.sort(key=lambda d: (tags.index(d["tag"]), order.index(d["step"]) if d["step"] in order else 99))
 print(f"{'tag':10} {'step':4} rc {'wall':>6} {'cpu':>5} {'rssM':>5} {'wrMB':>7} {'GET':>4} {'getMB':>6} {'PUT':>3}")
