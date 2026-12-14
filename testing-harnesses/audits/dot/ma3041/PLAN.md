@@ -1,0 +1,3 @@
+# MA3041 · Compact in-memory snapshot-session rows
+
+Test a flat string arena with u32 key offsets and fixed-width UUIDs, separately from any prefix compression. Compare paired and A/A native session open and binary search on real libarchive path keys, and exact signed describe/restore, miss, damage and delete controls. The flat arm should reduce charged rows at least 20% on archive fixtures without a repeatable >5% hot-lookup regression after A/A. Measure actual allocator behavior on index build as well; a lower charge alone cannot justify adoption. No change to frame decoding or per-request snapshot freshness.

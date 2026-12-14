@@ -148,6 +148,7 @@ plan=[
  ("3038",["3035","3036"],[("raw/compact.log",r"MA3038 exact repeat import reports=72",1),("raw/compact.log",r"^--- PASS: TestMA3038RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3039",["3030","3033"],build("3039","sealed-df9293-comprehensive-audit-portfolio-with-bundle-reader.patch",[r"MA3033 exact payload error controls=7",r"^--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"MA3029 signed single-digest comparisons exact=18",r"^--- PASS: TestDF92DF93Combined"])), 
  ("3040",["3033","3035","3038"],build("3040","sealed-df9293-bundle-planner-with-typed-delta-base.patch",[r"MA3040 exact payload error controls=7",r"^--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence",r"^--- PASS: TestDF90DeltaCorruptPackedBaseReference",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"^--- PASS: TestDF92DF93Combined"])), 
+ ("3041",["2967"],[("raw/compact.log",r"MA3041 exact signed describes=30",1),("raw/compact.log",r"MA3041 exact model lookup and misses=",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
