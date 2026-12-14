@@ -1,0 +1,91 @@
+{
+  "signed": 144,
+  "lanes": {
+    "all-live": {
+      "exact": {
+        "picked": "0",
+        "written": "0",
+        "report": "97a37768e787e0e8af9be3c11bb1a5d84a3ae9e1740d637c07b01e91c52e8bd0",
+        "group": "0b1cc0a3c2adc19082967551e4aa6ead8a84ac86cec41b1335b13c3228fd3f6e",
+        "packs": "739b8981b74ef6c9ed3b0c40fe55d5141853fbccddc94c94ffb5d54e0b04acb1"
+      },
+      "metrics": {
+        "alloc": {
+          "paired_median": 0.8314306706810235,
+          "better": 7,
+          "medians": [
+            51577144,
+            42883152
+          ]
+        },
+        "mallocs": {
+          "paired_median": 0.955639467831698,
+          "better": 7,
+          "medians": [
+            278324,
+            265979
+          ]
+        },
+        "wall": {
+          "paired_median": 0.9055279374389708,
+          "better": 5,
+          "medians": [
+            96827004,
+            87482086
+          ]
+        },
+        "cpu": {
+          "paired_median": 0.9229026124553955,
+          "better": 5,
+          "medians": [
+            118863000,
+            106299000
+          ]
+        }
+      }
+    },
+    "partial": {
+      "exact": {
+        "picked": "13",
+        "written": "2",
+        "report": "86548ffb6a7d928626520e181e8458a0f12ab2e70144984d1a2c3dfc3a3bf694",
+        "group": "009a05e2a023f9fd75d73c020e89a19a88a83c953748ae97cc41b86822605144",
+        "packs": "5a428950600d53d45eae790db819fceb0d9fd874468bfb5c2e172d25e6a6ae03"
+      },
+      "metrics": {
+        "alloc": {
+          "paired_median": 0.9110339020023861,
+          "better": 7,
+          "medians": [
+            78697472,
+            71662072
+          ]
+        },
+        "mallocs": {
+          "paired_median": 0.9655721904065063,
+          "better": 7,
+          "medians": [
+            284277,
+            274489
+          ]
+        },
+        "wall": {
+          "paired_median": 0.9974672582853733,
+          "better": 4,
+          "medians": [
+            121395117,
+            112625262
+          ]
+        },
+        "cpu": {
+          "paired_median": 1.003400920333621,
+          "better": 3,
+          "medians": [
+            147440000,
+            139553000
+          ]
+        }
+      }
+    }
+  }
+}

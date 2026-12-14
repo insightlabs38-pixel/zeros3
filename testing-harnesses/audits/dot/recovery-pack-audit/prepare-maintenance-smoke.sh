@@ -34,7 +34,7 @@ test -s "$t/work/ma2936/compact_test.go"
 if find "$t/work" -name run.exit -print -quit | grep -q .;then echo "unexpected native receipt";exit 2;fi
 python3 "$home/resume-maintenance.py" "$t/work" >"$t/status"
 cat "$t/status"
-for stage in ma2923 ma2929 ma2930 ma2931 ma2932 ma2933 ma2934 ma2935 ma2936 ma2937 ma2938 ma2941 ma2942 ma2940 ma2943 ma2945 ma2946 ma2948 ma2949 ma2950 ma2951; do
+for stage in ma2923 ma2929 ma2930 ma2931 ma2932 ma2933 ma2934 ma2935 ma2936 ma2937 ma2938 ma2941 ma2942 ma2940 ma2943 ma2945 ma2946 ma2948 ma2949 ma2950 ma2951 ma2952; do
  grep -q "^$stage durable_reuse" "$t/status"
 done
 check="$t/work/ma2937/raw/compact.log"

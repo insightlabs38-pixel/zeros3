@@ -31,6 +31,10 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Additional typed reclaim scratch | | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
 
+[Whole Repack confirmation](ma2953/README.md): MA2952 vs MA2931
+allocated 16.9% less all-live and 8.9% less during 13→2 pack
+replacements. Rewrite timing was near parity.
+
 Do not stack the source-stamped combined patches. Regenerate one
 stamp from the target and repeat the applicable proof when composing.
 The group patches are independent of the locator patch.
