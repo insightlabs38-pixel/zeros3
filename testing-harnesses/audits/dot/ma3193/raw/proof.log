@@ -1,0 +1,16 @@
+=== RUN   TestMA3193NativeBoundedScopes
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=32 arm=0 option_hits=1 feature_hits=2 written=40 written_bytes=112239 evicted=35 encodes=699 peak_physical=32768 wall_ns=2142801352 cpu_ns=3253529000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=32 arm=1 option_hits=5 feature_hits=1 written=39 written_bytes=89146 evicted=36 encodes=687 peak_physical=32768 wall_ns=2475516009 cpu_ns=4446136000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=32 arm=2 option_hits=7 feature_hits=2 written=38 written_bytes=103212 evicted=35 encodes=681 peak_physical=32768 wall_ns=2033453124 cpu_ns=3726499000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=64 arm=2 option_hits=11 feature_hits=4 written=75 written_bytes=215148 evicted=70 encodes=669 peak_physical=65536 wall_ns=1232039596 cpu_ns=2088101000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=64 arm=1 option_hits=9 feature_hits=3 written=73 written_bytes=206663 evicted=67 encodes=675 peak_physical=65536 wall_ns=2079922217 cpu_ns=3375226000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=64 arm=0 option_hits=1 feature_hits=5 written=75 written_bytes=242792 evicted=65 encodes=699 peak_physical=65536 wall_ns=2013818869 cpu_ns=3655877000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=128 arm=0 option_hits=2 feature_hits=9 written=142 written_bytes=501684 evicted=125 encodes=696 peak_physical=131072 wall_ns=1355607201 cpu_ns=2319486000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=128 arm=1 option_hits=19 feature_hits=5 written=147 written_bytes=424208 evicted=133 encodes=645 peak_physical=131072 wall_ns=2147565343 cpu_ns=3480469000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=128 arm=2 option_hits=23 feature_hits=8 written=144 written_bytes=450435 evicted=131 encodes=633 peak_physical=131072 wall_ns=2085751993 cpu_ns=3518639000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=256 arm=2 option_hits=40 feature_hits=18 written=283 written_bytes=887008 evicted=255 encodes=582 peak_physical=262144 wall_ns=1972567148 cpu_ns=3363208000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=256 arm=1 option_hits=28 feature_hits=23 written=258 written_bytes=797331 evicted=223 encodes=618 peak_physical=262144 wall_ns=1314194676 cpu_ns=2201433000 exact=10
+    audit_cache_density_test.go:136: MA3193_RESULT budget_kib=256 arm=0 option_hits=9 feature_hits=29 written=262 written_bytes=864493 evicted=226 encodes=675 peak_physical=262144 wall_ns=2121026418 cpu_ns=3794479000 exact=10
+--- PASS: TestMA3193NativeBoundedScopes (24.52s)
+PASS
+ok  	zeros3	24.538s
