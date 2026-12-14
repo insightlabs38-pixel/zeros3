@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3232HeaderCapacity/libarchive/false/false-2         	      15	   6715877 ns/op	   1519816 lock-ns/op	 4046848 B/op	      14 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/false/false-2         	      12	   6796296 ns/op	   1333692 lock-ns/op	 4046848 B/op	      14 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/false/false-2         	      15	   6089016 ns/op	    993993 lock-ns/op	 4046862 B/op	      14 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/false/true-2          	      16	   5431005 ns/op	    692188 lock-ns/op	 1966080 B/op	       4 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/false/true-2          	      21	   5550643 ns/op	    664948 lock-ns/op	 1966080 B/op	       4 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/false/true-2          	      18	   5526049 ns/op	    705491 lock-ns/op	 1966080 B/op	       4 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/true/false-2          	     100	   1021446 ns/op	    362801 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/true/false-2          	      90	   1091530 ns/op	    338058 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/true/false-2          	     100	   1521369 ns/op	    636356 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/true/true-2           	       1	 113604159 ns/op	 102842889 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/true/true-2           	      14	   7303640 ns/op	   4433645 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3232HeaderCapacity/libarchive/true/true-2           	      55	   3512815 ns/op	   1814435 lock-ns/op	  581632 B/op	       8 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/false/false-2               	       2	  42400527 ns/op	  19293228 lock-ns/op	13377536 B/op	      19 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/false/false-2               	       3	  28460327 ns/op	  10035596 lock-ns/op	13377536 B/op	      19 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/false/false-2               	       3	  27617766 ns/op	   7736409 lock-ns/op	13377536 B/op	      19 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/false/true-2                	       4	  21005606 ns/op	   2269987 lock-ns/op	 5488668 B/op	       4 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/false/true-2                	       4	  20041450 ns/op	   2074343 lock-ns/op	 5488640 B/op	       4 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/false/true-2                	       4	  24794306 ns/op	   3293718 lock-ns/op	 5488668 B/op	       4 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/true/false-2                	      20	   4330011 ns/op	   2237499 lock-ns/op	 2072581 B/op	      12 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/true/false-2                	      27	   4314122 ns/op	   2030761 lock-ns/op	 2072576 B/op	      12 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/true/false-2                	      22	   5330788 ns/op	   2484714 lock-ns/op	 2072576 B/op	      12 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/true/true-2                 	      22	   4332101 ns/op	   1895250 lock-ns/op	 2072576 B/op	      12 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/true/true-2                 	      25	   4178084 ns/op	   1880857 lock-ns/op	 2072576 B/op	      12 allocs/op
+BenchmarkMA3232HeaderCapacity/curl/true/true-2                 	      26	   3674340 ns/op	   1612236 lock-ns/op	 2072576 B/op	      12 allocs/op
+PASS
+ok  	zeros3	3.121s

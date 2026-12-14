@@ -20,21 +20,23 @@ a=s.index("// multipartETag",a)
 helper='''var ma3235Fast atomic.Bool
 
 func ma3235Compare(a,b *multipartUpload)int {
-    return cmp.Or(cmp.Compare(a.key,b.key),cmp.Compare(a.uploadID,b.uploadID))
+    if c:=cmp.Compare(a.key,b.key);c!=0{return c}
+    return cmp.Compare(a.uploadID,b.uploadID)
 }
 
 func ma3235Take(a []*multipartUpload,n int)[]*multipartUpload {
     if n>=len(a){return a}
     if n<=0{return a[:0]}
-    lo,hi,budget:=0,len(a),4*len(a)
+    lo,hi:=0,len(a)
+    budget:=4*uint64(len(a))
     rank:=n-1
     for hi-lo>16{
         width:=hi-lo
-        if width>budget {
+        if uint64(width)>budget {
             slices.SortFunc(a[lo:hi],ma3235Compare)
             return a[:n]
         }
-        budget-=width
+        budget-=uint64(width)
         x,y,z:=a[lo],a[(lo+hi)/2],a[hi-1]
         if ma3235Compare(x,y)>0{x,y=y,x}
         if ma3235Compare(y,z)>0{y,z=z,y}

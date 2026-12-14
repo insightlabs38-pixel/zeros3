@@ -1,0 +1,16 @@
+=== RUN   TestMA3232ExactHint
+=== RUN   TestMA3232ExactHint/curl/false
+    audit_hint_roster_test.go:43: MA3232 exact rows=33678 total=33678
+=== RUN   TestMA3232ExactHint/curl/true
+    audit_hint_roster_test.go:43: MA3232 exact rows=5613 total=50517
+=== RUN   TestMA3232ExactHint/libarchive/false
+    audit_hint_roster_test.go:43: MA3232 exact rows=9834 total=9834
+=== RUN   TestMA3232ExactHint/libarchive/true
+    audit_hint_roster_test.go:43: MA3232 exact rows=1639 total=14751
+--- PASS: TestMA3232ExactHint (1.90s)
+    --- PASS: TestMA3232ExactHint/curl/false (1.27s)
+    --- PASS: TestMA3232ExactHint/curl/true (0.36s)
+    --- PASS: TestMA3232ExactHint/libarchive/false (0.14s)
+    --- PASS: TestMA3232ExactHint/libarchive/true (0.06s)
+PASS
+ok  	zeros3	2.926s

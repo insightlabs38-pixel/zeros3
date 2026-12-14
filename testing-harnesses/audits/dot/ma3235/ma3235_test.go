@@ -88,8 +88,9 @@ func BenchmarkMA3235FirstPage(b *testing.B) {
 			s.uploads[id] = &multipartUpload{bucket: "b", uploadID: id, key: fmt.Sprintf("key/%08d", i/4)}
 		}
 		for _, cap := range []int{32, 1000} {
-			for _, mode := range []bool{false, true} {
-				b.Run(fmt.Sprintf("%d/%d/%v", count, cap, mode), func(b *testing.B) {
+			for arm := range 3 {
+				mode := arm == 1
+				b.Run(fmt.Sprintf("%d/%d/arm%d", count, cap, arm), func(b *testing.B) {
 					ma3235Fast.Store(mode)
 					b.Cleanup(func() { ma3235Fast.Store(false) })
 					b.ReportAllocs()
