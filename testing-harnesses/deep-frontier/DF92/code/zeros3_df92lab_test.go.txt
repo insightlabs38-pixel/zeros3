@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"runtime/pprof"
 	"strings"
 	"testing"
@@ -203,6 +204,16 @@ func TestDF92LabTrace(t *testing.T) {
 	c = df92Count(dir)
 	b, _ = json.Marshal(c)
 	fmt.Println("DF92CENSUS-END", string(b))
+	if os.Getenv("DF92_INVMEM") != "" { // retained heap of the inventory: drop it and compare
+		var m0, m1 runtime.MemStats
+		runtime.GC()
+		runtime.ReadMemStats(&m0)
+		n := s.linv.count()
+		s.linv.files, s.linv.odd, s.linv.mans = [256]map[[32]byte]struct{}{}, [257]map[string][32]byte{}, nil
+		runtime.GC()
+		runtime.ReadMemStats(&m1)
+		fmt.Printf("DF92INVMEM entries=%d bytes=%d per=%.1f\n", n, int64(m0.HeapAlloc)-int64(m1.HeapAlloc), float64(int64(m0.HeapAlloc)-int64(m1.HeapAlloc))/float64(max(n, 1)))
+	}
 }
 
 func df92Env(k string, d int) int {
@@ -248,4 +259,40 @@ func df92BodiesSeed(t *testing.T, s *Store, bodies []df92Obj, groups, seed int) 
 		}
 		mustOK(t, s.authPublish(rec))
 	}
+}
+
+// TestDF92LabPut: foreground PUT latency of loose objects on an armed inventory (a scheduled pass ran first),
+// with a scheduled pass every DF92_PUT_EVERY PUTs; one DF92PUT line (p50, p99 in microseconds).
+func TestDF92LabPut(t *testing.T) {
+	if os.Getenv("DF92_PUTLAB") == "" {
+		t.Skip("lab: set DF92_PUTLAB=1")
+	}
+	smallObjectSegments = false
+	defer func() { smallObjectSegments = true }()
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	opt := defaultMaintOptions()
+	opt.reuse = true
+	_, err = s.maintainOnline(t.Context(), opt)
+	mustOK(t, err)
+	n, every := df92Env("DF92_PUTS", 3000), df92Env("DF92_PUT_EVERY", 500)
+	lat := make([]time.Duration, 0, n)
+	c0 := df92CPU()
+	for i := range n {
+		b := b4Body(300000+i, 4096)
+		t0 := time.Now()
+		_, err := s.PutObject("b", fmt.Sprintf("p%06d", i%(n/2)), b, "application/octet-stream", nil)
+		lat = append(lat, time.Since(t0))
+		mustOK(t, err)
+		if (i+1)%every == 0 {
+			_, err = s.maintainOnline(t.Context(), opt)
+			mustOK(t, err)
+		}
+	}
+	cpu := df92CPU() - c0
+	slices.Sort(lat)
+	fmt.Printf("DF92PUT {\"P50us\":%d,\"P99us\":%d,\"CPUms\":%d}\n", lat[len(lat)/2].Microseconds(), lat[len(lat)*99/100].Microseconds(), cpu.Milliseconds())
 }

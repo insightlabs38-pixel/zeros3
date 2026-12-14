@@ -395,8 +395,18 @@ func TestDF92ShardDirRemoval(t *testing.T) {
 	mustOK(t, s.DeleteObject("b", "x"))
 	df92Prune(t, s, "b")
 	rep := df92Pass1(t, s, true)
-	if rep.ChunksDeleted == 0 || fileExists(leaf) || rep.ShardDirsRemoved == 0 {
-		t.Fatalf("after reclaiming the only chunk: deleted %d, leaf present %v, dirs removed %d", rep.ChunksDeleted, fileExists(leaf), rep.ShardDirsRemoved)
+	if rep.ChunksDeleted == 0 || !fileExists(leaf) {
+		t.Fatalf("after reclaiming the only chunk: deleted %d, leaf present %v (kept until a listing sees it empty)", rep.ChunksDeleted, fileExists(leaf))
+	}
+	nRemoved := 0
+	for n := 0; fileExists(leaf); n++ {
+		if n > markMemoRotation {
+			t.Fatal("emptied shard directory not removed within a rotation")
+		}
+		nRemoved += df92Pass1(t, s, true).ShardDirsRemoved
+	}
+	if nRemoved == 0 {
+		t.Fatal("no shard directory removal reported")
 	}
 	// Directories left empty before (an older build, a crash) are removed when a listing sees them.
 	stale := filepath.Join(dir, "chunks", "ab", "cd")

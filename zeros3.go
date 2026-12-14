@@ -46962,7 +46962,9 @@ type looseInv struct {
 	files [256]map[[32]byte]struct{} // files at their chunkPath, by sha[0]
 	odd   [257]map[string][32]byte   // other digest-named files by path: under chunks/<aa> (aa), elsewhere (256)
 	pass  uint64
-	// rmdirs: shard directories seen empty by a listing or emptied by an unlink, for looseRemoveDirs.
+	// rmdirs: shard directories a listing saw empty, for looseRemoveDirs. A directory an unlink empties is left
+	// until a listing sees it still empty (up to markMemoRotation passes later): removing it at once made a
+	// store that overwrites small objects recreate (mkdir + parent fsync) the directories it had just removed.
 	rmdirs []string
 	// mans: the files under manifests/ named <uuid>.json, by path (the same scheme; manifests/ is one
 	// directory, listed whole on the rotation's first slice).
@@ -46986,7 +46988,11 @@ func (v *looseInv) publishedManifest(path string) {
 }
 
 // looseRmdirCap bounds the directories kept for removal; the rest are found again by a later listing.
-const looseRmdirCap = 1 << 16
+// looseRmdirPass bounds those one pass removes (an rmdir costs ~0.1 ms on ext4: 2048 is ~0.2 s).
+const (
+	looseRmdirCap  = 1 << 16
+	looseRmdirPass = 2048
+)
 
 func (v *looseInv) noteEmpty(dirs []string) {
 	v.rmdirs = append(v.rmdirs, dirs[:min(len(dirs), max(looseRmdirCap-len(v.rmdirs), 0))]...)
@@ -47231,13 +47237,17 @@ func looseShardName(name string) bool {
 	return len(name) == 2 && servedHexVal[name[0]]|servedHexVal[name[1]] <= 15 && name == strings.ToLower(name)
 }
 
-// looseRemoveDirs removes the shard directories this and earlier passes saw empty or emptied, while they are
-// still empty, holding shardMu exclusively (in short batches) and clearing their readiness bits, then the
-// first-level shards left empty. An empty shard directory costs a filesystem block and a listing per walk, and
+// looseRemoveDirs removes the shard directories listings saw empty, while they are still empty, holding
+// shardMu exclusively (in short batches) and clearing their readiness bits, then the first-level shards left
+// empty. An empty shard directory costs a filesystem block and a listing per walk, and
 // a store's chunks/ otherwise only grows towards all 65,792 of them.
 func (s *Store) looseRemoveDirs(rep *MaintReport) {
 	dirs := s.linv.rmdirs
-	s.linv.rmdirs = nil
+	if len(dirs) > looseRmdirPass { // spread a backlog (an aged tree's first listing) over passes
+		dirs, s.linv.rmdirs = dirs[:looseRmdirPass], slices.Clone(dirs[looseRmdirPass:])
+	} else {
+		s.linv.rmdirs = nil
+	}
 	if len(dirs) == 0 {
 		return
 	}
@@ -47878,7 +47888,6 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 			case fileChunk:
 				rep.ChunksDeleted++
 				s.linv.forget(f.path, f.key)
-				s.linv.noteEmpty([]string{filepath.Dir(f.path)})
 			case fileManifest:
 				rep.ManifestsDeleted++
 			}
