@@ -76,7 +76,7 @@ func ma2921Full(t *testing.T, target int64) {
 	var want map[[32]byte]agSlot
 	var old map[[32]byte][]uint64
 	for pair := range 3 {
-		for order := range 2 {
+		for range 2 {
 			arm := "scratch"
 			runtime.GC()
 			var a, z runtime.MemStats
