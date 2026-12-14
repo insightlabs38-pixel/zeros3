@@ -1,0 +1,16 @@
+=== RUN   TestLR871ReleaseMetadataOverlap
+=== RUN   TestLR871ReleaseMetadataOverlap/curl
+    audit_snapshot_overlap_test.go:155: LR871 family=curl seed=0 rows_old=4515 rows_new=4574 rows_same=1802 pages_old=68 pages_new=70 shared_leaf=0 shared_branch=0 bytes_old=353162 bytes_new=357815 independent_bytes=710977 shared_bytes=0 root_old=a091271b7e30ad4a38c4b21b0061002badc4e372464ad30a9ef388284a2c7241 root_new=95be4c45b3373a0f3bc2675a86e1a5c204e0b1b611b7cc95090bfaeed8fa6263
+    audit_snapshot_overlap_test.go:155: LR871 family=curl seed=1 rows_old=4515 rows_new=4574 rows_same=1802 pages_old=67 pages_new=69 shared_leaf=1 shared_branch=0 bytes_old=353208 bytes_new=357848 independent_bytes=711056 shared_bytes=5718 root_old=2308ded825d764da8d489b4bb1403cba043968e158fff60f6e88f22e70ad122a root_new=d06449f985726c1c8ba90ca9471db6b8dffc6e64fb93a19f975941c27d2089e8
+=== RUN   TestLR871ReleaseMetadataOverlap/libarchive
+    audit_snapshot_overlap_test.go:155: LR871 family=libarchive seed=0 rows_old=1629 rows_new=1683 rows_same=1378 pages_old=26 pages_new=28 shared_leaf=1 shared_branch=0 bytes_old=136940 bytes_new=141747 independent_bytes=278687 shared_bytes=7721 root_old=b1d91e93407214c5f23b4276e4a617d007b2c1c3d96f675a1dd4d0b0f4ee8576 root_new=13e67325f68356672a5957bf4e23558000e89835b7fe93eddc9edef2a6486553
+    audit_snapshot_overlap_test.go:155: LR871 family=libarchive seed=1 rows_old=1629 rows_new=1683 rows_same=1378 pages_old=27 pages_new=28 shared_leaf=2 shared_branch=0 bytes_old=136954 bytes_new=141775 independent_bytes=278729 shared_bytes=9180 root_old=9ceed9796a22c1945949c56f61fc90ed7c04c9de212083a597e90f925277caf2 root_new=5cebbee06701c2dfc0b3006658405b8d09f80a78fb8375601bc0fdfaad06ce29
+=== RUN   TestLR871ReleaseMetadataOverlap/cmake
+    audit_snapshot_overlap_test.go:155: LR871 family=cmake seed=0 rows_old=29112 rows_new=29126 rows_same=29105 pages_old=470 pages_new=471 shared_leaf=450 shared_branch=1 bytes_old=2548218 bytes_new=2549594 independent_bytes=5097812 shared_bytes=2448708 root_old=196814698ea062d87b93e8e9427bd9a59753393eac231583da86f41265f3bb76 root_new=bcdab3c01b92f651af8365fc057c3578a31bd9a267b802b69ee145f965a1dfbd
+    audit_snapshot_overlap_test.go:155: LR871 family=cmake seed=1 rows_old=29112 rows_new=29126 rows_same=29105 pages_old=476 pages_new=476 shared_leaf=461 shared_branch=4 bytes_old=2548140 bytes_new=2549341 independent_bytes=5097481 shared_bytes=2486764 root_old=46017e1ff269578897b6ac5dacef2d8236e5a8ff465fdc24ae51aae0cfc21b22 root_new=22d6f107c4d5d6ca5d5d2e11c6cc12706fcb97ea5afe9f3d26d41965f7fd0567
+--- PASS: TestLR871ReleaseMetadataOverlap (3.76s)
+    --- PASS: TestLR871ReleaseMetadataOverlap/curl (0.93s)
+    --- PASS: TestLR871ReleaseMetadataOverlap/libarchive (0.40s)
+    --- PASS: TestLR871ReleaseMetadataOverlap/cmake (2.40s)
+PASS
+ok  	zeros3	3.855s
