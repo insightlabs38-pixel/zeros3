@@ -3,6 +3,7 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:07:09+00:00; expires 2026-12-14T15:52:09+00:00.
+- [MA3185](ma3185/README.md) matches 7,168 signed results; skipping discarded portable framing lowered open allocation without changing live heap. Prealloc held. [MA3187](ma3187/PLAN.md) qualifies hash-only copy avoidance; [MA3186](ma3186/PLAN.md) exercises a separate anchored-key guard with opaque fallback.
 - [MA3184](ma3184/README.md) measured 14.69→9.02 MB live Go heap in four signed CMake-path sessions with anchored keys; all 7,168 replies matched, timing not separated from controls. [MA3185](ma3185/PLAN.md) tests unused portable frame materialization on open separately.
 - [MA3183](ma3183/README.md) seals the cache guard: at most two large whole background deltas get 4 MiB extra each; third/foreground/range keep 8 MiB. Exact signed foreground, early close, seven focused/race groups and both Linux builds passed.
 - [MA3184](ma3184/PLAN.md) checks whether native key-arena retention is worth sub-microsecond isolated lookup cost in actual signed sessions on verified CMake paths. Compact manifest IDs fixed in every arm.

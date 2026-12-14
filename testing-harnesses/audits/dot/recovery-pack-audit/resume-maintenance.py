@@ -310,6 +310,8 @@ plan=[
  ("lr870",["lr868"],[("raw/native.log",r"LR870 exact dataset=",4),("raw/native.log",r"LR870_LANE",96)]),
  ("3184",["lr870"],[("raw/measurements.txt",r"MA3184_RESULT",16)]),
  ("3185",["3184"],[("raw/measurements.txt",r"MA3185_RESULT",16)]),
+ ("3186",["3181","3184"],build("3186","sealed-df9596-compact-snapshot-index-guard.patch",[r"MA3186 exact native keys=29126 signed replies=19",r"MA3186 exact stock fallback keys=64",r"MA3186 exact stock fallback keys=8192"])),
+ ("3187",["3185"],build("3187","sealed-df9596-snapshot-open-portable-digest.patch",[r"MA3187 exact portable frame and signed responses=7 paged=false",r"MA3187 exact portable frame and signed responses=7 paged=true"])),
 ]
 completed=set()
 output=[]

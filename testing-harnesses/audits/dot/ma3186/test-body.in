@@ -1,0 +1,57 @@
+func TestMA3186GuardedArchiveKeys(t *testing.T){
+ srv,_,cfg,closeFn:=newSnapshotTestServer(t,"b")
+ defer closeFn()
+ keys:=ma3184Names(t)
+ if len(keys)!=29126{t.Fatal("wrong path corpus",len(keys))}
+ id:=ma3175WideSnapshot(t,srv.store,keys)
+ code,s:=fb02OpenSession(t,cfg,id)
+ if code!=200||s.Entries!=len(keys){t.Fatal("missing wide session",code,s.Entries)}
+ ix,e:=srv.snapSessions.lookup(srv.store,s.Session,id);mustOK(t,e)
+ if ix==nil||len(ix.keyOffsets)!=len(keys)+1||ix.keyCount()!=len(keys)||len(ix.keys)!=0{t.Fatal("anchor guard did not engage")}
+ d,e:=srv.store.readSnapshot(id);mustOK(t,e)
+ for i,k:=range keys{
+    j,ok:=ix.find(k)
+    if !ok||i!=j||ix.manifestID(i)!=d.Entries[i].ManifestUUID{t.Fatal("rank or manifest binding changed",i,j,k)}
+ }
+ signed:=0
+ for _,i:=range []int{0,1,7,8,31,32,1011,1608,7931,12007,13999,18415,20961,23333,25555,29125,-1}{
+    k:="src/no-such-object"
+    status:=404
+    if i>=0{k=keys[i];status=200}
+    c,a:=fb02SnapshotGet(t,cfg,id,k,"")
+    got,b:=fb02SnapshotGet(t,cfg,id,k,s.Session)
+    if c!=status||got!=c||!bytes.Equal(a,b){t.Fatal("signed recorded key response changed",i,c,got)}
+    signed++
+ }
+ closeSnapshotSession(cfg,s.Session)
+ for _,k:=range []string{keys[31],keys[len(keys)-1]}{
+    c,a:=fb02SnapshotGet(t,cfg,id,k,"")
+    got,b:=fb02SnapshotGet(t,cfg,id,k,s.Session)
+    if c!=200||got!=c||!bytes.Equal(a,b){t.Fatal("closed-session fallback changed",k)}
+    signed++
+ }
+ t.Logf("MA3186 exact native keys=%d signed replies=%d",len(keys),signed)
+}
+func TestMA3186OpaqueAndSmallKeepStockKeys(t *testing.T){
+ for _,n:= range []int{64,8192}{
+    var d snapshotDescriptorV1
+    uuid:=newUUIDv7()
+    ones:=strings.Repeat("1",64)
+    for i:=0;i<n;i++{
+        key:=fmt.Sprintf("src/shared/path/at/%04d",i)
+        if n>4096{
+            h:=sha256.Sum256([]byte(key))
+            key="src/"+hex.EncodeToString(h[:])
+        }
+        d.Entries=append(d.Entries,snapshotEntryV1{Key:key,ManifestUUID:uuid,ManifestSHA256:ones})
+    }
+    sort.Slice(d.Entries,func(i,j int)bool{return d.Entries[i].Key<d.Entries[j].Key})
+    ix,e:=newSnapshotIndex(newUUIDv7(),d,nil);mustOK(t,e)
+    if ix.keyOffsets!=nil||len(ix.keys)!=n{t.Fatal("guard put opaque or tiny keys into arena",n)}
+    for i,v:=range d.Entries{
+        j,ok:=ix.find(v.Key)
+        if !ok||j!=i||ix.manifestID(j)!=uuid{t.Fatal("stock fallback lookup changed",i,j,n)}
+    }
+    t.Logf("MA3186 exact stock fallback keys=%d",n)
+ }
+}
