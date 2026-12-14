@@ -1,0 +1,15 @@
+=== RUN   TestMA3139ExactUnionForecast
+    audit_union_test.go:61: MA3139_ORACLE dense=false points=640 old_scans=640 selective_scans=640
+    audit_union_test.go:61: MA3139_ORACLE dense=true points=640 old_scans=640 selective_scans=347
+--- PASS: TestMA3139ExactUnionForecast (0.00s)
+=== RUN   TestMA3139ActualJointPlanner
+    audit_union_test.go:101: MA3139_NATIVE weight=0.00 candidate=false forecasts=1 selected_bytes=0
+    audit_union_test.go:101: MA3139_NATIVE weight=0.00 candidate=true forecasts=1 selected_bytes=0
+    audit_union_test.go:101: MA3139_NATIVE weight=0.20 candidate=false forecasts=1 selected_bytes=0
+    audit_union_test.go:101: MA3139_NATIVE weight=0.20 candidate=true forecasts=1 selected_bytes=0
+    audit_union_test.go:108: MA3139 exact real joint planner pairs=2
+--- PASS: TestMA3139ActualJointPlanner (19.28s)
+=== RUN   TestDF3AllocationThreshold
+--- PASS: TestDF3AllocationThreshold (0.00s)
+PASS
+ok  	zeros3	19.300s
