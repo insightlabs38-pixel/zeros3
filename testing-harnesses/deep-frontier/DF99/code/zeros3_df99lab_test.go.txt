@@ -160,3 +160,62 @@ func TestDF99LabReplicate(t *testing.T) {
 			res.Stats.AuthorityBytes, res.Stats.AuthorityProbeBytes, res.Stats.UploadedBytes, res.Stats.Unchanged, strings.Join(paths, ","))
 	}
 }
+
+// TestDF99LabProjection: cost of the namespace projection comparison (-incremental) on a large namespace
+// with few differences. DF99_KEYS objects on both sides, DF99_DIFFS changed on the source; the client
+// transport sleeps DF99_RTT per request. Prints DF99PROJ lines for a cold compare (trees built on demand),
+// a warm compare of identical namespaces, and a compare after the source changed.
+func TestDF99LabProjection(t *testing.T) {
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
+	rtt, _ := time.ParseDuration(os.Getenv("DF99_RTT"))
+	keys, diffs := df99Env("DF99_KEYS", 100000), df99Env("DF99_DIFFS", 10)
+	src, dst := newAuthLab(t), newAuthLab(t)
+	mustOK(t, src.s.ensureFeature(journalBinFeature))
+	src.s.writeBinaryJournal = true
+	start := time.Now()
+	for i := range keys {
+		body := []byte(fmt.Sprintf("object %08d payload", i))
+		for _, l := range []*authLab{src, dst} {
+			if _, err := l.s.PutObject("b", fmt.Sprintf("ns/%02d/k%08d", i%97, i), body, "text/plain", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	fmt.Printf("DF99PROJ setup keys=%d %.1fs\n", keys, time.Since(start).Seconds())
+	ss, sc := fb16TestServer(t, src, "source", true, false)
+	_, dc := fb16TestServer(t, dst, "destination", true, false)
+	_ = ss
+	d := &df99DelayRT{rtt: rtt, reqs: map[string]int{}, dur: map[string]time.Duration{}}
+	client := &http.Client{Transport: d}
+	sc.HTTPClient, dc.HTTPClient = client, client
+	cfg := namespaceReplicateConfig{Source: sc, Dest: dc, SourcePrefix: "ns", DestPrefix: "ns", Incremental: true, NativeBatch: true}
+	run := func(label string) {
+		for k := range d.reqs {
+			delete(d.reqs, k)
+		}
+		cpu0 := df99CPU()
+		start := time.Now()
+		objects, p, err := namespaceReplicationObjects(cfg)
+		wall := time.Since(start)
+		mustOK(t, err)
+		n := 0
+		for _, v := range d.reqs {
+			n += v
+		}
+		fmt.Printf("DF99PROJ %s keys=%d diffs=%d rtt=%s active=%v edits=%d rounds=%d wall=%.3fs cpu=%.3fs reqs=%d\n",
+			label, keys, diffs, rtt, p.active, len(objects), p.plan.rounds, wall.Seconds(), (df99CPU() - cpu0).Seconds(), n)
+	}
+	run("cold")
+	run("warm-identical")
+	for i := range diffs {
+		if _, err := src.s.PutObject("b", fmt.Sprintf("ns/%02d/k%08d", (i*7919)%keys%97, (i*7919)%keys), []byte("changed"), "text/plain", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run("changed")
+	run("changed-again")
+	start = time.Now()
+	list, err := listSourceObjects(sc, "ns/")
+	mustOK(t, err)
+	fmt.Printf("DF99PROJ list keys=%d wall=%.3fs\n", len(list), time.Since(start).Seconds())
+}
