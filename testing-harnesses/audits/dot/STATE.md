@@ -3,6 +3,7 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T14:31:52+00:00; expires 2026-12-14T15:16:52+00:00.
+- [MA3174](ma3174/README.md) dropped 124 estimate programs on actual Three.js histories, 31–37 MB lower sampled live Go heap, identical plans and reopened bytes. Cumulative allocation did not fall. [MA3178](ma3178/PLAN.md) holds out Vue at two memory targets.
 - [MA3177](ma3177/PLAN.md) removes the retained-point experimental switch and barrier and tests exact signed old-version reads during actual same-key writes and consolidation before sealing.
 - [MA3173](ma3173/README.md) passed signed/race with an old generation pinned across a real same-key PUT and consolidation. [MA3163](ma3163/README.md) attributes about 62 MB of 94.87 MB cumulative source allocation to worker packed reads; separate harness control pending and MA3176 traces codec/reuse. [LR868](lr868/README.md) verifies compact key layouts on three release archives.
 - [MA3175](ma3175/PLAN.md) isolates actual Go heap and signed session read cost in three fresh processes. The applied prune and retained-version fixtures now explicitly resolve archive version IDs rather than treating manifest IDs as versions.
