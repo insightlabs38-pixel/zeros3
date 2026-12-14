@@ -1,0 +1,144 @@
+=== RUN   TestMA3006BundleReplay
+=== RUN   TestMA3006BundleReplay/zmf2-loose
+2026/12/14 01:17:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 01:17:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    compact_test.go:69: MA3006 manifest census mode=zmf2-loose count=132 packed=0
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=0 arm=0 cpu=6439000 wall=5337077 alloc=4760616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=0 arm=1 cpu=2513000 wall=2469550 alloc=2164632 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=0 arm=2 cpu=5125000 wall=4852419 alloc=4750136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=1 arm=1 cpu=4746000 wall=4644036 alloc=2154136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=1 arm=2 cpu=5116000 wall=5112179 alloc=4760616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=1 arm=0 cpu=5612000 wall=5358899 alloc=4750136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=2 arm=2 cpu=6829000 wall=6789849 alloc=4750136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=2 arm=0 cpu=5967000 wall=5975536 alloc=4760616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=2 arm=1 cpu=3120000 wall=3089050 alloc=2154136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=3 arm=0 cpu=5087000 wall=5085088 alloc=4750136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=3 arm=1 cpu=2756000 wall=2753806 alloc=2154136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=3 arm=2 cpu=6098000 wall=6093703 alloc=4760616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=4 arm=1 cpu=3148000 wall=2832314 alloc=2164616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=4 arm=2 cpu=6230000 wall=5785099 alloc=4760616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=4 arm=0 cpu=6530000 wall=6080484 alloc=4760616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=5 arm=2 cpu=5911000 wall=5867504 alloc=4750136 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=5 arm=0 cpu=7677000 wall=7644158 alloc=4760616 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-loose pair=5 arm=1 cpu=3161000 wall=3111474 alloc=2164616 occ=13286 unique=425 selected=1
+=== RUN   TestMA3006BundleReplay/zmf2-production
+    compact_test.go:69: MA3006 manifest census mode=zmf2-production count=132 packed=132
+    compact_test.go:100: MA3006 lane=zmf2-production pair=0 arm=0 cpu=20816000 wall=14351595 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=0 arm=1 cpu=3227000 wall=3198048 alloc=1543216 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=0 arm=2 cpu=8087000 wall=6715907 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=1 arm=1 cpu=2471000 wall=2468301 alloc=1553312 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=1 arm=2 cpu=6165000 wall=5656073 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=1 arm=0 cpu=6353000 wall=6310397 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=2 arm=2 cpu=5239000 wall=5236321 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=2 arm=0 cpu=7114000 wall=7048226 alloc=4740056 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=2 arm=1 cpu=2885000 wall=2882032 alloc=1543216 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=3 arm=0 cpu=6868000 wall=6867263 alloc=4740056 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=3 arm=1 cpu=2385000 wall=2353248 alloc=1543216 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=3 arm=2 cpu=5984000 wall=5981973 alloc=4740056 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=4 arm=1 cpu=2428000 wall=2398125 alloc=1553312 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=4 arm=2 cpu=5896000 wall=5892938 alloc=4740056 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=4 arm=0 cpu=5329000 wall=5325226 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=5 arm=2 cpu=5135000 wall=5096101 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=5 arm=0 cpu=4908000 wall=4904763 alloc=4750152 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf2-production pair=5 arm=1 cpu=2353000 wall=2316692 alloc=1553312 occ=13286 unique=425 selected=1
+=== RUN   TestMA3006BundleReplay/zmf4-loose
+2026/12/14 01:17:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 01:17:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    compact_test.go:69: MA3006 manifest census mode=zmf4-loose count=132 packed=0
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=0 arm=0 cpu=6525000 wall=6390275 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=0 arm=1 cpu=2475000 wall=2471878 alloc=2134728 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=0 arm=2 cpu=8635000 wall=5451466 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=1 arm=1 cpu=4354000 wall=3271988 alloc=2124344 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=1 arm=2 cpu=4968000 wall=4965328 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=1 arm=0 cpu=6608000 wall=5939329 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=2 arm=2 cpu=4336000 wall=4334081 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=2 arm=0 cpu=4271000 wall=4229123 alloc=4690360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=2 arm=1 cpu=2168000 wall=2165028 alloc=2124344 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=3 arm=0 cpu=4871000 wall=4835453 alloc=4690360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=3 arm=1 cpu=2281000 wall=2277936 alloc=2124344 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=3 arm=2 cpu=4765000 wall=4718316 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=4 arm=1 cpu=2211000 wall=2208853 alloc=2134728 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=4 arm=2 cpu=5063000 wall=5002574 alloc=4690360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=4 arm=0 cpu=4672000 wall=4668742 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=5 arm=2 cpu=4420000 wall=4373950 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=5 arm=0 cpu=4004000 wall=4002454 alloc=4700744 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-loose pair=5 arm=1 cpu=2085000 wall=2083155 alloc=2134728 occ=13286 unique=425 selected=1
+=== RUN   TestMA3006BundleReplay/zmf4-production
+    compact_test.go:69: MA3006 manifest census mode=zmf4-production count=132 packed=132
+    compact_test.go:100: MA3006 lane=zmf4-production pair=0 arm=0 cpu=11164000 wall=8969281 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=0 arm=1 cpu=2059000 wall=2035930 alloc=1512448 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=0 arm=2 cpu=7580000 wall=5481970 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=1 arm=1 cpu=1882000 wall=1858404 alloc=1522720 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=1 arm=2 cpu=5156000 wall=4840766 alloc=4646024 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=1 arm=0 cpu=4239000 wall=4236678 alloc=4646024 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=2 arm=2 cpu=4068000 wall=4035725 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=2 arm=0 cpu=4160000 wall=4157069 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=2 arm=1 cpu=2100000 wall=2065745 alloc=1522720 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=3 arm=0 cpu=4470000 wall=4467245 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=3 arm=1 cpu=1929000 wall=1900357 alloc=1522720 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=3 arm=2 cpu=4663000 wall=4659833 alloc=4646024 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=4 arm=1 cpu=1864000 wall=1863401 alloc=1512448 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=4 arm=2 cpu=7059000 wall=6627632 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=4 arm=0 cpu=5128000 wall=5043150 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=5 arm=2 cpu=8360000 wall=8294737 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=5 arm=0 cpu=4194000 wall=4191971 alloc=4656296 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=zmf4-production pair=5 arm=1 cpu=1919000 wall=1916130 alloc=1512448 occ=13286 unique=425 selected=1
+=== RUN   TestMA3006BundleReplay/off-loose
+2026/12/14 01:17:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 01:17:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    compact_test.go:69: MA3006 manifest census mode=off-loose count=132 packed=0
+    compact_test.go:100: MA3006 lane=off-loose pair=0 arm=0 cpu=19643000 wall=16224786 alloc=5536168 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=0 arm=1 cpu=19964000 wall=18045454 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=0 arm=2 cpu=13873000 wall=13827423 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=1 arm=1 cpu=12963000 wall=12946218 alloc=5536168 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=1 arm=2 cpu=13689000 wall=13662615 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=1 arm=0 cpu=14653000 wall=14624971 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=2 arm=2 cpu=14653000 wall=14562472 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=2 arm=0 cpu=15445000 wall=15406467 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=2 arm=1 cpu=14083000 wall=14065581 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=3 arm=0 cpu=15924000 wall=15883634 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=3 arm=1 cpu=15682000 wall=15609597 alloc=5536168 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=3 arm=2 cpu=21973000 wall=21938944 alloc=5536168 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=4 arm=1 cpu=13216000 wall=13199931 alloc=5536168 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=4 arm=2 cpu=14816000 wall=14787625 alloc=5536168 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=4 arm=0 cpu=21160000 wall=21290761 alloc=5536168 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=5 arm=2 cpu=24064000 wall=23231958 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=5 arm=0 cpu=13180000 wall=13110146 alloc=5544360 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-loose pair=5 arm=1 cpu=15117000 wall=15088178 alloc=5536168 occ=13286 unique=425 selected=1
+=== RUN   TestMA3006BundleReplay/off-production
+    compact_test.go:69: MA3006 manifest census mode=off-production count=132 packed=132
+    compact_test.go:100: MA3006 lane=off-production pair=0 arm=0 cpu=16504000 wall=15403950 alloc=5513192 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=0 arm=1 cpu=15338000 wall=14217287 alloc=4104112 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=0 arm=2 cpu=15045000 wall=13989826 alloc=5505208 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=1 arm=1 cpu=12904000 wall=12834009 alloc=4112096 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=1 arm=2 cpu=13073000 wall=12990093 alloc=5505208 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=1 arm=0 cpu=14833000 wall=14751720 alloc=5513192 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=2 arm=2 cpu=14320000 wall=14307172 alloc=5513192 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=2 arm=0 cpu=13543000 wall=13449013 alloc=5505208 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=2 arm=1 cpu=19249000 wall=19142890 alloc=4112096 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=3 arm=0 cpu=22384000 wall=22228157 alloc=5505208 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=3 arm=1 cpu=14610000 wall=14506312 alloc=4112096 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=3 arm=2 cpu=16483000 wall=16434590 alloc=5513192 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=4 arm=1 cpu=21121000 wall=21023497 alloc=4112096 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=4 arm=2 cpu=15564000 wall=15519133 alloc=5513192 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=4 arm=0 cpu=14667000 wall=14570098 alloc=5513192 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=5 arm=2 cpu=13618000 wall=13585207 alloc=5505208 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=5 arm=0 cpu=15766000 wall=15675148 alloc=5513192 occ=13286 unique=425 selected=1
+    compact_test.go:100: MA3006 lane=off-production pair=5 arm=1 cpu=13433000 wall=13387260 alloc=4112096 occ=13286 unique=425 selected=1
+=== NAME  TestMA3006BundleReplay
+    compact_test.go:130: MA3006 complete plans=108 exports=36
+--- PASS: TestMA3006BundleReplay (17.68s)
+    --- PASS: TestMA3006BundleReplay/zmf2-loose (3.59s)
+    --- PASS: TestMA3006BundleReplay/zmf2-production (2.80s)
+    --- PASS: TestMA3006BundleReplay/zmf4-loose (2.69s)
+    --- PASS: TestMA3006BundleReplay/zmf4-production (2.58s)
+    --- PASS: TestMA3006BundleReplay/off-loose (3.03s)
+    --- PASS: TestMA3006BundleReplay/off-production (2.96s)
+=== RUN   TestMA3006CandidateOracle
+=== RUN   TestMA3006CandidateOracle/round_trip
+=== RUN   TestMA3006CandidateOracle/writer_failure
+--- PASS: TestMA3006CandidateOracle (1.21s)
+    --- PASS: TestMA3006CandidateOracle/round_trip (0.70s)
+    --- PASS: TestMA3006CandidateOracle/writer_failure (0.51s)
+PASS
+ok  	zeros3	18.901s
