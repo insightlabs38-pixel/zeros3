@@ -2,7 +2,7 @@
 
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T19:16:22+00:00; expires 2026-12-14T20:01:22+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T19:50:03+00:00; expires 2026-12-14T20:35:03+00:00.
 - New read-only owner attested: [DF97/98](ma3259/PLAN.md) at `0fdbf475832f35958a30492e6ac991f73e5df0e1`, engine `aa73397937384e88f2646b2417ef8ce3327ffb0d`. Previous DF95/96 artifacts stay pinned. [MA3260](ma3260/PLAN.md) tests same-page hedge overlap and [MA3261](ma3261/PLAN.md) measures context-held frames absent from the pass pool after new owner validation.
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
 - [LR874](lr874/README.md) prices real edit churn: one tiny pack wrote 5.5 KB vs 354 B loose for one edit but needed 8 KiB of replacement blocks versus 12 KiB held by the three new loose files; no media or latency claim.
