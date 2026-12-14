@@ -118,6 +118,7 @@ plan=[
  ("3008",["3000"],[("raw/compact.log",r"MA3008 complete scans=72 signed=16",1),("raw/compact.log",r"MA3008 hash limit parity exact=30",1),("raw/compact.log",r"^--- PASS: TestMA3008Oracles",1),("raw/compact.log",r"^PASS$",1)]),
  ("3009",["3004","3002","3008"],build("3009","sealed-df9293-portfolio-direct-counts-and-catalog.patch",[r"MA2998 official archive signed=36",r"MA3002 hash limit parity exact=30",r"^--- PASS: TestDF89SnapshotMemoRereadsPages",r"^--- PASS: TestDF92DF93Combined",r"MA2948 complete signed=96",r"MA2971 clean disappearance exact=2"])), 
  ("3010",["3007"],build("3010","sealed-df9293-bundle-planner.patch",[r"MA3010 map handoff exact=65538",r"^--- PASS: TestDF90ExportCanonicalAcrossStoreHistories",r"^--- PASS: TestDF90ExportWriterFailureStopsWorkers",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"^--- PASS: TestDF92DF93Combined"])), 
+ ("3011",["2967"],[("raw/compact.log",r"MA3011 exact exports=54",1),("raw/compact.log",r"^--- PASS: TestMA3011Roundtrip",1),("raw/compact.log",r"^PASS$",1)]), 
 ]
 completed=set()
 output=[]
