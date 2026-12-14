@@ -1,0 +1,1781 @@
+diff --git a/zeros3.go b/zeros3.go
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112,41 +112,41 @@ import (
+ //    33720    Multipart upload
+ //    35641    Stats and reachability scanning
+ //    39709    Verify
+-//    40538    Store locking and safe offline GC
+-//    40870    Offline compaction (`zeros3 compact`)
+-//    42530    Pack reclamation and repacking (`zeros3 repack`)
+-//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58366    Delta sync client, credentials, and parallel transfer
+-//    61793    Bulk logical-chunk transport (v2)
+-//    62707    Recursive directory sync
+-//    63637    Remote replication (`zeros3 replicate`)
+-//    64817    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65519    Namespace (prefix/bucket) replication
+-//    67812    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68020    Snapshots and restore
+-//    69999    Structural diff and inspect (introspection)
+-//    72650    Portable snapshot bundles (`zeros3 bundle`)
+-//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//    40581    Store locking and safe offline GC
++//    40913    Offline compaction (`zeros3 compact`)
++//    42573    Pack reclamation and repacking (`zeros3 repack`)
++//    44680    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45140    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48707    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49219    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49732    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50944    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55226    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57749    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58718    Delta sync client, credentials, and parallel transfer
++//    62145    Bulk logical-chunk transport (v2)
++//    63059    Recursive directory sync
++//    63989    Remote replication (`zeros3 replicate`)
++//    65169    Peer-assisted corruption repair (`zeros3 repair`)
++//    65871    Namespace (prefix/bucket) replication
++//    68164    Copy-on-write namespace fork (`zeros3 fork`)
++//    68372    Snapshots and restore
++//    70351    Structural diff and inspect (introspection)
++//    73002    Portable snapshot bundles (`zeros3 bundle`)
++//    74824    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75704    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    95077    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   107044    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   114397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115483    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116617    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117849    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118793    Verified decoded-window cache (B9)
++//   121079    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   122369    Windowed and estimated similarity deltas (extracted dcore)
++//   124628    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132749    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   139021    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -39919,9 +39919,10 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
+ 		// The plan and its execution state grow with references (DF88): they
+ 		// are made for one window of groups at a time, of about wholePlanRefs
+ 		// references (a larger group alone), in the order of one whole plan.
+-		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
+-		scratch := wholeScratch(rr.tbl)
++		at := s.wholeOrder(rr.tbl, ms)
+ 		budget, workers := verifyReuseBudget(), maintWorkers()
++		groups := s.wholeRemoteBatches(wholeGroups(rr.tbl, ms, at), at, workers)
++		scratch := wholeScratch(rr.tbl)
+ 		var win []wholeMember
+ 		var wg [][]int32
+ 		refs := 0
+@@ -40124,12 +40125,54 @@ func wholeGroups(tbl *digestTable, ms []wholeMember, at []packLoc) [][]int32 {
+ 	return out
+ }
+ 
++// wholeRemoteBatches splits each share-group that reads offloaded packs into
++// batches of up to workers members, in the physical order of their first
++// chunks (DF97). A group advances in lockstep by logical offset, so one window
++// of the plan reads the same offset of every member: on a history spread over
++// many offloaded packs, a short run in each, and the planned prefetch posts a
++// GET per run (80 ms / 1 Gbit, 8 MiB caches: 457 GETs and 7.5 s for 61 MB of
++// packs). A batch of physically adjacent members reads a few packs at a time
++// (252 GETs, 4.9 s, the same bytes); with workers members a batch still keeps
++// every hasher busy. Batches of one group share chunks: the plan keeps them
++// across the batch boundary within its budget, or reads them again. Local
++// groups keep the lockstep plan (batching them only raised the plan's peak).
++func (s *Store) wholeRemoteBatches(groups [][]int32, at []packLoc, workers int) [][]int32 {
++	if !remoteReadahead || remoteBodyCount.Load() == 0 {
++		return groups
++	}
++	st := s.packSnap()
++	remote := func(l packLoc) bool {
++		return l.pack > 0 && int(l.pack-1) < len(st.packs) && remoteBodyAt(st.packs[l.pack-1].path) != nil
++	}
++	bs := max(workers, 1)
++	var out [][]int32
++	for _, g := range groups {
++		if len(g) <= bs || !slices.ContainsFunc(g, func(j int32) bool { return remote(at[j]) }) {
++			out = append(out, g)
++			continue
++		}
++		g = slices.Clone(g)
++		slices.SortStableFunc(g, func(a, b int32) int {
++			return cmp.Or(cmp.Compare(at[a].pack, at[b].pack), cmp.Compare(at[a].off, at[b].off), cmp.Compare(a, b))
++		})
++		for len(g) > 0 {
++			k := min(bs, len(g))
++			out = append(out, g[:k:k])
++			g = g[k:]
++		}
++	}
++	return out
++}
++
+ // planWholeGroups merges each group's references by logical offset, groups in
+ // the given order, and decides with a byte budget which reads are kept for
+-// their next use. Groups share no chunk, so nothing is kept across a group
+-// boundary: planning a run of groups alone gives the same reads, uses and keeps
+-// as planning it among the others (DF88 plans windows of groups). scratch is
+-// wholeScratch's, returned as it was given.
++// their next use. Share-groups share no chunk, so nothing is kept across their
++// boundary: planning a run of them alone gives the same reads, uses and keeps
++// as planning it among the others (DF88 plans windows of groups). Batches of
++// one share-group (wholeRemoteBatches) do share chunks: the plan keeps those
++// across batches like any other reference, and a plan window that ends between
++// two batches reads them again in the next. scratch is wholeScratch's,
++// returned as it was given.
+ func planWholeGroups(tbl *digestTable, ms []wholeMember, groups [][]int32, budget int64, scratch []int32) *wholePlan {
+ 	nrefs := 0
+ 	for _, g := range groups {
+@@ -50983,6 +51026,23 @@ type remoteLink struct {
+ 	busyFrom  time.Time
+ 	busyBytes int64
+ 	rtt, bw   float64 // seconds, bytes per second; 0 until sampled
++	// flow is the rate one GET's body arrives at, sampled as each GET of at
++	// least remoteFlowMin completes: its bytes over the time from its
++	// response headers to its last byte (DF98). Concurrent GETs share the
++	// link, so it is a fair share, not the link's capacity; unlike bw it is
++	// sampled while the link stays busy. Only hedge pricing reads it.
++	flow float64
++}
++
++const remoteFlowMin = 64 << 10
++
++func (l *remoteLink) sampleFlow(n int64, d time.Duration) {
++	if n < remoteFlowMin || d <= 0 {
++		return
++	}
++	l.mu.Lock()
++	l.flow = ewma(l.flow, float64(n)/d.Seconds())
++	l.mu.Unlock()
+ }
+ 
+ const remoteLinkAlpha = 0.25
+@@ -51140,6 +51200,9 @@ type remoteStats struct {
+ 	DiskHits, DiskMisses, DiskWrites, DiskCorrupt, DiskEvictions atomic.Int64
+ 	DiskSkips                                                    atomic.Int64 // pages not cached: the filesystem was short of space
+ 	Readaheads                                                   atomic.Int64 // sequential windows requested (remoteStore.readahead)
++	// Hedges are demand GETs sent for pages a speculative fill still owned
++	// (remoteStore.hedge); HedgeWins answered before those pages did.
++	Hedges, HedgeWins, HedgeBytes atomic.Int64
+ }
+ 
+ // RemoteStatsSnapshot is remoteStats as plain numbers.
+@@ -51170,6 +51233,8 @@ type RemoteStatsSnapshot struct {
+ 	DiskEvictions int64   `json:"disk_evictions"`
+ 	DiskSkips     int64   `json:"disk_skips,omitempty"`
+ 	DiskBytes     int64   `json:"disk_bytes"`
++	Hedges        int64   `json:"hedges,omitempty"`
++	HedgeWins     int64   `json:"hedge_wins,omitempty"`
+ }
+ 
+ // remoteFills is the lifetime of the work that writes a remote store's page
+@@ -51236,6 +51301,13 @@ func (f *remoteFills) doneDemand() {
+ 	f.wake()
+ }
+ 
++// closing reports whether shut has begun.
++func (f *remoteFills) closing() bool {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	return f.closed
++}
++
+ // settle returns once every background fill started before the call has finished.
+ func (f *remoteFills) settle() {
+ 	f.mu.Lock()
+@@ -51315,6 +51387,8 @@ type remoteStore struct {
+ 	lru   remotePage // sentinel: lru.next is the most recently used ready page
+ 	used  int64      // bytes of ready pages
+ 	ahead atomic.Int64
++	// hedging counts hedge GETs in flight (remoteStore.hedge).
++	hedging atomic.Int64
+ 
+ 	// streams detects sequential cached readers that no planner prefetches
+ 	// for (the verify -deep whole-object pass, a pack-order scan through the
+@@ -51362,6 +51436,17 @@ type remotePage struct {
+ 	err        error
+ 	ready      chan struct{}
+ 	prev, next *remotePage
++	run        atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: not sent yet, seeds)
++}
++
++// remoteRun is one fill GET in progress: which page it starts at, when it
++// was sent and how many of its bytes have arrived. A demand reader waiting on
++// one of its pages prices waiting against a hedge (remoteStore.hedge).
++type remoteRun struct {
++	first   int64 // page index of the run's first byte
++	sent    time.Time
++	firstAt atomic.Int64 // unix nanoseconds the first page arrived (0: none yet)
++	arrived atomic.Int64 // bytes published so far
+ }
+ 
+ var remoteStores sync.Map // filepath.Clean(store root) -> *remoteStore
+@@ -51442,7 +51527,8 @@ func (r *remoteStore) snapshot() RemoteStatsSnapshot {
+ 		Failures: s.Failures.Load(), PageHits: s.PageHits.Load(), PageMisses: s.PageMisses.Load(), Evictions: s.Evictions.Load(),
+ 		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used,
+ 		LinkRTTms: rtt * 1000, LinkMBps: bw / 1e6, DiskHits: s.DiskHits.Load(), DiskMisses: s.DiskMisses.Load(),
+-		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes()}
++		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes(),
++		Hedges: s.Hedges.Load(), HedgeWins: s.HedgeWins.Load()}
+ }
+ 
+ // keyRoot is where this store's objects live in the bucket: the prefix, then
+@@ -51608,6 +51694,7 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64,
+ 	var got int64
+ 	defer func() { r.link.end(got) }()
+ 	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, hdr, func(resp *http.Response) error {
++		t0 := time.Now()
+ 		switch resp.StatusCode {
+ 		case http.StatusPartialContent:
+ 			if err := checkContentRange(resp.Header.Get("Content-Range"), off, n, size); err != nil {
+@@ -51650,6 +51737,7 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64,
+ 		if extra, _ := io.Copy(io.Discard, io.LimitReader(resp.Body, 1)); extra != 0 {
+ 			return errors.New("body is longer than the requested range")
+ 		}
++		r.link.sampleFlow(n, time.Since(t0))
+ 		return nil
+ 	})
+ 	if err == nil {
+@@ -51955,6 +52043,10 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
+ 			p.data = make([]byte, min(remotePageBytes, size-start))
+ 			run, dst = append(run, p), append(dst, p.data)
+ 		}
++		rr := &remoteRun{first: run[0].k.idx, sent: time.Now()}
++		for _, p := range run {
++			p.run.Store(rr)
++		}
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+@@ -51963,6 +52055,10 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
+ 				if name != "" {
+ 					r.disk.put(name, run[i].k.idx, run[i].data)
+ 				}
++				if i == 0 {
++					rr.firstAt.Store(time.Now().UnixNano())
++				}
++				rr.arrived.Add(int64(len(run[i].data)))
+ 				r.settle(run[i:i+1], nil)
+ 				done = i + 1
+ 			})
+@@ -52024,6 +52120,26 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
+ 			r.fill(context.Background(), key, size, pages, owned, first, false)
+ 		}
+ 	}
++	if remoteHedge && int64(len(p)) <= remoteHedgeMax {
++		if buf, at := r.hedge(key, size, pages); buf != nil {
++			// The hedge answered first for pages [at, at+len(buf)); the rest
++			// of the read is in ready pages.
++			for _, pg := range pages {
++				start := pg.k.idx * remotePageBytes
++				src, base := buf, at
++				if start < at || start >= at+int64(len(buf)) {
++					<-pg.ready
++					if pg.err != nil {
++						return pg.err
++					}
++					src, base = pg.data, start
++				}
++				lo, hi := max(off, start), min(off+int64(len(p)), start+remotePageBytes, base+int64(len(src)))
++				copy(p[lo-off:hi-off], src[lo-base:hi-base])
++			}
++			return nil
++		}
++	}
+ 	for _, pg := range pages {
+ 		<-pg.ready
+ 		if pg.err != nil {
+@@ -52036,6 +52152,202 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
+ 	return nil
+ }
+ 
++// remoteHedge lets a small demand read send its own GET for pages another
++// fill still owns, when the owning GET will deliver them later than a fresh
++// request would (remoteStore.hedge; DF98). false waits for them (the control).
++// remoteHedgeFirst is the wait before a hedge while no GET has answered yet;
++// reads longer than remoteHedgeMax never hedge. Set before readers start.
++var (
++	remoteHedge       = true
++	remoteHedgeFirst  = 50 * time.Millisecond
++	remoteHedgeUnsent = 2 * time.Millisecond // re-price a page whose GET is not handed out yet after this
++	// remoteHedgeMinGain is the least wait a hedge must save. On a fast
++	// link scheduling jitter exceeds the round trip, and a hedge that saves
++	// a few milliseconds only duplicates bytes (DF98: a loaded loopback test
++	// hedged a sequential reader's own read-ahead window).
++	remoteHedgeMinGain       = 20 * time.Millisecond
++	remoteHedgeMax     int64 = 64 << 10
++)
++
++// hedge serves a small demand read whose pages include pending ones another
++// fill owns: a prefetch, read-ahead or plan run, or a larger reader's demand
++// run. Waiting costs whatever of the owning GET still precedes the page;
++// behind a multi-MiB run on a shared link that is several round trips (DF80:
++// foreground 4 KiB p99 168 ms isolated, 259-483 ms beside whole readers; DF98
++// traced the long waits to pages deep in other readers' runs). hedge prices
++// the wait from the owning GET's position and progress against a fresh
++// request (a round trip plus the bytes at a fair share of the link); it
++// waits while the pages are due sooner, re-pricing as they arrive, and
++// otherwise sends one ranged GET for the pending pages and takes whichever
++// answers first (Dean and Barroso's hedged request, priced per request
++// instead of at a fixed percentile). The loser is cancelled (the hedge) or
++// left to publish its pages for later readers (the fill, which owns them). A
++// hedge never touches the caches: its bytes serve this read only and are
++// verified by the caller exactly like page bytes. Hedges hold at most
++// remoteDemandSlots requests at once and their bytes stay within 1/16 of the
++// store's other GET bytes plus 1 MiB, so sustained overload cannot turn into
++// duplicated load; a closing store sends none. It returns nil when the read
++// should simply wait for the pages.
++func (r *remoteStore) hedge(key string, size int64, pages []*remotePage) ([]byte, int64) {
++	lo, hi := int64(-1), int64(-1)
++	var pend []*remotePage
++	for _, pg := range pages {
++		if closedChan(pg.ready) {
++			continue
++		}
++		if lo < 0 {
++			lo = pg.k.idx
++		}
++		hi = pg.k.idx
++		pend = append(pend, pg)
++	}
++	if len(pend) == 0 || r.fills.closing() {
++		return nil, 0 // a closing store drains its fills; it starts nothing new
++	}
++	at, end := lo*remotePageBytes, min(size, (hi+1)*remotePageBytes)
++	ready := make(chan struct{})
++	stop := make(chan struct{})
++	defer close(stop)
++	go func() {
++		for _, pg := range pend {
++			select {
++			case <-pg.ready:
++			case <-stop:
++				return
++			}
++		}
++		close(ready)
++	}()
++	for tries := 0; ; tries++ {
++		d, now, reprice := r.hedgeDelay(pend, end-at)
++		if d < 0 || tries > 32 {
++			return nil, 0 // nearly there, or the estimate keeps receding: wait
++		}
++		if now {
++			break
++		}
++		t := time.NewTimer(d)
++		select {
++		case <-ready:
++			t.Stop()
++			return nil, 0
++		case <-t.C:
++		}
++		if !reprice {
++			break
++		}
++	}
++	n := end - at
++	if !reserveBudget(&r.hedging, 1, int64(max(1, remoteDemandSlots))) {
++		return nil, 0
++	}
++	defer r.hedging.Add(-1)
++	if h := r.stats.HedgeBytes.Load(); h+n > (r.stats.GetBytes.Load()-h)/16+1<<20 {
++		return nil, 0
++	}
++	r.stats.Hedges.Add(1)
++	r.stats.HedgeBytes.Add(n)
++	ctx, cancel := context.WithCancel(r.life)
++	defer cancel()
++	buf := make([]byte, n)
++	got := make(chan error, 1)
++	go func() { got <- r.getInto(ctx, key, size, at, [][]byte{buf}, nil) }()
++	select {
++	case <-ready:
++		cancel()
++		<-got
++		return nil, 0
++	case err := <-got:
++		if err != nil {
++			return nil, 0 // the fill still owns the pages: wait for them
++		}
++		r.stats.HedgeWins.Add(1)
++		return buf, at
++	}
++}
++
++// hedgeDelay prices waiting for the pending pages against a hedge of n bytes:
++// hedge at once (now), wait d and price again (reprice), wait d and then
++// hedge (an unmeasured link), or wait them out (d < 0).
++func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (d time.Duration, now, reprice bool) {
++	r.link.mu.Lock()
++	rtt, bw, flow, infl := r.link.rtt, r.link.bw, r.link.flow, r.link.inflight
++	r.link.mu.Unlock()
++	if rtt <= 0 {
++		return remoteHedgeFirst, false, false // nothing answered yet
++	}
++	// A hedge answers after about a round trip plus its bytes at a fair
++	// share of the link; a pending page after the bytes its GET must still
++	// deliver ahead of it, at the rate that GET has been arriving, or, before
++	// it answers, a round trip after it was handed out plus those bytes at a
++	// fair share. Without a bandwidth estimate (a store of point reads never
++	// fills a busy period) an unanswered GET is waited for until its first
++	// byte, or hedged once it is late: no answer 1.5 round trips after it
++	// was handed out (queued behind speculative slots, or slow). Hedging
++	// on a fixed delay there instead duplicated 28 of 109 isolated point
++	// reads at 80 ms, every one losing.
++	// The bandwidth estimate may be unknown (a store of point reads never
++	// fills a busy period): then a hedge costs its round trip and a flowing
++	// GET is timed by its own arrival rate alone.
++	share, cost := math.Inf(1), rtt
++	switch {
++	case flow > 0:
++		share = flow
++	case bw > 0:
++		share = bw / float64(infl+1)
++	}
++	if !math.IsInf(share, 1) {
++		cost += float64(n) / share
++	}
++	due := 0.0
++	nowNs := time.Now().UnixNano()
++	var first time.Duration // the soonest an unanswered GET is late
++	for _, pg := range pend {
++		rr := pg.run.Load()
++		if rr == nil {
++			// Its owner acquired it but has not sent the GET yet (it is
++			// splitting runs or reading the disk cache): price it shortly.
++			return remoteHedgeUnsent, false, true
++		}
++		got := rr.arrived.Load()
++		t1 := rr.firstAt.Load()
++		need := float64((pg.k.idx-rr.first+1)*remotePageBytes - got)
++		if t1 == 0 || got == 0 {
++			late := max(time.Duration(1.5*rtt*float64(time.Second)), time.Duration(rtt*float64(time.Second))+remoteHedgeMinGain) - time.Since(rr.sent)
++			if late <= 0 {
++				return 0, true, false
++			}
++			if first == 0 || late < first {
++				first = late
++			}
++			if !math.IsInf(share, 1) {
++				due = max(due, max(0, rtt-time.Since(rr.sent).Seconds())+need/share)
++			}
++			continue
++		}
++		rate := share
++		if el := float64(nowNs-t1) / 1e9; el > 0 {
++			rate = float64(got) / el
++			if !math.IsInf(share, 1) {
++				rate = max(rate, share/4)
++			}
++		}
++		eta := need / rate
++		due = max(due, eta)
++	}
++	switch {
++	case due > cost+max(rtt/2, remoteHedgeMinGain.Seconds()): // waiting clearly costs more than asking again
++		return 0, true, false
++	case first > 0:
++		// An owner has not answered: price again when it is late, or
++		// sooner to see it answer, so a stalled GET is still hedged.
++		return min(first, max(time.Duration(rtt/4*float64(time.Second)), remoteHedgeUnsent)), false, true
++	case due <= rtt/4: // about to arrive: never duplicate a GET that is nearly done
++		return -1, false, false
++	}
++	return time.Duration(max(due/2, 0.002) * float64(time.Second)), false, true
++}
++
+ // readahead follows the cached reads of key that no planner covers (the
+ // verify -deep whole-object pass once the pages its pack stream seeded were
+ // evicted: DF80 measured 659 one-record GETs, 23x the wall time, where the
+@@ -52225,6 +52537,43 @@ type remoteDiskCache struct {
+ 	closed bool           // no file is opened after close
+ 	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
+ 	open   int            // handles on that list
++	// spare is the filesystem room the last statfs granted page writes, and
++	// spareAt when; put spends it before asking again (DF98).
++	spare   int64
++	spareAt time.Time
++}
++
++// remoteDiskSpareMax bounds the room one statfs grants the disk cache: an
++// eighth of the space floor (at least 512 KiB), so pages written on credit can
++// never take the filesystem below the 2-floor margin cacheSpare keeps by more
++// than the floor's own slack, and remoteDiskSpareAge bounds how long a grant
++// lasts while other writers fill the filesystem. Before DF98 every page put
++// called statfs (DF80 IDEAS 7).
++var (
++	remoteDiskSpareMax = func(total int64) int64 { return spaceFloorAuto(total) / 8 }
++	remoteDiskSpareAge = time.Second
++)
++
++// takeSpare reports whether the filesystem has room for n more bytes of
++// pages, from the last grant when it still covers them, else from a fresh
++// statfs. c.mu is held.
++func (c *remoteDiskCache) takeSpare(n int64) bool {
++	if c.spare >= n && time.Since(c.spareAt) < remoteDiskSpareAge {
++		c.spare -= n
++		return true
++	}
++	avail, total, err := statfsSpace(c.dir)
++	if err != nil {
++		c.spare = 0
++		return true // as cacheSpare: an unknown filesystem does not stop the cache
++	}
++	room := avail - 2*spaceFloorAuto(total)
++	if room < n {
++		c.spare = 0
++		return false
++	}
++	c.spare, c.spareAt = min(room, max(n, remoteDiskSpareMax(total)))-n, time.Now()
++	return true
+ }
+ 
+ // remoteDiskOpenFiles bounds the cache files held open at once: one remote
+@@ -52424,16 +52773,18 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 		}
+ 		c.mu.Unlock()
+ 	}()
+-	if !cacheSpare(c.dir, c.slot()) {
++	c.mu.Lock()
++	ok := c.takeSpare(c.slot())
++	if !ok {
+ 		// The filesystem is short of space: give back half of the cache and
+ 		// skip the page unless that made room.
+-		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+-		c.mu.Unlock()
+-		if !cacheSpare(c.dir, c.slot()) {
+-			c.stats.DiskSkips.Add(1)
+-			return
+-		}
++		ok = c.takeSpare(c.slot())
++	}
++	c.mu.Unlock()
++	if !ok {
++		c.stats.DiskSkips.Add(1)
++		return
+ 	}
+ 	buf := make([]byte, len(data)+8)
+ 	copy(buf, data)
+@@ -53981,7 +54332,8 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
+ 		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits,
+ 		Invalidated: a.Invalidated - b.Invalidated, CacheBytes: a.CacheBytes, LinkRTTms: a.LinkRTTms, LinkMBps: a.LinkMBps,
+ 		DiskHits: a.DiskHits - b.DiskHits, DiskMisses: a.DiskMisses - b.DiskMisses, DiskWrites: a.DiskWrites - b.DiskWrites,
+-		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
++		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes,
++		Hedges: a.Hedges - b.Hedges, HedgeWins: a.HedgeWins - b.HedgeWins}
+ }
+ 
+ // offloadObject uploads one group as one object, verifies it, and publishes
+@@ -97105,7 +97457,9 @@ type authCtx struct {
+ 	// it already keeps (planning sources, its own pieces).
+ 	probeOnly bool
+ 	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
+-	vp      *authPiecePool
++	vp *authPiecePool
++	// fp (deep verify only, the same pool as vp) holds delta frames this pass decoded from such chunks (DF97).
++	fp      *authPiecePool
+ 	ccEpoch uint64
+ 	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
+ 	// program cache entries it inserts carry it, so a prune of that manifest evicts them.
+@@ -98398,12 +98752,22 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
+ 	if ops, ok := d.frames[i]; ok {
+ 		return ops, nil
+ 	}
+-	f := d.hdr.frames[i]
+-	buf := make([]byte, f.plen)
+-	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+-		return nil, err
++	if fp := d.c.fp; fp != nil {
++		// deep verify (DF97): one decode of this frame in the pass serves every body that reads it
++		ops, err := fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}, func() ([]xdOp, int64, error) {
++			ops, err := d.decodeFrame(i)
++			if err == nil {
++				d.noteFrame(i)
++			}
++			return ops, xdFrameBytes(d.hdr.frames[i], ops), err
++		})
++		if err != nil {
++			return nil, err
++		}
++		d.retainFrame(i, ops)
++		return ops, nil
+ 	}
+-	ops, err := xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
++	ops, err := d.decodeFrame(i)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -98463,6 +98827,9 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
+ 		if _, ok := d.frames[i]; ok || f.mode&xdModeLZRC == 0 || f.mode&xdModeDict != 0 || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
+ 			continue
+ 		}
++		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
++			continue // deep verify (DF97): decoded (or being decoded) for the pass already
++		}
+ 		buf := make([]byte, f.plen)
+ 		if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+ 			return
+@@ -98489,9 +98856,18 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
+ 	work()
+ 	wg.Wait()
+ 	for _, j := range jobs {
+-		if j.err == nil {
+-			d.keepFrame(j.i, j.ops)
++		if j.err != nil {
++			continue
+ 		}
++		if fp := d.c.fp; fp != nil {
++			d.noteFrame(j.i)
++			ops, _ := fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(j.i)}, func() ([]xdOp, int64, error) {
++				return j.ops, xdFrameBytes(d.hdr.frames[j.i], j.ops), nil
++			})
++			d.retainFrame(j.i, ops)
++			continue
++		}
++		d.keepFrame(j.i, j.ops)
+ 	}
+ }
+ 
+@@ -99684,9 +100060,8 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
+ 				jobs[i].base = rec.Bases[0].SHA
+ 			}
+ 		}
+-		order[i] = i
+ 	}
+-	slices.SortStableFunc(order, func(a, b int) int { return bytes.Compare(jobs[a].base[:], jobs[b].base[:]) })
++	order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
+ 	// The pass pool, not each context, keeps verified pieces: one copy serves
+ 	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
+ 	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
+@@ -99712,11 +100087,12 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
+ 	// read buffers are the workers' (DF88: one per body was 256 KiB of garbage each)
+ 	bufs := sync.Pool{New: func() any { b := make([]byte, authReadPiece); return &b }}
+ 	errs := make([]error, n)
++	var decoded atomic.Int64 // delta frames the pass decoded (tests)
+ 	forEachBounded(n, workers, func(k int) error {
+ 		i := order[k]
+ 		ctx := s.newAuthScanCtx()
+ 		defer ctx.close()
+-		ctx.vp = pool
++		ctx.vp, ctx.fp = pool, pool
+ 		if rec := jobs[i].rec; rec != nil {
+ 			ctx.sizeForProof(rec.Size)
+ 			ctx.pieceCap = authScanPieceBytes
+@@ -99729,8 +100105,12 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
+ 		buf := bufs.Get().(*[]byte)
+ 		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha, *buf)
+ 		bufs.Put(buf)
++		decoded.Add(ctx.st.progs.Load())
+ 		return nil
+ 	})
++	if verifyBodyStatsHook != nil {
++		verifyBodyStatsHook(decoded.Load(), pool)
++	}
+ 	for i, hx := range rr.AuthLive {
+ 		err := errs[i]
+ 		subject := "authority " + hx[:12]
+@@ -99745,6 +100125,70 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
+ 	}
+ }
+ 
++// bodyProofOrder visits bodies in dependency order (DF97): a body comes right after the last of its live
++// bases, depth first, so its bases' frames and pieces are still in the pass's pools; bodies are otherwise
++// in their order of the list. A base that is not a live body (or a body whose record did not load) does
++// not hold its dependents back. Dependency records are acyclic; a cycle is visited in list order.
++func bodyProofOrder[J any](jobs []J, key func(J) ([32]byte, *authRecord)) []int {
++	n := len(jobs)
++	at := make(map[[32]byte]int, n)
++	for i, j := range jobs {
++		sha, _ := key(j)
++		if _, dup := at[sha]; !dup {
++			at[sha] = i
++		}
++	}
++	waits := make([]int, n)  // live bases not yet visited
++	deps := make([][]int, n) // dependents of each body
++	for i, j := range jobs {
++		_, rec := key(j)
++		if rec == nil {
++			continue
++		}
++		seen := map[int]bool{}
++		for _, b := range rec.Bases {
++			if k, ok := at[b.SHA]; ok && k != i && !seen[k] {
++				seen[k] = true
++				waits[i]++
++				deps[k] = append(deps[k], i)
++			}
++		}
++	}
++	order := make([]int, 0, n)
++	done := make([]bool, n)
++	var stack []int
++	visit := func(i int) {
++		stack = append(stack[:0], i)
++		for len(stack) > 0 {
++			k := stack[len(stack)-1]
++			stack = stack[:len(stack)-1]
++			if done[k] {
++				continue
++			}
++			done[k] = true
++			order = append(order, k)
++			// push ready dependents so the first in list order is visited next
++			for x := len(deps[k]) - 1; x >= 0; x-- {
++				d := deps[k][x]
++				if waits[d]--; waits[d] == 0 && !done[d] {
++					stack = append(stack, d)
++				}
++			}
++		}
++	}
++	for i := range n {
++		if waits[i] == 0 && !done[i] {
++			visit(i)
++		}
++	}
++	for i := range n { // cycles (corrupt records): their proofs report them
++		if !done[i] {
++			visit(i)
++		}
++	}
++	return order
++}
++
+ // bodyProofBytes is what one deep body proof's context may hold (DF88): its
+ // piece cache, the decoded frames a delta keeps, and the window cache and
+ // decode window of a windowed body -- each at most the body's size -- and its
+@@ -99760,6 +100204,9 @@ func bodyProofBytes(rec *authRecord) int64 {
+ 	return n + authReadPiece
+ }
+ 
++// verifyBodyStatsHook sees each deep body pass's decoded delta frames and its pool, once the pass is done (tests).
++var verifyBodyStatsHook func(decoded int64, pool *authPiecePool)
++
+ // verifyBodyGateHook sees each deep body pass's gate (tests).
+ var verifyBodyGateHook func(g *byteGate)
+ 
+@@ -99834,20 +100281,56 @@ func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte, buf []byte) error {
+ // read from physical storage and checked against their digests during the pass
+ // (DF87). It never outlives the pass and never holds a failed read. A nil pool
+ // keeps nothing.
++//
++// DF97: the same budget and LRU also hold the delta frame programs the pass decoded from such chunks
++// (loadFrame), so a body pass of deep delta chains keeps frames and one of windowed bodies keeps chunks,
++// without a fixed split.
+ type authPiecePool struct {
+ 	mu        sync.Mutex
+ 	at        map[[32]byte]*list.Element
+-	lru       list.List // of *authPoolEnt, least recent first
++	frames    map[authFrameKey]*list.Element
++	fly       map[authFrameKey]*authFrameFlight
++	lru       list.List // of *authPoolEnt, least recent first: pieces
++	flru      list.List // the same for frames
+ 	used, cap int64
++	fused     int64 // bytes of frames (part of used)
++	peak      int64
+ }
+ 
+ type authPoolEnt struct {
+-	sha  [32]byte
+-	data []byte
++	sha     [32]byte
++	data    []byte
++	frame   authFrameKey
++	ops     []xdOp
++	n       int64
++	isFrame bool
+ }
+ 
+ func newAuthPiecePool(cap int64) *authPiecePool {
+-	return &authPiecePool{at: map[[32]byte]*list.Element{}, cap: cap}
++	return &authPiecePool{at: map[[32]byte]*list.Element{}, frames: map[authFrameKey]*list.Element{}, fly: map[authFrameKey]*authFrameFlight{}, cap: cap}
++}
++
++// evictLocked drops least recently used entries beyond cap: frames while they hold more than half of it
++// (or no piece is left), pieces otherwise. Frames may use the room pieces leave, but do not take a small
++// pool from the chunks its bodies re-read (DF97: a 4 MiB pool of frames alone read 9x the bytes).
++func (p *authPiecePool) evictLocked() {
++	defer func() { p.peak = max(p.peak, p.used) }()
++	for p.used > p.cap {
++		l := &p.lru
++		if p.fused > p.cap/2 || l.Len() == 0 {
++			l = &p.flru
++		}
++		e := l.Front()
++		v := e.Value.(*authPoolEnt)
++		l.Remove(e)
++		if v.isFrame {
++			delete(p.frames, v.frame)
++			p.fused -= v.n
++		} else {
++			delete(p.at, v.sha)
++		}
++		p.used -= v.n
++	}
+ }
+ 
+ // get returns the kept bytes of sha when they have the expected length.
+@@ -99878,15 +100361,74 @@ func (p *authPiecePool) put(sha *[32]byte, data []byte) {
+ 	if p.at[*sha] != nil {
+ 		return
+ 	}
+-	p.at[*sha] = p.lru.PushBack(&authPoolEnt{*sha, data})
++	p.at[*sha] = p.lru.PushBack(&authPoolEnt{sha: *sha, data: data, n: int64(len(data))})
+ 	p.used += int64(len(data))
+-	for p.used > p.cap {
+-		e := p.lru.Front()
+-		v := e.Value.(*authPoolEnt)
+-		p.lru.Remove(e)
+-		delete(p.at, v.sha)
+-		p.used -= int64(len(v.data))
++	p.evictLocked()
++}
++
++// authFrameKey names one frame of one generation of a delta record.
++type authFrameKey struct {
++	sha   [32]byte
++	gen   uint64
++	frame int32
++}
++
++type authFrameFlight struct {
++	done chan struct{}
++	ops  []xdOp
++	err  error
++}
++
++// hasFrame reports whether frame k is kept or being decoded.
++func (p *authPiecePool) hasFrame(k authFrameKey) bool {
++	if p == nil {
++		return false
+ 	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	return p.frames[k] != nil || p.fly[k] != nil
++}
++
++// loadFrame returns frame k's kept program, waits for a decode of k in flight, or runs decode (which
++// returns the program and its size) and keeps its result when it succeeds (DF97).
++//
++// A frame's program is a pure function of its envelope's pieces, each read and checked against its digest
++// in this pass, and, for a primed frame, of bases the envelope names by digest: a dependent's proof would
++// decode the same program from the same verified bytes. Every body is still reconstructed and
++// digest-checked by its own proof, and every frame a proof needs is decoded in the pass by the first proof
++// that reads it. A failed decode is never kept: a waiter decodes again and sees the failure itself.
++func (p *authPiecePool) loadFrame(k authFrameKey, decode func() ([]xdOp, int64, error)) ([]xdOp, error) {
++	p.mu.Lock()
++	if e := p.frames[k]; e != nil {
++		p.flru.MoveToBack(e)
++		p.mu.Unlock()
++		return e.Value.(*authPoolEnt).ops, nil
++	}
++	if f := p.fly[k]; f != nil {
++		p.mu.Unlock()
++		<-f.done
++		if f.err == nil {
++			return f.ops, nil
++		}
++		ops, _, err := decode()
++		return ops, err
++	}
++	f := &authFrameFlight{done: make(chan struct{})}
++	p.fly[k] = f
++	p.mu.Unlock()
++	ops, n, err := decode()
++	f.ops, f.err = ops, err
++	p.mu.Lock()
++	delete(p.fly, k)
++	if err == nil && n <= p.cap && p.frames[k] == nil {
++		p.frames[k] = p.flru.PushBack(&authPoolEnt{frame: k, ops: ops, n: n, isFrame: true})
++		p.used += n
++		p.fused += n
++		p.evictLocked()
++	}
++	p.mu.Unlock()
++	close(f.done)
++	return ops, err
+ }
+ 
+ // ---- admission, migration and reversion ---------------------------------------
+@@ -112179,7 +112721,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "a4c5d421376a772aede497229cc1e1ad3a391d584ce50b1b13bc42d8380902c4"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_df97_test.go b/zeros3_df97_test.go
+--- /dev/null
++++ b/zeros3_df97_test.go
+@@ -0,0 +1,344 @@
++package main
++
++import (
++	"errors"
++	"fmt"
++	"maps"
++	"net/http/httptest"
++	"slices"
++	"strings"
++	"sync"
++	"testing"
++)
++
++// DF97: deep body proofs share the frames this pass decoded (authPiecePool.loadFrame) and visit
++// bodies in dependency order (bodyProofOrder).
++
++// df97Incumbent counts the frames the incumbent body pass decodes: serial, one scan context per body,
++// nothing shared.
++func df97Incumbent(t *testing.T, s *Store, rr reachabilityResult) (int, []VerifyIssue, int64) {
++	var progs int64
++	for _, hx := range rr.AuthLive {
++		sha, _ := decodeHexSHA256(hx)
++		ctx := s.newAuthScanCtx()
++		if body, _, err := ctx.body(sha, 0, 1); err == nil {
++			buf := make([]byte, authReadPiece)
++			for off := int64(0); off < body.Size(); off += int64(len(buf)) {
++				if _, err := body.ReadAt(buf[:min(int64(len(buf)), body.Size()-off)], off); err != nil {
++					break
++				}
++			}
++		}
++		progs += ctx.st.progs.Load()
++		ctx.close()
++	}
++	n, want := df87BodiesIncumbent(s, rr)
++	return n, want, progs
++}
++
++// On a history of deltas up to four deep (bases of bases, two-base deltas), the body pass reports what
++// the incumbent reports at every budget and worker count, healthy and after damage to a chunk or the
++// record of a delta that other deltas use as a base; with room in the pool it decodes fewer frames than
++// the incumbent, and the pool stays within its budget.
++func TestDF97BodiesSharedFramesEqualIncumbent(t *testing.T) {
++	for _, damage := range []string{"none", "delta-base-chunk", "delta-base-record"} {
++		t.Run(damage, func(t *testing.T) {
++			l := authHistoryLab(t, 97, 8, 900_000)
++			l.migrate(AuthPolicy{MinSaving: 0.02, MaxDepth: 4, MaxBases: 2, AllowDelta: true, Order: "oldest"})
++			l.reclaim()
++			s := l.s
++			rr := df87Scan(t, s)
++			// a delta body that is itself a base of another live body
++			live := map[[32]byte]*authRecord{}
++			for _, hx := range rr.AuthLive {
++				sha, _ := decodeHexSHA256(hx)
++				rec, err := s.authLoad(sha)
++				if err != nil || rec == nil {
++					t.Fatal(err)
++				}
++				live[sha] = rec
++			}
++			var target [32]byte
++			deep := 0
++			for _, rec := range live {
++				deep = max(deep, int(rec.Depth))
++				for _, b := range rec.Bases {
++					if br := live[b.SHA]; br != nil && br.Form == authFormDelta && len(br.Pieces) > 0 {
++						target = b.SHA
++					}
++				}
++			}
++			if deep < 2 || live[target] == nil {
++				if authCommitHook != nil {
++					t.Skip("retire-all: objects are committed as pins, so migration builds no delta chains")
++				}
++				t.Fatalf("no delta base among %d live bodies (max depth %d)", len(live), deep)
++			}
++			switch damage {
++			case "delta-base-chunk":
++				rec := live[target]
++				corruptChunkAnyLayout(t, s, rec.Pieces[len(rec.Pieces)-1].SHA)
++			case "delta-base-record":
++				authDropRecord(t, s, target)
++				s.authInvalidate()
++			}
++			wantN, want, incProgs := df97Incumbent(t, s, rr)
++			if damage != "none" && len(want) < 2 {
++				t.Fatalf("the incumbent found %d damaged bodies", len(want))
++			}
++			var progs int64
++			var pool *authPiecePool
++			verifyBodyStatsHook = func(d int64, p *authPiecePool) { progs, pool = d, p }
++			t.Cleanup(func() { verifyBodyStatsHook = nil })
++			for _, b := range []int64{0, 256 << 10, 3 << 20, 64 << 20} {
++				for _, w := range []string{"1", "4", "8"} {
++					n, got := df87Bodies(t, s, rr, b, w)
++					if n != wantN || df87Fmt(got) != df87Fmt(want) {
++						t.Fatalf("budget %d workers %s: %d verified, want %d\n got %s\nwant %s", b, w, n, wantN, df87Fmt(got), df87Fmt(want))
++					}
++					if pool == nil || pool.peak > pool.cap || pool.used > pool.cap || len(pool.fly) != 0 {
++						t.Fatalf("budget %d workers %s: pool used %d peak %d cap %d", b, w, pool.used, pool.peak, pool.cap)
++					}
++					if damage == "none" && b == 64<<20 && w == "1" && progs >= incProgs {
++						t.Fatalf("decoded %d frames, the incumbent %d", progs, incProgs)
++					}
++				}
++			}
++		})
++	}
++}
++
++// bodyProofOrder: every body once; a live base before its dependents (two bases: after both); a body
++// whose base is not live, or whose record is missing, is not held back; a cycle is still visited.
++func TestDF97BodyProofOrder(t *testing.T) {
++	type j struct {
++		sha [32]byte
++		rec *authRecord
++	}
++	id := func(i int) (s [32]byte) { s[0] = byte(i); return }
++	rec := func(bases ...int) *authRecord {
++		r := &authRecord{}
++		for _, b := range bases {
++			r.Bases = append(r.Bases, xdBaseRef{SHA: id(b)})
++		}
++		return r
++	}
++	// 0 <- 1 <- 2, 3 <- {1, 4}, 4 pin, 5 base 99 (not live), 6 no record, 7 <-> 8 cycle, 2 again (duplicate)
++	jobs := []j{{id(2), rec(1)}, {id(3), rec(1, 4)}, {id(1), rec(0)}, {id(0), rec()}, {id(4), rec()},
++		{id(5), rec(99)}, {id(6), nil}, {id(7), rec(8)}, {id(8), rec(7)}}
++	order := bodyProofOrder(jobs, func(x j) ([32]byte, *authRecord) { return x.sha, x.rec })
++	if len(order) != len(jobs) {
++		t.Fatalf("order %v", order)
++	}
++	pos := map[int]int{}
++	for k, i := range order {
++		if _, dup := pos[i]; dup {
++			t.Fatalf("body %d twice: %v", i, order)
++		}
++		pos[i] = k
++	}
++	before := func(a, b int) {
++		if pos[a] > pos[b] {
++			t.Fatalf("%d after %d: %v", a, b, order)
++		}
++	}
++	before(3, 2) // 0 before 1
++	before(2, 0) // 1 before 2
++	before(2, 1) // 1 before 3
++	before(4, 1) // 4 before 3
++	// the chain is visited depth first: 0, 1, then 1's dependents before unrelated bodies
++	if pos[3] != 0 || pos[2] != 1 || pos[0] != 2 {
++		t.Fatalf("not depth first: %v", order)
++	}
++	if !slices.Contains(order, 5) || !slices.Contains(order, 6) || !slices.Contains(order, 7) || !slices.Contains(order, 8) {
++		t.Fatalf("order %v", order)
++	}
++}
++
++// loadFrame: concurrent loads of one frame decode it once; a failed decode is not kept and each waiter
++// decodes again and sees its own result; a piece that does not fit evicts frames while they hold more
++// than half the pool, and the pool never holds more than its cap.
++func TestDF97FramePool(t *testing.T) {
++	p := newAuthPiecePool(1000)
++	k := authFrameKey{frame: 1}
++	var mu sync.Mutex
++	calls := 0
++	gate := make(chan struct{})
++	var wg sync.WaitGroup
++	for range 8 {
++		wg.Go(func() {
++			ops, err := p.loadFrame(k, func() ([]xdOp, int64, error) {
++				mu.Lock()
++				calls++
++				mu.Unlock()
++				<-gate
++				return []xdOp{{n: 7}}, 100, nil
++			})
++			if err != nil || len(ops) != 1 || ops[0].n != 7 {
++				t.Errorf("load: %v %v", ops, err)
++			}
++		})
++	}
++	for !p.hasFrame(k) {
++	}
++	close(gate)
++	wg.Wait()
++	if calls != 1 || p.used != 100 || p.fused != 100 {
++		t.Fatalf("calls %d used %d fused %d", calls, p.used, p.fused)
++	}
++	// failure: not kept; a waiter decodes itself
++	bad := authFrameKey{frame: 2}
++	fail := errors.New("damaged")
++	first := make(chan struct{})
++	release := make(chan struct{})
++	var werr error
++	wg.Go(func() {
++		_, err := p.loadFrame(bad, func() ([]xdOp, int64, error) { close(first); <-release; return nil, 0, fail })
++		if err != fail {
++			t.Errorf("first: %v", err)
++		}
++	})
++	<-first
++	wg.Go(func() {
++		_, werr = p.loadFrame(bad, func() ([]xdOp, int64, error) { return nil, 0, fmt.Errorf("own: %w", fail) })
++	})
++	for len(p.fly) != 1 {
++	}
++	close(release)
++	wg.Wait()
++	if werr == nil || werr.Error() != "own: damaged" || p.hasFrame(bad) {
++		t.Fatalf("waiter %v kept %v", werr, p.hasFrame(bad))
++	}
++	// frames beyond half the pool leave before pieces
++	for i := range 6 {
++		p.loadFrame(authFrameKey{frame: int32(10 + i)}, func() ([]xdOp, int64, error) { return nil, 150, nil })
++	}
++	sha := [32]byte{1}
++	p.put(&sha, make([]byte, 400))
++	if p.used > p.cap || p.peak > p.cap || p.get(&sha, 400) == nil {
++		t.Fatalf("used %d fused %d piece kept %v", p.used, p.fused, p.get(&sha, 400) != nil)
++	}
++	// a nil pool keeps nothing
++	var np *authPiecePool
++	if np.hasFrame(k) {
++		t.Fatal("nil pool")
++	}
++}
++
++// On offloaded packs, a share-group larger than the workers is split into batches of physically adjacent
++// members (wholeRemoteBatches); every member is in exactly one batch, local stores keep their groups, and
++// the batched pass reports what the incumbent reports: nothing on a healthy store, the same findings after
++// logical damage to manifests and after damage to every offloaded pack, at every budget and worker count.
++func TestDF97WholeRemoteBatchesEqualIncumbent(t *testing.T) {
++	g1CDCSpecific(t, "corruption")
++	oldC, oldD := remoteCacheBytes, remoteDiskCacheBytes
++	remoteCacheBytes, remoteDiskCacheBytes = 1<<20, 0
++	t.Cleanup(func() { remoteCacheBytes, remoteDiskCacheBytes = oldC, oldD })
++	for _, damage := range []string{"none", "logical", "payloads"} {
++		t.Run(damage, func(t *testing.T) {
++			s, r, rs := df97Offloaded(t, 16, 1_500_000)
++			rr := df87Scan(t, s)
++			if len(rr.Issues) != 0 {
++				t.Fatalf("fixture: %+v", rr.Issues)
++			}
++			uuids := slices.Sorted(maps.Keys(rr.manifests))
++			bad := make([]bool, rr.tbl.len())
++			var ms []wholeMember
++			var refBuf []uint32
++			for k, id := range uuids {
++				var found []VerifyIssue
++				ms = s.wholeCollect(&rr, bad, id, k, &refBuf, &found, ms)
++			}
++			at := s.wholeOrder(rr.tbl, ms)
++			groups := wholeGroups(rr.tbl, ms, at)
++			largest := 0
++			for _, g := range groups {
++				largest = max(largest, len(g))
++			}
++			batched := s.wholeRemoteBatches(groups, at, 2)
++			if largest < 3 || len(batched) <= len(groups) {
++				t.Fatalf("groups %d (largest %d), batches %d: no shared group was split", len(groups), largest, len(batched))
++			}
++			seen := map[int32]int{}
++			for _, g := range batched {
++				if len(g) > 2 && len(g) < largest {
++					t.Fatalf("batch of %d", len(g))
++				}
++				for _, j := range g {
++					seen[j]++
++				}
++			}
++			if len(seen) != len(ms) {
++				t.Fatalf("%d members batched, %d collected", len(seen), len(ms))
++			}
++			for j, n := range seen {
++				if n != 1 {
++					t.Fatalf("member %d in %d batches", j, n)
++				}
++			}
++			switch damage {
++			case "logical":
++				n := 0
++				for _, id := range uuids {
++					if m := rr.manifests[id]; len(m.ends) >= 2 && n < 3 {
++						c := *m
++						c.sums = slices.Clone(m.sums)
++						switch n {
++						case 0:
++							c.total++
++						case 1:
++							copy(c.sums[32:64], c.sums[:32])
++						case 2:
++							c.objSHA = strings.Repeat("ab", 32)
++						}
++						rr.manifests[id] = &c
++						n++
++					}
++				}
++			case "payloads":
++				if df55DamagePayloads(t, s, r) == 0 {
++					t.Fatal("nothing damaged")
++				}
++			}
++			want := df87Fmt(df87WholeIncumbent(s, &rr))
++			if damage != "none" && want == "" || damage == "none" && want != "" {
++				t.Fatalf("incumbent: %q", want)
++			}
++			for _, b := range df87Budgets {
++				for _, w := range []string{"1", "2", "4"} {
++					if got := df87Fmt(df87Whole(s, &rr, b, w, t)); got != want {
++						t.Fatalf("budget %d workers %s:\n got %s\nwant %s", b, w, got, want)
++					}
++				}
++			}
++			df80Idle(t, rs)
++		})
++	}
++}
++
++// df97Offloaded is df55Offloaded that also returns the remote endpoint's store.
++func df97Offloaded(t *testing.T, n, size int) (*Store, *df22Remote, *remoteStore) {
++	t.Helper()
++	r := newDF22Remote(t)
++	proxy := httptest.NewServer(&df22Fault{upstream: r.url})
++	t.Cleanup(proxy.Close)
++	dir, _ := df22Store(t, n, size)
++	if err := RemoteInit(dir, remoteConfig{Endpoint: proxy.URL, Bucket: r.bucket, Prefix: "df97", Region: "us-east-1"}); err != nil {
++		t.Fatal(err)
++	}
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { s.Close() })
++	opt := DefaultRemoteOffloadOptions()
++	opt.Apply = true
++	if rep, err := s.remoteOffload(opt); err != nil || rep.Packs == 0 {
++		t.Fatalf("offload: %+v %v", rep, err)
++	}
++	rs, err := remoteStoreFor(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return s, r, rs
++}
+diff --git a/zeros3_df98_test.go b/zeros3_df98_test.go
+--- /dev/null
++++ b/zeros3_df98_test.go
+@@ -0,0 +1,494 @@
++package main
++
++import (
++	"bytes"
++	"fmt"
++	"math/rand/v2"
++	"net/http"
++	"net/http/httptest"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++// df98Origin serves ranged GETs of one object. A GET whose range starts at an
++// offset in hold waits until release (or its client goes away); fail makes
++// every other GET answer 500.
++type df98Origin struct {
++	data  []byte
++	mu    sync.Mutex
++	hold  map[int64]chan struct{}
++	fail  bool
++	gets  atomic.Int64
++	seen  chan int64
++	delay time.Duration // added to every GET not held
++}
++
++func (o *df98Origin) ServeHTTP(w http.ResponseWriter, r *http.Request) {
++	var a, b int64
++	if _, err := fmt.Sscanf(r.Header.Get("Range"), "bytes=%d-%d", &a, &b); r.Method != http.MethodGet || err != nil {
++		http.Error(w, "range GETs only", http.StatusBadRequest)
++		return
++	}
++	o.gets.Add(1)
++	select {
++	case o.seen <- a:
++	default:
++	}
++	o.mu.Lock()
++	gate, fail, delay := o.hold[a], o.fail, o.delay
++	o.mu.Unlock()
++	if gate != nil {
++		select {
++		case <-gate:
++		case <-r.Context().Done():
++			return
++		}
++	} else if fail {
++		w.WriteHeader(http.StatusInternalServerError)
++		return
++	} else if delay > 0 {
++		time.Sleep(delay)
++	}
++	body := o.data[a : b+1]
++	w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", a, b, len(o.data)))
++	w.Header().Set("Content-Length", fmt.Sprint(len(body)))
++	w.WriteHeader(http.StatusPartialContent)
++	w.Write(body)
++}
++
++func (o *df98Origin) holdAt(off int64) {
++	o.mu.Lock()
++	o.hold[off] = make(chan struct{})
++	o.mu.Unlock()
++}
++
++func (o *df98Origin) release(off int64) {
++	o.mu.Lock()
++	if g := o.hold[off]; g != nil {
++		close(g)
++		delete(o.hold, off)
++	}
++	o.mu.Unlock()
++}
++
++func df98Store(t *testing.T, size int) (*remoteStore, *df98Origin) {
++	t.Helper()
++	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "AKIADF98HEDGE0000001")
++	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF98HedgeSecretKeyForZeroS3Tests01234567")
++	old, oldFirst := remoteHedge, remoteHedgeFirst
++	remoteHedge, remoteHedgeFirst = true, 20*time.Millisecond
++	t.Cleanup(func() { remoteHedge, remoteHedgeFirst = old, oldFirst })
++	data := make([]byte, size)
++	rng := rand.New(rand.NewPCG(98, uint64(size)))
++	for i := range data {
++		data[i] = byte(rng.IntN(256))
++	}
++	o := &df98Origin{data: data, hold: map[int64]chan struct{}{}, seen: make(chan int64, 64)}
++	ts := httptest.NewServer(o)
++	rs := newRemoteStore(remoteConfig{StoreID: "df98", Endpoint: ts.URL, Bucket: "b", Region: "us-east-1"})
++	t.Cleanup(func() {
++		o.mu.Lock()
++		for k, g := range o.hold {
++			close(g)
++			delete(o.hold, k)
++		}
++		o.mu.Unlock()
++		rs.close()
++		ts.Close()
++	})
++	return rs, o
++}
++
++func df98WaitWaits(t *testing.T, rs *remoteStore, n int64) {
++	t.Helper()
++	for deadline := time.Now().Add(5 * time.Second); rs.stats.Waits.Load() < n; time.Sleep(time.Millisecond) {
++		if time.Now().After(deadline) {
++			t.Fatal("reader never waited on the pending page")
++		}
++	}
++}
++
++// TestDF98HedgeServesBuriedPage: a 4 KiB demand read whose page is owned by a
++// speculative fill that has not answered is served by one hedge GET, exactly;
++// the fill still publishes its pages once it answers, and nothing is left
++// admitted, held or pending. With the control (remoteHedge false) the read
++// waits for the fill.
++func TestDF98HedgeServesBuriedPage(t *testing.T) {
++	for _, on := range []bool{true, false} {
++		t.Run(fmt.Sprint(on), func(t *testing.T) {
++			rs, o := df98Store(t, 1<<20)
++			remoteHedge = on
++			size := int64(len(o.data))
++			o.holdAt(0)
++			rs.prefetch(df98Key, size, [][2]int64{{0, 512 << 10}})
++			<-o.seen
++			got := make([]byte, 4<<10)
++			off := int64(300<<10 + 123)
++			start := time.Now()
++			read := make(chan error, 1)
++			go func() { read <- rs.readAt(df98Key, size, got, off, true) }()
++			if !on {
++				df98WaitWaits(t, rs, 1)
++				select {
++				case err := <-read:
++					t.Fatalf("control returned before the fill: %v", err)
++				case <-time.After(60 * time.Millisecond):
++				}
++				o.release(0)
++			}
++			select {
++			case err := <-read:
++				if err != nil {
++					t.Fatal(err)
++				}
++			case <-time.After(5 * time.Second):
++				t.Fatal("the read waited for the held fill instead of hedging")
++			}
++			if !bytes.Equal(got, o.data[off:off+int64(len(got))]) {
++				t.Fatal("hedged read returned the wrong bytes")
++			}
++			want := int64(1)
++			if !on {
++				want = 0
++			}
++			if h, w := rs.stats.Hedges.Load(), rs.stats.HedgeWins.Load(); h != want || w != want {
++				t.Fatalf("hedges %d, wins %d after %v", h, w, time.Since(start))
++			}
++			o.release(0)
++			rs.fills.settle()
++			df88Quiet(t, rs)
++			if rs.hedging.Load() != 0 {
++				t.Fatal("a hedge slot was left held")
++			}
++			// The fill owned and published the pages; a later read hits them.
++			misses, gets := rs.stats.PageMisses.Load(), o.gets.Load()
++			if err := rs.readAt(df98Key, size, got, off, true); err != nil || rs.stats.PageMisses.Load() != misses || o.gets.Load() != gets {
++				t.Fatalf("fill pages not published: %v", err)
++			}
++		})
++	}
++}
++
++const df98Key = "obj"
++
++// TestDF98HedgeLosesToFill: when the speculative fill answers while the hedge
++// is still out, the read takes the pages, the hedge is cancelled and its slot
++// returned; the read is exact.
++func TestDF98HedgeLosesToFill(t *testing.T) {
++	rs, o := df98Store(t, 1<<20)
++	size := int64(len(o.data))
++	o.holdAt(0)
++	o.holdAt(256 << 10) // the hedge's range starts at the read's page
++	rs.prefetch(df98Key, size, [][2]int64{{0, 512 << 10}})
++	<-o.seen
++	got := make([]byte, 4<<10)
++	off := int64(256 << 10)
++	read := make(chan error, 1)
++	go func() { read <- rs.readAt(df98Key, size, got, off, true) }()
++	for rs.stats.Hedges.Load() == 0 {
++		time.Sleep(time.Millisecond)
++	}
++	o.release(0)
++	if err := <-read; err != nil || !bytes.Equal(got, o.data[off:off+int64(len(got))]) {
++		t.Fatalf("read: %v", err)
++	}
++	if rs.stats.HedgeWins.Load() != 0 {
++		t.Fatal("a held hedge was counted as a win")
++	}
++	rs.fills.settle()
++	df88Quiet(t, rs)
++	if rs.hedging.Load() != 0 {
++		t.Fatal("a hedge slot was left held")
++	}
++}
++
++// TestDF98HedgeFailureWaits: a hedge that fails leaves the read to the fill,
++// which owns the pages; the read is exact.
++func TestDF98HedgeFailureWaits(t *testing.T) {
++	rs, o := df98Store(t, 1<<20)
++	size := int64(len(o.data))
++	o.holdAt(0)
++	o.mu.Lock()
++	o.fail = true
++	o.mu.Unlock()
++	rs.prefetch(df98Key, size, [][2]int64{{0, 512 << 10}})
++	<-o.seen
++	got := make([]byte, 4<<10)
++	off := int64(400 << 10)
++	read := make(chan error, 1)
++	go func() { read <- rs.readAt(df98Key, size, got, off, true) }()
++	for rs.stats.Failures.Load() == 0 {
++		time.Sleep(time.Millisecond)
++	}
++	select {
++	case err := <-read:
++		t.Fatalf("read returned before its pages: %v", err)
++	case <-time.After(20 * time.Millisecond):
++	}
++	o.release(0)
++	if err := <-read; err != nil || !bytes.Equal(got, o.data[off:off+int64(len(got))]) {
++		t.Fatalf("read: %v", err)
++	}
++	rs.fills.settle()
++	df88Quiet(t, rs)
++}
++
++// TestDF98HedgeDemandOwnerLargeReads: a small read waiting on a page that
++// another reader's demand run owns hedges like one on a speculative run; a
++// read over remoteHedgeMax waits. Every read is exact.
++func TestDF98HedgeDemandOwnerLargeReads(t *testing.T) {
++	rs, o := df98Store(t, 1<<20)
++	size := int64(len(o.data))
++	o.holdAt(0)
++	first := make(chan error, 1)
++	big := make([]byte, 512<<10)
++	go func() { first <- rs.readAt(df98Key, size, big, 0, true) }()
++	<-o.seen
++	small := make([]byte, 4<<10)
++	if err := rs.readAt(df98Key, size, small, 300<<10, true); err != nil || !bytes.Equal(small, o.data[300<<10:304<<10]) {
++		t.Fatalf("small: %v", err)
++	}
++	if rs.stats.HedgeWins.Load() != 1 {
++		t.Fatal("a small read behind a demand run did not hedge")
++	}
++	o.release(0)
++	if err := <-first; err != nil || !bytes.Equal(big, o.data[:len(big)]) {
++		t.Fatalf("first: %v", err)
++	}
++	// A large read on a held speculative page waits.
++	o.holdAt(512 << 10)
++	rs.prefetch(df98Key, size, [][2]int64{{512 << 10, 1 << 20}})
++	<-o.seen
++	mid := make([]byte, 128<<10)
++	go func() { first <- rs.readAt(df98Key, size, mid, 600<<10, true) }()
++	df98WaitWaits(t, rs, 2)
++	time.Sleep(60 * time.Millisecond)
++	if rs.stats.Hedges.Load() != 1 {
++		t.Fatal("a large read hedged")
++	}
++	o.release(512 << 10)
++	if err := <-first; err != nil || !bytes.Equal(mid, o.data[600<<10:728<<10]) {
++		t.Fatalf("large: %v", err)
++	}
++	rs.fills.settle()
++	df88Quiet(t, rs)
++}
++
++// TestDF98HedgePricing: with a bandwidth estimate (80 ms, 12.5 MB/s) a page
++// 4 MiB into a GET that has not answered is hedged at once, and its first page
++// is waited for; without one, that GET is waited for (re-priced) until it is
++// late, then hedged, unless a per-flow rate from completed GETs prices it. A page 3 MiB behind a GET flowing at 1.2 MB/s is hedged
++// at once, the page it delivers next is waited out, and a page whose GET has
++// not been handed out yet is never hedged.
++func TestDF98HedgePricing(t *testing.T) {
++	rs := newRemoteStore(remoteConfig{StoreID: "df98", Endpoint: "http://127.0.0.1:1", Bucket: "b", Region: "us-east-1"})
++	defer rs.close()
++	rs.link.rtt, rs.link.bw = 0.08, 12.5e6
++	page := func(idx int64, rr *remoteRun) *remotePage {
++		p := &remotePage{k: remotePageKey{"k", idx}, ready: make(chan struct{})}
++		if rr != nil {
++			p.run.Store(rr)
++		}
++		return p
++	}
++	fresh := &remoteRun{first: 0, sent: time.Now()}
++	if _, now, _ := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); !now {
++		t.Fatal("a page 4 MiB into an unanswered GET was not hedged at once")
++	}
++	if d, now, reprice := rs.hedgeDelay([]*remotePage{page(0, fresh)}, remotePageBytes); now || d <= 0 || !reprice {
++		t.Fatalf("the first page of a fresh GET was hedged, or not re-checked for a stall (%v %v %v)", d, now, reprice)
++	}
++	rs.link.bw = 0
++	if d, now, reprice := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); now || !reprice || d <= 0 || d > 21*time.Millisecond {
++		t.Fatalf("without an estimate a fresh GET was not re-checked within a quarter round trip: %v %v %v", d, now, reprice)
++	}
++	// A per-flow rate from completed GETs prices it again without bw.
++	rs.link.sampleFlow(1<<20, 400*time.Millisecond) // 2.6 MB/s
++	if _, now, _ := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); !now {
++		t.Fatal("a page 4 MiB into an unanswered GET was not hedged at a measured flow rate")
++	}
++	rs.link.sampleFlow(32<<10, time.Millisecond) // below remoteFlowMin: ignored
++	if f := rs.link.flow; f < 2e6 || f > 3e6 {
++		t.Fatalf("flow %v after a small GET", f)
++	}
++	rs.link.flow = 0
++	late := &remoteRun{first: 0, sent: time.Now().Add(-130 * time.Millisecond)}
++	if _, now, _ := rs.hedgeDelay([]*remotePage{page(0, late)}, remotePageBytes); !now {
++		t.Fatal("a GET unanswered after 1.5 round trips was not hedged")
++	}
++	rs.link.bw = 12.5e6
++	slow := &remoteRun{first: 0, sent: time.Now().Add(-time.Second)}
++	slow.firstAt.Store(time.Now().Add(-900 * time.Millisecond).UnixNano())
++	slow.arrived.Store(64 * remotePageBytes) // ~1.2 MB/s
++	if _, now, _ := rs.hedgeDelay([]*remotePage{page(256, slow)}, remotePageBytes); !now {
++		t.Fatal("a page 3 MiB behind a slow flowing GET was not hedged")
++	}
++	if d, now, _ := rs.hedgeDelay([]*remotePage{page(64, slow)}, remotePageBytes); now || d >= 0 {
++		t.Fatalf("the page a flowing GET delivers next was not waited out (%v, %v)", d, now)
++	}
++	// On a fast link (1 ms) a hedge must still save remoteHedgeMinGain:
++	// an owner unanswered for 5 ms is re-checked, not duplicated.
++	rs.link.rtt = 0.001
++	quick := &remoteRun{first: 0, sent: time.Now().Add(-5 * time.Millisecond)}
++	if _, now, reprice := rs.hedgeDelay([]*remotePage{page(0, quick)}, remotePageBytes); now || !reprice {
++		t.Fatal("a GET 5 ms unanswered on a 1 ms link was hedged")
++	}
++	quick.sent = time.Now().Add(-30 * time.Millisecond)
++	if _, now, _ := rs.hedgeDelay([]*remotePage{page(0, quick)}, remotePageBytes); !now {
++		t.Fatal("a GET 30 ms unanswered on a 1 ms link was not hedged")
++	}
++	rs.link.rtt = 0.08
++	if b, _ := rs.hedge("k", 8<<20, []*remotePage{page(256, nil)}); b != nil {
++		t.Fatal("a page whose GET was not handed out was hedged")
++	}
++	if rs.stats.Hedges.Load() != 0 {
++		t.Fatal("pricing sent a request")
++	}
++}
++
++// TestDF98HedgeBounded: many readers waiting on one held speculative run send
++// at most remoteDemandSlots hedges at once (a reader refused a slot waits for
++// the fill), and once hedges have moved 1 MiB plus 1/16 of the other GET
++// bytes no further hedge is sent; every read is exact.
++func TestDF98HedgeBounded(t *testing.T) {
++	rs, o := df98Store(t, 4<<20)
++	size := int64(len(o.data))
++	o.holdAt(0)
++	rs.prefetch(df98Key, size, [][2]int64{{0, 4 << 20}})
++	<-o.seen
++	o.mu.Lock()
++	o.delay = 30 * time.Millisecond
++	o.mu.Unlock()
++	var peak atomic.Int64
++	stop := make(chan struct{})
++	go func() {
++		for !closedChan(stop) {
++			if h := rs.hedging.Load(); h > peak.Load() {
++				peak.Store(h)
++			}
++			time.Sleep(100 * time.Microsecond)
++		}
++	}()
++	read := func(off int64) error {
++		got := make([]byte, 64<<10)
++		if err := rs.readAt(df98Key, size, got, off, true); err != nil || !bytes.Equal(got, o.data[off:off+int64(len(got))]) {
++			return fmt.Errorf("read at %d: %v", off, err)
++		}
++		return nil
++	}
++	// Concurrent readers of disjoint ranges.
++	var wg sync.WaitGroup
++	errs := make(chan error, 64)
++	for i := range 24 {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			if err := read(int64(i) * (80 << 10)); err != nil {
++				errs <- err
++			}
++		}()
++	}
++	for deadline := time.Now().Add(5 * time.Second); rs.stats.HedgeWins.Load() < 2 && time.Now().Before(deadline); {
++		time.Sleep(5 * time.Millisecond)
++	}
++	// Sequential readers past them spend the byte budget: once it is spent
++	// a reader waits for the held fill.
++	for i := int64(24); i < 48; i++ {
++		wg.Add(1)
++		done := make(chan struct{})
++		go func() {
++			defer wg.Done()
++			defer close(done)
++			if err := read(i * (80 << 10)); err != nil {
++				errs <- err
++			}
++		}()
++		select {
++		case <-done:
++			continue
++		case <-time.After(300 * time.Millisecond):
++		}
++		break
++	}
++	hb, h := rs.stats.HedgeBytes.Load(), rs.stats.Hedges.Load()
++	o.release(0)
++	wg.Wait()
++	close(stop)
++	close(errs)
++	for err := range errs {
++		t.Fatal(err)
++	}
++	if p := peak.Load(); p > int64(max(1, remoteDemandSlots)) || p == 0 {
++		t.Fatalf("peak hedges in flight %d (bound %d)", p, remoteDemandSlots)
++	}
++	// Each hedge is 5 pages (80 KiB); the budget admits 1 MiB while hedges
++	// are the only GETs that finished.
++	if hb > 1<<20+(80<<10) || hb < 1<<20-(80<<10) || h >= 48 {
++		t.Fatalf("hedges %d moved %d bytes: budget is 1 MiB", h, hb)
++	}
++	rs.fills.settle()
++	df88Quiet(t, rs)
++}
++
++// TestDF98NoHedgeWhileClosing: a reader waiting on a speculative page while
++// the store closes sends nothing; close drains the fill and the reader is served.
++func TestDF98NoHedgeWhileClosing(t *testing.T) {
++	rs, o := df98Store(t, 1<<20)
++	size := int64(len(o.data))
++	shut := df88Hooks(t)
++	o.holdAt(0)
++	rs.prefetch(df98Key, size, [][2]int64{{0, 512 << 10}})
++	<-o.seen
++	closed := make(chan struct{})
++	go func() { rs.close(); close(closed) }()
++	<-shut
++	got := make([]byte, 4<<10)
++	read := make(chan error, 1)
++	go func() { read <- rs.readAt(df98Key, size, got, 300<<10, true) }()
++	time.Sleep(80 * time.Millisecond)
++	if rs.stats.Hedges.Load() != 0 || o.gets.Load() != 1 {
++		t.Fatalf("hedges %d, GETs %d while closing", rs.stats.Hedges.Load(), o.gets.Load())
++	}
++	o.release(0)
++	<-closed
++	if err := <-read; err != nil || !bytes.Equal(got, o.data[300<<10:304<<10]) {
++		t.Fatalf("read: %v", err)
++	}
++}
++
++// TestDF98CloseDuringHedge: close while a hedge and the fill it races are
++// both held. close waits for the fill (DF88's fence), the reader is served
++// exactly by whichever answers, the hedge is cancelled or finished, and no
++// slot, budget or page is left behind.
++func TestDF98CloseDuringHedge(t *testing.T) {
++	rs, o := df98Store(t, 1<<20)
++	size := int64(len(o.data))
++	o.holdAt(0)
++	o.holdAt(300 << 10 &^ (remotePageBytes - 1))
++	rs.prefetch(df98Key, size, [][2]int64{{0, 512 << 10}})
++	<-o.seen
++	got := make([]byte, 4<<10)
++	read := make(chan error, 1)
++	go func() { read <- rs.readAt(df98Key, size, got, 300<<10, true) }()
++	for rs.stats.Hedges.Load() == 0 {
++		time.Sleep(time.Millisecond)
++	}
++	closed := make(chan struct{})
++	go func() { rs.close(); close(closed) }()
++	select {
++	case <-closed:
++		t.Fatal("close returned with a fill in flight")
++	case <-time.After(30 * time.Millisecond):
++	}
++	o.release(0)
++	<-closed
++	if err := <-read; err != nil || !bytes.Equal(got, o.data[300<<10:304<<10]) {
++		t.Fatalf("read: %v", err)
++	}
++	if rs.hedging.Load() != 0 {
++		t.Fatal("a hedge slot was left held")
++	}
++	df88Quiet(t, rs)
++}

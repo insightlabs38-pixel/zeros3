@@ -1,0 +1,66 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3256Density/512/arm0-2         	      57	   1055607 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm0-2         	      76	   1047317 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm0-2         	      61	   3331547 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm1-2         	      64	   1059787 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm1-2         	      32	   2032509 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm1-2         	      66	    988188 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm2-2         	      63	    961134 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm2-2         	      68	   1053589 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm2-2         	      62	    976335 ns/op	    9840 B/op	      16 allocs/op
+BenchmarkMA3256Density/512/arm3-2         	      61	   1085870 ns/op	    9784 B/op	      13 allocs/op
+BenchmarkMA3256Density/512/arm3-2         	      63	   1018806 ns/op	    9784 B/op	      13 allocs/op
+BenchmarkMA3256Density/512/arm3-2         	      63	    975576 ns/op	    9784 B/op	      13 allocs/op
+BenchmarkMA3256Density/4096/arm0-2        	      25	   2860303 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm0-2        	      26	   2451353 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm0-2        	      34	   2277972 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm1-2        	      32	   2249993 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm1-2        	      37	   1896947 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm1-2        	      31	   3908104 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm2-2        	      38	   1926865 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm2-2        	      34	   2012078 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm2-2        	      38	   2169432 ns/op	  155248 B/op	      22 allocs/op
+BenchmarkMA3256Density/4096/arm3-2        	      37	   1952130 ns/op	  155192 B/op	      19 allocs/op
+BenchmarkMA3256Density/4096/arm3-2        	      32	   2484907 ns/op	  155192 B/op	      19 allocs/op
+BenchmarkMA3256Density/4096/arm3-2        	      33	   1882004 ns/op	  155192 B/op	      19 allocs/op
+BenchmarkMA3256Density/32768/arm0-2       	      16	   6380272 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm0-2       	      14	   5860985 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm0-2       	      10	   9032292 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm1-2       	       7	  10851881 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm1-2       	      13	   5862637 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm1-2       	      14	   6025841 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm2-2       	       9	   7908852 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm2-2       	      14	   7208708 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm2-2       	      18	   6509810 ns/op	 1302128 B/op	      29 allocs/op
+BenchmarkMA3256Density/32768/arm3-2       	      18	   5222882 ns/op	 1302072 B/op	      26 allocs/op
+BenchmarkMA3256Density/32768/arm3-2       	      19	   4959855 ns/op	 1302072 B/op	      26 allocs/op
+BenchmarkMA3256Density/32768/arm3-2       	      14	   4630045 ns/op	 1302072 B/op	      26 allocs/op
+BenchmarkMA3256Density/57344/arm0-2       	       7	  10974454 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3256Density/57344/arm0-2       	       8	   8874290 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3256Density/57344/arm0-2       	       8	  10178081 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3256Density/57344/arm1-2       	       7	   9319280 ns/op	 1000840 B/op	      13 allocs/op
+BenchmarkMA3256Density/57344/arm1-2       	      10	   7192149 ns/op	 1351732 B/op	      19 allocs/op
+BenchmarkMA3256Density/57344/arm1-2       	      13	   8398481 ns/op	 1414712 B/op	      19 allocs/op
+BenchmarkMA3256Density/57344/arm2-2       	       7	  19504968 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3256Density/57344/arm2-2       	       9	   9008392 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3256Density/57344/arm2-2       	       7	   9430400 ns/op	 2170480 B/op	      31 allocs/op
+BenchmarkMA3256Density/57344/arm3-2       	       7	   8903551 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3256Density/57344/arm3-2       	       7	   8766867 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3256Density/57344/arm3-2       	       7	   8851968 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3256Density/65536/arm0-2       	       6	  15010771 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3256Density/65536/arm0-2       	       7	  12716290 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3256Density/65536/arm0-2       	       7	   9088732 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3256Density/65536/arm1-2       	       9	   8239291 ns/op	  532984 B/op	       7 allocs/op
+BenchmarkMA3256Density/65536/arm1-2       	       9	   8828483 ns/op	  532984 B/op	       7 allocs/op
+BenchmarkMA3256Density/65536/arm1-2       	       9	   7273187 ns/op	  532984 B/op	       7 allocs/op
+BenchmarkMA3256Density/65536/arm2-2       	       7	  27278640 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3256Density/65536/arm2-2       	       7	  26681947 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3256Density/65536/arm2-2       	       6	  12708434 ns/op	 2776688 B/op	      32 allocs/op
+BenchmarkMA3256Density/65536/arm3-2       	      13	   7603314 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3256Density/65536/arm3-2       	       7	   9019494 ns/op	  679480 B/op	      20 allocs/op
+BenchmarkMA3256Density/65536/arm3-2       	       6	  15249811 ns/op	  679480 B/op	      20 allocs/op
+PASS
+ok  	zeros3	10.703s
