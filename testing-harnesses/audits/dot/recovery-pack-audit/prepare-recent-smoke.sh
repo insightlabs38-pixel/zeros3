@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+if [[ $# != 3 ]];then echo "usage: $0 BASE.tar.gz ARCHIVE_FIXTURES GOROOT" >&2;exit 2;fi
+home="$(cd "$(dirname "$0")" && pwd)"
+t="$(mktemp -d /tmp/zeros3-prepare-proof.XXXXXX)"
+trap 'rm -rf -- "$t"' EXIT
+for pass in initial repeat;do
+ echo "Prepare $pass"
+ python3 "$home/prepare.py" "$1" "$2" "$3" "$t/work"
+done
+for stage in ma2854 ma2864 ma2868 ma2869 ma2870 lr808;do
+ test -d "$t/work/$stage/raw" && test -d "$t/work/$stage/src" && test -d "$t/work/$stage/tmp"
+done
+test -s "$t/work/ma2864/sealed-dense-locator-fence.patch"
+test -s "$t/work/ma2860/raw/byte-proof.txt"
+test -s "$t/work/ma2850/raw/summary.json"
+if find "$t/work" -name run.exit -print -quit | grep -q .;then echo "unexpected native receipt";exit 2;fi
+echo "Newest stage phase directories and durable byte oracles restored; no native passing marker fabricated."

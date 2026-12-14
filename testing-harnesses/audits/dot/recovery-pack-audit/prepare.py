@@ -94,9 +94,16 @@ for src,dst,digest in items:
 goalias.parent.mkdir(parents=True, exist_ok=True)
 if not goalias.exists():
     goalias.symlink_to(goroot, target_is_directory=True)
-for i in range(2814,2854):
-    for d in ("raw","tmp","src","owner","broad","scoped","expected"):
-        (root / f"ma{i}" / d).mkdir(parents=True, exist_ok=True)
+# A later stage is discoverable from its immutable input path. The
+# historical range remains valid for checkpoints that have no inputs here.
+stages = {f"ma{i}" for i in range(2814, 2854)}
+stages.update(
+    Path(dst).parts[0] for dst in pins["inputs"]
+    if re.fullmatch(r"(?:ma|lr)[0-9]{1,5}", Path(dst).parts[0])
+)
+for stage in sorted(stages):
+    for d in ("raw", "tmp", "src", "owner", "broad", "scoped", "expected"):
+        (root / stage / d).mkdir(parents=True, exist_ok=True)
 (root / "ma2567/tmp").mkdir(parents=True, exist_ok=True)
 (root.parent / "cache").mkdir(parents=True, exist_ok=True)
 print(f"Workspace ready with {len(items)} verified inputs. No native phases run.")

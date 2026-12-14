@@ -19,3 +19,7 @@ holdout](../ma2869/PLAN.md) covers natural persistence beyond this fixture.
 
 [Standalone patch](sealed-dense-locator-fence.patch) ·
 [Byte proof](raw/byte-proof.txt) · [Builds](raw/build-artifacts.txt).
+
+[MA2868](../ma2868/README.md) passed the additional existing native
+locator suite, and the [connector restore proof](raw/connector-restore.txt)
+reproduced the same engine blob directly from committed patch bytes.
