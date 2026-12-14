@@ -1,0 +1,50 @@
+=== RUN   TestMA3086FreshBatches
+=== RUN   TestMA3086FreshBatches/txn=false
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=0 arm=0 cpu=4542666 wall=3261621 bytes=896797 allocs=4991
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=0 arm=1 cpu=2994000 wall=2194935 bytes=883797 allocs=4806
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=0 arm=3 cpu=2559333 wall=1920454 bytes=889877 allocs=4680
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=0 arm=4 cpu=2617333 wall=1972761 bytes=859162 allocs=4928
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=1 arm=4 cpu=2642000 wall=2011978 bytes=924800 allocs=4933
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=1 arm=3 cpu=1778000 wall=1547285 bytes=855458 allocs=4673
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=1 arm=1 cpu=2756333 wall=2019605 bytes=856160 allocs=4800
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=1 arm=0 cpu=1521333 wall=1210418 bytes=869546 allocs=4926
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=2 arm=3 cpu=1840333 wall=1368862 bytes=854330 allocs=4668
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=2 arm=0 cpu=2466000 wall=2413942 bytes=1000122 allocs=4931
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=2 arm=4 cpu=1643000 wall=1436182 bytes=869226 allocs=4923
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=2 arm=1 cpu=1762000 wall=1582683 bytes=855221 allocs=4798
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=3 arm=1 cpu=1564333 wall=1430108 bytes=854045 allocs=4792
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=3 arm=4 cpu=1582333 wall=1526983 bytes=867493 allocs=4919
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=3 arm=0 cpu=1084000 wall=1434343 bytes=868253 allocs=4920
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=3 arm=3 cpu=1325000 wall=1261879 bytes=854040 allocs=4666
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=4 arm=0 cpu=1208333 wall=1154941 bytes=869208 allocs=4924
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=4 arm=4 cpu=1469000 wall=1410012 bytes=869202 allocs=4924
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=4 arm=1 cpu=2118666 wall=1809697 bytes=1083378 allocs=4801
+    audit_live_test.go:95: MA3086_PAIR txn=false rep=4 arm=3 cpu=1492000 wall=1292285 bytes=887560 allocs=4669
+    audit_live_test.go:114: MA3086 exact signed real batches=60 txn=false
+=== RUN   TestMA3086FreshBatches/txn=true
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=0 arm=0 cpu=3827000 wall=2524379 bytes=1018760 allocs=5002
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=0 arm=1 cpu=2402333 wall=1695298 bytes=1001082 allocs=4843
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=0 arm=3 cpu=1391666 wall=1711323 bytes=1020085 allocs=4716
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=0 arm=4 cpu=2268333 wall=1692751 bytes=1001272 allocs=4969
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=1 arm=4 cpu=2051333 wall=1581657 bytes=1020210 allocs=4971
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=1 arm=3 cpu=1658000 wall=1282275 bytes=951306 allocs=4709
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=1 arm=1 cpu=1274333 wall=1330234 bytes=965117 allocs=4834
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=1 arm=0 cpu=1379666 wall=1331486 bytes=976962 allocs=4963
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=2 arm=3 cpu=2329000 wall=1561648 bytes=984562 allocs=4708
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=2 arm=0 cpu=3530666 wall=2418439 bytes=1084440 allocs=4966
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=2 arm=4 cpu=2157000 wall=1693900 bytes=953741 allocs=4959
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=2 arm=1 cpu=1441333 wall=1769307 bytes=938685 allocs=4832
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=3 arm=1 cpu=1962000 wall=1593964 bytes=940968 allocs=4835
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=3 arm=4 cpu=1743000 wall=1434635 bytes=953514 allocs=4958
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=3 arm=0 cpu=1401666 wall=1332980 bytes=986896 allocs=4957
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=3 arm=3 cpu=1312666 wall=1217549 bytes=939509 allocs=4703
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=4 arm=0 cpu=1529666 wall=1410694 bytes=980304 allocs=4956
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=4 arm=4 cpu=1439000 wall=1241086 bytes=995477 allocs=4954
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=4 arm=1 cpu=1703333 wall=1655439 bytes=1169685 allocs=4840
+    audit_live_test.go:95: MA3086_PAIR txn=true rep=4 arm=3 cpu=1931666 wall=1509580 bytes=982474 allocs=4701
+    audit_live_test.go:114: MA3086 exact signed real batches=60 txn=true
+--- PASS: TestMA3086FreshBatches (0.58s)
+    --- PASS: TestMA3086FreshBatches/txn=false (0.27s)
+    --- PASS: TestMA3086FreshBatches/txn=true (0.31s)
+PASS
+ok  	zeros3	0.592s
