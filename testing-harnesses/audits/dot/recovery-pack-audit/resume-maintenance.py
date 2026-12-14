@@ -177,6 +177,7 @@ plan=[
  ("3057",["3044","3052"],build("3057","sealed-df94-same-dictionary-writer-reuse.patch",[r"MA3057 exact seeded streams=25",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
  ("3058",["3044"],[("raw/compact.log",r"MA3058 exact frame geometries=12",1),("raw/compact.log",r"^PASS$",1)]),
  ("3059",["3044","3054"],[("raw/compact.log",r"MA3059 exact dict and envelope arms=15",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3060",["3044","3056"],build("3060","sealed-df94-forward-residual-bound.patch",[r"MA3060 exact reach controls=3080",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
 ]
 completed=set()
 output=[]
