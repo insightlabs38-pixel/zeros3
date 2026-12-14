@@ -1,0 +1,7 @@
+# scripts/validate.sh authority (standard, non-race) on the frozen candidate 592342c18, run once: PASS (1166 s)
+# t1run t1run-v4 mode=authority scope=subset strict=true run=20261214T070341Z-8faff02882c3 identity=d6b43b39801026c70f4b9b0a test_binary=6cfe8dcf1e076a36528bc325e1dce32b2ff32a476dc9ce2484911a6be57dc1b5 production_binary=2053ea85611be09876d85180db816a7b9f9db36700486875fddf120a3193576c git=592342c1875dd2a11272e755a2767d02a18d212c selection=cd77c0c47d30fdde exit=0
+counts:  2210 pass  282 skip 
+# t1run t1run-v4 mode=normal scope=subset strict=true run=20261214T072210Z-f913b0f1bc71 identity=db1c648b84703cfc107087e3 test_binary=6cfe8dcf1e076a36528bc325e1dce32b2ff32a476dc9ce2484911a6be57dc1b5 production_binary=2053ea85611be09876d85180db816a7b9f9db36700486875fddf120a3193576c git=592342c1875dd2a11272e755a2767d02a18d212c selection=793003c05cf8ef45 exit=0
+counts:  109 pass  11 skip 
+  PASS  1166s  authority
+== all requested stages passed

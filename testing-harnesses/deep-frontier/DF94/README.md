@@ -85,3 +85,12 @@ Trial encode is 23% (flate 18%), MatchLocal 20%, index build 20%, solver 11%. Bu
 - Plan-source cap, plus outcome-exact under a 64 MiB limit.
 - Windowed build table identity: 1/2/4/7 workers, memory and ReaderAt, sampling, read failures.
 - Producer identities D/E/O/P regenerated, and the source map regenerated.
+
+## Qualification (frozen engine 592342c18, each lane run once)
+- `scripts/validate.sh authority`: PASS. Retire-all lane 2210 pass / 282 skip / 0 fail; native lane 109 / 11 / 0
+  (raw/validate-authority.txt).
+- Affected-subsystem regression (DF94, DF24/28/30/32, DF42/43/45/50/53/54, DF79/81/84/88, B6/B7, AuthWindowed):
+  138 selected, 131 pass, 7 skip, 0 fail (raw/regression-final.txt).
+- `scripts/validate.sh fast`: FAIL. 1997 pass, 292 skip, 1 fail: TestDF92LooseInventoryConcurrentPublish, a load-sensitive
+  flake already on the baseline (0/40 isolated on both; under 6 concurrent processes 63/240 baseline vs 53/240
+  frozen; raw/validate-fast.txt). Not DF94 scope; left untouched.
