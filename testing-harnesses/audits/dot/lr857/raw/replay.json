@@ -1,0 +1,194 @@
+{
+  "disjoint-repeat": {
+    "2": {
+      "shared": {
+        "fg_decodes": 5044,
+        "fg_admissions": 4996,
+        "bg_decodes": 13333,
+        "fg_hits": 1623,
+        "evicted": 17984,
+        "bg_admissions": 13013
+      },
+      "probe": {
+        "fg_decodes": 2608,
+        "fg_admissions": 2560,
+        "bg_decodes": 13333,
+        "fg_hits": 4059,
+        "evicted": 2536
+      },
+      "disabled": {
+        "fg_decodes": 2608,
+        "fg_admissions": 2560,
+        "bg_decodes": 13333,
+        "fg_hits": 4059,
+        "evicted": 2536
+      }
+    },
+    "16": {
+      "shared": {
+        "fg_decodes": 1327,
+        "fg_admissions": 1279,
+        "bg_decodes": 13333,
+        "fg_hits": 5340,
+        "bg_admissions": 13013,
+        "evicted": 14102
+      },
+      "probe": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6577
+      },
+      "disabled": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6577
+      }
+    }
+  },
+  "first-only": {
+    "2": {
+      "shared": {
+        "fg_decodes": 2603,
+        "fg_admissions": 2423,
+        "bg_decodes": 13333,
+        "fg_hits": 4064,
+        "evicted": 2400
+      },
+      "probe": {
+        "fg_decodes": 2608,
+        "fg_admissions": 2560,
+        "bg_decodes": 13333,
+        "fg_hits": 4059,
+        "evicted": 2536
+      },
+      "disabled": {
+        "fg_decodes": 2608,
+        "fg_admissions": 2560,
+        "bg_decodes": 13333,
+        "fg_hits": 4059,
+        "evicted": 2536
+      }
+    },
+    "16": {
+      "shared": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6577
+      },
+      "probe": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6577
+      },
+      "disabled": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6577
+      }
+    }
+  },
+  "overlap": {
+    "2": {
+      "shared": {
+        "fg_decodes": 2638,
+        "fg_admissions": 2622,
+        "bg_decodes": 5000,
+        "bg_admissions": 4968,
+        "bg_hits": 8333,
+        "fg_hits": 4029,
+        "evicted": 7566
+      },
+      "probe": {
+        "fg_decodes": 2614,
+        "fg_admissions": 2566,
+        "bg_decodes": 5089,
+        "fg_hits": 4053,
+        "bg_hits": 8244,
+        "evicted": 2544
+      },
+      "disabled": {
+        "fg_decodes": 2614,
+        "fg_admissions": 2566,
+        "bg_decodes": 13333,
+        "fg_hits": 4053,
+        "evicted": 2544
+      }
+    },
+    "16": {
+      "shared": {
+        "fg_decodes": 35,
+        "fg_admissions": 20,
+        "bg_decodes": 60,
+        "bg_admissions": 28,
+        "bg_hits": 13273,
+        "fg_hits": 6632
+      },
+      "probe": {
+        "fg_decodes": 88,
+        "fg_admissions": 48,
+        "bg_decodes": 170,
+        "fg_hits": 6579,
+        "bg_hits": 13163
+      },
+      "disabled": {
+        "fg_decodes": 88,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6579
+      }
+    }
+  },
+  "small-background": {
+    "2": {
+      "shared": {
+        "fg_decodes": 5055,
+        "fg_admissions": 5007,
+        "bg_decodes": 13333,
+        "fg_hits": 1612,
+        "bg_admissions": 13269,
+        "evicted": 18251
+      },
+      "probe": {
+        "fg_decodes": 2608,
+        "fg_admissions": 2560,
+        "bg_decodes": 13333,
+        "fg_hits": 4059,
+        "evicted": 2536
+      },
+      "disabled": {
+        "fg_decodes": 2608,
+        "fg_admissions": 2560,
+        "bg_decodes": 13333,
+        "fg_hits": 4059,
+        "evicted": 2536
+      }
+    },
+    "16": {
+      "shared": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 128,
+        "fg_hits": 6577,
+        "bg_admissions": 64,
+        "bg_hits": 13205
+      },
+      "probe": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6577
+      },
+      "disabled": {
+        "fg_decodes": 90,
+        "fg_admissions": 48,
+        "bg_decodes": 13333,
+        "fg_hits": 6577
+      }
+    }
+  }
+}

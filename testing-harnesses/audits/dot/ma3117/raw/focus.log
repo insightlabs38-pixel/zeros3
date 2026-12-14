@@ -1,0 +1,41 @@
+=== RUN   TestMA3117TypedDispatch
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=0 arm=0 ns=769745 bytes=200462 allocs=1291
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=0 arm=1 ns=508817 bytes=143510 allocs=620
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=0 arm=2 ns=361573 bytes=188476 allocs=1281
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=1 arm=2 ns=595249 bytes=196850 allocs=1283
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=1 arm=1 ns=320372 bytes=144008 allocs=622
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=1 arm=0 ns=548126 bytes=189254 allocs=1284
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=2 arm=1 ns=616775 bytes=144002 allocs=622
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=2 arm=0 ns=423406 bytes=188088 allocs=1280
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=2 arm=2 ns=596089 bytes=211876 allocs=1294
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=3 arm=0 ns=586760 bytes=188674 allocs=1283
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=3 arm=2 ns=558805 bytes=189282 allocs=1283
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=3 arm=1 ns=520214 bytes=135506 allocs=620
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=4 arm=1 ns=307340 bytes=143220 allocs=619
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=4 arm=2 ns=635719 bytes=189214 allocs=1284
+    audit_dispatch_test.go:68: MA3117_PAIR width=16 rep=4 arm=0 ns=469952 bytes=188686 allocs=1283
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=0 arm=0 ns=4299258 bytes=2344874 allocs=14084
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=0 arm=1 ns=2454207 bytes=1759108 allocs=5489
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=0 arm=2 ns=3655470 bytes=2341266 allocs=14072
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=1 arm=2 ns=4204839 bytes=2344384 allocs=14080
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=1 arm=1 ns=3165241 bytes=1759948 allocs=5494
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=1 arm=0 ns=4155717 bytes=2345588 allocs=14084
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=2 arm=1 ns=2846588 bytes=1748342 allocs=5490
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=2 arm=0 ns=4491018 bytes=2334204 allocs=14073
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=2 arm=2 ns=3567581 bytes=2345078 allocs=14081
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=3 arm=0 ns=4545995 bytes=2343410 allocs=14077
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=3 arm=2 ns=3861596 bytes=2345508 allocs=14083
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=3 arm=1 ns=2416522 bytes=1760020 allocs=5497
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=4 arm=1 ns=2434317 bytes=1748640 allocs=5490
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=4 arm=2 ns=3439293 bytes=2345920 allocs=14090
+    audit_dispatch_test.go:68: MA3117_PAIR width=256 rep=4 arm=0 ns=3826201 bytes=2344118 allocs=14082
+    audit_dispatch_test.go:82: MA3117 exact signed batches=120
+--- PASS: TestMA3117TypedDispatch (0.27s)
+=== RUN   TestAuthorityNativeClosureTransferAndInterruption
+--- PASS: TestAuthorityNativeClosureTransferAndInterruption (0.31s)
+=== RUN   TestFB08NativeControlSignedAndBounded
+--- PASS: TestFB08NativeControlSignedAndBounded (0.00s)
+=== RUN   TestReplicate_SourceDescriptor_WeirdKeyCharacters
+--- PASS: TestReplicate_SourceDescriptor_WeirdKeyCharacters (0.01s)
+PASS
+ok  	zeros3	0.608s
