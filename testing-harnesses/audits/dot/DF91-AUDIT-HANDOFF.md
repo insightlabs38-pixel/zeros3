@@ -11,6 +11,7 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Durable seal cost | [MA2897](ma2897/README.md) | Exact fused seal, 14% less paired durable wall and 69% less allocation vs reservation; normal/race/build qualified. |
 | Prevent live-group rewrite churn | [MA2908](ma2908/README.md) | Eliminates repeated no-gain copies; exact stale reclaim, normal/race, cross-process and both Linux builds. |
 | Mostly stale group reclaim | [MA2899](ma2899/README.md) | Bounded shared read scratch; exact native ext4 results, 16% less allocation in the applied benchmark. |
+| Additional typed reclaim scratch | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
 
 Do not stack the source-stamped combined patches. Regenerate one

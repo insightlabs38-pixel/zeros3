@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116373    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117317    Verified decoded-window cache (B9)
+-//   119603    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120893    Windowed and estimated similarity deltas (extracted dcore)
+-//   123074    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131195    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137467    CLI dispatch, HTTP server/startup, and main
++//   116389    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117333    Verified decoded-window cache (B9)
++//   119619    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120909    Windowed and estimated similarity deltas (extracted dcore)
++//   123090    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131211    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137483    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "73402bd6e6544ca86a20f09506bb9babd8be170e156b7cdeb472237f23b865c4"
++const rgProducerSource = "c28640dba9fdf30963b9c36132b0df9e996861f4bfbc9d6b1529e68fce4fa6fd"
+ 
+ // END rgProducerSource
+ 
+@@ -115394,6 +115394,12 @@
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+ func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanInto(b, seq, from, nil)
++}
++
++// agScanInto may reuse typed capacity; returned rows are caller-owned until that scratch is reused.
++func agScanInto(b []byte, seq uint64, from int64, scratch []agEnt) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	ents = scratch[:0]
+ 	off := from
+ 	for off < int64(len(b)) {
+ 		kind, p, n, ok := agParse(b[off:])
+@@ -116121,6 +116127,7 @@
+ 	var frames [][]byte
+ 	var legacy [][32]byte
+ 	var reusable []byte
++	var scanScratch []agEnt
+ 	for _, g := range victims {
+ 		x.mu.RLock()
+ 		live := g.live
+@@ -116139,7 +116146,16 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		ents, _, _, dmg := agScan(b, g.seq, agHeaderLen)
++		var ents []agEnt
++		var dmg []string
++		if reuse {
++			ents, _, _, dmg = agScanInto(b, g.seq, agHeaderLen, scanScratch)
++			if cap(ents) <= 1<<16 {
++				scanScratch = ents[:0]
++			}
++		} else {
++			ents, _, _, dmg = agScan(b, g.seq, agHeaderLen)
++		}
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
