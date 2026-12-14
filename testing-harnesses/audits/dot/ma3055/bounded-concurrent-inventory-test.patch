@@ -1,0 +1,75 @@
+--- a/zeros3_df92_test.go
++++ b/zeros3_df92_test.go
+@@ -332,11 +332,34 @@
+ 	defer s.Close()
+ 	var stop atomic.Bool
+ 	var wg sync.WaitGroup
++	stopAndWait := func() {
++		stop.Store(true)
++		wg.Wait()
++	}
++	defer stopAndWait()
++	ready := make(chan bool, 3)
++	// Do not rely on a scheduling accident to overlap the mark and a PUT.
++	var duringMark atomic.Bool
++	witness := b4Body(910123, 2400)
++	withTestHook(t, func(point string) {
++		if point != hookMaintMarked || !duringMark.CompareAndSwap(false, true) {
++			return
++		}
++		_, err := s.PutObject("b", "published-during-mark", witness, "application/octet-stream", nil)
++		mustOK(t, err)
++	})
+ 	for w := range 3 {
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			for i := 0; !stop.Load(); i++ {
++			announced := false
++			defer func() {
++				if !announced {
++					ready <- false
++				}
++			}()
++			// Bound fixture work independently of scheduler relative speed.
++			for i := 0; i < 48 && !stop.Load(); i++ {
+ 				k := fmt.Sprintf("w%d-%03d", w, i%40)
+ 				if _, err := s.PutObject("b", k, b4Body(w*100000+i, 2000+i%1500), "application/octet-stream", nil); err != nil {
+ 					t.Error(err)
+@@ -347,10 +370,22 @@
+ 						t.Error(err)
+ 						return
+ 					}
++					if !announced {
++						announced = true
++						ready <- true
++					}
+ 				}
+ 			}
+ 		}()
+ 	}
++	// The scheduled-pass reclaim assertion needs real reclaimable input.
++	// Guarantee that each writer has published an orphan; keep all writers
++	// running while the passes below compare their candidates to the walk.
++	for range 3 {
++		if !<-ready {
++			t.Fatal("writer did not publish its first loose orphan")
++		}
++	}
+ 	deleted := 0
+ 	for n := range 12 {
+ 		if n%3 == 2 {
+@@ -359,8 +394,11 @@
+ 		rep := df92Pass1(t, s, true)
+ 		deleted += rep.ChunksDeleted
+ 	}
+-	stop.Store(true)
+-	wg.Wait()
++	stopAndWait()
++	_, got, err := s.GetObject("b", "published-during-mark")
++	if !duringMark.Load() || err != nil || string(got) != string(witness) {
++		t.Fatalf("mark-overlap publication did not survive: marked=%v err=%v", duringMark.Load(), err)
++	}
+ 	for _, p := range passes() {
+ 		for path := range p.got {
+ 			if !p.want[path] {

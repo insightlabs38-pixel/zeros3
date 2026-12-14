@@ -9,9 +9,10 @@ along with exact patch reapply, portable restore and both Linux builds.
 - Includes [MA3039](ma3039/README.md) and [MA3040](ma3040/README.md);
   the latter's packed-repeat delta improvement remains scoped to
   shared base rows, not incoming parsing or first-write throughput.
-- [MA3045](ma3045/PLAN.md) is independently checking DF94's existing
-  fast-suite failure. The DF94 port release does not claim that suite
-  passed, nor does it include a test-only fix.
+- [MA3055](ma3055/README.md) is an independent test-only fix for the
+  fast-suite failure: stock failed 31/32 and the bounded fixture
+  passed 32/32 under controlled contention, plus 12 normal/race each.
+  No new full fast-suite run and no production code in this patch.
 - [MA3041](ma3041/README.md) held the flat snapshot-session index;
   [MA3049](ma3049/README.md) is an independent qualified same-handle identity patch; do not stack these stamped files.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
