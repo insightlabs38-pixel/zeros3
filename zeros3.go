@@ -81887,8 +81887,10 @@ func (m *manifestReaderAt) initAuthBody() {
 	ctx.pieceCap = authReaderAtPieceBytes
 	ctx.wc = m.wc
 	if m.wc != nil {
-		// Planning readers scan bases and share whole decoded windows between them.
+		// Planning readers scan bases and share whole decoded windows between them; they keep what they read
+		// and do not fill the serving chunk cache (DF96).
 		ctx.pieceCap, ctx.frameCap, ctx.ranged = authPlanPieceBytes, authProofFrames, false
+		ctx.probeOnly = true
 	}
 	if b, _, err := ctx.body(sha, 0, 1); err == nil {
 		m.abody = b
@@ -83221,6 +83223,12 @@ func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot
 // mode allows it and it applies, otherwise (or on any failure before the first
 // byte) the ordinary CDC manifest reader. CDC stays the authority.
 func (s *Store) openObjectReader(man manifestV1, rng byteRange) objectReader {
+	return s.openObjectReaderFor(man, rng, false)
+}
+
+// openObjectReaderFor is openObjectReader; bg (DF96) marks a background reader (the optimizer's and rebase's
+// whole-object loads): it uses chunks the serving cache holds and adds none.
+func (s *Store) openObjectReaderFor(man manifestV1, rng byteRange, bg bool) objectReader {
 	if ra := s.canon.lookup(man); ra != nil {
 		return &canonReader{ra: ra, off: rng.start, end: rng.end + 1}
 	}
@@ -83228,14 +83236,19 @@ func (s *Store) openObjectReader(man manifestV1, rng byteRange) objectReader {
 	if err != nil {
 		return &manifestReader{s: s, err: err, rng: rng}
 	}
-	return s.openServedReader(sm, rng)
+	return s.openServedReaderFor(sm, rng, bg)
 }
 
 // openServedReader is openObjectReader for a manifest that is already in served form.
 func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader {
+	return s.openServedReaderFor(sm, rng, false)
+}
+
+// openServedReaderFor is openServedReader; bg as for openObjectReaderFor.
+func (s *Store) openServedReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
 	var authErr error
 	if s.authMay() {
-		rd, err := s.authOpenServed(sm.man, sm.sha, rng)
+		rd, err := s.authOpenServedFor(sm.man, sm.sha, rng, bg)
 		if rd != nil {
 			return rd
 		}
@@ -83246,6 +83259,13 @@ func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader
 		}
 	}
 	rd := s.openFallbackReader(sm, rng)
+	if mr, ok := rd.(*manifestReader); ok && bg {
+		mr.admit = false // a background reader probes the chunk cache and fills none of it
+	} else if cr, ok := rd.(*countedReader); ok && bg {
+		if mr, ok := cr.objectReader.(*manifestReader); ok {
+			mr.admit = false
+		}
+	}
 	if authErr != nil {
 		return &authCauseReader{rd, authErr}
 	}
@@ -97071,6 +97091,10 @@ type authCtx struct {
 	// cc, when set, is the store's chunk cache: served reads share the verified chunks their dependencies
 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
 	cc *chunkCache
+	// probeOnly (DF96): a background reader (optimizer, rebase, migration, closure) takes chunks the cache holds
+	// but neither admits nor sights any: its reads would otherwise evict the serving hot set for copies of bytes
+	// it already keeps (planning sources, its own pieces).
+	probeOnly bool
 	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
 	vp      *authPiecePool
 	ccEpoch uint64
@@ -97131,6 +97155,14 @@ func (s *Store) newAuthCtx() *authCtx {
 func (s *Store) newAuthScanCtx() *authCtx {
 	c := s.newAuthCtx()
 	c.pieceCap, c.ranged, c.cc = authScanPieceBytes, false, nil
+	return c
+}
+
+// newAuthBgCtx is a context for background work that reads bodies the serving cache may hold (DF96): it probes
+// the chunk cache and never fills it.
+func (s *Store) newAuthBgCtx() *authCtx {
+	c := s.newAuthCtx()
+	c.probeOnly = true
 	return c
 }
 
@@ -97394,7 +97426,9 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 // keepPiece accounts for and caches a verified whole piece (shared: it came from the store chunk cache).
 func (c *authCtx) keepPiece(p authPiece, data []byte, shared bool) []byte {
 	if !shared {
-		c.cc.offerAs(&p.SHA, data, c.ccEpoch, c.tag, c.agen)
+		if !c.probeOnly {
+			c.cc.offerAs(&p.SHA, data, c.ccEpoch, c.tag, c.agen)
+		}
 		c.st.pieceReads.Add(1)
 		c.st.pieceBytes.Add(p.Len)
 		if c.trace != nil {
@@ -97482,7 +97516,7 @@ func (c *authCtx) readPieceSpanOwned(p authPiece, lo, n int64, probe bool, mine 
 		}
 	}
 	// A piece this request keeps returning to, or one read recently, is read whole (and so cached).
-	if len(spans) >= authSpanPromote || c.cc.repeat(&p.SHA) {
+	if len(spans) >= authSpanPromote || !c.probeOnly && c.cc.repeat(&p.SHA) {
 		data, err := c.s.casReadWin(p.SHA, c.win)
 		if err != nil {
 			return nil, 0, err
@@ -99310,6 +99344,11 @@ func (s *Store) authOpenReader(man manifestV1, rng byteRange) (objectReader, err
 // authOpenServed is authOpenReader for a read that resolved the manifest with journal digest tag (zero:
 // none); the serving-cache entries it inserts carry the tag (DF50).
 func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (objectReader, error) {
+	return s.authOpenServedFor(man, tag, rng, false)
+}
+
+// authOpenServedFor is authOpenServed; bg (DF96) opens the body for a background reader (probe-only contexts).
+func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, bg bool) (objectReader, error) {
 	if !s.authMay() || man.TotalLength < 1 {
 		return nil, nil
 	}
@@ -99336,6 +99375,7 @@ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (obj
 			rd, err = s.repOpenRootReader(rec.Root, rng)
 		} else {
 			ctx := s.newAuthCtx()
+			ctx.probeOnly = bg
 			ctx.structuredRange = structuredRange
 			src := s.newRepSource(rec.Root.Descs, nil)
 			rb := &authRepBody{c: ctx, rec: rec, depth: 1}
@@ -99351,6 +99391,7 @@ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (obj
 		}
 	}
 	ctx := s.newAuthCtx()
+	ctx.probeOnly = bg
 	ctx.structuredRange = structuredRange
 	ctx.prefetch = authPrefetch && s.auth.active.Add(1) <= int64(max(1, runtime.GOMAXPROCS(0)/2))
 	if authPrefetch {
@@ -100383,7 +100424,7 @@ func (s *Store) manifestBytes(man manifestV1) ([]byte, error) {
 	authSrcCalls.Add(1)
 	authSrcBytes.Add(man.TotalLength)
 	out := make([]byte, 0, man.TotalLength)
-	rd := s.openObjectReader(man, byteRange{0, man.TotalLength - 1})
+	rd := s.openObjectReaderFor(man, byteRange{0, man.TotalLength - 1}, true)
 	defer rd.close()
 	for {
 		b, err := rd.next()
@@ -108298,7 +108339,7 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
 				return b[off : off+n], nil
 			}
 			if actx == nil {
-				actx = g.s.newAuthCtx()
+				actx = g.s.newAuthBgCtx()
 			}
 			body, ok := bodies[k]
 			if !ok {
@@ -131847,7 +131888,7 @@ func (m *authMigrator) tryZN7(i int, o *authObj, plan AuthPlan, finish func(Auth
 	if err != nil {
 		return false, err
 	}
-	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(m.s.newAuthCtx(), ps)}, pieceTotal(ps))
+	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(m.s.newAuthBgCtx(), ps)}, pieceTotal(ps))
 	if err != nil {
 		return false, nil
 	}
