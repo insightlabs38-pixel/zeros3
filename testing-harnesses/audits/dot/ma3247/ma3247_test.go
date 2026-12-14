@@ -13,7 +13,9 @@ func ma3247Shape(t testing.TB, size, uploads, wide int, damaged bool) *Store {
 	for i := range ids {
 		var e error
 		ids[i], e = s.CreateMultipartUpload("b", fmt.Sprintf("test/upload/%06d", i), "application/octet-stream", nil)
-		mustOK(t, e)
+		if e != nil {
+			t.Fatal(e)
+		}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()

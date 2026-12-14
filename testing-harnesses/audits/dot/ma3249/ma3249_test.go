@@ -9,10 +9,16 @@ import (
 
 func ma3249Fixture(t testing.TB, n, nmatch int) *Store {
 	s, e := OpenStore(t.TempDir())
-	mustOK(t, e)
+	if e != nil {
+		t.Fatal(e)
+	}
 	t.Cleanup(func() { s.Close() })
-	mustOK(t, s.CreateBucket("b"))
-	mustOK(t, s.CreateBucket("other"))
+	if e := s.CreateBucket("b"); e != nil {
+		t.Fatal(e)
+	}
+	if e := s.CreateBucket("other"); e != nil {
+		t.Fatal(e)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for i := range n {
