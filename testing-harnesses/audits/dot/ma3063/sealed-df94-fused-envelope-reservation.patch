@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118118    Verified decoded-window cache (B9)
+-//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121694    Windowed and estimated similarity deltas (extracted dcore)
+-//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138346    CLI dispatch, HTTP server/startup, and main
++//   106460    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113731    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114817    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115951    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117183    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118127    Verified decoded-window cache (B9)
++//   120413    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121703    Windowed and estimated similarity deltas (extracted dcore)
++//   123962    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132083    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138355    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95274,9 +95274,14 @@
+ 	payloads := make([][]byte, len(frames))
+ 	copies := make([][]xdOp, len(frames))
+ 	ver := byte(xdVersion)
++	var payloadBytes uint64
++	reserve := len(frames) >= 4
+ 	for i := range frames {
+ 		var fops []xdOp
+ 		modes[i], payloads[i], fops = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote, !o.full)
++		if reserve {
++			payloadBytes += uint64(len(payloads[i]))
++		}
+ 		for _, op := range fops {
+ 			if op.base >= 0 {
+ 				copies[i] = append(copies[i], xdOp{tpos: op.tpos, n: op.n, base: op.base, off: op.off})
+@@ -95302,6 +95307,10 @@
+ 		h = append(h, modes[i])
+ 		h = binary.AppendUvarint(h, uint64(len(payloads[i])))
+ 	}
++	if reserve && payloadBytes <= uint64(int(^uint(0)>>1)-len(h)) {
++		extra := int(payloadBytes)
++		h = slices.Grow(h, extra)
++	}
+ 	for _, p := range payloads {
+ 		h = append(h, p...)
+ 	}
+@@ -112037,8 +112046,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
+-	'P': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
++	'O': "e3aea0935e5cdacd2ba9c72fcc13544cce0ed27c20421626764d771c58560f0c",
++	'P': "e3aea0935e5cdacd2ba9c72fcc13544cce0ed27c20421626764d771c58560f0c",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -112049,7 +112058,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
++const rgProducerSource = "5c16c89735aef10255e27d2d9965b9bb4d20bc9ce48f21327171e7d8e08b5b59"
+ 
+ // END rgProducerSource
+ 
