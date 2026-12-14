@@ -1,0 +1,26 @@
+=== RUN   TestMA3275SignedOffloadedRangeCohort
+=== RUN   TestMA3275SignedOffloadedRangeCohort/same_physical_span
+    audit_signed_cohort_test.go:255: MA3275 exact signed=17 defaults=false pre-owner=2 owner=1 hedge=2 other=0 bytes=32768
+=== RUN   TestMA3275SignedOffloadedRangeCohort/default_serving_cache
+    audit_signed_cohort_test.go:255: MA3275 exact signed=17 defaults=true pre-owner=1 owner=1 hedge=1 other=1 bytes=16384
+--- PASS: TestMA3275SignedOffloadedRangeCohort (1.97s)
+    --- PASS: TestMA3275SignedOffloadedRangeCohort/same_physical_span (1.07s)
+    --- PASS: TestMA3275SignedOffloadedRangeCohort/default_serving_cache (0.90s)
+=== RUN   TestMA3275SignedOffloadedRangeCohort
+=== RUN   TestMA3275SignedOffloadedRangeCohort/same_physical_span
+    audit_signed_cohort_test.go:255: MA3275 exact signed=17 defaults=false pre-owner=2 owner=1 hedge=2 other=0 bytes=32768
+=== RUN   TestMA3275SignedOffloadedRangeCohort/default_serving_cache
+    audit_signed_cohort_test.go:255: MA3275 exact signed=17 defaults=true pre-owner=1 owner=1 hedge=1 other=1 bytes=16384
+--- PASS: TestMA3275SignedOffloadedRangeCohort (2.10s)
+    --- PASS: TestMA3275SignedOffloadedRangeCohort/same_physical_span (1.17s)
+    --- PASS: TestMA3275SignedOffloadedRangeCohort/default_serving_cache (0.92s)
+=== RUN   TestMA3275SignedOffloadedRangeCohort
+=== RUN   TestMA3275SignedOffloadedRangeCohort/same_physical_span
+    audit_signed_cohort_test.go:255: MA3275 exact signed=17 defaults=false pre-owner=2 owner=1 hedge=2 other=0 bytes=32768
+=== RUN   TestMA3275SignedOffloadedRangeCohort/default_serving_cache
+    audit_signed_cohort_test.go:255: MA3275 exact signed=17 defaults=true pre-owner=1 owner=1 hedge=1 other=1 bytes=16384
+--- PASS: TestMA3275SignedOffloadedRangeCohort (2.13s)
+    --- PASS: TestMA3275SignedOffloadedRangeCohort/same_physical_span (1.21s)
+    --- PASS: TestMA3275SignedOffloadedRangeCohort/default_serving_cache (0.93s)
+PASS
+ok  	zeros3	7.228s

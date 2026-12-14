@@ -49,7 +49,8 @@ if opts.overlay:
         args.error('overlay ref must be an immutable commit')
     basepaths={x['to']:x for x in items}
     scope={x['to'].split('/')[0] for x in items if re.fullmatch(r'(?:ma|lr)\d+',x['to'].split('/')[0])}
-    scope.update(('lr892','lr893','lr894'))
+    scope.update(('lr892','lr893','lr894','ma3282'))
+    scope.difference_update(("ma3062","ma3263"))  # only their explicit bootstrap files are required
     selected_tools={'run-tools/resume-df9798-current.sh','run-tools/hydrate-df9798.sh','run-tools/register-current-publication.py'}
     for path,row in json.loads(opts.overlay.read_text())['inputs'].items():
         if path not in selected_tools and path not in basepaths and path.split('/')[0] not in scope:
