@@ -37,7 +37,7 @@ func (x *dwDcoreIndex) tableBytes()int64 {
 
 '''+r[where:]
 s=s[:a]+r+s[b:]
-for x,y in (("int64(len(x.table))*8 + int64(cap(b))","x.tableBytes() + int64(cap(b))"),("int64(len(idx.table)) * 8","idx.tableBytes()")):
+for x,y in (("int64(len(x.table))*8 + int64(cap(b))","x.tableBytes() + int64(cap(b))"),):
  assert s.count(x)==1,x
  s=s.replace(x,y)
 out.write_text(s)

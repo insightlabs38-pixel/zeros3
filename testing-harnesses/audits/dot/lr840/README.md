@@ -18,3 +18,5 @@ three fixtures, but spends a separate encode and has no exact guarantee.
 No default change. MA3047 measures the exact cutoff in actual Go frames.
 
 Run `python3 lr840/experiment.py lr803/fixture/{libarchive-3.8.7,libarchive-3.8.9}.tar.gz lr735/fixture/{curl-8.23.0,curl-8.24.0,cmake-4.3.5,cmake-4.3.6}.tar.gz`.
+
+The model receipt uses Python 3.12.16 with zlib 1.3.2.
