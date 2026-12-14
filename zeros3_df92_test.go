@@ -1,0 +1,335 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// DF92: the physical inventory of loose chunk files (looseInv) against the walk it replaces.
+
+// df92Walk is the pre-DF92 GC enumeration of loose chunks: every digest-named non-directory under chunks/ that
+// live does not hold and that was modified before t0.
+func df92Walk(t testing.TB, s *Store, live *liveSet, t0 time.Time) map[string]bool {
+	out := map[string]bool{}
+	err := filepath.WalkDir(filepath.Join(s.root, "chunks"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if os.IsNotExist(err) {
+				return nil
+			}
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		sum, ok := hexDigest(d.Name())
+		if !ok || live.has(sum) {
+			return nil
+		}
+		if fi, err := d.Info(); err == nil && fi.ModTime().Before(t0) {
+			out[path] = true
+		}
+		return nil
+	})
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	return out
+}
+
+type df92Pass struct {
+	scheduled bool
+	got, want map[string]bool
+}
+
+// df92Audit records, for every pass, the inventory's candidates and the walk's at the same live set and T0.
+// The walk runs inside the pass, before anything is unlinked.
+func df92Audit(t testing.TB) (passes func() []df92Pass) {
+	var mu sync.Mutex
+	var ps []df92Pass
+	looseDeadAudit = func(s *Store, scheduled bool, live *liveSet, t0 time.Time, got []doomedFile) {
+		p := df92Pass{scheduled: scheduled, got: map[string]bool{}, want: df92Walk(t, s, live, t0)}
+		for _, f := range got {
+			if f.kind != fileChunk {
+				t.Errorf("loose candidate of kind %d", f.kind)
+			}
+			if p.got[f.path] {
+				t.Errorf("loose candidate %s offered twice", f.path)
+			}
+			p.got[f.path] = true
+		}
+		mu.Lock()
+		ps = append(ps, p)
+		mu.Unlock()
+	}
+	t.Cleanup(func() { looseDeadAudit = nil })
+	return func() []df92Pass {
+		mu.Lock()
+		defer mu.Unlock()
+		return slices.Clone(ps)
+	}
+}
+
+// df92Check: the inventory never offers a file the walk would not (safety), and offers every file the walk
+// would except the listed untracked ones (completeness).
+func df92Check(t *testing.T, p df92Pass, untracked map[string]bool) {
+	t.Helper()
+	for path := range p.got {
+		if !p.want[path] {
+			t.Fatalf("inventory offered %s, which the walk does not", path)
+		}
+	}
+	for path := range p.want {
+		if !p.got[path] && !untracked[path] {
+			t.Fatalf("inventory missed %s (scheduled=%v)", path, p.scheduled)
+		}
+	}
+}
+
+func df92Pass1(t *testing.T, s *Store, scheduled bool) MaintReport {
+	t.Helper()
+	opt := defaultMaintOptions()
+	opt.reuse = scheduled
+	rep, err := s.maintainOnline(context.Background(), opt)
+	mustOK(t, err)
+	return rep
+}
+
+func df92Prune(t *testing.T, s *Store, bucket string) {
+	t.Helper()
+	zero := 0
+	res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: bucket, KeepLast: &zero})
+	mustOK(t, err)
+	mustOK(t, s.ApplyHistoryPrune(&res))
+}
+
+// df92Stray writes an out-of-band digest-named file at path, older than any later T0.
+func df92Stray(t *testing.T, path string, data []byte) {
+	t.Helper()
+	mustOK(t, os.MkdirAll(filepath.Dir(path), 0o755))
+	mustOK(t, os.WriteFile(path, data, 0o644))
+	old := time.Now().Add(-time.Hour)
+	mustOK(t, os.Chtimes(path, old, old))
+}
+
+func TestDF92LooseInventoryMatchesWalk(t *testing.T) {
+	smallObjectSegments = false // every object's chunks are loose files
+	defer func() { smallObjectSegments = true }()
+	passes := df92Audit(t)
+	s, dir := df48Store(t)
+	defer func() { s.Close() }()
+	put := func(k string, seed int) {
+		_, err := s.PutObject("b", k, b4Body(seed, 3000+seed%977), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	for i := range 60 {
+		put(fmt.Sprintf("k%03d", i), i)
+	}
+	none := map[string]bool{}
+	last := func() df92Pass { ps := passes(); return ps[len(ps)-1] }
+
+	rep := df92Pass1(t, s, true)
+	if rep.InventoryMode != "full" {
+		t.Fatalf("first scheduled pass: inventory %q, want full", rep.InventoryMode)
+	}
+	df92Check(t, last(), none)
+	rep = df92Pass1(t, s, true)
+	if rep.InventoryMode != "delta" || rep.InventoryDirs >= 60 {
+		t.Fatalf("second scheduled pass: inventory %q listing %d directories", rep.InventoryMode, rep.InventoryDirs)
+	}
+	df92Check(t, last(), none)
+
+	// Overwrites and deletes whose old versions are pruned: their chunks die, the inventory offers them.
+	for i := range 10 {
+		put(fmt.Sprintf("k%03d", i), 1000+i)
+	}
+	for i := 10; i < 15; i++ {
+		mustOK(t, s.DeleteObject("b", fmt.Sprintf("k%03d", i)))
+	}
+	df92Prune(t, s, "b")
+	// A chunk published and never committed (an abandoned write).
+	orphan, err := s.casWrite(b4Body(5000, 2222))
+	mustOK(t, err)
+	time.Sleep(10 * time.Millisecond) // the orphan predates the next T0
+	rep = df92Pass1(t, s, true)
+	p := last()
+	df92Check(t, p, none)
+	if !p.got[s.chunkPath(orphan)] || rep.ChunksDeleted < 15 {
+		t.Fatalf("scheduled pass: orphan offered %v, %d chunks deleted", p.got[s.chunkPath(orphan)], rep.ChunksDeleted)
+	}
+	if fileExists(s.chunkPath(orphan)) {
+		t.Fatal("orphan chunk not reclaimed")
+	}
+
+	// Out-of-band files: at a chunk path, in the wrong shard, under a non-shard directory and in chunks/ itself.
+	// The inventory does not know them: each is found when its shard is listed, within markMemoRotation passes.
+	var strays []string
+	for i := range 4 {
+		data := b4Body(7000+i, 500)
+		sum := sha256.Sum256(data)
+		path := s.chunkPath(sum)
+		switch i {
+		case 1:
+			wrong := sum
+			wrong[1] ^= 0x5a
+			path = filepath.Join(filepath.Dir(s.chunkPath(wrong)), filepath.Base(path))
+		case 2:
+			path = filepath.Join(dir, "chunks", "zz", filepath.Base(path))
+		case 3:
+			path = filepath.Join(dir, "chunks", filepath.Base(path))
+		}
+		df92Stray(t, path, data)
+		strays = append(strays, path)
+	}
+	untracked := map[string]bool{}
+	for _, p := range strays {
+		untracked[p] = true
+	}
+	for n := 0; ; n++ {
+		if n > markMemoRotation {
+			t.Fatalf("strays left after %d scheduled passes: %v", n, untracked)
+		}
+		df92Pass1(t, s, true)
+		p := last()
+		df92Check(t, p, untracked)
+		for path := range p.got {
+			delete(untracked, path)
+		}
+		gone := 0
+		for _, path := range strays {
+			if !fileExists(path) {
+				gone++
+			}
+		}
+		if gone == len(strays) {
+			break
+		}
+	}
+	if len(untracked) != 0 {
+		t.Fatalf("strays reclaimed but never offered: %v", untracked)
+	}
+
+	// An explicit pass lists everything and reports what the inventory lacked.
+	data := b4Body(8000, 400)
+	stray := s.chunkPath(sha256.Sum256(data))
+	df92Stray(t, stray, data)
+	rep = df92Pass1(t, s, false)
+	if rep.InventoryMode != "full" || rep.InventoryUntracked != 1 || fileExists(stray) {
+		t.Fatalf("explicit pass: inventory %q untracked %d, stray present %v", rep.InventoryMode, rep.InventoryUntracked, fileExists(stray))
+	}
+	df92Check(t, last(), none)
+
+	// A dead file removed by someone else is dropped by its lstat; nothing fails.
+	for i := 20; i < 25; i++ {
+		mustOK(t, s.DeleteObject("b", fmt.Sprintf("k%03d", i)))
+	}
+	df92Prune(t, s, "b")
+	// An entry for a file that is gone (removed by someone else) is dropped by its lstat; nothing fails.
+	phantom := sha256.Sum256([]byte("df92 phantom"))
+	if s.linv.files[phantom[0]] == nil {
+		s.linv.files[phantom[0]] = map[[32]byte]struct{}{}
+	}
+	s.linv.files[phantom[0]][phantom] = struct{}{}
+	df92Pass1(t, s, true)
+	df92Check(t, last(), none)
+	if _, ok := s.linv.files[phantom[0]][phantom]; ok {
+		t.Fatal("an entry whose file is gone stays in the inventory")
+	}
+
+	// A record backlog beyond its bound makes the next scheduled pass list everything.
+	defer func(c int) { looseInvPendingCap = c }(looseInvPendingCap)
+	looseInvPendingCap = 2
+	for i := range 4 {
+		_, err := s.casWrite(b4Body(9100+i, 900))
+		mustOK(t, err)
+	}
+	time.Sleep(10 * time.Millisecond)
+	if rep = df92Pass1(t, s, true); rep.InventoryMode != "full" {
+		t.Fatalf("after overflow: inventory %q, want full", rep.InventoryMode)
+	}
+	df92Check(t, last(), none)
+	looseInvPendingCap = 1 << 18
+
+	// A restart starts without an inventory.
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	if rep = df92Pass1(t, s, true); rep.InventoryMode != "full" {
+		t.Fatalf("after restart: inventory %q, want full", rep.InventoryMode)
+	}
+	df92Check(t, last(), none)
+	if rep = df92Pass1(t, s, false); rep.InventoryUntracked != 0 {
+		t.Fatalf("explicit pass after restart: %d untracked", rep.InventoryUntracked)
+	}
+	for _, p := range passes() {
+		if p.scheduled && len(p.got) > 0 {
+			return
+		}
+	}
+	t.Fatal("no scheduled pass offered a loose chunk")
+}
+
+// Writers publish loose chunks (and make garbage) while scheduled passes run: no pass offers a file the walk
+// would not, and a final explicit pass finds nothing the inventory lacked (no publication went unrecorded).
+func TestDF92LooseInventoryConcurrentPublish(t *testing.T) {
+	smallObjectSegments = false
+	defer func() { smallObjectSegments = true }()
+	passes := df92Audit(t)
+	s, _ := df48Store(t)
+	defer s.Close()
+	var stop atomic.Bool
+	var wg sync.WaitGroup
+	for w := range 3 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; !stop.Load(); i++ {
+				k := fmt.Sprintf("w%d-%03d", w, i%40)
+				if _, err := s.PutObject("b", k, b4Body(w*100000+i, 2000+i%1500), "application/octet-stream", nil); err != nil {
+					t.Error(err)
+					return
+				}
+				if i%7 == 0 {
+					if _, err := s.casWrite(b4Body(w*100000+i+50000, 700)); err != nil {
+						t.Error(err)
+						return
+					}
+				}
+			}
+		}()
+	}
+	deleted := 0
+	for n := range 12 {
+		if n%3 == 2 {
+			df92Prune(t, s, "b")
+		}
+		rep := df92Pass1(t, s, true)
+		deleted += rep.ChunksDeleted
+	}
+	stop.Store(true)
+	wg.Wait()
+	for _, p := range passes() {
+		for path := range p.got {
+			if !p.want[path] {
+				// The walk ran after the inventory's candidates were chosen: a file may have gone meanwhile only by
+				// maintenance, which has not run yet, so the walk must still list it.
+				t.Fatalf("inventory offered %s, which the walk does not", path)
+			}
+		}
+	}
+	rep := df92Pass1(t, s, false)
+	if rep.InventoryUntracked != 0 {
+		t.Fatalf("explicit pass: %d loose files the inventory lacked", rep.InventoryUntracked)
+	}
+	if deleted == 0 {
+		t.Fatal("no loose chunk reclaimed by the scheduled passes")
+	}
+}

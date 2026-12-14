@@ -46872,8 +46872,12 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 			add(doomedFile{authPinKey(sha), s.authPath(sha), fi.Size(), fileAuthBody, sha})
 		}
 	}
+	n0 := len(out)
 	if err := s.looseDead(opt.reuse, live, old, add, rep); err != nil {
 		return nil, fmt.Errorf("maintenance: scanning chunks: %w", err)
+	}
+	if h := looseDeadAudit; h != nil {
+		h(s, opt.reuse, live, ep.t0, out[n0:])
 	}
 	walk := func(dir string, visit func(path string, d fs.DirEntry) bool) error {
 		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
@@ -46944,6 +46948,10 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 // Ordering. Records are appended after the rename, and a pass drains them before it
 // lists: a file renamed before the drain is either drained or listed (readdir returns
 // every entry present for the whole listing); one renamed later is drained next pass.
+
+// looseDeadAudit, when set (tests), sees each pass's loose chunk candidates with the live set and T0 they
+// were judged by, so a full walk can be compared at the same capture.
+var looseDeadAudit func(s *Store, scheduled bool, live *liveSet, t0 time.Time, got []doomedFile)
 
 // looseInvPendingCap bounds the records kept between two passes (32 B each); beyond it
 // the next pass lists everything instead (a churn that large costs a walk anyway).
@@ -47067,10 +47075,10 @@ func (s *Store) looseList(want func(aa byte) bool) (files [256]map[[32]byte]stru
 	}
 	for _, e := range ents {
 		path := filepath.Join(root, e.Name())
-		var aa [1]byte
-		if n, herr := hex.Decode(aa[:], []byte(e.Name())); e.IsDir() && herr == nil && n == 1 && len(e.Name()) == 2 && hex.EncodeToString(aa[:]) == e.Name() {
-			if listed[aa[0]] {
-				if err := walk(int(aa[0]), path); err != nil {
+		if name := e.Name(); e.IsDir() && len(name) == 2 && servedHexVal[name[0]]|servedHexVal[name[1]] <= 15 && name == strings.ToLower(name) {
+			aa := servedHexVal[name[0]]<<4 | servedHexVal[name[1]]
+			if listed[aa] {
+				if err := walk(int(aa), path); err != nil {
 					return files, odd, listed, dirs, err
 				}
 			}
