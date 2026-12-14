@@ -1,0 +1,49 @@
+=== RUN   TestMA3258SignedCachePressure
+=== RUN   TestMA3258SignedCachePressure/shifted/mode-0
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=0 shape=shifted rounds=48 fg=384 bg=960 fg_miss=122 bg_miss=30 admissions=30 throttle=1
+=== RUN   TestMA3258SignedCachePressure/shifted/mode-1
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=1 shape=shifted rounds=48 fg=384 bg=960 fg_miss=122 bg_miss=30 admissions=30 throttle=1
+=== RUN   TestMA3258SignedCachePressure/shifted/mode-2
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=2 shape=shifted rounds=48 fg=384 bg=960 fg_miss=122 bg_miss=135 admissions=30 throttle=1
+=== RUN   TestMA3258SignedCachePressure/shifted/mode-3
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=3 shape=shifted rounds=48 fg=384 bg=960 fg_miss=122 bg_miss=135 admissions=30 throttle=1
+=== RUN   TestMA3258SignedCachePressure/shifted/mode-0#01
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=0 shape=shifted rounds=48 fg=384 bg=960 fg_miss=122 bg_miss=30 admissions=30 throttle=1
+=== RUN   TestMA3258SignedCachePressure/overlap/mode-0
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=0 shape=overlap rounds=48 fg=384 bg=960 fg_miss=0 bg_miss=0 admissions=0 throttle=1
+=== RUN   TestMA3258SignedCachePressure/overlap/mode-1
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=1 shape=overlap rounds=48 fg=384 bg=960 fg_miss=0 bg_miss=0 admissions=0 throttle=1
+=== RUN   TestMA3258SignedCachePressure/overlap/mode-2
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=2 shape=overlap rounds=48 fg=384 bg=960 fg_miss=0 bg_miss=0 admissions=0 throttle=1
+=== RUN   TestMA3258SignedCachePressure/overlap/mode-3
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=3 shape=overlap rounds=48 fg=384 bg=960 fg_miss=0 bg_miss=0 admissions=0 throttle=1
+=== RUN   TestMA3258SignedCachePressure/overlap/mode-0#01
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=0 shape=overlap rounds=48 fg=384 bg=960 fg_miss=0 bg_miss=0 admissions=0 throttle=1
+=== RUN   TestMA3258SignedCachePressure/sweep/mode-0
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=0 shape=sweep rounds=48 fg=384 bg=960 fg_miss=290 bg_miss=33 admissions=22 throttle=1
+=== RUN   TestMA3258SignedCachePressure/sweep/mode-1
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=1 shape=sweep rounds=48 fg=384 bg=960 fg_miss=290 bg_miss=33 admissions=22 throttle=1
+=== RUN   TestMA3258SignedCachePressure/sweep/mode-2
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=2 shape=sweep rounds=48 fg=384 bg=960 fg_miss=290 bg_miss=33 admissions=22 throttle=1
+=== RUN   TestMA3258SignedCachePressure/sweep/mode-3
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=3 shape=sweep rounds=48 fg=384 bg=960 fg_miss=290 bg_miss=33 admissions=22 throttle=1
+=== RUN   TestMA3258SignedCachePressure/sweep/mode-0#01
+    audit_reach_upload_test.go:119: MA3258 exact replay mode=0 shape=sweep rounds=48 fg=384 bg=960 fg_miss=290 bg_miss=33 admissions=22 throttle=1
+--- PASS: TestMA3258SignedCachePressure (7.09s)
+    --- PASS: TestMA3258SignedCachePressure/shifted/mode-0 (0.49s)
+    --- PASS: TestMA3258SignedCachePressure/shifted/mode-1 (1.10s)
+    --- PASS: TestMA3258SignedCachePressure/shifted/mode-2 (0.37s)
+    --- PASS: TestMA3258SignedCachePressure/shifted/mode-3 (0.32s)
+    --- PASS: TestMA3258SignedCachePressure/shifted/mode-0#01 (0.32s)
+    --- PASS: TestMA3258SignedCachePressure/overlap/mode-0 (0.30s)
+    --- PASS: TestMA3258SignedCachePressure/overlap/mode-1 (0.30s)
+    --- PASS: TestMA3258SignedCachePressure/overlap/mode-2 (0.96s)
+    --- PASS: TestMA3258SignedCachePressure/overlap/mode-3 (0.34s)
+    --- PASS: TestMA3258SignedCachePressure/overlap/mode-0#01 (0.29s)
+    --- PASS: TestMA3258SignedCachePressure/sweep/mode-0 (0.32s)
+    --- PASS: TestMA3258SignedCachePressure/sweep/mode-1 (0.34s)
+    --- PASS: TestMA3258SignedCachePressure/sweep/mode-2 (0.35s)
+    --- PASS: TestMA3258SignedCachePressure/sweep/mode-3 (0.92s)
+    --- PASS: TestMA3258SignedCachePressure/sweep/mode-0#01 (0.37s)
+PASS
+ok  	zeros3	8.128s
