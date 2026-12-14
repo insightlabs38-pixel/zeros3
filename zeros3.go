@@ -137,16 +137,16 @@ import (
 //    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   118103    Verified decoded-window cache (B9)
-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   121679    Windowed and estimated similarity deltas (extracted dcore)
-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138253    CLI dispatch, HTTP server/startup, and main
+//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118118    Verified decoded-window cache (B9)
+//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   121694    Windowed and estimated similarity deltas (extracted dcore)
+//   123936    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132057    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138329    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -100943,7 +100943,7 @@ func (s *Store) AuthorityMigrateContext(ctx context.Context, pol AuthPolicy) (Au
 		}
 	}
 	if largest > 0 {
-		m.wc.setBudget(min(max(4*largest, authPlanSrcCacheMin), authPlanWinCacheMax))
+		m.wc.setBudget(planSrcLimitCap(min(max(4*largest, authPlanSrcCacheMin), authPlanWinCacheMax)))
 	}
 	if pol.AllowRep {
 		if err := m.planRepGroups(); err != nil {
@@ -108660,7 +108660,17 @@ func (g *rgGraph) planSourceBudget() int64 {
 			largest = max(largest, nd.size)
 		}
 	}
-	return min(max(4*largest, rgPlanSrcCacheMin), authPlanWinCacheMax)
+	return planSrcLimitCap(min(max(4*largest, rgPlanSrcCacheMin), authPlanWinCacheMax))
+}
+
+// planSrcLimitCap bounds a planning pass's decoded-source budget by the process memory limit (F31, adopted in DF94),
+// as the windowed pool and verify size theirs: at most GOMEMLIMIT/8, never below half the planning floor. Without a
+// limit it is unchanged. Only how many decoded sources stay cached changes: an evicted source is read again.
+func planSrcLimitCap(b int64) int64 {
+	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
+		return max(rgPlanSrcCacheMin/2, min(b, lim/8))
+	}
+	return b
 }
 
 // generate adds delta (and representation) options for every eligible live node.
@@ -109774,7 +109784,7 @@ func (g *rgGraph) source(ctx context.Context, nd *rgNode) (io.ReaderAt, func(), 
 	}
 	p.stat(func(st *WindowedStats) { st.Streamed++ })
 	if g.wc == nil {
-		g.wc = newAuthWinCache(authPlanWinCacheMax)
+		g.wc = newAuthWinCache(planSrcLimitCap(authPlanWinCacheMax))
 	}
 	r := g.s.newAuthObjAtC(man, g.wc)
 	r.ctx = ctx
@@ -111040,7 +111050,9 @@ type OptimizeReport struct {
 	WholeBudget      float64          `json:"whole_budget"`
 	Model            rgModel          `json:"model"`
 	Discovery        *DiscoveryStats  `json:"discovery,omitempty"`
-	Windowed         *WindowedStats   `json:"windowed,omitempty"` // DF84: the windowed pool
+	Windowed         *WindowedStats   `json:"windowed,omitempty"`      // DF84: the windowed pool
+	SourceHits       int64            `json:"source_hits,omitempty"`   // DF94: planning decoded-source cache hits
+	SourceMisses     int64            `json:"source_misses,omitempty"` // and misses (reads, re-reads after eviction)
 	Canon            *CanonStats      `json:"canon,omitempty"`
 	Splice           *SpliceStats     `json:"splice,omitempty"`
 	Nodes            int              `json:"nodes"`
@@ -111678,6 +111690,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	defer g.close()
 	err = g.generate(ctx)
 	rep.Windowed = g.wpool.report()
+	if g.wc != nil {
+		rep.SourceHits, rep.SourceMisses = g.wc.hits.Load(), g.wc.misses.Load()
+	}
 	if pol.Canonical {
 		rep.Canon = &g.canonSt
 	}
@@ -112016,14 +112031,14 @@ type rgPlanCache struct {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
-	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
-	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+	'D': "9019c5a03ec75e108aa755dd3a7df592e0adf706dd3ab6c28861ab65c68ae6fa",
+	'E': "9019c5a03ec75e108aa755dd3a7df592e0adf706dd3ab6c28861ab65c68ae6fa",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
-	'P': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
+	'O': "ab5127c0d0c16daa6c104596e2bcaaf57d8f1c5d77b5bc12ac96700c6bacf393",
+	'P': "ab5127c0d0c16daa6c104596e2bcaaf57d8f1c5d77b5bc12ac96700c6bacf393",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
 }
@@ -112034,7 +112049,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
+const rgProducerSource = "a0102e52bc7b5bca0d8ab83e2de692ff03111c7143586be4c0081ac54f9338fc"
 
 // END rgProducerSource
 
@@ -122258,10 +122273,17 @@ const dwDcoreNearRadius = 128 << 10
 // MatchLocal is Match with a locality preference (B6, loc > 0): at every position it first tries the base
 // offsets that continue the previous COPY (aligned and resumed), takes a near match unless a far one is
 // loc bytes longer, and drops far matches shorter than loc. loc = 0 is Match exactly.
+//
+// DF94: with loc > 0 an anchor match is taken only when it is at least loc bytes long, so the anchor table is probed
+// at every dwDcoreLocStride(loc)-th position after the last COPY (the continuation offsets are still tried at every
+// position): a match long enough to be taken spans that many probe positions and is extended back to where it
+// starts. Matches already verified on a diagonal are not verified again (dwDcore_diags, exact).
 func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
 	w := x.p.Window
 	var ops []dwDcoreOp
 	start := 0
+	stride := dwDcoreLocStride(loc)
+	var dc dwDcore_diags
 	emitLit := func(end int) {
 		if end > start {
 			ops = append(ops, dwDcoreOp{TPos: int64(start), N: int64(end - start), Base: -1, Lit: t[start:end]})
@@ -122276,12 +122298,12 @@ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
 				n, back, off = x.near(t, i, start, hb, hoff+int64(i-hend), hoff)
 				bi = hb
 			}
-			if x.sampled(h) {
+			if x.sampled(h) && (stride == 1 || (i-start)%stride == 0) {
 				hint := int64(-1)
 				if hb >= 0 {
 					hint = x.starts[hb] + hoff + int64(i-hend)
 				}
-				if fn, fback, fbi, foff := x.bestNear(t, i, start, h, hint, loc); fn > n+loc && (loc == 0 || fn >= loc) {
+				if fn, fback, fbi, foff := x.bestNear(t, i, start, h, hint, loc, &dc); fn > n+loc && (loc == 0 || fn >= loc) {
 					n, back, bi, off = fn, fback, fbi, foff
 				}
 			}
@@ -122295,6 +122317,7 @@ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
 				}
 				i = s + n
 				start = i
+				dc = dwDcore_diags{} // backward extents were bounded by the old start
 				hb, hoff, hend = bi, off+int64(n), i
 				if i+w <= len(t) {
 					h = x.hash0(t[i:])
@@ -122335,12 +122358,50 @@ func (x *dwDcoreIndex) near(t []byte, i, lo, bi int, a, r int64) (n, back int, o
 // best probes the anchor bucket for the window at t[i:] and returns the
 // longest verified match (forward + backward, backward not crossing lo).
 func (x *dwDcoreIndex) best(t []byte, i, lo int, h uint64) (n, back, bi int, off int64) {
-	return x.bestNear(t, i, lo, h, -1, 0)
+	return x.bestNear(t, i, lo, h, -1, 0, nil)
+}
+
+// dwDcoreLocStride is the anchor probe stride of a locality-loc match (DF94): 1 at loc 0 (every position), loc/8 up to
+// 8 otherwise. A taken anchor match is at least loc bytes and so covers loc-Window+1 >= stride probe positions.
+func dwDcoreLocStride(loc int) int {
+	return min(max(loc/8, 1), 8)
+}
+
+// dwDcore_diags remembers the last matches verified while the matcher's backward limit (start) is unchanged (DF94).
+// An entry is a diagonal d (base offset minus target position) on which every target position in [s, e) matches: e
+// is the first forward mismatch and s the backward limit reached. For any i in [s, e) on d the forward match is
+// e-i and the backward one i-s, exactly what verifying it again would compute.
+type dwDcore_diags struct {
+	n int
+	r [8]struct {
+		d    int64
+		s, e int
+	}
+}
+
+func (c *dwDcore_diags) get(d int64, i int) (f, bk int, ok bool) {
+	if c == nil {
+		return 0, 0, false
+	}
+	for k := range c.r {
+		if e := &c.r[k]; e.e > 0 && e.d == d && i >= e.s && i < e.e {
+			return e.e - i, i - e.s, true
+		}
+	}
+	return 0, 0, false
+}
+
+func (c *dwDcore_diags) put(d int64, s, e int) {
+	if c != nil {
+		r := &c.r[c.n&7]
+		r.d, r.s, r.e = d, s, e
+		c.n++
+	}
 }
 
 // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
 // without a hint) loc bytes below its length; loc = 0 is best.
-func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int) (n, back, bi int, off int64) {
+func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
 	m := dwDcore_mix64(h)
 	slot := m >> x.tshift
 	tag := (m >> 8) & 0xffffff
@@ -122353,11 +122414,17 @@ func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc i
 		if e>>dwDcore_posBits == tag {
 			v := int64(e&dwDcore_posMask) - 1
 			b, o := x.locate(v)
-			src := x.bases[b]
-			f := dwDcore_commonPrefix(src[o:], t[i:])
+			f, bk, ok := dc.get(v-int64(i), i)
+			if !ok {
+				src := x.bases[b]
+				f = dwDcore_commonPrefix(src[o:], t[i:])
+				if f >= x.p.Window {
+					bk = min(i-lo, int(o))
+					bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
+					dc.put(v-int64(i), i-bk, i+f)
+				}
+			}
 			if f >= x.p.Window {
-				bk := min(i-lo, int(o))
-				bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
 				sc := f + bk
 				if loc > 0 && (hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius) {
 					sc -= loc
@@ -122839,6 +122906,8 @@ func (x *dwDcoreWIndex) matchWindow(v *dwDcore_pageView, t []byte, loc int) ([]d
 		}
 	}
 	have, hoff, hend := false, int64(0), 0 // previous COPY: base end, target end (locality, B6)
+	stride := dwDcoreLocStride(loc)        // DF94, as MatchLocal
+	var dc dwDcore_diags
 	if len(t) >= w {
 		h := dwDcore_rollInit(t[:w])
 		for i := 0; i+w <= len(t); {
@@ -122846,12 +122915,12 @@ func (x *dwDcoreWIndex) matchWindow(v *dwDcore_pageView, t []byte, loc int) ([]d
 			if loc > 0 && have {
 				n, back, off = x.near(v, t, i, start, hoff+int64(i-hend), hoff)
 			}
-			if x.sampled(h) {
+			if x.sampled(h) && (stride == 1 || (i-start)%stride == 0) {
 				hint := int64(-1)
 				if have {
 					hint = hoff + int64(i-hend)
 				}
-				if fn, fback, foff := x.bestNear(v, t, i, start, h, hint, loc); fn > n+loc && (loc == 0 || fn >= loc) {
+				if fn, fback, foff := x.bestNear(v, t, i, start, h, hint, loc, &dc); fn > n+loc && (loc == 0 || fn >= loc) {
 					n, back, off = fn, fback, foff
 				}
 			}
@@ -122868,6 +122937,7 @@ func (x *dwDcoreWIndex) matchWindow(v *dwDcore_pageView, t []byte, loc int) ([]d
 				}
 				i = s + n
 				start = i
+				dc = dwDcore_diags{}
 				have, hoff, hend = true, off+int64(n), i
 				if i+w <= len(t) {
 					h = dwDcore_rollInit(t[i : i+w])
@@ -122903,7 +122973,7 @@ func (x *dwDcoreWIndex) near(v *dwDcore_pageView, t []byte, i, lo int, a, r int6
 	return
 }
 
-func (x *dwDcoreWIndex) bestNear(v *dwDcore_pageView, t []byte, i, lo int, h uint64, hint int64, loc int) (n, back int, off int64) {
+func (x *dwDcoreWIndex) bestNear(v *dwDcore_pageView, t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back int, off int64) {
 	m := dwDcore_mix64(h)
 	slot := m >> x.tshift
 	tag := (m >> 8) & 0xffffff
@@ -122915,10 +122985,16 @@ func (x *dwDcoreWIndex) bestNear(v *dwDcore_pageView, t []byte, i, lo int, h uin
 		}
 		if e>>dwDcore_posBits == tag {
 			o := int64(e&dwDcore_posMask) - 1
-			f := v.forward(o, t[i:])
+			f, b, ok := dc.get(o-int64(i), i)
+			if !ok {
+				f = v.forward(o, t[i:])
+				if f >= x.p.Window {
+					bk := min(int64(i-lo), o)
+					b = v.backward(o, t[i-int(bk):i])
+					dc.put(o-int64(i), i-b, i+f)
+				}
+			}
 			if f >= x.p.Window {
-				bk := min(int64(i-lo), o)
-				b := v.backward(o, t[i-int(bk):i])
 				sc := f + b
 				if loc > 0 && (hint < 0 || o-hint > dwDcoreNearRadius || hint-o > dwDcoreNearRadius) {
 					sc -= loc

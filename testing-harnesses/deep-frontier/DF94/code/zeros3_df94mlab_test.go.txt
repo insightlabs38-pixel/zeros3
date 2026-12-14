@@ -34,6 +34,8 @@ type mlVariant struct {
 	diag   bool // exact: remember verified match diagonals while start is unchanged (no re-verification)
 	qrej   bool // unused
 	bstr   int  // index only base positions that are multiples of bstr (positional index sampling; 0/1 = all)
+	sloc   bool // stride only at locality > 0
+	lstr   bool // stride = min(max(loc/8, 1), 8) (the DF94 engine rule)
 	pf     int  // exact: load the home slots of the next pf positions together before probing them (software prefetch)
 }
 
@@ -165,7 +167,10 @@ func mlMatch(x *dwDcoreIndex, t []byte, loc int, va mlVariant, memo *mlMemo, st 
 				pfUpTo = i + va.pf
 			}
 			probe := psampled(h)
-			if va.stride > 0 && (i-start)%va.stride != 0 {
+			if va.lstr && (i-start)%min(max(loc/8, 1), 8) != 0 {
+				probe = false
+			}
+			if va.stride > 0 && (!va.sloc || loc > 0) && (i-start)%va.stride != 0 {
 				probe = false
 			}
 			if va.skip > 0 && i < nextProbe {
@@ -237,6 +242,20 @@ func mlVariants() []mlVariant {
 	all["b2p3"] = mlVariant{name: "b2p3", bstr: 2, stride: 3, ibits: -1}
 	all["b3p2"] = mlVariant{name: "b3p2", bstr: 3, stride: 2, ibits: -1}
 	all["p3"] = mlVariant{name: "p3", stride: 3, ibits: -1}
+	all["p2d"] = mlVariant{name: "p2d", stride: 2, diag: true, ibits: -1}
+	all["p3d"] = mlVariant{name: "p3d", stride: 3, diag: true, ibits: -1}
+	all["p2L"] = mlVariant{name: "p2L", stride: 2, sloc: true, ibits: -1}
+	all["p2Ld"] = mlVariant{name: "p2Ld", stride: 2, sloc: true, diag: true, ibits: -1}
+	all["p3Ld"] = mlVariant{name: "p3Ld", stride: 3, sloc: true, diag: true, ibits: -1}
+	all["p4Ld"] = mlVariant{name: "p4Ld", stride: 4, sloc: true, diag: true, ibits: -1}
+	all["p4L"] = mlVariant{name: "p4L", stride: 4, sloc: true, ibits: -1}
+	all["p8L"] = mlVariant{name: "p8L", stride: 8, sloc: true, ibits: -1}
+	all["p6Ld"] = mlVariant{name: "p6Ld", stride: 6, sloc: true, diag: true, ibits: -1}
+	all["p8Ld"] = mlVariant{name: "p8Ld", stride: 8, sloc: true, diag: true, ibits: -1}
+	all["eng"] = mlVariant{name: "eng", lstr: true, diag: true, ibits: -1}
+	all["p2x"] = mlVariant{name: "p2x", stride: 2, diag: true, memo: true, pf: 8, ibits: -1}
+	all["p3x"] = mlVariant{name: "p3x", stride: 3, diag: true, memo: true, pf: 8, ibits: -1}
+	all["p2pf"] = mlVariant{name: "p2pf", stride: 2, pf: 8, ibits: -1}
 	for _, s := range []uint{1, 2, 3, 4} {
 		n := "s" + strconv.Itoa(int(s))
 		all[n] = mlVariant{name: n, sbits: s, ibits: -1}
