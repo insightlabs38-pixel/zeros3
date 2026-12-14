@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132,21 +132,21 @@
+ //    67801    Copy-on-write namespace fork (`zeros3 fork`)
+ //    68009    Snapshots and restore
+ //    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    72644    Portable snapshot bundles (`zeros3 bundle`)
++//    74466    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75346    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94701    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106456    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113712    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114798    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115932    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117164    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118108    Verified decoded-window cache (B9)
++//   120394    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121684    Windowed and estimated similarity deltas (extracted dcore)
++//   123865    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131986    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138258    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -70071,34 +70071,59 @@
+ // digests and the shared ones; one more pass over B's occurrences adds B's
+ // reuse. Digests are compared by their exact text, as before.
+ func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
+-	const inA, inB = 1, 2
+-	sides := make(map[string]uint8, max(len(a.Chunks), len(b.Chunks)))
+-	uniqueB := 0
+-	for _, c := range b.Chunks {
+-		if sides[c.SHA256] == 0 {
+-			sides[c.SHA256] = inB
+-			uniqueB++
++	n := min(len(a.Chunks), len(b.Chunks))
++	sameChunks := len(a.Chunks) == len(b.Chunks) && a.Size == b.Size
++	diverged := len(a.Chunks) != len(b.Chunks)
++	var off int64
++	for i := range n {
++		x, y := a.Chunks[i], b.Chunks[i]
++		if x.SHA256 != y.SHA256 {
++			diverged = true
++			sameChunks = false
++			break
++		}
++		if x != y {
++			sameChunks = false
+ 		}
++		off += x.Length
+ 	}
+-	uniqueA, shared := 0, 0
++	var uniqueA, uniqueB, shared int
+ 	var aReuse, bReuse int64
+-	for _, c := range a.Chunks {
+-		f := sides[c.SHA256]
+-		if f&inB != 0 {
+-			aReuse += c.Length
+-		}
+-		if f&inA == 0 {
+-			sides[c.SHA256] = f | inA
+-			uniqueA++
++	if sameChunks {
++		set := make(map[string]struct{}, len(a.Chunks))
++		for _, c := range a.Chunks {
++			set[c.SHA256] = struct{}{}
++		}
++		uniqueA, uniqueB, shared = len(set), len(set), len(set)
++		aReuse, bReuse = off, off
++	} else {
++		const inA, inB = 1, 2
++		sides := make(map[string]uint8, max(len(a.Chunks), len(b.Chunks)))
++		for _, c := range b.Chunks {
++			if sides[c.SHA256] == 0 {
++				sides[c.SHA256] = inB
++				uniqueB++
++			}
++		}
++		for _, c := range a.Chunks {
++			f := sides[c.SHA256]
+ 			if f&inB != 0 {
+-				shared++
++				aReuse += c.Length
++			}
++			if f&inA == 0 {
++				sides[c.SHA256] = f | inA
++				uniqueA++
++				if f&inB != 0 {
++					shared++
++				}
+ 			}
+ 		}
+-	}
+-	for _, c := range b.Chunks {
+-		if sides[c.SHA256]&inA != 0 {
+-			bReuse += c.Length
++		for _, c := range b.Chunks {
++			if sides[c.SHA256]&inA != 0 {
++				bReuse += c.Length
++			}
+ 		}
++
+ 	}
+ 
+ 	result := objectDiffResult{
+@@ -70115,10 +70140,6 @@
+ 	// carry them, or else the same ordered chunk digests; never the ETag,
+ 	// which differs between multipart and single-part writes of the same
+ 	// bytes (FB-02 M-A5, F5-REPL-02).
+-	sameChunks := len(a.Chunks) == len(b.Chunks) && a.Size == b.Size
+-	for i := 0; sameChunks && i < len(a.Chunks); i++ {
+-		sameChunks = a.Chunks[i] == b.Chunks[i]
+-	}
+ 	idA, idB := descriptorIdentity(a), descriptorIdentity(b)
+ 	if idA.known && idB.known {
+ 		result.ContentEqual = idA.sha == idB.sha && idA.size == idB.size
+@@ -70128,22 +70149,6 @@
+ 	result.ExactMatch = result.ContentEqual
+ 	result.MetadataEqual = a.ContentType == b.ContentType && stringMapsEqual(a.Metadata, b.Metadata)
+ 
+-	n := len(a.Chunks)
+-	if len(b.Chunks) < n {
+-		n = len(b.Chunks)
+-	}
+-	var off int64
+-	diverged := false
+-	for i := 0; i < n; i++ {
+-		if a.Chunks[i].SHA256 != b.Chunks[i].SHA256 {
+-			diverged = true
+-			break
+-		}
+-		off += a.Chunks[i].Length
+-	}
+-	if !diverged && len(a.Chunks) != len(b.Chunks) {
+-		diverged = true
+-	}
+ 	result.HasDivergence = diverged
+ 	result.FirstDivergingOffset = off
+ 	return result
+@@ -112034,7 +112039,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "c581527ede809ae7986a82221f5ac6025376056991f550dc254ae1464cf11efd"
+ 
+ // END rgProducerSource
+ 

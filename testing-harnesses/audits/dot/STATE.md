@@ -23,7 +23,7 @@
 - [MA3011](ma3011/README.md) saved 1.75 MB on sparse/unchanged changes-only export, exact54; dense CPU did not clear timing, so [MA3012](ma3012/README.md) retained the 1.75 MB sparse/unchanged allocation gain and dense parity in 54 exact exports, with six boundary cases; [MA3015](ma3015/README.md) sealed the scoped standalone patch after 10 normal/race groups, threshold6, exact reapply and both builds.
 - [MA3013](ma3013/README.md) is the preferred integrated audit portfolio: 24 normal/race groups including exact signed archive and abrupt regroup, bounded hash and portable restore; exact reapply and both Linux builds.
 - [MA3014](ma3014/README.md) reduced comparison CPU 54% equal-unique and 29% equal-repeated (all pairs), exact math144 and signed archive pair18. [MA3016](ma3016/README.md) saved 98% allocation on repeated equal lists but failed a late phase-change control (+23% CPU), so keep fused-only math.
-- [MA3017](ma3017/PLAN.md) is qualifying fused-only object diff; the preregistered guard rejected adaptive reservation.
+- [MA3017](ma3017/README.md) sealed fused-only object diff: 22 normal/race groups, signed pair18, exact reapply and both Linux builds. The gate left adaptive reservation out.
 - [MA3018](ma3018/README.md) reduced locally delayed A-error return from 127–135 ms to 0.4–4.3 ms, exact A error24 and verified B cancellation12. [MA3020](ma3020/PLAN.md) qualifies the narrow cancellation patch.
 - [MA3019](ma3019/PLAN.md) tests whole-list sampling without late map migration, independently of the clean fused-only patch.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
