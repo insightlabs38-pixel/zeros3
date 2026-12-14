@@ -40,6 +40,7 @@ args.add_argument('--workers',type=int,default=12)
 args.add_argument('--overlay',type=Path,help='queue-inputs.json fetched and hash-verified at --overlay-ref')
 args.add_argument('--overlay-ref',help='exact already-verified audit/dot commit containing the overlay')
 args.add_argument('--check-only',action='store_true',help='verify local files without downloads or writes')
+args.add_argument('--runtime-only',action='store_true',help='skip overlay-only reports and redacted archives; retain source, phase outputs and gates')
 opts=args.parse_args()
 items=json.loads(opts.spec.read_text())
 if bool(opts.overlay)!=bool(opts.overlay_ref):
@@ -57,13 +58,18 @@ if opts.overlay:
             continue
         if '/upstream/' in path or '/src/' in path:
             continue
+        if opts.runtime_only and path not in basepaths:
+            if Path(path).name in {"PLAN.md","README.md"} or "/receipts/" in path:
+                # GitHub retains these; no native stage reads them. Do not
+                # omit raw phase files or completion markers.
+                continue
         if not isinstance(row,dict) or row.get('source')!=path:
             continue  # original queue has derived data aliases; don't follow them
         basepaths[path]={'ref':opts.overlay_ref,'from':'testing-harnesses/audits/dot/'+path,'to':path,'sha':row['blob']}
     items=list(basepaths.values())
 
 if not items or len(items)>1024 or not 1<=opts.workers<=24:
-    raise SystemExit('Unexpected manifest length or worker count')
+    raise SystemExit('Unexpected manifest length or worker count; consider --runtime-only for a large overlay')
 assert len({x['to'] for x in items})==len(items)
 fails=[]
 with ThreadPoolExecutor(max_workers=opts.workers) as ex:

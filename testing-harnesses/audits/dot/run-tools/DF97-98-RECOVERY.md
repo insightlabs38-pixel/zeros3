@@ -28,3 +28,11 @@ This selects only the scoped frontier and the named runner helpers.
 input in the recovery backup instead of treating it as a receipt.
 Fetching source does not write to GitHub, and experiment commits are
 still published only through the connector to `audit/dot`.
+
+When resuming a large overlay, add `--runtime-only` to restore
+commands. It omits overlay-only PLAN/README documents and
+redacted receipt archives, not code, raw phase results, stage
+markers or base-manifest paths. The omitted artifacts remain
+available at the pinned GitHub checkpoint. The same file-count
+limit and exact Git blob checks apply. Use `--check-only` in
+either mode to verify without downloading or replacing files.
