@@ -29,5 +29,6 @@ receipts remain distinct.
 - [MA3070](ma3070/README.md) is a separate qualified LIST seek scratch patch. It is already included in MA3087.
 - [MA3083](ma3083/README.md) is the qualified standalone namespace lock-and-first-fill candidate, replacing MA3075 for that experiment. MA3087 already includes it and MA3070; do not stack either separately.
 - [MA3084](ma3084/README.md) is a separate qualified one-signal-per-submission write-queue patch. It is not included in the preferred portfolio. Durable timing is a separate gate.
+- [MA3088](ma3088/README.md) is a separate qualified namespace page-cache patch only for the explicit 1 MiB budget; it leaves the 32 MiB default and MA3087 unchanged.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.
