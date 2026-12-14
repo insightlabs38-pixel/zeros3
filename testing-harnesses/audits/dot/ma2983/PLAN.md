@@ -4,7 +4,7 @@ MA2981 used a cloned authority-backed store and found a quiet
 regression despite faster component discovery. Repeat on the
 same native ext4 fixture with six balanced stock/prefix/A-A
 triples. Measure outer maintenance, the physical loose pass,
-listing, and the mark's chunk-check helper separately, plus
+listing, graph-mark, and the mark's chunk-check helper separately, plus
 Go cycle/alloc counters. The inner scopes can be nested, so do
 not add their CPU counters. Preserve exact graph/inventory
 reports, normal maintenance rules and signed reads.

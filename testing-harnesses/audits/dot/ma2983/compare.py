@@ -16,7 +16,7 @@ for group,lanes in {"warm":["warm"],"quiet":["quiet1","quiet2","quiet3"],"reclai
     o[group]={}
     for arm,name in ((1,"prefix"),(2,"placebo")):
         out={}
-        for f in ("cpu","wall","alloc","deleted","reclaimed","gc","list_cpu","list_wall","list_calls","loose_cpu","loose_wall","loose_calls","check_cpu","check_wall","check_calls"):
+        for f in ("cpu","wall","alloc","deleted","reclaimed","gc","list_cpu","list_wall","list_calls","loose_cpu","loose_wall","loose_calls","check_cpu","check_wall","check_calls","graph_cpu","graph_wall","graph_calls","eligible"):
             u,v=([sum(p[l,i,z][f]for l in lanes)for i in range(6)]for z in (0,arm))
             if f in {"deleted","reclaimed"}:assert u==v
             if f=="deleted" and group=="reclaim":assert min(u)>=96

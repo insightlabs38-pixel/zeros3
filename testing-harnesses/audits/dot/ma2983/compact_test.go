@@ -83,6 +83,7 @@ func TestMA2983WholeSchedule(t *testing.T) {
 					ma2983Stats[z].cpu.Store(0)
 					ma2983Stats[z].wall.Store(0)
 				}
+				ma2983Eligible.Store(0)
 				ma2983Measure.Store(true)
 				c, w := df92CPU(), time.Now()
 				r, e := s.maintainOnline(t.Context(), options)
@@ -96,11 +97,11 @@ func TestMA2983WholeSchedule(t *testing.T) {
 				} else if !reflect.DeepEqual(x, expected[i]) {
 					t.Fatalf("maint outcome differs %s arm %d: %+v vs %+v", label, mode, x, expected[i])
 				}
-				t.Logf("MA2983 lane=%s pair=%d arm=%d cpu=%d wall=%d alloc=%d deleted=%d reclaimed=%d gc=%d list_cpu=%d list_wall=%d list_calls=%d loose_cpu=%d loose_wall=%d loose_calls=%d check_cpu=%d check_wall=%d check_calls=%d",
+				t.Logf("MA2983 lane=%s pair=%d arm=%d cpu=%d wall=%d alloc=%d deleted=%d reclaimed=%d gc=%d list_cpu=%d list_wall=%d list_calls=%d loose_cpu=%d loose_wall=%d loose_calls=%d check_cpu=%d check_wall=%d check_calls=%d graph_cpu=%d graph_wall=%d graph_calls=%d eligible=%d",
 					label, pair, mode, cpu.Nanoseconds(), wall.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, r.ChunksDeleted, r.BytesReclaimed, a.NumGC-b.NumGC,
 					ma2983Stats[0].cpu.Load(), ma2983Stats[0].wall.Load(), ma2983Stats[0].calls.Load(),
 					ma2983Stats[1].cpu.Load(), ma2983Stats[1].wall.Load(), ma2983Stats[1].calls.Load(),
-					ma2983Stats[2].cpu.Load(), ma2983Stats[2].wall.Load(), ma2983Stats[2].calls.Load())
+					ma2983Stats[2].cpu.Load(), ma2983Stats[2].wall.Load(), ma2983Stats[2].calls.Load(), ma2983Stats[3].cpu.Load(), ma2983Stats[3].wall.Load(), ma2983Stats[3].calls.Load(), ma2983Eligible.Load())
 			}
 			pass("warm", 0)
 			for i := 1; i <= 3; i++ {
