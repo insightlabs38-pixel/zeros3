@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3239ColdAndChurn/curl/false/live-2         	       2	  57242930 ns/op	 7815456 B/op	    2518 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/live-2         	       2	  54484454 ns/op	 7815456 B/op	    2518 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/live-2         	       2	  53390656 ns/op	 7815456 B/op	    2518 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/pointer-2      	      61	   1788601 ns/op	  427681 B/op	    1655 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/pointer-2      	      61	   1815604 ns/op	  427680 B/op	    1655 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/pointer-2      	      57	   1873600 ns/op	  427681 B/op	    1655 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/detached-2     	      26	   3641205 ns/op	 2516704 B/op	      85 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/detached-2     	       1	  81848711 ns/op	 2516704 B/op	      85 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/false/detached-2     	       4	  30200366 ns/op	 2516704 B/op	      85 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/live-2          	       2	  64788356 ns/op	 7815512 B/op	    2518 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/live-2          	       1	 135568852 ns/op	 7815456 B/op	    2518 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/live-2          	       2	  61919862 ns/op	 7815456 B/op	    2518 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/pointer-2       	      25	   4233243 ns/op	  476832 B/op	    1656 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/pointer-2       	      27	   3977352 ns/op	  476832 B/op	    1656 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/pointer-2       	      26	   3856388 ns/op	  476832 B/op	    1656 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/detached-2      	      12	   7091529 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/detached-2      	      13	   7953027 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3239ColdAndChurn/curl/true/detached-2      	      12	   8464208 ns/op	 4707408 B/op	     238 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/live-2   	       6	  16534501 ns/op	 1790256 B/op	    2321 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/live-2   	       6	  15341423 ns/op	 1790256 B/op	    2321 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/live-2   	       6	  15857150 ns/op	 1790256 B/op	    2321 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/pointer-2         	     100	    979499 ns/op	  228273 B/op	    1643 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/pointer-2         	     100	   3021968 ns/op	  228272 B/op	    1643 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/pointer-2         	     100	   2719796 ns/op	  228272 B/op	    1643 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/detached-2        	      74	   1365720 ns/op	  775250 B/op	      69 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/detached-2        	     100	   1160462 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/false/detached-2        	     100	   1124920 ns/op	  774512 B/op	      69 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/live-2             	       6	  15765350 ns/op	 1802544 B/op	    2322 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/live-2             	       6	  16170868 ns/op	 1802544 B/op	    2322 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/live-2             	       6	  14287778 ns/op	 1802544 B/op	    2322 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/pointer-2          	      86	   1162512 ns/op	  241841 B/op	    1644 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/pointer-2          	      84	   1117850 ns/op	  241840 B/op	    1644 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/pointer-2          	      94	   1171024 ns/op	  241842 B/op	    1644 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/detached-2         	      60	   2205656 ns/op	 1398179 B/op	     218 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/detached-2         	      46	   2112081 ns/op	 1398180 B/op	     218 allocs/op
+BenchmarkMA3239ColdAndChurn/libarchive/true/detached-2         	      45	   2159325 ns/op	 1398176 B/op	     218 allocs/op
+PASS
+ok  	zeros3	5.618s

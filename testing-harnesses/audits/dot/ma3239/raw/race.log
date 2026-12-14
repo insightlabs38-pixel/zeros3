@@ -1,0 +1,10 @@
+=== RUN   TestMA3239ExactDetachedOverlay
+=== RUN   TestMA3239ExactDetachedOverlay/libarchive
+    audit_detached_overlay_test.go:206: MA3239 exact pages=384 and rejected stale capture
+=== RUN   TestMA3239ExactDetachedOverlay/curl
+    audit_detached_overlay_test.go:206: MA3239 exact pages=384 and rejected stale capture
+--- PASS: TestMA3239ExactDetachedOverlay (3.18s)
+    --- PASS: TestMA3239ExactDetachedOverlay/libarchive (0.42s)
+    --- PASS: TestMA3239ExactDetachedOverlay/curl (2.68s)
+PASS
+ok  	zeros3	4.235s

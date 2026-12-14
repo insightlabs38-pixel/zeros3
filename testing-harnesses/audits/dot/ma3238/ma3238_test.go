@@ -29,7 +29,7 @@ func TestMA3238ActualLooseExpiryReclaim(t *testing.T) {
 	for i := 0; i < 16; i++ {
 		payload := b4Body(2200+i, 70<<10)
 		bodies = append(bodies, payload)
-		pieces, e := chunkData(payload)
+		pieces, e := chunkData(bytes.NewReader(payload))
 		mustOK(t, e)
 		batch := s.newCASBatch()
 		for _, p := range pieces {
