@@ -59,7 +59,7 @@ func TestMA3204PointCopyInventory(t *testing.T){
      runtime.ReadMemStats(&z)
      rows:=ma3204InventoryRows.Load()
      if arm==1&&rows!=0||arm==0&&rows<int64((count+1)*18){t.Fatal("inventory not exercised",rows,count,arm)}
-     t.Logf("MA3204_RESULT family=%s-%d round=%d arm=%d inventory_rows=%d alloc=%d elapsed_ns=%d cpu_ns=%d exact=18",t.Name(),count,round,arm,rows,z.TotalAlloc-a.TotalAlloc,ns.Nanoseconds(),cp.Nanoseconds())
+     t.Logf("MA3204_RESULT corpus=%s-%d round=%d arm=%d inventory_rows=%d alloc=%d elapsed_ns=%d cpu_ns=%d exact=18",t.Name(),count,round,arm,rows,z.TotalAlloc-a.TotalAlloc,ns.Nanoseconds(),cp.Nanoseconds())
      dest:=fmt.Sprintf("/b/copy-%d-%d-%d",count,round,arm)
      status,out,e:=cfg.signAndDo(context.Background(),http.MethodPut,dest,nil,map[string]string{"X-Amz-Copy-Source":"/b/src"});mustOK(t,e)
      if status.StatusCode!=200||!bytes.Contains(out,[]byte("CopyObjectResult")){t.Fatal("bad signed copy",status.StatusCode)}

@@ -1,0 +1,11 @@
+--- a/zeros3_fb02_fuzz_test.go
++++ b/zeros3_fb02_fuzz_test.go
+@@ -208,7 +208,7 @@
+ 			}
+ 			if found {
+ 				sum, _ := decodeHexSHA256(d.Entries[j].ManifestSHA256)
+-				if ix.manifestID(i) != d.Entries[j].ManifestUUID || ix.sums[i] != sum {
++				if ix.mans[i] != d.Entries[j].ManifestUUID || ix.sums[i] != sum {
+ 					t.Fatalf("key %q: index holds another entry's manifest", k)
+ 				}
+ 			}

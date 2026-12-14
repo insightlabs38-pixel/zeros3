@@ -2,12 +2,12 @@
 
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T16:12:23+00:00; expires 2026-12-14T16:57:23+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T16:50:57+00:00; expires 2026-12-14T17:35:57+00:00.
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
 - [LR874](lr874/README.md) prices real edit churn: one tiny pack wrote 5.5 KB vs 354 B loose for one edit but needed 8 KiB of replacement blocks versus 12 KiB held by the three new loose files; no media or latency claim.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
 - [MA3204](ma3204/PLAN.md) tests removing whole-authority inventory scans from point Copy/Restore proof; [MA3205](ma3205/PLAN.md) verifies the same-walk root size without a redundant reload.
-- [MA3203](ma3203/PLAN.md) combines the four qualified snapshot/cache-reader changes under one stamp, excluding all packed-cache prototypes.
+- [MA3203](ma3203/README.md) seals four qualified snapshot/cache-reader changes with one stamp, 21 normal/race groups, Linux builds and inverse. [MA3206](ma3206/PLAN.md) adds long shared-prefix fuzzing.
 - [MA3200](ma3200/README.md) routes both presence probes and eliminates all 16 speculative base jobs per warm scope, 54+54 exact graphs; no default change. [MA3201](ma3201/README.md) proves stale positive hints cannot substitute for reads: lost reader caused ordinary exact regeneration, both lanes; [MA3202](ma3202/README.md) passed two explicit fixture stops, actual Store reopen and exact regeneration after group removal, normal and race.
 - [MA3199](ma3199/README.md) matched 54+54 full-packed graphs but uncovered 4.4–5.6× allocations outside reported matches; [LR878](lr878/README.md) checked 1,134 frames: up-to-4 KiB packing census predicts 5.4% less Three.js versus 43.9% less Vue. [LR879](lr879/README.md) verifies the 43.9% Vue layout physically and leaves the low-savings Three.js calibration case loose.
 - [LR877](lr877/README.md) bounds packed page read amplification on real offsets: isolated touches rise, distinct pages fall; padding spent 127 KB to save only 19 additional distinct pages.

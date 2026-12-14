@@ -1,0 +1,472 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    58366    Delta sync client, credentials, and parallel transfer
+-//    61925    Bulk logical-chunk transport (v2)
+-//    62839    Recursive directory sync
+-//    63769    Remote replication (`zeros3 replicate`)
+-//    64949    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65651    Namespace (prefix/bucket) replication
+-//    67944    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68152    Snapshots and restore
+-//    70181    Structural diff and inspect (introspection)
+-//    72832    Portable snapshot bundles (`zeros3 bundle`)
+-//    74654    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75534    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94907    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   114060    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   115146    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116280    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117512    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118456    Verified decoded-window cache (B9)
+-//   120742    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   122032    Windowed and estimated similarity deltas (extracted dcore)
+-//   124291    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132412    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138684    CLI dispatch, HTTP server/startup, and main
++//    61793    Bulk logical-chunk transport (v2)
++//    62707    Recursive directory sync
++//    63637    Remote replication (`zeros3 replicate`)
++//    64817    Peer-assisted corruption repair (`zeros3 repair`)
++//    65519    Namespace (prefix/bucket) replication
++//    67812    Copy-on-write namespace fork (`zeros3 fork`)
++//    68020    Snapshots and restore
++//    69999    Structural diff and inspect (introspection)
++//    72650    Portable snapshot bundles (`zeros3 bundle`)
++//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118251    Verified decoded-window cache (B9)
++//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121827    Windowed and estimated similarity deltas (extracted dcore)
++//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138479    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -60392,7 +60392,7 @@
+ 			writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key is not present in this snapshot")
+ 			return
+ 		}
+-		bucket, manUUID, sum = ix.bucket, ix.manifestID(i), ix.sums[i]
++		bucket, manUUID, sum = ix.bucket, ix.mans[i], ix.sums[i]
+ 	} else {
+ 		d, err := srv.store.readSnapshot(id)
+ 		if err != nil {
+@@ -60445,9 +60445,9 @@
+ // decodeSnapshotDescriptor proved strictly ascending, with each entry's
+ // manifest UUID and SHA-256. Describes that name the session then
+ // binary-search it, so a restore of N entries decodes the snapshot once, not
+-// N times. Large paged indexes can share immutable arrays only with another
+-// live token after rereading and proving its entire snapshot. It is not a
+-// store-wide cache. Each lease is dropped on close, idle expiry, when the snapshot is
++// N times. It is not a store-wide memo: an index exists only while the
++// session that asked for it is open, is never shared between sessions, and is
++// dropped when the restore closes it, when it sits idle, when the snapshot is
+ // deleted, or when the snapshot file no longer matches what was read. A
+ // describe whose session is gone falls back to reading the snapshot in full,
+ // so a lost session costs time, never correctness. The table is bounded in
+@@ -60461,13 +60461,10 @@
+ 
+ type snapshotIndex struct {
+ 	id, bucket string
+-	keys       []string // ascending, used when anchor encoding does not pay
+-	keyData    string
+-	keyOffsets []uint32
+-	mans       [][16]byte // canonical manifest UUID per key
++	keys       []string   // ascending
++	mans       []string   // manifest UUID per key
+ 	sums       [][32]byte // manifest SHA-256 per key
+ 	file       os.FileInfo
+-	proof      *snapshotMemo // same immutable file and page identities, not a saved verdict
+ 	cost       int64
+ 	used       time.Time
+ }
+@@ -60487,146 +60484,25 @@
+ // newSnapshotIndex builds the index of a descriptor decodeSnapshotDescriptor
+ // accepted, whose entries it proved strictly ascending.
+ func newSnapshotIndex(id string, d snapshotDescriptorV1, fi os.FileInfo) (*snapshotIndex, error) {
+-	ix := &snapshotIndex{id: id, bucket: d.SourceBucket,
+-		mans: make([][16]byte, len(d.Entries)), sums: make([][32]byte, len(d.Entries)), file: fi}
+-	// Key header, binary UUID and digest. An individual lookup formats
+-	// only the selected UUID; no UUID text is retained by this index.
+-	ix.cost = int64(len(d.Entries)) * (16 + 32)
+-	if !ix.packSessionKeys(d.Entries) {
+-		ix.keys = make([]string, len(d.Entries))
+-		ix.cost += 16 * int64(len(d.Entries))
+-	}
++	ix := &snapshotIndex{id: id, bucket: d.SourceBucket, keys: make([]string, len(d.Entries)),
++		mans: make([]string, len(d.Entries)), sums: make([][32]byte, len(d.Entries)), file: fi}
++	// Two string headers, one digest and one 36-byte UUID (a 48-byte
++	// allocation) per entry, plus the key bytes.
++	ix.cost = int64(len(d.Entries)) * (16 + 16 + 32 + 48)
+ 	for i, e := range d.Entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: entry %q has a malformed manifest_sha256", errSnapshotCorrupt, e.Key)
+ 		}
+-		uuid, ok := nsParseUUID(e.ManifestUUID)
+-		if !ok {
+-			return nil, fmt.Errorf("%w: entry %q has a malformed manifest_uuid", errSnapshotCorrupt, e.Key)
+-		}
+-		if ix.keyOffsets == nil {
+-			ix.keys[i] = e.Key
+-			ix.cost += int64(len(e.Key))
+-		}
+-		ix.mans[i], ix.sums[i] = uuid, sum
++		ix.keys[i], ix.mans[i], ix.sums[i] = e.Key, e.ManifestUUID, sum
++		ix.cost += int64(len(e.Key))
+ 	}
+ 	return ix, nil
+ }
+ 
+-func (ix *snapshotIndex) manifestID(i int) string {
+-	var scratch [36]byte
+-	return string(nsAppendUUID(scratch[:0], ix.mans[i][:]))
+-}
+-
+-// Keep short and weakly compressible key lists on the ordinary lookup.
+-const snapshotSessionKeyBlock = 8
+-
+-func snapshotSessionKeyPrefix(entries []snapshotEntryV1, i int) int {
+-	base := i - i%snapshotSessionKeyBlock
+-	if i == base {
+-		return 0
+-	}
+-	k, anchor := entries[i].Key, entries[base].Key
+-	var p int
+-	for p < 255 && p < len(anchor) && p < len(k) && anchor[p] == k[p] {
+-		p++
+-	}
+-	return p
+-}
+-func (ix *snapshotIndex) packSessionKeys(entries []snapshotEntryV1) bool {
+-	n := len(entries)
+-	if n < 4096 {
+-		return false
+-	}
+-	var packed, flat int64
+-	for i, e := range entries {
+-		flat += int64(len(e.Key))
+-		packed += int64(1 + len(e.Key) - snapshotSessionKeyPrefix(entries, i))
+-	}
+-	offsets := 4 * int64(n+1)
+-	if packed > math.MaxUint32 || 4*(packed+offsets) > 3*(flat+offsets) {
+-		return false
+-	}
+-	ix.keyOffsets = make([]uint32, n+1)
+-	var b strings.Builder
+-	b.Grow(int(packed))
+-	for i, e := range entries {
+-		ix.keyOffsets[i] = uint32(b.Len())
+-		prefix := snapshotSessionKeyPrefix(entries, i)
+-		b.WriteByte(byte(prefix))
+-		b.WriteString(e.Key[prefix:])
+-	}
+-	ix.keyOffsets[n] = uint32(b.Len())
+-	ix.keyData = b.String()
+-	ix.cost += int64(b.Len()) + offsets
+-	return true
+-}
+-func (ix *snapshotIndex) keyCount() int {
+-	if ix.keyOffsets != nil {
+-		return len(ix.keyOffsets) - 1
+-	}
+-	return len(ix.keys)
+-}
+-func (ix *snapshotIndex) keyCompare(i int, key string) int {
+-	seg := ix.keyData[ix.keyOffsets[i]:ix.keyOffsets[i+1]]
+-	p := int(seg[0])
+-	m := min(p, len(key))
+-	anchor := ix.keyOffsets[i-i%snapshotSessionKeyBlock] + 1
+-	if c := strings.Compare(ix.keyData[anchor:anchor+uint32(m)], key[:m]); c != 0 {
+-		return c
+-	}
+-	if m < p {
+-		return 1
+-	}
+-	return strings.Compare(seg[1:], key[m:])
+-}
+ func (ix *snapshotIndex) find(key string) (int, bool) {
+-	if ix.keyOffsets == nil {
+-		i := sort.SearchStrings(ix.keys, key)
+-		return i, i < len(ix.keys) && ix.keys[i] == key
+-	}
+-	n := ix.keyCount()
+-	i := sort.Search(n, func(i int) bool { return ix.keyCompare(i, key) >= 0 })
+-	return i, i < n && ix.keyCompare(i, key) == 0
+-}
+-
+-// Bound the additional proof list, and avoid allocating session proof state
+-// for small trees or legacy snapshots. This does not relax the token budget.
+-const minSnapshotSessionShareRows = 1024
+-const maxSnapshotSessionProofPages = 4096
+-
+-func (t *snapshotSessionTable) copyLiveSession(id string) *snapshotIndex {
+-	now := time.Now()
+-	t.mu.Lock()
+-	defer t.mu.Unlock()
+-	for _, old := range t.sessions {
+-		if old.id == id && old.proof != nil && now.Sub(old.used) <= snapshotSessionIdle {
+-			copied := *old
+-			return &copied
+-		}
+-	}
+-	return nil
+-}
+-
+-func (s *Store) reproveSessionIndex(id string, ix *snapshotIndex) bool {
+-	s.snapshotMu.RLock()
+-	defer s.snapshotMu.RUnlock()
+-	path := s.snapshotPath(id) // valid ID from a live old session
+-	fi, err := os.Stat(path)
+-	if err != nil || fi.Size() != ix.file.Size() || !fi.ModTime().Equal(ix.file.ModTime()) || !os.SameFile(fi, ix.file) {
+-		return false
+-	}
+-	sum, _, err := hashBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
+-	if err != nil || sum != ix.proof.frame || !s.snapshotPagesIntact(ix.proof, nil, nil) {
+-		return false
+-	}
+-	after, err := os.Stat(path)
+-	if err != nil || after.Size() != fi.Size() || !after.ModTime().Equal(fi.ModTime()) || !os.SameFile(after, fi) {
+-		return false
+-	}
+-	ix.file = after
+-	return true
++	i := sort.SearchStrings(ix.keys, key)
++	return i, i < len(ix.keys) && ix.keys[i] == key
+ }
+ 
+ // open validates snapshot id in full and registers its index under a new
+@@ -60635,21 +60511,13 @@
+ 	if t == nil {
+ 		return "", nil, errSnapshotSessionsBusy
+ 	}
+-	ix := t.copyLiveSession(id)
+-	if ix != nil && !s.reproveSessionIndex(id, ix) {
+-		ix = nil
+-	}
+-	if ix == nil {
+-		var proof *snapshotMemo
+-		d, _, fi, err := s.readSnapshotFrameStatProof(id, false, &proof)
+-		if err != nil {
+-			return "", nil, err
+-		}
+-		ix, err = newSnapshotIndex(id, d, fi)
+-		if err != nil {
+-			return "", nil, err
+-		}
+-		ix.proof = proof
++	d, fi, err := s.readSnapshotStat(id)
++	if err != nil {
++		return "", nil, err
++	}
++	ix, err := newSnapshotIndex(id, d, fi)
++	if err != nil {
++		return "", nil, err
+ 	}
+ 	token := newUUIDv7()
+ 	t.mu.Lock()
+@@ -60761,7 +60629,7 @@
+ 		writeSnapshotLookupError(w, err)
+ 		return
+ 	}
+-	writeSyncJSON(w, http.StatusOK, snapshotSessionResponse{Session: token, Entries: ix.keyCount()})
++	writeSyncJSON(w, http.StatusOK, snapshotSessionResponse{Session: token, Entries: len(ix.keys)})
+ }
+ 
+ // writeSnapshotLookupError maps the shared snapshot lookup error
+@@ -68648,36 +68516,7 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
+-// Hash the exact legacy frame without making a second copy of its JSON payload.
+-func snapshotPortableIdentityHash(d snapshotDescriptorV1) ([32]byte, error) {
+-	var sum [32]byte
+-	payload, err := json.Marshal(d)
+-	if err != nil {
+-		return sum, err
+-	}
+-	if len(payload) > maxSnapshotPayload {
+-		return sum, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+-	}
+-	var head [snapshotHeaderSize]byte
+-	copy(head[0:4], snapshotMagic)
+-	binary.BigEndian.PutUint16(head[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(head[6:10], uint32(len(payload)))
+-	crc := crc32.Update(crc32.Update(0, castagnoliTable, head[:]), castagnoliTable, payload)
+-	var tail [4]byte
+-	binary.BigEndian.PutUint32(tail[:], crc)
+-	h := sha256.New()
+-	h.Write(head[:])
+-	h.Write(payload)
+-	h.Write(tail[:])
+-	_ = h.Sum(sum[:0])
+-	return sum, nil
+-}
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
+-	return s.decodeStoredSnapshotMode(data, notePage, true)
+-}
+-
+-func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), needPortable bool) (snapshotDescriptorV1, []byte, error) {
+-
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -68711,13 +68550,6 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
+-	if !needPortable {
+-		sum, err := snapshotPortableIdentityHash(d)
+-		if err != nil || sum != i.legacy {
+-			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+-		}
+-		return d, nil, nil
+-	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -69256,7 +69088,7 @@
+ // decodeSnapshotDescriptor. Used by show, the restore per-object
+ // descriptor endpoint (section 15i), and delete's existence check.
+ func (s *Store) readSnapshot(id string) (snapshotDescriptorV1, error) {
+-	d, _, _, err := s.readSnapshotFrameStatMode(id, false)
++	d, _, _, err := s.readSnapshotFrameStat(id)
+ 	return d, err
+ }
+ 
+@@ -69264,7 +69096,7 @@
+ // taken under the same lock as the read, so it describes exactly the bytes
+ // that were validated (FB-02 M-A6's restore sessions compare it later).
+ func (s *Store) readSnapshotStat(id string) (snapshotDescriptorV1, os.FileInfo, error) {
+-	d, _, fi, err := s.readSnapshotFrameStatMode(id, false)
++	d, _, fi, err := s.readSnapshotFrameStat(id)
+ 	return d, fi, err
+ }
+ 
+@@ -69276,12 +69108,6 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+-	return s.readSnapshotFrameStatMode(id, true)
+-}
+-func (s *Store) readSnapshotFrameStatMode(id string, needPortable bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+-	return s.readSnapshotFrameStatProof(id, needPortable, nil)
+-}
+-func (s *Store) readSnapshotFrameStatProof(id string, needPortable bool, proof **snapshotMemo) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -69301,27 +69127,19 @@
+ 	}
+ 	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+ 	var pages [][32]byte
+-	d, legacy, err := s.decodeStoredSnapshotMode(data, func(sum [32]byte) {
++	d, legacy, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
+ 		if paged {
+ 			pages = append(pages, sum)
+ 		}
+-	}, needPortable)
++	})
+ 	if err != nil {
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+ 	if d.SnapshotID != id {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+ 	}
+-	missing := s.snapMemoGet(id) == nil
+-	share := proof != nil && paged && len(d.Entries) >= minSnapshotSessionShareRows && len(pages) > 0 && len(pages) <= maxSnapshotSessionProofPages
+-	if missing || share {
+-		frame := sha256.Sum256(data)
+-		if missing {
+-			s.snapMemoPut(id, &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+-		}
+-		if share {
+-			*proof = &snapshotMemo{frame: frame, pages: pages}
+-		}
++	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
++		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+ 	}
+ 	fireTestHook(hookSnapshotDecoded)
+ 	return d, legacy, fi, nil
+@@ -112343,16 +112161,16 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
+-	'D': "6169541d6206c129a17fa59df825271d7303a068faaed63124925353f1aeea11",
+-	'E': "6169541d6206c129a17fa59df825271d7303a068faaed63124925353f1aeea11",
++	'D': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
++	'E': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "7e1c265d2c359ca7873adbd5a1a9f005bc296a33ad41811624fdea8bcb1585e4",
+-	'P': "7e1c265d2c359ca7873adbd5a1a9f005bc296a33ad41811624fdea8bcb1585e4",
+-	'R': "d296b57c539e1df76e2bbe38a292345ed2324b12e951271847c26cff8d3ec3d3",
+-	'S': "07ee8f74ecb32bcbc754bcd46b9aeba662934cd6be83b7f006dd9debf88a56af",
++	'O': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
++	'P': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
++	'R': "cdb47d8de3fab5014078f717c5c1b448c471ed4c1d86cda74d237128c909893e",
++	'S': "afaed9643a9681cd90e44db389d5848c5b12d5cf739651f029f37476567b2063",
+ }
+ 
+ // END rgProducerSums
+@@ -112361,7 +112179,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "73eead18f18ac9f6d3c516f7e010ea1c0586d3c23224c67f9aa9525d1d8189df"
++const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
+ 
+ // END rgProducerSource
+ 
+@@ -112595,29 +112413,6 @@
+ 	return 0
+ }
+ 
+-// Reuse the DEFLATE workspace on warm plan-cache reads. Reset the input
+-// wrapper before putting the reader back so the cached compressed bytes
+-// are not kept alive by a pooled inflater.
+-var rgPlanInflaters sync.Pool
+-
+-func rgPlanInflate(p []byte) ([]byte, error) {
+-	src := bytes.NewReader(p)
+-	var r io.ReadCloser
+-	if old := rgPlanInflaters.Get(); old != nil {
+-		r = old.(io.ReadCloser)
+-		if err := r.(flate.Resetter).Reset(src, nil); err != nil {
+-			return nil, err
+-		}
+-	} else {
+-		r = flate.NewReader(src)
+-	}
+-	b, err := io.ReadAll(io.LimitReader(r, rgPlanCacheEntry+1))
+-	src.Reset(nil) // reader keeps the wrapper, not this entry's compressed bytes
+-	_ = r.Close()
+-	rgPlanInflaters.Put(r)
+-	return b, err
+-}
+-
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+@@ -112630,7 +112425,7 @@
+ 	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+-		payload, err = rgPlanInflate(payload)
++		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
+ 		ok = len(payload) <= rgPlanCacheEntry
+ 	}
+ 	if err != nil || !ok {
