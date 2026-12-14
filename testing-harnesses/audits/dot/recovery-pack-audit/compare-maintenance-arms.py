@@ -16,6 +16,7 @@ STUDIES = {
     "2936": (["history", "unrelated"], ["stock", "no-live", "crc-only"], 360),
     "2937": ([f"{n}/{kind}" for n in (256,8192) for kind in ("closure","copy-restore")], ["stock", "bare"], 88),
     "2939": (["dense", "mixed", "lean"], ["stock", "merged", "path", "both"], 432),
+    "2944": (["dense", "mixed", "lean"], ["stock", "summary"], 240),
 }
 p=ArgumentParser(description=__doc__)
 p.add_argument("study",choices=STUDIES);p.add_argument("log",type=Path)

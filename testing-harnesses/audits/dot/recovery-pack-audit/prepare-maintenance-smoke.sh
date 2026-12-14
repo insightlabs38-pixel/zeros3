@@ -8,7 +8,7 @@ for pass in initial repeat;do
  echo "Prepare $pass"
  python3 "$home/prepare.py" "$1" "$2" "$3" "$t/work"
 done
-for stage in ma2854 ma2864 ma2868 ma2869 ma2870 ma2884 ma2896 ma2897 ma2899 ma2903 ma2906 ma2907 ma2908 ma2909 ma2911 ma2913 ma2916 ma2919 ma2920 ma2921 ma2923 ma2927 ma2928 ma2929 ma2930 lr808 lr815 lr817 ma2931 ma2932 ma2933 ma2934 ma2935 ma2936 lr824;do
+for stage in ma2854 ma2864 ma2868 ma2869 ma2870 ma2884 ma2896 ma2897 ma2899 ma2903 ma2906 ma2907 ma2908 ma2909 ma2911 ma2913 ma2916 ma2919 ma2920 ma2921 ma2923 ma2927 ma2928 ma2929 ma2930 lr808 lr815 lr817 ma2931 ma2932 ma2933 ma2934 ma2935 ma2936 ma2937 ma2938 ma2939 ma2940 ma2941 ma2942 ma2943 lr824 lr825;do
  test -d "$t/work/$stage/raw" && test -d "$t/work/$stage/src" && test -d "$t/work/$stage/tmp"
 done
 test -s "$t/work/ma2864/sealed-dense-locator-fence.patch"
@@ -32,4 +32,15 @@ test -s "$t/work/ma2933/raw/compact.log"
 test -s "$t/work/ma2936/compact_test.go"
 (cd "$t/work"; bash ma2884/upstream-overlay.sh; cat ma2884/raw/upstream-proof.txt)
 if find "$t/work" -name run.exit -print -quit | grep -q .;then echo "unexpected native receipt";exit 2;fi
+python3 "$home/resume-maintenance.py" "$t/work" >"$t/status"
+cat "$t/status"
+for stage in ma2923 ma2929 ma2930 ma2931 ma2932 ma2933 ma2934 ma2935 ma2936 ma2937; do
+ grep -q "^$stage durable_reuse" "$t/status"
+done
+check="$t/work/ma2937/raw/compact.log"
+cp "$check" "$t/receipt-copy"
+printf 'changed test fixture receipt\n' >>"$check"
+python3 "$home/resume-maintenance.py" "$t/work" |grep '^ma2937 receipt_diverged'
+cmp -s "$check" "$t/receipt-copy" && exit 4
+cp "$t/receipt-copy" "$check"
 echo "Newest stage phase directories and durable byte oracles restored; no native passing marker fabricated."

@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Read only: classify this campaign's durable, native, and waiting phases."""
+from argparse import ArgumentParser
+import hashlib
+import json
+from pathlib import Path
+import re
+
+p=ArgumentParser(description=__doc__)
+p.add_argument("workspace",type=Path)
+p.add_argument("--pins",type=Path,default=Path(__file__).with_name("queue-inputs.json"))
+p.add_argument("--json",action="store_true")
+a=p.parse_args()
+w=a.workspace.resolve()
+pins=json.loads(a.pins.read_text())["inputs"]
+
+def digest(d):
+    return hashlib.sha1(f"blob {len(d)}\x00".encode()+d).hexdigest()
+
+# A previously published certificate authorizes reuse only when every
+# file in that certificate matches the vetted Git blob. No run.exit is created.
+def cert_file(stage, name, pattern=None, repeat=1):
+    key=stage+"/"+name
+    f=w/key
+    if not f.is_file() or f.is_symlink():
+        return False,False,False
+    d=f.read_bytes()
+    good=bool(d) and (not pattern or len(re.findall(pattern,d.decode(errors="replace"),re.M))>=repeat)
+    pin=pins.get(key,{}).get("blob")
+    matched=bool(pin and digest(d)==pin)
+    return good, matched, bool(pin and not matched)
+
+def bench(s,n):
+    return [("raw/compact.log",rf"MA{s} complete (?:exact )?signed={n}\b",1),("raw/compact.log",r"^PASS$",1)]
+def build(s, patch, proofs):
+    return [("raw/engine.blob",r"^[0-9a-f]{40}$",1),("raw/build-artifacts.txt",r"^[0-9a-f]{64}  ../tmp/build-(?:arm64|amd64)$",2),(patch,None,1),*[("raw/byte-proof.txt",phrase,2)for phrase in proofs]]
+
+plan=[
+ ("2923",[],build("2923","sealed-df91-group-bundle-with-reopen-and-tail.patch",[r"MA2921 exact target=1048576 signed=144",r"MA2921 exact target=65536 signed=144",r"MA2919 exact signed=322"])),
+ ("2929",[],build("2929","sealed-df91-direct-authority-listing.patch",[r"MA2929 complete exact signed=144"])),
+ ("2930",["2923","2929"],bench("2930",216)),
+ ("2931",["2930"],build("2931","sealed-df91-authority-maintenance-bundle.patch",[r"MA2927 exact signed=88",r"MA2928 complete exact signed=72",r"MA2929 complete exact signed=144"])),
+ ("2932",["2923"],[("raw/compact.log",r"MA2932 exact signed=96",1),("raw/compact.log",r"^PASS$",1)]),
+ ("2933",["2923"],bench("2933",288)),
+ ("2934",["2923"],bench("2934",288)),
+ ("2935",["2929"],bench("2935",324)),
+ ("2936",["2932"],[("raw/compact.log",r"MA2936 exact lane=history signed=144",1),("raw/compact.log",r"MA2936 exact lane=unrelated signed=216",1),("raw/compact.log",r"^PASS$",1)]),
+ ("2937",["2929"],bench("2937",88)),
+ ("2938",["2935"],build("2938","sealed-df91-fenced-authority-reachability.patch",[r"MA2938 complete signed=108"])),
+ ("2939",["2929"],bench("2939",432)),
+ ("2940",["2937"],build("2940","sealed-df91-scoped-authority-availability.patch",[r"MA2940 complete signed=44"])),
+ ("2941",["2934"],build("2941","sealed-df91-repack-proof-scratch.patch",[r"MA2941 complete signed=72"])),
+ ("2942",["2931"],bench("2942",96)),
+ ("2943",["2931","2936"],build("2943","sealed-df91-zero-current-victim-validation.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36"])),
+ ("2944",["2929"],bench("2944",240)),
+]
+completed=set()
+output=[]
+for n,deps,cert in plan:
+    stage="ma"+n
+    r=[cert_file(stage,*z)for z in cert]
+    exit=w/stage/"run.exit"
+    prerequisites=[x for x in deps if x not in completed]
+    if any(z[2] for z in r):
+        status="receipt_diverged"
+    elif all(z[0] and z[1] for z in r):
+        status="durable_reuse"
+        completed.add(n)
+    elif all(z[0] for z in r) and exit.is_file() and not exit.is_symlink() and exit.read_text().strip()=="0":
+        status="native_complete_unpublished"
+        completed.add(n)
+    elif prerequisites:
+        status="waiting"
+    else:
+        status="eligible_missing_phases"
+    item={"stage":stage,"status":status}
+    if prerequisites and status=="waiting":item["waits_for"]=["ma"+x for x in prerequisites]
+    if status=="eligible_missing_phases":item["resume"]="bash "+stage+"/run.sh"
+    output.append(item)
+if a.json:print(json.dumps(output,indent=2))
+else:
+    for x in output:
+        print(x["stage"],x["status"],x.get("resume"," ".join(x.get("waits_for",[]))))

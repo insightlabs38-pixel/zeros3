@@ -82,3 +82,14 @@ two fresh attempts; pending native phases were not rerun.
 the deterministic grouped-handle cleanup, and the executable but
 still-gated full Repack harness. No native completion receipt
 was fabricated or used for an unfinished step.
+
+For the active maintenance stages, use
+`python3 recovery-pack-audit/resume-maintenance.py WORKSPACE`
+with the pinned audit checkout's `queue-inputs.json`. It prints
+verified durable receipts, locally complete phases, divergence,
+and work still gated on earlier receipts. It does not start
+commands or create native success markers. For an eligible
+stage, first check for an existing native worker on the selected
+computer, then run only its missing phases. A durable receipt
+must match the recorded Git blobs; use it instead of rerunning
+an already qualified variant after a workspace disconnect.
