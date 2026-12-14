@@ -23,7 +23,7 @@
 - [MA2908](ma2908/README.md) sealed the narrow guard: exact ext4/no-copy/signed proof in 11 normal and 11 race groups, true incremental versus reload, cross-process, producer and both Linux builds.
 - [MA2909](ma2909/README.md) sealed the single-stamp bundle: three exact ext4 fixtures, 13 normal and 13 race groups, 256 exact signed reads each and Linux amd64/arm64 builds.
 - [MA2912](ma2912/README.md) found identical allocation and mixed warm-reload timing for the new per-frame counts; 24,000 exact locations.
-- [MA2913](ma2913/PLAN.md) tests one bounded raw and one value-only seal scratch across native grouped reload, against the stronger MA2889 baseline; no two-pass replay.
+- [MA2913](ma2913/README.md) saved 16% allocation on two actual seals and 69% on repeated-sequence stress beyond reserved baseline; [MA2917](ma2917/PLAN.md) tests applied full reopen.
 - [MA2914](ma2914/PLAN.md) compares stat wrappers in grouped signed reads without skipping refresh, holding the same descriptor under the same lock.
 - [MA2915](ma2915/PLAN.md) tests using caller scratch for very small grouped frames, with the raw migration ownership path unchanged.
 - [MA2916](ma2916/PLAN.md) checks whether a peer can read only appended authority bytes while retaining identical absolute native frame checks and rollover.
