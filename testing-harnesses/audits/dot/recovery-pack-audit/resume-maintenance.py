@@ -309,6 +309,7 @@ plan=[
  ("lr869",["3176"],[("raw/model.json",r'"peak_payload"',456)]),
  ("lr870",["lr868"],[("raw/native.log",r"LR870 exact dataset=",4),("raw/native.log",r"LR870_LANE",96)]),
  ("3184",["lr870"],[("raw/measurements.txt",r"MA3184_RESULT",16)]),
+ ("3185",["3184"],[("raw/measurements.txt",r"MA3185_RESULT",16)]),
 ]
 completed=set()
 output=[]
