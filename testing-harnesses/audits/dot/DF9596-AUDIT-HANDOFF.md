@@ -28,3 +28,4 @@
 - [LR861](lr861/README.md) tests the FAST 2027 WideCDC preprint's overlapping wide-region idea with matched chunk sizes and actual release tars. Keep the current Gear format; vectorization is not inferred from this scalar experiment.
 - [LR862](lr862/README.md) bounds same-generation, fresh pack-proof overlap under declarative deadlines. It neither credits existing Verify reuse twice nor proposes a durable checksum cache.
 - [MA3145](ma3145/PLAN.md) qualifies a clean CDC pricing shortcut only after MA3135, with the incumbent compiled as an independent option oracle.
+- [MA3148](ma3148/PLAN.md) pins public npm metadata for an authentic DF53 Three.js slice; the memory-pressure acquisition and measurement are still separate. [MA3149](ma3149/PLAN.md) corrects the joint solver control to build the actual partition and ordering before drawing scan-count conclusions.

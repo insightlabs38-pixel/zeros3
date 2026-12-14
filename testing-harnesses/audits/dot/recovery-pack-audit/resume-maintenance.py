@@ -264,6 +264,7 @@ plan=[
  ("3146",["3136","3127"],build("3146","sealed-df9596-release-warm-plan-scratch.patch",[r"MA3146 exact held-out graph comparisons=8",r"^--- PASS: TestDF53PredictedTrialsExact"])),
  ("3147",["3137","3121"],[("raw/focus.log",r"MA3147 exact signed member bodies=72",1),("raw/race.log",r"MA3147 exact signed member bodies=72",1)]),
  ("lr861",["3121"],[("raw/replay.json",r'"exact_gate_cases": 16384',1),("raw/replay.json",r'"Unique"',10)]),
+ ("3149",["3121"],[("raw/focus.log",r"MA3149 exact partitioned joint planner pairs=2",1),("raw/race.log",r"MA3149 exact partitioned joint planner pairs=2",1)]),
 ]
 completed=set()
 output=[]
