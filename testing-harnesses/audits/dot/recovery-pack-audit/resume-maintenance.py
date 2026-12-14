@@ -328,6 +328,8 @@ plan=[
  ("lr875",["lr873"],[("raw/proof.log",r"^LR875_RESULT",16),("raw/paired.json",r'"elapsed_ns"',2),("raw/fixture-receipt.sha256",r"  all$",1)]),
  ("3197",["lr873"],[(phase,r"MA3197 exact shadow graphs=24",1)for phase in ["raw/focus.log","raw/race.log"]]+[("raw/measurements.txt",r"MA3197_RESULT",24)]),
  ("lr876",["lr875"],[(phase,r"^LR876_RESULT",36)for phase in ["raw/gc-100.log","raw/gc-off.log"]]),
+ ("3198",["3197"],[(phase,r"MA3198 exact shadow graphs=54",1)for phase in ["raw/focus.log","raw/race.log"]]+[("raw/measurements.txt",r"MA3198_RESULT",54)]),
+ ("lr877",["lr873"],[("raw/extent-replay.json",r'"measured_inputs": 169',1),("raw/extent-replay.json",r'"covered":',10)]),
 ]
 completed=set()
 output=[]

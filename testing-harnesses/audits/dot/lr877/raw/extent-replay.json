@@ -1,0 +1,212 @@
+{
+  "fixture_sha256": "723b11101bf4d03322d183c1a5e67b6eea059dc8393b84c10f7d6bddd40e0e45",
+  "index_bytes": 6945,
+  "measured_inputs": 169,
+  "allocated_estimate": {
+    "loose": 1028096,
+    "exact": 532480,
+    "aligned": 659456
+  },
+  "trace_passes": [
+    {
+      "scope": "curl",
+      "gets": 66,
+      "covered": 50,
+      "raw_frame_bytes": 185675,
+      "layout": {
+        "loose": {
+          "touches": 83,
+          "distinct": 83
+        },
+        "exact": {
+          "touches": 95,
+          "distinct": 65
+        },
+        "aligned": {
+          "touches": 83,
+          "distinct": 61
+        }
+      }
+    },
+    {
+      "scope": "cmake",
+      "gets": 64,
+      "covered": 48,
+      "raw_frame_bytes": 156143,
+      "layout": {
+        "loose": {
+          "touches": 77,
+          "distinct": 77
+        },
+        "exact": {
+          "touches": 84,
+          "distinct": 53
+        },
+        "aligned": {
+          "touches": 77,
+          "distinct": 57
+        }
+      }
+    },
+    {
+      "scope": "curl",
+      "gets": 50,
+      "covered": 50,
+      "raw_frame_bytes": 185675,
+      "layout": {
+        "loose": {
+          "touches": 83,
+          "distinct": 83
+        },
+        "exact": {
+          "touches": 95,
+          "distinct": 65
+        },
+        "aligned": {
+          "touches": 83,
+          "distinct": 61
+        }
+      }
+    },
+    {
+      "scope": "curl",
+      "gets": 50,
+      "covered": 50,
+      "raw_frame_bytes": 185675,
+      "layout": {
+        "loose": {
+          "touches": 83,
+          "distinct": 83
+        },
+        "exact": {
+          "touches": 95,
+          "distinct": 65
+        },
+        "aligned": {
+          "touches": 83,
+          "distinct": 61
+        }
+      }
+    },
+    {
+      "scope": "cmake",
+      "gets": 48,
+      "covered": 48,
+      "raw_frame_bytes": 156143,
+      "layout": {
+        "loose": {
+          "touches": 77,
+          "distinct": 77
+        },
+        "exact": {
+          "touches": 84,
+          "distinct": 53
+        },
+        "aligned": {
+          "touches": 77,
+          "distinct": 57
+        }
+      }
+    },
+    {
+      "scope": "libarchive",
+      "gets": 86,
+      "covered": 71,
+      "raw_frame_bytes": 181099,
+      "layout": {
+        "loose": {
+          "touches": 91,
+          "distinct": 91
+        },
+        "exact": {
+          "touches": 118,
+          "distinct": 66
+        },
+        "aligned": {
+          "touches": 91,
+          "distinct": 61
+        }
+      }
+    },
+    {
+      "scope": "libarchive",
+      "gets": 70,
+      "covered": 70,
+      "raw_frame_bytes": 180920,
+      "layout": {
+        "loose": {
+          "touches": 90,
+          "distinct": 90
+        },
+        "exact": {
+          "touches": 117,
+          "distinct": 66
+        },
+        "aligned": {
+          "touches": 90,
+          "distinct": 61
+        }
+      }
+    },
+    {
+      "scope": "curl",
+      "gets": 50,
+      "covered": 50,
+      "raw_frame_bytes": 185675,
+      "layout": {
+        "loose": {
+          "touches": 83,
+          "distinct": 83
+        },
+        "exact": {
+          "touches": 95,
+          "distinct": 65
+        },
+        "aligned": {
+          "touches": 83,
+          "distinct": 61
+        }
+      }
+    },
+    {
+      "scope": "libarchive",
+      "gets": 70,
+      "covered": 70,
+      "raw_frame_bytes": 180920,
+      "layout": {
+        "loose": {
+          "touches": 90,
+          "distinct": 90
+        },
+        "exact": {
+          "touches": 117,
+          "distinct": 66
+        },
+        "aligned": {
+          "touches": 90,
+          "distinct": 61
+        }
+      }
+    },
+    {
+      "scope": "cmake",
+      "gets": 48,
+      "covered": 48,
+      "raw_frame_bytes": 156143,
+      "layout": {
+        "loose": {
+          "touches": 77,
+          "distinct": 77
+        },
+        "exact": {
+          "touches": 84,
+          "distinct": 53
+        },
+        "aligned": {
+          "touches": 77,
+          "distinct": 57
+        }
+      }
+    }
+  ]
+}
