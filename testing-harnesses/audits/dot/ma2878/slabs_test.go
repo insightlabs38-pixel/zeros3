@@ -88,7 +88,7 @@ func TestMA2878IDSlabs(t *testing.T) {
 				x, e := ma2874OpenLocRun(p.rs.dir, name, &locRunStats{}, 5)
 				mustOK(t, e)
 				for arm := 1; arm <= 3; arm++ {
-					y, e := ma2874OpenLocRun(p.rs.dir, name, &locRunStats{}, []int{0, 1, 3, 5}[arm])
+					y, e := ma2878OpenLocRun(p.rs.dir, name, &locRunStats{}, 5, []int{0, 8, 32, 128}[arm])
 					mustOK(t, e)
 					if x.nb != y.nb || x.count != y.count || x.distinct != y.distinct || !slices.Equal(x.tbl, y.tbl) || !slices.Equal(x.fps, y.fps) || !reflect.DeepEqual(x.packs, y.packs) {
 						t.Fatal("run metadata differs", name, arm)
@@ -120,7 +120,7 @@ func TestMA2878IDSlabs(t *testing.T) {
 							if arm == 0 {
 								r, e = ma2874OpenLocRun(p.rs.dir, name, &locRunStats{}, 5)
 							} else {
-								r, e = ma2874OpenLocRun(p.rs.dir, name, &locRunStats{}, []int{0, 1, 3, 5}[arm])
+								r, e = ma2878OpenLocRun(p.rs.dir, name, &locRunStats{}, 5, []int{0, 8, 32, 128}[arm])
 							}
 							mustOK(t, e)
 							hold += r.count
