@@ -30,7 +30,7 @@
 - [MA2916](ma2916/README.md) cut peer refresh from ~0.94 MB to 96 B per update with exact absolute/rollover/signed results; [MA2919](ma2919/README.md) sealed suffix refresh with 322 exact signed reads each, 11 normal/race groups, torn/truncate/rollover, real cross-process and both Linux builds.
 - [MA2922](ma2922/README.md) observed grouped descriptors surviving Store.Close; [MA2925](ma2925/README.md) confirmed 768 retained handles after three closes vs zero fixed, with exact signed/reopen; [MA2927](ma2927/README.md) sealed deterministic close, exact independent-peer and signed reads, normal/race and both Linux builds.
 - [MA2923](ma2923/README.md) sealed the bundle with suffix and reopen: 11 normal and 11 race groups, 610 exact signed checks per phase and both Linux builds.
-- [MA2924](ma2924/README.md) cut grouped-only regroup allocation 3.94 MB→920 B and sparse 90%; [MA2928](ma2928/CHECKPOINT.md) passed exact native normal migration, tomb shadowing and signed proof; race/builds underway.
+- [MA2924](ma2924/README.md) cut grouped-only regroup allocation 3.94 MB→920 B and sparse 90%; [MA2928](ma2928/README.md) sealed proportional regroup with exact native reports/bytes, tomb controls, nine normal/race groups and both Linux builds.
 - [MA2926](ma2926/README.md) saved 89–92% native listed allocation and 47–52% CPU, exact signed/physical results; [MA2929](ma2929/PLAN.md) qualifies standalone.
 - [MA2930](ma2930/PLAN.md) stages whole `repackStore` validation with actual pack rewrites, gated on the scoped listing/regroup and handle-close proofs.
 - [MA2931](ma2931/PLAN.md) preflights a final one-stamp maintenance composition, gated on independent fixes and whole-repack proof.

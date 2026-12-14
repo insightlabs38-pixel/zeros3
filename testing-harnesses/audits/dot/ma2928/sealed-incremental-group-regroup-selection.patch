@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116428    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117372    Verified decoded-window cache (B9)
+-//   119658    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120948    Windowed and estimated similarity deltas (extracted dcore)
+-//   123129    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131250    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137522    CLI dispatch, HTTP server/startup, and main
++//   116451    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117395    Verified decoded-window cache (B9)
++//   119681    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120971    Windowed and estimated similarity deltas (extracted dcore)
++//   123152    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131273    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137545    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1cddf28c4d5500f9fb5b775e70990ad4496ec7e51fb671fd0958fcc048414b24"
++const rgProducerSource = "6a9c193a1f0c9dd92470e86ed3accf65cce569673cf8077ee6c034a467044734"
+ 
+ // END rgProducerSource
+ 
+@@ -116276,10 +116276,33 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	_, decided, err := s.agLive()
+-	if err != nil {
++	var decided map[[32]byte]bool
++	// The enclosing compaction still runs its own refresh even with no legacy files.
++	if len(files) == 0 {
++		return nil
++	}
++	if err = s.agRefresh(); err != nil {
+ 		return err
+ 	}
++	groups := &s.auth.ag
++	groups.mu.RLock()
++	if len(files) <= groups.decided()/4 {
++		decided = make(map[[32]byte]bool, len(files))
++		for _, sha := range files {
++			if _, known := groups.get(sha); known {
++				decided[sha] = true
++			}
++		}
++	} else {
++		decided = make(map[[32]byte]bool, groups.decided())
++		for sha := range groups.win {
++			decided[sha] = true
++		}
++		for sha := range groups.wide {
++			decided[sha] = true
++		}
++	}
++	groups.mu.RUnlock()
+ 	var frames [][]byte
+ 	var moved, stale [][32]byte
+ 	for _, sha := range files {
