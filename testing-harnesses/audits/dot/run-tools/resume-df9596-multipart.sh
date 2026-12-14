@@ -1,0 +1,27 @@
+#!/bin/bash
+# Use --status for a read-only checkpoint. --run executes only unfinished
+# stages; their own native lock and phase fingerprints prevent repetition.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+stages=(ma3215 ma3217 ma3218 ma3219 ma3220 ma3221)
+case "${1:---status}" in
+ --status)
+  for s in "${stages[@]}"; do
+   if [ -f "$s/run.exit" ] && [ "$(cat "$s/run.exit")" = 0 ];then mode=complete
+   elif compgen -G "$s/raw/*.attempt.*" >/dev/null;then mode=unfinished-with-attempt
+   else mode=not-started;fi
+   printf '%s %s\n' "$s" "$mode"
+   find "$s/raw" -maxdepth 1 -type f -name '*.sha256' -printf '  %f\n'|sort
+  done ;;
+ --run)
+  exec 8>resume-df9596-multipart.lock
+  flock -n 8 || { echo "A durable multipart resume is already running" >&2;exit 0; }
+  bad=0
+  for s in "${stages[@]}"; do
+   if [ -f "$s/run.exit" ] && [ "$(cat "$s/run.exit")" = 0 ];then continue;fi
+   # One failed experiment must not block independent later stages.
+   if ! bash "$s/run.sh";then echo "Unfinished: $s" >&2;bad=1;fi
+  done
+  exit "$bad" ;;
+ *) echo "Use --status or --run" >&2;exit 2;;
+esac
