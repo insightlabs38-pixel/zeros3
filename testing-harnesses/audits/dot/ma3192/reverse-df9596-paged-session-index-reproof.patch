@@ -1,0 +1,187 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    58366    Delta sync client, credentials, and parallel transfer
+-//    61840    Bulk logical-chunk transport (v2)
+-//    62754    Recursive directory sync
+-//    63684    Remote replication (`zeros3 replicate`)
+-//    64864    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65566    Namespace (prefix/bucket) replication
+-//    67859    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68067    Snapshots and restore
+-//    70057    Structural diff and inspect (introspection)
+-//    72708    Portable snapshot bundles (`zeros3 bundle`)
+-//    74530    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75410    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94783    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106560    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113913    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114999    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116133    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117365    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118309    Verified decoded-window cache (B9)
+-//   120595    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121885    Windowed and estimated similarity deltas (extracted dcore)
+-//   124144    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132265    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138537    CLI dispatch, HTTP server/startup, and main
++//    61793    Bulk logical-chunk transport (v2)
++//    62707    Recursive directory sync
++//    63637    Remote replication (`zeros3 replicate`)
++//    64817    Peer-assisted corruption repair (`zeros3 repair`)
++//    65519    Namespace (prefix/bucket) replication
++//    67812    Copy-on-write namespace fork (`zeros3 fork`)
++//    68020    Snapshots and restore
++//    69999    Structural diff and inspect (introspection)
++//    72650    Portable snapshot bundles (`zeros3 bundle`)
++//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118251    Verified decoded-window cache (B9)
++//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121827    Windowed and estimated similarity deltas (extracted dcore)
++//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138479    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -60445,9 +60445,9 @@
+ // decodeSnapshotDescriptor proved strictly ascending, with each entry's
+ // manifest UUID and SHA-256. Describes that name the session then
+ // binary-search it, so a restore of N entries decodes the snapshot once, not
+-// N times. Large paged indexes can share immutable arrays only with another
+-// live token after rereading and proving its entire snapshot. It is not a
+-// store-wide cache. Each lease is dropped on close, idle expiry, when the snapshot is
++// N times. It is not a store-wide memo: an index exists only while the
++// session that asked for it is open, is never shared between sessions, and is
++// dropped when the restore closes it, when it sits idle, when the snapshot is
+ // deleted, or when the snapshot file no longer matches what was read. A
+ // describe whose session is gone falls back to reading the snapshot in full,
+ // so a lost session costs time, never correctness. The table is bounded in
+@@ -60465,7 +60465,6 @@
+ 	mans       []string   // manifest UUID per key
+ 	sums       [][32]byte // manifest SHA-256 per key
+ 	file       os.FileInfo
+-	proof      *snapshotMemo // same immutable file and page identities, not a saved verdict
+ 	cost       int64
+ 	used       time.Time
+ }
+@@ -60506,65 +60505,19 @@
+ 	return i, i < len(ix.keys) && ix.keys[i] == key
+ }
+ 
+-// Bound the additional proof list, and avoid allocating session proof state
+-// for small trees or legacy snapshots. This does not relax the token budget.
+-const minSnapshotSessionShareRows = 1024
+-const maxSnapshotSessionProofPages = 4096
+-
+-func (t *snapshotSessionTable) copyLiveSession(id string) *snapshotIndex {
+-	now := time.Now()
+-	t.mu.Lock()
+-	defer t.mu.Unlock()
+-	for _, old := range t.sessions {
+-		if old.id == id && old.proof != nil && now.Sub(old.used) <= snapshotSessionIdle {
+-			copied := *old
+-			return &copied
+-		}
+-	}
+-	return nil
+-}
+-
+-func (s *Store) reproveSessionIndex(id string, ix *snapshotIndex) bool {
+-	s.snapshotMu.RLock()
+-	defer s.snapshotMu.RUnlock()
+-	path := s.snapshotPath(id) // valid ID from a live old session
+-	fi, err := os.Stat(path)
+-	if err != nil || fi.Size() != ix.file.Size() || !fi.ModTime().Equal(ix.file.ModTime()) || !os.SameFile(fi, ix.file) {
+-		return false
+-	}
+-	sum, _, err := hashBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
+-	if err != nil || sum != ix.proof.frame || !s.snapshotPagesIntact(ix.proof, nil, nil) {
+-		return false
+-	}
+-	after, err := os.Stat(path)
+-	if err != nil || after.Size() != fi.Size() || !after.ModTime().Equal(fi.ModTime()) || !os.SameFile(after, fi) {
+-		return false
+-	}
+-	ix.file = after
+-	return true
+-}
+-
+ // open validates snapshot id in full and registers its index under a new
+ // session token.
+ func (t *snapshotSessionTable) open(s *Store, id string) (string, *snapshotIndex, error) {
+ 	if t == nil {
+ 		return "", nil, errSnapshotSessionsBusy
+ 	}
+-	ix := t.copyLiveSession(id)
+-	if ix != nil && !s.reproveSessionIndex(id, ix) {
+-		ix = nil
+-	}
+-	if ix == nil {
+-		var proof *snapshotMemo
+-		d, _, fi, err := s.readSnapshotFrameStatProof(id, &proof)
+-		if err != nil {
+-			return "", nil, err
+-		}
+-		ix, err = newSnapshotIndex(id, d, fi)
+-		if err != nil {
+-			return "", nil, err
+-		}
+-		ix.proof = proof
++	d, fi, err := s.readSnapshotStat(id)
++	if err != nil {
++		return "", nil, err
++	}
++	ix, err := newSnapshotIndex(id, d, fi)
++	if err != nil {
++		return "", nil, err
+ 	}
+ 	token := newUUIDv7()
+ 	t.mu.Lock()
+@@ -69155,9 +69108,6 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+-	return s.readSnapshotFrameStatProof(id, nil)
+-}
+-func (s *Store) readSnapshotFrameStatProof(id string, proof **snapshotMemo) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -69188,16 +69138,8 @@
+ 	if d.SnapshotID != id {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+ 	}
+-	missing := s.snapMemoGet(id) == nil
+-	share := proof != nil && paged && len(d.Entries) >= minSnapshotSessionShareRows && len(pages) > 0 && len(pages) <= maxSnapshotSessionProofPages
+-	if missing || share {
+-		frame := sha256.Sum256(data)
+-		if missing {
+-			s.snapMemoPut(id, &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+-		}
+-		if share {
+-			*proof = &snapshotMemo{frame: frame, pages: pages}
+-		}
++	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
++		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+ 	}
+ 	fireTestHook(hookSnapshotDecoded)
+ 	return d, legacy, fi, nil
+@@ -112237,7 +112179,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5809b5a5dc4e123e7bbaf82e516098fbe229046dbad4cdc22c56387d20e6520a"
++const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
+ 
+ // END rgProducerSource
+ 
