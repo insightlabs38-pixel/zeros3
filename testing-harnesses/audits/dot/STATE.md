@@ -11,7 +11,7 @@
 - [MA2904](ma2904/PLAN.md) measures the MA2898 pin decoder inside exact signed ranges with the real grouped load counted.
 - [MA2892](ma2892/README.md) reduced older memberships 24,512→192 with exact deciding/live/reclaimed state. [MA2896](ma2896/README.md) sealed exact older set behavior, ext4 compaction, signed replay, race and both Linux builds.
 - [LR813](lr813/README.md) confirmed 2.63% less grouped-record footprint in exact ext4 shadow encodings; hold the format; [LR814](lr814/README.md) measured real ext4 discard: zero at 50% scattered expiry versus 516 KB/group contiguous; no current format change.
-- [LR815](lr815/PLAN.md) directly prices seal duplication as allocated blocks versus warm or page-cache-cold native fallback on private ext4 shadows.
+- [LR815](lr815/README.md) holds index-free seals: 28% less ext4 group footprint but 2.6× logical reopen bytes and slower exact cold/warm replay.
 - [LR816](lr816/README.md) holds input caps pending an ext4 check of stock over-rewriting; [MA2906](ma2906/PLAN.md) tests the inferred all-live sealed group churn plus an independent truly-stale control. [MA2905](ma2905/PLAN.md) prices lazy history probing atop retained scratch.
 - [LR817](lr817/README.md) isolated repeat idle compaction in nine independent traces; narrow fully-live guard held modeled physical size after three maintenance calls, broad denominator held on tomb debt.
 - [MA2906 source receipt](ma2906/raw/seed-accounting.json) independently verified CRCs, exact seal rows and both all-live 1 MiB groups erroneously eligible on the actual ext4 seed. No runtime compaction result yet.

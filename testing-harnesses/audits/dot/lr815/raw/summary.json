@@ -1,0 +1,118 @@
+[
+  {
+    "lane": "warm",
+    "pairs": 7,
+    "alternatives": {
+      "exact": {
+        "cpu": {
+          "ratio": 1.09593,
+          "wins": 2,
+          "candidate": 5116000,
+          "baseline": 4253000
+        },
+        "wall": {
+          "ratio": 1.1892,
+          "wins": 1,
+          "candidate": 3415076,
+          "baseline": 2723686
+        },
+        "alloc": {
+          "ratio": 1.16563,
+          "wins": 0,
+          "candidate": 9109840,
+          "baseline": 7815376
+        },
+        "mallocs": {
+          "ratio": 1.04167,
+          "wins": 0,
+          "candidate": 50,
+          "baseline": 48
+        }
+      },
+      "growing": {
+        "cpu": {
+          "ratio": 1.35855,
+          "wins": 2,
+          "candidate": 4867000,
+          "baseline": 4253000
+        },
+        "wall": {
+          "ratio": 1.36669,
+          "wins": 2,
+          "candidate": 3513134,
+          "baseline": 2723686
+        },
+        "alloc": {
+          "ratio": 1.46744,
+          "wins": 0,
+          "candidate": 11468624,
+          "baseline": 7815376
+        },
+        "mallocs": {
+          "ratio": 2.0,
+          "wins": 0,
+          "candidate": 96,
+          "baseline": 48
+        }
+      }
+    }
+  },
+  {
+    "lane": "evict",
+    "pairs": 7,
+    "alternatives": {
+      "exact": {
+        "cpu": {
+          "ratio": 1.29888,
+          "wins": 2,
+          "candidate": 5467000,
+          "baseline": 4161000
+        },
+        "wall": {
+          "ratio": 1.25561,
+          "wins": 1,
+          "candidate": 4820830,
+          "baseline": 3579844
+        },
+        "alloc": {
+          "ratio": 1.16563,
+          "wins": 0,
+          "candidate": 9109840,
+          "baseline": 7815376
+        },
+        "mallocs": {
+          "ratio": 1.04167,
+          "wins": 0,
+          "candidate": 50,
+          "baseline": 48
+        }
+      },
+      "growing": {
+        "cpu": {
+          "ratio": 2.07913,
+          "wins": 0,
+          "candidate": 8171000,
+          "baseline": 4161000
+        },
+        "wall": {
+          "ratio": 1.77105,
+          "wins": 0,
+          "candidate": 6542875,
+          "baseline": 3579844
+        },
+        "alloc": {
+          "ratio": 1.46744,
+          "wins": 0,
+          "candidate": 11468624,
+          "baseline": 7815376
+        },
+        "mallocs": {
+          "ratio": 2.0,
+          "wins": 0,
+          "candidate": 96,
+          "baseline": 48
+        }
+      }
+    }
+  }
+]

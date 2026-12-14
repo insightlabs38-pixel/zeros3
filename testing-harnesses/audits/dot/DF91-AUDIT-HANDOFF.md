@@ -20,6 +20,7 @@ Native ext4 restart: [MA2887](ma2887/README.md) confirmed warm
 benefit, but cold page-cache elapsed time is variable.
 Format holds: [LR811](lr811/README.md) saves disk with slower point
 lookups; [LR813](lr813/README.md) saves little group space;
+[LR815](lr815/README.md) holds seal removal (2.6× requested startup bytes);
 [LR814](lr814/README.md) shows discard only pays for clustered
 expiry and current recovery cannot recognize intentional holes.
 Worker hold: [MA2877](ma2877/README.md) improved startup wall but
