@@ -1,0 +1,1028 @@
+{
+  "archives": [
+    {
+      "archive": "cmake-4.3.5.tar.gz",
+      "sha256": "8ad1561cac2267e884fad6318349f28c52fd168b0cf0898bec34c794b95c150d",
+      "rows": 29112,
+      "page_bytes": 3157761,
+      "pages": 192
+    },
+    {
+      "archive": "cmake-4.3.6.tar.gz",
+      "sha256": "5f5ec0f2ca66b77bbf283279d2970b8dcf80d0423add634a9046f193aaf286ef",
+      "rows": 29126,
+      "page_bytes": 3159152,
+      "pages": 192
+    },
+    {
+      "archive": "curl-8.23.0.tar.gz",
+      "sha256": "e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49",
+      "rows": 4515,
+      "page_bytes": 443430,
+      "pages": 27
+    },
+    {
+      "archive": "curl-8.24.0.tar.gz",
+      "sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+      "rows": 4574,
+      "page_bytes": 449208,
+      "pages": 28
+    }
+  ],
+  "model_payload_bytes": 88,
+  "layout_pages": 4608,
+  "lanes": [
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "isolated",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6487,
+          "foreground_misses": 538,
+          "sweep_hits": 827,
+          "sweep_misses": 4699,
+          "foreground_bytes": 8873892,
+          "sweep_bytes": 77302834,
+          "total_read_bytes": 86176726,
+          "trace_digest": "cd684fa01656b5eda49153ef60e8c9e455f1b9cedfadae9e35b540298c94378b",
+          "resident_final_bytes": 8204827,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 128,
+          "sweep_misses": 5398,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 88805851,
+          "total_read_bytes": 90389351,
+          "trace_digest": "cd684fa01656b5eda49153ef60e8c9e455f1b9cedfadae9e35b540298c94378b",
+          "resident_final_bytes": 2507322,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 120,
+          "sweep_misses": 5406,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 88937803,
+          "total_read_bytes": 90521303,
+          "trace_digest": "cd684fa01656b5eda49153ef60e8c9e455f1b9cedfadae9e35b540298c94378b",
+          "resident_final_bytes": 8179835,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 128,
+          "sweep_misses": 5398,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 88805851,
+          "total_read_bytes": 90389351,
+          "trace_digest": "cd684fa01656b5eda49153ef60e8c9e455f1b9cedfadae9e35b540298c94378b",
+          "resident_final_bytes": 2507322,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "repeat-fit",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 2687,
+          "sweep_misses": 382,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 6284069,
+          "total_read_bytes": 7867569,
+          "trace_digest": "af11f177fa5a3649062170184f0a48ad066b0ec617524e7006f1542837b68a8b",
+          "resident_final_bytes": 7141926,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 64,
+          "sweep_misses": 3005,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 49413483,
+          "total_read_bytes": 50996983,
+          "trace_digest": "af11f177fa5a3649062170184f0a48ad066b0ec617524e7006f1542837b68a8b",
+          "resident_final_bytes": 1715728,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 2354,
+          "sweep_misses": 715,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 11759764,
+          "total_read_bytes": 13343264,
+          "trace_digest": "af11f177fa5a3649062170184f0a48ad066b0ec617524e7006f1542837b68a8b",
+          "resident_final_bytes": 7141926,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 2687,
+          "sweep_misses": 382,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 6284069,
+          "total_read_bytes": 7867569,
+          "trace_digest": "af11f177fa5a3649062170184f0a48ad066b0ec617524e7006f1542837b68a8b",
+          "resident_final_bytes": 7141926,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "repeat-over",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6481,
+          "foreground_misses": 544,
+          "sweep_hits": 0,
+          "sweep_misses": 5526,
+          "foreground_bytes": 8973110,
+          "sweep_bytes": 90913338,
+          "total_read_bytes": 99886448,
+          "trace_digest": "5c016f10804462287a38e86176eb6548b839a8af4d2383a615a9eaf13009f979",
+          "resident_final_bytes": 8204624,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 64,
+          "sweep_misses": 5462,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 89855514,
+          "total_read_bytes": 91439014,
+          "trace_digest": "5c016f10804462287a38e86176eb6548b839a8af4d2383a615a9eaf13009f979",
+          "resident_final_bytes": 1715728,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6528,
+          "foreground_misses": 497,
+          "sweep_hits": 8,
+          "sweep_misses": 5518,
+          "foreground_bytes": 8197813,
+          "sweep_bytes": 90781110,
+          "total_read_bytes": 98978923,
+          "trace_digest": "5c016f10804462287a38e86176eb6548b839a8af4d2383a615a9eaf13009f979",
+          "resident_final_bytes": 8204624,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 64,
+          "sweep_misses": 5462,
+          "foreground_bytes": 1583500,
+          "sweep_bytes": 89855514,
+          "total_read_bytes": 91439014,
+          "trace_digest": "5c016f10804462287a38e86176eb6548b839a8af4d2383a615a9eaf13009f979",
+          "resident_final_bytes": 1715728,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "short-mixed",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 4662,
+          "foreground_misses": 10814,
+          "sweep_hits": 131,
+          "sweep_misses": 2173,
+          "foreground_bytes": 177860080,
+          "sweep_bytes": 35760374,
+          "total_read_bytes": 213620454,
+          "trace_digest": "90f13627afe94c8c0d1308bd603570272ed5e9cab85376d030c68dbdff48f9f4",
+          "resident_final_bytes": 8213198,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 4607,
+          "foreground_misses": 10869,
+          "sweep_hits": 174,
+          "sweep_misses": 2130,
+          "foreground_bytes": 178758893,
+          "sweep_bytes": 35050920,
+          "total_read_bytes": 213809813,
+          "trace_digest": "90f13627afe94c8c0d1308bd603570272ed5e9cab85376d030c68dbdff48f9f4",
+          "resident_final_bytes": 8213198,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 4634,
+          "foreground_misses": 10842,
+          "sweep_hits": 131,
+          "sweep_misses": 2173,
+          "foreground_bytes": 178322219,
+          "sweep_bytes": 35760374,
+          "total_read_bytes": 214082593,
+          "trace_digest": "90f13627afe94c8c0d1308bd603570272ed5e9cab85376d030c68dbdff48f9f4",
+          "resident_final_bytes": 8213198,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 4662,
+          "foreground_misses": 10814,
+          "sweep_hits": 131,
+          "sweep_misses": 2173,
+          "foreground_bytes": 177860080,
+          "sweep_bytes": 35760374,
+          "total_read_bytes": 213620454,
+          "trace_digest": "90f13627afe94c8c0d1308bd603570272ed5e9cab85376d030c68dbdff48f9f4",
+          "resident_final_bytes": 8213198,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "isolated",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6172,
+          "foreground_misses": 1921,
+          "sweep_hits": 1269,
+          "sweep_misses": 20844,
+          "foreground_bytes": 31638415,
+          "sweep_bytes": 342904458,
+          "total_read_bytes": 374542873,
+          "trace_digest": "5c010104f1403ab6519c03a7de45c83d6531c786b08b1c65e184918cd534a84f",
+          "resident_final_bytes": 33464911,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 7712,
+          "foreground_misses": 381,
+          "sweep_hits": 592,
+          "sweep_misses": 21521,
+          "foreground_bytes": 6275001,
+          "sweep_bytes": 354036692,
+          "total_read_bytes": 360311693,
+          "trace_digest": "5c010104f1403ab6519c03a7de45c83d6531c786b08b1c65e184918cd534a84f",
+          "resident_final_bytes": 7099798,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 7712,
+          "foreground_misses": 381,
+          "sweep_hits": 3392,
+          "sweep_misses": 18721,
+          "foreground_bytes": 6275001,
+          "sweep_bytes": 307970799,
+          "total_read_bytes": 314245800,
+          "trace_digest": "5c010104f1403ab6519c03a7de45c83d6531c786b08b1c65e184918cd534a84f",
+          "resident_final_bytes": 13680717,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 7712,
+          "foreground_misses": 381,
+          "sweep_hits": 592,
+          "sweep_misses": 21521,
+          "foreground_bytes": 6275001,
+          "sweep_bytes": 354036692,
+          "total_read_bytes": 360311693,
+          "trace_digest": "5c010104f1403ab6519c03a7de45c83d6531c786b08b1c65e184918cd534a84f",
+          "resident_final_bytes": 7099798,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "repeat-fit",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 10920,
+          "sweep_misses": 1365,
+          "foreground_bytes": 6324370,
+          "sweep_bytes": 22456358,
+          "total_read_bytes": 28780728,
+          "trace_digest": "c87829f6f951956e6da6ba133519f67ecfcf98ee4779ae78c9ac9aadbb1b0c90",
+          "resident_final_bytes": 28780728,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 12221,
+          "foreground_bytes": 6324370,
+          "sweep_bytes": 201049398,
+          "total_read_bytes": 207373768,
+          "trace_digest": "c87829f6f951956e6da6ba133519f67ecfcf98ee4779ae78c9ac9aadbb1b0c90",
+          "resident_final_bytes": 6456598,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 9563,
+          "sweep_misses": 2722,
+          "foreground_bytes": 6324370,
+          "sweep_bytes": 44780488,
+          "total_read_bytes": 51104858,
+          "trace_digest": "c87829f6f951956e6da6ba133519f67ecfcf98ee4779ae78c9ac9aadbb1b0c90",
+          "resident_final_bytes": 28780728,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 10920,
+          "sweep_misses": 1365,
+          "foreground_bytes": 6324370,
+          "sweep_bytes": 22456358,
+          "total_read_bytes": 28780728,
+          "trace_digest": "c87829f6f951956e6da6ba133519f67ecfcf98ee4779ae78c9ac9aadbb1b0c90",
+          "resident_final_bytes": 28780728,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "repeat-over",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6135,
+          "foreground_misses": 1958,
+          "sweep_hits": 0,
+          "sweep_misses": 22113,
+          "foreground_bytes": 32249137,
+          "sweep_bytes": 363757779,
+          "total_read_bytes": 396006916,
+          "trace_digest": "e406643af9b9c7cabfb421e09cb34d6ccf51cdcc9557dbc28de3a7450b7a12e0",
+          "resident_final_bytes": 33481054,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 7709,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 22049,
+          "foreground_bytes": 6324370,
+          "sweep_bytes": 362699955,
+          "total_read_bytes": 369024325,
+          "trace_digest": "e406643af9b9c7cabfb421e09cb34d6ccf51cdcc9557dbc28de3a7450b7a12e0",
+          "resident_final_bytes": 6456598,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 7709,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 22049,
+          "foreground_bytes": 6324370,
+          "sweep_bytes": 362699955,
+          "total_read_bytes": 369024325,
+          "trace_digest": "e406643af9b9c7cabfb421e09cb34d6ccf51cdcc9557dbc28de3a7450b7a12e0",
+          "resident_final_bytes": 6456598,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 7709,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 22049,
+          "foreground_bytes": 6324370,
+          "sweep_bytes": 362699955,
+          "total_read_bytes": 369024325,
+          "trace_digest": "e406643af9b9c7cabfb421e09cb34d6ccf51cdcc9557dbc28de3a7450b7a12e0",
+          "resident_final_bytes": 6456598,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "cmake-4.3.5.tar.gz",
+        "cmake-4.3.6.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "short-mixed",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 8478,
+          "foreground_misses": 7499,
+          "sweep_hits": 5037,
+          "sweep_misses": 4179,
+          "foreground_bytes": 123313422,
+          "sweep_bytes": 68787091,
+          "total_read_bytes": 192100513,
+          "trace_digest": "dfe658b71965c0885924842f05a7d452af478d494cca793440c44a889d2c4df3",
+          "resident_final_bytes": 33505266,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 8445,
+          "foreground_misses": 7532,
+          "sweep_hits": 5333,
+          "sweep_misses": 3883,
+          "foreground_bytes": 123875555,
+          "sweep_bytes": 63934791,
+          "total_read_bytes": 187810346,
+          "trace_digest": "dfe658b71965c0885924842f05a7d452af478d494cca793440c44a889d2c4df3",
+          "resident_final_bytes": 33479192,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 8222,
+          "foreground_misses": 7755,
+          "sweep_hits": 4515,
+          "sweep_misses": 4701,
+          "foreground_bytes": 127517598,
+          "sweep_bytes": 77382062,
+          "total_read_bytes": 204899660,
+          "trace_digest": "dfe658b71965c0885924842f05a7d452af478d494cca793440c44a889d2c4df3",
+          "resident_final_bytes": 33257886,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 8478,
+          "foreground_misses": 7499,
+          "sweep_hits": 5037,
+          "sweep_misses": 4179,
+          "foreground_bytes": 123313422,
+          "sweep_bytes": 68787091,
+          "total_read_bytes": 192100513,
+          "trace_digest": "dfe658b71965c0885924842f05a7d452af478d494cca793440c44a889d2c4df3",
+          "resident_final_bytes": 33505266,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "isolated",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6495,
+          "foreground_misses": 530,
+          "sweep_hits": 827,
+          "sweep_misses": 4699,
+          "foreground_bytes": 8612485,
+          "sweep_bytes": 76270536,
+          "total_read_bytes": 84883021,
+          "trace_digest": "a8eca58bc50c1801c9670342077920ef8b645827a6ee136eaaea5f85c863df64",
+          "resident_final_bytes": 8266174,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 128,
+          "sweep_misses": 5398,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 87597959,
+          "total_read_bytes": 89164965,
+          "trace_digest": "a8eca58bc50c1801c9670342077920ef8b645827a6ee136eaaea5f85c863df64",
+          "resident_final_bytes": 2465904,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 120,
+          "sweep_misses": 5406,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 87730097,
+          "total_read_bytes": 89297103,
+          "trace_digest": "a8eca58bc50c1801c9670342077920ef8b645827a6ee136eaaea5f85c863df64",
+          "resident_final_bytes": 8178997,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 128,
+          "sweep_misses": 5398,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 87597959,
+          "total_read_bytes": 89164965,
+          "trace_digest": "a8eca58bc50c1801c9670342077920ef8b645827a6ee136eaaea5f85c863df64",
+          "resident_final_bytes": 2465904,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "repeat-fit",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 2687,
+          "sweep_misses": 382,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 6211184,
+          "total_read_bytes": 7778190,
+          "trace_digest": "7f63479cd331720492dc8c1b87732318e0970d206af3936776f1a6c7360f5920",
+          "resident_final_bytes": 7052493,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 64,
+          "sweep_misses": 3005,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 48777280,
+          "total_read_bytes": 50344286,
+          "trace_digest": "7f63479cd331720492dc8c1b87732318e0970d206af3936776f1a6c7360f5920",
+          "resident_final_bytes": 1696757,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 2354,
+          "sweep_misses": 715,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 11616465,
+          "total_read_bytes": 13183471,
+          "trace_digest": "7f63479cd331720492dc8c1b87732318e0970d206af3936776f1a6c7360f5920",
+          "resident_final_bytes": 7052493,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6596,
+          "foreground_misses": 96,
+          "sweep_hits": 2687,
+          "sweep_misses": 382,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 6211184,
+          "total_read_bytes": 7778190,
+          "trace_digest": "7f63479cd331720492dc8c1b87732318e0970d206af3936776f1a6c7360f5920",
+          "resident_final_bytes": 7052493,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "repeat-over",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6492,
+          "foreground_misses": 533,
+          "sweep_hits": 0,
+          "sweep_misses": 5526,
+          "foreground_bytes": 8662358,
+          "sweep_bytes": 89687340,
+          "total_read_bytes": 98349698,
+          "trace_digest": "88ca8b68b494622f9f0528b966c196302b8ed8ef303601448cabd8083a4c097e",
+          "resident_final_bytes": 8266024,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 64,
+          "sweep_misses": 5462,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 88649332,
+          "total_read_bytes": 90216338,
+          "trace_digest": "88ca8b68b494622f9f0528b966c196302b8ed8ef303601448cabd8083a4c097e",
+          "resident_final_bytes": 1696757,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6537,
+          "foreground_misses": 488,
+          "sweep_hits": 8,
+          "sweep_misses": 5518,
+          "foreground_bytes": 7932635,
+          "sweep_bytes": 89557589,
+          "total_read_bytes": 97490224,
+          "trace_digest": "88ca8b68b494622f9f0528b966c196302b8ed8ef303601448cabd8083a4c097e",
+          "resident_final_bytes": 8199924,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6929,
+          "foreground_misses": 96,
+          "sweep_hits": 64,
+          "sweep_misses": 5462,
+          "foreground_bytes": 1567006,
+          "sweep_bytes": 88649332,
+          "total_read_bytes": 90216338,
+          "trace_digest": "88ca8b68b494622f9f0528b966c196302b8ed8ef303601448cabd8083a4c097e",
+          "resident_final_bytes": 1696757,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 8,
+      "trace": "short-mixed",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 4676,
+          "foreground_misses": 10800,
+          "sweep_hits": 142,
+          "sweep_misses": 2162,
+          "foreground_bytes": 175627952,
+          "sweep_bytes": 35068899,
+          "total_read_bytes": 210696851,
+          "trace_digest": "5305f0493a6462792031a1bb79545499ffa61d12c669c6ff4d4afde6517b3f01",
+          "resident_final_bytes": 8226157,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 4623,
+          "foreground_misses": 10853,
+          "sweep_hits": 180,
+          "sweep_misses": 2124,
+          "foreground_bytes": 176457264,
+          "sweep_bytes": 34442179,
+          "total_read_bytes": 210899443,
+          "trace_digest": "5305f0493a6462792031a1bb79545499ffa61d12c669c6ff4d4afde6517b3f01",
+          "resident_final_bytes": 8226157,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 4645,
+          "foreground_misses": 10831,
+          "sweep_hits": 140,
+          "sweep_misses": 2164,
+          "foreground_bytes": 176124525,
+          "sweep_bytes": 35101897,
+          "total_read_bytes": 211226422,
+          "trace_digest": "5305f0493a6462792031a1bb79545499ffa61d12c669c6ff4d4afde6517b3f01",
+          "resident_final_bytes": 8160117,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 4676,
+          "foreground_misses": 10800,
+          "sweep_hits": 142,
+          "sweep_misses": 2162,
+          "foreground_bytes": 175627952,
+          "sweep_bytes": 35068899,
+          "total_read_bytes": 210696851,
+          "trace_digest": "5305f0493a6462792031a1bb79545499ffa61d12c669c6ff4d4afde6517b3f01",
+          "resident_final_bytes": 8226157,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "isolated",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6191,
+          "foreground_misses": 1902,
+          "sweep_hits": 1269,
+          "sweep_misses": 20844,
+          "foreground_bytes": 30922525,
+          "sweep_bytes": 338280532,
+          "total_read_bytes": 369203057,
+          "trace_digest": "3506b246925429ebc95d1fc0bb5f84cf98365a6b7d3dc81612eb7107a1abb39f",
+          "resident_final_bytes": 33455500,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 7712,
+          "foreground_misses": 381,
+          "sweep_hits": 592,
+          "sweep_misses": 21521,
+          "foreground_bytes": 6195252,
+          "sweep_bytes": 349297632,
+          "total_read_bytes": 355492884,
+          "trace_digest": "3506b246925429ebc95d1fc0bb5f84cf98365a6b7d3dc81612eb7107a1abb39f",
+          "resident_final_bytes": 7003411,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 7712,
+          "foreground_misses": 381,
+          "sweep_hits": 3392,
+          "sweep_misses": 18721,
+          "foreground_bytes": 6195252,
+          "sweep_bytes": 303836988,
+          "total_read_bytes": 310032240,
+          "trace_digest": "3506b246925429ebc95d1fc0bb5f84cf98365a6b7d3dc81612eb7107a1abb39f",
+          "resident_final_bytes": 13499423,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 7712,
+          "foreground_misses": 381,
+          "sweep_hits": 592,
+          "sweep_misses": 21521,
+          "foreground_bytes": 6195252,
+          "sweep_bytes": 349297632,
+          "total_read_bytes": 355492884,
+          "trace_digest": "3506b246925429ebc95d1fc0bb5f84cf98365a6b7d3dc81612eb7107a1abb39f",
+          "resident_final_bytes": 7003411,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "repeat-fit",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 10920,
+          "sweep_misses": 1365,
+          "foreground_bytes": 6244721,
+          "sweep_bytes": 22150905,
+          "total_read_bytes": 28395626,
+          "trace_digest": "969580c64a2bdce5da79c4a43ab7651a53b23693fcab8cff63f80d4537951218",
+          "resident_final_bytes": 28395626,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 12221,
+          "foreground_bytes": 6244721,
+          "sweep_bytes": 198405121,
+          "total_read_bytes": 204649842,
+          "trace_digest": "969580c64a2bdce5da79c4a43ab7651a53b23693fcab8cff63f80d4537951218",
+          "resident_final_bytes": 6363849,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 9563,
+          "sweep_misses": 2722,
+          "foreground_bytes": 6244721,
+          "sweep_bytes": 44182682,
+          "total_read_bytes": 50427403,
+          "trace_digest": "969580c64a2bdce5da79c4a43ab7651a53b23693fcab8cff63f80d4537951218",
+          "resident_final_bytes": 28395626,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 6404,
+          "foreground_misses": 384,
+          "sweep_hits": 10920,
+          "sweep_misses": 1365,
+          "foreground_bytes": 6244721,
+          "sweep_bytes": 22150905,
+          "total_read_bytes": 28395626,
+          "trace_digest": "969580c64a2bdce5da79c4a43ab7651a53b23693fcab8cff63f80d4537951218",
+          "resident_final_bytes": 28395626,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "repeat-over",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 6155,
+          "foreground_misses": 1938,
+          "sweep_hits": 0,
+          "sweep_misses": 22113,
+          "foreground_bytes": 31505935,
+          "sweep_bytes": 358844490,
+          "total_read_bytes": 390350425,
+          "trace_digest": "4037579ea3a264b7b1838cc94450bf8a4a33275d6f54a4de8fd54a2e9da6d316",
+          "resident_final_bytes": 33457503,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 7709,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 22049,
+          "foreground_bytes": 6244721,
+          "sweep_bytes": 357891466,
+          "total_read_bytes": 364136187,
+          "trace_digest": "4037579ea3a264b7b1838cc94450bf8a4a33275d6f54a4de8fd54a2e9da6d316",
+          "resident_final_bytes": 6363849,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 7709,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 22049,
+          "foreground_bytes": 6244721,
+          "sweep_bytes": 357891466,
+          "total_read_bytes": 364136187,
+          "trace_digest": "4037579ea3a264b7b1838cc94450bf8a4a33275d6f54a4de8fd54a2e9da6d316",
+          "resident_final_bytes": 6363849,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 7709,
+          "foreground_misses": 384,
+          "sweep_hits": 64,
+          "sweep_misses": 22049,
+          "foreground_bytes": 6244721,
+          "sweep_bytes": 357891466,
+          "total_read_bytes": 364136187,
+          "trace_digest": "4037579ea3a264b7b1838cc94450bf8a4a33275d6f54a4de8fd54a2e9da6d316",
+          "resident_final_bytes": 6363849,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    },
+    {
+      "family": [
+        "curl-8.23.0.tar.gz",
+        "curl-8.24.0.tar.gz"
+      ],
+      "cap_mib": 32,
+      "trace": "short-mixed",
+      "arms": [
+        {
+          "mode": "stock",
+          "foreground_hits": 8591,
+          "foreground_misses": 7386,
+          "sweep_hits": 5497,
+          "sweep_misses": 3719,
+          "foreground_bytes": 120044076,
+          "sweep_bytes": 60393319,
+          "total_read_bytes": 180437395,
+          "trace_digest": "7edb5eb8e41fc84487d779782dc2825b0c513c95612b34257e4dd6ed1bf6e2a2",
+          "resident_final_bytes": 33443974,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "head-only",
+          "foreground_hits": 8501,
+          "foreground_misses": 7476,
+          "sweep_hits": 5343,
+          "sweep_misses": 3873,
+          "foreground_bytes": 121546786,
+          "sweep_bytes": 62944115,
+          "total_read_bytes": 184490901,
+          "trace_digest": "7edb5eb8e41fc84487d779782dc2825b0c513c95612b34257e4dd6ed1bf6e2a2",
+          "resident_final_bytes": 33418652,
+          "ghost_bytes_reserved": 0
+        },
+        {
+          "mode": "second-touch",
+          "foreground_hits": 8361,
+          "foreground_misses": 7616,
+          "sweep_hits": 5044,
+          "sweep_misses": 4172,
+          "foreground_bytes": 123734995,
+          "sweep_bytes": 67843320,
+          "total_read_bytes": 191578315,
+          "trace_digest": "7edb5eb8e41fc84487d779782dc2825b0c513c95612b34257e4dd6ed1bf6e2a2",
+          "resident_final_bytes": 33347142,
+          "ghost_bytes_reserved": 65536
+        },
+        {
+          "mode": "declared-over",
+          "foreground_hits": 8591,
+          "foreground_misses": 7386,
+          "sweep_hits": 5497,
+          "sweep_misses": 3719,
+          "foreground_bytes": 120044076,
+          "sweep_bytes": 60393319,
+          "total_read_bytes": 180437395,
+          "trace_digest": "7edb5eb8e41fc84487d779782dc2825b0c513c95612b34257e4dd6ed1bf6e2a2",
+          "resident_final_bytes": 33443974,
+          "ghost_bytes_reserved": 0
+        }
+      ]
+    }
+  ]
+}
