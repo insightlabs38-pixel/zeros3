@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -70,7 +71,38 @@ func df92Audit(t testing.TB) (passes func() []df92Pass) {
 		ps = append(ps, p)
 		mu.Unlock()
 	}
-	t.Cleanup(func() { looseDeadAudit = nil })
+	manifestDeadAudit = func(s *Store, scheduled bool, rr *reachabilityResult, t0 time.Time, got []doomedFile) {
+		mu.Lock()
+		defer mu.Unlock()
+		if len(ps) == 0 {
+			t.Error("manifest audit before the loose audit")
+			return
+		}
+		p := &ps[len(ps)-1] // the same pass: maintDeadFiles runs the loose part first
+		err := filepath.WalkDir(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return nil
+			}
+			uuid, ok := strings.CutSuffix(d.Name(), ".json")
+			if !ok || rr.refManifest(uuid) {
+				return nil
+			}
+			if fi, err := d.Info(); err == nil && fi.ModTime().Before(t0) {
+				p.want[path] = true
+			}
+			return nil
+		})
+		if err != nil {
+			t.Error(err)
+		}
+		for _, f := range got {
+			if f.kind != fileManifest || p.got[f.path] {
+				t.Errorf("manifest candidate %s (kind %d) offered twice or of the wrong kind", f.path, f.kind)
+			}
+			p.got[f.path] = true
+		}
+	}
+	t.Cleanup(func() { looseDeadAudit, manifestDeadAudit = nil, nil })
 	return func() []df92Pass {
 		mu.Lock()
 		defer mu.Unlock()
@@ -189,6 +221,9 @@ func TestDF92LooseInventoryMatchesWalk(t *testing.T) {
 		df92Stray(t, path, data)
 		strays = append(strays, path)
 	}
+	manStray := filepath.Join(dir, "manifests", "00000000-0000-4000-8000-00000000df92.json")
+	df92Stray(t, manStray, []byte("{}"))
+	strays = append(strays, manStray)
 	untracked := map[string]bool{}
 	for _, p := range strays {
 		untracked[p] = true
@@ -269,12 +304,22 @@ func TestDF92LooseInventoryMatchesWalk(t *testing.T) {
 	if rep = df92Pass1(t, s, false); rep.InventoryUntracked != 0 {
 		t.Fatalf("explicit pass after restart: %d untracked", rep.InventoryUntracked)
 	}
+	var chunks, mans int
 	for _, p := range passes() {
-		if p.scheduled && len(p.got) > 0 {
-			return
+		for path := range p.got {
+			if !p.scheduled {
+				continue
+			}
+			if strings.HasSuffix(path, ".json") {
+				mans++
+			} else {
+				chunks++
+			}
 		}
 	}
-	t.Fatal("no scheduled pass offered a loose chunk")
+	if chunks == 0 || mans == 0 {
+		t.Fatalf("scheduled passes offered %d loose chunks and %d manifest files", chunks, mans)
+	}
 }
 
 // Writers publish loose chunks (and make garbage) while scheduled passes run: no pass offers a file the walk
@@ -331,5 +376,89 @@ func TestDF92LooseInventoryConcurrentPublish(t *testing.T) {
 	}
 	if deleted == 0 {
 		t.Fatal("no loose chunk reclaimed by the scheduled passes")
+	}
+}
+
+// Empty shard directories are removed by maintenance, and a removal never races a publication into the same
+// directory: the publication holds shardMu shared from its readiness check to its rename.
+func TestDF92ShardDirRemoval(t *testing.T) {
+	smallObjectSegments = false
+	defer func() { smallObjectSegments = true }()
+	s, dir := df48Store(t)
+	defer s.Close()
+	body := b4Body(42, 1800)
+	_, err := s.PutObject("b", "x", body, "application/octet-stream", nil)
+	mustOK(t, err)
+	sum := sha256.Sum256(body)
+	leaf := filepath.Dir(s.chunkPath(sum))
+	df92Pass1(t, s, true)
+	mustOK(t, s.DeleteObject("b", "x"))
+	df92Prune(t, s, "b")
+	rep := df92Pass1(t, s, true)
+	if rep.ChunksDeleted == 0 || fileExists(leaf) || rep.ShardDirsRemoved == 0 {
+		t.Fatalf("after reclaiming the only chunk: deleted %d, leaf present %v, dirs removed %d", rep.ChunksDeleted, fileExists(leaf), rep.ShardDirsRemoved)
+	}
+	// Directories left empty before (an older build, a crash) are removed when a listing sees them.
+	stale := filepath.Join(dir, "chunks", "ab", "cd")
+	mustOK(t, os.MkdirAll(stale, 0o755))
+	if rep = df92Pass1(t, s, false); fileExists(stale) || fileExists(filepath.Dir(stale)) {
+		t.Fatalf("explicit pass left empty shard directories (removed %d)", rep.ShardDirsRemoved)
+	}
+	// The same digest published again recreates the directories.
+	_, err = s.PutObject("b", "x", body, "application/octet-stream", nil)
+	mustOK(t, err)
+	_, got, err := s.GetObject("b", "x")
+	mustOK(t, err)
+	if string(got) != string(body) || !fileExists(s.chunkPath(sum)) {
+		t.Fatal("republished chunk not readable at its path")
+	}
+
+	// Interleaving: a publication whose readiness check found the (empty) directory ready pauses before its
+	// rename; maintenance asks to remove that directory meanwhile. The removal waits, then finds it not empty.
+	other := b4Body(43, 1700)
+	osum, err := s.casWrite(other)
+	mustOK(t, err)
+	mustOK(t, os.Remove(s.chunkPath(osum))) // empty directory, readiness bit still set
+	odir := filepath.Dir(s.chunkPath(osum))
+	paused, release := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	withTestHook(t, func(point string) {
+		if point == hookCASBeforeRename {
+			once.Do(func() {
+				close(paused)
+				<-release
+			})
+		}
+	})
+	pubErr := make(chan error, 1)
+	go func() {
+		_, err := s.casWrite(other)
+		pubErr <- err
+	}()
+	<-paused
+	removed := make(chan MaintReport, 1)
+	go func() {
+		var r MaintReport
+		s.linv.rmdirs = []string{odir}
+		s.looseRemoveDirs(&r)
+		removed <- r
+	}()
+	select {
+	case <-removed:
+		t.Fatal("directory removal did not wait for a publication past its readiness check")
+	case <-time.After(50 * time.Millisecond):
+	}
+	if !fileExists(odir) {
+		t.Fatal("directory removed under a paused publication")
+	}
+	close(release)
+	mustOK(t, <-pubErr)
+	if r := <-removed; r.ShardDirsRemoved != 0 {
+		t.Fatalf("removed %d directories holding a published chunk", r.ShardDirsRemoved)
+	}
+	data, err := os.ReadFile(s.chunkPath(osum))
+	mustOK(t, err)
+	if sha256.Sum256(data) != osum {
+		t.Fatal("published chunk damaged")
 	}
 }
