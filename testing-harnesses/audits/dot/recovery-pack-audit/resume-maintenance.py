@@ -193,6 +193,7 @@ plan=[
  ("3074",["3071"],[("raw/matrix.log",r"MA3074 exact comparator pairs=132617",1),("raw/matrix.log",r"^BenchmarkMA3074/.*ns/op",180)]),
  ("3075",["3072"],build("3075","sealed-df94-list-first-seek-outside-lock.patch",[r"MA3075 real first page wait left mutation lock available",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
  ("3076",["3074"],[("raw/timing.log",r"MA3076 exact signed HTTP pages=",1),("raw/timing.log",r"MA3076 exact point controls=",1),("raw/timing.log",r"MA3076_PAIR",325),("raw/timing.log",r"MA3076_POINT",50)]),
+ ("3077",["3072"],[("raw/timing.log",r"MA3077 exact cold signed pages=756",1),("raw/timing.log",r"MA3077_PAIR",108),("raw/race.log",r"MA3077 exact cold signed pages=126",1)]),
 ]
 completed=set()
 output=[]
