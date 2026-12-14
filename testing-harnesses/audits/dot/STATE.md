@@ -3,7 +3,7 @@
 ## Active audit · closed DF91 grouped authority and local locator
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:11:26+00:00; expires 2026-12-14T02:56:26+00:00.
-- Resume lane: MA2927 deterministic close qualification, MA2928 proportional regroup, MA2929 direct listing, then whole Repack holdout after prerequisites. Use verified phase receipts and keep upstream read-only on DF91.
+- Resume lane: MA2928 selective regroup qualification, MA2929 direct authority listing, and MA2930 gated whole-repack holdout. MA2927 close and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
@@ -28,7 +28,7 @@
 - [MA2914](ma2914/README.md) confirmed one-piece Control gain after counted stat replay; [MA2918](ma2918/README.md) held Control() after 35,840 exact signed reads and 8% worse balanced peer p95.
 - [MA2915](ma2915/README.md) held tiny caller scratch: one less allocation but only 0.4% fewer signed allocated bytes and mixed/slower time.
 - [MA2916](ma2916/README.md) cut peer refresh from ~0.94 MB to 96 B per update with exact absolute/rollover/signed results; [MA2919](ma2919/README.md) sealed suffix refresh with 322 exact signed reads each, 11 normal/race groups, torn/truncate/rollover, real cross-process and both Linux builds.
-- [MA2922](ma2922/README.md) observed grouped descriptors surviving Store.Close; [MA2925](ma2925/README.md) confirmed 768 retained handles after three closes vs zero fixed, with exact signed/reopen; [MA2927](ma2927/CHECKPOINT.md) passed normal exact close and independent-peer proof; race/builds still running.
+- [MA2922](ma2922/README.md) observed grouped descriptors surviving Store.Close; [MA2925](ma2925/README.md) confirmed 768 retained handles after three closes vs zero fixed, with exact signed/reopen; [MA2927](ma2927/README.md) sealed deterministic close, exact independent-peer and signed reads, normal/race and both Linux builds.
 - [MA2923](ma2923/README.md) sealed the bundle with suffix and reopen: 11 normal and 11 race groups, 610 exact signed checks per phase and both Linux builds.
 - [MA2924](ma2924/README.md) cut grouped-only regroup allocation 3.94 MB→920 B and sparse 90%; [MA2928](ma2928/PLAN.md) qualifies exact tomb and native migration behavior.
 - [MA2926](ma2926/README.md) saved 89–92% native listed allocation and 47–52% CPU, exact signed/physical results; [MA2929](ma2929/PLAN.md) qualifies standalone.
