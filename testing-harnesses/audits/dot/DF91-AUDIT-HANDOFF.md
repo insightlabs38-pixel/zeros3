@@ -26,5 +26,5 @@ some peer tail pairs worsened.
 
 Follow-through: [MA2897](ma2897/README.md) qualifies fused durable
 seals; [MA2899](ma2899/PLAN.md) rechecks grouped reclaim scratch;
-[MA2894](ma2894/PLAN.md) prices direct index replay versus the
+[MA2894](ma2894/README.md) holds direct replay versus the
 already reserved baseline. [Verified recovery kit](recovery-pack-audit/README.md).
