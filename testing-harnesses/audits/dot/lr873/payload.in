@@ -1,0 +1,77 @@
+type lr873Entry struct{ name string; bytes []byte }
+func lr873Physical(t *testing.T,path string)int64{
+ t.Helper()
+ f,e:=os.Stat(path);mustOK(t,e)
+ st,ok:=f.Sys().(*syscall.Stat_t)
+ if !ok{t.Fatal("filesystem reports no block counts")}
+ return st.Blocks*512
+}
+func lr873Build(t *testing.T,path string,entries []lr873Entry)(int64,int64){
+ t.Helper()
+ const width=41
+ b:=[]byte("Z3CTY001")
+ b=binary.LittleEndian.AppendUint32(b,uint32(len(entries)))
+ off:=16+width*len(entries)
+ for _,x:=range entries{
+  key,e:=hex.DecodeString(x.name[1:]);mustOK(t,e)
+  if len(key)!=32{t.Fatal("invalid exact key",x.name)}
+  b=append(b,x.name[0]);b=append(b,key...)
+  b=binary.LittleEndian.AppendUint32(b,uint32(off));b=binary.LittleEndian.AppendUint32(b,uint32(len(x.bytes)))
+  off+=len(x.bytes)
+ }
+ b=binary.LittleEndian.AppendUint32(b,crc32.Checksum(b,castagnoliTable))
+ for _,e:=range entries{b=append(b,e.bytes...)}
+ mustOK(t,os.WriteFile(path,b,0600))
+ persist,e:=os.OpenFile(path,os.O_RDWR,0600);mustOK(t,e);mustOK(t,persist.Sync());mustOK(t,persist.Close())
+ allocated:=lr873Physical(t,path)
+ f,e:=os.Open(path);mustOK(t,e);defer f.Close()
+ index:=make([]byte,16+width*len(entries))
+ _,e=f.ReadAt(index,0);mustOK(t,e)
+ if string(index[:8])!="Z3CTY001"||int(binary.LittleEndian.Uint32(index[8:12]))!=len(entries)||crc32.Checksum(index[:len(index)-4],castagnoliTable)!=binary.LittleEndian.Uint32(index[len(index)-4:]){t.Fatal("index mismatch")}
+ h:=sha256.New()
+ var last string
+ var next uint32=uint32(len(index))
+ for i,x:=range entries{
+  row:=index[12+i*width:12+(i+1)*width]
+  kind:=row[0];key:=[32]byte(row[1:33])
+  name:=string(kind)+hex.EncodeToString(key[:])
+  offset,n:=binary.LittleEndian.Uint32(row[33:37]),binary.LittleEndian.Uint32(row[37:41])
+  if name<=last||name!=x.name||offset!=next||int(n)!=len(x.bytes){t.Fatal("index routing or extent mismatch")}
+  next+=n
+  buf:=make([]byte,n)
+  _,e=f.ReadAt(buf,int64(offset));mustOK(t,e)
+  if !bytes.Equal(buf,x.bytes){t.Fatal("framed cache bytes changed")}
+  payload,good:=rgPlanCacheOpen(buf,kind,key)
+  if !good{t.Fatal("stock CRC/key proof failed",name)}
+  r:=flate.NewReader(bytes.NewReader(payload));decoded,e:=io.ReadAll(io.LimitReader(r,rgPlanCacheEntry+1));mustOK(t,e);mustOK(t,r.Close())
+  if len(decoded)>rgPlanCacheEntry{t.Fatal("stock decoded size bound")}
+  h.Write(key[:]);h.Write(decoded)
+  last=name
+ }
+ if int(next)!=len(b){t.Fatal("unproved trailing bytes")}
+ t.Logf("LR873 rechecked=%d bytes=%d allocated=%d proof=%x",len(entries),len(b),allocated,h.Sum(nil))
+ return int64(len(b)),allocated
+}
+func lr873Check(t *testing.T,dir string){
+ t.Helper()
+ cache:=filepath.Join(dir,rgPlanCacheDir)
+ paths,e:=os.ReadDir(cache);mustOK(t,e)
+ var entries,tiny []lr873Entry
+ var oldLogical,oldAlloc,tinyOld int64
+ for _,p:=range paths{
+  if len(p.Name())!=65||p.IsDir(){continue}
+  path:=filepath.Join(cache,p.Name())
+  b,e:=os.ReadFile(path);mustOK(t,e)
+  persist,e:=os.OpenFile(path,os.O_RDWR,0600);mustOK(t,e);mustOK(t,persist.Sync());mustOK(t,persist.Close())
+  oldAlloc+=lr873Physical(t,path);oldLogical+=int64(len(b))
+  item:=lr873Entry{p.Name(),b}
+  entries=append(entries,item)
+  if (p.Name()[0]=='D'||p.Name()[0]=='E')&&len(b)<=512{tiny=append(tiny,item);tinyOld+=lr873Physical(t,path)}
+ }
+ if len(entries)<100||len(tiny)<30 {t.Fatal("cache did not exercise distinct groups",len(entries),len(tiny))}
+ t.Logf("LR873 loose files=%d logical=%d allocated=%d tiny_files=%d tiny_allocated=%d",len(entries),oldLogical,oldAlloc,len(tiny),tinyOld)
+ out:=t.TempDir()
+ _,group:=lr873Build(t,filepath.Join(out,"tiny"),tiny)
+ _,all:=lr873Build(t,filepath.Join(out,"all"),entries)
+ t.Logf("LR873_COMPARE loose=%d tiny_group=%d all_group=%d tiny_files=%d all_files=%d",oldAlloc,oldAlloc-tinyOld+group,all,len(tiny),len(entries))
+}
