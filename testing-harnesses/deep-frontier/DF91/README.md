@@ -106,4 +106,5 @@ disk. Assertions unchanged; 400/400 under the same load (raw/df23-readahead.txt)
 **Qualification (final frozen tree, see STATE and raw/).** Focused tests: raw/final-focused.txt. DF88 focused,
 GOMAXPROCS=1 and default: raw/final-df88.txt. Targeted race: raw/final-race.txt. Lanes: raw/final-validate-*.txt
 (first candidate: fast failed on the deadlock above; second: fast PASS, authority failed on DF23; final tree: the
-second plus the DF23 test fix, authority rerun once).
+second plus the DF23 test fix 6d79c801, authority PASS: retire-all 2191 pass/282 skip/0 fail, native
+109 pass/11 skip/0 fail). Result: DF91_COMPLETE, grouped records the native default.
