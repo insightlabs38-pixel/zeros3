@@ -1,0 +1,77 @@
+{
+  "training_deltas": [
+    [
+      512,
+      1713664,
+      1819944,
+      49776
+    ],
+    [
+      2048,
+      6854656,
+      7495696,
+      449712
+    ],
+    [
+      4096,
+      13709312,
+      14936408,
+      828936
+    ]
+  ],
+  "holdout_records": 16384,
+  "results": {
+    "retained": {
+      "per_serialized_byte": [
+        1.062019158948312,
+        1.0935189161936063
+      ],
+      "bounds_bytes": [
+        58238208,
+        59965568
+      ],
+      "actual_bytes": 59491032,
+      "observed_in_bounds": true,
+      "relative_to_nearest_bound": 1.0
+    },
+    "direct": {
+      "per_serialized_byte": [
+        0.029046534209740064,
+        0.06560679339707201
+      ],
+      "bounds_bytes": [
+        1592832,
+        3597696
+      ],
+      "actual_bytes": 2990184,
+      "observed_in_bounds": true,
+      "relative_to_nearest_bound": 1.0
+    }
+  },
+  "prefix_model": {
+    "4194304": {
+      "uniform_prefix_records": 1244,
+      "logical_reread_bytes": 50670233,
+      "calls_to_reread": 15139,
+      "logical_reread_fraction": 0.9240676310809985
+    },
+    "8388608": {
+      "uniform_prefix_records": 2488,
+      "logical_reread_bytes": 46506565,
+      "calls_to_reread": 13895,
+      "logical_reread_fraction": 0.8481352621619972
+    },
+    "16777216": {
+      "uniform_prefix_records": 4976,
+      "logical_reread_bytes": 38179229,
+      "calls_to_reread": 11407,
+      "logical_reread_fraction": 0.6962705243239944
+    },
+    "33554432": {
+      "uniform_prefix_records": 9953,
+      "logical_reread_bytes": 21521210,
+      "calls_to_reread": 6430,
+      "logical_reread_fraction": 0.3924800097662211
+    }
+  }
+}
