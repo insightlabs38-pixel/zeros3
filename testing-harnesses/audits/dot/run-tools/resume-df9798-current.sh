@@ -15,6 +15,13 @@ case "${1:---status}" in
  flock -n 8 || { echo "DF97/98 resume already running";exit 0; }
  failures=0
  for s in "${stages[@]}"; do
+   if [[ "$s" == ma3286 && -s "$s/raw/focus.log" && ( -s "$s/raw/race.log" || -s "$s/src/zeros3.go" ) ]]; then
+     if ! bash "$s/complete-older.sh"; then
+       printf 'Unfinished: %s no-repeat extension\n' "$s" >&2
+       failures=1
+     fi
+     continue
+   fi
    if [[ -f "$s/run.exit" && "$(cat "$s/run.exit")" == 0 ]]; then continue; fi
    printf 'Epoch %s resume %s\n' "$(date -u +%FT%TZ)" "$s"
    if ! bash "$s/run.sh"; then printf 'Unfinished: %s\n' "$s" >&2; failures=1; fi
