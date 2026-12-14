@@ -74,6 +74,7 @@ plan=[
  ("2963",["2961"],build("2963","sealed-df91-regroup-write-scratch.patch",[r"MA2951 complete signed=48",r"MA2948 complete signed=96"])),
  ("2964",["2962","2963"],bench("2964",192)),
  ("2965",["2952","2964"],build("2965","sealed-df91-authority-portfolio-with-regroup.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36",r"MA2950 complete signed=120",r"MA2951 complete signed=48",r"MA2948 complete signed=96",r"MA2940 complete signed=44",r"MA2940 delta exact signed=24",r"MA2941 complete signed=72",r"MA2962 owning exact three widths"])),
+ ("2966",["2965"],bench("2966",96)),
 ]
 completed=set()
 output=[]
