@@ -28,3 +28,18 @@ declarations. It is not included in MA3271; do not stack stamps.
 Earlier patches apply only to their own
 [DF95/96 base](PORTFOLIO-DF95-96.md). No production branch was
 changed by these audits.
+
+## Experiments to keep separate from the sealed choices
+
+- Remote promotion: [held signed cohort](ma3282/README.md), [unforced
+  signed ranges](ma3284/README.md) and [paired repeats](ma3286/CHECKPOINT.md).
+  Wire gains depend on concurrent small ranges; serial traffic is
+  unchanged. Do not conflate this with hedge retry policy.
+- Multipart: [detached mark arena](ma3278/README.md), [counted
+  allocation](ma3285/README.md) and [signed capture/model
+  checks](lr891/README.md). Allocation and visibility are verified;
+  writer latency is a separately scoped decision.
+- Defensible proof gains: [4,096 actual pin proofs](ma3279/README.md)
+  calibrate the flat planner win; [real append-log prefixes](lr897/README.md)
+  and [curl controls](lr895/README.md) delimit when stripe ordering pays.
+  Neither overrides the existing verification contract or default.
