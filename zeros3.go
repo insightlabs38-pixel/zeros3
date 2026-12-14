@@ -50983,6 +50983,7 @@ type remoteLink struct {
 	busyFrom  time.Time
 	busyBytes int64
 	rtt, bw   float64 // seconds, bytes per second; 0 until sampled
+	rttVar    float64 // mean deviation of rtt samples (Jacobson's rttvar; DF98 hedge delay)
 }
 
 const remoteLinkAlpha = 0.25
@@ -50998,6 +50999,9 @@ func (l *remoteLink) begin() {
 
 func (l *remoteLink) sampleRTT(d time.Duration) {
 	l.mu.Lock()
+	if x := d.Seconds(); l.rtt > 0 {
+		l.rttVar += remoteLinkAlpha * (math.Abs(x-l.rtt) - l.rttVar)
+	}
 	l.rtt = ewma(l.rtt, d.Seconds())
 	l.mu.Unlock()
 }
@@ -51140,6 +51144,9 @@ type remoteStats struct {
 	DiskHits, DiskMisses, DiskWrites, DiskCorrupt, DiskEvictions atomic.Int64
 	DiskSkips                                                    atomic.Int64 // pages not cached: the filesystem was short of space
 	Readaheads                                                   atomic.Int64 // sequential windows requested (remoteStore.readahead)
+	// Hedges are demand GETs sent for pages a speculative fill still owned
+	// (remoteStore.hedge); HedgeWins answered before those pages did.
+	Hedges, HedgeWins, HedgeBytes atomic.Int64
 }
 
 // RemoteStatsSnapshot is remoteStats as plain numbers.
@@ -51170,6 +51177,8 @@ type RemoteStatsSnapshot struct {
 	DiskEvictions int64   `json:"disk_evictions"`
 	DiskSkips     int64   `json:"disk_skips,omitempty"`
 	DiskBytes     int64   `json:"disk_bytes"`
+	Hedges        int64   `json:"hedges,omitempty"`
+	HedgeWins     int64   `json:"hedge_wins,omitempty"`
 }
 
 // remoteFills is the lifetime of the work that writes a remote store's page
@@ -51234,6 +51243,13 @@ func (f *remoteFills) doneDemand() {
 	defer f.mu.Unlock()
 	f.demand--
 	f.wake()
+}
+
+// closing reports whether shut has begun.
+func (f *remoteFills) closing() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.closed
 }
 
 // settle returns once every background fill started before the call has finished.
@@ -51315,6 +51331,8 @@ type remoteStore struct {
 	lru   remotePage // sentinel: lru.next is the most recently used ready page
 	used  int64      // bytes of ready pages
 	ahead atomic.Int64
+	// hedging counts hedge GETs in flight (remoteStore.hedge).
+	hedging atomic.Int64
 
 	// streams detects sequential cached readers that no planner prefetches
 	// for (the verify -deep whole-object pass, a pack-order scan through the
@@ -51362,6 +51380,18 @@ type remotePage struct {
 	err        error
 	ready      chan struct{}
 	prev, next *remotePage
+	run        atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: disk, seed or not started)
+}
+
+// remoteRun is one fill GET in progress: which page it starts at, whether it
+// is speculative, when it was sent and how many of its bytes have arrived. A
+// demand reader waiting on one of its pages prices waiting against a hedge.
+type remoteRun struct {
+	first   int64 // page index of the run's first byte
+	spec    bool  // a prefetch, read-ahead or plan fill (remoteBackgroundKey)
+	sent    time.Time
+	firstAt atomic.Int64 // unix nanoseconds the first page arrived (0: none yet)
+	arrived atomic.Int64 // bytes published so far
 }
 
 var remoteStores sync.Map // filepath.Clean(store root) -> *remoteStore
@@ -51442,7 +51472,8 @@ func (r *remoteStore) snapshot() RemoteStatsSnapshot {
 		Failures: s.Failures.Load(), PageHits: s.PageHits.Load(), PageMisses: s.PageMisses.Load(), Evictions: s.Evictions.Load(),
 		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used,
 		LinkRTTms: rtt * 1000, LinkMBps: bw / 1e6, DiskHits: s.DiskHits.Load(), DiskMisses: s.DiskMisses.Load(),
-		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes()}
+		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes(),
+		Hedges: s.Hedges.Load(), HedgeWins: s.HedgeWins.Load()}
 }
 
 // keyRoot is where this store's objects live in the bucket: the prefix, then
@@ -51924,6 +51955,7 @@ func (r *remoteStore) settle(pages []*remotePage, err error) {
 func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []*remotePage, owned []int64, first int64, disk bool) {
 	var wg sync.WaitGroup
 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
+	spec := ctx.Value(remoteBackgroundKey{}) != nil
 	name := ""
 	if disk {
 		name = r.diskName(key)
@@ -51955,6 +51987,10 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
 			p.data = make([]byte, min(remotePageBytes, size-start))
 			run, dst = append(run, p), append(dst, p.data)
 		}
+		rr := &remoteRun{first: run[0].k.idx, spec: spec, sent: time.Now()}
+		for _, p := range run {
+			p.run.Store(rr)
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -51963,6 +51999,10 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
 				if name != "" {
 					r.disk.put(name, run[i].k.idx, run[i].data)
 				}
+				if i == 0 {
+					rr.firstAt.Store(time.Now().UnixNano())
+				}
+				rr.arrived.Add(int64(len(run[i].data)))
 				r.settle(run[i:i+1], nil)
 				done = i + 1
 			})
@@ -52024,6 +52064,26 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 			r.fill(context.Background(), key, size, pages, owned, first, false)
 		}
 	}
+	if remoteHedge != 0 && int64(len(p)) <= remoteHedgeMax {
+		if buf, at := r.hedge(key, size, pages); buf != nil {
+			// The hedge answered first for pages [at, at+len(buf)); the rest
+			// of the read is in ready pages.
+			for _, pg := range pages {
+				start := pg.k.idx * remotePageBytes
+				src, base := buf, at
+				if start < at || start >= at+int64(len(buf)) {
+					<-pg.ready
+					if pg.err != nil {
+						return pg.err
+					}
+					src, base = pg.data, start
+				}
+				lo, hi := max(off, start), min(off+int64(len(p)), start+remotePageBytes, base+int64(len(src)))
+				copy(p[lo-off:hi-off], src[lo-base:hi-base])
+			}
+			return nil
+		}
+	}
 	for _, pg := range pages {
 		<-pg.ready
 		if pg.err != nil {
@@ -52034,6 +52094,168 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 		copy(p[lo-off:hi-off], pg.data[lo-start:hi-start])
 	}
 	return nil
+}
+
+// remoteHedge selects how a small demand read treats pages a speculative fill
+// still owns (DF98; DF80 IDEAS 1): 0 waits for them (the control); 1 sends a
+// hedge GET after remoteHedgeFixed; 2 after the link's round trip plus twice
+// its deviation (Dean and Barroso's "95th-percentile expected latency"); 3
+// prices the wait from the owning GET's position and progress. Set before
+// readers start.
+var (
+	remoteHedge            = 3
+	remoteHedgeFixed       = 50 * time.Millisecond
+	remoteHedgeMax   int64 = 64 << 10 // reads longer than this never hedge
+)
+
+// hedge serves a small demand read whose pages include pending ones owned by
+// a speculative fill (prefetch, read-ahead, a plan's run). Waiting for such a
+// page costs whatever of its GET precedes it: behind a multi-MiB run on a
+// shared link that is several round trips (DF80: foreground 4 KiB p99 168 ms
+// isolated, 259-483 ms beside whole readers, every long wait on a speculative
+// page). hedge waits while the page is due sooner than a fresh request could
+// answer, otherwise sends one ranged GET for the pending pages and takes
+// whichever answers first; the loser is cancelled (the hedge) or left to
+// publish its pages for later readers (the fill, which owns them). A hedge
+// never touches the caches: its bytes serve this read only and are verified
+// by the caller exactly like page bytes. Hedges hold at most remoteDemandSlots
+// requests at once, and their bytes stay within 1/16 of the store's other GET
+// bytes plus 1 MiB, so sustained overload cannot turn into duplicated load. It
+// returns nil when the read should simply wait for the pages.
+func (r *remoteStore) hedge(key string, size int64, pages []*remotePage) ([]byte, int64) {
+	lo, hi, spec := int64(-1), int64(-1), false
+	var pend []*remotePage
+	for _, pg := range pages {
+		if closedChan(pg.ready) {
+			continue
+		}
+		if lo < 0 {
+			lo = pg.k.idx
+		}
+		hi = pg.k.idx
+		pend = append(pend, pg)
+		if rr := pg.run.Load(); rr != nil && (rr.spec || remoteHedge == 4) {
+			spec = true
+		}
+	}
+	if !spec || r.fills.closing() {
+		return nil, 0 // a closing store drains its fills; it starts nothing new
+	}
+	at, end := lo*remotePageBytes, min(size, (hi+1)*remotePageBytes)
+	ready := make(chan struct{})
+	stop := make(chan struct{})
+	defer close(stop)
+	go func() {
+		for _, pg := range pend {
+			select {
+			case <-pg.ready:
+			case <-stop:
+				return
+			}
+		}
+		close(ready)
+	}()
+	for tries := 0; ; tries++ {
+		d, now, reprice := r.hedgeDelay(pend, end-at)
+		if d < 0 || tries > 8 {
+			return nil, 0 // nearly there, or the estimate keeps receding: wait
+		}
+		if !now {
+			t := time.NewTimer(d)
+			select {
+			case <-ready:
+				t.Stop()
+				return nil, 0
+			case <-t.C:
+			}
+			if reprice {
+				continue // re-price with the progress seen meanwhile
+			}
+		}
+		break
+	}
+	n := end - at
+	if !reserveBudget(&r.hedging, 1, int64(max(1, remoteDemandSlots))) {
+		return nil, 0
+	}
+	defer r.hedging.Add(-1)
+	if h := r.stats.HedgeBytes.Load(); h+n > (r.stats.GetBytes.Load()-h)/16+1<<20 {
+		return nil, 0
+	}
+	r.stats.Hedges.Add(1)
+	r.stats.HedgeBytes.Add(n)
+	ctx, cancel := context.WithCancel(r.life)
+	defer cancel()
+	buf := make([]byte, n)
+	got := make(chan error, 1)
+	go func() { got <- r.getInto(ctx, key, size, at, [][]byte{buf}, nil) }()
+	select {
+	case <-ready:
+		cancel()
+		<-got
+		return nil, 0
+	case err := <-got:
+		if err != nil {
+			return nil, 0 // the fill still owns the pages: wait for them
+		}
+		r.stats.HedgeWins.Add(1)
+		return buf, at
+	}
+}
+
+// hedgeDelay is how long a demand read waits on the pending pages before a
+// hedge, whether to hedge at once, and whether to price again after the
+// delay instead of hedging; a negative delay means wait them out.
+func (r *remoteStore) hedgeDelay(pend []*remotePage, n int64) (time.Duration, bool, bool) {
+	r.link.mu.Lock()
+	rtt, dev, bw, infl := r.link.rtt, r.link.rttVar, r.link.bw, r.link.inflight
+	r.link.mu.Unlock()
+	switch remoteHedge {
+	case 1:
+		return remoteHedgeFixed, false, false
+	case 2:
+		if rtt <= 0 {
+			return remoteHedgeFixed, false, false
+		}
+		return time.Duration((rtt + 2*dev) * float64(time.Second)), false, false
+	}
+	if rtt <= 0 || bw <= 0 {
+		return remoteHedgeFixed, false, false // nothing measured yet
+	}
+	// A hedge answers after about a round trip plus its bytes at a fair
+	// share of the link; the pending pages after the bytes their GETs must
+	// still deliver ahead of them, at the rate those GETs are arriving.
+	share := bw / float64(infl+1)
+	cost := rtt + float64(n)/share
+	due := 0.0
+	nowNs := time.Now().UnixNano()
+	for _, pg := range pend {
+		rr := pg.run.Load()
+		if rr == nil {
+			continue
+		}
+		need := float64((pg.k.idx-rr.first+1)*remotePageBytes - rr.arrived.Load())
+		var eta float64
+		if t1 := rr.firstAt.Load(); t1 == 0 {
+			// Nothing arrived yet: the first byte is due a round trip after
+			// the send, then the bytes ahead at a fair share.
+			eta = max(0, rtt-time.Since(rr.sent).Seconds()) + need/share
+		} else if el := float64(nowNs-t1) / 1e9; el > 0 && rr.arrived.Load() > 0 {
+			eta = need / max(float64(rr.arrived.Load())/el, share/4)
+		} else {
+			eta = need / share
+		}
+		due = max(due, eta)
+	}
+	// Hedge only when waiting costs clearly more than asking again (half a
+	// round trip of margin), so a GET about to deliver is not duplicated.
+	if due > cost+rtt/2 {
+		return 0, true, false
+	}
+	if due <= rtt/4 {
+		return -1, false, false
+	}
+	return time.Duration(max(due/2, 0.002) * float64(time.Second)), false, true
 }
 
 // readahead follows the cached reads of key that no planner covers (the
@@ -52225,6 +52447,43 @@ type remoteDiskCache struct {
 	closed bool           // no file is opened after close
 	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
 	open   int            // handles on that list
+	// spare is the filesystem room the last statfs granted page writes, and
+	// spareAt when; put spends it before asking again (DF98).
+	spare   int64
+	spareAt time.Time
+}
+
+// remoteDiskSpareMax bounds the room one statfs grants the disk cache: an
+// eighth of the space floor (at least 512 KiB), so pages written on credit can
+// never take the filesystem below the 2-floor margin cacheSpare keeps by more
+// than the floor's own slack, and remoteDiskSpareAge bounds how long a grant
+// lasts while other writers fill the filesystem. Before DF98 every page put
+// called statfs (DF80 IDEAS 7).
+var (
+	remoteDiskSpareMax = func(total int64) int64 { return spaceFloorAuto(total) / 8 }
+	remoteDiskSpareAge = time.Second
+)
+
+// takeSpare reports whether the filesystem has room for n more bytes of
+// pages, from the last grant when it still covers them, else from a fresh
+// statfs. c.mu is held.
+func (c *remoteDiskCache) takeSpare(n int64) bool {
+	if c.spare >= n && time.Since(c.spareAt) < remoteDiskSpareAge {
+		c.spare -= n
+		return true
+	}
+	avail, total, err := statfsSpace(c.dir)
+	if err != nil {
+		c.spare = 0
+		return true // as cacheSpare: an unknown filesystem does not stop the cache
+	}
+	room := avail - 2*spaceFloorAuto(total)
+	if room < n {
+		c.spare = 0
+		return false
+	}
+	c.spare, c.spareAt = min(room, max(n, remoteDiskSpareMax(total)))-n, time.Now()
+	return true
 }
 
 // remoteDiskOpenFiles bounds the cache files held open at once: one remote
@@ -52424,16 +52683,18 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 		}
 		c.mu.Unlock()
 	}()
-	if !cacheSpare(c.dir, c.slot()) {
+	c.mu.Lock()
+	ok := c.takeSpare(c.slot())
+	if !ok {
 		// The filesystem is short of space: give back half of the cache and
 		// skip the page unless that made room.
-		c.mu.Lock()
 		c.evictTo(name, c.used/2)
-		c.mu.Unlock()
-		if !cacheSpare(c.dir, c.slot()) {
-			c.stats.DiskSkips.Add(1)
-			return
-		}
+		ok = c.takeSpare(c.slot())
+	}
+	c.mu.Unlock()
+	if !ok {
+		c.stats.DiskSkips.Add(1)
+		return
 	}
 	buf := make([]byte, len(data)+8)
 	copy(buf, data)
