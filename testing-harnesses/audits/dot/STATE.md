@@ -2,7 +2,7 @@
 
 ## Active audit · integrated DF94 and snapshot sessions
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T07:42:44+00:00; expires 2026-12-14T08:27:44+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T08:26:08+00:00; expires 2026-12-14T09:11:08+00:00.
 - Resume lane: MA2958 confirms the bounded prototype under Go heap pressure; MA2959 passed native validation-only parsing; MA2960 held the 8 MiB hybrid prefix after exact native comparison. MA2961 confirmed multi-group scratch reuse; MA2962 qualified the clean parser, MA2963 qualified retained-regroup scratch without two-pass regroup; MA2964 measured 79.4% lower cumulative allocation on the wide combined arm; MA2965 qualified the one-stamp portfolio. MA2966 confirmed the tuned low-memory niche, not a default; native work is now on the DF92/93 port and stats audit. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
 - [MA2967](ma2967/README.md) pinned the newly closed DF92/93 integration at `619728c8156c3cf814211c0eee9e356c83e35194`, and matched all four changed root file blobs. [MA2968](ma2968/README.md) sealed the port: 29 focused/race groups each, 464 signed each, retire-all integration and both builds; DF93 roster preserved.
 - [MA2970](ma2970/README.md) reproduced silently truncated chunk, manifest and generic totals after a real ext4 disappearance; narrow continuation kept all later accounting exact. [MA2971](ma2971/README.md) qualified the hook-free patch: 11 normal/race groups, exact integrated oracle, concurrent stats/verify and both Linux builds.
