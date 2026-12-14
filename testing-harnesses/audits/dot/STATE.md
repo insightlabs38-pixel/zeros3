@@ -37,7 +37,9 @@
 - [MA2933](ma2933/README.md) holds carry-source descriptors/classification: exact signed288/trees, <0.4% allocation differences and mixed wall.
 - [MA2931](ma2931/PLAN.md) is queued for final one-stamp maintenance composition; all independent and whole-Repack gates have passed.
 - [MA2936](ma2936/PLAN.md) queues exact validate-only scan for sealed zero-current-frame victims, charging all CRCs and checking a real unrelated-live control.
-- [MA2935](ma2935/PLAN.md) queues sorted/fenced reachability membership beyond MA2929, with independent current/orphan rosters.
+- [MA2935](ma2935/README.md) confirms exact signed324, 6.9–7.6% less full warm scan allocation and 18–20% lower paired CPU on large rosters; keep small lists stock.
+- [MA2937](ma2937/PLAN.md) queues a single-object closure proof without an unused global roster on actual Copy/Restore.
+- [MA2938](ma2938/PLAN.md) qualifies the large-roster-only fence with stock lean handling.
 - [LR823](lr823/README.md) held global bitmap projection; [MA2932](ma2932/README.md) measured 22% less paired wall on two fully superseded sealed victims, with all CRC parsing preserved and signed96; keep experimental.
 - [LR824](lr824/README.md) held universal input reordering: genuine modeled open reductions only beyond the existing handle table, and gap reads amplified bytes.
 - [MA2934](ma2934/PLAN.md) queues separate existing-copy and final replacement scratch tests; tier-placement proof stays stock.
