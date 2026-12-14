@@ -1,0 +1,8 @@
+=== RUN   TestMA3220SignedOverlayMembership
+    audit_overlay_mutations_test.go:117: MA3220 exact signed mutation, overflow and reopened roster
+--- PASS: TestMA3220SignedOverlayMembership (0.05s)
+=== RUN   TestMA3220DeletedBucketNeverServesCachedEmpty
+    audit_overlay_mutations_test.go:153: MA3220 exact delete and recreate status
+--- PASS: TestMA3220DeletedBucketNeverServesCachedEmpty (0.01s)
+PASS
+ok  	zeros3	1.098s
