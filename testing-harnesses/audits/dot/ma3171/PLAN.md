@@ -1,0 +1,5 @@
+# MA3171 · Snapshot restore session index storage
+
+A session retains an allocated canonical 36-byte manifest ID string (48-byte allocator class) and its 16-byte header per entry. The point lookup needs the textual ID only for the chosen row. Test a separate packed 16-byte index. Keep the key ordering, full fresh descriptor validation on session open, snapshot file identity check, all stale fallback, and exact per-object digest verification. No persistent or wire format change.
+
+Independently compare two arms in one executable: full signed session open and proof on actual ZeroS3 snapshots (both legacy and paged), plus an index-only allocation and retained charge comparison for a published wide descriptor. Include controls for nil/zero rows, multiple distinct manifest IDs and unusual keys, wrong key and closed-session fallback. Verify the same signed responses byte-for-byte, not just status. Memory classes and charges are different metrics. Report point decode overhead separately; do not propose increasing budgets or changing the default if lookups regress.

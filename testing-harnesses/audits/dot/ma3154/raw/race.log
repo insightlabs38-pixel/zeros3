@@ -1,0 +1,39 @@
+=== RUN   TestMA3154ProtectedDecoder
+    audit_prune_protected_test.go:51: MA3154 protected decoder controls=3
+--- PASS: TestMA3154ProtectedDecoder (0.00s)
+=== RUN   TestMA3154RealPrunePlans
+    audit_prune_protected_test.go:142: MA3154_LANE lane=0 rep=0 examined=287 selected=287 stock=183632 candidate=183680 reference=183632
+    audit_prune_protected_test.go:142: MA3154_LANE lane=0 rep=1 examined=287 selected=287 stock=183632 candidate=183680 reference=183632
+    audit_prune_protected_test.go:142: MA3154_LANE lane=0 rep=2 examined=287 selected=287 stock=183632 candidate=183680 reference=183632
+    audit_prune_protected_test.go:142: MA3154_LANE lane=1 rep=0 examined=287 selected=143 stock=163152 candidate=117480 reference=163152
+    audit_prune_protected_test.go:142: MA3154_LANE lane=1 rep=1 examined=287 selected=143 stock=163152 candidate=117480 reference=163152
+    audit_prune_protected_test.go:142: MA3154_LANE lane=1 rep=2 examined=287 selected=143 stock=163152 candidate=117482 reference=163152
+    audit_prune_protected_test.go:142: MA3154_LANE lane=2 rep=0 examined=287 selected=0 stock=142672 candidate=752 reference=142672
+    audit_prune_protected_test.go:142: MA3154_LANE lane=2 rep=1 examined=287 selected=0 stock=142672 candidate=752 reference=142672
+    audit_prune_protected_test.go:142: MA3154_LANE lane=2 rep=2 examined=287 selected=0 stock=142672 candidate=752 reference=142672
+    audit_prune_protected_test.go:142: MA3154_LANE lane=3 rep=0 examined=122 selected=26 stock=69560 candidate=28336 reference=69560
+    audit_prune_protected_test.go:142: MA3154_LANE lane=3 rep=1 examined=122 selected=26 stock=69560 candidate=28336 reference=69560
+    audit_prune_protected_test.go:142: MA3154_LANE lane=3 rep=2 examined=122 selected=26 stock=69560 candidate=28336 reference=69560
+    audit_prune_protected_test.go:142: MA3154_LANE lane=4 rep=0 examined=0 selected=0 stock=136 candidate=136 reference=136
+    audit_prune_protected_test.go:142: MA3154_LANE lane=4 rep=1 examined=0 selected=0 stock=136 candidate=136 reference=136
+    audit_prune_protected_test.go:142: MA3154_LANE lane=4 rep=2 examined=0 selected=0 stock=136 candidate=136 reference=136
+    audit_prune_protected_test.go:142: MA3154_LANE lane=5 rep=0 examined=287 selected=0 stock=142720 candidate=142768 reference=142720
+    audit_prune_protected_test.go:142: MA3154_LANE lane=5 rep=1 examined=287 selected=0 stock=142720 candidate=142768 reference=142720
+    audit_prune_protected_test.go:142: MA3154_LANE lane=5 rep=2 examined=287 selected=0 stock=142720 candidate=142768 reference=142720
+    audit_prune_protected_test.go:148: MA3154 exact release plans=324
+--- PASS: TestMA3154RealPrunePlans (11.35s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.83s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+2026/12/14 09:26:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.14s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.01s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.01s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.01s)
+=== RUN   TestVersions_FullLifecycleAcrossRestart
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.01s)
+PASS
+ok  	zeros3	15.403s

@@ -283,13 +283,17 @@ plan=[
  ("3160",["3151"],build("3160","sealed-df9596-lazy-local-repair-stage.patch",[r"MA3151 exact paired staging lanes=2",r"MA3160 exact remote staging controls=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3161",["3152"],build("3161","sealed-df9596-scrub-worker-proof-scratch.patch",[r"MA3152 exact native allocation captures=54",r"MA3137 exact scrub and reopen lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3162",["3155"],build("3162","sealed-df9596-last-use-donor-cache.patch",[r"MA3155 exact real donor lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
- ("3163",["3156"],[("raw/profile.log",r"MA3163 exact fully profiled materializations=2",1),("raw/profile.log",r"MA3163_LANE",2)]),
+ ("3163",["3156"],[("raw/profile.log",r"MA3163 exact fully profiled materializations=2",1),("raw/profile.log",r"MA3163 exact aggregated same-stack bytes=786432",1),("raw/profile.log",r"MA3163_LANE",3)]),
  ("3164",["lr865"],[("raw/focus.log",r"MA3164 exact whole repair runs=21",1),("raw/focus.log",r"MA3164_LANE",21)]),
  ("3165",["3158"],[("raw/native.log",r"MA3165 exact complete verification passes=60",1),("raw/native.log",r"MA3165_LANE",60),("raw/paired.json",r'"replay_only_gate"',4)]),
  ("3166",["3153"],[("raw/reapply.txt",r"MA3166 exact owner docs blob de5f5fbab4ce3d1c919e4d284bf084c8b00271fc",1),("operations-scrub-cursor.patch",r"^\+### Scrubbing sealed packs$",1)]),
  ("3167",["3164"],[("raw/focus.log",r"MA3167 exact independent whole repairs=18",1),("raw/focus.log",r"MA3164_LANE",18),("raw/paired.json",r'"rounds": 6',1)]),
  ("3168",["3158","3165"],[("raw/native.log",r"MA3168 exact shaped scrub passes=75",1),("raw/paired.json",r'"grouped_rounds"',5)]),
  ("3169",["3148"],[("raw/native.log",r"MA3169 exact reopened optimizer output",1),("raw/native.log",r"nonzero_locality=",4)]),
+ ("lr867",[],[("raw/synthetic.json",r'"stationary_plan"',18)]),
+ ("3170",["3158","lr867"],[("raw/native.log",r"MA3147 exact signed member bodies=72",1),("raw/ranges.txt",r"^ordinal=",12)]),
+ ("3171",["3160"],[("raw/native.log",r"MA3171 signed exact profiles=",2),("raw/native.log",r"MA3171 wide arm=",12)]),
+ ("3172",["3154"],build("3172","sealed-df9596-protected-prune-plan.patch",[r"MA3172 applied exact history candidate=false",r"MA3172 applied exact history candidate=true",r"^--- PASS: TestPrune_CrashBoundaries",r"^--- PASS: TestPrune_SnapshotSurvivesPruneThenGC"])),
 ]
 completed=set()
 output=[]

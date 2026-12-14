@@ -35,7 +35,13 @@ func ma3163Snap() map[ma3163Stack]ma3163Counts {
 	for _, r := range rows[:n] {
 		var stack ma3163Stack
 		copy(stack[:], r.Stack())
-		out[stack] = ma3163Counts{r.AllocObjects, r.AllocBytes}
+		// The runtime keys profile buckets by stack AND allocation
+		// size. Multiple records may have the same public stack, including
+		// stacks shortened to 32 PCs. Aggregate before subtracting.
+		v := out[stack]
+		v.objects += r.AllocObjects
+		v.bytes += r.AllocBytes
+		out[stack] = v
 	}
 	return out
 }
@@ -72,6 +78,36 @@ func ma3163ManifestStack(k ma3163Stack) (string, string) {
 	return top + "|" + last, class
 }
 
+//go:noinline
+func ma3163ProfileSizeClass(n int) []byte { return make([]byte, n) }
+
+//go:noinline
+func ma3163TwoSizeFixture() [][]byte {
+	out := make([][]byte, 0, 2)
+	for _, n := range [...]int{262144, 524288} {
+		out = append(out, ma3163ProfileSizeClass(n))
+	}
+	return out
+}
+
+func TestMA3163AggregatesSameStackSizeClasses(t *testing.T) {
+	pre := ma3163Snap()
+	held := ma3163TwoSizeFixture()
+	post := ma3163Snap()
+	var combined int64
+	for k, v := range post {
+		frames := runtime.CallersFrames(k[:])
+		first, _ := frames.Next()
+		if strings.HasSuffix(first.Function, ".ma3163ProfileSizeClass") {
+			combined += v.bytes - pre[k].bytes
+		}
+	}
+	runtime.KeepAlive(held)
+	if combined != 786432 {
+		t.Fatalf("same stack's two allocation sizes: got %d", combined)
+	}
+	t.Logf("MA3163 exact aggregated same-stack bytes=%d", combined)
+}
 func TestMA3163ReleaseAllocationAttribution(t *testing.T) {
 	if runtime.MemProfileRate != 1 {
 		t.Fatal("full-rate profiler must be set at process start")
