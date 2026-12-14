@@ -1,0 +1,23 @@
+=== RUN   TestMA3291ExactDiagnostics
+=== RUN   TestMA3291ExactDiagnostics/flat_and_invalid
+=== RUN   TestMA3291ExactDiagnostics/flat_and_invalid/none
+    audit_proof_diagnoses_test.go:49: MA3276 exact flat state=none full-proofs=10 issues=0
+=== RUN   TestMA3291ExactDiagnostics/flat_and_invalid/missing
+    audit_proof_diagnoses_test.go:49: MA3276 exact flat state=missing full-proofs=9 issues=1
+=== RUN   TestMA3291ExactDiagnostics/flat_and_invalid/body
+    audit_proof_diagnoses_test.go:49: MA3276 exact flat state=body full-proofs=9 issues=1
+=== RUN   TestMA3291ExactDiagnostics/existing_deeper_bodies
+=== RUN   TestMA3291ExactDiagnostics/existing_deeper_bodies/none
+=== RUN   TestMA3291ExactDiagnostics/existing_deeper_bodies/delta-base-chunk
+=== RUN   TestMA3291ExactDiagnostics/existing_deeper_bodies/delta-base-record
+--- PASS: TestMA3291ExactDiagnostics (17.51s)
+    --- PASS: TestMA3291ExactDiagnostics/flat_and_invalid (0.04s)
+        --- PASS: TestMA3291ExactDiagnostics/flat_and_invalid/none (0.02s)
+        --- PASS: TestMA3291ExactDiagnostics/flat_and_invalid/missing (0.01s)
+        --- PASS: TestMA3291ExactDiagnostics/flat_and_invalid/body (0.01s)
+    --- PASS: TestMA3291ExactDiagnostics/existing_deeper_bodies (17.47s)
+        --- PASS: TestMA3291ExactDiagnostics/existing_deeper_bodies/none (6.25s)
+        --- PASS: TestMA3291ExactDiagnostics/existing_deeper_bodies/delta-base-chunk (5.81s)
+        --- PASS: TestMA3291ExactDiagnostics/existing_deeper_bodies/delta-base-record (5.41s)
+PASS
+ok  	zeros3	18.570s

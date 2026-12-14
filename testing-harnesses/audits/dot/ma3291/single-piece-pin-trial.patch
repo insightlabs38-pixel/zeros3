@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97411,10 +97411,11 @@
+ // authCtx is one request's resolution state: bodies opened once, cycle/depth/
+ // fanout accounting and a materialization budget. Nothing in it persists.
+ type authCtx struct {
+-	s      *Store
+-	open   map[[32]byte]authBody
+-	path   map[[32]byte]bool
+-	budget int64
++	ma3291NoMemo bool
++	s            *Store
++	open         map[[32]byte]authBody
++	path         map[[32]byte]bool
++	budget       int64
+ 	// overlay resolves a not-yet-published candidate record (proof, probes).
+ 	overlay    map[[32]byte]*authRecord
+ 	gzipReplay *repIRStreamDecodeOptions
+@@ -97807,6 +97808,9 @@
+ 	if !shared {
+ 		c.fetched += p.Len
+ 	}
++	if c.ma3291NoMemo {
++		return data
++	}
+ 	if c.pieces == nil {
+ 		c.pieces = map[[32]byte][]byte{}
+ 	}
+@@ -100252,11 +100256,28 @@
+ 
+ // verifyBodyIn reconstructs one body through ctx and checks its length and
+ // digest, reading through buf.
++var ma3291Direct atomic.Bool
++
+ func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte, buf []byte) error {
+ 	body, _, err := ctx.body(sha, 0, 1)
+ 	if err != nil {
+ 		return err
+ 	}
++	if ma3291Direct.Load() {
++		if p, ok := body.(*authPinBody); ok && p.rec.Size > 0 && p.rec.Size <= int64(len(buf)) &&
++			len(p.rec.Pieces) == 1 && p.rec.Pieces[0].Len == p.rec.Size {
++			ctx.ma3291NoMemo = true
++			data, e := ctx.readPiece(p.rec.Pieces[0])
++			ctx.ma3291NoMemo = false
++			if e != nil {
++				return e
++			}
++			if int64(len(data)) != p.rec.Size || sha256.Sum256(data) != sha {
++				return errAuthMismatch
++			}
++			return nil
++		}
++	}
+ 	scanInOrder(body)
+ 	h := sha256.New()
+ 	var n int64
