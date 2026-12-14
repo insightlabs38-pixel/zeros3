@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45568,7 +45568,7 @@
+ 	}
+ 	ep.objs, ep.hist, ep.release = objs, hist, func() { relObjs(); relHist() }
+ 	ep.cap = s.nsCaptureLocked(objs, hist)
+-	ep.uploads = s.captureMultipartEpochRoots()
++	ep.uploads = s.snapshotUploadsLocked()
+ 	ep.jOff, ep.jSeq = s.journal.writeOffset, s.journal.nextSeq-1
+ 	ep.agMark = s.agEnd()
+ 	st := s.packSnap()
+@@ -112721,7 +112721,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "46e0e5afa5c0382cfa0953440029e9062ef722b4bd1f02bf3b2c92d73cad5c52"
++const rgProducerSource = "a4c5d421376a772aede497229cc1e1ad3a391d584ce50b1b13bc42d8380902c4"
+ 
+ // END rgProducerSource
+ 
+@@ -158128,20 +158128,3 @@
+ 	}
+ 	return c.get(id)
+ }
+-
+-// The epoch needs the captured parts only. Caller holds Store.mu.
+-func (s *Store) captureMultipartEpochRoots() []*multipartUpload {
+-	var out []*multipartUpload
+-	for _, up := range s.uploads {
+-		if len(up.parts) == 0 {
+-			continue
+-		}
+-		if out == nil {
+-			out = make([]*multipartUpload, 0, len(s.uploads))
+-		}
+-		cp := *up
+-		cp.parts = maps.Clone(up.parts)
+-		out = append(out, &cp)
+-	}
+-	return out
+-}

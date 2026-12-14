@@ -1,0 +1,63 @@
+=== RUN   TestMA3303MemoProof
+    audit_writer_mu_test.go:52: MA3303 exact digest proof cases=33792
+--- PASS: TestMA3303MemoProof (18.15s)
+=== RUN   TestMA3303SignedSerialIngest
+=== RUN   TestMA3303SignedSerialIngest/zeros
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=0 arm=0 ns=82241234 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=0 arm=1 ns=99295242 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=0 arm=2 ns=69644315 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=1 arm=0 ns=71122531 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=1 arm=1 ns=93964016 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=1 arm=2 ns=67238013 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=2 arm=0 ns=58211553 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=2 arm=1 ns=87741223 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=2 arm=2 ns=64422068 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=3 arm=0 ns=56697261 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=3 arm=1 ns=93738357 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+    audit_writer_mu_test.go:128: MA3303 exact corpus=zeros round=3 arm=2 ns=62604574 chunks=16 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8
+=== RUN   TestMA3303SignedSerialIngest/near
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=0 arm=0 ns=62492756 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=0 arm=1 ns=60965153 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=0 arm=2 ns=63895781 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=1 arm=0 ns=56932755 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=1 arm=1 ns=68693371 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=1 arm=2 ns=82615874 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=2 arm=0 ns=88027029 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=2 arm=1 ns=68821639 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=2 arm=2 ns=68774388 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=3 arm=0 ns=62574849 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=3 arm=1 ns=62023983 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+    audit_writer_mu_test.go:128: MA3303 exact corpus=near round=3 arm=2 ns=61954584 chunks=16 sha256=6aef85f3fe5c00271564eaf406aad4f3cffb09d1a64c94a06ea5d89b066ccd62
+=== RUN   TestMA3303SignedSerialIngest/random
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=0 arm=0 ns=73815235 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=0 arm=1 ns=75492764 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=0 arm=2 ns=58229189 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=1 arm=0 ns=54210513 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=1 arm=1 ns=54481165 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=1 arm=2 ns=56813470 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=2 arm=0 ns=147693473 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=2 arm=1 ns=57298607 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=2 arm=2 ns=55089488 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=3 arm=0 ns=52664948 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=3 arm=1 ns=56307384 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+    audit_writer_mu_test.go:128: MA3303 exact corpus=random round=3 arm=2 ns=56718471 chunks=63 sha256=92e9cdefcdeb078d3695ab09045d863c9c743feed6e6e720f9e9dec1dfc38f79
+=== RUN   TestMA3303SignedSerialIngest/curl
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=0 arm=0 ns=77400248 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=0 arm=1 ns=66926746 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=0 arm=2 ns=65744504 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=1 arm=0 ns=65360835 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=1 arm=1 ns=68466666 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=1 arm=2 ns=70889888 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=2 arm=0 ns=70487570 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=2 arm=1 ns=68209298 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=2 arm=2 ns=67925165 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=3 arm=0 ns=191503027 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=3 arm=1 ns=73359294 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    audit_writer_mu_test.go:128: MA3303 exact corpus=curl round=3 arm=2 ns=67603660 chunks=47 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+--- PASS: TestMA3303SignedSerialIngest (7.85s)
+    --- PASS: TestMA3303SignedSerialIngest/zeros (2.10s)
+    --- PASS: TestMA3303SignedSerialIngest/near (1.83s)
+    --- PASS: TestMA3303SignedSerialIngest/random (1.75s)
+    --- PASS: TestMA3303SignedSerialIngest/curl (1.91s)
+PASS
+ok  	zeros3	27.046s
