@@ -52,4 +52,4 @@ v=v.replace("verifyPackFileReport(p.path, nil, report)","verifyPackFileSeedScrat
 Path(sys.argv[2]).write_text(s[:a]+v+s[b:])
 if len(sys.argv)>3:
     old=old.replace("func scrubSealedPacks(","func ma3152StockScrub(",1)
-    Path(sys.argv[3]).write_text('package main\nimport ("cmp";"encoding/hex";"errors";"os";"slices";"sync")\n'+old)
+    Path(sys.argv[3]).write_text('package main\nimport ("cmp";"encoding/hex";"errors";"fmt";"os";"slices";"sync")\n'+old)
