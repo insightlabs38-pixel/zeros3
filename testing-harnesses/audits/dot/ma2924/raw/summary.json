@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "empty",
+    "pairs": 7,
+    "alternatives": {
+      "selective": {
+        "cpu": {
+          "ratio": 0.00904,
+          "wins": 7,
+          "candidate": 34000,
+          "baseline": 3872000
+        },
+        "wall": {
+          "ratio": 0.00828,
+          "wins": 7,
+          "candidate": 30336,
+          "baseline": 3870963
+        },
+        "alloc": {
+          "ratio": 0.00023,
+          "wins": 7,
+          "candidate": 920,
+          "baseline": 3941776
+        },
+        "mallocs": {
+          "ratio": 0.07234,
+          "wins": 7,
+          "candidate": 17,
+          "baseline": 235
+        }
+      }
+    }
+  },
+  {
+    "lane": "sparse",
+    "pairs": 7,
+    "alternatives": {
+      "selective": {
+        "cpu": {
+          "ratio": 0.36409,
+          "wins": 7,
+          "candidate": 1902000,
+          "baseline": 5256000
+        },
+        "wall": {
+          "ratio": 0.54027,
+          "wins": 7,
+          "candidate": 3701749,
+          "baseline": 6810071
+        },
+        "alloc": {
+          "ratio": 0.09788,
+          "wins": 7,
+          "candidate": 425880,
+          "baseline": 4345136
+        },
+        "mallocs": {
+          "ratio": 0.93107,
+          "wins": 7,
+          "candidate": 2796,
+          "baseline": 3003
+        }
+      }
+    }
+  },
+  {
+    "lane": "dense",
+    "pairs": 7,
+    "alternatives": {
+      "selective": {
+        "cpu": {
+          "ratio": 0.97284,
+          "wins": 5,
+          "candidate": 64968000,
+          "baseline": 69682000
+        },
+        "wall": {
+          "ratio": 0.95185,
+          "wins": 5,
+          "candidate": 66593628,
+          "baseline": 71089921
+        },
+        "alloc": {
+          "ratio": 0.81212,
+          "wins": 7,
+          "candidate": 11327968,
+          "baseline": 13948344
+        },
+        "mallocs": {
+          "ratio": 0.99867,
+          "wins": 7,
+          "candidate": 112070,
+          "baseline": 112217
+        }
+      }
+    }
+  }
+]
