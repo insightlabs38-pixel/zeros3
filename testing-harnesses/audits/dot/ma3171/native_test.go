@@ -65,6 +65,8 @@ func TestMA3171SignedSnapshotSessions(t *testing.T) {
 	}
 }
 
+var ma3171IDSink string
+
 func TestMA3171WideIndexRetention(t *testing.T) {
 	srv, _, _, closeFn := newSnapshotTestServer(t, "b")
 	defer closeFn()
@@ -98,7 +100,8 @@ func TestMA3171WideIndexRetention(t *testing.T) {
 			if n, found := ix.find(d.Entries[i].Key); !found || n != i || ix.manifestID(n) != d.Entries[n].ManifestUUID {
 				t.Fatal("wide lookup mismatch")
 			}
-			t.Logf("MA3171 wide arm=%d round=%d entries=%d session_charge=%d build_alloc=%d", arm, i, len(d.Entries), ix.cost, end.TotalAlloc-start.TotalAlloc)
+			lookup := testing.AllocsPerRun(1000, func() { ma3171IDSink = ix.manifestID((12347 + i) % len(d.Entries)) })
+			t.Logf("MA3171 wide arm=%d round=%d entries=%d session_charge=%d build_alloc=%d id_lookup_allocs=%.2f", arm, i, len(d.Entries), ix.cost, end.TotalAlloc-start.TotalAlloc, lookup)
 		}
 	}
 }

@@ -1,0 +1,23 @@
+=== RUN   TestMA3167IndependentLocalRepair
+    audit_file_transfer_test.go:94: MA3164_LANE round=0 arm=0 bytes=20982480 cpu=45496000 wall=45338248 allocated=1528608
+    audit_file_transfer_test.go:94: MA3164_LANE round=0 arm=1 bytes=20982480 cpu=503184000 wall=455507505 allocated=1487616
+    audit_file_transfer_test.go:94: MA3164_LANE round=0 arm=2 bytes=20982480 cpu=50867000 wall=50077660 allocated=1528608
+    audit_file_transfer_test.go:94: MA3164_LANE round=1 arm=2 bytes=20982480 cpu=50534000 wall=48744574 allocated=1528608
+    audit_file_transfer_test.go:94: MA3164_LANE round=1 arm=0 bytes=20982480 cpu=48276000 wall=48039483 allocated=1520392
+    audit_file_transfer_test.go:94: MA3164_LANE round=1 arm=1 bytes=20982480 cpu=42574000 wall=41079357 allocated=1487616
+    audit_file_transfer_test.go:94: MA3164_LANE round=2 arm=1 bytes=20982480 cpu=66301000 wall=65788381 allocated=1487616
+    audit_file_transfer_test.go:94: MA3164_LANE round=2 arm=2 bytes=20982480 cpu=62729000 wall=61353467 allocated=1528608
+    audit_file_transfer_test.go:94: MA3164_LANE round=2 arm=0 bytes=20982480 cpu=62466000 wall=60998668 allocated=1528608
+    audit_file_transfer_test.go:94: MA3164_LANE round=3 arm=2 bytes=20982480 cpu=67211000 wall=63784732 allocated=1536824
+    audit_file_transfer_test.go:94: MA3164_LANE round=3 arm=1 bytes=20982480 cpu=75384000 wall=74310857 allocated=1487616
+    audit_file_transfer_test.go:94: MA3164_LANE round=3 arm=0 bytes=20982480 cpu=60433000 wall=58716698 allocated=1520392
+    audit_file_transfer_test.go:94: MA3164_LANE round=4 arm=1 bytes=20982480 cpu=51497000 wall=50410776 allocated=1504048
+    audit_file_transfer_test.go:94: MA3164_LANE round=4 arm=0 bytes=20982480 cpu=48833000 wall=47558870 allocated=1520392
+    audit_file_transfer_test.go:94: MA3164_LANE round=4 arm=2 bytes=20982480 cpu=58744000 wall=57311702 allocated=1520392
+    audit_file_transfer_test.go:94: MA3164_LANE round=5 arm=0 bytes=20982480 cpu=48364000 wall=47236114 allocated=1520392
+    audit_file_transfer_test.go:94: MA3164_LANE round=5 arm=2 bytes=20982480 cpu=40656000 wall=40444472 allocated=1528608
+    audit_file_transfer_test.go:94: MA3164_LANE round=5 arm=1 bytes=20982480 cpu=48123000 wall=45990830 allocated=1495832
+    audit_file_transfer_test.go:106: MA3167 exact independent whole repairs=18
+--- PASS: TestMA3167IndependentLocalRepair (2.22s)
+PASS
+ok  	zeros3	2.234s
