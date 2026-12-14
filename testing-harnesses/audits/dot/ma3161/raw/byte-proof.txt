@@ -1,0 +1,46 @@
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=0 stock=11794656 candidate=1561336 reference=11777960
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=1 stock=11794440 candidate=1561336 reference=11794656
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=2 stock=11786440 candidate=1561288 reference=11786440
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=0 stock=11795776 candidate=1816656 reference=11778912
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=1 stock=11779392 candidate=1815696 reference=11786824
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=2 stock=11795040 candidate=1815696 reference=11786824
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=0 stock=19585368 candidate=1187920 reference=19708320
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=1 stock=19618136 candidate=1146936 reference=19634568
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=2 stock=19667336 candidate=1146936 reference=19618136
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=0 stock=19651288 candidate=1713224 reference=19602536
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=1 stock=19544768 candidate=1672720 reference=19536552
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=2 stock=19593968 candidate=2229472 reference=19569256
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=0 stock=21106240 candidate=17165384 reference=21131152
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=1 stock=21130888 candidate=17173600 reference=21130888
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=2 stock=21139104 candidate=17165384 reference=21139104
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=0 stock=21122088 candidate=17976592 reference=21136320
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=1 stock=21138960 candidate=17993288 reference=21130296
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=2 stock=21130656 candidate=17985248 reference=21139424
+    audit_scrub_alloc_test.go:101: MA3152 exact native allocation captures=54
+    audit_scrub_remote_test.go:86: MA3137_LANE bundled=false packs=13 bundled_objects=0 assigned=13058509 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+    audit_scrub_remote_test.go:86: MA3137_LANE bundled=true packs=13 bundled_objects=3 assigned=13058503 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+    audit_scrub_remote_test.go:90: MA3137 exact scrub and reopen lanes=2
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.01s)
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=0 stock=11942280 candidate=1717392 reference=12071096
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=1 stock=11934112 candidate=1725656 reference=11967192
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=2 stock=11991840 candidate=1676312 reference=11917896
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=0 stock=11943360 candidate=2504800 reference=12042584
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=1 stock=11992552 candidate=2512888 reference=11983848
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=2 stock=11951424 candidate=2201688 reference=11983848
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=0 stock=20701128 candidate=2229392 reference=20520760
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=1 stock=20642640 candidate=2065264 reference=20314328
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=2 stock=20652560 candidate=2171880 reference=20988000
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=0 stock=20799016 candidate=3287952 reference=20439984
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=1 stock=20922240 candidate=3401760 reference=20577320
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=2 stock=21011608 candidate=3959248 reference=20674720
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=0 stock=21188664 candidate=17247544 reference=21213048
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=1 stock=21188400 candidate=17272192 reference=21229480
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=2 stock=21188400 candidate=17239328 reference=21196616
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=0 stock=21172232 candidate=18064248 reference=21187736
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=1 stock=21162824 candidate=18067160 reference=21163360
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=2 stock=21179520 candidate=18042152 reference=21203904
+    audit_scrub_alloc_test.go:101: MA3152 exact native allocation captures=54
+    audit_scrub_remote_test.go:86: MA3137_LANE bundled=false packs=13 bundled_objects=0 assigned=13058507 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+    audit_scrub_remote_test.go:86: MA3137_LANE bundled=true packs=13 bundled_objects=3 assigned=13058506 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+    audit_scrub_remote_test.go:90: MA3137 exact scrub and reopen lanes=2
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.04s)

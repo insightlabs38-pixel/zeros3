@@ -14,6 +14,8 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3146 warm-block cleanup](ma3146/README.md): releases finished graph scratch on the current owner, with eight exact real release comparisons and unchanged warm cache hits in focus/race, both builds. MA3157 requalifies it in the six-component patch; pending experiments stay separate.
 
+- [MA3161 scrub worker scratch](ma3161/README.md): standalone sealed after exact allocation, signed, recall, cut, normal/race and both builds. Not part of MA3157; cumulative allocation, not throughput or RSS.
+
 ## Active checks with downstream decisions
 - [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
 - [MA3149](ma3149/README.md) finds no reduction in complete forecasts after actually partitioning. MA3159 tests exact net-zero transitions before pursuing it.

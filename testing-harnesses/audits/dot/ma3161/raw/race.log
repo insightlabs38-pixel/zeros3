@@ -1,0 +1,78 @@
+=== RUN   TestMA3152ScrubWorkerAlloc
+=== RUN   TestMA3152ScrubWorkerAlloc/shape0
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=0 stock=11942280 candidate=1717392 reference=12071096
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=1 stock=11934112 candidate=1725656 reference=11967192
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=1 pair=2 stock=11991840 candidate=1676312 reference=11917896
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=0 stock=11943360 candidate=2504800 reference=12042584
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=1 stock=11992552 candidate=2512888 reference=11983848
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=0 workers=4 pair=2 stock=11951424 candidate=2201688 reference=11983848
+=== RUN   TestMA3152ScrubWorkerAlloc/shape1
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=0 stock=20701128 candidate=2229392 reference=20520760
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=1 stock=20642640 candidate=2065264 reference=20314328
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=1 pair=2 stock=20652560 candidate=2171880 reference=20988000
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=0 stock=20799016 candidate=3287952 reference=20439984
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=1 stock=20922240 candidate=3401760 reference=20577320
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=1 workers=4 pair=2 stock=21011608 candidate=3959248 reference=20674720
+=== RUN   TestMA3152ScrubWorkerAlloc/shape2
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=0 stock=21188664 candidate=17247544 reference=21213048
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=1 stock=21188400 candidate=17272192 reference=21229480
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=1 pair=2 stock=21188400 candidate=17239328 reference=21196616
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=0 stock=21172232 candidate=18064248 reference=21187736
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=1 stock=21162824 candidate=18067160 reference=21163360
+    audit_scrub_alloc_test.go:96: MA3152_LANE shape=2 workers=4 pair=2 stock=21179520 candidate=18042152 reference=21203904
+=== NAME  TestMA3152ScrubWorkerAlloc
+    audit_scrub_alloc_test.go:101: MA3152 exact native allocation captures=54
+--- PASS: TestMA3152ScrubWorkerAlloc (6.87s)
+    --- PASS: TestMA3152ScrubWorkerAlloc/shape0 (0.28s)
+    --- PASS: TestMA3152ScrubWorkerAlloc/shape1 (1.52s)
+    --- PASS: TestMA3152ScrubWorkerAlloc/shape2 (5.06s)
+=== RUN   TestMA3137NativeScrubAccounting
+=== RUN   TestMA3137NativeScrubAccounting/false
+    audit_scrub_remote_test.go:86: MA3137_LANE bundled=false packs=13 bundled_objects=0 assigned=13058507 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+=== RUN   TestMA3137NativeScrubAccounting/true
+    audit_scrub_remote_test.go:86: MA3137_LANE bundled=true packs=13 bundled_objects=3 assigned=13058506 allocated_pack_blocks_bytes=114688 fetched=13031826 gets=12 exact_objects=3
+=== NAME  TestMA3137NativeScrubAccounting
+    audit_scrub_remote_test.go:90: MA3137 exact scrub and reopen lanes=2
+--- PASS: TestMA3137NativeScrubAccounting (6.29s)
+    --- PASS: TestMA3137NativeScrubAccounting/false (3.28s)
+    --- PASS: TestMA3137NativeScrubAccounting/true (2.96s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:16.236020486383733 LinkMBps:289.28241681860385 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (4.77s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: N: 3592 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3579 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3579 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4125 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 564 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 563 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+--- PASS: TestDF45ProducerIdentity (32.12s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.02s)
+=== RUN   TestFB07TargetedPhysicalRepair
+    zeros3_fb07_test.go:188: repaired three records in the original pack; one signed peer request, 9216 payload bytes; exact reopen
+--- PASS: TestFB07TargetedPhysicalRepair (0.02s)
+=== RUN   TestFB07PhysicalRepairPublicationCut
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.04s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:308: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:308: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:308: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.06s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.02s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.02s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.03s)
+=== RUN   TestFB07PhysicalRepairRecode
+    zeros3_fb07_test.go:342: DEFLATE recode: 14848 exact logical bytes from a raw local copy, 235 physical bytes restored
+--- PASS: TestFB07PhysicalRepairRecode (0.02s)
+PASS
+ok  	zeros3	51.351s
