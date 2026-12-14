@@ -1,0 +1,29 @@
+# Closed DF91 audit handoff
+
+Read-only upstream: `9bbd2c9effb105864808a303958a8ee83587a633`,
+engine `95cb6df0d13e450dc925e13f1a1676e4a137261c`. Publication is
+only `audit/dot`. These are standalone research patches, not merges.
+
+| Use | Tested artifact | Evidence |
+|---|---|---|
+| Scoped local locator startup | [MA2884](ma2884/README.md) | Dense fence, exact descriptor reserve, buffered run open; combined normal/race and exact signed ext4 on DF91. |
+| Grouped authority seal/index allocation | [MA2889](ma2889/README.md) | Separate bounded reservation; true 24,000 records, exact group bytes, signed and architecture checks. |
+| Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
+
+Do not stack the source-stamped combined patches. Regenerate one
+stamp from the target and repeat the applicable proof when composing.
+The group patches are independent of the locator patch.
+
+Native ext4 restart: [MA2887](ma2887/README.md) confirmed warm
+benefit, but cold page-cache elapsed time is variable.
+Format holds: [LR811](lr811/README.md) saves disk with slower point
+lookups; [LR813](lr813/README.md) saves little group space;
+[LR814](lr814/README.md) shows discard only pays for clustered
+expiry and current recovery cannot recognize intentional holes.
+Worker hold: [MA2877](ma2877/README.md) improved startup wall but
+some peer tail pairs worsened.
+
+Follow-through: [MA2897](ma2897/CHECKPOINT.md) rechecks fused durable
+seals; [MA2899](ma2899/PLAN.md) rechecks grouped reclaim scratch;
+[MA2894](ma2894/PLAN.md) prices direct index replay versus the
+already reserved baseline. [Verified recovery kit](recovery-pack-audit/README.md).
