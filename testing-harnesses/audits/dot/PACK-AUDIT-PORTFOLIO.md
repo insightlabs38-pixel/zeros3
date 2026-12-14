@@ -71,3 +71,7 @@ benefit reproduced; cold wall remains noisy.
 [MA2889](ma2889/README.md) is the independent, source-stamped DF91
 grouped-authority seal reservation patch. It is separate from the
 combined locator patch; do not stack generated source seals.
+
+[MA2896](ma2896/README.md) independently qualifies eliminating
+repeated superseded-group sequence entries on DF91; no grouping or
+retention semantics change and no source-stamp stacking.

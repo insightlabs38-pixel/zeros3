@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117282    Verified decoded-window cache (B9)
+-//   119568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120858    Windowed and estimated similarity deltas (extracted dcore)
+-//   123039    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131160    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137432    CLI dispatch, HTTP server/startup, and main
++//   116344    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117288    Verified decoded-window cache (B9)
++//   119574    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120864    Windowed and estimated similarity deltas (extracted dcore)
++//   123045    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131166    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137438    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
++const rgProducerSource = "0a62304640e44675af6756af0b5d5551552da713e64a9d13ef674f9808916eb4"
+ 
+ // END rgProducerSource
+ 
+@@ -115202,7 +115202,7 @@
+ 	// whose group sequence or offset does not fit 32 bits. A content is in at most one of the two.
+ 	win   map[[32]byte]agSlot
+ 	wide  map[[32]byte]agLoc
+-	older map[[32]byte][]uint64 // groups holding superseded frames of a content (with multiplicity)
++	older map[[32]byte][]uint64 // groups holding superseded frames; adjacent duplicates are omitted
+ }
+ 
+ // agSlot is an agLoc packed for the resident index.
+@@ -115448,7 +115448,13 @@
+ 			if pg := x.groups[prev.seq]; pg != nil {
+ 				pg.live -= prev.n
+ 			}
+-			x.older[e.sha] = append(x.older[e.sha], prev.seq)
++			// Compaction only tests group membership and removes a whole
++			// group's entries. Repeated frames in the same group still
++			// subtract their own live bytes above, but need one entry.
++			older := x.older[e.sha]
++			if len(older) == 0 || older[len(older)-1] != prev.seq {
++				x.older[e.sha] = append(older, prev.seq)
++			}
+ 		}
+ 		x.put(e.sha, e.loc)
+ 		g.live += e.loc.n

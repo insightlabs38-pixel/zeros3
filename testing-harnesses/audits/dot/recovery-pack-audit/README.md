@@ -28,7 +28,7 @@ cd /new/parent/run
 bash ma2820/run.sh
 ```
 
-Preparation checks the queue's 300 blob inputs, the archived fixture digests
+Preparation checks the queue's 302 blob inputs, the archived fixture digests
 and the pinned Go source tree; it neither runs tests nor restores old
 passing markers into the new workspace. Reuse a surviving native phase's
 marker only with the input key and final log intact. When only published
@@ -57,3 +57,5 @@ MA2853 and MA2864 compare native pack trees to durable oracle receipts in this q
 MA2884 reconstructs the exact eleven-file DF91 overlay from the pinned original source plus one compressed, verified upstream compare artifact. It does not fetch or update a working branch.
 
 The MA2885 seed-only recovery path rebuilds the exact small authority group fixture for MA2886/MA2888 without repeating already-published run timings.
+
+[DF91 restore smoke](prepare-df91-smoke.txt) additionally passed two complete 304-input preparations, exact 11-file overlay identities, and current phase-directory checks without creating native success markers.
