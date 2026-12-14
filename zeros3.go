@@ -69857,8 +69857,20 @@ type inspectResult struct {
 // (this section's new endpoint) for the store-wide sharing fields --
 // never a chunk-body fetch, and never more than those two requests
 // regardless of how many chunks the object has.
+//
+// DF93: the two requests are independent and read-only, so the reachability
+// query is issued alongside the descriptor read; its outcome is used exactly
+// as before (ignored when the descriptor read fails).
 func inspectObject(cfg syncClientConfig, wantChunks bool) (inspectResult, error) {
+	var reach reachabilityQueryResponse
+	var rerr error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		reach, rerr = fetchReachability(cfg)
+	}()
 	desc, err := fetchSourceDescriptor(cfg)
+	<-done
 	if err != nil {
 		return inspectResult{}, fmt.Errorf("inspect: %w", err)
 	}
@@ -69890,7 +69902,6 @@ func inspectObject(cfg syncClientConfig, wantChunks bool) (inspectResult, error)
 		res.AvgChunkLength = float64(sum) / float64(res.UniqueChunks)
 	}
 
-	reach, rerr := fetchReachability(cfg)
 	rootCountBySHA := map[string]int{}
 	if rerr == nil {
 		res.SharingAvailable = true

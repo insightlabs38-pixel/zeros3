@@ -8,11 +8,12 @@ package main
 // times the analytical operations through the signed loopback server and directly: the reachability membership
 // query (small and large key), inspect, diff, and stats (global, prefix, key). Every measurement prints one
 // "DF93 op=... reps=... wall_ms= cpu_ms= alloc_mb= mallocs=" line (per-rep medians of wall, means of the rest).
-// DF93_PROF=<dir> writes CPU and alloc profiles of each op. DF93_RTT_MS adds a fixed delay per HTTP request.
+// It uses only APIs the pin shares, so code/ab.sh runs it on pin and candidate; zeros3_df93labx_test.go.txt
+// holds the candidate-only comparisons against the oracles.
+// DF93_LOOSE=1 uses the loose layout. DF93_PROF=<dir> writes CPU and alloc profiles of each op. DF93_RTT_MS adds a fixed delay per HTTP request.
 
 import (
 	"fmt"
-	"math/rand"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -94,6 +95,9 @@ func TestDF93Lab(t *testing.T) {
 	ups := df93Env("DF93_UPLOADS", 20)
 	bigMiB := df93Env("DF93_BIG", 64)
 	reps := df93Env("DF93_REPS", 5)
+	if os.Getenv("DF93_LOOSE") == "1" {
+		useLooseLayout(t, "DF93 lab: loose physical layout arm")
+	}
 	_, srv, creds, region := newSyncTestServer(t)
 	s := srv.store
 	mustOK(t, s.CreateBucket("b"))
@@ -141,7 +145,6 @@ func TestDF93Lab(t *testing.T) {
 	}
 	small := fmt.Sprintf("p/k%06d", n-1)
 
-	df93Measure(t, "membership-store", reps, func() error { _, err := df93MembershipOracle(s); return err })
 	df93Measure(t, "reach-http-small", reps, func() error { _, err := fetchReachability(cfg(small)); return err })
 	df93Measure(t, "reach-http-big", reps, func() error { _, err := fetchReachability(cfg("big/a")); return err })
 	df93Measure(t, "inspect-big", reps, func() error { _, err := inspectObject(cfg("big/a"), true); return err })
@@ -151,32 +154,6 @@ func TestDF93Lab(t *testing.T) {
 	db, _ := fetchSourceDescriptor(cfg("big/b"))
 	fmt.Printf("DF93 big chunks a=%d b=%d\n", len(da.Chunks), len(db.Chunks))
 	df93Measure(t, "diff-build-big", reps*20, func() error { buildObjectDiff(da, db); return nil })
-	// Synthetic large descriptors: 200k occurrences, 10% repeats, B shares 90% of A's digests.
-	mk := func(seed int64, share *syncObjectDescriptor) syncObjectDescriptor {
-		r := rand.New(rand.NewSource(seed))
-		var d syncObjectDescriptor
-		for i := range 200_000 {
-			var h string
-			switch {
-			case share != nil && r.Intn(10) != 0:
-				h = share.Chunks[i].SHA256
-			case i > 0 && r.Intn(10) == 0:
-				h = d.Chunks[r.Intn(i)].SHA256
-			default:
-				h = fmt.Sprintf("%016x%016x%016x%016x", r.Uint64(), r.Uint64(), r.Uint64(), r.Uint64())
-			}
-			l := int64(16384 + r.Intn(65536))
-			d.Chunks = append(d.Chunks, syncChunkDescriptor{SHA256: h, Length: l})
-			d.Size += l
-		}
-		return d
-	}
-	sa := mk(1, nil)
-	sb := mk(2, &sa)
-	for range 3 {
-		df93Measure(t, "diff-build-synth-old", reps, func() error { df93BuildObjectDiffOracle(sa, sb); return nil })
-		df93Measure(t, "diff-build-synth-new", reps, func() error { buildObjectDiff(sa, sb); return nil })
-	}
 	df93Measure(t, "stats-global", reps, func() error { _, err := s.computeStats(statsScope{}); return err })
 	df93Measure(t, "stats-prefix", reps, func() error { _, err := s.computeStats(statsScope{bucket: "b", prefix: "p/k0001"}); return err })
 	df93Measure(t, "stats-key", reps, func() error { _, err := s.computeStats(statsScope{bucket: "b", key: small}); return err })

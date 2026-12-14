@@ -1,0 +1,42 @@
+//go:build df93lab
+
+package main
+
+// DF93 lab, candidate only (copy to the root with zeros3_df93lab_test.go): the pre-DF93 implementations kept
+// as oracles in zeros3_df93_test.go against the new ones, interleaved, on synthetic large descriptors.
+
+import (
+	"fmt"
+	"math/rand"
+	"testing"
+)
+
+func TestDF93LabX(t *testing.T) {
+	reps := df93Env("DF93_REPS", 5)
+	// Synthetic large descriptors: 200k occurrences, 10% repeats, B shares 90% of A's digests.
+	mk := func(seed int64, share *syncObjectDescriptor) syncObjectDescriptor {
+		r := rand.New(rand.NewSource(seed))
+		var d syncObjectDescriptor
+		for i := range 200_000 {
+			var h string
+			switch {
+			case share != nil && r.Intn(10) != 0:
+				h = share.Chunks[i].SHA256
+			case i > 0 && r.Intn(10) == 0:
+				h = d.Chunks[r.Intn(i)].SHA256
+			default:
+				h = fmt.Sprintf("%016x%016x%016x%016x", r.Uint64(), r.Uint64(), r.Uint64(), r.Uint64())
+			}
+			l := int64(16384 + r.Intn(65536))
+			d.Chunks = append(d.Chunks, syncChunkDescriptor{SHA256: h, Length: l})
+			d.Size += l
+		}
+		return d
+	}
+	sa := mk(1, nil)
+	sb := mk(2, &sa)
+	for range 3 {
+		df93Measure(t, "diff-build-synth-old", reps, func() error { df93BuildObjectDiffOracle(sa, sb); return nil })
+		df93Measure(t, "diff-build-synth-new", reps, func() error { buildObjectDiff(sa, sb); return nil })
+	}
+}
