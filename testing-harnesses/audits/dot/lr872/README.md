@@ -23,3 +23,9 @@ This is a fixed-trace counterfactual, not a native-policy speed result:
 a miss can create extra work that the trace's original hit suppressed.
 [MA3193](../ma3193/PLAN.md) tests actual dependent recomputation, both
 with and without equal-rank displacement. No default change.
+
+At the supported 1 and 2 MiB budgets, this replay fit within
+1,028,096 bytes and both policies were identical: 386 hits, 216
+misses, 1,028,096 block bytes written, and zero evictions. The
+32–256 KiB screen is deliberately below the public MiB setting's
+minimum useful budget and is not evidence for changing its default.

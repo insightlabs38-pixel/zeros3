@@ -1,0 +1,22 @@
+=== RUN   TestMA3191WarmGraph
+=== RUN   TestMA3191WarmGraph/libarchive
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=CMakeLists.txt previous=2d5fbe066f9757354c7505ffbce824d147a2921987bfd5ff0175c6548f4f2ac7 current=932ebe41a790fa1cf6d3135cde9370660e05c6992a84e2b66c135f67a3944e47
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=Makefile.am previous=34dddc4c0059bc04c91afbfd59ef6c2b68afb85bdd9c6cf32263df6169b34bf4 current=69d8cc474a23422c498336be24bad6b4415c9ec538c80913e20d169e286fedc3
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=doc/pdf/bsdtar.1.pdf previous=65e3fa6f15f1b0b2056f406b96a22972372142f0ccfdd8fbed2b2be55d2c9bdb current=af0797ea133527e5e8910ebb78b487a706e82130c5fbffb2ae9a4553eb342ef7
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=doc/pdf/tar.5.pdf previous=ca2b5c47178a071f5cc7c45d261a8a4c27318476df9533316c1466d5a64dc09f current=736cfc2dc3f8b9e569776f5751c16024086a278afd65ff61e6c66cbf53a52a7b
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=libarchive/archive_read_disk_posix.c previous=6b43e0d98bc01b1acf526fa8d3901e078365511d26b800f2fa76980142dc23fb current=2c5bfae2789390a5859af5d004c159dad5f31b2ecc0797c1dab4618b0d11ef5b
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=libarchive/archive_read_disk_windows.c previous=6632816bfc468ce0c9f428a576666104fb544a553e03c3d703c9cafe259955ba current=6c223df274dfd51c6b4418ee343f532b914aae0516ad901b4459d29ec7ebf733
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=libarchive/archive_read_support_format_7zip.c previous=9abbe19b3ac0d5fc87002886157f49bb55e2efaae6b86261cbc3e0ef0ba223d1 current=140450e4ca50e1db98cea1ed1f8cfa57f013f31a74ad9e29c96467eb42eb1d39
+    audit_cache_reader_test.go:75: MA3191 corpus=libarchive member=libarchive/archive_read_support_format_cab.c previous=7035439389af056b18d6b8cd0337231987dce9737867d85930e5b35511bed286 current=ed72771830bb8be5b07f10ba336992528cd7eb73cd774fee2f748f5e22f97654
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=0 arm=0 alloc=7354160 ns=9448020 cpu=13839000 feature=16 options=38 estimate=0 layouts=0 recycled=0 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=0 arm=1 alloc=4600912 ns=8914025 cpu=12870000 feature=16 options=38 estimate=0 layouts=0 recycled=68 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=1 arm=1 alloc=4602368 ns=9091628 cpu=12455000 feature=16 options=38 estimate=0 layouts=0 recycled=68 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=1 arm=0 alloc=7352800 ns=13304672 cpu=17799000 feature=16 options=38 estimate=0 layouts=0 recycled=0 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=2 arm=0 alloc=7352768 ns=7895151 cpu=9982000 feature=16 options=38 estimate=0 layouts=0 recycled=0 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=2 arm=1 alloc=4602368 ns=6926708 cpu=8369000 feature=16 options=38 estimate=0 layouts=0 recycled=68 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=3 arm=1 alloc=4600928 ns=7518448 cpu=10035000 feature=16 options=38 estimate=0 layouts=0 recycled=68 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+    audit_cache_reader_test.go:108: MA3191_RESULT corpus=libarchive round=3 arm=0 alloc=7354176 ns=8694329 cpu=12015000 feature=16 options=38 estimate=0 layouts=0 recycled=0 exact=365a8d7e3056c6168a162070ae5b9617343bf61866339cb83a39e1aa8000a4e3
+--- PASS: TestMA3191WarmGraph (0.79s)
+    --- PASS: TestMA3191WarmGraph/libarchive (0.79s)
+PASS
+ok  	zeros3	0.807s
