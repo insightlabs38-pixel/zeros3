@@ -102,51 +102,51 @@ import (
 //    17204    Manifests (immutable, JSON)
 //    18920    Visibility journal (append-only, checksummed)
 //    21481    Store: format, namespace, and object CRUD
-//    22344    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28705    Version history/restore, history pruning, ListObjectsV2
-//    29344    SigV4 authentication (header and presigned-URL)
-//    30585    Request payload checksums and S3-shaped XML error/response types
-//    31310    HTTP routing and S3 operation handlers
-//    32171    Conditional operations (PUT/GET/HEAD preconditions)
-//    33433    CopyObject
-//    33719    Multipart upload
-//    35640    Stats and reachability scanning
-//    39675    Verify
-//    40504    Store locking and safe offline GC
-//    40836    Offline compaction (`zeros3 compact`)
-//    42496    Pack reclamation and repacking (`zeros3 repack`)
-//    44603    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    45063    Online maintenance: epochs, pins, live GC and repack (B4)
-//    48630    Optimization scheduling: dirty families, bounded slices (DF27)
-//    49142    Physical tiers: status and pack movement (`zeros3 tier`)
-//    49655    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    50867    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    54840    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    57363    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58321    Delta sync client, credentials, and parallel transfer
-//    61606    Bulk logical-chunk transport (v2)
-//    62520    Recursive directory sync
-//    63450    Remote replication (`zeros3 replicate`)
-//    64630    Peer-assisted corruption repair (`zeros3 repair`)
-//    65332    Namespace (prefix/bucket) replication
-//    67625    Copy-on-write namespace fork (`zeros3 fork`)
-//    67833    Snapshots and restore
-//    69711    Structural diff and inspect (introspection)
-//    72331    Portable snapshot bundles (`zeros3 bundle`)
-//    74153    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    75033    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    94388    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   106136    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   113392    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   114478    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   115612    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   116844    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   117788    Verified decoded-window cache (B9)
-//   120074    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   121364    Windowed and estimated similarity deltas (extracted dcore)
-//   123545    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   131666    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   137938    CLI dispatch, HTTP server/startup, and main
+//    22345    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28706    Version history/restore, history pruning, ListObjectsV2
+//    29345    SigV4 authentication (header and presigned-URL)
+//    30586    Request payload checksums and S3-shaped XML error/response types
+//    31311    HTTP routing and S3 operation handlers
+//    32172    Conditional operations (PUT/GET/HEAD preconditions)
+//    33434    CopyObject
+//    33720    Multipart upload
+//    35641    Stats and reachability scanning
+//    39709    Verify
+//    40538    Store locking and safe offline GC
+//    40870    Offline compaction (`zeros3 compact`)
+//    42530    Pack reclamation and repacking (`zeros3 repack`)
+//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58355    Delta sync client, credentials, and parallel transfer
+//    61782    Bulk logical-chunk transport (v2)
+//    62696    Recursive directory sync
+//    63626    Remote replication (`zeros3 replicate`)
+//    64806    Peer-assisted corruption repair (`zeros3 repair`)
+//    65508    Namespace (prefix/bucket) replication
+//    67801    Copy-on-write namespace fork (`zeros3 fork`)
+//    68009    Snapshots and restore
+//    69988    Structural diff and inspect (introspection)
+//    72639    Portable snapshot bundles (`zeros3 bundle`)
+//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118103    Verified decoded-window cache (B9)
+//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   121679    Windowed and estimated similarity deltas (extracted dcore)
+//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138253    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -21659,7 +21659,8 @@ type Store struct {
 	snapshotMu    sync.RWMutex
 	snapMemoMu    sync.Mutex
 	snapMemo      map[string]*snapshotMemo
-	snapMemoPages int // page digests held by snapMemo
+	snapMemoPages int   // page digests held by snapMemo
+	snapRootBytes int64 // estimated bytes of the root tables memos hold (DF93)
 
 	// packSt is the pack locator snapshot (section 4b). It is an
 	// acceleration structure rebuilt from the immutable packs at open and
@@ -35947,6 +35948,7 @@ type reachabilityResult struct {
 	tbl           *digestTable              // every live chunk digest with its claimed length (set by reachabilityScan)
 	manTbl        *digestTable              // the digest of every live manifest, which names an inline manifest record
 	authPresent   bool                      // the store keeps authority bodies: a missing CDC chunk may stand for a body that vanished
+	authListed    [][32]byte                // the scan's own successful listing of body records (DF93: stats reuses it); nil when it failed
 
 	// Optional structured representations (section 16d). Their physical chunks
 	// are part of ReferencedChunks/ChunkLength; a root that cannot be trusted
@@ -38492,6 +38494,8 @@ type reachOpts struct {
 	memo *markMemoUse
 	// graph (DF49) collects the live graph of the persistent roots.
 	graph *graphBuilder
+	// snapRoots (DF93) takes snapshot roots from validated root tables (scanSnapshotRoots); ignored with graph.
+	snapRoots bool
 }
 
 // maintMark is the root set of an online pass (section 13d2).
@@ -38582,11 +38586,40 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// disk (never cached -- see Store.snapshotMu's doc comment). A corrupt or
 	// malformed snapshot flips OK() to false exactly like a corrupt manifest,
 	// which is what makes destructive GC's fail-closed gate refuse to sweep.
-	validSnaps, snapIssues := s.scanSnapshots()
-	for _, iss := range snapIssues {
-		issues = append(issues, iss)
-		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+	if o.snapRoots && o.graph == nil {
+		// DF93: each valid snapshot as roots, from a root table its re-hashed bytes match (a valid
+		// descriptor has no malformed manifest digest), with exactly the full scan's issues.
+		sets, snapIssues := s.scanSnapshotRoots()
+		for _, iss := range snapIssues {
+			issues = append(issues, iss)
+			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+		}
+		n := 0
+		for _, sn := range sets {
+			n += len(sn.roots)
+		}
+		steps = slices.Grow(steps, n)
+		for _, sn := range sets {
+			for _, se := range sn.roots {
+				res.SnapshotRootCount++
+				steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
+			}
+		}
 	}
+	var validSnaps []snapshotDescriptorV1
+	if !o.snapRoots || o.graph != nil {
+		var snapIssues []VerifyIssue
+		validSnaps, snapIssues = s.scanSnapshots()
+		for _, iss := range snapIssues {
+			issues = append(issues, iss)
+			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+		}
+	}
+	n := 0
+	for i := range validSnaps {
+		n += len(validSnaps[i].Entries)
+	}
+	steps = slices.Grow(steps, n)
 	for _, snap := range validSnaps {
 		if o.graph != nil {
 			gs := newGraphSnap(&snap, o.graph.g.sroots)
@@ -38620,6 +38653,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
 		})
 	}
+	steps = slices.Grow(steps, len(histObjs))
 	for _, o := range histObjs {
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
 	}
@@ -39506,7 +39540,7 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	obsTbl := newDigestTable(1024)
 	var obsFlags []scopeFlags
 	var scanErr error
-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, snapRoots: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
 		if m == nil {
 			if scanErr == nil {
 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
@@ -59197,91 +59231,229 @@ type rootRef struct {
 	id   string
 }
 
-// computeChunkRootMembership walks every authoritative root category
-// computeReachability already knows about and returns, for every
-// distinct chunk digest any of them reference, the complete set of roots
-// referencing it. It reuses readVerifiedManifest -- the same verified-
-// load primitive computeStats already calls per current object -- rather
-// than re-implementing manifest verification, and is computed fresh on
-// every call: nothing here is cached or persisted (M8G-C's "no
-// persistent index/refcount table"). This is O(total reachable
-// manifests/chunks), which C8 explicitly accepts for an explicit
-// diagnostic command; it is never called from any hot path (PUT/GET/
-// negotiate/commit are all untouched).
+// queryChunkRootMembership answers the reachability query for the distinct
+// chunk digests q: for each, the number of distinct authoritative roots
+// (current objects, retained historical versions, active multipart parts and
+// durable snapshot entries, named exactly as rootRef) whose chunk list names
+// it, and whether a root other than own does. It is computed fresh on every
+// call: nothing here is cached or persisted (M8G-C's "no persistent
+// index/refcount table"), and it is never called from a hot path.
 //
-// Unlike computeReachability, this makes no attempt to detect or report
-// integrity issues (missing/corrupt/invalid) -- a manifest that fails
-// readVerifiedManifest here is simply skipped (contributes no root
-// membership), exactly as if it weren't live; Verify/GC's own fail-closed
-// integrity gate is still the one place a broken root blocks destructive
-// action, and this diagnostic function has no destructive action to gate.
-// A namespace that cannot be enumerated is an error, though: a partial
-// membership would understate sharing ("reachable elsewhere: false").
-func (s *Store) computeChunkRootMembership() (map[string]map[rootRef]bool, error) {
-	membership := map[string]map[rootRef]bool{}
-	add := func(root rootRef, sha string) {
-		m, ok := membership[sha]
-		if !ok {
-			m = map[rootRef]bool{}
-			membership[sha] = m
-		}
-		m[root] = true
-	}
-
+// DF93: the query is directed by q. The earlier version built, for every
+// digest of every root in the store, a map of root sets (and a formatted root
+// name per root) and then looked up q's few digests in it. Now each distinct
+// manifest is read once (snapshot entries usually name the manifest a current
+// or historical root already names), through reused descriptors on bounded
+// workers, its rows are probed against q's digest table, and a root name is
+// built only for a root that names some digest of q. Root sets keep their
+// exact meaning: a root naming a digest several times counts once, and roots
+// with equal names are one root. A digest is matched by exact string equality
+// with the descriptor's own spelling, as the string-keyed map did.
+//
+// Like the walk it replaces, this makes no attempt to detect or report
+// integrity issues: a manifest that fails readVerifiedManifest's checks is
+// skipped (contributes no root membership), exactly as if it weren't live;
+// Verify/GC's own fail-closed gate is the one place a broken root blocks
+// destructive action. A namespace that cannot be enumerated is an error,
+// though: a partial membership would understate sharing.
+func (s *Store) queryChunkRootMembership(own rootRef, q []string) (counts []int, elsewhere []bool, err error) {
 	curObjs, err := s.snapshotNamespace()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	histObjs, err := s.snapshotHistory()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	for _, o := range curObjs {
-		root := rootRef{"current", o.bucket + "/" + o.key}
-		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
-		if err != nil {
+	counts, elsewhere = make([]int, len(q)), make([]bool, len(q))
+	if len(q) == 0 {
+		return counts, elsewhere, nil
+	}
+	// q's digests: canonical (lower-case hex) ones by value, any other spelling
+	// by its exact text, which only a text manifest or a part list can carry.
+	bin := newDigestTable(len(q))
+	var text map[string]int32
+	for i, h := range q {
+		if d, ok := hexDigest(h); ok {
+			bin.put(d, int64(i))
 			continue
 		}
-		for _, c := range man.Chunks {
-			add(root, c.SHA256)
+		if text == nil {
+			text = map[string]int32{}
 		}
+		text[h] = int32(i)
+	}
+	probe := func(h string) int32 {
+		if d, ok := hexDigest(h); ok {
+			if p := bin.find(d); p >= 0 {
+				return int32(bin.lens[p])
+			}
+			return -1
+		}
+		if i, ok := text[h]; ok {
+			return i
+		}
+		return -1
+	}
+
+	// Roots in visit order; a manifest root names its distinct manifest.
+	type memberRoot struct {
+		kind               uint8 // 0 current, 1 historical, 2 multipart, 3 snapshot
+		man                int32 // distinct manifest, or -1
+		part               *multipartPart
+		bucket, key, extra string
+	}
+	type manKey struct {
+		sha [32]byte
+		id  string
+	}
+	mans := map[manKey]int32{}
+	var manList []manKey
+	manOf := func(id string, sha [32]byte) int32 {
+		k := manKey{sha, id}
+		if i, ok := mans[k]; ok {
+			return i
+		}
+		i := int32(len(manList))
+		mans[k] = i
+		manList = append(manList, k)
+		return i
+	}
+	roots := make([]memberRoot, 0, len(curObjs)+len(histObjs))
+	for _, o := range curObjs {
+		roots = append(roots, memberRoot{kind: 0, man: manOf(o.entry.manifestUUID, o.entry.manifestSHA256), bucket: o.bucket, key: o.key})
 	}
 	for _, o := range histObjs {
-		root := rootRef{"historical", fmt.Sprintf("%s/%s@%s", o.bucket, o.key, o.entry.versionID)}
-		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
-		if err != nil {
-			continue
-		}
-		for _, c := range man.Chunks {
-			add(root, c.SHA256)
-		}
+		roots = append(roots, memberRoot{kind: 1, man: manOf(o.entry.manifestUUID, o.entry.manifestSHA256), bucket: o.bucket, key: o.key, extra: o.entry.versionID})
 	}
 	for _, up := range s.snapshotUploads() {
 		for _, p := range up.parts {
-			root := rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)}
-			for _, c := range p.chunks {
-				add(root, c.SHA256)
-			}
+			roots = append(roots, memberRoot{kind: 2, man: -1, part: p, extra: up.uploadID})
 		}
 	}
-	validSnaps, _ := s.scanSnapshots()
-	for _, snap := range validSnaps {
-		for _, se := range snap.Entries {
-			root := rootRef{"snapshot", snap.SnapshotID + ":" + se.Key}
-			sum, err := decodeHexSHA256(se.ManifestSHA256)
-			if err != nil {
-				continue
-			}
-			man, err := s.readVerifiedManifest(se.ManifestUUID, sum)
-			if err != nil {
-				continue
-			}
-			for _, c := range man.Chunks {
-				add(root, c.SHA256)
-			}
+	snaps, _ := s.scanSnapshotRoots()
+	for _, sn := range snaps {
+		for _, se := range sn.roots {
+			roots = append(roots, memberRoot{kind: 3, man: manOf(se.uuid, se.sha), key: se.key, extra: sn.id})
 		}
 	}
-	return membership, nil
+
+	// Each distinct manifest once: the distinct q positions it names, or
+	// unreadable (that manifest's roots contribute nothing, as before).
+	hits := make([][]int32, len(manList))
+	readable := make([]bool, len(manList))
+	parallelForState(len(manList), min(maintWorkers(), 4), 16,
+		func() *packHandles { return &packHandles{scratch: true} }, (*packHandles).close,
+		func(h *packHandles, i int) {
+			k := manList[i]
+			rows, chunks, err := s.readVerifiedManifestRows(k.id, k.sha, h)
+			if err != nil {
+				return
+			}
+			readable[i] = true
+			var got []int32
+			for r := 0; r+manifestBinChunk <= len(rows); r += manifestBinChunk {
+				if p := bin.find([32]byte(rows[r : r+32])); p >= 0 {
+					got = append(got, int32(bin.lens[p]))
+				}
+			}
+			for _, c := range chunks {
+				if j := probe(c.SHA256); j >= 0 {
+					got = append(got, j)
+				}
+			}
+			if len(got) > 1 {
+				slices.Sort(got)
+				got = slices.Compact(got)
+			}
+			hits[i] = got
+		})
+
+	// Root identities are formed only for roots that name some digest of q.
+	ids := map[rootRef]int32{}
+	type pair struct{ q, root int32 }
+	var pairs []pair
+	for i := range roots {
+		r := &roots[i]
+		var got []int32
+		if r.man >= 0 {
+			if !readable[r.man] {
+				continue
+			}
+			got = hits[r.man]
+		} else {
+			for _, c := range r.part.chunks {
+				if j := probe(c.SHA256); j >= 0 {
+					got = append(got, j)
+				}
+			}
+		}
+		if len(got) == 0 {
+			continue
+		}
+		var ref rootRef
+		switch r.kind {
+		case 0:
+			ref = rootRef{"current", r.bucket + "/" + r.key}
+		case 1:
+			ref = rootRef{"historical", fmt.Sprintf("%s/%s@%s", r.bucket, r.key, r.extra)}
+		case 2:
+			ref = rootRef{"multipart", fmt.Sprintf("%s/part%d", r.extra, r.part.partNumber)}
+		default:
+			ref = rootRef{"snapshot", r.extra + ":" + r.key}
+		}
+		id, ok := ids[ref]
+		if !ok {
+			id = int32(len(ids))
+			ids[ref] = id
+		}
+		for _, j := range got {
+			pairs = append(pairs, pair{j, id})
+		}
+	}
+	ownID, ownHit := ids[own]
+	slices.SortFunc(pairs, func(a, b pair) int {
+		if a.q != b.q {
+			return int(a.q - b.q)
+		}
+		return int(a.root - b.root)
+	})
+	for i, p := range pairs {
+		if i > 0 && pairs[i-1] == p {
+			continue
+		}
+		counts[p.q]++
+		if !ownHit || p.root != ownID {
+			elsewhere[p.q] = true
+		}
+	}
+	return counts, elsewhere, nil
+}
+
+// readVerifiedManifestRows is readVerifiedManifest for a caller that needs
+// only the chunk list: it accepts exactly the manifests readVerifiedManifest
+// accepts, and returns a binary manifest's validated 36-byte rows (aliasing
+// the bytes read through h) instead of hex strings, or a text manifest's
+// chunk references.
+func (s *Store) readVerifiedManifestRows(id string, wantSHA [32]byte, h *packHandles) (rows []byte, chunks []chunkRef, err error) {
+	data, proven, err := s.loadManifestBytesV(id, wantSHA, h)
+	if err != nil {
+		return nil, nil, manifestUnavailable(err)
+	}
+	if isBinaryManifest(data) {
+		_, rows, err = decodeBinaryManifestCore(data, false, false)
+	} else {
+		var man manifestV1
+		err = json.Unmarshal(data, &man)
+		chunks = man.Chunks
+	}
+	if err != nil {
+		return nil, nil, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", id, err))
+	}
+	if !proven && sha256.Sum256(data) != wantSHA {
+		return nil, nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
+	}
+	return rows, chunks, nil
 }
 
 // chunkReachabilityInfo is one distinct chunk digest's store-wide
@@ -59313,12 +59485,16 @@ type reachabilityQueryResponse struct {
 	Chunks    []chunkReachabilityInfo `json:"chunks"`
 }
 
+// reachQuerySlots bounds the reachability queries that walk the store at once
+// (DF93); a waiting request leaves when its client goes away.
+var reachQuerySlots = make(chan struct{}, 2)
+
 // handleReachabilityQuery answers M8G-C3's store-wide sharing question
 // for one existing object: for every distinct chunk digest its current
 // manifest references, how many authoritative roots (store-wide, not
 // just this bucket/key) reference that same digest, and would it still
 // be reachable if this object's own current root were removed. Read-only
-// throughout: computeChunkRootMembership only reads the journal-
+// throughout: queryChunkRootMembership only reads the journal-
 // reconstructed namespace/history/uploads/snapshots and manifest files,
 // never chunk payload bytes and never anything on a write path.
 func (srv *Server) handleReachabilityQuery(w http.ResponseWriter, r *http.Request) {
@@ -59341,31 +59517,31 @@ func (srv *Server) handleReachabilityQuery(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	membership, err := srv.store.computeChunkRootMembership()
-	if err != nil {
-		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
-		return
-	}
-	currentRoot := rootRef{"current", bucket + "/" + key}
-
 	seen := make(map[string]bool, len(man.Chunks))
 	chunks := make([]chunkReachabilityInfo, 0, len(man.Chunks))
+	q := make([]string, 0, len(man.Chunks))
 	for _, c := range man.Chunks {
 		if seen[c.SHA256] {
 			continue
 		}
 		seen[c.SHA256] = true
-		roots := membership[c.SHA256]
-		elsewhere := false
-		for root := range roots {
-			if root != currentRoot {
-				elsewhere = true
-				break
-			}
-		}
-		chunks = append(chunks, chunkReachabilityInfo{
-			SHA256: c.SHA256, Length: c.Length, RootCount: len(roots), ReachableElsewhere: elsewhere,
-		})
+		chunks = append(chunks, chunkReachabilityInfo{SHA256: c.SHA256, Length: c.Length})
+		q = append(q, c.SHA256)
+	}
+	select {
+	case reachQuerySlots <- struct{}{}:
+	case <-r.Context().Done():
+		writeSyncError(w, http.StatusServiceUnavailable, "RequestCanceled", "the request was canceled while waiting for a reachability slot")
+		return
+	}
+	counts, elsewhere, err := srv.store.queryChunkRootMembership(rootRef{"current", bucket + "/" + key}, q)
+	<-reachQuerySlots
+	if err != nil {
+		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+		return
+	}
+	for i := range chunks {
+		chunks[i].RootCount, chunks[i].ReachableElsewhere = counts[i], elsewhere[i]
 	}
 
 	writeSyncJSON(w, http.StatusOK, reachabilityQueryResponse{
@@ -68440,7 +68616,21 @@ type snapshotMemo struct {
 	pages   [][32]byte // paged layout: every page of the tree; nil for a legacy frame
 	fp      [32]byte   // graphSnapPrint of the decoded descriptor
 	summary snapshotSummary
+	// roots (DF93): each entry's key and manifest identity, in entry order, attached (copy-on-write) by
+	// the reachability query after it decoded these very bytes; nil until then or beyond the budget.
+	roots     []snapshotRoot
+	rootBytes int64
 }
+
+// snapshotRoot is one snapshot entry as a GC root: its key and the manifest it names.
+type snapshotRoot struct {
+	key, uuid string
+	sha       [32]byte
+}
+
+// snapshotMemoMaxRootBytes bounds the estimated bytes of root tables memos keep store-wide; a snapshot
+// beyond it is decoded in full by every reachability query, as before.
+var snapshotMemoMaxRootBytes int64 = 64 << 20
 
 // snapshotMemoMaxPages bounds the page digests memos keep store-wide (32 B each); a paged snapshot that
 // would exceed it is decoded in full on every read, as before.
@@ -68602,6 +68792,12 @@ func (s *Store) snapMemoGet(id string) *snapshotMemo {
 func (s *Store) snapMemoPut(id string, m *snapshotMemo) {
 	s.snapMemoMu.Lock()
 	defer s.snapMemoMu.Unlock()
+	if old := s.snapMemo[id]; old != nil && old.roots != nil && m.roots == nil && old.frame == m.frame && slices.Equal(old.pages, m.pages) {
+		// The same bytes decoded again (DF93): the root table describes them too.
+		c := *m
+		c.roots, c.rootBytes = old.roots, old.rootBytes
+		m = &c
+	}
 	s.snapMemoDropLocked(id)
 	if s.snapMemoPages+len(m.pages) > snapshotMemoMaxPages {
 		return
@@ -68609,15 +68805,96 @@ func (s *Store) snapMemoPut(id string, m *snapshotMemo) {
 	if s.snapMemo == nil {
 		s.snapMemo = map[string]*snapshotMemo{}
 	}
+	if m.roots != nil && s.snapRootBytes+m.rootBytes > snapshotMemoMaxRootBytes {
+		c := *m
+		c.roots, c.rootBytes = nil, 0
+		m = &c
+	}
 	s.snapMemo[id] = m
 	s.snapMemoPages += len(m.pages)
+	s.snapRootBytes += m.rootBytes
 }
 
 func (s *Store) snapMemoDropLocked(id string) {
 	if old := s.snapMemo[id]; old != nil {
 		s.snapMemoPages -= len(old.pages)
+		s.snapRootBytes -= old.rootBytes
 		delete(s.snapMemo, id)
 	}
+}
+
+// snapMemoAttachRoots gives the memo m of snapshot id, if it is still the current one, the root table of
+// the descriptor whose full decode created m. The memo is replaced, never changed in place.
+func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescriptorV1) {
+	roots := make([]snapshotRoot, len(d.Entries))
+	cost := int64(len(roots)) * 64 // two string headers and the digest
+	for i, e := range d.Entries {
+		sum, err := decodeHexSHA256(e.ManifestSHA256)
+		if err != nil { // a valid descriptor has none
+			return
+		}
+		roots[i] = snapshotRoot{key: e.Key, uuid: e.ManifestUUID, sha: sum}
+		cost += int64(len(e.Key) + len(e.ManifestUUID))
+	}
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	if s.snapMemo[id] != m || m.roots != nil || s.snapRootBytes+cost > snapshotMemoMaxRootBytes {
+		return
+	}
+	c := *m
+	c.roots, c.rootBytes = roots, cost
+	s.snapMemo[id] = &c
+	s.snapRootBytes += cost
+}
+
+// snapshotRootSet is one valid snapshot as roots: its ID, source bucket and entries.
+type snapshotRootSet struct {
+	id, bucket string
+	roots      []snapshotRoot
+}
+
+// scanSnapshotRoots is scanSnapshots for a reader that needs each valid snapshot only as roots (the
+// reachability query and stats, DF93): the valid snapshots in ID order and exactly the full scan's issues.
+// A snapshot whose stored bytes (and pages) re-hash to a memo holding a root table is answered from it;
+// any other is decoded in full and its memo then given the table.
+func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
+	full := func(id string) bool {
+		m := s.snapMemoGet(id)
+		return m == nil || m.roots == nil
+	}
+	entries, issues := s.scanSnapshotCatalog(full, nil)
+	for _, e := range entries {
+		if e.desc == nil && e.memo.roots == nil { // the memo was replaced between the two looks
+			valid, issues := s.scanSnapshots()
+			out := make([]snapshotRootSet, len(valid))
+			for i := range valid {
+				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, snapshotRootsOf(&valid[i])}
+			}
+			return out, issues
+		}
+	}
+	out := make([]snapshotRootSet, len(entries))
+	for i, e := range entries {
+		if e.desc != nil {
+			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, snapshotRootsOf(e.desc)}
+			s.snapMemoAttachRoots(e.id, e.memo, e.desc)
+		} else {
+			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.roots}
+		}
+	}
+	return out, issues
+}
+
+// snapshotRootsOf lists a descriptor's entries as roots; an entry whose manifest digest does not decode
+// (none in a valid descriptor) names no manifest and is left out.
+func snapshotRootsOf(d *snapshotDescriptorV1) []snapshotRoot {
+	out := make([]snapshotRoot, 0, len(d.Entries))
+	for _, e := range d.Entries {
+		if sum, err := decodeHexSHA256(e.ManifestSHA256); err == nil {
+			out = append(out, snapshotRoot{key: e.Key, uuid: e.ManifestUUID, sha: sum})
+		}
+	}
+	return out
 }
 
 // snapMemoRetain forgets memos of snapshots a complete, issue-free scan no longer found.
@@ -69787,31 +70064,39 @@ type objectDiffResult struct {
 // math (what this section's own tests cross-check independently, per
 // M8G-B's own "cross-check diff metrics against independently computed
 // descriptor math" requirement) needs no HTTP server at all to test.
+//
+// DF93: one map of digest -> which sides name it replaces the two per-side
+// digest maps. B's digests go in first, so a single pass over A's occurrences
+// adds A's reuse (by occurrence and length, as before), counts A's distinct
+// digests and the shared ones; one more pass over B's occurrences adds B's
+// reuse. Digests are compared by their exact text, as before.
 func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
-	uniqueA := make(map[string]int64, len(a.Chunks))
-	for _, c := range a.Chunks {
-		uniqueA[c.SHA256] = c.Length
-	}
-	uniqueB := make(map[string]int64, len(b.Chunks))
+	const inA, inB = 1, 2
+	sides := make(map[string]uint8, max(len(a.Chunks), len(b.Chunks)))
+	uniqueB := 0
 	for _, c := range b.Chunks {
-		uniqueB[c.SHA256] = c.Length
-	}
-
-	shared := 0
-	for sha := range uniqueA {
-		if _, ok := uniqueB[sha]; ok {
-			shared++
+		if sides[c.SHA256] == 0 {
+			sides[c.SHA256] = inB
+			uniqueB++
 		}
 	}
-
+	uniqueA, shared := 0, 0
 	var aReuse, bReuse int64
 	for _, c := range a.Chunks {
-		if _, ok := uniqueB[c.SHA256]; ok {
+		f := sides[c.SHA256]
+		if f&inB != 0 {
 			aReuse += c.Length
+		}
+		if f&inA == 0 {
+			sides[c.SHA256] = f | inA
+			uniqueA++
+			if f&inB != 0 {
+				shared++
+			}
 		}
 	}
 	for _, c := range b.Chunks {
-		if _, ok := uniqueA[c.SHA256]; ok {
+		if sides[c.SHA256]&inA != 0 {
 			bReuse += c.Length
 		}
 	}
@@ -69819,8 +70104,8 @@ func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
 	result := objectDiffResult{
 		A: a, B: b,
 		SharedUniqueChunks:    shared,
-		UniqueChunksA:         len(uniqueA),
-		UniqueChunksB:         len(uniqueB),
+		UniqueChunksA:         uniqueA,
+		UniqueChunksB:         uniqueB,
 		APayloadReusableFromB: aReuse,
 		AOnlyPayload:          a.Size - aReuse,
 		BPayloadReusableFromA: bReuse,
@@ -69888,14 +70173,26 @@ func stringMapsEqual(a, b map[string]string) bool {
 // (B8) surfaces as a clear, distinctly-attributed error and never
 // invents replication semantics of any kind -- diff never contacts a
 // third endpoint, never negotiates, and never plans a transfer.
+//
+// DF93: the two descriptor reads are independent and read-only, so they are
+// issued together (one round trip of wall time instead of two). Attribution
+// stays deterministic: when both fail, object A's error is the one reported,
+// as when B was only read after A succeeded.
 func diffObjects(cfgA, cfgB syncClientConfig) (objectDiffResult, error) {
-	descA, err := fetchSourceDescriptor(cfgA)
-	if err != nil {
-		return objectDiffResult{}, fmt.Errorf("diff: object A (s3://%s/%s): %w", cfgA.Bucket, cfgA.Key, err)
+	var descB syncObjectDescriptor
+	var errB error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		descB, errB = fetchSourceDescriptor(cfgB)
+	}()
+	descA, errA := fetchSourceDescriptor(cfgA)
+	<-done
+	if errA != nil {
+		return objectDiffResult{}, fmt.Errorf("diff: object A (s3://%s/%s): %w", cfgA.Bucket, cfgA.Key, errA)
 	}
-	descB, err := fetchSourceDescriptor(cfgB)
-	if err != nil {
-		return objectDiffResult{}, fmt.Errorf("diff: object B (s3://%s/%s): %w", cfgB.Bucket, cfgB.Key, err)
+	if errB != nil {
+		return objectDiffResult{}, fmt.Errorf("diff: object B (s3://%s/%s): %w", cfgB.Bucket, cfgB.Key, errB)
 	}
 	return buildObjectDiff(descA, descB), nil
 }
@@ -70015,7 +70312,7 @@ func runDiff(args []string) {
 // computed entirely client-side from the same M8A object descriptor
 // diff already reuses -- no new server support needed for those.
 // Store-wide sharing (C3) is the one piece that genuinely needs
-// server-side knowledge (computeChunkRootMembership, section 15's new
+// server-side knowledge (queryChunkRootMembership, section 15's new
 // GET /_zeros3/v1/reachability extension above) and degrades honestly
 // (SharingAvailable=false) rather than guessing if that query fails.
 // =============================================================================
@@ -70066,8 +70363,20 @@ type inspectResult struct {
 // (this section's new endpoint) for the store-wide sharing fields --
 // never a chunk-body fetch, and never more than those two requests
 // regardless of how many chunks the object has.
+//
+// DF93: the two requests are independent and read-only, so the reachability
+// query is issued alongside the descriptor read; its outcome is used exactly
+// as before (ignored when the descriptor read fails).
 func inspectObject(cfg syncClientConfig, wantChunks bool) (inspectResult, error) {
+	var reach reachabilityQueryResponse
+	var rerr error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		reach, rerr = fetchReachability(cfg)
+	}()
 	desc, err := fetchSourceDescriptor(cfg)
+	<-done
 	if err != nil {
 		return inspectResult{}, fmt.Errorf("inspect: %w", err)
 	}
@@ -70099,7 +70408,6 @@ func inspectObject(cfg syncClientConfig, wantChunks bool) (inspectResult, error)
 		res.AvgChunkLength = float64(sum) / float64(res.UniqueChunks)
 	}
 
-	reach, rerr := fetchReachability(cfg)
 	rootCountBySHA := map[string]int{}
 	if rerr == nil {
 		res.SharingAvailable = true
@@ -99110,6 +99418,8 @@ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
 		list, err := s.authFiles()
 		if err != nil {
 			res.addIssue("invalid", "bodies", err.Error())
+		} else {
+			res.authListed = list
 		}
 		for _, f := range list {
 			a.files[f] = true
@@ -102247,9 +102557,14 @@ func (s *Store) authorityStorage(rr reachabilityResult) (AuthorityStorage, error
 		LiveByForm:    map[string]int{"pin": rr.AuthPins, "rep": rr.AuthReps, "delta": rr.AuthDeltas},
 		OrphanRecords: len(rr.AuthOrphans), UnavailableRecords: rr.AuthFaults,
 	}
-	files, err := s.authFiles()
-	if err != nil {
-		return st, err
+	// The scan's own listing when it succeeded (DF93: the same capture the live/orphan split came from),
+	// else a fresh one, whose failure is the error it always was.
+	files := rr.authListed
+	if files == nil {
+		var err error
+		if files, err = s.authFiles(); err != nil {
+			return st, err
+		}
 	}
 	for _, sum := range files {
 		st.RecordFileBytes += s.authRecordBytes(sum)
@@ -111719,7 +112034,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "3fba180a1940dd3fc43c2c76bf143dc0c63922c5b02188c791c3ebc8a94fa5bb"
+const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
 
 // END rgProducerSource
 
