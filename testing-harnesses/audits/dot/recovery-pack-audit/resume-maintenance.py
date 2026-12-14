@@ -175,6 +175,7 @@ plan=[
  ("3055",["3044"],[("bounded-concurrent-inventory-test.patch",r"mark-overlap publication did not survive",1),("raw/bounded.json",r'"arm": "fixed"',4),("raw/focus.log",r"^--- PASS: TestMA3045Fixed ",12),("raw/race.log",r"^--- PASS: TestMA3045Fixed ",12)]),
  ("3056",["3044"],[("raw/compact.log",r"MA3056 exact reach cases=2048",1),("raw/compact.log",r"MA3056 exact framed data=8",1),("raw/compact.log",r"^PASS$",1)]),
  ("3057",["3044","3052"],build("3057","sealed-df94-same-dictionary-writer-reuse.patch",[r"MA3057 exact seeded streams=25",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
+ ("3058",["3044"],[("raw/compact.log",r"MA3058 exact frame geometries=12",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
@@ -183,7 +184,7 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    gate = held_gate(stage) if n in {"3037","3041","3045","3047","3048","3050"} else (False, False, False)
+    gate = held_gate(stage) if n in {"3037","3041","3045","3047","3048","3050","3053"} else (False, False, False)
     if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
     elif gate[0] and gate[1] and not prerequisites:

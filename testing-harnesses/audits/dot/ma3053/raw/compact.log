@@ -1,0 +1,141 @@
+=== RUN   TestMA3053MultiFrameReservation
+    compact_test.go:109: MA3053 shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 frames=64 envelope=4195051
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 budgeted_envelope=4195051 baseline_envelope=4194361 modeled_payload_p50=66031/4194361 p95=131571/4194361
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=0 arm=false cpu=28481000 wall=17019984 alloc=31718104
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=0 arm=true cpu=7820000 wall=5363601 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=0 arm=false cpu=26358000 wall=16412660 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=1 arm=true cpu=25789000 wall=14360590 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=1 arm=false cpu=21524000 wall=14376974 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=1 arm=false cpu=22555000 wall=13701508 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=2 arm=false cpu=20975000 wall=13081259 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=2 arm=true cpu=10850000 wall=7118267 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=2 arm=false cpu=19807000 wall=13500010 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=3 arm=true cpu=21912000 wall=12220729 alloc=14746968
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=3 arm=false cpu=16325000 wall=11669809 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=3 arm=false cpu=11205000 wall=8661420 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=4 arm=false cpu=12419000 wall=9450057 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=4 arm=true cpu=21193000 wall=12137623 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=65536 pair=4 arm=false cpu=23803000 wall=15837503 alloc=31717992
+    compact_test.go:109: MA3053 shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 frames=16 envelope=4194523
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 budgeted_envelope=4194523 baseline_envelope=4194361 modeled_payload_p50=262303/4194361 p95=524451/4194361
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=0 arm=false cpu=19824000 wall=11974938 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=0 arm=true cpu=27040000 wall=15077329 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=0 arm=false cpu=37018000 wall=22051028 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=1 arm=true cpu=10562000 wall=8441243 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=1 arm=false cpu=17400000 wall=13071033 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=1 arm=false cpu=11905000 wall=8547693 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=2 arm=false cpu=17606000 wall=11446232 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=2 arm=true cpu=6187000 wall=4634988 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=2 arm=false cpu=12096000 wall=8989514 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=3 arm=true cpu=25415000 wall=14488622 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=3 arm=false cpu=10184000 wall=7685010 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=3 arm=false cpu=17238000 wall=11463599 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=4 arm=false cpu=96140000 wall=44878080 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=4 arm=true cpu=7487000 wall=5887048 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=false-limit=262144 pair=4 arm=false cpu=30352000 wall=18460213 alloc=34233960
+    compact_test.go:109: MA3053 shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 frames=64 envelope=1491185
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 budgeted_envelope=1491185 baseline_envelope=1412677 modeled_payload_p50=26255/1412677 p95=66008/1412677
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=0 arm=false cpu=44827000 wall=42003897 alloc=15537704
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=0 arm=true cpu=40258000 wall=38136745 alloc=11000256
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=0 arm=false cpu=42456000 wall=38855287 alloc=15537704
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=1 arm=true cpu=36812000 wall=35021490 alloc=9924152
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=1 arm=false cpu=37355000 wall=35851415 alloc=15537720
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=1 arm=false cpu=45624000 wall=40211318 alloc=16613824
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=2 arm=false cpu=36884000 wall=35639371 alloc=15537720
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=2 arm=true cpu=36374000 wall=35344467 alloc=9924152
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=2 arm=false cpu=46176000 wall=40141343 alloc=16613824
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=3 arm=true cpu=60071000 wall=58241022 alloc=11000240
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=3 arm=false cpu=49426000 wall=45849842 alloc=15537704
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=3 arm=false cpu=51356000 wall=49558711 alloc=15537720
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=4 arm=false cpu=57221000 wall=55259133 alloc=16613808
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=4 arm=true cpu=51487000 wall=50154958 alloc=9924152
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=65536 pair=4 arm=false cpu=45169000 wall=42049060 alloc=16613824
+    compact_test.go:109: MA3053 shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 frames=16 envelope=1412486
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 budgeted_envelope=1412486 baseline_envelope=1412677 modeled_payload_p50=91890/1412677 p95=194865/1412677
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=0 arm=false cpu=741978000 wall=606101762 alloc=15668776
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=0 arm=true cpu=146423000 wall=139860747 alloc=10417984
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=0 arm=false cpu=64079000 wall=59780325 alloc=15668776
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=1 arm=true cpu=62375000 wall=58913320 alloc=9341864
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=1 arm=false cpu=61979000 wall=56382079 alloc=15668792
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=1 arm=false cpu=65329000 wall=60647394 alloc=14592936
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=2 arm=false cpu=57494000 wall=55059653 alloc=15668792
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=2 arm=true cpu=59080000 wall=55365539 alloc=9341864
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=2 arm=false cpu=57886000 wall=55901765 alloc=14592936
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=3 arm=true cpu=48634000 wall=42458411 alloc=10417720
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=3 arm=false cpu=53205000 wall=49892313 alloc=14592936
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=3 arm=false cpu=52984000 wall=50131539 alloc=14592936
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=4 arm=false cpu=45101000 wall=43305506 alloc=14592936
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=4 arm=true cpu=44924000 wall=44003217 alloc=9341864
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.7.tar.gz-plain=true-limit=262144 pair=4 arm=false cpu=57402000 wall=55168412 alloc=14592952
+    compact_test.go:109: MA3053 shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 frames=64 envelope=4195051
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 budgeted_envelope=4195051 baseline_envelope=4194361 modeled_payload_p50=66031/4194361 p95=131571/4194361
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=0 arm=false cpu=18109000 wall=11041212 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=0 arm=true cpu=23075000 wall=12865128 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=0 arm=false cpu=40245000 wall=22440885 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=1 arm=true cpu=5682000 wall=4086122 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=1 arm=false cpu=79892000 wall=42120473 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=1 arm=false cpu=23479000 wall=18506026 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=2 arm=false cpu=43568000 wall=27050314 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=2 arm=true cpu=9655000 wall=6487948 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=2 arm=false cpu=21221000 wall=13653275 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=3 arm=true cpu=7310000 wall=5485488 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=3 arm=false cpu=21833000 wall=15276780 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=3 arm=false cpu=33663000 wall=19780660 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=4 arm=false cpu=22382000 wall=14375322 alloc=31717992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=4 arm=true cpu=8509000 wall=6850874 alloc=13671016
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=65536 pair=4 arm=false cpu=16127000 wall=11016706 alloc=31717992
+    compact_test.go:109: MA3053 shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 frames=16 envelope=4194523
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 budgeted_envelope=4194523 baseline_envelope=4194361 modeled_payload_p50=262303/4194361 p95=524451/4194361
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=0 arm=false cpu=38068000 wall=21892659 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=0 arm=true cpu=25325000 wall=14141549 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=0 arm=false cpu=29138000 wall=18393541 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=1 arm=true cpu=5529000 wall=5752921 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=1 arm=false cpu=33798000 wall=19304463 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=1 arm=false cpu=39359000 wall=22058319 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=2 arm=false cpu=24618000 wall=15114470 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=2 arm=true cpu=13194000 wall=8567278 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=2 arm=false cpu=46869000 wall=26888851 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=3 arm=true cpu=8522000 wall=6140835 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=3 arm=false cpu=24744000 wall=15186344 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=3 arm=false cpu=39716000 wall=23055681 alloc=34233960
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=4 arm=false cpu=34097000 wall=19206736 alloc=34234072
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=4 arm=true cpu=6531000 wall=4702550 alloc=16793192
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=false-limit=262144 pair=4 arm=false cpu=45998000 wall=25944409 alloc=34233960
+    compact_test.go:109: MA3053 shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 frames=64 envelope=591827
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 budgeted_envelope=591827 baseline_envelope=555132 modeled_payload_p50=5790/555132 p95=21100/555132
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=0 arm=false cpu=30381000 wall=28926089 alloc=9297768
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=0 arm=true cpu=30644000 wall=29339241 alloc=7162472
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=0 arm=false cpu=29537000 wall=28064612 alloc=9297768
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=1 arm=true cpu=25907000 wall=25291937 alloc=7162472
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=1 arm=false cpu=27625000 wall=26109138 alloc=9297768
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=1 arm=false cpu=26813000 wall=26021415 alloc=10373608
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=2 arm=false cpu=38807000 wall=37167992 alloc=10373608
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=2 arm=true cpu=34664000 wall=33427005 alloc=8238328
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=2 arm=false cpu=34871000 wall=32111504 alloc=9297768
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=3 arm=true cpu=51628000 wall=52744433 alloc=7162488
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=3 arm=false cpu=281979000 wall=236196757 alloc=10373624
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=3 arm=false cpu=364624000 wall=300123094 alloc=9297784
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=4 arm=false cpu=80395000 wall=77159980 alloc=9298048
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=4 arm=true cpu=38325000 wall=37152714 alloc=7162488
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=65536 pair=4 arm=false cpu=33305000 wall=32106827 alloc=10373624
+    compact_test.go:109: MA3053 shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 frames=16 envelope=563711
+    compact_test.go:124: MA3053 exact parsed ranges=96 shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 budgeted_envelope=563711 baseline_envelope=555132 modeled_payload_p50=21041/555132 p95=70380/555132
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=0 arm=false cpu=27844000 wall=26983193 alloc=8964712
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=0 arm=true cpu=26541000 wall=25382644 alloc=6629992
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=0 arm=false cpu=28150000 wall=27221342 alloc=8964728
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=1 arm=true cpu=25880000 wall=25225768 alloc=6630008
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=1 arm=false cpu=29234000 wall=28367067 alloc=8964728
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=1 arm=false cpu=27803000 wall=26222409 alloc=8964712
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=2 arm=false cpu=27933000 wall=26429539 alloc=8964712
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=2 arm=true cpu=25942000 wall=24747147 alloc=6630008
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=2 arm=false cpu=28404000 wall=27524819 alloc=8964728
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=3 arm=true cpu=25783000 wall=24917033 alloc=6630008
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=3 arm=false cpu=27820000 wall=26166934 alloc=8964712
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=3 arm=false cpu=27091000 wall=27961386 alloc=10040568
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=4 arm=false cpu=28409000 wall=25939923 alloc=8964712
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=4 arm=true cpu=26608000 wall=25599160 alloc=7705832
+    compact_test.go:150: MA3053 timing shape=libarchive-3.8.9.tar.gz-plain=true-limit=262144 pair=4 arm=false cpu=27775000 wall=26561989 alloc=8964728
+    compact_test.go:157: MA3053 exact multi-frame shapes=8
+--- PASS: TestMA3053MultiFrameReservation (5.36s)
+PASS
+ok  	zeros3	5.374s

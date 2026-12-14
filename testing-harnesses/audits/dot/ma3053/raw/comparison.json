@@ -1,0 +1,223 @@
+{
+  "parsed_ranges": {
+    "libarchive-3.8.7.tar.gz-plain=false-limit=262144": [
+      96,
+      4194523,
+      4194361,
+      262303,
+      4194361,
+      524451,
+      4194361
+    ],
+    "libarchive-3.8.7.tar.gz-plain=false-limit=65536": [
+      96,
+      4195051,
+      4194361,
+      66031,
+      4194361,
+      131571,
+      4194361
+    ],
+    "libarchive-3.8.7.tar.gz-plain=true-limit=262144": [
+      96,
+      1412486,
+      1412677,
+      91890,
+      1412677,
+      194865,
+      1412677
+    ],
+    "libarchive-3.8.7.tar.gz-plain=true-limit=65536": [
+      96,
+      1491185,
+      1412677,
+      26255,
+      1412677,
+      66008,
+      1412677
+    ],
+    "libarchive-3.8.9.tar.gz-plain=false-limit=262144": [
+      96,
+      4194523,
+      4194361,
+      262303,
+      4194361,
+      524451,
+      4194361
+    ],
+    "libarchive-3.8.9.tar.gz-plain=false-limit=65536": [
+      96,
+      4195051,
+      4194361,
+      66031,
+      4194361,
+      131571,
+      4194361
+    ],
+    "libarchive-3.8.9.tar.gz-plain=true-limit=262144": [
+      96,
+      563711,
+      555132,
+      21041,
+      555132,
+      70380,
+      555132
+    ],
+    "libarchive-3.8.9.tar.gz-plain=true-limit=65536": [
+      96,
+      591827,
+      555132,
+      5790,
+      555132,
+      21100,
+      555132
+    ]
+  },
+  "range_order": [
+    "count",
+    "framed_envelope",
+    "single_envelope",
+    "framed_p50",
+    "single_p50",
+    "framed_p95",
+    "single_p95"
+  ],
+  "timing": {
+    "libarchive-3.8.7.tar.gz-plain=false-limit=262144": {
+      "alloc": {
+        "aa_spread": 1.0,
+        "paired_median": 0.490541906340955,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 1.6926551453260015,
+        "paired_median": 0.7208326224193824,
+        "wins": 4
+      },
+      "wall": {
+        "aa_spread": 1.5291884020635744,
+        "paired_median": 0.7809195601998009,
+        "wins": 4
+      }
+    },
+    "libarchive-3.8.7.tar.gz-plain=false-limit=65536": {
+      "alloc": {
+        "aa_spread": 1.0,
+        "paired_median": 0.4310177012466615,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 1.080544806130966,
+        "paired_median": 1.170126364028222,
+        "wins": 2
+      },
+      "wall": {
+        "aa_spread": 1.049298661140073,
+        "paired_median": 0.9599679051676002,
+        "wins": 3
+      }
+    },
+    "libarchive-3.8.7.tar.gz-plain=true-limit=262144": {
+      "alloc": {
+        "aa_spread": 1.0000010964208985,
+        "paired_median": 0.640163081555031,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 1.0540505655141257,
+        "paired_median": 0.9159894150994924,
+        "wins": 4
+      },
+      "wall": {
+        "aa_spread": 1.0756501901960727,
+        "paired_median": 0.8937029803160671,
+        "wins": 4
+      }
+    },
+    "libarchive-3.8.7.tar.gz-plain=true-limit=65536": {
+      "alloc": {
+        "aa_spread": 1.0000010297531734,
+        "paired_median": 0.6173359512687788,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 1.2213626020613038,
+        "paired_median": 0.9224705841916524,
+        "wins": 3
+      },
+      "wall": {
+        "aa_spread": 1.1216103464814429,
+        "paired_median": 0.9432879015944559,
+        "wins": 3
+      }
+    },
+    "libarchive-3.8.9.tar.gz-plain=false-limit=262144": {
+      "alloc": {
+        "aa_spread": 1.0,
+        "paired_median": 0.490541906340955,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 1.3490336393231077,
+        "paired_median": 0.26441203847347194,
+        "wins": 5
+      },
+      "wall": {
+        "aa_spread": 1.3507973973297702,
+        "paired_median": 0.32115637181869944,
+        "wins": 5
+      }
+    },
+    "libarchive-3.8.9.tar.gz-plain=false-limit=65536": {
+      "alloc": {
+        "aa_spread": 1.0,
+        "paired_median": 0.4310177012466615,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 2.053060647471844,
+        "paired_median": 0.29804442112086926,
+        "wins": 5
+      },
+      "wall": {
+        "aa_spread": 1.9812326346609146,
+        "paired_median": 0.3187899720587293,
+        "wins": 5
+      }
+    },
+    "libarchive-3.8.9.tar.gz-plain=true-limit=262144": {
+      "alloc": {
+        "aa_spread": 1.000001784775685,
+        "paired_median": 0.7395666568504091,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 1.0228262826282628,
+        "paired_median": 0.9390832437945038,
+        "wins": 5
+      },
+      "wall": {
+        "aa_spread": 1.0414415098197514,
+        "paired_median": 0.9241989426679971,
+        "wins": 5
+      }
+    },
+    "libarchive-3.8.9.tar.gz-plain=true-limit=65536": {
+      "alloc": {
+        "aa_spread": 1.1157092915903402,
+        "paired_median": 0.7282130491116854,
+        "wins": 5
+      },
+      "cpu": {
+        "aa_spread": 1.112873161079407,
+        "paired_median": 0.9409593094275089,
+        "wins": 4
+      },
+      "wall": {
+        "aa_spread": 1.1574665577794176,
+        "paired_median": 0.9649898434596003,
+        "wins": 4
+      }
+    }
+  }
+}
