@@ -248,6 +248,8 @@ plan=[
  ("3131",["3130"],[("raw/applied.log",r"MA3131_LANE",4),("raw/applied.log",r"^PASS$",1)]),
  ("3132",["3121"],[("raw/focus.log",r"MA3132 exact inventory binding cases=8",1),("raw/race.log",r"MA3132 exact inventory binding cases=8",1),("raw/race.log",r"^--- PASS: TestFB07PhysicalRepairPublicationCut",1)]),
  ("3133",["3121"],[("raw/focus.log",r"MA3133 exact modeled donor uses=384",1),("raw/race.log",r"MA3133 exact modeled donor uses=384",1),("raw/race.log",r"^--- PASS: TestFB07TargetedPhysicalRepair",1)]),
+ ("3134",["3112","3114","3121"],build("3134","sealed-df9596-checked-history-roots.patch",[r"MA3112 exact history marks and unchanged report roots=6",r"MA3114 exact persisted mark reports=9 small=3 wide=6",r"^--- PASS: TestDF82GraphRepresentationRoots"])),
+ ("3135",["3121"],[("raw/focus.log",r"MA3135 exact native graph arms=4",1),("raw/race.log",r"MA3135 exact native graph arms=4",1)]),
 ]
 completed=set()
 output=[]
