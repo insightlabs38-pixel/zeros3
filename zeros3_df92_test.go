@@ -472,3 +472,164 @@ func TestDF92ShardDirRemoval(t *testing.T) {
 		t.Fatal("published chunk damaged")
 	}
 }
+
+// A mixed lifecycle (segmented and loose objects, history, snapshots, copies, multipart, authority bodies,
+// prune, snapshot deletion): every pass's inventory candidates equal the walk's at the same capture; afterwards
+// every object reads back exactly, also after a reopen and a deep verify. Then the inventory is made wrong on
+// purpose: lost records only delay reclamation (an explicit pass reports and reclaims them), and damage is still
+// reported by the mark and by verify.
+func TestDF92LifecycleAudit(t *testing.T) {
+	passes := df92Audit(t)
+	defer func() { smallObjectSegments = true }()
+	s, dir := df48Store(t)
+	defer func() { s.Close() }()
+	want := map[[2]string][]byte{}
+	put := func(b, k string, seed, n int) {
+		body := b4Body(seed, n)
+		_, err := s.PutObject(b, k, body, "application/octet-stream", nil)
+		mustOK(t, err)
+		want[[2]string{b, k}] = body
+	}
+	check := func(label string) {
+		t.Helper()
+		p := passes()
+		df92Check(t, p[len(p)-1], map[string]bool{})
+		for k, body := range want {
+			_, got, err := s.GetObject(k[0], k[1])
+			if err != nil || string(got) != string(body) {
+				t.Fatalf("%s: %s/%s reads %d bytes, %v", label, k[0], k[1], len(got), err)
+			}
+		}
+	}
+	snapshot := func(bucket string) string {
+		entries, err := s.captureSnapshotEntries(bucket, "")
+		mustOK(t, err)
+		id := newUUIDv7()
+		mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id,
+			CreatedAt: time.Now().UTC(), SourceBucket: bucket, Entries: entries}))
+		return id
+	}
+	for i := range 30 {
+		smallObjectSegments = i%2 == 0
+		put("b", fmt.Sprintf("o%02d", i), 100+i, 900+113*i)
+	}
+	smallObjectSegments = false
+	df92Pass1(t, s, true)
+	check("initial")
+	snap := snapshot("b")
+	for i := range 10 { // overwrite: old versions held by history and the snapshot
+		put("b", fmt.Sprintf("o%02d", i), 500+i, 1200+57*i)
+	}
+	_, _, err := s.CopyObject(CopyObjectRequest{SrcBucket: "b", SrcKey: "o20", DstBucket: "c", DstKey: "copy"})
+	mustOK(t, err)
+	want[[2]string{"c", "copy"}] = want[[2]string{"b", "o20"}]
+	up, err := s.CreateMultipartUpload("c", "mp", "application/octet-stream", nil)
+	mustOK(t, err)
+	p1, p2 := b4Body(900, 5<<20), b4Body(901, 3000)
+	e1, err := s.UploadPart("c", "mp", up, 1, p1)
+	mustOK(t, err)
+	df92Pass1(t, s, true) // an open upload's parts are roots
+	check("multipart open")
+	e2, err := s.UploadPart("c", "mp", up, 2, p2)
+	mustOK(t, err)
+	_, _, err = s.CompleteMultipartUpload("c", "mp", up, []completedPart{{1, e1}, {2, e2}})
+	mustOK(t, err)
+	want[[2]string{"c", "mp"}] = append(append([]byte(nil), p1...), p2...)
+	for i := 20; i < 24; i++ {
+		_, err := g1Pin(s, want[[2]string{"b", fmt.Sprintf("o%02d", i)}]) // an authority body for a live object
+		mustOK(t, err)
+	}
+	orphan, err := s.casWrite(b4Body(950, 1700)) // a write that never committed
+	mustOK(t, err)
+	time.Sleep(10 * time.Millisecond)
+	df92Pass1(t, s, true)
+	check("copies, multipart, bodies")
+	if fileExists(s.chunkPath(orphan)) {
+		t.Fatal("uncommitted chunk not reclaimed")
+	}
+	for i := 25; i < 30; i++ {
+		mustOK(t, s.DeleteObject("b", fmt.Sprintf("o%02d", i)))
+		delete(want, [2]string{"b", fmt.Sprintf("o%02d", i)})
+	}
+	df92Prune(t, s, "b")
+	df92Pass1(t, s, true)
+	check("prune under a snapshot")
+	mustOK(t, s.deleteSnapshot(snap))
+	var deleted int
+	for range markMemoRotation {
+		deleted += df92Pass1(t, s, true).ChunksDeleted
+		check("snapshot deleted")
+	}
+	if deleted == 0 {
+		t.Fatal("deleting the snapshot reclaimed no loose chunk")
+	}
+	if rep := df92Pass1(t, s, false); rep.InventoryUntracked != 0 {
+		t.Fatalf("explicit pass: %d untracked", rep.InventoryUntracked)
+	}
+	check("explicit")
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.ok() {
+		t.Fatalf("deep verify after reopen: %+v", v.Issues)
+	}
+	df92Pass1(t, s, true)
+	check("reopened")
+
+	// Lost records: the inventory forgets everything it knew. Scheduled passes never offer more than the walk
+	// (df92Check's safety half) and pick files up again as their shards are listed; an explicit pass reports.
+	for i := 0; i < 6; i++ {
+		put("c", fmt.Sprintf("late%d", i), 1300+i, 2100)
+	}
+	mustOK(t, s.DeleteObject("c", "late0"))
+	delete(want, [2]string{"c", "late0"})
+	df92Prune(t, s, "c")
+	s.linv.files = [256]map[[32]byte]struct{}{}
+	s.linv.take()
+	time.Sleep(10 * time.Millisecond)
+	rep := df92Pass1(t, s, true)
+	p := passes()
+	for path := range p[len(p)-1].got {
+		if !p[len(p)-1].want[path] {
+			t.Fatalf("emptied inventory offered %s", path)
+		}
+	}
+	check2 := func() {
+		for k, body := range want {
+			_, got, err := s.GetObject(k[0], k[1])
+			if err != nil || string(got) != string(body) {
+				t.Fatalf("after lost records: %s/%s: %v", k[0], k[1], err)
+			}
+		}
+	}
+	check2()
+	if rep = df92Pass1(t, s, false); rep.InventoryUntracked == 0 {
+		t.Fatal("explicit pass after lost records reported nothing untracked")
+	}
+	check("explicit after lost records")
+
+	// Damage: a live loose chunk removed by someone else. The scheduled mark and deep verify report it.
+	var victim [32]byte
+	for i := range 256 {
+		for sum := range s.linv.files[i] {
+			if _, packed := s.packLookup(sum); !packed {
+				victim = sum
+			}
+		}
+	}
+	if victim == ([32]byte{}) {
+		t.Fatal("no live loose chunk to damage")
+	}
+	mustOK(t, os.Remove(s.chunkPath(victim)))
+	rep, err = s.maintainOnline(context.Background(), func() MaintOptions { o := defaultMaintOptions(); o.reuse = true; return o }())
+	if err == nil && rep.Damage == "" {
+		t.Fatal("scheduled pass did not report a missing live loose chunk")
+	}
+	v, err = s.Verify(true)
+	mustOK(t, err)
+	if v.ok() || v.Missing == 0 {
+		t.Fatalf("deep verify did not report the missing chunk: %+v", v.issueTracker)
+	}
+}
