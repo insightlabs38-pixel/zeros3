@@ -1,0 +1,26 @@
+=== RUN   TestStableRunState
+    cdc_test.go:42: LR900 exact scan-and-state cases=1781760
+--- PASS: TestStableRunState (0.61s)
+=== RUN   TestFrozenStreamingBoundaries
+    cdc_test.go:131: LR900 corpus curl bytes=4194304 sha256=b97dc01bacdace054d6923a0c18a97457b6e058b65114e380164e61a02772426
+    cdc_test.go:131: LR900 corpus compiler bytes=4194304 sha256=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce
+    cdc_test.go:131: LR900 corpus sqlite bytes=4194304 sha256=34f9f3a347009846392dd04f877ba35023dd6f2853d5b310618518898e629b72
+    cdc_test.go:144: LR900 repeat geometry corpus=zeros bytes=4194304 repeated16=4194304 repeated32=4194304 repeated80=4194304 eligible_phases=32 prefix_hits=32
+    cdc_test.go:154: LR900 exact streaming corpus=zeros chunks=16 offsets=019d260c079aba09843ffd0af3f6a5de61a0842e0557d9abe26f3ecb2b2620bb
+    cdc_test.go:144: LR900 repeat geometry corpus=spaces bytes=4194304 repeated16=4194304 repeated32=4194304 repeated80=4194304 eligible_phases=32 prefix_hits=32
+    cdc_test.go:154: LR900 exact streaming corpus=spaces chunks=16 offsets=019d260c079aba09843ffd0af3f6a5de61a0842e0557d9abe26f3ecb2b2620bb
+    cdc_test.go:144: LR900 repeat geometry corpus=ff bytes=4194304 repeated16=4194304 repeated32=4194304 repeated80=4194304 eligible_phases=32 prefix_hits=32
+    cdc_test.go:154: LR900 exact streaming corpus=ff chunks=16 offsets=019d260c079aba09843ffd0af3f6a5de61a0842e0557d9abe26f3ecb2b2620bb
+    cdc_test.go:144: LR900 repeat geometry corpus=random bytes=4194304 repeated16=0 repeated32=0 repeated80=0 eligible_phases=91 prefix_hits=0
+    cdc_test.go:154: LR900 exact streaming corpus=random chunks=62 offsets=e52bad0b52cc86cc37d9f83521a80c67b4ddaede042eba7f1bf91ca794b60267
+    cdc_test.go:144: LR900 repeat geometry corpus=mixed bytes=4194304 repeated16=1900544 repeated32=1900544 repeated80=1900544 eligible_phases=78 prefix_hits=25
+    cdc_test.go:154: LR900 exact streaming corpus=mixed chunks=44 offsets=7faa2d01ba640fe0abc1436cd19120b9dc853723f1878abfe1b0588dedcbff5d
+    cdc_test.go:144: LR900 repeat geometry corpus=curl bytes=4194304 repeated16=458557 repeated32=412258 repeated80=290057 eligible_phases=70 prefix_hits=9
+    cdc_test.go:154: LR900 exact streaming corpus=curl chunks=47 offsets=2fee186a408b9888e7248aa4e1fc69620fa769c15b15e5e0ab97c9471bb64658
+    cdc_test.go:144: LR900 repeat geometry corpus=compiler bytes=4194304 repeated16=135287 repeated32=2537 repeated80=2423 eligible_phases=83 prefix_hits=0
+    cdc_test.go:154: LR900 exact streaming corpus=compiler chunks=57 offsets=3b3dec4a87c4e9df3d2d6810a647a44945caa98b3d674d0c723b270957de0fec
+    cdc_test.go:144: LR900 repeat geometry corpus=sqlite bytes=4194304 repeated16=2797487 repeated32=2797487 repeated80=2723884 eligible_phases=53 prefix_hits=49
+    cdc_test.go:154: LR900 exact streaming corpus=sqlite chunks=30 offsets=595f2be31102af25c7c93bd9e919d2624ee593deeecd2e7fcc6c9fa4ed547577
+--- PASS: TestFrozenStreamingBoundaries (0.46s)
+PASS
+ok  	lr900/standalone	1.074s
