@@ -36,3 +36,11 @@ markers or base-manifest paths. The omitted artifacts remain
 available at the pinned GitHub checkpoint. The same file-count
 limit and exact Git blob checks apply. Use `--check-only` in
 either mode to verify without downloading or replacing files.
+
+For the newer DF99/100 frontier, use `--latest-owner` with a
+hash-verified pinned overlay, then
+`bash run-tools/resume-df99100-current.sh --status` or `--run`.
+That mode retains explicit cross-owner inputs, the new owner
+manifest, and DF99/100 frontiers without restoring old optional
+receipts or repeating already-qualified stages. The new owner
+source tree is recreated by exact Git object identity if needed.

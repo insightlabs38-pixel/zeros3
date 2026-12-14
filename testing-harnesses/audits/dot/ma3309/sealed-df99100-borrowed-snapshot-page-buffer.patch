@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -69846,9 +69846,9 @@
+ // body (a page is shared by every snapshot whose tree contains it); a missing one is written.
+ func (s *Store) putSnapshotPage(dir string, sum [32]byte, body []byte) error {
+ 	path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-	prior, err := readBoundedFile(path, metaPageLimit)
++	same, err := equalStoredSnapshotPage(path, body, metaPageLimit)
+ 	if err == nil {
+-		if !bytes.Equal(prior, body) {
++		if !same {
+ 			return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+ 		}
+ 		return nil
+@@ -113747,7 +113747,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "48eac186fb6a651a5a57039654d8713a5a1ad036cb55121cfbe6273d89df3135"
++const rgProducerSource = "c5f175d81bad837e9c5568d419053b019246a220a4908d93d3e2aa897221dc71"
+ 
+ // END rgProducerSource
+ 
+@@ -159154,3 +159154,30 @@
+ 	}
+ 	return c.get(id)
+ }
++
++func equalStoredSnapshotPage(path string, expected []byte, limit int64) (bool, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return false, e
++	}
++	defer f.Close()
++	p := getClassBuf(metaPageTarget)
++	defer putClassBuf(p)
++	at := 0
++	same := true
++	for left := limit + 1; left > 0; {
++		n, e := f.Read((*p)[:min(int64(len(*p)), left)])
++		if at+n > len(expected) || !bytes.Equal((*p)[:n], expected[at:min(at+n, len(expected))]) {
++			same = false
++		}
++		at += n
++		left -= int64(n)
++		if e == io.EOF {
++			break
++		}
++		if e != nil {
++			return false, e
++		}
++	}
++	return same && at == len(expected), nil
++}

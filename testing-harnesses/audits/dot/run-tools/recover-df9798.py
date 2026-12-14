@@ -41,7 +41,11 @@ args.add_argument('--overlay',type=Path,help='queue-inputs.json fetched and hash
 args.add_argument('--overlay-ref',help='exact already-verified audit/dot commit containing the overlay')
 args.add_argument('--check-only',action='store_true',help='verify local files without downloads or writes')
 args.add_argument('--runtime-only',action='store_true',help='skip overlay-only reports and redacted archives; retain source, phase outputs and gates')
+args.add_argument('--latest-owner',action='store_true',help='restore the DF99/100 native frontier and contiguous future audit inputs only')
 opts=args.parse_args()
+if opts.latest_owner:
+    opts.runtime_only=True
+    if not opts.overlay:args.error('--latest-owner requires a pinned overlay')
 items=json.loads(opts.spec.read_text())
 if bool(opts.overlay)!=bool(opts.overlay_ref):
     args.error('--overlay and --overlay-ref must be used together')
@@ -53,8 +57,21 @@ if opts.overlay:
     scope.update(('lr892','lr893','lr894','lr895','lr896','lr897','lr898','lr899','lr900','lr901','lr902','ma3282','ma3283','ma3284','ma3285','ma3286','ma3287','ma3288','ma3289','ma3290','ma3291','ma3292','ma3293','ma3294','ma3295','ma3296','ma3297','ma3298','ma3299','ma3300','ma3301','ma3302','ma3303','ma3305','ma3306','ma3307','ma3308','ma3309','ma3310','ma3311'))
     scope.difference_update(("ma3062","ma3263"))  # only their explicit bootstrap files are required
     selected_tools={'run-tools/resume-df9798-current.sh','run-tools/hydrate-df9798.sh','run-tools/register-current-publication.py','run-tools/restore-detached-test-inputs.py','run-tools/run-stamp-guard.sh','run-tools/qualify-df99100.sh'}
+    latest_dependencies={
+        'ma3299/generate.py','ma3301/generate.py','ma3301/ma3301_test.go','ma3301/run.exit',
+        'ma3305/run.exit','lr898/fixture.py','lr900/extract.py','lr900/skip.go',
+        'lr900/cdc_test.go','lr901/adaptive.go','lr901/run.exit'
+    }
+    selected_tools.add('run-tools/resume-df99100-current.sh')
+    def current_owner_stage(path):
+        stage=path.split('/')[0]
+        if not re.fullmatch(r'(ma|lr)[0-9]+',stage):
+            return False
+        return int(stage[2:]) >= (3306 if stage.startswith('ma') else 902)
     for path,row in json.loads(opts.overlay.read_text())['inputs'].items():
-        if path not in selected_tools and path not in basepaths and path.split('/')[0] not in scope:
+        if opts.latest_owner and path not in selected_tools and path not in basepaths and path not in latest_dependencies and not current_owner_stage(path):
+            continue
+        if path not in selected_tools and path not in basepaths and path.split('/')[0] not in scope and not (opts.latest_owner and (path in latest_dependencies or current_owner_stage(path))):
             continue
         if '/upstream/' in path or '/src/' in path:
             continue
