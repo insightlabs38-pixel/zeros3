@@ -1,28 +1,19 @@
-# LR814: cost of replaying a known prefix
+# LR814 — Dead-page discard helps only when expiry clusters
 
-[Tidehunter (PVLDB 2026)](https://www.vldb.org/pvldb/vol19/p3786-zablotchi.pdf)
-uses explicit per-cell replay positions and replays its durable WAL
-from a stored position after restart. [LavaLog (PVLDB 2024)](https://www.vldb.org/pvldb/vol17/p3799-jiao.pdf)
-supports reading after a log sequence number and separates record
-index persistence from log data. ZeroS3 already has an in-memory
-last-valid-frame position. MA2763 tests using it for byte reads,
-not just parsing, without changing persistence or ordering.
-[LogDrive (OSDI 2026)](https://www.usenix.org/system/files/osdi26-vickers.pdf)
-separates ordering and durability across remote stores; that
-mechanism is outside the local shared-reader hypothesis here.
+Two exact DF91 sealed groups were copied to non-native ext4
+shadows. Protected header, seal, and every live frame; punched
+only whole 4 KiB ranges containing simulated dead frames. Every
+survivor's bytes at the original offset still matched. Each
+group started at 1,454,080 allocated bytes.
 
-The model derives authentic 94–260 byte frame length traces from
-three frozen native stores, then cycles unchanged lengths over a
-single modeled active group. Only the growth branch of a shared
-reader is measured: no sealing, whole-store reopen, physical disk
-cost, or actual operations delayed. As initial validity moves to 90%
-of a 1 MiB target, the last ~105 KB of frame appends cost 417–474 MB
-of full-prefix bytes on the two object-history traces if observed
-after every frame, versus one pass of ~105 KB. At every 128 frames,
-the same two traces cost ~4.0 MB versus ~105 KB. Short pins have more
-frames and thus more repeated prefix reads. In the cold 16 KiB
-control with one observation, the difference can be just the header.
+| Simulated dead frames | Scattered expiry released | Contiguous expiry released |
+|---:|---:|---:|
+| 25% | 0 B | 253,952 B per group |
+| 50% | 0 B | 516,096 B per group |
+| 90% | 8,192–12,288 B | 937,984 B per group |
 
-These are deterministic section-read byte counts, not wall time or
-actual traffic to storage hardware. Do not extrapolate throughput
-from the ratios or add persistence or a delayed-refresh policy.
+Actual disk allocation reinforces the locality condition from
+DisCoGC: a low live-frame ratio alone does not make pages
+reclaimable. Existing seal/recovery semantics do not recognize
+intentional holes or elided historical frame bytes. Hold a
+native format; prioritize verified copying reclamation instead.
