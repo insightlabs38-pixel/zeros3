@@ -12,6 +12,8 @@ package main
 
 import (
 	"crypto/sha256"
+	"io/fs"
+	"path/filepath"
 	"encoding/binary"
 	"fmt"
 	"os"
@@ -200,6 +202,17 @@ func TestDF95SolverLab(t *testing.T) {
 		b4Check(t, s, cur)
 		mustOK(t, s.Close())
 		b4Verify(t, dir, cur)
+		if os.Getenv("DF95_WARM") != "" { // second pass over the unchanged store: warm plan cache
+			s, err := openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			c0, w0 := df95CPU(), time.Now()
+			rep, err := s.AuthorityOptimize(t.Context(), pol)
+			cpu, wall := df95CPU()-c0, time.Since(w0)
+			mustOK(t, err)
+			fmt.Printf("DF95WARM\tcpu=%.3f\twall=%.3f\tsearch=%.3f\tevals=%d\tapplied=%d\tobjective=%.3f\toutcome=%s\n", cpu.Seconds(), wall.Seconds(), rep.SearchSeconds, rep.Evals, rep.Applied, rep.Planned.Objective, strings.ReplaceAll(df39Outcome(t, s), " ", "_"))
+			b4Check(t, s, cur)
+			mustOK(t, s.Close())
+		}
 		return
 	}
 	pol = pol.norm()
@@ -357,4 +370,108 @@ func TestDF95GapLab(t *testing.T) {
 		fmt.Printf("DF95GAP\tpart=%d\tsize=%d\tils_gain=%.0f\tils_evals=%d\tils_cpu=%.2f\toracle_delta=%s\n", pi, len(part), j0-bestJ, e.evals-ev0, (df95CPU() - c1).Seconds(), orc)
 	}
 	fmt.Printf("DF95GAPSUM\tgain=%.0f\tfinal=%.1f\n", gainSum, e.objective())
+}
+
+// TestDF95JointLab checks projectedPackBytes against the finalizer: a joint-placement plan is applied and the
+// store finalized (placeAuthorityArchive with the plan's PackSmall/MigrationWeight), then the allocated bytes of
+// every pack and loose chunk file and of the authority record files are compared with the planned layout bytes.
+func TestDF95JointLab(t *testing.T) {
+	s, dir, cur := df95Load(t)
+	pol := defaultServeOptimizePolicy()
+	pol.JointPlacement = true
+	pol.PackSmall = os.Getenv("DF95_PACKSMALL") != ""
+	rep, err := s.AuthorityOptimize(t.Context(), pol)
+	mustOK(t, err)
+	pn := rep.Planned
+	_, err = s.finishAuthorityArchivePlacement(t.Context(), 0, pol.PackSmall, 0.1)
+	mustOK(t, err)
+	byTop := map[string]int64{}
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		info, _ := d.Info()
+		st := info.Sys().(*syscall.Stat_t)
+		rel, _ := filepath.Rel(dir, p)
+		top := strings.SplitN(rel, string(filepath.Separator), 2)[0]
+		if strings.Contains(rel, "packs") {
+			top = "packs"
+		}
+		byTop[top] += st.Blocks * 512
+		return nil
+	})
+	rr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	as, err := s.authorityStorage(rr)
+	mustOK(t, err)
+	fmt.Printf("DF95JOINT\tplanned_layout=%d\tplanned_meta=%d\tplanned_bytes=%d\tapplied=%d\tfailed=%d\tpacks=%d\tchunks=%d\trecords=%d\tactual=%d\ttops=%v\n",
+		pn.LayoutBytes, pn.MetaBytes, pn.Bytes, rep.Applied, rep.Failed, byTop["packs"], byTop["chunks"], as.RecordFileBytes, byTop["packs"]+byTop["chunks"]+as.RecordFileBytes, byTop)
+	b4Check(t, s, cur)
+	mustOK(t, s.Close())
+}
+
+// TestDF95PartitionLab measures what merges the interaction partitions: the partition sizes under base
+// dependencies alone, and per largest partition how many shared components join otherwise separate base-only
+// regions (the cut a decomposition would have to carry as an exact boundary state).
+func TestDF95PartitionLab(t *testing.T) {
+	s, _, _ := df95Load(t)
+	pol := defaultServeOptimizePolicy().norm()
+	g := df95Plan(t, s, pol)
+	defer g.close()
+	n := len(g.nodes)
+	parent := make([]int32, n)
+	for i := range parent {
+		parent[i] = int32(i)
+	}
+	var find func(int32) int32
+	find = func(x int32) int32 {
+		for parent[x] != x {
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		}
+		return x
+	}
+	for i, nd := range g.nodes {
+		for _, o := range nd.opts {
+			for _, b := range o.bases {
+				if ra, rb := find(int32(i)), find(b); ra != rb {
+					parent[max(ra, rb)] = min(ra, rb)
+				}
+			}
+		}
+	}
+	for pi, part := range g.parts {
+		if len(part) < 20 {
+			continue
+		}
+		regions := map[int32]int{}
+		for _, v := range part {
+			regions[find(v)]++
+		}
+		// components whose holders span more than one base-only region
+		holders := map[int32]map[int32]bool{}
+		for _, v := range part {
+			for _, o := range g.nodes[v].opts {
+				for _, c := range o.comps {
+					if holders[c] == nil {
+						holders[c] = map[int32]bool{}
+					}
+					holders[c][find(v)] = true
+				}
+			}
+		}
+		cross, crossHolders := 0, 0
+		for _, h := range holders {
+			if len(h) > 1 {
+				cross++
+				crossHolders += len(h)
+			}
+		}
+		sizes := []int{}
+		for _, k := range regions {
+			sizes = append(sizes, k)
+		}
+		sort.Sort(sort.Reverse(sort.IntSlice(sizes)))
+		fmt.Printf("DF95PART\tpart=%d\tsize=%d\tbase_regions=%d\tregion_sizes=%v\tcross_components=%d\tcross_region_holders=%d\n", pi, len(part), len(regions), sizes[:min(10, len(sizes))], cross, crossHolders)
+	}
 }
