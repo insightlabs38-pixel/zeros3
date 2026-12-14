@@ -1,0 +1,109 @@
+type lr874Object struct { scope,key string; first,current,older []byte }
+type lr874Frame struct { logical,allocated int64; sha [32]byte }
+func lr874CacheSet(t *testing.T,root string)map[string]lr874Frame{
+ t.Helper()
+ dir:=filepath.Join(root,rgPlanCacheDir)
+ files,e:=os.ReadDir(dir);mustOK(t,e)
+ out:=map[string]lr874Frame{}
+ for _,f:=range files{
+  n:=f.Name()
+  if f.IsDir()||len(n)!=65||(n[0]!='D'&&n[0]!='E'){continue}
+  path:=filepath.Join(dir,n)
+  b,e:=os.ReadFile(path);mustOK(t,e)
+  if len(b)>512{continue}
+  info,e:=f.Info();mustOK(t,e)
+  st,ok:=info.Sys().(*syscall.Stat_t);if !ok{t.Fatal("no physical block counts")}
+  out[n]=lr874Frame{int64(len(b)),st.Blocks*512,sha256.Sum256(b)}
+ }
+ return out
+}
+func lr874Rounded(n int64)int64{return (n+4095)&^4095}
+func lr874Buckets(s map[string]lr874Frame,width int)([][]string,[]int64){
+ members:=make([][]string,width);logical:=make([]int64,width)
+ for n,x:=range s{
+  k:=sha256.Sum256([]byte(n))
+  i:=int(k[0])&(width-1)
+  members[i]=append(members[i],n)
+  logical[i]+=x.logical+41
+ }
+ for i:=range members{
+  sort.Strings(members[i])
+  if len(members[i])>0{logical[i]+=16}
+ }
+ return members,logical
+}
+func lr874Charge(t *testing.T,stage string,before,after map[string]lr874Frame){
+ t.Helper()
+ var add,remove,looseBytes,looseWrites int64
+ for k,x:=range after{
+  looseBytes+=x.allocated
+  if b,ok:=before[k];!ok||b.sha!=x.sha{add++;looseWrites+=x.logical}
+ }
+ for k:=range before{if _,ok:=after[k];!ok{remove++}}
+ for _,width:=range []int{1,4,16}{
+  x,xbytes:=lr874Buckets(before,width);y,ybytes:=lr874Buckets(after,width)
+  var settled,logicalWrites,allocatedWrites,tempPeakOld int64
+  var changed int
+  for i:=range width{
+   shouldWrite:=len(x[i])!=len(y[i])
+   if !shouldWrite{
+    for j,k:=range y[i]{
+     if x[i][j]!=k||before[k].sha!=after[k].sha{shouldWrite=true;break}
+    }
+   }
+   settled+=lr874Rounded(ybytes[i]);tempPeakOld+=lr874Rounded(xbytes[i])
+   if shouldWrite{changed++;logicalWrites+=ybytes[i];allocatedWrites+=lr874Rounded(ybytes[i])}
+  }
+  t.Logf("LR874 phase=%s shards=%d retained=%d added=%d removed=%d loose_allocated=%d loose_logical_writes=%d packed_allocated=%d packed_logical_writes=%d packed_block_writes=%d old_plus_replacement_blocks=%d changed_shards=%d",stage,width,len(after),add,remove,looseBytes,looseWrites,settled,logicalWrites,allocatedWrites,tempPeakOld+allocatedWrites,changed)
+ }
+}
+func TestLR874RealPlanCacheChurn(t *testing.T){
+ t.Setenv("ZEROS3_PLAN_CACHE","1")
+ root:=os.Getenv("LR874_ROOT")
+ var objs []lr874Object
+ for _,f:=range []struct{name,first,current,older string}{
+  {"curl","lr735/fixture/curl-8.23.0.tar.gz","lr735/fixture/curl-8.24.0.tar.gz","lr737/fixture/curl-8.22.0.tar.gz"},
+  {"libarchive","lr803/fixture/libarchive-3.8.8.tar.gz","lr803/fixture/libarchive-3.8.9.tar.gz","lr803/fixture/libarchive-3.8.7.tar.gz"},
+ }{
+  a,b,c:=ma3191Read(t,filepath.Join(root,f.first)),ma3191Read(t,filepath.Join(root,f.current)),ma3191Read(t,filepath.Join(root,f.older))
+  var keys []string
+  for k,x:=range a{
+   if y,ok:=b[k];ok&&!bytes.Equal(x,y){
+    if z,ok:=c[k];ok&&!bytes.Equal(z,y)&&!bytes.Equal(z,x){keys=append(keys,k)}
+   }
+  }
+  sort.Strings(keys)
+  if len(keys)<4{t.Fatal("insufficient changed authentic three-version fixtures",f.name,len(keys))}
+  for i,k:=range keys[:min(8,len(keys))]{objs=append(objs,lr874Object{f.name,fmt.Sprintf("%s/real-%02d",f.name,i),a[k],b[k],c[k]})}
+ }
+ l:=newAuthLab(t)
+ for _,o:=range objs{l.put(o.key,o.first);l.put(o.key,o.current)}
+ l.reclaim()
+ run:=func(scope string) [32]byte{
+  p:=OptimizePolicy{};p.Prefix=scope+"/"
+  g:=df24Graph(t,l.s,p);g.pc.finish(false)
+  if g.pc.st.Corrupt!=0||g.pc.st.Bytes>1<<20{t.Fatal("native cache controls",g.pc.st)}
+  return df24Sig(g)
+ }
+ for _,scope:=range []string{"curl","libarchive"}{run(scope)}
+ old:=lr874CacheSet(t,l.dir)
+ if len(old)<16{t.Fatal("no populated tiny fixture",len(old))}
+ a:=run("curl");b:=run("libarchive")
+ unchanged:=lr874CacheSet(t,l.dir)
+ if a!=run("curl")||b!=run("libarchive"){t.Fatal("stable scope graph drift")}
+ lr874Charge(t,"unchanged",old,unchanged)
+ l.put(objs[0].key,objs[0].older);l.reclaim()
+ aNew:=run("curl")
+ if aNew==a||aNew!=run("curl"){t.Fatal("changed optimizer graph failed exact repeat")}
+ one:=lr874CacheSet(t,l.dir)
+ lr874Charge(t,"single",unchanged,one)
+ count:=0
+ for _,o:=range objs{if o.scope!="libarchive"{continue};l.put(o.key,o.older);count++}
+ l.reclaim()
+ bNew:=run("libarchive")
+ if count<4||bNew==b||bNew!=run("libarchive"){t.Fatal("wave graph failed exact repeat",count)}
+ wave:=lr874CacheSet(t,l.dir)
+ lr874Charge(t,"wave",one,wave)
+ l.exact("warm, single change and broad change")
+ t.Logf("LR874 exact repeat graphs=4 changed_wave=%d",count)
+}

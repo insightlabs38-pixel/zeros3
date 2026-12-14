@@ -3,7 +3,8 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:41:06+00:00; expires 2026-12-14T16:26:06+00:00.
-- [MA3194](ma3194/PLAN.md) checks a new restore opens the correct recovered frame even when file stat identity is unchanged, plus different IDs over identical pages.
+- [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
+- [LR874](lr874/PLAN.md) charges entire container replacements after actual release-file changes; measures write cost, not just static saved blocks.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
 - [LR873](lr873/PLAN.md) measures ext4 block waste in the real optimizer cache and verifies packed frame bytes on reopen, without a production format change.
 - [LR872](lr872/README.md) found a block-density signal in fixed traces; [MA3193](ma3193/README.md) cut actual encodes across 120 exact graphs, but 128 KiB CPU rose ~1.5×; no admission default change.
