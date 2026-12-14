@@ -1,0 +1,40 @@
+=== RUN   TestMA3307BoundedExactPageCompare
+    audit_snapshot_page_test.go:41: MA3307 exact bounded file classification
+--- PASS: TestMA3307BoundedExactPageCompare (0.01s)
+=== RUN   TestMA3307PublishWritersAndPrices
+=== RUN   TestMA3307PublishWritersAndPrices/64
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=0 pages=3 ns=549929 bytes=38424 mallocs=175
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=1 pages=3 ns=556120 bytes=45464 mallocs=178
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=2 pages=3 ns=464145 bytes=41736 mallocs=193
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=3 pages=3 ns=436294 bytes=42256 mallocs=187
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=4 pages=3 ns=744318 bytes=37944 mallocs=174
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=64 change=0 pages=3
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=0 pages=5 ns=405121 bytes=37944 mallocs=174
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=1 pages=5 ns=409008 bytes=36488 mallocs=172
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=2 pages=5 ns=679796 bytes=39960 mallocs=187
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=3 pages=5 ns=701348 bytes=43248 mallocs=189
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=4 pages=5 ns=404270 bytes=37944 mallocs=174
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=64 change=1 pages=5
+=== RUN   TestMA3307PublishWritersAndPrices/3000
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=0 pages=44 ns=12410749 bytes=657112 mallocs=4391
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=1 pages=44 ns=12920202 bytes=444640 mallocs=4308
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=2 pages=44 ns=11628269 bytes=644728 mallocs=4342
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=3 pages=44 ns=11770157 bytes=445528 mallocs=4277
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=4 pages=44 ns=12358705 bytes=647320 mallocs=4372
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=3000 change=0 pages=44
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=0 pages=46 ns=32501946 bytes=647368 mallocs=4373
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=1 pages=46 ns=120336578 bytes=452352 mallocs=4310
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=2 pages=46 ns=53790230 bytes=644392 mallocs=4339
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=3 pages=46 ns=101947704 bytes=469912 mallocs=4286
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=4 pages=46 ns=98700395 bytes=647320 mallocs=4372
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=3000 change=1 pages=46
+--- PASS: TestMA3307PublishWritersAndPrices (1.24s)
+    --- PASS: TestMA3307PublishWritersAndPrices/64 (0.04s)
+    --- PASS: TestMA3307PublishWritersAndPrices/3000 (1.21s)
+=== RUN   TestMA3307AtomicWriterCut
+    audit_snapshot_page_test.go:156: MA3307 exact writer crash cut retained the earlier snapshot and swept unpublished pages
+--- PASS: TestMA3307AtomicWriterCut (2.30s)
+=== RUN   TestDF100PagedPublishWriters
+--- PASS: TestDF100PagedPublishWriters (0.63s)
+PASS
+ok  	zeros3	5.236s

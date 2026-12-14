@@ -1,0 +1,144 @@
+=== RUN   TestMA3307BoundedExactPageCompare
+    audit_snapshot_page_test.go:41: MA3307 exact bounded file classification
+--- PASS: TestMA3307BoundedExactPageCompare (0.00s)
+=== RUN   TestMA3307PublishWritersAndPrices
+=== RUN   TestMA3307PublishWritersAndPrices/64
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=0 pages=1 ns=132460 bytes=34616 mallocs=141
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=1 pages=1 ns=114192 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=2 pages=1 ns=172671 bytes=38712 mallocs=162
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=3 pages=1 ns=97056 bytes=34520 mallocs=157
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=0 arm=4 pages=1 ns=112078 bytes=34248 mallocs=141
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=1 arm=0 pages=1 ns=86400 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=1 arm=1 pages=1 ns=119910 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=1 arm=2 pages=1 ns=103325 bytes=37784 mallocs=155
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=1 arm=3 pages=1 ns=100791 bytes=33736 mallocs=150
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=1 arm=4 pages=1 ns=77767 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=2 arm=0 pages=1 ns=129094 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=2 arm=1 pages=1 ns=88864 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=2 arm=2 pages=1 ns=98568 bytes=35096 mallocs=154
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=2 arm=3 pages=1 ns=95945 bytes=33848 mallocs=151
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=2 arm=4 pages=1 ns=100852 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=3 arm=0 pages=1 ns=134523 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=3 arm=1 pages=1 ns=130267 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=3 arm=2 pages=1 ns=128884 bytes=34424 mallocs=148
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=3 arm=3 pages=1 ns=125940 bytes=34408 mallocs=156
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=0 round=3 arm=4 pages=1 ns=140832 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=64 change=0 pages=1
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=0 pages=2 ns=138599 bytes=34248 mallocs=141
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=1 pages=2 ns=130036 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=2 pages=2 ns=133200 bytes=34424 mallocs=148
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=3 pages=2 ns=128354 bytes=33736 mallocs=150
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=0 arm=4 pages=2 ns=123196 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=1 arm=0 pages=2 ns=138098 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=1 arm=1 pages=2 ns=127442 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=1 arm=2 pages=2 ns=126651 bytes=34424 mallocs=148
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=1 arm=3 pages=2 ns=123306 bytes=33736 mallocs=150
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=1 arm=4 pages=2 ns=121133 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=2 arm=0 pages=2 ns=157527 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=2 arm=1 pages=2 ns=146411 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=2 arm=2 pages=2 ns=222015 bytes=34424 mallocs=148
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=2 arm=3 pages=2 ns=132790 bytes=33736 mallocs=150
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=2 arm=4 pages=2 ns=150136 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=3 arm=0 pages=2 ns=134273 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=3 arm=1 pages=2 ns=126110 bytes=33448 mallocs=142
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=3 arm=2 pages=2 ns=151268 bytes=37816 mallocs=155
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=3 arm=3 pages=2 ns=129976 bytes=33736 mallocs=150
+    audit_snapshot_page_test.go:85: MA3307 sample n=64 change=1 round=3 arm=4 pages=2 ns=129655 bytes=34136 mallocs=140
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=64 change=1 pages=2
+=== RUN   TestMA3307PublishWritersAndPrices/3000
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=0 pages=44 ns=6085048 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=1 pages=44 ns=4274711 bytes=395536 mallocs=4302
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=2 pages=44 ns=5073044 bytes=622392 mallocs=4335
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=3 pages=44 ns=4503366 bytes=384512 mallocs=4252
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=0 arm=4 pages=44 ns=3187913 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=1 arm=0 pages=44 ns=4142732 bytes=625976 mallocs=4370
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=1 arm=1 pages=44 ns=3670550 bytes=387664 mallocs=4287
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=1 arm=2 pages=44 ns=3055594 bytes=622344 mallocs=4334
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=1 arm=3 pages=44 ns=3232005 bytes=384512 mallocs=4252
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=1 arm=4 pages=44 ns=3729048 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=2 arm=0 pages=44 ns=3766409 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=2 arm=1 pages=44 ns=3735238 bytes=387664 mallocs=4287
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=2 arm=2 pages=44 ns=3771597 bytes=622344 mallocs=4334
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=2 arm=3 pages=44 ns=3653315 bytes=384512 mallocs=4252
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=2 arm=4 pages=44 ns=3629013 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=3 arm=0 pages=44 ns=3942826 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=3 arm=1 pages=44 ns=3702008 bytes=387664 mallocs=4287
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=3 arm=2 pages=44 ns=3996141 bytes=622344 mallocs=4334
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=3 arm=3 pages=44 ns=3689950 bytes=384512 mallocs=4252
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=0 round=3 arm=4 pages=44 ns=3629639 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=3000 change=0 pages=44
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=0 pages=46 ns=3658122 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=1 pages=46 ns=3950372 bytes=387664 mallocs=4287
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=2 pages=46 ns=3744041 bytes=622344 mallocs=4334
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=3 pages=46 ns=3641707 bytes=384512 mallocs=4252
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=0 arm=4 pages=46 ns=3596659 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=1 arm=0 pages=46 ns=3656239 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=1 arm=1 pages=46 ns=3645052 bytes=387664 mallocs=4287
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=1 arm=2 pages=46 ns=3423448 bytes=622456 mallocs=4335
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=1 arm=3 pages=46 ns=3177197 bytes=384512 mallocs=4252
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=1 arm=4 pages=46 ns=3010607 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=2 arm=0 pages=46 ns=3144027 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=2 arm=1 pages=46 ns=2810986 bytes=387664 mallocs=4287
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=2 arm=2 pages=46 ns=2838025 bytes=622344 mallocs=4334
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=2 arm=3 pages=46 ns=2843484 bytes=384848 mallocs=4255
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=2 arm=4 pages=46 ns=2836113 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=3 arm=0 pages=46 ns=2900360 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=3 arm=1 pages=46 ns=2849002 bytes=387664 mallocs=4287
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=3 arm=2 pages=46 ns=2950546 bytes=622904 mallocs=4339
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=3 arm=3 pages=46 ns=2798687 bytes=384512 mallocs=4252
+    audit_snapshot_page_test.go:85: MA3307 sample n=3000 change=1 round=3 arm=4 pages=46 ns=3116576 bytes=625496 mallocs=4369
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=3000 change=1 pages=46
+=== RUN   TestMA3307PublishWritersAndPrices/16000
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=0 arm=0 pages=225 ns=20248829 bytes=3177648 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=0 arm=1 pages=225 ns=15717372 bytes=1885096 mallocs=22825
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=0 arm=2 pages=225 ns=16173169 bytes=3160000 mallocs=23053
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=0 arm=3 pages=225 ns=15132691 bytes=1867464 mallocs=22609
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=0 arm=4 pages=225 ns=16599971 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=1 arm=0 pages=225 ns=19831390 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=1 arm=1 pages=225 ns=19480292 bytes=1885096 mallocs=22825
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=1 arm=2 pages=225 ns=17564164 bytes=3160000 mallocs=23053
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=1 arm=3 pages=225 ns=15800427 bytes=1867464 mallocs=22609
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=1 arm=4 pages=225 ns=16111959 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=2 arm=0 pages=225 ns=24295435 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=2 arm=1 pages=225 ns=17188459 bytes=1885112 mallocs=22825
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=2 arm=2 pages=225 ns=16981777 bytes=3160224 mallocs=23055
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=2 arm=3 pages=225 ns=17971040 bytes=1868136 mallocs=22615
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=2 arm=4 pages=225 ns=15643698 bytes=3177744 mallocs=23270
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=3 arm=0 pages=225 ns=15504924 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=3 arm=1 pages=225 ns=17389723 bytes=1885096 mallocs=22825
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=3 arm=2 pages=225 ns=16826002 bytes=3160000 mallocs=23053
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=3 arm=3 pages=225 ns=15203253 bytes=1867576 mallocs=22610
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=0 round=3 arm=4 pages=225 ns=15500341 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=16000 change=0 pages=225
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=0 arm=0 pages=228 ns=16040045 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=0 arm=1 pages=228 ns=16501948 bytes=1885112 mallocs=22825
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=0 arm=2 pages=228 ns=18291984 bytes=3160016 mallocs=23053
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=0 arm=3 pages=228 ns=16160903 bytes=1868248 mallocs=22616
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=0 arm=4 pages=228 ns=17569884 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=1 arm=0 pages=228 ns=16130422 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=1 arm=1 pages=228 ns=17706841 bytes=1885592 mallocs=22826
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=1 arm=2 pages=228 ns=16098484 bytes=3160000 mallocs=23053
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=1 arm=3 pages=228 ns=15471322 bytes=1867464 mallocs=22609
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=1 arm=4 pages=228 ns=15778010 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=2 arm=0 pages=228 ns=15822036 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=2 arm=1 pages=228 ns=15489886 bytes=1885096 mallocs=22825
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=2 arm=2 pages=228 ns=15670222 bytes=3160000 mallocs=23053
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=2 arm=3 pages=228 ns=15572771 bytes=1867464 mallocs=22609
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=2 arm=4 pages=228 ns=15720925 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=3 arm=0 pages=228 ns=16286868 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=3 arm=1 pages=228 ns=16282782 bytes=1885096 mallocs=22825
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=3 arm=2 pages=228 ns=16244755 bytes=3160000 mallocs=23053
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=3 arm=3 pages=228 ns=16028619 bytes=1867464 mallocs=22609
+    audit_snapshot_page_test.go:85: MA3307 sample n=16000 change=1 round=3 arm=4 pages=228 ns=16653557 bytes=3177632 mallocs=23269
+    audit_snapshot_page_test.go:95: MA3307 exact publish n=16000 change=1 pages=228
+--- PASS: TestMA3307PublishWritersAndPrices (2.08s)
+    --- PASS: TestMA3307PublishWritersAndPrices/64 (0.03s)
+    --- PASS: TestMA3307PublishWritersAndPrices/3000 (0.28s)
+    --- PASS: TestMA3307PublishWritersAndPrices/16000 (1.77s)
+=== RUN   TestMA3307AtomicWriterCut
+    audit_snapshot_page_test.go:156: MA3307 exact writer crash cut retained the earlier snapshot and swept unpublished pages
+--- PASS: TestMA3307AtomicWriterCut (0.26s)
+=== RUN   TestDF100PagedPublishWriters
+--- PASS: TestDF100PagedPublishWriters (0.08s)
+PASS
+ok  	zeros3	2.433s
