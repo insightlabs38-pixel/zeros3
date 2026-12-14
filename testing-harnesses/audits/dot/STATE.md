@@ -2,7 +2,8 @@
 
 ## Active audit · closed DF91 grouped authority and local locator
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T01:39:16+00:00; expires 2026-12-14T02:24:16+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:11:26+00:00; expires 2026-12-14T02:56:26+00:00.
+- Resume lane: MA2921 race/build, MA2925 deterministic descriptor-close proof, MA2924 native regroup holdout retry, then MA2923 composed proof. Use the existing phase receipts; read-only upstream remains closed DF91.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.

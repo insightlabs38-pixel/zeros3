@@ -15,3 +15,9 @@ Compare stock/cleanup on a safe synthetic 256-group ext4 fixture
 and test interrupted reader races ending at clean close; confirm
 independent reopens and exact signed bytes. Focused validation
 only. No artificial system exhaustion or deployment testing.
+
+The [Go os.File lifetime docs](https://pkg.go.dev/os@go1.27.5#File.Fd)
+and [runtime.KeepAlive docs](https://pkg.go.dev/runtime@go1.27.5#KeepAlive)
+explain why a finalizer is not a deterministic Close receipt.
+Ordinary process exit and a retained Store object are different
+cases; the test concerns latter objects inside a long-lived process.
