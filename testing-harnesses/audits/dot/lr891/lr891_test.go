@@ -10,7 +10,9 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"sort"
+	"sync"
 	"testing"
+	"time"
 )
 
 type lr891Session struct {
@@ -162,4 +164,115 @@ func lr891Bool(x bool) int {
 		return 1
 	}
 	return 0
+}
+
+func TestLR891PinnedPartsDuringSignedWrites(t *testing.T) {
+	for _, detached := range []bool{false, true} {
+		t.Run(fmt.Sprint(detached), func(t *testing.T) {
+			ma3278Detach.Store(detached)
+			defer ma3278Detach.Store(false)
+			s, e := OpenStore(t.TempDir())
+			mustOK(t, e)
+			defer s.Close()
+			mustOK(t, s.CreateBucket("b"))
+			_, e = s.PutObject("b", "anchor", []byte("anchor body"), "text/plain", nil)
+			mustOK(t, e)
+			api, signer := newTestServerAndSignerFor(t, s)
+			srv := httptest.NewServer(api)
+			defer srv.Close()
+			c, b := srv.Client(), srv.URL
+			ids := map[string]string{}
+			upload := func(k, payload string) string {
+				et, code, body := doUploadPart(t, c, b, signer, "b", k, ids[k], 1, []byte(payload))
+				if code != 200 {
+					t.Fatalf("write %s: %d %s", k, code, body)
+				}
+				return et
+			}
+			for _, k := range []string{"a", "b", "c", "d"} {
+				ids[k] = doCreateMultipartUpload(t, c, b, signer, "b", k)
+			}
+			upload("a", "a-before")
+			upload("b", "b-before")
+			etag := upload("d", "d-before")
+			type read struct {
+				err   error
+				roots int
+				parts []string
+			}
+			seen, release := make(chan struct{}), make(chan struct{})
+			var once sync.Once
+			unhold := func() { once.Do(func() { close(release) }) }
+			defer unhold()
+			receipt := make(chan read, 1)
+			scan := func(pause bool) read {
+				var out read
+				paused := false
+				res, e := s.reachabilityScanOpts(reachOpts{obs: func(sc rootScope, _, key string, refs []chunkRef) {
+					if pause && !paused && sc == scopeCurrent && key == "anchor" {
+						paused = true
+						close(seen)
+						<-release
+					}
+					if sc == scopeMultipart {
+						for _, p := range refs {
+							out.parts = append(out.parts, key+":"+p.SHA256)
+						}
+					}
+				}, snapRoots: true, dependencies: true})
+				out.err, out.roots = e, res.MultipartRootCount
+				if out.err == nil && !res.OK() {
+					out.err = fmt.Errorf("mark issues: %v", res.Issues)
+				}
+				return out
+			}
+			go func() { receipt <- scan(true) }()
+			select {
+			case <-seen:
+			case <-time.After(5 * time.Second):
+				t.Fatal("previous capture never reached first observer")
+			}
+			// This is an observed snapshot cut, not a timing benchmark.
+			// A client timeout fails rather than hanging if a lock leaks
+			// through scanning/callbacks.
+			c.Timeout = 5 * time.Second
+			upload("a", "a-newer")
+			if code := doAbortMultipartUpload(t, c, b, signer, "b", "b", ids["b"]); code != 204 {
+				t.Fatal("abort", code)
+			}
+			upload("c", "c-first")
+			_, code, body := doCompleteMultipartUpload(t, c, b, signer, "b", "d", ids["d"], []completedPartXML{{PartNumber: 1, ETag: etag}})
+			if code != 200 {
+				t.Fatal("complete", code, string(body))
+			}
+			ids["e"] = doCreateMultipartUpload(t, c, b, signer, "b", "e")
+			u, code := doListMultipartUploads(t, c, b, signer, "b")
+			if code != 200 || len(u.Upload) != 3 || u.Upload[0].Key != "a" || u.Upload[1].Key != "c" || u.Upload[2].Key != "e" {
+				t.Fatal("visible sessions after mutations", u, code)
+			}
+			get := doSignedRequest(t, c, b, signer, "GET", "/b/d", nil, nil)
+			body, e = io.ReadAll(get.Body)
+			get.Body.Close()
+			mustOK(t, e)
+			if get.StatusCode != 200 || string(body) != "d-before" {
+				t.Fatal("published prior part differs", get.StatusCode, string(body))
+			}
+			mk := func(k, p string) string { return fmt.Sprintf("%s:%x", k, sha256.Sum256([]byte(p))) }
+			unhold()
+			var old read
+			select {
+			case old = <-receipt:
+			case <-time.After(5 * time.Second):
+				t.Fatal("captured scan did not finish")
+			}
+			mustOK(t, old.err)
+			now := scan(false)
+			mustOK(t, now.err)
+			if old.roots != 3 || !reflect.DeepEqual(old.parts, []string{mk("a", "a-before"), mk("b", "b-before"), mk("d", "d-before")}) ||
+				now.roots != 2 || !reflect.DeepEqual(now.parts, []string{mk("a", "a-newer"), mk("c", "c-first")}) {
+				t.Fatalf("old/new capture mixed: %+v / %+v", old, now)
+			}
+			t.Logf("LR891 exact concurrent cut detached=%v captured=%d current=%d visible=%d", detached, old.roots, now.roots, len(u.Upload))
+		})
+	}
 }

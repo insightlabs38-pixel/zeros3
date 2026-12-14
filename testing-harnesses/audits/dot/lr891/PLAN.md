@@ -10,3 +10,9 @@ At every step compare exact visible uploads and parts, the ordered
 multipart root tuples, and completed published bytes. Both stock
 compact-run and detached captures must match the same reference.
 No broad AWS compatibility claim, production changes, or latency claim.
+
+Also hold an already captured scan at its first observer, commit
+signed replace, abort, first part, completion, and create while it
+waits, then verify the exact old and new root tuples independently.
+This observes one capture cut under concurrent writes, not a
+contention benchmark or a crash/power-loss claim.

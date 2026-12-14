@@ -18,7 +18,7 @@ cd lr891/src
 gofmt -w zeros3.go audit_multipart_reference_test.go
 cmp zeros3.go "$r/ma3278/src/zeros3.go"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_multipart_reference_test.go);$GOMAXPROCS"
-run_phase focus ../raw/focus.log go test -short -v -run '^TestLR891SignedMultipartModel$' -count=1 -timeout=140s
-run_phase race ../raw/race.log go test -short -race -v -run '^TestLR891SignedMultipartModel$' -count=1 -timeout=165s
-for p in focus race; do test "$(grep -c 'LR891 exact steps=120' "../raw/$p.log")" = 6; done
+run_phase focus ../raw/focus.log go test -short -v -run '^TestLR891(SignedMultipartModel|PinnedPartsDuringSignedWrites)$' -count=1 -timeout=140s
+run_phase race ../raw/race.log go test -short -race -v -run '^TestLR891(SignedMultipartModel|PinnedPartsDuringSignedWrites)$' -count=1 -timeout=165s
+for p in focus race; do test "$(grep -c 'LR891 exact steps=120' "../raw/$p.log")" = 6; test "$(grep -c 'LR891 exact concurrent cut' "../raw/$p.log")" = 2; done
 printf '0\n' >../run.exit
