@@ -54,4 +54,32 @@ t=Path("ma3085/history_test.go").read_text().replace("MA3085","MA3089")
 a='orders:=[5][3]uint32{{0,1,2},{2,0,1},{1,2,0},{0,2,1},{2,1,0}}'
 assert a in t
 t=t.replace(a,'orders:=[5][4]uint32{{0,1,2,3},{3,2,0,1},{1,0,3,2},{2,3,1,0},{0,2,1,3}}').replace('[]uint32{1,2}','[]uint32{1,2,3}')
+t=t.replace('"strings"','"strings"\n    "sort"')
+target='''if !reflect.DeepEqual(oracle,recorded[arm])||!reflect.DeepEqual(firstErrs,errs[arm]){
+                    t.Fatalf("batch history/status mismatch %s arm=%d",shape,arm)
+                }'''
+check='''if !reflect.DeepEqual(firstErrs,errs[arm]){
+                    for i,w:=range firstErrs {
+                       if i>=len(errs[arm])||errs[arm][i]!=w {
+                           var e string
+                           if i<len(errs[arm]){e=errs[arm][i]}
+                           t.Errorf("batch result mismatch %s arm=%d member=%d got=%q want=%q",shape,arm,i,e,w)
+                           break
+                       }
+                    }
+                    continue
+                }
+                if !reflect.DeepEqual(oracle,recorded[arm]){
+                    names:=make([]string,0,len(oracle));for k:=range oracle{names=append(names,k)};sort.Strings(names)
+                    for _,k:=range names{
+                       if !reflect.DeepEqual(oracle[k],recorded[arm][k]){
+                           t.Errorf("history mismatch %s arm=%d suffix=%q: want=%+v got=%+v",shape,arm,k[max(0,len(k)-8):],oracle[k],recorded[arm][k])
+                           break
+                       }
+                    }
+                    continue
+                }
+                t.Logf("MA3089 exact variant=%d shape=%s rep=%d",arm,shape,rep)'''
+assert t.count(target)==1
+t=t.replace(target,check)
 Path(sys.argv[3]).write_text(t)

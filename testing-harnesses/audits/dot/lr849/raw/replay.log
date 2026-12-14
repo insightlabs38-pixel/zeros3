@@ -1,0 +1,36 @@
+=== RUN   TestLR849Units
+=== RUN   TestLR849Units//cmake-4.3.6.tar.gz
+    audit_unit_test.go:185: LR849_UNIT family=cmake-4.3.6.tar.gz format="" lane=put level=1 authenticated=192 frames=30636 raw-unit-bytes=52332 shadow-unit-bytes=52332 eligible=0 elapsed-ns=0
+    audit_unit_test.go:185: LR849_UNIT family=cmake-4.3.6.tar.gz format="" lane=put level=-1 authenticated=192 frames=30636 raw-unit-bytes=52332 shadow-unit-bytes=52332 eligible=0 elapsed-ns=0
+    audit_unit_test.go:185: LR849_UNIT family=cmake-4.3.6.tar.gz format="" lane=delete level=1 authenticated=1 frames=35436 raw-unit-bytes=35549 shadow-unit-bytes=22152 eligible=1 elapsed-ns=340565
+    audit_unit_test.go:185: LR849_UNIT family=cmake-4.3.6.tar.gz format="" lane=delete level=-1 authenticated=1 frames=35436 raw-unit-bytes=35549 shadow-unit-bytes=21333 eligible=1 elapsed-ns=559727
+=== RUN   TestLR849Units//curl-8.24.0.tar.gz
+    audit_unit_test.go:185: LR849_UNIT family=curl-8.24.0.tar.gz format="" lane=put level=1 authenticated=192 frames=26295 raw-unit-bytes=47991 shadow-unit-bytes=47991 eligible=0 elapsed-ns=0
+    audit_unit_test.go:185: LR849_UNIT family=curl-8.24.0.tar.gz format="" lane=put level=-1 authenticated=192 frames=26295 raw-unit-bytes=47991 shadow-unit-bytes=47991 eligible=0 elapsed-ns=0
+    audit_unit_test.go:185: LR849_UNIT family=curl-8.24.0.tar.gz format="" lane=delete level=1 authenticated=1 frames=31095 raw-unit-bytes=31208 shadow-unit-bytes=19760 eligible=1 elapsed-ns=325482
+    audit_unit_test.go:185: LR849_UNIT family=curl-8.24.0.tar.gz format="" lane=delete level=-1 authenticated=1 frames=31095 raw-unit-bytes=31208 shadow-unit-bytes=19048 eligible=1 elapsed-ns=1517935
+=== RUN   TestLR849Units//independent
+    audit_unit_test.go:185: LR849_UNIT family=independent format="" lane=put level=1 authenticated=192 frames=40320 raw-unit-bytes=62016 shadow-unit-bytes=62016 eligible=0 elapsed-ns=0
+    audit_unit_test.go:185: LR849_UNIT family=independent format="" lane=put level=-1 authenticated=192 frames=40320 raw-unit-bytes=62016 shadow-unit-bytes=62016 eligible=0 elapsed-ns=0
+    audit_unit_test.go:185: LR849_UNIT family=independent format="" lane=delete level=1 authenticated=1 frames=45120 raw-unit-bytes=45233 shadow-unit-bytes=35825 eligible=1 elapsed-ns=1402240
+    audit_unit_test.go:185: LR849_UNIT family=independent format="" lane=delete level=-1 authenticated=1 frames=45120 raw-unit-bytes=45233 shadow-unit-bytes=35610 eligible=1 elapsed-ns=1378505
+=== RUN   TestLR849Units/j2/cmake-4.3.6.tar.gz
+2026/12/14 05:03:01 zeros3: publication units are not used on this store (its journal is grouped (J2)); it publishes with the split writer
+    audit_unit_test.go:111: LR849_GROUPED family=cmake-4.3.6.tar.gz journal-frame-bytes=90845 units=0 keys=192
+=== RUN   TestLR849Units/j2/curl-8.24.0.tar.gz
+2026/12/14 05:03:02 zeros3: publication units are not used on this store (its journal is grouped (J2)); it publishes with the split writer
+    audit_unit_test.go:111: LR849_GROUPED family=curl-8.24.0.tar.gz journal-frame-bytes=86500 units=0 keys=192
+=== RUN   TestLR849Units/j2/independent
+2026/12/14 05:03:02 zeros3: publication units are not used on this store (its journal is grouped (J2)); it publishes with the split writer
+    audit_unit_test.go:111: LR849_GROUPED family=independent journal-frame-bytes=100523 units=0 keys=192
+=== NAME  TestLR849Units
+    audit_unit_test.go:198: LR849 exact authenticated frames and reconstructed shadows
+--- PASS: TestLR849Units (1.76s)
+    --- PASS: TestLR849Units//cmake-4.3.6.tar.gz (0.35s)
+    --- PASS: TestLR849Units//curl-8.24.0.tar.gz (0.11s)
+    --- PASS: TestLR849Units//independent (0.02s)
+    --- PASS: TestLR849Units/j2/cmake-4.3.6.tar.gz (0.33s)
+    --- PASS: TestLR849Units/j2/curl-8.24.0.tar.gz (0.91s)
+    --- PASS: TestLR849Units/j2/independent (0.04s)
+PASS
+ok  	zeros3	1.780s

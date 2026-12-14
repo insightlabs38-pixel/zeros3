@@ -210,6 +210,7 @@ plan=[
  ("3091",["3067"],[("raw/timing.log",r"MA3091 exact XML oracle=25",1),("raw/timing.log",r"MA3091 exact signed XML=875",1),("raw/timing.log",r"MA3091_PAIR",175)]),
  ("3092",["3067"],[("raw/matrix.log",r"MA3092 exact descriptor rosters=3072",1),("raw/matrix.log",r"^BenchmarkMA3092/.*ns/op",140)]),
  ("3093",["3084"],[("raw/retention.log",r"MA3093 exact queue-tail retention controls=27",1),("raw/retention.log",r"MA3093_CASE",27)]),
+ ("3094",["3067"],[("raw/replay.log",r"MA3094_GROUP",4),("raw/replay.log",r"MA3094 exact mixed replay",4)]),
 ]
 completed=set()
 output=[]
