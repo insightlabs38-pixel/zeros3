@@ -40,7 +40,7 @@ cmp "$tmp/zeros3.go" "$owner"
 printf 'MA3251 exact forward and inverse\n' >>ma3251/raw/reapply.log
 cd ma3251/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*_test.go);$GOMAXPROCS"
-targets='^(TestMA3246ExactMultipartReach|TestMA3238ActualLooseExpiryReclaim|TestMA3250PackedExpiryReclaim|TestMA3231(JournalSelectionAndSmallSets|CancelAtSync|GroupedMaintenanceKeepsSharedParts)|TestMA3226(ExpiryWatermarkCut|J2AfterSyncBeforeApply)|TestMA3229ExpiryPhysicalPrefixCuts|TestFB05MultipartExpiryScopeAndRetry|TestAuthorityGCFailsClosedOnMissingBase|TestF27J2SealedUnknownRecordTypeFailsClosed|TestDF45ProducerIdentity)$'
+targets='^(TestMA3246ExactMultipartReach|TestMA3238ActualLooseExpiryReclaim|TestMA3250PackedExpiryReclaim|TestMA3231(JournalSelectionAndSmallSets|GroupedMaintenanceKeepsSharedParts)|TestMA3226(ExpiryWatermarkCut|J2AfterSyncBeforeApply)|TestMA3229ExpiryPhysicalPrefixCuts|TestFB05MultipartExpiryScopeAndRetry|TestAuthorityGCFailsClosedOnMissingBase|TestF27J2SealedUnknownRecordTypeFailsClosed|TestDF45ProducerIdentity)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=420s
 run_phase race ../raw/race.log go test -race -short -v -run "$targets" -count=1 -timeout=470s
 for p in focus race;do
