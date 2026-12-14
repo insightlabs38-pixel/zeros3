@@ -1,0 +1,39 @@
+=== RUN   TestMA3225SignedContention
+=== RUN   TestMA3225SignedContention/0/0/0
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=0 rep=0 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=3769935 put_client_p95_ns=1686056 put_scheduled_p95_ns=2873717
+=== RUN   TestMA3225SignedContention/0/0/1
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=0 rep=0 arm=1 width=4 signed=60 expired=128 expiry_elapsed_ns=2489332 put_client_p95_ns=1761040 put_scheduled_p95_ns=2861439
+=== RUN   TestMA3225SignedContention/0/0/2
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=0 rep=0 arm=2 width=16 signed=60 expired=128 expiry_elapsed_ns=2291162 put_client_p95_ns=1378134 put_scheduled_p95_ns=2375714
+=== RUN   TestMA3225SignedContention/0/0/3
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=0 rep=0 arm=3 width=1 signed=60 expired=128 expiry_elapsed_ns=4358120 put_client_p95_ns=1994343 put_scheduled_p95_ns=2551084
+=== RUN   TestMA3225SignedContention/1200000/0/0
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=1200000 rep=0 arm=0 width=1 signed=60 expired=128 expiry_elapsed_ns=394160407 put_client_p95_ns=8381402 put_scheduled_p95_ns=255310912
+=== RUN   TestMA3225SignedContention/1200000/0/1
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=1200000 rep=0 arm=1 width=4 signed=60 expired=128 expiry_elapsed_ns=169674069 put_client_p95_ns=49251849 put_scheduled_p95_ns=759782018
+=== RUN   TestMA3225SignedContention/1200000/0/2
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=1200000 rep=0 arm=2 width=16 signed=60 expired=128 expiry_elapsed_ns=28287755 put_client_p95_ns=6226135 put_scheduled_p95_ns=79646030
+=== RUN   TestMA3225SignedContention/1200000/0/3
+    audit_expiry_contention_test.go:130: MA3225 delay_ns=1200000 rep=0 arm=3 width=1 signed=60 expired=128 expiry_elapsed_ns=389060396 put_client_p95_ns=7021470 put_scheduled_p95_ns=234549577
+--- PASS: TestMA3225SignedContention (2.83s)
+    --- PASS: TestMA3225SignedContention/0/0/0 (0.19s)
+    --- PASS: TestMA3225SignedContention/0/0/1 (0.18s)
+    --- PASS: TestMA3225SignedContention/0/0/2 (0.18s)
+    --- PASS: TestMA3225SignedContention/0/0/3 (0.17s)
+    --- PASS: TestMA3225SignedContention/1200000/0/0 (0.45s)
+    --- PASS: TestMA3225SignedContention/1200000/0/1 (0.95s)
+    --- PASS: TestMA3225SignedContention/1200000/0/2 (0.27s)
+    --- PASS: TestMA3225SignedContention/1200000/0/3 (0.45s)
+=== RUN   TestMA3225CancelAtSync
+=== RUN   TestMA3225CancelAtSync/1
+    audit_expiry_contention_test.go:160: MA3225 exact cancel after initial append width=1
+=== RUN   TestMA3225CancelAtSync/4
+    audit_expiry_contention_test.go:160: MA3225 exact cancel after initial append width=4
+=== RUN   TestMA3225CancelAtSync/16
+    audit_expiry_contention_test.go:160: MA3225 exact cancel after initial append width=16
+--- PASS: TestMA3225CancelAtSync (0.01s)
+    --- PASS: TestMA3225CancelAtSync/1 (0.00s)
+    --- PASS: TestMA3225CancelAtSync/4 (0.00s)
+    --- PASS: TestMA3225CancelAtSync/16 (0.00s)
+PASS
+ok  	zeros3	3.874s
