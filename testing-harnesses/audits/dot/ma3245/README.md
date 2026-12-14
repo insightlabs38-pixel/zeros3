@@ -2,7 +2,8 @@
 
 Same aged-upload/shared-live fixture as MA3238, compacted first.
 Every measured digest must resolve to a sealed pack before the run.
-Bounded J2 expiry is followed by the existing online repack.
+Bounded J2 expiry is followed by the existing online repack with
+up to eight sources and the lab's 101% live threshold.
 Physical means `512 * stat.Blocks` summed only over live local
 sealed pack files. The report's written/deleted byte fields are
 different, logical file-length units.

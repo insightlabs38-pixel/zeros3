@@ -5,7 +5,9 @@ s=a.read_text().replace("ma3245","ma3250").replace("MA3245","MA3250")
 s=s.replace('"bytes"','"bytes"\n"context"')
 i=s.index("\topt := b4Opts()")
 j=s.index("\tmustOK(t, s.Close())",i)
-s=s[:i]+'''    rule:=multipartExpiryRule{Bucket:"b",Prefix:"pending",Days:1}
+s=s[:i]+'''    isolatedBytes,deadBody:=ma3250ReadOnlyDeadBlocks(t,s,group,keep)
+    t.Logf("MA3250 no-write discard ceiling target=%d full_dead_blocks_bytes=%d dead_record_bytes=%d",target,isolatedBytes,deadBody)
+    rule:=multipartExpiryRule{Bucket:"b",Prefix:"pending",Days:1}
     expired,e:=s.expireMultipart(t.Context(),&rule,now)
     mustOK(t,e)
     if expired!=16{t.Fatal("wrong expiry count",expired)}
@@ -28,6 +30,7 @@ s=s[:i]+'''    rule:=multipartExpiryRule{Bucket:"b",Prefix:"pending",Days:1}
       t.Fatal("mixed pack unexpectedly retired under dead-only policy")
     }
     opt.Repack=true
+    opt.MaxLivePercent=defaultRepackMaxLivePercent
     opt.MaxSourcePacks=8
     r,e:=s.maintainOnline(t.Context(),opt)
     mustOK(t,e)
@@ -56,4 +59,36 @@ f=f.replace("return physical, n", """var diskBlocks int64
     return diskBlocks, diskFiles""")
 assert "diskFiles" in f
 s=s[:i]+f+s[j:]
+s += '\n' + r"""
+// Sum dead record coverage only. This never writes or punches any file, and
+// it does not override the whole-body proof, footer or format invariants.
+func ma3250ReadOnlyDeadBlocks(t *testing.T,s *Store, group,keep map[[32]byte][]byte)(whole,dead int64){
+    t.Helper()
+    const block int64=4096
+    ps:=s.packSnap()
+    for idx,p:=range ps.packs{
+        if p.open||ps.isGone(uint32(idx)){continue}
+        info,entries,e:=verifyPackFile(p.path)
+        mustOK(t,e)
+        covered:=map[int64]int64{}
+        for _,item:=range entries{
+            if _,old:=group[item.sha];!old{continue}
+            if _,live:=keep[item.sha];live{continue}
+            lo,hi:=int64(item.off)-item.recHdr(),int64(item.off)+int64(item.stored)
+            if lo<0||hi>info.size||hi<=lo{t.Fatal("invalid dead-record span",lo,hi,info.size)}
+            dead+=hi-lo
+            for lo<hi{
+                index:=lo/block
+                n:=min(hi-lo,block-lo%block)
+                covered[index]+=n
+                if covered[index]>block{t.Fatal("overlapping dead-record spans")}
+                lo+=n
+            }
+        }
+        for _,bytes:=range covered{if bytes==block{whole+=block}}
+    }
+    if dead<=0||whole>dead{t.Fatal("missing or impossible dead coverage",whole,dead)}
+    return
+}
+"""
 b.write_text(s)

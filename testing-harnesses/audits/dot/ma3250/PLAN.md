@@ -12,3 +12,10 @@ The pack result must agree with an independent hot-tier directory
 listing, not just the currently visible locator. Count all valid
 sealed pack files directly so a retired but still linked file cannot
 look like recovered blocks.
+
+[DisCoGC, FAST 2026](https://www.usenix.org/system/files/fast26-bian.pdf)
+motivates measuring a no-copy ceiling, not activating discards.
+Before expiry, read each pack with the ordinary whole-file verifier
+and count only 4 KiB ranges fully covered by exclusive expired
+record spans. Leave every byte untouched. Current pack body identity
+and checksum forbid treating the result as a hole-punchable range.
