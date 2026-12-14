@@ -346,6 +346,7 @@ plan=[
  ("3210",["3200","3201"],[(phase,r"MA3210 exact generation fences=3",1)for phase in ["raw/focus.log","raw/race.log"]]),
  ("3211",["3121"],build("3211","sealed-df9596-multipart-bounded-pages.patch",[r"^--- PASS: TestMA2410PartPagePreservesOrder",r"^--- PASS: TestMA2411ExactCursorFilter"])+[("reverse-df9596-multipart-bounded-pages.patch",None,1),("raw/reapply.log",r"MA3211 exact forward and inverse",1)]),
  ("3212",["3209"],[("raw/profile.log",r"MA3212 profile=",2),("raw/profile.log",r"MA3212 actual delta roots=",1),("raw/pin-top.txt",None,1),("raw/delta-top.txt",None,1)]),
+ ("3213",["3212","3209"],[("raw/measurements.txt",r"MA3213_RESULT",72),("raw/focus.log",r"MA3213 exact signed copy readbacks=36",2),("raw/race.log",r"MA3213 exact delta roots full walker=",1)]),
 ]
 completed=set()
 output=[]

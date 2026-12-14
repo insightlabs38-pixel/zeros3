@@ -1,0 +1,76 @@
+func TestMA3213PinnedPointProof(t *testing.T){
+ authEachLayout(t,func(t *testing.T){
+  srv,_,cfg,closeFn:=newSnapshotTestServer(t,"b")
+  defer closeFn()
+  store:=srv.store
+  root:=os.Getenv("MA3213_ROOT")
+  all,e:=os.ReadFile(filepath.Join(root,"lr735/fixture/curl-8.24.0.tar.gz"));mustOK(t,e)
+  candidates:=ma3191Read(t,filepath.Join(root,"lr803/fixture/libarchive-3.8.9.tar.gz"))
+  var names []string
+  for n:=range candidates{names=append(names,n)};sort.Strings(names)
+  if len(names)<2{t.Fatal("no small real member")}
+  defer ma3213Direct.Store(false)
+  for _,x:=range []struct{name string;b []byte}{{"archive",all},{"member",candidates[names[0]]}}{
+   obj,e:=store.PutObject("b",x.name,x.b,"application/octet-stream",nil);mustOK(t,e)
+   man,e:=store.readVerifiedManifest(obj.manifestUUID,obj.manifestSHA256);mustOK(t,e)
+   pieces,e:=store.authWritePieces(t.Context(),x.b);mustOK(t,e)
+   mustOK(t,store.authPublish(&authRecord{SHA:sha256.Sum256(x.b),Size:int64(len(x.b)),Gen:1,Form:authFormPin,Pieces:pieces}))
+   for round,ord:=range [][]int{{0,1,2},{2,0,1},{1,2,0},{0,2,1},{1,0,2},{2,1,0}}{
+    for _,arm:=range ord{
+     ma3213Direct.Store(arm==1);ma3213FastUses.Store(0)
+     runtime.GC()
+     var m0,m1 runtime.MemStats;runtime.ReadMemStats(&m0)
+     start:=time.Now();cpu:=fb13CPU()
+     for j:=0;j<20;j++{ok,e:=store.authAvailable(man);mustOK(t,e);if !ok{t.Fatal("pin not selected")}}
+     dur:=time.Since(start);used:=fb13CPU()-cpu
+     runtime.ReadMemStats(&m1)
+     count:=ma3213FastUses.Load()
+     if arm==1&&count!=20||arm!=1&&count!=0{t.Fatal("fast plan not exercised",arm,count)}
+     dest:=fmt.Sprintf("/b/dst-%s-%d-%d",x.name,round,arm)
+     r,out,e:=cfg.signAndDo(t.Context(),http.MethodPut,dest,nil,map[string]string{"X-Amz-Copy-Source":"/b/"+x.name});mustOK(t,e)
+     if r.StatusCode!=200||!bytes.Contains(out,[]byte("CopyObjectResult")){t.Fatal("signed copy failed",r.StatusCode)}
+     r,got,e:=cfg.signAndDo(t.Context(),http.MethodGet,dest,nil,nil);mustOK(t,e)
+     if r.StatusCode!=200||!bytes.Equal(got,x.b){t.Fatal("signed readback differed",r.StatusCode)}
+     t.Logf("MA3213_RESULT corpus=%s-%s round=%d arm=%d fast=%d pieces=%d alloc=%d cpu_ns=%d elapsed_ns=%d exact=20 signed=1",t.Name(),x.name,round,arm,count,len(pieces),m1.TotalAlloc-m0.TotalAlloc,used.Nanoseconds(),dur.Nanoseconds())
+    }
+   }
+  }
+  t.Log("MA3213 exact signed copy readbacks=36")
+ })
+}
+func TestMA3213ActualDeltaGuard(t *testing.T){
+ root:=os.Getenv("MA3213_ROOT")
+ a:=ma3191Read(t,filepath.Join(root,"lr737/fixture/curl-8.22.0.tar.gz"))
+ b:=ma3191Read(t,filepath.Join(root,"lr735/fixture/curl-8.23.0.tar.gz"))
+ c:=ma3191Read(t,filepath.Join(root,"lr735/fixture/curl-8.24.0.tar.gz"))
+ var names []string
+ for k,x:=range a{
+  if y,ok:=b[k];ok&&!bytes.Equal(x,y){
+   if z,ok:=c[k];ok&&!bytes.Equal(z,y)&&!bytes.Equal(z,x){names=append(names,k)}
+  }
+ }
+ sort.Strings(names)
+ if len(names)<10{t.Fatal("insufficient archive fixtures")}
+ l:=newAuthLab(t)
+ var selected []string
+ for i,k:=range names[:10]{
+  dst:=fmt.Sprintf("source-%02d",i)
+  l.put(dst,a[k]);l.put(dst,b[k]);l.put(dst,c[k]);selected=append(selected,dst)
+ }
+ l.migrate(AuthPolicy{MinSaving:0.015});l.reclaim()
+ ma3213Direct.Store(true);defer ma3213Direct.Store(false)
+ count:=0
+ for _,x:=range selected{
+  m:=l.man(x)
+  key,e:=decodeHexSHA256(m.ObjectSHA256);mustOK(t,e)
+  rec,e:=l.s.authLoad(key);mustOK(t,e)
+  if rec==nil||rec.Form!=authFormDelta||len(rec.Bases)==0{continue}
+  ma3213FastUses.Store(0)
+  handled,e:=l.s.authAvailable(m);mustOK(t,e)
+  if !handled||ma3213FastUses.Load()!=0{t.Fatal("non-pin skipped closure",x)}
+  count++
+ }
+ if count<2{t.Fatal("no actual delta closure checks")}
+ l.exact("actual delta guard")
+ t.Logf("MA3213 exact delta roots full walker=%d",count)
+}

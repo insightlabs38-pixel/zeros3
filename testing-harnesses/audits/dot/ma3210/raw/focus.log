@@ -1,0 +1,12 @@
+=== RUN   TestMA3210PackedGenerationFence
+    audit_packed_generation_test.go:310: LR873 rechecked=169 bytes=529862 allocated=532480 proof=9702e5a4ed7620eebb981f337a2dcef98d3bd2f0c2086970b200a737cb37342d
+    audit_packed_generation_test.go:337: MA3210 new generation scope=curl pass=0 encodes=54 option_misses=18
+    audit_packed_generation_test.go:337: MA3210 new generation scope=curl pass=1 encodes=0 option_misses=0
+    audit_packed_generation_test.go:337: MA3210 new generation scope=cmake pass=0 encodes=48 option_misses=16
+    audit_packed_generation_test.go:337: MA3210 new generation scope=cmake pass=1 encodes=0 option_misses=0
+    audit_packed_generation_test.go:337: MA3210 new generation scope=libarchive pass=0 encodes=114 option_misses=38
+    audit_packed_generation_test.go:337: MA3210 new generation scope=libarchive pass=1 encodes=0 option_misses=0
+    audit_packed_generation_test.go:352: MA3210 exact generation fences=3 retained_old_pack=532480
+--- PASS: TestMA3210PackedGenerationFence (3.14s)
+PASS
+ok  	zeros3	3.151s
