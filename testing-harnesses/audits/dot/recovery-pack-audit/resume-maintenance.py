@@ -160,6 +160,7 @@ plan=[
  ("3051",["3044"],[("raw/compact.log",r"MA3051 exact offsets and wide fallback controls=3",1),("raw/compact.log",r"MA3051 exact anchor cells=8388608",1),("raw/compact.log",r"^PASS$",1)]),
  ("3052",["3044"],[("raw/compact.log",r"MA3052 exact reset streams=25",1),("raw/compact.log",r"MA3052 exact envelopes=8, reset-active shapes=[1-9]",1),("raw/compact.log",r"^PASS$",1)]),
  ("3053",["3044"],[("raw/compact.log",r"MA3053 exact multi-frame shapes=8",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3054",["3044"],[("raw/compact.log",r"MA3054 exact dict and envelope arms=15",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
