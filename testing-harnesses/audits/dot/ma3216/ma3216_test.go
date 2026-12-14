@@ -130,9 +130,13 @@ type ma3216Fixture struct {
 func ma3216Load(t testing.TB) map[string]ma3216Fixture {
 	t.Helper()
 	raw, e := os.ReadFile(os.Getenv("MA3216_INPUT"))
-	mustOK(t, e)
+	if e != nil {
+		t.Fatal(e)
+	}
 	data := map[string][]string{}
-	mustOK(t, json.Unmarshal(raw, &data))
+	if e := json.Unmarshal(raw, &data); e != nil {
+		t.Fatal(e)
+	}
 	out := map[string]ma3216Fixture{}
 	for label, names := range map[string][2]string{"curl": {"curl-8.22.0.tar.gz", "curl-8.24.0.tar.gz"}, "libarchive": {"libarchive-3.8.7.tar.gz", "libarchive-3.8.9.tar.gz"}} {
 		a, b := map[string]*multipartUpload{}, map[string]*multipartUpload{}

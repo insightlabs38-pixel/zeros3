@@ -11,7 +11,8 @@ tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$r/ma3216/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=100 GOFLAGS="-p=1 -buildvcs=false"
 for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3216/src/;done
 for n in zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do ln -sfn "$r/ma3121/upstream/$n" "ma3216/src/$n";done
-ln -sfn "$r/ma3211/src/zeros3.go" ma3216/src/zeros3.go
+if test -L ma3216/src/zeros3.go;then test "$(readlink ma3216/src/zeros3.go)" = "$r/ma3211/src/zeros3.go";unlink ma3216/src/zeros3.go;fi
+cp "$r/ma3211/src/zeros3.go" ma3216/src/zeros3.go
 cp ma3216/ma3216_test.go ma3216/src/audit_live_roster_test.go
 python3 ma3216/input.py "$r" "$r/ma3216/tmp/input.json"
 export MA3216_INPUT="$r/ma3216/tmp/input.json"
