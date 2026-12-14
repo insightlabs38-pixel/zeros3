@@ -203,14 +203,17 @@ func TestDF100LabHistory(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := make([]byte, 128)
-	for v := 0; v <= depth; v++ {
-		for i := 0; i < keys; i++ {
-			copy(body, fmt.Sprintf("%d-%d-", i, v))
-			if _, err := s.PutObject("b", df100Key(i), body, "application/octet-stream", nil); err != nil {
-				t.Fatal(err)
+	df100Measure(t, "hist-fill", func() string {
+		for v := 0; v <= depth; v++ {
+			for i := 0; i < keys; i++ {
+				copy(body, fmt.Sprintf("%d-%d-", i, v))
+				if _, err := s.PutObject("b", df100Key(i), body, "application/octet-stream", nil); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
-	}
+		return fmt.Sprintf("keys=%d depth=%d", keys, depth)
+	})
 	if ck == "pre" {
 		df100Measure(t, "hist-ckpt-pre", func() string {
 			if err := s.nsConsolidate(true); err != nil {

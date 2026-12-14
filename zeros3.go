@@ -24527,7 +24527,10 @@ type nsState struct {
 	noSpill    bool
 	retryAfter time.Time
 	limit      int // overlay entries that trigger a consolidation
-	wg         sync.WaitGroup
+	// debt counts row updates since the last published checkpoint (or since open): what the next open
+	// replays. DF100: an owner that publishes also consolidates once it is large (nsReplayDebt).
+	debt int
+	wg   sync.WaitGroup
 	// DF49: the keys set since the last online mark began (the live graph's root delta). track turns it on;
 	// beyond graphLogCap keys only dirtyOver is kept, which makes the next mark rebuild the graph.
 	track               bool
@@ -24625,6 +24628,7 @@ func (s *Store) objSetCK(bucket, ck string, e *objectEntry, existed bool) {
 	}
 	s.ns.objMut.set(ck, e)
 	s.ns.noteDirty(&s.ns.dirtyObj, ck)
+	s.ns.debt++
 	s.nsMaybeConsolidate()
 	if q := s.optQ.Load(); q != nil {
 		var n int64
@@ -24670,6 +24674,7 @@ func (s *Store) histSet(bucket, key string, list []*historyVersionEntry) {
 func (s *Store) histSetCK(ck string, list []*historyVersionEntry) {
 	s.ns.histMut.set(ck, list)
 	s.ns.noteDirty(&s.ns.dirtyHist, ck)
+	s.ns.debt++
 	s.nsMaybeConsolidate()
 }
 
@@ -24684,6 +24689,27 @@ func (ns *nsState) nsLimit() int {
 
 func (s *Store) nsMaybeConsolidate() { s.nsConsolidateAt(s.ns.nsLimit()) }
 
+// nsDebtFloor is the replay debt, in row updates, below which no checkpoint is published for it.
+var nsDebtFloor = 1 << 18
+
+// replayDebt reports whether an owner that publishes checkpoints should publish one now because the
+// next open would replay too much (DF100): the overlay limit counts distinct rows, so a namespace whose
+// keys are overwritten again and again (each overwrite also archives a version) never reaches it, and
+// every open replays the whole journal since the last checkpoint. As Sprite LFS bounds roll-forward by
+// the log written since its checkpoint, publish once the updates since the last one reach four times
+// the namespace's rows: replay stays within a few loads' worth while publication, which rewrites every
+// row, costs at most a quarter of a row write per update. Held: mu.
+func (ns *nsState) replayDebt() bool {
+	if !ns.publish || ns.debt < nsDebtFloor {
+		return false
+	}
+	rows := ns.overlayLen()
+	if ns.obj != nil {
+		rows += ns.obj.dir.Rows + ns.hist.dir.Rows
+	}
+	return ns.debt >= 4*rows
+}
+
 // nsConsolidateAt starts a background consolidation once the overlay holds
 // limit rows. Held: mu.
 func (s *Store) nsConsolidateAt(limit int) {
@@ -24694,7 +24720,7 @@ func (s *Store) nsConsolidateAt(limit int) {
 		}
 		return
 	}
-	if ns.overlayLen() < limit {
+	if ns.overlayLen() < limit && !ns.replayDebt() {
 		return
 	}
 	if !ns.auto || ns.busy || ns.closing || time.Now().Before(ns.retryAfter) {
@@ -24822,6 +24848,7 @@ func (s *Store) nsFreeze(publish bool) (*nsSnapshot, error) {
 	ns.histMut.seal()
 	snap := &nsSnapshot{gen: ns.gen, obj: ns.obj, hist: ns.hist, objOv: ns.objMut, histOv: ns.histMut, publish: publish}
 	if publish {
+		ns.debt = 0
 		j := s.journal
 		j.mu.Lock()
 		off, seq := j.writeOffset, j.nextSeq-1
@@ -58898,6 +58925,8 @@ type syncDiscoveryResponse struct {
 	NativeBatchVersion int  `json:"native_batch_version,omitempty"`
 	MaxBatchObjects    int  `json:"max_batch_objects,omitempty"`
 	NativeStream       bool `json:"native_stream,omitempty"`
+	// CommitSnapshotWitness: the commit honours syncCommitRequest.WitnessSnapshot (DF100).
+	CommitSnapshotWitness bool `json:"commit_snapshot_witness,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -58986,6 +59015,11 @@ type syncCommitRequest struct {
 	// older servers ignore the field and publish as usual.
 	IfUnchanged  bool   `json:"if_unchanged,omitempty"`
 	ObjectSHA256 string `json:"object_sha256,omitempty"` // native batch descriptor identity, when known
+	// WitnessSnapshot (DF100, additive) names a snapshot the server must read successfully before it
+	// reads any chunk, checks any precondition or writes: a namespace restore's proof that its snapshot
+	// still existed after the previous entry finished. Otherwise 409 SnapshotWitnessFailed, nothing
+	// written. Servers advertise it as commit_snapshot_witness; older ones would ignore the field.
+	WitnessSnapshot string `json:"witness_snapshot,omitempty"`
 }
 
 type syncCommitResponse struct {
@@ -60007,6 +60041,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.BulkProtocol, d.MaxBulkChunks, d.MaxBulkBytes = zeros3BulkProtocolVersion, maxBulkRecords, maxBulkBytes
 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
 	d.NativeStream = true
+	d.CommitSnapshotWitness = true
 	writeSyncJSON(w, http.StatusOK, d)
 }
 
@@ -60529,6 +60564,14 @@ func (srv *Server) commitSyncRequest(w http.ResponseWriter, req syncCommitReques
 	if req.Bucket == "" || req.Key == "" {
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key are required")
 		return
+	}
+	if req.WitnessSnapshot != "" {
+		// DF100: this request was sent after the restore's previous entry finished, so a successful read
+		// here is the snapshot read the sequential restore would have made before this entry.
+		if _, err := srv.store.readSnapshotSummary(req.WitnessSnapshot); err != nil {
+			writeSyncError(w, http.StatusConflict, "SnapshotWitnessFailed", err.Error())
+			return
+		}
 	}
 
 	refs := make([]chunkRef, len(req.Chunks))
@@ -61927,7 +61970,8 @@ func uploadMissingSyncChunks(cfg syncClientConfig, plan syncPlan, missing map[st
 type syncPrecondition struct {
 	expectAbsent bool
 	expectedETag string
-	ifUnchanged  bool // syncCommitRequest.IfUnchanged
+	ifUnchanged  bool   // syncCommitRequest.IfUnchanged
+	witness      string // syncCommitRequest.WitnessSnapshot (DF100)
 }
 
 // commitSyncObject performs A6's atomic commit: the complete ordered
@@ -61947,6 +61991,7 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
+		WitnessSnapshot: pre.witness,
 	})
 	if err != nil {
 		return syncCommitResponse{}, err
@@ -61965,9 +62010,16 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 	case http.StatusPreconditionFailed:
 		return syncCommitResponse{}, errSyncRemoteConflict
 	default:
+		var eb syncErrorBody
+		if pre.witness != "" && resp.StatusCode == http.StatusConflict && json.Unmarshal(body, &eb) == nil && eb.Code == "SnapshotWitnessFailed" {
+			return syncCommitResponse{}, errSnapshotWitnessFailed
+		}
 		return syncCommitResponse{}, fmt.Errorf("commit failed: status %d: %s", resp.StatusCode, body)
 	}
 }
+
+// errSnapshotWitnessFailed: the destination could not read the commit's witness snapshot; nothing was written.
+var errSnapshotWitnessFailed = errors.New("commit refused: witness snapshot unreadable")
 
 // syncStats are the operation-local transfer facts A7 requires. Nothing
 // here is persisted -- these describe one sync run, never a lifetime
@@ -70311,6 +70363,9 @@ type restorePrepared struct {
 	pre                         syncPrecondition
 	plan                        syncPlan
 	missing                     map[string]bool
+	// rewitness (DF100), with pre.witness set, settles the entry when the destination refuses the
+	// witness: today's client-side witness, whose error is then the entry's outcome.
+	rewitness func() error
 }
 
 // prepareRestoreObject is restoreObject up to, not including, any write: discovery, the snapshot
@@ -70399,6 +70454,16 @@ func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]b
 	destCommitCfg.ContentType = desc.ContentType
 	destCommitCfg.Metadata = desc.Metadata
 	committed, err := commitSyncObject(destCommitCfg, plan, p.pre)
+	if errors.Is(err, errSnapshotWitnessFailed) && p.rewitness != nil {
+		// The snapshot was unreadable when the commit arrived: settle the entry exactly as the
+		// client-side witness does, and commit without the server's check if that admits it.
+		if err := p.rewitness(); err != nil {
+			return syncStats{}, err
+		}
+		pre := p.pre
+		pre.witness = ""
+		committed, err = commitSyncObject(destCommitCfg, plan, pre)
+	}
 	if err != nil {
 		return syncStats{}, fmt.Errorf("restore: %w", err)
 	}
@@ -70435,6 +70500,10 @@ type restoreNamespaceConfig struct {
 // prefix (snapshot describe, destination describe, negotiate: three round trips) ahead of the relay and
 // commit, which stay one at a time in snapshot order. 1 is the sequential loop.
 var restoreLookahead = 8
+
+// restoreCommitWitness lets a namespace restore send its snapshot witness inside the commit when the
+// destination advertises commit_snapshot_witness (DF100); false keeps the separate witness read.
+var restoreCommitWitness = true
 
 // restoreNamespace is M8E-B's complete orchestration: fetch the
 // snapshot's full entry list once (showSnapshotRemote with entries=1) ->
@@ -70509,14 +70578,25 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 		<-st.ready
 		err := st.err
 		if err == nil && st.issued < k {
-			err = restoreWitness(steps[k:], k, width, func() error {
-				// A summary read is answered from the snapshot store's memo of the bytes it validated.
-				if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
-					return nil
-				}
-				_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
-				return derr
-			})
+			ahead := steps[k:]
+			witness := func() error {
+				return restoreWitness(ahead, k, width, func() error {
+					// A summary read is answered from the snapshot store's memo of the bytes it validated.
+					if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
+						return nil
+					}
+					_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
+					return derr
+				})
+			}
+			if restoreCommitWitness && st.prep.destDiscovery.CommitSnapshotWitness && sameRestoreEndpoint(cfg.Snapshot, cfg.Dest) {
+				// DF100: the commit request itself, sent after entry k-1 finished, carries the snapshot
+				// read. Only when the destination is the snapshot's own server: another server would read
+				// its own snapshot store.
+				st.prep.pre.witness, st.prep.rewitness = cfg.SnapshotID, witness
+			} else {
+				err = witness()
+			}
 		}
 		var stats syncStats
 		if err == nil {
@@ -70538,6 +70618,11 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 		printRestoreSummary(cfg.Out, result)
 	}
 	return result, nil
+}
+
+// sameRestoreEndpoint reports whether a restore's snapshot and destination are one server.
+func sameRestoreEndpoint(a, b syncClientConfig) bool {
+	return a.Endpoint != "" && strings.TrimRight(a.Endpoint, "/") == strings.TrimRight(b.Endpoint, "/")
 }
 
 // restoreStep is one entry of a pipelined namespace restore.

@@ -5,11 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math/rand"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -441,5 +446,199 @@ func TestDF100PagedPublishCut(t *testing.T) {
 	}
 	if v, err := r.Verify(true); err != nil || !v.OK() {
 		t.Fatalf("verify: %v %+v", err, v.Issues)
+	}
+}
+
+// TestDF100ReplayDebtCheckpoint: an owner whose few keys are overwritten many times (each overwrite also
+// archives a version) publishes a checkpoint once the updates since the last one reach four times the
+// namespace's rows, so a reopen replays only the suffix; below the floor nothing changes.
+func TestDF100ReplayDebtCheckpoint(t *testing.T) {
+	overwrite := func(t *testing.T, s *Store, rounds int) {
+		t.Helper()
+		for r := 0; r < rounds; r++ {
+			for k := 0; k < 20; k++ {
+				_, err := s.PutObject("b", fmt.Sprintf("k%02d", k), []byte(fmt.Sprintf("%d/%d", k, r)), "text/plain", nil)
+				mustOK(t, err)
+			}
+		}
+	}
+	t.Run("published", func(t *testing.T) {
+		old := nsDebtFloor
+		nsDebtFloor = 400
+		t.Cleanup(func() { nsDebtFloor = old })
+		dir, s := mustCreateLocalStore(t)
+		mustOK(t, s.CreateBucket("b"))
+		overwrite(t, s, 60) // 2400 updates over 40 rows
+		deadline := time.Now().Add(30 * time.Second)
+		for {
+			s.mu.Lock()
+			g, busy := s.ns.gen, s.ns.busy
+			s.mu.Unlock()
+			if g != nil && g.meta.Published && !busy {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("no checkpoint was published for the replay debt")
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		want := nsDump(t, s)
+		end := s.journal.writeOffset
+		mustOK(t, s.Close())
+		assertCheckpointState(t, dir)
+		r := checkpointTestOpen(t, dir, true)
+		if nsDump(t, r) != want {
+			t.Fatal("reopened namespace differs")
+		}
+		if g := r.ns.gen; g == nil || end-g.meta.Offset > end/2 {
+			t.Fatalf("the reopen still replays most of the journal (%d of %d bytes)", end-r.ns.gen.meta.Offset, end)
+		}
+	})
+	t.Run("below floor", func(t *testing.T) {
+		_, s := mustCreateLocalStore(t)
+		mustOK(t, s.CreateBucket("b"))
+		overwrite(t, s, 60)
+		s.mu.Lock()
+		g := s.ns.gen
+		s.mu.Unlock()
+		if g != nil {
+			t.Fatal("a small store published a checkpoint")
+		}
+	})
+}
+
+// df100CountRT counts requests by path, and commits that carry a snapshot witness.
+type df100CountRT struct {
+	base      http.RoundTripper
+	mu        sync.Mutex
+	paths     map[string]int
+	witnessed int
+}
+
+func (c *df100CountRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	c.mu.Lock()
+	c.paths[r.URL.Path]++
+	if r.URL.Path == zeros3SyncCommitPath && r.GetBody != nil {
+		if b, err := r.GetBody(); err == nil {
+			body, _ := io.ReadAll(b)
+			if bytes.Contains(body, []byte(`"witness_snapshot"`)) {
+				c.witnessed++
+			}
+		}
+	}
+	c.mu.Unlock()
+	return c.base.RoundTrip(r)
+}
+
+// df100RestoreRun is df89RestoreRun with the snapshot and the destination on one server (the CLI's
+// same-store restore), so the commit can carry the witness: four rounds over an empty, resumed, partial
+// and conflicting destination, the last with the snapshot deleted mid-run.
+func df100RestoreRun(t *testing.T, width int, paged, commitWitness bool) ([]df89RestoreRound, *df100CountRT) {
+	t.Helper()
+	oldW, oldC := restoreLookahead, restoreCommitWitness
+	restoreLookahead, restoreCommitWitness = width, commitWitness
+	defer func() { restoreLookahead, restoreCommitWitness = oldW, oldC }()
+	srv, _, cfg, closeFn := newSnapshotTestServer(t, "b", "d")
+	defer closeFn()
+	if paged {
+		mustOK(t, srv.store.enableSnapshotPages())
+	}
+	const n = 30
+	for i := range n {
+		body := genRandomBytes(int64(8900+i%5), 3000+(i%5)*40000)
+		_, err := srv.store.PutObject("b", fmt.Sprintf("src/k%03d", i), body, "text/x-df89", map[string]string{"i": fmt.Sprint(i)})
+		mustOK(t, err)
+	}
+	snap, err := createSnapshotRemote(cfg, "b", "src")
+	mustOK(t, err)
+	counter := &df100CountRT{base: cfg.HTTPClient.Transport, paths: map[string]int{}}
+	src := cfg
+	src.HTTPClient = &http.Client{Transport: counter}
+	dst := src
+	dst.Bucket = "d"
+	dkey := func(i int) string { return fmt.Sprintf("out/k%03d", i) }
+	var rounds []df89RestoreRound
+	for round := range 4 {
+		switch round {
+		case 2, 3:
+			for i := round - 2; i < n; i += 3 {
+				mustOK(t, srv.store.DeleteObject("d", dkey(i)))
+			}
+			if round == 2 {
+				_, err := srv.store.PutObject("d", dkey(4), []byte("other"), "text/plain", nil)
+				mustOK(t, err)
+			}
+		}
+		var acks int
+		withTestHook(t, func(point string) {
+			if round == 3 && point == hookAfterAck {
+				if acks++; acks == 10 {
+					mustOK(t, srv.store.deleteSnapshot(snap.SnapshotID))
+				}
+			}
+		})
+		var before uint64
+		for i := range n {
+			if e, err := srv.store.lookupObject("d", dkey(i)); err == nil && e != nil {
+				before = max(before, e.seq)
+			}
+		}
+		res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: src, SnapshotID: snap.SnapshotID, Dest: dst, DestPrefix: "out"})
+		mustOK(t, err)
+		withTestHook(t, nil)
+		r := df89RestoreRound{result: fmt.Sprintf("discovered=%d replicated=%d failed=%d stats=%+v", res.Discovered, res.Replicated, res.Failed, res.Stats)}
+		for _, f := range res.Failures {
+			r.fails = append(r.fails, f.Key+": "+strings.ReplaceAll(f.Err.Error(), cfg.Endpoint, "EP"))
+		}
+		var lastSeq uint64
+		for i := range n {
+			e, m, err := srv.store.HeadObject("d", dkey(i))
+			if err != nil {
+				r.objects = append(r.objects, dkey(i)+" absent")
+				continue
+			}
+			vs, _, err := srv.store.ListVersions("d", dkey(i))
+			mustOK(t, err)
+			published := e.seq > before
+			if published {
+				if e.seq <= lastSeq {
+					t.Fatalf("width %d round %d: %s published out of snapshot order", width, round, dkey(i))
+				}
+				lastSeq = e.seq
+			}
+			r.objects = append(r.objects, fmt.Sprintf("%s etag=%s size=%d type=%s meta=%v history=%d published=%v",
+				dkey(i), e.etag, e.size, e.contentType, m.Metadata, len(vs), published))
+		}
+		rounds = append(rounds, r)
+	}
+	return rounds, counter
+}
+
+// TestDF100RestoreCommitWitness: a same-store pipelined restore that sends its snapshot witness inside
+// the commit is observably the sequential restore (outcomes, errors, statistics, bytes, metadata,
+// history, publication order), including the snapshot deleted mid-run, and replaces the separate
+// witness reads with witnessed commits.
+func TestDF100RestoreCommitWitness(t *testing.T) {
+	for _, paged := range []bool{false, true} {
+		t.Run(fmt.Sprintf("paged=%v", paged), func(t *testing.T) {
+			seq, _ := df100RestoreRun(t, 1, paged, false)
+			if len(seq[3].fails) == 0 || len(seq[2].fails) == 0 || !strings.Contains(seq[2].fails[0], "conflict") {
+				t.Fatalf("fixture does not exercise conflict and deletion: %+v / %+v", seq[2].fails, seq[3].fails)
+			}
+			for _, width := range []int{2, 8, 64} {
+				for _, commitWitness := range []bool{false, true} {
+					got, c := df100RestoreRun(t, width, paged, commitWitness)
+					for r := range seq {
+						if got[r].result != seq[r].result || !slices.Equal(got[r].fails, seq[r].fails) || !slices.Equal(got[r].objects, seq[r].objects) {
+							t.Fatalf("width %d witness %v round %d differs from the sequential restore:\nseq  %s\n     %q\n     %q\ngot  %s\n     %q\n     %q",
+								width, commitWitness, r, seq[r].result, seq[r].fails, seq[r].objects, got[r].result, got[r].fails, got[r].objects)
+						}
+					}
+					if commitWitness != (c.witnessed > 0) {
+						t.Fatalf("width %d witness %v: %d witnessed commits", width, commitWitness, c.witnessed)
+					}
+				}
+			}
+		})
 	}
 }
