@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117282    Verified decoded-window cache (B9)
+-//   119568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120858    Windowed and estimated similarity deltas (extracted dcore)
+-//   123039    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131160    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137432    CLI dispatch, HTTP server/startup, and main
++//   116353    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117297    Verified decoded-window cache (B9)
++//   119583    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120873    Windowed and estimated similarity deltas (extracted dcore)
++//   123054    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131175    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137447    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8571a5f1713239829673575fb79e15161be452ec0f8a994850a30c6b91ad0015"
++const rgProducerSource = "214010b485d8931c774fa828a26ba6f8f1483b7438d678078fee877a6ebd0dee"
+ 
+ // END rgProducerSource
+ 
+@@ -115312,8 +115312,20 @@
+ 	return binary.LittleEndian.AppendUint64(b, seq)
+ }
+ 
++// Large normal groups know their exact seal size. Keep tiny and unusual
++// group allocations on the append path.
++func agSealVarintLen(x uint64) int { return max(1, (bits.Len64(x)+6)/7) }
++
+ func agSealPayload(ents []agEnt) []byte {
+-	b := binary.AppendUvarint(nil, uint64(len(ents)))
++	var b []byte
++	if len(ents) >= 64 && len(ents) <= 1<<16 {
++		n := agSealVarintLen(uint64(len(ents)))
++		for _, e := range ents {
++			n += 33 + agSealVarintLen(uint64(e.loc.off)) + agSealVarintLen(uint64(e.loc.n))
++		}
++		b = make([]byte, 0, n)
++	}
++	b = binary.AppendUvarint(b, uint64(len(ents)))
+ 	for _, e := range ents {
+ 		b = append(b, e.loc.kind)
+ 		b = append(b, e.sha[:]...)
+@@ -115349,6 +115361,9 @@
+ 		return nil, 0, false
+ 	}
+ 	p = p[k:]
++	if cnt >= 64 && cnt <= 1<<16 {
++		ents = make([]agEnt, 0, int(cnt))
++	}
+ 	prev := int64(agHeaderLen)
+ 	for i := uint64(0); i < cnt; i++ {
+ 		if len(p) < 33 {

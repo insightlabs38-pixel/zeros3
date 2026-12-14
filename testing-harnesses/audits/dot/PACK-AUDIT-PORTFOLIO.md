@@ -67,3 +67,7 @@ space claims require explicit workspace-backed fixtures.
 [MA2887](ma2887/README.md) verifies the dense default-million reopen
 on real ext4, including measured nonresident sampled pages. Warm wall
 benefit reproduced; cold wall remains noisy.
+
+[MA2889](ma2889/README.md) is the independent, source-stamped DF91
+grouped-authority seal reservation patch. It is separate from the
+combined locator patch; do not stack generated source seals.
