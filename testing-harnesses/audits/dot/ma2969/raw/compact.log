@@ -1,0 +1,35 @@
+=== RUN   TestMA2969StatsRecordSizes
+    compact_test.go:167: MA2969 lane=dense pair=0 arm=0 cpu=135642000 wall=107244357 alloc=53336728 mallocs=288101
+    compact_test.go:167: MA2969 lane=dense pair=0 arm=1 cpu=107846000 wall=85683355 alloc=53336008 mallocs=288099
+    compact_test.go:167: MA2969 lane=dense pair=1 arm=1 cpu=122167000 wall=96415407 alloc=53335992 mallocs=288099
+    compact_test.go:167: MA2969 lane=dense pair=1 arm=0 cpu=120908000 wall=94997738 alloc=53336008 mallocs=288099
+    compact_test.go:167: MA2969 lane=dense pair=2 arm=0 cpu=129399000 wall=100219916 alloc=53336008 mallocs=288099
+    compact_test.go:167: MA2969 lane=dense pair=2 arm=1 cpu=121062000 wall=91211487 alloc=53336472 mallocs=288100
+    compact_test.go:167: MA2969 lane=dense pair=3 arm=1 cpu=108602000 wall=80923939 alloc=53335992 mallocs=288099
+    compact_test.go:167: MA2969 lane=dense pair=3 arm=0 cpu=111561000 wall=79594393 alloc=53335992 mallocs=288099
+    compact_test.go:167: MA2969 lane=dense pair=4 arm=0 cpu=108911000 wall=84308849 alloc=53335384 mallocs=288091
+    compact_test.go:167: MA2969 lane=dense pair=4 arm=1 cpu=96681000 wall=72844896 alloc=53336008 mallocs=288099
+    compact_test.go:167: MA2969 lane=mixed pair=0 arm=0 cpu=78165000 wall=62366545 alloc=38416264 mallocs=202856
+    compact_test.go:167: MA2969 lane=mixed pair=0 arm=1 cpu=93109000 wall=68181074 alloc=38252472 mallocs=202844
+    compact_test.go:167: MA2969 lane=mixed pair=1 arm=1 cpu=85553000 wall=66642663 alloc=38252488 mallocs=202844
+    compact_test.go:167: MA2969 lane=mixed pair=1 arm=0 cpu=90105000 wall=70966914 alloc=38307080 mallocs=202848
+    compact_test.go:167: MA2969 lane=mixed pair=2 arm=0 cpu=91733000 wall=67650737 alloc=38307080 mallocs=202848
+    compact_test.go:167: MA2969 lane=mixed pair=2 arm=1 cpu=88136000 wall=64400426 alloc=38370352 mallocs=202855
+    compact_test.go:167: MA2969 lane=mixed pair=3 arm=1 cpu=86345000 wall=66575037 alloc=38252952 mallocs=202845
+    compact_test.go:167: MA2969 lane=mixed pair=3 arm=0 cpu=86692000 wall=67043139 alloc=38307560 mallocs=202849
+    compact_test.go:167: MA2969 lane=mixed pair=4 arm=0 cpu=82433000 wall=60167532 alloc=38370832 mallocs=202856
+    compact_test.go:167: MA2969 lane=mixed pair=4 arm=1 cpu=86572000 wall=66393443 alloc=38369872 mallocs=202854
+    compact_test.go:167: MA2969 lane=legacy pair=0 arm=0 cpu=207442000 wall=171163035 alloc=67961944 mallocs=537150
+    compact_test.go:167: MA2969 lane=legacy pair=0 arm=1 cpu=179744000 wall=149128775 alloc=67969616 mallocs=537151
+    compact_test.go:167: MA2969 lane=legacy pair=1 arm=1 cpu=190803000 wall=153493353 alloc=67961416 mallocs=537149
+    compact_test.go:167: MA2969 lane=legacy pair=1 arm=0 cpu=195813000 wall=158192767 alloc=67961416 mallocs=537149
+    compact_test.go:167: MA2969 lane=legacy pair=2 arm=0 cpu=204856000 wall=170587446 alloc=67961432 mallocs=537149
+    compact_test.go:167: MA2969 lane=legacy pair=2 arm=1 cpu=185977000 wall=153403147 alloc=67961416 mallocs=537149
+    compact_test.go:167: MA2969 lane=legacy pair=3 arm=1 cpu=181207000 wall=149844045 alloc=67961400 mallocs=537149
+    compact_test.go:167: MA2969 lane=legacy pair=3 arm=0 cpu=174362000 wall=145210414 alloc=67961896 mallocs=537150
+    compact_test.go:167: MA2969 lane=legacy pair=4 arm=0 cpu=204958000 wall=171111203 alloc=67961464 mallocs=537149
+    compact_test.go:167: MA2969 lane=legacy pair=4 arm=1 cpu=195881000 wall=162556917 alloc=67961432 mallocs=537149
+    compact_test.go:176: MA2969 complete signed=144
+--- PASS: TestMA2969StatsRecordSizes (52.09s)
+PASS
+ok  	zeros3	52.341s
