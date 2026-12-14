@@ -161,6 +161,7 @@ plan=[
  ("3052",["3044"],[("raw/compact.log",r"MA3052 exact reset streams=25",1),("raw/compact.log",r"MA3052 exact envelopes=8, reset-active shapes=[1-9]",1),("raw/compact.log",r"^PASS$",1)]),
  ("3053",["3044"],[("raw/compact.log",r"MA3053 exact multi-frame shapes=8",1),("raw/compact.log",r"MA3053 exact parsed ranges=96",8),("raw/compact.log",r"^PASS$",1)]),
  ("3054",["3044"],[("raw/compact.log",r"MA3054 exact dict and envelope arms=15",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3055",["3044"],[("bounded-concurrent-inventory-test.patch",r"mark-overlap publication did not survive",1),("raw/bounded.json",r'"arm": "fixed"',4),("raw/focus.log",r"^--- PASS: TestMA3045Fixed ",12),("raw/race.log",r"^--- PASS: TestMA3045Fixed ",12)]),
 ]
 completed=set()
 output=[]
@@ -169,7 +170,7 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n in {"3037","3041","3047"} else (False, False, False)
+    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n in {"3037","3041","3045","3047","3048"} else (False, False, False)
     if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
     elif gate[0] and gate[1] and not prerequisites:
