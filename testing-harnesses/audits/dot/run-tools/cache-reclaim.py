@@ -21,7 +21,7 @@ free=shutil.disk_usage(root).free
 # Native stages are serialized. Near exhaustion, release older, rebuildable
 # compiler objects before a fresh compile grows its temporary directory.
 # Phase receipts, source, fixtures and binaries are outside this cache.
-age=min(a.age_hours,.38) if free<(900<<20) else a.age_hours
+age=min(a.age_hours,.38) if free<(1500<<20) else a.age_hours
 if free<a.min_free:
     cand=[]
     for sub in root.iterdir():

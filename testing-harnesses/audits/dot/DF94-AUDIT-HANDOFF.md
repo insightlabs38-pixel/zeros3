@@ -35,5 +35,6 @@ receipts remain distinct.
 - [MA3097](ma3097/README.md) separately qualifies definite rejection before publication, leaving the next valid write healthy. Do not stack it with another stamped patch.
 - [MA3102](ma3102/README.md) separately qualifies bulk DELETE XML reservation, with exact signed and encoding/xml controls. This does not change queue or durability.
 - [MA3099](ma3099/README.md) separately qualifies releasing completed queue roots after a real split, with a stock reachability witness and exact successor results.
+- [MA3107](ma3107/README.md) separately qualifies the exact bounded one-scan queue cut and preserves real authenticated group results. A combined write-path patch is still under validation.
 - Apply [the earlier portfolio](DF9293-AUDIT-HANDOFF.md) only if still
   on the DF92/93 owner. No writes off `audit/dot`.

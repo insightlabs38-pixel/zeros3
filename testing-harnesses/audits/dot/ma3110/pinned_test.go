@@ -9,6 +9,7 @@ import (
 )
 
 func TestMA3110PinnedHistoryGeneration(t *testing.T) {
+	t.Setenv("ZEROS3_NS_PAGE_CACHE_MIB", "0")
 	s, _ := df48Store(t)
 	defer s.Close()
 	d := []byte("persisted version lives in a pinned generation")
@@ -65,6 +66,7 @@ func TestMA3110PinnedHistoryGeneration(t *testing.T) {
 	if t0 == nil || active == nil || t0 == active || t0.g.id == active.g.id || t0.g.refs.Load() < 1 {
 		t.Fatal("did not retain an independently replaced generation")
 	}
+	beforeReads := t0.g.reads.Load()
 	once.Do(func() { close(resume) })
 	select {
 	case got := <-done:
@@ -81,6 +83,9 @@ func TestMA3110PinnedHistoryGeneration(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		t.Fatal("old lookup did not finish")
+	}
+	if t0.g.reads.Load() != beforeReads+1 {
+		t.Fatal("pinned lookup did not read a checked page from the old file")
 	}
 	ma3110BeforeBaseRead = nil
 	if !errors.Is(s.ma3110OldError(t0, errNSCorrupt), errNSCorrupt) {

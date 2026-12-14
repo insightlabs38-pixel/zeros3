@@ -6,7 +6,7 @@ unit. It changes neither record order nor durability rules.
 
 Fifteen focused and fifteen race test groups passed, including
 authenticated concurrent publication, verified seal and exact
-payloads after reopen (18 signed members per run; largest unit
+payloads after reopen (18 authenticated journal members per run; largest unit
 16–17), grouped cuts, journal failure and leader panic. Both Linux
 builds and exact reapplication passed. Engine `1a2b38ce3c1767fa7ba93bb6c5c0fcf5f6f1fd59`.
 
