@@ -178,6 +178,7 @@ plan=[
  ("3058",["3044"],[("raw/compact.log",r"MA3058 exact frame geometries=12",1),("raw/compact.log",r"^PASS$",1)]),
  ("3059",["3044","3054"],[("raw/compact.log",r"MA3059 exact dict and envelope arms=15",1),("raw/compact.log",r"^PASS$",1)]),
  ("3060",["3044","3056"],build("3060","sealed-df94-forward-residual-bound.patch",[r"MA3060 exact reach controls=3080",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
+ ("3061",["3044"],[("raw/compact.log",r"MA3061 exact offsets and wide fallback controls=3",1),("raw/compact.log",r"MA3061 exact anchor cells=8388608",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
@@ -186,7 +187,7 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    gate = held_gate(stage) if n in {"3037","3041","3045","3047","3048","3050","3053"} else (False, False, False)
+    gate = held_gate(stage) if n in {"3037","3041","3045","3047","3048","3050","3051","3053"} else (False, False, False)
     if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
     elif gate[0] and gate[1] and not prerequisites:

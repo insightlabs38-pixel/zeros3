@@ -1,0 +1,428 @@
+=== RUN   TestMA3051Boundaries
+    compact_test.go:68: MA3051 exact offsets and wide fallback controls=3
+--- PASS: TestMA3051Boundaries (0.02s)
+=== RUN   TestMA3051ReleaseCellsAndMatches
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=0 six=false cpu=84595000 wall=84218644
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=0 six=true cpu=99728000 wall=99232777
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=0 six=false cpu=74626000 wall=73394726
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=1 six=true cpu=92607000 wall=92110178
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=1 six=false cpu=86151000 wall=84624388
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=1 six=false cpu=95482000 wall=94815377
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=2 six=false cpu=101088000 wall=100584044
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=2 six=true cpu=769912000 wall=726773532
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=2 six=false cpu=126660000 wall=126162945
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=3 six=true cpu=120147000 wall=116984478
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=3 six=false cpu=81247000 wall=80649202
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=3 six=false cpu=75641000 wall=75242061
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=4 six=false cpu=78425000 wall=77050351
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=4 six=true cpu=70936000 wall=70652642
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=0 run=4 six=false cpu=67499000 wall=67259003
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=0 six=false cpu=97975000 wall=97616200
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=0 six=true cpu=96244000 wall=95923603
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=0 six=false cpu=101975000 wall=101318285
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=1 six=true cpu=91056000 wall=90696586
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=1 six=false cpu=107780000 wall=107274805
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=1 six=false cpu=98266000 wall=97469176
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=2 six=false cpu=77875000 wall=77449133
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=2 six=true cpu=102232000 wall=101801317
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=2 six=false cpu=95479000 wall=95121704
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=3 six=true cpu=71837000 wall=71579781
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=3 six=false cpu=104257000 wall=103665748
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=3 six=false cpu=104404000 wall=103908283
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=4 six=false cpu=869115000 wall=817948370
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=4 six=true cpu=147281000 wall=146890525
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=32 run=4 six=false cpu=122399000 wall=118950431
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=0 six=false cpu=66104000 wall=65857292
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=0 six=true cpu=66020000 wall=65793814
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=0 six=false cpu=78957000 wall=78519451
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=1 six=true cpu=78910000 wall=78600704
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=1 six=false cpu=87500000 wall=87104740
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=1 six=false cpu=90742000 wall=90270070
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=2 six=false cpu=79433000 wall=79136969
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=2 six=true cpu=73149000 wall=72927562
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=2 six=false cpu=75231000 wall=74870713
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=3 six=true cpu=81965000 wall=81658824
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=3 six=false cpu=69123000 wall=68702422
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=3 six=false cpu=74208000 wall=73881890
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=4 six=false cpu=74971000 wall=74592567
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=4 six=true cpu=86891000 wall=86454251
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=release loc=256 run=4 six=false cpu=82141000 wall=81687063
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=0 six=false cpu=19551000 wall=19499491
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=0 six=true cpu=19683000 wall=19602628
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=0 six=false cpu=13073000 wall=12987015
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=1 six=true cpu=14866000 wall=14857463
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=1 six=false cpu=11602000 wall=11544499
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=1 six=false cpu=11141000 wall=9939410
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=2 six=false cpu=10880000 wall=10820241
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=2 six=true cpu=19699000 wall=19922608
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=2 six=false cpu=16009000 wall=15980892
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=3 six=true cpu=15352000 wall=15281311
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=3 six=false cpu=10690000 wall=10631895
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=3 six=false cpu=7976000 wall=7952568
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=4 six=false cpu=7878000 wall=7828408
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=4 six=true cpu=16590000 wall=16565515
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=0 run=4 six=false cpu=14835000 wall=13766707
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=0 six=false cpu=10588000 wall=10510639
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=0 six=true cpu=10917000 wall=10855415
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=0 six=false cpu=9848000 wall=9829257
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=1 six=true cpu=9502000 wall=9444208
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=1 six=false cpu=12698000 wall=12609451
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=1 six=false cpu=7021000 wall=7024008
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=2 six=false cpu=8117000 wall=8089497
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=2 six=true cpu=13129000 wall=12955782
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=2 six=false cpu=15045000 wall=14141835
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=3 six=true cpu=798118000 wall=721235531
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=3 six=false cpu=59676000 wall=59363344
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=3 six=false cpu=8783000 wall=8762066
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=4 six=false cpu=8260000 wall=8127976
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=4 six=true cpu=10615000 wall=10599655
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=32 run=4 six=false cpu=9881000 wall=9898923
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=0 six=false cpu=8016000 wall=8016275
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=0 six=true cpu=8911000 wall=8861268
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=0 six=false cpu=11237000 wall=11230538
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=1 six=true cpu=9069000 wall=8954721
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=1 six=false cpu=8820000 wall=8800414
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=1 six=false cpu=9131000 wall=9068474
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=2 six=false cpu=14471000 wall=11829891
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=2 six=true cpu=10876000 wall=10828393
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=2 six=false cpu=9269000 wall=9271024
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=3 six=true cpu=9640000 wall=9620107
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=3 six=false cpu=8386000 wall=8335123
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=3 six=false cpu=7912000 wall=7897453
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=4 six=false cpu=8770000 wall=8724919
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=4 six=true cpu=11501000 wall=11483446
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=true shape=controlled-edit loc=256 run=4 six=false cpu=10160000 wall=10105800
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=0 six=false cpu=35018000 wall=34032383 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=0 six=true cpu=25059000 wall=22818399 alloc=12583192
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=0 six=false cpu=17910000 wall=16143459 alloc=16777480
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=1 six=false cpu=16890000 wall=15416359 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=1 six=true cpu=19133000 wall=17718147 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=1 six=false cpu=16030000 wall=14641974 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=2 six=false cpu=18118000 wall=16683486 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=2 six=true cpu=23445000 wall=21848833 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=2 six=false cpu=25160000 wall=23377459 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=3 six=false cpu=18130000 wall=17235781 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=3 six=true cpu=19229000 wall=18132967 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=3 six=false cpu=17454000 wall=17016215 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=4 six=false cpu=14061000 wall=13425173 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=4 six=true cpu=20143000 wall=19357064 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=true run=4 six=false cpu=13893000 wall=13249580 alloc=16777464
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=0 six=false cpu=158174000 wall=158025459
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=0 six=true cpu=138305000 wall=138139957
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=0 six=false cpu=137516000 wall=137075375
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=1 six=true cpu=134707000 wall=134573296
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=1 six=false cpu=151780000 wall=151618393
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=1 six=false cpu=155949000 wall=155794848
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=2 six=false cpu=156349000 wall=156253900
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=2 six=true cpu=783267000 wall=740382167
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=2 six=false cpu=188814000 wall=187790269
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=3 six=true cpu=171929000 wall=171644603
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=3 six=false cpu=179181000 wall=176791628
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=3 six=false cpu=146168000 wall=145401319
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=4 six=false cpu=153241000 wall=152566582
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=4 six=true cpu=197502000 wall=195895143
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=0 run=4 six=false cpu=146995000 wall=146357611
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=0 six=false cpu=105461000 wall=104962577
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=0 six=true cpu=110462000 wall=109622446
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=0 six=false cpu=133837000 wall=133341777
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=1 six=true cpu=100395000 wall=98406608
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=1 six=false cpu=117254000 wall=116774303
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=1 six=false cpu=873129000 wall=849011599
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=2 six=false cpu=108778000 wall=107114427
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=2 six=true cpu=138176000 wall=137501075
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=2 six=false cpu=137920000 wall=137038863
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=3 six=true cpu=94006000 wall=91924206
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=3 six=false cpu=112441000 wall=112098861
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=3 six=false cpu=122495000 wall=119082793
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=4 six=false cpu=134627000 wall=134469950
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=4 six=true cpu=122566000 wall=121773581
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=32 run=4 six=false cpu=130225000 wall=127737411
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=0 six=false cpu=53347000 wall=53040712
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=0 six=true cpu=54732000 wall=54448185
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=0 six=false cpu=86764000 wall=86147636
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=1 six=true cpu=53950000 wall=53536329
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=1 six=false cpu=45717000 wall=45521421
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=1 six=false cpu=33152000 wall=32997742
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=2 six=false cpu=43710000 wall=43423722
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=2 six=true cpu=38869000 wall=38666016
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=2 six=false cpu=41079000 wall=41054713
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=3 six=true cpu=46606000 wall=46414202
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=3 six=false cpu=61101000 wall=60758745
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=3 six=false cpu=47123000 wall=46840967
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=4 six=false cpu=55420000 wall=54570223
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=4 six=true cpu=119932000 wall=121790200
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=release loc=256 run=4 six=false cpu=575155000 wall=541431549
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=0 six=false cpu=18250000 wall=18107883
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=0 six=true cpu=19359000 wall=19277726
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=0 six=false cpu=15740000 wall=15719821
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=1 six=true cpu=17984000 wall=17900465
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=1 six=false cpu=15971000 wall=16186222
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=1 six=false cpu=10848000 wall=10780359
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=2 six=false cpu=11176000 wall=11158366
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=2 six=true cpu=17997000 wall=17920376
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=2 six=false cpu=15967000 wall=15916591
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=3 six=true cpu=15468000 wall=15293130
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=3 six=false cpu=15016000 wall=14904308
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=3 six=false cpu=14056000 wall=13973367
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=4 six=false cpu=13647000 wall=13583724
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=4 six=true cpu=17380000 wall=17293821
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=0 run=4 six=false cpu=14364000 wall=14340408
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=0 six=false cpu=8930000 wall=8836795
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=0 six=true cpu=13397000 wall=13324148
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=0 six=false cpu=16540000 wall=16457716
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=1 six=true cpu=13687000 wall=13670876
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=1 six=false cpu=15685000 wall=15619768
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=1 six=false cpu=12203000 wall=12151910
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=2 six=false cpu=14737000 wall=14650040
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=2 six=true cpu=14581000 wall=14561554
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=2 six=false cpu=15881000 wall=15803168
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=3 six=true cpu=16330000 wall=16274486
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=3 six=false cpu=17128000 wall=16999622
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=3 six=false cpu=13852000 wall=13835017
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=4 six=false cpu=12578000 wall=12559882
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=4 six=true cpu=14391000 wall=14267146
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=32 run=4 six=false cpu=10849000 wall=10833129
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=0 six=false cpu=7018000 wall=7002798
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=0 six=true cpu=9729000 wall=9919686
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=0 six=false cpu=7945000 wall=7945967
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=1 six=true cpu=8802000 wall=8160624
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=1 six=false cpu=9413000 wall=9001416
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=1 six=false cpu=10881000 wall=10842253
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=2 six=false cpu=8538000 wall=8527854
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=2 six=true cpu=13453000 wall=13385111
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=2 six=false cpu=11001000 wall=10950097
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=3 six=true cpu=10904000 wall=10884888
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=3 six=false cpu=9877000 wall=9818762
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=3 six=false cpu=7802000 wall=7783919
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=4 six=false cpu=8257000 wall=8258303
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=4 six=true cpu=11897000 wall=11822348
+    compact_test.go:125: MA3051 match release=libarchive-3.8.7.tar.gz members=false shape=controlled-edit loc=256 run=4 six=false cpu=11506000 wall=11454797
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=0 six=false cpu=23858000 wall=21006994 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=0 six=true cpu=17925000 wall=16216768 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=0 six=false cpu=22391000 wall=20816042 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=1 six=false cpu=14110000 wall=12557990 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=1 six=true cpu=18019000 wall=16015302 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=1 six=false cpu=16559000 wall=15075378 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=2 six=false cpu=17006000 wall=13991625 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=2 six=true cpu=33192000 wall=31488211 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=2 six=false cpu=20741000 wall=19091857 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=3 six=false cpu=18817000 wall=17149251 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=3 six=true cpu=20069000 wall=18564739 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=3 six=false cpu=16148000 wall=14601756 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=4 six=false cpu=19128000 wall=17333432 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=4 six=true cpu=20574000 wall=18885443 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.7.tar.gz members=false run=4 six=false cpu=15824000 wall=14863100 alloc=16777464
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=0 six=false cpu=46774000 wall=46319501
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=0 six=true cpu=53371000 wall=53151811
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=0 six=false cpu=45380000 wall=45203039
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=1 six=true cpu=55155000 wall=54851432
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=1 six=false cpu=45970000 wall=45781672
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=1 six=false cpu=46044000 wall=45733838
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=2 six=false cpu=46276000 wall=45187215
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=2 six=true cpu=53173000 wall=52901018
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=2 six=false cpu=56249000 wall=56009948
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=3 six=true cpu=60587000 wall=60336096
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=3 six=false cpu=50759000 wall=50532926
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=3 six=false cpu=54347000 wall=54046025
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=4 six=false cpu=59410000 wall=59086220
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=4 six=true cpu=64467000 wall=64069898
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=0 run=4 six=false cpu=50903000 wall=49746979
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=0 six=false cpu=578868000 wall=563979777
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=0 six=true cpu=92744000 wall=92407981
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=0 six=false cpu=67393000 wall=66911316
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=1 six=true cpu=88918000 wall=88431418
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=1 six=false cpu=82930000 wall=82541746
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=1 six=false cpu=85325000 wall=85003254
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=2 six=false cpu=72370000 wall=71962134
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=2 six=true cpu=73128000 wall=72806761
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=2 six=false cpu=84605000 wall=84058034
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=3 six=true cpu=96344000 wall=95891798
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=3 six=false cpu=77027000 wall=76681961
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=3 six=false cpu=71138000 wall=70713540
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=4 six=false cpu=71519000 wall=71255877
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=4 six=true cpu=70742000 wall=70322994
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=32 run=4 six=false cpu=70059000 wall=69718682
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=0 six=false cpu=50357000 wall=50153247
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=0 six=true cpu=50454000 wall=50062680
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=0 six=false cpu=55969000 wall=55723692
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=1 six=true cpu=88229000 wall=87778878
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=1 six=false cpu=57829000 wall=57730396
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=1 six=false cpu=64126000 wall=63897606
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=2 six=false cpu=55975000 wall=55286456
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=2 six=true cpu=57129000 wall=56772862
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=2 six=false cpu=56186000 wall=55710426
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=3 six=true cpu=46203000 wall=46061028
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=3 six=false cpu=48000000 wall=47769483
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=3 six=false cpu=42483000 wall=42251148
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=4 six=false cpu=48122000 wall=47736733
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=4 six=true cpu=830866000 wall=767571039
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=release loc=256 run=4 six=false cpu=111031000 wall=110452482
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=0 six=false cpu=16443000 wall=16458908
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=0 six=true cpu=15950000 wall=15856138
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=0 six=false cpu=12999000 wall=12926832
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=1 six=true cpu=13688000 wall=13816858
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=1 six=false cpu=9588000 wall=9469481
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=1 six=false cpu=8374000 wall=8352005
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=2 six=false cpu=8522000 wall=8456124
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=2 six=true cpu=12442000 wall=12423174
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=2 six=false cpu=11669000 wall=11528889
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=3 six=true cpu=14145000 wall=14038236
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=3 six=false cpu=13167000 wall=13209082
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=3 six=false cpu=17022000 wall=15362956
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=4 six=false cpu=14559000 wall=14408692
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=4 six=true cpu=18082000 wall=17676505
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=0 run=4 six=false cpu=12982000 wall=12884678
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=0 six=false cpu=8477000 wall=8450646
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=0 six=true cpu=12202000 wall=12028803
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=0 six=false cpu=9480000 wall=9454186
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=1 six=true cpu=8902000 wall=8839659
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=1 six=false cpu=18000000 wall=17908409
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=1 six=false cpu=8279000 wall=8258373
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=2 six=false cpu=8643000 wall=8562917
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=2 six=true cpu=10141000 wall=10119361
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=2 six=false cpu=9051000 wall=8999794
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=3 six=true cpu=8802000 wall=8802652
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=3 six=false cpu=9285000 wall=9276415
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=3 six=false cpu=9738000 wall=9688294
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=4 six=false cpu=7585000 wall=7567429
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=4 six=true cpu=9190000 wall=9132296
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=32 run=4 six=false cpu=8094000 wall=8076967
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=0 six=false cpu=7249000 wall=7193880
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=0 six=true cpu=6638000 wall=6626144
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=0 six=false cpu=6325000 wall=6325516
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=1 six=true cpu=6300000 wall=6247015
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=1 six=false cpu=6566000 wall=6547825
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=1 six=false cpu=6235000 wall=6235829
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=2 six=false cpu=6989000 wall=6921735
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=2 six=true cpu=8343000 wall=8290372
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=2 six=false cpu=7259000 wall=7200721
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=3 six=true cpu=10890000 wall=10850305
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=3 six=false cpu=8980000 wall=7922511
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=3 six=false cpu=6180000 wall=6140153
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=4 six=false cpu=6153000 wall=6102115
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=4 six=true cpu=6943000 wall=6944790
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=true shape=controlled-edit loc=256 run=4 six=false cpu=6618000 wall=6599894
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=0 six=false cpu=22154000 wall=18891277 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=0 six=true cpu=21859000 wall=19036168 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=0 six=false cpu=15795000 wall=13821356 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=1 six=false cpu=15428000 wall=13641441 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=1 six=true cpu=20527000 wall=17593640 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=1 six=false cpu=18625000 wall=16453361 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=2 six=false cpu=14777000 wall=13123759 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=2 six=true cpu=15787000 wall=14149267 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=2 six=false cpu=14995000 wall=13302781 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=3 six=false cpu=15052000 wall=13402763 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=3 six=true cpu=21162000 wall=19499696 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=3 six=false cpu=16510000 wall=14788770 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=4 six=false cpu=17139000 wall=15477166 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=4 six=true cpu=18839000 wall=17106448 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=true run=4 six=false cpu=16048000 wall=14757122 alloc=16777464
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=0 six=false cpu=148932000 wall=148309833
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=0 six=true cpu=151452000 wall=150814735
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=0 six=false cpu=165746000 wall=164968610
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=1 six=true cpu=184720000 wall=183808052
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=1 six=false cpu=160366000 wall=159427713
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=1 six=false cpu=812098000 wall=786992732
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=2 six=false cpu=198867000 wall=197982884
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=2 six=true cpu=218819000 wall=217958094
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=2 six=false cpu=217523000 wall=216805773
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=3 six=true cpu=165298000 wall=162647972
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=3 six=false cpu=167372000 wall=166826844
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=3 six=false cpu=190630000 wall=189691111
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=4 six=false cpu=167405000 wall=167904528
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=4 six=true cpu=191505000 wall=191915897
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=0 run=4 six=false cpu=151996000 wall=151494247
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=0 six=false cpu=712689000 wall=691068367
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=0 six=true cpu=169048000 wall=167262331
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=0 six=false cpu=151103000 wall=150270091
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=1 six=true cpu=166498000 wall=165654940
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=1 six=false cpu=172862000 wall=171137621
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=1 six=false cpu=172533000 wall=168814854
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=2 six=false cpu=154739000 wall=153813417
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=2 six=true cpu=138105000 wall=137471230
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=2 six=false cpu=137071000 wall=136471577
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=3 six=true cpu=139697000 wall=138962915
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=3 six=false cpu=136550000 wall=138179460
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=3 six=false cpu=130077000 wall=129491658
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=4 six=false cpu=124306000 wall=123784778
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=4 six=true cpu=737304000 wall=722215793
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=32 run=4 six=false cpu=182694000 wall=182085973
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=0 six=false cpu=68706000 wall=68420064
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=0 six=true cpu=58685000 wall=58360821
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=0 six=false cpu=55721000 wall=55224305
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=1 six=true cpu=57879000 wall=57188003
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=1 six=false cpu=55378000 wall=55137979
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=1 six=false cpu=55807000 wall=55570487
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=2 six=false cpu=79894000 wall=79407482
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=2 six=true cpu=61576000 wall=61179212
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=2 six=false cpu=59778000 wall=59464840
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=3 six=true cpu=73875000 wall=73485856
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=3 six=false cpu=61779000 wall=61287387
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=3 six=false cpu=62278000 wall=62025437
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=4 six=false cpu=51314000 wall=51093934
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=4 six=true cpu=40336000 wall=40158915
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=release loc=256 run=4 six=false cpu=48096000 wall=47941489
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=0 six=false cpu=14988000 wall=14968376
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=0 six=true cpu=24264000 wall=24115550
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=0 six=false cpu=18242000 wall=18166776
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=1 six=true cpu=17890000 wall=17729103
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=1 six=false cpu=18019000 wall=17930609
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=1 six=false cpu=13215000 wall=13154891
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=2 six=false cpu=10566000 wall=10546643
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=2 six=true cpu=21573000 wall=21427914
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=2 six=false cpu=17626000 wall=17600679
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=3 six=true cpu=19707000 wall=19634214
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=3 six=false cpu=17474000 wall=17396278
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=3 six=false cpu=10430000 wall=10369553
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=4 six=false cpu=10110000 wall=10091921
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=4 six=true cpu=19090000 wall=19009353
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=0 run=4 six=false cpu=16290000 wall=16206006
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=0 six=false cpu=10386000 wall=10220036
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=0 six=true cpu=12925000 wall=12830078
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=0 six=false cpu=13933000 wall=13911654
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=1 six=true cpu=12867000 wall=12782596
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=1 six=false cpu=14990000 wall=14912488
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=1 six=false cpu=9154000 wall=9135715
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=2 six=false cpu=9615000 wall=9467249
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=2 six=true cpu=12523000 wall=12470220
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=2 six=false cpu=13277000 wall=13217948
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=3 six=true cpu=12932000 wall=12850569
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=3 six=false cpu=14233000 wall=14220805
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=3 six=false cpu=9328000 wall=9270000
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=4 six=false cpu=9487000 wall=9468011
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=4 six=true cpu=13331000 wall=13287103
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=32 run=4 six=false cpu=11948000 wall=11863637
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=0 six=false cpu=9184000 wall=9156297
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=0 six=true cpu=13660000 wall=13573309
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=0 six=false cpu=15882000 wall=14588194
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=1 six=true cpu=11463000 wall=11414804
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=1 six=false cpu=12544000 wall=12459525
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=1 six=false cpu=8214000 wall=8215424
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=2 six=false cpu=7730000 wall=7671437
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=2 six=true cpu=9503000 wall=9482582
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=2 six=false cpu=8127000 wall=8062321
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=3 six=true cpu=9897000 wall=9870934
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=3 six=false cpu=9100000 wall=9033529
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=3 six=false cpu=7618000 wall=7591655
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=4 six=false cpu=6918000 wall=6920384
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=4 six=true cpu=8841000 wall=8784010
+    compact_test.go:125: MA3051 match release=libarchive-3.8.8.tar.gz members=false shape=controlled-edit loc=256 run=4 six=false cpu=8791000 wall=8765072
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=0 six=false cpu=26275000 wall=23311315 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=0 six=true cpu=24058000 wall=21688676 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=0 six=false cpu=18125000 wall=16322409 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=1 six=false cpu=19786000 wall=17815586 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=1 six=true cpu=27470000 wall=24765254 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=1 six=false cpu=19839000 wall=18017514 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=2 six=false cpu=19085000 wall=17348961 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=2 six=true cpu=26403000 wall=24738013 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=2 six=false cpu=591032000 wall=539996243 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=3 six=false cpu=89089000 wall=82387868 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=3 six=true cpu=25131000 wall=22799632 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=3 six=false cpu=17496000 wall=15475479 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=4 six=false cpu=18233000 wall=16494836 alloc=16777464
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=4 six=true cpu=19513000 wall=17673209 alloc=12583160
+    compact_test.go:144: MA3051 build release=libarchive-3.8.8.tar.gz members=false run=4 six=false cpu=15984000 wall=14509764 alloc=16777464
+    compact_test.go:150: MA3051 exact anchor cells=8388608
+--- PASS: TestMA3051ReleaseCellsAndMatches (29.39s)
+PASS
+ok  	zeros3	29.435s
