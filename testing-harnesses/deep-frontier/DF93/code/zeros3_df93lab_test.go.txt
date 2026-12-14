@@ -1,0 +1,156 @@
+//go:build df93lab
+
+package main
+
+// DF93 lab (copy to the root as zeros3_df93lab_test.go; go test -tags df93lab -run TestDF93Lab -v).
+// Builds one store with N small keys (DF93_N), a fraction overwritten H times (history), S snapshots of the
+// bucket, M open multipart uploads, and two large related objects (DF93_BIG MiB, the second sharing ~90%), then
+// times the analytical operations through the signed loopback server and directly: the reachability membership
+// query (small and large key), inspect, diff, and stats (global, prefix, key). Every measurement prints one
+// "DF93 op=... reps=... wall_ms= cpu_ms= alloc_mb= mallocs=" line (per-rep medians of wall, means of the rest).
+// DF93_PROF=<dir> writes CPU and alloc profiles of each op. DF93_RTT_MS adds a fixed delay per HTTP request.
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df93Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func df93CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+type df93Delay struct {
+	h http.Handler
+	d time.Duration
+}
+
+func (d df93Delay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	time.Sleep(d.d)
+	d.h.ServeHTTP(w, r)
+}
+
+func df93Measure(t *testing.T, op string, reps int, fn func() error) {
+	t.Helper()
+	if err := fn(); err != nil { // warm
+		t.Fatalf("%s: %v", op, err)
+	}
+	prof := os.Getenv("DF93_PROF")
+	var cpuF *os.File
+	if prof != "" {
+		cpuF, _ = os.Create(filepath.Join(prof, op+".cpu.pprof"))
+		pprof.StartCPUProfile(cpuF)
+	}
+	runtime.GC()
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	c0 := df93CPU()
+	walls := make([]float64, 0, reps)
+	for range reps {
+		w0 := time.Now()
+		if err := fn(); err != nil {
+			t.Fatalf("%s: %v", op, err)
+		}
+		walls = append(walls, float64(time.Since(w0).Microseconds())/1000)
+	}
+	c1 := df93CPU()
+	runtime.ReadMemStats(&m1)
+	if prof != "" {
+		pprof.StopCPUProfile()
+		cpuF.Close()
+		f, _ := os.Create(filepath.Join(prof, op+".alloc.pprof"))
+		pprof.Lookup("allocs").WriteTo(f, 0)
+		f.Close()
+	}
+	slices.Sort(walls)
+	fmt.Printf("DF93 op=%s reps=%d wall_ms=%.2f cpu_ms=%.2f alloc_mb=%.3f mallocs=%d\n", op, reps, walls[len(walls)/2],
+		float64((c1-c0).Microseconds())/1000/float64(reps), float64(m1.TotalAlloc-m0.TotalAlloc)/float64(reps)/(1<<20),
+		(m1.Mallocs-m0.Mallocs)/uint64(reps))
+}
+
+func TestDF93Lab(t *testing.T) {
+	n := df93Env("DF93_N", 20000)
+	hist := df93Env("DF93_HIST", 3)
+	snaps := df93Env("DF93_SNAPS", 4)
+	ups := df93Env("DF93_UPLOADS", 20)
+	bigMiB := df93Env("DF93_BIG", 64)
+	reps := df93Env("DF93_REPS", 5)
+	_, srv, creds, region := newSyncTestServer(t)
+	s := srv.store
+	mustOK(t, s.CreateBucket("b"))
+	t0 := time.Now()
+	for i := range n {
+		_, err := s.PutObject("b", fmt.Sprintf("p/k%06d", i), genRandomBytes(int64(i), 3000+i%5000), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	for v := range hist {
+		for i := 0; i < n; i += 5 {
+			_, err := s.PutObject("b", fmt.Sprintf("p/k%06d", i), genRandomBytes(int64(1e6*(v+1)+i), 3000+i%5000), "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+	}
+	big := genRandomBytes(424242, bigMiB<<20)
+	_, err := s.PutObject("b", "big/a", big, "application/octet-stream", nil)
+	mustOK(t, err)
+	big2 := slices.Clone(big)
+	for off := 0; off < len(big2); off += 10 << 20 { // perturb 1 MiB every 10 MiB
+		copy(big2[off:], genRandomBytes(int64(off), min(1<<20, len(big2)-off)))
+	}
+	_, err = s.PutObject("b", "big/b", big2, "application/octet-stream", nil)
+	mustOK(t, err)
+	for i := range snaps {
+		df89Snap(t, s, "b", "")
+		_, err := s.PutObject("b", fmt.Sprintf("p/k%06d", i), []byte("snapchurn"), "text/plain", nil)
+		mustOK(t, err)
+	}
+	for i := range ups {
+		id, err := s.CreateMultipartUpload("b", fmt.Sprintf("mp/%d", i), "", nil)
+		mustOK(t, err)
+		_, err = s.UploadPart("b", fmt.Sprintf("mp/%d", i), id, 1, genRandomBytes(int64(7e6+i), 200000))
+		mustOK(t, err)
+	}
+	fmt.Printf("DF93 build n=%d hist=%d snaps=%d uploads=%d big=%dMiB in %v\n", n, hist, snaps, ups, bigMiB, time.Since(t0))
+
+	var h http.Handler = srv
+	if d := df93Env("DF93_RTT_MS", 0); d > 0 {
+		h = df93Delay{srv, time.Duration(d) * time.Millisecond}
+	}
+	ts := httptest.NewServer(h)
+	defer ts.Close()
+	cfg := func(key string) syncClientConfig {
+		return syncClientConfig{Endpoint: ts.URL, Bucket: "b", Key: key, Creds: creds, Region: region, HTTPClient: ts.Client()}
+	}
+	small := fmt.Sprintf("p/k%06d", n-1)
+
+	df93Measure(t, "membership-store", reps, func() error { _, err := df93MembershipOracle(s); return err })
+	df93Measure(t, "reach-http-small", reps, func() error { _, err := fetchReachability(cfg(small)); return err })
+	df93Measure(t, "reach-http-big", reps, func() error { _, err := fetchReachability(cfg("big/a")); return err })
+	df93Measure(t, "inspect-big", reps, func() error { _, err := inspectObject(cfg("big/a"), true); return err })
+	df93Measure(t, "describe-http-big", reps, func() error { _, err := fetchSourceDescriptor(cfg("big/a")); return err })
+	df93Measure(t, "diff-http-big", reps, func() error { _, err := diffObjects(cfg("big/a"), cfg("big/b")); return err })
+	da, _ := fetchSourceDescriptor(cfg("big/a"))
+	db, _ := fetchSourceDescriptor(cfg("big/b"))
+	fmt.Printf("DF93 big chunks a=%d b=%d\n", len(da.Chunks), len(db.Chunks))
+	df93Measure(t, "diff-build-big", reps*20, func() error { buildObjectDiff(da, db); return nil })
+	df93Measure(t, "stats-global", reps, func() error { _, err := s.computeStats(statsScope{}); return err })
+	df93Measure(t, "stats-prefix", reps, func() error { _, err := s.computeStats(statsScope{bucket: "b", prefix: "p/k0001"}); return err })
+	df93Measure(t, "stats-key", reps, func() error { _, err := s.computeStats(statsScope{bucket: "b", key: small}); return err })
+}
