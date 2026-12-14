@@ -1,221 +1,356 @@
-{
-  "quiet": {
-    "wall_ns": {
-      "median": 1.097773148646811,
-      "runs": [
-        1.5020291779162267,
-        0.9408878216820045,
-        0.9757117762318024,
-        1.1118649881664904,
-        1.0836813091271313,
-        2.4383164187609383
-      ]
-    },
-    "cpu_ns": {
-      "median": 1.1279933063462424,
-      "runs": [
-        1.4149177261135826,
-        0.9205298783466307,
-        1.0383587522462332,
-        1.1466741461620644,
-        1.1093124665304204,
-        2.2718235041874872
-      ]
-    },
-    "graded_windows": {
-      "median": 0.0,
-      "runs": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ]
-    },
-    "stock_window_total": {
-      "median": 8.0,
-      "runs": [
-        8,
-        8,
-        8,
-        8,
-        8,
-        8
-      ]
-    },
-    "candidate_window_total": {
-      "median": 8.0,
-      "runs": [
-        8,
-        8,
-        8,
-        8,
-        8,
-        8
-      ]
+[
+  {
+    "lane": "natural",
+    "mode": "absent",
+    "pairs": 7,
+    "alternatives": {
+      "offset16": {
+        "cpu": {
+          "ratio": 0.93565,
+          "wins": 5,
+          "candidate": 7861000,
+          "baseline": 8120000
+        },
+        "wall": {
+          "ratio": 0.93956,
+          "wins": 7,
+          "candidate": 7616425,
+          "baseline": 8027193
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      },
+      "offset8": {
+        "cpu": {
+          "ratio": 0.91757,
+          "wins": 5,
+          "candidate": 8646000,
+          "baseline": 8120000
+        },
+        "wall": {
+          "ratio": 0.89627,
+          "wins": 6,
+          "candidate": 7419064,
+          "baseline": 8027193
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      }
     }
   },
-  "light": {
-    "wall_ns": {
-      "median": 0.6755014933047523,
-      "runs": [
-        0.746862989073995,
-        1.430206959576806,
-        1.4259910505165494,
-        0.6041399975355096,
-        0.38084290726368153,
-        0.4902172215705596
-      ]
-    },
-    "cpu_ns": {
-      "median": 1.0237921947370046,
-      "runs": [
-        1.1530698827041834,
-        2.8422053744035174,
-        3.044029904591698,
-        0.8945145067698259,
-        0.3856014692639394,
-        0.5744960053519278
-      ]
-    },
-    "graded_windows": {
-      "median": 8.0,
-      "runs": [
-        8,
-        8,
-        8,
-        8,
-        8,
-        8
-      ]
-    },
-    "stock_window_total": {
-      "median": 8.0,
-      "runs": [
-        8,
-        8,
-        8,
-        8,
-        8,
-        8
-      ]
-    },
-    "candidate_window_total": {
-      "median": 8.0,
-      "runs": [
-        8,
-        8,
-        8,
-        8,
-        8,
-        8
-      ]
-    },
-    "matched_n": {
-      "median": 156.0,
-      "runs": [
-        154,
-        210,
-        231,
-        133,
-        156,
-        156
-      ]
-    },
-    "matched_p95_ns": {
-      "median": 0.9802688343527945,
-      "runs": [
-        0.9909142169241519,
-        76.96771085769838,
-        80.47363740271227,
-        0.9696234517814372,
-        0.08272447013412632,
-        0.06822575674571063
-      ]
+  {
+    "lane": "natural",
+    "mode": "mixed",
+    "pairs": 7,
+    "alternatives": {
+      "offset16": {
+        "cpu": {
+          "ratio": 0.89135,
+          "wins": 5,
+          "candidate": 7788000,
+          "baseline": 8670000
+        },
+        "wall": {
+          "ratio": 0.89154,
+          "wins": 5,
+          "candidate": 7787216,
+          "baseline": 8633149
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      },
+      "offset8": {
+        "cpu": {
+          "ratio": 0.7857,
+          "wins": 7,
+          "candidate": 7454000,
+          "baseline": 8670000
+        },
+        "wall": {
+          "ratio": 0.78575,
+          "wins": 7,
+          "candidate": 7431192,
+          "baseline": 8633149
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      }
     }
   },
-  "burst": {
-    "wall_ns": {
-      "median": 1.0058599301847084,
-      "runs": [
-        0.9890634467217696,
-        1.939436119728758,
-        1.1363584093049919,
-        0.991175796658093,
-        0.9391353121574021,
-        1.020544063711324
-      ]
-    },
-    "cpu_ns": {
-      "median": 1.0039645597639861,
-      "runs": [
-        0.9668779631352741,
-        3.5095290554393213,
-        1.4823051538025183,
-        0.9891997965665813,
-        0.8534326735437233,
-        1.018729322961391
-      ]
-    },
-    "graded_windows": {
-      "median": 0.0,
-      "runs": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ]
-    },
-    "stock_window_total": {
-      "median": 8.0,
-      "runs": [
-        8,
-        8,
-        8,
-        8,
-        8,
-        8
-      ]
-    },
-    "candidate_window_total": {
-      "median": 8.0,
-      "runs": [
-        8,
-        8,
-        8,
-        8,
-        8,
-        8
-      ]
-    },
-    "matched_n": {
-      "median": 2700.0,
-      "runs": [
-        2784,
-        2736,
-        2822,
-        2567,
-        2605,
-        2664
-      ]
-    },
-    "matched_p95_ns": {
-      "median": 1.0078490755290819,
-      "runs": [
-        0.9820157980863778,
-        196.37686039149006,
-        20.376063310913135,
-        1.0166885240365402,
-        0.9206607163150947,
-        0.9990096270216233
-      ]
+  {
+    "lane": "natural",
+    "mode": "existing",
+    "pairs": 7,
+    "alternatives": {
+      "offset16": {
+        "cpu": {
+          "ratio": 0.97613,
+          "wins": 4,
+          "candidate": 8753000,
+          "baseline": 8825000
+        },
+        "wall": {
+          "ratio": 0.97612,
+          "wins": 5,
+          "candidate": 8711588,
+          "baseline": 8823649
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      },
+      "offset8": {
+        "cpu": {
+          "ratio": 0.85302,
+          "wins": 7,
+          "candidate": 8048000,
+          "baseline": 8825000
+        },
+        "wall": {
+          "ratio": 0.85257,
+          "wins": 7,
+          "candidate": 8046863,
+          "baseline": 8823649
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      }
     }
   },
-  "exact": {
-    "sha256": "bb6ea9e9f8de758a2f6dccd048b3d138b547faddcf50dbefba0b9ce424852168",
-    "size": "7388595"
+  {
+    "lane": "small",
+    "mode": "absent",
+    "pairs": 7,
+    "alternatives": {
+      "offset16": {
+        "cpu": {
+          "ratio": 0.95513,
+          "wins": 6,
+          "candidate": 4917000,
+          "baseline": 4967000
+        },
+        "wall": {
+          "ratio": 0.95095,
+          "wins": 6,
+          "candidate": 4892574,
+          "baseline": 4966037
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      },
+      "offset8": {
+        "cpu": {
+          "ratio": 0.90263,
+          "wins": 6,
+          "candidate": 4688000,
+          "baseline": 4967000
+        },
+        "wall": {
+          "ratio": 0.903,
+          "wins": 6,
+          "candidate": 4661320,
+          "baseline": 4966037
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      }
+    }
+  },
+  {
+    "lane": "small",
+    "mode": "mixed",
+    "pairs": 7,
+    "alternatives": {
+      "offset16": {
+        "cpu": {
+          "ratio": 1.03064,
+          "wins": 1,
+          "candidate": 4886000,
+          "baseline": 4717000
+        },
+        "wall": {
+          "ratio": 1.03069,
+          "wins": 1,
+          "candidate": 4886565,
+          "baseline": 4715283
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      },
+      "offset8": {
+        "cpu": {
+          "ratio": 0.98728,
+          "wins": 4,
+          "candidate": 4729000,
+          "baseline": 4717000
+        },
+        "wall": {
+          "ratio": 0.97997,
+          "wins": 5,
+          "candidate": 4727702,
+          "baseline": 4715283
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      }
+    }
+  },
+  {
+    "lane": "small",
+    "mode": "existing",
+    "pairs": 7,
+    "alternatives": {
+      "offset16": {
+        "cpu": {
+          "ratio": 1.02016,
+          "wins": 3,
+          "candidate": 4537000,
+          "baseline": 4417000
+        },
+        "wall": {
+          "ratio": 1.02055,
+          "wins": 3,
+          "candidate": 4535178,
+          "baseline": 4415735
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      },
+      "offset8": {
+        "cpu": {
+          "ratio": 0.99525,
+          "wins": 4,
+          "candidate": 4510000,
+          "baseline": 4417000
+        },
+        "wall": {
+          "ratio": 0.99826,
+          "wins": 4,
+          "candidate": 4482438,
+          "baseline": 4415735
+        },
+        "alloc": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        },
+        "mallocs": {
+          "ratio": null,
+          "wins": 0,
+          "candidate": 0,
+          "baseline": 0
+        }
+      }
+    }
   }
-}
+]
