@@ -29,6 +29,7 @@
 - [LR835](lr835/README.md) replayed synthetic two-peer failures: at 1% A failures, A-error p95 109→10 ms while aggregate p99 remained ~142 ms. Preserve eager success reads without claiming broad tail gains.
 - [MA3023](ma3023/README.md) saved ~180–197 KB in pure catalogs but mixed small-first allocated 22% more; exact 90 scans and signed10. [MA3025](ma3025/README.md) retained ~185–197 KB allocation savings on pure warm catalogs without the mixed double allocation; exact108 scans and signed12. [MA3028](ma3028/PLAN.md) qualifies the bounded selector.
 - [MA3027](ma3027/README.md) held one-slot admission: exact 1,872 signed replies, foreground p95 gains no stronger than A/A, and slower query p95. [LR836](lr836/README.md) models the scheduler tradeoff separately.
+- [MA3030](ma3030/PLAN.md) is a conditional compose for the bounded catalog and single-digest paths, after both standalone certificates.
 - [DF92/93 audit handoff](DF9293-AUDIT-HANDOFF.md) maps the preferred verified portfolio, standalone results, and branches left untouched.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. [Recovered 1,451 pinned inputs twice through MA3009](recovery-pack-audit/prepare-post-ma3009-smoke.txt), classified pending stages without synthetic markers, and refused a damaged certificate.
