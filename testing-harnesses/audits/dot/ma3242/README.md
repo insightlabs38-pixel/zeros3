@@ -14,7 +14,7 @@ entry both remain counted. All manifest, reachability, history,
 multipart and filesystem proofs still run.
 
 Real stock/candidate CLI binary stdout and stderr matched byte for
-byte on one persisted 270-object fixture: seven JSON scopes and
+byte on one persisted 271-current-object fixture: seven JSON scopes and
 one text scope. Four focused groups passed normally and under
 race, including late namespace corruption with no partial report,
 both directions of the bucket union, namespace generation damage
