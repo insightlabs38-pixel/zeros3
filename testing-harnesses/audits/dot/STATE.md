@@ -32,6 +32,7 @@
 - [MA3030](ma3030/README.md) is the preferred current integrated portfolio: 31 normal/race groups, exact signed/error/restore proofs, exact reapply and Linux amd64/arm64 builds. [MA3031](ma3031/README.md) cut shared full/delta verifier allocation 8.3%/5.5%, exact72 reports and portable restore.
 - [MA3032](ma3032/README.md) cut mostly unique full verifier allocation 5.5% and CPU 11%, exact72 reports and seven I/O controls. [MA3033](ma3033/PLAN.md) qualifies both reader changes with the earlier writer planner.
 - [MA3034](ma3034/PLAN.md) isolates small manifest-buffer reuse and typed-row parsing in the verified import reader, with exact full/delta report and actual restore controls.
+- [MA3035](ma3035/PLAN.md) tests the already verified packed binary-row plan helper for shared base manifests in changes-only delta verification/import, without removing base SHA or chunk readability checks.
 - [DF92/93 audit handoff](DF9293-AUDIT-HANDOFF.md) maps the preferred verified portfolio, standalone results, and branches left untouched.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. [Recovered 1,687 pinned inputs twice through MA3030](recovery-pack-audit/prepare-post-ma3030-smoke.txt), classified pending stages without synthetic markers, and refused a damaged certificate.
