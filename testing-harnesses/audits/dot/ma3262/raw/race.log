@@ -1,0 +1,27 @@
+=== RUN   TestMA3262MultipartRunExact
+=== RUN   TestMA3262MultipartRunExact/0
+    audit_reach_upload_test.go:107: MA3262 exact mixed manifest/multipart run slots=0
+=== RUN   TestMA3262MultipartRunExact/1
+    audit_reach_upload_test.go:107: MA3262 exact mixed manifest/multipart run slots=1
+=== RUN   TestMA3262MultipartRunExact/128
+    audit_reach_upload_test.go:107: MA3262 exact mixed manifest/multipart run slots=128
+=== RUN   TestMA3262MultipartRunExact/2048
+    audit_reach_upload_test.go:107: MA3262 exact mixed manifest/multipart run slots=2048
+--- PASS: TestMA3262MultipartRunExact (0.33s)
+    --- PASS: TestMA3262MultipartRunExact/0 (0.12s)
+    --- PASS: TestMA3262MultipartRunExact/1 (0.05s)
+    --- PASS: TestMA3262MultipartRunExact/128 (0.05s)
+    --- PASS: TestMA3262MultipartRunExact/2048 (0.11s)
+=== RUN   TestMA3262ActualMaintenance
+    audit_reach_maintenance_test.go:116: MA3238 exact physical-before=1196032 physical-after=147456 chunks_deleted=27 live_chunks=3 reclaimed_report=1003520
+--- PASS: TestMA3262ActualMaintenance (0.13s)
+=== RUN   TestMA3262ZeroAndOneSession
+=== RUN   TestMA3262ZeroAndOneSession/0
+    ma3262_edges_test.go:35: MA3262 exact edge sessions=0
+=== RUN   TestMA3262ZeroAndOneSession/1
+    ma3262_edges_test.go:35: MA3262 exact edge sessions=1
+--- PASS: TestMA3262ZeroAndOneSession (0.01s)
+    --- PASS: TestMA3262ZeroAndOneSession/0 (0.00s)
+    --- PASS: TestMA3262ZeroAndOneSession/1 (0.00s)
+PASS
+ok  	zeros3	1.907s
