@@ -36,4 +36,5 @@ s=s[:lo]+'''
 }
 
 '''+s[s.index('const ma3197OldCMake',lo):]
+s=s.replace('_,pbytes:=lr873Build(t,packed,entries)','_,pbytes:=lr873Build(t,packed,entries)\n if pbytes>1<<20{t.Fatal("unexpected packed fixture size",pbytes)}')
 c.write_text(s)
