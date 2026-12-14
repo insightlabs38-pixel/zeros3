@@ -16,6 +16,12 @@ for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3187/src/;do
 for n in zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do
  ln -sfn "$r/ma3121/upstream/$n" "ma3187/src/$n"
 done
+mkdir -p ma3187/src/testdata/fb11
+for item in zero-change.json snapshot-index.hex;do
+    ln -sfn "$r/ma3062/src/testdata/fb11/$item" "ma3187/src/testdata/fb11/$item"
+done
+test "$(git hash-object ma3187/src/testdata/fb11/zero-change.json)" = c27a7ea01bfdfbf0a94a3eda50bb81bed2a4571f
+test "$(git hash-object ma3187/src/testdata/fb11/snapshot-index.hex)" = 197430559abffa4ace07084d7336e7144c4f5a41
 cp ma3187/native_test.go ma3187/src/audit_snapshot_digest_test.go
 test ! -L ma3187/src/zeros3.go
 python3 ma3187/generate.py "$owner" ma2503/df84-85-snapshot-stream-identity.patch ma3187/tmp/unstamped.go
@@ -32,7 +38,7 @@ patchfile=ma3187/sealed-df9596-snapshot-open-portable-digest.patch
 cp "$owner" "$tmp/zeros3.go";patch --batch --fuzz=0 "$tmp/zeros3.go" <"$patchfile" >ma3187/raw/reapply.log
 cmp "$tmp/zeros3.go" ma3187/src/zeros3.go
 cd ma3187/src
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*_test.go);$GOMAXPROCS"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*_test.go testdata/fb11/{zero-change.json,snapshot-index.hex});$GOMAXPROCS"
 targets='^(TestMA3187.*|TestFB02_SnapshotSession.*|TestFB11.*Snapshot.*|TestDF45ProducerIdentity)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=900s
 run_phase race ../raw/race.log go test -race -short -v -run "$targets" -count=1 -timeout=1100s
