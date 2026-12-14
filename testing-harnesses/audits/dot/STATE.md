@@ -7,6 +7,7 @@
 - [LR890](lr890/README.md) distinguishes transport slots from retry chains: in a synthetic full outage, attempt-only release made 3.5× more alternate starts at the same active limit and no wins. Do not default. [MA3275](ma3275/PLAN.md) carries the already-qualified exact-range cohort through actual signed offload and signed S3 reads.
 - [MA3272](ma3272/README.md) exact flat order saved 94% planner allocation at 262k jobs. [MA3276](ma3276/PLAN.md) folds the guard into the actual loader; [MA3277](ma3277/PLAN.md) separately prices dependency-heavy order.
 - [MA3273](ma3273/README.md) still cut 17.38→4.57 MB in the 65k mostly-empty scan atop compact marking. Dense spent 7.5% more bytes; hold and test the [detached MA3278 arena](ma3278/PLAN.md).
+- [LR891](lr891/PLAN.md) adds a signed lifecycle model for create/replace/complete/abort/reopen and detached root fidelity, without assuming the stock implementation is a perfect specification.
 - [DF95/96 patch selection](PORTFOLIO-DF95-96.md) distinguishes qualified serving, maintenance and CLI artifacts from experiments that did not clear default gates.
 - [DF97/98 patch selection](PORTFOLIO-DF97-98.md) records independent exact hedge and multipart artifacts and the [single-stamp MA3271](ma3271/README.md) composition, now qualified in 17 groups per lane plus both Linux builds and inverse.
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
