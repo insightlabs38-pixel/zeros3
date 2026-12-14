@@ -25,7 +25,7 @@
 - [MA2912](ma2912/README.md) found identical allocation and mixed warm-reload timing for the new per-frame counts; 24,000 exact locations.
 - [MA2913](ma2913/README.md) saved 16% allocation on two actual seals and 69% on repeated-sequence stress beyond reserved baseline; [MA2917](ma2917/PLAN.md) tests applied full reopen.
 - [MA2914](ma2914/README.md) confirmed one-piece Control gain after counted stat replay; [MA2918](ma2918/PLAN.md) tests mixed/concurrent reads before any selection.
-- [MA2915](ma2915/PLAN.md) tests using caller scratch for very small grouped frames, with the raw migration ownership path unchanged.
+- [MA2915](ma2915/README.md) held tiny caller scratch: one less allocation but only 0.4% fewer signed allocated bytes and mixed/slower time.
 - [MA2916](ma2916/PLAN.md) checks whether a peer can read only appended authority bytes while retaining identical absolute native frame checks and rollover.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/README.md) held direct replay: 7% fewer allocation bytes but 12% slower full reopen against sealed reservation; all 336 signed exact.
 - [LR812](lr812/README.md) held generation-sorted authority compaction after hosted independent replay at the real 75% live threshold. [MA2888](ma2888/README.md) verified exact reusable reclaim scratch; [MA2893](ma2893/README.md) cut real compaction allocation 15.8% with exact signed and grouped bytes. [MA2899](ma2899/README.md) sealed the mostly-dead guard: exact ext4 groups/report/signed reads, race, producer, Linux builds.

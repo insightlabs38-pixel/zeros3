@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "one",
+    "pairs": 7,
+    "alternatives": {
+      "tiny": {
+        "cpu": {
+          "ratio": 1.07241,
+          "wins": 2,
+          "candidate": 23141000,
+          "baseline": 20459000
+        },
+        "wall": {
+          "ratio": 1.06255,
+          "wins": 2,
+          "candidate": 19455034,
+          "baseline": 17546809
+        },
+        "alloc": {
+          "ratio": 0.9961,
+          "wins": 7,
+          "candidate": 12550656,
+          "baseline": 12599792
+        },
+        "mallocs": {
+          "ratio": 0.98362,
+          "wins": 7,
+          "candidate": 30694,
+          "baseline": 31206
+        }
+      }
+    }
+  },
+  {
+    "lane": "wide",
+    "pairs": 7,
+    "alternatives": {
+      "tiny": {
+        "cpu": {
+          "ratio": 1.01367,
+          "wins": 3,
+          "candidate": 59496000,
+          "baseline": 60127000
+        },
+        "wall": {
+          "ratio": 1.01384,
+          "wins": 3,
+          "candidate": 50802096,
+          "baseline": 51629234
+        },
+        "alloc": {
+          "ratio": 0.99999,
+          "wins": 5,
+          "candidate": 58418320,
+          "baseline": 58419040
+        },
+        "mallocs": {
+          "ratio": 1.0,
+          "wins": 3,
+          "candidate": 34749,
+          "baseline": 34750
+        }
+      }
+    }
+  },
+  {
+    "lane": "control",
+    "pairs": 7,
+    "alternatives": {
+      "tiny": {
+        "cpu": {
+          "ratio": 0.91552,
+          "wins": 5,
+          "candidate": 7334000,
+          "baseline": 7744000
+        },
+        "wall": {
+          "ratio": 0.9394,
+          "wins": 5,
+          "candidate": 7072378,
+          "baseline": 7683151
+        },
+        "alloc": {
+          "ratio": 1.0,
+          "wins": 0,
+          "candidate": 4370712,
+          "baseline": 4370712
+        },
+        "mallocs": {
+          "ratio": 1.0,
+          "wins": 0,
+          "candidate": 25058,
+          "baseline": 25058
+        }
+      }
+    }
+  }
+]
