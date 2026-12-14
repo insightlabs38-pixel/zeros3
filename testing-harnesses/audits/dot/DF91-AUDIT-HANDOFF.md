@@ -17,7 +17,7 @@ stamp from the target and repeat the applicable proof when composing.
 The group patches are independent of the locator patch.
 
 Native ext4 restart: [MA2887](ma2887/README.md) confirmed warm
-benefit, but cold page-cache elapsed time is variable.
+benefit, but cold page-cache elapsed time is variable. [MA2902](ma2902/README.md) holds a smaller default reader: allocation fell 11%, cold wall did not improve.
 Format holds: [LR811](lr811/README.md) saves disk with slower point
 lookups; [LR813](lr813/README.md) saves little group space;
 [LR815](lr815/README.md) holds seal removal (2.6× requested startup bytes);
