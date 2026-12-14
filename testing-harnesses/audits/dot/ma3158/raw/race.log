@@ -1,0 +1,21 @@
+=== RUN   TestMA3158RealVerification
+    audit_bundle_integration_test.go:215: MA3158_LANE selection=dense stock_GETs=12 candidate_GETs=7 stock_bytes=13031826 candidate_bytes=13037478 peak_group=4194304 probe_rejected=true
+    audit_bundle_integration_test.go:215: MA3158_LANE selection=sparse stock_GETs=6 candidate_GETs=6 stock_bytes=6744598 candidate_bytes=6744598 peak_group=0 probe_rejected=false
+    audit_bundle_integration_test.go:231: MA3158 exact whole-member proofs=18
+--- PASS: TestMA3158RealVerification (3.90s)
+=== RUN   TestMA3147SignedBundleTransport
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=full cap=0 members=12 groups=12 gets=12 useful=13031826 received=13031826
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=full cap=2097152 members=12 groups=10 gets=10 useful=13031826 received=13034014
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=full cap=4194304 members=12 groups=7 gets=7 useful=13031826 received=13037478
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=full cap=8388608 members=12 groups=7 gets=7 useful=13031826 received=13037478
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=sparse cap=0 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=sparse cap=2097152 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=sparse cap=4194304 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_bundle_transport_test.go:150: MA3147_LANE selection=sparse cap=8388608 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_bundle_transport_test.go:163: MA3147 exact signed member bodies=72
+--- PASS: TestMA3147SignedBundleTransport (4.36s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+PASS
+ok  	zeros3	9.329s

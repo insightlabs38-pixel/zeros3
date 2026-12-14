@@ -1,0 +1,116 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"slices"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type ma3165Result struct{
+	packs int
+	records int
+	workerBuffers int
+	err error
+}
+
+type ma3165Scratch struct{
+	group []byte
+}
+
+func ma3165Grouped(rc *remoteStore, paths map[string]packInventoryFile, all []ma3147Part, local []packInventoryFile, workers int)(int,int,int,error){
+	jobs:=ma3147Ranges(all,4<<20)
+	res:=make([]ma3165Result,len(jobs)+len(local))
+	parallelForState(len(res),workers,1,func()*ma3165Scratch{return new(ma3165Scratch)},func(*ma3165Scratch){},
+		func(st *ma3165Scratch,k int){
+			target:=&res[k]
+			record:=func(i packInfo,expected string,e error){
+				if e==nil && i.id!=expected {e=fmt.Errorf("wrong verified file ID")}
+				if e!=nil && target.err==nil{target.err=e}
+				target.packs++
+				target.records+=i.records
+			}
+			if k>=len(jobs){
+				p:=local[k-len(jobs)];i,_,err:=verifyPackFile(p.path)
+				record(i,i.id,err)
+				return
+			}
+			g:=jobs[k]
+			if len(g.parts)==1 || g.hi-g.lo>4<<20{
+				for _,p:=range g.parts {i,_,e:=verifyPackFile(paths[p.side.ID].path);record(i,p.side.ID,e)}
+				return
+			}
+			if st.group==nil{
+				st.group=make([]byte,4<<20)
+				target.workerBuffers++
+			}
+			b:=st.group[:g.hi-g.lo]
+			if err:=rc.readAtCtx(context.Background(),g.key,g.size,b,g.lo,false);err!=nil {
+				for _,p:=range g.parts {i,_,e:=verifyPackFile(paths[p.side.ID].path);record(i,p.side.ID,e)}
+				return
+			}
+			for _,p:=range g.parts {
+				lo:=p.side.Offset+packHeaderSize-g.lo
+				q:=p.side.IndexOffset-packHeaderSize
+				info,_,err:=ma3158Verify(paths[p.side.ID].path,nil,nil,false,ma3158Pinned(p.side,b[lo:lo+q]))
+				record(info,p.side.ID,err)
+			}
+		})
+	var count,records,buffers int
+	for _,r:=range res{
+		if r.err!=nil{return 0,0,0,r.err}
+		count+=r.packs
+		records+=r.records
+		buffers+=r.workerBuffers
+	}
+	return count,records,buffers,nil
+}
+
+/* REAL FIXTURE */
+	rs,e:=remoteStoreFor(dir);mustOK(t,e)
+	paths:=map[string]packInventoryFile{}
+	var locals []packInventoryFile
+	// Re-read the now-published local/remote witnesses, not setup metadata.
+	files,e=listPackInventory(dir,ver);mustOK(t,e)
+	for _,p:=range files{
+		if v:=remoteBodyAt(p.path);v!=nil {paths[v.side.ID]=p} else {locals=append(locals,p)}
+	}
+	anchor,e:=scrubSealedPacks(dir,ver,0,1,"");mustOK(t,e)
+	if anchor.IssueCount!=0||anchor.Packs!=len(all)+len(locals){t.Fatal("expected healthy exact cohort")}
+	phases:=0
+	for _,ms:=range []int64{0,25}{
+		delay.Store(ms)
+		for _,workers:=range []int{1,2}{
+			for round,order:=range [5][3]int{{0,1,2},{2,1,0},{1,0,2},{0,2,1},{2,0,1}} {
+				for _,a:=range order{
+					before:=rs.snapshot()
+					start:=time.Now()
+					var buffers int
+					if a==1 {
+						p,n,b,e:=ma3165Grouped(rs,paths,all,locals,workers);mustOK(t,e);buffers=b
+						if p!=anchor.Packs||n!=anchor.IndexedRecords||buffers<1||buffers>workers {t.Fatal("full group membership or scratch cap differs")}
+					}else{
+						rep,e:=scrubSealedPacks(dir,ver,0,workers,"");mustOK(t,e)
+						if rep.IssueCount!=0||rep.Packs!=anchor.Packs||rep.IndexedRecords!=anchor.IndexedRecords||rep.AssignedBytes!=anchor.AssignedBytes{t.Fatal("stock proof counters differ")}
+					}
+					ns:=time.Since(start).Nanoseconds()
+					traffic:=remoteStatsDelta(rs.snapshot(),before)
+					if a==1&&traffic.Gets!=7||a!=1&&traffic.Gets!=12 {t.Fatalf("unexpected origin accounting %+v",traffic)}
+					t.Logf("MA3165_LANE rtt=%d workers=%d round=%d arm=%d ns=%d gets=%d wire=%d reserve=%d",
+						ms,workers,round,a,ns,traffic.Gets,traffic.GetBytes,buffers*(4<<20))
+					phases++
+				}
+			}
+		}
+	}
+	delay.Store(0)
+	mustOK(t,s.Close())
+	s,e=OpenStore(dir);mustOK(t,e)
+	df22ReadAll(t,s,bodies)
+	t.Logf("MA3165 exact complete verification passes=%d",phases)
+}

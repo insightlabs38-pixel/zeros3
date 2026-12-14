@@ -285,6 +285,7 @@ plan=[
  ("3162",["3155"],build("3162","sealed-df9596-last-use-donor-cache.patch",[r"MA3155 exact real donor lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3163",["3156"],[("raw/profile.log",r"MA3163 exact fully profiled materializations=2",1),("raw/profile.log",r"MA3163_LANE",2)]),
  ("3164",["lr865"],[("raw/focus.log",r"MA3164 exact whole repair runs=21",1),("raw/focus.log",r"MA3164_LANE",21)]),
+ ("3165",["3158"],[("raw/native.log",r"MA3165 exact complete verification passes=60",1),("raw/native.log",r"MA3165_LANE",60),("raw/paired.json",r'"replay_only_gate"',4)]),
 ]
 completed=set()
 output=[]
