@@ -283,6 +283,7 @@ plan=[
  ("3160",["3151"],build("3160","sealed-df9596-lazy-local-repair-stage.patch",[r"MA3151 exact paired staging lanes=2",r"MA3160 exact remote staging controls=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3161",["3152"],build("3161","sealed-df9596-scrub-worker-proof-scratch.patch",[r"MA3152 exact native allocation captures=54",r"MA3137 exact scrub and reopen lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3162",["3155"],build("3162","sealed-df9596-last-use-donor-cache.patch",[r"MA3155 exact real donor lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
+ ("3163",["3156"],[("raw/profile.log",r"MA3163 exact fully profiled materializations=2",1),("raw/profile.log",r"MA3163_LANE",2)]),
 ]
 completed=set()
 output=[]

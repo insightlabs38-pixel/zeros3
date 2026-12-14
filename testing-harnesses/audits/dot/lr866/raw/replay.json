@@ -1,0 +1,229 @@
+{
+  "exact_gate_cases": 16384,
+  "gear": {
+    "curl_incremental": {
+      "Input": 39677952,
+      "Unique": 38988935,
+      "Chunks": 347,
+      "Distinct": 338,
+      "P95": 262144,
+      "Forced": 42,
+      "Mean": 114345.68299711816,
+      "DER": 1.0176721164607343
+    },
+    "curl_vacuum": {
+      "Input": 38752256,
+      "Unique": 38637112,
+      "Chunks": 319,
+      "Distinct": 313,
+      "P95": 262144,
+      "Forced": 49,
+      "Mean": 121480.4263322884,
+      "DER": 1.0029801399235014
+    },
+    "libarchive_incremental": {
+      "Input": 16416768,
+      "Unique": 16071052,
+      "Chunks": 90,
+      "Distinct": 88,
+      "P95": 262144,
+      "Forced": 31,
+      "Mean": 182408.53333333333,
+      "DER": 1.0215117218213219
+    },
+    "libarchive_vacuum": {
+      "Input": 16240640,
+      "Unique": 15978496,
+      "Chunks": 83,
+      "Distinct": 82,
+      "P95": 262144,
+      "Forced": 31,
+      "Mean": 195670.36144578314,
+      "DER": 1.0164060497308383
+    },
+    "training_mean": 129057.5737704918,
+    "width": 0,
+    "window": 0
+  },
+  "gear_training_mean": 129057.5737704918,
+  "wram1": {
+    "curl_incremental": {
+      "Input": 39677952,
+      "Unique": 37997473,
+      "Chunks": 363,
+      "Distinct": 343,
+      "P95": 208800,
+      "Forced": 5,
+      "Mean": 109305.65289256198,
+      "DER": 1.0442260726127761
+    },
+    "curl_vacuum": {
+      "Input": 38752256,
+      "Unique": 38515627,
+      "Chunks": 325,
+      "Distinct": 322,
+      "P95": 221083,
+      "Forced": 14,
+      "Mean": 119237.71076923078,
+      "DER": 1.0061437140825982
+    },
+    "libarchive_incremental": {
+      "Input": 16416768,
+      "Unique": 15608364,
+      "Chunks": 131,
+      "Distinct": 124,
+      "P95": 262144,
+      "Forced": 8,
+      "Mean": 125318.83969465649,
+      "DER": 1.0517930002145004
+    },
+    "libarchive_vacuum": {
+      "Input": 16240640,
+      "Unique": 15639527,
+      "Chunks": 123,
+      "Distinct": 118,
+      "P95": 262144,
+      "Forced": 11,
+      "Mean": 132037.72357723577,
+      "DER": 1.0384354974418344
+    },
+    "training_mean": 119280.48484848485,
+    "width": 1,
+    "window": 65536
+  },
+  "wram2": {
+    "curl_incremental": {
+      "Input": 39677952,
+      "Unique": 38913495,
+      "Chunks": 291,
+      "Distinct": 277,
+      "P95": 262144,
+      "Forced": 83,
+      "Mean": 136350.3505154639,
+      "DER": 1.019645035738887
+    },
+    "curl_vacuum": {
+      "Input": 38752256,
+      "Unique": 38683559,
+      "Chunks": 279,
+      "Distinct": 278,
+      "P95": 262144,
+      "Forced": 81,
+      "Mean": 138896.97491039426,
+      "DER": 1.0017758707258555
+    },
+    "libarchive_incremental": {
+      "Input": 16416768,
+      "Unique": 15980289,
+      "Chunks": 133,
+      "Distinct": 126,
+      "P95": 262144,
+      "Forced": 28,
+      "Mean": 123434.34586466165,
+      "DER": 1.0273135861310143
+    },
+    "libarchive_vacuum": {
+      "Input": 16240640,
+      "Unique": 15587097,
+      "Chunks": 122,
+      "Distinct": 115,
+      "P95": 262144,
+      "Forced": 25,
+      "Mean": 133120,
+      "DER": 1.0419284617270297
+    },
+    "training_mean": 131208.53333333333,
+    "width": 2,
+    "window": 20480
+  },
+  "wram4": {
+    "curl_incremental": {
+      "Input": 39677952,
+      "Unique": 38913495,
+      "Chunks": 291,
+      "Distinct": 277,
+      "P95": 262144,
+      "Forced": 83,
+      "Mean": 136350.3505154639,
+      "DER": 1.019645035738887
+    },
+    "curl_vacuum": {
+      "Input": 38752256,
+      "Unique": 38683559,
+      "Chunks": 278,
+      "Distinct": 277,
+      "P95": 262144,
+      "Forced": 82,
+      "Mean": 139396.60431654676,
+      "DER": 1.0017758707258555
+    },
+    "libarchive_incremental": {
+      "Input": 16416768,
+      "Unique": 15980289,
+      "Chunks": 133,
+      "Distinct": 126,
+      "P95": 262144,
+      "Forced": 28,
+      "Mean": 123434.34586466165,
+      "DER": 1.0273135861310143
+    },
+    "libarchive_vacuum": {
+      "Input": 16240640,
+      "Unique": 15587097,
+      "Chunks": 122,
+      "Distinct": 115,
+      "P95": 262144,
+      "Forced": 25,
+      "Mean": 133120,
+      "DER": 1.0419284617270297
+    },
+    "training_mean": 131208.53333333333,
+    "width": 4,
+    "window": 20480
+  },
+  "wram8": {
+    "curl_incremental": {
+      "Input": 39677952,
+      "Unique": 38913495,
+      "Chunks": 291,
+      "Distinct": 277,
+      "P95": 262144,
+      "Forced": 83,
+      "Mean": 136350.3505154639,
+      "DER": 1.019645035738887
+    },
+    "curl_vacuum": {
+      "Input": 38752256,
+      "Unique": 38683559,
+      "Chunks": 278,
+      "Distinct": 277,
+      "P95": 262144,
+      "Forced": 82,
+      "Mean": 139396.60431654676,
+      "DER": 1.0017758707258555
+    },
+    "libarchive_incremental": {
+      "Input": 16416768,
+      "Unique": 15980289,
+      "Chunks": 133,
+      "Distinct": 126,
+      "P95": 262144,
+      "Forced": 28,
+      "Mean": 123434.34586466165,
+      "DER": 1.0273135861310143
+    },
+    "libarchive_vacuum": {
+      "Input": 16240640,
+      "Unique": 15587097,
+      "Chunks": 122,
+      "Distinct": 115,
+      "P95": 262144,
+      "Forced": 25,
+      "Mean": 133120,
+      "DER": 1.0419284617270297
+    },
+    "training_mean": 131208.53333333333,
+    "width": 8,
+    "window": 20480
+  }
+}

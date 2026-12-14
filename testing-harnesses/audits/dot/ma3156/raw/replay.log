@@ -1,0 +1,57 @@
+=== RUN   TestMA3156WholeRealArchive
+=== RUN   TestMA3156WholeRealArchive/curl
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=0 arm=0 size=26040320 alloc=284685112 direct=0 copied=78120960 cpu=921713000 wall=656470520
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=0 arm=1 size=26040320 alloc=284704480 direct=77334528 copied=786432 cpu=364418000 wall=271065557
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=0 arm=2 size=26040320 alloc=284704832 direct=0 copied=78120960 cpu=365366000 wall=279933163
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=1 arm=2 size=26040320 alloc=284770120 direct=0 copied=78120960 cpu=335627000 wall=255589665
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=1 arm=1 size=26040320 alloc=284747936 direct=77334528 copied=786432 cpu=340866000 wall=258864764
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=1 arm=0 size=26040320 alloc=284726152 direct=0 copied=78120960 cpu=347192000 wall=266244844
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=2 arm=1 size=26040320 alloc=284689944 direct=77334528 copied=786432 cpu=958939000 wall=749066346
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=2 arm=2 size=26040320 alloc=284769720 direct=0 copied=78120960 cpu=340707000 wall=258625818
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=2 arm=0 size=26040320 alloc=284726200 direct=0 copied=78120960 cpu=316015000 wall=241981766
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=3 arm=0 size=26040320 alloc=284748112 direct=0 copied=78120960 cpu=329892000 wall=251686720
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=3 arm=2 size=26040320 alloc=284747936 direct=0 copied=78120960 cpu=328468000 wall=250969288
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=3 arm=1 size=26040320 alloc=284690120 direct=77334528 copied=786432 cpu=337078000 wall=257278883
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=4 arm=2 size=26040320 alloc=284653736 direct=0 copied=78120960 cpu=927923000 wall=716382481
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=4 arm=0 size=26040320 alloc=284747936 direct=0 copied=78120960 cpu=352200000 wall=270075449
+    audit_real_whole_test.go:127: MA3156_LANE family=curl round=4 arm=1 size=26040320 alloc=284726152 direct=77334528 copied=786432 cpu=341576000 wall=261136079
+=== RUN   TestMA3156WholeRealArchive/libarchive
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=0 arm=0 size=25907200 alloc=389584912 direct=0 copied=77721600 cpu=454995000 wall=403169403
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=0 arm=1 size=25907200 alloc=389584912 direct=76935168 copied=786432 cpu=455024000 wall=406051179
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=0 arm=2 size=25907200 alloc=389563112 direct=0 copied=77721600 cpu=822286000 wall=743646981
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=1 arm=2 size=25907200 alloc=389563128 direct=0 copied=77721600 cpu=474216000 wall=425106094
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=1 arm=1 size=25907200 alloc=389584912 direct=76935168 copied=786432 cpu=505646000 wall=454390735
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=1 arm=0 size=25907200 alloc=389606680 direct=0 copied=77721600 cpu=519679000 wall=469040478
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=2 arm=1 size=25907200 alloc=389606680 direct=76935168 copied=786432 cpu=666426000 wall=611101210
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=2 arm=2 size=25907200 alloc=389606680 direct=0 copied=77721600 cpu=457353000 wall=410846840
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=2 arm=0 size=25907200 alloc=389606680 direct=0 copied=77721600 cpu=494688000 wall=446259399
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=3 arm=0 size=25907200 alloc=389563112 direct=0 copied=77721600 cpu=974467000 wall=850157401
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=3 arm=2 size=25907200 alloc=389628464 direct=0 copied=77721600 cpu=490058000 wall=432386588
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=3 arm=1 size=25907200 alloc=389606696 direct=76935168 copied=786432 cpu=466718000 wall=420357092
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=4 arm=2 size=25907200 alloc=389606696 direct=0 copied=77721600 cpu=449158000 wall=402792136
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=4 arm=0 size=25907200 alloc=389471512 direct=0 copied=77721600 cpu=841179000 wall=766378197
+    audit_real_whole_test.go:127: MA3156_LANE family=libarchive round=4 arm=1 size=25907200 alloc=389585136 direct=76935168 copied=786432 cpu=459808000 wall=413063570
+=== RUN   TestMA3156WholeRealArchive/plain-control
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=0 arm=0 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=90003000 wall=83643663
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=0 arm=1 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=110904000 wall=101822396
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=0 arm=2 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=148547000 wall=137947221
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=1 arm=2 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=114883000 wall=102295540
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=1 arm=1 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=87148000 wall=80137771
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=1 arm=0 size=26204160 alloc=87107616 direct=0 copied=78612480 cpu=100159000 wall=91989498
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=2 arm=1 size=26204160 alloc=87107616 direct=0 copied=78612480 cpu=112417000 wall=102756194
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=2 arm=2 size=26204160 alloc=87107616 direct=0 copied=78612480 cpu=98745000 wall=89737973
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=2 arm=0 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=92609000 wall=85980246
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=3 arm=0 size=26204160 alloc=87107616 direct=0 copied=78612480 cpu=88914000 wall=81851441
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=3 arm=2 size=26204160 alloc=87107616 direct=0 copied=78612480 cpu=90510000 wall=83570598
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=3 arm=1 size=26204160 alloc=87107616 direct=0 copied=78612480 cpu=109490000 wall=105046678
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=4 arm=2 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=91180000 wall=86351411
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=4 arm=0 size=26204160 alloc=87107616 direct=0 copied=78612480 cpu=84868000 wall=79850372
+    audit_real_whole_test.go:127: MA3156_LANE family=plain-control round=4 arm=1 size=26204160 alloc=82913312 direct=0 copied=78612480 cpu=99878000 wall=93801576
+=== NAME  TestMA3156WholeRealArchive
+    audit_real_whole_test.go:132: MA3156 exact real whole-source outputs=135
+--- PASS: TestMA3156WholeRealArchive (42.53s)
+    --- PASS: TestMA3156WholeRealArchive/curl (19.42s)
+    --- PASS: TestMA3156WholeRealArchive/libarchive (20.27s)
+    --- PASS: TestMA3156WholeRealArchive/plain-control (2.84s)
+PASS
+ok  	zeros3	42.567s

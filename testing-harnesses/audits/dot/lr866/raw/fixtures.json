@@ -1,0 +1,187 @@
+{
+  "sqlite": "3.53.1",
+  "page_bytes": 4096,
+  "exact_db_snapshots": 18,
+  "fixtures": [
+    {
+      "fixture": "curl-incremental-0.db",
+      "release": "curl-8.19.0.tar.gz",
+      "cohort": 1316,
+      "changed": 1316,
+      "deleted": 0,
+      "bytes": 7872512,
+      "sha256": "4cf9f539b84ae41f755d041be04fc9d4c63375530f44cfcb71178c2a05b90fa8",
+      "logical_rows": "20d9f78de3c6870ef459be96527b276fa3202df37e7f3911354a99f8748c6e33"
+    },
+    {
+      "fixture": "curl-vacuum-0.db",
+      "release": "curl-8.19.0.tar.gz",
+      "cohort": 1316,
+      "changed": 1316,
+      "deleted": 0,
+      "bytes": 7852032,
+      "sha256": "7d57487605659bf6158aca6348f215073679587d141bfa89337bde571445ff40",
+      "logical_rows": "20d9f78de3c6870ef459be96527b276fa3202df37e7f3911354a99f8748c6e33"
+    },
+    {
+      "fixture": "curl-incremental-1.db",
+      "release": "curl-8.20.0.tar.gz",
+      "cohort": 1313,
+      "changed": 419,
+      "deleted": 3,
+      "bytes": 7925760,
+      "sha256": "86f7a10cfa901e838cbd41b85b73c2424cccf374e3d50a59ca4c04e919bfb8c8",
+      "logical_rows": "1cae0a13c3766e93f1efd828a12fcd559ea66989b278ca39bc370b3370296b9a"
+    },
+    {
+      "fixture": "curl-vacuum-1.db",
+      "release": "curl-8.20.0.tar.gz",
+      "cohort": 1313,
+      "changed": 419,
+      "deleted": 3,
+      "bytes": 7852032,
+      "sha256": "60592391c4d6554b60db09b4f98368960b440914b0398da2d66028659c5dddfb",
+      "logical_rows": "1cae0a13c3766e93f1efd828a12fcd559ea66989b278ca39bc370b3370296b9a"
+    },
+    {
+      "fixture": "curl-incremental-2.db",
+      "release": "curl-8.21.0.tar.gz",
+      "cohort": 1309,
+      "changed": 422,
+      "deleted": 5,
+      "bytes": 7938048,
+      "sha256": "1ca089b6292e9a69f273d5575570c9765296b04073dc2bd344dd99f49d3e6460",
+      "logical_rows": "833fa1668229482634e47c69b8a7e6ff9c6f6561bc159ede5fbc81b81d3b7b2c"
+    },
+    {
+      "fixture": "curl-vacuum-2.db",
+      "release": "curl-8.21.0.tar.gz",
+      "cohort": 1309,
+      "changed": 422,
+      "deleted": 5,
+      "bytes": 7847936,
+      "sha256": "6a6c269e6d0def543266230bd94e774f6ded1a5296763a1d7872ee23ae9e1198",
+      "logical_rows": "833fa1668229482634e47c69b8a7e6ff9c6f6561bc159ede5fbc81b81d3b7b2c"
+    },
+    {
+      "fixture": "curl-incremental-3.db",
+      "release": "curl-8.22.0.tar.gz",
+      "cohort": 1301,
+      "changed": 380,
+      "deleted": 8,
+      "bytes": 7938048,
+      "sha256": "704d711aec37a8dc830f1c0d7a726d966a34745059ea97a3bb23b844780df282",
+      "logical_rows": "eda2e8253d36cccc3ec545a64a1ea0e501237b189ffd09408b0f23f4dec29e0d"
+    },
+    {
+      "fixture": "curl-vacuum-3.db",
+      "release": "curl-8.22.0.tar.gz",
+      "cohort": 1301,
+      "changed": 380,
+      "deleted": 8,
+      "bytes": 7733248,
+      "sha256": "cd0e488ddbbe8cbd004c3090f849aa151e2983a4327891817623ea07f308ac61",
+      "logical_rows": "eda2e8253d36cccc3ec545a64a1ea0e501237b189ffd09408b0f23f4dec29e0d"
+    },
+    {
+      "fixture": "curl-incremental-4.db",
+      "release": "curl-8.23.0.tar.gz",
+      "cohort": 1294,
+      "changed": 181,
+      "deleted": 7,
+      "bytes": 7938048,
+      "sha256": "2fc7f7fe7de784736fc991896c21e063f562e4a8d422bdba25e11cce941b34b2",
+      "logical_rows": "fca7f5fda95a39c9862e68fb7f6d41fbc0cd78398d5d62010dcc376f92e2aaed"
+    },
+    {
+      "fixture": "curl-vacuum-4.db",
+      "release": "curl-8.23.0.tar.gz",
+      "cohort": 1294,
+      "changed": 181,
+      "deleted": 7,
+      "bytes": 7720960,
+      "sha256": "80387d303782e52fff3df88b1873555bd425d985d24558af6926654c5650fee5",
+      "logical_rows": "fca7f5fda95a39c9862e68fb7f6d41fbc0cd78398d5d62010dcc376f92e2aaed"
+    },
+    {
+      "fixture": "curl-incremental-5.db",
+      "release": "curl-8.24.0.tar.gz",
+      "cohort": 1279,
+      "changed": 282,
+      "deleted": 15,
+      "bytes": 7938048,
+      "sha256": "a46afb2c0aa94250d62cf20d4f287dbea89536822cb9186eb717477f32c4aec3",
+      "logical_rows": "38fd53b20d63cd60a836f460fbf5f3f2506304221a4ad928c070c758c3ffcf7a"
+    },
+    {
+      "fixture": "curl-vacuum-5.db",
+      "release": "curl-8.24.0.tar.gz",
+      "cohort": 1279,
+      "changed": 282,
+      "deleted": 15,
+      "bytes": 7598080,
+      "sha256": "2d662fcc7550acfa2e686ef95e32fbf35432e243ac09fd6c75d647d517382a1c",
+      "logical_rows": "38fd53b20d63cd60a836f460fbf5f3f2506304221a4ad928c070c758c3ffcf7a"
+    },
+    {
+      "fixture": "libarchive-incremental-0.db",
+      "release": "libarchive-3.8.7.tar.gz",
+      "cohort": 719,
+      "changed": 719,
+      "deleted": 0,
+      "bytes": 5439488,
+      "sha256": "a2e535ffc78d4d5b486302b0a718970891c5d532bdf88ff550920f5c802ae869",
+      "logical_rows": "310eb523f8881b3b5b576f728418edd3fb70ca3f68589d716055b49d97a27b25"
+    },
+    {
+      "fixture": "libarchive-vacuum-0.db",
+      "release": "libarchive-3.8.7.tar.gz",
+      "cohort": 719,
+      "changed": 719,
+      "deleted": 0,
+      "bytes": 5431296,
+      "sha256": "598d03fb2050eb2c6ff6a13041686e720e1f43554565f9e87de2831deeee056e",
+      "logical_rows": "310eb523f8881b3b5b576f728418edd3fb70ca3f68589d716055b49d97a27b25"
+    },
+    {
+      "fixture": "libarchive-incremental-1.db",
+      "release": "libarchive-3.8.8.tar.gz",
+      "cohort": 719,
+      "changed": 220,
+      "deleted": 0,
+      "bytes": 5488640,
+      "sha256": "e11871524167a65c4f93b0ddc03d5b424242f061583db1398d83db2aa93db36e",
+      "logical_rows": "ef2f0e3d186902df6dfc07b49e17248538e245a53d463dd7ec1db1f99fbda8f6"
+    },
+    {
+      "fixture": "libarchive-vacuum-1.db",
+      "release": "libarchive-3.8.8.tar.gz",
+      "cohort": 719,
+      "changed": 220,
+      "deleted": 0,
+      "bytes": 5439488,
+      "sha256": "b26197466be3f00bed17dcf72f0f822a19b952fea62f411bc3c3a8806f3b7393",
+      "logical_rows": "ef2f0e3d186902df6dfc07b49e17248538e245a53d463dd7ec1db1f99fbda8f6"
+    },
+    {
+      "fixture": "libarchive-incremental-2.db",
+      "release": "libarchive-3.8.9.tar.gz",
+      "cohort": 706,
+      "changed": 98,
+      "deleted": 13,
+      "bytes": 5488640,
+      "sha256": "d773b40af9134a4d9fbbe8f49b12a532e434dfc626bb97a21eee6281128b6aed",
+      "logical_rows": "0525a64fae63be4939be96dda0dabd89626cda40b869fb66e19816fb59cb08e4"
+    },
+    {
+      "fixture": "libarchive-vacuum-2.db",
+      "release": "libarchive-3.8.9.tar.gz",
+      "cohort": 706,
+      "changed": 98,
+      "deleted": 13,
+      "bytes": 5369856,
+      "sha256": "be4af983930f2764f4c7e26f3176942ad13d8a40e8ecc266177e390808fe6da4",
+      "logical_rows": "0525a64fae63be4939be96dda0dabd89626cda40b869fb66e19816fb59cb08e4"
+    }
+  ]
+}

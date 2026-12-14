@@ -17,10 +17,10 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 ## Active checks with downstream decisions
 - [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
 - [MA3149](ma3149/README.md) finds no reduction in complete forecasts after actually partitioning. MA3159 tests exact net-zero transitions before pursuing it.
-- [MA3144](ma3144/README.md) preserves whole-source proofs while skipping 2.88 MB of staging copy in the large generated example. [MA3156](ma3156/PLAN.md) checks actual archive CPU before selecting anything.
+- [MA3144](ma3144/README.md) preserves whole-source proofs while skipping 2.88 MB of staging copy in the large generated example. [MA3156](ma3156/README.md) did not clear the archive CPU controls; MA3163 measures the remaining allocation.
 - [MA3147](ma3147/README.md) verifies 12→7 dense signed GETs for 5.65 KB extra; MA3158 tests full proof from the grouped payload. [MA3143](ma3143/README.md) holds forced donor eviction; [MA3155](ma3155/PLAN.md) tests last-use donor retention with signed multi-pack repairs.
 - [MA3142](ma3142/PLAN.md) tests real release pruning plans. [MA3154](ma3154/PLAN.md) preserves original decoder errors in any current protected-row port. Neither applies a prune.
-- [LR866](lr866/PLAN.md) checks structured SQLite history separately from uncompressed tar, with independent training and held-out releases.
+- [LR866](lr866/README.md) found no width that met all measured mean gates on actual SQLite layouts. Do not port this rule on the structured hypothesis alone.
 
 ## Keep incumbent defaults where controls failed
 - [MA3131](ma3131/README.md): exact batch arithmetic changes made no difference to applied layout or physical bytes on either release history.
