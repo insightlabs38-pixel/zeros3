@@ -11,4 +11,4 @@ issues identical, including empty and repeated references.
 Profile actual reachability scans on native roots: seeded valid
 parts cloned to create dense/sparse byte-sized work; retain a mixed
 malformed and all-invalid control. Record allocations and full scan
-CPU independently from snapshot lock timing and writer latency.
+elapsed time independently from snapshot lock timing and writer latency.

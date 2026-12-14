@@ -55,6 +55,10 @@ func TestMA3296ExactMarkMerge(t *testing.T) {
 							sort.SliceStable(got.Issues, func(i, j int) bool { return key(got.Issues[i]) < key(got.Issues[j]) })
 						}
 						if arm == 0 {
+							wantIssues := map[string]int{"none": 0, "mixed": 8, "all": 156, "empty": 0}[fault]
+							if got.MultipartRootCount != 78 || len(got.Issues) != wantIssues {
+								t.Fatalf("reference fixture coverage: fault=%s roots=%d issues=%d expected=%d", fault, got.MultipartRootCount, len(got.Issues), wantIssues)
+							}
 							baseline, prior = got, seen
 						} else if !reflect.DeepEqual(baseline, got) || !reflect.DeepEqual(prior, seen) {
 							t.Fatalf("mark changed fault=%s observer=%t direct=%t arm=%d issues %v/%v", fault, observer, direct, arm, baseline.Issues, got.Issues)

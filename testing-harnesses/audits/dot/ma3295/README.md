@@ -20,7 +20,7 @@ The commit lock p95 was 70–91 ns ordinary. Admission delay
 includes time blocked at requireUpload before hashing or ingest.
 Total stop-the-world GC pause was sub-millisecond in ordinary
 rows; this does not rule out concurrent GC assists or host
-scheduling. Race removes the no-mark delay but has large
+scheduling. The race lane also has little no-mark delay, but large
 outliers with marking; use it for exactness, not throughput.
 Sparse growth and dense reserve are different candidates. No
 default selection until real session shape and lock-hold
