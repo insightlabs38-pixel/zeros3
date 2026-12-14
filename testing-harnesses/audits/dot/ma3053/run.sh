@@ -29,4 +29,5 @@ cd ma3053/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go compact_test.go);$GOMAXPROCS"
 run_phase compact ../raw/compact.log go test -short -v -run '^(TestMA3053.*)$' -timeout=680s -count=1
 grep -q 'MA3053 exact multi-frame shapes=8' ../raw/compact.log
+test "$(grep -c 'MA3053 exact parsed ranges=96' ../raw/compact.log)" = 8
 printf '0\n' >../run.exit
