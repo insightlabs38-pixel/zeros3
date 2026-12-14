@@ -101,6 +101,7 @@ plan=[
  ("2990",["2986"],[("raw/compact.log",r"MA2990 complete signed=64",1),("raw/compact.log",r"^--- PASS: TestMA2990CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
  ("2991",["2990"],[("raw/compact.log",r"MA2991 complete signed=96",1),("raw/compact.log",r"^--- PASS: TestMA2991CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
  ("2992",["2991"],[("raw/compact.log",r"MA2992 complete signed=128",1),("raw/compact.log",r"^--- PASS: TestMA2992CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
+ ("2993",["2992"],build("2993","sealed-df9293-guarded-manifest-order.patch",[r"MA2993 exact signed=19",r"^--- PASS: TestDF93ReachabilityMatchesOracle",r"^--- PASS: TestDF92DF93Combined"])),
 ]
 completed=set()
 output=[]
