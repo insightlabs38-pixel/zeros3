@@ -17,6 +17,7 @@
 - [LR818](lr818/README.md) modeled 34–40% fewer active copies with a 32 KiB floor on hot histories, no uniform benefit and some idle tomb debt; no default.
 - [LR819](lr819/README.md) tested survivor co-location from MINOS/DOGI: known-future geometry greatly reduced modeled copying; recent intervals did not transfer the gain.
 - [LR820](lr820/README.md) activated a history-only placement predictor but held it on six new traces: minor active gains did not justify retained space.
+- [LR821](lr821/README.md) found a two-maintenance-opportunity deferral reduced modeled hot active copy 32–33% at identical final blocks after six idle calls; wait for the native floor baseline before testing deadlines.
 - [MA2910](ma2910/PLAN.md) stages native spread and hot-history floor tests, gated on MA2908 standalone proof; checks 216,000 authority outcomes after reopen.
 - [MA2906 source receipt](ma2906/raw/seed-accounting.json) independently verified CRCs, exact seal rows and both all-live 1 MiB groups erroneously eligible on the actual ext4 seed. Native physical proof now in MA2906; clean qualification underway.
 - [MA2908](ma2908/README.md) sealed the narrow guard: exact ext4/no-copy/signed proof in 11 normal and 11 race groups, true incremental versus reload, cross-process, producer and both Linux builds.
