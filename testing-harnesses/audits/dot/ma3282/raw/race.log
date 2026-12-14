@@ -1,0 +1,56 @@
+=== RUN   TestMA3282DeferredSignedPromotion
+=== RUN   TestMA3282DeferredSignedPromotion/false
+=== RUN   TestMA3282DeferredSignedPromotion/false/same_physical_span
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=false defaults=false pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=0 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=49152 write-final=49152
+=== RUN   TestMA3282DeferredSignedPromotion/false/default_serving_cache
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=false defaults=true pre-owner=1 owner=1 hedge=1 before-warm-other=1 after-warm-other=1 bytes=16384 range-before-warm=114688 write-before-warm=114688 range-final=114688 write-final=114688
+=== RUN   TestMA3282DeferredSignedPromotion/true
+=== RUN   TestMA3282DeferredSignedPromotion/true/same_physical_span
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=true defaults=false pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=0 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=49152 write-final=49152
+=== RUN   TestMA3282DeferredSignedPromotion/true/default_serving_cache
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=true defaults=true pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=1 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=114688 write-final=114688
+--- PASS: TestMA3282DeferredSignedPromotion (3.93s)
+    --- PASS: TestMA3282DeferredSignedPromotion/false (2.02s)
+        --- PASS: TestMA3282DeferredSignedPromotion/false/same_physical_span (0.86s)
+        --- PASS: TestMA3282DeferredSignedPromotion/false/default_serving_cache (1.16s)
+    --- PASS: TestMA3282DeferredSignedPromotion/true (1.91s)
+        --- PASS: TestMA3282DeferredSignedPromotion/true/same_physical_span (0.98s)
+        --- PASS: TestMA3282DeferredSignedPromotion/true/default_serving_cache (0.93s)
+=== RUN   TestMA3282DeferredSignedPromotion
+=== RUN   TestMA3282DeferredSignedPromotion/false
+=== RUN   TestMA3282DeferredSignedPromotion/false/same_physical_span
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=false defaults=false pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=0 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=49152 write-final=49152
+=== RUN   TestMA3282DeferredSignedPromotion/false/default_serving_cache
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=false defaults=true pre-owner=1 owner=1 hedge=1 before-warm-other=1 after-warm-other=1 bytes=16384 range-before-warm=114688 write-before-warm=114688 range-final=114688 write-final=114688
+=== RUN   TestMA3282DeferredSignedPromotion/true
+=== RUN   TestMA3282DeferredSignedPromotion/true/same_physical_span
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=true defaults=false pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=0 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=49152 write-final=49152
+=== RUN   TestMA3282DeferredSignedPromotion/true/default_serving_cache
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=true defaults=true pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=1 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=114688 write-final=114688
+--- PASS: TestMA3282DeferredSignedPromotion (4.27s)
+    --- PASS: TestMA3282DeferredSignedPromotion/false (2.20s)
+        --- PASS: TestMA3282DeferredSignedPromotion/false/same_physical_span (1.31s)
+        --- PASS: TestMA3282DeferredSignedPromotion/false/default_serving_cache (0.88s)
+    --- PASS: TestMA3282DeferredSignedPromotion/true (2.07s)
+        --- PASS: TestMA3282DeferredSignedPromotion/true/same_physical_span (1.17s)
+        --- PASS: TestMA3282DeferredSignedPromotion/true/default_serving_cache (0.90s)
+=== RUN   TestMA3282DeferredSignedPromotion
+=== RUN   TestMA3282DeferredSignedPromotion/false
+=== RUN   TestMA3282DeferredSignedPromotion/false/same_physical_span
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=false defaults=false pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=0 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=49152 write-final=49152
+=== RUN   TestMA3282DeferredSignedPromotion/false/default_serving_cache
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=false defaults=true pre-owner=1 owner=1 hedge=1 before-warm-other=1 after-warm-other=1 bytes=16384 range-before-warm=114688 write-before-warm=114688 range-final=114688 write-final=114688
+=== RUN   TestMA3282DeferredSignedPromotion/true
+=== RUN   TestMA3282DeferredSignedPromotion/true/same_physical_span
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=true defaults=false pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=0 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=49152 write-final=49152
+=== RUN   TestMA3282DeferredSignedPromotion/true/default_serving_cache
+    audit_deferred_promotion_test.go:283: MA3282 exact signed=17 defer=true defaults=true pre-owner=16 owner=1 hedge=1 before-warm-other=0 after-warm-other=1 bytes=16384 range-before-warm=49152 write-before-warm=49152 range-final=114688 write-final=114688
+--- PASS: TestMA3282DeferredSignedPromotion (4.41s)
+    --- PASS: TestMA3282DeferredSignedPromotion/false (2.18s)
+        --- PASS: TestMA3282DeferredSignedPromotion/false/same_physical_span (1.28s)
+        --- PASS: TestMA3282DeferredSignedPromotion/false/default_serving_cache (0.90s)
+    --- PASS: TestMA3282DeferredSignedPromotion/true (2.23s)
+        --- PASS: TestMA3282DeferredSignedPromotion/true/same_physical_span (1.22s)
+        --- PASS: TestMA3282DeferredSignedPromotion/true/default_serving_cache (1.01s)
+PASS
+ok  	zeros3	13.643s

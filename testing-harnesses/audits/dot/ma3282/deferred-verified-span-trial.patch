@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57993,6 +57993,9 @@
+ // recent one. Partial (span) reads call it: a chunk read again is read whole and
+ // offered, so the cache admits it as it would any re-read chunk.
+ func (c *chunkCache) repeat(sum *[32]byte) bool {
++	return c.ma3282ObserveSpan(sum, true)
++}
++func (c *chunkCache) ma3282ObserveSpan(sum *[32]byte, record bool) bool {
+ 	if !c.enabled() {
+ 		return false
+ 	}
+@@ -58002,7 +58005,9 @@
+ 	if slot.Load() == fp {
+ 		return true
+ 	}
+-	slot.Store(fp)
++	if record {
++		slot.Store(fp)
++	}
+ 	return false
+ }
+ 
+@@ -58662,6 +58667,8 @@
+ 
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+ // primary record (codec 2); ok is false when the chunk is read whole as before.
++var ma3282DeferredDoor atomic.Bool
++
+ func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) {
+ 	length := m.m.length(i)
+ 	if lo == 0 && hi == length || m.qh < len(m.q) {
+@@ -58674,10 +58681,14 @@
+ 			return nil, false
+ 		}
+ 	}
+-	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
++	loc, ok := m.primary(sum, length)
++	if !ok || !m.pr.st.spanReadable(loc) {
+ 		return nil, false
+ 	}
+-	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
++	deferDoor := ma3282DeferredDoor.Load() && m.admit &&
++		hi-lo <= remoteHedgeMax && remoteBodyCount.Load() > 0 &&
++		remoteBodyAt(m.pr.st.packs[loc.pack].path) != nil
++	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.ma3282ObserveSpan(&sum, !deferDoor) {
+ 		return nil, false // cached, or read recently: the whole read lets the cache admit it
+ 	}
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one
+@@ -58685,6 +58696,9 @@
+ 	if err != nil || whole || at > lo || at+int64(len(data)) < hi {
+ 		return nil, false // the whole-chunk path decides, and reports any failure
+ 	}
++	if deferDoor {
++		m.cc.ma3282ObserveSpan(&sum, true)
++	}
+ 	return data[lo-at : hi-at], true
+ }
+ 
