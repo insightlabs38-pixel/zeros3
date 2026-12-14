@@ -42,7 +42,7 @@ run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -tim
 run_phase race ../raw/race.log go test -short -race -v -run "$targets" -count=1 -timeout=380s
 for p in focus race;do
  test "$(grep -c '^--- PASS: Test' "../raw/$p.log")" = "$expected"
- test "$(grep -ci "$stage exact" "../raw/$p.log")" = "$exact"
+ test "$(grep -ci -- "${AUDIT_RECEIPT_PATTERN:-$stage exact}" "../raw/$p.log")" = "$exact"
 done
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
