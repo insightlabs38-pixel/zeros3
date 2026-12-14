@@ -1,0 +1,33 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3240MultipartProof/128/arm0-2         	     655	     93594 ns/op	   89332 B/op	     559 allocs/op
+BenchmarkMA3240MultipartProof/128/arm0-2         	     835	     89876 ns/op	   89251 B/op	     559 allocs/op
+BenchmarkMA3240MultipartProof/128/arm0-2         	     732	    105179 ns/op	   89340 B/op	     559 allocs/op
+BenchmarkMA3240MultipartProof/128/arm1-2         	    1210	     59186 ns/op	   75974 B/op	     175 allocs/op
+BenchmarkMA3240MultipartProof/128/arm1-2         	    1172	     65914 ns/op	   75913 B/op	     175 allocs/op
+BenchmarkMA3240MultipartProof/128/arm1-2         	    1267	     66784 ns/op	   75930 B/op	     175 allocs/op
+BenchmarkMA3240MultipartProof/128/arm2-2         	     844	     92164 ns/op	   89291 B/op	     559 allocs/op
+BenchmarkMA3240MultipartProof/128/arm2-2         	     820	     96137 ns/op	   89325 B/op	     559 allocs/op
+BenchmarkMA3240MultipartProof/128/arm2-2         	     766	     84403 ns/op	   89269 B/op	     559 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm0-2        	     100	    604346 ns/op	  558534 B/op	    4035 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm0-2        	     123	    640821 ns/op	  588185 B/op	    4036 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm0-2        	     156	    468593 ns/op	  244120 B/op	    4022 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm1-2        	     344	    212081 ns/op	  131420 B/op	     181 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm1-2        	     321	    203460 ns/op	  131342 B/op	     181 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm1-2        	     309	    241023 ns/op	  131299 B/op	     181 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm2-2        	     181	    449299 ns/op	  244215 B/op	    4022 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm2-2        	     181	   2913167 ns/op	  244305 B/op	    4022 allocs/op
+BenchmarkMA3240MultipartProof/1024/arm2-2        	      38	   2550207 ns/op	  244475 B/op	    4023 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm0-2       	      13	   5043132 ns/op	 4842211 B/op	   40079 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm0-2       	      14	   4458880 ns/op	 4668220 B/op	   40073 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm0-2       	      14	   6409256 ns/op	 5744169 B/op	   40114 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm1-2       	      46	   2594238 ns/op	 2082820 B/op	     268 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm1-2       	      45	   2956338 ns/op	 1945242 B/op	     263 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm1-2       	      44	   2190165 ns/op	 1994540 B/op	     264 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm2-2       	      14	   5737178 ns/op	 5498977 B/op	   40104 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm2-2       	      14	   5319292 ns/op	 4598125 B/op	   40069 allocs/op
+BenchmarkMA3240MultipartProof/10000/arm2-2       	      13	   6989013 ns/op	 4348882 B/op	   40061 allocs/op
+PASS
+ok  	zeros3	3.459s

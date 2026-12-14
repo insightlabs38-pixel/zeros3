@@ -1,0 +1,10 @@
+=== RUN   TestMA3240ExactMultipartReach
+=== RUN   TestMA3240ExactMultipartReach/false
+    audit_reach_upload_test.go:88: MA3240 exact multipart checks rows=128 bad_refs=false observers=2
+=== RUN   TestMA3240ExactMultipartReach/true
+    audit_reach_upload_test.go:88: MA3240 exact multipart checks rows=128 bad_refs=true observers=2
+--- PASS: TestMA3240ExactMultipartReach (0.07s)
+    --- PASS: TestMA3240ExactMultipartReach/false (0.03s)
+    --- PASS: TestMA3240ExactMultipartReach/true (0.03s)
+PASS
+ok  	zeros3	1.091s
