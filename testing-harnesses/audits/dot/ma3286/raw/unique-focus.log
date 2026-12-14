@@ -1,0 +1,124 @@
+=== RUN   TestMA3286CounterbalancedReplays
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r0/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=14451446 max=14732865
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=0 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r0/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=2012907 max=2430772
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=1 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r0/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=1571353 max=1698506
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=2 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r1/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=2339253 max=2374756
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=1 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r1/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=1565504 max=1797910
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=2 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r1/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=1939029 max=2142956
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=0 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r2/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=1682340 max=1744144
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=2 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r2/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=1731806 max=2182541
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=0 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r2/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=1684734 max=1816894
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=1 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r3/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=3509671 max=3841933
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=0 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r3/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=2241466 max=2543131
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=1 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r3/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=2055735 max=2152330
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=2 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r4/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=1877866 max=1970521
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=1 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r4/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=2619491 max=2741465
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=2 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/0s/r4/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=0 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=2082791 max=2276388
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=0 shape=unique-spread delay_ms=0
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r0/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=9746906 max=18397896
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=0 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r0/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10831259 max=19622896
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=1 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r0/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10345254 max=19344606
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=0 arm=2 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r1/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10691992 max=19640202
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=1 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r1/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10208138 max=18092245
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=2 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r1/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10729314 max=19247685
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=1 arm=0 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r2/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10340211 max=19194129
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=2 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r2/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10326516 max=19215426
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=0 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r2/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10587546 max=18014418
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=2 arm=1 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r3/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10203520 max=19244465
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=0 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r3/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=11435751 max=19513881
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=1 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r3/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=12948075 max=22056522
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=3 arm=2 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r4/a1
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=true replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10137230 max=18338697
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=1 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r4/a2
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=9994279 max=18408126
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=2 shape=unique-spread delay_ms=8
+=== RUN   TestMA3286CounterbalancedReplays/unique-spread/8ms/r4/a0
+    audit_counterbalanced_read_test.go:16: MA3284 exact scenario=unique-spread origin_delay_ms=8 defer=false replies=8 calls=8 ranges=131072 bodies=131072 hedges=0 p50=10817787 max=19850059
+    audit_counterbalanced_read_test.go:17: MA3286 paired round=4 arm=0 shape=unique-spread delay_ms=8
+--- PASS: TestMA3286CounterbalancedReplays (4.87s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r0/a0 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r0/a1 (0.12s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r0/a2 (0.12s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r1/a1 (0.12s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r1/a2 (0.13s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r1/a0 (0.13s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r2/a2 (0.13s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r2/a0 (0.13s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r2/a1 (0.12s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r3/a0 (0.13s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r3/a1 (0.13s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r3/a2 (0.12s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r4/a1 (0.12s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r4/a2 (0.51s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/0s/r4/a0 (0.14s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r0/a0 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r0/a1 (0.16s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r0/a2 (0.14s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r1/a1 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r1/a2 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r1/a0 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r2/a2 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r2/a0 (0.14s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r2/a1 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r3/a0 (0.16s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r3/a1 (0.14s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r3/a2 (0.46s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r4/a1 (0.18s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r4/a2 (0.15s)
+    --- PASS: TestMA3286CounterbalancedReplays/unique-spread/8ms/r4/a0 (0.16s)
+PASS
+ok  	zeros3	4.884s

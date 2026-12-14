@@ -34,7 +34,7 @@ changed by these audits.
 ## Experiments to keep separate from the sealed choices
 
 - Remote promotion: [held signed cohort](ma3282/README.md), [unforced
-  signed ranges](ma3284/README.md) and [paired repeats](ma3286/CHECKPOINT.md).
+  signed ranges](ma3284/README.md) and [paired repeats](ma3286/README.md).
   Wire gains depend on concurrent small ranges; serial traffic is
   unchanged. Do not conflate this with hedge retry policy.
 - Multipart: [detached mark arena](ma3278/README.md), [counted

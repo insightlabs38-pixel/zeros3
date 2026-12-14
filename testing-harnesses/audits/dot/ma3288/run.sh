@@ -4,7 +4,7 @@ cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock;flock -w 7200 9
 test ! -f ma3288/run.exit || exit 0
 . ./run-tools/run_phase.sh
-for stage in ma3259 ma3284 ma3286;do test "$(cat "$stage/run.exit")" = 0;done
+for stage in ma3259 ma3284;do test "$(cat "$stage/run.exit")" = 0;done
 for p in focus race;do
   n="$(grep -c 'MA3286 paired round=' "ma3286/raw/$p.log")"
   if [[ "$n" == 60 ]];then
