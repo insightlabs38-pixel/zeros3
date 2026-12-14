@@ -2,9 +2,9 @@
 from pathlib import Path
 from statistics import median
 import json,re
-s=Path("raw/compact.log").read_text()
-assert "MA2976 complete exact=270" in s and "\nPASS\n" in s
-assert "--- PASS: TestMA2976CandidateOracle" in s
+s=Path("raw/native-observed.log").read_text()
+assert "MA2976 complete exact=270" in s and "--- PASS: TestMA2976NativeInventory" in s
+assert "--- PASS: TestMA2976CandidateOracle" in Path("raw/oracle.log").read_text()
 p={};h={}
 for line in s.splitlines():
     if "MA2976 lane=" not in line and "MA2976 heap lane=" not in line:continue

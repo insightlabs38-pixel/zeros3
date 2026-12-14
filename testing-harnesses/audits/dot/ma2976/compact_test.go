@@ -106,6 +106,6 @@ func TestMA2976NativeInventory(t *testing.T) {
 func TestMA2976CandidateOracle(t *testing.T) {
 	ma2976Use.Store(true)
 	defer ma2976Use.Store(false)
-	t.Run("scheduled_explicit_restart", TestDF92LooseInventoryMatchesWalk)
+	t.Run("scheduled_explicit_restart", ma2976LooseInventoryMatchesWalk)
 	t.Run("concurrent", TestDF92LooseInventoryConcurrentPublish)
 }

@@ -84,7 +84,7 @@ plan=[
  ("2973",["2968","2971"],build("2973","sealed-df9293-portfolio-with-stats-continuation.patch",[r"MA2971 clean disappearance exact=2",r"^--- PASS: TestDF92DF93Combined",r"MA2948 complete signed=96"])),
  ("2974",["2967"],[("raw/compact.log",r"MA2974 complete exact=6",1),("raw/compact.log",r"^PASS$",1)]),
  ("2975",["2974"],[("raw/compact.log",r"MA2975 complete exact=6",1),("raw/compact.log",r"^PASS$",1)]),
- ("2976",["2975"],[("raw/compact.log",r"MA2976 complete exact=270",1),("raw/compact.log",r"^--- PASS: TestMA2976CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
+ ("2976",["2975"],[("raw/native-observed.log",r"MA2976 complete exact=270",1),("raw/native-observed.log",r"^--- PASS: TestMA2976NativeInventory",1),("raw/oracle.log",r"^--- PASS: TestMA2976CandidateOracle",1),("raw/oracle.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]

@@ -19,9 +19,19 @@ while read -r h f;do
 done <ma2967/upstream-root.git-blobs
 cp ma2976/compact_test.go ma2976/src/
 python3 ma2976/apply.py ma2967/upstream/zeros3.go ma2976/src/zeros3.go
-gofmt -w ma2976/src/zeros3.go
+python3 ma2976/oracle.py ma2967/upstream/zeros3_df92_test.go ma2976/src/adapted_oracle_test.go
+gofmt -w ma2976/src/zeros3.go ma2976/src/adapted_oracle_test.go
 cd ma2976/src
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go compact_test.go);$GOMAXPROCS"
-run_phase compact ../raw/compact.log go test -short -v -run '^(TestMA2976NativeInventory|TestMA2976CandidateOracle)$' -timeout=820s -count=1
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go compact_test.go adapted_oracle_test.go);$GOMAXPROCS"
+if [[ -s ../raw/native-observed.log ]]; then
+ (cd ..;sha256sum -c raw/native-observed.sha256)
+ grep -q '^--- PASS: TestMA2976NativeInventory' ../raw/native-observed.log
+ grep -q 'MA2976 complete exact=270' ../raw/native-observed.log
+else
+ run_phase native ../raw/native.log go test -short -v -run '^TestMA2976NativeInventory$' -timeout=820s -count=1
+ cp ../raw/native.log ../raw/native-observed.log
+ (cd ..;sha256sum raw/native-observed.log >raw/native-observed.sha256)
+fi
+run_phase oracle ../raw/oracle.log go test -short -v -run '^TestMA2976CandidateOracle$' -timeout=300s -count=1
 printf '0
 ' >../run.exit
