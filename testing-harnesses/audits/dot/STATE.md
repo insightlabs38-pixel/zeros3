@@ -2,7 +2,7 @@
 
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T13:56:13+00:00; expires 2026-12-14T14:41:13+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T14:31:52+00:00; expires 2026-12-14T15:16:52+00:00.
 - [MA3168](ma3168/README.md) rejects the two-GET pilot gate: 75 exact signed scrubs; when grouped it saved 3 GETs, but stable 40 ms was 12% slower and the reverse shift 55% slower. No default change.
 - [MA3167](ma3167/README.md) held the bare-file copy optimization after 18 exact libarchive repairs: allocation improved 2.2%, but whole-repair CPU did not repeat the curl result. The independent lazy local retry patch is unaffected.
 - [MA3154](ma3154/README.md) passed 324 exact release prune plans per normal/race phase; the all-protected lane used 736 B vs 142.66 KB. [MA3172](ma3172/PLAN.md) exercises applied retention and crash/reopen before sealing. [LR867](lr867/README.md) holds a range-partition planner under shared-rate modeling; MA3170 traces actual signed offsets. MA3171 checks compact restore session indexes separately.
