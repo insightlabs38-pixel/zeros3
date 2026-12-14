@@ -27,9 +27,10 @@
 - [MA2914](ma2914/README.md) confirmed one-piece Control gain after counted stat replay; [MA2918](ma2918/README.md) held Control() after 35,840 exact signed reads and 8% worse balanced peer p95.
 - [MA2915](ma2915/README.md) held tiny caller scratch: one less allocation but only 0.4% fewer signed allocated bytes and mixed/slower time.
 - [MA2916](ma2916/README.md) cut peer refresh from ~0.94 MB to 96 B per update with exact absolute/rollover/signed results; [MA2919](ma2919/README.md) sealed suffix refresh with 322 exact signed reads each, 11 normal/race groups, torn/truncate/rollover, real cross-process and both Linux builds.
-- [MA2922](ma2922/PLAN.md) inventories true many-group descriptor retention and closure without changing a process limit.
+- [MA2922](ma2922/README.md) observed grouped descriptors surviving Store.Close; [MA2925](ma2925/PLAN.md) quantifies deterministic scoped cleanup.
 - [MA2923](ma2923/PLAN.md) preflights a single stamped bundle with both bounded reopen scratch and exact suffix refresh; it waits for both standalone native proofs.
 - MA2921 clean qualification corrected one unused benchmark-loop variable before retry. No native result was produced on the compile-only attempt; MA2923 remains proof-gated.
+- MA2924 initial test-fixture hash was incorrectly flat for nested shard directories; recursive root hashing corrected before retry. No performance result from that setup failure.
 - [MA2924](ma2924/PLAN.md) tests proportional legacy membership in ordinary non-dry-run Repack’s group maintenance with empty, sparse and dense real ext4 cohorts.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/README.md) held direct replay: 7% fewer allocation bytes but 12% slower full reopen against sealed reservation; all 336 signed exact.
 - [LR812](lr812/README.md) held generation-sorted authority compaction after hosted independent replay at the real 75% live threshold. [MA2888](ma2888/README.md) verified exact reusable reclaim scratch; [MA2893](ma2893/README.md) cut real compaction allocation 15.8% with exact signed and grouped bytes. [MA2899](ma2899/README.md) sealed the mostly-dead guard: exact ext4 groups/report/signed reads, race, producer, Linux builds.

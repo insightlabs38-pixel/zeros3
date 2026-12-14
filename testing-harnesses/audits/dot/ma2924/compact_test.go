@@ -5,6 +5,8 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -86,7 +88,7 @@ func TestMA2924NativeRegroup(t *testing.T) {
 		for i := range cohort.movable {
 			makeLoose(seed, n+i)
 		}
-		tree := hashTree(t, seed)
+		tree := ma2924NestedTree(t, seed)
 		var want AGReport
 		var wantGroup string
 		for pair := range 7 {
@@ -99,7 +101,7 @@ func TestMA2924NativeRegroup(t *testing.T) {
 				ma2924Selective.Store(on)
 				mustOK(t, os.RemoveAll(authdir))
 				mustOK(t, os.CopyFS(authdir, os.DirFS(seed)))
-				if hashTree(t, authdir) != tree {
+				if ma2924NestedTree(t, authdir) != tree {
 					t.Fatal("restored legacy/group fixture drift", cohort.name)
 				}
 				s, e := OpenStore(root)
@@ -154,4 +156,31 @@ func TestMA2924NativeRegroup(t *testing.T) {
 		t.Logf("MA2924 exact lane=%s regrouped=%d stale-unlinked=%d tree=%s", cohort.name, want.Regrouped, want.LegacyUnlinked, wantGroup)
 	}
 	t.Logf("MA2924 complete exact signed=%d", signed)
+}
+
+func ma2924NestedTree(t *testing.T, root string) string {
+	h := sha256.New()
+	tree := os.DirFS(root)
+	err := fs.WalkDir(tree, ".", func(name string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		f, err := tree.Open(name)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		fmt.Fprintf(h, "%s\x00", name)
+		_, err = io.Copy(h, f)
+		if err != nil {
+			return err
+		}
+		_, err = h.Write([]byte{0})
+		return err
+	})
+	mustOK(t, err)
+	return fmt.Sprintf("%x", h.Sum(nil))
 }
