@@ -35,9 +35,9 @@ func TestMA3104ExactGraph(t *testing.T){
                         _,e:=s.PutObject("b",key,b4Body(1000+epoch*100+i,501+i),"application/octet-stream",nil)
                         mustOK(t,e)
                     }
-                    s.mu.RLock()
+                    s.mu.Lock()
                     nObj,nHist,over:=len(s.ns.dirtyObj),len(s.ns.dirtyHist),s.ns.dirtyOver
-                    s.mu.RUnlock()
+                    s.mu.Unlock()
                     rr,rep:=df49Mark(t,s,true)
                     expect:="rebuild: namespace log incomplete"
                     if shape=="same"&&compact {expect="delta"}

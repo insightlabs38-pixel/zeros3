@@ -1,0 +1,47 @@
+{
+  "hot-repeat": {
+    "lookups": 12000,
+    "hits": 11286,
+    "baseline_records": 3749552,
+    "roster_scan_records": 150128,
+    "roster_assembly_records": 36736,
+    "roster_total_work_records": 186864,
+    "peak_modeled_offset_bytes": 200512
+  },
+  "uniform-spread": {
+    "lookups": 12000,
+    "hits": 1784,
+    "baseline_records": 2570504,
+    "roster_scan_records": 2001032,
+    "roster_assembly_records": 943232,
+    "roster_total_work_records": 2944264,
+    "peak_modeled_offset_bytes": 262144
+  },
+  "rotating": {
+    "lookups": 12000,
+    "hits": 5616,
+    "baseline_records": 2583416,
+    "roster_scan_records": 786424,
+    "roster_assembly_records": 374848,
+    "roster_total_work_records": 1161272,
+    "peak_modeled_offset_bytes": 261312
+  },
+  "fast-generation": {
+    "lookups": 12000,
+    "hits": 9291,
+    "baseline_records": 3749552,
+    "roster_scan_records": 786800,
+    "roster_assembly_records": 321088,
+    "roster_total_work_records": 1107888,
+    "peak_modeled_offset_bytes": 34880
+  },
+  "small-history": {
+    "lookups": 12000,
+    "hits": 0,
+    "baseline_records": 96000,
+    "roster_scan_records": 96000,
+    "roster_assembly_records": 0,
+    "roster_total_work_records": 96000,
+    "peak_modeled_offset_bytes": 0
+  }
+}

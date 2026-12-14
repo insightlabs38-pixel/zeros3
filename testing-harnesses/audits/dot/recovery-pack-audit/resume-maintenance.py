@@ -224,6 +224,8 @@ plan=[
  ("3105",["3044"],[("raw/focus.log",r"MA3105 exact native history marks=18",1),("raw/race.log",r"MA3105 exact native history marks=18",1)]),
  ("3106",["3044"],[("raw/focus.log",r"MA3106 exact persisted graph marks=27",1),("raw/race.log",r"MA3106 exact persisted graph marks=27",1)]),
  ("3107",["3103"],build("3107","sealed-df94-bounded-one-scan-root-cut.patch",[r"MA3107 exact bounded authenticated members=18",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
+ ("3108",["3044"],[("raw/focus.log",r"MA3108 exact persisted version lookups=5400 and restored bodies=3",1),("raw/race.log",r"MA3108 exact persisted version lookups=5400 and restored bodies=3",1)]),
+ ("3109",["3084","3090","3096","3097","3099","3102","3107"],build("3109","sealed-df94-transaction-and-bulk-delete-portfolio.patch",[r"MA3097 exact definite-not-written guard",r"MA3099 actual cut complete; retired-prefix-held=false",r"MA3102 exact signed XML=72",r"MA3107 exact bounded authenticated members=18"])+[("raw/compose.log",r"^MA3109 stage=",7)]),
 ]
 completed=set()
 output=[]
