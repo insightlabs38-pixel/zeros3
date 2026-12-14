@@ -1,0 +1,32 @@
+=== RUN   TestMA3290PageSliceNeverMutated
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/same_range_and_failed_alternate
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/same_range_and_failed_alternate/false
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=2 bytes=16384 failure=false
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/same_range_and_failed_alternate/true
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=6 bytes=16384 failure=true
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins/disjoint-and-byte-budget
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins/closing-during-hedge
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins/owner-wins
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/prefetch_owner
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/prefetch_owner/true
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/prefetch_owner/false
+=== RUN   TestMA3290PageSliceNeverMutated/exact_and_shutdown/disabled_on_store_close
+=== NAME  TestMA3290PageSliceNeverMutated
+    audit_source_borrow_test.go:43: MA3290 exact source slice and original ready contracts
+--- PASS: TestMA3290PageSliceNeverMutated (3.03s)
+    --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown (3.03s)
+        --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/same_range_and_failed_alternate (1.26s)
+            --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/same_range_and_failed_alternate/false (0.41s)
+            --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/same_range_and_failed_alternate/true (0.84s)
+        --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins (1.44s)
+            --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins/disjoint-and-byte-budget (1.23s)
+            --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins/closing-during-hedge (0.12s)
+            --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/closing_disjoint_and_owner_wins/owner-wins (0.09s)
+        --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/prefetch_owner (0.20s)
+            --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/prefetch_owner/true (0.08s)
+            --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/prefetch_owner/false (0.12s)
+        --- PASS: TestMA3290PageSliceNeverMutated/exact_and_shutdown/disabled_on_store_close (0.14s)
+PASS
+ok  	zeros3	4.070s

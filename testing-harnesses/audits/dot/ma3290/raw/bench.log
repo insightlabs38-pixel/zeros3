@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3290PendingBorrow/single/arm0-2         	  273680	       278.9 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm0-2         	  292146	       277.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm0-2         	  291184	       293.2 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm1-2         	  308455	       245.9 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm1-2         	  312921	       240.9 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm1-2         	  294142	       268.5 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm2-2         	  306489	       287.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm2-2         	  300996	       278.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/single/arm2-2         	  321141	       284.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm0-2         	  288703	       271.9 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm0-2         	  304308	       282.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm0-2         	  304746	       257.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm1-2         	  270752	       293.3 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm1-2         	  116174	      1425 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm1-2         	  296898	       263.0 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm2-2         	  222141	       352.6 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm2-2         	  277039	       269.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/tucked/arm2-2         	  289312	       271.6 ns/op	     168 B/op	       3 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm0-2          	  134137	       759.1 ns/op	     459 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm0-2          	  119917	      1055 ns/op	     456 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm0-2          	  115351	       676.5 ns/op	     456 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm1-2          	  116191	       716.9 ns/op	     448 B/op	       6 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm1-2          	  117649	       737.4 ns/op	     448 B/op	       6 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm1-2          	  105440	       865.1 ns/op	     448 B/op	       6 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm2-2          	  128469	       668.1 ns/op	     456 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm2-2          	  130333	       698.0 ns/op	     456 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/holes/arm2-2          	  112056	       867.4 ns/op	     456 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm0-2            	  106974	       700.5 ns/op	     488 B/op	       8 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm0-2            	  101533	       859.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm0-2            	  102969	       727.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm1-2            	  121296	       738.7 ns/op	     480 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm1-2            	  120996	       944.8 ns/op	     480 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm1-2            	  105650	       811.0 ns/op	     480 B/op	       7 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm2-2            	  103142	       687.8 ns/op	     488 B/op	       8 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm2-2            	  119542	       691.1 ns/op	     488 B/op	       8 allocs/op
+BenchmarkMA3290PendingBorrow/all/arm2-2            	  116781	       672.8 ns/op	     488 B/op	       8 allocs/op
+PASS
+ok  	zeros3	4.789s

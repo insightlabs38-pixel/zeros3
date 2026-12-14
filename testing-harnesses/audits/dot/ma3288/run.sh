@@ -45,7 +45,7 @@ run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -tim
 run_phase race ../raw/race.log go test -race -short -v -run "$targets" -count=1 -timeout=470s
 for p in focus race;do
  test "$(grep -c '^--- PASS: Test' "../raw/$p.log")" = 14
- test "$(grep -c 'MA3284 exact scenario=' "../raw/$p.log")" = 8
+ test "$(grep -c 'MA3284 exact scenario=' "../raw/$p.log")" = 9
 done
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go

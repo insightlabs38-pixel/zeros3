@@ -11,3 +11,6 @@ usual whole-chunk path before looking up a remote body.
 Require exact signed ordinary/cache-empty cases and native stock
 DF97/98 controls, race, producer parity, both Linux builds and inverse.
 Do not stack stamps or claim provider latency transfer.
+
+The signed controls also include one bounded transient 503 from the
+loopback origin; every response must still verify exactly.
