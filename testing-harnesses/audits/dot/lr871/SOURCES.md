@@ -22,5 +22,7 @@
 The transfer tested here is narrow: determine how many physical leaf
 and branch bytes survive adjacent real release files, and what could
 be read only once *within* a bounded joint verification. Outside that
-cohort, retain independent page proof. Source claims do not substitute
+cohort, retain independent page proof. The current warm catalog already
+deduplicates rehashed pages within one scan; the estimate is a ceiling
+for cold or forced-full paths, not a new warm-path optimization. Source claims do not substitute
 for the exact tree walk in the experiment.
