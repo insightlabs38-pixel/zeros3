@@ -1,0 +1,215 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106,47 +106,47 @@
+ //    28706    Version history/restore, history pruning, ListObjectsV2
+ //    29345    SigV4 authentication (header and presigned-URL)
+ //    30586    Request payload checksums and S3-shaped XML error/response types
+-//    31311    HTTP routing and S3 operation handlers
+-//    32172    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33434    CopyObject
+-//    33720    Multipart upload
+-//    35641    Stats and reachability scanning
+-//    39709    Verify
+-//    40538    Store locking and safe offline GC
+-//    40870    Offline compaction (`zeros3 compact`)
+-//    42530    Pack reclamation and repacking (`zeros3 repack`)
+-//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58366    Delta sync client, credentials, and parallel transfer
+-//    61793    Bulk logical-chunk transport (v2)
+-//    62707    Recursive directory sync
+-//    63637    Remote replication (`zeros3 replicate`)
+-//    64817    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65519    Namespace (prefix/bucket) replication
+-//    67812    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68020    Snapshots and restore
+-//    69999    Structural diff and inspect (introspection)
+-//    72650    Portable snapshot bundles (`zeros3 bundle`)
+-//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//    31364    HTTP routing and S3 operation handlers
++//    32225    Conditional operations (PUT/GET/HEAD preconditions)
++//    33487    CopyObject
++//    33773    Multipart upload
++//    35682    Stats and reachability scanning
++//    39750    Verify
++//    40579    Store locking and safe offline GC
++//    40911    Offline compaction (`zeros3 compact`)
++//    42571    Pack reclamation and repacking (`zeros3 repack`)
++//    44678    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45138    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48705    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49217    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49730    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50942    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54915    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57438    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58407    Delta sync client, credentials, and parallel transfer
++//    61834    Bulk logical-chunk transport (v2)
++//    62748    Recursive directory sync
++//    63678    Remote replication (`zeros3 replicate`)
++//    64858    Peer-assisted corruption repair (`zeros3 repair`)
++//    65560    Namespace (prefix/bucket) replication
++//    67853    Copy-on-write namespace fork (`zeros3 fork`)
++//    68061    Snapshots and restore
++//    70040    Structural diff and inspect (introspection)
++//    72691    Portable snapshot bundles (`zeros3 bundle`)
++//    74513    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75393    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94766    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106543    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113896    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114982    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116116    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117348    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118292    Verified decoded-window cache (B9)
++//   120578    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121868    Windowed and estimated similarity deltas (extracted dcore)
++//   124127    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132248    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138520    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -31259,7 +31259,50 @@
+ 	return append(b, "</CompleteMultipartUploadResult>"...)
+ }
+ 
+-func (r listPartsResult) appendXML(b []byte) []byte {
++func (r listPartsResult) appendCapturedParts(page listPartsPage) []byte {
++	// One ordinary row is under 184 bytes; escaped tags can grow normally.
++	b := r.appendPartsHeader(make([]byte, 0, 512+len(page.parts)*184))
++	for _, p := range page.parts {
++		b = append(b, "<Part>"...)
++		b = xmlAppendInt(b, "PartNumber", int64(p.partNumber))
++		b = append(b, "<LastModified>"...)
++		b = appendISO8601(b, p.uploadedAt)
++		b = append(b, "</LastModified>"...)
++		b = xmlAppendETag(b, p.etag)
++		b = xmlAppendInt(b, "Size", p.size)
++		b = append(b, "</Part>"...)
++	}
++	return append(b, "</ListPartsResult>"...)
++}
++
++func (r listMultipartUploadsResult) appendCapturedUploads(page listMultipartUploadsPage) []byte {
++	// A byte-length hint is cheap; the existing escaping code remains the
++	// authority for plain and escaped variable-width fields and grows as needed.
++	size := 512
++	for _, u := range page.uploads {
++		size += 96 + len(u.key) + len(u.uploadID)
++	}
++	for _, prefix := range page.commonPrefixes {
++		size += 45 + len(prefix)
++	}
++	b := r.appendUploadsHeader(make([]byte, 0, size))
++	for _, u := range page.uploads {
++		b = append(b, "<Upload>"...)
++		b = xmlAppendElem(b, "Key", u.key)
++		b = xmlAppendElem(b, "UploadId", u.uploadID)
++		b = append(b, "<Initiated>"...)
++		b = appendISO8601(b, u.createdAt)
++		b = append(b, "</Initiated></Upload>"...)
++	}
++	for _, prefix := range page.commonPrefixes {
++		b = append(b, "<CommonPrefixes>"...)
++		b = xmlAppendElem(b, "Prefix", prefix)
++		b = append(b, "</CommonPrefixes>"...)
++	}
++	return append(b, "</ListMultipartUploadsResult>"...)
++}
++
++func (r listPartsResult) appendPartsHeader(b []byte) []byte {
+ 	b = append(b, xml.Header+"<ListPartsResult>"...)
+ 	b = xmlAppendElem(b, "Bucket", r.Bucket)
+ 	b = xmlAppendElem(b, "Key", r.Key)
+@@ -31268,6 +31311,11 @@
+ 	b = xmlAppendInt(b, "NextPartNumberMarker", int64(r.NextPartNumberMarker))
+ 	b = xmlAppendInt(b, "MaxParts", int64(r.MaxParts))
+ 	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
++	return b
++}
++
++func (r listPartsResult) appendXML(b []byte) []byte {
++	b = r.appendPartsHeader(b)
+ 	for _, p := range r.Part {
+ 		b = append(b, "<Part>"...)
+ 		b = xmlAppendInt(b, "PartNumber", int64(p.PartNumber))
+@@ -31279,7 +31327,7 @@
+ 	return append(b, "</ListPartsResult>"...)
+ }
+ 
+-func (r listMultipartUploadsResult) appendXML(b []byte) []byte {
++func (r listMultipartUploadsResult) appendUploadsHeader(b []byte) []byte {
+ 	b = append(b, xml.Header+"<ListMultipartUploadsResult>"...)
+ 	b = xmlAppendElem(b, "Bucket", r.Bucket)
+ 	b = xmlAppendElem(b, "KeyMarker", r.KeyMarker)
+@@ -31292,6 +31340,11 @@
+ 	}
+ 	b = xmlAppendInt(b, "MaxUploads", int64(r.MaxUploads))
+ 	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
++	return b
++}
++
++func (r listMultipartUploadsResult) appendXML(b []byte) []byte {
++	b = r.appendUploadsHeader(b)
+ 	for _, u := range r.Upload {
+ 		b = append(b, "<Upload>"...)
+ 		b = xmlAppendElem(b, "Key", u.Key)
+@@ -35547,13 +35600,7 @@
+ 		MaxParts:             maxParts,
+ 		IsTruncated:          page.truncated,
+ 	}
+-	for _, p := range page.parts {
+-		result.Part = append(result.Part, partXML{
+-			PartNumber: p.partNumber, LastModified: iso8601(p.uploadedAt),
+-			ETag: `"` + p.etag + `"`, Size: p.size,
+-		})
+-	}
+-	writeXML(w, http.StatusOK, result)
++	writeXMLBody(w, http.StatusOK, result.appendCapturedParts(page))
+ }
+ 
+ func (srv *Server) handleAbortMultipartUpload(w http.ResponseWriter, bucket, key, uploadID string) {
+@@ -35582,13 +35629,7 @@
+ 		Prefix: prefix, Delimiter: delimiter,
+ 		MaxUploads: maxUploads, IsTruncated: page.truncated,
+ 	}
+-	for _, up := range page.uploads {
+-		result.Upload = append(result.Upload, uploadXML{Key: up.key, UploadId: up.uploadID, Initiated: iso8601(up.createdAt)})
+-	}
+-	for _, cp := range page.commonPrefixes {
+-		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: cp})
+-	}
+-	writeXML(w, http.StatusOK, result)
++	writeXMLBody(w, http.StatusOK, result.appendCapturedUploads(page))
+ }
+ 
+ // handleCompleteMultipartUpload verifies an x-amz-checksum-<algo> header as
+@@ -112179,7 +112220,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "f358f1a95b5008d399e8ab87d2dd54587ade8e74578f40f3a0b0a02aea257bbc"
+ 
+ // END rgProducerSource
+ 
