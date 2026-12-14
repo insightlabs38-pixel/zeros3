@@ -1,0 +1,23 @@
+=== RUN   TestMA3123FirstPassCompactExact
+=== RUN   TestMA3123FirstPassCompactExact/default
+    audit_retained_test.go:71: MA3123_MODE shape=default mode=0 raw_descriptor=146048 compact_descriptor=0 rejected=0 ns=9818930122 alloc=396833472
+    audit_retained_test.go:71: MA3123_MODE shape=default mode=1 raw_descriptor=0 compact_descriptor=27200 rejected=0 ns=8442265234 alloc=382315336
+    audit_retained_test.go:71: MA3123_MODE shape=default mode=2 raw_descriptor=0 compact_descriptor=0 rejected=108 ns=8420333236 alloc=449084992
+=== RUN   TestMA3123FirstPassCompactExact/no-zero
+    audit_retained_test.go:71: MA3123_MODE shape=no-zero mode=0 raw_descriptor=146048 compact_descriptor=0 rejected=0 ns=5849252208 alloc=357420368
+    audit_retained_test.go:71: MA3123_MODE shape=no-zero mode=1 raw_descriptor=0 compact_descriptor=27200 rejected=0 ns=5518783050 alloc=363013704
+    audit_retained_test.go:71: MA3123_MODE shape=no-zero mode=2 raw_descriptor=0 compact_descriptor=0 rejected=108 ns=6208311003 alloc=397638376
+=== NAME  TestMA3123FirstPassCompactExact
+    audit_retained_test.go:76: MA3123 exact applied and reopened outcomes=6
+    audit_retained_test.go:98: MA3123 exact full option graphs=2 and no leftover roster
+--- PASS: TestMA3123FirstPassCompactExact (65.63s)
+    --- PASS: TestMA3123FirstPassCompactExact/default (28.45s)
+    --- PASS: TestMA3123FirstPassCompactExact/no-zero (18.61s)
+=== RUN   TestDF28WarmVerifyExact
+--- PASS: TestDF28WarmVerifyExact (59.93s)
+=== RUN   TestDF53PredictedTrialsExact
+--- PASS: TestDF53PredictedTrialsExact (47.38s)
+=== RUN   TestDF96OptimizeLeavesServingCache
+--- PASS: TestDF96OptimizeLeavesServingCache (9.29s)
+PASS
+ok  	zeros3	183.290s
