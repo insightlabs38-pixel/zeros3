@@ -1560,6 +1560,26 @@
       "blob": "72dedbd243ad9f84aafb7f356df7df6b11e0fe44",
       "source": "lr899/test_analyze.py"
     },
+    "lr900/PLAN.md": {
+      "blob": "0538ea4fe454d2f0b285abbabae30d830cfe377c",
+      "source": "lr900/PLAN.md"
+    },
+    "lr900/cdc_test.go": {
+      "blob": "a4146a9ed0009f9061059f5bbe88ec8dd4896134",
+      "source": "lr900/cdc_test.go"
+    },
+    "lr900/extract.py": {
+      "blob": "c967ee0172496360df868610e507ba8f6f2592db",
+      "source": "lr900/extract.py"
+    },
+    "lr900/run.sh": {
+      "blob": "32a2a1220b09db03c56bf2c710c128bb8d6581c6",
+      "source": "lr900/run.sh"
+    },
+    "lr900/skip.go": {
+      "blob": "d4b737bef6b41d71ee8baf41e105d035727c883e",
+      "source": "lr900/skip.go"
+    },
     "ma2407/ma2407_test.go": {
       "blob": "19c2bc1ffcb4e713096045332f00d452ed5c6dd2",
       "source": "ma2407/ma2407_test.go"
@@ -19384,6 +19404,10 @@
       "blob": "52e795b0870c6c77d6da8b94d8d2fd474e0b9e3c",
       "source": "ma3298/PLAN.md"
     },
+    "ma3298/README.md": {
+      "blob": "28c5fb88de3050cec58007e051b3620626185b47",
+      "source": "ma3298/README.md"
+    },
     "ma3298/generate.py": {
       "blob": "8f494d9af6c3d8ff9f5c0c3ac017427c5d5f05de",
       "source": "ma3298/generate.py"
@@ -19392,9 +19416,61 @@
       "blob": "cb84a8856e2e3f70907603f04648952b19e234c4",
       "source": "ma3298/ma3298_test.go"
     },
+    "ma3298/raw/build-artifacts.txt": {
+      "blob": "338bd694e9f7d9c2493eefde6fceb967eac55b2d",
+      "source": "ma3298/raw/build-artifacts.txt"
+    },
+    "ma3298/raw/engine.blob": {
+      "blob": "62de59e9e0aed206a15f74b5577131e723f4619f",
+      "source": "ma3298/raw/engine.blob"
+    },
+    "ma3298/raw/engine.blob.stamp-input.sha256": {
+      "blob": "1bbedf454106dcaab304d00b04ba9e74f84c0606",
+      "source": "ma3298/raw/engine.blob.stamp-input.sha256"
+    },
+    "ma3298/raw/focus.log": {
+      "blob": "760d0ac9ffab01729c1286e959c00328e612144e",
+      "source": "ma3298/raw/focus.log"
+    },
+    "ma3298/raw/linux-amd64.log": {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source": "ma3298/raw/linux-amd64.log"
+    },
+    "ma3298/raw/linux-arm64.log": {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "source": "ma3298/raw/linux-arm64.log"
+    },
+    "ma3298/raw/race.log": {
+      "blob": "0b74d432113f3738bd0d49ab2fb27b524b42336f",
+      "source": "ma3298/raw/race.log"
+    },
+    "ma3298/raw/reapply.log": {
+      "blob": "941bd203c430164ce45bcfb8d3ffb101c1f8fad8",
+      "source": "ma3298/raw/reapply.log"
+    },
+    "ma3298/raw/stamp.log": {
+      "blob": "33ac8714f162a3b5ecd3c5b32e353e97d487475a",
+      "source": "ma3298/raw/stamp.log"
+    },
+    "ma3298/raw/stamp.log.stamp.sha256": {
+      "blob": "83126bd4c4c3ed2cdbd552b2d76a8c332b0c4c58",
+      "source": "ma3298/raw/stamp.log.stamp.sha256"
+    },
+    "ma3298/reverse-df9798-multipart-mark-merge.patch": {
+      "blob": "7d25adf18609155e6cdbb30340c11a22fe4512e5",
+      "source": "ma3298/reverse-df9798-multipart-mark-merge.patch"
+    },
+    "ma3298/run.exit": {
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "source": "ma3298/run.exit"
+    },
     "ma3298/run.sh": {
       "blob": "94fb6ef6314e8f331bdc8a193ba3a008cded20a9",
       "source": "ma3298/run.sh"
+    },
+    "ma3298/sealed-df9798-multipart-mark-merge.patch": {
+      "blob": "9770199c8675286adff7d8891b4ee7cfc633758b",
+      "source": "ma3298/sealed-df9798-multipart-mark-merge.patch"
     },
     "ma3299/PLAN.md": {
       "blob": "402b11d7b2ca6a696e4b7d3499b21547d9d9c1f7",
@@ -19509,11 +19585,11 @@
       "source": "run-tools/compare-heldout-pairs.py"
     },
     "run-tools/hydrate-df9798.sh": {
-      "blob": "08717b404205388198f20b1f1809abdc063d6656",
+      "blob": "cf857be2cc1487b102deb84e5927ea9ba216ab60",
       "source": "run-tools/hydrate-df9798.sh"
     },
     "run-tools/recover-df9798.py": {
-      "blob": "814fe3f6b586c974dd190dcc1cb145de96863658",
+      "blob": "abe565110f1b223b21092341d62a2a3333f96e6c",
       "source": "run-tools/recover-df9798.py"
     },
     "run-tools/register-current-publication.py": {
@@ -19529,7 +19605,7 @@
       "source": "run-tools/resume-df9596-multipart.sh"
     },
     "run-tools/resume-df9798-current.sh": {
-      "blob": "2a1a6bd40ec687973e45596d57dfdd5f8ea9dc13",
+      "blob": "caa2952e6c57761090848305d8335330f8c63771",
       "source": "run-tools/resume-df9798-current.sh"
     },
     "run-tools/resume-native-smoke.txt": {
