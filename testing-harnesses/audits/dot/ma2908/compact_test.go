@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -126,4 +127,90 @@ func ma2908Allocated(t *testing.T, dir string) int64 {
 		sum += st.Sys().(*syscall.Stat_t).Blocks * 512
 	}
 	return sum
+}
+
+// Distinct owner/peer file handles exercise the incremental tail path,
+// including a seal after the peer indexed the formerly active group.
+func TestMA2908GroupAccountingTail(t *testing.T) {
+	b9Grouped(t, 4<<10)
+	dir, e := os.MkdirTemp(filepath.Join("..", "tmp"), "accounting-tail.")
+	mustOK(t, e)
+	defer os.RemoveAll(dir)
+	owner, e := OpenStore(dir)
+	mustOK(t, e)
+	defer owner.Close()
+	mustOK(t, owner.CreateBucket("audit"))
+	var records []authRecord
+	seed := func(i int) {
+		key := fmt.Sprintf("tail/%04d", i)
+		body := ma2908Body(i)
+		_, e := owner.PutObject("audit", key, body, "application/octet-stream", nil)
+		mustOK(t, e)
+		cur, _, e := owner.HeadObject("audit", key)
+		mustOK(t, e)
+		m, e := owner.readVerifiedManifest(cur.manifestUUID, cur.manifestSHA256)
+		mustOK(t, e)
+		pieces, e := chunkPieces(m)
+		mustOK(t, e)
+		r := authRecord{SHA: sha256.Sum256(body), Form: authFormPin, Size: m.TotalLength, Gen: 1, Pieces: pieces}
+		mustOK(t, owner.authPublish(&r))
+		records = append(records, r)
+	}
+	for i := range 25 {
+		seed(i)
+	}
+	peer, e := openStore(dir, false, nsCheckpointDefault())
+	mustOK(t, e)
+	defer peer.Close()
+	mustOK(t, peer.agRefresh())
+	peer.auth.ag.mu.RLock()
+	original := peer.auth.ag.groups[1]
+	validActive := original != nil && !original.sealed && original.frameBytes > 0
+	peer.auth.ag.mu.RUnlock()
+	if !validActive {
+		t.Fatal("no baseline active group")
+	}
+	for i := 25; i < 120; i++ {
+		seed(i)
+	}
+	for _, r := range records[:17] {
+		r.Gen++
+		mustOK(t, owner.authPublish(&r))
+	}
+	keys := [][32]byte{records[1].SHA, records[80].SHA}
+	mustOK(t, owner.authRetireMany(keys, false))
+	mustOK(t, peer.agRefresh())
+	type accounting struct {
+		frame, live int64
+		tomb, seal  bool
+	}
+	capture := func(x *agLog) map[uint64]accounting {
+		z := make(map[uint64]accounting)
+		for q, g := range x.groups {
+			z[q] = accounting{g.frameBytes, g.live, g.hasTomb, g.sealed}
+		}
+		return z
+	}
+	x := &peer.auth.ag
+	x.mu.Lock()
+	if x.groups[1] != original || !original.sealed || len(x.groups) < 3 {
+		x.mu.Unlock()
+		t.Fatal("same original active group was not incrementally sealed")
+	}
+	incremental := capture(x)
+	e = peer.agReloadLocked()
+	reloaded := capture(x)
+	x.mu.Unlock()
+	mustOK(t, e)
+	if !maps.Equal(incremental, reloaded) || incremental[1].live >= incremental[1].frame {
+		t.Fatal("tail, seal or generation counters changed on full reload", incremental, reloaded)
+	}
+	var tombSeen bool
+	for _, v := range incremental {
+		tombSeen = tombSeen || v.tomb
+	}
+	if !tombSeen {
+		t.Fatal("missing persisted tomb accounting")
+	}
+	t.Logf("MA2908 exact tail and full reload group counters=%d", len(reloaded))
 }

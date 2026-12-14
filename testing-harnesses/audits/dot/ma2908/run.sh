@@ -49,7 +49,7 @@ patch --batch --fuzz=0 "$tmp/zeros3.go" <ma2908/sealed-df91-skip-fully-live-grou
 cmp "$tmp/zeros3.go" ma2908/src/zeros3.go
 cd ma2908/src
 export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum zeros3.go compact_test.go)"
-core='TestMA2908FullyLiveGroups|TestDF91GroupedDefault|TestDF45ProducerIdentity|TestB9MixedLegacyAndGrouped|TestB9GroupFaults|TestB9GroupedLifecycle|TestB9ConcurrentGrouped|TestB9CrossProcess|TestB9OnlineMaintenance|TestB9ActiveGroupReclaimed'
+core='TestMA2908FullyLiveGroups|TestMA2908GroupAccountingTail|TestDF91GroupedDefault|TestDF45ProducerIdentity|TestB9MixedLegacyAndGrouped|TestB9GroupFaults|TestB9GroupedLifecycle|TestB9ConcurrentGrouped|TestB9CrossProcess|TestB9OnlineMaintenance|TestB9ActiveGroupReclaimed'
 run_phase focus ../raw/focus.log go test -short -v -run "^($core)$" -count=1 -timeout=390s
 run_phase race ../raw/race.log go test -race -short -v -run "^($core)$" -count=1 -timeout=680s
 for log in ../raw/{focus,race}.log;do

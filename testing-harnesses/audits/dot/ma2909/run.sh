@@ -48,7 +48,7 @@ patch --batch --fuzz=0 "$tmp/zeros3.go" <ma2909/sealed-df91-group-authority-audi
 cmp "$tmp/zeros3.go" ma2909/src/zeros3.go
 cd ma2909/src
 export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum zeros3.go {compact,older,seal}_test.go)"
-core='TestMA2908FullyLiveGroups|TestMA2896NativeRepeatedGroupHistory|TestMA2897AuthoritySeals|TestDF91GroupedDefault|TestDF45ProducerIdentity|TestB9MixedLegacyAndGrouped|TestB9GroupFaults|TestB9GroupedLifecycle|TestB9ConcurrentGrouped|TestB9CrossProcess|TestB9OnlineMaintenance|TestB9ActiveGroupReclaimed'
+core='TestMA2908FullyLiveGroups|TestMA2908GroupAccountingTail|TestMA2896NativeRepeatedGroupHistory|TestMA2897AuthoritySeals|TestDF91GroupedDefault|TestDF45ProducerIdentity|TestB9MixedLegacyAndGrouped|TestB9GroupFaults|TestB9GroupedLifecycle|TestB9ConcurrentGrouped|TestB9CrossProcess|TestB9OnlineMaintenance|TestB9ActiveGroupReclaimed'
 run_phase focus ../raw/focus.log go test -short -v -run "^($core)$" -count=1 -timeout=470s
 run_phase race ../raw/race.log go test -race -short -v -run "^($core)$" -count=1 -timeout=850s
 for log in ../raw/{focus,race}.log;do
