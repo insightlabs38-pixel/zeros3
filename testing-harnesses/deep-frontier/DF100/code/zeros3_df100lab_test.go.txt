@@ -1,0 +1,263 @@
+//go:build df100lab
+
+package main
+
+// DF100 lab: snapshot publication, first catalog reads and history reopen after prunes. Copy into the
+// root as zeros3_df100lab_test.go and build with -tags df100lab; it joins no root discovery otherwise.
+// Lines start with DF100 and are key=value. DF100_PROF=dir writes CPU/alloc profiles per phase.
+
+import (
+	"fmt"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df100Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func df100CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df100IO() (r, w int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) == 2 && f[0] == "rchar:" {
+			r, _ = strconv.ParseInt(f[1], 10, 64)
+		}
+		if len(f) == 2 && f[0] == "wchar:" {
+			w, _ = strconv.ParseInt(f[1], 10, 64)
+		}
+	}
+	return
+}
+
+func df100Measure(t testing.TB, tag string, fn func() string) {
+	t.Helper()
+	runtime.GC()
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	var cpuf *os.File
+	if dir := os.Getenv("DF100_PROF"); dir != "" {
+		os.MkdirAll(dir, 0o755)
+		cpuf, _ = os.Create(filepath.Join(dir, tag+".cpu"))
+		pprof.StartCPUProfile(cpuf)
+	}
+	r0, w0b := df100IO()
+	c0, w0 := df100CPU(), time.Now()
+	extra := fn()
+	wall, cpu := time.Since(w0), df100CPU()-c0
+	r1, w1b := df100IO()
+	if cpuf != nil {
+		pprof.StopCPUProfile()
+		cpuf.Close()
+		if f, err := os.Create(filepath.Join(os.Getenv("DF100_PROF"), tag+".alloc")); err == nil {
+			pprof.Lookup("allocs").WriteTo(f, 0)
+			f.Close()
+		}
+	}
+	runtime.ReadMemStats(&m1)
+	fmt.Printf("DF100 phase=%s wall_ms=%.2f cpu_ms=%.2f alloc_mb=%.2f mallocs=%d read_kb=%d write_kb=%d %s\n", tag,
+		float64(wall.Microseconds())/1000, float64(cpu.Microseconds())/1000, float64(m1.TotalAlloc-m0.TotalAlloc)/(1<<20),
+		m1.Mallocs-m0.Mallocs, (r1-r0)>>10, (w1b-w0b)>>10, extra)
+}
+
+func df100DirBytes(dir string) (files int, bytes int64) {
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err == nil && !fi.IsDir() {
+			files++
+			bytes += fi.Size()
+		}
+		return nil
+	})
+	return
+}
+
+func df100Key(i int) string { return fmt.Sprintf("src/dir-%03d/obj-%07d", i%997, i) }
+
+// TestDF100LabPublish: publish cost and page reuse for a chain of snapshots at the change fractions in
+// DF100_PCTS (default 0,1,5,20,100), random (DF100_CLUSTER=0) or one contiguous key range (=1), plus first
+// and repeated summary list/show after each publish.
+func TestDF100LabPublish(t *testing.T) {
+	n := df100Env("DF100_N", 30000)
+	paged := os.Getenv("DF100_PAGES") == "1"
+	cluster := os.Getenv("DF100_CLUSTER") == "1"
+	pcts := []int{0, 1, 5, 20, 100}
+	if v := os.Getenv("DF100_PCTS"); v != "" {
+		pcts = nil
+		for _, f := range strings.Split(v, ",") {
+			p, _ := strconv.Atoi(f)
+			pcts = append(pcts, p)
+		}
+	}
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	if paged {
+		if err := s.enableSnapshotPages(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := make([]byte, 64)
+	for i := 0; i < n; i++ {
+		copy(body, fmt.Sprintf("0-%d-", i))
+		if _, err := s.PutObject("b", df100Key(i), body, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mode := map[bool]string{false: "legacy", true: "paged"}[paged]
+	shape := map[bool]string{false: "random", true: "cluster"}[cluster]
+	rng := rand.New(rand.NewSource(100))
+	create := func(tag string) string {
+		e, err := s.captureSnapshotEntries("b", "src")
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
+			SourceBucket: "b", SourcePrefix: "src", Entries: e}
+		f0, b0 := df100DirBytes(filepath.Join(dir, snapshotPagesDir))
+		df100Measure(t, tag+"-publish", func() string {
+			if err := s.publishSnapshot(d); err != nil {
+				t.Fatal(err)
+			}
+			fi, _ := os.Stat(s.snapshotPath(d.SnapshotID))
+			f1, b1 := df100DirBytes(filepath.Join(dir, snapshotPagesDir))
+			return fmt.Sprintf("n=%d mode=%s shape=%s descriptor_bytes=%d pages_total=%d new_pages=%d new_page_bytes=%d", len(d.Entries), mode, shape, fi.Size(), f1, f1-f0, b1-b0)
+		})
+		for rep := 0; rep < 2; rep++ {
+			df100Measure(t, fmt.Sprintf("%s-show%d", tag, rep), func() string {
+				if _, err := s.readSnapshotSummary(d.SnapshotID); err != nil {
+					t.Fatal(err)
+				}
+				return "mode=" + mode
+			})
+		}
+		return d.SnapshotID
+	}
+	create("snap0")
+	for i, pct := range pcts {
+		changed := n * pct / 100
+		start := rng.Intn(n)
+		perm := rng.Perm(n)
+		for j := 0; j < changed; j++ {
+			k := perm[j]
+			if cluster {
+				k = (start + j) % n
+			}
+			if _, err := s.PutObject("b", df100Key(k), []byte(fmt.Sprintf("v%d-%d", i+1, j)), "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		create(fmt.Sprintf("snap%d-chg%d", i+1, pct))
+	}
+	df100Measure(t, "list-warm", func() string {
+		l, err := s.listSnapshotSummaries()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("snaps=%d mode=%s", len(l), mode)
+	})
+	files, b := df100DirBytes(filepath.Join(dir, "snapshots"))
+	pf, pb := df100DirBytes(filepath.Join(dir, snapshotPagesDir))
+	fmt.Printf("DF100 phase=space mode=%s shape=%s n=%d descriptor_files=%d descriptor_bytes=%d page_files=%d page_bytes=%d\n", mode, shape, n, files, b, pf, pb)
+}
+
+// TestDF100LabHistory: reopen cost after a large prune. DF100_CKPT=pre publishes a namespace checkpoint
+// after the fill (so reopen replays only the prune), post publishes one after the prune, none neither.
+func TestDF100LabHistory(t *testing.T) {
+	keys, depth, keep := df100Env("DF100_KEYS", 40000), df100Env("DF100_DEPTH", 10), df100Env("DF100_KEEP", 1)
+	ck := os.Getenv("DF100_CKPT")
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	body := make([]byte, 128)
+	for v := 0; v <= depth; v++ {
+		for i := 0; i < keys; i++ {
+			copy(body, fmt.Sprintf("%d-%d-", i, v))
+			if _, err := s.PutObject("b", df100Key(i), body, "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if ck == "pre" {
+		df100Measure(t, "hist-ckpt-pre", func() string {
+			if err := s.nsConsolidate(true); err != nil {
+				t.Fatal(err)
+			}
+			return ""
+		})
+	}
+	s.Close()
+	df100Measure(t, "hist-reopen-before-prune", func() string {
+		s, err = OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ""
+	})
+	res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
+	if err != nil {
+		t.Fatal(err)
+	}
+	df100Measure(t, "hist-apply", func() string {
+		if err := s.ApplyHistoryPrune(&res); err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("frames=%d pruned=%d ckpt=%s", res.JournalFrames, res.VersionsPruned, ck)
+	})
+	if ck == "post" {
+		df100Measure(t, "hist-ckpt-post", func() string {
+			if err := s.nsConsolidate(true); err != nil {
+				t.Fatal(err)
+			}
+			return ""
+		})
+	}
+	before := map[string]string{}
+	for i := 0; i < keys; i += keys / 97 {
+		vs, cur, _ := s.ListVersions("b", df100Key(i))
+		before[df100Key(i)] = fmt.Sprint(len(vs), vs[0].versionID, cur.manifestUUID)
+	}
+	s.Close()
+	_, jb := df100DirBytes(filepath.Join(dir, "journal"))
+	df100Measure(t, "hist-reopen-after-prune", func() string {
+		s, err = OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("ckpt=%s journal_bytes=%d", ck, jb)
+	})
+	for k, want := range before {
+		vs, cur, _ := s.ListVersions("b", k)
+		if got := fmt.Sprint(len(vs), vs[0].versionID, cur.manifestUUID); got != want {
+			t.Fatalf("%s: %s != %s", k, got, want)
+		}
+	}
+	s.Close()
+}

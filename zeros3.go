@@ -594,10 +594,11 @@ const (
 	hookMoveDone         = "move-done"
 
 	// History prune boundaries (section 7d).
-	hookPruneBeforeFormat = "prune-before-format"
-	hookPruneAfterFormat  = "prune-after-format"
-	hookPruneBeforeFrame  = "prune-before-frame"
-	hookPruneAfterFrame   = "prune-after-frame"
+	hookPruneBeforeFormat     = "prune-before-format"
+	hookPruneAfterFormat      = "prune-after-format"
+	hookPruneBeforeFrame      = "prune-before-frame"
+	hookPruneAfterFrame       = "prune-after-frame"
+	hookPruneBeforeCheckpoint = "prune-before-checkpoint"
 
 	// Bundle import crash points (section 16b).
 	hookBundleChunk             = "bundle-chunk"
@@ -29140,7 +29141,41 @@ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) erro
 		fireTestHook(hookPruneAfterFrame)
 	}
 	res.Applied = true
+	// DF100: an open replays every journal record after the last checkpoint, and a large prune leaves
+	// both the archive records it retired and its own frames there (rows the namespace no longer
+	// holds). Publish a checkpoint now so the next open loads what survives. The prune is already
+	// durable: a failed or interrupted publication only leaves the next open replaying, as before.
+	if res.VersionsPruned >= nsPublishFloor {
+		if err := s.nsPublishNow(nsPublishFloor); err != nil {
+			log.Printf("zeros3: history prune: checkpoint after prune: %v", err)
+		}
+	}
 	return nil
+}
+
+// nsPublishNow is nsConsolidateAt run in the caller, publishing a checkpoint: only for an open that
+// owns its segments and publishes checkpoints, never during replay, after Close started or while
+// another consolidation runs, and only once the overlay holds at least rows rows.
+func (s *Store) nsPublishNow(rows int) error {
+	s.mu.Lock()
+	ns := &s.ns
+	if !ns.auto || !ns.publish || ns.replaying || ns.busy || ns.closing || ns.overlayLen() < rows {
+		s.mu.Unlock()
+		return nil
+	}
+	ns.busy = true
+	ns.wg.Add(1)
+	s.mu.Unlock()
+	defer ns.wg.Done()
+	fireTestHook(hookPruneBeforeCheckpoint)
+	err := s.nsConsolidate(true)
+	s.mu.Lock()
+	ns.busy = false
+	if err != nil {
+		ns.retryAfter = time.Now().Add(30 * time.Second)
+	}
+	s.mu.Unlock()
+	return err
 }
 
 // applyPruneFrame resolves a frame's rows, journals it and applies it.
