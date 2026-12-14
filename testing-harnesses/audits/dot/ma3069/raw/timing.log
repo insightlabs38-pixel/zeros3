@@ -1,0 +1,44 @@
+=== RUN   TestMA3069PinnedView
+    audit_view_test.go:99: MA3069 exact held/new generations despite durable publish and delete
+--- PASS: TestMA3069PinnedView (0.02s)
+=== RUN   TestMA3069SignedAndHold
+    audit_view_test.go:130: MA3069 exact signed controls=18
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=0 mode=0 hold-ns=1406 full-ns=2499 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=0 mode=1 hold-ns=156 full-ns=2997 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=0 mode=2 hold-ns=1017 full-ns=2024 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=1 mode=2 hold-ns=2222 full-ns=3952 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=1 mode=0 hold-ns=712 full-ns=1341 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=1 mode=1 hold-ns=60 full-ns=3286 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=2 mode=1 hold-ns=56 full-ns=1392 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=2 mode=2 hold-ns=1195 full-ns=2490 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=2 mode=0 hold-ns=654 full-ns=1783 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=3 mode=0 hold-ns=1051 full-ns=2594 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=3 mode=2 hold-ns=1793 full-ns=2961 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=3 mode=1 hold-ns=152 full-ns=2694 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=4 mode=2 hold-ns=824 full-ns=1828 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=4 mode=1 hold-ns=78 full-ns=3115 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=4 mode=0 hold-ns=1007 full-ns=1934 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=5 mode=1 hold-ns=260 full-ns=2996 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=5 mode=0 hold-ns=750 full-ns=1639 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=false rep=5 mode=2 hold-ns=1771 full-ns=2838 page-reads=5
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=0 mode=0 hold-ns=16653 full-ns=18280 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=0 mode=1 hold-ns=79 full-ns=16687 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=0 mode=2 hold-ns=14075 full-ns=16339 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=1 mode=2 hold-ns=23138 full-ns=27507 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=1 mode=0 hold-ns=24645 full-ns=26267 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=1 mode=1 hold-ns=91 full-ns=18661 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=2 mode=1 hold-ns=74 full-ns=14918 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=2 mode=2 hold-ns=12113 full-ns=13975 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=2 mode=0 hold-ns=13549 full-ns=15487 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=3 mode=0 hold-ns=11043 full-ns=12428 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=3 mode=2 hold-ns=10226 full-ns=12508 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=3 mode=1 hold-ns=203 full-ns=13972 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=4 mode=2 hold-ns=11490 full-ns=13056 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=4 mode=1 hold-ns=147 full-ns=12889 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=4 mode=0 hold-ns=12674 full-ns=14868 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=5 mode=1 hold-ns=115 full-ns=12914 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=5 mode=0 hold-ns=13071 full-ns=14514 page-reads=613
+    audit_view_test.go:157: MA3069_PAIR uncached=true rep=5 mode=2 hold-ns=15851 full-ns=18103 page-reads=613
+--- PASS: TestMA3069SignedAndHold (0.23s)
+PASS
+ok  	zeros3	0.257s

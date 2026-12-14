@@ -187,6 +187,8 @@ plan=[
  ("3068",["3067"],[("raw/timing.log",r"MA3068 exact signed HTTP pages=",1),("raw/timing.log",r"MA3068_PAIR",175)]),
  ("3069",["3067"],[("raw/timing.log",r"MA3069 exact held/new generations",1),("raw/timing.log",r"MA3069 exact signed controls=18",1),("raw/timing.log",r"MA3069_PAIR",36)]),
  ("3070",["3068"],build("3070","sealed-df94-list-iterator-scratch.patch",[r"MA3070 exact iterator seeks=1206",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
+ ("3071",["3067"],[("raw/matrix.log",r"MA3071 exact comparator pairs=132617",1),("raw/matrix.log",r"^BenchmarkMA3071/.*ns/op",150)]),
+ ("3072",["3069"],[("raw/timing.log",r"MA3072 exact concurrent signed lists=8640 writes=1008",1),("raw/timing.log",r"MA3072_PAIR",36),("raw/race.log",r"MA3072 exact concurrent signed lists=1440 writes=168",1)]),
 ]
 completed=set()
 output=[]
