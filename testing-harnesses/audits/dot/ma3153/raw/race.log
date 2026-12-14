@@ -1,0 +1,18 @@
+=== RUN   TestMA3153ScrubAcrossPublish
+=== RUN   TestMA3153ScrubAcrossPublish/before
+    audit_scrub_cursor_test.go:92: MA3153_LANE name=before partial_packs=2 final_packs=3 outside_previous_cursor=1 signed_fixture=false
+=== RUN   TestMA3153ScrubAcrossPublish/after
+    audit_scrub_cursor_test.go:92: MA3153_LANE name=after partial_packs=3 final_packs=3 outside_previous_cursor=0 signed_fixture=false
+=== RUN   TestMA3153ScrubAcrossPublish/stable
+    audit_scrub_cursor_test.go:92: MA3153_LANE name=stable partial_packs=2 final_packs=2 outside_previous_cursor=0 signed_fixture=false
+=== NAME  TestMA3153ScrubAcrossPublish
+    audit_scrub_cursor_test.go:95: MA3153 exact native membership cases=3
+--- PASS: TestMA3153ScrubAcrossPublish (0.03s)
+    --- PASS: TestMA3153ScrubAcrossPublish/before (0.01s)
+    --- PASS: TestMA3153ScrubAcrossPublish/after (0.01s)
+    --- PASS: TestMA3153ScrubAcrossPublish/stable (0.01s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+PASS
+ok  	zeros3	1.079s

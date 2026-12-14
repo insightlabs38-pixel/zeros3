@@ -286,6 +286,7 @@ plan=[
  ("3163",["3156"],[("raw/profile.log",r"MA3163 exact fully profiled materializations=2",1),("raw/profile.log",r"MA3163_LANE",2)]),
  ("3164",["lr865"],[("raw/focus.log",r"MA3164 exact whole repair runs=21",1),("raw/focus.log",r"MA3164_LANE",21)]),
  ("3165",["3158"],[("raw/native.log",r"MA3165 exact complete verification passes=60",1),("raw/native.log",r"MA3165_LANE",60),("raw/paired.json",r'"replay_only_gate"',4)]),
+ ("3166",["3153"],[("raw/reapply.txt",r"MA3166 exact owner docs blob de5f5fbab4ce3d1c919e4d284bf084c8b00271fc",1),("operations-scrub-cursor.patch",r"^\+### Scrubbing sealed packs$",1)]),
 ]
 completed=set()
 output=[]
@@ -311,7 +312,7 @@ for n,deps,cert in plan:
         status="eligible_missing_phases"
     item={"stage":stage,"status":status}
     if prerequisites and status=="waiting":item["waits_for"]=[x if x.startswith("lr") else "ma"+x for x in prerequisites]
-    if status=="eligible_missing_phases":item["resume"]="bash "+stage+("/resume.sh" if n=="3148" else "/run.sh")
+    if status=="eligible_missing_phases":item["resume"]=("regenerate exact doc patch with python3 ma3166/generate.py" if n=="3166" else "bash "+stage+("/resume.sh" if n=="3148" else "/run.sh"))
     output.append(item)
 if a.json:print(json.dumps(output,indent=2))
 else:

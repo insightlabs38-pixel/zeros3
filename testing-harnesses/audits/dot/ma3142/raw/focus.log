@@ -1,0 +1,53 @@
+=== RUN   TestMA3142ReleasePrune
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=0 arm=0 keys=430 examined=864 selected=864 ns=550163 alloc=519112
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=0 arm=3 keys=430 examined=864 selected=864 ns=457380 alloc=503720
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=0 arm=7 keys=430 examined=864 selected=864 ns=447606 alloc=503720
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=0 arm=4 keys=430 examined=864 selected=864 ns=514559 alloc=519112
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=1 arm=4 keys=430 examined=864 selected=864 ns=1138814 alloc=519116
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=1 arm=7 keys=430 examined=864 selected=864 ns=554527 alloc=503724
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=1 arm=3 keys=430 examined=864 selected=864 ns=560799 alloc=503720
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=1 arm=0 keys=430 examined=864 selected=864 ns=373799 alloc=519112
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=2 arm=3 keys=430 examined=864 selected=864 ns=594740 alloc=503720
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=2 arm=0 keys=430 examined=864 selected=864 ns=698633 alloc=519112
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=2 arm=4 keys=430 examined=864 selected=864 ns=571237 alloc=519112
+    audit_release_test.go:113: MA3142_LANE lane=0 rep=2 arm=7 keys=430 examined=864 selected=864 ns=258685 alloc=503720
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=0 arm=0 keys=430 examined=864 selected=214 ns=776229 alloc=429000
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=0 arm=3 keys=430 examined=864 selected=214 ns=506708 alloc=413608
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=0 arm=7 keys=430 examined=864 selected=214 ns=214038 alloc=279448
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=0 arm=4 keys=430 examined=864 selected=214 ns=635460 alloc=429000
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=1 arm=4 keys=430 examined=864 selected=214 ns=579019 alloc=429000
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=1 arm=7 keys=430 examined=864 selected=214 ns=626670 alloc=279452
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=1 arm=3 keys=430 examined=864 selected=214 ns=322336 alloc=413608
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=1 arm=0 keys=430 examined=864 selected=214 ns=701609 alloc=429000
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=2 arm=3 keys=430 examined=864 selected=214 ns=240290 alloc=413608
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=2 arm=0 keys=430 examined=864 selected=214 ns=686330 alloc=429000
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=2 arm=4 keys=430 examined=864 selected=214 ns=669526 alloc=429000
+    audit_release_test.go:113: MA3142_LANE lane=1 rep=2 arm=7 keys=430 examined=864 selected=214 ns=284948 alloc=279448
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=0 arm=0 keys=430 examined=864 selected=0 ns=679232 alloc=396236
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=0 arm=3 keys=430 examined=864 selected=0 ns=208988 alloc=380840
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=0 arm=7 keys=430 examined=864 selected=0 ns=138677 alloc=83416
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=0 arm=4 keys=430 examined=864 selected=0 ns=613961 alloc=396232
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=1 arm=4 keys=430 examined=864 selected=0 ns=334738 alloc=396232
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=1 arm=7 keys=430 examined=864 selected=0 ns=508948 alloc=83416
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=1 arm=3 keys=430 examined=864 selected=0 ns=379508 alloc=380840
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=1 arm=0 keys=430 examined=864 selected=0 ns=733605 alloc=396232
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=2 arm=3 keys=430 examined=864 selected=0 ns=213913 alloc=380840
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=2 arm=0 keys=430 examined=864 selected=0 ns=659938 alloc=396232
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=2 arm=4 keys=430 examined=864 selected=0 ns=449845 alloc=396232
+    audit_release_test.go:113: MA3142_LANE lane=2 rep=2 arm=7 keys=430 examined=864 selected=0 ns=100519 alloc=83416
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=0 arm=0 keys=300 examined=390 selected=0 ns=185237 alloc=212344
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=0 arm=3 keys=300 examined=390 selected=0 ns=110667 alloc=180352
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=0 arm=7 keys=300 examined=390 selected=0 ns=48949 alloc=46192
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=0 arm=4 keys=300 examined=390 selected=0 ns=341434 alloc=212352
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=1 arm=4 keys=300 examined=390 selected=0 ns=166774 alloc=212344
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=1 arm=7 keys=300 examined=390 selected=0 ns=66986 alloc=46192
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=1 arm=3 keys=300 examined=390 selected=0 ns=177985 alloc=180352
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=1 arm=0 keys=300 examined=390 selected=0 ns=255119 alloc=212348
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=2 arm=3 keys=300 examined=390 selected=0 ns=118474 alloc=180352
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=2 arm=0 keys=300 examined=390 selected=0 ns=229754 alloc=212344
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=2 arm=4 keys=300 examined=390 selected=0 ns=378267 alloc=212348
+    audit_release_test.go:113: MA3142_LANE lane=3 rep=2 arm=7 keys=300 examined=390 selected=0 ns=69149 alloc=46192
+    audit_release_test.go:120: MA3142 exact real release plans=192
+--- PASS: TestMA3142ReleasePrune (0.83s)
+PASS
+ok  	zeros3	0.836s
