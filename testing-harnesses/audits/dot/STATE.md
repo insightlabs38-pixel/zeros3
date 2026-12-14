@@ -4,6 +4,7 @@
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:01:26+00:00; expires 2026-12-14T00:46:26+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
+- [MA2867](ma2867/PLAN.md) stresses repeated descriptors that pass the density upper-bound gate without dense physical coverage. [MA2868](ma2868/PLAN.md) checks existing lifecycle, stale mapping, and concurrent reload tests on the same clean patch.
 - [LR808](lr808/PLAN.md) prices real physical directory locality and metadata allocation. [MA2866](ma2866/PLAN.md) independently checks the directory scan changes through full open and signed reads.
 - [MA2861](ma2861/README.md) passed split native runs and same ID across tiers. [MA2862](ma2862/README.md) isolated exact direct uncovered sweep; held outside the dense patch.
 - [MA2858](ma2858/README.md) found the combined directory filter+reserve reduced CPU 10–13%; zero production changes. [MA2859](ma2859/README.md) confirmed faster fresh identity workers; [MA2865](ma2865/PLAN.md) prices actual reopen and excludes warm/remote identity.
