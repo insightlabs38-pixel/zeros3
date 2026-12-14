@@ -449,6 +449,27 @@ func TestDF93StatsSnapshotRoots(t *testing.T) {
 						t.Fatalf("%s: live manifest sets differ", label)
 					}
 					a.manTbl, b.manTbl = nil, nil
+					// authListed comes from a map too.
+					la, lb := slices.Clone(a.authListed), slices.Clone(b.authListed)
+					slices.SortFunc(la, cmp32)
+					slices.SortFunc(lb, cmp32)
+					if !slices.Equal(la, lb) {
+						t.Fatalf("%s: record listings differ", label)
+					}
+					a.authListed, b.authListed = nil, nil
+					t.Logf("%s: authority record files %d", label, b.AuthFiles)
+					if b.AuthFiles > 0 || b.AuthFaults > 0 { // stats' authority accounting: the scan's listing or a fresh one
+						rr := scan(true)
+						got, err := s.authorityStorage(rr)
+						mustOK(t, err)
+						rr = scan(true)
+						rr.authListed = nil
+						want, err := s.authorityStorage(rr)
+						mustOK(t, err)
+						if !reflect.DeepEqual(got, want) {
+							t.Fatalf("%s: authority storage differs:\n got %+v\nwant %+v", label, got, want)
+						}
+					}
 					if !reflect.DeepEqual(a, b) {
 						va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
 						for i := range va.NumField() {

@@ -35931,6 +35931,7 @@ type reachabilityResult struct {
 	tbl           *digestTable              // every live chunk digest with its claimed length (set by reachabilityScan)
 	manTbl        *digestTable              // the digest of every live manifest, which names an inline manifest record
 	authPresent   bool                      // the store keeps authority bodies: a missing CDC chunk may stand for a body that vanished
+	authListed    [][32]byte                // the scan's own successful listing of body records (DF93: stats reuses it); nil when it failed
 
 	// Optional structured representations (section 16d). Their physical chunks
 	// are part of ReferencedChunks/ChunkLength; a root that cannot be trusted
@@ -98911,6 +98912,8 @@ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
 		list, err := s.authFiles()
 		if err != nil {
 			res.addIssue("invalid", "bodies", err.Error())
+		} else {
+			res.authListed = list
 		}
 		for _, f := range list {
 			a.files[f] = true
@@ -102048,9 +102051,14 @@ func (s *Store) authorityStorage(rr reachabilityResult) (AuthorityStorage, error
 		LiveByForm:    map[string]int{"pin": rr.AuthPins, "rep": rr.AuthReps, "delta": rr.AuthDeltas},
 		OrphanRecords: len(rr.AuthOrphans), UnavailableRecords: rr.AuthFaults,
 	}
-	files, err := s.authFiles()
-	if err != nil {
-		return st, err
+	// The scan's own listing when it succeeded (DF93: the same capture the live/orphan split came from),
+	// else a fresh one, whose failure is the error it always was.
+	files := rr.authListed
+	if files == nil {
+		var err error
+		if files, err = s.authFiles(); err != nil {
+			return st, err
+		}
 	}
 	for _, sum := range files {
 		st.RecordFileBytes += s.authRecordBytes(sum)
