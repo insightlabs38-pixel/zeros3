@@ -195,6 +195,7 @@ plan=[
  ("3076",["3074"],[("raw/timing.log",r"MA3076 exact signed HTTP pages=",1),("raw/timing.log",r"MA3076 exact point controls=",1),("raw/timing.log",r"MA3076_PAIR",325),("raw/timing.log",r"MA3076_POINT",50)]),
  ("3077",["3072"],[("raw/timing.log",r"MA3077 exact cold signed pages=756",1),("raw/timing.log",r"MA3077_PAIR",108),("raw/race.log",r"MA3077 exact cold signed pages=126",1)]),
  ("3078",["3073"],[("raw/replay.log",r"MA3078 exact returned pages=",1),("raw/replay.log",r"MA3078_PAIR",180)]),
+ ("3079",["3077"],[("raw/timing.log",r"MA3079 exact signed bursts=768",1),("raw/race.log",r"MA3079 exact signed bursts=768",1),("raw/timing.log",r"MA3079 exact checked collisions and single failing leader",1),("raw/race.log",r"MA3079 exact checked collisions and single failing leader",1)]),
 ]
 completed=set()
 output=[]

@@ -1,0 +1,23 @@
+=== RUN   TestMA3077ColdBursts
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=1 rep=0 arm=0 checked-reads=1 p50=818310 p95=818310
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=1 rep=0 arm=1 checked-reads=1 p50=862707 p95=862707
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=1 rep=0 arm=2 checked-reads=1 p50=710187 p95=710187
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=4 rep=0 arm=0 checked-reads=1 p50=900875 p95=961626
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=4 rep=0 arm=1 checked-reads=1 p50=608866 p95=1022257
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=4 rep=0 arm=2 checked-reads=1 p50=1241536 p95=1243089
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=16 rep=0 arm=0 checked-reads=1 p50=2873239 p95=4071532
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=16 rep=0 arm=1 checked-reads=1 p50=2052471 p95=3586683
+    audit_burst_test.go:96: MA3077_PAIR delay=0 fanout=16 rep=0 arm=2 checked-reads=1 p50=4145653 p95=4642735
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=1 rep=0 arm=0 checked-reads=1 p50=2727065 p95=2727065
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=1 rep=0 arm=1 checked-reads=1 p50=2827901 p95=2827901
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=1 rep=0 arm=2 checked-reads=1 p50=3079890 p95=3079890
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=4 rep=0 arm=0 checked-reads=1 p50=3349927 p95=3351920
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=4 rep=0 arm=1 checked-reads=4 p50=4115317 p95=4121296
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=4 rep=0 arm=2 checked-reads=1 p50=3060386 p95=3067953
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=16 rep=0 arm=0 checked-reads=1 p50=4033324 p95=5222822
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=16 rep=0 arm=1 checked-reads=16 p50=4732445 p95=6061703
+    audit_burst_test.go:96: MA3077_PAIR delay=2000 fanout=16 rep=0 arm=2 checked-reads=1 p50=4983142 p95=5712559
+    audit_burst_test.go:102: MA3077 exact cold signed pages=126 stock solo reads=1
+--- PASS: TestMA3077ColdBursts (0.21s)
+PASS
+ok  	zeros3	1.254s
