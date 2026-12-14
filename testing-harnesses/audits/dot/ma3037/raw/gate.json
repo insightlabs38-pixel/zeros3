@@ -1,0 +1,30 @@
+{
+  "passed": false,
+  "scratch": false,
+  "lanes": {
+    "shared/delta": {
+      "typed_cpu": 1.067081215099535,
+      "placebo_cpu": 0.9968370926952304,
+      "scratch_vs_typed_cpu": 0.9503508058439395,
+      "scratch_vs_typed_alloc": 0.9966343452780332
+    },
+    "shared/full": {
+      "typed_cpu": 1.1403990840289295,
+      "placebo_cpu": 1.054369417089335,
+      "scratch_vs_typed_cpu": 0.8978184236783234,
+      "scratch_vs_typed_alloc": 0.9853542076407168
+    },
+    "unique/delta": {
+      "typed_cpu": 1.2064812303193548,
+      "placebo_cpu": 0.9906178452317833,
+      "scratch_vs_typed_cpu": 0.8754109282645605,
+      "scratch_vs_typed_alloc": 0.9996455941184256
+    },
+    "unique/full": {
+      "typed_cpu": 1.2276484390887024,
+      "placebo_cpu": 0.9778734483431422,
+      "scratch_vs_typed_cpu": 0.8141875955501142,
+      "scratch_vs_typed_alloc": 0.982666698656475
+    }
+  }
+}

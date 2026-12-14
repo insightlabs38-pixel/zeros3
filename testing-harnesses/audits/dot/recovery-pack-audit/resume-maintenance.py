@@ -145,6 +145,7 @@ plan=[
  ("3035",["3031"],[("raw/compact.log",r"MA3035 exact verifier reports=72",1),("raw/compact.log",r"^--- PASS: TestMA3035RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3036",["3034"],[("raw/compact.log",r"MA3036 exact repeat import reports=120",1),("raw/compact.log",r"^--- PASS: TestMA3036RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3037",["3033","3035","3036"],build("3037","sealed-df9293-typed-bundle-reader-and-planner.patch",[r"MA3037 exact payload error controls=7",r"^--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence",r"^--- PASS: TestDF90DeltaCorruptPackedBaseReference",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle",r"^--- PASS: TestDF92DF93Combined"])), 
+ ("3038",["3035","3036"],[("raw/compact.log",r"MA3038 exact repeat import reports=72",1),("raw/compact.log",r"^--- PASS: TestMA3038RestoreOracles",1),("raw/compact.log",r"^PASS$",1)]), 
 ]
 completed=set()
 output=[]
@@ -153,8 +154,11 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    if any(z[2] for z in r):
+    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n == "3037" else (False, False, False)
+    if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
+    elif gate[0] and gate[1] and not prerequisites:
+        status="held_by_gate"
     elif all(z[0] and z[1] for z in r):
         status="durable_reuse"
         completed.add(n)
