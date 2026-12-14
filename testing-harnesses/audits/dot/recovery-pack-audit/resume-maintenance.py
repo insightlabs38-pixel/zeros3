@@ -183,6 +183,7 @@ plan=[
  ("3063",["3044","3058"],build("3063","sealed-df94-fused-envelope-reservation.patch",[r"MA3063 exact stock frames and reconstruction=12",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
  ("3064",["3044","3059"],build("3064","sealed-df94-dictionary-index-simplification.patch",[r"MA3064 exact gram profiles=5",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip"])),
  ("3066",["3062"],[("raw/vector-proof.txt",r"exact fixture blobs 3/3",1),("raw/binaries.txt",r"go1.27.0 [0-9a-f]{64}$",5),("raw/retest-summary.json",r'"completed": true',1)]),
+ ("3067",["3046","3049","3055","3057","3060","3063","3064"],build("3067","sealed-df94-comprehensive-audit-release.patch",[r"MA2998 official archive signed=36",r"MA3057 exact seeded streams=25",r"MA3060 exact reach controls=3080",r"MA3063 exact stock frames and reconstruction=12",r"MA3064 exact gram profiles=5",r"^--- PASS: TestDF92LooseInventoryConcurrentPublish"])+[("raw/compose.log",r"Exact semantic inverse to MA3046",1)]),
 ]
 completed=set()
 output=[]
