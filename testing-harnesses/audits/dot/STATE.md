@@ -5,7 +5,7 @@
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T02:46:34+00:00; expires 2026-12-14T03:31:34+00:00.
 - Resume lane: MA2934 copy-proof scratch, MA2936 CRC-only sealed validation, MA2937 targeted Copy/Restore, and MA2938/2939 reachability. MA2931 combined bundle is qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
-- [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 558 pinned inputs twice; damaged receipt control was refused.
+- [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 611 pinned inputs twice; damaged receipt control was refused.
 - [MA2946](ma2946/PLAN.md) prepared single-stamp compatibility test for exact MA2943 + fenced reachability, targeted Copy/Restore, and Repack scratch; gated on MA2940/2943 completion.
 - [MA2947](ma2947/PLAN.md) prepared real full-closure component census against MA2940; distinguish actual release/dependency traces from the repeat-heavy positive control.
 - [MA2944](ma2944/PLAN.md) queues wide/lean and aliased-body checks of compact successful-mark summaries beyond merged maps.
@@ -43,7 +43,7 @@
 - [MA2931](ma2931/README.md) sealed the final single-stamp maintenance bundle: 13 normal/race groups, signed304 in each, peer handle and both Linux builds.
 - [LR825](lr825/README.md) held the default negative filter; a 12-bit exact fence advances only with native roster-profile evidence.
 - [MA2939](ma2939/PLAN.md) queued merged successful-mark tables and fixed-depth stack, with distinct delta and graph checks. Initial compile stopped on two existing callers of the map signature; compatibility wrapper restored without changing those tests. Retry queued.
-- [MA2936](ma2936/README.md) measured 53%/14.5% lower full authority compaction allocation on real repeated/unrelated-live fixtures; exact signed360, full CRCs; [MA2943](ma2943/PLAN.md) qualifies a stricter stock fallback.
+- [MA2936](ma2936/README.md) measured 53%/14.5% lower full authority compaction allocation on real repeated/unrelated-live fixtures; exact signed360, full CRCs; [MA2943](ma2943/README.md) sealed the stricter stock fallback from MA2931: nine normal/race groups, signed60 per pass, both Linux builds.
 - [MA2935](ma2935/README.md) confirms exact signed324, 6.9–7.6% less full warm scan allocation and 18–20% lower paired CPU on large rosters; keep small lists stock.
 - [MA2937](ma2937/README.md) confirmed 62.9→12.7 ms and 24.47 MB→328 KB for 16 copies +6 restores on a wide inventory; all signed88 and sealed stamps next.
 - [MA2942](ma2942/README.md) confirmed 1.51/6.64 MiB temporary physical authority co-residency on real ext4, signed96 and exact piece identities; no format or default change.

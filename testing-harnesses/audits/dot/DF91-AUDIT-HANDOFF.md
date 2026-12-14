@@ -21,6 +21,7 @@ only `audit/dot`. These are standalone research patches, not merges.
 | Direct counted authority listing | [MA2929](ma2929/README.md) | 89–92% less allocation in the listing component; independent sorted roster, signed, race and Linux builds. |
 | Large-roster reachability | [MA2938](ma2938/README.md) | Standalone fenced membership beyond MA2929; small roster stock, exact graph/race/build. |
 | Same-tier Repack proof scratch | [MA2941](ma2941/README.md) | Standalone verified-pass change: 14–18% fewer whole-Repack allocated bytes raw/blocked; exact signed, race and architecture proofs. |
+| Strict sealed zero-current validation | [MA2943](ma2943/README.md) | MA2931 plus CRC-only complete-zero victim validation; exact fallback, native/race/build. |
 | Additional typed reclaim scratch | [MA2911](ma2911/README.md) | 20% lower applied allocation beyond MA2899, exact proof and both Linux builds. Full or exact MA2899 increment. |
 | Repeated authority history | [MA2896](ma2896/README.md) | Exact adjacent membership dedup, true group retirement/compaction, and signed/race checks. |
 
