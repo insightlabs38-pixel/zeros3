@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 a,b=map(Path,sys.argv[1:])
 s=a.read_text().replace("func TestMA3238ActualLooseExpiryReclaim(t *testing.T) {","func ma3245Reclaim(t *testing.T,target int64) {")
+s=s.replace("\taged := now.Add(-time.Hour)\n","",1)
 i=s.index("\tvar blocksBefore, strictDeadBytes")
 j=s.index("\tif !r.LiveSetOK",i) if "\tif !r.LiveSetOK" in s[i:] else s.index("\tif r.ExpiredUploads",i)
 s=s[:i]+'''  mustOK(t,s.Close())
