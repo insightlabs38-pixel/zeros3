@@ -281,6 +281,7 @@ plan=[
  ("3158",["3121","3147"],[("raw/focus.log",r"MA3158 exact whole-member proofs=18",1),("raw/race.log",r"MA3158 exact whole-member proofs=18",1),("raw/race.log",r"MA3147 exact signed member bodies=72",1)]),
  ("3159",["3149"],[("raw/focus.log",r"MA3159 exact forecast controls=192",1),("raw/race.log",r"MA3159 exact partitioned current arms=6",1)]),
  ("3160",["3151"],build("3160","sealed-df9596-lazy-local-repair-stage.patch",[r"MA3151 exact paired staging lanes=2",r"MA3160 exact remote staging controls=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
+ ("3161",["3152"],build("3161","sealed-df9596-scrub-worker-proof-scratch.patch",[r"MA3152 exact native allocation captures=54",r"MA3137 exact scrub and reopen lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
 ]
 completed=set()
 output=[]
