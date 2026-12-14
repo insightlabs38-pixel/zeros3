@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
+test -d ma2885/tmp/native-authority-groups || MA2885_SEED_ONLY=1 bash ma2885/run.sh
 exec 9>native-stage-0329.lock;flock -w 3600 9
 test ! -f ma2962/run.exit || exit 0
 . ./run-tools/run_phase.sh
@@ -27,6 +28,17 @@ python3 ma2959/apply.py ma2962/tmp/scratch.go ma2962/tmp/prototype.go
 python3 ma2962/clean.py ma2962/tmp/scratch.go ma2962/tmp/prototype.go ma2962/tmp/unstamped.go
 cp ma2951/compact_test.go ma2962/src/
 cp ma2948/compact_test.go ma2962/src/abrupt_test.go
+cp ma2962/owning_test.go ma2962/src/
+python3 - ma2962/tmp/prototype.go ma2962/src/old_decoder_test.go <<'GO_TEST'
+from pathlib import Path
+import sys
+s=Path(sys.argv[1]).read_text()
+a,b=s.index("func ma2959OriginalDecode("),s.index("// ---- store-level state",s.index("func ma2959OriginalDecode("))
+Path(sys.argv[2]).write_text('package main
+import ("encoding/binary"; "fmt"; "hash/crc32")
+'+s[a:b].replace("ma2959OriginalDecode","ma2962OriginalDecode",1))
+GO_TEST
+
 gofmt -w ma2962/tmp/unstamped.go ma2962/src/{compact,abrupt}_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$map" "$updater" "$owner" ma2962/tmp/unstamped.go);$GOMAXPROCS"
 if [[ ! -s ma2962/raw/engine.blob ]] || [[ "$(git hash-object ma2962/src/zeros3.go)" != "$(cat ma2962/raw/engine.blob)" ]];then
@@ -52,13 +64,14 @@ cp "$owner" "$tmp/zeros3.go"
 patch --batch --fuzz=0 "$tmp/zeros3.go" <ma2962/sealed-df91-regroup-validation.patch >ma2962/raw/reapply.log
 cmp "$tmp/zeros3.go" ma2962/src/zeros3.go
 cd ma2962/src
-export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum zeros3.go compact_test.go abrupt_test.go)"
-core='TestMA2951BoundedLegacyReads|TestMA2948AbruptRegroup|TestB9MixedLegacyAndGrouped|TestB9GroupFaults|TestB9CrossProcess|TestB9ConcurrentGrouped|TestB8RecordShape|TestAuthorityDeltaLifecycleAndReclaim|TestAuthorityRepFormAcrossStructuralKinds|TestDF45ProducerIdentity|TestDF91GroupedDefault'
+export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum zeros3.go compact_test.go abrupt_test.go owning_test.go old_decoder_test.go)"
+core='TestMA2951BoundedLegacyReads|TestMA2948AbruptRegroup|TestB9MixedLegacyAndGrouped|TestB9GroupFaults|TestB9CrossProcess|TestB9ConcurrentGrouped|TestB8RecordShape|TestAuthorityDeltaLifecycleAndReclaim|TestAuthorityRepFormAcrossStructuralKinds|TestMA2962OwningDecoder|TestDF45ProducerIdentity|TestDF91GroupedDefault'
 run_phase focus ../raw/focus.log go test -short -v -run "^($core)$" -count=1 -timeout=390s
 run_phase race ../raw/race.log go test -race -short -v -run "^($core)$" -count=1 -timeout=680s
 for log in ../raw/{focus,race}.log;do
  grep 'MA2951 complete signed=48' "$log"
  grep 'MA2948 complete signed=96' "$log"
+ grep 'MA2962 owning exact three widths' "$log"
 done >../raw/byte-proof.txt
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go

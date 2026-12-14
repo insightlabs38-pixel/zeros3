@@ -10,3 +10,9 @@ legacy regroup and both abrupt-process restarts, normally and
 under race. Stamp once, verify unchanged producer closures,
 then build Linux amd64 and arm64. MA2959's wide allocation gain
 is a hypothesis for adoption, not a serving speed claim.
+
+Also compare owning decode against the frozen exact original
+on native one-piece and canonical wider inputs. Check
+independent ownership and canonical re-encoding before timing.
+Use only normal paired timings for regression screening;
+the race run checks ownership and exactness, not speed.
