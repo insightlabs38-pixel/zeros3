@@ -54,6 +54,18 @@ func TestLR849Units(t *testing.T){
                 c,b:=z209Do(t,ts,sign,http.MethodPost,"/bkt?delete",deleteRequestXML(true,ks...))
                 if c!=200||strings.Contains(b,"<Error>"){t.Fatalf("actual signed batch failed %d %q",c,b)}
                 store.journal.mu.Lock();after:=store.journal.writeOffset;store.journal.mu.Unlock()
+                if format=="j2" {
+                    // The grouped format currently uses the split writer;
+                    // it is a zero-unit control, not a comparable unit stream.
+                    if store.txnOn(){t.Fatal("grouped J2 unexpectedly used units")}
+                    if _,err:=os.Stat(txnKeyPath(store.root));!os.IsNotExist(err){t.Fatalf("J2 accepted an unexpected unit key state: %v",err)}
+                    for _,k:=range ks {
+                        vs,cur,e:=store.ListVersions("bkt",k)
+                        if e!=nil||cur!=nil||len(vs)!=1||vs[0].reason!=historyReasonDeleted{t.Fatalf("grouped delete history changed: %v",e)}
+                    }
+                    t.Logf("LR849_GROUPED family=%s journal-frame-bytes=%d units=0 keys=%d",family,after-before,len(ks))
+                    return
+                }
                 us,err:=txnUnitsOf(store.root,store.formatSnapshot(),true,&segScanMemo{})
                 if err!=nil{t.Fatal(err)}
                 if len(us)<2{t.Fatalf("fixture lost live authenticated units: %d",len(us))}

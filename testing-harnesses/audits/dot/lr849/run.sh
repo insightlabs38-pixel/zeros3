@@ -19,5 +19,6 @@ export LR849_ARCHIVES="$r/lr735/fixture"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_unit_test.go ../../lr847/archive.sha256);$GOMAXPROCS"
 run_phase replay ../raw/replay.log go test -short -v -run '^TestLR849Units$' -timeout=700s -count=1
 grep -q 'LR849 exact authenticated frames and reconstructed shadows' ../raw/replay.log
-test "$(grep -c LR849_UNIT ../raw/replay.log)" = 24
+test "$(grep -c LR849_UNIT ../raw/replay.log)" = 12
+test "$(grep -c LR849_GROUPED ../raw/replay.log)" = 3
 printf '0\n' >../run.exit

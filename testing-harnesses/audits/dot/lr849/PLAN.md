@@ -9,7 +9,7 @@ unit's copy of visibility frames is not redundant until its durability
 handoff; do not remove or externalize that copy as part of this audit.
 
 Measure the reversible compression upper bound using authenticated units
-captured from live ordinary PUTs and signed bulk deletes. Compare J1/J2,
+captured from live ordinary PUTs and signed bulk deletes. Use J1 units and explicit J2 as the native zero-unit split control,
 actual curl/CMake names and seeded high-entropy keys. Verify that each
 captured unit's frames match visibility.log at its asserted offset, and
 that every shadow encoding reconstructs the exact bytes. Charge an
