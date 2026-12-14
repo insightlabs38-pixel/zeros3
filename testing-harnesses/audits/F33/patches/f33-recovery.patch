@@ -1,0 +1,1150 @@
+diff --git a/zeros3.go b/zeros3.go
+index 95cb6df0d..85b486c7f 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -55345,14 +55345,19 @@ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
+ 				}
+ 				return err
+ 			}
+-			if _, err := dst.WriteAt(buf[:n], p); err != nil {
+-				return err
++			if dst != nil {
++				if _, err := dst.WriteAt(buf[:n], p); err != nil {
++					return err
++				}
+ 			}
+ 			h.Write(buf[:n])
+ 			p += int64(n)
+ 		}
+ 		off = hole
+ 	}
++	if dst == nil {
++		return nil
++	}
+ 	return dst.Truncate(size)
+ }
+ 
+@@ -55378,6 +55383,9 @@ func (managedDirEntry) Info() (fs.FileInfo, error) { return nil, errors.New("syn
+ 
+ type captureStats struct {
+ 	Files, Bytes, Allocated int64
++	// F33: files and bytes taken from the base artifact by hard link, and
++	// candidates refused because a hash or the link disagreed.
++	Linked, LinkedBytes, BaseMismatches int64
+ }
+ 
+ // captureStore copies the stopped store at src into dst (a new directory),
+@@ -55385,7 +55393,7 @@ type captureStats struct {
+ // REMOTE-MANAGED.json with managed (nil: copied as is). Tier roots may be
+ // symbolic links to other mounts; they are copied as directories. Any other
+ // link or special file refuses the capture.
+-func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats, error) {
++func captureStore(src, dst string, inv io.Writer, managed []byte, base *backupBase, batch *durableBatch) (captureStats, error) {
+ 	var st captureStats
+ 	var walk func(srcDir, rel, dstDir string) error
+ 	walk = func(srcDir, rel, dstDir string) error {
+@@ -55444,9 +55452,17 @@ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats,
+ 					}
+ 					h.Write(managed)
+ 					size = int64(len(managed))
++				} else if n, sum, ok := base.link(r, sp, dp); ok {
++					size = n
++					h = fixedHash(sum[:])
++					st.Linked++
++					st.LinkedBytes += n
+ 				} else {
++					if base != nil && n < 0 {
++						st.BaseMismatches++
++					}
+ 					var err error
+-					if size, err = copyFileSparse(sp, dp, h); err != nil {
++					if size, err = copyFileSparseBatch(sp, dp, h, batch); err != nil {
+ 						return fmt.Errorf("backup: copying %s: %w", r, err)
+ 					}
+ 				}
+@@ -55463,9 +55479,102 @@ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats,
+ 		return syncDir(dstDir)
+ 	}
+ 	err := walk(src, "", dst)
++	if ferr := batch.flush(); err == nil {
++		err = ferr
++	}
+ 	return st, err
+ }
+ 
++// durableBatch (F33 research, nil = off) replaces a copy's own fsync: copied
++// files stay open in groups and each group is fsynced by parallel workers
++// before the files are closed, so every file still gets its own fsync on a
++// descriptor that wrote it (writeback errors are reported to it). flush must
++// return nil before anything that relies on the files is published.
++type durableBatch struct {
++	files   []*os.File
++	workers int
++	err     error
++}
++
++const durableBatchFiles = 256
++
++func newDurableBatch(workers int) *durableBatch {
++	return &durableBatch{workers: max(1, workers)}
++}
++
++func (b *durableBatch) add(f *os.File) error {
++	b.files = append(b.files, f)
++	if len(b.files) >= durableBatchFiles {
++		return b.flush()
++	}
++	return nil
++}
++
++func (b *durableBatch) flush() error {
++	if b == nil {
++		return nil
++	}
++	files := b.files
++	b.files = nil
++	var mu sync.Mutex
++	var wg sync.WaitGroup
++	next := make(chan *os.File)
++	for range min(b.workers, len(files)) {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			for f := range next {
++				err := f.Sync()
++				if cerr := f.Close(); err == nil {
++					err = cerr
++				}
++				if err != nil {
++					mu.Lock()
++					if b.err == nil {
++						b.err = fmt.Errorf("%s: %w", f.Name(), err)
++					}
++					mu.Unlock()
++				}
++			}
++		}()
++	}
++	for _, f := range files {
++		next <- f
++	}
++	close(next)
++	wg.Wait()
++	return b.err
++}
++
++// copyFileSparseBatch is copyFileSparse whose fsync and close are left to
++// batch (when not nil).
++func copyFileSparseBatch(src, dst string, h hash.Hash, batch *durableBatch) (int64, error) {
++	if batch == nil {
++		return copyFileSparse(src, dst, h)
++	}
++	if batch.err != nil {
++		return 0, batch.err
++	}
++	in, err := os.Open(src)
++	if err != nil {
++		return 0, err
++	}
++	defer in.Close()
++	fi, err := in.Stat()
++	if err != nil {
++		return 0, err
++	}
++	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_EXCL, fi.Mode().Perm()|0o600)
++	if err != nil {
++		return 0, err
++	}
++	if err := copySparse(out, in, fi.Size(), h); err != nil {
++		out.Close()
++		return 0, err
++	}
++	return fi.Size(), batch.add(out)
++}
++
+ func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
+ 	in, err := os.Open(src)
+ 	if err != nil {
+@@ -55982,6 +56091,19 @@ func remoteTakeover(ctx context.Context, root string, cfg remoteConfig, rs *remo
+ 
+ type RemoteBackupOptions struct {
+ 	Dest, From string
++	// F33 (research, off unless set): Base names an earlier completed artifact
++	// of the same repository, still registered, on the same filesystem. Files
++	// whose source bytes and base bytes both hash to the base inventory line
++	// are hard-linked instead of copied; remote objects whose byte proof in
++	// the base (PROOF.json) is younger than ProofAge and that a listing still
++	// shows unchanged are not read again.
++	Base     string
++	ProofAge time.Duration
++	// Proof records PROOF.json without a base (a chain's first generation).
++	Proof bool
++	// SyncWorkers > 0 (F33 research): copied files are fsynced in groups by
++	// this many workers instead of one at a time (see durableBatch).
++	SyncWorkers int
+ }
+ 
+ type RemoteBackupReport struct {
+@@ -56000,6 +56122,13 @@ type RemoteBackupReport struct {
+ 	ManifestBytes  int64               `json:"manifest_bytes"`
+ 	InventoryBytes int64               `json:"inventory_bytes"`
+ 	Remote         RemoteStatsSnapshot `json:"remote"`
++	// F33 incremental capture (only with Base).
++	LinkedFiles      int64  `json:"linked_files,omitempty"`
++	LinkedBytes      int64  `json:"linked_bytes,omitempty"`
++	BaseMismatches   int64  `json:"base_mismatches,omitempty"`
++	InheritedObjects int64  `json:"inherited_objects,omitempty"`
++	InheritedBytes   int64  `json:"inherited_bytes,omitempty"`
++	OldestProof      string `json:"oldest_proof,omitempty"`
+ }
+ 
+ // RemoteBackupCreate captures a stopped owner store (or, with From, a stopped
+@@ -56042,6 +56171,16 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
+ 	if done, err := resumeBackup(dest, g, &rep); done || err != nil {
+ 		return rep, err
+ 	}
++	var base *backupBase
++	if opt.Base != "" { // checked before anything is written
++		if filepath.Clean(opt.Base) == dest {
++			return rep, errors.New("backup create: -base names -dest")
++		}
++		if base, err = openBackupBase(opt.Base, g, cfg); err != nil {
++			return rep, fmt.Errorf("backup create: -base: %w; nothing captured", err)
++		}
++		defer base.close()
++	}
+ 	src, srcLabel := root, "store"
+ 	if opt.From != "" {
+ 		src, srcLabel = filepath.Clean(opt.From), "adopted-copy"
+@@ -56102,7 +56241,12 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
+ 	}
+ 	bw := bufio.NewWriterSize(invFile, 256<<10)
+ 	bw.WriteString(backupInventoryHeader)
+-	st, err := captureStore(src, filepath.Join(dest, backupImageDir), bw, artData)
++	var batch *durableBatch
++	if opt.SyncWorkers > 0 {
++		batch = newDurableBatch(opt.SyncWorkers)
++		defer batch.flush() // closes what an error left open; a no-op after success
++	}
++	st, err := captureStore(src, filepath.Join(dest, backupImageDir), bw, artData, base, batch)
+ 	if err == nil {
+ 		err = bw.Flush()
+ 	}
+@@ -56117,6 +56261,7 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
+ 	}
+ 	fireTestHook(hookBackupCaptured)
+ 	rep.Files, rep.Bytes, rep.Allocated = st.Files, st.Bytes, st.Allocated
++	rep.LinkedFiles, rep.LinkedBytes, rep.BaseMismatches = st.Linked, st.LinkedBytes, st.BaseMismatches
+ 	invSum, invSize, err := readBackupInventory(filepath.Join(dest, backupInventoryName), func(backupInventoryLine) error { return nil })
+ 	if err != nil {
+ 		return rep, err
+@@ -56127,7 +56272,16 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
+ 	if err != nil {
+ 		return rep, err
+ 	}
+-	rep.VerifiedBytes, err = verifyRemoteObjects(ctx, rs, objs)
++	now := time.Now().UTC().Truncate(time.Second)
++	prove, inherited := objs, map[string]string(nil)
++	if base != nil {
++		ageLimit := cmp.Or(opt.ProofAge, backupProofAgeDefault)
++		prove, inherited, err = base.inherit(ctx, rs, objs, now, ageLimit, &rep)
++		if err != nil {
++			return rep, fmt.Errorf("backup create: %w; nothing registered", err)
++		}
++	}
++	rep.VerifiedBytes, err = verifyRemoteObjects(ctx, rs, prove)
+ 	if err != nil {
+ 		return rep, fmt.Errorf("backup create: %w; nothing registered", err)
+ 	}
+@@ -56146,6 +56300,13 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
+ 	if err := writeFileDurable(dest, filepath.Join(dest, backupRootName), body); err != nil {
+ 		return rep, err
+ 	}
++	if base != nil || opt.Proof {
++		// Written before the root is published: a registered incremental
++		// artifact always says how old each object's byte proof is.
++		if err := writeBackupProof(dest, id, body, man.Entries, inherited, now); err != nil {
++			return rep, err
++		}
++	}
+ 	if err := syncDir(dest); err != nil {
+ 		return rep, err
+ 	}
+@@ -56294,6 +56455,253 @@ func checkBackupImage(artifact string, fn func(backupInventoryLine)) error {
+ 	return err
+ }
+ 
++// ---- F33: incremental capture from a base artifact (research) ---------------------
++
++const (
++	backupProofName       = "PROOF.json"
++	backupProofVersion    = 1
++	backupProofAgeDefault = 7 * 24 * time.Hour
++	backupProofSkew       = 5 * time.Second
++)
++
++// fixedHash reports a digest computed elsewhere (a linked file's).
++type fixedHash []byte
++
++func (f fixedHash) Write(p []byte) (int, error) { return len(p), nil }
++func (f fixedHash) Sum(b []byte) []byte         { return append(b, f...) }
++func (f fixedHash) Reset()                      {}
++func (f fixedHash) Size() int                   { return len(f) }
++func (f fixedHash) BlockSize() int              { return sha256.BlockSize }
++
++// backupProof (PROOF.json) is artifact-local: when each remote object a root
++// names was last read back whole and hashed. It is bound to its backup and
++// root manifest; older binaries ignore it. Missing or damaged means no proof
++// may be inherited from the artifact.
++type backupProof struct {
++	Format         int                `json:"format"`
++	Backup         string             `json:"backup_id"`
++	ManifestSHA256 string             `json:"manifest_sha256"`
++	Objects        []backupProofEntry `json:"objects"`
++	Sum            string             `json:"sha256"`
++}
++
++type backupProofEntry struct {
++	Key    string `json:"key"`
++	Size   int64  `json:"size"`
++	SHA256 string `json:"object_sha256"`
++	Proved string `json:"proved"` // RFC 3339, UTC
++}
++
++func writeBackupProof(dest, id string, body []byte, entries []remoteRootEntry, inherited map[string]string, now time.Time) error {
++	msum := sha256.Sum256(body)
++	p := &backupProof{Format: backupProofVersion, Backup: id, ManifestSHA256: hex.EncodeToString(msum[:])}
++	for _, e := range entries {
++		at := now.Format(time.RFC3339)
++		if t, ok := inherited[e.key()]; ok {
++			at = t
++		}
++		p.Objects = append(p.Objects, backupProofEntry{Key: e.key(), Size: e.Size, SHA256: hex.EncodeToString(e.SHA256[:]), Proved: at})
++	}
++	data, err := sealJSON(p, &p.Sum)
++	if err != nil {
++		return err
++	}
++	return writeFileDurable(dest, filepath.Join(dest, backupProofName), data)
++}
++
++func readBackupProof(artifact string, rec *backupRecord) (map[string]backupProofEntry, error) {
++	data, err := readBoundedFile(filepath.Join(artifact, backupProofName), remoteRootMaxBytes)
++	if err != nil {
++		return nil, err
++	}
++	var p backupProof
++	if err := openJSON(data, &p, &p.Sum); err != nil {
++		return nil, fmt.Errorf("%s is damaged: %w", backupProofName, err)
++	}
++	if p.Format != backupProofVersion || p.Backup != rec.Backup || p.ManifestSHA256 != rec.ManifestSHA256 {
++		return nil, fmt.Errorf("%s belongs to another backup", backupProofName)
++	}
++	out := make(map[string]backupProofEntry, len(p.Objects))
++	for _, e := range p.Objects {
++		out[e.Key] = e
++	}
++	return out, nil
++}
++
++// backupBase walks a base artifact's inventory in capture order (both are
++// in backupPathCompare order), so lookups need no map of every path.
++type backupBase struct {
++	dir, image string
++	rec        *backupRecord
++	next       func() (backupInventoryLine, bool)
++	stop       func()
++	cur        backupInventoryLine
++	ok         bool
++	proofs     map[string]backupProofEntry // nil: none may be inherited
++}
++
++// openBackupBase accepts only a completed artifact of this repository that the
++// registry still lists with the same root: its files are then protected
++// remotely and its inventory is the one that was registered.
++func openBackupBase(dir string, g *remoteRegistry, cfg remoteConfig) (*backupBase, error) {
++	dir = filepath.Clean(dir)
++	rec, err := readBackupRecord(dir)
++	if err != nil {
++		return nil, err
++	}
++	ref, ok := g.root(rec.Backup)
++	if !ok || ref.ManifestSHA256 != rec.ManifestSHA256 || ref.InventorySHA256 != rec.InventorySHA256 || rec.Repository != g.Repository || rec.StoreID != cfg.StoreID {
++		return nil, fmt.Errorf("%s is not a backup this repository lists", dir)
++	}
++	inv := filepath.Join(dir, backupInventoryName)
++	sum, _, err := readBackupInventory(inv, func(backupInventoryLine) error { return nil })
++	if err != nil {
++		return nil, err
++	}
++	if hex.EncodeToString(sum[:]) != rec.InventorySHA256 {
++		return nil, errors.New("the base inventory differs from its BACKUP.json")
++	}
++	b := &backupBase{dir: dir, image: filepath.Join(dir, backupImageDir), rec: rec}
++	if p, err := readBackupProof(dir, rec); err == nil {
++		b.proofs = p
++	}
++	errStop := errors.New("stop")
++	b.next, b.stop = iter.Pull(func(yield func(backupInventoryLine) bool) {
++		readBackupInventory(inv, func(l backupInventoryLine) error {
++			if !yield(l) {
++				return errStop
++			}
++			return nil
++		})
++	})
++	b.cur, b.ok = b.next()
++	return b, nil
++}
++
++func (b *backupBase) close() {
++	if b != nil {
++		b.stop()
++	}
++}
++
++// link reports (size, sum, true) after hard-linking the base's copy of rel to
++// dst, when the source file and the base file both hash to the base's
++// inventory line. n < 0 (false) marks a candidate that a hash or the link
++// refused; the caller copies the source as without a base.
++func (b *backupBase) link(rel, src, dst string) (n int64, sum [32]byte, ok bool) {
++	if b == nil || rel == remoteManagedName {
++		return 0, sum, false
++	}
++	for b.ok && backupPathCompare(b.cur.path, rel) < 0 {
++		b.cur, b.ok = b.next()
++	}
++	if !b.ok || b.cur.path != rel || b.cur.dir {
++		return 0, sum, false
++	}
++	l := b.cur
++	hashOf := func(p string) ([32]byte, bool) {
++		var out [32]byte
++		f, err := os.Open(p)
++		if err != nil {
++			return out, false
++		}
++		defer f.Close()
++		fi, err := f.Stat()
++		if err != nil || !fi.Mode().IsRegular() || fi.Size() != l.size {
++			return out, false
++		}
++		h := sha256.New()
++		if copySparse(nil, f, l.size, h) != nil {
++			return out, false
++		}
++		copy(out[:], h.Sum(nil))
++		return out, true
++	}
++	if s, ok := hashOf(src); !ok || s != l.sum {
++		return -1, sum, false
++	}
++	bp := filepath.Join(b.image, filepath.FromSlash(rel))
++	if s, ok := hashOf(bp); !ok || s != l.sum {
++		return -1, sum, false
++	}
++	if err := os.Link(bp, dst); err != nil {
++		return -1, sum, false
++	}
++	return l.size, l.sum, true
++}
++
++// inherit splits objs into the objects to read back now and those whose
++// base proof is younger than limit (see proofSplit).
++func (b *backupBase) inherit(ctx context.Context, rs *remoteStore, objs map[string]*imageObject, now time.Time, limit time.Duration, rep *RemoteBackupReport) (map[string]*imageObject, map[string]string, error) {
++	prove, inherited, ps, err := proofSplit(ctx, rs, objs, b.proofs, now, limit)
++	rep.InheritedObjects, rep.InheritedBytes, rep.OldestProof = ps.objects, ps.bytes, ps.oldest
++	return prove, inherited, err
++}
++
++type proofSplitStats struct {
++	objects, bytes int64
++	oldest         string
++}
++
++// proofSplit returns the objects that must be read back whole now: those
++// with no proof in proofs younger than limit, and those a listing does not
++// show with their size and unmodified since that proof (a presence check,
++// not a byte proof). The others keep their proof time (inherited, by key).
++// With no usable proof it lists nothing and returns objs.
++func proofSplit(ctx context.Context, rs *remoteStore, objs map[string]*imageObject, proofs map[string]backupProofEntry, now time.Time, limit time.Duration) (map[string]*imageObject, map[string]string, proofSplitStats, error) {
++	var ps proofSplitStats
++	if len(proofs) == 0 || len(objs) == 0 || limit <= 0 {
++		return objs, nil, ps, nil
++	}
++	cand := map[string]time.Time{}
++	for k, o := range objs {
++		p, ok := proofs[k]
++		if !ok || p.Size != o.entry.Size || p.SHA256 != hex.EncodeToString(o.entry.SHA256[:]) {
++			continue
++		}
++		t, err := time.Parse(time.RFC3339, p.Proved)
++		if err != nil || t.After(now) || now.Sub(t) > limit {
++			continue
++		}
++		cand[k] = t
++	}
++	if len(cand) == 0 {
++		return objs, nil, ps, nil
++	}
++	listed, err := rs.list(ctx, "")
++	if err != nil {
++		return nil, nil, ps, fmt.Errorf("listing remote objects: %w", err)
++	}
++	seen := make(map[string]remoteListing, len(listed))
++	for _, l := range listed {
++		seen[l.Key] = l
++	}
++	prove := map[string]*imageObject{}
++	inherited := map[string]string{}
++	var oldest time.Time
++	for k, o := range objs {
++		t, ok := cand[k]
++		l, present := seen[k]
++		// t is when the proving read started (whole seconds, rounded down);
++		// an object written later, or within backupProofSkew of it (clock
++		// skew between this host and the remote), is read back again.
++		if !ok || !present || l.Size != o.entry.Size || !l.LastModified.Before(t.Add(-backupProofSkew)) {
++			prove[k] = o
++			continue
++		}
++		inherited[k] = t.Format(time.RFC3339)
++		ps.objects++
++		ps.bytes += o.entry.Size
++		if oldest.IsZero() || t.Before(oldest) {
++			oldest = t
++		}
++	}
++	if !oldest.IsZero() {
++		ps.oldest = oldest.Format(time.RFC3339)
++	}
++	return prove, inherited, ps, nil
++}
++
+ // ---- verify, list, release ---------------------------------------------------------
+ 
+ type RemoteBackupVerifyReport struct {
+@@ -56305,6 +56713,10 @@ type RemoteBackupVerifyReport struct {
+ 	Objects       int64  `json:"objects"`
+ 	VerifiedBytes int64  `json:"verified_bytes"`
+ 	RemoteChecked bool   `json:"remote_checked"`
++	// F33 (only with a proof age): objects accepted on a young proof.
++	ProofObjects int64  `json:"proof_objects,omitempty"`
++	ProofBytes   int64  `json:"proof_bytes,omitempty"`
++	OldestProof  string `json:"oldest_proof,omitempty"`
+ }
+ 
+ // artifactCheck validates an artifact locally: BACKUP.json, the inventory
+@@ -56365,10 +56777,23 @@ func artifactCheck(artifact string) (*backupRecord, *remoteRootManifest, map[str
+ // still lists it and that every protected object reads back exactly. It
+ // writes nothing, locally or remotely.
+ func RemoteBackupVerify(artifact string, remote bool) (RemoteBackupVerifyReport, error) {
++	return RemoteBackupVerifyProof(artifact, remote, 0)
++}
++
++// RemoteBackupVerifyProof is RemoteBackupVerify that may accept, for objects
++// whose PROOF.json byte proof is younger than proofAge, a listing that shows
++// them unchanged since (F33 research; 0 reads every object back).
++func RemoteBackupVerifyProof(artifact string, remote bool, proofAge time.Duration) (RemoteBackupVerifyReport, error) {
+ 	rec, _, objs, rep, err := artifactCheck(artifact)
+ 	if err != nil || !remote {
+ 		return rep, err
+ 	}
++	return remoteVerifyChecked(artifact, rec, objs, rep, proofAge)
++}
++
++// remoteVerifyChecked is the remote half of verify, for an artifact that
++// artifactCheck has just accepted.
++func remoteVerifyChecked(artifact string, rec *backupRecord, objs map[string]*imageObject, rep RemoteBackupVerifyReport, proofAge time.Duration) (RemoteBackupVerifyReport, error) {
+ 	rs, err := remoteStoreFor(filepath.Join(artifact, backupImageDir))
+ 	if err != nil {
+ 		return rep, err
+@@ -56396,7 +56821,17 @@ func RemoteBackupVerify(artifact string, remote bool) (RemoteBackupVerifyReport,
+ 		return rep, fmt.Errorf("backup verify: %w", err)
+ 	}
+ 	rep.Registered, rep.Generation, rep.RemoteChecked = true, g.Generation, true
+-	rep.VerifiedBytes, err = verifyRemoteObjects(ctx, rs, objs)
++	prove := objs
++	if proofAge > 0 {
++		if proofs, perr := readBackupProof(artifact, rec); perr == nil {
++			var ps proofSplitStats
++			if prove, _, ps, err = proofSplit(ctx, rs, objs, proofs, time.Now().UTC(), proofAge); err != nil {
++				return rep, fmt.Errorf("backup verify: %w", err)
++			}
++			rep.ProofObjects, rep.ProofBytes, rep.OldestProof = ps.objects, ps.bytes, ps.oldest
++		}
++	}
++	rep.VerifiedBytes, err = verifyRemoteObjects(ctx, rs, prove)
+ 	return rep, err
+ }
+ 
+@@ -56549,6 +56984,10 @@ type RemoteRestoreOptions struct {
+ 	Artifact, Dest, Mode string
+ 	PreviousOwnerStopped bool
+ 	SkipRemoteVerify     bool
++	// ProofAge (F33 research, 0 = off): see RemoteBackupVerifyProof.
++	ProofAge time.Duration
++	// SyncWorkers (F33 research, 0 = off): see RemoteBackupOptions.
++	SyncWorkers int
+ }
+ 
+ type RemoteRestoreReport struct {
+@@ -56558,6 +56997,7 @@ type RemoteRestoreReport struct {
+ 	Bytes         int64  `json:"bytes"`
+ 	Objects       int64  `json:"objects"`
+ 	VerifiedBytes int64  `json:"verified_bytes"`
++	ProofObjects  int64  `json:"proof_objects,omitempty"`
+ 	RecalledPacks int    `json:"recalled_packs"`
+ 	RecalledBytes int64  `json:"recalled_bytes"`
+ 	OwnerEpoch    uint64 `json:"owner_epoch,omitempty"`
+@@ -56590,11 +57030,12 @@ func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error)
+ 	}
+ 	rep.Backup, rep.Objects = rec.Backup, vr.Objects
+ 	if !opt.SkipRemoteVerify && opt.Mode != "local" {
+-		v, err := RemoteBackupVerify(opt.Artifact, true)
++		// The artifact was checked just above; only the remote half remains.
++		v, err := remoteVerifyChecked(opt.Artifact, rec, objs, vr, opt.ProofAge)
+ 		if err != nil {
+ 			return rep, err
+ 		}
+-		rep.VerifiedBytes = v.VerifiedBytes
++		rep.VerifiedBytes, rep.ProofObjects = v.VerifiedBytes, v.ProofObjects
+ 	}
+ 	tmp := dest + ".restoring-" + randomHex(4)
+ 	if err := os.MkdirAll(tmp, 0o755); err != nil {
+@@ -56607,6 +57048,11 @@ func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error)
+ 		}
+ 	}()
+ 	image := filepath.Join(opt.Artifact, backupImageDir)
++	var batch *durableBatch
++	if opt.SyncWorkers > 0 {
++		batch = newDurableBatch(opt.SyncWorkers)
++		defer batch.flush()
++	}
+ 	_, _, err = readBackupInventory(filepath.Join(opt.Artifact, backupInventoryName), func(l backupInventoryLine) error {
+ 		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+ 		if l.dir {
+@@ -56616,7 +57062,7 @@ func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error)
+ 			return err
+ 		}
+ 		h := sha256.New()
+-		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h)
++		n, err := copyFileSparseBatch(filepath.Join(image, filepath.FromSlash(l.path)), to, h, batch)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -56627,6 +57073,9 @@ func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error)
+ 		rep.Bytes += n
+ 		return nil
+ 	})
++	if ferr := batch.flush(); err == nil {
++		err = ferr
++	}
+ 	if err != nil {
+ 		return rep, err
+ 	}
+@@ -56813,6 +57262,10 @@ func runRemoteManaged(cmd string, args []string) {
+ 	id := fs.String("id", "", "backup release: backup id")
+ 	mode := fs.String("mode", remoteRoleReader, "backup restore: reader (protected, read-only), local (recall everything; independent) or owner (take over the repository)")
+ 	noRemote := fs.Bool("no-remote", false, "backup verify: check the local artifact only")
++	baseArt := fs.String("base", "", "backup create (research): link unchanged files from this earlier artifact and reuse its young remote proofs")
++	proofAge := fs.Duration("proof-age", 0, "F33 research: create -base: re-read a remote object whose byte proof is older than this (0: "+backupProofAgeDefault.String()+"); verify/restore: accept a listing for objects proved more recently (0: read every object)")
++	proofRec := fs.Bool("proof", false, "backup create (research): record PROOF.json (always with -base)")
++	syncWorkers := fs.Int("sync-workers", 0, "backup create/restore (research): fsync copied files in groups with this many workers (0: one file at a time)")
+ 	sub := cmd
+ 	if cmd == "backup" {
+ 		if len(args) == 0 || !slices.Contains([]string{"create", "list", "verify", "release", "restore"}, args[0]) {
+@@ -56842,15 +57295,15 @@ func runRemoteManaged(cmd string, args []string) {
+ 	case "manage":
+ 		emit(RemoteManage(*storeDir, RemoteManageOptions{Init: *initF, Takeover: *takeover, ReleaseHold: *releaseHold, ConfirmNoCopies: *confirm, PreviousOwnerStopped: *stopped, Apply: *apply}))
+ 	case "create":
+-		emit(RemoteBackupCreate(*storeDir, RemoteBackupOptions{Dest: *dest, From: *from}))
++		emit(RemoteBackupCreate(*storeDir, RemoteBackupOptions{Dest: *dest, From: *from, Base: *baseArt, ProofAge: *proofAge, Proof: *proofRec, SyncWorkers: *syncWorkers}))
+ 	case "list":
+ 		emit(RemoteBackupList(*storeDir))
+ 	case "verify":
+-		emit(RemoteBackupVerify(*artifact, !*noRemote))
++		emit(RemoteBackupVerifyProof(*artifact, !*noRemote, *proofAge))
+ 	case "release":
+ 		emit(RemoteBackupRelease(*storeDir, *id, *apply))
+ 	case "restore":
+-		emit(RemoteBackupRestore(RemoteRestoreOptions{Artifact: *artifact, Dest: *dest, Mode: *mode, PreviousOwnerStopped: *stopped}))
++		emit(RemoteBackupRestore(RemoteRestoreOptions{Artifact: *artifact, Dest: *dest, Mode: *mode, PreviousOwnerStopped: *stopped, ProofAge: *proofAge, SyncWorkers: *syncWorkers}))
+ 	}
+ }
+ 
+diff --git a/zeros3_f33_test.go b/zeros3_f33_test.go
+new file mode 100644
+index 000000000..dc1ed39c4
+--- /dev/null
++++ b/zeros3_f33_test.go
+@@ -0,0 +1,469 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"maps"
++	"math/rand/v2"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"syscall"
++	"testing"
++	"time"
++)
++
++// F33 (research): incremental managed backup (-base links unchanged files and
++// inherits young remote byte proofs), proof-aware verify/restore, and batched
++// durability for backup/restore copies. All of it is off unless asked for;
++// these tests use the in-process DF22 remote, as DF38's do.
++
++func f33Create(t *testing.T, dir, dest, base string, mod func(*RemoteBackupOptions)) RemoteBackupReport {
++	t.Helper()
++	opt := RemoteBackupOptions{Dest: dest, Base: base, Proof: true}
++	if mod != nil {
++		mod(&opt)
++	}
++	rep, err := RemoteBackupCreate(dir, opt)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return rep
++}
++
++func f33Copy(t *testing.T, from string) string {
++	t.Helper()
++	to := filepath.Join(t.TempDir(), "c")
++	if out, err := exec.Command("cp", "-a", from, to).CombinedOutput(); err != nil {
++		t.Fatalf("cp: %v %s", err, out)
++	}
++	return to
++}
++
++// f33Edit puts one new key and replaces one (both then offloaded with the rest
++// of the cold tier), so a later generation has changed local files and new
++// remote objects.
++func f33Edit(t *testing.T, dir string, bodies map[string][]byte, seed uint64) {
++	t.Helper()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	rng := rand.New(rand.NewPCG(33, seed))
++	for _, key := range []string{"k001", "n" + string(rune('a'+seed%26))} {
++		body := make([]byte, 1_200_000)
++		for i := range body {
++			body[i] = byte(rng.IntN(256))
++		}
++		if _, err := s.PutObject("b", key, body, "application/octet-stream", nil); err != nil {
++			t.Fatal(err)
++		}
++		bodies[key] = body
++	}
++	s.Close()
++	if authCommitHook != nil && !g1Exempt.Load() {
++		if _, err := compactStore(dir, authCompactOpts()); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
++		t.Fatal(err)
++	}
++	s, err = OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	opt := DefaultRemoteOffloadOptions()
++	opt.Apply, opt.ignoreCohorts = true, true
++	if rep, err := s.remoteOffload(opt); err != nil || rep.Packs == 0 {
++		t.Fatalf("offload of the edit: %+v %v", rep, err)
++	}
++}
++
++// f33Age waits out the proof's skew margin, so objects written by the setup
++// count as older than the next proof (as they would be between real backups).
++func f33Age(t *testing.T) {
++	t.Helper()
++	time.Sleep(backupProofSkew + 1100*time.Millisecond)
++}
++
++func f33SameInode(a, b string) bool {
++	fa, err1 := os.Stat(a)
++	fb, err2 := os.Stat(b)
++	if err1 != nil || err2 != nil {
++		return false
++	}
++	return os.SameFile(fa, fb)
++}
++
++// The chain B0 (proof) -> B1 quiet -> B2 changed: unchanged files are links,
++// quiet generations read nothing back, every generation verifies fully and
++// restores exactly in every mode, and releasing (and deleting) the earlier
++// artifacts leaves the last one whole.
++func TestF33IncrementalChain(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, bodies := df38Setup(t, r, "f33chain", 6, 0)
++	f33Age(t)
++	root := t.TempDir()
++	b0 := filepath.Join(root, "b0")
++	r0 := f33Create(t, dir, b0, "", nil)
++	if r0.VerifiedBytes == 0 || r0.LinkedFiles != 0 {
++		t.Fatalf("b0: %+v", r0)
++	}
++	if _, err := os.Stat(filepath.Join(b0, backupProofName)); err != nil {
++		t.Fatal(err)
++	}
++	b1 := filepath.Join(root, "b1")
++	r1 := f33Create(t, dir, b1, b0, nil)
++	if r1.VerifiedBytes != 0 || r1.InheritedObjects != r1.Objects || r1.LinkedFiles == 0 || r1.BaseMismatches != 0 {
++		t.Fatalf("quiet b1 should link and inherit everything: %+v", r1)
++	}
++	acked1 := maps.Clone(bodies)
++	f33Edit(t, dir, bodies, 1)
++	b2 := filepath.Join(root, "b2")
++	r2 := f33Create(t, dir, b2, b1, nil)
++	if r2.VerifiedBytes == 0 || r2.InheritedObjects == 0 || r2.InheritedObjects >= r2.Objects || r2.BaseMismatches == 0 {
++		t.Fatalf("changed b2 should read back only new objects: %+v", r2)
++	}
++	if !f33SameInode(filepath.Join(b0, backupImageDir, "FORMAT.json"), filepath.Join(b2, backupImageDir, "FORMAT.json")) {
++		t.Fatal("an unchanged file was copied, not linked")
++	}
++	for _, a := range []string{b1, b2} {
++		if _, err := RemoteBackupVerify(a, true); err != nil {
++			t.Fatalf("%s: %v", a, err)
++		}
++	}
++	// Release b0 and b1 and delete their directories: b2 stands alone.
++	for _, rep := range []RemoteBackupReport{r0, r1} {
++		if _, err := RemoteBackupRelease(dir, rep.Backup, true); err != nil {
++			t.Fatal(err)
++		}
++	}
++	os.RemoveAll(b0)
++	os.RemoveAll(b1)
++	if _, err := df38Collect(t, dir); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := RemoteBackupVerify(b2, true); err != nil {
++		t.Fatal(err)
++	}
++	for _, mode := range []string{remoteRoleReader, "local"} {
++		rd := filepath.Join(t.TempDir(), "r")
++		df38Restore(t, b2, rd, mode)
++		df38Read(t, rd, bodies)
++		if mode == "local" {
++			s, err := OpenStore(rd)
++			if err != nil {
++				t.Fatal(err)
++			}
++			v, err := s.Verify(true)
++			s.Close()
++			if err != nil || !v.OK() {
++				t.Fatalf("deep verify of the local restore: %+v %v", v, err)
++			}
++		}
++	}
++	_ = acked1
++}
++
++// A base whose files were damaged, truncated or removed after it was made is
++// never linked from: each such file is copied from the store instead (and the
++// new artifact is exact). Damage to a file that is already shared by link
++// reaches every generation that links it; verify finds it in each.
++func TestF33BaseDamage(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, bodies := df38Setup(t, r, "f33damage", 4, 0)
++	b0 := filepath.Join(t.TempDir(), "b0")
++	f33Create(t, dir, b0, "", nil)
++	packs, _ := filepath.Glob(filepath.Join(b0, backupImageDir, "tiers", "cold", "packs", "*"))
++	if len(packs) == 0 {
++		t.Fatal("no pack files in the image")
++	}
++	victim := packs[0]
++	rel, _ := filepath.Rel(filepath.Join(b0, backupImageDir), victim)
++	for _, c := range []struct {
++		name string
++		do   func(p string)
++	}{
++		{"flip", func(p string) {
++			d, _ := os.ReadFile(p)
++			d[len(d)/2] ^= 1
++			os.WriteFile(p, d, 0o644)
++		}},
++		{"truncate", func(p string) { os.Truncate(p, 1) }},
++		{"remove", func(p string) { os.Remove(p) }},
++	} {
++		t.Run(c.name, func(t *testing.T) {
++			base := f33Copy(t, b0)
++			c.do(filepath.Join(base, backupImageDir, rel))
++			nb := filepath.Join(t.TempDir(), "n")
++			rep := f33Create(t, dir, nb, base, nil)
++			if rep.BaseMismatches == 0 {
++				t.Fatalf("a damaged base file was not refused: %+v", rep)
++			}
++			if f33SameInode(filepath.Join(base, backupImageDir, rel), filepath.Join(nb, backupImageDir, rel)) {
++				t.Fatal("linked to a damaged base file")
++			}
++			if _, err := RemoteBackupVerify(nb, true); err != nil {
++				t.Fatal(err)
++			}
++			rd := filepath.Join(t.TempDir(), "r")
++			df38Restore(t, nb, rd, remoteRoleReader)
++			df38Read(t, rd, bodies)
++		})
++	}
++	t.Run("shared-after-link", func(t *testing.T) {
++		b1 := filepath.Join(t.TempDir(), "b1")
++		f33Create(t, dir, b1, b0, nil)
++		p := filepath.Join(b1, backupImageDir, rel)
++		if !f33SameInode(victim, p) {
++			t.Fatal("expected a shared inode")
++		}
++		d, _ := os.ReadFile(p)
++		d[0] ^= 1
++		os.WriteFile(p, d, 0o644) // in place: both names see it
++		for _, a := range []string{b0, b1} {
++			if _, err := RemoteBackupVerify(a, false); err == nil {
++				t.Fatalf("%s verifies after damage to a shared file", a)
++			}
++		}
++	})
++}
++
++// Bases that are not completed, registered artifacts of this repository are
++// refused before anything is written.
++func TestF33BaseRefused(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, _ := df38Setup(t, r, "f33refuse", 4, 0)
++	other, _ := df38Setup(t, r, "f33refuse-other", 4, 0)
++	b0 := filepath.Join(t.TempDir(), "b0")
++	r0 := f33Create(t, dir, b0, "", nil)
++	ob := filepath.Join(t.TempDir(), "ob")
++	f33Create(t, other, ob, "", nil)
++	tamperInv := f33Copy(t, b0)
++	{
++		p := filepath.Join(tamperInv, backupInventoryName)
++		d, _ := os.ReadFile(p)
++		os.WriteFile(p, bytes.Replace(d, []byte("FORMAT.json"), []byte("FORMAT.jsoX"), 1), 0o644)
++	}
++	truncInv := f33Copy(t, b0)
++	{
++		p := filepath.Join(truncInv, backupInventoryName)
++		fi, _ := os.Stat(p)
++		os.Truncate(p, fi.Size()/2)
++	}
++	cases := map[string]string{"other-repository": ob, "inventory-tampered": tamperInv, "inventory-truncated": truncInv, "missing": filepath.Join(t.TempDir(), "none")}
++	for name, base := range cases {
++		t.Run(name, func(t *testing.T) {
++			nb := filepath.Join(t.TempDir(), "n")
++			if rep, err := RemoteBackupCreate(dir, RemoteBackupOptions{Dest: nb, Base: base}); err == nil {
++				t.Fatalf("base accepted: %+v", rep)
++			}
++			if _, err := os.Stat(nb); !errors.Is(err, os.ErrNotExist) {
++				t.Fatalf("a refused base left %s behind (%v)", nb, err)
++			}
++		})
++	}
++	t.Run("released", func(t *testing.T) {
++		if _, err := RemoteBackupRelease(dir, r0.Backup, true); err != nil {
++			t.Fatal(err)
++		}
++		nb := filepath.Join(t.TempDir(), "n")
++		if _, err := RemoteBackupCreate(dir, RemoteBackupOptions{Dest: nb, Base: b0}); err == nil {
++			t.Fatal("a released base was accepted")
++		}
++	})
++}
++
++// Proofs: young, unchanged objects are inherited; an object replaced since
++// its proof (a listing shows it modified later) is read back and its damage
++// refuses the backup; old, future-dated or damaged proofs inherit nothing.
++func TestF33ProofInheritance(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, _ := df38Setup(t, r, "f33proof", 4, 0)
++	f33Age(t)
++	b0 := filepath.Join(t.TempDir(), "b0")
++	r0 := f33Create(t, dir, b0, "", nil)
++	if r0.Objects < 2 {
++		t.Fatalf("b0: %+v", r0)
++	}
++	t.Run("age-limit", func(t *testing.T) {
++		time.Sleep(1100 * time.Millisecond) // proofs carry whole seconds
++		rep := f33Create(t, dir, filepath.Join(t.TempDir(), "n"), b0, func(o *RemoteBackupOptions) { o.ProofAge = time.Millisecond })
++		if rep.InheritedObjects != 0 || rep.VerifiedBytes == 0 {
++			t.Fatalf("an old proof was inherited: %+v", rep)
++		}
++	})
++	for _, c := range []struct {
++		name string
++		do   func(p string)
++	}{
++		{"damaged", func(p string) {
++			d, _ := os.ReadFile(p)
++			os.WriteFile(p, bytes.Replace(d, []byte(`"proved"`), []byte(`"proveD"`), 1), 0o644)
++		}},
++		{"truncated", func(p string) { os.Truncate(p, 10) }},
++		{"future", func(p string) {
++			d, _ := os.ReadFile(p)
++			var pf backupProof
++			if err := openJSON(d, &pf, &pf.Sum); err != nil {
++				t.Fatal(err)
++			}
++			for i := range pf.Objects {
++				pf.Objects[i].Proved = time.Now().Add(time.Hour).UTC().Format(time.RFC3339)
++			}
++			out, err := sealJSON(&pf, &pf.Sum)
++			if err != nil {
++				t.Fatal(err)
++			}
++			os.WriteFile(p, out, 0o644)
++		}},
++	} {
++		t.Run(c.name, func(t *testing.T) {
++			base := f33Copy(t, b0)
++			c.do(filepath.Join(base, backupProofName))
++			rep := f33Create(t, dir, filepath.Join(t.TempDir(), "n"), base, nil)
++			if rep.InheritedObjects != 0 || rep.VerifiedBytes != r0.VerifiedBytes {
++				t.Fatalf("a %s proof was inherited: %+v", c.name, rep)
++			}
++			v, err := RemoteBackupVerifyProof(base, true, time.Hour)
++			if err != nil || v.ProofObjects != 0 {
++				t.Fatalf("verify with a %s proof: %+v %v", c.name, v, err)
++			}
++		})
++	}
++	t.Run("replaced-object", func(t *testing.T) {
++		keys := df38PayloadKeys(t, dir)
++		rs := mustRS(t, dir)
++		objs, err := rs.list(context.Background(), keys[0])
++		if err != nil || len(objs) != 1 {
++			t.Fatalf("list: %v %v", objs, err)
++		}
++		time.Sleep(1100 * time.Millisecond) // LastModified has whole seconds
++		junk := bytes.Repeat([]byte{0x5a}, int(objs[0].Size))
++		if _, err := r.store.PutObject(r.bucket, rs.fullKey(keys[0]), junk, "application/octet-stream", nil); err != nil {
++			t.Fatal(err)
++		}
++		before, err := RemoteBackupList(dir)
++		if err != nil {
++			t.Fatal(err)
++		}
++		nb := filepath.Join(t.TempDir(), "n")
++		if rep, err := RemoteBackupCreate(dir, RemoteBackupOptions{Dest: nb, Base: b0}); err == nil {
++			t.Fatalf("a replaced object was inherited: %+v", rep)
++		}
++		if _, err := RemoteBackupVerifyProof(b0, true, time.Hour); err == nil {
++			t.Fatal("proof-aware verify accepted a replaced object")
++		}
++		lst, err := RemoteBackupList(dir)
++		if err != nil || len(lst.Roots) != len(before.Roots) {
++			t.Fatalf("a refused backup was registered: %+v %v", lst, err)
++		}
++	})
++}
++
++// Crashes at every create hook with a base converge on rerun; the base stays
++// whole and the result restores exactly.
++func TestF33CreateCrashWithBase(t *testing.T) {
++	g1CDCSpecific(t, "accounting")
++	r := newDF22Remote(t)
++	for _, c := range []struct {
++		point     string
++		committed bool
++	}{
++		{hookBackupCaptured, false},
++		{hookBackupStaged, false},
++		{hookBackupManifest, false},
++		{hookManagedIntent, false},
++		{hookManagedRegistryPut, true},
++		{hookManagedFenced, true},
++		{hookBackupCommitted, true},
++	} {
++		t.Run(c.point, func(t *testing.T) {
++			dir, bodies := df38Setup(t, r, "f33crash/"+c.point, 4, 0)
++			b0 := filepath.Join(t.TempDir(), "b0")
++			f33Create(t, dir, b0, "", nil)
++			f33Edit(t, dir, bodies, 2)
++			art := filepath.Join(t.TempDir(), "b1")
++			df22Crash(t, c.point, 1, func() { RemoteBackupCreate(dir, RemoteBackupOptions{Dest: art, Base: b0}) })
++			b, err := RemoteBackupCreate(dir, RemoteBackupOptions{Dest: art, Base: b0})
++			if err != nil {
++				t.Fatal(err)
++			}
++			if c.committed != (b.Resumed || b.AlreadyDone) {
++				t.Fatalf("rerun: %+v (committed %v)", b, c.committed)
++			}
++			if _, err := RemoteBackupVerify(b0, true); err != nil {
++				t.Fatalf("the base after a crash: %v", err)
++			}
++			if _, err := RemoteBackupVerify(art, true); err != nil {
++				t.Fatal(err)
++			}
++			if _, err := os.Stat(filepath.Join(art, backupProofName)); err != nil {
++				t.Fatalf("PROOF.json: %v", err)
++			}
++			rd := filepath.Join(t.TempDir(), "r")
++			df38Restore(t, art, rd, remoteRoleReader)
++			df38Read(t, rd, bodies)
++		})
++	}
++}
++
++// Batched durability changes no byte: a batched restore equals a per-file
++// one; a batched create verifies; a failed fsync is an error.
++func TestF33BatchedDurability(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, bodies := df38Setup(t, r, "f33batch", 4, 0)
++	art := filepath.Join(t.TempDir(), "b")
++	f33Create(t, dir, art, "", func(o *RemoteBackupOptions) { o.SyncWorkers = 4 })
++	if _, err := RemoteBackupVerify(art, true); err != nil {
++		t.Fatal(err)
++	}
++	ra, rb := filepath.Join(t.TempDir(), "a"), filepath.Join(t.TempDir(), "b")
++	df38Restore(t, art, ra, remoteRoleReader)
++	if _, err := RemoteBackupRestore(RemoteRestoreOptions{Artifact: art, Dest: rb, Mode: remoteRoleReader, SyncWorkers: 4}); err != nil {
++		t.Fatal(err)
++	}
++	if out, err := exec.Command("diff", "-r", ra, rb).CombinedOutput(); err != nil {
++		t.Fatalf("restores differ: %v %s", err, out)
++	}
++	df38Read(t, rb, bodies)
++	// A descriptor whose fsync fails (closed underneath) fails the flush.
++	f, err := os.CreateTemp(t.TempDir(), "x")
++	if err != nil {
++		t.Fatal(err)
++	}
++	syscall.Close(int(f.Fd()))
++	b := newDurableBatch(2)
++	b.add(f)
++	if err := b.flush(); err == nil || !strings.Contains(err.Error(), f.Name()) {
++		t.Fatalf("flush of a failed fsync: %v", err)
++	}
++}
++
++// Proof-aware verify and restore read nothing back for young proofs and
++// still restore exactly; without a proof age they read everything.
++func TestF33ProofAwareRestore(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, bodies := df38Setup(t, r, "f33prestore", 4, 0)
++	f33Age(t)
++	art := filepath.Join(t.TempDir(), "b")
++	rep := f33Create(t, dir, art, "", nil)
++	v, err := RemoteBackupVerifyProof(art, true, time.Hour)
++	if err != nil || v.VerifiedBytes != 0 || v.ProofObjects != rep.Objects {
++		t.Fatalf("proof verify: %+v %v", v, err)
++	}
++	full, err := RemoteBackupVerify(art, true)
++	if err != nil || full.VerifiedBytes != rep.VerifiedBytes {
++		t.Fatalf("full verify: %+v %v", full, err)
++	}
++	rd := filepath.Join(t.TempDir(), "r")
++	rr, err := RemoteBackupRestore(RemoteRestoreOptions{Artifact: art, Dest: rd, Mode: remoteRoleReader, ProofAge: time.Hour})
++	if err != nil || rr.VerifiedBytes != 0 || rr.ProofObjects != rep.Objects {
++		t.Fatalf("proof restore: %+v %v", rr, err)
++	}
++	df38Read(t, rd, bodies)
++}

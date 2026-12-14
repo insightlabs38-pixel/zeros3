@@ -21,3 +21,9 @@ peernet() { curl -sS -X POST "http://127.0.0.1:$QCPORT/set" -d "{\"label\":\"$1\
 # load GENDIR: directory sync of a generation into s3://b/ through the local server (running)
 load() { "$ZBIN" sync -endpoint http://127.0.0.1:$LPORT -access-key $AK -secret-key $SK -region $REG "$1/" s3://b/ >"$W/sync.log" 2>&1; }
 snap() { "$ZBIN" snapshot create -endpoint http://127.0.0.1:$LPORT -access-key $AK -secret-key $SK -region $REG -json s3://b/ | python3 -Ic 'import json,sys; print(json.load(sys.stdin)["snapshot_id"])'; }
+# stop everything this harness starts, then refuse to go on while any harness port still
+# answers: waitport would otherwise accept a stale server from an earlier run (it happened
+# once in dev screening: a leftover backend served a deleted directory).
+stop_f33() { stopp peerproxy; stopp peer; stop_all; }
+ports_free() { local p; for p in $BPORT $PPORT $CPORT $LPORT $NPORT $QPORT $QCPORT; do
+  if curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$p/"; then echo "port $p busy (stale server?)" >&2; return 1; fi; done; }
