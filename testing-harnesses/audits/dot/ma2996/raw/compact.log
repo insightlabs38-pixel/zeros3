@@ -1,0 +1,156 @@
+=== RUN   TestMA2996DupeIdentity
+    compact_test.go:51: MA2996 repeated identities exact
+--- PASS: TestMA2996DupeIdentity (0.00s)
+=== RUN   TestMA2996CandidateOracle
+=== RUN   TestMA2996CandidateOracle/damage_and_upload
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=/loose
+2026/12/14 00:55:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=zmf2
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=zmf2/loose
+2026/12/14 00:55:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=zmf2/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=off
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=off/loose
+2026/12/14 00:55:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:210: damaged a historical manifest file: true
+=== RUN   TestMA2996CandidateOracle/damage_and_upload/manifest=off/production
+    zeros3_df93_test.go:210: damaged a historical manifest file: false
+=== RUN   TestMA2996CandidateOracle/direct
+=== RUN   TestMA2996CandidateOracle/concurrent
+--- PASS: TestMA2996CandidateOracle (2.40s)
+    --- PASS: TestMA2996CandidateOracle/damage_and_upload (0.20s)
+        --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest= (0.07s)
+            --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=/loose (0.04s)
+            --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=/production (0.03s)
+        --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=zmf2 (0.06s)
+            --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=zmf2/loose (0.03s)
+            --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=zmf2/production (0.03s)
+        --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=off (0.08s)
+            --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=off/loose (0.03s)
+            --- PASS: TestMA2996CandidateOracle/damage_and_upload/manifest=off/production (0.05s)
+    --- PASS: TestMA2996CandidateOracle/direct (0.02s)
+    --- PASS: TestMA2996CandidateOracle/concurrent (2.18s)
+=== RUN   TestMA2996Signed
+=== RUN   TestMA2996Signed/layout-0
+    compact_test.go:156: MA2996 layout=0 q=0 pair=0 arm=0 cpu=11169000 wall=10379415 alloc=5311336 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=0 arm=0 cpu=4995000 wall=3852986 alloc=2468160 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=0 arm=0 cpu=4821000 wall=4006557 alloc=2703720 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=0 arm=1 cpu=4860000 wall=3899816 alloc=2831040 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=0 arm=1 cpu=4661000 wall=3810432 alloc=2493712 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=0 arm=1 cpu=4758000 wall=3790221 alloc=2676320 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=0 arm=2 cpu=11454000 wall=10417972 alloc=5329528 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=0 arm=2 cpu=4363000 wall=3481567 alloc=2487376 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=0 arm=2 cpu=4670000 wall=3784173 alloc=2688432 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=1 arm=1 cpu=5055000 wall=4108150 alloc=2822744 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=1 arm=1 cpu=5471000 wall=4260063 alloc=2474024 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=1 arm=1 cpu=4505000 wall=3629059 alloc=2670048 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=1 arm=2 cpu=11876000 wall=10561377 alloc=5300264 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=1 arm=2 cpu=4389000 wall=3529976 alloc=2494696 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=1 arm=2 cpu=4261000 wall=3470987 alloc=2691008 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=1 arm=0 cpu=11094000 wall=9896297 alloc=5332248 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=1 arm=0 cpu=4248000 wall=3394842 alloc=2476856 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=1 arm=0 cpu=4394000 wall=3602679 alloc=2703424 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=2 arm=2 cpu=11546000 wall=10168226 alloc=5342528 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=2 arm=2 cpu=5263000 wall=4102922 alloc=2481768 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=2 arm=2 cpu=4647000 wall=3812666 alloc=2688728 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=2 arm=0 cpu=13014000 wall=11356003 alloc=5327776 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=2 arm=0 cpu=5416000 wall=4217114 alloc=2477152 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=2 arm=0 cpu=5878000 wall=4283509 alloc=2693272 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=2 arm=1 cpu=5468000 wall=4286197 alloc=2823040 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=2 arm=1 cpu=5187000 wall=4102261 alloc=2468544 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=2 arm=1 cpu=4360000 wall=3561057 alloc=2661464 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=3 arm=0 cpu=10366000 wall=9421772 alloc=5307456 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=3 arm=0 cpu=4617000 wall=3670126 alloc=2496264 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=3 arm=0 cpu=6909000 wall=5085845 alloc=2701648 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=3 arm=1 cpu=5010000 wall=4129787 alloc=2827496 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=3 arm=1 cpu=5822000 wall=4830676 alloc=2467360 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=3 arm=1 cpu=6407000 wall=4879665 alloc=2661184 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=3 arm=2 cpu=13828000 wall=12274959 alloc=5318456 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=3 arm=2 cpu=6880000 wall=4874719 alloc=2476008 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=3 arm=2 cpu=4917000 wall=4008139 alloc=2702360 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=4 arm=1 cpu=5293000 wall=4264065 alloc=2823504 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=4 arm=1 cpu=4354000 wall=3492283 alloc=2502816 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=4 arm=1 cpu=4926000 wall=3866747 alloc=2663592 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=4 arm=2 cpu=13817000 wall=12722677 alloc=5309688 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=4 arm=2 cpu=6189000 wall=4828298 alloc=2484936 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=4 arm=2 cpu=7893000 wall=5744561 alloc=2686048 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=4 arm=0 cpu=11452000 wall=10250510 alloc=5313056 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=4 arm=0 cpu=4941000 wall=3902075 alloc=2503600 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=4 arm=0 cpu=4550000 wall=3628037 alloc=2693712 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=5 arm=2 cpu=10374000 wall=9463530 alloc=5311648 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=5 arm=2 cpu=4581000 wall=3643031 alloc=2471096 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=5 arm=2 cpu=4887000 wall=3968254 alloc=2704016 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=5 arm=0 cpu=12269000 wall=11252793 alloc=5336480 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=5 arm=0 cpu=5677000 wall=4373043 alloc=2498640 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=5 arm=0 cpu=5017000 wall=4030498 alloc=2702896 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=0 q=0 pair=5 arm=1 cpu=5117000 wall=3992426 alloc=2799584 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=0 q=1 pair=5 arm=1 cpu=4442000 wall=3579474 alloc=2504472 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=0 q=2 pair=5 arm=1 cpu=4770000 wall=3914188 alloc=2672624 roots=1197 qchunks=1
+=== RUN   TestMA2996Signed/layout-1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=0 arm=0 cpu=14734000 wall=11653030 alloc=5568064 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=0 arm=0 cpu=6589000 wall=4910502 alloc=2725288 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=0 arm=0 cpu=7649000 wall=4856010 alloc=2918992 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=0 arm=1 cpu=8017000 wall=6100131 alloc=3038000 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=0 arm=1 cpu=6554000 wall=4864748 alloc=2734544 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=0 arm=1 cpu=7041000 wall=4855839 alloc=2901008 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=0 arm=2 cpu=12817000 wall=11140054 alloc=5568872 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=0 arm=2 cpu=7221000 wall=5180879 alloc=2725448 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=0 arm=2 cpu=27429000 wall=19240558 alloc=2947648 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=1 arm=1 cpu=196975000 wall=122120502 alloc=3060552 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=1 arm=1 cpu=111675000 wall=90280837 alloc=2700824 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=1 arm=1 cpu=81475000 wall=69619016 alloc=2911568 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=1 arm=2 cpu=30019000 wall=26979093 alloc=5582216 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=1 arm=2 cpu=8399000 wall=6080562 alloc=2722480 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=1 arm=2 cpu=8569000 wall=6966801 alloc=2943800 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=1 arm=0 cpu=20026000 wall=17397450 alloc=5573192 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=1 arm=0 cpu=6085000 wall=4436153 alloc=2744728 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=1 arm=0 cpu=5908000 wall=4422428 alloc=2945760 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=2 arm=2 cpu=13038000 wall=11053332 alloc=5578904 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=2 arm=2 cpu=6554000 wall=4687657 alloc=2723760 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=2 arm=2 cpu=6623000 wall=4989841 alloc=2934928 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=2 arm=0 cpu=21313000 wall=18994702 alloc=5570600 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=2 arm=0 cpu=7494000 wall=5458512 alloc=2723264 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=2 arm=0 cpu=6845000 wall=5170268 alloc=2934912 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=2 arm=1 cpu=7843000 wall=5909679 alloc=3064008 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=2 arm=1 cpu=7666000 wall=4932129 alloc=2698768 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=2 arm=1 cpu=6553000 wall=4972805 alloc=2921496 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=3 arm=0 cpu=12925000 wall=10821014 alloc=5581384 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=3 arm=0 cpu=6645000 wall=4812769 alloc=2756416 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=3 arm=0 cpu=6124000 wall=4590045 alloc=2934792 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=3 arm=1 cpu=6312000 wall=4718999 alloc=3074264 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=3 arm=1 cpu=7000000 wall=5361234 alloc=2738792 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=3 arm=1 cpu=6352000 wall=4613350 alloc=2912208 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=3 arm=2 cpu=15026000 wall=12774546 alloc=5572352 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=3 arm=2 cpu=5774000 wall=4228712 alloc=2742144 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=3 arm=2 cpu=7775000 wall=5394244 alloc=2942016 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=4 arm=1 cpu=6583000 wall=4878479 alloc=3070376 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=4 arm=1 cpu=6251000 wall=4315842 alloc=2716568 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=4 arm=1 cpu=6079000 wall=4511938 alloc=2903176 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=4 arm=2 cpu=12737000 wall=10775514 alloc=5571784 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=4 arm=2 cpu=7299000 wall=5253783 alloc=2722280 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=4 arm=2 cpu=6128000 wall=4577881 alloc=2933920 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=4 arm=0 cpu=16987000 wall=14592751 alloc=5585736 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=4 arm=0 cpu=6937000 wall=5052760 alloc=2754256 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=4 arm=0 cpu=7624000 wall=5450229 alloc=2934424 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=5 arm=2 cpu=14458000 wall=12318044 alloc=5555832 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=5 arm=2 cpu=6197000 wall=4564181 alloc=2749400 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=5 arm=2 cpu=9200000 wall=6131163 alloc=2935864 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=5 arm=0 cpu=14349000 wall=12066877 alloc=5573680 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=5 arm=0 cpu=6389000 wall=4572994 alloc=2745744 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=5 arm=0 cpu=7459000 wall=5247023 alloc=2931536 roots=1197 qchunks=1
+    compact_test.go:156: MA2996 layout=1 q=0 pair=5 arm=1 cpu=7111000 wall=4993412 alloc=3065136 roots=1197 qchunks=47
+    compact_test.go:156: MA2996 layout=1 q=1 pair=5 arm=1 cpu=5783000 wall=4241120 alloc=2713672 roots=7 qchunks=49
+    compact_test.go:156: MA2996 layout=1 q=2 pair=5 arm=1 cpu=8388000 wall=5604556 alloc=2913064 roots=1197 qchunks=1
+=== NAME  TestMA2996Signed
+    compact_test.go:163: MA2996 complete signed=108
+--- PASS: TestMA2996Signed (7.47s)
+    --- PASS: TestMA2996Signed/layout-0 (3.91s)
+    --- PASS: TestMA2996Signed/layout-1 (3.54s)
+PASS
+ok  	zeros3	9.878s
