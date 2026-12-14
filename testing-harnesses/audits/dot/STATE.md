@@ -2,7 +2,7 @@
 
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T18:05:10+00:00; expires 2026-12-14T18:50:10+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T18:42:47+00:00; expires 2026-12-14T19:27:47+00:00.
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
 - [LR874](lr874/README.md) prices real edit churn: one tiny pack wrote 5.5 KB vs 354 B loose for one edit but needed 8 KiB of replacement blocks versus 12 KiB held by the three new loose files; no media or latency claim.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
@@ -17,6 +17,7 @@
 - [MA3235](ma3235/README.md) signed raw exact, 65,536-entry flat first-page method about 21–25→7.5–7.6 ms with unchanged capture; [MA3241](ma3241/PLAN.md) tests real writers before any production selection.
 - [MA3236](ma3236/README.md) proves full scoped reports and late corruption parity, 4.68→4.04 MB per full Stats at 2,048 objects. [MA3242](ma3242/PLAN.md) adds exact legacy bucket-union compatibility and real CLI A/B. [LR884](lr884/README.md) prices exact shared scopes on actual archive histories and separates possible further history/upload fusion.
 - [MA3240](ma3240/PLAN.md) tests eliminating duplicate part digest decoding and copies on no-observer reachability, preserving malformed-reference diagnostics and direct liveness.
+- Native run interrupted during MA3237 race; restored the durable queue from phase receipts without rerunning the passed focus or producer stamp. [MA3243](ma3243/PLAN.md) tests exact historical/upload scalar fusion for shared-open Stats only.
 - [MA3213](ma3213/README.md) eliminates pin hex roundtrips with 19–46% less allocation, but the grouped large archive was slower. [MA3215](ma3215/README.md) proves missing/short/size parity in both lanes, 26–59% less allocation at 1–16 pieces and unchanged 17-piece fallback. [MA3228](ma3228/README.md) seals the clean fresh-root proof, exact forced pin-to-delta and failure parity, six focus/race groups each, both builds/inverse.
 - [MA3212](ma3212/README.md) attributes actual pin proof formatting/flattening to ~6.8 MB sampled in 250 checks and checks ten real delta roots.
 - [MA3204](ma3204/README.md) removed 9,234 irrelevant rows per 18 Copy/Restore proofs at 512 entries, 58–64% less allocation; [MA3207](ma3207/README.md) seals the clean point-only change, 16 normal/race checks each and both Linux builds; [MA3208](ma3208/README.md) verified 72 signed copies; at 512 unrelated bodies signed elapsed was 0.71× grouped and 0.49× legacy versus duplicate stock. [MA3205](ma3205/README.md) cut root loads 54→36 and allocation ~15% in 16 pairs; [MA3209](ma3209/README.md) seals both point-proof changes with exact wrong-size refusal, 16 normal/race per lane, Linux builds and inverse.
