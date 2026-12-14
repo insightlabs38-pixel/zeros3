@@ -1,0 +1,51 @@
+=== RUN   TestMA3266OneFlightPerExactPage
+=== RUN   TestMA3266OneFlightPerExactPage/false
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=2 bytes=16384 failure=false
+=== RUN   TestMA3266OneFlightPerExactPage/true
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=6 bytes=16384 failure=true
+--- PASS: TestMA3266OneFlightPerExactPage (1.73s)
+    --- PASS: TestMA3266OneFlightPerExactPage/false (0.84s)
+    --- PASS: TestMA3266OneFlightPerExactPage/true (0.89s)
+=== RUN   TestMA3266DisjointAndCloseControls
+=== RUN   TestMA3266DisjointAndCloseControls/disjoint-and-byte-budget
+=== RUN   TestMA3266DisjointAndCloseControls/closing-during-hedge
+=== RUN   TestMA3266DisjointAndCloseControls/owner-wins
+--- PASS: TestMA3266DisjointAndCloseControls (1.70s)
+    --- PASS: TestMA3266DisjointAndCloseControls/disjoint-and-byte-budget (1.49s)
+    --- PASS: TestMA3266DisjointAndCloseControls/closing-during-hedge (0.13s)
+    --- PASS: TestMA3266DisjointAndCloseControls/owner-wins (0.08s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: O: 563 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: F: 4140 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: L: 3594 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3607 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3594 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 564 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+--- PASS: TestDF45ProducerIdentity (30.00s)
+=== RUN   TestDF98HedgeServesBuriedPage
+=== RUN   TestDF98HedgeServesBuriedPage/true
+=== RUN   TestDF98HedgeServesBuriedPage/false
+--- PASS: TestDF98HedgeServesBuriedPage (0.22s)
+    --- PASS: TestDF98HedgeServesBuriedPage/true (0.09s)
+    --- PASS: TestDF98HedgeServesBuriedPage/false (0.13s)
+=== RUN   TestDF98HedgeLosesToFill
+--- PASS: TestDF98HedgeLosesToFill (0.09s)
+=== RUN   TestDF98HedgeFailureWaits
+--- PASS: TestDF98HedgeFailureWaits (0.62s)
+=== RUN   TestDF98HedgeDemandOwnerLargeReads
+--- PASS: TestDF98HedgeDemandOwnerLargeReads (0.16s)
+=== RUN   TestDF98HedgePricing
+--- PASS: TestDF98HedgePricing (0.07s)
+=== RUN   TestDF98HedgeBounded
+--- PASS: TestDF98HedgeBounded (6.11s)
+=== RUN   TestDF98NoHedgeWhileClosing
+--- PASS: TestDF98NoHedgeWhileClosing (0.14s)
+=== RUN   TestDF98CloseDuringHedge
+--- PASS: TestDF98CloseDuringHedge (0.12s)
+PASS
+ok  	zeros3	42.063s

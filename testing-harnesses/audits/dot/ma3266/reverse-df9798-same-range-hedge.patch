@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121,32 +121,32 @@
+ //    49219    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    49732    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    50944    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55276    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57799    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58768    Delta sync client, credentials, and parallel transfer
+-//    62195    Bulk logical-chunk transport (v2)
+-//    63109    Recursive directory sync
+-//    64039    Remote replication (`zeros3 replicate`)
+-//    65219    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65921    Namespace (prefix/bucket) replication
+-//    68214    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68422    Snapshots and restore
+-//    70401    Structural diff and inspect (introspection)
+-//    73052    Portable snapshot bundles (`zeros3 bundle`)
+-//    74874    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75754    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    95127    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   107094    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   114447    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   115533    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116667    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117899    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118843    Verified decoded-window cache (B9)
+-//   121129    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   122419    Windowed and estimated similarity deltas (extracted dcore)
+-//   124678    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132799    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   139071    CLI dispatch, HTTP server/startup, and main
++//    55226    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57749    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58718    Delta sync client, credentials, and parallel transfer
++//    62145    Bulk logical-chunk transport (v2)
++//    63059    Recursive directory sync
++//    63989    Remote replication (`zeros3 replicate`)
++//    65169    Peer-assisted corruption repair (`zeros3 repair`)
++//    65871    Namespace (prefix/bucket) replication
++//    68164    Copy-on-write namespace fork (`zeros3 fork`)
++//    68372    Snapshots and restore
++//    70351    Structural diff and inspect (introspection)
++//    73002    Portable snapshot bundles (`zeros3 bundle`)
++//    74824    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75704    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    95077    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   107044    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   114397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   115483    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116617    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117849    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118793    Verified decoded-window cache (B9)
++//   121079    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   122369    Windowed and estimated similarity deltas (extracted dcore)
++//   124628    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132749    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   139021    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -51362,9 +51362,6 @@
+ // remoteStore is one store's remote bucket: a signed client, a fan-out bound
+ // shared by every request, and the page cache.
+ type remoteStore struct {
+-	hedgeShareMu sync.Mutex
+-	hedgeShare   map[remoteHedgeKey]*remoteHedgeFlight
+-
+ 	cfg   remoteConfig
+ 	creds Credentials
+ 	http  *http.Client
+@@ -52240,53 +52237,6 @@
+ 			break
+ 		}
+ 	}
+-
+-	if len(pend) > 5 {
+-		return r.fireHedge(key, size, at, end, ready)
+-	}
+-	k := remoteHedgeKey{object: key, size: size, at: at, end: end}
+-	copy(k.owner[:], pend)
+-	r.hedgeShareMu.Lock()
+-	if f := r.hedgeShare[k]; f != nil {
+-		r.hedgeShareMu.Unlock()
+-		select {
+-		case <-ready:
+-			return nil, 0
+-		case <-f.done:
+-			return f.buf, f.at
+-		}
+-	}
+-	// The same slot bound also limits distinct registered flights.
+-	if len(r.hedgeShare) >= max(1, remoteDemandSlots) {
+-		r.hedgeShareMu.Unlock()
+-		return nil, 0
+-	}
+-	f := &remoteHedgeFlight{done: make(chan struct{})}
+-	if r.hedgeShare == nil {
+-		r.hedgeShare = make(map[remoteHedgeKey]*remoteHedgeFlight)
+-	}
+-	r.hedgeShare[k] = f
+-	r.hedgeShareMu.Unlock()
+-	f.buf, f.at = r.fireHedge(key, size, at, end, ready)
+-	r.hedgeShareMu.Lock()
+-	delete(r.hedgeShare, k)
+-	close(f.done)
+-	r.hedgeShareMu.Unlock()
+-	return f.buf, f.at
+-}
+-
+-type remoteHedgeKey struct {
+-	object        string
+-	size, at, end int64
+-	owner         [5]*remotePage
+-}
+-type remoteHedgeFlight struct {
+-	done chan struct{}
+-	buf  []byte // read-only after done; never cached
+-	at   int64
+-}
+-
+-func (r *remoteStore) fireHedge(key string, size, at, end int64, ready <-chan struct{}) ([]byte, int64) {
+ 	n := end - at
+ 	if !reserveBudget(&r.hedging, 1, int64(max(1, remoteDemandSlots))) {
+ 		return nil, 0
+@@ -112771,7 +112721,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b570b0fd3125acb586058ff69a4cc5d674a5bdbb09bf822f06f53ae005ff4f5a"
++const rgProducerSource = "a4c5d421376a772aede497229cc1e1ad3a391d584ce50b1b13bc42d8380902c4"
+ 
+ // END rgProducerSource
+ 
