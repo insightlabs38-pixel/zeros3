@@ -269,6 +269,8 @@ plan=[
  ("lr863",["3137"],[("raw/completion-model.json",r'"window_2w": 864',1),("raw/completion-model.json",r'"global": 864',1)]),
  ("3151",["3121","3141"],[("raw/focus.log",r"MA3151 exact paired staging lanes=2",1),("raw/race.log",r"MA3151 exact paired staging lanes=2",1),("raw/race.log",r"arm=local-lazy .* repeat_staged=0 failed_whole_proof_staged=0",1)]),
  ("3152",["3121","3137"],[("raw/focus.log",r"MA3152 exact native allocation captures=54",1),("raw/race.log",r"MA3152 exact native allocation captures=54",1),("raw/race.log",r"MA3137 exact scrub and reopen lanes=2",1)]),
+ ("lr864",["3137"],[("raw/coverage.json",r'"single_cut_trials": 896',1),("raw/coverage.json",r'"verified_multi_cut_boundaries": 1389',1)]),
+ ("3153",["3121","lr864"],[("raw/focus.log",r"MA3153 exact native membership cases=3",1),("raw/race.log",r"MA3153 exact native membership cases=3",1)]),
 ]
 completed=set()
 output=[]

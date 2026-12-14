@@ -1,0 +1,17 @@
+=== RUN   TestMA3124VerifyPrograms
+    audit_retained_test.go:49: MA3124_MODE mode=0 raw=792848 compact=0 refused=0 alloc=123573416 ns=1088849804
+    audit_retained_test.go:49: MA3124_MODE mode=1 raw=0 compact=157568 refused=0 alloc=121134112 ns=395090139
+    audit_retained_test.go:49: MA3124_MODE mode=2 raw=0 compact=0 refused=264 alloc=122105384 ns=337898608
+    audit_retained_test.go:52: MA3124 exact verified program graphs=3
+--- PASS: TestMA3124VerifyPrograms (1.99s)
+=== RUN   TestMA3124AppliedArchive
+    audit_retained_test.go:87: MA3124 exact stored and reopened outcomes=3
+--- PASS: TestMA3124AppliedArchive (2.44s)
+=== RUN   TestDF28WarmVerifyExact
+--- PASS: TestDF28WarmVerifyExact (5.11s)
+=== RUN   TestDF53PredictedTrialsExact
+--- PASS: TestDF53PredictedTrialsExact (4.78s)
+=== RUN   TestDF96OptimizeLeavesServingCache
+--- PASS: TestDF96OptimizeLeavesServingCache (0.70s)
+PASS
+ok  	zeros3	15.050s

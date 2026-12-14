@@ -1,0 +1,45 @@
+{
+  "scope": "listed immutable pack identities, not temporal media health",
+  "single_cut_trials": 896,
+  "distinct_multi_cut_passes": 128,
+  "verified_multi_cut_boundaries": 1389,
+  "cases": {
+    "stable": {
+      "full_accepted": 128,
+      "prefix_accepted": 128,
+      "stock_accepted": 128
+    },
+    "add_before": {
+      "full_refused": 128,
+      "prefix_refused": 128,
+      "stock_accepted": 128,
+      "stock_lost_active_members": 128
+    },
+    "add_after": {
+      "full_refused": 128,
+      "prefix_accepted": 128,
+      "stock_accepted": 128
+    },
+    "remove_before": {
+      "full_refused": 128,
+      "prefix_refused": 128,
+      "stock_accepted": 128
+    },
+    "remove_after": {
+      "full_refused": 128,
+      "prefix_accepted": 128,
+      "stock_accepted": 128
+    },
+    "remove_cursor": {
+      "full_refused": 128,
+      "prefix_refused": 128,
+      "stock_refused": 128
+    },
+    "phase_swap": {
+      "full_refused": 128,
+      "prefix_refused": 128,
+      "stock_accepted": 128,
+      "stock_lost_active_members": 128
+    }
+  }
+}
