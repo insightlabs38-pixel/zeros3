@@ -1,0 +1,22 @@
+=== RUN   TestMA3133RepairDonorRetention
+    audit_cache_test.go:53: MA3133_LANE shape=disjoint cap=1048576 stock_live=16777216 candidate_live=0 stock_loads=64 candidate_loads=64
+    audit_cache_test.go:53: MA3133_LANE shape=disjoint cap=16777216 stock_live=16777216 candidate_live=0 stock_loads=64 candidate_loads=64
+    audit_cache_test.go:53: MA3133_LANE shape=mixed cap=1048576 stock_live=8388608 candidate_live=1048576 stock_loads=32 candidate_loads=60
+    audit_cache_test.go:53: MA3133_LANE shape=mixed cap=16777216 stock_live=8388608 candidate_live=8388608 stock_loads=32 candidate_loads=32
+    audit_cache_test.go:53: MA3133_LANE shape=repeated cap=1048576 stock_live=2097152 candidate_live=1048576 stock_loads=8 candidate_loads=36
+    audit_cache_test.go:53: MA3133_LANE shape=repeated cap=16777216 stock_live=2097152 candidate_live=2097152 stock_loads=8 candidate_loads=8
+    audit_cache_test.go:56: MA3133 exact modeled donor uses=384
+--- PASS: TestMA3133RepairDonorRetention (0.17s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+=== RUN   TestFB07TargetedPhysicalRepair
+    zeros3_fb07_test.go:188: repaired three records in the original pack; one signed peer request, 9216 payload bytes; exact reopen
+--- PASS: TestFB07TargetedPhysicalRepair (0.02s)
+=== RUN   TestFB07PhysicalRepairPublicationCut
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.03s)
+=== RUN   TestFB07PhysicalRepairRecode
+    zeros3_fb07_test.go:342: DEFLATE recode: 14848 exact logical bytes from a raw local copy, 235 physical bytes restored
+--- PASS: TestFB07PhysicalRepairRecode (0.01s)
+PASS
+ok  	zeros3	1.275s

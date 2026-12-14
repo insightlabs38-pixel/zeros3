@@ -258,6 +258,7 @@ plan=[
  ("3140",["3125"],[("raw/focus.log",r"MA3140 exact signed foreground ranges=576",1),("raw/focus.log",r"MA3140_LANE",8)]),
  ("3141",["3121","3132"],build("3141","sealed-df9596-bounded-repair-inventory.patch",[r"MA3132 exact inventory binding cases=8",r"MA3141 valid binding",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3142",["3119","3121"],[("raw/focus.log",r"MA3142 exact real release plans=192",1),("raw/focus.log",r"MA3142_LANE",48)]),
+ ("3143",["3133"],[("raw/focus.log",r"MA3143 exact modeled donor sequence events=192",1),("raw/race.log",r"MA3143 exact modeled donor sequence events=192",1),("raw/race.log",r"^--- PASS: TestFB07PhysicalRepairPublicationCut",1)]),
 ]
 completed=set()
 output=[]
