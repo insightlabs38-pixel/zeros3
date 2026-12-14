@@ -1,0 +1,20 @@
+=== RUN   TestMA3173RetainedPointCut
+    audit_retained_point_test.go:124: MA3173 exact signed historic snapshot pin=false lock_free=false
+    audit_retained_point_test.go:124: MA3173 exact signed historic snapshot pin=true lock_free=true
+--- PASS: TestMA3173RetainedPointCut (0.05s)
+=== RUN   TestVersions_FirstPutCreatesNoHistory
+--- PASS: TestVersions_FirstPutCreatesNoHistory (0.00s)
+=== RUN   TestVersions_PutOverwriteCreatesHistory
+--- PASS: TestVersions_PutOverwriteCreatesHistory (0.00s)
+=== RUN   TestVersions_CopyObjectOverwriteCreatesHistory
+--- PASS: TestVersions_CopyObjectOverwriteCreatesHistory (0.00s)
+=== RUN   TestVersions_MultipartOverwriteCreatesHistory
+--- PASS: TestVersions_MultipartOverwriteCreatesHistory (0.27s)
+=== RUN   TestVersions_DeleteArchivesHistoryGetNotFound
+--- PASS: TestVersions_DeleteArchivesHistoryGetNotFound (0.00s)
+=== RUN   TestVersions_FullLifecycleAcrossRestart
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.01s)
+=== RUN   TestRestore_InvalidVersionID
+--- PASS: TestRestore_InvalidVersionID (0.00s)
+PASS
+ok  	zeros3	1.369s

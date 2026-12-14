@@ -283,7 +283,7 @@ plan=[
  ("3160",["3151"],build("3160","sealed-df9596-lazy-local-repair-stage.patch",[r"MA3151 exact paired staging lanes=2",r"MA3160 exact remote staging controls=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3161",["3152"],build("3161","sealed-df9596-scrub-worker-proof-scratch.patch",[r"MA3152 exact native allocation captures=54",r"MA3137 exact scrub and reopen lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
  ("3162",["3155"],build("3162","sealed-df9596-last-use-donor-cache.patch",[r"MA3155 exact real donor lanes=2",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])),
- ("3163",["3156"],[("raw/profile.log",r"MA3163 exact fully profiled materializations=2",1),("raw/profile.log",r"MA3163 exact aggregated same-stack bytes=786432",1),("raw/profile.log",r"MA3163_LANE",3)]),
+ ("3163",["3156"],[("raw/profile.log",r"MA3163 exact fully profiled materializations=2",1),("raw/buckets.log",r"MA3163 exact aggregated same-stack bytes=786432",1),("raw/profile.log",r"MA3163_LANE",3)]),
  ("3164",["lr865"],[("raw/focus.log",r"MA3164 exact whole repair runs=21",1),("raw/focus.log",r"MA3164_LANE",21)]),
  ("3165",["3158"],[("raw/native.log",r"MA3165 exact complete verification passes=60",1),("raw/native.log",r"MA3165_LANE",60),("raw/paired.json",r'"replay_only_gate"',4)]),
  ("3166",["3153"],[("raw/reapply.txt",r"MA3166 exact owner docs blob de5f5fbab4ce3d1c919e4d284bf084c8b00271fc",1),("operations-scrub-cursor.patch",r"^\+### Scrubbing sealed packs$",1)]),
@@ -297,6 +297,8 @@ plan=[
  ("3173",["3154"],[(phase,r"MA3173 exact signed historic snapshot",2)for phase in ["raw/native.log","raw/race.log"]]),
  ("3174",["3169"],[("raw/measurements.txt",r"MA3174_RESULT",3)]),
  ("3175",["3171"],[("raw/measurements.txt",r"MA3175_RESULT",3)]),
+ ("lr868",[],[("raw/measurements.json",r'"stock_key_charge"',5)]),
+ ("3176",["3156"],[("raw/native.log",r"MA3176 exact packed footprint",2),("raw/reuse.json",r'"model_hits"',8)]),
 ]
 completed=set()
 output=[]

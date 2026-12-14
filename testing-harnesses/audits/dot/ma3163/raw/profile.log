@@ -1,0 +1,40 @@
+=== RUN   TestMA3163ReleaseAllocationAttribution
+    audit_materialization_profile_test.go:222: MA3163_LANE arm=-1 body=0 total=0 direct=0 worker_stacks=0 other=0
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=62132640 objects=906 where=worker_stack:zeros3.(*packState).readPackedRecordP|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=26042368 objects=1 where=direct:zeros3.(*Store).manifestBytes|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=3318560 objects=50 where=direct:zeros3.(*packState).readPackedRecordP|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=2194576 objects=45568 where=direct:zeros3.(*authCtx).prefetchPieces|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=458752 objects=4 where=direct:slices.Grow[...]|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=262144 objects=1 where=direct:zeros3.(*authObjReader).next|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=72480 objects=453 where=worker_stack:syscall.ByteSliceFromString|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=53648 objects=479 where=direct:zeros3.(*authCtx).flight|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=47112 objects=906 where=worker_stack:os.newFile|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=36240 objects=453 where=worker_stack:zeros3.openPackMode|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=27280 objects=24 where=direct:zeros3.unmarshalAuthRecord|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=25536 objects=8 where=worker_stack:internal/runtime/maps.newarray|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=21784 objects=2 where=direct:zeros3.init.func30|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=21744 objects=453 where=worker_stack:container/list.(*List).insertValue|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=21744 objects=453 where=worker_stack:zeros3.(*authCtx).readPieceOwned|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=0 alloc=21520 objects=10 where=direct:zeros3.xdParseHeader|testing.tRunner
+    audit_materialization_profile_test.go:222: MA3163_LANE arm=0 body=26040320 total=94866976 direct=32478664 worker_stacks=62386872 other=1440
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=62403008 objects=908 where=worker_stack:zeros3.(*packState).readPackedRecordP|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=26042368 objects=1 where=direct:zeros3.(*Store).manifestBytes|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=3048192 objects=48 where=direct:zeros3.(*packState).readPackedRecordP|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=2194640 objects=45569 where=direct:zeros3.(*authCtx).prefetchPieces|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=458752 objects=4 where=direct:slices.Grow[...]|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=262144 objects=1 where=direct:zeros3.(*authObjReader).next|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=72640 objects=454 where=worker_stack:syscall.ByteSliceFromString|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=53648 objects=479 where=direct:zeros3.(*authCtx).flight|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=47216 objects=908 where=worker_stack:os.newFile|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=36320 objects=454 where=worker_stack:zeros3.openPackMode|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=27280 objects=24 where=direct:zeros3.unmarshalAuthRecord|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=25536 objects=8 where=worker_stack:internal/runtime/maps.newarray|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=21792 objects=454 where=worker_stack:container/list.(*List).insertValue|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=21792 objects=454 where=worker_stack:zeros3.(*authCtx).readPieceOwned|zeros3.(*authCtx).prefetchPieces.func2
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=21784 objects=2 where=direct:zeros3.init.func30|testing.tRunner
+    audit_materialization_profile_test.go:220: MA3163_STACK arm=1 alloc=21520 objects=10 where=direct:zeros3.xdParseHeader|testing.tRunner
+    audit_materialization_profile_test.go:222: MA3163_LANE arm=1 body=26040320 total=94865488 direct=32207856 worker_stacks=62657632 other=0
+    audit_materialization_profile_test.go:224: MA3163 exact fully profiled materializations=2
+--- PASS: TestMA3163ReleaseAllocationAttribution (21.36s)
+PASS
+ok  	zeros3	21.397s
