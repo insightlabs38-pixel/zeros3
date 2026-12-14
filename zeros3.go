@@ -600,6 +600,9 @@ const (
 	hookPruneAfterFrame       = "prune-after-frame"
 	hookPruneBeforeCheckpoint = "prune-before-checkpoint"
 
+	// Snapshot page publication (DF100): before a new page file is written.
+	hookSnapshotPageWrite = "snapshot-page-write"
+
 	// Bundle import crash points (section 16b).
 	hookBundleChunk             = "bundle-chunk"
 	hookBundleChunksDone        = "bundle-chunks-done"
@@ -69074,31 +69077,65 @@ func (s *Store) buildSnapshotPages(d snapshotDescriptorV1, legacy []byte) ([]byt
 		return nil, err
 	}
 	dir := filepath.Join(s.root, snapshotPagesDir)
+	// DF100: each page is checked or written by one of a few writers while the tree is built, so page
+	// fsyncs overlap each other and the encoding. The index is encoded only after every writer has
+	// finished and the directory is synced: a partial snapshot never becomes visible.
+	var (
+		wg      sync.WaitGroup
+		mu      sync.Mutex
+		werr    error
+		slots   = make(chan struct{}, snapshotPageWriters)
+		emitted = map[[32]byte]bool{}
+	)
+	failed := func() error {
+		mu.Lock()
+		defer mu.Unlock()
+		return werr
+	}
 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
-		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
-		prior, err := readBoundedFile(path, metaPageLimit)
-		if err == nil {
-			if !bytes.Equal(prior, body) {
-				return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
-			}
+		if emitted[sum] { // a page repeated within the tree
 			return nil
 		}
-		if !os.IsNotExist(err) {
+		emitted[sum] = true
+		slots <- struct{}{}
+		if err := failed(); err != nil {
+			<-slots
 			return err
 		}
-		return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			err := s.putSnapshotPage(dir, sum, body)
+			<-slots
+			if err != nil {
+				mu.Lock()
+				if werr == nil {
+					werr = err
+				}
+				mu.Unlock()
+			}
+		}()
+		return nil
 	})
-	for _, e := range entries {
-		sum, err := decodeHexSHA256(e.ManifestSHA256)
-		if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
-			return nil, fmt.Errorf("%w: invalid page entry %q", errSnapshotCorrupt, e.Key)
+	var root metadataPageNode
+	err = func() error {
+		for _, e := range entries {
+			sum, err := decodeHexSHA256(e.ManifestSHA256)
+			if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
+				return fmt.Errorf("%w: invalid page entry %q", errSnapshotCorrupt, e.Key)
+			}
+			row := objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}
+			if err := b.add([]byte(e.Key), &row); err != nil {
+				return err
+			}
 		}
-		row := objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}
-		if err := b.add([]byte(e.Key), &row); err != nil {
-			return nil, err
-		}
+		root, err = b.finish()
+		return err
+	}()
+	wg.Wait()
+	if err == nil {
+		err = werr
 	}
-	root, err := b.finish()
 	if err != nil {
 		return nil, err
 	}
@@ -69106,6 +69143,27 @@ func (s *Store) buildSnapshotPages(d snapshotDescriptorV1, legacy []byte) ([]byt
 		return nil, err
 	}
 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+}
+
+// snapshotPageWriters bounds the page checks and writes one snapshot publication has in flight.
+const snapshotPageWriters = 8
+
+// putSnapshotPage makes the page with digest sum durable in dir: an existing file must hold exactly
+// body (a page is shared by every snapshot whose tree contains it); a missing one is written.
+func (s *Store) putSnapshotPage(dir string, sum [32]byte, body []byte) error {
+	path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+	prior, err := readBoundedFile(path, metaPageLimit)
+	if err == nil {
+		if !bytes.Equal(prior, body) {
+			return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+		}
+		return nil
+	}
+	if !os.IsNotExist(err) {
+		return err
+	}
+	fireTestHook(hookSnapshotPageWrite)
+	return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
 }
 
 func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
