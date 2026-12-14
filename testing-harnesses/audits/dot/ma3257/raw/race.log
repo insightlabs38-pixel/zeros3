@@ -1,0 +1,33 @@
+=== RUN   TestMA3257IsolateSignalsIndependently
+=== RUN   TestMA3257IsolateSignalsIndependently/0
+    audit_reach_upload_test.go:50: MA3257 exact modes=0 retainedA=true retainedB=false throttle=3 reported_bg_hits=4096
+=== RUN   TestMA3257IsolateSignalsIndependently/1
+    audit_reach_upload_test.go:50: MA3257 exact modes=1 retainedA=true retainedB=false throttle=4 reported_bg_hits=4096
+=== RUN   TestMA3257IsolateSignalsIndependently/2
+    audit_reach_upload_test.go:50: MA3257 exact modes=2 retainedA=false retainedB=true throttle=3 reported_bg_hits=4096
+=== RUN   TestMA3257IsolateSignalsIndependently/3
+    audit_reach_upload_test.go:50: MA3257 exact modes=3 retainedA=false retainedB=true throttle=4 reported_bg_hits=4096
+--- PASS: TestMA3257IsolateSignalsIndependently (0.25s)
+    --- PASS: TestMA3257IsolateSignalsIndependently/0 (0.06s)
+    --- PASS: TestMA3257IsolateSignalsIndependently/1 (0.07s)
+    --- PASS: TestMA3257IsolateSignalsIndependently/2 (0.06s)
+    --- PASS: TestMA3257IsolateSignalsIndependently/3 (0.05s)
+=== RUN   TestMA3257ProbeKeepsVerificationAge
+    audit_reach_upload_test.go:73: MA3257 exact expired lane revalidated and did not refill
+--- PASS: TestMA3257ProbeKeepsVerificationAge (0.01s)
+=== RUN   TestMA3257PriorReferenceContract
+=== RUN   TestMA3257PriorReferenceContract/cdc-aggregate-stats
+=== RUN   TestMA3257PriorReferenceContract/optimized-authority
+=== RUN   TestMA3257PriorReferenceContract/authority-door
+--- PASS: TestMA3257PriorReferenceContract (21.31s)
+    --- PASS: TestMA3257PriorReferenceContract/cdc-aggregate-stats (1.30s)
+    --- PASS: TestMA3257PriorReferenceContract/optimized-authority (10.80s)
+    --- PASS: TestMA3257PriorReferenceContract/authority-door (9.21s)
+=== RUN   TestDF96BackgroundLoadsProbeOnly
+--- PASS: TestDF96BackgroundLoadsProbeOnly (1.28s)
+=== RUN   TestDF96OptimizeLeavesServingCache
+--- PASS: TestDF96OptimizeLeavesServingCache (7.87s)
+=== RUN   TestDF96ProbeOnlyContext
+--- PASS: TestDF96ProbeOnlyContext (7.63s)
+PASS
+ok  	zeros3	39.405s
