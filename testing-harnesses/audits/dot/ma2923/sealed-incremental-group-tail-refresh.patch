@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,13 +140,13 @@
+ //   112886    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   113972    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   115106    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116461    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117405    Verified decoded-window cache (B9)
+-//   119691    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120981    Windowed and estimated similarity deltas (extracted dcore)
+-//   123162    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131283    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137555    CLI dispatch, HTTP server/startup, and main
++//   116478    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117422    Verified decoded-window cache (B9)
++//   119708    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120998    Windowed and estimated similarity deltas (extracted dcore)
++//   123179    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131300    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137572    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -111213,7 +111213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fa27447c988887e8cbadf79923827899467dd7b9c8b86b615ae8fa18eee800fa"
++const rgProducerSource = "aa4023737f6e640fab1ac8d2afa533cbe97f1bacbf9862b696dacbb63b6fd414"
+ 
+ // END rgProducerSource
+ 
+@@ -115426,6 +115426,16 @@
+ 
+ // agScanInto may reuse typed capacity; returned rows are caller-owned until that scratch is reused.
+ func agScanInto(b []byte, seq uint64, from int64, scratch []agEnt) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanWithOrigin(b, seq, from, 0, scratch)
++}
++
++// agScanAt is for a borrowed physical suffix, never borrowed output rows.
++func agScanAt(b []byte, seq uint64, from, base int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanWithOrigin(b, seq, from, base, nil)
++}
++
++// agScanWithOrigin reads relative indices and emits absolute frame locations and damage bounds.
++func agScanWithOrigin(b []byte, seq uint64, from, base int64, scratch []agEnt) (ents []agEnt, end int64, sealed bool, damaged []string) {
+ 	ents = scratch[:0]
+ 	off := from
+ 	for off < int64(len(b)) {
+@@ -115444,19 +115454,19 @@
+ 				i += int64(j) + 1
+ 			}
+ 			if next < 0 {
+-				return ents, off, false, damaged
++				return ents, off + base, false, damaged
+ 			}
+-			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, off, next))
++			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, off+base, next+base))
+ 			off = next
+ 			continue
+ 		}
+ 		if kind == agSealFrame {
+-			return ents, off + n, true, damaged
++			return ents, off + n + base, true, damaged
+ 		}
+-		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off, n, kind}})
++		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off + base, n, kind}})
+ 		off += n
+ 	}
+-	return ents, off, false, damaged
++	return ents, off + base, false, damaged
+ }
+ 
+ // agOpenGroup indexes one group file.
+@@ -115616,12 +115626,19 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			// Read from the last validated frame end, not the previous physical
++			// size, which may include a torn frame. Preserve the full path when
++			// a writer truncated the file or the saved boundary cannot be used.
++			base := int64(0)
++			if g.end >= agHeaderLen && g.end <= fi.Size() && fi.Size() >= g.size {
++				base = g.end
++			}
++			b, err := io.ReadAll(io.NewSectionReader(g.f, base, fi.Size()-base))
+ 			if err != nil {
+ 				return err
+ 			}
+ 			g.size = fi.Size()
+-			ents, end, sealed, dmg := agScan(b, g.seq, g.end)
++			ents, end, sealed, dmg := agScanAt(b, g.seq, g.end-base, base)
+ 			g.end, g.damaged = end, append(g.damaged, dmg...)
+ 			x.apply(g, ents)
+ 			if sealed {
