@@ -2,7 +2,7 @@
 
 Apply [sealed-df9293-sparse-delta-shared-list.patch](sealed-df9293-sparse-delta-shared-list.patch)
 at DF92/93 close `619728c8156c3cf814211c0eee9e356c83e35194`.
-Changes-only export at or below one eighth of target entries
+Changes-only export at or below one eighth of target manifest references
 does not retain the shared manifest slice it discards. It
 still compares all overlapping manifest IDs and hashes.
 Dense export and all import paths retain the previous behavior.
