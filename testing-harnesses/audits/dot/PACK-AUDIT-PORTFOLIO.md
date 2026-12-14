@@ -45,3 +45,8 @@ generated stamps. Use a tested combination where available.
 in real serial publication. The reusable [MA2853 patch](ma2853/README.md)
 qualifies the closed-pack guard and immutable snapshot lifetime.
 [MA2852](ma2852/README.md) holds eager initialization under segment churn.
+
+[MA2864](ma2864/README.md) is the independently source-stamped dense
+persisted-locator binder, for reuse as a standalone patch. Partial
+coverage had near-parity whole reopen; [MA2869](ma2869/PLAN.md) is a
+separate default-residency natural-scale holdout.

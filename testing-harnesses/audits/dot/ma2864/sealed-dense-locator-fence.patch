@@ -1,0 +1,313 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96,57 +96,57 @@
+ //      619    Content-defined chunking (CDC)
+ //      896    Content-addressed chunk storage (CAS)
+ //     2987    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11528    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14765    Small-object segments (inline manifests, store level 11)
+-//    16466    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    17192    Manifests (immutable, JSON)
+-//    18907    Visibility journal (append-only, checksummed)
+-//    21468    Store: format, namespace, and object CRUD
+-//    22327    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28688    Version history/restore, history pruning, ListObjectsV2
+-//    29327    SigV4 authentication (header and presigned-URL)
+-//    30568    Request payload checksums and S3-shaped XML error/response types
+-//    31293    HTTP routing and S3 operation handlers
+-//    32154    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33416    CopyObject
+-//    33702    Multipart upload
+-//    35623    Stats and reachability scanning
+-//    39658    Verify
+-//    40487    Store locking and safe offline GC
+-//    40819    Offline compaction (`zeros3 compact`)
+-//    42479    Pack reclamation and repacking (`zeros3 repack`)
+-//    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45046    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57816    Delta sync client, credentials, and parallel transfer
+-//    61101    Bulk logical-chunk transport (v2)
+-//    62015    Recursive directory sync
+-//    62945    Remote replication (`zeros3 replicate`)
+-//    64125    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64827    Namespace (prefix/bucket) replication
+-//    67120    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67328    Snapshots and restore
+-//    69206    Structural diff and inspect (introspection)
+-//    71826    Portable snapshot bundles (`zeros3 bundle`)
+-//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//    11692    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    14929    Small-object segments (inline manifests, store level 11)
++//    16630    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    17356    Manifests (immutable, JSON)
++//    19071    Visibility journal (append-only, checksummed)
++//    21632    Store: format, namespace, and object CRUD
++//    22491    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28852    Version history/restore, history pruning, ListObjectsV2
++//    29491    SigV4 authentication (header and presigned-URL)
++//    30732    Request payload checksums and S3-shaped XML error/response types
++//    31457    HTTP routing and S3 operation handlers
++//    32318    Conditional operations (PUT/GET/HEAD preconditions)
++//    33580    CopyObject
++//    33866    Multipart upload
++//    35787    Stats and reachability scanning
++//    39822    Verify
++//    40651    Store locking and safe offline GC
++//    40983    Offline compaction (`zeros3 compact`)
++//    42643    Pack reclamation and repacking (`zeros3 repack`)
++//    44750    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45210    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48289    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48801    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49314    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50526    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54499    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57022    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57980    Delta sync client, credentials, and parallel transfer
++//    61265    Bulk logical-chunk transport (v2)
++//    62179    Recursive directory sync
++//    63109    Remote replication (`zeros3 replicate`)
++//    64289    Peer-assisted corruption repair (`zeros3 repair`)
++//    64991    Namespace (prefix/bucket) replication
++//    67284    Copy-on-write namespace fork (`zeros3 fork`)
++//    67492    Snapshots and restore
++//    69370    Structural diff and inspect (introspection)
++//    71990    Portable snapshot bundles (`zeros3 bundle`)
++//    73811    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74691    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94046    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   105788    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113044    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114130    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115264    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116444    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117388    Verified decoded-window cache (B9)
++//   119674    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120964    Windowed and estimated similarity deltas (extracted dcore)
++//   123145    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131266    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137538    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -7041,10 +7041,6 @@
+ // Covered packs are numbered first, in run order, so a run's rows keep their
+ // preference order across levels.
+ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventoryFile, error) {
+-	byKey := make(map[locPackKey]int, len(files))
+-	for i, f := range files {
+-		byKey[locPackKey{f.t, strings.TrimSuffix(f.name, packFileSuffix)}] = i
+-	}
+ 	var runs []*locRun
+ 	for _, name := range rs.man.Runs {
+ 		r, err := rs.runAt(name)
+@@ -7054,6 +7050,15 @@
+ 		}
+ 		runs = append(runs, r)
+ 	}
++	if locRunFenceWorth(files, runs) {
++		if lookup := locRunFileFence(files); lookup != nil {
++			return rs.bindFencedRuns(files, runs, lookup)
++		}
++	}
++	byKey := make(map[locPackKey]int, len(files))
++	for i, f := range files {
++		byKey[locPackKey{f.t, strings.TrimSuffix(f.name, packFileSuffix)}] = i
++	}
+ 	type acct struct {
+ 		rows, want int
+ 		ok         bool
+@@ -7117,6 +7122,165 @@
+ 	return st, uncovered, nil
+ }
+ 
++func locRunFenceNibble(c byte) (int, bool) {
++	if c >= '0' && c <= '9' {
++		return int(c - '0'), true
++	}
++	if c >= 'a' && c <= 'f' {
++		return int(c-'a') + 10, true
++	}
++	return 0, false
++}
++
++func locRunFenceBucket(t tier, id string) (int, bool) {
++	if t >= numTiers || len(id) != 64 {
++		return 0, false
++	}
++	a, aa := locRunFenceNibble(id[0])
++	b, bb := locRunFenceNibble(id[1])
++	c, cc := locRunFenceNibble(id[2])
++	return (int(t) << 12) | (a << 8) | (b << 4) | c, aa && bb && cc
++}
++
++// locRunFenceWorth screens scratch cost; run rows still determine
++// actual coverage. Small and sparse inventories keep the existing maps.
++func locRunFenceWorth(files []packInventoryFile, runs []*locRun) bool {
++	if len(files) < 4096 || len(files) >= packIdxMask {
++		return false
++	}
++	left := len(files)
++	for _, r := range runs {
++		if len(r.packs) >= left {
++			return true
++		}
++		left -= len(r.packs)
++	}
++	return false
++}
++
++func locRunFileFence(files []packInventoryFile) func(locPackKey) (int, bool) {
++	for i, f := range files {
++		if !strings.HasSuffix(f.name, packFileSuffix) {
++			return nil
++		}
++		id := strings.TrimSuffix(f.name, packFileSuffix)
++		if _, valid := locRunFenceBucket(f.t, id); !valid {
++			return nil
++		}
++		if i > 0 {
++			p := files[i-1]
++			if f.t < p.t || (f.t == p.t && f.name < p.name) {
++				return nil
++			}
++		}
++	}
++	fence := make([]uint32, int(numTiers)*(1<<12)+1)
++	j := 0
++	for i, f := range files {
++		p, _ := locRunFenceBucket(f.t, strings.TrimSuffix(f.name, packFileSuffix))
++		for j <= p {
++			fence[j] = uint32(i)
++			j++
++		}
++	}
++	for j < len(fence) {
++		fence[j] = uint32(len(files))
++		j++
++	}
++	return func(k locPackKey) (int, bool) {
++		p, ok := locRunFenceBucket(k.t, k.id)
++		if !ok {
++			return 0, false
++		}
++		lo, hi := int(fence[p]), int(fence[p+1])
++		if hi-lo <= 8 {
++			for i := hi - 1; i >= lo; i-- {
++				f := files[i]
++				if f.t == k.t && strings.TrimSuffix(f.name, packFileSuffix) == k.id {
++					return i, true
++				}
++			}
++			return 0, false
++		}
++		i := lo + sort.Search(hi-lo, func(j int) bool {
++			f := files[lo+j]
++			return f.t > k.t || (f.t == k.t && strings.TrimSuffix(f.name, packFileSuffix) > k.id)
++		}) - 1
++		return i, i >= lo && files[i].t == k.t && strings.TrimSuffix(files[i].name, packFileSuffix) == k.id
++	}
++}
++
++// bindFencedRuns uses one account per inventory ordinal. As in bind,
++// first appearance in usable runs controls the published pack numbering.
++func (rs *locRunSet) bindFencedRuns(files []packInventoryFile, runs []*locRun, lookup func(locPackKey) (int, bool)) (*packState, []packInventoryFile, error) {
++	type acct struct {
++		rows, want int
++		to         uint32
++		seen, ok   bool
++	}
++	accts := make([]acct, len(files))
++	for _, r := range runs {
++		for k := range r.packs {
++			p := &r.packs[k]
++			key := locPackKey{p.info.tier, p.info.id}
++			fi, present := lookup(key)
++			if !present {
++				continue
++			}
++			a := &accts[fi]
++			if !a.seen {
++				a.seen = true
++				a.to = locRunDropped
++				a.want = locIndexedRecords(&p.info)
++				v, size, err := rs.identity(key.t, key.id, files[fi].path)
++				a.ok = err == nil && size == p.info.size && v.indexCRC == p.indexCRC && int(v.count) == p.info.records
++			}
++			a.rows += p.rows
++			if a.want != locIndexedRecords(&p.info) {
++				a.ok = false
++			}
++		}
++	}
++	st := &packState{}
++	for _, r := range runs {
++		lv := &locRunLevel{run: r, bind: make([]uint32, len(r.packs)), paths: make([]string, len(r.packs)), damage: rs.onDamage}
++		for k := range r.packs {
++			p := &r.packs[k]
++			key := locPackKey{p.info.tier, p.info.id}
++			fi, present := lookup(key)
++			if !present || !accts[fi].ok || accts[fi].rows != accts[fi].want {
++				lv.bind[k] = locRunDropped
++				lv.dropped += p.rows
++				continue
++			}
++			a := &accts[fi]
++			if a.to == locRunDropped {
++				if len(st.packs) >= packIdxMask {
++					return nil, nil, errors.New("pack locator is full: too many packs")
++				}
++				a.to = uint32(len(st.packs))
++				info := p.info
++				info.path = files[fi].path
++				st.packs = append(st.packs, info)
++			}
++			lv.bind[k] = a.to
++			lv.paths[k] = st.packs[a.to].path
++		}
++		if lv.dropped < r.count {
++			st.levels = append(st.levels, &locIndex{run: lv})
++		}
++	}
++	var uncovered []packInventoryFile
++	for _, f := range files {
++		fi, _ := lookup(locPackKey{f.t, strings.TrimSuffix(f.name, packFileSuffix)})
++		a := &accts[fi]
++		if !a.ok || a.rows != a.want || a.to == locRunDropped {
++			uncovered = append(uncovered, f)
++		}
++	}
++	return st, uncovered, nil
++}
++
+ // build derives runs for files from their pack indexes in batches of about
+ // locResidentRecords records, and appends them to the manifest (caller holds
+ // mu). Memory is one batch of records; a pack that fails validation is left
+@@ -111207,7 +111371,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "fd92c8df59a71d2ea1e8c840c21563734ca48fd73053e0e7a27c8d41f156e689"
+ 
+ // END rgProducerSource
+ 
