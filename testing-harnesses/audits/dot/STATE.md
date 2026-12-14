@@ -6,7 +6,7 @@
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
 - [LR812](lr812/README.md) held generation-sorted authority compaction after hosted independent replay at the real 75% live threshold. [MA2888](ma2888/PLAN.md) separately prices reclaim scratch without weakening full validation.
-- [MA2885](ma2885/PLAN.md) and [MA2886](ma2886/PLAN.md) audit newly default grouped authority seal allocation and exact fused serialization on real DF91 groups.
+- [MA2885](ma2885/README.md) confirmed strong native seal and grouped reload allocation wins at 24K real ext4 records. [MA2889](ma2889/PLAN.md) qualifies bounded allocation alone; [MA2886](ma2886/PLAN.md) isolates fused serialization independently.
 - [MA2884](ma2884/PLAN.md) observed closed DF91 at `9bbd2c9e` on read-only research/next. The eleven-file overlay matched all Git blob IDs. [MA2884 combined port](ma2884/README.md) then passed real ext4 signed/race, DF91 grouped default, producer identity, and Linux builds. Earlier pinned evidence remains intact.
 - [MA2883](ma2883/README.md) measured 10% lower allocation with a 256 KiB buffer at 14 vs five section reads; no warm-only default.
 - [MA2881](ma2881/README.md) found runtime tmpfs retained 100% of pages; private ext4 smoke evicted all sample pages. [MA2887](ma2887/PLAN.md) tests actual ext4 cold pages. [LR811](lr811/PLAN.md) repeats the locator-size trial explicitly on ext4.
