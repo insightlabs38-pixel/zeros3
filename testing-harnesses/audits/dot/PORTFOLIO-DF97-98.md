@@ -11,10 +11,10 @@ standalone producer stamps.
 | [Same-range remote hedge sharing](ma3266/README.md) | One transient flight for an exact pending page cohort, no cache publication. 16 exact readers used one alternate request before original release. Retry policy unchanged. 11 groups per normal/race lane, builds and inverse. |
 | [Compact multipart reachability run](ma3268/README.md) | Ordered read-only marking with unchanged current/history/snapshot/part observations and public empty-session visibility. Differential 65k mixed allocation 70.96→21.66 MB. Clean 15 groups per normal/race lane, builds and inverse. |
 
-[MA3271](ma3271/PLAN.md) validates the two changes under one
-producer stamp; until that passes, use standalone artifacts
-independently. The [retry-limit experiment](ma3265/README.md)
-is not part of either. The [per-proof piece-flight trial](ma3270/PLAN.md)
+[MA3271](ma3271/README.md) is the qualified single-stamp patch
+when both changes are wanted (17 normal/race groups, both Linux
+builds, and exact inverse). Do not stack the standalone stamps. The [retry-limit experiment](ma3265/README.md)
+is not part of either. The [per-proof piece-flight trial](ma3270/README.md)
 addresses a separate duplicate read and is not promoted here.
 
 Earlier patches apply only to their own
