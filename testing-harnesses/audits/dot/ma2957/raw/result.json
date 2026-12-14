@@ -1,0 +1,305 @@
+{
+  "signed": 216,
+  "lanes": {
+    "n512": {
+      "1": {
+        "heap_delta_bytes": [
+          1819944,
+          48000
+        ],
+        "serialized": 1713664,
+        "timed": {
+          "cpu": {
+            "paired_median": 1.3860810122900153,
+            "better": 0,
+            "medians": [
+              27502000,
+              37286000
+            ]
+          },
+          "wall": {
+            "paired_median": 1.3408145277860972,
+            "better": 0,
+            "medians": [
+              32257193,
+              43250913
+            ]
+          },
+          "alloc": {
+            "paired_median": 1.0195553966523698,
+            "better": 0,
+            "medians": [
+              17855720,
+              18204896
+            ]
+          },
+          "mallocs": {
+            "paired_median": 1.253950899512971,
+            "better": 0,
+            "medians": [
+              20122,
+              25232
+            ]
+          },
+          "syncs": {
+            "paired_median": 1.0,
+            "better": 0,
+            "medians": [
+              3,
+              3
+            ]
+          }
+        }
+      },
+      "2": {
+        "heap_delta_bytes": [
+          1819944,
+          49776
+        ],
+        "serialized": 1713664,
+        "timed": {
+          "cpu": {
+            "paired_median": 1.3551091098025632,
+            "better": 0,
+            "medians": [
+              27502000,
+              39122000
+            ]
+          },
+          "wall": {
+            "paired_median": 1.2493281796748268,
+            "better": 0,
+            "medians": [
+              32257193,
+              38921309
+            ]
+          },
+          "alloc": {
+            "paired_median": 0.9206551177997863,
+            "better": 5,
+            "medians": [
+              17855720,
+              16438960
+            ]
+          },
+          "mallocs": {
+            "paired_median": 1.2288539906569924,
+            "better": 0,
+            "medians": [
+              20122,
+              24727
+            ]
+          },
+          "syncs": {
+            "paired_median": 1.0,
+            "better": 0,
+            "medians": [
+              3,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "n2048": {
+      "1": {
+        "heap_delta_bytes": [
+          7495696,
+          453184
+        ],
+        "serialized": 6854656,
+        "timed": {
+          "cpu": {
+            "paired_median": 1.4247010376436648,
+            "better": 1,
+            "medians": [
+              101058000,
+              131880000
+            ]
+          },
+          "wall": {
+            "paired_median": 1.2141571682403776,
+            "better": 1,
+            "medians": [
+              127599022,
+              129599582
+            ]
+          },
+          "alloc": {
+            "paired_median": 1.0212176811505815,
+            "better": 0,
+            "medians": [
+              71358976,
+              72873048
+            ]
+          },
+          "mallocs": {
+            "paired_median": 1.2837740551017582,
+            "better": 0,
+            "medians": [
+              72230,
+              92727
+            ]
+          },
+          "syncs": {
+            "paired_median": 1.0,
+            "better": 0,
+            "medians": [
+              13,
+              13
+            ]
+          }
+        }
+      },
+      "2": {
+        "heap_delta_bytes": [
+          7495696,
+          449712
+        ],
+        "serialized": 6854656,
+        "timed": {
+          "cpu": {
+            "paired_median": 1.3046158857196035,
+            "better": 0,
+            "medians": [
+              101058000,
+              135136000
+            ]
+          },
+          "wall": {
+            "paired_median": 1.1625236802899868,
+            "better": 2,
+            "medians": [
+              127599022,
+              130628136
+            ]
+          },
+          "alloc": {
+            "paired_median": 0.9220801598946712,
+            "better": 5,
+            "medians": [
+              71358976,
+              65798696
+            ]
+          },
+          "mallocs": {
+            "paired_median": 1.2557524574276617,
+            "better": 0,
+            "medians": [
+              72230,
+              90702
+            ]
+          },
+          "syncs": {
+            "paired_median": 1.0,
+            "better": 0,
+            "medians": [
+              13,
+              13
+            ]
+          }
+        }
+      }
+    },
+    "n4096": {
+      "1": {
+        "heap_delta_bytes": [
+          14936408,
+          832392
+        ],
+        "serialized": 13709312,
+        "timed": {
+          "cpu": {
+            "paired_median": 1.220454450076239,
+            "better": 1,
+            "medians": [
+              193013000,
+              240755000
+            ]
+          },
+          "wall": {
+            "paired_median": 0.6163591105081814,
+            "better": 4,
+            "medians": [
+              406955109,
+              250830489
+            ]
+          },
+          "alloc": {
+            "paired_median": 1.021075490187591,
+            "better": 0,
+            "medians": [
+              143233168,
+              146251960
+            ]
+          },
+          "mallocs": {
+            "paired_median": 1.2912119920431941,
+            "better": 0,
+            "medians": [
+              140760,
+              181751
+            ]
+          },
+          "syncs": {
+            "paired_median": 1.0,
+            "better": 0,
+            "medians": [
+              27,
+              27
+            ]
+          }
+        }
+      },
+      "2": {
+        "heap_delta_bytes": [
+          14936408,
+          828936
+        ],
+        "serialized": 13709312,
+        "timed": {
+          "cpu": {
+            "paired_median": 1.2912083642034475,
+            "better": 1,
+            "medians": [
+              193013000,
+              210011000
+            ]
+          },
+          "wall": {
+            "paired_median": 0.6430419921328473,
+            "better": 4,
+            "medians": [
+              406955109,
+              238082351
+            ]
+          },
+          "alloc": {
+            "paired_median": 0.9222746557224689,
+            "better": 5,
+            "medians": [
+              143233168,
+              132100656
+            ]
+          },
+          "mallocs": {
+            "paired_median": 1.262524865018471,
+            "better": 0,
+            "medians": [
+              140760,
+              177714
+            ]
+          },
+          "syncs": {
+            "paired_median": 1.0,
+            "better": 0,
+            "medians": [
+              27,
+              27
+            ]
+          }
+        }
+      }
+    }
+  }
+}
