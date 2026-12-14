@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "max_proofs": 32,
+  "min_deleted_run": 16,
+  "lanes": [
+    {
+      "shape": "cluster",
+      "churn": "stable",
+      "stock_rows": 96655,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 28990,
+          "proof_hops": 834,
+          "created": 10,
+          "invalidations": 0
+        },
+        {
+          "mode": "intersecting",
+          "rows": 28990,
+          "proof_hops": 834,
+          "created": 10,
+          "invalidations": 0
+        }
+      ]
+    },
+    {
+      "shape": "cluster",
+      "churn": "outside",
+      "stock_rows": 97783,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 82617,
+          "proof_hops": 364,
+          "created": 480,
+          "invalidations": 470
+        },
+        {
+          "mode": "intersecting",
+          "rows": 30118,
+          "proof_hops": 834,
+          "created": 10,
+          "invalidations": 0
+        }
+      ]
+    },
+    {
+      "shape": "cluster",
+      "churn": "mixed",
+      "stock_rows": 98887,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 85933,
+          "proof_hops": 360,
+          "created": 478,
+          "invalidations": 469
+        },
+        {
+          "mode": "intersecting",
+          "rows": 35137,
+          "proof_hops": 806,
+          "created": 32,
+          "invalidations": 23
+        }
+      ]
+    },
+    {
+      "shape": "cluster",
+      "churn": "reopen",
+      "stock_rows": 96655,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 32341,
+          "proof_hops": 804,
+          "created": 40,
+          "invalidations": 30
+        },
+        {
+          "mode": "intersecting",
+          "rows": 32341,
+          "proof_hops": 804,
+          "created": 40,
+          "invalidations": 30
+        }
+      ]
+    },
+    {
+      "shape": "spread",
+      "churn": "stable",
+      "stock_rows": 96655,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 96655,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        },
+        {
+          "mode": "intersecting",
+          "rows": 96655,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        }
+      ]
+    },
+    {
+      "shape": "spread",
+      "churn": "outside",
+      "stock_rows": 97783,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 97783,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        },
+        {
+          "mode": "intersecting",
+          "rows": 97783,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        }
+      ]
+    },
+    {
+      "shape": "spread",
+      "churn": "mixed",
+      "stock_rows": 98887,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 98887,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        },
+        {
+          "mode": "intersecting",
+          "rows": 98887,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        }
+      ]
+    },
+    {
+      "shape": "spread",
+      "churn": "reopen",
+      "stock_rows": 96655,
+      "exact_scans": 960,
+      "naive_overlay_is_unsafe": true,
+      "arms": [
+        {
+          "mode": "invalidate-all",
+          "rows": 96655,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        },
+        {
+          "mode": "intersecting",
+          "rows": 96655,
+          "proof_hops": 0,
+          "created": 0,
+          "invalidations": 0
+        }
+      ]
+    }
+  ]
+}
