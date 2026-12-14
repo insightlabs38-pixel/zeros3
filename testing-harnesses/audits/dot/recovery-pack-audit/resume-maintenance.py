@@ -86,6 +86,7 @@ plan=[
  ("2975",["2974"],[("raw/compact.log",r"MA2975 complete exact=6",1),("raw/compact.log",r"^PASS$",1)]),
  ("2976",["2975"],[("raw/native-observed.log",r"MA2976 complete exact=270",1),("raw/native-observed.log",r"^--- PASS: TestMA2976NativeInventory",1),("raw/oracle.log",r"^--- PASS: TestMA2976CandidateOracle",1),("raw/oracle.log",r"^PASS$",1)]),
  ("2977",["2976"],[("raw/compact.log",r"MA2977 complete exact=576",1),("raw/compact.log",r"^--- PASS: TestMA2977CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
+ ("2978",["2967"],[("raw/compact.log",r"MA2978 complete exact=324",1),("raw/compact.log",r"^--- PASS: TestMA2978CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
