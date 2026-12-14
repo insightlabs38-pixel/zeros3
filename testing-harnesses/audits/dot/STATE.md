@@ -6,7 +6,7 @@
 - Resume lane: MA2940 core plus independent delta qualification, MA2939/MA2944 reachability working-set benchmarks, MA2945 ext4 migration validation, then MA2946/2947 gated compatibility and closure profiling. MA2931, MA2938, MA2941, MA2943 are qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 660 pinned inputs twice; damaged receipt control was refused.
-- [MA2949](ma2949/PLAN.md) queues per-file read scratch beyond MA2948, preserving upfront validation and owning all encoded frames.
+- [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/PLAN.md) qualifies bounded read scratch and abrupt restart.
 - [MA2946](ma2946/PLAN.md) prepared single-stamp compatibility test for exact MA2943 + fenced reachability, targeted Copy/Restore, and Repack scratch; gated on MA2940/2943 completion.
 - [MA2947](ma2947/PLAN.md) prepared real full-closure component census against MA2940; distinguish actual release/dependency traces from the repeat-heavy positive control.
 - [MA2944](ma2944/README.md) exact signed240 and matched graph/delta controls; saved 8.1%/6.3% allocation after the merged-map baseline. [MA2950](ma2950/PLAN.md) qualifies compact completed state beyond the fenced roster.

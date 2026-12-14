@@ -1,0 +1,38 @@
+=== RUN   TestMA2949BoundedLegacyReads
+=== RUN   TestMA2949BoundedLegacyReads/compact
+    compact_test.go:186: MA2949 lane=compact pair=0 arm=stock cpu=197677000 wall=192636621 alloc=70170216 mallocs=360310
+    compact_test.go:186: MA2949 lane=compact pair=0 arm=scratch cpu=186657000 wall=183741755 alloc=61324904 mallocs=335735
+    compact_test.go:186: MA2949 lane=compact pair=1 arm=scratch cpu=186835000 wall=180488529 alloc=61325080 mallocs=335738
+    compact_test.go:186: MA2949 lane=compact pair=1 arm=stock cpu=276457000 wall=255833373 alloc=70162000 mallocs=360308
+    compact_test.go:186: MA2949 lane=compact pair=2 arm=stock cpu=228064000 wall=217484470 alloc=70161856 mallocs=360305
+    compact_test.go:186: MA2949 lane=compact pair=2 arm=scratch cpu=212505000 wall=201163411 alloc=61317224 mallocs=335738
+    compact_test.go:186: MA2949 lane=compact pair=3 arm=scratch cpu=180040000 wall=178714155 alloc=61316640 mallocs=335733
+    compact_test.go:186: MA2949 lane=compact pair=3 arm=stock cpu=198986000 wall=191447932 alloc=70169760 mallocs=360305
+    compact_test.go:186: MA2949 lane=compact pair=4 arm=stock cpu=650981000 wall=524453037 alloc=70178480 mallocs=360312
+    compact_test.go:186: MA2949 lane=compact pair=4 arm=scratch cpu=196672000 wall=189010441 alloc=61333152 mallocs=335737
+    compact_test.go:186: MA2949 lane=compact pair=5 arm=scratch cpu=176830000 wall=173043349 alloc=61325320 mallocs=335741
+    compact_test.go:186: MA2949 lane=compact pair=5 arm=stock cpu=189779000 wall=184584926 alloc=70161736 mallocs=360306
+    compact_test.go:186: MA2949 lane=compact pair=6 arm=stock cpu=204023000 wall=193090619 alloc=70161576 mallocs=360303
+    compact_test.go:186: MA2949 lane=compact pair=6 arm=scratch cpu=295220000 wall=292109912 alloc=61316648 mallocs=335734
+=== RUN   TestMA2949BoundedLegacyReads/many-piece
+    compact_test.go:186: MA2949 lane=many-piece pair=0 arm=stock cpu=100836000 wall=124703829 alloc=78976728 mallocs=76317
+    compact_test.go:186: MA2949 lane=many-piece pair=0 arm=scratch cpu=80458000 wall=114401890 alloc=71484200 mallocs=72227
+    compact_test.go:186: MA2949 lane=many-piece pair=1 arm=scratch cpu=84653000 wall=118615166 alloc=71483976 mallocs=72224
+    compact_test.go:186: MA2949 lane=many-piece pair=1 arm=stock cpu=367345000 wall=307922309 alloc=78984944 mallocs=76319
+    compact_test.go:186: MA2949 lane=many-piece pair=2 arm=stock cpu=88869000 wall=123863692 alloc=78985376 mallocs=76325
+    compact_test.go:186: MA2949 lane=many-piece pair=2 arm=scratch cpu=76627000 wall=100943471 alloc=71484200 mallocs=72227
+    compact_test.go:186: MA2949 lane=many-piece pair=3 arm=scratch cpu=76530000 wall=111772411 alloc=71483976 mallocs=72224
+    compact_test.go:186: MA2949 lane=many-piece pair=3 arm=stock cpu=70184000 wall=104424063 alloc=78976744 mallocs=76317
+    compact_test.go:186: MA2949 lane=many-piece pair=4 arm=stock cpu=73900000 wall=108889136 alloc=78976728 mallocs=76317
+    compact_test.go:186: MA2949 lane=many-piece pair=4 arm=scratch cpu=79438000 wall=116134950 alloc=71483976 mallocs=72224
+    compact_test.go:186: MA2949 lane=many-piece pair=5 arm=scratch cpu=71373000 wall=78041204 alloc=71483928 mallocs=72224
+    compact_test.go:186: MA2949 lane=many-piece pair=5 arm=stock cpu=73299000 wall=84246095 alloc=78977416 mallocs=76326
+    compact_test.go:186: MA2949 lane=many-piece pair=6 arm=stock cpu=71271000 wall=85472130 alloc=78976720 mallocs=76318
+    compact_test.go:186: MA2949 lane=many-piece pair=6 arm=scratch cpu=71483000 wall=88148758 alloc=71492864 mallocs=72235
+=== NAME  TestMA2949BoundedLegacyReads
+    compact_test.go:191: MA2949 complete signed=96
+--- PASS: TestMA2949BoundedLegacyReads (29.27s)
+    --- PASS: TestMA2949BoundedLegacyReads/compact (18.93s)
+    --- PASS: TestMA2949BoundedLegacyReads/many-piece (10.18s)
+PASS
+ok  	zeros3	29.280s

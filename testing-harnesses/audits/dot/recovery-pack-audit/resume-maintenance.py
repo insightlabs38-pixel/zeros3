@@ -59,6 +59,7 @@ plan=[
  ("2948",["2931","2945"],build("2948","sealed-df91-incremental-legacy-retirement.patch",[r"MA2948 complete signed=96"])),
  ("2949",["2948"],bench("2949",96)),
  ("2950",["2938","2944"],build("2950","sealed-df91-completed-authority-summary.patch",[r"MA2950 complete signed=120"])),
+ ("2951",["2948","2949"],build("2951","sealed-df91-regroup-read-scratch.patch",[r"MA2951 complete signed=48",r"MA2948 complete signed=96"])),
 ]
 completed=set()
 output=[]
