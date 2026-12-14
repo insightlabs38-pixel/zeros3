@@ -1,0 +1,22 @@
+=== RUN   TestMA3315NoHitConcurrentMemo
+    audit_prune_memo_test.go:99: MA3315 exact captured no-hit retry removes only the newly intersecting row
+--- PASS: TestMA3315NoHitConcurrentMemo (0.00s)
+=== RUN   TestMA3315NativeCheckpointPrune
+=== RUN   TestMA3315NativeCheckpointPrune/large
+=== RUN   TestMA3315NativeCheckpointPrune/below_floor
+=== RUN   TestMA3315NativeCheckpointPrune/checkpoints_off
+=== RUN   TestMA3315NativeCheckpointPrune/concurrent_writes
+=== RUN   TestMA3315NativeCheckpointPrune/damaged_checkpoint
+    zeros3_df100_test.go:285: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/14 18:51:20 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63361, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:283: damaged checkpoint: served the oracle
+=== NAME  TestMA3315NativeCheckpointPrune
+    audit_prune_memo_test.go:107: MA3315 exact DF100 durable checkpoint prune unchanged
+--- PASS: TestMA3315NativeCheckpointPrune (0.66s)
+    --- PASS: TestMA3315NativeCheckpointPrune/large (0.15s)
+    --- PASS: TestMA3315NativeCheckpointPrune/below_floor (0.13s)
+    --- PASS: TestMA3315NativeCheckpointPrune/checkpoints_off (0.13s)
+    --- PASS: TestMA3315NativeCheckpointPrune/concurrent_writes (0.14s)
+    --- PASS: TestMA3315NativeCheckpointPrune/damaged_checkpoint (0.13s)
+PASS
+ok  	zeros3	1.689s
