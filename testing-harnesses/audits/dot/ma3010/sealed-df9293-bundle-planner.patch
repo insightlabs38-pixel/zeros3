@@ -1,0 +1,189 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133,20 +133,20 @@
+ //    68009    Snapshots and restore
+ //    69988    Structural diff and inspect (introspection)
+ //    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    74574    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75454    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94809    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106564    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113820    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114906    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116040    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117272    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118216    Verified decoded-window cache (B9)
++//   120502    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121792    Windowed and estimated similarity deltas (extracted dcore)
++//   123973    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132094    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138366    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -72911,16 +72911,16 @@
+ 	if sp.refs, err = bundleManifestRefs(sp.d); err != nil {
+ 		return sp, err
+ 	}
++	builder := bundlePlanRows{}
++	var h = packHandles{scratch: true}
++	defer h.close()
+ 	for _, r := range sp.refs {
+-		_, m, err := s.readBundleManifest(r)
+-		if err != nil {
+-			return sp, err
+-		}
+-		if sp.plan, err = appendManifestChunks(sp.plan, m); err != nil {
++		if err := s.readBundlePlanRows(r, &h, &builder); err != nil {
+ 			return sp, err
+ 		}
+ 	}
+-	sp.occurrences = int64(len(sp.plan))
++	sp.occurrences = int64(builder.occurrences)
++	sp.plan = builder.rows
+ 	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
+ 		return sp, err
+ 	}
+@@ -72930,6 +72930,119 @@
+ 	return sp, nil
+ }
+ 
++// readBundlePlanRows keeps the complete raw SHA proof and the
++// portable bundle's validation rules; it avoids owning binary rows.
++func (s *Store) readBundlePlanRows(r bundleManifestRef, h *packHandles, p *bundlePlanRows) error {
++	data, err := s.loadManifestBytesH(r.uuid, r.sha, h)
++	if err != nil {
++		return manifestUnavailable(err)
++	}
++	if isBinaryManifest(data) {
++		m, rows, err := decodeBinaryManifestRows(data, false)
++		if err != nil {
++			return manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err))
++		}
++		if len(data) > maxBundleManifest {
++			return bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++		}
++		if sha256.Sum256(data) != r.sha {
++			return bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++		}
++		if m.ManifestUUID != r.uuid {
++			return bundleErr("manifest record %s contains manifest %s", r.uuid, m.ManifestUUID)
++		}
++		n := len(rows) / manifestBinChunk
++		if p.occurrences+n > maxBundleChunkOccurrences {
++			return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		p.occurrences += n
++		for i := 0; i < len(rows); i += manifestBinChunk {
++			row := rows[i : i+manifestBinChunk]
++			p.feed(bundleChunkDesc{sha: [32]byte(row[:sha256.Size]), length: binary.LittleEndian.Uint32(row[sha256.Size:])})
++		}
++		return nil
++	}
++	var m manifestV1
++	if err := unmarshalManifest(data, &m); err != nil {
++		return manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err))
++	}
++	if len(data) > maxBundleManifest {
++		return bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++	}
++	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++		return err
++	}
++	return p.appendManifest(m)
++}
++
++type bundlePlanRows struct {
++	rows        []bundleChunkDesc
++	index       map[[32]byte]uint32
++	occurrences int
++	tried       bool
++}
++
++func (p *bundlePlanRows) add(d bundleChunkDesc) {
++	if p.index != nil {
++		if n, ok := p.index[d.sha]; ok {
++			if n == d.length {
++				return
++			}
++		} else if len(p.index) >= 65536 {
++			p.index = nil
++		} else {
++			p.index[d.sha] = d.length
++		}
++	}
++	p.rows = append(p.rows, d)
++}
++func (p *bundlePlanRows) appendManifest(m manifestV1) error {
++	if p.occurrences+len(m.Chunks) > maxBundleChunkOccurrences {
++		return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++	}
++	p.occurrences += len(m.Chunks)
++	for _, c := range m.Chunks {
++		sha, _ := decodeHexSHA256(c.SHA256)
++		p.feed(bundleChunkDesc{sha: sha, length: uint32(c.Length)})
++	}
++	return nil
++}
++
++func (p *bundlePlanRows) feed(d bundleChunkDesc) {
++	p.add(d)
++	if !p.tried && len(p.rows) >= 8192 {
++		p.tried = true
++		if bundlePlanDuplicatePrefix(p.rows) {
++			p.index = make(map[[32]byte]uint32, 2048)
++			old := p.rows
++			p.rows = p.rows[:0]
++			for _, d := range old {
++				p.add(d)
++			}
++		}
++	}
++}
++
++// bundlePlanDuplicatePrefix is a bounded, one-time performance witness.
++// Full digest and length equality, never this map, decides whether a row
++// can be skipped; the final plan retains canonical sorting and validation.
++func bundlePlanDuplicatePrefix(rows []bundleChunkDesc) bool {
++	var seen [2048]uint64
++	repeats := 0
++	for _, c := range rows[:8192] {
++		h := binary.LittleEndian.Uint32(c.sha[:4]) & 131071
++		word, mask := h>>6, uint64(1)<<(h&63)
++		if seen[word]&mask != 0 {
++			repeats++
++			if repeats >= 2048 {
++				return true
++			}
++		}
++		seen[word] |= mask
++	}
++	return false
++}
++
+ // writeBundleManifestRecords writes refs' manifest records (UUID order),
+ // re-reading and re-validating each manifest. Full and delta bundles share
+ // this identical section.
+@@ -112034,7 +112147,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "d7c1b41076dea3663fd58fd4e4d68d3ea8901b98d0de0b262f49200b4779c50b"
+ 
+ // END rgProducerSource
+ 
