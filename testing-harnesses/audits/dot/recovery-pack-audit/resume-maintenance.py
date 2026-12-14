@@ -272,6 +272,7 @@ plan=[
  ("3152",["3121","3137"],[("raw/focus.log",r"MA3152 exact native allocation captures=54",1),("raw/race.log",r"MA3152 exact native allocation captures=54",1),("raw/race.log",r"MA3137 exact scrub and reopen lanes=2",1)]),
  ("lr864",["3137"],[("raw/coverage.json",r'"single_cut_trials": 896',1),("raw/coverage.json",r'"verified_multi_cut_boundaries": 1389',1)]),
  ("3153",["3121","lr864"],[("raw/focus.log",r"MA3153 exact native membership cases=3",1),("raw/race.log",r"MA3153 exact native membership cases=3",1)]),
+ ("3154",["3119","3121","3142"],[("raw/focus.log",r"MA3154 exact release plans=324",1),("raw/race.log",r"MA3154 exact release plans=324",1),("raw/race.log",r"MA3154 protected decoder controls=3",1)]),
 ]
 completed=set()
 output=[]
