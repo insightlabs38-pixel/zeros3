@@ -30,6 +30,17 @@ def cert_file(stage, name, pattern=None, repeat=1):
     matched=bool(pin and digest(d)==pin)
     return good, matched, bool(pin and not matched)
 
+def held_gate(stage):
+    found, valid, mismatch = cert_file(stage, "raw/gate.json")
+    if not (found and valid):
+        return False, valid, mismatch
+    try:
+        body=json.loads((w/stage/"raw/gate.json").read_text())
+        return body.get("passed") is False, True, False
+    except (ValueError, AttributeError):
+        return False, True, True
+
+
 def bench(s,n):
     return [("raw/compact.log",rf"MA{s} complete (?:exact )?signed={n}\b",1),("raw/compact.log",r"^PASS$",1)]
 def build(s, patch, proofs):
@@ -170,7 +181,7 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n in {"3037","3041","3045","3047","3048"} else (False, False, False)
+    gate = held_gate(stage) if n in {"3037","3041","3045","3047","3048"} else (False, False, False)
     if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
     elif gate[0] and gate[1] and not prerequisites:
