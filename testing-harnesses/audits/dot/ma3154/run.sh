@@ -20,12 +20,13 @@ for n in zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do
 done
 cp ma3120/history_pages_test.go ma3154/src/audit_archive_pages_test.go
 cp ma3154/native_test.go ma3154/src/audit_prune_protected_test.go
+cp ma3142/readback_test.go ma3154/src/audit_release_readback_test.go
 test ! -L ma3154/src/zeros3.go
 python3 ma3154/generate.py "$owner" ma3154/src/zeros3.go ma3154/src/audit_prune_stock_test.go
 gofmt -w ma3154/src/zeros3.go ma3154/src/audit_prune_stock_test.go
 git hash-object ma3154/src/zeros3.go >ma3154/raw/experiment.blob
 cd ma3154/src
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_{prune_protected,prune_stock,archive_pages}_test.go);$GOMAXPROCS"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_{prune_protected,prune_stock,archive_pages,release_readback}_test.go);$GOMAXPROCS"
 targets='^(TestMA3154.*|TestDF48.*|TestVersions_FullLifecycleAcrossRestart)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=900s
 run_phase race ../raw/race.log go test -race -short -v -run "$targets" -count=1 -timeout=1100s

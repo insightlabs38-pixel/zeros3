@@ -116,6 +116,6 @@ func TestMA3142ReleasePrune(t *testing.T) {
 	}
 	l.close()
 	l.open()
-	l.exact("MA3142 unchanged after pruning plans")
+	ma3142Readback(t, l)
 	t.Logf("MA3142 exact real release plans=%d", count)
 }

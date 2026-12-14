@@ -17,9 +17,10 @@ python3 ma3113/generate.py ma3121/upstream/zeros3.go ma3142/tmp/ordered.go
 python3 ma3119/generate.py ma3142/tmp/ordered.go ma3142/src/zeros3.go
 cp ma3120/history_pages_test.go ma3142/src/audit_archive_pages_test.go
 cp ma3142/release_test.go ma3142/src/audit_release_test.go
+cp ma3142/readback_test.go ma3142/src/audit_release_readback_test.go
 cd ma3142/src
 gofmt -w zeros3.go audit_release_test.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_release_test.go);$GOMAXPROCS"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_release_test.go audit_release_readback_test.go);$GOMAXPROCS"
 targets='^TestMA3142ReleasePrune$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=360s
 grep -q 'MA3142 exact real release plans=192' ../raw/focus.log

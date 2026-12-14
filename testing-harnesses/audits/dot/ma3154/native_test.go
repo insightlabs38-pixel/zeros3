@@ -144,6 +144,6 @@ func TestMA3154RealPrunePlans(t *testing.T) {
 	}
 	lab.close()
 	lab.open()
-	lab.exact("MA3154 release history and objects unchanged after planning")
+	ma3142Readback(t, lab)
 	t.Logf("MA3154 exact release plans=%d", n)
 }
