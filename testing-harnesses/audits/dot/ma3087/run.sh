@@ -23,6 +23,21 @@ python3 ma3083/clean.py "$owner" "$tmp/capture.go" "$tmp/fill.go"
 gofmt -w "$tmp/fill.go"
 python3 ma3087/compose.py "$owner" "$tmp/fill.go" "$tmp/namespace.go"
 gofmt -w "$tmp/namespace.go"
+python3 - "$tmp/base.go" ma3087/tmp/unstamped.go ma3087/src/zeros3.go <<'PYPROOF' >ma3087/raw/generated.json
+import hashlib,json,re,sys
+from pathlib import Path
+base,unstamped,final=(Path(x).read_text() for x in sys.argv[1:])
+def part(s,k):
+    return s.split('// BEGIN '+k+'\n',1)[1].split('\n// END '+k,1)[0]
+def body(s):
+    s=re.sub(r"(// Source map\n(?:.*\n)*?)(?=// =+\n)","// Source map\n",s,count=1)
+    return re.sub(r"(// BEGIN (rgProducerSums|rgProducerSource)\n).*?(\n// END \2)",r"\1\3",s,flags=re.S)
+a=lambda s:{l.split(chr(39))[1]:l.split(chr(34))[1] for l in part(s,"rgProducerSums").splitlines() if l.lstrip().startswith(chr(39))}
+assert body(unstamped)==body(final)
+old,new=a(base),a(final)
+assert old==new
+print(json.dumps({"only_generated_regions_changed_by_stamp":True,"changed_producer_closures_vs_ma3067":[],"engine_sha256":hashlib.sha256(final.encode()).hexdigest()},indent=2))
+PYPROOF
 (diff -u --label a/zeros3.go --label b/zeros3.go "$owner" "$tmp/namespace.go" || [[ $? == 1 ]]) >"$tmp/namespace.patch"
 cp "$tmp/base.go" ma3087/tmp/unstamped.go
 patch --batch --fuzz=0 ma3087/tmp/unstamped.go <"$tmp/namespace.patch"

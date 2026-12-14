@@ -1,0 +1,8 @@
+    audit_archive_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    audit_seek_test.go:63: MA3070 exact iterator seeks=1206 plus real read-fault reset; pages=7
+    audit_share_test.go:83: MA3083 exact checked page fills, failure fallback and disabled cache
+--- PASS: TestDF94MatchLocalEquivalence (0.69s)
+    audit_archive_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    audit_seek_test.go:63: MA3070 exact iterator seeks=1206 plus real read-fault reset; pages=7
+    audit_share_test.go:83: MA3083 exact checked page fills, failure fallback and disabled cache
+--- PASS: TestDF94MatchLocalEquivalence (6.39s)

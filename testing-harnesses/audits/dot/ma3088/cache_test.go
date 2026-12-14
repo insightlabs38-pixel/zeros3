@@ -10,7 +10,7 @@ import (
 )
 
 func TestMA3088CacheBound(t *testing.T){
-    for _,k:=range []struct{v string;miB int;compact bool}{{"",32,false},{"0",0,false},{"1",1,true},{"2",2,false},{"4",4,false},{"32",32,false}}{
+    for _,k:=range []struct{v string;miB int;compact bool}{{"",32,false},{"invalid",32,false},{"-1",32,false},{"0",0,false},{"1",1,true},{"2",2,false},{"4",4,false},{"32",32,false}}{
        t.Setenv("ZEROS3_NS_PAGE_CACHE_MIB",k.v)
        c:=newNSPageCache()
        if c.compact!=k.compact{t.Fatal("wrong compact guard",k.v)}

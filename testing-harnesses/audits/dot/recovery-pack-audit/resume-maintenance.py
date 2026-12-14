@@ -207,6 +207,7 @@ plan=[
  ("3088",["3082"],build("3088","sealed-df94-explicit-tiny-namespace-cache.patch",[r"MA3088 exact concurrent signed reads=512",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestMA3088CacheBound"])),
  ("3089",["3085"],[("raw/timing.log",r"MA3089 exact durable/reopen group members=52080",1),("raw/timing.log",r"MA3089_PAIR",80)]),
  ("3090",["3067"],build("3090","sealed-df94-lean-root-commit-metadata.patch",[r"MA3090 exact wire digest=",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])+[("raw/pairing.log",r"MA3090 exact wire digest=",6)]),
+ ("3091",["3067"],[("raw/timing.log",r"MA3091 exact XML oracle=25",1),("raw/timing.log",r"MA3091 exact signed XML=875",1),("raw/timing.log",r"MA3091_PAIR",175)]),
 ]
 completed=set()
 output=[]
