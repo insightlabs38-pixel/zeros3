@@ -116,3 +116,39 @@ func TestMA3220SignedOverlayMembership(t *testing.T) {
 	}
 	t.Log("MA3220 exact signed mutation, overflow and reopened roster")
 }
+
+func TestMA3220DeletedBucketNeverServesCachedEmpty(t *testing.T) {
+	defer ma3220Enabled.Store(false)
+	srv, signer := newTestServerAndSigner(t)
+	s := srv.store
+	s.auditMA3220 = &ma3216View{source: s, cap: 32}
+	ts := httptest.NewServer(srv)
+	defer ts.Close()
+	c := ts.Client()
+	call := func(method, path string) (int, []byte) {
+		r := doSignedRequest(t, c, ts.URL, signer, method, path, nil, nil)
+		b, e := io.ReadAll(r.Body)
+		r.Body.Close()
+		mustOK(t, e)
+		return r.StatusCode, b
+	}
+	mustOK(t, doCreateBucket(t, c, ts.URL, signer, "b"))
+	ma3220Enabled.Store(true)
+	if code, _ := call(http.MethodGet, "/b?uploads"); code != 200 {
+		t.Fatal("initial list", code)
+	}
+	if code, _ := call(http.MethodDelete, "/b"); code != 204 {
+		t.Fatal("delete bucket", code)
+	}
+	if code, v := call(http.MethodGet, "/b?uploads"); code != 404 || !bytes.Contains(v, []byte("NoSuchBucket")) {
+		t.Fatal("stale empty cached listing", code, string(v))
+	}
+	mustOK(t, doCreateBucket(t, c, ts.URL, signer, "b"))
+	code, x := call(http.MethodGet, "/b?uploads")
+	ma3220Enabled.Store(false)
+	code2, y := call(http.MethodGet, "/b?uploads")
+	if code != 200 || code2 != 200 || !bytes.Equal(x, y) {
+		t.Fatal("recreated bucket disagreed", code, code2)
+	}
+	t.Log("MA3220 exact delete and recreate status")
+}

@@ -1,0 +1,10 @@
+=== RUN   TestMA3218WidePartsReopen
+=== RUN   TestMA3218WidePartsReopen/dense129
+    audit_durable_roster_test.go:128: MA3218 exact wide reopen parts=129 signed_pages_each_epoch=36
+=== RUN   TestMA3218WidePartsReopen/sparse257
+    audit_durable_roster_test.go:128: MA3218 exact wide reopen parts=257 signed_pages_each_epoch=48
+--- PASS: TestMA3218WidePartsReopen (0.14s)
+    --- PASS: TestMA3218WidePartsReopen/dense129 (0.05s)
+    --- PASS: TestMA3218WidePartsReopen/sparse257 (0.09s)
+PASS
+ok  	zeros3	0.148s

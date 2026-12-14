@@ -11,6 +11,10 @@ func (v *ma3216View) ma3220NoteLocked(row *multipartUpload,live bool){
     if row==nil||row.bucket!="b"{return}
     '''+p[part:]
 p=p.replace("v.source.ListMultipartUploads(", "v.source.ma3220StockUploads(")
+lookup="v.source.mu.Lock()\n\trows, count"
+assert p.count(lookup)==1
+p=p.replace(lookup,"v.source.mu.Lock()\n    if _,ok:=v.source.buckets[\"b\"];!ok{v.source.mu.Unlock();return p,errNoSuchBucket}\n\trows, count")
+
 field="uploads map[string]*multipartUpload"
 assert s.count(field)==1
 s=s.replace(field,field+"\n\tauditMA3220 *ma3216View")

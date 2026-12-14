@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"fmt"
+	"os"
 	"runtime"
 	"testing"
 	"time"
@@ -27,14 +28,23 @@ func ma3215Fixture(t *testing.T, l *authLab, n int, damage string) manifestV1 {
 	mustOK(t, batch.Flush())
 	key := fmt.Sprintf("n%d/%s", n, damage)
 	l.put(key, all)
+	mustOK(t, l.s.authPublish(&authRecord{SHA: sha256.Sum256(all), Size: int64(len(all)), Gen: 1, Form: authFormPin, Pieces: ps}))
+	// Publish a real, originally healthy pin first. Publisher verification
+	// must never be bypassed merely to create an invalid proof fixture.
 	switch damage {
 	case "missing":
-		ps[n-2].SHA = sha256.Sum256([]byte("not written"))
+		sum := ps[n-1].SHA
+		if _, packed := l.s.packLookup(sum); packed {
+			t.Fatal("fixture must stay loose")
+		}
+		mustOK(t, os.Remove(l.s.chunkPath(sum)))
 	case "wrong-physical-length":
-		ps[0].Len++
-		ps[1].Len--
+		sum := ps[0].SHA
+		if _, packed := l.s.packLookup(sum); packed {
+			t.Fatal("fixture must stay loose")
+		}
+		mustOK(t, os.Truncate(l.s.chunkPath(sum), ps[0].Len-1))
 	}
-	mustOK(t, l.s.authPublish(&authRecord{SHA: sha256.Sum256(all), Size: int64(len(all)), Gen: 1, Form: authFormPin, Pieces: ps}))
 	m := l.man(key)
 	if damage == "wrong-manifest-length" {
 		m.TotalLength++

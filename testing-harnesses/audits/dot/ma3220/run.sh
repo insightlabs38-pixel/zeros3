@@ -19,5 +19,5 @@ gofmt -w zeros3.go audit_overlay_mutations_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*test.go);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -v -run '^TestMA3220' -count=1 -timeout=260s
 run_phase race ../raw/race.log go test -race -short -v -run '^TestMA3220' -count=1 -timeout=260s
-for f in focus race;do grep -q 'MA3220 exact signed mutation' "../raw/$f.log";done
+for f in focus race;do grep -q 'MA3220 exact signed mutation' "../raw/$f.log";grep -q 'MA3220 exact delete and recreate status' "../raw/$f.log";done
 printf '0\n' >../run.exit
