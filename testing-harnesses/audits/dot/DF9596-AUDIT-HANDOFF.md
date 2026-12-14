@@ -12,8 +12,10 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3145 CDC pricing](ma3145/README.md): exact repeated-piece shortcut with an independent compiled stock oracle, race and both builds; natural unique-only curl saw no reduction in checks.
 
+- [MA3146 warm-block cleanup](ma3146/README.md): releases finished graph scratch on the current owner, with eight exact real release comparisons and unchanged warm cache hits in focus/race, both builds. MA3157 tests a one-stamp composition without pending experiments.
+
 ## Active checks with downstream decisions
-- [MA3146](ma3146/PLAN.md) qualifies the cold-only final warm-block cleanup isolated by [MA3136](ma3136/README.md). [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
+- [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
 - [MA3149](ma3149/PLAN.md) measures real joint-partition forecasts; don't extrapolate from the preliminary forecast kernel.
 - [MA3144](ma3144/README.md) preserves whole-source proofs while skipping 2.88 MB of staging copy in the large generated example. [MA3156](ma3156/PLAN.md) checks actual archive CPU before selecting anything.
 - [MA3147](ma3147/PLAN.md) verifies fresh bounded adjacent range grouping. [MA3143](ma3143/README.md) holds forced donor eviction; [MA3155](ma3155/PLAN.md) tests last-use donor retention with signed multi-pack repairs.

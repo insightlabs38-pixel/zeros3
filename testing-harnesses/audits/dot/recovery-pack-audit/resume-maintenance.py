@@ -277,6 +277,7 @@ plan=[
  ("lr865",["3121"],[("raw/copy.json",r'"exact_copies": 42',1),("raw/copy.json",r'"short_exits": 4',1)]),
  ("3156",["3131","3144"],[("raw/replay.log",r"MA3156 exact real whole-source outputs=135",1),("raw/replay.log",r"MA3156_LANE",45)]),
  ("lr866",["lr861"],[("raw/fixtures.json",r'"exact_db_snapshots": 18',1),("raw/replay.json",r'"exact_gate_cases": 16384',1),("raw/holdout.json",r'"matched_in_all_layouts"',4)]),
+ ("3157",["3122","3126","3134","3141","3145","3146"],build("3157","sealed-df9596-independent-audit-portfolio.patch",[r"MA3116 exact persisted version lookups=240",r"MA3126 exact signed native envelopes=2",r"MA3114 exact persisted mark reports=9",r"MA3112 exact history marks and unchanged report roots=6",r"MA3132 exact inventory binding cases=8",r"MA3145 exact staged/existing CDC comparisons=8",r"MA3146 exact held-out graph comparisons=8",r"^--- PASS: TestFB07PhysicalRepairPublicationCut"])+[("raw/compose.log",r"MA3157 exact components=6 merged_semantic_spans=22",1)]),
 ]
 completed=set()
 output=[]

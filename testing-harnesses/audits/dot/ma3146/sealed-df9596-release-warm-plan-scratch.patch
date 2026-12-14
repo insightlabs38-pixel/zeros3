@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137,16 +137,16 @@
+ //    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//   113857    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114943    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116077    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117309    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118253    Verified decoded-window cache (B9)
++//   120539    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121829    Windowed and estimated similarity deltas (extracted dcore)
++//   124088    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132209    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138481    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -109092,6 +109092,8 @@
+ 			delete(g.vops, v)
+ 		}
+ 	}
++	// The remaining phases use chosen options, not warm trial scratch.
++	g.preRank, g.preEst, g.preOps, g.preProg, g.preFor, g.preUnion = nil, nil, nil, nil, nil, nil
+ 	if pol.AllowRep {
+ 		if pol.CompiledTransforms {
+ 			if err := g.compiledOpts(ctx, m, eligible); err != nil {
+@@ -112179,7 +112181,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "3e73589f6d76d3c64c9e751bb4400b7de9164009ca9970de0cda9908674d3469"
+ 
+ // END rgProducerSource
+ 
