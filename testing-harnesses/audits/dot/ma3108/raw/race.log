@@ -1,0 +1,60 @@
+=== RUN   TestMA3108ProjectionOracle
+    audit_point_test.go:56: MA3108 exact encoding and validation controls=7
+--- PASS: TestMA3108ProjectionOracle (0.00s)
+=== RUN   TestMA3108PersistedVersion
+=== RUN   TestMA3108PersistedVersion/8
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=0 arm=0 ns=53874 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=0 arm=1 ns=27851 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=0 arm=2 ns=66176 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=1 arm=1 ns=18678 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=1 arm=2 ns=43908 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=1 arm=0 ns=38486 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=2 arm=2 ns=40918 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=2 arm=0 ns=37983 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=2 arm=1 ns=22267 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=3 arm=0 ns=46342 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=3 arm=2 ns=44327 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=3 arm=1 ns=20452 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=4 arm=1 ns=27844 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=4 arm=0 ns=41615 bytes=2768 allocs=34
+    audit_point_test.go:105: MA3108_PAIR width=8 rep=4 arm=2 ns=41354 bytes=2768 allocs=34
+=== RUN   TestMA3108PersistedVersion/64
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=0 arm=0 ns=210581 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=0 arm=1 ns=45418 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=0 arm=2 ns=201409 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=1 arm=1 ns=45793 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=1 arm=2 ns=228379 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=1 arm=0 ns=220448 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=2 arm=2 ns=191405 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=2 arm=0 ns=196356 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=2 arm=1 ns=42763 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=3 arm=0 ns=196102 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=3 arm=2 ns=194558 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=3 arm=1 ns=44899 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=4 arm=1 ns=43567 bytes=358 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=4 arm=0 ns=196051 bytes=22032 allocs=258
+    audit_point_test.go:105: MA3108_PAIR width=64 rep=4 arm=2 ns=200228 bytes=22032 allocs=258
+=== RUN   TestMA3108PersistedVersion/512
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=0 arm=0 ns=1839398 bytes=176913 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=0 arm=1 ns=304483 bytes=370 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=0 arm=2 ns=1869539 bytes=176912 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=1 arm=1 ns=287847 bytes=370 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=1 arm=2 ns=6800402 bytes=176914 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=1 arm=0 ns=1614492 bytes=176921 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=2 arm=2 ns=1860232 bytes=176914 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=2 arm=0 ns=1975614 bytes=176912 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=2 arm=1 ns=251276 bytes=370 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=3 arm=0 ns=1702590 bytes=176913 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=3 arm=2 ns=1593947 bytes=176912 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=3 arm=1 ns=326427 bytes=370 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=4 arm=1 ns=277105 bytes=370 allocs=6
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=4 arm=0 ns=1748647 bytes=176917 allocs=2050
+    audit_point_test.go:105: MA3108_PAIR width=512 rep=4 arm=2 ns=1731144 bytes=176912 allocs=2050
+=== NAME  TestMA3108PersistedVersion
+    audit_point_test.go:122: MA3108 exact persisted version lookups=5400 and restored bodies=3
+--- PASS: TestMA3108PersistedVersion (3.43s)
+    --- PASS: TestMA3108PersistedVersion/8 (0.08s)
+    --- PASS: TestMA3108PersistedVersion/64 (0.30s)
+    --- PASS: TestMA3108PersistedVersion/512 (3.05s)
+PASS
+ok  	zeros3	4.481s
