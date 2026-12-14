@@ -62,7 +62,7 @@ if opts.overlay:
         basepaths[path]={'ref':opts.overlay_ref,'from':'testing-harnesses/audits/dot/'+path,'to':path,'sha':row['blob']}
     items=list(basepaths.values())
 
-if not items or len(items)>850 or not 1<=opts.workers<=24:
+if not items or len(items)>1024 or not 1<=opts.workers<=24:
     raise SystemExit('Unexpected manifest length or worker count')
 assert len({x['to'] for x in items})==len(items)
 fails=[]
