@@ -64,6 +64,7 @@ plan=[
  ("2953",["2952"],[("raw/result.json",r'"signed": 144',1)]),
  ("2954",["2951","2953"],bench("2954",144)),
  ("2955",["2954"],bench("2955",144)+[("raw/abrupt.log",r"MA2955 abrupt complete signed=96",1),("raw/abrupt.log",r"^PASS$",1)]),
+ ("2956",["2955"],bench("2956",144)+[("raw/abrupt.log",r"MA2956 abrupt complete signed=96",1),("raw/abrupt.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
