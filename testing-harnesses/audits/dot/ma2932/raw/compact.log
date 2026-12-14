@@ -1,0 +1,19 @@
+=== RUN   TestMA2932NoCurrentFrames
+    compact_test.go:133: MA2932 lane=history pair=0 arm=stock cpu=5406000 wall=8636360 alloc=5128720 mallocs=326 zero-victims=0
+    compact_test.go:133: MA2932 lane=history pair=0 arm=no-live cpu=5037000 wall=6535888 alloc=5128608 mallocs=325 zero-victims=2
+    compact_test.go:133: MA2932 lane=history pair=1 arm=no-live cpu=5220000 wall=6781920 alloc=5128832 mallocs=328 zero-victims=2
+    compact_test.go:133: MA2932 lane=history pair=1 arm=stock cpu=6892000 wall=7578280 alloc=5128832 mallocs=328 zero-victims=0
+    compact_test.go:133: MA2932 lane=history pair=2 arm=stock cpu=8312000 wall=9885564 alloc=5128832 mallocs=328 zero-victims=0
+    compact_test.go:133: MA2932 lane=history pair=2 arm=no-live cpu=11735000 wall=9329273 alloc=5128608 mallocs=325 zero-victims=2
+    compact_test.go:133: MA2932 lane=history pair=3 arm=no-live cpu=5397000 wall=6810104 alloc=5128608 mallocs=325 zero-victims=2
+    compact_test.go:133: MA2932 lane=history pair=3 arm=stock cpu=5440000 wall=7101781 alloc=5128608 mallocs=325 zero-victims=0
+    compact_test.go:133: MA2932 lane=history pair=4 arm=stock cpu=7117000 wall=8321534 alloc=5128608 mallocs=325 zero-victims=0
+    compact_test.go:133: MA2932 lane=history pair=4 arm=no-live cpu=5484000 wall=6350373 alloc=5128608 mallocs=325 zero-victims=2
+    compact_test.go:133: MA2932 lane=history pair=5 arm=no-live cpu=4423000 wall=5916928 alloc=5128608 mallocs=325 zero-victims=2
+    compact_test.go:133: MA2932 lane=history pair=5 arm=stock cpu=7281000 wall=7560935 alloc=5128608 mallocs=325 zero-victims=0
+    compact_test.go:133: MA2932 lane=history pair=6 arm=stock cpu=9818000 wall=8715280 alloc=5128624 mallocs=325 zero-victims=0
+    compact_test.go:133: MA2932 lane=history pair=6 arm=no-live cpu=6144000 wall=6818125 alloc=5128608 mallocs=325 zero-victims=2
+    compact_test.go:136: MA2932 exact signed=96 groups=3 tree=9ff0c22d9facd64f7dc69934937d9c9a200b403e188f8c064020f1f7f8d5f140
+--- PASS: TestMA2932NoCurrentFrames (18.25s)
+PASS
+ok  	zeros3	18.264s
