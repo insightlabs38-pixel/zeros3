@@ -8,7 +8,7 @@ exec 9>native-stage-0329.lock; flock -w 7200 9
 test ! -f ma3289/run.exit || exit 0
 . ./run-tools/run_phase.sh
 test "$(cat ma3279/run.exit)" = 0
-export PATH="$d/toolchain/go/bin:$PATH" GOTOOLCHAIN=local GOMAXPROCS=2
+export PATH="$d/toolchain/go/bin:$PATH" GOTOOLCHAIN=local GOMAXPROCS=2 GOCACHE="$d/cache"
 export MA3279_ROOT="$r/ma3279/tmp/fixture"
 test -s "$MA3279_ROOT/cases.json"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ma3279/tmp/{stock,flat}.test "$MA3279_ROOT/cases.json");$GOMAXPROCS"

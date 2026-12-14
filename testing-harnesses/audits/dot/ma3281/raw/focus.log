@@ -1,0 +1,28 @@
+=== RUN   TestMA3281ReadyRelayExact
+=== RUN   TestMA3281ReadyRelayExact/same_range_and_failed_alternate
+=== RUN   TestMA3281ReadyRelayExact/same_range_and_failed_alternate/false
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=2 bytes=16384 failure=false
+=== RUN   TestMA3281ReadyRelayExact/same_range_and_failed_alternate/true
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=6 bytes=16384 failure=true
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/disjoint-and-byte-budget
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/closing-during-hedge
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/owner-wins
+=== RUN   TestMA3281ReadyRelayExact/prefetch_owner
+=== RUN   TestMA3281ReadyRelayExact/prefetch_owner/true
+=== RUN   TestMA3281ReadyRelayExact/prefetch_owner/false
+=== RUN   TestMA3281ReadyRelayExact/disabled_on_store_close
+--- PASS: TestMA3281ReadyRelayExact (2.14s)
+    --- PASS: TestMA3281ReadyRelayExact/same_range_and_failed_alternate (1.04s)
+        --- PASS: TestMA3281ReadyRelayExact/same_range_and_failed_alternate/false (0.24s)
+        --- PASS: TestMA3281ReadyRelayExact/same_range_and_failed_alternate/true (0.80s)
+    --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins (0.91s)
+        --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/disjoint-and-byte-budget (0.83s)
+        --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/closing-during-hedge (0.06s)
+        --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/owner-wins (0.03s)
+    --- PASS: TestMA3281ReadyRelayExact/prefetch_owner (0.10s)
+        --- PASS: TestMA3281ReadyRelayExact/prefetch_owner/true (0.03s)
+        --- PASS: TestMA3281ReadyRelayExact/prefetch_owner/false (0.07s)
+    --- PASS: TestMA3281ReadyRelayExact/disabled_on_store_close (0.09s)
+PASS
+ok  	zeros3	2.147s

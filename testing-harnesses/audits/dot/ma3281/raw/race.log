@@ -1,0 +1,28 @@
+=== RUN   TestMA3281ReadyRelayExact
+=== RUN   TestMA3281ReadyRelayExact/same_range_and_failed_alternate
+=== RUN   TestMA3281ReadyRelayExact/same_range_and_failed_alternate/false
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=2 bytes=16384 failure=false
+=== RUN   TestMA3281ReadyRelayExact/same_range_and_failed_alternate/true
+    audit_hedge_clean_test.go:113: MA3266 exact grouped readers=16 upstream=6 bytes=16384 failure=true
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/disjoint-and-byte-budget
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/closing-during-hedge
+=== RUN   TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/owner-wins
+=== RUN   TestMA3281ReadyRelayExact/prefetch_owner
+=== RUN   TestMA3281ReadyRelayExact/prefetch_owner/true
+=== RUN   TestMA3281ReadyRelayExact/prefetch_owner/false
+=== RUN   TestMA3281ReadyRelayExact/disabled_on_store_close
+--- PASS: TestMA3281ReadyRelayExact (3.23s)
+    --- PASS: TestMA3281ReadyRelayExact/same_range_and_failed_alternate (1.55s)
+        --- PASS: TestMA3281ReadyRelayExact/same_range_and_failed_alternate/false (0.50s)
+        --- PASS: TestMA3281ReadyRelayExact/same_range_and_failed_alternate/true (1.05s)
+    --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins (1.33s)
+        --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/disjoint-and-byte-budget (1.12s)
+        --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/closing-during-hedge (0.12s)
+        --- PASS: TestMA3281ReadyRelayExact/closing_disjoint_and_owner_wins/owner-wins (0.08s)
+    --- PASS: TestMA3281ReadyRelayExact/prefetch_owner (0.22s)
+        --- PASS: TestMA3281ReadyRelayExact/prefetch_owner/true (0.08s)
+        --- PASS: TestMA3281ReadyRelayExact/prefetch_owner/false (0.13s)
+    --- PASS: TestMA3281ReadyRelayExact/disabled_on_store_close (0.14s)
+PASS
+ok  	zeros3	4.265s
