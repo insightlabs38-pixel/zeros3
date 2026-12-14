@@ -93,6 +93,7 @@ plan=[
  ("2982",["2973","2979","2980"],build("2982","sealed-df9293-portfolio-with-stats-and-discovery.patch",[r"MA2971 clean disappearance exact=2",r"^--- PASS: TestDF92DF93Combined",r"MA2948 complete signed=96",r"MA2979 exact path classes=5"])),
  ("2983",["2981"],bench("2983",144)),
  ("2984",["2983"],bench("2984",48)),
+ ("2985",["2967"],[("raw/compact.log",r"MA2985 complete signed=72",1),("raw/compact.log",r"^--- PASS: TestMA2985CandidateOracle",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
