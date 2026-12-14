@@ -279,7 +279,7 @@ func TestDF98HedgeDemandOwnerLargeReads(t *testing.T) {
 // TestDF98HedgePricing: with a bandwidth estimate (80 ms, 12.5 MB/s) a page
 // 4 MiB into a GET that has not answered is hedged at once, and its first page
 // is waited for; without one, that GET is waited for (re-priced) until it is
-// late, then hedged. A page 3 MiB behind a GET flowing at 1.2 MB/s is hedged
+// late, then hedged, unless a per-flow rate from completed GETs prices it. A page 3 MiB behind a GET flowing at 1.2 MB/s is hedged
 // at once, the page it delivers next is waited out, and a page whose GET has
 // not been handed out yet is never hedged.
 func TestDF98HedgePricing(t *testing.T) {
@@ -304,6 +304,16 @@ func TestDF98HedgePricing(t *testing.T) {
 	if d, now, reprice := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); now || !reprice || d <= 0 || d > 120*time.Millisecond {
 		t.Fatalf("without an estimate a fresh GET was not waited for: %v %v %v", d, now, reprice)
 	}
+	// A per-flow rate from completed GETs prices it again without bw.
+	rs.link.sampleFlow(1<<20, 400*time.Millisecond) // 2.6 MB/s
+	if _, now, _ := rs.hedgeDelay([]*remotePage{page(256, fresh)}, remotePageBytes); !now {
+		t.Fatal("a page 4 MiB into an unanswered GET was not hedged at a measured flow rate")
+	}
+	rs.link.sampleFlow(32<<10, time.Millisecond) // below remoteFlowMin: ignored
+	if f := rs.link.flow; f < 2e6 || f > 3e6 {
+		t.Fatalf("flow %v after a small GET", f)
+	}
+	rs.link.flow = 0
 	late := &remoteRun{first: 0, sent: time.Now().Add(-130 * time.Millisecond)}
 	if _, now, _ := rs.hedgeDelay([]*remotePage{page(0, late)}, remotePageBytes); !now {
 		t.Fatal("a GET unanswered after 1.5 round trips was not hedged")
