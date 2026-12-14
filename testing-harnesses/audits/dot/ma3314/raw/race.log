@@ -1,0 +1,24 @@
+=== RUN   TestMA3314SignedCurrentIngest
+=== RUN   TestMA3314SignedCurrentIngest/amd64
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=amd64 bytes=5832704 round=0 arm=0 chunks=84 ns=68786268 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=amd64 bytes=5832704 round=0 arm=1 chunks=84 ns=71850585 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=amd64 bytes=5832704 round=0 arm=2 chunks=84 ns=66658843 pipe=1
+=== RUN   TestMA3314SignedCurrentIngest/i386
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=i386 bytes=4325376 round=0 arm=0 chunks=62 ns=76738530 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=i386 bytes=4325376 round=0 arm=1 chunks=62 ns=79162777 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=i386 bytes=4325376 round=0 arm=2 chunks=62 ns=79510591 pipe=1
+=== RUN   TestMA3314SignedCurrentIngest/arm64
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=arm64 bytes=45088768 round=0 arm=0 chunks=348 ns=867500896 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=arm64 bytes=45088768 round=0 arm=1 chunks=348 ns=581909604 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=arm64 bytes=45088768 round=0 arm=2 chunks=348 ns=650123798 pipe=1
+=== RUN   TestMA3314SignedCurrentIngest/curl
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=curl bytes=4194304 round=0 arm=0 chunks=47 ns=69557967 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=curl bytes=4194304 round=0 arm=1 chunks=47 ns=69245086 pipe=1
+    audit_signed_current_ingest_test.go:93: MA3314 exact name=curl bytes=4194304 round=0 arm=2 chunks=47 ns=67783126 pipe=1
+--- PASS: TestMA3314SignedCurrentIngest (10.00s)
+    --- PASS: TestMA3314SignedCurrentIngest/amd64 (0.99s)
+    --- PASS: TestMA3314SignedCurrentIngest/i386 (0.74s)
+    --- PASS: TestMA3314SignedCurrentIngest/arm64 (7.61s)
+    --- PASS: TestMA3314SignedCurrentIngest/curl (0.66s)
+PASS
+ok  	zeros3	11.443s
