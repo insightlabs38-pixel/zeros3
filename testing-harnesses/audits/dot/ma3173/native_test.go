@@ -17,13 +17,18 @@ func TestMA3173RetainedPointCut(t *testing.T) {
 	defer closeFn()
 	const key = "Audit/retained-object"
 	var versions []*objectEntry
-	var ids []string
 	for i := 0; i < 97; i++ {
 		obj, err := srv.store.PutObject("b", key, genRandomBytes(int64(8609+i), 1173+i), "application/octet-stream", map[string]string{"version": fmt.Sprint(i)})
 		mustOK(t, err)
 		versions = append(versions, obj)
-		ids = append(ids, obj.manifestUUID)
 	}
+	history, _, err := srv.store.ListVersions("b", key)
+	mustOK(t, err)
+	if len(history) != len(versions)-1 || history[45].manifestUUID != versions[45].manifestUUID {
+		t.Fatal("historical fixture identity changed")
+	}
+	retainedID := history[45].versionID
+
 	mustOK(t, srv.store.nsConsolidate(true))
 	type reply struct {
 		code int
@@ -41,7 +46,7 @@ func TestMA3173RetainedPointCut(t *testing.T) {
 	defer func() { ma3173PinRead.Store(false) }()
 	for _, pin := range []bool{false, true} {
 		ma3173PinRead.Store(false)
-		reference := read("b", ids[45])
+		reference := read("b", retainedID)
 		mustOK(t, reference.err)
 		if reference.code != 200 {
 			t.Fatal("historical control unavailable", reference.code, string(reference.b))
@@ -58,7 +63,7 @@ func TestMA3173RetainedPointCut(t *testing.T) {
 			once.Do(func() { close(ready); <-resume })
 		}
 		result := make(chan reply, 1)
-		go func() { result <- read("b", ids[45]) }()
+		go func() { result <- read("b", retainedID) }()
 		select {
 		case <-ready:
 		case <-time.After(4 * time.Second):
@@ -111,7 +116,7 @@ func TestMA3173RetainedPointCut(t *testing.T) {
 		}
 		missing := read("b", newUUIDv7())
 		mustOK(t, missing.err)
-		absent := read("absent", ids[45])
+		absent := read("absent", retainedID)
 		mustOK(t, absent.err)
 		if missing.code != 404 || !bytes.Contains(missing.b, []byte("NoSuchVersion")) || absent.code != 404 || !bytes.Contains(absent.b, []byte("NoSuchBucket")) {
 			t.Fatal("absent lookup changed")

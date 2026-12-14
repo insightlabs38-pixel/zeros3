@@ -41,6 +41,24 @@ func TestMA3172MixedAppliedPrune(t *testing.T) {
 					}
 				}
 			}
+			// The archive journal mints a distinct version UUID for each
+			// archived reference; the current manifest UUID is not it.
+			ids := map[string]string{}
+			for key := range current {
+				archived, _, err := l.s.ListVersions("b", key)
+				mustOK(t, err)
+				for _, v := range archived {
+					ids[v.manifestUUID] = v.versionID
+				}
+			}
+			for i, p := range protected {
+				id, ok := ids[p.id]
+				if !ok {
+					t.Fatal("protected fixture manifest never archived", p.key)
+				}
+				protected[i].id = id
+			}
+
 			mustOK(t, l.s.nsConsolidate(true))
 			opts := historyPruneOptions{Bucket: "b", Prefix: "mixed/", KeepLast: &keep}
 			want, err := l.s.ma3154StockPlan(opts)
