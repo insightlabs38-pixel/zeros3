@@ -12,8 +12,9 @@
 - [MA2892](ma2892/README.md) reduced older memberships 24,512→192 with exact deciding/live/reclaimed state. [MA2896](ma2896/README.md) sealed exact older set behavior, ext4 compaction, signed replay, race and both Linux builds.
 - [LR813](lr813/README.md) confirmed 2.63% less grouped-record footprint in exact ext4 shadow encodings; hold the format; [LR814](lr814/README.md) measured real ext4 discard: zero at 50% scattered expiry versus 516 KB/group contiguous; no current format change.
 - [LR815](lr815/README.md) holds index-free seals: 28% less ext4 group footprint but 2.6× logical reopen bytes and slower exact cold/warm replay.
-- [LR816](lr816/README.md) holds input caps pending an ext4 check of stock over-rewriting; [MA2906](ma2906/PLAN.md) tests the inferred all-live sealed group churn plus an independent truly-stale control. [MA2905](ma2905/PLAN.md) prices lazy history probing atop retained scratch.
+- [LR816](lr816/README.md) holds input caps pending an ext4 check of stock over-rewriting; [MA2906](ma2906/PLAN.md) tests the inferred all-live sealed group churn plus an independent truly-stale control. [MA2905](ma2905/README.md) held lazy membership probing: exact signed/physical output but no allocation or timing win.
 - [LR817](lr817/README.md) isolated repeat idle compaction in nine independent traces; narrow fully-live guard held modeled physical size after three maintenance calls, broad denominator held on tomb debt.
+- [LR818](lr818/README.md) modeled 34–40% fewer active copies with a 32 KiB floor on hot histories, no uniform benefit and some idle tomb debt; no default.
 - [MA2906 source receipt](ma2906/raw/seed-accounting.json) independently verified CRCs, exact seal rows and both all-live 1 MiB groups erroneously eligible on the actual ext4 seed. No runtime compaction result yet.
 - [MA2908](ma2908/PLAN.md) is staged, gated on physical MA2906 proof; it adds cross-process, online, race and both Linux build checks.
 - [MA2909](ma2909/PLAN.md) preflights a single freshly stamped grouped bundle, gated behind independent MA2908 native qualification.

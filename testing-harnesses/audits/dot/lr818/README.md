@@ -1,34 +1,18 @@
-# LR818: contiguous object extents are not contiguous digest keys
+# LR818 · Small absolute reclaim floor is promising only on hot traces
 
-[RASK (FAST 2026)](https://www.usenix.org/system/files/fast26-zhao.pdf)
-exploits ordered logical block addresses; range-aware split/merge limits
-fragmentation and overlap-aware search resolves recent writes first.
-This does not imply a range-compressible SHA-256 key space.
+Against LR817’s all-live guard, the 8 KiB body-dead floor left uniform
+traffic unchanged and saved at most 4.1% active copies on the six hot
+cohorts. The 32 KiB floor left all three uniform cohorts unchanged,
+but saved 33.6–40.0% copied bytes in all six hot cohorts. After three
+idle passes, modeled final disk was 0.4–1.1% larger, and 47–131 tombs
+remained versus zero for the narrow guard. Two rotating-hot cohorts
+kept copying through the third idle pass, so a larger floor does not
+guarantee quiet maintenance. Every live key and generation replayed.
 
-Verified body SHA-256 plus footer/index CRC32C of every native pack.
-In digest order only 1 of 131,071 tiny-pack adjacent key pairs and 2
-of 287 wide-pack pairs were physically adjacent in forward order.
-Object order deliberately preserves placement in these two fixtures:
-under a 1 MiB zero-gap bound, each original signed request fits in
-one modeled extent (96 tiny / 108 wide), with no record overfetch.
-The 256 KiB bound splits 18 wide extents. Do not infer these
-fractions for ordinary chunking, ingestion or deduplicated histories.
+This is a workload-specific secondary lead, not a default. Do not
+trade in the independently tested idle fix. If pursuing the floor,
+first use genuine replication or authority state changes to test an
+expiry/time boundary, actual net ext4 space and retained tombs.
 
-An ideal eight-window request FIFO with no duplicate async fills:
-
-| Fixture | Exact record bytes | 128 KiB windows | 16 KiB windows |
-|---|---:|---:|---:|
-| Tiny, 96 requests | 423,680 | 12,582,912 / 96 reads | 2,360,224 / 144 reads |
-| Wide, 108 requests | 12,782,640 | 25,581,024 / 195 reads | 12,825,856 / 195 reads |
-
-Counts are accounting on authenticated fixture layouts, not measured
-I/O or native latency. Smaller windows trade extra fetches for fewer
-bytes on tiny pieces; wide pieces already exceed the smaller granularity.
-Keep hashes and all current read checks. Test real in-flight duplication
-and native window sizing before changing even the opt-in path.
-MA2793 separately traces a normal three-version archived store; planted
-contiguity is not a substitute for that negative control.
-
-[MA2793](../ma2793/README.md) closed the natural control: 288 observed
-range callbacks on 216 signed reads stayed at 288 zero-gap extents
-in serving order. Do not generalize the planted contiguous layout.
+Reproduce on matching traces with `node lr818/model.js` and
+`node lr817/model.js`. Cohort rows are in `raw/hosted-result.json`.
