@@ -324,6 +324,8 @@ plan=[
  ("3195",["3191"],build("3195","sealed-df9596-plan-cache-reader-reuse.patch",[r"MA3195 exact independently decoded payloads=288",r"^--- PASS: TestDF96PlanCachePooledWriter"])+[("reverse-df9596-plan-cache-reader-reuse.patch",None,1),("raw/reapply.log",r"MA3195 exact forward and inverse",1)]),
  ("lr873",["lr872"],[("raw/measurements.txt",r"LR873_COMPARE",1),("raw/measurements.txt",r"LR873 rechecked=",2),("raw/proof.log",r"^--- PASS: TestLR873RealCacheBlocks",1)]),
  ("lr874",["lr873"],[("raw/measurements.txt",r"LR874 phase=",9),("raw/proof.log",r"LR874 exact repeat graphs=4",1)]),
+ ("3196",["3195"],[(phase,r"^--- PASS: TestDF28",4)for phase in ["raw/focus.log","raw/race.log"]]),
+ ("lr875",["lr873"],[("raw/proof.log",r"^LR875_RESULT",16),("raw/paired.json",r'"elapsed_ns"',2),("raw/fixture-receipt.sha256",r"  all$",1)]),
 ]
 completed=set()
 output=[]

@@ -2,13 +2,15 @@
 
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:41:06+00:00; expires 2026-12-14T16:26:06+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T16:12:23+00:00; expires 2026-12-14T16:57:23+00:00.
 - [MA3194](ma3194/README.md) proved new sessions reread a valid recovered frame even with identical inode, length and mtime; distinct IDs over identical pages did not share. Focus and race passed.
 - [LR874](lr874/PLAN.md) charges entire container replacements after actual release-file changes; measures write cost, not just static saved blocks.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
+- [LR875](lr875/PLAN.md) verifies warm point-read cost of the same packed and loose cache frames while holding decoder policy fixed.
 - [LR873](lr873/PLAN.md) measures ext4 block waste in the real optimizer cache and verifies packed frame bytes on reopen, without a production format change.
 - [LR872](lr872/README.md) found a block-density signal in fixed traces; [MA3193](ma3193/README.md) cut actual encodes across 120 exact graphs, but 128 KiB CPU rose ~1.5×; no admission default change.
-- [MA3191](ma3191/README.md) reused warm optimizer cache readers: 35–37% less allocation in eight paired graph runs, exact options and cache hits. [MA3195](ma3195/PLAN.md) qualifies it separately from admission.
+- [MA3196](ma3196/PLAN.md) covers non-short upgrade, retention, scoped cache behavior and safe simulated free-space checks on the new reader.
+- [MA3191](ma3191/README.md) reused warm optimizer cache readers: 35–37% less allocation in eight paired graph runs, exact options and cache hits. [MA3195](ma3195/README.md) seals the reader-only change with exact focus/race, both builds and inverse.
 - [MA3190](ma3190/README.md) holds metadata decoder scratch: 10,752 exact signed replies, but combined changes slowed both libarchive open pairs. [LR871](lr871/README.md) found up to 49% CMake cold page-proof overlap but at most 3.3% on curl/libarchive; no new cross-snapshot default.
 - [MA3186](ma3186/README.md) seals guarded anchor-relative session keys plus prior compact UUIDs under one stamp. 29,126 exact ranks/IDs, signed and fallback proof in both phases, 12 focused/race groups and Linux builds.
 - [MA3188](ma3188/README.md) shares immutable arrays only after fresh reproof: 24.01→6.02 MB live heap at four CMake sessions, 1,437 pages rehashed, exact normal/race signed controls. [MA3189](ma3189/README.md) repeats ~75% less live heap and 65–71% less open allocation in all six compact-index archive pairs. [MA3192](ma3192/README.md) seals bounded paged-only sharing with exact concurrent/race, portable goldens, both Linux builds, and inverse.

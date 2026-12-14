@@ -70,7 +70,10 @@ func lr873Check(t *testing.T,dir string){
  }
  if len(entries)<100||len(tiny)<30 {t.Fatal("cache did not exercise distinct groups",len(entries),len(tiny))}
  t.Logf("LR873 loose files=%d logical=%d allocated=%d tiny_files=%d tiny_allocated=%d",len(entries),oldLogical,oldAlloc,len(tiny),tinyOld)
- out:=t.TempDir()
+ out:=filepath.Join(filepath.Dir(os.Getenv("LR872_TRACE_OUT")),"..","tmp","layout-fixture")
+ loose:=filepath.Join(out,"loose")
+ mustOK(t,os.MkdirAll(loose,0700))
+ for _,x:=range entries{mustOK(t,os.WriteFile(filepath.Join(loose,x.name),x.bytes,0600))}
  _,group:=lr873Build(t,filepath.Join(out,"tiny"),tiny)
  _,all:=lr873Build(t,filepath.Join(out,"all"),entries)
  t.Logf("LR873_COMPARE loose=%d tiny_group=%d all_group=%d tiny_files=%d all_files=%d",oldAlloc,oldAlloc-tinyOld+group,all,len(tiny),len(entries))

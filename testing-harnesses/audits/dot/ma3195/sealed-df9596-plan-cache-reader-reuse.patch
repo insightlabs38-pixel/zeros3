@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137,16 +137,16 @@
+ //    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//   113878    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114964    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116098    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117330    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118274    Verified decoded-window cache (B9)
++//   120560    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121850    Windowed and estimated similarity deltas (extracted dcore)
++//   124109    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132230    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138502    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -112161,16 +112161,16 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
+-	'D': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
+-	'E': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
++	'D': "6169541d6206c129a17fa59df825271d7303a068faaed63124925353f1aeea11",
++	'E': "6169541d6206c129a17fa59df825271d7303a068faaed63124925353f1aeea11",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
+-	'P': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
+-	'R': "cdb47d8de3fab5014078f717c5c1b448c471ed4c1d86cda74d237128c909893e",
+-	'S': "afaed9643a9681cd90e44db389d5848c5b12d5cf739651f029f37476567b2063",
++	'O': "7e1c265d2c359ca7873adbd5a1a9f005bc296a33ad41811624fdea8bcb1585e4",
++	'P': "7e1c265d2c359ca7873adbd5a1a9f005bc296a33ad41811624fdea8bcb1585e4",
++	'R': "d296b57c539e1df76e2bbe38a292345ed2324b12e951271847c26cff8d3ec3d3",
++	'S': "07ee8f74ecb32bcbc754bcd46b9aeba662934cd6be83b7f006dd9debf88a56af",
+ }
+ 
+ // END rgProducerSums
+@@ -112179,7 +112179,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "6354afe6cddbfae820b4f43a2dd749a0a5ed44c23e3b39567004dbfd3de0a266"
+ 
+ // END rgProducerSource
+ 
+@@ -112413,6 +112413,29 @@
+ 	return 0
+ }
+ 
++// Reuse the DEFLATE workspace on warm plan-cache reads. Reset the input
++// wrapper before putting the reader back so the cached compressed bytes
++// are not kept alive by a pooled inflater.
++var rgPlanInflaters sync.Pool
++
++func rgPlanInflate(p []byte) ([]byte, error) {
++	src := bytes.NewReader(p)
++	var r io.ReadCloser
++	if old := rgPlanInflaters.Get(); old != nil {
++		r = old.(io.ReadCloser)
++		if err := r.(flate.Resetter).Reset(src, nil); err != nil {
++			return nil, err
++		}
++	} else {
++		r = flate.NewReader(src)
++	}
++	b, err := io.ReadAll(io.LimitReader(r, rgPlanCacheEntry+1))
++	src.Reset(nil) // reader keeps the wrapper, not this entry's compressed bytes
++	_ = r.Close()
++	rgPlanInflaters.Put(r)
++	return b, err
++}
++
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+@@ -112425,7 +112448,7 @@
+ 	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+-		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
++		payload, err = rgPlanInflate(payload)
+ 		ok = len(payload) <= rgPlanCacheEntry
+ 	}
+ 	if err != nil || !ok {
