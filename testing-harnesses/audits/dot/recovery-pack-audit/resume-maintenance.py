@@ -203,6 +203,7 @@ plan=[
  ("3084",["3081"],build("3084","sealed-df94-root-submission-completion.patch",[r"MA3084 exact grouped completion",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
  ("3085",["3067"],[("raw/timing.log",r"MA3085 exact durable/reopen group members=",1),("raw/timing.log",r"MA3085_PAIR",45)]),
  ("3086",["3081"],[("raw/timing.log",r"MA3086 exact signed real batches=60",2),("raw/timing.log",r"MA3086_PAIR",40)]),
+ ("3087",["3067","3070","3083"],build("3087","sealed-df94-portfolio-with-checked-list.patch",[r"MA3083 exact checked page fills",r"MA3070 exact iterator seeks=1206",r"MA2998 official archive signed=36",r"^--- PASS: TestDF94MatchLocalEquivalence"])+[("raw/inverse.txt",r"Exact inverse of checked namespace delta to MA3067",1)]),
 ]
 completed=set()
 output=[]
