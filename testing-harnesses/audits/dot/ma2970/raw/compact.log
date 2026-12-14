@@ -1,0 +1,18 @@
+=== RUN   TestMA2970VanishedDirectoryEntry
+=== RUN   TestMA2970VanishedDirectoryEntry/chunk
+    compact_test.go:83: MA2970 exact lane=chunk mode=0 files=1 bytes=2 unreachable=2
+    compact_test.go:83: MA2970 exact lane=chunk mode=1 files=2 bytes=7 unreachable=2
+=== RUN   TestMA2970VanishedDirectoryEntry/manifest
+    compact_test.go:83: MA2970 exact lane=manifest mode=0 files=1 bytes=2 unreachable=2
+    compact_test.go:83: MA2970 exact lane=manifest mode=1 files=2 bytes=7 unreachable=2
+=== RUN   TestMA2970VanishedDirectoryEntry/generic
+    compact_test.go:83: MA2970 exact lane=generic mode=0 files=1 bytes=2 unreachable=0
+    compact_test.go:83: MA2970 exact lane=generic mode=1 files=2 bytes=7 unreachable=0
+=== NAME  TestMA2970VanishedDirectoryEntry
+    compact_test.go:93: MA2970 complete exact=6
+--- PASS: TestMA2970VanishedDirectoryEntry (0.00s)
+    --- PASS: TestMA2970VanishedDirectoryEntry/chunk (0.00s)
+    --- PASS: TestMA2970VanishedDirectoryEntry/manifest (0.00s)
+    --- PASS: TestMA2970VanishedDirectoryEntry/generic (0.00s)
+PASS
+ok  	zeros3	0.010s
