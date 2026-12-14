@@ -3,6 +3,7 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:07:09+00:00; expires 2026-12-14T15:52:09+00:00.
+- [MA3181](ma3181/README.md) seals the compact snapshot-session IDs with 134 exact signed checks per normal/race phase, 6,534 fuzz executions, both Linux builds and an exact inverse. No key arena change.
 - [LR870](lr870/PLAN.md) compares native point lookup on the validated LR868 archive name sets: flat arena, anchor-relative and stock. Keep snapshot-key changes separate from compact manifest UUIDs.
 - [MA3180](ma3180/README.md) reduced exact curl background reads 479→367→292 at 8/12/16 MiB request-local caps, allocation 94.9→78.0→66.6 MB. [MA3182](ma3182/PLAN.md) checks real libarchive and simultaneous high water before any default.
 - [MA3178](ma3178/README.md) exercised trimming on all ten Vue releases with identical output. At 384 MiB live heap was higher than both controls; 640 MiB was 3–7 MB lower. The Three.js magnitude did not transfer; keep default.

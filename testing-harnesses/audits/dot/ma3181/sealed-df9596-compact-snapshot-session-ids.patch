@@ -1,0 +1,118 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    58366    Delta sync client, credentials, and parallel transfer
+-//    61793    Bulk logical-chunk transport (v2)
+-//    62707    Recursive directory sync
+-//    63637    Remote replication (`zeros3 replicate`)
+-//    64817    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65519    Namespace (prefix/bucket) replication
+-//    67812    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68020    Snapshots and restore
+-//    69999    Structural diff and inspect (introspection)
+-//    72650    Portable snapshot bundles (`zeros3 bundle`)
+-//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//    61802    Bulk logical-chunk transport (v2)
++//    62716    Recursive directory sync
++//    63646    Remote replication (`zeros3 replicate`)
++//    64826    Peer-assisted corruption repair (`zeros3 repair`)
++//    65528    Namespace (prefix/bucket) replication
++//    67821    Copy-on-write namespace fork (`zeros3 fork`)
++//    68029    Snapshots and restore
++//    70008    Structural diff and inspect (introspection)
++//    72659    Portable snapshot bundles (`zeros3 bundle`)
++//    74481    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75361    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94734    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106511    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113864    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114950    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116084    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117316    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118260    Verified decoded-window cache (B9)
++//   120546    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121836    Windowed and estimated similarity deltas (extracted dcore)
++//   124095    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132216    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138488    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -60392,7 +60392,7 @@
+ 			writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key is not present in this snapshot")
+ 			return
+ 		}
+-		bucket, manUUID, sum = ix.bucket, ix.mans[i], ix.sums[i]
++		bucket, manUUID, sum = ix.bucket, ix.manifestID(i), ix.sums[i]
+ 	} else {
+ 		d, err := srv.store.readSnapshot(id)
+ 		if err != nil {
+@@ -60462,7 +60462,7 @@
+ type snapshotIndex struct {
+ 	id, bucket string
+ 	keys       []string   // ascending
+-	mans       []string   // manifest UUID per key
++	mans       [][16]byte // canonical manifest UUID per key
+ 	sums       [][32]byte // manifest SHA-256 per key
+ 	file       os.FileInfo
+ 	cost       int64
+@@ -60485,21 +60485,30 @@
+ // accepted, whose entries it proved strictly ascending.
+ func newSnapshotIndex(id string, d snapshotDescriptorV1, fi os.FileInfo) (*snapshotIndex, error) {
+ 	ix := &snapshotIndex{id: id, bucket: d.SourceBucket, keys: make([]string, len(d.Entries)),
+-		mans: make([]string, len(d.Entries)), sums: make([][32]byte, len(d.Entries)), file: fi}
+-	// Two string headers, one digest and one 36-byte UUID (a 48-byte
+-	// allocation) per entry, plus the key bytes.
+-	ix.cost = int64(len(d.Entries)) * (16 + 16 + 32 + 48)
++		mans: make([][16]byte, len(d.Entries)), sums: make([][32]byte, len(d.Entries)), file: fi}
++	// Key header, binary UUID and digest. An individual lookup formats
++	// only the selected UUID; no UUID text is retained by this index.
++	ix.cost = int64(len(d.Entries)) * (16 + 16 + 32)
+ 	for i, e := range d.Entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: entry %q has a malformed manifest_sha256", errSnapshotCorrupt, e.Key)
+ 		}
+-		ix.keys[i], ix.mans[i], ix.sums[i] = e.Key, e.ManifestUUID, sum
++		uuid, ok := nsParseUUID(e.ManifestUUID)
++		if !ok {
++			return nil, fmt.Errorf("%w: entry %q has a malformed manifest_uuid", errSnapshotCorrupt, e.Key)
++		}
++		ix.keys[i], ix.mans[i], ix.sums[i] = e.Key, uuid, sum
+ 		ix.cost += int64(len(e.Key))
+ 	}
+ 	return ix, nil
+ }
+ 
++func (ix *snapshotIndex) manifestID(i int) string {
++	var scratch [36]byte
++	return string(nsAppendUUID(scratch[:0], ix.mans[i][:]))
++}
++
+ func (ix *snapshotIndex) find(key string) (int, bool) {
+ 	i := sort.SearchStrings(ix.keys, key)
+ 	return i, i < len(ix.keys) && ix.keys[i] == key
+@@ -112179,7 +112188,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "cb9f4bd87fa34b95f17bcb922c4e6537272cea9670b3556e33a2577c44069d55"
+ 
+ // END rgProducerSource
+ 
