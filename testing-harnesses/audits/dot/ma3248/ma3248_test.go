@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+	"time"
 )
 
 func ma3248Expand(t testing.TB, n int, allEmpty bool) *Store {
@@ -41,6 +42,9 @@ func TestMA3248MultipartRunExact(t *testing.T) {
 	for _, cnt := range []int{0, 1, 128, 2048} {
 		t.Run(fmt.Sprint(cnt), func(t *testing.T) {
 			s := ma3248Expand(t, cnt, false)
+			entries, err := s.captureSnapshotEntries("b", "")
+			mustOK(t, err)
+			mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
 			_, e := s.PutObject("b", "keeper", b4Body(3010, 80<<10), "application/octet-stream", nil)
 			mustOK(t, e)
 			_, e = s.PutObject("b", "keeper2", b4Body(3020, 85<<10), "application/octet-stream", nil)
@@ -69,13 +73,21 @@ func TestMA3248MultipartRunExact(t *testing.T) {
 				if !reflect.DeepEqual(a, b) || !reflect.DeepEqual(x, y) {
 					t.Fatalf("changed result or proof sequence observed=%v", observe)
 				}
-				if a.CurrentRootCount != 2 || a.MultipartRootCount < 9 || !a.OK() {
+				if a.CurrentRootCount != 2 || a.MultipartRootCount < 9 || a.SnapshotRootCount != 1 || a.HistoricalRootCount == 0 || !a.OK() {
 					t.Fatal("required roots/proofs missing", a.CurrentRootCount, a.MultipartRootCount, a.Issues)
 				}
 			}
 			t.Logf("MA3248 exact mixed manifest/multipart run slots=%d", cnt)
 		})
 	}
+}
+
+func TestMA3248ActualMaintenance(t *testing.T) {
+	ma3240Fast.Store(true)
+	ma3248Run.Store(true)
+	defer ma3240Fast.Store(false)
+	defer ma3248Run.Store(false)
+	TestMA3238ActualLooseExpiryReclaim(t)
 }
 
 func BenchmarkMA3248MultipartRun(b *testing.B) {

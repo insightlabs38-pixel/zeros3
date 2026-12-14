@@ -5,6 +5,7 @@ exec 9>native-stage-0329.lock;flock -w 7200 9
 test ! -f ma3248/run.exit || exit 0
 . ./run-tools/run_phase.sh
 test "$(cat ma3240/run.exit)" = 0
+test "$(cat ma3238/run.exit)" = 0
 test "$(git hash-object ma3121/upstream/zeros3.go)" = f116e8feb7e5f94ae39034b7d017d6f2b774aee7
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2350000000 --age-hours .75
 tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
@@ -16,6 +17,7 @@ python3 ma3248/generate.py ma3240/src/zeros3.go ma3248/src/zeros3.go
 cp ma3248/ma3248_test.go ma3248/src/audit_reach_upload_test.go
 cp ma3240/ma3240_test.go ma3248/src/audit_reach_base_test.go
 cp ma3247/ma3247_test.go ma3248/src/audit_reach_sort_test.go
+cp ma3238/ma3238_test.go ma3248/src/audit_reach_maintenance_test.go
 cd ma3248/src
 gofmt -w zeros3.go audit_reach_upload_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*test.go);$GOMAXPROCS"

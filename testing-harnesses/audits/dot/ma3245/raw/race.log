@@ -1,0 +1,10 @@
+=== RUN   TestMA3245PackedExpiryReclaim
+=== RUN   TestMA3245PackedExpiryReclaim/mixed-single-pack
+    audit_packed_expiry_reclaim_test.go:107: MA3245 exact target=8388608 physical-before=1155072 physical-after=151552 packs-before=2 packs-after=2 written=143644 reclaimed=1149000 retired=1
+=== RUN   TestMA3245PackedExpiryReclaim/smaller-multi-pack
+    audit_packed_expiry_reclaim_test.go:107: MA3245 exact target=262144 physical-before=1167360 physical-after=151552 packs-before=5 packs-after=2 written=143644 reclaimed=1149240 retired=4
+--- PASS: TestMA3245PackedExpiryReclaim (0.30s)
+    --- PASS: TestMA3245PackedExpiryReclaim/mixed-single-pack (0.16s)
+    --- PASS: TestMA3245PackedExpiryReclaim/smaller-multi-pack (0.15s)
+PASS
+ok  	zeros3	1.358s
