@@ -1,7 +1,12 @@
 # DF98 state
 
 - Owner token: df98-6dc0e2a6770a (DF98 pair-2 contributor; DF97 is integrator and sole publisher).
-- Baseline (common with DF97): research/next e2a62797afa73f77d7e1a758e43c86e015f99e00 (DF95_DF96_INTEGRATED, pair 1 closed).
-- Lease: active, expires 2026-12-14T19:38:27Z.
-- Checkpoint: d9308297 confirmed on c98 and h55b (raw/confirm-*). Mutants exposed a stalled-GET gap; fix under a short A/B (new vs d9308297). Remaining: A/B result, targeted race, focused regression, README, DF98_READY.
-- Remaining: all DF98 investigation (cost map, demand/speculative hedge, coalescing, bandwidth estimator, disk-cache admission/statfs, lifecycle), README/IDEAS, focused tests, DF98_READY.
+- Baseline (common with DF97): research/next e2a62797afa73f77d7e1a758e43c86e015f99e00 (DF95_DF96_INTEGRATED).
+- DF98_READY. Frozen candidate b72f88b46b9ed561cd4e451014348ca103ed7763 (zeros3.go blob 9b95855a2ef82ecb16636cbf83ec97e79579372d);
+  this commit adds only DF98 docs. Changed paths: zeros3.go, zeros3_df98_test.go, testing-harnesses/deep-frontier/DF98/.
+- Focused tests on the frozen engine: remote selection (135 tests) native 121 pass / 14 skip / 0 fail and
+  ZEROS3_G1_RETIRE_ALL=1 121/14/0 (raw/regression-focus-*.txt); targeted race clean (raw/race-df98.txt); mutants
+  (raw/mutants.txt); TestDF80Readahead under 4-way load 0/80 (raw/readahead-load.txt).
+- Shaped-network evidence: raw/confirm-c98*, raw/confirm-h55b*, raw/stallfix-ab*, raw/mingain-ab.jsonl, raw/hedge*,
+  raw/bw-oracle*, raw/costmap*, raw/seed-admission.txt. Interface notes: README "Interface notes for DF97".
+- Lease: released (contributor stops here; DF97 integrates and publishes).
