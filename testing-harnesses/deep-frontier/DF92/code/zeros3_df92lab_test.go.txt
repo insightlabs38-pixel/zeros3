@@ -16,6 +16,7 @@ import (
 	"slices"
 	"runtime/pprof"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -295,4 +296,112 @@ func TestDF92LabPut(t *testing.T) {
 	cpu := df92CPU() - c0
 	slices.Sort(lat)
 	fmt.Printf("DF92PUT {\"P50us\":%d,\"P99us\":%d,\"CPUms\":%d}\n", lat[len(lat)/2].Microseconds(), lat[len(lat)*99/100].Microseconds(), cpu.Milliseconds())
+}
+
+// TestDF92LabServe: a low-change serving workload with scheduled maintenance and stats on a copy of DF92_FIXTURE:
+// 2 readers (GET of random keys), 1 writer (one overwrite every 20 ms), DF92_SERVE_PASSES scheduled passes each
+// followed by a global stats query. One DF92SERVE line: GET p50/p99 (us), pass and stats median wall (ms), process
+// CPU, peak RSS and /proc/self/io read/write bytes.
+func TestDF92LabServe(t *testing.T) {
+	fix := os.Getenv("DF92_FIXTURE")
+	if fix == "" || os.Getenv("DF92_SERVE") == "" {
+		t.Skip("lab: set DF92_SERVE=1 DF92_FIXTURE=dir")
+	}
+	n := df92Env("DF92_N", 20000)
+	dir := t.TempDir()
+	mustOK(t, exec.Command("cp", "-a", fix+"/.", dir).Run())
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	opt := defaultMaintOptions()
+	opt.reuse = true
+	_, err = s.maintainOnline(t.Context(), opt) // warm: graph and inventory built
+	mustOK(t, err)
+	ioOf := func() (r, w int64) {
+		b, _ := os.ReadFile("/proc/self/io")
+		for _, l := range strings.Split(string(b), "\n") {
+			if v, ok := strings.CutPrefix(l, "read_bytes: "); ok {
+				r, _ = strconv.ParseInt(v, 10, 64)
+			}
+			if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+				w, _ = strconv.ParseInt(v, 10, 64)
+			}
+		}
+		return
+	}
+	r0, w0 := ioOf()
+	c0 := df92CPU()
+	stop := make(chan struct{})
+	var mu sync.Mutex
+	var lat []time.Duration
+	var wg sync.WaitGroup
+	for g := range 2 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := g; ; i += 7919 {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				t0 := time.Now()
+				if _, _, err := s.GetObject("b", fmt.Sprintf("k%07d", i%n)); err != nil {
+					t.Error(err)
+					return
+				}
+				mu.Lock()
+				lat = append(lat, time.Since(t0))
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for i := 0; ; i++ {
+			select {
+			case <-stop:
+				return
+			case <-time.After(20 * time.Millisecond):
+			}
+			k := (i * 104729) % n
+			b := append([]byte(nil), b4Body(900000+k%64, 6000)...)
+			b[k%5000] ^= byte(i) | 1
+			if _, err := s.PutObject("b", fmt.Sprintf("k%07d", k), b, "application/octet-stream", nil); err != nil {
+				t.Error(err)
+				return
+			}
+		}
+	}()
+	var passes, stats []float64
+	for range df92Env("DF92_SERVE_PASSES", 8) {
+		time.Sleep(500 * time.Millisecond)
+		t0 := time.Now()
+		_, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+		passes = append(passes, time.Since(t0).Seconds()*1000)
+		t0 = time.Now()
+		_, err = s.computeStats(statsScope{})
+		mustOK(t, err)
+		stats = append(stats, time.Since(t0).Seconds()*1000)
+	}
+	close(stop)
+	wg.Wait()
+	cpu := df92CPU() - c0
+	r1, w1 := ioOf()
+	slices.Sort(lat)
+	slices.Sort(passes)
+	slices.Sort(stats)
+	var rss int64
+	if b, err := os.ReadFile("/proc/self/status"); err == nil {
+		for _, l := range strings.Split(string(b), "\n") {
+			if v, ok := strings.CutPrefix(l, "VmHWM:"); ok {
+				rss, _ = strconv.ParseInt(strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(v), "kB")), 10, 64)
+			}
+		}
+	}
+	fmt.Printf("DF92SERVE {\"Gets\":%d,\"GetP50us\":%d,\"GetP99us\":%d,\"PassMedMS\":%.1f,\"StatsMedMS\":%.1f,\"CPUms\":%d,\"RSSkB\":%d,\"ReadB\":%d,\"WriteB\":%d}\n",
+		len(lat), lat[len(lat)/2].Microseconds(), lat[len(lat)*99/100].Microseconds(), passes[len(passes)/2], stats[len(stats)/2],
+		cpu.Milliseconds(), rss, r1-r0, w1-w0)
 }
