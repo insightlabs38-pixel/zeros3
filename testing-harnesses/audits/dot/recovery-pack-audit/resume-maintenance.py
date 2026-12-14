@@ -211,11 +211,14 @@ plan=[
  ("3092",["3067"],[("raw/matrix.log",r"MA3092 exact descriptor rosters=3072",1),("raw/matrix.log",r"^BenchmarkMA3092/.*ns/op",140)]),
  ("3093",["3084"],[("raw/retention.log",r"MA3093 exact queue-tail retention controls=27",1),("raw/retention.log",r"MA3093_CASE",27)]),
  ("3094",["3067"],[("raw/replay.log",r"MA3094_GROUP",4),("raw/replay.log",r"MA3094 exact mixed replay",4)]),
- ("3095",["3067"],[("raw/replay.log",r"MA3095_PACK",2),("raw/replay.log",r"MA3095 exact protected histories",1)]),
+ ("3095",["3067"],[("raw/replay.log",r"MA3095_PACK",4),("raw/replay.log",r"MA3095 exact protected histories",1)]),
  ("3096",["3092"],build("3096","sealed-df94-transaction-record-roster.patch",[r"MA3096 exact authenticated members=18",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
  ("3097",["3067"],build("3097","sealed-df94-preflight-publication-unit.patch",[r"MA3097 exact definite-not-written guard",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
  ("3098",["3066","3094"],[("raw/replay.log",r"MA3098 exact old stock accepts=2 fenced refusals=2",1),("raw/replay.log",r"^PASS$",1)]),
  ("3099",["3093","3044"],build("3099","sealed-df94-release-completed-root-queue-prefix.patch",[r"MA3099 actual cut complete; retired-prefix-held=false",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])+[("raw/stock.log",r"MA3099 actual cut complete; retired-prefix-held=true",5)]),
+ ("3100",["3044"],[("raw/matrix.log",r"MA3100 exact cut controls=20000",1),("raw/matrix.log",r"^BenchmarkMA3100/.*ns/op",140)]),
+ ("3101",["3089"],[("raw/timing.log",r"MA3101 exact durable/reopen group members=46250",1),("raw/timing.log",r"MA3101_PAIR",100)]),
+ ("3102",["3091"],build("3102","sealed-df94-bulk-delete-xml-reservation.patch",[r"MA3102 exact XML oracle and prefix=48",r"MA3102 exact signed XML=72",r"^--- PASS: TestDeleteObjects_HistoryPruneGC"])),
 ]
 completed=set()
 output=[]

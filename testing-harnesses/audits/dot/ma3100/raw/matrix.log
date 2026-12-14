@@ -1,0 +1,189 @@
+=== RUN   TestMA3100Exact
+    cut_test.go:81: MA3100 exact cut controls=20000
+--- PASS: TestMA3100Exact (0.06s)
+=== RUN   TestMA3100Exact
+    cut_test.go:81: MA3100 exact cut controls=20000
+--- PASS: TestMA3100Exact (0.05s)
+=== RUN   TestMA3100Exact
+    cut_test.go:81: MA3100 exact cut controls=20000
+--- PASS: TestMA3100Exact (0.05s)
+=== RUN   TestMA3100Exact
+    cut_test.go:81: MA3100 exact cut controls=20000
+--- PASS: TestMA3100Exact (0.05s)
+=== RUN   TestMA3100Exact
+    cut_test.go:81: MA3100 exact cut controls=20000
+--- PASS: TestMA3100Exact (0.05s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3100
+BenchmarkMA3100/single/stock
+BenchmarkMA3100/single/stock         	19001126	         3.851 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/stock         	17288428	         3.546 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/stock         	20238982	         3.673 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/stock         	15865957	         3.995 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/stock         	26141892	         3.559 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/same
+BenchmarkMA3100/single/same          	19248526	         4.186 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/same          	18471375	         4.736 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/same          	17630707	         4.760 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/same          	12368600	         5.124 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/same          	16174515	         4.260 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/req
+BenchmarkMA3100/single/req           	20021806	         3.210 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/req           	23358156	         3.741 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/req           	19705263	         3.495 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/req           	19329678	         5.161 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/req           	19584588	         6.507 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/record
+BenchmarkMA3100/single/record        	19953291	         5.824 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/record        	20256150	         3.248 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/record        	22029504	         3.273 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/record        	21013351	         3.164 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single/record        	23750319	         3.151 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/stock
+BenchmarkMA3100/no-records/stock     	   56302	      1325 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/stock     	   58130	      1385 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/stock     	   54976	      1502 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/stock     	   48380	      1418 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/stock     	   45564	      1429 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/same
+BenchmarkMA3100/no-records/same      	   52576	      1385 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/same      	   49993	      1373 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/same      	   51751	      1465 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/same      	   54295	      1373 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/same      	   50780	      1337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/req
+BenchmarkMA3100/no-records/req       	   46261	      1631 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/req       	   44856	      1631 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/req       	   46192	      1622 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/req       	   48975	      1745 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/req       	   38233	      1770 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/record
+BenchmarkMA3100/no-records/record    	   39297	      2034 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/record    	   37700	      2282 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/record    	   38518	      2023 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/record    	   37207	      1710 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/no-records/record    	   29760	      2537 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/stock
+BenchmarkMA3100/sparse/stock         	   38942	      1662 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/stock         	   30772	      2000 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/stock         	   40364	      2017 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/stock         	   38978	      3174 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/stock         	   21440	      3439 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/same
+BenchmarkMA3100/sparse/same          	   24392	      2616 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/same          	   31288	      1962 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/same          	   34570	      1903 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/same          	   42248	      1636 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/same          	   43260	      1705 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/req
+BenchmarkMA3100/sparse/req           	   74876	       958.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/req           	   72050	       963.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/req           	   74365	       997.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/req           	   69616	      1026 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/req           	   68530	      1068 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/record
+BenchmarkMA3100/sparse/record        	   82987	       858.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/record        	   89763	       873.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/record        	   87801	       813.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/record        	   79718	       846.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/sparse/record        	   87610	       872.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/stock
+BenchmarkMA3100/mixed/stock          	  114834	       677.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/stock          	  120248	       634.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/stock          	  124293	       619.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/stock          	  127009	       625.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/stock          	  120691	       601.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/same
+BenchmarkMA3100/mixed/same           	  117567	       599.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/same           	  125268	       791.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/same           	  109783	       622.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/same           	  123448	       580.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/same           	  134713	       586.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/req
+BenchmarkMA3100/mixed/req            	  218996	       366.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/req            	  199104	       352.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/req            	  218526	       510.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/req            	  147894	       590.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/req            	  137043	       495.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/record
+BenchmarkMA3100/mixed/record         	  203152	       355.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/record         	  218173	       342.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/record         	  244352	       355.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/record         	  193622	       366.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/mixed/record         	  196785	       361.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/stock
+BenchmarkMA3100/dense/stock          	   24021	      2852 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/stock          	   27004	      2650 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/stock          	   27702	      2728 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/stock          	   26397	      2719 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/stock          	   27020	      2641 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/same
+BenchmarkMA3100/dense/same           	   26334	      2726 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/same           	   27878	      2640 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/same           	   24290	      2812 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/same           	   26602	      2648 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/same           	   27920	      2605 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/req
+BenchmarkMA3100/dense/req            	   51502	      1429 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/req            	   51216	      1387 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/req            	   54798	      1308 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/req            	   52732	      1323 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/req            	   51091	      1382 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/record
+BenchmarkMA3100/dense/record         	   53652	      1314 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/record         	   57249	      1293 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/record         	   57499	      1303 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/record         	   53041	      1358 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/dense/record         	   50016	      1340 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/stock
+BenchmarkMA3100/tight/stock          	  826576	        95.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/stock          	  686205	       124.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/stock          	  449647	       134.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/stock          	  611245	       108.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/stock          	  760714	       103.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/same
+BenchmarkMA3100/tight/same           	  582159	       117.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/same           	  690799	       108.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/same           	  707850	       102.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/same           	  812388	       101.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/same           	  664014	       103.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/req
+BenchmarkMA3100/tight/req            	  840571	        81.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/req            	  925708	        82.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/req            	  742258	        81.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/req            	  821606	        79.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/req            	 1000000	       113.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/record
+BenchmarkMA3100/tight/record         	 1000000	        74.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/record         	 1000000	        70.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/record         	 1000000	        71.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/record         	 1000000	        72.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/tight/record         	 1000000	        74.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/stock
+BenchmarkMA3100/single-sub/stock     	   36546	      1992 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/stock     	   40173	      1766 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/stock     	   27681	      2363 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/stock     	   32120	      1970 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/stock     	   33130	      1899 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/same
+BenchmarkMA3100/single-sub/same      	   41598	      1777 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/same      	   39900	      1801 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/same      	   37336	      1938 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/same      	   38397	      1798 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/same      	   38589	      1810 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/req
+BenchmarkMA3100/single-sub/req       	   43509	      2077 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/req       	   14563	      5182 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/req       	   16813	      4335 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/req       	   22213	      3463 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/req       	   36296	      1977 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/record
+BenchmarkMA3100/single-sub/record    	   42547	      1685 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/record    	   41839	      1754 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/record    	   41521	      1728 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/record    	   45224	      1746 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3100/single-sub/record    	   40416	      1761 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	11.942s

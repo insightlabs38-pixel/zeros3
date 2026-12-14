@@ -1,0 +1,18 @@
+=== RUN   TestMA3095SealDebt
+=== RUN   TestMA3095SealDebt/256
+    audit_units_pack_test.go:187: MA3095_PACK payload=256 units=82500 reported-reclaim=96708 stock-picks=1 size=174255 -> 77547 extents=176128 -> 77824 copied=77547 aligned-geometry=24576 checked=144
+=== RUN   TestMA3095SealDebt/2048
+    audit_units_pack_test.go:187: MA3095_PACK payload=2048 units=82500 reported-reclaim=96708 stock-picks=0 size=432303 -> 335595 extents=434176 -> 335872 copied=335595 aligned-geometry=24576 checked=144
+=== RUN   TestMA3095SealDebt/8192
+    audit_units_pack_test.go:187: MA3095_PACK payload=8192 units=82500 reported-reclaim=96708 stock-picks=0 size=1317039 -> 1220331 extents=1318912 -> 1220608 copied=1220331 aligned-geometry=24576 checked=144
+=== RUN   TestMA3095SealDebt/65536
+    audit_units_pack_test.go:187: MA3095_PACK payload=65536 units=82756 reported-reclaim=96964 stock-picks=0 size=9589183 -> 9492219 extents=9592832 -> 9494528 copied=9492219 aligned-geometry=28672 checked=144
+=== NAME  TestMA3095SealDebt
+    audit_units_pack_test.go:191: MA3095 exact protected histories and current payloads after raw rewrite
+--- PASS: TestMA3095SealDebt (1.00s)
+    --- PASS: TestMA3095SealDebt/256 (0.03s)
+    --- PASS: TestMA3095SealDebt/2048 (0.03s)
+    --- PASS: TestMA3095SealDebt/8192 (0.04s)
+    --- PASS: TestMA3095SealDebt/65536 (0.90s)
+PASS
+ok  	zeros3	1.012s

@@ -19,7 +19,8 @@ python3 ma3099/clean.py "$owner" ma3099/tmp/unstamped.go
 gofmt -w ma3099/tmp/unstamped.go ma3099/src/audit_lifetime_test.go
 mkdir -p ma3099/stock
 for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3099/stock/;done
-ln -sfn "$owner" ma3099/stock/zeros3.go
+test ! -L ma3099/stock/zeros3.go || unlink ma3099/stock/zeros3.go
+cp "$owner" ma3099/stock/zeros3.go
 ln -sfn "$r/ma3099/src/audit_lifetime_test.go" ma3099/stock/audit_lifetime_test.go
 (
  cd ma3099/stock
