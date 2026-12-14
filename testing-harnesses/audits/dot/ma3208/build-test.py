@@ -32,4 +32,5 @@ s=s[:i]+'''            for round,ord:=range [][]int{{0,1,2},{2,0,1},{1,2,0},{0,2
         }'''+s[j:]
 s=s.replace('[]int{0, 64, 512}','[]int{0, 512}').replace('MA3204 exact signed copy bodies=24','MA3208 exact signed copy bodies=36')
 k=s.index('\nfunc TestMA3204BrokenClosure')
-b.write_text(s[:k])
+s=s[:k].replace("var parts [8][]byte","if man.TotalLength!=int64(len(b)) || man.ObjectSHA256!=fmt.Sprintf(\"%x\",sha256.Sum256(b)){t.Fatal(\"source manifest did not match fixture\")}\n var parts [8][]byte")
+b.write_text(s)

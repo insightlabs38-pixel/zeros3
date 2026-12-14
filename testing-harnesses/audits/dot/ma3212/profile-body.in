@@ -1,0 +1,71 @@
+func ma3212WriteProfile(t *testing.T,p string){
+ t.Helper()
+ f,e:=os.Create(p);mustOK(t,e)
+ e=pprof.Lookup("allocs").WriteTo(f,0)
+ if closeErr:=f.Close();e==nil{e=closeErr}
+ mustOK(t,e)
+}
+func ma3212Capture(t *testing.T,l *authLab,name string,man []manifestV1){
+ t.Helper()
+ if len(man)==0{t.Fatal("nothing to prove")}
+ for _,m:=range man{handled,e:=l.s.authAvailable(m);mustOK(t,e);if !handled{t.Fatal("proof not authoritative")}}
+ runtime.GC()
+ dir:=os.Getenv("MA3212_OUT")
+ ma3212WriteProfile(t,filepath.Join(dir,name+"-before.pb.gz"))
+ var a,z runtime.MemStats
+ runtime.ReadMemStats(&a)
+ const batches=250
+ for i:=0;i<batches;i++{
+  for _,m:=range man{handled,e:=l.s.authAvailable(m);mustOK(t,e);if !handled{t.Fatal("proof stopped using closure")}}
+ }
+ runtime.ReadMemStats(&z)
+ runtime.GC()
+ ma3212WriteProfile(t,filepath.Join(dir,name+"-after.pb.gz"))
+ t.Logf("MA3212 profile=%s roots=%d proofs=%d allocated=%d",name,len(man),len(man)*batches,z.TotalAlloc-a.TotalAlloc)
+}
+func TestMA3212Attribution(t *testing.T){
+ if runtime.MemProfileRate!=4096{t.Fatal("bad process allocation sample rate",runtime.MemProfileRate)}
+ root:=os.Getenv("MA3212_ROOT")
+ pin:=newAuthLab(t)
+ body,e:=os.ReadFile(filepath.Join(root,"lr735/fixture/curl-8.24.0.tar.gz"));mustOK(t,e)
+ pin.put("pinned",body)
+ pieces,e:=pin.s.authWritePieces(t.Context(),body);mustOK(t,e)
+ mustOK(t,pin.s.authPublish(&authRecord{SHA:sha256.Sum256(body),Size:int64(len(body)),Gen:1,Form:authFormPin,Pieces:pieces}))
+ ma3212Capture(t,pin,"pin",[]manifestV1{pin.man("pinned")})
+ pin.exact("profiled pinned point")
+ a:=ma3191Read(t,filepath.Join(root,"lr737/fixture/curl-8.22.0.tar.gz"))
+ b:=ma3191Read(t,filepath.Join(root,"lr735/fixture/curl-8.23.0.tar.gz"))
+ c:=ma3191Read(t,filepath.Join(root,"lr735/fixture/curl-8.24.0.tar.gz"))
+ var keys []string
+ for k,x:=range a{
+  if y,ok:=b[k];ok&&!bytes.Equal(x,y){
+   if z,ok:=c[k];ok&&!bytes.Equal(z,y)&&!bytes.Equal(z,x){keys=append(keys,k)}
+  }
+ }
+ sort.Strings(keys)
+ if len(keys)<6{t.Fatal("insufficient authentic deltas",len(keys))}
+ delta:=newAuthLab(t)
+ var selected []string
+ for i,k:=range keys[:min(10,len(keys))]{
+  dst:=fmt.Sprintf("source-%02d",i)
+  delta.put(dst,a[k]);delta.put(dst,b[k]);delta.put(dst,c[k])
+  selected=append(selected,dst)
+ }
+ delta.migrate(AuthPolicy{MinSaving:0.015})
+ delta.reclaim()
+ var shapes []manifestV1
+ refs:=0
+ for _,name:=range selected{
+  m:=delta.man(name)
+  k,e:=decodeHexSHA256(m.ObjectSHA256);mustOK(t,e)
+  rec,e:=delta.s.authLoad(k);mustOK(t,e)
+  if rec!=nil&&rec.Form==authFormDelta&&len(rec.Bases)>0 {
+   refs+=len(rec.Bases)
+   shapes=append(shapes,m)
+  }
+ }
+ if len(shapes)<2{t.Fatal("too few actual archive delta roots",len(shapes),refs)}
+ t.Logf("MA3212 actual delta roots=%d base references=%d",len(shapes),refs)
+ ma3212Capture(t,delta,"delta",shapes)
+ delta.exact("profiled actual stored delta closure")
+}
