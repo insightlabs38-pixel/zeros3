@@ -1,0 +1,84 @@
+=== RUN   TestMA3288StandaloneSignedReplay
+=== RUN   TestMA3288StandaloneSignedReplay/transient_origin_503
+    audit_standalone_remote_test.go:159: MA3284 exact scenario=cohort origin_delay_ms=-1 defer=true replies=16 calls=4 ranges=49152 bodies=49152 hedges=2 p50=50438933 max=51068894
+=== RUN   TestMA3288StandaloneSignedReplay/cohort/0s
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=cohort origin_delay_ms=0 defer=true replies=16 calls=1 ranges=16384 bodies=16384 hedges=0 p50=5581032 max=6074647
+=== RUN   TestMA3288StandaloneSignedReplay/cohort/8ms
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=cohort origin_delay_ms=8 defer=true replies=16 calls=1 ranges=16384 bodies=16384 hedges=0 p50=14231002 max=14735723
+=== RUN   TestMA3288StandaloneSignedReplay/two-spans/0s
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=two-spans origin_delay_ms=0 defer=true replies=16 calls=2 ranges=32768 bodies=32768 hedges=0 p50=9200625 max=10047797
+=== RUN   TestMA3288StandaloneSignedReplay/two-spans/8ms
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=two-spans origin_delay_ms=8 defer=true replies=16 calls=2 ranges=32768 bodies=32768 hedges=0 p50=14199114 max=14486206
+=== RUN   TestMA3288StandaloneSignedReplay/serial/0s
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=serial origin_delay_ms=0 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=1944001 max=93934201
+=== RUN   TestMA3288StandaloneSignedReplay/serial/8ms
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=serial origin_delay_ms=8 defer=true replies=16 calls=3 ranges=98304 bodies=98304 hedges=0 p50=364700 max=11574958
+=== RUN   TestMA3288StandaloneSignedReplay/spread/0s
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=spread origin_delay_ms=0 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=18177241 max=19863428
+=== RUN   TestMA3288StandaloneSignedReplay/spread/8ms
+    audit_standalone_remote_test.go:162: MA3284 exact scenario=spread origin_delay_ms=8 defer=true replies=16 calls=8 ranges=131072 bodies=131072 hedges=0 p50=20218068 max=28861337
+--- PASS: TestMA3288StandaloneSignedReplay (8.41s)
+    --- PASS: TestMA3288StandaloneSignedReplay/transient_origin_503 (0.79s)
+    --- PASS: TestMA3288StandaloneSignedReplay/cohort/0s (1.09s)
+    --- PASS: TestMA3288StandaloneSignedReplay/cohort/8ms (0.81s)
+    --- PASS: TestMA3288StandaloneSignedReplay/two-spans/0s (1.06s)
+    --- PASS: TestMA3288StandaloneSignedReplay/two-spans/8ms (0.81s)
+    --- PASS: TestMA3288StandaloneSignedReplay/serial/0s (1.07s)
+    --- PASS: TestMA3288StandaloneSignedReplay/serial/8ms (0.87s)
+    --- PASS: TestMA3288StandaloneSignedReplay/spread/0s (0.84s)
+    --- PASS: TestMA3288StandaloneSignedReplay/spread/8ms (1.07s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: O: 563 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: K: 3606 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3606 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 564 declarations, digest feb16a239e9627e0, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: F: 4152 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: N: 3619 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (25.02s)
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent/none
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent/delta-base-chunk
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent/delta-base-record
+--- PASS: TestDF97BodiesSharedFramesEqualIncumbent (16.15s)
+    --- PASS: TestDF97BodiesSharedFramesEqualIncumbent/none (5.86s)
+    --- PASS: TestDF97BodiesSharedFramesEqualIncumbent/delta-base-chunk (5.32s)
+    --- PASS: TestDF97BodiesSharedFramesEqualIncumbent/delta-base-record (4.96s)
+=== RUN   TestDF97BodyProofOrder
+--- PASS: TestDF97BodyProofOrder (0.00s)
+=== RUN   TestDF97FramePool
+--- PASS: TestDF97FramePool (0.00s)
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent/none
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent/logical
+=== RUN   TestDF97WholeRemoteBatchesEqualIncumbent/payloads
+--- PASS: TestDF97WholeRemoteBatchesEqualIncumbent (29.99s)
+    --- PASS: TestDF97WholeRemoteBatchesEqualIncumbent/none (9.34s)
+    --- PASS: TestDF97WholeRemoteBatchesEqualIncumbent/logical (9.65s)
+    --- PASS: TestDF97WholeRemoteBatchesEqualIncumbent/payloads (11.00s)
+=== RUN   TestDF98HedgeServesBuriedPage
+=== RUN   TestDF98HedgeServesBuriedPage/true
+=== RUN   TestDF98HedgeServesBuriedPage/false
+--- PASS: TestDF98HedgeServesBuriedPage (0.20s)
+    --- PASS: TestDF98HedgeServesBuriedPage/true (0.08s)
+    --- PASS: TestDF98HedgeServesBuriedPage/false (0.12s)
+=== RUN   TestDF98HedgeLosesToFill
+--- PASS: TestDF98HedgeLosesToFill (0.08s)
+=== RUN   TestDF98HedgeFailureWaits
+--- PASS: TestDF98HedgeFailureWaits (0.80s)
+=== RUN   TestDF98HedgeDemandOwnerLargeReads
+--- PASS: TestDF98HedgeDemandOwnerLargeReads (0.19s)
+=== RUN   TestDF98HedgePricing
+--- PASS: TestDF98HedgePricing (0.07s)
+=== RUN   TestDF98HedgeBounded
+--- PASS: TestDF98HedgeBounded (1.04s)
+=== RUN   TestDF98NoHedgeWhileClosing
+--- PASS: TestDF98NoHedgeWhileClosing (0.14s)
+=== RUN   TestDF98CloseDuringHedge
+--- PASS: TestDF98CloseDuringHedge (0.11s)
+PASS
+ok  	zeros3	83.241s

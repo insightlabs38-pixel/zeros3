@@ -15,16 +15,19 @@ func lr898Store(t *testing.T)(string,map[string][]byte){
     _,e=s.PutObject("b","curl-tar-prefix",raw,"application/octet-stream",nil)
     mustOK(t,e)
     mustOK(t,s.Close())
+    b5Repack(t,dir,repackOptions{BlockLog:14})
     _,e=tierMove(dir,tierMoveOptions{From:tierHot,To:tierCold,All:true,Apply:true})
     mustOK(t,e)
     return dir,map[string][]byte{"curl-tar-prefix":raw}
 }
 ''')
 f=b.read_text()
-f=f.replace("end int64","end int64") # form independent of gofmt's alignment
 k="type ma3275Target struct {"
 assert f.count(k)==1
 f=f.replace(k,k+"\n codec uint8\n physical uint32",1)
+loc_test="if !ok || m.length(i) < 32<<10 {"
+assert f.count(loc_test)==1
+f=f.replace(loc_test,"if !ok || !isBlockedCodec(loc.codec) || m.length(i) < 32<<10 {")
 point="return ma3275Target{k, b, m.start(i) + 8192, at, end}"
 assert f.count(point)==1
 f=f.replace(point,"return ma3275Target{uint8(loc.codec),loc.stored,k,b,m.start(i)+8192,at,end}")

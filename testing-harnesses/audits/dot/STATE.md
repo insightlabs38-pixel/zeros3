@@ -268,3 +268,4 @@
 See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the current lease and pinned source above, not a historical active label.
 
 - [LR899 public CDN range holdout](lr899/README.md) sampled four immutable byte windows across two independent Meta CacheLib trace releases: none of 5,286 observed CDN-miss ranges up to 64 KiB repeated exactly within 20 ms. Logical page overlap was rare; this limits transfer of the isolated signed cohort without ruling out private workloads.
+- [MA3292](ma3292/README.md) qualified the standalone single-page readiness shortcut. [MA3288](ma3288/README.md) qualified delayed admission without any hedge grouping (14 groups per lane, nine signed cases including a transient origin failure, and both Linux builds); no default or provider-latency recommendation.
