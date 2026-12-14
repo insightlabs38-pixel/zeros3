@@ -2,11 +2,11 @@
 
 ## Active audit · closed DF91 grouped authority and local locator
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T01:11:02+00:00; expires 2026-12-14T01:56:02+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T01:39:16+00:00; expires 2026-12-14T02:24:16+00:00.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
-- [MA2901](ma2901/README.md) saved 73–91% isolated scan allocation beyond raw buffers; [MA2907](ma2907/README.md) saved 20.3% applied compaction allocation beyond sealed MA2899; [MA2911](ma2911/PLAN.md) now qualifies a clean patch. [MA2902](ma2902/README.md) holds 256 KiB default: 11% lower allocation, warm benefit, but 14% slower median cold wall with verified page residency. [MA2903](ma2903/README.md) removed about one allocation per native append with exact ext4 bytes; durable wall was mixed.
+- [MA2901](ma2901/README.md) saved 73–91% isolated scan allocation beyond raw buffers; [MA2907](ma2907/README.md) saved 20.3% applied compaction allocation beyond sealed MA2899; [MA2911](ma2911/CHECKPOINT.md) passed focused native normal proof; race and architecture checks continue. [MA2902](ma2902/README.md) holds 256 KiB default: 11% lower allocation, warm benefit, but 14% slower median cold wall with verified page residency. [MA2903](ma2903/README.md) removed about one allocation per native append with exact ext4 bytes; durable wall was mixed.
 - [MA2895](ma2895/README.md) measured exact shorter negative authority paths; [MA2900](ma2900/README.md) confirmed misses 6.6% faster with exact signed responses but grouped timing mixed; broad replacement held. [MA2898](ma2898/README.md) cut one-piece decode 2→1 allocations and bounded large reservation saved 47–52% parser bytes; applied signed hold below.
 - [MA2904](ma2904/README.md) held decoder change after all 21,504 signed bytes matched; wide route saved 2.7% allocation bytes with mixed CPU.
 - [MA2892](ma2892/README.md) reduced older memberships 24,512→192 with exact deciding/live/reclaimed state. [MA2896](ma2896/README.md) sealed exact older set behavior, ext4 compaction, signed replay, race and both Linux builds.
@@ -23,6 +23,7 @@
 - [MA2909](ma2909/PLAN.md) preflights a single freshly stamped grouped bundle, gated behind independent MA2908 native qualification.
 - [MA2912](ma2912/PLAN.md) stages a warm reload cost guardrail for the new per-frame counts.
 - [MA2913](ma2913/PLAN.md) tests one bounded raw and one value-only seal scratch across native grouped reload, against the stronger MA2889 baseline; no two-pass replay.
+- [MA2914](ma2914/PLAN.md) compares stat wrappers in grouped signed reads without skipping refresh, holding the same descriptor under the same lock.
 - [MA2890](ma2890/README.md) confirmed exact two-pass replay and intra-group live accounting against unreserved stock. [MA2894](ma2894/README.md) held direct replay: 7% fewer allocation bytes but 12% slower full reopen against sealed reservation; all 336 signed exact.
 - [LR812](lr812/README.md) held generation-sorted authority compaction after hosted independent replay at the real 75% live threshold. [MA2888](ma2888/README.md) verified exact reusable reclaim scratch; [MA2893](ma2893/README.md) cut real compaction allocation 15.8% with exact signed and grouped bytes. [MA2899](ma2899/README.md) sealed the mostly-dead guard: exact ext4 groups/report/signed reads, race, producer, Linux builds.
 - [MA2885](ma2885/README.md) confirmed strong native seal and grouped reload allocation wins at 24K real ext4 records. [MA2889](ma2889/README.md) sealed bounded group reserve with exact ext4 group/signed proof, race, producer and both Linux builds; [MA2886](ma2886/README.md) verified exact fused seal serialization; [MA2891](ma2891/README.md) reproduced 14% less real durable seal wall and 69% less allocation; [MA2897](ma2897/README.md) sealed fused durable writes with exact ext4 normal/race signed, group fault, producer and both Linux builds.
