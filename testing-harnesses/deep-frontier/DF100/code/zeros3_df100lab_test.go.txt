@@ -214,6 +214,16 @@ func TestDF100LabHistory(t *testing.T) {
 		}
 		return fmt.Sprintf("keys=%d depth=%d", keys, depth)
 	})
+	s.mu.Lock()
+	covered, rows := int64(-1), 0
+	if g := s.ns.gen; g != nil && g.meta.Published {
+		covered = g.meta.Offset
+	}
+	if s.ns.obj != nil {
+		rows = s.ns.obj.dir.Rows + s.ns.hist.dir.Rows
+	}
+	fmt.Printf("DF100 phase=hist-after-fill covered=%d journal=%d table_rows=%d overlay=%d\n", covered, s.journal.writeOffset, rows, s.ns.overlayLen())
+	s.mu.Unlock()
 	if ck == "pre" {
 		df100Measure(t, "hist-ckpt-pre", func() string {
 			if err := s.nsConsolidate(true); err != nil {

@@ -24527,10 +24527,7 @@ type nsState struct {
 	noSpill    bool
 	retryAfter time.Time
 	limit      int // overlay entries that trigger a consolidation
-	// debt counts row updates since the last published checkpoint (or since open): what the next open
-	// replays. DF100: an owner that publishes also consolidates once it is large (nsReplayDebt).
-	debt int
-	wg   sync.WaitGroup
+	wg         sync.WaitGroup
 	// DF49: the keys set since the last online mark began (the live graph's root delta). track turns it on;
 	// beyond graphLogCap keys only dirtyOver is kept, which makes the next mark rebuild the graph.
 	track               bool
@@ -24628,7 +24625,6 @@ func (s *Store) objSetCK(bucket, ck string, e *objectEntry, existed bool) {
 	}
 	s.ns.objMut.set(ck, e)
 	s.ns.noteDirty(&s.ns.dirtyObj, ck)
-	s.ns.debt++
 	s.nsMaybeConsolidate()
 	if q := s.optQ.Load(); q != nil {
 		var n int64
@@ -24674,7 +24670,6 @@ func (s *Store) histSet(bucket, key string, list []*historyVersionEntry) {
 func (s *Store) histSetCK(ck string, list []*historyVersionEntry) {
 	s.ns.histMut.set(ck, list)
 	s.ns.noteDirty(&s.ns.dirtyHist, ck)
-	s.ns.debt++
 	s.nsMaybeConsolidate()
 }
 
@@ -24689,27 +24684,6 @@ func (ns *nsState) nsLimit() int {
 
 func (s *Store) nsMaybeConsolidate() { s.nsConsolidateAt(s.ns.nsLimit()) }
 
-// nsDebtFloor is the replay debt, in row updates, below which no checkpoint is published for it.
-var nsDebtFloor = 1 << 18
-
-// replayDebt reports whether an owner that publishes checkpoints should publish one now because the
-// next open would replay too much (DF100): the overlay limit counts distinct rows, so a namespace whose
-// keys are overwritten again and again (each overwrite also archives a version) never reaches it, and
-// every open replays the whole journal since the last checkpoint. As Sprite LFS bounds roll-forward by
-// the log written since its checkpoint, publish once the updates since the last one reach four times
-// the namespace's rows: replay stays within a few loads' worth while publication, which rewrites every
-// row, costs at most a quarter of a row write per update. Held: mu.
-func (ns *nsState) replayDebt() bool {
-	if !ns.publish || ns.debt < nsDebtFloor {
-		return false
-	}
-	rows := ns.overlayLen()
-	if ns.obj != nil {
-		rows += ns.obj.dir.Rows + ns.hist.dir.Rows
-	}
-	return ns.debt >= 4*rows
-}
-
 // nsConsolidateAt starts a background consolidation once the overlay holds
 // limit rows. Held: mu.
 func (s *Store) nsConsolidateAt(limit int) {
@@ -24720,7 +24694,7 @@ func (s *Store) nsConsolidateAt(limit int) {
 		}
 		return
 	}
-	if ns.overlayLen() < limit && !ns.replayDebt() {
+	if ns.overlayLen() < limit {
 		return
 	}
 	if !ns.auto || ns.busy || ns.closing || time.Now().Before(ns.retryAfter) {
@@ -24848,7 +24822,6 @@ func (s *Store) nsFreeze(publish bool) (*nsSnapshot, error) {
 	ns.histMut.seal()
 	snap := &nsSnapshot{gen: ns.gen, obj: ns.obj, hist: ns.hist, objOv: ns.objMut, histOv: ns.histMut, publish: publish}
 	if publish {
-		ns.debt = 0
 		j := s.journal
 		j.mu.Lock()
 		off, seq := j.writeOffset, j.nextSeq-1

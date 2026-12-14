@@ -449,64 +449,6 @@ func TestDF100PagedPublishCut(t *testing.T) {
 	}
 }
 
-// TestDF100ReplayDebtCheckpoint: an owner whose few keys are overwritten many times (each overwrite also
-// archives a version) publishes a checkpoint once the updates since the last one reach four times the
-// namespace's rows, so a reopen replays only the suffix; below the floor nothing changes.
-func TestDF100ReplayDebtCheckpoint(t *testing.T) {
-	overwrite := func(t *testing.T, s *Store, rounds int) {
-		t.Helper()
-		for r := 0; r < rounds; r++ {
-			for k := 0; k < 20; k++ {
-				_, err := s.PutObject("b", fmt.Sprintf("k%02d", k), []byte(fmt.Sprintf("%d/%d", k, r)), "text/plain", nil)
-				mustOK(t, err)
-			}
-		}
-	}
-	t.Run("published", func(t *testing.T) {
-		old := nsDebtFloor
-		nsDebtFloor = 400
-		t.Cleanup(func() { nsDebtFloor = old })
-		dir, s := mustCreateLocalStore(t)
-		mustOK(t, s.CreateBucket("b"))
-		overwrite(t, s, 60) // 2400 updates over 40 rows
-		deadline := time.Now().Add(30 * time.Second)
-		for {
-			s.mu.Lock()
-			g, busy := s.ns.gen, s.ns.busy
-			s.mu.Unlock()
-			if g != nil && g.meta.Published && !busy {
-				break
-			}
-			if time.Now().After(deadline) {
-				t.Fatal("no checkpoint was published for the replay debt")
-			}
-			time.Sleep(10 * time.Millisecond)
-		}
-		want := nsDump(t, s)
-		end := s.journal.writeOffset
-		mustOK(t, s.Close())
-		assertCheckpointState(t, dir)
-		r := checkpointTestOpen(t, dir, true)
-		if nsDump(t, r) != want {
-			t.Fatal("reopened namespace differs")
-		}
-		if g := r.ns.gen; g == nil || end-g.meta.Offset > end/2 {
-			t.Fatalf("the reopen still replays most of the journal (%d of %d bytes)", end-r.ns.gen.meta.Offset, end)
-		}
-	})
-	t.Run("below floor", func(t *testing.T) {
-		_, s := mustCreateLocalStore(t)
-		mustOK(t, s.CreateBucket("b"))
-		overwrite(t, s, 60)
-		s.mu.Lock()
-		g := s.ns.gen
-		s.mu.Unlock()
-		if g != nil {
-			t.Fatal("a small store published a checkpoint")
-		}
-	})
-}
-
 // df100CountRT counts requests by path, and commits that carry a snapshot witness.
 type df100CountRT struct {
 	base      http.RoundTripper
