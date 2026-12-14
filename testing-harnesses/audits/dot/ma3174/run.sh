@@ -3,7 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock;flock -w 3600 9
 test ! -f ma3174/run.exit || exit 0
-test "$(cat ma3169/run.exit)" = 0
+pins=()
+if [[ -n "${AUDIT_QUEUE_PINS:-}" ]];then pins=(--pins "$AUDIT_QUEUE_PINS");fi
+python3 run-tools/check-stage-receipts.py "$r" "${pins[@]}" ma3169
 test -s ma3148/raw/manifest.tsv
 test "$(git hash-object ma3121/upstream/zeros3.go)" = f116e8feb7e5f94ae39034b7d017d6f2b774aee7
 . ./run-tools/run_phase.sh

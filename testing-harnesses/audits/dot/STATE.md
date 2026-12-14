@@ -3,6 +3,8 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T14:31:52+00:00; expires 2026-12-14T15:16:52+00:00.
+- [MA3171](ma3171/README.md) passed exact signed legacy and paged session reads. Compact UUIDs reduce the 32,768-row session charge by 1.57 MB, but allocate a string each time an ID escapes; live heap and whole signed cost are separate.
+- [MA3170](ma3170/README.md) preserved 72 signed exact member reads and real offsets: the LR867 choice remained flat by median on that layout. Added a verified markerless prerequisite check for workspace recovery.
 - [MA3169](ma3169/README.md) explains the npm null lane: 31 long rankings, zero first-pass locality trials, 248 first-pass estimates. [MA3174](ma3174/PLAN.md) adjusts the experiment to test releasing unselected estimate programs. [MA3173](ma3173/PLAN.md) checks a retained-version point read with a pinned generation.
 - [MA3168](ma3168/README.md) rejects the two-GET pilot gate: 75 exact signed scrubs; when grouped it saved 3 GETs, but stable 40 ms was 12% slower and the reverse shift 55% slower. No default change.
 - [MA3167](ma3167/README.md) held the bare-file copy optimization after 18 exact libarchive repairs: allocation improved 2.2%, but whole-repair CPU did not repeat the curl result. The independent lazy local retry patch is unaffected.

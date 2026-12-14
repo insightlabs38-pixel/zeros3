@@ -113,3 +113,12 @@ verified 1,232 pinned inputs twice, rebuilt the exact DF92/93
 overlay and recognized the completed ordinal and tagged-query
 receipts. It preserved MA2989/MA2990 as pending rather than
 generating or reusing nonexistent passing phases.
+
+
+For runners that consume a completed prerequisite, use
+`python3 run-tools/check-stage-receipts.py WORKSPACE ma3169`.
+It accepts a complete local phase or exact pinned durable receipts, and
+refuses a divergent or untracked prerequisite. It does not run tests
+or synthesize a `run.exit` file. If the workspace was freshly prepared,
+pass `--pins` with the manifest from the read-only audit checkout. Keep
+checking any native fixture the follow-up actually consumes.

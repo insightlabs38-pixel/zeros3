@@ -1,0 +1,25 @@
+=== RUN   TestMA3170SignedRangeTrace
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=0 object=0 start=16 end=1200384 object_size=3147262
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=1 object=0 start=1201660 end=2402012 object_size=3147262
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=2 object=0 start=2403236 end=3146234 object_size=3147262
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=3 object=1 start=16 end=1200336 object_size=3146718
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=4 object=1 start=1201456 end=2401728 object_size=3146718
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=5 object=1 start=2402692 end=3145690 object_size=3146718
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=6 object=2 start=16 end=1200320 object_size=2402911
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=7 object=2 start=1201388 end=2401676 object_size=2402911
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=8 object=3 start=16 end=1200352 object_size=1201508
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=9 object=4 start=16 end=742998 object_size=743634
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=10 object=5 start=16 end=1200336 object_size=1201440
+    audit_range_trace_test.go:119: MA3170_RANGE ordinal=11 object=6 start=16 end=1200304 object_size=1201304
+    audit_range_trace_test.go:166: MA3147_LANE selection=full cap=0 members=12 groups=12 gets=12 useful=13031826 received=13031826
+    audit_range_trace_test.go:166: MA3147_LANE selection=full cap=2097152 members=12 groups=10 gets=10 useful=13031826 received=13034014
+    audit_range_trace_test.go:166: MA3147_LANE selection=full cap=4194304 members=12 groups=7 gets=7 useful=13031826 received=13037478
+    audit_range_trace_test.go:166: MA3147_LANE selection=full cap=8388608 members=12 groups=7 gets=7 useful=13031826 received=13037478
+    audit_range_trace_test.go:166: MA3147_LANE selection=sparse cap=0 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_range_trace_test.go:166: MA3147_LANE selection=sparse cap=2097152 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_range_trace_test.go:166: MA3147_LANE selection=sparse cap=4194304 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_range_trace_test.go:166: MA3147_LANE selection=sparse cap=8388608 members=6 groups=6 gets=6 useful=6744598 received=6744598
+    audit_range_trace_test.go:179: MA3147 exact signed member bodies=72
+--- PASS: TestMA3170SignedRangeTrace (0.50s)
+PASS
+ok  	zeros3	0.509s
