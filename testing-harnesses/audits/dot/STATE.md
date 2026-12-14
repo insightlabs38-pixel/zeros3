@@ -1,12 +1,13 @@
 # Audit checkpoint
 
-## Active pack audit · MA2854/55 locator binding and reload
+## Active pack audit · closed-pack binding and directory reload holdouts
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T23:36:26+00:00; expires 2026-12-14T00:21:26+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:01:26+00:00; expires 2026-12-14T00:46:26+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
-- [MA2858](ma2858/PLAN.md) prices directory filtering before sort and capacity reservation. [MA2859](ma2859/PLAN.md) isolates bounded file-identity worker count versus a same-work serial arm.
+- [MA2861](ma2861/PLAN.md) exercises split native runs and same pack ID in different tiers. [MA2862](ma2862/PLAN.md) prices direct last-ordinal uncovered sweep against the strong fence.
+- [MA2858](ma2858/README.md) found the combined directory filter+reserve reduced CPU 10–13%; zero production changes. [MA2859](ma2859/PLAN.md) isolates bounded file-identity worker count versus a same-work serial arm.
 - [LR807](lr807/README.md) measured exact temporary prefix fences with full construction charged. Next qualify in native binding; no format change.
-- [MA2857](ma2857/README.md) confirmed exact native guarded fence binding plus ordinal accounts across dense, half and sparse coverage. [MA2860](ma2860/PLAN.md) tests complete signed reopen.
+- [MA2857](ma2857/README.md) confirmed exact native guarded fence binding plus ordinal accounts across dense, half and sparse coverage. [MA2860](ma2860/README.md) confirmed 14% dense full-reopen CPU and all 252 exact signed reads; sparse near parity. [MA2863](ma2863/PLAN.md) extends the coverage holdout.
 - [MA2856](ma2856/README.md) confirmed one reusable scratch lowers fresh file-identity allocation 8.4%; warm parity. Test-only.
 - [MA2855](ma2855/README.md) held the independent no-run shortcut after full native reload was near parity, with exact writable fallback.
 - [MA2854](ma2854/README.md) validated exact ordinal accounts: 15–18% less dense bind CPU, but an empty-inventory regression and sparse allocation increase. No default.

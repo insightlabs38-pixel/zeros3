@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "dense",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 0.86018,
+          "wins": 6,
+          "candidate": 19465000,
+          "baseline": 22888000
+        },
+        "wall": {
+          "ratio": 0.87846,
+          "wins": 7,
+          "candidate": 19307649,
+          "baseline": 21979078
+        },
+        "alloc": {
+          "ratio": 0.89163,
+          "wins": 7,
+          "candidate": 12955176,
+          "baseline": 14529752
+        },
+        "mallocs": {
+          "ratio": 0.92736,
+          "wins": 7,
+          "candidate": 53645,
+          "baseline": 57847
+        }
+      }
+    }
+  },
+  {
+    "lane": "sparse",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 1.01826,
+          "wins": 2,
+          "candidate": 32422000,
+          "baseline": 32005000
+        },
+        "wall": {
+          "ratio": 1.00858,
+          "wins": 3,
+          "candidate": 19611955,
+          "baseline": 18882797
+        },
+        "alloc": {
+          "ratio": 0.97878,
+          "wins": 7,
+          "candidate": 9800064,
+          "baseline": 10012496
+        },
+        "mallocs": {
+          "ratio": 0.99765,
+          "wins": 7,
+          "candidate": 69479,
+          "baseline": 69643
+        }
+      }
+    }
+  },
+  {
+    "lane": "empty",
+    "pairs": 7,
+    "alternatives": {
+      "gate": {
+        "cpu": {
+          "ratio": 0.93538,
+          "wins": 4,
+          "candidate": 32082000,
+          "baseline": 30915000
+        },
+        "wall": {
+          "ratio": 0.93818,
+          "wins": 4,
+          "candidate": 18001193,
+          "baseline": 17800908
+        },
+        "alloc": {
+          "ratio": 1.0,
+          "wins": 4,
+          "candidate": 9374752,
+          "baseline": 9374768
+        },
+        "mallocs": {
+          "ratio": 1.0,
+          "wins": 3,
+          "candidate": 69952,
+          "baseline": 69952
+        }
+      }
+    }
+  }
+]

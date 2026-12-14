@@ -13,7 +13,7 @@ duplicates, missing files, stale paths and noncanonical input.
 | 2,048 | 0.694× / 0.713× | 0.760× / 0.798× |
 | 128 | 0.659× / 0.824× | 0.871× / 0.835× |
 
-Fence won 40/42 paired CPU comparisons; ordinal+map alone still allocated
+Fence won 39/42 paired CPU comparisons; ordinal+map alone still allocated
 4.5–4.8% more on sparse coverage. Ordered search did not win fresh dense.
 The stronger design is a scoped fence, not a persistent or perfect hash.
 [MA2860](../ma2860/PLAN.md) checks complete file-backed store reopen and
