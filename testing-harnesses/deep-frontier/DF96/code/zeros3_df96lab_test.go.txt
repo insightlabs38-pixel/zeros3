@@ -176,7 +176,7 @@ func TestDF96Mix(t *testing.T) {
 	}
 	work := make(chan req, 4096)
 	var mu sync.Mutex
-	var lats []time.Duration
+	var lats, big []time.Duration
 	var fgBytes, fgErr atomic.Int64
 	var wg sync.WaitGroup
 	for range 16 {
@@ -209,6 +209,9 @@ func TestDF96Mix(t *testing.T) {
 					d := time.Since(r.at)
 					mu.Lock()
 					lats = append(lats, d)
+					if r.hi-r.lo+1 >= pipeMinRange {
+						big = append(big, d)
+					}
 					mu.Unlock()
 				}
 			}
@@ -293,15 +296,21 @@ func TestDF96Mix(t *testing.T) {
 	wg.Wait()
 	close(stopSamp)
 	slices.Sort(lats)
-	q := func(p float64) float64 {
-		if len(lats) == 0 {
+	slices.Sort(big)
+	qq := func(l []time.Duration, p float64) float64 {
+		if len(l) == 0 {
 			return math.NaN()
 		}
-		return float64(lats[min(len(lats)-1, int(p*float64(len(lats))))].Microseconds()) / 1000
+		return float64(l[min(len(l)-1, int(p*float64(len(l))))].Microseconds()) / 1000
 	}
+	q := func(p float64) float64 { return qq(lats, p) }
+	gcInfo0 := fmt.Sprintf("big_n=%d\tbig_p50=%.2f\tbig_p95=%.2f\tbig_max=%.2f", len(big), qq(big, .5), qq(big, .95), qq(big, 1))
+	gcm := []metrics.Sample{{Name: "/cpu/classes/gc/total:cpu-seconds"}, {Name: "/gc/cycles/total:gc-cycles"}}
+	metrics.Read(gcm)
+	gcInfo := gcInfo0 + fmt.Sprintf("\tgccpu=%.2f\tgcs=%d", gcm[0].Value.Float64(), gcm[1].Value.Uint64())
 	runtime.GC()
-	fmt.Printf("DF96MIX\tbg=%s\tbgwall=%.3f\tcpu=%.3f\twall=%.3f\tn=%d\tdrop=%d\terr=%d\tp50=%.2f\tp95=%.2f\tp99=%.2f\tp999=%.2f\tfgMB=%.1f\tcc_hits=%d\tcc_miss=%d\tcc_admit=%d\tcc_evict=%d\tcc_bytes=%d\tcc_thr=%d\tmc_hits=%d\tmc_miss=%d\tpost_hit=%d\tpost_miss=%d\tpeakheap=%d\tpeaktotal=%d\trss_kb=%d\t%s\n",
+	fmt.Printf("DF96MIX\tbg=%s\tbgwall=%.3f\tcpu=%.3f\twall=%.3f\tn=%d\tdrop=%d\terr=%d\tp50=%.2f\tp95=%.2f\tp99=%.2f\tp999=%.2f\tfgMB=%.1f\tcc_hits=%d\tcc_miss=%d\tcc_admit=%d\tcc_evict=%d\tcc_bytes=%d\tcc_thr=%d\tmc_hits=%d\tmc_miss=%d\tpost_hit=%d\tpost_miss=%d\tpeakheap=%d\tpeaktotal=%d\trss_kb=%d\t%s\t%s\n",
 		bg, bgWall.Seconds(), bgCPU.Seconds(), wall.Seconds(), len(lats), dropped.Load(), fgErr.Load(), q(.5), q(.95), q(.99), q(.999), float64(fgBytes.Load())/1e6,
 		cs1.Hits-cs0.Hits, cs1.Misses-cs0.Misses, cs1.Admits-cs0.Admits, cs1.Evictions-cs0.Evictions, cs1.Bytes, cs1.MaxThrottle,
-		ms1.Hits-ms0.Hits, ms1.Misses-ms0.Misses, csP.Hits-csB.Hits, csP.Misses-csB.Misses, peakHeap.Load(), peakTotal.Load(), df96RSS(), bgInfo)
+		ms1.Hits-ms0.Hits, ms1.Misses-ms0.Misses, csP.Hits-csB.Hits, csP.Misses-csB.Misses, peakHeap.Load(), peakTotal.Load(), df96RSS(), gcInfo, bgInfo)
 }

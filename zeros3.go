@@ -123,30 +123,30 @@ import (
 //    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
 //    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
 //    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58355    Delta sync client, credentials, and parallel transfer
-//    61782    Bulk logical-chunk transport (v2)
-//    62696    Recursive directory sync
-//    63626    Remote replication (`zeros3 replicate`)
-//    64806    Peer-assisted corruption repair (`zeros3 repair`)
-//    65508    Namespace (prefix/bucket) replication
-//    67801    Copy-on-write namespace fork (`zeros3 fork`)
-//    68009    Snapshots and restore
-//    69988    Structural diff and inspect (introspection)
-//    72639    Portable snapshot bundles (`zeros3 bundle`)
-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   118118    Verified decoded-window cache (B9)
-//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   121694    Windowed and estimated similarity deltas (extracted dcore)
-//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   138346    CLI dispatch, HTTP server/startup, and main
+//    58366    Delta sync client, credentials, and parallel transfer
+//    61793    Bulk logical-chunk transport (v2)
+//    62707    Recursive directory sync
+//    63637    Remote replication (`zeros3 replicate`)
+//    64817    Peer-assisted corruption repair (`zeros3 repair`)
+//    65519    Namespace (prefix/bucket) replication
+//    67812    Copy-on-write namespace fork (`zeros3 fork`)
+//    68020    Snapshots and restore
+//    69999    Structural diff and inspect (introspection)
+//    72650    Portable snapshot bundles (`zeros3 bundle`)
+//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   113776    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   114862    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   115996    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   117228    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   118172    Verified decoded-window cache (B9)
+//   120458    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   121748    Windowed and estimated similarity deltas (extracted dcore)
+//   124007    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   132128    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   138400    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -57846,13 +57846,24 @@ type pipeReader struct {
 // as an active stream until its reader is closed; it is pipelined only if few
 // other large streams are active, otherwise the serial reader serves it.
 func (s *Store) newStreamReader(sm *servedManifest, rng byteRange) objectReader {
+	return s.newStreamReaderFor(sm, rng, false)
+}
+
+// newStreamReaderFor is newStreamReader; a background reader (bg, DF96) does not admit chunks to the cache
+// (a pipelined stream never does).
+func (s *Store) newStreamReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
+	serial := func() *manifestReader {
+		r := s.newServedReader(sm, rng)
+		r.admit = r.admit && !bg
+		return r
+	}
 	if rng.end-rng.start+1 < pipeMinRange || pipeWorkers < 2 {
-		return s.newServedReader(sm, rng)
+		return serial()
 	}
 	if s.pipeStreams.Add(1) <= pipeStreamLimit {
 		return s.newPipeReader(sm, rng) // close returns the count
 	}
-	return &countedReader{objectReader: s.newServedReader(sm, rng), n: &s.pipeStreams}
+	return &countedReader{objectReader: serial(), n: &s.pipeStreams}
 }
 
 // countedReader returns a large stream's count when it is closed (once).
@@ -81851,7 +81862,7 @@ func (m *manifestReaderAt) ReadAt(p []byte, off int64) (int, error) {
 			if off != m.lastEnd {
 				end = min(end, off+int64(len(p)-n)-1) // a jump reads what it asked for, however large
 			}
-			m.rd = m.s.openServedReader(m.sm, byteRange{start: off, end: end})
+			m.rd = m.s.openServedReaderFor(m.sm, byteRange{start: off, end: end}, true) // background reader (DF96)
 			m.streamEnd, m.rdEnd = off, end
 		}
 		data, err := m.rd.next()
@@ -81883,14 +81894,14 @@ func (m *manifestReaderAt) initAuthBody() {
 	if err != nil || rec == nil || rec.Form == authFormRep || rec.Size != m.man.TotalLength {
 		return
 	}
-	ctx := m.s.newAuthCtx()
+	// Every manifestReaderAt serves background work (planning, representation and splice builds, migration): it
+	// keeps what it reads and does not fill the serving chunk cache (DF96).
+	ctx := m.s.newAuthBgCtx()
 	ctx.pieceCap = authReaderAtPieceBytes
 	ctx.wc = m.wc
 	if m.wc != nil {
-		// Planning readers scan bases and share whole decoded windows between them; they keep what they read
-		// and do not fill the serving chunk cache (DF96).
+		// Planning readers scan bases and share whole decoded windows between them.
 		ctx.pieceCap, ctx.frameCap, ctx.ranged = authPlanPieceBytes, authProofFrames, false
-		ctx.probeOnly = true
 	}
 	if b, _, err := ctx.body(sha, 0, 1); err == nil {
 		m.abody = b
@@ -83258,14 +83269,7 @@ func (s *Store) openServedReaderFor(sm *servedManifest, rng byteRange, bg bool) 
 			authErr = err
 		}
 	}
-	rd := s.openFallbackReader(sm, rng)
-	if mr, ok := rd.(*manifestReader); ok && bg {
-		mr.admit = false // a background reader probes the chunk cache and fills none of it
-	} else if cr, ok := rd.(*countedReader); ok && bg {
-		if mr, ok := cr.objectReader.(*manifestReader); ok {
-			mr.admit = false
-		}
-	}
+	rd := s.openFallbackReaderFor(sm, rng, bg)
 	if authErr != nil {
 		return &authCauseReader{rd, authErr}
 	}
@@ -83290,6 +83294,11 @@ func (r *authCauseReader) next() ([]byte, error) {
 }
 
 func (s *Store) openFallbackReader(sm *servedManifest, rng byteRange) objectReader {
+	return s.openFallbackReaderFor(sm, rng, false)
+}
+
+// openFallbackReaderFor is openFallbackReader; bg as for openObjectReaderFor.
+func (s *Store) openFallbackReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
 	// Whole structured reconstruction is slower than authoritative CDC for
 	// every measured kind. Keep structural decoding for ranges and verification.
 	whole := rng.start == 0 && rng.end == sm.man.TotalLength-1
@@ -83304,7 +83313,7 @@ func (s *Store) openFallbackReader(sm *servedManifest, rng byteRange) objectRead
 			log.Printf("zeros3: representation read of manifest %s fell back to CDC: %v", man.ManifestUUID, err)
 		}
 	}
-	return s.newStreamReader(sm, rng)
+	return s.newStreamReaderFor(sm, rng, bg)
 }
 
 // Mechanically extracted from zeros3-z3 codec sources; see provenance manifest.
@@ -97158,7 +97167,8 @@ func (s *Store) newAuthScanCtx() *authCtx {
 	return c
 }
 
-// newAuthBgCtx is a context for background work that reads bodies the serving cache may hold (DF96): it probes
+// newAuthBgCtx is a context for background work (optimizer, publication feature probes, pricing) that reads
+// bodies the serving cache may hold (DF96): it probes
 // the chunk cache and never fills it.
 func (s *Store) newAuthBgCtx() *authCtx {
 	c := s.newAuthCtx()
@@ -100113,7 +100123,7 @@ func (s *Store) authCostOf(runCtx context.Context, rec *authRecord, pins map[[32
 
 // zn7DerivesQuant reports whether the container derives any tensor by re-running a quantizer.
 func (s *Store) zn7DerivesQuant(ps []authPiece) bool {
-	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(s.newAuthCtx(), ps)}, pieceTotal(ps))
+	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(s.newAuthBgCtx(), ps)}, pieceTotal(ps))
 	if err != nil {
 		return false
 	}
@@ -112072,16 +112082,16 @@ type rgPlanCache struct {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
-	'D': "9019c5a03ec75e108aa755dd3a7df592e0adf706dd3ab6c28861ab65c68ae6fa",
-	'E': "9019c5a03ec75e108aa755dd3a7df592e0adf706dd3ab6c28861ab65c68ae6fa",
+	'D': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
+	'E': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
-	'P': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
-	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
-	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+	'O': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
+	'P': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
+	'R': "cdb47d8de3fab5014078f717c5c1b448c471ed4c1d86cda74d237128c909893e",
+	'S': "bcb7c8a8a82fde533ed8f7117cabf595226aed66dd6662708e2948ac99659152",
 }
 
 // END rgProducerSums
@@ -112090,7 +112100,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
+const rgProducerSource = "7d7e2a24faf526ec3169954e25297f98df29a930db983767917278353f508b03"
 
 // END rgProducerSource
 
@@ -112369,9 +112379,12 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
 		return
 	}
 	var z bytes.Buffer
-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
+	// The writer comes from the codec's pool (DF96): a fresh one allocated about 1.2 MiB of encoder state per
+	// entry, ~19% of an optimize pass's allocation. Reset output equals a new writer's.
+	zw := xdFlateGet(flate.BestSpeed, &z)
 	zw.Write(raw)
 	zw.Close()
+	xdFlatePut(flate.BestSpeed, zw)
 	payload := z.Bytes()
 	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
 		return
@@ -131945,7 +131958,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 	if rec.Form == authFormDelta && len(rec.Pieces) > 0 {
 		// F7-002: the envelope header decides the fence, so an unreadable header refuses the record (it was
 		// read as "no marker" before), and it is read across pieces like the export closure reads it.
-		seq := newPieceSeq(s.newAuthCtx(), rec.Pieces)
+		seq := newPieceSeq(s.newAuthBgCtx(), rec.Pieces)
 		first := make([]byte, min(seq.size, 5))
 		if _, err := seq.ReadAt(first, 0); err != nil {
 			return nil, fmt.Errorf("authority features: read delta header: %w", err)
@@ -131967,7 +131980,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		}
 		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)
-			iq3, err := zn7DerivesIQ3(newPieceSeq(s.newAuthCtx(), rec.Pieces))
+			iq3, err := zn7DerivesIQ3(newPieceSeq(s.newAuthBgCtx(), rec.Pieces))
 			if err != nil {
 				return nil, fmt.Errorf("authority features: read ZN7 requirements: %w", err)
 			}
