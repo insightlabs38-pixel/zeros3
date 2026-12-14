@@ -4,7 +4,9 @@ Do not layer generated standalone patch hunks. Rebuild the exact
 MA2889 reservation, MA2897 fused seal, MA2896 older membership,
 and MA2899 owned reclaim scratch from the closed DF91 source;
 include the MA2908 minimal fully-live guard only once it qualifies
-independently. Do not include locator, typed scratch, direct lookup,
+independently. MA2911 subsequently qualified standalone, so include
+its bounded typed scratch through the same full-compaction proof.
+Do not include locator, direct lookup,
 append, new format or altered cleanup threshold experiments.
 
 Re-test same-sequence byte-identical group seals, stale-only compaction
