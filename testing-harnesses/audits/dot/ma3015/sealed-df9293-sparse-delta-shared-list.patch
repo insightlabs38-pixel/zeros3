@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134,19 +134,19 @@
+ //    69988    Structural diff and inspect (introspection)
+ //    72639    Portable snapshot bundles (`zeros3 bundle`)
+ //    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114793    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117159    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118103    Verified decoded-window cache (B9)
+-//   120389    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121679    Windowed and estimated similarity deltas (extracted dcore)
+-//   123860    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131981    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138253    CLI dispatch, HTTP server/startup, and main
++//    75346    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94701    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106456    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113712    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114798    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115932    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117164    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118108    Verified decoded-window cache (B9)
++//   120394    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121684    Windowed and estimated similarity deltas (extracted dcore)
++//   123865    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131986    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138258    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -74668,7 +74668,7 @@
+ 	return d, frame, nil
+ }
+ 
+-func deltaManifestDiff(target, base []bundleManifestRef) (novel, shared []bundleManifestRef, err error) {
++func deltaManifestDiff(target, base []bundleManifestRef, keepShared bool) (novel, shared []bundleManifestRef, err error) {
+ 	for _, r := range target {
+ 		for len(base) > 0 && base[0].uuid < r.uuid {
+ 			base = base[1:]
+@@ -74677,7 +74677,7 @@
+ 			novel = append(novel, r)
+ 		} else if base[0].sha != r.sha {
+ 			return nil, nil, bundleErr("manifest %s has a different digest in the base snapshot", r.uuid)
+-		} else {
++		} else if keepShared {
+ 			shared = append(shared, r)
+ 		}
+ 	}
+@@ -74791,6 +74791,10 @@
+ 	return nil
+ }
+ 
++func deltaOmitUnusedShared(edits, refs int) bool {
++	return refs > 0 && edits <= refs/8
++}
++
+ // ---- export -----------------------------------------------------------------
+ 
+ // exportDelta streams target as a delta against base to w. Both inventories
+@@ -74830,7 +74834,8 @@
+ 		if err != nil || len(frame) > maxBundleDescriptor {
+ 			return BundleStats{}, bundleErr("snapshot edit record exceeds the format limit")
+ 		}
+-		refs, _, err = deltaManifestDiff(tp.refs, bp.refs)
++		omit := deltaOmitUnusedShared(st.ChangedKeys, len(tp.refs))
++		refs, _, err = deltaManifestDiff(tp.refs, bp.refs, !omit)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+@@ -74999,7 +75004,7 @@
+ 		if len(refs) != patch.Manifests || st.SnapshotLogicalBytes != patch.Bytes {
+ 			return BundleStats{}, bundleErr("snapshot edit summary disagrees with the reconstructed descriptor")
+ 		}
+-		transferred, shared, err = deltaManifestDiff(refs, bp.refs)
++		transferred, shared, err = deltaManifestDiff(refs, bp.refs, true)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+@@ -112034,7 +112039,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04440619864413ba7a876c2908059fdc0c044008ae37a098243c2c18e83c0cef"
++const rgProducerSource = "fb095efa5018fd8ba2157440b52d32286e46f46a953dbb275d14a83e1f8c2d5e"
+ 
+ // END rgProducerSource
+ 
