@@ -60200,6 +60200,12 @@ func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Contex
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "object digest and chunk references are required")
 		return
 	}
+	if h := authImportHook; h != nil {
+		if err := h(req.Key); err != nil {
+			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+			return
+		}
+	}
 	var total int64
 	refs := make([]chunkRef, len(req.Chunks))
 	for i, d := range req.Chunks {
@@ -60423,6 +60429,10 @@ func (srv *Server) handleAuthorityImportBatch(w http.ResponseWriter, r *http.Req
 	}
 	writeSyncJSON(w, http.StatusOK, resp)
 }
+
+// authImportHook is a qualification seam, nil in production (DF99): it sees each authority import's
+// destination key before its closure is read, in the order imports are attempted, and may fail it.
+var authImportHook func(key string) error
 
 var errAuthSyncManifest = errors.New("authority object differs from the manifest")
 
@@ -67751,7 +67761,45 @@ func (result *nsReplicateResult) add(key, dstKey string, stats syncStats, err er
 // authReplLookahead bounds recursive authority replication's pipeline (DF88): how many objects are
 // planned and have their closures exported and spooled (at most one closure each, held in memory up to
 // 1 MiB, otherwise in a temporary file) ahead of the import being sent. 1 is the sequential loop.
-var authReplLookahead = 4
+// DF99: an object occupies its slot for about four round trips (two concurrent descriptors, negotiate,
+// export, then its share of a batched import), so the pipeline moves about authReplLookahead objects per
+// four RTTs until the destination's own service time (a few ms per import) dominates. 32 hides 50 ms;
+// measured at 0 RTT the width costs nothing. Past authReplMinAhead objects, admission is also bounded
+// by authReplSpoolBytes of listed object size, which bounds every admitted object's closure (an export
+// never exceeds the bytes the object's missing chunks would cost).
+var authReplLookahead = 32
+
+const (
+	authReplMinAhead   = 4         // DF88's width, kept whatever the objects' sizes
+	authReplSpoolBytes = 256 << 20 // listed bytes admitted beyond authReplMinAhead objects
+)
+
+// authReplGate admits objects to the pipeline in listing order (DF99): at most authReplLookahead, and
+// beyond the first authReplMinAhead only while their listed sizes stay within authReplSpoolBytes.
+type authReplGate struct {
+	mu       sync.Mutex
+	cond     sync.Cond
+	admitted int
+	bytes    int64
+}
+
+func (g *authReplGate) admit(size int64) {
+	g.mu.Lock()
+	for g.admitted >= authReplLookahead || g.admitted >= min(authReplMinAhead, authReplLookahead) && g.bytes+size > authReplSpoolBytes {
+		g.cond.Wait()
+	}
+	g.admitted++
+	g.bytes += size
+	g.mu.Unlock()
+}
+
+func (g *authReplGate) release(size int64) {
+	g.mu.Lock()
+	g.admitted--
+	g.bytes -= size
+	g.mu.Unlock()
+	g.cond.Broadcast()
+}
 
 // authReplStep is one object of replicateAuthorityPipelined.
 type authReplStep struct {
@@ -67781,12 +67829,13 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 	// is reported by each object's own plan, as on the sequential path.
 	session.discover(cfg.Source)
 	session.discover(cfg.Dest)
-	slots := make(chan struct{}, authReplLookahead)
+	gate := &authReplGate{}
+	gate.cond.L = &gate.mu
 	order := make(chan *authReplStep, authReplLookahead)
 	var finished atomic.Int64
 	go func() {
 		for _, obj := range objects {
-			slots <- struct{}{}
+			gate.admit(max(obj.Size, 0))
 			st := &authReplStep{key: obj.Key, epoch: int(finished.Load()), ready: make(chan struct{})}
 			go func() {
 				defer close(st.ready)
@@ -67803,7 +67852,7 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 		result.add(st.key, st.dstKey, st.stats, st.err)
 		recent[i%len(recent)] = st
 		finished.Add(1)
-		<-slots
+		gate.release(max(objects[i].Size, 0))
 		i++
 	}
 	// DF99: imports that are ready together go to the destination as one batch, when it offers batches.
