@@ -1,0 +1,41 @@
+=== RUN   TestMA3073CapturedPages
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=fit mode=stock point-miss=949 scan-miss=233 logical-bytes=19495811
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=fit mode=head point-miss=949 scan-miss=258 logical-bytes=19907781
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=fit mode=guarded point-miss=949 scan-miss=233 logical-bytes=19495811
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=repeated-over mode=stock point-miss=949 scan-miss=462 logical-bytes=23271237
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=repeated-over mode=head point-miss=949 scan-miss=462 logical-bytes=23271237
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=repeated-over mode=guarded point-miss=949 scan-miss=462 logical-bytes=23271237
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=rotated-over mode=stock point-miss=979 scan-miss=462 logical-bytes=23767716
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=rotated-over mode=head point-miss=951 scan-miss=451 logical-bytes=23124321
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=1 shape=rotated-over mode=guarded point-miss=951 scan-miss=451 logical-bytes=23124321
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=fit mode=stock point-miss=32 scan-miss=170 logical-bytes=3330530
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=fit mode=head point-miss=32 scan-miss=980 logical-bytes=16686050
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=fit mode=guarded point-miss=32 scan-miss=170 logical-bytes=3330530
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=repeated-over mode=stock point-miss=206 scan-miss=1836 logical-bytes=33673296
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=repeated-over mode=head point-miss=32 scan-miss=1796 logical-bytes=30144902
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=repeated-over mode=guarded point-miss=32 scan-miss=1796 logical-bytes=30144902
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=rotated-over mode=stock point-miss=213 scan-miss=1589 logical-bytes=29715193
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=rotated-over mode=head point-miss=32 scan-miss=1780 logical-bytes=29881107
+    audit_pages_test.go:162: MA3073_PAIR archive=cmake-4.3.6.tar.gz cap=4 shape=rotated-over mode=guarded point-miss=32 scan-miss=1780 logical-bytes=29881107
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=fit mode=stock point-miss=949 scan-miss=233 logical-bytes=19473795
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=fit mode=head point-miss=949 scan-miss=258 logical-bytes=19885865
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=fit mode=guarded point-miss=949 scan-miss=233 logical-bytes=19473795
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=repeated-over mode=stock point-miss=949 scan-miss=462 logical-bytes=23247053
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=repeated-over mode=head point-miss=949 scan-miss=462 logical-bytes=23247053
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=repeated-over mode=guarded point-miss=949 scan-miss=462 logical-bytes=23247053
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=rotated-over mode=stock point-miss=988 scan-miss=462 logical-bytes=23889054
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=rotated-over mode=head point-miss=957 scan-miss=449 logical-bytes=23163971
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=1 shape=rotated-over mode=guarded point-miss=957 scan-miss=449 logical-bytes=23163971
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=fit mode=stock point-miss=32 scan-miss=170 logical-bytes=3328510
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=fit mode=head point-miss=32 scan-miss=980 logical-bytes=16675530
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=fit mode=guarded point-miss=32 scan-miss=170 logical-bytes=3328510
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=repeated-over mode=stock point-miss=206 scan-miss=1836 logical-bytes=33649016
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=repeated-over mode=head point-miss=32 scan-miss=1796 logical-bytes=30122718
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=repeated-over mode=guarded point-miss=32 scan-miss=1796 logical-bytes=30122718
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=rotated-over mode=stock point-miss=213 scan-miss=1639 logical-bytes=30518274
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=rotated-over mode=head point-miss=32 scan-miss=1796 logical-bytes=30123057
+    audit_pages_test.go:162: MA3073_PAIR archive=curl-8.24.0.tar.gz cap=4 shape=rotated-over mode=guarded point-miss=32 scan-miss=1796 logical-bytes=30123057
+    audit_pages_test.go:168: MA3073 exact returned pages=80568
+--- PASS: TestMA3073CapturedPages (2.93s)
+PASS
+ok  	zeros3	2.944s

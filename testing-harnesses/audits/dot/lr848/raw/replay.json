@@ -1,0 +1,365 @@
+{
+  "lanes": [
+    {
+      "lane": "cmake-4.3.5.tar.gz",
+      "tenants": 1,
+      "fences": 193,
+      "common_prefix": 27,
+      "bounded_max_error_margin": 146,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 7.711034034251029,
+          "median": 8,
+          "p95": 8,
+          "max": 8
+        },
+        "one_pivot": {
+          "mean": 8.290700195100802,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        },
+        "bounded": {
+          "mean": 7.711034034251029,
+          "median": 8,
+          "p95": 8,
+          "max": 8
+        },
+        "radix": {
+          "mean": 6.553435941903317,
+          "median": 7,
+          "p95": 8,
+          "max": 8
+        }
+      }
+    },
+    {
+      "lane": "cmake-4.3.5.tar.gz",
+      "tenants": 12,
+      "fences": 2314,
+      "common_prefix": 9,
+      "bounded_max_error_margin": 1849,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 11.263169304140472,
+          "median": 11,
+          "p95": 12,
+          "max": 12
+        },
+        "one_pivot": {
+          "mean": 12.063082592672881,
+          "median": 12,
+          "p95": 13,
+          "max": 13
+        },
+        "bounded": {
+          "mean": 11.263169304140472,
+          "median": 11,
+          "p95": 12,
+          "max": 12
+        },
+        "radix": {
+          "mean": 10.554086277910253,
+          "median": 11,
+          "p95": 11,
+          "max": 12
+        }
+      }
+    },
+    {
+      "lane": "cmake-4.3.6.tar.gz",
+      "tenants": 1,
+      "fences": 193,
+      "common_prefix": 27,
+      "bounded_max_error_margin": 146,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 7.712768263602862,
+          "median": 8,
+          "p95": 8,
+          "max": 8
+        },
+        "one_pivot": {
+          "mean": 8.283763277693476,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        },
+        "bounded": {
+          "mean": 7.712768263602862,
+          "median": 8,
+          "p95": 8,
+          "max": 8
+        },
+        "radix": {
+          "mean": 6.555170171255148,
+          "median": 7,
+          "p95": 8,
+          "max": 8
+        }
+      }
+    },
+    {
+      "lane": "cmake-4.3.6.tar.gz",
+      "tenants": 12,
+      "fences": 2315,
+      "common_prefix": 9,
+      "bounded_max_error_margin": 1849,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 11.262952525471494,
+          "median": 11,
+          "p95": 12,
+          "max": 12
+        },
+        "one_pivot": {
+          "mean": 12.02948189898114,
+          "median": 12,
+          "p95": 13,
+          "max": 13
+        },
+        "bounded": {
+          "mean": 11.262952525471494,
+          "median": 11,
+          "p95": 12,
+          "max": 12
+        },
+        "radix": {
+          "mean": 10.571428571428571,
+          "median": 11,
+          "p95": 11,
+          "max": 12
+        }
+      }
+    },
+    {
+      "lane": "curl-8.23.0.tar.gz",
+      "tenants": 1,
+      "fences": 28,
+      "common_prefix": 27,
+      "bounded_max_error_margin": 21,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 4.933448948623456,
+          "median": 5,
+          "p95": 5,
+          "max": 5
+        },
+        "one_pivot": {
+          "mean": 5.469325818339476,
+          "median": 6,
+          "p95": 6,
+          "max": 6
+        },
+        "bounded": {
+          "mean": 4.933448948623456,
+          "median": 5,
+          "p95": 5,
+          "max": 5
+        },
+        "radix": {
+          "mean": 3.6154346412313028,
+          "median": 4,
+          "p95": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "lane": "curl-8.23.0.tar.gz",
+      "tenants": 12,
+      "fences": 326,
+      "common_prefix": 9,
+      "bounded_max_error_margin": 262,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 8.467591588987643,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        },
+        "one_pivot": {
+          "mean": 9.2278343810969,
+          "median": 9,
+          "p95": 10,
+          "max": 10
+        },
+        "bounded": {
+          "mean": 8.467591588987643,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        },
+        "radix": {
+          "mean": 7.770864946889226,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        }
+      }
+    },
+    {
+      "lane": "curl-8.24.0.tar.gz",
+      "tenants": 1,
+      "fences": 28,
+      "common_prefix": 27,
+      "bounded_max_error_margin": 21,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 4.9278127032300025,
+          "median": 5,
+          "p95": 5,
+          "max": 5
+        },
+        "one_pivot": {
+          "mean": 5.433340559288966,
+          "median": 6,
+          "p95": 6,
+          "max": 6
+        },
+        "bounded": {
+          "mean": 4.9278127032300025,
+          "median": 5,
+          "p95": 5,
+          "max": 5
+        },
+        "radix": {
+          "mean": 3.6262735746802512,
+          "median": 4,
+          "p95": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "lane": "curl-8.24.0.tar.gz",
+      "tenants": 12,
+      "fences": 330,
+      "common_prefix": 9,
+      "bounded_max_error_margin": 265,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 8.487752005202688,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        },
+        "one_pivot": {
+          "mean": 9.24929546932582,
+          "median": 9,
+          "p95": 10,
+          "max": 10
+        },
+        "bounded": {
+          "mean": 8.487752005202688,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        },
+        "radix": {
+          "mean": 7.802514632560156,
+          "median": 8,
+          "p95": 9,
+          "max": 9
+        }
+      }
+    },
+    {
+      "lane": "uniform-u64",
+      "tenants": 1,
+      "fences": 4096,
+      "common_prefix": 7,
+      "bounded_max_error_margin": 2,
+      "bounded_admissions": 4610,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 12.000650336006936,
+          "median": 12,
+          "p95": 12,
+          "max": 13
+        },
+        "one_pivot": {
+          "mean": 11.978322133102102,
+          "median": 12,
+          "p95": 13,
+          "max": 13
+        },
+        "bounded": {
+          "mean": 3.0052026880554954,
+          "median": 3,
+          "p95": 3,
+          "max": 13
+        },
+        "radix": {
+          "mean": 9.005636245393454,
+          "median": 9,
+          "p95": 9,
+          "max": 13
+        }
+      }
+    },
+    {
+      "lane": "piecewise-u64",
+      "tenants": 1,
+      "fences": 4096,
+      "common_prefix": 7,
+      "bounded_max_error_margin": 1026,
+      "bounded_admissions": 0,
+      "exact_queries": 18452,
+      "radix_payload_bytes": 1028,
+      "arms": {
+        "stock": {
+          "mean": 12.000650336006936,
+          "median": 12,
+          "p95": 12,
+          "max": 13
+        },
+        "one_pivot": {
+          "mean": 11.583134619553435,
+          "median": 12,
+          "p95": 13,
+          "max": 13
+        },
+        "bounded": {
+          "mean": 12.000650336006936,
+          "median": 12,
+          "p95": 12,
+          "max": 13
+        },
+        "radix": {
+          "mean": 3.9037502709733363,
+          "median": 4,
+          "p95": 5,
+          "max": 13
+        }
+      }
+    }
+  ],
+  "independent_oracle": "bisect_right minus one, clipped to page zero"
+}

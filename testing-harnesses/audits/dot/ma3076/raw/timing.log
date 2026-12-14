@@ -1,0 +1,381 @@
+=== RUN   TestMA3076GroupedList
+    audit_list_test.go:145: MA3076 exact signed HTTP pages=525 shapes=13 arms=5
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=0 arm=0 cpu-ns=79021 wall-ns=71430 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=0 arm=2 cpu-ns=56535 wall-ns=50755 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=0 arm=4 cpu-ns=74207 wall-ns=68716 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=0 arm=1 cpu-ns=95771 wall-ns=84405 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=0 arm=3 cpu-ns=83064 wall-ns=73334 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=1 arm=3 cpu-ns=94585 wall-ns=79740 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=1 arm=4 cpu-ns=81550 wall-ns=70727 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=1 arm=1 cpu-ns=62514 wall-ns=55528 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=1 arm=0 cpu-ns=81092 wall-ns=68416 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=1 arm=2 cpu-ns=70621 wall-ns=61215 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=2 arm=2 cpu-ns=62885 wall-ns=56273 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=2 arm=1 cpu-ns=69821 wall-ns=57410 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=2 arm=3 cpu-ns=92785 wall-ns=79766 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=2 arm=4 cpu-ns=90207 wall-ns=84055 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=2 arm=0 cpu-ns=91150 wall-ns=80541 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=3 arm=4 cpu-ns=119885 wall-ns=93022 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=3 arm=0 cpu-ns=78028 wall-ns=70903 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=3 arm=3 cpu-ns=88207 wall-ns=79083 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=3 arm=2 cpu-ns=79814 wall-ns=76464 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=3 arm=1 cpu-ns=121978 wall-ns=114853 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=4 arm=1 cpu-ns=302550 wall-ns=241510 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=4 arm=3 cpu-ns=303407 wall-ns=231037 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=4 arm=0 cpu-ns=267842 wall-ns=204101 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=4 arm=2 cpu-ns=917650 wall-ns=728455 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=dense rep=4 arm=4 cpu-ns=397592 wall-ns=306697 bytes=14544 allocs=242
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=0 arm=0 cpu-ns=39657 wall-ns=33732 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=0 arm=2 cpu-ns=94942 wall-ns=83392 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=0 arm=4 cpu-ns=451200 wall-ns=350588 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=0 arm=1 cpu-ns=76942 wall-ns=63397 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=0 arm=3 cpu-ns=25814 wall-ns=25761 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=1 arm=3 cpu-ns=25342 wall-ns=25309 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=1 arm=4 cpu-ns=35492 wall-ns=33145 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=1 arm=1 cpu-ns=22750 wall-ns=22712 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=1 arm=0 cpu-ns=14750 wall-ns=14710 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=1 arm=2 cpu-ns=89492 wall-ns=76113 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=2 arm=2 cpu-ns=19021 wall-ns=17424 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=2 arm=1 cpu-ns=14428 wall-ns=14393 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=2 arm=3 cpu-ns=13328 wall-ns=13303 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=2 arm=4 cpu-ns=12621 wall-ns=12596 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=2 arm=0 cpu-ns=20100 wall-ns=20051 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=3 arm=4 cpu-ns=14428 wall-ns=14396 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=3 arm=0 cpu-ns=17464 wall-ns=17437 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=3 arm=3 cpu-ns=14271 wall-ns=12725 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=3 arm=2 cpu-ns=19407 wall-ns=19368 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=3 arm=1 cpu-ns=9442 wall-ns=9408 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=4 arm=1 cpu-ns=8614 wall-ns=8592 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=4 arm=3 cpu-ns=18557 wall-ns=17406 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=4 arm=0 cpu-ns=20478 wall-ns=20455 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=4 arm=2 cpu-ns=12835 wall-ns=12786 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=late rep=4 arm=4 cpu-ns=13150 wall-ns=13109 bytes=2568 allocs=54
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=0 arm=0 cpu-ns=24178 wall-ns=24148 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=0 arm=2 cpu-ns=8385 wall-ns=8066 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=0 arm=4 cpu-ns=8078 wall-ns=7902 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=0 arm=1 cpu-ns=6121 wall-ns=6086 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=0 arm=3 cpu-ns=7571 wall-ns=7543 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=1 arm=3 cpu-ns=7578 wall-ns=7548 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=1 arm=4 cpu-ns=6592 wall-ns=6565 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=1 arm=1 cpu-ns=7385 wall-ns=6751 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=1 arm=0 cpu-ns=6571 wall-ns=6549 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=1 arm=2 cpu-ns=5857 wall-ns=5805 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=2 arm=2 cpu-ns=9485 wall-ns=9459 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=2 arm=1 cpu-ns=6350 wall-ns=6327 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=2 arm=3 cpu-ns=7192 wall-ns=7168 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=2 arm=4 cpu-ns=7535 wall-ns=7118 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=2 arm=0 cpu-ns=9064 wall-ns=9038 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=3 arm=4 cpu-ns=8050 wall-ns=8019 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=3 arm=0 cpu-ns=8792 wall-ns=8748 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=3 arm=3 cpu-ns=6485 wall-ns=6444 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=3 arm=2 cpu-ns=6971 wall-ns=6940 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=3 arm=1 cpu-ns=7278 wall-ns=6127 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=4 arm=1 cpu-ns=9585 wall-ns=9547 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=4 arm=3 cpu-ns=8628 wall-ns=8595 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=4 arm=0 cpu-ns=7278 wall-ns=7241 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=4 arm=2 cpu-ns=6235 wall-ns=6208 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=mixed rep=4 arm=4 cpu-ns=6592 wall-ns=6562 bytes=2032 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=0 arm=0 cpu-ns=6092 wall-ns=6056 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=0 arm=2 cpu-ns=4742 wall-ns=4714 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=0 arm=4 cpu-ns=5778 wall-ns=5746 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=0 arm=1 cpu-ns=4757 wall-ns=4697 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=0 arm=3 cpu-ns=7871 wall-ns=7731 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=1 arm=3 cpu-ns=5885 wall-ns=5874 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=1 arm=4 cpu-ns=10550 wall-ns=10511 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=1 arm=1 cpu-ns=5542 wall-ns=5512 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=1 arm=0 cpu-ns=8264 wall-ns=8221 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=1 arm=2 cpu-ns=4264 wall-ns=4234 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=2 arm=2 cpu-ns=8257 wall-ns=8211 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=2 arm=1 cpu-ns=5607 wall-ns=5325 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=2 arm=3 cpu-ns=5078 wall-ns=5047 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=2 arm=4 cpu-ns=6300 wall-ns=6256 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=2 arm=0 cpu-ns=4978 wall-ns=4949 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=3 arm=4 cpu-ns=21192 wall-ns=21145 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=3 arm=0 cpu-ns=4885 wall-ns=4852 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=3 arm=3 cpu-ns=4328 wall-ns=4298 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=3 arm=2 cpu-ns=5057 wall-ns=5015 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=3 arm=1 cpu-ns=5185 wall-ns=5147 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=4 arm=1 cpu-ns=4221 wall-ns=4193 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=4 arm=3 cpu-ns=4342 wall-ns=4316 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=4 arm=0 cpu-ns=4350 wall-ns=4322 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=4 arm=2 cpu-ns=4228 wall-ns=4202 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=sparse rep=4 arm=4 cpu-ns=4242 wall-ns=4210 bytes=3000 allocs=64
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=0 arm=0 cpu-ns=387414 wall-ns=270522 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=0 arm=2 cpu-ns=265892 wall-ns=180203 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=0 arm=4 cpu-ns=305421 wall-ns=230844 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=0 arm=1 cpu-ns=357614 wall-ns=244160 bytes=214852 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=0 arm=3 cpu-ns=278628 wall-ns=181772 bytes=214855 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=1 arm=3 cpu-ns=287978 wall-ns=190035 bytes=214850 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=1 arm=4 cpu-ns=289764 wall-ns=208120 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=1 arm=1 cpu-ns=350564 wall-ns=245613 bytes=214854 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=1 arm=0 cpu-ns=305064 wall-ns=201446 bytes=214852 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=1 arm=2 cpu-ns=301914 wall-ns=200101 bytes=214853 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=2 arm=2 cpu-ns=321900 wall-ns=205676 bytes=214849 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=2 arm=1 cpu-ns=279235 wall-ns=196916 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=2 arm=3 cpu-ns=235150 wall-ns=158485 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=2 arm=4 cpu-ns=288642 wall-ns=193846 bytes=214849 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=2 arm=0 cpu-ns=321350 wall-ns=209009 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=3 arm=4 cpu-ns=363607 wall-ns=215093 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=3 arm=0 cpu-ns=364035 wall-ns=225703 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=3 arm=3 cpu-ns=263300 wall-ns=171836 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=3 arm=2 cpu-ns=232807 wall-ns=151954 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=3 arm=1 cpu-ns=306928 wall-ns=227643 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=4 arm=1 cpu-ns=385264 wall-ns=294185 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=4 arm=3 cpu-ns=216892 wall-ns=140785 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=4 arm=0 cpu-ns=319335 wall-ns=220981 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=4 arm=2 cpu-ns=297635 wall-ns=198501 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat rep=4 arm=4 cpu-ns=260364 wall-ns=167888 bytes=214848 allocs=922
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=0 arm=0 cpu-ns=4200 wall-ns=4175 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=0 arm=2 cpu-ns=4171 wall-ns=4146 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=0 arm=4 cpu-ns=4835 wall-ns=4805 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=0 arm=1 cpu-ns=4621 wall-ns=4597 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=0 arm=3 cpu-ns=4278 wall-ns=4247 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=1 arm=3 cpu-ns=4300 wall-ns=4276 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=1 arm=4 cpu-ns=4164 wall-ns=4136 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=1 arm=1 cpu-ns=4471 wall-ns=4447 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=1 arm=0 cpu-ns=4392 wall-ns=4360 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=1 arm=2 cpu-ns=4321 wall-ns=4292 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=2 arm=2 cpu-ns=4921 wall-ns=4893 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=2 arm=1 cpu-ns=4021 wall-ns=3995 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=2 arm=3 cpu-ns=4271 wall-ns=4242 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=2 arm=4 cpu-ns=4000 wall-ns=3975 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=2 arm=0 cpu-ns=4121 wall-ns=4090 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=3 arm=4 cpu-ns=4228 wall-ns=4205 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=3 arm=0 cpu-ns=4150 wall-ns=4121 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=3 arm=3 cpu-ns=4114 wall-ns=4085 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=3 arm=2 cpu-ns=3992 wall-ns=3967 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=3 arm=1 cpu-ns=3928 wall-ns=3907 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=4 arm=1 cpu-ns=4450 wall-ns=4420 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=4 arm=3 cpu-ns=4450 wall-ns=4422 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=4 arm=0 cpu-ns=5042 wall-ns=5012 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=4 arm=2 cpu-ns=4950 wall-ns=4918 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=flat-late rep=4 arm=4 cpu-ns=3707 wall-ns=3684 bytes=8960 allocs=44
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=0 arm=0 cpu-ns=2100 wall-ns=2078 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=0 arm=2 cpu-ns=1257 wall-ns=1232 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=0 arm=4 cpu-ns=1157 wall-ns=1133 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=0 arm=1 cpu-ns=1728 wall-ns=1701 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=0 arm=3 cpu-ns=2485 wall-ns=2463 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=1 arm=3 cpu-ns=1228 wall-ns=1206 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=1 arm=4 cpu-ns=2378 wall-ns=2351 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=1 arm=1 cpu-ns=1428 wall-ns=1406 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=1 arm=0 cpu-ns=1407 wall-ns=1375 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=1 arm=2 cpu-ns=1028 wall-ns=1009 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=2 arm=2 cpu-ns=1478 wall-ns=1465 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=2 arm=1 cpu-ns=1385 wall-ns=1365 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=2 arm=3 cpu-ns=1128 wall-ns=1119 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=2 arm=4 cpu-ns=1142 wall-ns=1120 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=2 arm=0 cpu-ns=1685 wall-ns=1663 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=3 arm=4 cpu-ns=1350 wall-ns=1336 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=3 arm=0 cpu-ns=1057 wall-ns=1043 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=3 arm=3 cpu-ns=1064 wall-ns=1041 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=3 arm=2 cpu-ns=1085 wall-ns=1066 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=3 arm=1 cpu-ns=1550 wall-ns=1521 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=4 arm=1 cpu-ns=5035 wall-ns=4850 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=4 arm=3 cpu-ns=1685 wall-ns=1655 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=4 arm=0 cpu-ns=1121 wall-ns=1100 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=4 arm=2 cpu-ns=1107 wall-ns=1091 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=empty rep=4 arm=4 cpu-ns=1092 wall-ns=1076 bytes=2264 allocs=11
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=0 arm=0 cpu-ns=1164 wall-ns=1148 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=0 arm=2 cpu-ns=607 wall-ns=594 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=0 arm=4 cpu-ns=714 wall-ns=685 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=0 arm=1 cpu-ns=607 wall-ns=589 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=0 arm=3 cpu-ns=657 wall-ns=635 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=1 arm=3 cpu-ns=964 wall-ns=944 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=1 arm=4 cpu-ns=1164 wall-ns=1138 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=1 arm=1 cpu-ns=1335 wall-ns=1301 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=1 arm=0 cpu-ns=1178 wall-ns=1159 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=1 arm=2 cpu-ns=1121 wall-ns=1099 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=2 arm=2 cpu-ns=1185 wall-ns=1162 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=2 arm=1 cpu-ns=1078 wall-ns=1048 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=2 arm=3 cpu-ns=1178 wall-ns=1159 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=2 arm=4 cpu-ns=1164 wall-ns=1143 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=2 arm=0 cpu-ns=1242 wall-ns=1218 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=3 arm=4 cpu-ns=1335 wall-ns=1310 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=3 arm=0 cpu-ns=1128 wall-ns=1105 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=3 arm=3 cpu-ns=1135 wall-ns=1117 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=3 arm=2 cpu-ns=1228 wall-ns=1202 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=3 arm=1 cpu-ns=1114 wall-ns=1089 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=4 arm=1 cpu-ns=1064 wall-ns=1040 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=4 arm=3 cpu-ns=1192 wall-ns=1166 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=4 arm=0 cpu-ns=1271 wall-ns=1251 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=4 arm=2 cpu-ns=1057 wall-ns=1028 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=zero rep=4 arm=4 cpu-ns=1207 wall-ns=1181 bytes=408 allocs=9
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=0 arm=0 cpu-ns=5035 wall-ns=5011 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=0 arm=2 cpu-ns=4435 wall-ns=4401 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=0 arm=4 cpu-ns=4635 wall-ns=4602 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=0 arm=1 cpu-ns=4392 wall-ns=4361 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=0 arm=3 cpu-ns=6107 wall-ns=6071 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=1 arm=3 cpu-ns=5107 wall-ns=5078 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=1 arm=4 cpu-ns=4100 wall-ns=4072 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=1 arm=1 cpu-ns=3921 wall-ns=3902 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=1 arm=0 cpu-ns=5035 wall-ns=5011 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=1 arm=2 cpu-ns=3671 wall-ns=3642 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=2 arm=2 cpu-ns=3735 wall-ns=3711 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=2 arm=1 cpu-ns=5642 wall-ns=5609 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=2 arm=3 cpu-ns=4342 wall-ns=4321 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=2 arm=4 cpu-ns=3907 wall-ns=3885 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=2 arm=0 cpu-ns=5314 wall-ns=5286 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=3 arm=4 cpu-ns=4064 wall-ns=4040 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=3 arm=0 cpu-ns=4342 wall-ns=4319 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=3 arm=3 cpu-ns=5100 wall-ns=5069 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=3 arm=2 cpu-ns=3821 wall-ns=3793 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=3 arm=1 cpu-ns=5700 wall-ns=5653 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=4 arm=1 cpu-ns=4471 wall-ns=4434 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=4 arm=3 cpu-ns=5421 wall-ns=5363 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=4 arm=0 cpu-ns=3650 wall-ns=3625 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=4 arm=2 cpu-ns=3678 wall-ns=3657 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=root rep=4 arm=4 cpu-ns=4114 wall-ns=4088 bytes=4104 allocs=29
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=0 arm=0 cpu-ns=3900 wall-ns=3878 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=0 arm=2 cpu-ns=1935 wall-ns=1899 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=0 arm=4 cpu-ns=2192 wall-ns=1988 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=0 arm=1 cpu-ns=7692 wall-ns=1980 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=0 arm=3 cpu-ns=2014 wall-ns=1997 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=1 arm=3 cpu-ns=2150 wall-ns=2115 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=1 arm=4 cpu-ns=2085 wall-ns=2060 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=1 arm=1 cpu-ns=2842 wall-ns=2810 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=1 arm=0 cpu-ns=2050 wall-ns=2020 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=1 arm=2 cpu-ns=2178 wall-ns=2158 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=2 arm=2 cpu-ns=1871 wall-ns=1853 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=2 arm=1 cpu-ns=1885 wall-ns=1873 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=2 arm=3 cpu-ns=2242 wall-ns=2217 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=2 arm=4 cpu-ns=2200 wall-ns=2172 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=2 arm=0 cpu-ns=2492 wall-ns=2469 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=3 arm=4 cpu-ns=2771 wall-ns=2748 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=3 arm=0 cpu-ns=2385 wall-ns=2360 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=3 arm=3 cpu-ns=4542 wall-ns=3414 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=3 arm=2 cpu-ns=2521 wall-ns=2161 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=3 arm=1 cpu-ns=3192 wall-ns=2597 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=4 arm=1 cpu-ns=2950 wall-ns=2558 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=4 arm=3 cpu-ns=2735 wall-ns=2483 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=4 arm=0 cpu-ns=2221 wall-ns=2190 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=4 arm=2 cpu-ns=2221 wall-ns=2195 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-cmake rep=4 arm=4 cpu-ns=3078 wall-ns=2666 bytes=1180 allocs=22
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=0 arm=0 cpu-ns=144128 wall-ns=101085 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=0 arm=2 cpu-ns=157678 wall-ns=114025 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=0 arm=4 cpu-ns=185300 wall-ns=134548 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=0 arm=1 cpu-ns=136750 wall-ns=99444 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=0 arm=3 cpu-ns=139157 wall-ns=99391 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=1 arm=3 cpu-ns=157785 wall-ns=111315 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=1 arm=4 cpu-ns=184778 wall-ns=137136 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=1 arm=1 cpu-ns=140750 wall-ns=98478 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=1 arm=0 cpu-ns=142542 wall-ns=99022 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=1 arm=2 cpu-ns=152328 wall-ns=107076 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=2 arm=2 cpu-ns=151635 wall-ns=104401 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=2 arm=1 cpu-ns=132750 wall-ns=95796 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=2 arm=3 cpu-ns=143514 wall-ns=98254 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=2 arm=4 cpu-ns=127978 wall-ns=90120 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=2 arm=0 cpu-ns=161485 wall-ns=115137 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=3 arm=4 cpu-ns=151607 wall-ns=117610 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=3 arm=0 cpu-ns=146807 wall-ns=106756 bytes=85126 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=3 arm=3 cpu-ns=144778 wall-ns=107550 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=3 arm=2 cpu-ns=166092 wall-ns=123838 bytes=85127 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=3 arm=1 cpu-ns=122664 wall-ns=88162 bytes=85125 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=4 arm=1 cpu-ns=115528 wall-ns=83545 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=4 arm=3 cpu-ns=119935 wall-ns=84796 bytes=85125 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=4 arm=0 cpu-ns=112200 wall-ns=80891 bytes=85124 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=4 arm=2 cpu-ns=127500 wall-ns=91201 bytes=85125 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=archive-curl rep=4 arm=4 cpu-ns=113321 wall-ns=82287 bytes=85125 allocs=864
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=0 arm=0 cpu-ns=245621 wall-ns=173911 bytes=191010 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=0 arm=2 cpu-ns=237828 wall-ns=150076 bytes=191010 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=0 arm=4 cpu-ns=252571 wall-ns=158272 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=0 arm=1 cpu-ns=245457 wall-ns=154208 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=0 arm=3 cpu-ns=252221 wall-ns=158718 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=1 arm=3 cpu-ns=229592 wall-ns=145631 bytes=191009 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=1 arm=4 cpu-ns=262750 wall-ns=165046 bytes=191010 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=1 arm=1 cpu-ns=236557 wall-ns=147875 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=1 arm=0 cpu-ns=230835 wall-ns=146625 bytes=191014 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=1 arm=2 cpu-ns=226650 wall-ns=142616 bytes=191013 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=2 arm=2 cpu-ns=248057 wall-ns=154546 bytes=191010 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=2 arm=1 cpu-ns=233564 wall-ns=153414 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=2 arm=3 cpu-ns=280357 wall-ns=186032 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=2 arm=4 cpu-ns=238321 wall-ns=150861 bytes=191011 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=2 arm=0 cpu-ns=213971 wall-ns=140310 bytes=191009 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=3 arm=4 cpu-ns=241150 wall-ns=153610 bytes=191014 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=3 arm=0 cpu-ns=285821 wall-ns=190780 bytes=191011 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=3 arm=3 cpu-ns=275900 wall-ns=190828 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=3 arm=2 cpu-ns=254907 wall-ns=165433 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=3 arm=1 cpu-ns=253192 wall-ns=164761 bytes=191013 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=4 arm=1 cpu-ns=276650 wall-ns=169821 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=4 arm=3 cpu-ns=275928 wall-ns=185879 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=4 arm=0 cpu-ns=355042 wall-ns=252105 bytes=191012 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=4 arm=2 cpu-ns=830278 wall-ns=502947 bytes=191008 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long rep=4 arm=4 cpu-ns=5964528 wall-ns=4038470 bytes=191008 allocs=772
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=0 arm=0 cpu-ns=11235 wall-ns=11207 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=0 arm=2 cpu-ns=5085 wall-ns=5055 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=0 arm=4 cpu-ns=10507 wall-ns=10482 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=0 arm=1 cpu-ns=4885 wall-ns=4863 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=0 arm=3 cpu-ns=6150 wall-ns=6115 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=1 arm=3 cpu-ns=4421 wall-ns=4398 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=1 arm=4 cpu-ns=8735 wall-ns=8706 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=1 arm=1 cpu-ns=4550 wall-ns=4518 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=1 arm=0 cpu-ns=8521 wall-ns=8491 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=1 arm=2 cpu-ns=4092 wall-ns=4067 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=2 arm=2 cpu-ns=3471 wall-ns=3441 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=2 arm=1 cpu-ns=4435 wall-ns=4400 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=2 arm=3 cpu-ns=4014 wall-ns=3992 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=2 arm=4 cpu-ns=12728 wall-ns=12696 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=2 arm=0 cpu-ns=8528 wall-ns=8497 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=3 arm=4 cpu-ns=9621 wall-ns=9589 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=3 arm=0 cpu-ns=13250 wall-ns=10976 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=3 arm=3 cpu-ns=4750 wall-ns=4724 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=3 arm=2 cpu-ns=3757 wall-ns=3732 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=3 arm=1 cpu-ns=4207 wall-ns=4174 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=4 arm=1 cpu-ns=3678 wall-ns=3650 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=4 arm=3 cpu-ns=5007 wall-ns=4985 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=4 arm=0 cpu-ns=10100 wall-ns=10071 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=4 arm=2 cpu-ns=3385 wall-ns=3364 bytes=8112 allocs=37
+    audit_list_test.go:170: MA3076_PAIR shape=long-late rep=4 arm=4 cpu-ns=9307 wall-ns=9279 bytes=8112 allocs=37
+    audit_list_test.go:194: MA3076 exact point controls=4188
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=0 arm=0 cpu-ns=1018 wall-ns=916 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=0 arm=2 cpu-ns=1276 wall-ns=941 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=0 arm=4 cpu-ns=828 wall-ns=826 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=0 arm=1 cpu-ns=876 wall-ns=873 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=0 arm=3 cpu-ns=1694 wall-ns=1404 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=1 arm=3 cpu-ns=774 wall-ns=697 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=1 arm=4 cpu-ns=959 wall-ns=957 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=1 arm=1 cpu-ns=248 wall-ns=1169 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=1 arm=0 cpu-ns=1124 wall-ns=985 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=1 arm=2 cpu-ns=1013 wall-ns=891 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=2 arm=2 cpu-ns=659 wall-ns=656 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=2 arm=1 cpu-ns=1439 wall-ns=1054 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=2 arm=3 cpu-ns=771 wall-ns=714 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=2 arm=4 cpu-ns=757 wall-ns=755 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=2 arm=0 cpu-ns=773 wall-ns=761 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=3 arm=4 cpu-ns=1590 wall-ns=1129 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=3 arm=0 cpu-ns=877 wall-ns=875 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=3 arm=3 cpu-ns=647 wall-ns=645 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=3 arm=2 cpu-ns=611 wall-ns=608 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=3 arm=1 cpu-ns=1418 wall-ns=984 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=4 arm=1 cpu-ns=620 wall-ns=616 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=4 arm=3 cpu-ns=1106 wall-ns=842 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=4 arm=0 cpu-ns=795 wall-ns=793 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=4 arm=2 cpu-ns=1592 wall-ns=1218 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=archive rep=4 arm=4 cpu-ns=1180 wall-ns=1179 bytes=232
+    audit_list_test.go:225: MA3076_POINT shape=long rep=0 arm=0 cpu-ns=3689 wall-ns=3184 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=0 arm=2 cpu-ns=2338 wall-ns=1953 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=0 arm=4 cpu-ns=4093 wall-ns=3659 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=0 arm=1 cpu-ns=1829 wall-ns=1388 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=0 arm=3 cpu-ns=2619 wall-ns=1906 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=1 arm=3 cpu-ns=2213 wall-ns=1623 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=1 arm=4 cpu-ns=3790 wall-ns=2979 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=1 arm=1 cpu-ns=1773 wall-ns=1344 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=1 arm=0 cpu-ns=3793 wall-ns=3419 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=1 arm=2 cpu-ns=2483 wall-ns=1968 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=2 arm=2 cpu-ns=1612 wall-ns=1319 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=2 arm=1 cpu-ns=2023 wall-ns=1416 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=2 arm=3 cpu-ns=1823 wall-ns=1524 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=2 arm=4 cpu-ns=3641 wall-ns=3121 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=2 arm=0 cpu-ns=3491 wall-ns=3052 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=3 arm=4 cpu-ns=3520 wall-ns=2928 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=3 arm=0 cpu-ns=3603 wall-ns=3134 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=3 arm=3 cpu-ns=2485 wall-ns=1827 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=3 arm=2 cpu-ns=1654 wall-ns=1330 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=3 arm=1 cpu-ns=2070 wall-ns=1582 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=4 arm=1 cpu-ns=2058 wall-ns=1472 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=4 arm=3 cpu-ns=1842 wall-ns=1515 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=4 arm=0 cpu-ns=3521 wall-ns=2898 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=4 arm=2 cpu-ns=1730 wall-ns=1304 bytes=842
+    audit_list_test.go:225: MA3076_POINT shape=long rep=4 arm=4 cpu-ns=3634 wall-ns=3300 bytes=842
+--- PASS: TestMA3076GroupedList (4.49s)
+PASS
+ok  	zeros3	4.509s
