@@ -1,0 +1,145 @@
+=== RUN   TestMA3089MixedHistory
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=0 arm=0 members=320 cpu=641000 wall=636520 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=0 arm=1 members=320 cpu=515000 wall=511061 bytes=472168 allocs=2958
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=0 arm=2 members=320 cpu=414000 wall=410459 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=0 arm=3 members=320 cpu=339000 wall=335265 bytes=472168 allocs=2958
+    audit_history_test.go:225: MA3089 exact variant=1 shape=new-only rep=0
+    audit_history_test.go:225: MA3089 exact variant=2 shape=new-only rep=0
+    audit_history_test.go:225: MA3089 exact variant=3 shape=new-only rep=0
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=1 arm=3 members=320 cpu=332000 wall=328696 bytes=472168 allocs=2958
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=1 arm=2 members=320 cpu=395000 wall=391270 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=1 arm=0 members=320 cpu=608000 wall=604732 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=1 arm=1 members=320 cpu=354000 wall=351841 bytes=472168 allocs=2958
+    audit_history_test.go:225: MA3089 exact variant=1 shape=new-only rep=1
+    audit_history_test.go:225: MA3089 exact variant=2 shape=new-only rep=1
+    audit_history_test.go:225: MA3089 exact variant=3 shape=new-only rep=1
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=2 arm=1 members=320 cpu=325000 wall=322466 bytes=472168 allocs=2958
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=2 arm=0 members=320 cpu=395000 wall=392001 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=2 arm=3 members=320 cpu=377000 wall=374205 bytes=472168 allocs=2958
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=2 arm=2 members=320 cpu=338000 wall=335396 bytes=477288 allocs=3278
+    audit_history_test.go:225: MA3089 exact variant=1 shape=new-only rep=2
+    audit_history_test.go:225: MA3089 exact variant=2 shape=new-only rep=2
+    audit_history_test.go:225: MA3089 exact variant=3 shape=new-only rep=2
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=3 arm=2 members=320 cpu=495000 wall=498031 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=3 arm=3 members=320 cpu=370000 wall=368115 bytes=472168 allocs=2958
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=3 arm=1 members=320 cpu=354000 wall=351370 bytes=472168 allocs=2958
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=3 arm=0 members=320 cpu=413000 wall=409989 bytes=477288 allocs=3278
+    audit_history_test.go:225: MA3089 exact variant=1 shape=new-only rep=3
+    audit_history_test.go:225: MA3089 exact variant=2 shape=new-only rep=3
+    audit_history_test.go:225: MA3089 exact variant=3 shape=new-only rep=3
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=4 arm=0 members=320 cpu=498000 wall=493535 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=4 arm=2 members=320 cpu=384000 wall=380874 bytes=477288 allocs=3278
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=4 arm=1 members=320 cpu=342000 wall=339052 bytes=472168 allocs=2958
+    audit_history_test.go:154: MA3089_PAIR shape=new-only rep=4 arm=3 members=320 cpu=363000 wall=359523 bytes=472168 allocs=2958
+    audit_history_test.go:225: MA3089 exact variant=1 shape=new-only rep=4
+    audit_history_test.go:225: MA3089 exact variant=2 shape=new-only rep=4
+    audit_history_test.go:225: MA3089 exact variant=3 shape=new-only rep=4
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=0 arm=0 members=1078 cpu=3399000 wall=2625115 bytes=1748000 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=0 arm=1 members=1078 cpu=3290000 wall=2499626 bytes=1732640 allocs=13714
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=0 arm=2 members=1078 cpu=3483000 wall=2738967 bytes=1748000 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=0 arm=3 members=1078 cpu=3649000 wall=2425430 bytes=1742864 allocs=14354
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-short rep=0
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-short rep=0
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-short rep=0
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=1 arm=3 members=1078 cpu=3520000 wall=2736784 bytes=1742880 allocs=14354
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=1 arm=2 members=1078 cpu=3714000 wall=2907702 bytes=1748000 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=1 arm=0 members=1078 cpu=3274000 wall=2474773 bytes=1748000 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=1 arm=1 members=1078 cpu=4166000 wall=2987217 bytes=1732624 allocs=13714
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-short rep=1
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-short rep=1
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-short rep=1
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=2 arm=1 members=1078 cpu=4254000 wall=3030572 bytes=1732640 allocs=13714
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=2 arm=0 members=1078 cpu=7540000 wall=6766499 bytes=1748000 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=2 arm=3 members=1078 cpu=3063000 wall=2414968 bytes=1742880 allocs=14354
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=2 arm=2 members=1078 cpu=3254000 wall=2516617 bytes=1748000 allocs=14674
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-short rep=2
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-short rep=2
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-short rep=2
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=3 arm=2 members=1078 cpu=8897000 wall=8083821 bytes=1747984 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=3 arm=3 members=1078 cpu=3655000 wall=2769249 bytes=1742864 allocs=14354
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=3 arm=1 members=1078 cpu=3079000 wall=2400878 bytes=1732640 allocs=13714
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=3 arm=0 members=1078 cpu=3110000 wall=2429455 bytes=1748000 allocs=14674
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-short rep=3
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-short rep=3
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-short rep=3
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=4 arm=0 members=1078 cpu=4321000 wall=2618908 bytes=1747984 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=4 arm=2 members=1078 cpu=5285000 wall=3546154 bytes=1748000 allocs=14674
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=4 arm=1 members=1078 cpu=3997000 wall=2737067 bytes=1732640 allocs=13714
+    audit_history_test.go:154: MA3089_PAIR shape=wide-short rep=4 arm=3 members=1078 cpu=4254000 wall=3151215 bytes=1742864 allocs=14354
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-short rep=4
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-short rep=4
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-short rep=4
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=0 arm=0 members=324 cpu=2223000 wall=1607075 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=0 arm=1 members=324 cpu=2207000 wall=1611461 bytes=1812872 allocs=3779
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=0 arm=2 members=324 cpu=2722000 wall=2034984 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=0 arm=3 members=324 cpu=2001000 wall=1551371 bytes=1923464 allocs=3971
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-long rep=0
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-long rep=0
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-long rep=0
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=1 arm=3 members=324 cpu=1930000 wall=1414413 bytes=1923464 allocs=3971
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=1 arm=2 members=324 cpu=2882000 wall=2378785 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=1 arm=0 members=324 cpu=1778000 wall=1446622 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=1 arm=1 members=324 cpu=2106000 wall=1504725 bytes=1812872 allocs=3779
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-long rep=1
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-long rep=1
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-long rep=1
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=2 arm=1 members=324 cpu=2154000 wall=1474013 bytes=1812872 allocs=3779
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=2 arm=0 members=324 cpu=2263000 wall=1690301 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=2 arm=3 members=324 cpu=1960000 wall=1415570 bytes=1923464 allocs=3971
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=2 arm=2 members=324 cpu=2090000 wall=1590169 bytes=1978760 allocs=4067
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-long rep=2
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-long rep=2
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-long rep=2
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=3 arm=2 members=324 cpu=1914000 wall=1398740 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=3 arm=3 members=324 cpu=2064000 wall=1501064 bytes=1923464 allocs=3971
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=3 arm=1 members=324 cpu=1855000 wall=1380351 bytes=1812872 allocs=3779
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=3 arm=0 members=324 cpu=2440000 wall=1882713 bytes=1978776 allocs=4067
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-long rep=3
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-long rep=3
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-long rep=3
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=4 arm=0 members=324 cpu=3957000 wall=2651257 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=4 arm=2 members=324 cpu=2310000 wall=1836943 bytes=1978760 allocs=4067
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=4 arm=1 members=324 cpu=2068000 wall=1548662 bytes=1812872 allocs=3779
+    audit_history_test.go:154: MA3089_PAIR shape=wide-long rep=4 arm=3 members=324 cpu=2279000 wall=1720521 bytes=1923464 allocs=3971
+    audit_history_test.go:225: MA3089 exact variant=1 shape=wide-long rep=4
+    audit_history_test.go:225: MA3089 exact variant=2 shape=wide-long rep=4
+    audit_history_test.go:225: MA3089 exact variant=3 shape=wide-long rep=4
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=0 arm=0 members=128 cpu=462000 wall=458905 bytes=860128 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=0 arm=1 members=128 cpu=447000 wall=444784 bytes=741856 allocs=1571
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=0 arm=2 members=128 cpu=777000 wall=772050 bytes=860128 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=0 arm=3 members=128 cpu=489000 wall=485606 bytes=787936 allocs=1651
+    audit_history_test.go:225: MA3089 exact variant=1 shape=same-key-long rep=0
+    audit_history_test.go:225: MA3089 exact variant=2 shape=same-key-long rep=0
+    audit_history_test.go:225: MA3089 exact variant=3 shape=same-key-long rep=0
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=1 arm=3 members=128 cpu=487000 wall=483412 bytes=787936 allocs=1651
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=1 arm=2 members=128 cpu=456000 wall=453908 bytes=810976 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=1 arm=0 members=128 cpu=626000 wall=621722 bytes=810976 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=1 arm=1 members=128 cpu=465000 wall=461629 bytes=791008 allocs=1571
+    audit_history_test.go:225: MA3089 exact variant=1 shape=same-key-long rep=1
+    audit_history_test.go:225: MA3089 exact variant=2 shape=same-key-long rep=1
+    audit_history_test.go:225: MA3089 exact variant=3 shape=same-key-long rep=1
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=2 arm=1 members=128 cpu=486000 wall=483253 bytes=741856 allocs=1571
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=2 arm=0 members=128 cpu=419000 wall=415189 bytes=810976 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=2 arm=3 members=128 cpu=605000 wall=600580 bytes=787936 allocs=1651
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=2 arm=2 members=128 cpu=482000 wall=479676 bytes=860128 allocs=1691
+    audit_history_test.go:225: MA3089 exact variant=1 shape=same-key-long rep=2
+    audit_history_test.go:225: MA3089 exact variant=2 shape=same-key-long rep=2
+    audit_history_test.go:225: MA3089 exact variant=3 shape=same-key-long rep=2
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=3 arm=2 members=128 cpu=525000 wall=522512 bytes=810976 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=3 arm=3 members=128 cpu=513000 wall=509081 bytes=837088 allocs=1651
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=3 arm=1 members=128 cpu=527000 wall=523363 bytes=791008 allocs=1571
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=3 arm=0 members=128 cpu=640000 wall=635754 bytes=860128 allocs=1691
+    audit_history_test.go:225: MA3089 exact variant=1 shape=same-key-long rep=3
+    audit_history_test.go:225: MA3089 exact variant=2 shape=same-key-long rep=3
+    audit_history_test.go:225: MA3089 exact variant=3 shape=same-key-long rep=3
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=4 arm=0 members=128 cpu=457000 wall=453938 bytes=860128 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=4 arm=2 members=128 cpu=475000 wall=471675 bytes=860128 allocs=1691
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=4 arm=1 members=128 cpu=785000 wall=780663 bytes=741856 allocs=1571
+    audit_history_test.go:154: MA3089_PAIR shape=same-key-long rep=4 arm=3 members=128 cpu=586000 wall=583104 bytes=837088 allocs=1651
+    audit_history_test.go:225: MA3089 exact variant=1 shape=same-key-long rep=4
+    audit_history_test.go:225: MA3089 exact variant=2 shape=same-key-long rep=4
+    audit_history_test.go:225: MA3089 exact variant=3 shape=same-key-long rep=4
+    audit_history_test.go:229: MA3089 exact durable/reopen group members=37000
+--- PASS: TestMA3089MixedHistory (0.90s)
+PASS
+ok  	zeros3	0.914s

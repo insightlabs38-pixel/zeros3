@@ -15,6 +15,7 @@ import (
 func TestMA3098OlderGrouped(t *testing.T){
     t.Setenv("ZEROS3_JOURNAL_FORMAT","j2")
     t.Setenv("ZEROS3_MANIFEST_BINARY","off")
+    t.Setenv("ZEROS3_PACK_FORMAT","1")
     if smallObjectSegments{t.Fatal("compatibility fixture must not add segment format")}
     oldPaths:=[]string{os.Getenv("MA3098_OLD_A"),os.Getenv("MA3098_OLD_B")}
     for _,p:=range oldPaths{if p==""{t.Fatal("need exact historical executables")}}
@@ -33,11 +34,11 @@ func TestMA3098OlderGrouped(t *testing.T){
         run:=exec.CommandContext(ctx,p,"verify","-store",dir,"-deep","-json")
         out,e:=run.CombinedOutput()
         if allowed{
-            if e!=nil{t.Fatalf("legacy reader did not accept stock grouped control: %v %.400s",e,out)}
+            if e!=nil{t.Fatalf("legacy reader %s did not accept stock grouped control: %v %.400s",filepath.Base(p),e,out)}
         }else{
             received:=string(out)
             if e==nil||!strings.Contains(received,"journalcompact2"){
-                t.Fatalf("legacy reader did not reject at the explicit fence: %v %.400s",e,out)
+                t.Fatalf("legacy reader %s did not reject at the explicit fence: %v %.400s",filepath.Base(p),e,out)
             }
         }
         if old!=snapshot(){t.Fatal("historical reader modified journal or format")}

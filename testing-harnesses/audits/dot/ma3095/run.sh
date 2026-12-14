@@ -17,6 +17,6 @@ gofmt -w ma3095/src/audit_units_pack_test.go
 cd ma3095/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_units_pack_test.go);$GOMAXPROCS"
 run_phase replay ../raw/replay.log go test -short -v -run '^TestMA3095SealDebt$' -timeout=700s -count=1
-test "$(grep -c MA3095_PACK ../raw/replay.log)" = 2
+test "$(grep -c MA3095_PACK ../raw/replay.log)" = 4
 grep -q 'MA3095 exact protected histories' ../raw/replay.log
 printf '0\n' >../run.exit
