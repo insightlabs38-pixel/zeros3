@@ -1,0 +1,16 @@
+=== RUN   TestMA3190TreatedMetadataControls
+=== RUN   TestMA3190TreatedMetadataControls/page-archive
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+=== RUN   TestMA3190TreatedMetadataControls/canonical-bounds
+    zeros3_fb09_pages_test.go:120: five insertion orders yielded one root; maximum all-missed-boundary page=65334 bytes (limit=65536)
+=== RUN   TestMA3190TreatedMetadataControls/portable
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestMA3190TreatedMetadataControls (2.05s)
+    --- PASS: TestMA3190TreatedMetadataControls/page-archive (0.05s)
+    --- PASS: TestMA3190TreatedMetadataControls/canonical-bounds (1.37s)
+    --- PASS: TestMA3190TreatedMetadataControls/portable (0.63s)
+=== RUN   TestMA3190MetadataPageDecode
+    audit_snapshot_heap_test.go:144: MA3190_RESULT corpus=lr803/fixture/libarchive-3.8.9.tar.gz rows=1683 arm=3 exact=448 proof=b956aa12431b47270e6ea787eaf2d6cee1adc32541bcbf4871adbfc2b703dd48 charge=1054488 live=1337616 released=1330320 open_alloc=16058616 open_ns=168467382 open_cpu_ns=184185000 signed_alloc=8687784 ns=325385889 cpu=355686000 gc=4 pause_ns=8541673
+--- PASS: TestMA3190MetadataPageDecode (6.34s)
+PASS
+ok  	zeros3	9.458s

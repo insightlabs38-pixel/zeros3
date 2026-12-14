@@ -1,0 +1,13 @@
+=== RUN   TestMA3190TreatedMetadataControls
+=== RUN   TestMA3190TreatedMetadataControls/page-archive
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+=== RUN   TestMA3190TreatedMetadataControls/canonical-bounds
+    zeros3_fb09_pages_test.go:120: five insertion orders yielded one root; maximum all-missed-boundary page=65334 bytes (limit=65536)
+=== RUN   TestMA3190TreatedMetadataControls/portable
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestMA3190TreatedMetadataControls (0.10s)
+    --- PASS: TestMA3190TreatedMetadataControls/page-archive (0.02s)
+    --- PASS: TestMA3190TreatedMetadataControls/canonical-bounds (0.02s)
+    --- PASS: TestMA3190TreatedMetadataControls/portable (0.07s)
+PASS
+ok  	zeros3	0.118s
