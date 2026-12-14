@@ -10,9 +10,14 @@ export TMPDIR="$r/ma3153/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cach
 owner="$r/ma3121/upstream/zeros3.go"
 test "$(git hash-object "$owner")" = f116e8feb7e5f94ae39034b7d017d6f2b774aee7
 for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3153/src/;done
-for n in zeros3.go zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do
+for n in zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do
  ln -sfn "$r/ma3121/upstream/$n" "ma3153/src/$n"
 done
+# The pinned engine embeds its own source. Retain a regular, exact copy.
+if [[ -L ma3153/src/zeros3.go ]];then rm -- ma3153/src/zeros3.go;fi
+test ! -L ma3153/src/zeros3.go
+cp "$owner" ma3153/src/zeros3.go
+test "$(git hash-object ma3153/src/zeros3.go)" = f116e8feb7e5f94ae39034b7d017d6f2b774aee7
 cp ma3153/native_test.go ma3153/src/audit_scrub_cursor_test.go
 cd ma3153/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_scrub_cursor_test.go);$GOMAXPROCS"
