@@ -1,0 +1,46 @@
+=== RUN   TestMA3018FailedA
+=== RUN   TestMA3018FailedA/body=false
+    compact_test.go:86: MA3018 lane=false pair=0 arm=0 elapsed=126476713 canceled=false
+    compact_test.go:86: MA3018 lane=false pair=0 arm=1 elapsed=420170 canceled=true
+    compact_test.go:86: MA3018 lane=false pair=1 arm=1 elapsed=362782 canceled=true
+    compact_test.go:86: MA3018 lane=false pair=1 arm=0 elapsed=127190225 canceled=false
+    compact_test.go:86: MA3018 lane=false pair=2 arm=0 elapsed=139102134 canceled=false
+    compact_test.go:86: MA3018 lane=false pair=2 arm=1 elapsed=445778 canceled=true
+    compact_test.go:86: MA3018 lane=false pair=3 arm=1 elapsed=324044 canceled=true
+    compact_test.go:86: MA3018 lane=false pair=3 arm=0 elapsed=126064782 canceled=false
+    compact_test.go:86: MA3018 lane=false pair=4 arm=0 elapsed=126346565 canceled=false
+    compact_test.go:86: MA3018 lane=false pair=4 arm=1 elapsed=562139 canceled=true
+    compact_test.go:86: MA3018 lane=false pair=5 arm=1 elapsed=344200 canceled=true
+    compact_test.go:86: MA3018 lane=false pair=5 arm=0 elapsed=126778370 canceled=false
+=== RUN   TestMA3018FailedA/body=true
+    compact_test.go:86: MA3018 lane=true pair=0 arm=0 elapsed=126114154 canceled=false
+    compact_test.go:86: MA3018 lane=true pair=0 arm=1 elapsed=710526 canceled=true
+    compact_test.go:86: MA3018 lane=true pair=1 arm=1 elapsed=455037 canceled=true
+    compact_test.go:86: MA3018 lane=true pair=1 arm=0 elapsed=125937742 canceled=false
+    compact_test.go:86: MA3018 lane=true pair=2 arm=0 elapsed=141442269 canceled=false
+    compact_test.go:86: MA3018 lane=true pair=2 arm=1 elapsed=22898236 canceled=true
+    compact_test.go:86: MA3018 lane=true pair=3 arm=1 elapsed=7445390 canceled=true
+    compact_test.go:86: MA3018 lane=true pair=3 arm=0 elapsed=181718481 canceled=false
+    compact_test.go:86: MA3018 lane=true pair=4 arm=0 elapsed=167307922 canceled=false
+    compact_test.go:86: MA3018 lane=true pair=4 arm=1 elapsed=16526011 canceled=true
+    compact_test.go:86: MA3018 lane=true pair=5 arm=1 elapsed=1230200 canceled=true
+    compact_test.go:86: MA3018 lane=true pair=5 arm=0 elapsed=128217385 canceled=false
+=== NAME  TestMA3018FailedA
+    compact_test.go:91: MA3018 exact A errors=24 canceled=12
+--- PASS: TestMA3018FailedA (1.78s)
+    --- PASS: TestMA3018FailedA/body=false (0.78s)
+    --- PASS: TestMA3018FailedA/body=true (0.99s)
+=== RUN   TestMA3018PositiveOracles
+=== RUN   TestMA3018PositiveOracles/concurrency
+=== RUN   TestMA3018PositiveOracles/two_servers
+=== RUN   TestMA3018PositiveOracles/common_a_error
+=== RUN   TestMA3018PositiveOracles/b_error
+=== RUN   TestMA3018PositiveOracles/credential_separation
+--- PASS: TestMA3018PositiveOracles (0.08s)
+    --- PASS: TestMA3018PositiveOracles/concurrency (0.06s)
+    --- PASS: TestMA3018PositiveOracles/two_servers (0.00s)
+    --- PASS: TestMA3018PositiveOracles/common_a_error (0.00s)
+    --- PASS: TestMA3018PositiveOracles/b_error (0.00s)
+    --- PASS: TestMA3018PositiveOracles/credential_separation (0.00s)
+PASS
+ok  	zeros3	1.878s

@@ -127,6 +127,7 @@ plan=[
  ("3017",["3014","3016"],build("3017","sealed-df9293-object-diff.patch",[r"MA3017 signed diff pairs exact=18",r"^--- PASS: TestDF93BuildObjectDiffMatchesOracle",r"^--- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation",r"^--- PASS: TestDF92DF93Combined"])), 
  ("3018",["2967"],[("raw/compact.log",r"MA3018 exact A errors=24 canceled=12",1),("raw/compact.log",r"^--- PASS: TestMA3018PositiveOracles",1),("raw/compact.log",r"^PASS$",1)]), 
  ("3019",["3014"],[("raw/compact.log",r"MA3019 math exact=216",1),("raw/compact.log",r"MA3019 signed diff pairs exact=18",1),("raw/compact.log",r"^--- PASS: TestMA3019Oracle",1),("raw/compact.log",r"^PASS$",1)]), 
+ ("3020",["3018"],build("3020","sealed-df9293-diff-peer-cancel.patch",[r"MA3020 exact A errors=12 canceled=12",r"^--- PASS: TestDF93DiffFetchesConcurrently",r"^--- PASS: TestM8G_CredentialSeparation_Diff",r"^--- PASS: TestObjectDiff_MissingObjectB"])), 
 ]
 completed=set()
 output=[]
