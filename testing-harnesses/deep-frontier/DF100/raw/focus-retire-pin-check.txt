@@ -1,0 +1,9 @@
+Baseline 0fdbf475 under ZEROS3_G1_RETIRE_ALL=1 (same four fail identically; native-lane authority tests):
+    zeros3_authority_test.go:364: records remain after full revert: {Records:1 Pins:0 Reps:0 Deltas:0 ByForm:map[pin:1] RecordBytes:96 MaxDepth:0 FormatVersion:
+--- FAIL: TestAuthorityRevertRestoresCDC (0.44s)
+    zeros3_authority_test.go:1353: fixture base bytes are missing
+--- FAIL: TestAuthorityClosureSyncReplication (0.29s)
+    zeros3_authority_test.go:2686: 2 body records outlived every dependent
+--- FAIL: TestAuthorityBaseRetentionAfterNamespacePruning (0.36s)
+    zeros3_authority_test.go:6405: no ZN7 container admitted (plans [])
+--- FAIL: TestAuthorityZN7ModelHistory (0.57s)
