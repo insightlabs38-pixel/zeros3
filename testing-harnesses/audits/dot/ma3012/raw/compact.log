@@ -1,0 +1,84 @@
+=== RUN   TestMA3012DeltaReuse
+=== RUN   TestMA3012DeltaReuse/unchanged
+    compact_test.go:77: MA3012 lane=unchanged pair=0 arm=0 cpu=71713000 wall=61838826 alloc=22714400 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=0 arm=1 cpu=64412000 wall=54545386 alloc=20961264 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=0 arm=2 cpu=67242000 wall=58869365 alloc=22714144 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=1 arm=1 cpu=62383000 wall=54442652 alloc=20961000 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=1 arm=2 cpu=64993000 wall=55688199 alloc=22712440 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=1 arm=0 cpu=58688000 wall=50696428 alloc=22712440 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=2 arm=2 cpu=68514000 wall=59584423 alloc=22712704 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=2 arm=0 cpu=64376000 wall=54305672 alloc=22712704 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=2 arm=1 cpu=70319000 wall=60615094 alloc=20960040 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=3 arm=0 cpu=65104000 wall=56392954 alloc=22712440 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=3 arm=1 cpu=64078000 wall=54460760 alloc=20961112 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=3 arm=2 cpu=63003000 wall=53685358 alloc=22713992 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=4 arm=1 cpu=58558000 wall=50958684 alloc=20961488 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=4 arm=2 cpu=63427000 wall=54691077 alloc=22712704 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=4 arm=0 cpu=64572000 wall=55644923 alloc=22712704 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=5 arm=2 cpu=62117000 wall=52705057 alloc=22712440 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=5 arm=0 cpu=90373000 wall=78704164 alloc=22712440 shared=8192 novel=0 bytes=532
+    compact_test.go:77: MA3012 lane=unchanged pair=5 arm=1 cpu=77464000 wall=61197032 alloc=20960040 shared=8192 novel=0 bytes=532
+=== RUN   TestMA3012DeltaReuse/sparse
+    compact_test.go:77: MA3012 lane=sparse pair=0 arm=0 cpu=127539000 wall=112169089 alloc=43754440 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=0 arm=1 cpu=138998000 wall=121828701 alloc=42002544 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=0 arm=2 cpu=129094000 wall=116448160 alloc=43754944 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=1 arm=1 cpu=119181000 wall=103209948 alloc=42007280 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=1 arm=2 cpu=862751000 wall=770200093 alloc=43759680 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=1 arm=0 cpu=128738000 wall=110260596 alloc=43760208 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=2 arm=2 cpu=132260000 wall=113547314 alloc=43759944 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=2 arm=0 cpu=112961000 wall=98731460 alloc=43759680 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=2 arm=1 cpu=124513000 wall=106852306 alloc=42008272 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=3 arm=0 cpu=113246000 wall=100784833 alloc=43760160 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=3 arm=1 cpu=110473000 wall=100061603 alloc=42007280 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=3 arm=2 cpu=115702000 wall=103980513 alloc=43759680 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=4 arm=1 cpu=115030000 wall=101496645 alloc=42007392 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=4 arm=2 cpu=127136000 wall=110978256 alloc=43754680 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=4 arm=0 cpu=132274000 wall=116406788 alloc=43759168 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=5 arm=2 cpu=136870000 wall=121381187 alloc=43758904 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=5 arm=0 cpu=121602000 wall=108489620 alloc=43759016 shared=8160 novel=32 bytes=27985
+    compact_test.go:77: MA3012 lane=sparse pair=5 arm=1 cpu=122533000 wall=103708423 alloc=42007280 shared=8160 novel=32 bytes=27985
+=== RUN   TestMA3012DeltaReuse/dense
+    compact_test.go:77: MA3012 lane=dense pair=0 arm=0 cpu=1104333000 wall=784714327 alloc=63631248 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=0 arm=1 cpu=188936000 wall=160039178 alloc=63630544 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=0 arm=2 cpu=191321000 wall=162351009 alloc=63630544 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=1 arm=1 cpu=205875000 wall=175460187 alloc=63625544 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=1 arm=2 cpu=178635000 wall=146356416 alloc=63630280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=1 arm=0 cpu=177918000 wall=152283584 alloc=63630544 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=2 arm=2 cpu=186913000 wall=157757319 alloc=63625280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=2 arm=0 cpu=199207000 wall=168057063 alloc=63625280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=2 arm=1 cpu=197025000 wall=166042726 alloc=63630280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=3 arm=0 cpu=204392000 wall=172137820 alloc=63630808 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=3 arm=1 cpu=180021000 wall=147497860 alloc=63630280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=3 arm=2 cpu=179786000 wall=150731256 alloc=63630280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=4 arm=1 cpu=616023000 wall=534168047 alloc=63630544 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=4 arm=2 cpu=210567000 wall=182752048 alloc=63625280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=4 arm=0 cpu=181133000 wall=150863125 alloc=63630280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=5 arm=2 cpu=183277000 wall=155413276 alloc=63630808 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=5 arm=0 cpu=173801000 wall=147425701 alloc=63630280 shared=2048 novel=6144 bytes=5272081
+    compact_test.go:77: MA3012 lane=dense pair=5 arm=1 cpu=166635000 wall=139641948 alloc=63625280 shared=2048 novel=6144 bytes=5272081
+=== NAME  TestMA3012DeltaReuse
+    compact_test.go:82: MA3012 exact exports=54
+--- PASS: TestMA3012DeltaReuse (9.53s)
+    --- PASS: TestMA3012DeltaReuse/unchanged (1.22s)
+    --- PASS: TestMA3012DeltaReuse/sparse (2.85s)
+    --- PASS: TestMA3012DeltaReuse/dense (4.23s)
+=== RUN   TestMA3012Roundtrip
+=== RUN   TestMA3012Roundtrip/lifecycle
+=== RUN   TestMA3012Roundtrip/lifecycle/paged=false
+=== RUN   TestMA3012Roundtrip/lifecycle/paged=false/segment-dest
+=== RUN   TestMA3012Roundtrip/lifecycle/paged=true
+=== RUN   TestMA3012Roundtrip/lifecycle/paged=true/segment-dest
+=== RUN   TestMA3012Roundtrip/restore_delta
+    zeros3_test.go:42190: delta 0.29 MiB vs full 1.05 MiB; payload 0.29 MiB, base-reused 0.76 MiB (72.7%)
+--- PASS: TestMA3012Roundtrip (2.59s)
+    --- PASS: TestMA3012Roundtrip/lifecycle (2.51s)
+        --- PASS: TestMA3012Roundtrip/lifecycle/paged=false (0.47s)
+        --- PASS: TestMA3012Roundtrip/lifecycle/paged=false/segment-dest (0.46s)
+        --- PASS: TestMA3012Roundtrip/lifecycle/paged=true (1.09s)
+        --- PASS: TestMA3012Roundtrip/lifecycle/paged=true/segment-dest (0.50s)
+    --- PASS: TestMA3012Roundtrip/restore_delta (0.07s)
+=== RUN   TestMA3012Threshold
+    compact_test.go:101: MA3012 threshold controls exact=6
+--- PASS: TestMA3012Threshold (0.00s)
+PASS
+ok  	zeros3	12.126s
