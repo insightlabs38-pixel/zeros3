@@ -34,6 +34,7 @@
 - [MA3034](ma3034/README.md) matched 120 verified reports and actual restore; typed-only full verification allocation fell 7–11%, combined scratch+typed 10–15%. [MA3036](ma3036/README.md) matched 120 repeat import reports but typed-only increased mostly-unique full/delta CPU 21–23%; [MA3037](ma3037/README.md) was held, MA3033 stays qualified.
 - [MA3035](ma3035/README.md) cut delta verification CPU 9–20% and allocation 11–20%, exact72 reports and restore. [MA3038](ma3038/PLAN.md) isolates the independently promising shared-base reader on actual packed repeat import.
 - [LR837](lr837/README.md) compares fully validated binary rows with owned digest strings as representation accounting, without changing JSON or checksum semantics.
+- [MA3039](ma3039/PLAN.md) is qualifying the exact MA3033 bounded/lazy reader reductions inside the MA3030 portfolio, excluding held typed import changes.
 - [DF92/93 audit handoff](DF9293-AUDIT-HANDOFF.md) maps the preferred verified portfolio, standalone results, and branches left untouched.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. [Recovered 1,687 pinned inputs twice through MA3030](recovery-pack-audit/prepare-post-ma3030-smoke.txt), classified pending stages without synthetic markers, and refused a damaged certificate.
