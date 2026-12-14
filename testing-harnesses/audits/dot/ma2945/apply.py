@@ -27,6 +27,8 @@ old="""func (s *Store) agDropLegacy(shas [][32]byte) error {
 assert w.startswith(old)
 w=w.replace(old,"""var ma2945Mode atomic.Uint32
 var ma2945DirSyncs atomic.Uint64
+var ma2945Abort atomic.Bool
+var errMA2945Batch = errors.New("audit: stop after equivalent durable batch")
 
 func (s *Store) agDropLegacy(shas [][32]byte) error {
 	dirs := map[string]bool{}
@@ -76,8 +78,10 @@ w=w.replace(old,"""	mode := ma2945Mode.Load()
 			err = s.agAppendHooksEach(frames,nil,false,func(n int) error {
 				chunk := moved[nMoved:nMoved+n]
 				nMoved += n
-				if mode==1 { return s.agDropLegacy(chunk) }
-				return s.ma2945Drop(chunk,dirs)
+				var err error
+				if mode==1 { err=s.agDropLegacy(chunk) } else { err=s.ma2945Drop(chunk,dirs) }
+				if err==nil && ma2945Abort.Load() {err=errMA2945Batch}
+				return err
 			})
 		}
 		if err!=nil {

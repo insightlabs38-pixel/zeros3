@@ -31,3 +31,12 @@ first and later ordinary write failures leave readable old/new data,
 and recover from a fresh process without output/layout drift.
 Do not infer no ENOSPC risk from rounded file bytes.
 Reproduce with `node lr826/headroom-model.js`.
+
+Even with unchanged group writes, syncing 256 possible shard
+directories after every batch has a separate cost. For independent
+uniform shard names, the expected distinct directories in a batch
+of size (m) are (256(1-(255/256)^m)). Equal-size batches in the
+12,288-file medium and near-page lanes imply roughly 8,000–9,600
+directory syncs versus at most 256 when synced once at the end.
+This is an occupancy estimate; MA2945 counts the actual calls and
+measures timing without block-accounting hooks.

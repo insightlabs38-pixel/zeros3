@@ -53,6 +53,7 @@ plan=[
  ("2942",["2931"],bench("2942",96)),
  ("2943",["2931","2936"],build("2943","sealed-df91-zero-current-victim-validation.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36"])),
  ("2944",["2929"],bench("2944",240)),
+ ("2945",["2931","2942"],bench("2945",384)),
 ]
 completed=set()
 output=[]

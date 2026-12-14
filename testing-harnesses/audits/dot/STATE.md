@@ -40,13 +40,13 @@
 - [Exact paired receipts](recovery-pack-audit/compare-maintenance-arms.py) now require declared arm/geometry and signed proof before reporting ratios.
 - [MA2931](ma2931/README.md) sealed the final single-stamp maintenance bundle: 13 normal/race groups, signed304 in each, peer handle and both Linux builds.
 - [LR825](lr825/README.md) held the default negative filter; a 12-bit exact fence advances only with native roster-profile evidence.
-- [MA2939](ma2939/PLAN.md) queued merged successful-mark tables and fixed-depth stack, with distinct delta and graph checks.
+- [MA2939](ma2939/PLAN.md) queued merged successful-mark tables and fixed-depth stack, with distinct delta and graph checks. Initial compile stopped on two existing callers of the map signature; compatibility wrapper restored without changing those tests. Retry queued.
 - [MA2936](ma2936/README.md) measured 53%/14.5% lower full authority compaction allocation on real repeated/unrelated-live fixtures; exact signed360, full CRCs; [MA2943](ma2943/PLAN.md) qualifies a stricter stock fallback.
 - [MA2935](ma2935/README.md) confirms exact signed324, 6.9–7.6% less full warm scan allocation and 18–20% lower paired CPU on large rosters; keep small lists stock.
 - [MA2937](ma2937/README.md) confirmed 62.9→12.7 ms and 24.47 MB→328 KB for 16 copies +6 restores on a wide inventory; all signed88 and sealed stamps next.
 - [MA2942](ma2942/PLAN.md) measures true ext4 headroom during legacy grouping; no format or migration change.
 - [MA2938](ma2938/README.md) sealed the large-roster fence with stock small-list handling, exact signed108 per pass, nine normal/race groups and both architectures.
-- [LR826](lr826/README.md) independently modeled bounded legacy co-residency; [MA2945](ma2945/PLAN.md) is gated on actual MA2942 ext4 headroom and interruption/replay proof.
+- [LR826](lr826/README.md) independently modeled bounded legacy co-residency; [MA2945](ma2945/PLAN.md) prepared real ext4 batch-sync/one-sync variants and an interruption/reopen oracle, gated on MA2942.
 - [MA2940](ma2940/PLAN.md) staged clean per-object availability qualification, gated on MA2937 applied exact performance.
 - [LR823](lr823/README.md) held global bitmap projection; [MA2932](ma2932/README.md) measured 22% less paired wall on two fully superseded sealed victims, with all CRC parsing preserved and signed96; keep experimental.
 - [LR824](lr824/README.md) held universal input reordering: genuine modeled open reductions only beyond the existing handle table, and gap reads amplified bytes.

@@ -34,7 +34,13 @@ new="""faulty: map[[32]byte]bool{}, mode: ma2939Mode.Load()}
 		a.visited, a.live, a.depth = map[[32]byte]bool{}, map[[32]byte]bool{}, map[[32]byte]int{}
 	}"""
 swap(old,new)
-swap("path map[[32]byte]bool, depth int","path *ma2939Path, depth int")
+swap("""func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int) (int, error) {""","""func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int) (int, error) {
+	p := ma2939Path{set:path}
+	return a.markPath(sha,want,&p,depth)
+}
+
+func (a *authReachCtx) markPath(sha [32]byte, want func([]chunkRef), path *ma2939Path, depth int) (int, error) {""")
+swap("a.mark(b.SHA, want, path, depth+1)","a.markPath(b.SHA, want, path, depth+1)")
 swap("""	if a.visited[sha] {
 		return a.depth[sha], nil
 	}
@@ -58,7 +64,7 @@ swap("""	a.visited[sha] = true
 		a.live[sha] = true
 		a.depth[sha] = int(rec.Depth)
 	}""")
-swap("if _, err := a.mark(sha, want, map[[32]byte]bool{}, 1);","path := ma2939NewPath(a.mode)\n\tif _, err := a.mark(sha, want, &path, 1);")
+swap("if _, err := a.mark(sha, want, map[[32]byte]bool{}, 1);","path := ma2939NewPath(a.mode)\n\tif _, err := a.markPath(sha, want, &path, 1);")
 swap("""	for _, f := range files {
 		switch {
 		case a.live[f]:""","""	for _, f := range files {
@@ -69,5 +75,5 @@ swap("""	for _, f := range files {
 s=s[:a]+w+s[b:]
 old="if _, merr := a.mark(sha, func(c []chunkRef) { chunks = append(chunks, c...) }, map[[32]byte]bool{}, 1);"
 assert s.count(old)==1
-s=s.replace(old,"path := ma2939NewPath(a.mode)\n\tif _, merr := a.mark(sha, func(c []chunkRef) { chunks = append(chunks, c...) }, &path, 1);",1)
+s=s.replace(old,"path := ma2939NewPath(a.mode)\n\tif _, merr := a.markPath(sha, func(c []chunkRef) { chunks = append(chunks, c...) }, &path, 1);",1)
 Path(sys.argv[2]).write_text(s)

@@ -15,3 +15,8 @@ moved; both states must serve exactly and a reopened run must finish.
 Measure actual st_blocks during co-residency plus directory fsync
 counts and native clock cost, not filesize approximations. Keep the
 legacy writer exclusion requirement; no format or default changes.
+
+The arranged after-batch error and reopen is a filesystem recovery
+check, not an abrupt power-loss proof. Before recommending a
+change to the durable retirement point, also independently check
+interruption before final directory sync and subsequent restart.
