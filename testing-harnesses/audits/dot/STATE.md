@@ -2,15 +2,15 @@
 
 ## Active audit · closed DF91 grouped authority and local locator
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T03:17:07+00:00; expires 2026-12-14T04:02:07+00:00.
-- Resume lane: MA2940 core plus independent delta qualification, MA2939/MA2944 reachability working-set benchmarks, MA2945 ext4 migration validation, then MA2946/2947 gated compatibility and closure profiling. MA2931, MA2938, MA2941, MA2943 are qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T03:55:17+00:00; expires 2026-12-14T04:40:17+00:00.
+- Resume lane: MA2953 paired whole Repack against exact MA2931, then MA2954 live-heap sizing for bounded regroup. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 750 pinned inputs twice; damaged receipt control was refused.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.
 - [LR827](lr827/README.md) models the bounded descriptor tradeoff: reject an extra pass on small records, wait for native live-heap evidence on wide records.
 - [MA2954](ma2954/PLAN.md) queues three real-size retained heap probes after the whole-compaction comparison; no peak RSS inference or durability changes.
 - [MA2953](ma2953/PLAN.md) stages a genuine whole-Repack paired isolated-binary comparison of the final qualified portfolio against exact MA2931 (not a sum of single-study ratios).
-- [MA2952](ma2952/CHECKPOINT.md) final one-stamp portfolio passed all 13 normal groups and signed464; race/Linux gates pending.
+- [MA2952](ma2952/README.md) sealed the final one-stamp portfolio: all 13 normal/race groups, signed464 per phase and both Linux builds. MA2953 paired whole-Repack runs and MA2954 native live-heap samples are next.
 - [MA2946](ma2946/README.md) sealed one-stamp MA2943 + fenced reachability, targeted Copy/Restore and Repack scratch: 11 groups, exact signed308 per normal/race and both Linux builds.
 - [MA2947](ma2947/README.md) held duplicate-proof filtering: exact signed84; all real chain components distinct, no archive admission, synthetic repeat positive only.
 - [MA2944](ma2944/README.md) exact signed240 and matched graph/delta controls; saved 8.1%/6.3% allocation after the merged-map baseline. [MA2950](ma2950/README.md) qualified merged compact state beyond the fenced roster: nine normal/race groups, 120 signed each and both Linux builds. After reattachment, reused the completed normal phase.

@@ -1,0 +1,123 @@
+=== RUN   TestMA2940NativeCopyRestore
+    ma2940_test.go:87: MA2940 files=256 lane=closure pair=0 arm=sealed cpu=2228000 wall=2227775 alloc=280544 mallocs=2328
+    ma2940_test.go:115: MA2940 files=256 lane=copy-restore pair=0 arm=sealed cpu=7069000 wall=34016818 alloc=291456 mallocs=2162
+    ma2940_test.go:87: MA2940 files=256 lane=closure pair=1 arm=sealed cpu=1654000 wall=1542627 alloc=280544 mallocs=2328
+    ma2940_test.go:115: MA2940 files=256 lane=copy-restore pair=1 arm=sealed cpu=4008000 wall=21170727 alloc=287144 mallocs=2147
+    ma2940_test.go:87: MA2940 files=8192 lane=closure pair=0 arm=sealed cpu=2439000 wall=2436393 alloc=280544 mallocs=2328
+    ma2940_test.go:115: MA2940 files=8192 lane=copy-restore pair=0 arm=sealed cpu=8249000 wall=30768916 alloc=474728 mallocs=2183
+    ma2940_test.go:87: MA2940 files=8192 lane=closure pair=1 arm=sealed cpu=869000 wall=866955 alloc=280544 mallocs=2328
+    ma2940_test.go:115: MA2940 files=8192 lane=copy-restore pair=1 arm=sealed cpu=3862000 wall=22087903 alloc=505240 mallocs=2157
+    ma2940_test.go:141: MA2940 complete signed=44
+--- PASS: TestMA2940NativeCopyRestore (22.75s)
+=== RUN   TestMA2940DeltaCopyRestore
+    ma2940_test.go:247: MA2940 delta exact signed=24 depth=3 unrelated-publications=96
+--- PASS: TestMA2940DeltaCopyRestore (0.52s)
+=== RUN   TestMA2941FullRepack
+    ma2941_test.go:170: MA2941 lane=partial-raw pair=0 arm=sealed cpu=80378000 wall=69709248 alloc=23368248 mallocs=58198 picked=33 written=3
+    ma2941_test.go:173: MA2941 exact lane=partial-raw pack-tree=b359a0f7eb69164a08e27479d45dc332ace86ce89e4270abce3c210b3f99024a group-tree=215f511e17b79631c2c816713c9fc1b39471957c6131ae482a71961dc63e4df6 picked=33 written=3
+    ma2941_test.go:170: MA2941 lane=partial-blocked pair=0 arm=sealed cpu=207292000 wall=150523411 alloc=43488568 mallocs=61636 picked=33 written=3
+    ma2941_test.go:173: MA2941 exact lane=partial-blocked pack-tree=ea269e497db315fd691257b70468c6367bd09d8ccc1d21f4ec38d2dea25ed57f group-tree=215f511e17b79631c2c816713c9fc1b39471957c6131ae482a71961dc63e4df6 picked=33 written=3
+    ma2941_test.go:175: MA2941 complete signed=72
+--- PASS: TestMA2941FullRepack (7.96s)
+=== RUN   TestMA2943NoRows
+=== RUN   TestMA2943NoRows/history
+    ma2943_test.go:177: MA2943 lane=history eligible=2 cpu=3659000 wall=7443802 alloc=2393648
+    ma2943_test.go:180: MA2943 exact lane=history signed=24 groups=3 tree=9ff0c22d9facd64f7dc69934937d9c9a200b403e188f8c064020f1f7f8d5f140
+=== RUN   TestMA2943NoRows/unrelated
+    ma2943_test.go:177: MA2943 lane=unrelated eligible=2 cpu=9674000 wall=10604627 alloc=8877832
+    ma2943_test.go:180: MA2943 exact lane=unrelated signed=36 groups=3 tree=901f54712502dc2dce4897bf3bd25ed37d9f28737054e99e14e26cfb14d89ac1
+--- PASS: TestMA2943NoRows (49.22s)
+    --- PASS: TestMA2943NoRows/history (24.73s)
+    --- PASS: TestMA2943NoRows/unrelated (24.49s)
+=== RUN   TestMA2948AbruptRegroup
+    ma2948_test.go:152: MA2948 exact phase=ag-before-legacy-unlink legacy-at-reopen=705
+    ma2948_test.go:152: MA2948 exact phase=ag-synced legacy-at-reopen=457
+    ma2948_test.go:154: MA2948 complete signed=96
+--- PASS: TestMA2948AbruptRegroup (5.07s)
+=== RUN   TestMA2950AuthorityReachability
+    ma2950_test.go:143: MA2950 lane=dense pair=0 arm=stock cpu=66621000 wall=48823517 alloc=30432832 mallocs=156484 files=8192 live=8192 orphan=0
+    ma2950_test.go:143: MA2950 lane=mixed pair=0 arm=stock cpu=69405000 wall=50644262 alloc=22955096 mallocs=116483 files=6144 live=5120 orphan=1024
+    ma2950_test.go:143: MA2950 lane=lean pair=0 arm=stock cpu=49622000 wall=33863261 alloc=14063168 mallocs=66722 files=48 live=48 orphan=0
+    ma2950_test.go:151: MA2950 complete signed=120
+--- PASS: TestMA2950AuthorityReachability (26.79s)
+=== RUN   TestMA2951BoundedLegacyReads
+=== RUN   TestMA2951BoundedLegacyReads/compact
+    ma2951_test.go:184: MA2951 lane=compact pair=0 arm=stock cpu=250663000 wall=243661809 alloc=61316216 mallocs=335731
+=== RUN   TestMA2951BoundedLegacyReads/many-piece
+    ma2951_test.go:184: MA2951 lane=many-piece pair=0 arm=stock cpu=106387000 wall=130923606 alloc=71483768 mallocs=72221
+=== NAME  TestMA2951BoundedLegacyReads
+    ma2951_test.go:189: MA2951 complete signed=48
+--- PASS: TestMA2951BoundedLegacyReads (21.12s)
+    --- PASS: TestMA2951BoundedLegacyReads/compact (10.94s)
+    --- PASS: TestMA2951BoundedLegacyReads/many-piece (10.01s)
+=== RUN   TestB9OnlineMaintenance
+--- PASS: TestB9OnlineMaintenance (0.24s)
+=== RUN   TestB9CrossProcess
+--- PASS: TestB9CrossProcess (0.10s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: L: 3573 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 558 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3573 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4116 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: P: 559 declarations, digest e5bba16b24164ca4, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3589 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.26s)
+=== RUN   TestDF82GraphConcurrentAuthority
+    zeros3_df82_test.go:609: pass 0: rebuild: no graph
+    zeros3_df82_test.go:609: pass 1: delta
+    zeros3_df82_test.go:609: pass 2: delta
+    zeros3_df82_test.go:609: pass 3: delta
+    zeros3_df82_test.go:609: pass 4: audit
+    zeros3_df82_test.go:609: pass 5: delta
+    zeros3_df82_test.go:609: pass 6: delta
+    zeros3_df82_test.go:609: pass 7: delta
+    zeros3_df82_test.go:609: pass 8: delta
+    zeros3_df82_test.go:609: pass 9: audit
+    zeros3_df82_test.go:609: pass 10: delta
+    zeros3_df82_test.go:609: pass 11: delta
+    zeros3_df82_test.go:609: pass 12: delta
+    zeros3_df82_test.go:609: pass 13: delta
+    zeros3_df82_test.go:609: pass 14: audit
+    zeros3_df82_test.go:609: pass 15: delta
+    zeros3_df82_test.go:609: pass 16: delta
+    zeros3_df82_test.go:609: pass 17: delta
+    zeros3_df82_test.go:609: pass 18: delta
+    zeros3_df82_test.go:609: pass 19: audit
+    zeros3_df82_test.go:609: pass 20: delta
+    zeros3_df82_test.go:609: pass 21: delta
+    zeros3_df82_test.go:609: pass 22: delta
+    zeros3_df82_test.go:609: pass 23: delta
+    zeros3_df82_test.go:609: pass 24: audit
+    zeros3_df82_test.go:609: pass 25: delta
+    zeros3_df82_test.go:609: pass 26: delta
+    zeros3_df82_test.go:609: pass 27: delta
+    zeros3_df82_test.go:609: pass 28: delta
+    zeros3_df82_test.go:609: pass 29: audit
+    zeros3_df82_test.go:658: 23 delta marks, 0 explicit audits inconclusive (records changed during the scan)
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF82GraphConcurrentAuthority (0.00s)
+=== RUN   TestDF91GroupedDefault
+=== RUN   TestDF91GroupedDefault/new-store
+=== RUN   TestDF91GroupedDefault/legacy-store
+--- PASS: TestDF91GroupedDefault (0.48s)
+    --- PASS: TestDF91GroupedDefault/new-store (0.15s)
+    --- PASS: TestDF91GroupedDefault/legacy-store (0.32s)
+=== RUN   TestRepack_DuplicatePackedLocations
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 22:50:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestRepack_DuplicatePackedLocations (0.13s)
+PASS
+ok  	zeros3	138.639s
