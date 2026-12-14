@@ -49,7 +49,7 @@ func TestMA3082Reads(t *testing.T){
             id:=i
             if strings.HasPrefix(shape,"stride"){id=(i*17)%tab.pages()}
             key:=string(tab.firstKey(id)[len("bkt\x00"):])
-            r:=ma3082Request{http.MethodHead,"/bkt/"+url.PathEscape(key)}
+            r:=ma3082Request{http.MethodHead,"/bkt/"+key}
             if strings.HasSuffix(shape,"-list"){r=ma3082Request{http.MethodGet,"/bkt?list-type=2&prefix=ns%2F&max-keys=2&start-after="+url.QueryEscape(key)}}
             if _,ok:=expected[r];!ok{
                 sum,e:=fetch(r);if e!=nil{t.Fatal(e)};expected[r]=sum

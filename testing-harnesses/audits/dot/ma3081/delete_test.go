@@ -6,7 +6,6 @@ import (
     "errors"
     "fmt"
     "net/http"
-    "net/url"
     "os"
     "runtime"
     "strings"
@@ -108,7 +107,7 @@ func TestMA3081DeleteGroups(t *testing.T){
                     if code!=200||got!=wantBodies[shape.name]{t.Fatalf("signed DELETE response differed arm=%d shape=%s code=%d",arm,shape.name,code)}
                     total++
                     if shape.existing{
-                        for _,k:=range keys{code,_:=z209Do(t,ts,sign,http.MethodGet,"/bkt/"+url.PathEscape(k),nil);if code!=404{t.Fatalf("deleted key visible status %d",code)}}
+                        for _,k:=range keys{if _,_,err:=s.HeadObject("bkt",k);!errors.Is(err,errNoSuchKey){t.Fatalf("deleted key remains visible %q: %v",k,err)}}
                     }
                 }
                 t.Logf("MA3081_PAIR shape=%s rep=%d arm=%d cpu=%d wall=%d bytes=%d allocs=%d",shape.name,rep,arm,totalCPU/int64(n),totalWall/int64(n),totalBytes/uint64(n),totalAllocs/uint64(n))

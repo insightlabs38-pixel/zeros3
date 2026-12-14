@@ -199,7 +199,9 @@ plan=[
  ("3080",["3078"],[("raw/replay.log",r"MA3080 exact returned pages=519516",1),("raw/replay.log",r"MA3080_PAIR",216)]),
  ("3081",["3067"],[("raw/timing.log",r"MA3081 exact signed batch responses=1025",1),("raw/timing.log",r"MA3081_PAIR",150)]),
  ("3082",["3080"],[("raw/timing.log",r"MA3082 exact signed span reads=78000",1),("raw/timing.log",r"MA3082_PAIR",200)]),
- ("3083",["3079","3075"],build("3083","sealed-df94-list-checked-first-page-fill.patch",[r"MA3083 exact checked page fills",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
+ ("3083",["3079","3075"],build("3083","sealed-df94-list-checked-first-page-fill.patch",[r"MA3083 exact checked page fills",r"MA3083 exact pending fill bound",r"^--- PASS: TestDF68ListObjectsV2MatchesIncumbent",r"^--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter"])),
+ ("3084",["3081"],build("3084","sealed-df94-root-submission-completion.patch",[r"MA3084 exact grouped completion",r"^--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers",r"^--- PASS: TestDF75RootGroupCut"])),
+ ("3085",["3067"],[("raw/timing.log",r"MA3085 exact durable/reopen group members=",1),("raw/timing.log",r"MA3085_PAIR",45)]),
 ]
 completed=set()
 output=[]
