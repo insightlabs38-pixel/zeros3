@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "cutoff": {
+    "matched_128k_cpu_ratio": 1.164,
+    "matched_128k_aa_spread": 1.054,
+    "reason": "repeatable matched-frame slowdown"
+  },
+  "reserve": {
+    "wide_allocation_ratio": 1.0,
+    "reason": "no allocation improvement in the tested single-large-frame geometry"
+  }
+}

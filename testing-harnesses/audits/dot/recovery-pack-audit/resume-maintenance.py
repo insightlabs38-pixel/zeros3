@@ -158,6 +158,8 @@ plan=[
  ("3049",["3042","3044"],build("3049","sealed-df94-snapshot-single-open.patch",[r"MA3049 exact open inode and bounds=5",r"MA3049 exact signed groups=5",r"MA3049 exact legacy path errors=3",r"^--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle"])),
  ("3050",["3044"],[("raw/compact.log",r"MA3050 exact ring query controls=163840",1),("raw/compact.log",r"MA3050 exact native match shapes=12",1),("raw/compact.log",r"^PASS$",1)]),
  ("3051",["3044"],[("raw/compact.log",r"MA3051 exact offsets and wide fallback controls=3",1),("raw/compact.log",r"MA3051 exact anchor cells=8388608",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3052",["3044"],[("raw/compact.log",r"MA3052 exact reset streams=25",1),("raw/compact.log",r"MA3052 exact envelopes=8, reset-active shapes=[1-9]",1),("raw/compact.log",r"^PASS$",1)]),
+ ("3053",["3044"],[("raw/compact.log",r"MA3053 exact multi-frame shapes=8",1),("raw/compact.log",r"^PASS$",1)]),
 ]
 completed=set()
 output=[]
@@ -166,7 +168,7 @@ for n,deps,cert in plan:
     r=[cert_file(stage,*z)for z in cert]
     exit=w/stage/"run.exit"
     prerequisites=[x for x in deps if x not in completed]
-    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n in {"3037","3041"} else (False, False, False)
+    gate = cert_file(stage, "raw/gate.json", r'"passed": false') if n in {"3037","3041","3047"} else (False, False, False)
     if any(z[2] for z in r) or gate[2]:
         status="receipt_diverged"
     elif gate[0] and gate[1] and not prerequisites:

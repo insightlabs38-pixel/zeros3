@@ -1,6 +1,6 @@
 # Audit checkpoint
 
-## Active audit · integrated DF92/93 statistics and inventory
+## Active audit · integrated DF94 and snapshot sessions
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T07:42:44+00:00; expires 2026-12-14T08:27:44+00:00.
 - Resume lane: MA2958 confirms the bounded prototype under Go heap pressure; MA2959 passed native validation-only parsing; MA2960 held the 8 MiB hybrid prefix after exact native comparison. MA2961 confirmed multi-group scratch reuse; MA2962 qualified the clean parser, MA2963 qualified retained-regroup scratch without two-pass regroup; MA2964 measured 79.4% lower cumulative allocation on the wide combined arm; MA2965 qualified the one-stamp portfolio. MA2966 confirmed the tuned low-memory niche, not a default; native work is now on the DF92/93 port and stats audit. MA2952 portfolio passed its exact normal/race/arch gates. Reuse completed receipts; protected refs remain read-only.
@@ -39,10 +39,11 @@
 - [DF92/93 audit handoff](DF9293-AUDIT-HANDOFF.md) maps the preferred verified portfolio, standalone results, and branches left untouched.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [MA3044](ma3044/README.md) reconstructed exact DF94-close root blobs without touching the owner branch. [MA3045](ma3045/PLAN.md) is measuring a writer-start barrier for the existing fast-suite flake; [MA3046](ma3046/README.md) qualified the preferred DF94 portfolio: 42 normal/race groups, corrupt-base/restore and DF94 matcher controls, exact inverse/reapply and both builds. MA3043 remains a reusable region proof, not a newly qualified old-baseline portfolio.
-- [MA3047](ma3047/PLAN.md) is independently measuring exact loser cutoff and final envelope reservation on closed DF94. Neither changes candidate choice.
+- [MA3047](ma3047/README.md) held the cutoff after 16% higher matched-frame CPU despite 189 exact cutoff and 72 exact envelope controls. Reservation had no material single-frame allocation gain.
 - [MA3048](ma3048/PLAN.md) preserves direct key search and tests compact UUIDs only; [MA3049](ma3049/PLAN.md) gates the independent same-handle patch on DF94. [MA3050](ma3050/PLAN.md) tests exact logical reset for the DF94 diagonal cache.
 - [LR840](lr840/README.md) replayed 52 real changed members: exact winner cutoff saved modeled input work; one-byte entropy missed 50 winners and is not used. Added a full DF94 resume-smoke recipe.
 - [LR841](lr841/README.md) matched 1,179,558 anchor lookups and found an exact six-byte option; [MA3051](ma3051/PLAN.md) tests it natively without changing the windowed or recycled-table path. [DF94 handoff](DF94-AUDIT-HANDOFF.md) records the current qualified portfolio.
+- [MA3052](ma3052/PLAN.md) tests same-dictionary writer reset separately, and [MA3053](ma3053/PLAN.md) tests reservation on verified multi-frame output without the held cutoff.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. [Recovered 1,687 pinned inputs twice through MA3030](recovery-pack-audit/prepare-post-ma3030-smoke.txt), classified pending stages without synthetic markers, and refused a damaged certificate.
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.
 - [LR827](lr827/README.md) models the bounded descriptor tradeoff: reject an extra pass on small records, wait for native live-heap evidence on wide records.
