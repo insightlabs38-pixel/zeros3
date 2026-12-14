@@ -20,18 +20,24 @@ for n in ma3266 ma3268; do
   patch --batch --fuzz=0 "$dest" < "$n"/sealed-*.patch >"recovery-df9798/$n-reapply.log"
   test "$(git hash-object "$dest")" = "$(cat "$n/raw/engine.blob")"
 done
-if test -s ma3276/raw/engine.blob && test -s ma3276/sealed-df9798-flat-proof-schedule.patch; then
-  dest=ma3276/src/zeros3.go
+# Optional single-stamp artifacts can be reconstructed even when
+# only their normal/producer phase receipts had been published.
+for n in ma3276 ma3288 ma3292 ma3293;do
+  if ! test -s "$n/raw/engine.blob";then continue;fi
+  if ! compgen -G "$n/sealed-*.patch" >/dev/null;then continue;fi
+  dest="$n/src/zeros3.go"
   test ! -L "$dest"
   cp "$owner" "$dest"
-  patch --batch --fuzz=0 "$dest" <ma3276/sealed-df9798-flat-proof-schedule.patch >recovery-df9798/ma3276-reapply.log
-  test "$(git hash-object "$dest")" = "$(cat ma3276/raw/engine.blob)"
-  if test -f ma3276/run.exit; then
-    test "$(cat ma3276/run.exit)" = 0
-    for p in focus race; do test "$(grep -c '^--- PASS: Test' "ma3276/raw/$p.log")" = 6; done
-    for arch in amd64 arm64; do grep -q "build-$arch" ma3276/raw/build-artifacts.txt; done
+  patch --batch --fuzz=0 "$dest" < "$n"/sealed-*.patch >"recovery-df9798/$n-reapply.log"
+  test "$(git hash-object "$dest")" = "$(cat "$n/raw/engine.blob")"
+  if test -f "$n/run.exit"; then
+    test "$(cat "$n/run.exit")" = 0
+    expect=6
+    if [[ "$n" == ma3288 || "$n" == ma3292 ]];then expect=14;fi
+    for p in focus race; do test "$(grep -c '^--- PASS: Test' "$n/raw/$p.log")" = "$expect"; done
+    for arch in amd64 arm64; do grep -q "build-$arch" "$n/raw/build-artifacts.txt"; done
   fi
-fi
+done
 python3 ma3263/test-source.py ma3259/upstream/zeros3_df98_test.go ma3266/src/zeros3_df98_test.go
 python3 ma3266/build-tests.py ma3263/ma3263_test.go ma3266/src/audit_hedge_clean_test.go
 "$gofmt" -w ma3266/src/audit_hedge_clean_test.go
