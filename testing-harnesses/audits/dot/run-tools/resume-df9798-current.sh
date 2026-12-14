@@ -1,0 +1,24 @@
+#!/bin/bash
+# Resume only the DF97/98 frontier on a restored, attested local tree.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+stages=(ma3275 ma3276 ma3277 ma3278 lr891 ma3279 ma3280 ma3281)
+case "${1:---status}" in
+--status) for s in "${stages[@]}"; do
+ if [[ -f "$s/run.exit" && "$(cat "$s/run.exit")" == 0 ]]; then state=complete
+ elif compgen -G "$s/raw/*.attempt.*" >/dev/null; then state=unfinished-with-attempt
+ else state=not-started;fi
+ printf '%s %s\n' "$s" "$state"
+ done;;
+--run)
+ exec 8>resume-df9798-current.lock
+ flock -n 8 || { echo "DF97/98 resume already running";exit 0; }
+ failures=0
+ for s in "${stages[@]}"; do
+   if [[ -f "$s/run.exit" && "$(cat "$s/run.exit")" == 0 ]]; then continue; fi
+   printf 'Epoch %s resume %s\n' "$(date -u +%FT%TZ)" "$s"
+   if ! bash "$s/run.sh"; then printf 'Unfinished: %s\n' "$s" >&2; failures=1; fi
+ done
+ exit "$failures";;
+*) echo 'Use --status or --run' >&2; exit 2;;
+esac
