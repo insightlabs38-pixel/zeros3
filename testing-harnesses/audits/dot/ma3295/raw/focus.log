@@ -1,0 +1,130 @@
+=== RUN   TestMA3295AdmissionAttribution
+=== RUN   TestMA3295AdmissionAttribution/density7/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=0 writes=40 captures=5 scheduled_p95=11173147 padded_p95=3658917 admission_p95=10196845 commit_p95=80 capture_p95=10298278 gc=4 gc_stw_ns=235576
+=== RUN   TestMA3295AdmissionAttribution/density7/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=1 writes=40 captures=5 scheduled_p95=3183393 padded_p95=990540 admission_p95=1147570 commit_p95=70 capture_p95=2865738 gc=1 gc_stw_ns=57066
+=== RUN   TestMA3295AdmissionAttribution/density7/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=2 writes=40 captures=5 scheduled_p95=3210495 padded_p95=1016007 admission_p95=2247647 commit_p95=71 capture_p95=5428760 gc=1 gc_stw_ns=62565
+=== RUN   TestMA3295AdmissionAttribution/density7/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=3 writes=40 captures=5 scheduled_p95=8323784 padded_p95=2272219 admission_p95=7049432 commit_p95=90 capture_p95=9360184 gc=5 gc_stw_ns=303687
+=== RUN   TestMA3295AdmissionAttribution/density7/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=4 writes=40 captures=0 scheduled_p95=1200456 padded_p95=983200 admission_p95=80 commit_p95=70 capture_p95=0 gc=0 gc_stw_ns=0
+=== RUN   TestMA3295AdmissionAttribution/density1/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=0 writes=40 captures=5 scheduled_p95=15702092 padded_p95=7703894 admission_p95=13970696 commit_p95=100 capture_p95=20550957 gc=5 gc_stw_ns=391179
+=== RUN   TestMA3295AdmissionAttribution/density1/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=1 writes=40 captures=5 scheduled_p95=20758531 padded_p95=12781776 admission_p95=19920906 commit_p95=100 capture_p95=23918390 gc=6 gc_stw_ns=510950
+=== RUN   TestMA3295AdmissionAttribution/density1/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=2 writes=40 captures=5 scheduled_p95=17000640 padded_p95=9002032 admission_p95=13372755 commit_p95=70 capture_p95=19465541 gc=2 gc_stw_ns=171309
+=== RUN   TestMA3295AdmissionAttribution/density1/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=3 writes=40 captures=5 scheduled_p95=19015381 padded_p95=11016042 admission_p95=18061790 commit_p95=70 capture_p95=21409516 gc=5 gc_stw_ns=501596
+=== RUN   TestMA3295AdmissionAttribution/density1/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=4 writes=40 captures=0 scheduled_p95=1278913 padded_p95=1040188 admission_p95=180 commit_p95=70 capture_p95=0 gc=0 gc_stw_ns=0
+--- PASS: TestMA3295AdmissionAttribution (1.28s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm0 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm1 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm2 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm3 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm4 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm0 (0.18s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm1 (0.16s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm2 (0.14s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm3 (0.18s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm4 (0.11s)
+=== RUN   TestMA3295AdmissionAttribution
+=== RUN   TestMA3295AdmissionAttribution/density7/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=0 writes=40 captures=5 scheduled_p95=8894384 padded_p95=2112258 admission_p95=7580869 commit_p95=80 capture_p95=9880839 gc=3 gc_stw_ns=236437
+=== RUN   TestMA3295AdmissionAttribution/density7/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=1 writes=40 captures=5 scheduled_p95=237940051 padded_p95=227452143 admission_p95=191439916 commit_p95=68924 capture_p95=182618484 gc=1 gc_stw_ns=64197
+=== RUN   TestMA3295AdmissionAttribution/density7/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=2 writes=40 captures=5 scheduled_p95=8933900 padded_p95=2891125 admission_p95=3029951 commit_p95=70 capture_p95=10042132 gc=1 gc_stw_ns=294513
+=== RUN   TestMA3295AdmissionAttribution/density7/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=3 writes=40 captures=5 scheduled_p95=18664853 padded_p95=10685614 admission_p95=17282852 commit_p95=80 capture_p95=23211611 gc=4 gc_stw_ns=354446
+=== RUN   TestMA3295AdmissionAttribution/density7/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=4 writes=40 captures=0 scheduled_p95=1299615 padded_p95=1062698 admission_p95=90 commit_p95=71 capture_p95=0 gc=1 gc_stw_ns=157127
+=== RUN   TestMA3295AdmissionAttribution/density1/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=0 writes=40 captures=5 scheduled_p95=14364320 padded_p95=6450379 admission_p95=13364819 commit_p95=80 capture_p95=15443221 gc=6 gc_stw_ns=413049
+=== RUN   TestMA3295AdmissionAttribution/density1/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=1 writes=40 captures=5 scheduled_p95=20030380 padded_p95=14031081 admission_p95=19553223 commit_p95=90 capture_p95=23666507 gc=6 gc_stw_ns=452653
+=== RUN   TestMA3295AdmissionAttribution/density1/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=2 writes=40 captures=5 scheduled_p95=9033753 padded_p95=2295497 admission_p95=7894204 commit_p95=80 capture_p95=11558471 gc=3 gc_stw_ns=196435
+=== RUN   TestMA3295AdmissionAttribution/density1/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=3 writes=40 captures=5 scheduled_p95=14366031 padded_p95=6368074 admission_p95=13874596 commit_p95=90 capture_p95=16358554 gc=5 gc_stw_ns=308335
+=== RUN   TestMA3295AdmissionAttribution/density1/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=4 writes=40 captures=0 scheduled_p95=1202011 padded_p95=1040568 admission_p95=80 commit_p95=70 capture_p95=0 gc=1 gc_stw_ns=33430
+--- PASS: TestMA3295AdmissionAttribution (1.60s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm0 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm1 (0.30s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm2 (0.29s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm3 (0.12s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm4 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm0 (0.17s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm1 (0.15s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm2 (0.11s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm3 (0.16s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm4 (0.10s)
+=== RUN   TestMA3295AdmissionAttribution
+=== RUN   TestMA3295AdmissionAttribution/density7/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=0 writes=40 captures=5 scheduled_p95=5644741 padded_p95=1020418 admission_p95=4969138 commit_p95=80 capture_p95=6917353 gc=4 gc_stw_ns=207542
+=== RUN   TestMA3295AdmissionAttribution/density7/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=1 writes=40 captures=5 scheduled_p95=2391787 padded_p95=1028294 admission_p95=1191816 commit_p95=71 capture_p95=3393744 gc=1 gc_stw_ns=65979
+=== RUN   TestMA3295AdmissionAttribution/density7/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=2 writes=40 captures=5 scheduled_p95=4172327 padded_p95=1051391 admission_p95=3501045 commit_p95=71 capture_p95=6691303 gc=1 gc_stw_ns=59919
+=== RUN   TestMA3295AdmissionAttribution/density7/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=3 writes=40 captures=5 scheduled_p95=7854654 padded_p95=1127373 admission_p95=7145027 commit_p95=90 capture_p95=9453854 gc=4 gc_stw_ns=333912
+=== RUN   TestMA3295AdmissionAttribution/density7/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=4 writes=40 captures=0 scheduled_p95=1204998 padded_p95=967734 admission_p95=81 commit_p95=80 capture_p95=0 gc=0 gc_stw_ns=0
+=== RUN   TestMA3295AdmissionAttribution/density1/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=0 writes=40 captures=5 scheduled_p95=12720243 padded_p95=5610535 admission_p95=11527736 commit_p95=70 capture_p95=13683849 gc=6 gc_stw_ns=668718
+=== RUN   TestMA3295AdmissionAttribution/density1/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=1 writes=40 captures=5 scheduled_p95=15913011 padded_p95=7913942 admission_p95=11205515 commit_p95=80 capture_p95=18614248 gc=6 gc_stw_ns=1141529
+=== RUN   TestMA3295AdmissionAttribution/density1/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=2 writes=40 captures=5 scheduled_p95=7220773 padded_p95=1038932 admission_p95=6030857 commit_p95=90 capture_p95=9516029 gc=2 gc_stw_ns=105999
+=== RUN   TestMA3295AdmissionAttribution/density1/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=3 writes=40 captures=5 scheduled_p95=301877093 padded_p95=293878565 admission_p95=296800736 commit_p95=70 capture_p95=296275284 gc=4 gc_stw_ns=1292668
+=== RUN   TestMA3295AdmissionAttribution/density1/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=4 writes=40 captures=0 scheduled_p95=1125223 padded_p95=972273 admission_p95=90 commit_p95=70 capture_p95=0 gc=1 gc_stw_ns=51988
+--- PASS: TestMA3295AdmissionAttribution (1.48s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm0 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm1 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm2 (0.11s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm3 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm4 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm0 (0.16s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm1 (0.13s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm2 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm3 (0.48s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm4 (0.10s)
+=== RUN   TestMA3295AdmissionAttribution
+=== RUN   TestMA3295AdmissionAttribution/density7/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=0 writes=40 captures=5 scheduled_p95=5965164 padded_p95=1526513 admission_p95=5172013 commit_p95=80 capture_p95=7133829 gc=3 gc_stw_ns=201985
+=== RUN   TestMA3295AdmissionAttribution/density7/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=1 writes=40 captures=5 scheduled_p95=3145035 padded_p95=1083505 admission_p95=1707543 commit_p95=81 capture_p95=5151812 gc=1 gc_stw_ns=53330
+=== RUN   TestMA3295AdmissionAttribution/density7/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=2 writes=40 captures=5 scheduled_p95=2871403 padded_p95=1038981 admission_p95=1910865 commit_p95=71 capture_p95=3614587 gc=0 gc_stw_ns=0
+=== RUN   TestMA3295AdmissionAttribution/density7/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=3 writes=40 captures=5 scheduled_p95=10449054 padded_p95=3236279 admission_p95=9572816 commit_p95=71 capture_p95=12798966 gc=4 gc_stw_ns=446913
+=== RUN   TestMA3295AdmissionAttribution/density7/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=7 arm=4 writes=40 captures=0 scheduled_p95=1284741 padded_p95=946587 admission_p95=101 commit_p95=80 capture_p95=0 gc=1 gc_stw_ns=48694
+=== RUN   TestMA3295AdmissionAttribution/density1/arm0
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=0 writes=40 captures=5 scheduled_p95=14695808 padded_p95=6681171 admission_p95=11993412 commit_p95=71 capture_p95=16692403 gc=4 gc_stw_ns=258500
+=== RUN   TestMA3295AdmissionAttribution/density1/arm1
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=1 writes=40 captures=5 scheduled_p95=14013566 padded_p95=6014868 admission_p95=13227321 commit_p95=91 capture_p95=14102721 gc=6 gc_stw_ns=350197
+=== RUN   TestMA3295AdmissionAttribution/density1/arm2
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=2 writes=40 captures=5 scheduled_p95=12713840 padded_p95=4315194 admission_p95=9339028 commit_p95=81 capture_p95=14783431 gc=2 gc_stw_ns=114132
+=== RUN   TestMA3295AdmissionAttribution/density1/arm3
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=3 writes=40 captures=5 scheduled_p95=18977193 padded_p95=10951284 admission_p95=18312985 commit_p95=80 capture_p95=25617701 gc=5 gc_stw_ns=370677
+=== RUN   TestMA3295AdmissionAttribution/density1/arm4
+    audit_writer_mu_test.go:184: MA3295 exact density=1 arm=4 writes=40 captures=0 scheduled_p95=1264549 padded_p95=911540 admission_p95=110 commit_p95=71 capture_p95=0 gc=0 gc_stw_ns=0
+--- PASS: TestMA3295AdmissionAttribution (1.23s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm0 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm1 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm2 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm3 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density7/arm4 (0.10s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm0 (0.16s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm1 (0.13s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm2 (0.11s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm3 (0.21s)
+    --- PASS: TestMA3295AdmissionAttribution/density1/arm4 (0.10s)
+PASS
+ok  	zeros3	5.590s

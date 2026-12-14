@@ -2,10 +2,14 @@ from pathlib import Path
 import sys
 a,b,c,d=map(Path,sys.argv[1:])
 s=a.read_text().replace('"net/url"','"net/url"\n"os"').replace("df22Store(t, 5, 1_200_000)","lr898Store(t)")
+s=s.replace('t.Fatal("no offloaded packs")','t.Fatalf("no offloaded packs: %+v",rep)')
 s=s.replace('f := ma3275Fixture(t, s, data)','f := ma3275Fixture(t, s, data)\n t.Logf("LR898 physical codec=%d record=%d",f.codec,f.physical)')
 s=s.replace("TestMA3284NaturalSignedRangeReplay", "TestLR898CompressibleSignedRangeReplay").replace('[]string{"cohort", "two-spans", "serial", "spread"}','[]string{"cohort", "serial"}').replace("MA3284 exact scenario=","LR898 exact scenario=")
 c.write_text(s+'''
 func lr898Store(t *testing.T)(string,map[string][]byte){
+    old:=smallObjectSegments
+    smallObjectSegments=false // DF23: keep live manifests out of offloadable chunk packs
+    t.Cleanup(func(){smallObjectSegments=old})
     dir:=t.TempDir()
     raw,e:=os.ReadFile(os.Getenv("LR898_INPUT"))
     mustOK(t,e)
