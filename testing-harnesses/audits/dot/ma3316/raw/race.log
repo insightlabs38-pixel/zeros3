@@ -1,0 +1,45 @@
+=== RUN   TestMA3316FrameParity
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=1024 frames=6
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=1024 frames=7
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=1024 frames=7
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=1024 frames=6
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=1024 frames=6
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=1024 frames=7
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=262144 frames=1
+--- PASS: TestMA3316FrameParity (0.12s)
+=== RUN   TestMA3316LiveCheckpoint
+=== RUN   TestMA3316LiveCheckpoint/large
+=== RUN   TestMA3316LiveCheckpoint/below_floor
+=== RUN   TestMA3316LiveCheckpoint/checkpoints_off
+=== RUN   TestMA3316LiveCheckpoint/concurrent_writes
+=== RUN   TestMA3316LiveCheckpoint/damaged_checkpoint
+    zeros3_df100_test.go:285: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/14 18:53:20 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63361, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:283: damaged checkpoint: served the oracle
+=== NAME  TestMA3316LiveCheckpoint
+    audit_prune_frames_test.go:105: MA3316 exact native prune/checkpoint with typed stream
+--- PASS: TestMA3316LiveCheckpoint (0.60s)
+    --- PASS: TestMA3316LiveCheckpoint/large (0.12s)
+    --- PASS: TestMA3316LiveCheckpoint/below_floor (0.12s)
+    --- PASS: TestMA3316LiveCheckpoint/checkpoints_off (0.12s)
+    --- PASS: TestMA3316LiveCheckpoint/concurrent_writes (0.12s)
+    --- PASS: TestMA3316LiveCheckpoint/damaged_checkpoint (0.12s)
+PASS
+ok  	zeros3	1.740s

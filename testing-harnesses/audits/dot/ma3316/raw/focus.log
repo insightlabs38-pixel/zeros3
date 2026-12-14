@@ -1,0 +1,63 @@
+=== RUN   TestMA3316FrameParity
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=1024 frames=6
+    audit_prune_frames_test.go:55: MA3316 exact case=none target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=1024 frames=7
+    audit_prune_frames_test.go:55: MA3316 exact case=key target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=1024 frames=7
+    audit_prune_frames_test.go:55: MA3316 exact case=bucket target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=1024 frames=6
+    audit_prune_frames_test.go:55: MA3316 exact case=id target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=1024 frames=6
+    audit_prune_frames_test.go:55: MA3316 exact case=caps target=262144 frames=1
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=1 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=80 frames=137
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=1024 frames=7
+    audit_prune_frames_test.go:55: MA3316 exact case=empty target=262144 frames=1
+--- PASS: TestMA3316FrameParity (0.01s)
+=== RUN   TestMA3316FrameRetention
+    audit_prune_frames_test.go:95: MA3316 sample round=0 arm=0 frames=58 entries=9052 payload_hold=14647296 ns=146345873 bytes=123575776
+    audit_prune_frames_test.go:95: MA3316 sample round=0 arm=1 frames=58 entries=9052 payload_hold=253952 ns=129557401 bytes=123556640
+    audit_prune_frames_test.go:95: MA3316 sample round=0 arm=2 frames=58 entries=9052 payload_hold=253952 ns=72583192 bytes=55592976
+    audit_prune_frames_test.go:95: MA3316 sample round=0 arm=3 frames=58 entries=9052 payload_hold=14647296 ns=134688411 bytes=122383424
+    audit_prune_frames_test.go:95: MA3316 sample round=1 arm=0 frames=58 entries=9052 payload_hold=14647296 ns=130611545 bytes=123559776
+    audit_prune_frames_test.go:95: MA3316 sample round=1 arm=1 frames=58 entries=9052 payload_hold=253952 ns=137523736 bytes=124749352
+    audit_prune_frames_test.go:95: MA3316 sample round=1 arm=2 frames=58 entries=9052 payload_hold=253952 ns=68346499 bytes=55592960
+    audit_prune_frames_test.go:95: MA3316 sample round=1 arm=3 frames=58 entries=9052 payload_hold=14647296 ns=133840558 bytes=122378128
+    audit_prune_frames_test.go:95: MA3316 sample round=2 arm=0 frames=58 entries=9052 payload_hold=14647296 ns=130712873 bytes=123570304
+    audit_prune_frames_test.go:95: MA3316 sample round=2 arm=1 frames=58 entries=9052 payload_hold=253952 ns=122359328 bytes=123557176
+    audit_prune_frames_test.go:95: MA3316 sample round=2 arm=2 frames=58 entries=9052 payload_hold=253952 ns=61309235 bytes=54406048
+    audit_prune_frames_test.go:95: MA3316 sample round=2 arm=3 frames=58 entries=9052 payload_hold=14647296 ns=212970822 bytes=122383632
+    audit_prune_frames_test.go:95: MA3316 sample round=3 arm=0 frames=58 entries=9052 payload_hold=14647296 ns=477655380 bytes=123565056
+    audit_prune_frames_test.go:95: MA3316 sample round=3 arm=1 frames=58 entries=9052 payload_hold=253952 ns=134466748 bytes=125941512
+    audit_prune_frames_test.go:95: MA3316 sample round=3 arm=2 frames=58 entries=9052 payload_hold=253952 ns=63178710 bytes=53219152
+    audit_prune_frames_test.go:95: MA3316 sample round=3 arm=3 frames=58 entries=9052 payload_hold=14647296 ns=125271402 bytes=122378144
+--- PASS: TestMA3316FrameRetention (2.59s)
+=== RUN   TestMA3316LiveCheckpoint
+=== RUN   TestMA3316LiveCheckpoint/large
+=== RUN   TestMA3316LiveCheckpoint/below_floor
+=== RUN   TestMA3316LiveCheckpoint/checkpoints_off
+=== RUN   TestMA3316LiveCheckpoint/concurrent_writes
+=== RUN   TestMA3316LiveCheckpoint/damaged_checkpoint
+    zeros3_df100_test.go:285: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/14 18:52:12 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63361, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:283: damaged checkpoint: served the oracle
+=== NAME  TestMA3316LiveCheckpoint
+    audit_prune_frames_test.go:105: MA3316 exact native prune/checkpoint with typed stream
+--- PASS: TestMA3316LiveCheckpoint (0.13s)
+    --- PASS: TestMA3316LiveCheckpoint/large (0.04s)
+    --- PASS: TestMA3316LiveCheckpoint/below_floor (0.03s)
+    --- PASS: TestMA3316LiveCheckpoint/checkpoints_off (0.02s)
+    --- PASS: TestMA3316LiveCheckpoint/concurrent_writes (0.02s)
+    --- PASS: TestMA3316LiveCheckpoint/damaged_checkpoint (0.02s)
+PASS
+ok  	zeros3	2.747s
