@@ -1,7 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
-[[ "$(cat ma3180/run.exit 2>/dev/null)" == 0 ]] || exit 75
+pins=()
+if [[ -n "${AUDIT_QUEUE_PINS:-}" ]];then pins=(--pins "$AUDIT_QUEUE_PINS");fi
+python3 run-tools/check-stage-receipts.py "$r" "${pins[@]}" ma3180
 exec 9>native-stage-0329.lock;flock -w 7200 9
 test ! -f ma3182/run.exit || exit 0
 . ./run-tools/run_phase.sh

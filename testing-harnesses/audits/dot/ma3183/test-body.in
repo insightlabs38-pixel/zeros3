@@ -1,0 +1,60 @@
+    read:=func(r objectReader, want []byte){
+        t.Helper()
+        defer r.close()
+        var got []byte
+        for {
+            b,e:=r.next()
+            got=append(got,b...)
+            if e==io.EOF{break}
+            mustOK(t,e)
+        }
+        if !bytes.Equal(got,want){t.Fatal("exact authoritative bytes changed",len(got),len(want))}
+    }
+    whole:=byteRange{0,man.TotalLength-1}
+    type liveReader struct{objectReader;ctx *authCtx}
+    open:=func(bg bool,rng byteRange)*liveReader{
+        t.Helper()
+        r,e:=l.s.authOpenServedFor(man,[32]byte{},rng,bg)
+        mustOK(t,e)
+        primed,ok:=r.(*primedReader)
+        if !ok{t.Fatalf("fixture did not return a primed authority delta reader: %T",r)}
+        x,ok:=primed.rd.(*authObjReader)
+        if !ok{t.Fatalf("fixture did not return a real authority delta reader: %T",primed.rd)}
+        return &liveReader{r,x.ctx}
+    }
+    slots:=func(want int32){
+        t.Helper()
+        if got:=l.s.auth.bgPieceExtra.Load();got!=want{t.Fatalf("extra budget still leased: got %d want %d",got,want)}
+    }
+    a,b,c:=open(true,whole),open(true,whole),open(true,whole)
+    if a.ctx.pieceCap!=12<<20||b.ctx.pieceCap!=12<<20||c.ctx.pieceCap!=8<<20{t.Fatal("wrong three-reader budget",a.ctx.pieceCap,b.ctx.pieceCap,c.ctx.pieceCap)}
+    defer a.close();defer b.close();defer c.close()
+    slots(2)
+    d:=open(false,byteRange{23,1046})
+    if d.ctx.pieceCap!=8<<20{t.Fatal("foreground changed cap")}
+    read(d,want[23:1047])
+    bgRange:=open(true,byteRange{23,1046})
+    if bgRange.ctx.pieceCap!=8<<20{t.Fatal("background partial read changed cap")}
+    bgRange.close()
+    slots(2)
+    creds:=Credentials{AccessKeyID:"audit-key",SecretAccessKey:"audit-secret"}
+    srv:=httptest.NewServer(NewServer(l.s,creds,"us-east-1"))
+    defer srv.Close()
+    cfg:=syncClientConfig{Endpoint:srv.URL,Creds:creds,Region:"us-east-1"}
+    rsp,body,e:=cfg.signAndDo(t.Context(),http.MethodGet,"/b/"+key,nil,map[string]string{"Range":"bytes=23-1046"})
+    mustOK(t,e)
+    if rsp.StatusCode!=206||!bytes.Equal(body,want[23:1047]){t.Fatal("signed foreground range changed",rsp.StatusCode,len(body))}
+    slots(2)
+    a.close() // early release while the second boost is still held
+    slots(1)
+    fresh:=open(true,whole)
+    if fresh.ctx.pieceCap!=12<<20{t.Fatal("available budget was not reused")}
+    slots(2)
+    read(c,want)
+    slots(2)
+    read(b,want)
+    slots(1)
+    read(fresh,want)
+    slots(0)
+    t.Log("MA3183 exact whole readers=3 signed foreground=1 fallback=8MiB active extra<=8MiB")
+}

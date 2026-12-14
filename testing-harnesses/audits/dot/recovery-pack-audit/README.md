@@ -131,3 +131,11 @@ the Linux log-file birth time and matching final receipt time, with
 second granularity; they are neither suite timeouts nor evidence
 that cloud suspension was caused by compilation. Reuse the same
 input-pinned test binary for all arms and resume only failed phases.
+
+
+`bash run-tools/resume-native.sh WORKSPACE ma3182` starts only an
+eligible, absent shell stage. It reports durable and locally complete
+stages without running them, refuses a divergent or unknown receipt,
+and uses the same lock and input fingerprints as each runner. Set
+`AUDIT_QUEUE_PINS` to the checked-out audit manifest if it is not already
+in the prepared workspace. Preserve independent fixture checks separately.

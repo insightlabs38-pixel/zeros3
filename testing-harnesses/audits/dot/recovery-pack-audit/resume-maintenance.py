@@ -305,6 +305,7 @@ plan=[
  ("3180",["3176"],[("raw/native.log",r"MA3180 exact materializations=20",1),("raw/native.log",r"MA3180_LANE",20)]),
  ("3181",["3179"],build("3181","sealed-df9596-compact-snapshot-session-ids.patch",[r"MA3181 exact signed descriptor comparisons=67 paged=false",r"MA3181 exact signed descriptor comparisons=67 paged=true",r"^--- PASS: TestFB02_SnapshotSessionBounds"])+[("raw/fuzz.log",r"^PASS$",1),("raw/fuzz-reapply.log",r"MA3181 exact companion round trip",1),("snapshot-index-fuzz-accessor.patch",None,1)]),
  ("3182",["3180"],[("raw/native.log",r"MA3182 exact materializations=36",1),("raw/native.log",r"MA3182_LANE",24)]),
+ ("3183",["3182"],build("3183","sealed-df9596-bounded-background-piece-cache.patch",[r"MA3183 exact whole readers=3 signed foreground=1"])),
  ("lr869",["3176"],[("raw/model.json",r'"peak_payload"',456)]),
  ("lr870",["lr868"],[("raw/native.log",r"LR870 exact dataset=",4),("raw/native.log",r"LR870_LANE",96)]),
 ]

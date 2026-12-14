@@ -1,0 +1,29 @@
+=== RUN   TestMA3182LibarchiveCaps
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=0 arm=0 cap=8388608 high=8388523 overlap=8388523 reads=725 stored=97942186 allocated=129842736 cpu=138871000 ns=124271466
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=0 arm=1 cap=12582912 high=12582680 overlap=12582680 reads=359 stored=44010225 allocated=73931048 cpu=79631000 ns=70141122
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=0 arm=2 cap=16777216 high=16774857 overlap=16774857 reads=262 stored=30857677 allocated=60234528 cpu=60881000 ns=56596138
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=0 arm=3 cap=8388608 high=8388523 overlap=8388523 reads=725 stored=97942186 allocated=129845952 cpu=138628000 ns=125306111
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=1 arm=1 cap=12582912 high=12582680 overlap=12582680 reads=359 stored=44010225 allocated=73909280 cpu=86774000 ns=76265067
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=1 arm=3 cap=8388608 high=8388523 overlap=8388523 reads=725 stored=97942186 allocated=129842592 cpu=133308000 ns=120120624
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=1 arm=0 cap=8388608 high=8388523 overlap=8388523 reads=725 stored=97942186 allocated=129842592 cpu=139293000 ns=125488500
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=1 arm=2 cap=16777216 high=16774857 overlap=16774857 reads=262 stored=30857677 allocated=60256880 cpu=68169000 ns=60614438
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=2 arm=2 cap=16777216 high=16774857 overlap=16774857 reads=262 stored=30857677 allocated=60234480 cpu=70882000 ns=66480849
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=2 arm=0 cap=8388608 high=8388523 overlap=8388523 reads=725 stored=97942186 allocated=129842592 cpu=140038000 ns=124444646
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=2 arm=3 cap=8388608 high=8388523 overlap=8388523 reads=725 stored=97942186 allocated=129842592 cpu=140807000 ns=127160921
+    audit_cap_replay_test.go:114: MA3182_LANE readers=1 round=2 arm=1 cap=12582912 high=12582680 overlap=12582680 reads=359 stored=44010225 allocated=73931048 cpu=80659000 ns=71672811
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=0 arm=0 cap=8388608 high=8388523 overlap=16771529 reads=1449 stored=195724566 allocated=258896720 cpu=263315000 ns=132466152
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=0 arm=1 cap=12582912 high=12582680 overlap=25165360 reads=718 stored=88020450 allocated=147185256 cpu=164991000 ns=82882420
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=0 arm=2 cap=16777216 high=16774857 overlap=33549714 reads=524 stored=61715354 allocated=119851688 cpu=126866000 ns=64001806
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=0 arm=3 cap=8388608 high=8388523 overlap=16777046 reads=1449 stored=195724566 allocated=258830752 cpu=258130000 ns=132869558
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=1 arm=1 cap=12582912 high=12582680 overlap=25163931 reads=718 stored=88020450 allocated=147207040 cpu=903617000 ns=443406090
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=1 arm=3 cap=8388608 high=8388523 overlap=16774131 reads=1449 stored=195724566 allocated=258831368 cpu=293215000 ns=146225120
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=1 arm=0 cap=8388608 high=8388523 overlap=16775978 reads=1449 stored=195724566 allocated=258830752 cpu=260946000 ns=130527000
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=1 arm=2 cap=16777216 high=16774857 overlap=33549024 reads=524 stored=61715354 allocated=119873488 cpu=119408000 ns=60949822
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=2 arm=2 cap=16777216 high=16774857 overlap=33549024 reads=524 stored=61715354 allocated=119851688 cpu=115969000 ns=58161860
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=2 arm=0 cap=8388608 high=8388523 overlap=16774880 reads=1449 stored=195724566 allocated=258831192 cpu=252868000 ns=135068897
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=2 arm=3 cap=8388608 high=8388523 overlap=16777046 reads=1449 stored=195724566 allocated=258830928 cpu=235326000 ns=120093152
+    audit_cap_replay_test.go:114: MA3182_LANE readers=2 round=2 arm=1 cap=12582912 high=12582680 overlap=25165360 reads=718 stored=88020450 allocated=147185272 cpu=139738000 ns=70081411
+    audit_cap_replay_test.go:118: MA3182 exact materializations=36 source_bytes=25907200
+--- PASS: TestMA3182LibarchiveCaps (14.03s)
+PASS
+ok  	zeros3	14.068s
