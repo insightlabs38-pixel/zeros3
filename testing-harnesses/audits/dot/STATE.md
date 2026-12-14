@@ -9,7 +9,7 @@
 - [MA2949](ma2949/README.md) proves 12.6%/9.5% lower full-regroup allocation beyond MA2948 with same reports, exact physical ext4 files and signed96; [MA2951](ma2951/README.md) sealed bounded read scratch beyond MA2948: eight normal/race groups, signed144 each and both architectures.
 - [MA2954](ma2954/PLAN.md) queues three real-size retained heap probes after the whole-compaction comparison; no peak RSS inference or durability changes.
 - [MA2953](ma2953/PLAN.md) stages a genuine whole-Repack paired isolated-binary comparison of the final qualified portfolio against exact MA2931 (not a sum of single-study ratios).
-- [MA2952](ma2952/PLAN.md) stages one-stamp final composition: only exact qualified MA2946/2950/2951 inputs, expected signed464 each normal/race.
+- [MA2952](ma2952/CHECKPOINT.md) final one-stamp portfolio passed all 13 normal groups and signed464; race/Linux gates pending.
 - [MA2946](ma2946/README.md) sealed one-stamp MA2943 + fenced reachability, targeted Copy/Restore and Repack scratch: 11 groups, exact signed308 per normal/race and both Linux builds.
 - [MA2947](ma2947/README.md) held duplicate-proof filtering: exact signed84; all real chain components distinct, no archive admission, synthetic repeat positive only.
 - [MA2944](ma2944/README.md) exact signed240 and matched graph/delta controls; saved 8.1%/6.3% allocation after the merged-map baseline. [MA2950](ma2950/README.md) qualified merged compact state beyond the fenced roster: nine normal/race groups, 120 signed each and both Linux builds. After reattachment, reused the completed normal phase.
