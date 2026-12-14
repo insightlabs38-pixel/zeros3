@@ -1,0 +1,14 @@
+File: audit-mutex.test
+Build ID: 9645193205f1800a34a68a6b50ae2446a011b018
+Type: delay
+Time: 2026-12-14 14:30:33 EST
+Showing nodes accounting for 567.50ms, 100% of 567.76ms total
+Dropped 47 nodes (cum <= 2.84ms)
+      flat  flat%   sum%        cum   cum%
+  567.50ms   100%   100%   567.50ms   100%  sync.(*Mutex).Unlock (inline)
+         0     0%   100%   567.21ms 99.90%  net/http.(*Server).Serve.gowrap3
+         0     0%   100%   567.21ms 99.90%  net/http.(*conn).serve
+         0     0%   100%   567.13ms 99.89%  net/http.serverHandler.ServeHTTP
+         0     0%   100%   567.13ms 99.89%  zeros3.(*Server).ServeHTTP
+         0     0%   100%   567.13ms 99.89%  zeros3.(*Server).handleListMultipartUploads
+         0     0%   100%   567.13ms 99.89%  zeros3.(*Store).ListMultipartUploads

@@ -1,0 +1,33 @@
+File: audit-mutex.test
+Build ID: 9645193205f1800a34a68a6b50ae2446a011b018
+Type: delay
+Time: 2026-12-14 14:30:35 EST
+Showing nodes accounting for 11851.73ms, 95.34% of 12431.08ms total
+Dropped 32 nodes (cum <= 62.16ms)
+Showing top 25 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%  6548.84ms 52.68%  testing.tRunner
+ 6491.88ms 52.22% 52.22%  6491.88ms 52.22%  runtime.selectgo
+ 5359.85ms 43.12% 95.34%  5359.85ms 43.12%  runtime.chanrecv1
+         0     0% 95.34%  4667.89ms 37.55%  testing.(*T).Run
+         0     0% 95.34%  4645.89ms 37.37%  net/http.(*Transport).dialConn.gowrap3
+         0     0% 95.34%  4645.89ms 37.37%  net/http.(*persistConn).writeLoop
+         0     0% 95.34%  4161.28ms 33.47%  testing.(*T).Run.gowrap1
+         0     0% 95.34%  2387.56ms 19.21%  main.main
+         0     0% 95.34%  2387.56ms 19.21%  runtime.main
+         0     0% 95.34%  2387.56ms 19.21%  testing.(*M).Run
+         0     0% 95.34%  2387.56ms 19.21%  testing.runTests
+         0     0% 95.34%  2387.56ms 19.21%  testing.runTests.func1
+         0     0% 95.34%  2387.56ms 19.21%  zeros3.TestMain
+         0     0% 95.34%  2335.10ms 18.78%  zeros3.TestMA3249SignedFirstPageWriters
+         0     0% 95.34%  1842.72ms 14.82%  zeros3.TestMA3249SignedFirstPageWriters.func1 (partial-inline)
+         0     0% 95.34%  1842.63ms 14.82%  net/http.(*Client).Do (inline)
+         0     0% 95.34%  1842.63ms 14.82%  net/http.(*Client).do
+         0     0% 95.34%  1842.63ms 14.82%  net/http.(*Client).send
+         0     0% 95.34%  1842.63ms 14.82%  net/http.(*Transport).RoundTrip
+         0     0% 95.34%  1842.63ms 14.82%  net/http.(*Transport).roundTrip
+         0     0% 95.34%  1842.63ms 14.82%  net/http.send
+         0     0% 95.34%  1833.89ms 14.75%  net/http.(*persistConn).roundTrip
+         0     0% 95.34%  1826.18ms 14.69%  zeros3.TestMA3249SignedFirstPageWriters.func3
+         0     0% 95.34%   654.28ms  5.26%  zeros3.TestMA3249SignedFirstPageWriters.func3.1
+         0     0% 95.34%   577.73ms  4.65%  net/http.(*Server).Serve.gowrap3

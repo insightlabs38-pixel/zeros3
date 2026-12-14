@@ -11,7 +11,8 @@ tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$r/ma3254/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false"
 for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3254/src/;done
 for n in zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do ln -sfn "$r/ma3121/upstream/$n" "ma3254/src/$n";done
-ln -sfn "$r/ma3251/src/zeros3.go" ma3254/src/zeros3.go
+test ! -L ma3254/src/zeros3.go
+cp "$r/ma3251/src/zeros3.go" ma3254/src/zeros3.go
 cp ma3231/src/audit_signed_expiry_contention_test.go ma3254/src/
 cd ma3254/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*test.go);$GOMAXPROCS"

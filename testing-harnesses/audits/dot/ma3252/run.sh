@@ -10,7 +10,8 @@ tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$r/ma3252/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=100 GOFLAGS="-p=1 -buildvcs=false"
 for f in "$r"/ma3062/src/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3252/src/;done
 for n in zeros3_df92_test.go zeros3_df95_test.go zeros3_df96_test.go;do ln -sfn "$r/ma3121/upstream/$n" "ma3252/src/$n";done
-ln -sfn "$r/ma3242/src/zeros3.go" ma3252/src/zeros3.go
+test ! -L ma3252/src/zeros3.go
+cp "$r/ma3242/src/zeros3.go" ma3252/src/zeros3.go
 python3 ma3252/seed.py ma3242/src/audit_cli_stats_test.go ma3252/src/audit_stats_cli_workload_test.go
 cd ma3252/src
 gofmt -w audit_stats_cli_workload_test.go

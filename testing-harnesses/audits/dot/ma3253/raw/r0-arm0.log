@@ -1,0 +1,15 @@
+=== RUN   TestMA3249SignedFirstPageWriters
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/0/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=0 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=16989352 list_scheduled_p95_ns=17472976 writer_client_p95_ns=10017623 writer_scheduled_p95_ns=10864283
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/1/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=1 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=246717217 list_scheduled_p95_ns=547359047 writer_client_p95_ns=86072601 writer_scheduled_p95_ns=225863406
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/2/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=2 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=11660872 list_scheduled_p95_ns=11744446 writer_client_p95_ns=5639691 writer_scheduled_p95_ns=6408100
+=== RUN   TestMA3249SignedFirstPageWriters/15000000/32/3/0
+    audit_signed_first_page_test.go:142: MA3249 gap_ms=15 limit=32 rep=3 arm=0 exact_lists=20 exact_create_abort=36 list_client_p95_ns=14377892 list_scheduled_p95_ns=15155599 writer_client_p95_ns=9352129 writer_scheduled_p95_ns=9407084
+--- PASS: TestMA3249SignedFirstPageWriters (2.46s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/0/0 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/1/0 (0.75s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/2/0 (0.54s)
+    --- PASS: TestMA3249SignedFirstPageWriters/15000000/32/3/0 (0.54s)
+PASS
