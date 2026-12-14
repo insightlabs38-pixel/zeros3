@@ -603,3 +603,41 @@ func TestDF99AuthorityPartitionConflictAndFailure(t *testing.T) {
 		}
 	}
 }
+
+// TestDF99AuthorityImportRefusesWitness (pair-3 integration): an authority import, per object or in a
+// batch, refuses DF100's restore witness fields instead of publishing without the check they ask for.
+func TestDF99AuthorityImportRefusesWitness(t *testing.T) {
+	if authCommitHook != nil {
+		t.Skip("closures are not used when every manifest is retired")
+	}
+	src, cur, newDest := df99Chains(t, 2)
+	dst := newDest(true)
+	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
+	sts := httptest.NewServer(NewServer(src.s, creds, defaultRegion))
+	defer sts.Close()
+	dts := httptest.NewServer(NewServer(dst.s, creds, defaultRegion))
+	defer dts.Close()
+	key := slices.Sorted(maps.Keys(cur))[0]
+	p, a := df99Prepared(t, sts.URL, dts.URL, key)
+	n := binary.BigEndian.Uint32(a.body)
+	var head authImportRequest
+	mustOK(t, json.Unmarshal(a.body[4:4+n], &head))
+	head.WitnessSnapshot = "snapshot-that-must-be-checked"
+	header, err := json.Marshal(head)
+	mustOK(t, err)
+	body := binary.BigEndian.AppendUint32(nil, uint32(len(header)))
+	body = append(append(body, header...), a.body[4+n:]...)
+	w := &authPrepared{body: body, total: int64(len(body)), n: a.n, header: int64(len(header)) + 4, digest: df99SHA(body)}
+	v := df88Versions(dst.s, key)
+	if _, _, err := w.commit(p); err == nil || !strings.Contains(err.Error(), "status 400") {
+		t.Fatalf("per-object import with a witness: %v", err)
+	}
+	reply, err := postAuthorityImportBatch(syncClientConfig{Endpoint: dts.URL, Bucket: "b", Creds: creds, Region: defaultRegion}, []*authPrepared{w})
+	mustOK(t, err)
+	if reply.Items[0].Status != http.StatusBadRequest || reply.Items[0].Code != "InvalidArgument" {
+		t.Fatalf("batched import with a witness: %+v", reply)
+	}
+	if df88Versions(dst.s, key) != v {
+		t.Fatal("an import carrying a witness was published")
+	}
+}

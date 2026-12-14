@@ -93,60 +93,60 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      619    Content-defined chunking (CDC)
-//      896    Content-addressed chunk storage (CAS)
-//     2999    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11540    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14777    Small-object segments (inline manifests, store level 11)
-//    16478    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17204    Manifests (immutable, JSON)
-//    18920    Visibility journal (append-only, checksummed)
-//    21481    Store: format, namespace, and object CRUD
-//    22345    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28706    Version history/restore, history pruning, ListObjectsV2
-//    29345    SigV4 authentication (header and presigned-URL)
-//    30586    Request payload checksums and S3-shaped XML error/response types
-//    31311    HTTP routing and S3 operation handlers
-//    32176    Conditional operations (PUT/GET/HEAD preconditions)
-//    33438    CopyObject
-//    33724    Multipart upload
-//    35645    Stats and reachability scanning
-//    39713    Verify
-//    40585    Store locking and safe offline GC
-//    40917    Offline compaction (`zeros3 compact`)
-//    42577    Pack reclamation and repacking (`zeros3 repack`)
-//    44684    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    45144    Online maintenance: epochs, pins, live GC and repack (B4)
-//    48711    Optimization scheduling: dirty families, bounded slices (DF27)
-//    49223    Physical tiers: status and pack movement (`zeros3 tier`)
-//    49736    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    50948    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55230    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    57753    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    58722    Delta sync client, credentials, and parallel transfer
-//    62327    Bulk logical-chunk transport (v2)
-//    63241    Recursive directory sync
-//    64171    Remote replication (`zeros3 replicate`)
-//    65541    Peer-assisted corruption repair (`zeros3 repair`)
-//    66243    Namespace (prefix/bucket) replication
-//    68819    Copy-on-write namespace fork (`zeros3 fork`)
-//    69027    Snapshots and restore
-//    71006    Structural diff and inspect (introspection)
-//    73657    Portable snapshot bundles (`zeros3 bundle`)
-//    75479    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    76359    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    95732    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   107699    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   115052    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   116138    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   117272    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   118504    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   119448    Verified decoded-window cache (B9)
-//   121734    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   123024    Windowed and estimated similarity deltas (extracted dcore)
-//   125283    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   133404    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   139676    CLI dispatch, HTTP server/startup, and main
+//      623    Content-defined chunking (CDC)
+//      900    Content-addressed chunk storage (CAS)
+//     3003    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11544    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14781    Small-object segments (inline manifests, store level 11)
+//    16482    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17208    Manifests (immutable, JSON)
+//    18924    Visibility journal (append-only, checksummed)
+//    21485    Store: format, namespace, and object CRUD
+//    22349    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28710    Version history/restore, history pruning, ListObjectsV2
+//    29383    SigV4 authentication (header and presigned-URL)
+//    30624    Request payload checksums and S3-shaped XML error/response types
+//    31349    HTTP routing and S3 operation handlers
+//    32214    Conditional operations (PUT/GET/HEAD preconditions)
+//    33476    CopyObject
+//    33762    Multipart upload
+//    35683    Stats and reachability scanning
+//    39751    Verify
+//    40623    Store locking and safe offline GC
+//    40955    Offline compaction (`zeros3 compact`)
+//    42615    Pack reclamation and repacking (`zeros3 repack`)
+//    44722    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    45182    Online maintenance: epochs, pins, live GC and repack (B4)
+//    48749    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49261    Physical tiers: status and pack movement (`zeros3 tier`)
+//    49774    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    50986    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    55268    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    57791    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    58760    Delta sync client, credentials, and parallel transfer
+//    62404    Bulk logical-chunk transport (v2)
+//    63318    Recursive directory sync
+//    64248    Remote replication (`zeros3 replicate`)
+//    65618    Peer-assisted corruption repair (`zeros3 repair`)
+//    66320    Namespace (prefix/bucket) replication
+//    68896    Copy-on-write namespace fork (`zeros3 fork`)
+//    69104    Snapshots and restore
+//    71377    Structural diff and inspect (introspection)
+//    74028    Portable snapshot bundles (`zeros3 bundle`)
+//    75850    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    76730    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    96103    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   108070    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   115423    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   116509    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   117643    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   118875    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   119819    Verified decoded-window cache (B9)
+//   122105    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   123395    Windowed and estimated similarity deltas (extracted dcore)
+//   125654    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   133775    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   140047    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -594,10 +594,14 @@ const (
 	hookMoveDone         = "move-done"
 
 	// History prune boundaries (section 7d).
-	hookPruneBeforeFormat = "prune-before-format"
-	hookPruneAfterFormat  = "prune-after-format"
-	hookPruneBeforeFrame  = "prune-before-frame"
-	hookPruneAfterFrame   = "prune-after-frame"
+	hookPruneBeforeFormat     = "prune-before-format"
+	hookPruneAfterFormat      = "prune-after-format"
+	hookPruneBeforeFrame      = "prune-before-frame"
+	hookPruneAfterFrame       = "prune-after-frame"
+	hookPruneBeforeCheckpoint = "prune-before-checkpoint"
+
+	// Snapshot page publication (DF100): before a new page file is written.
+	hookSnapshotPageWrite = "snapshot-page-write"
 
 	// Bundle import crash points (section 16b).
 	hookBundleChunk             = "bundle-chunk"
@@ -29140,7 +29144,41 @@ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) erro
 		fireTestHook(hookPruneAfterFrame)
 	}
 	res.Applied = true
+	// DF100: an open replays every journal record after the last checkpoint, and a large prune leaves
+	// both the archive records it retired and its own frames there (rows the namespace no longer
+	// holds). Publish a checkpoint now so the next open loads what survives. The prune is already
+	// durable: a failed or interrupted publication only leaves the next open replaying, as before.
+	if res.VersionsPruned >= nsPublishFloor {
+		if err := s.nsPublishNow(nsPublishFloor); err != nil {
+			log.Printf("zeros3: history prune: checkpoint after prune: %v", err)
+		}
+	}
 	return nil
+}
+
+// nsPublishNow is nsConsolidateAt run in the caller, publishing a checkpoint: only for an open that
+// owns its segments and publishes checkpoints, never during replay, after Close started or while
+// another consolidation runs, and only once the overlay holds at least rows rows.
+func (s *Store) nsPublishNow(rows int) error {
+	s.mu.Lock()
+	ns := &s.ns
+	if !ns.auto || !ns.publish || ns.replaying || ns.busy || ns.closing || ns.overlayLen() < rows {
+		s.mu.Unlock()
+		return nil
+	}
+	ns.busy = true
+	ns.wg.Add(1)
+	s.mu.Unlock()
+	defer ns.wg.Done()
+	fireTestHook(hookPruneBeforeCheckpoint)
+	err := s.nsConsolidate(true)
+	s.mu.Lock()
+	ns.busy = false
+	if err != nil {
+		ns.retryAfter = time.Now().Add(30 * time.Second)
+	}
+	s.mu.Unlock()
+	return err
 }
 
 // applyPruneFrame resolves a frame's rows, journals it and applies it.
@@ -58870,6 +58908,8 @@ type syncDiscoveryResponse struct {
 	// (zeros3AuthImportBatchPath): items and decoded stream bytes. Absent: per-object imports only.
 	AuthorityImportBatch      int   `json:"authority_import_batch,omitempty"`
 	AuthorityImportBatchBytes int64 `json:"authority_import_batch_bytes,omitempty"`
+	// CommitSnapshotWitness: the commit honours syncCommitRequest.WitnessSnapshot (DF100).
+	CommitSnapshotWitness bool `json:"commit_snapshot_witness,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -58958,6 +58998,14 @@ type syncCommitRequest struct {
 	// older servers ignore the field and publish as usual.
 	IfUnchanged  bool   `json:"if_unchanged,omitempty"`
 	ObjectSHA256 string `json:"object_sha256,omitempty"` // native batch descriptor identity, when known
+	// WitnessSnapshot (DF100, additive) names a snapshot the server must read successfully before it
+	// reads any chunk, checks any precondition or writes: a namespace restore's proof that its snapshot
+	// still existed after the previous entry finished. Otherwise 409 SnapshotWitnessFailed, nothing
+	// written. Servers advertise it as commit_snapshot_witness; older ones would ignore the field.
+	WitnessSnapshot string `json:"witness_snapshot,omitempty"`
+	// WitnessSession is the restore's snapshot session (FB-02 M-A6): while it still matches the snapshot
+	// file the read is the session's O(1) check, as a describe naming it; otherwise a full read decides.
+	WitnessSession string `json:"witness_session,omitempty"`
 }
 
 type syncCommitResponse struct {
@@ -59980,6 +60028,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
 	d.NativeStream = true
 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
+	d.CommitSnapshotWitness = true
 	writeSyncJSON(w, http.StatusOK, d)
 }
 
@@ -60193,6 +60242,12 @@ func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Contex
 	}
 	if req.Version != authXferVersion || validateSyncProtocolFields(req.Protocol, req.CDC, req.Hash) != nil {
 		writeSyncError(w, http.StatusNotImplemented, "UnsupportedProtocol", "unsupported authority transfer version")
+		return
+	}
+	if req.WitnessSnapshot != "" || req.WitnessSession != "" {
+		// The restore witness (DF100) is checked by ordinary sync commits only; an import refuses it rather
+		// than publish without the check it asks for.
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "an authority import does not take a snapshot witness")
 		return
 	}
 	sha, err := decodeHexSHA256(req.SHA256)
@@ -60673,6 +60728,18 @@ func (srv *Server) commitSyncRequest(w http.ResponseWriter, req syncCommitReques
 	if req.Bucket == "" || req.Key == "" {
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key are required")
 		return
+	}
+	if req.WitnessSnapshot != "" {
+		// DF100: this request was sent after the restore's previous entry finished, so a successful read
+		// here is the snapshot read the sequential restore would have made before this entry.
+		ix, err := srv.snapSessions.lookup(srv.store, req.WitnessSession, req.WitnessSnapshot)
+		if err == nil && ix == nil {
+			_, err = srv.store.readSnapshotSummary(req.WitnessSnapshot)
+		}
+		if err != nil {
+			writeSyncError(w, http.StatusConflict, "SnapshotWitnessFailed", err.Error())
+			return
+		}
 	}
 
 	refs := make([]chunkRef, len(req.Chunks))
@@ -62071,7 +62138,9 @@ func uploadMissingSyncChunks(cfg syncClientConfig, plan syncPlan, missing map[st
 type syncPrecondition struct {
 	expectAbsent bool
 	expectedETag string
-	ifUnchanged  bool // syncCommitRequest.IfUnchanged
+	ifUnchanged  bool   // syncCommitRequest.IfUnchanged
+	witness      string // syncCommitRequest.WitnessSnapshot (DF100)
+	session      string // syncCommitRequest.WitnessSession
 }
 
 // commitSyncObject performs A6's atomic commit: the complete ordered
@@ -62091,6 +62160,7 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
+		WitnessSnapshot: pre.witness, WitnessSession: pre.session,
 	})
 	if err != nil {
 		return syncCommitResponse{}, err
@@ -62109,9 +62179,16 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 	case http.StatusPreconditionFailed:
 		return syncCommitResponse{}, errSyncRemoteConflict
 	default:
+		var eb syncErrorBody
+		if pre.witness != "" && resp.StatusCode == http.StatusConflict && json.Unmarshal(body, &eb) == nil && eb.Code == "SnapshotWitnessFailed" {
+			return syncCommitResponse{}, errSnapshotWitnessFailed
+		}
 		return syncCommitResponse{}, fmt.Errorf("commit failed: status %d: %s", resp.StatusCode, body)
 	}
 }
+
+// errSnapshotWitnessFailed: the destination could not read the commit's witness snapshot; nothing was written.
+var errSnapshotWitnessFailed = errors.New("commit refused: witness snapshot unreadable")
 
 // syncStats are the operation-local transfer facts A7 requires. Nothing
 // here is persisted -- these describe one sync run, never a lifetime
@@ -69251,22 +69328,225 @@ var (
 // identical -- json.Marshal of a fixed-field-order struct with a
 // pre-sorted slice is deterministic, no canonicalization pass needed.
 func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
-	payload, err := json.Marshal(d)
+	frame, err := appendSnapshotJSON(make([]byte, snapshotHeaderSize, snapshotHeaderSize+snapshotJSONSize(d)+4), d)
 	if err != nil {
 		return nil, err
 	}
-	if len(payload) > maxSnapshotPayload {
-		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+	payload := len(frame) - snapshotHeaderSize
+	if payload > maxSnapshotPayload {
+		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", payload, maxSnapshotPayload)
 	}
-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
 	copy(frame[0:4], snapshotMagic)
 	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
-	frame = append(frame, payload...)
-	crc := crc32.Checksum(frame, castagnoliTable)
-	crcBytes := make([]byte, 4)
-	binary.BigEndian.PutUint32(crcBytes, crc)
-	return append(frame, crcBytes...), nil
+	binary.BigEndian.PutUint32(frame[6:10], uint32(payload))
+	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
+}
+
+// The descriptor codec (DF100). A descriptor's payload is json.Marshal of snapshotDescriptorV1: its
+// fields in declaration order, no whitespace, each value in json's own encoding. appendSnapshotJSON
+// writes exactly those bytes without reflection: a string json would write as itself between quotes
+// (snapJSONPlain) is copied, any other string and the time are encoded by json/time themselves, and
+// integers are decimal, as json writes them. parseSnapshotJSON reads only that canonical form with
+// plain strings; anything else (escapes, non-ASCII, unknown or reordered fields, whitespace, other
+// number forms) goes to json.Unmarshal, so every frame decodes, and fails, exactly as it did.
+
+// snapJSONPlain reports whether json.Marshal encodes s as itself between quotes: printable ASCII
+// except the quote, the backslash and the HTML characters json escapes.
+func snapJSONPlain(s []byte) bool {
+	for _, c := range s {
+		if c < 0x20 || c > 0x7e || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
+			return false
+		}
+	}
+	return true
+}
+
+func appendSnapJSONString(b []byte, s string) []byte {
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c < 0x20 || c > 0x7e || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
+			q, _ := json.Marshal(s) // a string always marshals
+			return append(b, q...)
+		}
+	}
+	b = append(b, '"')
+	b = append(b, s...)
+	return append(b, '"')
+}
+
+// snapshotJSONSize is the payload size for plain strings (a capacity hint).
+func snapshotJSONSize(d snapshotDescriptorV1) int {
+	n := 200 + len(d.SnapshotID) + len(d.SourceBucket) + len(d.SourcePrefix)
+	for i := range d.Entries {
+		e := &d.Entries[i]
+		n += 110 + 20 + len(e.Key) + len(e.ManifestUUID) + len(e.ManifestSHA256) + len(e.ETag) + len(e.ContentType)
+	}
+	return n
+}
+
+// appendSnapshotJSON appends json.Marshal(d) to b. A time json cannot encode is reported by json itself.
+func appendSnapshotJSON(b []byte, d snapshotDescriptorV1) ([]byte, error) {
+	created, err := d.CreatedAt.MarshalJSON()
+	if err != nil {
+		_, err = json.Marshal(d)
+		return nil, err
+	}
+	b = append(b, `{"snapshot_format_version":`...)
+	b = strconv.AppendInt(b, int64(d.SnapshotFormatVersion), 10)
+	b = append(b, `,"snapshot_id":`...)
+	b = appendSnapJSONString(b, d.SnapshotID)
+	b = append(b, `,"created_at":`...)
+	b = append(b, created...)
+	b = append(b, `,"source_bucket":`...)
+	b = appendSnapJSONString(b, d.SourceBucket)
+	b = append(b, `,"source_prefix":`...)
+	b = appendSnapJSONString(b, d.SourcePrefix)
+	b = append(b, `,"entries":`...)
+	if d.Entries == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i := range d.Entries {
+			e := &d.Entries[i]
+			if i > 0 {
+				b = append(b, ',')
+			}
+			b = append(b, `{"key":`...)
+			b = appendSnapJSONString(b, e.Key)
+			b = append(b, `,"manifest_uuid":`...)
+			b = appendSnapJSONString(b, e.ManifestUUID)
+			b = append(b, `,"manifest_sha256":`...)
+			b = appendSnapJSONString(b, e.ManifestSHA256)
+			b = append(b, `,"size":`...)
+			b = strconv.AppendInt(b, e.Size, 10)
+			b = append(b, `,"etag":`...)
+			b = appendSnapJSONString(b, e.ETag)
+			b = append(b, `,"content_type":`...)
+			b = appendSnapJSONString(b, e.ContentType)
+			b = append(b, '}')
+		}
+		b = append(b, ']')
+	}
+	return append(b, '}'), nil
+}
+
+// snapJSONReader is parseSnapshotJSON's cursor; ok turns false at the first byte outside the form.
+type snapJSONReader struct {
+	p  []byte
+	ok bool
+}
+
+func (r *snapJSONReader) lit(s string) {
+	if r.ok && len(r.p) >= len(s) && string(r.p[:len(s)]) == s {
+		r.p = r.p[len(s):]
+		return
+	}
+	r.ok = false
+}
+
+// raw returns a quoted plain string, quotes included.
+func (r *snapJSONReader) raw() []byte {
+	if !r.ok || len(r.p) == 0 || r.p[0] != '"' {
+		r.ok = false
+		return nil
+	}
+	end := bytes.IndexByte(r.p[1:], '"')
+	if end < 0 || !snapJSONPlain(r.p[1:1+end]) {
+		r.ok = false
+		return nil
+	}
+	q := r.p[:end+2]
+	r.p = r.p[end+2:]
+	return q
+}
+
+func (r *snapJSONReader) str() string {
+	q := r.raw()
+	if !r.ok {
+		return ""
+	}
+	return string(q[1 : len(q)-1])
+}
+
+// int reads a decimal integer as json writes one: an optional minus, then 0 or a digit string
+// without a leading zero, within int64.
+func (r *snapJSONReader) int() int64 {
+	if !r.ok {
+		return 0
+	}
+	i := 0
+	if i < len(r.p) && r.p[i] == '-' {
+		i++
+	}
+	start := i
+	for i < len(r.p) && r.p[i] >= '0' && r.p[i] <= '9' {
+		i++
+	}
+	if i == start || (r.p[start] == '0' && i > start+1) || (r.p[0] == '-' && i == start+1 && r.p[start] == '0') {
+		r.ok = false
+		return 0
+	}
+	v, err := strconv.ParseInt(string(r.p[:i]), 10, 64)
+	if err != nil {
+		r.ok = false
+		return 0
+	}
+	r.p = r.p[i:]
+	return v
+}
+
+// parseSnapshotJSON decodes p when it is exactly appendSnapshotJSON's output for plain strings, giving
+// what json.Unmarshal gives for it; ok is false for any other input.
+func parseSnapshotJSON(p []byte) (d snapshotDescriptorV1, ok bool) {
+	r := snapJSONReader{p: p, ok: true}
+	r.lit(`{"snapshot_format_version":`)
+	v := r.int()
+	if v != int64(int(v)) {
+		return d, false
+	}
+	d.SnapshotFormatVersion = int(v)
+	r.lit(`,"snapshot_id":`)
+	d.SnapshotID = r.str()
+	r.lit(`,"created_at":`)
+	if q := r.raw(); r.ok && d.CreatedAt.UnmarshalJSON(q) != nil {
+		return snapshotDescriptorV1{}, false
+	}
+	r.lit(`,"source_bucket":`)
+	d.SourceBucket = r.str()
+	r.lit(`,"source_prefix":`)
+	d.SourcePrefix = r.str()
+	r.lit(`,"entries":`)
+	if r.ok && bytes.HasPrefix(r.p, []byte("null")) {
+		r.p = r.p[4:]
+	} else {
+		r.lit("[")
+		d.Entries = make([]snapshotEntryV1, 0, min(len(r.p)/128, maxSnapshotEntries))
+		for r.ok && len(r.p) > 0 && r.p[0] != ']' {
+			if len(d.Entries) > 0 {
+				r.lit(",")
+			}
+			var e snapshotEntryV1
+			r.lit(`{"key":`)
+			e.Key = r.str()
+			r.lit(`,"manifest_uuid":`)
+			e.ManifestUUID = r.str()
+			r.lit(`,"manifest_sha256":`)
+			e.ManifestSHA256 = r.str()
+			r.lit(`,"size":`)
+			e.Size = r.int()
+			r.lit(`,"etag":`)
+			e.ETag = r.str()
+			r.lit(`,"content_type":`)
+			e.ContentType = r.str()
+			r.lit("}")
+			d.Entries = append(d.Entries, e)
+		}
+		r.lit("]")
+	}
+	r.lit("}")
+	if !r.ok || len(r.p) != 0 {
+		return snapshotDescriptorV1{}, false
+	}
+	return d, true
 }
 
 // decodeSnapshotDescriptor parses and fully structurally validates one
@@ -69302,9 +69582,11 @@ func decodeSnapshotDescriptor(data []byte) (snapshotDescriptorV1, error) {
 	if gotCRC := crc32.Checksum(data[:snapshotHeaderSize+int(n)], castagnoliTable); gotCRC != wantCRC {
 		return snapshotDescriptorV1{}, fmt.Errorf("%w: CRC32C mismatch", errSnapshotCorrupt)
 	}
-	var d snapshotDescriptorV1
-	if err := json.Unmarshal(payload, &d); err != nil {
-		return snapshotDescriptorV1{}, fmt.Errorf("%w: payload does not parse as JSON: %v", errSnapshotCorrupt, err)
+	d, ok := parseSnapshotJSON(payload)
+	if !ok {
+		if err := json.Unmarshal(payload, &d); err != nil {
+			return snapshotDescriptorV1{}, fmt.Errorf("%w: payload does not parse as JSON: %v", errSnapshotCorrupt, err)
+		}
 	}
 	if d.SnapshotFormatVersion != snapshotFormatVersion {
 		return snapshotDescriptorV1{}, fmt.Errorf("%w: payload declares unsupported snapshot_format_version %d", errSnapshotCorrupt, d.SnapshotFormatVersion)
@@ -69489,31 +69771,65 @@ func (s *Store) buildSnapshotPages(d snapshotDescriptorV1, legacy []byte) ([]byt
 		return nil, err
 	}
 	dir := filepath.Join(s.root, snapshotPagesDir)
+	// DF100: each page is checked or written by one of a few writers while the tree is built, so page
+	// fsyncs overlap each other and the encoding. The index is encoded only after every writer has
+	// finished and the directory is synced: a partial snapshot never becomes visible.
+	var (
+		wg      sync.WaitGroup
+		mu      sync.Mutex
+		werr    error
+		slots   = make(chan struct{}, snapshotPageWriters)
+		emitted = map[[32]byte]bool{}
+	)
+	failed := func() error {
+		mu.Lock()
+		defer mu.Unlock()
+		return werr
+	}
 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
-		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
-		prior, err := readBoundedFile(path, metaPageLimit)
-		if err == nil {
-			if !bytes.Equal(prior, body) {
-				return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
-			}
+		if emitted[sum] { // a page repeated within the tree
 			return nil
 		}
-		if !os.IsNotExist(err) {
+		emitted[sum] = true
+		slots <- struct{}{}
+		if err := failed(); err != nil {
+			<-slots
 			return err
 		}
-		return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			err := s.putSnapshotPage(dir, sum, body)
+			<-slots
+			if err != nil {
+				mu.Lock()
+				if werr == nil {
+					werr = err
+				}
+				mu.Unlock()
+			}
+		}()
+		return nil
 	})
-	for _, e := range entries {
-		sum, err := decodeHexSHA256(e.ManifestSHA256)
-		if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
-			return nil, fmt.Errorf("%w: invalid page entry %q", errSnapshotCorrupt, e.Key)
+	var root metadataPageNode
+	err = func() error {
+		for _, e := range entries {
+			sum, err := decodeHexSHA256(e.ManifestSHA256)
+			if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
+				return fmt.Errorf("%w: invalid page entry %q", errSnapshotCorrupt, e.Key)
+			}
+			row := objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}
+			if err := b.add([]byte(e.Key), &row); err != nil {
+				return err
+			}
 		}
-		row := objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}
-		if err := b.add([]byte(e.Key), &row); err != nil {
-			return nil, err
-		}
+		root, err = b.finish()
+		return err
+	}()
+	wg.Wait()
+	if err == nil {
+		err = werr
 	}
-	root, err := b.finish()
 	if err != nil {
 		return nil, err
 	}
@@ -69521,6 +69837,27 @@ func (s *Store) buildSnapshotPages(d snapshotDescriptorV1, legacy []byte) ([]byt
 		return nil, err
 	}
 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+}
+
+// snapshotPageWriters bounds the page checks and writes one snapshot publication has in flight.
+const snapshotPageWriters = 8
+
+// putSnapshotPage makes the page with digest sum durable in dir: an existing file must hold exactly
+// body (a page is shared by every snapshot whose tree contains it); a missing one is written.
+func (s *Store) putSnapshotPage(dir string, sum [32]byte, body []byte) error {
+	path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+	prior, err := readBoundedFile(path, metaPageLimit)
+	if err == nil {
+		if !bytes.Equal(prior, body) {
+			return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+		}
+		return nil
+	}
+	if !os.IsNotExist(err) {
+		return err
+	}
+	fireTestHook(hookSnapshotPageWrite)
+	return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
 }
 
 func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
@@ -70668,6 +71005,9 @@ type restorePrepared struct {
 	pre                         syncPrecondition
 	plan                        syncPlan
 	missing                     map[string]bool
+	// rewitness (DF100), with pre.witness set, settles the entry when the destination refuses the
+	// witness: today's client-side witness, whose error is then the entry's outcome.
+	rewitness func() error
 }
 
 // prepareRestoreObject is restoreObject up to, not including, any write: discovery, the snapshot
@@ -70756,6 +71096,16 @@ func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]b
 	destCommitCfg.ContentType = desc.ContentType
 	destCommitCfg.Metadata = desc.Metadata
 	committed, err := commitSyncObject(destCommitCfg, plan, p.pre)
+	if errors.Is(err, errSnapshotWitnessFailed) && p.rewitness != nil {
+		// The snapshot was unreadable when the commit arrived: settle the entry exactly as the
+		// client-side witness does, and commit without the server's check if that admits it.
+		if err := p.rewitness(); err != nil {
+			return syncStats{}, err
+		}
+		pre := p.pre
+		pre.witness, pre.session = "", ""
+		committed, err = commitSyncObject(destCommitCfg, plan, pre)
+	}
 	if err != nil {
 		return syncStats{}, fmt.Errorf("restore: %w", err)
 	}
@@ -70792,6 +71142,10 @@ type restoreNamespaceConfig struct {
 // prefix (snapshot describe, destination describe, negotiate: three round trips) ahead of the relay and
 // commit, which stay one at a time in snapshot order. 1 is the sequential loop.
 var restoreLookahead = 8
+
+// restoreCommitWitness lets a namespace restore send its snapshot witness inside the commit when the
+// destination advertises commit_snapshot_witness (DF100); false keeps the separate witness read.
+var restoreCommitWitness = true
 
 // restoreNamespace is M8E-B's complete orchestration: fetch the
 // snapshot's full entry list once (showSnapshotRemote with entries=1) ->
@@ -70866,14 +71220,26 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 		<-st.ready
 		err := st.err
 		if err == nil && st.issued < k {
-			err = restoreWitness(steps[k:], k, width, func() error {
-				// A summary read is answered from the snapshot store's memo of the bytes it validated.
-				if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
-					return nil
-				}
-				_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
-				return derr
-			})
+			ahead := steps[k:]
+			witness := func() error {
+				return restoreWitness(ahead, k, width, func() error {
+					// A summary read is answered from the snapshot store's memo of the bytes it validated.
+					if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
+						return nil
+					}
+					_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
+					return derr
+				})
+			}
+			if restoreCommitWitness && snapSession != "" && st.prep.destDiscovery.CommitSnapshotWitness && sameRestoreEndpoint(cfg.Snapshot, cfg.Dest) {
+				// DF100: the commit request itself, sent after entry k-1 finished, carries the snapshot
+				// read, through this restore's session as the describes do. Only when the destination is
+				// the snapshot's own server (another would read its own snapshot store), and only with a
+				// session (without one each read would decode the whole snapshot).
+				st.prep.pre.witness, st.prep.pre.session, st.prep.rewitness = cfg.SnapshotID, snapSession, witness
+			} else {
+				err = witness()
+			}
 		}
 		var stats syncStats
 		if err == nil {
@@ -70895,6 +71261,11 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 		printRestoreSummary(cfg.Out, result)
 	}
 	return result, nil
+}
+
+// sameRestoreEndpoint reports whether a restore's snapshot and destination are one server.
+func sameRestoreEndpoint(a, b syncClientConfig) bool {
+	return a.Endpoint != "" && strings.TrimRight(a.Endpoint, "/") == strings.TrimRight(b.Endpoint, "/")
 }
 
 // restoreStep is one entry of a pipelined namespace restore.
@@ -113376,7 +113747,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "f14d898942a9b7a22e6873b2c1eddbd9f4b5c8646fdc61a04008115b304bb49d"
+const rgProducerSource = "48eac186fb6a651a5a57039654d8713a5a1ad036cb55121cfbe6273d89df3135"
 
 // END rgProducerSource
 

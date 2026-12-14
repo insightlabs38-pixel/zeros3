@@ -314,6 +314,22 @@ Servers that honour it advertise `"commit_if_unchanged": true` in `/info`.
 Older servers ignore the field and publish as usual. Without the field a commit
 publishes a new version, as before.
 
+### Snapshot witness (`witness_snapshot`, `witness_session`)
+
+An optional `"witness_snapshot": "<snapshot id>"` makes the commit first read
+that snapshot on this server: through the snapshot session named by the
+optional `"witness_session"` while it still matches the snapshot file (as a
+snapshot describe naming the session does), otherwise by a full validated read.
+The read happens after request validation and before any chunk is read, any
+precondition is checked or anything is written. If it fails, the server writes
+nothing and answers 409 with code `SnapshotWitnessFailed`. A same-store
+namespace restore uses it to prove that the snapshot still existed after the
+previous entry finished, without a separate request.
+
+Servers that honour it advertise `"commit_snapshot_witness": true` in `/info`.
+Clients send the fields only to such servers, since an older server would
+ignore them.
+
 ## Basic client flow
 
 For a local file:
