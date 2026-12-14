@@ -1,0 +1,162 @@
+//go:build df99lab
+
+package main
+
+// DF99 lab: recursive authority replication under request latency (extends DF88's lab).
+// Copy to the root as zeros3_df99lab_test.go; go test -tags df99lab -run TestDF99LabReplicate -v.
+// DF99_RTT (default 20ms) is slept by the client transport before every request to either peer.
+// DF99_CHAINS objects of DF99_SIZE bytes (DF99_REVS revisions each, migrated to authority on the source);
+// the destination holds each object's base revision as authority unless DF99_FRESH=1.
+// DF99_LA sets authReplLookahead (0 keeps the build's default). Prints DF99REPL lines with requests,
+// per-path summed latency, process CPU and peak heap.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"runtime"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df99DelayRT struct {
+	rtt  time.Duration
+	mu   sync.Mutex
+	reqs map[string]int
+	dur  map[string]time.Duration
+	live int
+	peak int
+}
+
+func (d *df99DelayRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	d.mu.Lock()
+	d.reqs[r.URL.Path]++
+	d.live++
+	d.peak = max(d.peak, d.live)
+	d.mu.Unlock()
+	start := time.Now()
+	time.Sleep(d.rtt)
+	resp, err := http.DefaultTransport.RoundTrip(r)
+	d.mu.Lock()
+	d.dur[r.URL.Path] += time.Since(start)
+	d.live--
+	d.mu.Unlock()
+	return resp, err
+}
+
+func df99Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func df99CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func TestDF99LabReplicate(t *testing.T) {
+	rtt, _ := time.ParseDuration(os.Getenv("DF99_RTT"))
+	if os.Getenv("DF99_RTT") == "" {
+		rtt = 20 * time.Millisecond
+	}
+	if la := df99Env("DF99_LA", 0); la > 0 {
+		old := authReplLookahead
+		authReplLookahead = la
+		defer func() { authReplLookahead = old }()
+	}
+	chains, revs, size := df99Env("DF99_CHAINS", 16), df99Env("DF99_REVS", 4), df99Env("DF99_SIZE", 300_000)
+	l := newAuthLab(t)
+	cur := map[string][]byte{}
+	for c := range chains {
+		h := authHistory(uint64(500+c), revs, size)
+		for i, v := range h[:len(h)-1] {
+			l.put(fmt.Sprintf("hist/c%03d/v%d", c, i), v)
+		}
+		key := fmt.Sprintf("cur/c%03d", c)
+		l.put(key, h[len(h)-1])
+		cur[key] = h[len(h)-1]
+	}
+	l.migrate(AuthPolicy{MinSaving: 0.05})
+	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
+	src := httptest.NewServer(NewServer(l.s, creds, defaultRegion))
+	defer src.Close()
+	dst := newAuthLab(t)
+	bases := 0
+	for key, v := range cur {
+		if os.Getenv("DF99_FRESH") != "" {
+			break
+		}
+		target := mustLoad(t, l.s, sha256.Sum256(v))
+		if len(target.Bases) == 0 {
+			continue
+		}
+		base := target.Bases[0].SHA
+		for _, b := range l.want {
+			if sha256.Sum256(b) == base {
+				var frame bytes.Buffer
+				mustOK(t, l.s.ExportAuthorityClosure(base, &frame))
+				mustOK(t, dst.s.ImportAuthorityClosure(&frame))
+				dst.put(key, b)
+				bases++
+				break
+			}
+		}
+	}
+	dts := httptest.NewServer(NewServer(dst.s, creds, defaultRegion))
+	defer dts.Close()
+	rounds := strings.Split(os.Getenv("DF99_ROUNDS"), ",")
+	if os.Getenv("DF99_ROUNDS") == "" {
+		rounds = []string{"update", "rerun"}
+	}
+	for _, round := range rounds {
+		d := &df99DelayRT{rtt: rtt, reqs: map[string]int{}, dur: map[string]time.Duration{}}
+		client := &http.Client{Transport: d}
+		cfg := namespaceReplicateConfig{
+			Source:          syncClientConfig{Endpoint: src.URL, Bucket: "b", Creds: creds, Region: defaultRegion, HTTPClient: client},
+			SourcePrefix:    "cur",
+			Dest:            syncClientConfig{Endpoint: dts.URL, Bucket: "b", Creds: creds, Region: defaultRegion, HTTPClient: client},
+			DestPrefix:      "cur",
+			PreferAuthority: true, NativeBatch: true,
+		}
+		runtime.GC()
+		cpu0 := df99CPU()
+		var ms0 runtime.MemStats
+		runtime.ReadMemStats(&ms0)
+		start := time.Now()
+		res, err := replicateNamespace(cfg)
+		wall := time.Since(start)
+		cpu := df99CPU() - cpu0
+		var ms runtime.MemStats
+		runtime.ReadMemStats(&ms)
+		if err != nil || !res.OK() {
+			t.Fatalf("%s: %+v %v", round, res, err)
+		}
+		for key, want := range cur {
+			if _, got, err := dst.s.GetObject("b", key); err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("%s: %s differs", round, key)
+			}
+		}
+		total := 0
+		var paths []string
+		for p, n := range d.reqs {
+			total += n
+			paths = append(paths, fmt.Sprintf("%s:%d/%.0fms", strings.TrimPrefix(p, "/_zeros3/v1/"), n, d.dur[p].Seconds()*1000))
+		}
+		sort.Strings(paths)
+		fmt.Printf("DF99REPL la=%d round=%s objects=%d bases=%d rtt=%s wall=%.3fs per_obj_ms=%.2f reqs=%d reqs_per_obj=%.2f peak_inflight=%d cpu=%.3fs alloc_mb=%.1f authority_bytes=%d probe=%d uploaded=%d unchanged=%d paths=%s\n",
+			authReplLookahead, round, res.Discovered, bases, rtt, wall.Seconds(), wall.Seconds()*1000/float64(res.Discovered), total,
+			float64(total)/float64(res.Discovered), d.peak, cpu.Seconds(), float64(ms.TotalAlloc-ms0.TotalAlloc)/(1<<20),
+			res.Stats.AuthorityBytes, res.Stats.AuthorityProbeBytes, res.Stats.UploadedBytes, res.Stats.Unchanged, strings.Join(paths, ","))
+	}
+}

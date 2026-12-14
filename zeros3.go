@@ -31933,6 +31933,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleAuthorityImport(w, r, check)
 		return
 	}
+	if rawPath == zeros3AuthImportBatchPath && r.Method == http.MethodPost {
+		srv.handleAuthorityImportBatch(w, r, check)
+		return
+	}
 	if strings.HasPrefix(rawPath, "/_zeros3/") {
 		body, ok := readBufferedBody(w, r, rawPath, check)
 		if !ok {
@@ -58800,7 +58804,9 @@ const (
 	zeros3AuthExportPath    = "/_zeros3/v1/authority/export"
 	zeros3AuthImportPath    = "/_zeros3/v1/authority/import"
 	zeros3AuthBasePath      = "/_zeros3/v1/authority/base"
-	maxAuthCommitHeader     = 32 << 20
+	// zeros3AuthImportBatchPath (DF99) imports several authority closures from one signed aws-chunked stream.
+	zeros3AuthImportBatchPath = "/_zeros3/v1/authority/import-batch"
+	maxAuthCommitHeader       = 32 << 20
 
 	// M8E (section 15h/15i) snapshot extension endpoints. Every one of
 	// these carries any identifier (snapshot ID, key) as a URL query
@@ -58860,6 +58866,10 @@ type syncDiscoveryResponse struct {
 	NativeBatchVersion int  `json:"native_batch_version,omitempty"`
 	MaxBatchObjects    int  `json:"max_batch_objects,omitempty"`
 	NativeStream       bool `json:"native_stream,omitempty"`
+	// AuthorityImportBatch and AuthorityImportBatchBytes (DF99) bound one batched authority import
+	// (zeros3AuthImportBatchPath): items and decoded stream bytes. Absent: per-object imports only.
+	AuthorityImportBatch      int   `json:"authority_import_batch,omitempty"`
+	AuthorityImportBatchBytes int64 `json:"authority_import_batch_bytes,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -59969,6 +59979,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.BulkProtocol, d.MaxBulkChunks, d.MaxBulkBytes = zeros3BulkProtocolVersion, maxBulkRecords, maxBulkBytes
 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
 	d.NativeStream = true
+	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
 	writeSyncJSON(w, http.StatusOK, d)
 }
 
@@ -60148,6 +60159,22 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 		digests = append(digests, payloadCK)
 	}
 	reader := io.TeeReader(http.MaxBytesReader(w, r.Body, maxStreamedBodySize+maxAuthCommitHeader+4), io.MultiWriter(digests...))
+	verifyFrame := func() error {
+		var sum [32]byte
+		var stamp [md5.Size]byte
+		payloadSHA.Sum(sum[:0])
+		payloadMD5.Sum(stamp[:0])
+		return check.verify(sum, stamp, check.checksumSum(payloadCK, sum))
+	}
+	srv.importAuthorityItem(w, r.Context(), reader, verifyFrame)
+}
+
+// importAuthorityItem is one authority import: a length-prefixed commit header, then the closure, which
+// is checked against the header's object digest and chunk layout before the object is published under
+// the header's precondition. verifyFrame authenticates the bytes read (non-nil: the item must end with
+// its closure). handleAuthorityImport serves one per request; handleAuthorityImportBatch (DF99) serves
+// several from one signed stream.
+func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Context, reader io.Reader, verifyFrame func() error) {
 	var prefix [4]byte
 	if _, err := io.ReadFull(reader, prefix[:]); err != nil {
 		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "missing authority commit header length")
@@ -60184,13 +60211,6 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 		refs[i] = chunkRef{SHA256: norm, Length: d.Length}
 		total += d.Length
 	}
-	verifyFrame := func() error {
-		var sum [32]byte
-		var stamp [md5.Size]byte
-		payloadSHA.Sum(sum[:0])
-		payloadMD5.Sum(stamp[:0])
-		return check.verify(sum, stamp, check.checksumSum(payloadCK, sum))
-	}
 	proof := authoritySyncProof{refs: refs, chunk: sha256.New(), etag: md5.New()}
 	var derived *authDerivedImport
 	if named := req.Derived; named != nil {
@@ -60203,7 +60223,7 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 			return
 		}
 		derived = &authDerivedImport{ref: xdBaseRef{SHA: base, Size: named.BaseSize}, install: func() error {
-			_, err := srv.store.deriveNamedAuthBase(r.Context(), *named, true)
+			_, err := srv.store.deriveNamedAuthBase(ctx, *named, true)
 			return err
 		}}
 	}
@@ -60211,7 +60231,7 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 		if rec.Size != total {
 			return errAuthSyncManifest
 		}
-		if _, _, err := srv.store.authProveWithOutput(r.Context(), rec, nil, 0, &proof); err != nil {
+		if _, _, err := srv.store.authProveWithOutput(ctx, rec, nil, 0, &proof); err != nil {
 			return err
 		}
 		if proof.index != len(refs) || proof.total != total {
@@ -60250,6 +60270,158 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 	contentType := cmp.Or(req.ContentType, "application/octet-stream")
 	man := buildManifestV1FromRefs(refs, total, sha, hex.EncodeToString(proof.etag.Sum(nil)), contentType, req.Metadata)
 	srv.publishSyncManifest(w, req.syncCommitRequest, man, true)
+}
+
+// Batched authority import (DF99). One POST to zeros3AuthImportBatchPath carries up to
+// maxAuthImportBatchItems imports, each exactly the body of a per-object import, in a signed aws-chunked
+// stream: authAImportBatchMagic, a uvarint item count, then per item an 8-byte big-endian length and the
+// item. The server releases no byte before its chunk signature verifies (awsChunkReader), so each item is
+// imported and published from authenticated bytes as soon as it has arrived, in stream order, and the
+// whole batch is never staged. Each item keeps its own precondition and outcome. Processing continues
+// after a precondition failure (the client publishes nothing for that object) and stops after any other
+// failure, since the client may then publish that object by another path, which must precede every later
+// item; the rest are reported NotAttempted. A batch is not atomic: items published before a failure or an
+// interruption stay published, and a client that lost the reply resolves each item by importing it again,
+// which an authority import answers idempotently (store.publish matches the manifest before the
+// precondition), so a lost reply never publishes a duplicate version.
+const (
+	authImportBatchMagic     = "ZS3AIB1\n"
+	maxAuthImportBatchItems  = 64
+	maxAuthImportBatchBytes  = 64 << 20 // decoded stream bytes
+	authImportBatchNotTried  = "NotAttempted"
+	maxAuthImportBatchAnswer = 64 << 10 // one item's recorded response
+)
+
+type authImportBatchOutcome struct {
+	Status  int                 `json:"status"`
+	Code    string              `json:"code,omitempty"`
+	Message string              `json:"message,omitempty"`
+	Commit  *syncCommitResponse `json:"commit,omitempty"`
+}
+
+type authImportBatchResponse struct {
+	Items []authImportBatchOutcome `json:"items"`
+	Error string                   `json:"error,omitempty"` // the stream failed after the outcomes listed
+}
+
+// itemRecorder captures one batch item's response, written by the per-object import code.
+type itemRecorder struct {
+	header http.Header
+	status int
+	body   bytes.Buffer
+}
+
+func (r *itemRecorder) Header() http.Header { return r.header }
+func (r *itemRecorder) WriteHeader(status int) {
+	if r.status == 0 {
+		r.status = status
+	}
+}
+func (r *itemRecorder) Write(b []byte) (int, error) {
+	if r.status == 0 {
+		r.status = http.StatusOK
+	}
+	if room := maxAuthImportBatchAnswer - r.body.Len(); room > 0 {
+		r.body.Write(b[:min(len(b), room)])
+	}
+	return len(b), nil
+}
+
+func (r *itemRecorder) outcome() authImportBatchOutcome {
+	out := authImportBatchOutcome{Status: r.status}
+	if r.status == http.StatusOK {
+		var ack syncCommitResponse
+		if json.Unmarshal(r.body.Bytes(), &ack) == nil {
+			out.Commit = &ack
+		} else {
+			out.Status, out.Code = http.StatusInternalServerError, "InvalidAcknowledgement"
+		}
+		return out
+	}
+	var problem syncErrorBody
+	if json.Unmarshal(r.body.Bytes(), &problem) == nil && problem.Code != "" {
+		out.Code, out.Message = problem.Code, problem.Message
+	} else {
+		var s3 struct {
+			Code    string `xml:"Code"`
+			Message string `xml:"Message"`
+		}
+		if xml.Unmarshal(r.body.Bytes(), &s3) == nil {
+			out.Code, out.Message = s3.Code, s3.Message
+		}
+	}
+	return out
+}
+
+func (srv *Server) handleAuthorityImportBatch(w http.ResponseWriter, r *http.Request, check payloadCheck) {
+	if !check.signed || r.Header.Get("X-Amz-Content-Sha256") != sigv4SentinelStreamingHMAC {
+		writeSyncError(w, http.StatusForbidden, "SignedStreamRequired", "a batched authority import requires authenticated SigV4 chunks")
+		return
+	}
+	if check.md5 != nil || check.algo != checksumNone {
+		writeSyncError(w, http.StatusBadRequest, "InvalidStream", "a batched authority import uses signed chunks and per-item digests")
+		return
+	}
+	if r.ContentLength < 0 || r.ContentLength > maxAuthImportBatchBytes {
+		writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "batched authority import exceeds its byte limit")
+		return
+	}
+	body := bufio.NewReaderSize(r.Body, 64<<10)
+	magic := make([]byte, len(authImportBatchMagic))
+	if _, err := io.ReadFull(body, magic); err != nil || string(magic) != authImportBatchMagic {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "missing batched authority import header")
+		return
+	}
+	count, err := binary.ReadUvarint(body)
+	if err != nil || count == 0 || count > maxAuthImportBatchItems {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "batched authority import item count is outside its limit")
+		return
+	}
+	resp := authImportBatchResponse{Items: make([]authImportBatchOutcome, count)}
+	i := 0
+	for ; i < int(count); i++ {
+		var length [8]byte
+		if _, err = io.ReadFull(body, length[:]); err != nil {
+			break
+		}
+		n := binary.BigEndian.Uint64(length[:])
+		if n < 5 || n > uint64(r.ContentLength) {
+			err = errors.New("item length is outside the stream")
+			break
+		}
+		item := &io.LimitedReader{R: body, N: int64(n)}
+		rec := &itemRecorder{header: http.Header{}}
+		srv.importAuthorityItem(rec, r.Context(), item, func() error { return nil })
+		resp.Items[i] = rec.outcome()
+		if _, err = io.Copy(io.Discard, item); err == nil && item.N != 0 {
+			err = io.ErrUnexpectedEOF
+		}
+		if err != nil {
+			// The stream failed inside this item: its outcome reflects the stream, not the item, so it is
+			// left to the client like the items after it (a published item would have read to its end).
+			if resp.Items[i].Status == http.StatusOK {
+				i++
+			}
+			break
+		}
+		if st := resp.Items[i].Status; st != http.StatusOK && st != http.StatusPreconditionFailed {
+			i++
+			break
+		}
+	}
+	for j := i; j < int(count); j++ {
+		resp.Items[j] = authImportBatchOutcome{Status: http.StatusServiceUnavailable, Code: authImportBatchNotTried}
+	}
+	if err == nil && i == int(count) {
+		var extra [1]byte
+		if _, e := io.ReadFull(body, extra[:]); e != io.EOF {
+			err = errors.New("batched authority import has trailing bytes")
+		}
+	}
+	if err != nil {
+		resp.Error = err.Error()
+	}
+	writeSyncJSON(w, http.StatusOK, resp)
 }
 
 var errAuthSyncManifest = errors.New("authority object differs from the manifest")
@@ -64165,6 +64337,10 @@ type replicateConfig struct {
 	// AuthorityBaseKey optionally names another object in the destination bucket.
 	AuthorityBaseKey    string
 	DeriveAuthorityBase bool
+	// authPrefix (DF99, recursive authority replication) plans with one destination descriptor that
+	// also carries the authority fields, fetched concurrently with the source's, and does not negotiate
+	// when the destination already holds the source's authority object.
+	authPrefix bool
 
 	// DestMustBeAbsent, when set, switches the destination-conflict
 	// precondition from the ordinary "matches whatever I last observed
@@ -64265,6 +64441,9 @@ type replicationPlan struct {
 	// identical inputs.
 	missingOccur       int
 	wouldTransferBytes int64
+
+	// destDesc is the destination descriptor with its authority fields, when cfg.authPrefix fetched it.
+	destDesc *syncObjectDescriptor
 }
 
 // planReplication runs M8A's complete discovery/negotiation prefix --
@@ -64292,12 +64471,19 @@ func planReplication(cfg replicateConfig) (replicationPlan, error) {
 		return replicationPlan{}, fmt.Errorf("replicate: destination capability discovery failed: %w", err)
 	}
 
-	desc, err := fetchSourceDescriptor(cfg.Source)
-	if err != nil {
-		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+	var desc syncObjectDescriptor
+	var exists bool
+	var etag string
+	var destID syncIdentity
+	var destDesc *syncObjectDescriptor
+	if cfg.authPrefix {
+		desc, destDesc, err = describeAuthorityPair(cfg)
+		if destDesc != nil {
+			exists, etag, destID = true, destDesc.ETag, descriptorIdentity(*destDesc)
+		}
+	} else if desc, err = fetchSourceDescriptor(cfg.Source); err == nil {
+		exists, etag, destID, err = describeSyncDestination(cfg.Dest)
 	}
-
-	exists, etag, destID, err := describeSyncDestination(cfg.Dest)
 	if err != nil {
 		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
 	}
@@ -64342,9 +64528,12 @@ func planReplication(cfg replicateConfig) (replicationPlan, error) {
 	}
 	plan := buildSyncPlan(chunks, desc.Size)
 
-	// A skipped object transfers nothing, so there is nothing to negotiate.
+	// A skipped object transfers nothing, so there is nothing to negotiate; nor does one whose destination
+	// already holds the source's authority object (prepareAuthorityReplication finishes it unchanged).
 	missing := map[string]bool{}
-	if !skip {
+	identical := replicationPlan{cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery,
+		destExists: exists, action: action, destDesc: destDesc}.authorityIdentical()
+	if !skip && !identical {
 		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
 		if err != nil {
 			return replicationPlan{}, fmt.Errorf("replicate: %w", err)
@@ -64361,8 +64550,55 @@ func planReplication(cfg replicateConfig) (replicationPlan, error) {
 	return replicationPlan{
 		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, plan: plan, missing: missing, pre: pre,
 		destExists: exists, destETag: etag, action: action, skip: skip,
-		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes,
+		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes, destDesc: destDesc,
 	}, nil
+}
+
+// describeAuthorityPair fetches the source descriptor and the destination descriptor with the authority
+// fields prepareAuthorityReplication reads, concurrently (DF99). dest is nil when the destination object
+// does not exist.
+func describeAuthorityPair(cfg replicateConfig) (src syncObjectDescriptor, dest *syncObjectDescriptor, err error) {
+	var dst syncObjectDescriptor
+	var dstErr error
+	got := make(chan struct{})
+	go func() {
+		defer close(got)
+		dst, dstErr = requestSyncDescriptor(cfg.Dest, true, cfg.AuthorityBaseKey == cfg.Dest.Key, "")
+	}()
+	src, err = fetchSourceDescriptor(cfg.Source)
+	<-got
+	switch {
+	case err != nil:
+		return src, nil, err
+	case errors.Is(dstErr, errSyncDescriptorMissing):
+		return src, nil, nil
+	case dstErr != nil:
+		return src, nil, fmt.Errorf("describe destination failed: %w", dstErr)
+	case dst.Bucket != cfg.Dest.Bucket || dst.Key != cfg.Dest.Key:
+		return src, nil, errors.New("describe destination: descriptor names another object")
+	}
+	return src, &dst, nil
+}
+
+// authorityIdentical reports that prepareAuthorityReplication will find the destination already holding
+// the source's authority object (only known from a descriptor planReplication fetched with cfg.authPrefix).
+func (p replicationPlan) authorityIdentical() bool {
+	if !p.authorityEligible() || !p.destExists || p.destDesc == nil || !p.destDesc.Authoritative {
+		return false
+	}
+	same, _ := descriptorIdentity(*p.destDesc).match(descriptorIdentity(p.desc))
+	return same
+}
+
+// authorityEligible is prepareAuthorityReplication's precondition for using the authority path.
+func (p replicationPlan) authorityEligible() bool {
+	srcCaps, dstCaps := p.srcDiscovery.AuthorityExport, p.destDiscovery.AuthorityImport
+	if !p.cfg.PreferAuthority || !p.desc.Authoritative || srcCaps == nil || dstCaps == nil ||
+		srcCaps.Version != authXferVersion || dstCaps.Version != authXferVersion || p.action == destActionConflict {
+		return false
+	}
+	_, err := decodeHexSHA256(p.desc.ObjectSHA256)
+	return err == nil
 }
 
 // missingTotals is the bytes and occurrences of plan's chunks in missing.
@@ -64470,8 +64706,10 @@ func prepareAuthorityReplication(p replicationPlan) (prep *authPrepared, stats s
 	var derived *authBaseIdentity
 	canDerive := p.cfg.DeriveAuthorityBase && p.destDiscovery.AuthorityGzipBase && p.wouldTransferBytes > 0
 	if p.destExists {
-		dst, err := requestSyncDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key, "")
-		if err != nil {
+		var dst syncObjectDescriptor
+		if p.destDesc != nil {
+			dst = *p.destDesc // fetched by planReplication, with these fields, at the same observation
+		} else if dst, err = requestSyncDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key, ""); err != nil {
 			return nil, stats, false, err
 		}
 		export.KnownComponents = dst.AuthorityComponents[:min(len(dst.AuthorityComponents), maxAuthAdvertisedComponents)]
@@ -64609,19 +64847,12 @@ func prepareAuthorityReplication(p replicationPlan) (prep *authPrepared, stats s
 // commit imports a prepared closure into p's destination: tryReplicateAuthority's last step.
 func (a *authPrepared) commit(p replicationPlan) (stats syncStats, used bool, err error) {
 	ctx := context.Background()
-	total, n := a.total, a.n
-	var body io.Reader
-	if a.file == nil {
-		body = bytes.NewReader(a.body)
-	} else {
-		body = io.NewSectionReader(a.file, 0, total)
-	}
 	dest := p.cfg.Dest
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(dest.Endpoint, "/")+zeros3AuthImportPath, body)
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(dest.Endpoint, "/")+zeros3AuthImportPath, a.reader())
 	if err != nil {
 		return stats, false, err
 	}
-	request.ContentLength = total
+	request.ContentLength = a.total
 	request.Header.Set("Content-Type", "application/octet-stream")
 	if err := signSigV4Request(request, dest.Creds, dest.Region, a.digest, time.Now()); err != nil {
 		return stats, false, err
@@ -64635,22 +64866,153 @@ func (a *authPrepared) commit(p replicationPlan) (stats syncStats, used bool, er
 	if err != nil {
 		return stats, false, err
 	}
-	if result.StatusCode == http.StatusPreconditionFailed {
-		return stats, false, errSyncRemoteConflict
-	}
 	if result.StatusCode != http.StatusOK {
 		var problem syncErrorBody
-		if result.StatusCode == http.StatusConflict && json.Unmarshal(ack, &problem) == nil && (problem.Code == "MissingAuthorityDependency" || p.cfg.AuthorityBaseKey != "" && problem.Code == "ClosureRejected") {
-			return syncStats{UploadedBytes: total, AuthorityBytes: total, AuthorityProbeBytes: n}, false, nil
-		}
-		return stats, false, fmt.Errorf("replicate: authority import status %d: %s", result.StatusCode, ack)
+		json.Unmarshal(ack, &problem)
+		return a.outcome(p, result.StatusCode, problem.Code, string(ack), nil)
 	}
 	var committed syncCommitResponse
-	if err := json.Unmarshal(ack, &committed); err != nil || committed.Bucket != dest.Bucket || committed.Key != dest.Key || committed.Size != p.desc.Size {
+	if err := json.Unmarshal(ack, &committed); err != nil {
+		return stats, false, errors.New("replicate: invalid authority commit acknowledgement")
+	}
+	return a.outcome(p, http.StatusOK, "", "", &committed)
+}
+
+// outcome interprets one import's answer, from its own request or from a batch (DF99): published, a
+// precondition conflict, declined (used=false: the caller sends chunks instead, as the sequential path
+// does), or an error.
+func (a *authPrepared) outcome(p replicationPlan, status int, code, message string, committed *syncCommitResponse) (stats syncStats, used bool, err error) {
+	total, n, dest := a.total, a.n, p.cfg.Dest
+	switch {
+	case status == http.StatusPreconditionFailed:
+		return stats, false, errSyncRemoteConflict
+	case status == http.StatusConflict && (code == "MissingAuthorityDependency" || p.cfg.AuthorityBaseKey != "" && code == "ClosureRejected"):
+		return syncStats{UploadedBytes: total, AuthorityBytes: total, AuthorityProbeBytes: n}, false, nil
+	case status != http.StatusOK:
+		return stats, false, fmt.Errorf("replicate: authority import status %d: %s", status, message)
+	case committed == nil || committed.Bucket != dest.Bucket || committed.Key != dest.Key || committed.Size != p.desc.Size:
 		return stats, false, errors.New("replicate: invalid authority commit acknowledgement")
 	}
 	return syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), UploadedBytes: total,
 		BytesAvoided: p.desc.Size - total, AuthorityBytes: total, Unchanged: btoi(committed.Unchanged)}, true, nil
+}
+
+// reader returns the prepared import body ([u32 header length][header][closure]).
+func (a *authPrepared) reader() io.Reader {
+	if a.file == nil {
+		return bytes.NewReader(a.body)
+	}
+	return io.NewSectionReader(a.file, 0, a.total)
+}
+
+// awsChunkSigner frames and signs one STREAMING-AWS4-HMAC-SHA256-PAYLOAD request body, chunk by chunk.
+type awsChunkSigner struct {
+	key                   []byte
+	date, scope, previous string
+	buf                   []byte
+}
+
+// newAWSChunkSigner signs r (whose aws-chunked headers are set) and returns the signer of its chunks.
+func newAWSChunkSigner(r *http.Request, cfg syncClientConfig) (*awsChunkSigner, error) {
+	if err := signSigV4Request(r, cfg.Creds, cfg.Region, sigv4SentinelStreamingHMAC, time.Now()); err != nil {
+		return nil, err
+	}
+	date := r.Header.Get("X-Amz-Date")
+	_, seed, ok := strings.Cut(r.Header.Get("Authorization"), ",Signature=")
+	if !ok || len(date) < 8 {
+		return nil, errors.New("failed to initialize the stream signature")
+	}
+	return &awsChunkSigner{key: sigv4SigningKey(cfg.Creds.SecretAccessKey, date[:8], cfg.Region, sigv4ServiceName), date: date,
+		scope: fmt.Sprintf("%s/%s/%s/aws4_request", date[:8], cfg.Region, sigv4ServiceName), previous: seed}, nil
+}
+
+// frame returns data as the next signed chunk (valid until the next call); nil data is the final chunk.
+func (s *awsChunkSigner) frame(data []byte) []byte {
+	sig := awsBodyChunkSignature(s.key, s.date, s.scope, s.previous, data)
+	s.buf = strconv.AppendInt(s.buf[:0], int64(len(data)), 16)
+	s.buf = append(s.buf, awsChunkSigMarker...)
+	s.buf = append(s.buf, sig...)
+	s.buf = append(s.buf, '\r', '\n')
+	s.buf = append(s.buf, data...)
+	s.buf = append(s.buf, '\r', '\n')
+	s.previous = sig
+	return s.buf
+}
+
+// authImportBatchFrame is the decoded-stream chunk size of a batched authority import.
+const authImportBatchFrame = 1 << 20
+
+// postAuthorityImportBatch sends prepared imports as one batch (DF99: handleAuthorityImportBatch) and
+// returns one outcome per item. An error means the reply was not received or not understood: any item
+// may or may not have been published.
+func postAuthorityImportBatch(cfg syncClientConfig, items []*authPrepared) (authImportBatchResponse, error) {
+	var reply authImportBatchResponse
+	head := binary.AppendUvarint([]byte(authImportBatchMagic), uint64(len(items)))
+	parts := []io.Reader{bytes.NewReader(head)}
+	decoded := int64(len(head))
+	for _, a := range items {
+		parts = append(parts, bytes.NewReader(binary.BigEndian.AppendUint64(nil, uint64(a.total))), a.reader())
+		decoded += 8 + a.total
+	}
+	wire := wireAWSChunkSize(0) + decoded/authImportBatchFrame*wireAWSChunkSize(authImportBatchFrame)
+	if rest := decoded % authImportBatchFrame; rest != 0 {
+		wire += wireAWSChunkSize(rest)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	in, out := io.Pipe()
+	defer in.Close()
+	r, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(cfg.Endpoint, "/")+zeros3AuthImportBatchPath, in)
+	if err != nil {
+		return reply, err
+	}
+	r.ContentLength = wire
+	r.Header.Set("Content-Encoding", "aws-chunked")
+	r.Header.Set("X-Amz-Decoded-Content-Length", strconv.FormatInt(decoded, 10))
+	signer, err := newAWSChunkSigner(r, cfg)
+	if err != nil {
+		return reply, err
+	}
+	produced := make(chan error, 1)
+	go func() {
+		src := io.MultiReader(parts...)
+		block := make([]byte, authImportBatchFrame)
+		var err error
+		for sent := int64(0); err == nil && sent < decoded; {
+			n := int(min(decoded-sent, authImportBatchFrame))
+			if _, err = io.ReadFull(src, block[:n]); err == nil {
+				_, err = out.Write(signer.frame(block[:n]))
+				sent += int64(n)
+			}
+		}
+		if err == nil {
+			_, err = out.Write(signer.frame(nil))
+		}
+		out.CloseWithError(err)
+		produced <- err
+	}()
+	resp, err := cfg.client().Do(r)
+	if err != nil {
+		cancel()
+		in.CloseWithError(err)
+		<-produced
+		return reply, err
+	}
+	defer resp.Body.Close()
+	body, err := readPeerBody(resp, int64(len(items))*(maxAuthImportBatchAnswer+512)+4096)
+	in.Close()
+	cancel()
+	<-produced
+	if err != nil {
+		return reply, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return reply, fmt.Errorf("replicate: batched authority import status %d: %s", resp.StatusCode, body)
+	}
+	if err := json.Unmarshal(body, &reply); err != nil || len(reply.Items) != len(items) {
+		return authImportBatchResponse{}, errors.New("replicate: batched authority import reply does not match its request")
+	}
+	return reply, nil
 }
 
 func requestDerivedAuthBase(cfg syncClientConfig, hint syncObjectDescriptor) *authBaseIdentity {
@@ -67436,14 +67798,111 @@ func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSess
 	// recent holds the plans of the last authReplLookahead objects: every object finished after a plan was
 	// made is among them, because a plan starts only once the object authReplLookahead before it finished.
 	recent := make([]*authReplStep, authReplLookahead)
-	for i := range objects {
-		st := <-order
-		<-st.ready
-		st.finish(recent, i)
+	i := 0
+	done := func(st *authReplStep) {
 		result.add(st.key, st.dstKey, st.stats, st.err)
 		recent[i%len(recent)] = st
 		finished.Add(1)
 		<-slots
+		i++
+	}
+	// DF99: imports that are ready together go to the destination as one batch, when it offers batches.
+	dst, _ := session.discover(cfg.Dest)
+	batchItems, batchBytes := min(dst.AuthorityImportBatch, maxAuthImportBatchItems), dst.AuthorityImportBatchBytes
+	var held *authReplStep
+	next := func(wait bool) *authReplStep { // the next step in listing order once prepared, or nil
+		if held == nil {
+			if !wait {
+				select {
+				case held = <-order:
+				default:
+					return nil
+				}
+			} else {
+				held = <-order
+			}
+		}
+		if !wait {
+			select {
+			case <-held.ready:
+			default:
+				return nil
+			}
+		}
+		<-held.ready
+		return held
+	}
+	for i < len(objects) {
+		st := next(true)
+		held = nil
+		batch := []*authReplStep{st}
+		if batchItems > 1 && st.batchable(recent, i) {
+			size := 8 + st.prep.total
+			for len(batch) < batchItems {
+				nx := next(false)
+				if nx == nil || !nx.batchable(recent, i) || size+8+nx.prep.total > batchBytes-64 || nx.overlaps(batch) {
+					break
+				}
+				held = nil
+				batch = append(batch, nx)
+				size += 8 + nx.prep.total
+			}
+		}
+		if len(batch) == 1 {
+			st.finish(recent, i)
+			done(st)
+			continue
+		}
+		finishAuthBatch(cfg.Dest, batch, recent, i, done)
+	}
+}
+
+// batchable reports whether the i-th step is an import that may join a batch: prepared, and its plan
+// not stale against the objects finished before the batch (a stale plan renegotiates in finish).
+func (st *authReplStep) batchable(recent []*authReplStep, i int) bool {
+	return !st.final && !st.p.skip && st.prep != nil && !st.stale(recent, i)
+}
+
+// overlaps reports whether an earlier member of batch carries a chunk st's plan found missing; st then
+// waits for that member's outcome, as stale would have it wait for a finished object.
+func (st *authReplStep) overlaps(batch []*authReplStep) bool {
+	for _, prev := range batch {
+		for _, d := range prev.p.plan.unique {
+			if st.p.missing[d.SHA256] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// finishAuthBatch publishes a batch of prepared imports starting at the i-th object, and records each
+// with done, in listing order. An item the batch resolved takes its outcome as a per-object import would
+// (a declined closure sends chunks). An item it did not resolve, because the destination stopped at an
+// earlier failure or the reply was lost, is finished on its own like an unbatched step: its import is
+// sent again with its original precondition, which the destination answers idempotently if the batch
+// had published it.
+func finishAuthBatch(dest syncClientConfig, batch []*authReplStep, recent []*authReplStep, i int, done func(*authReplStep)) {
+	preps := make([]*authPrepared, len(batch))
+	for k, st := range batch {
+		preps[k] = st.prep
+	}
+	reply, err := postAuthorityImportBatch(dest, preps)
+	for k, st := range batch {
+		if err != nil || reply.Items[k].Code == authImportBatchNotTried {
+			st.finish(recent, i+k)
+			done(st)
+			continue
+		}
+		o := reply.Items[k]
+		stats, used, ierr := st.prep.outcome(st.p, o.Status, o.Code, o.Message, o.Commit)
+		st.prep.close()
+		if ierr != nil || used {
+			st.stats, st.err = stats, ierr
+		} else {
+			st.stats, st.err = replicateChunks(st.p, stats)
+		}
+		done(st)
 	}
 }
 
@@ -67477,6 +67936,7 @@ func (st *authReplStep) prepare(cfg namespaceReplicateConfig, session *syncSessi
 		PreferAuthority: cfg.PreferAuthority, IfUnchanged: cfg.IfUnchanged, session: session}
 	objCfg.Source.Key = st.key
 	objCfg.Dest.Key = st.dstKey
+	objCfg.authPrefix = true
 	if st.p, st.err = planReplication(objCfg); st.err != nil || st.p.skip {
 		st.final = st.err != nil
 		return
