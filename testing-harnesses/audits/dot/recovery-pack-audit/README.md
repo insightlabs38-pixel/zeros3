@@ -122,3 +122,12 @@ refuses a divergent or untracked prerequisite. It does not run tests
 or synthesize a `run.exit` file. If the workspace was freshly prepared,
 pass `--pins` with the manifest from the read-only audit checkout. Keep
 checking any native fixture the follow-up actually consumes.
+
+Two completed cold builds illustrate why an active native queue can
+be quiet: MA3174's explicit test compilation took about 128 seconds
+before its three 7–9-second processes, and MA3175 compiled for about
+68 seconds before three 1–3-second processes. These intervals use
+the Linux log-file birth time and matching final receipt time, with
+second granularity; they are neither suite timeouts nor evidence
+that cloud suspension was caused by compilation. Reuse the same
+input-pinned test binary for all arms and resume only failed phases.

@@ -18,15 +18,22 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3162 last-use repair donors](ma3162/README.md): 91% less retained donor slice capacity on the signed 16-pack replay, same transfers and exact repairs; both builds and race. Separate from MA3157.
 
-## Active checks with downstream decisions
-- [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
+- [MA3160 local repair retry](ma3160/README.md): 2.18 MB to zero staging bytes on already healthy local packs. Same full proof, actual repair staging and signed remote bytes; normal/race and both builds. Do not infer a file-copy CPU win from this separate patch.
+- [MA3166 scrub resume note](ma3166/README.md): documents that a positional cursor does not bind a moving cohort. No proof change or new state.
+
+## Recent evidence and active qualification
+- [MA3174 optimizer estimate retention](ma3174/README.md): 124 unselected programs dropped, 31–37 MB lower sampled live Go heap on Three.js with exact outputs; no cumulative allocation or CPU claim. [MA3178](ma3178/PLAN.md) holds out Vue at two Go targets.
+- [MA3173 retained-version lookup](ma3173/README.md): the tested generation pin let a real same-key writer and consolidation finish during the signed read stall, without changing bytes. The [clean patch gate](ma3177/PLAN.md) is separate.
+- [MA3175 restore index](ma3175/README.md): 10.48 MB less actual live Go heap over four 32,768-row sessions, exact signed bytes. Compact timing was much slower in one three-arm observation. Keep default pending [MA3179](ma3179/PLAN.md). [LR868](lr868/README.md) examines key storage separately.
+- [MA3148](ma3148/README.md) did not exercise its treatment. [MA3169](ma3169/README.md) verified all 31 targets took the other ranking path; MA3174 addresses the actual retained programs.
 - [MA3149](ma3149/README.md) finds no reduction in complete forecasts after actually partitioning. MA3159 tests exact net-zero transitions before pursuing it.
 - [MA3144](ma3144/README.md) preserves whole-source proofs while skipping 2.88 MB of staging copy in the large generated example. [MA3156](ma3156/README.md) did not clear the archive CPU controls; MA3163 measures the remaining allocation.
 - [MA3147](ma3147/README.md) verifies 12→7 dense signed GETs for 5.65 KB extra; MA3158 tests full proof from the grouped payload. [MA3143](ma3143/README.md) holds forced donor eviction; [MA3155](ma3155/PLAN.md) tests last-use donor retention with signed multi-pack repairs.
-- [MA3142](ma3142/PLAN.md) tests real release pruning plans. [MA3154](ma3154/PLAN.md) preserves original decoder errors in any current protected-row port. Neither applies a prune.
+- [MA3142](ma3142/PLAN.md) tests real release pruning plans. [MA3154](ma3154/README.md) preserves fallback decoder errors and matches 324 exact plans per focus/race. [MA3172](ma3172/PLAN.md) adds actual apply and restart validation before sealing.
 - [LR866](lr866/README.md) found no width that met all measured mean gates on actual SQLite layouts. Do not port this rule on the structured hypothesis alone.
 
 ## Keep incumbent defaults where controls failed
+- [MA3168](ma3168/README.md) rejects the two-read pilot gate despite fewer signed GETs. [MA3170](ma3170/README.md) holds the richer range planner on actual offsets. [MA3167](ma3167/README.md) does not reproduce the whole-repair CPU gain of bare file copying.
 - [MA3131](ma3131/README.md): exact batch arithmetic changes made no difference to applied layout or physical bytes on either release history.
 - [MA3125](ma3125/README.md), [MA3140](ma3140/README.md), [LR860](lr860/README.md): no universal background program-cache isolation; it lost on a fitting working set. [MA3138](ma3138/README.md) holds compact-only second-pass reserve.
 - [LR861](lr861/README.md): the two-byte candidate saved 61 KB unique on curl but added 6.05 MB on libarchive; retain Gear for these archive holds.
