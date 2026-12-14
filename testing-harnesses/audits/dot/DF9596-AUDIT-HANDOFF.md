@@ -20,3 +20,4 @@
 - [MA3137](ma3137/PLAN.md) isolates scrub assignment from sparse allocated blocks and actual signed remote wire reads, independently of the inventory and repair-cache candidates.
 - [MA3138](ma3138/PLAN.md) tests reserve-on-admit for second-pass base groups separately from MA3123's first-pass compression, at equal group caps and with exact optimizer graphs.
 - [MA3123](ma3123/README.md) confirms lower nonzero-locality descriptor charges plus the cost of a cap that forces rematching. It passed normal/race graph and reopen checks; it is neither a peak-memory claim nor a default proposal.
+- [MA3128](ma3128/README.md) held the lock change after 4,608 exact signed lookups and 1,008 writes. Normal-cache long-history p95 did not improve, so keep MA3122's mutex behavior.

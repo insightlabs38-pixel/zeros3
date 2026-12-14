@@ -1,0 +1,62 @@
+=== RUN   TestMA3128PointContention
+=== RUN   TestMA3128PointContention/cache=32/history=16
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=0 arm=0 read_p95=1307509 write_p95=1389402
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=0 arm=1 read_p95=2095275 write_p95=2045476
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=0 arm=2 read_p95=1348681 write_p95=1346948
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=1 arm=2 read_p95=1515202 write_p95=1427540
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=1 arm=0 read_p95=2601337 write_p95=1650810
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=1 arm=1 read_p95=1198205 write_p95=1391196
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=2 arm=1 read_p95=1485387 write_p95=1302872
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=2 arm=2 read_p95=2258616 write_p95=1862014
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=2 arm=0 read_p95=1511832 write_p95=1271609
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=3 arm=2 read_p95=2089666 write_p95=2144449
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=3 arm=1 read_p95=1535933 write_p95=1194028
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=16 rep=3 arm=0 read_p95=1440419 write_p95=1531220
+=== RUN   TestMA3128PointContention/cache=32/history=768
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=0 arm=0 read_p95=1359528 write_p95=1286187
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=0 arm=1 read_p95=1492537 write_p95=1618327
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=0 arm=2 read_p95=2890924 write_p95=3623016
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=1 arm=2 read_p95=1263953 write_p95=1071815
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=1 arm=0 read_p95=1798838 write_p95=1245495
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=1 arm=1 read_p95=2370329 write_p95=2431171
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=2 arm=1 read_p95=2418777 write_p95=1941343
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=2 arm=2 read_p95=1908984 write_p95=1340172
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=2 arm=0 read_p95=1386147 write_p95=1397514
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=3 arm=2 read_p95=1472718 write_p95=1063130
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=3 arm=1 read_p95=1455672 write_p95=1195900
+    audit_contention_test.go:101: MA3128_PAIR cache=32 width=768 rep=3 arm=0 read_p95=1236231 write_p95=1009430
+=== RUN   TestMA3128PointContention/cache=0/history=16
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=0 arm=0 read_p95=1172505 write_p95=1061178
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=0 arm=1 read_p95=1333138 write_p95=940626
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=0 arm=2 read_p95=1245636 write_p95=961368
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=1 arm=2 read_p95=1304104 write_p95=937862
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=1 arm=0 read_p95=1077192 write_p95=1222460
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=1 arm=1 read_p95=1634998 write_p95=1209511
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=2 arm=1 read_p95=1099275 write_p95=1273338
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=2 arm=2 read_p95=1316553 write_p95=1269236
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=2 arm=0 read_p95=1637225 write_p95=1204033
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=3 arm=2 read_p95=1169161 write_p95=1374691
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=3 arm=1 read_p95=1691111 write_p95=1238600
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=16 rep=3 arm=0 read_p95=1848773 write_p95=1109501
+=== RUN   TestMA3128PointContention/cache=0/history=768
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=0 arm=0 read_p95=2778594 write_p95=2369778
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=0 arm=1 read_p95=5235415 write_p95=4222689
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=0 arm=2 read_p95=4318928 write_p95=4711325
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=1 arm=2 read_p95=7617847 write_p95=9174356
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=1 arm=0 read_p95=7541613 write_p95=8475629
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=1 arm=1 read_p95=67817911 write_p95=56646222
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=2 arm=1 read_p95=25592559 write_p95=22603960
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=2 arm=2 read_p95=2507886 write_p95=2984374
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=2 arm=0 read_p95=1947412 write_p95=2484952
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=3 arm=2 read_p95=7818839 write_p95=8031975
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=3 arm=1 read_p95=2094319 write_p95=1404224
+    audit_contention_test.go:101: MA3128_PAIR cache=0 width=768 rep=3 arm=0 read_p95=1961178 write_p95=2359824
+=== NAME  TestMA3128PointContention
+    audit_contention_test.go:121: MA3128 exact signed archived lookups=4608 ordinary writes=1008
+--- PASS: TestMA3128PointContention (1.46s)
+    --- PASS: TestMA3128PointContention/cache=32/history=16 (0.17s)
+    --- PASS: TestMA3128PointContention/cache=32/history=768 (0.19s)
+    --- PASS: TestMA3128PointContention/cache=0/history=16 (0.15s)
+    --- PASS: TestMA3128PointContention/cache=0/history=768 (0.94s)
+PASS
+ok  	zeros3	1.475s
