@@ -1,0 +1,16 @@
+    audit_binding_test.go:62: MA3132 exact inventory binding cases=8
+    audit_dispatch_test.go:73: MA3126 exact signed native envelopes=2 v1 descriptors=12
+    audit_holdout_test.go:99: MA3146 exact held-out graph comparisons=8
+    audit_persisted_test.go:64: MA3114 exact persisted mark reports=9 small=3 wide=6
+    audit_point_test.go:112: MA3116 exact persisted version lookups=240 and restored bodies=3
+    audit_pricing_test.go:50: MA3145 exact staged/existing CDC comparisons=8
+    audit_shared_test.go:55: MA3112 exact history marks and unchanged report roots=6
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.01s)
+    audit_binding_test.go:62: MA3132 exact inventory binding cases=8
+    audit_dispatch_test.go:73: MA3126 exact signed native envelopes=2 v1 descriptors=12
+    audit_holdout_test.go:99: MA3146 exact held-out graph comparisons=8
+    audit_persisted_test.go:64: MA3114 exact persisted mark reports=9 small=3 wide=6
+    audit_point_test.go:112: MA3116 exact persisted version lookups=240 and restored bodies=3
+    audit_pricing_test.go:50: MA3145 exact staged/existing CDC comparisons=8
+    audit_shared_test.go:55: MA3112 exact history marks and unchanged report roots=6
+--- PASS: TestFB07PhysicalRepairPublicationCut (0.04s)

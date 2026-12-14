@@ -1,7 +1,7 @@
 # DF95/96 independent audit handoff
 
 [Exact owner](ma3121/README.md): `e2a62797`, engine `f116e8fe`.
-Publish only to `audit/dot`. Do not stack separately stamped patches.
+Publish only to `audit/dot`. Use [MA3157's qualified one-stamp portfolio](ma3157/README.md) if evaluating all six together; do not stack separately stamped patches.
 The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 ## Independently reusable
@@ -12,7 +12,7 @@ The [DF94 handoff](DF94-AUDIT-HANDOFF.md) remains separate.
 
 - [MA3145 CDC pricing](ma3145/README.md): exact repeated-piece shortcut with an independent compiled stock oracle, race and both builds; natural unique-only curl saw no reduction in checks.
 
-- [MA3146 warm-block cleanup](ma3146/README.md): releases finished graph scratch on the current owner, with eight exact real release comparisons and unchanged warm cache hits in focus/race, both builds. MA3157 tests a one-stamp composition without pending experiments.
+- [MA3146 warm-block cleanup](ma3146/README.md): releases finished graph scratch on the current owner, with eight exact real release comparisons and unchanged warm cache hits in focus/race, both builds. MA3157 requalifies it in the six-component patch; pending experiments stay separate.
 
 ## Active checks with downstream decisions
 - [MA3148](ma3148/PLAN.md) separately tests a pinned Three.js family under Go heap pressure. Compact descriptor ownership is not peak RSS.
