@@ -142,9 +142,9 @@ func TestMA3214SignedPartPressure(t *testing.T) {
 				ws := <-finished
 				mustOK(t, re)
 				mustOK(t, ws.err)
-				srv.store.mu.RLock()
+				srv.store.mu.Lock()
 				final := srv.store.uploads[id].parts[9000].etag
-				srv.store.mu.RUnlock()
+				srv.store.mu.Unlock()
 				if final != fmt.Sprintf("%x", md5.Sum([]byte(no+"/1"))) {
 					t.Fatal("final part was not replaced")
 				}
