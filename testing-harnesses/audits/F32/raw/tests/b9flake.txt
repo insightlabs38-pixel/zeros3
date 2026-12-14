@@ -1,0 +1,9 @@
+# TestB9OnlineMaintenance repeat counts (GOMAXPROCS=1 nice 19, run while held-out queue was running)
+# f32lab.test = pin engine (no F32 patch); ptree2.test = pin + M1 + M2, switches off
+pin      GOMAXPROCS=1: 35/100 failed
+patched  GOMAXPROCS=1: 30/100 failed
+pin      GOMAXPROCS=4: 0/10 failed
+patched  GOMAXPROCS=4: 0/10 failed
+# failure text (both): zeros3_b9_test.go:464 chunk read failed: open .../chunks/..: no such file or directory
+    zeros3_b9_test.go:464: src/f002.c#1: chunk read failed: open /tmp/TestB9OnlineMaintenance2733643885/001/chunks/49/5a/495ac6453267c61735bb12970afd3b200207213eaf93fca3fcf106c78ccd64f6: no such file or directory (authoritative body: open /tmp/TestB9OnlineMaintenance2733643885/001/chunks/c1/69/c16936d42f3729a0ed6b7b94674ed33dbf54f330b294a922b13ad4d0d47c7b38: no such file or directory)
+    zeros3_b9_test.go:464: src/f010.c#1: chunk read failed: open /tmp/TestB9OnlineMaintenance3452124878/001/chunks/78/48/7848754da4605c11b67ea2986b347bc563134dfd82915780200306f89b4d1a22: no such file or directory (authoritative body: open /tmp/TestB9OnlineMaintenance3452124878/001/chunks/22/be/22bed9198ca4b7a6dfe87bb59a4e256ead562a899c9fade492bbb759614620ac: no such file or directory)

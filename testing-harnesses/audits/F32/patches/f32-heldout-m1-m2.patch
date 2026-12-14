@@ -1,0 +1,551 @@
+diff -ruN a/zeros3.go b/zeros3.go
+--- a/zeros3.go	2026-12-13 23:41:27.954724342 +0000
++++ b/zeros3.go	2026-12-14 00:21:13.769975408 +0000
+@@ -2158,6 +2158,24 @@
+ func (l looseSink) Flush() error { return l.b.Flush() }
+ func (l looseSink) Abort()       { l.b.Abort() }
+ 
++// F32 (research, off by default): authority optimize writes the components it constructs itself, canonical
++// stream chunks and delta envelope pieces, as loose uncompressed CAS files, which only an offline `compact`
++// ever packs. With authPackedOutputs they stream into hot packs through the ingest pack sink with adaptive
++// DEFLATE records (the codec compact and repack use), so the online store realizes what the plan priced.
++// New content only: nothing is moved or deleted, the publication and GC protocol is the ingest one (mpin,
++// presence check, pack verified before it is published, remainder below the flush minimum stays loose).
++var authPackedOutputs = os.Getenv("ZEROS3_AUTH_PACKED_OUTPUTS") == "1"
++
++// authOutSink is the sink for components an optimize pass constructs; size is about how much it may write.
++func (s *Store) authOutSink(size int64) chunkSink {
++	if !authPackedOutputs {
++		return looseSink{s.newCASBatch()}
++	}
++	p := s.newPackSink(size)
++	p.comp = newPackCompressor()
++	return p
++}
++
+ // packSink writes an object's new chunks directly into hot, immutable
+ // pack-v1 files in first-occurrence (= CDC) order, the same locality order
+ // `compact -layout locality` would later give them, so no loose files are
+@@ -91438,10 +91456,24 @@
+ 		return func(w io.Writer) error { return bitPatchRead(c, off, n, w) }, nil
+ 	case repKindDeflateTranslate:
+ 		return func(w io.Writer) error { return deflateTranslateRead(c, off, n, w) }, nil
++	case repKindModel: // F32 (research): only the tensor windows the range overlaps
++		if repModelRanges && n <= 64<<20 {
++			return func(w io.Writer) error {
++				b, err := repMDReadModelRange(c, off, n)
++				if err == nil {
++					_, err = w.Write(b)
++				}
++				return err
++			}, nil
++		}
+ 	}
+ 	return nil, nil
+ }
+ 
++// repModelRanges (F32 research, ZEROS3_MODEL_RANGES=1) serves ranges of model (kind 8) representations through
++// repMDReadModelRange instead of reconstructing the whole object for every range. Off by default.
++var repModelRanges = os.Getenv("ZEROS3_MODEL_RANGES") == "1"
++
+ func (c *repCall) codecTrace() *repCodecTrace {
+ 	if c.trace != nil {
+ 		return c.trace
+@@ -96909,6 +96941,20 @@
+ 		if err := read(repAppendWriter{&buf}); err != nil {
+ 			return 0, true, err
+ 		}
++	case repKindModel:
++		if !repModelRanges || want > 64<<20 {
++			b.noSeek = true
++			return 0, false, nil
++		}
++		part, err := repMDReadModelRange(call, off, want)
++		if errors.Is(err, errRepUnsupported) { // a framed member: the whole-object path still serves it
++			b.noSeek = true
++			return 0, false, nil
++		}
++		if err != nil {
++			return 0, true, err
++		}
++		buf = append(buf, part...)
+ 	default:
+ 		b.noSeek = true
+ 		return 0, false, nil
+@@ -112858,7 +112904,7 @@
+ 	if err := g.s.checkAuthDiskReserve(g.pol.ReserveFreeBytes, uint64(len(blob)), uint64(len(ends)+1)); err != nil {
+ 		return nil, err
+ 	}
+-	b := g.s.newCASBatch()
++	b := g.s.authOutSink(int64(len(blob)))
+ 	defer b.Abort()
+ 	var ps []authPiece
+ 	off := 0
+@@ -112866,8 +112912,8 @@
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err
+ 		}
+-		sum, err := b.Add(blob[off:end])
+-		if err != nil {
++		sum := sha256.Sum256(blob[off:end])
++		if err := b.Put(sum, blob[off:end]); err != nil {
+ 			return nil, err
+ 		}
+ 		ps = append(ps, authPiece{sum, int64(end - off)})
+@@ -114391,7 +114437,7 @@
+ 	if nd.canon == nil || nd.canon.File == nil {
+ 		return fmt.Errorf("optimize: stream %x has no planning source", nd.sha[:6])
+ 	}
+-	b := g.s.newCASBatch()
++	b := g.s.authOutSink(nd.obj.man.TotalLength)
+ 	defer b.Abort()
+ 	var off int64
+ 	for _, c := range nd.obj.man.Chunks {
+@@ -114401,13 +114447,12 @@
+ 			if _, err := nd.canon.File.ReadAt(data, off); err != nil {
+ 				return err
+ 			}
+-			got, err := b.Add(data)
+-			if err != nil {
+-				return err
+-			}
+-			if got != sum {
++			if sha256.Sum256(data) != sum {
+ 				return fmt.Errorf("%w: canonical chunk at %d", errAuthMismatch, off)
+ 			}
++			if err := b.Put(sum, data); err != nil {
++				return err
++			}
+ 		}
+ 		off += c.Length
+ 	}
+diff -ruN a/zeros3_f32_test.go b/zeros3_f32_test.go
+--- a/zeros3_f32_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/zeros3_f32_test.go	2026-12-14 00:21:13.771505774 +0000
+@@ -0,0 +1,426 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"fmt"
++	"io/fs"
++	"math/rand/v2"
++	"os"
++	"path/filepath"
++	"slices"
++	"sync"
++	"testing"
++)
++
++// ---- F32 packed optimize outputs (research, ZEROS3_AUTH_PACKED_OUTPUTS) --------------------------------
++
++// f32SetPacked switches authPackedOutputs for one test.
++func f32SetPacked(t testing.TB, on bool) {
++	old := authPackedOutputs
++	authPackedOutputs = on
++	t.Cleanup(func() { authPackedOutputs = old })
++}
++
++// f32LooseBytes is the size of every loose CAS file under dir.
++func f32LooseBytes(t testing.TB, dir string) (n int64) {
++	t.Helper()
++	filepath.WalkDir(filepath.Join(dir, "chunks"), func(p string, d fs.DirEntry, err error) error {
++		if err == nil && !d.IsDir() {
++			if fi, err := d.Info(); err == nil {
++				n += fi.Size()
++			}
++		}
++		return nil
++	})
++	return n
++}
++
++// f32Online reopens the lab's store for online maintenance, as serve opens it.
++func f32Online(t testing.TB, l *authLab) {
++	t.Helper()
++	l.close()
++	s, err := openStoreWith(l.dir, true, true, true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	l.s = s
++}
++
++func f32Packs(t testing.TB, dir string) map[string]int64 {
++	t.Helper()
++	out := map[string]int64{}
++	ents, _ := os.ReadDir(tierPackDir(dir, tierHot))
++	for _, e := range ents {
++		if fi, err := e.Info(); err == nil && !e.IsDir() {
++			out[e.Name()] = fi.Size()
++		}
++	}
++	return out
++}
++
++// f32Release puts four gzip releases of an edited tree and a pair of related raw blobs (a delta).
++func f32Release(t *testing.T, l *authLab) {
++	var tree []b8File // many small files, like a package tarball: the canonical stream is kept as a CDC pin
++	for i := range 200 {
++		tree = append(tree, b8File{fmt.Sprintf("package/lib/f%03d.js", i), b5Text(uint64(31000+i), 2000+(i*977)%9000)})
++	}
++	for i := range 4 {
++		l.put(fmt.Sprintf("rel/v%d.tar.gz", i), b8Gzip(t, b8Tar(t, tree, 1700000000+int64(i)), 9))
++		tree = b8Edit(tree, uint64(7+i))
++	}
++	base := b5Text(77, 3<<20)
++	l.put("blob/a", base)
++	l.put("blob/b", b5Mutate(base, 78, 40))
++}
++
++// f32Optimize applies the lab's "strong" policy: the archive profile with every structured opt-in.
++func f32Optimize(t *testing.T, l *authLab) OptimizeReport {
++	t.Helper()
++	p := defaultServeOptimizePolicy()
++	p.Apply, p.Profile, p.Order = true, "archive", "oldest"
++	p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
++	p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
++	rep, err := l.s.AuthorityOptimize(context.Background(), p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if rep.Failed != 0 || rep.Applied == 0 || rep.Canon == nil || rep.Canon.Materialized == 0 {
++		t.Fatalf("applied %d failed %d canon %+v", rep.Applied, rep.Failed, rep.Canon)
++	}
++	return rep
++}
++
++// TestF32PackedOutputsSameDecisions: with packed outputs the optimizer makes the same decisions and writes the
++// same records; only placement differs. The canonical streams and envelopes it builds land in compressed
++// packs (loose files only below the flush minimum), the store is smaller online, every read is exact, and
++// online maintenance, offline reclaim and reopen keep it exact and deep-verified.
++func TestF32PackedOutputsSameDecisions(t *testing.T) {
++	type run struct {
++		rep   OptimizeReport
++		forms map[string]byte
++		loose int64
++		total int64
++	}
++	do := func(on bool) run {
++		f32SetPacked(t, on)
++		l := newAuthLab(t)
++		f32Release(t, l)
++		looseBefore := f32LooseBytes(t, l.dir)
++		rep := f32Optimize(t, l)
++		t.Logf("packed=%v canon=%+v applied=%d changes=%d", on, rep.Canon, rep.Applied, len(rep.Changes))
++		r := run{rep: rep, forms: map[string]byte{}, loose: f32LooseBytes(t, l.dir) - looseBefore}
++		for k, rec := range b8Forms(t, l) {
++			r.forms[k] = rec.Form
++		}
++		l.exact("optimized")
++		l.verifyOK("optimized")
++		f32Online(t, l)
++		for range 4 { // retire the replaced CDC chunks online, as serve does
++			if _, err := l.s.maintainOnline(context.Background(), defaultMaintOptions()); err != nil {
++				t.Fatal(err)
++			}
++		}
++		r.total = dirBytes(t, l.dir)
++		l.exact("maintained")
++		l.offline(func() {})
++		l.exact("reopened")
++		l.reclaim()
++		l.exact("reclaimed")
++		l.verifyOK("reclaimed")
++		l.close()
++		return r
++	}
++	off, on := do(false), do(true)
++	if off.rep.Applied != on.rep.Applied || off.rep.Planned.Bytes != on.rep.Planned.Bytes || !maps_equal(off.forms, on.forms) {
++		t.Fatalf("decisions differ: off %d/%d %v, on %d/%d %v", off.rep.Applied, off.rep.Planned.Bytes, off.forms, on.rep.Applied, on.rep.Planned.Bytes, on.forms)
++	}
++	if on.loose > 64<<10*int64(on.rep.Applied) || off.loose < 1<<20 {
++		t.Fatalf("loose output bytes: off %d, on %d", off.loose, on.loose)
++	}
++	if on.total >= off.total*95/100 {
++		t.Fatalf("online store with packed outputs %d bytes, loose %d", on.total, off.total)
++	}
++	t.Logf("optimize outputs loose: %d -> %d bytes; online store %d -> %d bytes", off.loose, on.loose, off.total, on.total)
++}
++
++func maps_equal[K comparable, V comparable](a, b map[K]V) bool {
++	if len(a) != len(b) {
++		return false
++	}
++	for k, v := range a {
++		if w, ok := b[k]; !ok || w != v {
++			return false
++		}
++	}
++	return true
++}
++
++// TestF32PackedOutputsDamage: a flipped byte in, or a truncation of, a pack the optimizer wrote never yields
++// wrong bytes: a read either fails or is exact, and deep verification reports the damage.
++func TestF32PackedOutputsDamage(t *testing.T) {
++	for _, mode := range []string{"flip", "truncate"} {
++		t.Run(mode, func(t *testing.T) {
++			f32SetPacked(t, true)
++			l := newAuthLab(t)
++			f32Release(t, l)
++			before := f32Packs(t, l.dir)
++			f32Optimize(t, l)
++			var fresh []string
++			for name := range f32Packs(t, l.dir) {
++				if _, ok := before[name]; !ok {
++					fresh = append(fresh, name)
++				}
++			}
++			if len(fresh) == 0 {
++				t.Fatal("optimize wrote no pack")
++			}
++			slices.Sort(fresh)
++			l.offline(func() {
++				for _, name := range fresh {
++					p := filepath.Join(tierPackDir(l.dir, tierHot), name)
++					b, err := os.ReadFile(p)
++					if err != nil {
++						t.Fatal(err)
++					}
++					if mode == "flip" {
++						b[len(b)/2] ^= 0x40
++					} else {
++						b = b[:len(b)/2]
++					}
++					if err := os.WriteFile(p, b, 0o644); err != nil {
++						t.Fatal(err)
++					}
++				}
++			})
++			failed := 0
++			for key, want := range l.want {
++				_, _, got, err := l.s.GetObjectRange("b", key, byteRange{0, int64(len(want)) - 1})
++				if err != nil {
++					failed++
++					continue
++				}
++				if !bytes.Equal(got, want) {
++					t.Fatalf("%s: damaged pack served wrong bytes", key)
++				}
++			}
++			res, err := l.s.Verify(true)
++			if err == nil && res.OK() {
++				t.Fatalf("deep verify missed a %s pack (reads failed: %d)", mode, failed)
++			}
++			l.close()
++		})
++	}
++}
++
++// TestF32PackedOutputsLifecycle: once the objects that need the packed outputs are deleted, online
++// maintenance alone retires those packs: the online store returns to what the remaining objects need.
++func TestF32PackedOutputsLifecycle(t *testing.T) {
++	f32SetPacked(t, true)
++	l := newAuthLab(t)
++	f32Release(t, l)
++	f32Optimize(t, l)
++	for _, k := range []string{"rel/v0.tar.gz", "rel/v1.tar.gz", "rel/v2.tar.gz", "rel/v3.tar.gz", "blob/a", "blob/b"} {
++		if err := l.s.DeleteObject("b", k); err != nil {
++			t.Fatal(err)
++		}
++		delete(l.want, k)
++	}
++	l.put("keep", b5Text(5, 1<<20))
++	f32Online(t, l)
++	for range 6 {
++		if _, err := l.s.maintainOnline(context.Background(), defaultMaintOptions()); err != nil {
++			t.Fatal(err)
++		}
++	}
++	l.exact("after deletes")
++	l.verifyOK("after deletes")
++	var packed int64
++	for _, n := range f32Packs(t, l.dir) {
++		packed += n
++	}
++	if loose := f32LooseBytes(t, l.dir); packed+loose > 3<<20 {
++		t.Fatalf("online maintenance kept %d packed and %d loose bytes for a 1 MiB live object", packed, loose)
++	}
++	l.close()
++}
++
++// TestF32AuthOutSinkAbort: an aborted packed sink publishes nothing a reader can see and leaves a store that
++// verifies and collects clean.
++func TestF32AuthOutSinkAbort(t *testing.T) {
++	f32SetPacked(t, true)
++	l := newAuthLab(t)
++	sk := l.s.authOutSink(4 << 20)
++	var sums [][32]byte
++	for i := range 40 {
++		b := b5Text(uint64(900+i), 50<<10)
++		sum := sha256.Sum256(b)
++		if err := sk.Put(sum, b); err != nil {
++			t.Fatal(err)
++		}
++		sums = append(sums, sum)
++	}
++	sk.Abort()
++	for _, sum := range sums {
++		if _, err := l.s.casStat(sum); err == nil {
++			t.Fatalf("aborted chunk %x is visible", sum[:6])
++		}
++	}
++	l.verifyOK("aborted")
++	l.close()
++}
++
++// FuzzF32AuthOutSink: any chunk sequence (sizes, repeats, already stored digests) through the packed sink
++// flushes to CAS content that reads back exactly, in packs or loose, and verifies.
++func FuzzF32AuthOutSink(f *testing.F) {
++	f.Add([]byte("seed"), uint16(7), uint8(3))
++	f.Add(bytes.Repeat([]byte("ab"), 70000), uint16(4096), uint8(0))
++	f.Fuzz(func(t *testing.T, data []byte, step uint16, rep uint8) {
++		f32SetPacked(t, true)
++		l := newAuthLab(t)
++		defer l.close()
++		r := rand.New(rand.NewPCG(uint64(step), uint64(rep)))
++		var chunks [][]byte
++		for i := 0; i < len(data); {
++			n := 1 + int(step)%(len(data)-i+1)
++			n += r.IntN(1 << 16)
++			n = min(n, len(data)-i)
++			if n == 0 {
++				break
++			}
++			chunks = append(chunks, data[i:i+n])
++			i += n
++		}
++		// grow the content so packs (not only the loose tail) are exercised
++		for i := range int(rep % 8) {
++			chunks = append(chunks, b5Text(uint64(i)+uint64(step), 40<<10+int(step)))
++		}
++		for i := range int(rep % 5) {
++			if len(chunks) > 0 {
++				chunks = append(chunks, chunks[i%len(chunks)]) // repeats
++			}
++		}
++		if len(chunks) > 1 && rep%2 == 1 { // one digest already stored loose before the sink sees it
++			b := l.s.newCASBatch()
++			if _, err := b.Add(chunks[0]); err != nil {
++				t.Fatal(err)
++			}
++			if err := b.Flush(); err != nil {
++				t.Fatal(err)
++			}
++		}
++		var total int64
++		for _, c := range chunks {
++			total += int64(len(c))
++		}
++		sk := l.s.authOutSink(total)
++		for _, c := range chunks {
++			if len(c) == 0 {
++				continue
++			}
++			if err := sk.Put(sha256.Sum256(c), c); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if err := sk.Flush(); err != nil {
++			t.Fatal(err)
++		}
++		for _, c := range chunks {
++			if len(c) == 0 {
++				continue
++			}
++			got, err := l.s.casRead(sha256.Sum256(c))
++			if err != nil || !bytes.Equal(got, c) {
++				t.Fatalf("chunk of %d bytes reads back wrong: %v", len(c), err)
++			}
++		}
++		l.verifyOK("fuzz")
++	})
++}
++
++// ---- F32 model range reads (research, ZEROS3_MODEL_RANGES) ---------------------------------------------
++
++// f32ModelLab is four safetensors revisions optimized by the serve default policy (model representations).
++func f32ModelLab(t *testing.T) *authLab {
++	l := zn7Lab(t, 4)
++	p := defaultServeOptimizePolicy()
++	p.Apply = true
++	rep, err := l.s.AuthorityOptimize(context.Background(), p)
++	if err != nil || rep.Applied == 0 || rep.Failed != 0 {
++		t.Fatalf("optimize: %v applied %d failed %d", err, rep.Applied, rep.Failed)
++	}
++	return l
++}
++
++// f32RangeCost reads ranges of every revision and returns the stored bytes the sources read.
++func f32RangeCost(t *testing.T, l *authLab, rs [][2]int64) int64 {
++	var mu sync.Mutex
++	var stored int64
++	repSourceObserver = func(st repReadStats, _ repCodecTrace) { mu.Lock(); stored += st.StoredBytes; mu.Unlock() }
++	defer func() { repSourceObserver = nil }()
++	for key, want := range l.want {
++		for _, r := range rs {
++			lo, hi := min(r[0], int64(len(want))-1), min(r[1], int64(len(want))-1)
++			_, _, got, err := l.s.GetObjectRange("b", key, byteRange{lo, hi})
++			if err != nil || !bytes.Equal(got, want[lo:hi+1]) {
++				t.Fatalf("%s range %d-%d: %v", key, lo, hi, err)
++			}
++		}
++	}
++	return stored
++}
++
++// TestF32ModelRanges: served ranges of model representations are exact at every kind of boundary (header,
++// tensor starts and ends, plane windows, the last byte) and, with model ranges on, read a small fraction of
++// what the whole-object path reads; a damaged pack never yields wrong bytes.
++func TestF32ModelRanges(t *testing.T) {
++	l := f32ModelLab(t)
++	l.reclaim()
++	var rs [][2]int64
++	size := int64(len(l.want["model/v0.safetensors"]))
++	hdr := int64(binary.LittleEndian.Uint64(l.want["model/v0.safetensors"][:8])) + 8
++	for _, a := range []int64{0, 7, 8, hdr - 3, hdr, hdr + 1, hdr + 512*512*2 - 2, hdr + 512*512*2, hdr + 3*512*512*2 + 4093, size - 4096, size - 1} {
++		rs = append(rs, [2]int64{max(a, 0), max(a, 0) + 4095})
++	}
++	r := rand.New(rand.NewPCG(32, 8))
++	for range 40 {
++		a := r.Int64N(size)
++		rs = append(rs, [2]int64{a, a + 1 + r.Int64N(70000)})
++	}
++	f32SetModelRanges(t, false)
++	off := f32RangeCost(t, l, rs)
++	f32SetModelRanges(t, true)
++	on := f32RangeCost(t, l, rs)
++	t.Logf("stored bytes for %d ranges x %d revisions: whole-object path %d, model ranges %d", len(rs), len(l.want), off, on)
++	if on*4 > off {
++		t.Fatalf("model ranges read %d stored bytes, the whole-object path %d", on, off)
++	}
++	l.exact("model ranges")
++	l.verifyOK("model ranges")
++	// damage: flip a byte in every pack; a range either fails or is exact
++	l.offline(func() {
++		for name := range f32Packs(t, l.dir) {
++			p := filepath.Join(tierPackDir(l.dir, tierHot), name)
++			b, _ := os.ReadFile(p)
++			b[len(b)/2] ^= 0x10
++			os.WriteFile(p, b, 0o644)
++		}
++	})
++	for key, want := range l.want {
++		for _, rg := range rs {
++			lo, hi := min(rg[0], int64(len(want))-1), min(rg[1], int64(len(want))-1)
++			if _, _, got, err := l.s.GetObjectRange("b", key, byteRange{lo, hi}); err == nil && !bytes.Equal(got, want[lo:hi+1]) {
++				t.Fatalf("%s: damaged store served wrong bytes at %d-%d", key, lo, hi)
++			}
++		}
++	}
++	l.close()
++}
++
++func f32SetModelRanges(t testing.TB, on bool) {
++	old := repModelRanges
++	repModelRanges = on
++	t.Cleanup(func() { repModelRanges = old })
++}

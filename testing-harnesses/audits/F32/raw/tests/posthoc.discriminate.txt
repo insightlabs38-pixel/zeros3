@@ -1,0 +1,8 @@
+# POST-HOC discrimination check (earlier version of TestF32PackedSpliceOutputs, fixture b10SmallLab only), run with a build that lacked M1b and the M2 gates.
+# Result: the test passes with and without M1b, so it does not discriminate M1b; its fixtures stage splice components below the pack flush minimum.
+# The same holds after adding four Parquet fixtures (off 1195425, on 103507 loose bytes with and without M1b). A whole-read source-count test also did not discriminate the M2 gate and was dropped.
+    zeros3_f32_test.go:463: loose bytes written by optimize: off 1151026, on 59108
+--- PASS: TestF32PackedSpliceOutputs (4.07s)
+    zeros3_f32_test.go:495: reconstruction sources for 4 whole reads: off 4, on 4
+--- PASS: TestF32ModelWholeReadsKeepWholePath (0.61s)
+PASS

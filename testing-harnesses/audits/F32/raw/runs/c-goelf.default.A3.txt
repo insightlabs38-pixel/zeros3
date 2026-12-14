@@ -1,0 +1,40 @@
+F32RUN fam=c-goelf pol=default stages=ogs tag=A3 bin=4738bb414c44 start=2026-12-14T00:30:42Z
+F32STAGE	put	cpu=0.316	wall=0.177	rchar=105127256	wchar=50037145	write_bytes=50151424	keys=1	versions=4	logical=55116416
+F32OUT	records=4	pin=1	rep=0	delta=3	digest=7a5d5e761bf4ebcc209337cb
+F32STAGE	optimize	cpu=60.527	wall=50.165	rchar=311591310	wchar=7030582	write_bytes=7290880	applied=3	failed=0	written=2044729	nodes=4	options=31	policy=default
+F32OPTREP	{"Discovery":{"method":"region","contents":4,"features":48238,"index_bytes":644496,"extract_seconds":0.192903999,"rank_seconds":0.004562448,"verify_seconds":1.414613421,"verified_matches":0,"singles":9,"multi_sets":0,"multi_estimated_gain":0,"windowed_second_cover":0},"CDCOnly":{"name":"cdc","read_weight":20,"bytes":20729250,"component_bytes":20729250,"meta_bytes":0,"logical_component_bytes":49975044,"components":515,"cold_4k_us":1132.1597312500003,"cold_64k_us":1522.154,"sparse_us":1327.1568656250001,"whole_us":73915.85495,"records_4k":1.03125,"decoded_4k":130919.65625,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":4,"required_nodes":4,"write_bytes":0,"objective":21131085.969049998,"survivor_bytes":5725609,"survivors":1,"survivor_pinned":0},"Planned":{"name":"global","read_weight":20,"bytes":8116185,"component_bytes":8095705,"meta_bytes":20480,"logical_component_bytes":16111824,"components":319,"cold_4k_us":1616.13869375,"cold_64k_us":3058.6626750000005,"sparse_us":2337.400684375,"whole_us":183212.4605,"records_4k":3.09375,"decoded_4k":155109.09375,"max_depth":2,"mean_depth":1,"max_fanout":2,"deltas":3,"local_deltas":2,"reps":0,"pins":1,"cdc":0,"required_nodes":4,"write_bytes":2382384,"objective":9274265.296749996,"survivor_bytes":5725609,"survivors":1,"survivor_pinned":0},"Oracle":null,"OracleParts":0,"Ablations":null}
+F32OPTSTAT	{"Canon":null,"Splice":null,"Encodes":27,"Components":2353,"Bridges":0,"Retired":0,"EncodeSeconds":11.557727775,"CandidateSeconds":6.03952385,"SearchSeconds":42.141256073,"ApplySeconds":1.9751347240000001,"Seconds":50.16489376,"HeapMiB":318,"WorkBytes":303181248}
+F32MAINT	0	{"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":0,"started":"2026-12-14T00:31:32.433723691Z","finished":"2026-12-14T00:31:32.606242008Z","mark_seq":5,"reconciled_seq":5,"journal_roots":0,"live_set_ok":true,"mark_us":20,"freeze_us":45,"swap_us":17,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"rebuild: explicit","graph_bytes":40632,"candidate_packs":4,"raw_candidate_source_bytes":13967785,"raw_probe_bytes":678451,"raw_declined":3,"packs_written":1,"records_copied":143,"bytes_written":5721685,"late_records":0,"revived_records":0,"packs_retired":4,"pack_bytes_reclaimed":50010384,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":50010384,"net_bytes_reclaimed":44288699,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+F32MAINT	1	{"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":0,"started":"2026-12-14T00:31:32.606869157Z","finished":"2026-12-14T00:31:32.607618574Z","mark_seq":5,"reconciled_seq":5,"journal_roots":0,"live_set_ok":true,"mark_us":18,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"audit","graph_bytes":40632,"candidate_packs":0,"raw_candidate_source_bytes":2056053,"raw_declined":3,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+F32MAINT	2	{"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":0,"started":"2026-12-14T00:31:32.607969892Z","finished":"2026-12-14T00:31:32.608473149Z","mark_seq":5,"reconciled_seq":5,"journal_roots":0,"live_set_ok":true,"mark_us":11,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"audit","graph_bytes":40632,"candidate_packs":0,"raw_candidate_source_bytes":2056053,"raw_declined":3,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+F32STAGE	maint	cpu=0.325	wall=0.175	rchar=26094492	wchar=5724131	write_bytes=5758976	passes=3
+F32LIVE	s1	lefthook	61024ccdb2abdf623c94b015e3764020252e67fa7d43e70d004fc4929886d675
+F32LIVE	s1	lefthook	4cfe773de735e62cf574ade601207a6fe8b6c987aa515f4a2ffa0d146857d9cd
+F32LIVE	s1	lefthook	7771d6243018b445bb83dd3c9b12dffd92a6067a3958f21d984bb389d8dbbc58
+F32LIVE	s1	lefthook	4e6c0f5c145c942cfa1417505881717d1707d67841f578fd87a481a7291e17ce
+F32CODEC	s1	role=delta	codec=0	n=163	stored=2044729	logical=2044729
+F32CODEC	s1	role=pin	codec=1	n=143	stored=5711881	logical=13758624
+F32ROW	s1	role=delta	n=163	stored=2044729	logical=2044729	phys=2055813
+F32ROW	s1	role=pin	n=143	stored=5711881	logical=13758624	phys=5721605
+F32ROW	s1	role=packframe	file=7777738	records=7777418	frame=320	alloc=7786496
+F32FILE	s1	FORMAT.json	size=401	alloc=4096
+F32FILE	s1	bodies	size=11268	alloc=20480
+F32FILE	s1	journal/txn	size=32	alloc=4096
+F32FILE	s1	journal/visibility	size=5417	alloc=12288
+F32FILE	s1	plan-cache	size=4961929	alloc=4997120
+F32FILE	s1	segments.lock	size=0	alloc=0
+F32FILE	s1	segments/0000000000000001	size=22385	alloc=24576
+F32FILE	s1	tiers	size=208	alloc=8192
+F32SNAP	s1	file=12779378	alloc=12857344	phys_noplan=7860224	plan_alloc=4997120	plan_file=4961929	manifests=4	chunk_refs=576	forms=map[delta:3 pin:1]
+F32AMP	pre_range4k_first	n=0	chunks=0	stored=0	logical=0	restarts=0	units=0	unit_bytes=0	plain=0	out=0
+F32READ	range4k_first	n=256	p50_us=425	p90_us=1519	p99_us=2810	max_us=3839	cpu_us_per=696.0
+F32AMP	range4k_first	n=256	chunks=0	stored=0	logical=0	restarts=0	units=0	unit_bytes=0	plain=0	out=0
+F32AMP	pre_range4k_warm	n=0	chunks=0	stored=0	logical=0	restarts=0	units=0	unit_bytes=0	plain=0	out=0
+F32READ	range4k_warm	n=256	p50_us=65	p90_us=703	p99_us=1682	max_us=2030	cpu_us_per=256.5
+F32AMP	range4k_warm	n=256	chunks=0	stored=0	logical=0	restarts=0	units=0	unit_bytes=0	plain=0	out=0
+F32READ	whole	n=4	p50_us=79288	max_us=105066	cpu_s=0.424	MBps=202.5
+F32CHECK	reads=4	exact=4	verify_deep=ok	heap_sys=1890877440
+--- PASS: TestF32Lab (51.89s)
+PASS
+F32TIME wall=51.94 user=59.15 sys=3.92 maxrss_kb=1827172
+F32END 2026-12-14T00:31:34Z

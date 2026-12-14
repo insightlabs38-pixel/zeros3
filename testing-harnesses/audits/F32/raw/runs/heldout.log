@@ -1,0 +1,74 @@
+00:24:45 c-tgz A0
+00:24:46 c-tgz A1
+00:24:58 c-tgz A2
+00:25:10 c-tgz A3
+00:25:11 c-tgz A4
+00:25:19 c-tgz A5
+00:25:30 c-sdist A0
+00:25:32 c-sdist A1
+00:25:50 c-sdist A2
+00:26:05 c-sdist A3
+00:26:05 c-sdist A4
+00:26:15 c-sdist A5
+00:26:26 c-gotgz A0
+00:26:27 c-gotgz A1
+00:27:02 c-gotgz A2
+00:27:40 c-gotgz A3
+00:27:42 c-gotgz A4
+00:28:13 c-gotgz A5
+00:28:43 c-goelf A0
+00:29:34 c-goelf A1
+00:30:08 c-goelf A2
+00:30:41 c-goelf A3
+00:31:34 c-goelf A4
+00:32:08 c-goelf A5
+00:32:43 c-wheel A0
+00:32:46 c-wheel A1
+00:45:25 c-wheel A2
+00:58:18 c-wheel A3
+00:58:20 c-wheel A4
+01:10:55 c-wheel A5
+01:27:54 c-model A0
+01:28:48 c-model A1
+01:29:11 c-model A2
+01:29:35 c-model A3
+01:30:27 c-model A4
+01:30:49 c-model A5
+01:31:12 c-parquet A0
+01:31:36 c-parquet A1
+01:32:53 c-parquet A2
+01:34:17 c-parquet A3
+01:34:41 c-parquet A4
+01:36:05 c-parquet A5
+01:37:23 c-sqlite A0
+01:37:24 c-sqlite A1
+01:37:25 c-sqlite A2
+01:37:26 c-sqlite A3
+01:37:28 c-sqlite A4
+01:37:29 c-sqlite A5
+01:37:29 ctl-rand A0
+01:37:30 ctl-rand A1
+01:37:31 ctl-rand A2
+01:37:31 ctl-rand A3
+01:37:32 ctl-rand A4
+01:37:32 ctl-rand A5
+01:37:33 ext
+01:44:21 done
+01:44:28 c-model A6
+01:44:43 c-gotgz A2aa (A/A repeat of A2)
+01:45:02 c-model A6
+01:45:20 done2
+01:45:28 done2
+01:48:38 note: A6 and A2aa above overlapped (a second heldout2 waiter also ran); both discarded and rerun serially
+01:48:38 c-model A6 (rerun)
+01:48:52 c-gotgz A2aa (rerun)
+01:49:23 done3
+01:51:07 POST-HOC (after freeze, labeled): bin f32lab.m2b.test = M1+M1b(splice sink)+M2+M2b(half-object gate)
+01:51:07 c-model A6b (post-hoc)
+01:51:20 c-parquet A2b (post-hoc)
+01:52:41 d-parquet A2b (post-hoc)
+01:53:32 d-model A6b (post-hoc)
+01:53:46 done4
+01:55:19 POST-HOC: bin f32lab.m2c.test = M1+M1b+M2 with sparse gate (M2c)
+01:55:19 c-model A6c (post-hoc)
+01:55:31 d-model A6c (post-hoc)

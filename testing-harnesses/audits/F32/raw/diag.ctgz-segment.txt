@@ -1,0 +1,9 @@
+# POST-HOC diagnostic (after held-out c-tgz A2/A4 runs; not a frozen arm)
+# c-tgz, strong policy, stages ogs, M1 on (ZEROS3_AUTH_PACKED_OUTPUTS=1), bin/f32lab.m1.test, F32_NREADS=8
+# Question: why A2 s1 phys_noplan 4.12 MB vs plan 0.83 MB.
+# Store dir breakdown (segments on, default): segments 2,527,930 B (active, unsealed .sg2), packs 706,163, plan-cache 341,321, chunks(loose) 74,316, bodies 3,829
+# Active segment holds the dead source bytes (objects < 1 MiB go to segments); it seals only at 32 MiB (or >= 8 MiB at clean close),
+# so neither online repack nor offline compact can reclaim it on a corpus this small.
+ZEROS3_SMALL_OBJECT_STORAGE=on : F32SNAP s1 file=3659641 alloc=4521984 phys_noplan=4124672 plan_file=341314
+ZEROS3_SMALL_OBJECT_STORAGE=off: F32SNAP s1 file=1133476 alloc=1998848 phys_noplan=1601536 plan_file=341326
+# With segments off, file minus plan cache = 0.79 MB, which matches the plan (0.83 MB).
