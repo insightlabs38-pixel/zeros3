@@ -274,6 +274,7 @@ plan=[
  ("3153",["3121","lr864"],[("raw/focus.log",r"MA3153 exact native membership cases=3",1),("raw/race.log",r"MA3153 exact native membership cases=3",1)]),
  ("3154",["3119","3121","3142"],[("raw/focus.log",r"MA3154 exact release plans=324",1),("raw/race.log",r"MA3154 exact release plans=324",1),("raw/race.log",r"MA3154 protected decoder controls=3",1)]),
  ("3155",["3121","3143"],[("raw/focus.log",r"MA3155 exact real donor lanes=2",1),("raw/race.log",r"MA3155 exact real donor lanes=2",1),("raw/race.log",r"^--- PASS: TestFB07PhysicalRepairPublicationCut",1)]),
+ ("lr865",["3121"],[("raw/copy.json",r'"exact_copies": 42',1),("raw/copy.json",r'"short_exits": 4',1)]),
 ]
 completed=set()
 output=[]
