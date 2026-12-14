@@ -2,6 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 r="$PWD";d="$(dirname "$r")"
+# The earlier core-only run can finish before the added dependency holdout.
+for attempt in $(seq 1 140); do
+ if [[ -s ma2940/raw/byte-proof.txt ]] && [[ "$(grep -c 'MA2940 delta exact signed=24' ma2940/raw/byte-proof.txt)" == 2 ]];then break;fi
+ sleep 6
+done
+test "$(grep -c 'MA2940 delta exact signed=24' ma2940/raw/byte-proof.txt)" = 2
 exec 9>native-stage-0329.lock; flock -w 3600 9
 test ! -f ma2947/run.exit || exit 0
 . ./run-tools/run_phase.sh

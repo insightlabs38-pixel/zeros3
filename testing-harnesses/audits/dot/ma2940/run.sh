@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock;flock -w 3600 9
-test ! -f ma2940/run.exit || exit 0
+if [[ -f ma2940/run.exit && -s ma2940/raw/byte-proof.txt ]] && [[ "$(grep -c 'MA2940 delta exact signed=24' ma2940/raw/byte-proof.txt)" = 2 ]];then exit 0;fi
 . ./run-tools/run_phase.sh
 test ! -f run-tools/cache-reclaim.py || python3 run-tools/cache-reclaim.py "$d/cache"
 tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
@@ -50,13 +50,17 @@ patch --batch --fuzz=0 "$tmp/zeros3.go" <ma2940/sealed-df91-scoped-authority-ava
 cmp "$tmp/zeros3.go" ma2940/src/zeros3.go
 cd ma2940/src
 export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum zeros3.go compact_test.go)"
-core='TestMA2940NativeCopyRestore|TestMA2940DeltaCopyRestore|TestB9CrossProcess|TestB9ConcurrentGrouped|TestB9MixedLegacyAndGrouped|TestAuthorityDeltaLifecycleAndReclaim|TestAuthorityBaseRetentionAfterNamespacePruning|TestDF82GraphAuthorityMatchesFullScan|TestDF45ProducerIdentity|TestDF91GroupedDefault'
+core='TestMA2940NativeCopyRestore|TestB9CrossProcess|TestB9ConcurrentGrouped|TestB9MixedLegacyAndGrouped|TestAuthorityDeltaLifecycleAndReclaim|TestAuthorityBaseRetentionAfterNamespacePruning|TestDF82GraphAuthorityMatchesFullScan|TestDF45ProducerIdentity|TestDF91GroupedDefault'
 run_phase focus ../raw/focus.log go test -short -v -run "^($core)$" -count=1 -timeout=390s
 run_phase race ../raw/race.log go test -race -short -v -run "^($core)$" -count=1 -timeout=680s
+run_phase delta ../raw/delta.log go test -short -v -run '^TestMA2940DeltaCopyRestore$' -count=1 -timeout=210s
+run_phase delta-race ../raw/delta-race.log go test -race -short -v -run '^TestMA2940DeltaCopyRestore$' -count=1 -timeout=300s
 for log in ../raw/{focus,race}.log;do
  grep 'MA2940 complete signed=44' "$log"
- grep "MA2940 delta exact signed=24 depth=3 unrelated-publications=96" "$log"
 done >../raw/byte-proof.txt
+for log in ../raw/{delta,delta-race}.log;do
+ grep "MA2940 delta exact signed=24 depth=3 unrelated-publications=96" "$log"
+done >>../raw/byte-proof.txt
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
 done

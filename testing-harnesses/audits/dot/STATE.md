@@ -49,7 +49,7 @@
 - [MA2942](ma2942/README.md) confirmed 1.51/6.64 MiB temporary physical authority co-residency on real ext4, signed96 and exact piece identities; no format or default change.
 - [MA2938](ma2938/README.md) sealed the large-roster fence with stock small-list handling, exact signed108 per pass, nine normal/race groups and both architectures.
 - [LR826](lr826/README.md) independently modeled bounded legacy co-residency; [MA2945](ma2945/PLAN.md) prepared real ext4 batch-sync/one-sync variants and a warmed-handle/interrupt/reopen oracle; MA2942 wide headroom gate passed, native runner queued.
-- [MA2940](ma2940/PLAN.md) runs clean per-object availability qualification with actual depth-three delta Copy/Restore and unrelated concurrent publication in addition to the pinned-copy fixture.
+- [MA2940](ma2940/PLAN.md) passed nine normal core groups and signed44. The added depth-three delta Copy/Restore plus unrelated publication holdout has separate normal/race receipts to avoid rerunning the original core; [checkpoint](ma2940/CORE-CHECKPOINT.md).
 - [LR823](lr823/README.md) held global bitmap projection; [MA2932](ma2932/README.md) measured 22% less paired wall on two fully superseded sealed victims, with all CRC parsing preserved and signed96; keep experimental.
 - [LR824](lr824/README.md) held universal input reordering: genuine modeled open reductions only beyond the existing handle table, and gap reads amplified bytes.
 - [MA2934](ma2934/README.md) measured 18.4%/14.1% less full Repack allocation across raw/blocked physical packs, signed288 and same ext4 trees; [MA2941](ma2941/README.md) sealed standalone same-tier scope: signed72 per native phase, nine normal/race controls and both Linux builds.
