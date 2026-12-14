@@ -15,12 +15,12 @@ test ! -L ma3286/src/zeros3.go
 python3 ma3282/generate.py ma3266/src/zeros3.go ma3286/src/zeros3.go
 python3 ma3282/build-test.py ma3275/ma3275_test.go ma3286/src/audit_deferred_promotion_test.go
 cp ma3266/src/{zeros3_df98_test.go,audit_hedge_clean_test.go} ma3286/src/
-cp ma3284/ma3284_test.go ma3286/src/audit_natural_replay_test.go
+python3 ma3286/build-source.py ma3284/ma3284_test.go ma3286/src/audit_natural_replay_test.go
 cp ma3286/ma3286_test.go ma3286/src/audit_counterbalanced_read_test.go
 cd ma3286/src
 gofmt -w zeros3.go audit_*test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*_test.go);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -short -v -run '^TestMA3286CounterbalancedReplays$' -count=1 -timeout=320s
 run_phase race ../raw/race.log go test -short -race -v -run '^TestMA3286CounterbalancedReplays$' -count=1 -timeout=380s
-for p in focus race;do test "$(grep -c 'MA3284 exact scenario=' "../raw/$p.log")" = 60; test "$(grep -c 'MA3286 paired round=' "../raw/$p.log")" = 60;done
+for p in focus race;do test "$(grep -c 'MA3284 exact scenario=' "../raw/$p.log")" = 90; test "$(grep -c 'MA3286 paired round=' "../raw/$p.log")" = 90;done
 printf '0\n' >../run.exit

@@ -7,7 +7,7 @@ import (
 )
 
 func TestMA3286CounterbalancedReplays(t *testing.T) {
-	for _, shape := range []string{"serial", "spread"} {
+	for _, shape := range []string{"serial", "spread", "unique-spread"} {
 		for _, delay := range []time.Duration{0, 8 * time.Millisecond} {
 			for round := range 5 {
 				seq := [3]int{round % 3, (round + 1) % 3, (round + 2) % 3}
