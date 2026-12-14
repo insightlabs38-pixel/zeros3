@@ -1,0 +1,60 @@
+=== RUN   TestMA2944AuthorityReachability
+    compact_test.go:146: MA2944 lane=dense pair=0 arm=stock cpu=70121000 wall=51383764 alloc=34940024 mallocs=164857 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=0 arm=summary cpu=56369000 wall=46105797 alloc=25312416 mallocs=156379 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=1 arm=summary cpu=55234000 wall=44904547 alloc=25312432 mallocs=156379 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=1 arm=stock cpu=62894000 wall=49163164 alloc=27535560 mallocs=164650 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=2 arm=stock cpu=53150000 wall=42087995 alloc=27535544 mallocs=164650 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=2 arm=summary cpu=56862000 wall=43107237 alloc=25312416 mallocs=156379 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=3 arm=summary cpu=60271000 wall=45300602 alloc=25312912 mallocs=156380 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=3 arm=stock cpu=55476000 wall=43676156 alloc=27536504 mallocs=164652 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=4 arm=stock cpu=49935000 wall=40075778 alloc=27536504 mallocs=164652 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=4 arm=summary cpu=50134000 wall=39758191 alloc=25313008 mallocs=156381 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=5 arm=summary cpu=49719000 wall=38950377 alloc=25312416 mallocs=156379 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=5 arm=stock cpu=53416000 wall=42298442 alloc=27535560 mallocs=164650 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=6 arm=stock cpu=52225000 wall=41746022 alloc=27536040 mallocs=164651 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=dense pair=6 arm=summary cpu=49395000 wall=38542880 alloc=25312416 mallocs=156379 files=8192 live=8192 orphan=0
+    compact_test.go:146: MA2944 lane=mixed pair=0 arm=stock cpu=67952000 wall=46454418 alloc=25521776 mallocs=121712 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=0 arm=summary cpu=46270000 wall=36005353 alloc=19642016 mallocs=116368 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=1 arm=summary cpu=41507000 wall=31378958 alloc=19642032 mallocs=116368 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=1 arm=stock cpu=45282000 wall=34887533 alloc=20897848 mallocs=121534 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=2 arm=stock cpu=42270000 wall=32822873 alloc=20897848 mallocs=121534 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=2 arm=summary cpu=37214000 wall=28407285 alloc=19587424 mallocs=116364 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=3 arm=summary cpu=42865000 wall=31973722 alloc=19587424 mallocs=116364 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=3 arm=stock cpu=51409000 wall=37273939 alloc=20952440 mallocs=121538 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=4 arm=stock cpu=53497000 wall=41148082 alloc=20897848 mallocs=121534 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=4 arm=summary cpu=50563000 wall=37412617 alloc=19696608 mallocs=116372 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=5 arm=summary cpu=65685000 wall=46424327 alloc=19642016 mallocs=116368 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=5 arm=stock cpu=67955000 wall=54448054 alloc=20952440 mallocs=121538 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=6 arm=stock cpu=62318000 wall=49444404 alloc=20952440 mallocs=121538 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=mixed pair=6 arm=summary cpu=48225000 wall=35660405 alloc=19642032 mallocs=116368 files=6144 live=5120 orphan=1024
+    compact_test.go:146: MA2944 lane=lean pair=0 arm=stock cpu=59759000 wall=39593763 alloc=14080720 mallocs=66778 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=0 arm=summary cpu=41489000 wall=26906125 alloc=13623368 mallocs=66616 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=1 arm=summary cpu=35140000 wall=21625103 alloc=13623368 mallocs=66616 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=1 arm=stock cpu=40779000 wall=24942570 alloc=13633200 mallocs=66671 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=2 arm=stock cpu=57138000 wall=34278223 alloc=13633184 mallocs=66671 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=2 arm=summary cpu=40206000 wall=24830292 alloc=13631584 mallocs=66618 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=3 arm=summary cpu=36427000 wall=23209752 alloc=13631584 mallocs=66618 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=3 arm=stock cpu=35507000 wall=22235008 alloc=13633200 mallocs=66671 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=4 arm=stock cpu=151536000 wall=112483473 alloc=13632872 mallocs=66667 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=4 arm=summary cpu=68662000 wall=45349238 alloc=13623352 mallocs=66616 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=5 arm=summary cpu=40763000 wall=24507652 alloc=13623352 mallocs=66616 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=5 arm=stock cpu=34857000 wall=20281094 alloc=13633200 mallocs=66671 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=6 arm=stock cpu=36071000 wall=21227856 alloc=13633184 mallocs=66671 files=48 live=48 orphan=0
+    compact_test.go:146: MA2944 lane=lean pair=6 arm=summary cpu=35562000 wall=21136649 alloc=13623368 mallocs=66616 files=48 live=48 orphan=0
+    compact_test.go:154: MA2944 complete signed=240
+--- PASS: TestMA2944AuthorityReachability (38.09s)
+=== RUN   TestMA2944Lifecycle
+=== RUN   TestMA2944Lifecycle/delta-and-reclaim
+    zeros3_authority_test.go:310: physical 11248376 -> 3872997 (0.344x), admitted 4/6
+    zeros3_g1_test.go:32: G1 covered: admission-from-cdc-exact
+=== RUN   TestMA2944Lifecycle/graph-equivalence
+    zeros3_df82_test.go:447: delta marks 204, side moves 17, record reads 592; live records 0
+    zeros3_df49_test.go:57: pack usages: 228 incremental, verified against the full walk
+=== RUN   TestMA2944Lifecycle/graph-transient
+    zeros3_df49_test.go:57: pack usages: 2 incremental, verified against the full walk
+--- PASS: TestMA2944Lifecycle (1.65s)
+    --- PASS: TestMA2944Lifecycle/delta-and-reclaim (1.06s)
+    --- PASS: TestMA2944Lifecycle/graph-equivalence (0.59s)
+    --- PASS: TestMA2944Lifecycle/graph-transient (0.00s)
+PASS
+ok  	zeros3	39.759s

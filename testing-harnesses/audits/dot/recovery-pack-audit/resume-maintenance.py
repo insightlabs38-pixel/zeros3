@@ -57,6 +57,8 @@ plan=[
  ("2946",["2938","2940","2941","2943"],build("2946","sealed-df91-maintenance-proof-portfolio.patch",[r"MA2943 exact lane=history signed=24",r"MA2943 exact lane=unrelated signed=36",r"MA2938 complete signed=108",r"MA2940 complete signed=44",r"MA2940 delta exact signed=24",r"MA2941 complete signed=72"])),
  ("2947",["2940"],bench("2947",84)),
  ("2948",["2931","2945"],build("2948","sealed-df91-incremental-legacy-retirement.patch",[r"MA2948 complete signed=96"])),
+ ("2949",["2948"],bench("2949",96)),
+ ("2950",["2938","2944"],build("2950","sealed-df91-completed-authority-summary.patch",[r"MA2950 complete signed=120"])),
 ]
 completed=set()
 output=[]

@@ -6,9 +6,10 @@
 - Resume lane: MA2940 core plus independent delta qualification, MA2939/MA2944 reachability working-set benchmarks, MA2945 ext4 migration validation, then MA2946/2947 gated compatibility and closure profiling. MA2931, MA2938, MA2941, MA2943 are qualified. MA2929, MA2930 and MA2932 native receipts are complete. MA2927 close, MA2928 regroup, and MA2923 combined suffix/reopen are published. Reuse existing phase receipts; protected refs remain read-only.
 - [Closed DF91 audit handoff](DF91-AUDIT-HANDOFF.md) selects the tested patches and records held format/worker paths.
 - [Recover maintenance phases](recovery-pack-audit/README.md): the reader-only resume classifier verifies published Git blobs and avoids rerunning durable certified results. Recovered 660 pinned inputs twice; damaged receipt control was refused.
+- [MA2949](ma2949/PLAN.md) queues per-file read scratch beyond MA2948, preserving upfront validation and owning all encoded frames.
 - [MA2946](ma2946/PLAN.md) prepared single-stamp compatibility test for exact MA2943 + fenced reachability, targeted Copy/Restore, and Repack scratch; gated on MA2940/2943 completion.
 - [MA2947](ma2947/PLAN.md) prepared real full-closure component census against MA2940; distinguish actual release/dependency traces from the repeat-heavy positive control.
-- [MA2944](ma2944/PLAN.md) queues wide/lean and aliased-body checks of compact successful-mark summaries beyond merged maps.
+- [MA2944](ma2944/README.md) exact signed240 and matched graph/delta controls; saved 8.1%/6.3% allocation after the merged-map baseline. [MA2950](ma2950/PLAN.md) qualifies compact completed state beyond the fenced roster.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
 - [MA2901](ma2901/README.md) saved 73–91% isolated scan allocation beyond raw buffers; [MA2907](ma2907/README.md) saved 20.3% applied compaction allocation beyond sealed MA2899; [MA2911](ma2911/README.md) sealed typed scratch with eight normal/race groups, exact signed and ext4 compaction, and both Linux builds. [MA2902](ma2902/README.md) holds 256 KiB default: 11% lower allocation, warm benefit, but 14% slower median cold wall with verified page residency. [MA2903](ma2903/README.md) removed about one allocation per native append with exact ext4 bytes; durable wall was mixed.
@@ -42,7 +43,7 @@
 - [Exact paired receipts](recovery-pack-audit/compare-maintenance-arms.py) now require declared arm/geometry and signed proof before reporting ratios.
 - [MA2931](ma2931/README.md) sealed the final single-stamp maintenance bundle: 13 normal/race groups, signed304 in each, peer handle and both Linux builds.
 - [LR825](lr825/README.md) held the default negative filter; a 12-bit exact fence advances only with native roster-profile evidence.
-- [MA2939](ma2939/README.md) merged mark maps for 9.5%/6.5% lower exact full-scan allocation on dense/mixed; fixed path stack held; signed432 plus delta/graph controls. [MA2944](ma2944/PLAN.md) measures summary elimination beyond merged state.
+- [MA2939](ma2939/README.md) merged mark maps for 9.5%/6.5% lower exact full-scan allocation on dense/mixed; fixed path stack held; signed432 plus delta/graph controls. [MA2944](ma2944/README.md) measured compact summary better than merged alone; fixed stack remains excluded.
 - [MA2936](ma2936/README.md) measured 53%/14.5% lower full authority compaction allocation on real repeated/unrelated-live fixtures; exact signed360, full CRCs; [MA2943](ma2943/README.md) sealed the stricter stock fallback from MA2931: nine normal/race groups, signed60 per pass, both Linux builds.
 - [MA2935](ma2935/README.md) confirms exact signed324, 6.9–7.6% less full warm scan allocation and 18–20% lower paired CPU on large rosters; keep small lists stock.
 - [MA2937](ma2937/README.md) confirmed 62.9→12.7 ms and 24.47 MB→328 KB for 16 copies +6 restores on a wide inventory; all signed88 and sealed stamps next.

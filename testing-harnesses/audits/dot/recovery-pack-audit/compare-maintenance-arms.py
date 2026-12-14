@@ -18,6 +18,7 @@ STUDIES = {
     "2939": (["dense", "mixed", "lean"], ["stock", "merged", "path", "both"], 432),
     "2944": (["dense", "mixed", "lean"], ["stock", "summary"], 240),
     "2945": (["compact", "many-piece"], ["0", "1", "2"], 480),
+    "2949": (["compact", "many-piece"], ["stock", "scratch"], 96),
 }
 p=ArgumentParser(description=__doc__)
 p.add_argument("study",choices=STUDIES);p.add_argument("log",type=Path)
