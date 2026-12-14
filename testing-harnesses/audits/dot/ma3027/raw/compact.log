@@ -1,0 +1,46 @@
+=== RUN   TestMA3027MixedServing
+=== RUN   TestMA3027MixedServing/clustered
+    compact_test.go:149: MA3027 lane=clustered pair=0 arm=0 batchcpu=21104000 batchwall=10573349 getp50=53831 getp95=266692 overlap=48 queryp95=10769495 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=0 arm=1 batchcpu=18012000 batchwall=11381850 getp50=37377 getp95=252901 overlap=48 queryp95=11457694 slots=1
+    compact_test.go:149: MA3027 lane=clustered pair=0 arm=2 batchcpu=23202000 batchwall=11648692 getp50=51838 getp95=296336 overlap=48 queryp95=11841473 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=1 arm=1 batchcpu=18622000 batchwall=11856300 getp50=39720 getp95=122023 overlap=48 queryp95=11872655 slots=1
+    compact_test.go:149: MA3027 lane=clustered pair=1 arm=2 batchcpu=17694000 batchwall=9465880 getp50=38498 getp95=131508 overlap=48 queryp95=9604099 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=1 arm=0 batchcpu=20439000 batchwall=10441040 getp50=44356 getp95=216736 overlap=48 queryp95=10636633 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=2 arm=2 batchcpu=16906000 batchwall=8801220 getp50=39830 getp95=92519 overlap=48 queryp95=8962743 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=2 arm=0 batchcpu=21703000 batchwall=11453764 getp50=42063 getp95=155574 overlap=48 queryp95=11652613 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=2 arm=1 batchcpu=21919000 batchwall=13695274 getp50=42263 getp95=148423 overlap=48 queryp95=13882075 slots=1
+    compact_test.go:149: MA3027 lane=clustered pair=3 arm=0 batchcpu=24710000 batchwall=15633781 getp50=114182 getp95=565086 overlap=1 queryp95=7924645 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=3 arm=1 batchcpu=38081000 batchwall=29142610 getp50=58228 getp95=150397 overlap=48 queryp95=29305014 slots=1
+    compact_test.go:149: MA3027 lane=clustered pair=3 arm=2 batchcpu=17193000 batchwall=9107693 getp50=38788 getp95=87602 overlap=48 queryp95=9254543 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=4 arm=1 batchcpu=18355000 batchwall=11131674 getp50=37897 getp95=193692 overlap=48 queryp95=11260147 slots=1
+    compact_test.go:149: MA3027 lane=clustered pair=4 arm=2 batchcpu=16513000 batchwall=8274368 getp50=38088 getp95=146240 overlap=48 queryp95=8416541 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=4 arm=0 batchcpu=16223000 batchwall=8401488 getp50=36775 getp95=88203 overlap=48 queryp95=8585806 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=5 arm=2 batchcpu=20657000 batchwall=12037448 getp50=81613 getp95=196415 overlap=3 queryp95=7546722 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=5 arm=0 batchcpu=15890000 batchwall=8073781 getp50=38558 getp95=130136 overlap=48 queryp95=8255139 slots=2
+    compact_test.go:149: MA3027 lane=clustered pair=5 arm=1 batchcpu=18128000 batchwall=11322205 getp50=37526 getp95=170797 overlap=48 queryp95=11456784 slots=1
+=== RUN   TestMA3027MixedServing/interleaved
+    compact_test.go:149: MA3027 lane=interleaved pair=0 arm=0 batchcpu=32738000 batchwall=17556146 getp50=112629 getp95=621234 overlap=17 queryp95=11664070 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=0 arm=1 batchcpu=60565000 batchwall=37159538 getp50=41302 getp95=201663 overlap=48 queryp95=36940299 slots=1
+    compact_test.go:149: MA3027 lane=interleaved pair=0 arm=2 batchcpu=359216000 batchwall=183579204 getp50=108783 getp95=390486 overlap=48 queryp95=184326937 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=1 arm=1 batchcpu=428336000 batchwall=221338378 getp50=389495 getp95=11097183 overlap=48 queryp95=230118248 slots=1
+    compact_test.go:149: MA3027 lane=interleaved pair=1 arm=2 batchcpu=73456000 batchwall=42061112 getp50=258919 getp95=2300627 overlap=9 queryp95=30396548 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=1 arm=0 batchcpu=41532000 batchwall=24332647 getp50=132369 getp95=361274 overlap=7 queryp95=16843085 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=2 arm=2 batchcpu=31537000 batchwall=16586189 getp50=69705 getp95=188654 overlap=48 queryp95=16846891 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=2 arm=0 batchcpu=20796000 batchwall=11104493 getp50=37176 getp95=274833 overlap=48 queryp95=11275450 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=2 arm=1 batchcpu=20792000 batchwall=12798003 getp50=37096 getp95=116515 overlap=48 queryp95=12950326 slots=1
+    compact_test.go:149: MA3027 lane=interleaved pair=3 arm=0 batchcpu=21295000 batchwall=11272851 getp50=37576 getp95=141152 overlap=48 queryp95=11388946 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=3 arm=1 batchcpu=24893000 batchwall=15042800 getp50=59319 getp95=120411 overlap=48 queryp95=15325290 slots=1
+    compact_test.go:149: MA3027 lane=interleaved pair=3 arm=2 batchcpu=21097000 batchwall=10848188 getp50=58989 getp95=143766 overlap=48 queryp95=10975641 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=4 arm=1 batchcpu=20941000 batchwall=12681087 getp50=36534 getp95=142154 overlap=48 queryp95=12789550 slots=1
+    compact_test.go:149: MA3027 lane=interleaved pair=4 arm=2 batchcpu=26819000 batchwall=13505010 getp50=66230 getp95=141963 overlap=48 queryp95=13752822 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=4 arm=0 batchcpu=22838000 batchwall=13671805 getp50=102774 getp95=197352 overlap=1 queryp95=8037676 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=5 arm=2 batchcpu=25785000 batchwall=13150888 getp50=63195 getp95=137587 overlap=48 queryp95=13253582 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=5 arm=0 batchcpu=30857000 batchwall=17388354 getp50=106965 getp95=199269 overlap=1 queryp95=11416031 slots=2
+    compact_test.go:149: MA3027 lane=interleaved pair=5 arm=1 batchcpu=22187000 batchwall=13769437 getp50=36475 getp95=159630 overlap=48 queryp95=13911090 slots=1
+=== NAME  TestMA3027MixedServing
+    compact_test.go:155: MA3027 complete get=1728 queries=144
+--- PASS: TestMA3027MixedServing (6.57s)
+    --- PASS: TestMA3027MixedServing/clustered (3.20s)
+    --- PASS: TestMA3027MixedServing/interleaved (3.35s)
+PASS
+ok  	zeros3	6.587s

@@ -1,0 +1,242 @@
+{
+  "signed_gets": 1728,
+  "signed_queries": 144,
+  "comparisons": {
+    "clustered": {
+      "one_slot": {
+        "batchcpu": {
+          "medians": [
+            20771500.0,
+            18488500.0
+          ],
+          "lower": 2,
+          "paired": 1.07068544888874
+        },
+        "batchwall": {
+          "medians": [
+            10507194.5,
+            11619075.0
+          ],
+          "lower": 0,
+          "paired": 1.2603326548972964
+        },
+        "getp50": {
+          "medians": [
+            43209.5,
+            38808.5
+          ],
+          "lower": 4,
+          "paired": 0.9343585677507681
+        },
+        "getp95": {
+          "medians": [
+            186155.0,
+            160597.0
+          ],
+          "lower": 4,
+          "paired": 0.951161699229186
+        },
+        "overlap": {
+          "medians": [
+            48.0,
+            48.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        },
+        "queryp95": {
+          "medians": [
+            9611219.5,
+            11665174.5
+          ],
+          "lower": 0,
+          "paired": 1.251405596390296
+        },
+        "slots": {
+          "medians": [
+            2.0,
+            1.0
+          ],
+          "lower": 6,
+          "paired": 0.5
+        }
+      },
+      "placebo": {
+        "batchcpu": {
+          "medians": [
+            20771500.0,
+            17443500.0
+          ],
+          "lower": 3,
+          "paired": 0.9417868928471689
+        },
+        "batchwall": {
+          "medians": [
+            10507194.5,
+            9286786.5
+          ],
+          "lower": 4,
+          "paired": 0.9457362602919954
+        },
+        "getp50": {
+          "medians": [
+            43209.5,
+            39309.0
+          ],
+          "lower": 4,
+          "paired": 0.9549448436684078
+        },
+        "getp95": {
+          "medians": [
+            186155.0,
+            138874.0
+          ],
+          "lower": 3,
+          "paired": 0.8589601376304952
+        },
+        "overlap": {
+          "medians": [
+            48.0,
+            48.0
+          ],
+          "lower": 1,
+          "paired": 1.0
+        },
+        "queryp95": {
+          "medians": [
+            9611219.5,
+            9108643.0
+          ],
+          "lower": 4,
+          "paired": 0.9472351064885938
+        },
+        "slots": {
+          "medians": [
+            2.0,
+            2.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        }
+      }
+    },
+    "interleaved": {
+      "one_slot": {
+        "batchcpu": {
+          "medians": [
+            26847500.0,
+            23540000.0
+          ],
+          "lower": 3,
+          "paired": 1.084383752524157
+        },
+        "batchwall": {
+          "medians": [
+            15530079.5,
+            14406118.5
+          ],
+          "lower": 2,
+          "paired": 1.243467013328166
+        },
+        "getp50": {
+          "medians": [
+            104869.5,
+            39199.0
+          ],
+          "lower": 4,
+          "paired": 0.6822782353101906
+        },
+        "getp95": {
+          "medians": [
+            237051.0,
+            150892.0
+          ],
+          "lower": 5,
+          "paired": 0.7606924013672747
+        },
+        "overlap": {
+          "medians": [
+            12.0,
+            48.0
+          ],
+          "lower": 0,
+          "paired": 4.840336134453781
+        },
+        "queryp95": {
+          "medians": [
+            11402488.5,
+            14618190.0
+          ],
+          "lower": 0,
+          "paired": 1.468414232653856
+        },
+        "slots": {
+          "medians": [
+            2.0,
+            1.0
+          ],
+          "lower": 6,
+          "paired": 0.5
+        }
+      },
+      "placebo": {
+        "batchcpu": {
+          "medians": [
+            26847500.0,
+            29178000.0
+          ],
+          "lower": 2,
+          "paired": 1.345404147523368
+        },
+        "batchwall": {
+          "medians": [
+            15530079.5,
+            15045599.5
+          ],
+          "lower": 3,
+          "paired": 1.240723372722874
+        },
+        "getp50": {
+          "medians": [
+            104869.5,
+            67967.5
+          ],
+          "lower": 3,
+          "paired": 1.267855454707018
+        },
+        "getp95": {
+          "medians": [
+            237051.0,
+            166210.0
+          ],
+          "lower": 4,
+          "paired": 0.7048988376439638
+        },
+        "overlap": {
+          "medians": [
+            12.0,
+            48.0
+          ],
+          "lower": 0,
+          "paired": 2.054621848739496
+        },
+        "queryp95": {
+          "medians": [
+            11402488.5,
+            15299856.5
+          ],
+          "lower": 1,
+          "paired": 1.6025829865704657
+        },
+        "slots": {
+          "medians": [
+            2.0,
+            2.0
+          ],
+          "lower": 0,
+          "paired": 1.0
+        }
+      }
+    }
+  }
+}
