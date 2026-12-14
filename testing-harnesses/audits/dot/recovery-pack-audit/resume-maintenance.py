@@ -264,6 +264,7 @@ plan=[
  ("3146",["3136","3127"],build("3146","sealed-df9596-release-warm-plan-scratch.patch",[r"MA3146 exact held-out graph comparisons=8",r"^--- PASS: TestDF53PredictedTrialsExact"])),
  ("3147",["3137","3121"],[("raw/focus.log",r"MA3147 exact signed member bodies=72",1),("raw/race.log",r"MA3147 exact signed member bodies=72",1)]),
  ("lr861",["3121"],[("raw/replay.json",r'"exact_gate_cases": 16384',1),("raw/replay.json",r'"Unique"',10)]),
+ ("3148",["3121","3123"],[("raw/manifest.tsv",r"^three/build/.*	0\.[0-9]+\.0	[0-9a-f]{64}	[0-9]+$",8),("raw/measurements.txt",r"MA3148_RESULT",3)]),
  ("3149",["3121"],[("raw/focus.log",r"MA3149 exact partitioned joint planner pairs=2",1),("raw/race.log",r"MA3149 exact partitioned joint planner pairs=2",1)]),
  ("3150",["3121"],[("raw/focus.log",r"MA3150 canonical diagnostic oracle cases=32",1),("raw/focus.log",r"MA3150 canonical native prefix passes=16",1),("raw/race.log",r"MA3150 canonical native prefix passes=16",1)]),
  ("lr863",["3137"],[("raw/completion-model.json",r'"window_2w": 864',1),("raw/completion-model.json",r'"global": 864',1)]),
@@ -295,8 +296,8 @@ for n,deps,cert in plan:
     else:
         status="eligible_missing_phases"
     item={"stage":stage,"status":status}
-    if prerequisites and status=="waiting":item["waits_for"]=["ma"+x for x in prerequisites]
-    if status=="eligible_missing_phases":item["resume"]="bash "+stage+"/run.sh"
+    if prerequisites and status=="waiting":item["waits_for"]=[x if x.startswith("lr") else "ma"+x for x in prerequisites]
+    if status=="eligible_missing_phases":item["resume"]="bash "+stage+("/resume.sh" if n=="3148" else "/run.sh")
     output.append(item)
 if a.json:print(json.dumps(output,indent=2))
 else:
