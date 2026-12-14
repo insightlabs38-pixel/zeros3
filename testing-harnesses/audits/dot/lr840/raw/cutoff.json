@@ -1,0 +1,1521 @@
+{
+  "cmake-4.3.5.tar.gz": {
+    "bounded_read": 304889,
+    "oracle": 12347,
+    "proxy": {
+      "entropy": {
+        "encoded": 30589,
+        "wrong": 4
+      },
+      "level1": {
+        "encoded": 12455,
+        "wrong": 1
+      }
+    },
+    "read": 313668,
+    "rows": [
+      {
+        "base": 57967,
+        "path": "Source/cmCoreTryCompile.cxx",
+        "scores": {
+          "plain": {
+            "bounded_read": 57931,
+            "entropy": 37273,
+            "exact": 13071,
+            "level1": 15934,
+            "read": 57931
+          },
+          "prefix-dict": {
+            "bounded_read": 57931,
+            "entropy": 37317,
+            "exact": 11696,
+            "level1": 15210,
+            "read": 57931
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 31594,
+            "exact": 23228,
+            "level1": 23771,
+            "read": 57931
+          }
+        },
+        "target": 57931
+      },
+      {
+        "base": 26106,
+        "path": "Modules/GNUInstallDirs.cmake",
+        "scores": {
+          "plain": {
+            "bounded_read": 26105,
+            "entropy": 17559,
+            "exact": 6687,
+            "level1": 7783,
+            "read": 26105
+          },
+          "prefix-dict": {
+            "bounded_read": 26105,
+            "entropy": 17603,
+            "exact": 302,
+            "level1": 1550,
+            "read": 26105
+          },
+          "xor": {
+            "bounded_read": 26105,
+            "entropy": 10798,
+            "exact": 3701,
+            "level1": 4078,
+            "read": 26105
+          }
+        },
+        "target": 26105
+      },
+      {
+        "base": 11652,
+        "path": "Help/release/4.3.rst",
+        "scores": {
+          "plain": {
+            "bounded_read": 11668,
+            "entropy": 7529,
+            "exact": 4069,
+            "level1": 4552,
+            "read": 11668
+          },
+          "prefix-dict": {
+            "bounded_read": 11668,
+            "entropy": 7573,
+            "exact": 156,
+            "level1": 425,
+            "read": 11668
+          },
+          "xor": {
+            "bounded_read": 11668,
+            "entropy": 341,
+            "exact": 264,
+            "level1": 304,
+            "read": 11668
+          }
+        },
+        "target": 11668
+      },
+      {
+        "base": 8697,
+        "path": "Source/cmCurl.cxx",
+        "scores": {
+          "plain": {
+            "bounded_read": 8852,
+            "entropy": 5818,
+            "exact": 2365,
+            "level1": 2635,
+            "read": 8852
+          },
+          "prefix-dict": {
+            "bounded_read": 8852,
+            "entropy": 5862,
+            "exact": 193,
+            "level1": 324,
+            "read": 8852
+          },
+          "xor": {
+            "bounded_read": 8852,
+            "entropy": 4540,
+            "exact": 3396,
+            "level1": 3422,
+            "read": 8852
+          }
+        },
+        "target": 8852
+      }
+    ],
+    "sources": {
+      "cmake-4.3.5.tar.gz": "8ad1561cac2267e884fad6318349f28c52fd168b0cf0898bec34c794b95c150d",
+      "cmake-4.3.6.tar.gz": "5f5ec0f2ca66b77bbf283279d2970b8dcf80d0423add634a9046f193aaf286ef"
+    }
+  },
+  "curl-8.23.0.tar.gz": {
+    "bounded_read": 13525279,
+    "oracle": 946671,
+    "proxy": {
+      "entropy": {
+        "encoded": 1006337,
+        "wrong": 23
+      },
+      "level1": {
+        "encoded": 946812,
+        "wrong": 1
+      }
+    },
+    "read": 16545837,
+    "rows": [
+      {
+        "base": 1443161,
+        "path": "configure",
+        "scores": {
+          "plain": {
+            "bounded_read": 1443340,
+            "entropy": 957400,
+            "exact": 189531,
+            "level1": 247441,
+            "read": 1443340
+          },
+          "prefix-dict": {
+            "bounded_read": 1443340,
+            "entropy": 957444,
+            "exact": 187884,
+            "level1": 246227,
+            "read": 1443340
+          },
+          "xor": {
+            "bounded_read": 344064,
+            "entropy": 1200993,
+            "exact": 886797,
+            "level1": 910075,
+            "read": 1443340
+          }
+        },
+        "target": 1443340
+      },
+      {
+        "base": 877296,
+        "path": "src/tool_hugehelp.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 883414,
+            "entropy": 496085,
+            "exact": 238433,
+            "level1": 278298,
+            "read": 883414
+          },
+          "prefix-dict": {
+            "bounded_read": 883414,
+            "entropy": 496129,
+            "exact": 237104,
+            "level1": 277758,
+            "read": 883414
+          },
+          "xor": {
+            "bounded_read": 327680,
+            "entropy": 619979,
+            "exact": 507179,
+            "level1": 538186,
+            "read": 883414
+          }
+        },
+        "target": 883414
+      },
+      {
+        "base": 599801,
+        "path": "lib/Makefile.in",
+        "scores": {
+          "plain": {
+            "bounded_read": 594406,
+            "entropy": 411574,
+            "exact": 45832,
+            "level1": 55098,
+            "read": 594406
+          },
+          "prefix-dict": {
+            "bounded_read": 594406,
+            "entropy": 411618,
+            "exact": 43692,
+            "level1": 53914,
+            "read": 594406
+          },
+          "xor": {
+            "bounded_read": 114688,
+            "entropy": 506925,
+            "exact": 314362,
+            "level1": 333002,
+            "read": 594406
+          }
+        },
+        "target": 594406
+      },
+      {
+        "base": 268971,
+        "path": "src/Makefile.in",
+        "scores": {
+          "plain": {
+            "bounded_read": 269066,
+            "entropy": 186221,
+            "exact": 24585,
+            "level1": 30117,
+            "read": 269066
+          },
+          "prefix-dict": {
+            "bounded_read": 269066,
+            "entropy": 186265,
+            "exact": 23312,
+            "level1": 29371,
+            "read": 269066
+          },
+          "xor": {
+            "bounded_read": 262144,
+            "entropy": 214110,
+            "exact": 45400,
+            "level1": 48775,
+            "read": 269066
+          }
+        },
+        "target": 269066
+      },
+      {
+        "base": 173338,
+        "path": "lib/vtls/openssl.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 173499,
+            "entropy": 109588,
+            "exact": 42397,
+            "level1": 52197,
+            "read": 173499
+          },
+          "prefix-dict": {
+            "bounded_read": 173499,
+            "entropy": 109632,
+            "exact": 40405,
+            "level1": 51109,
+            "read": 173499
+          },
+          "xor": {
+            "bounded_read": 81920,
+            "entropy": 141710,
+            "exact": 129110,
+            "level1": 131575,
+            "read": 173499
+          }
+        },
+        "target": 173499
+      },
+      {
+        "base": 167041,
+        "path": "configure.ac",
+        "scores": {
+          "plain": {
+            "bounded_read": 166467,
+            "entropy": 112916,
+            "exact": 32016,
+            "level1": 39114,
+            "read": 166467
+          },
+          "prefix-dict": {
+            "bounded_read": 166467,
+            "entropy": 112960,
+            "exact": 30609,
+            "level1": 38367,
+            "read": 166467
+          },
+          "xor": {
+            "bounded_read": 81920,
+            "entropy": 130212,
+            "exact": 93136,
+            "level1": 95058,
+            "read": 166467
+          }
+        },
+        "target": 166467
+      },
+      {
+        "base": 157704,
+        "path": "lib/http.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 154895,
+            "entropy": 96005,
+            "exact": 39262,
+            "level1": 48711,
+            "read": 154895
+          },
+          "prefix-dict": {
+            "bounded_read": 154895,
+            "entropy": 96049,
+            "exact": 33244,
+            "level1": 43357,
+            "read": 154895
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 125536,
+            "exact": 117645,
+            "level1": 119955,
+            "read": 154895
+          }
+        },
+        "target": 154895
+      },
+      {
+        "base": 142204,
+        "path": "lib/ftp.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 147739,
+            "entropy": 88872,
+            "exact": 37082,
+            "level1": 46407,
+            "read": 147739
+          },
+          "prefix-dict": {
+            "bounded_read": 147739,
+            "entropy": 88916,
+            "exact": 33931,
+            "level1": 43962,
+            "read": 147739
+          },
+          "xor": {
+            "bounded_read": 81920,
+            "entropy": 118118,
+            "exact": 105372,
+            "level1": 108509,
+            "read": 147739
+          }
+        },
+        "target": 147739
+      },
+      {
+        "base": 132654,
+        "path": "lib/multi.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 136732,
+            "entropy": 84470,
+            "exact": 32263,
+            "level1": 40529,
+            "read": 136732
+          },
+          "prefix-dict": {
+            "bounded_read": 136732,
+            "entropy": 84514,
+            "exact": 30781,
+            "level1": 39678,
+            "read": 136732
+          },
+          "xor": {
+            "bounded_read": 81920,
+            "entropy": 110727,
+            "exact": 98848,
+            "level1": 101083,
+            "read": 136732
+          }
+        },
+        "target": 136732
+      },
+      {
+        "base": 136671,
+        "path": "include/curl/curl.h",
+        "scores": {
+          "plain": {
+            "bounded_read": 136707,
+            "entropy": 88495,
+            "exact": 35464,
+            "level1": 42136,
+            "read": 136707
+          },
+          "prefix-dict": {
+            "bounded_read": 136707,
+            "entropy": 88539,
+            "exact": 34125,
+            "level1": 41386,
+            "read": 136707
+          },
+          "xor": {
+            "bounded_read": 136707,
+            "entropy": 78354,
+            "exact": 50266,
+            "level1": 51707,
+            "read": 136707
+          }
+        },
+        "target": 136707
+      },
+      {
+        "base": 124667,
+        "path": "lib/vssh/libssh2.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 127940,
+            "entropy": 78806,
+            "exact": 24277,
+            "level1": 31159,
+            "read": 127940
+          },
+          "prefix-dict": {
+            "bounded_read": 127940,
+            "entropy": 78850,
+            "exact": 22680,
+            "level1": 30271,
+            "read": 127940
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 102655,
+            "exact": 84530,
+            "level1": 87238,
+            "read": 127940
+          }
+        },
+        "target": 127940
+      },
+      {
+        "base": 113637,
+        "path": "tests/runtests.pl",
+        "scores": {
+          "plain": {
+            "bounded_read": 114294,
+            "entropy": 65624,
+            "exact": 27527,
+            "level1": 33179,
+            "read": 114294
+          },
+          "prefix-dict": {
+            "bounded_read": 114294,
+            "entropy": 65668,
+            "exact": 26332,
+            "level1": 32462,
+            "read": 114294
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 85214,
+            "exact": 70233,
+            "level1": 73165,
+            "read": 114294
+          }
+        },
+        "target": 114294
+      },
+      {
+        "base": 110084,
+        "path": "m4/curl-functions.m4",
+        "scores": {
+          "plain": {
+            "bounded_read": 111895,
+            "entropy": 72279,
+            "exact": 13176,
+            "level1": 17609,
+            "read": 111895
+          },
+          "prefix-dict": {
+            "bounded_read": 111895,
+            "entropy": 72323,
+            "exact": 12210,
+            "level1": 16923,
+            "read": 111895
+          },
+          "xor": {
+            "bounded_read": 111895,
+            "entropy": 9050,
+            "exact": 4992,
+            "level1": 5381,
+            "read": 111895
+          }
+        },
+        "target": 111895
+      },
+      {
+        "base": 103524,
+        "path": "src/tool_getparam.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 103208,
+            "entropy": 65458,
+            "exact": 25185,
+            "level1": 30322,
+            "read": 103208
+          },
+          "prefix-dict": {
+            "bounded_read": 103208,
+            "entropy": 65502,
+            "exact": 22542,
+            "level1": 28197,
+            "read": 103208
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 83979,
+            "exact": 70140,
+            "level1": 72034,
+            "read": 103208
+          }
+        },
+        "target": 103208
+      },
+      {
+        "base": 101749,
+        "path": "docs/examples/Makefile.in",
+        "scores": {
+          "plain": {
+            "bounded_read": 101759,
+            "entropy": 70849,
+            "exact": 16986,
+            "level1": 19441,
+            "read": 101759
+          },
+          "prefix-dict": {
+            "bounded_read": 101759,
+            "entropy": 70893,
+            "exact": 16097,
+            "level1": 18821,
+            "read": 101759
+          },
+          "xor": {
+            "bounded_read": 98304,
+            "entropy": 63139,
+            "exact": 23173,
+            "level1": 24316,
+            "read": 101759
+          }
+        },
+        "target": 101759
+      },
+      {
+        "base": 101492,
+        "path": "lib/vtls/schannel.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 100468,
+            "entropy": 63125,
+            "exact": 23049,
+            "level1": 29036,
+            "read": 100468
+          },
+          "prefix-dict": {
+            "bounded_read": 100468,
+            "entropy": 63169,
+            "exact": 21588,
+            "level1": 28245,
+            "read": 100468
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 81436,
+            "exact": 73648,
+            "level1": 75278,
+            "read": 100468
+          }
+        },
+        "target": 100468
+      },
+      {
+        "base": 94824,
+        "path": "lib/vssh/libssh.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 99403,
+            "entropy": 61881,
+            "exact": 19317,
+            "level1": 24751,
+            "read": 99403
+          },
+          "prefix-dict": {
+            "bounded_read": 99403,
+            "entropy": 61925,
+            "exact": 18011,
+            "level1": 24099,
+            "read": 99403
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 76614,
+            "exact": 62212,
+            "level1": 63919,
+            "read": 99403
+          }
+        },
+        "target": 99403
+      },
+      {
+        "base": 97862,
+        "path": "tests/servers.pm",
+        "scores": {
+          "plain": {
+            "bounded_read": 98344,
+            "entropy": 57095,
+            "exact": 15825,
+            "level1": 20038,
+            "read": 98344
+          },
+          "prefix-dict": {
+            "bounded_read": 98344,
+            "entropy": 57139,
+            "exact": 14070,
+            "level1": 19103,
+            "read": 98344
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 72889,
+            "exact": 54577,
+            "level1": 57471,
+            "read": 98344
+          }
+        },
+        "target": 98344
+      },
+      {
+        "base": 97023,
+        "path": "lib/http2.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 97508,
+            "entropy": 60820,
+            "exact": 22658,
+            "level1": 28514,
+            "read": 97508
+          },
+          "prefix-dict": {
+            "bounded_read": 97508,
+            "entropy": 60864,
+            "exact": 21205,
+            "level1": 27739,
+            "read": 97508
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 79135,
+            "exact": 71479,
+            "level1": 73109,
+            "read": 97508
+          }
+        },
+        "target": 97508
+      },
+      {
+        "base": 90136,
+        "path": "tests/libtest/lib1560.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 95319,
+            "entropy": 64481,
+            "exact": 15285,
+            "level1": 19215,
+            "read": 95319
+          },
+          "prefix-dict": {
+            "bounded_read": 95319,
+            "entropy": 64525,
+            "exact": 14659,
+            "level1": 18924,
+            "read": 95319
+          },
+          "xor": {
+            "bounded_read": 32768,
+            "entropy": 79525,
+            "exact": 60532,
+            "level1": 62671,
+            "read": 95319
+          }
+        },
+        "target": 95319
+      },
+      {
+        "base": 93395,
+        "path": "CMakeLists.txt",
+        "scores": {
+          "plain": {
+            "bounded_read": 95248,
+            "entropy": 64772,
+            "exact": 23355,
+            "level1": 28022,
+            "read": 95248
+          },
+          "prefix-dict": {
+            "bounded_read": 95248,
+            "entropy": 64816,
+            "exact": 22202,
+            "level1": 27408,
+            "read": 95248
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 75230,
+            "exact": 65746,
+            "level1": 66166,
+            "read": 95248
+          }
+        },
+        "target": 95248
+      },
+      {
+        "base": 92368,
+        "path": "tests/ftpserver.pl",
+        "scores": {
+          "plain": {
+            "bounded_read": 92924,
+            "entropy": 55035,
+            "exact": 19708,
+            "level1": 24066,
+            "read": 92924
+          },
+          "prefix-dict": {
+            "bounded_read": 92924,
+            "entropy": 55079,
+            "exact": 18293,
+            "level1": 23244,
+            "read": 92924
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 71614,
+            "exact": 58037,
+            "level1": 60374,
+            "read": 92924
+          }
+        },
+        "target": 92924
+      },
+      {
+        "base": 85626,
+        "path": "lib/setopt.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 87273,
+            "entropy": 56200,
+            "exact": 19197,
+            "level1": 23638,
+            "read": 87273
+          },
+          "prefix-dict": {
+            "bounded_read": 87273,
+            "entropy": 56244,
+            "exact": 17932,
+            "level1": 22857,
+            "read": 87273
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 72714,
+            "exact": 64491,
+            "level1": 65510,
+            "read": 87273
+          }
+        },
+        "target": 87273
+      },
+      {
+        "base": 83432,
+        "path": "docs/libcurl/libcurl-symbols.md",
+        "scores": {
+          "plain": {
+            "bounded_read": 83431,
+            "entropy": 55163,
+            "exact": 11564,
+            "level1": 14192,
+            "read": 83431
+          },
+          "prefix-dict": {
+            "bounded_read": 83431,
+            "entropy": 55207,
+            "exact": 10981,
+            "level1": 13893,
+            "read": 83431
+          },
+          "xor": {
+            "bounded_read": 83431,
+            "entropy": 52510,
+            "exact": 11122,
+            "level1": 13174,
+            "read": 83431
+          }
+        },
+        "target": 83431
+      }
+    ],
+    "sources": {
+      "curl-8.23.0.tar.gz": "e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49",
+      "curl-8.24.0.tar.gz": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+    }
+  },
+  "libarchive-3.8.7.tar.gz": {
+    "bounded_read": 12941956,
+    "oracle": 723120,
+    "proxy": {
+      "entropy": {
+        "encoded": 761479,
+        "wrong": 23
+      },
+      "level1": {
+        "encoded": 723120,
+        "wrong": 0
+      }
+    },
+    "read": 16758726,
+    "rows": [
+      {
+        "base": 2213721,
+        "path": "Makefile.in",
+        "scores": {
+          "plain": {
+            "bounded_read": 2400114,
+            "entropy": 1611524,
+            "exact": 126209,
+            "level1": 167645,
+            "read": 2400114
+          },
+          "prefix-dict": {
+            "bounded_read": 2400114,
+            "entropy": 1611568,
+            "exact": 125319,
+            "level1": 167190,
+            "read": 2400114
+          },
+          "xor": {
+            "bounded_read": 311296,
+            "entropy": 2043274,
+            "exact": 1153788,
+            "level1": 1247160,
+            "read": 2400114
+          }
+        },
+        "target": 2400114
+      },
+      {
+        "base": 810800,
+        "path": "configure",
+        "scores": {
+          "plain": {
+            "bounded_read": 813136,
+            "entropy": 538779,
+            "exact": 148010,
+            "level1": 180993,
+            "read": 813136
+          },
+          "prefix-dict": {
+            "bounded_read": 813136,
+            "entropy": 538823,
+            "exact": 146463,
+            "level1": 180009,
+            "read": 813136
+          },
+          "xor": {
+            "bounded_read": 262144,
+            "entropy": 670904,
+            "exact": 588100,
+            "level1": 596393,
+            "read": 813136
+          }
+        },
+        "target": 813136
+      },
+      {
+        "base": 211769,
+        "path": "libarchive/archive_write_set_format_iso9660.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 213225,
+            "entropy": 143649,
+            "exact": 47485,
+            "level1": 59981,
+            "read": 213225
+          },
+          "prefix-dict": {
+            "bounded_read": 213225,
+            "entropy": 143693,
+            "exact": 46274,
+            "level1": 59356,
+            "read": 213225
+          },
+          "xor": {
+            "bounded_read": 81920,
+            "entropy": 178387,
+            "exact": 157898,
+            "level1": 159191,
+            "read": 213225
+          }
+        },
+        "target": 213225
+      },
+      {
+        "base": 163961,
+        "path": "libarchive/test/test_read_format_rar.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 168592,
+            "entropy": 109166,
+            "exact": 9295,
+            "level1": 13172,
+            "read": 168592
+          },
+          "prefix-dict": {
+            "bounded_read": 168592,
+            "entropy": 109210,
+            "exact": 7925,
+            "level1": 12144,
+            "read": 168592
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 129129,
+            "exact": 71811,
+            "level1": 76637,
+            "read": 168592
+          }
+        },
+        "target": 168592
+      },
+      {
+        "base": 128678,
+        "path": "libarchive/archive_read_support_format_zip.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 137969,
+            "entropy": 91829,
+            "exact": 32766,
+            "level1": 41274,
+            "read": 137969
+          },
+          "prefix-dict": {
+            "bounded_read": 137969,
+            "entropy": 91873,
+            "exact": 31685,
+            "level1": 40744,
+            "read": 137969
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 115543,
+            "exact": 104633,
+            "level1": 105406,
+            "read": 137969
+          }
+        },
+        "target": 137969
+      },
+      {
+        "base": 131084,
+        "path": "libarchive/archive_write_disk_posix.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 131519,
+            "entropy": 87810,
+            "exact": 34344,
+            "level1": 42396,
+            "read": 131519
+          },
+          "prefix-dict": {
+            "bounded_read": 131519,
+            "entropy": 87854,
+            "exact": 32981,
+            "level1": 41719,
+            "read": 131519
+          },
+          "xor": {
+            "bounded_read": 81920,
+            "entropy": 107618,
+            "exact": 100450,
+            "level1": 100840,
+            "read": 131519
+          }
+        },
+        "target": 131519
+      },
+      {
+        "base": 118843,
+        "path": "libarchive/archive_read_support_format_rar5.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 122350,
+            "entropy": 80907,
+            "exact": 33209,
+            "level1": 40881,
+            "read": 122350
+          },
+          "prefix-dict": {
+            "bounded_read": 122350,
+            "entropy": 80951,
+            "exact": 31337,
+            "level1": 39664,
+            "read": 122350
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 102621,
+            "exact": 95524,
+            "level1": 96167,
+            "read": 122350
+          }
+        },
+        "target": 122350
+      },
+      {
+        "base": 117291,
+        "path": "libarchive/archive_read_support_format_7zip.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 118842,
+            "entropy": 80504,
+            "exact": 28024,
+            "level1": 35072,
+            "read": 118842
+          },
+          "prefix-dict": {
+            "bounded_read": 118842,
+            "entropy": 80548,
+            "exact": 26494,
+            "level1": 34191,
+            "read": 118842
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 100694,
+            "exact": 93945,
+            "level1": 94387,
+            "read": 118842
+          }
+        },
+        "target": 118842
+      },
+      {
+        "base": 113163,
+        "path": "libarchive/archive_read_support_format_tar.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 114535,
+            "entropy": 75304,
+            "exact": 27043,
+            "level1": 33827,
+            "read": 114535
+          },
+          "prefix-dict": {
+            "bounded_read": 114535,
+            "entropy": 75348,
+            "exact": 25562,
+            "level1": 33079,
+            "read": 114535
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 95695,
+            "exact": 88193,
+            "level1": 88634,
+            "read": 114535
+          }
+        },
+        "target": 114535
+      },
+      {
+        "base": 111276,
+        "path": "libarchive/archive_string.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 111632,
+            "entropy": 75343,
+            "exact": 26544,
+            "level1": 32896,
+            "read": 111632
+          },
+          "prefix-dict": {
+            "bounded_read": 111632,
+            "entropy": 75387,
+            "exact": 24849,
+            "level1": 31926,
+            "read": 111632
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 87925,
+            "exact": 76501,
+            "level1": 76869,
+            "read": 111632
+          }
+        },
+        "target": 111632
+      },
+      {
+        "base": 111138,
+        "path": "libarchive/archive_read_support_format_rar.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 111248,
+            "entropy": 69147,
+            "exact": 23731,
+            "level1": 30078,
+            "read": 111248
+          },
+          "prefix-dict": {
+            "bounded_read": 111248,
+            "entropy": 69191,
+            "exact": 22391,
+            "level1": 29350,
+            "read": 111248
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 88924,
+            "exact": 77728,
+            "level1": 79813,
+            "read": 111248
+          }
+        },
+        "target": 111248
+      },
+      {
+        "base": 108350,
+        "path": "test_utils/test_main.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 110389,
+            "entropy": 74589,
+            "exact": 28727,
+            "level1": 34459,
+            "read": 110389
+          },
+          "prefix-dict": {
+            "bounded_read": 110389,
+            "entropy": 74633,
+            "exact": 27167,
+            "level1": 33834,
+            "read": 110389
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 91781,
+            "exact": 86343,
+            "level1": 86728,
+            "read": 110389
+          }
+        },
+        "target": 110389
+      },
+      {
+        "base": 101571,
+        "path": "libarchive/archive_read_support_format_iso9660.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 100836,
+            "entropy": 66896,
+            "exact": 23603,
+            "level1": 29268,
+            "read": 100836
+          },
+          "prefix-dict": {
+            "bounded_read": 100836,
+            "entropy": 66940,
+            "exact": 21235,
+            "level1": 27620,
+            "read": 100836
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 84046,
+            "exact": 78500,
+            "level1": 78991,
+            "read": 100836
+          }
+        },
+        "target": 100836
+      },
+      {
+        "base": 91649,
+        "path": "libarchive/archive_write_set_format_xar.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 94399,
+            "entropy": 63091,
+            "exact": 19983,
+            "level1": 25271,
+            "read": 94399
+          },
+          "prefix-dict": {
+            "bounded_read": 94399,
+            "entropy": 63135,
+            "exact": 18806,
+            "level1": 24664,
+            "read": 94399
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 78915,
+            "exact": 72311,
+            "level1": 72635,
+            "read": 94399
+          }
+        },
+        "target": 94399
+      },
+      {
+        "base": 89751,
+        "path": "libarchive/archive_read_support_format_xar.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 92923,
+            "entropy": 63894,
+            "exact": 19055,
+            "level1": 23372,
+            "read": 92923
+          },
+          "prefix-dict": {
+            "bounded_read": 92923,
+            "entropy": 63938,
+            "exact": 17900,
+            "level1": 22752,
+            "read": 92923
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 78966,
+            "exact": 70430,
+            "level1": 70856,
+            "read": 92923
+          }
+        },
+        "target": 92923
+      },
+      {
+        "base": 85411,
+        "path": "libarchive/archive_read_support_format_cab.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 90080,
+            "entropy": 60345,
+            "exact": 21186,
+            "level1": 26561,
+            "read": 90080
+          },
+          "prefix-dict": {
+            "bounded_read": 90080,
+            "entropy": 60389,
+            "exact": 20054,
+            "level1": 26045,
+            "read": 90080
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 76264,
+            "exact": 70342,
+            "level1": 70583,
+            "read": 90080
+          }
+        },
+        "target": 90080
+      },
+      {
+        "base": 88514,
+        "path": "CMakeLists.txt",
+        "scores": {
+          "plain": {
+            "bounded_read": 88451,
+            "entropy": 59999,
+            "exact": 19973,
+            "level1": 23764,
+            "read": 88451
+          },
+          "prefix-dict": {
+            "bounded_read": 88451,
+            "entropy": 60043,
+            "exact": 18786,
+            "level1": 23101,
+            "read": 88451
+          },
+          "xor": {
+            "bounded_read": 65536,
+            "entropy": 69060,
+            "exact": 58233,
+            "level1": 59002,
+            "read": 88451
+          }
+        },
+        "target": 88451
+      },
+      {
+        "base": 84731,
+        "path": "libarchive/archive_read_support_format_lha.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 88306,
+            "entropy": 59602,
+            "exact": 20834,
+            "level1": 25579,
+            "read": 88306
+          },
+          "prefix-dict": {
+            "bounded_read": 88306,
+            "entropy": 59646,
+            "exact": 19271,
+            "level1": 24720,
+            "read": 88306
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 72938,
+            "exact": 62487,
+            "level1": 63448,
+            "read": 88306
+          }
+        },
+        "target": 88306
+      },
+      {
+        "base": 85954,
+        "path": "libarchive/test/test_write_format_mtree_preset_digests.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 84757,
+            "entropy": 57807,
+            "exact": 2996,
+            "level1": 5997,
+            "read": 84757
+          },
+          "prefix-dict": {
+            "bounded_read": 84757,
+            "entropy": 57851,
+            "exact": 2021,
+            "level1": 5405,
+            "read": 84757
+          },
+          "xor": {
+            "bounded_read": 32768,
+            "entropy": 71076,
+            "exact": 45940,
+            "level1": 48091,
+            "read": 84757
+          }
+        },
+        "target": 84757
+      },
+      {
+        "base": 83640,
+        "path": "doc/pdf/bsdtar.1.pdf",
+        "scores": {
+          "plain": {
+            "bounded_read": 83640,
+            "entropy": 82027,
+            "exact": 73263,
+            "level1": 73848,
+            "read": 83640
+          },
+          "prefix-dict": {
+            "bounded_read": 32768,
+            "entropy": 82071,
+            "exact": 73246,
+            "level1": 73855,
+            "read": 83640
+          },
+          "xor": {
+            "bounded_read": 83640,
+            "entropy": 261,
+            "exact": 228,
+            "level1": 529,
+            "read": 83640
+          }
+        },
+        "target": 83640
+      },
+      {
+        "base": 81833,
+        "path": "libarchive/archive_write_disk_windows.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 83297,
+            "entropy": 56225,
+            "exact": 23381,
+            "level1": 28388,
+            "read": 83297
+          },
+          "prefix-dict": {
+            "bounded_read": 83297,
+            "entropy": 56269,
+            "exact": 14992,
+            "level1": 20349,
+            "read": 83297
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 70073,
+            "exact": 67233,
+            "level1": 67416,
+            "read": 83297
+          }
+        },
+        "target": 83297
+      },
+      {
+        "base": 77804,
+        "path": "libarchive/archive_write_set_format_zip.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 78152,
+            "entropy": 53522,
+            "exact": 16788,
+            "level1": 20785,
+            "read": 78152
+          },
+          "prefix-dict": {
+            "bounded_read": 78152,
+            "entropy": 53566,
+            "exact": 15395,
+            "level1": 20028,
+            "read": 78152
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 66074,
+            "exact": 57546,
+            "level1": 57917,
+            "read": 78152
+          }
+        },
+        "target": 78152
+      },
+      {
+        "base": 66195,
+        "path": "Makefile.am",
+        "scores": {
+          "plain": {
+            "bounded_read": 74691,
+            "entropy": 45864,
+            "exact": 10643,
+            "level1": 12793,
+            "read": 74691
+          },
+          "prefix-dict": {
+            "bounded_read": 74691,
+            "entropy": 45908,
+            "exact": 10158,
+            "level1": 12495,
+            "read": 74691
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 61588,
+            "exact": 36624,
+            "level1": 38956,
+            "read": 74691
+          }
+        },
+        "target": 74691
+      },
+      {
+        "base": 71680,
+        "path": "libarchive/archive_read_disk_windows.c",
+        "scores": {
+          "plain": {
+            "bounded_read": 73159,
+            "entropy": 49311,
+            "exact": 17422,
+            "level1": 21792,
+            "read": 73159
+          },
+          "prefix-dict": {
+            "bounded_read": 73159,
+            "entropy": 49355,
+            "exact": 15827,
+            "level1": 20969,
+            "read": 73159
+          },
+          "xor": {
+            "bounded_read": 49152,
+            "entropy": 61859,
+            "exact": 58149,
+            "level1": 58416,
+            "read": 73159
+          }
+        },
+        "target": 73159
+      }
+    ],
+    "sources": {
+      "libarchive-3.8.7.tar.gz": "4b787cca6697a95c7725e45293c973c208cbdc71ae2279f30ef09f52472b9166",
+      "libarchive-3.8.9.tar.gz": "f5a6539059cf5e597dbeda37bfa4874b1e8dea063c8d93bf85a2b44af90a5bd4"
+    }
+  }
+}

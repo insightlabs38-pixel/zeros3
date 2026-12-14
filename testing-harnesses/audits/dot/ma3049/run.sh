@@ -29,7 +29,8 @@ while read -r h f; do
 done <ma3044/upstream-root.git-blobs
 python3 ma3042/apply.py "$owner" ma3049/tmp/experiment.go
 gofmt -w ma3049/tmp/experiment.go
-cp ma3042/src/identity_test.go ma3049/src/identity_test.go
+cp ma3042/identity_test.go ma3049/src/identity_test.go
+gofmt -w ma3049/src/identity_test.go
 python3 ma3049/clean.py ma3049/tmp/experiment.go ma3049/tmp/unstamped.go ma3049/src/identity_test.go
 gofmt -w ma3049/tmp/unstamped.go ma3049/src/identity_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$map" "$updater" "$owner" ma3049/tmp/unstamped.go);$GOMAXPROCS"
