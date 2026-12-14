@@ -18,7 +18,7 @@ Dense allocations fell from about 655k objects to 197k but grew
 6.7% in bytes; 65k dense method medians were 61.3 / 52.9 / 63.6 ms
 without writer pressure. The candidate retained the sparse win and
 preserved all four malformed diagnostic order comparisons, exact
-six-category root order, 66 visible sessions and first-part promotion
+six-root observation order, 66 visible sessions and first-part promotion
 under normal and race. A separate physical expiry check also passed
 with the unchanged epoch path.
 

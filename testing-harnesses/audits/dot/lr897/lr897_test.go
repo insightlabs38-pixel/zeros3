@@ -115,8 +115,10 @@ func TestLR897AppendLogProofPhase(t *testing.T) {
 						width := lr897Adaptive(s, group, cap)
 						if width > 1 {
 							selected++
+							got, localPeak = lr894Stripe(s, group, cap, width)
+						} else {
+							got, localPeak = lr894Ordinary(s, group, cap)
 						}
-						got, localPeak = lr894Stripe(s, group, cap, width)
 					}
 					peak = max(peak, localPeak)
 					errs = append(errs, got...)
