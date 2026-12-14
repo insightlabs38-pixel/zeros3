@@ -1,0 +1,56 @@
+{
+  "build_seconds": 94.528295904,
+  "completed": true,
+  "costs_unknown": 214,
+  "exit": 1,
+  "failed": [
+    "TestAuthorityBundleExportToOldBinary",
+    "TestAuthorityClosureSyncReplication",
+    "TestB9OldBinaryRefuses",
+    "TestDF40PrefeatureBinaryManifests",
+    "TestDF52OldBuildRefuses",
+    "TestDF61MixedSegmentsAndUpgrade",
+    "TestDF71FencesAndOlderBuilds",
+    "TestVectors_Presign",
+    "TestVectors_SigV4",
+    "TestVectors_WireShapes"
+  ],
+  "fast_excluded": 322,
+  "finished": "2026-12-14T08:47:33Z",
+  "fresh": 2290,
+  "go_version": "go version go1.27.0 linux/amd64",
+  "inventory": 2612,
+  "inventory_digest": "11e6a51d1e1e8f66632982e7c20470d43006f20312eef1b726723f2910ba2736",
+  "jobs": 4,
+  "mode": "normal",
+  "not_run": null,
+  "official_inventory_test": [
+    {
+      "attempts": 1,
+      "complete": true,
+      "cpu_seconds": 0.076616,
+      "max_rss_kib": 26220,
+      "seconds": 0.05,
+      "start": 165.222742173,
+      "status": "pass",
+      "test": "TestDF92LooseInventoryConcurrentPublish"
+    }
+  ],
+  "passed": 1987,
+  "peak_scratch_mib": 31,
+  "raw_evidence_sha256": "83530417723fd0d23acc27169f0111a90cca7300c7edf8cfa030f873d2fd88b7",
+  "reused": 0,
+  "runner_exit": 1,
+  "schema": "t1run-v4",
+  "selected": 2290,
+  "selection_digest": "ef35c07aed0ab55f5d37ad5c215631d1fa5a386ef7d53cb84650d1f347e239f5",
+  "selection_scope": "subset",
+  "statuses": {
+    "fail": 10,
+    "pass": 1987,
+    "skip": 293
+  },
+  "test_cpu_seconds": 261.76999999999947,
+  "unexpected_skips": null,
+  "wall_seconds": 174.94689732
+}

@@ -182,6 +182,7 @@ plan=[
  ("3062",["3044","3055"],[("raw/fixture-preflight.txt",r"exact fixture blobs 315/315",1),("raw/source-proof.txt",r"exact upstream root source inputs: 363",1),("raw/fast-summary.json",r'"completed": true',1)]),
  ("3063",["3044","3058"],build("3063","sealed-df94-fused-envelope-reservation.patch",[r"MA3063 exact stock frames and reconstruction=12",r"^--- PASS: TestDF25ResidualRoundTrip",r"^--- PASS: TestDF81LayoutCopiesMatchDecode"])),
  ("3064",["3044","3059"],build("3064","sealed-df94-dictionary-index-simplification.patch",[r"MA3064 exact gram profiles=5",r"^--- PASS: TestDF16NativePrimedLifecycle",r"^--- PASS: TestDF25ResidualRoundTrip"])),
+ ("3066",["3062"],[("raw/vector-proof.txt",r"exact fixture blobs 3/3",1),("raw/binaries.txt",r"go1.27.0 [0-9a-f]{64}$",5),("raw/retest-summary.json",r'"completed": true',1)]),
 ]
 completed=set()
 output=[]

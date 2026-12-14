@@ -12,7 +12,9 @@ along with exact patch reapply, portable restore and both Linux builds.
 - [MA3055](ma3055/README.md) is an independent test-only fix for the
   fast-suite failure: stock failed 31/32 and the bounded fixture
   passed 32/32 under controlled contention, plus 12 normal/race each.
-  No new full fast-suite run and no production code in this patch.
+  No production code in this patch. [MA3062](ma3062/README.md)
+  reran the full fast test selection: inventory passed; ten independent
+  checkout prerequisites were missing and MA3066 retests those cases.
 - [MA3041](ma3041/README.md) held the flat snapshot-session index;
   [MA3049](ma3049/README.md) is an independent qualified same-handle identity patch; do not stack these stamped files.
 - [MA3057](ma3057/README.md) independently qualifies same-dictionary DEFLATE writer reuse, 6–16% lower two-program allocation with mixed CPU. Not included in MA3046.
