@@ -14,7 +14,8 @@ base=ma2667/stage/baseline.go
 test "$(git hash-object "$base")" = fdb3c553890488ad1c9da2f38c94a96513e60944
 for f in "$r"/ma2729/src/{go.mod,zeros3*_test.go};do ln -sf "$f" lr809/src/;done
 cp lr809/buckets_test.go ma2777/archive_locator_test.go lr809/src/
-ln -sf "$r/$base" lr809/src/zeros3.go
+rm -f lr809/src/zeros3.go
+cp "$base" lr809/src/zeros3.go
 export LR809_SMALL="$r/ma2777/tmp/archive-fixture"
 (cd "$LR809_SMALL"; grep "  locator/" "$r/ma2777/raw/input-archive-store.sha256" | sha256sum -c)
 gofmt -w lr809/src/buckets_test.go

@@ -1,0 +1,170 @@
+[
+  {
+    "lane": "natural",
+    "pairs": 7,
+    "alternatives": {
+      "borrow": {
+        "cpu": {
+          "ratio": 0.81505,
+          "wins": 7,
+          "candidate": 24960000,
+          "baseline": 30956000
+        },
+        "wall": {
+          "ratio": 0.85883,
+          "wins": 7,
+          "candidate": 21226049,
+          "baseline": 24989635
+        },
+        "alloc": {
+          "ratio": 0.57836,
+          "wins": 7,
+          "candidate": 21091008,
+          "baseline": 36467040
+        },
+        "mallocs": {
+          "ratio": 0.99715,
+          "wins": 7,
+          "candidate": 26208,
+          "baseline": 26283
+        }
+      },
+      "copy": {
+        "cpu": {
+          "ratio": 0.91209,
+          "wins": 6,
+          "candidate": 28623000,
+          "baseline": 30956000
+        },
+        "wall": {
+          "ratio": 0.95552,
+          "wins": 6,
+          "candidate": 22555834,
+          "baseline": 24989635
+        },
+        "alloc": {
+          "ratio": 0.58914,
+          "wins": 7,
+          "candidate": 21484224,
+          "baseline": 36467040
+        },
+        "mallocs": {
+          "ratio": 0.99737,
+          "wins": 7,
+          "candidate": 26214,
+          "baseline": 26283
+        }
+      },
+      "reserve": {
+        "cpu": {
+          "ratio": 0.84047,
+          "wins": 7,
+          "candidate": 26815000,
+          "baseline": 30956000
+        },
+        "wall": {
+          "ratio": 0.87829,
+          "wins": 7,
+          "candidate": 22152458,
+          "baseline": 24989635
+        },
+        "alloc": {
+          "ratio": 0.85332,
+          "wins": 7,
+          "candidate": 31118016,
+          "baseline": 36467040
+        },
+        "mallocs": {
+          "ratio": 0.99737,
+          "wins": 7,
+          "candidate": 26214,
+          "baseline": 26283
+        }
+      }
+    }
+  },
+  {
+    "lane": "small",
+    "pairs": 7,
+    "alternatives": {
+      "borrow": {
+        "cpu": {
+          "ratio": 0.95921,
+          "wins": 5,
+          "candidate": 6574000,
+          "baseline": 6586000
+        },
+        "wall": {
+          "ratio": 0.95859,
+          "wins": 4,
+          "candidate": 3763616,
+          "baseline": 4291983
+        },
+        "alloc": {
+          "ratio": 0.92107,
+          "wins": 7,
+          "candidate": 10429920,
+          "baseline": 11323728
+        },
+        "mallocs": {
+          "ratio": 0.88889,
+          "wins": 7,
+          "candidate": 288,
+          "baseline": 324
+        }
+      },
+      "copy": {
+        "cpu": {
+          "ratio": 1.08208,
+          "wins": 2,
+          "candidate": 6855000,
+          "baseline": 6586000
+        },
+        "wall": {
+          "ratio": 1.00531,
+          "wins": 3,
+          "candidate": 4182760,
+          "baseline": 4291983
+        },
+        "alloc": {
+          "ratio": 0.97316,
+          "wins": 7,
+          "candidate": 11019744,
+          "baseline": 11323728
+        },
+        "mallocs": {
+          "ratio": 0.91667,
+          "wins": 7,
+          "candidate": 297,
+          "baseline": 324
+        }
+      },
+      "reserve": {
+        "cpu": {
+          "ratio": 1.08869,
+          "wins": 1,
+          "candidate": 6551000,
+          "baseline": 6586000
+        },
+        "wall": {
+          "ratio": 1.09453,
+          "wins": 3,
+          "candidate": 4170867,
+          "baseline": 4291983
+        },
+        "alloc": {
+          "ratio": 0.9992,
+          "wins": 7,
+          "candidate": 11314656,
+          "baseline": 11323728
+        },
+        "mallocs": {
+          "ratio": 0.91667,
+          "wins": 7,
+          "candidate": 297,
+          "baseline": 324
+        }
+      }
+    }
+  }
+]
