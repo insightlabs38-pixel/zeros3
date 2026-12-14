@@ -2,11 +2,12 @@
 
 ## Active pack audit · closed-pack binding and directory reload holdouts
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:01:26+00:00; expires 2026-12-14T00:46:26+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T00:43:32+00:00; expires 2026-12-14T01:28:32+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [MA2867](ma2867/README.md) passed 32 overlapping persisted runs with only 128 distinct covered packs; the gate still saved bind CPU. [MA2868](ma2868/README.md) passed five existing locator groups normally and under race.
+- [LR812](lr812/README.md) held generation-sorted authority compaction after hosted independent replay at the real 75% live threshold. [MA2888](ma2888/PLAN.md) separately prices reclaim scratch without weakening full validation.
 - [MA2885](ma2885/PLAN.md) and [MA2886](ma2886/PLAN.md) audit newly default grouped authority seal allocation and exact fused serialization on real DF91 groups.
-- [MA2884](ma2884/PLAN.md) observed closed DF91 at `9bbd2c9e` on read-only research/next. The eleven-file overlay exactly matches Git blob IDs; the old pin and its finished evidence remain unchanged. Native requalification is staged.
+- [MA2884](ma2884/PLAN.md) observed closed DF91 at `9bbd2c9e` on read-only research/next. The eleven-file overlay matched all Git blob IDs. [MA2884 combined port](ma2884/README.md) then passed real ext4 signed/race, DF91 grouped default, producer identity, and Linux builds. Earlier pinned evidence remains intact.
 - [MA2883](ma2883/README.md) measured 10% lower allocation with a 256 KiB buffer at 14 vs five section reads; no warm-only default.
 - [MA2881](ma2881/README.md) found runtime tmpfs retained 100% of pages; private ext4 smoke evicted all sample pages. [MA2887](ma2887/PLAN.md) tests actual ext4 cold pages. [LR811](lr811/PLAN.md) repeats the locator-size trial explicitly on ext4.
 - [MA2877](ma2877/README.md) verified 2,688 exact concurrent signed reads and 29% faster reopen, but peer p95 outliers held any default change. [MA2878](ma2878/README.md) corrected test matched exact IDs; lower allocation count but sparse lifetime pinning held the design. The miswired timing was excluded.

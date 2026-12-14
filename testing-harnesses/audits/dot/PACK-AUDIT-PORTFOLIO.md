@@ -57,8 +57,8 @@ to replay against the raw base; the increment targets exact MA2864.
 
 [MA2880](ma2880/README.md) is the independent large-run metadata
 buffer patch layered on the dense fence. It excludes MA2875 and
-workers; [MA2884](ma2884/PLAN.md) explicitly composes the compatible
-changes and requalifies them on the closed DF91 read-only pin.
+workers; [MA2884](ma2884/README.md) explicitly composes the compatible
+changes on the closed DF91 read-only pin and passes signed/race on ext4.
 
 Performance scope: Go testing.T.TempDir used runtime tmpfs here.
 Native byte/signed/race proof is unaffected; media timing and ext4

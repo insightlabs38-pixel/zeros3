@@ -1,0 +1,542 @@
+[
+  {
+    "flavor": "uniform",
+    "seed": 3919,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 137936020,
+      "reclaimed": 196194304,
+      "retained": 6082560,
+      "high": 14245888,
+      "compacts": 139,
+      "trimmed": 13394,
+      "live": 42460
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 136887220,
+      "reclaimed": 194781184,
+      "retained": 6082560,
+      "high": 14245888,
+      "compacts": 138,
+      "trimmed": 13372,
+      "live": 42460
+    },
+    "relative": {
+      "copied": 0.9923964748294173,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "uniform",
+    "seed": 87203,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 137920177,
+      "reclaimed": 196198400,
+      "retained": 6066176,
+      "high": 14245888,
+      "compacts": 139,
+      "trimmed": 13441,
+      "live": 42264
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 137919726,
+      "reclaimed": 196186112,
+      "retained": 6066176,
+      "high": 14245888,
+      "compacts": 139,
+      "trimmed": 13441,
+      "live": 42264
+    },
+    "relative": {
+      "copied": 0.9999967299925956,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "uniform",
+    "seed": 121001,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 137925458,
+      "reclaimed": 196169728,
+      "retained": 6074368,
+      "high": 14245888,
+      "compacts": 139,
+      "trimmed": 13410,
+      "live": 42330
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 136874391,
+      "reclaimed": 194760704,
+      "retained": 6074368,
+      "high": 14245888,
+      "compacts": 138,
+      "trimmed": 13389,
+      "live": 42330
+    },
+    "relative": {
+      "copied": 0.9923794561552226,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "stable",
+    "seed": 3919,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 160378430,
+      "reclaimed": 225804288,
+      "retained": 6500352,
+      "high": 14266368,
+      "compacts": 160,
+      "trimmed": 10343,
+      "live": 46738
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 160378187,
+      "reclaimed": 225808384,
+      "retained": 6500352,
+      "high": 14266368,
+      "compacts": 160,
+      "trimmed": 10341,
+      "live": 46738
+    },
+    "relative": {
+      "copied": 0.9999984848336525,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "stable",
+    "seed": 87203,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 160382915,
+      "reclaimed": 225796096,
+      "retained": 6504448,
+      "high": 14270464,
+      "compacts": 160,
+      "trimmed": 10311,
+      "live": 46760
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 160383273,
+      "reclaimed": 225800192,
+      "retained": 6504448,
+      "high": 14270464,
+      "compacts": 160,
+      "trimmed": 10308,
+      "live": 46760
+    },
+    "relative": {
+      "copied": 1.0000022321579578,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "stable",
+    "seed": 121001,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 160372888,
+      "reclaimed": 225792000,
+      "retained": 6492160,
+      "high": 14266368,
+      "compacts": 160,
+      "trimmed": 10353,
+      "live": 46681
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 160371937,
+      "reclaimed": 225792000,
+      "retained": 6492160,
+      "high": 14266368,
+      "compacts": 160,
+      "trimmed": 10351,
+      "live": 46681
+    },
+    "relative": {
+      "copied": 0.9999940700699984,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "rotation",
+    "seed": 3919,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 149721087,
+      "reclaimed": 211693568,
+      "retained": 6332416,
+      "high": 14266368,
+      "compacts": 150,
+      "trimmed": 10176,
+      "live": 44690
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 150779315,
+      "reclaimed": 213110784,
+      "retained": 6344704,
+      "high": 14266368,
+      "compacts": 151,
+      "trimmed": 10194,
+      "live": 44690
+    },
+    "relative": {
+      "copied": 1.0070679957059088,
+      "retained": 1.0019404915912031,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "rotation",
+    "seed": 87203,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 151825446,
+      "reclaimed": 214523904,
+      "retained": 6340608,
+      "high": 14270464,
+      "compacts": 152,
+      "trimmed": 10358,
+      "live": 44689
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 151851605,
+      "reclaimed": 214499328,
+      "retained": 6365184,
+      "high": 14270464,
+      "compacts": 152,
+      "trimmed": 10354,
+      "live": 44689
+    },
+    "relative": {
+      "copied": 1.0001722965463906,
+      "retained": 1.003875968992248,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "rotation",
+    "seed": 121001,
+    "threshold": 0.75,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 150792896,
+      "reclaimed": 213102592,
+      "retained": 6361088,
+      "high": 14266368,
+      "compacts": 151,
+      "trimmed": 10298,
+      "live": 44596
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 151836286,
+      "reclaimed": 214507520,
+      "retained": 6352896,
+      "high": 14266368,
+      "compacts": 152,
+      "trimmed": 10375,
+      "live": 44596
+    },
+    "relative": {
+      "copied": 1.0069193577925581,
+      "retained": 0.9987121699935608,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "uniform",
+    "seed": 3919,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 12200895,
+      "reclaimed": 25612288,
+      "retained": 7622656,
+      "high": 14548992,
+      "compacts": 18,
+      "trimmed": 7531,
+      "live": 42460
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 12171857,
+      "reclaimed": 25612288,
+      "retained": 7610368,
+      "high": 14548992,
+      "compacts": 18,
+      "trimmed": 7476,
+      "live": 42460
+    },
+    "relative": {
+      "copied": 0.9976200106631522,
+      "retained": 0.9983879634605051,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "uniform",
+    "seed": 87203,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 12223993,
+      "reclaimed": 25608192,
+      "retained": 7651328,
+      "high": 14548992,
+      "compacts": 18,
+      "trimmed": 7517,
+      "live": 42264
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 12224122,
+      "reclaimed": 25608192,
+      "retained": 7651328,
+      "high": 14548992,
+      "compacts": 18,
+      "trimmed": 7517,
+      "live": 42264
+    },
+    "relative": {
+      "copied": 1.0000105530165144,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "uniform",
+    "seed": 121001,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 12260175,
+      "reclaimed": 25608192,
+      "retained": 7688192,
+      "high": 14548992,
+      "compacts": 18,
+      "trimmed": 7526,
+      "live": 42330
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 12261017,
+      "reclaimed": 25600000,
+      "retained": 7688192,
+      "high": 14548992,
+      "compacts": 18,
+      "trimmed": 7526,
+      "live": 42330
+    },
+    "relative": {
+      "copied": 1.000068677649381,
+      "retained": 1,
+      "peak": 1
+    }
+  },
+  {
+    "flavor": "stable",
+    "seed": 3919,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 9171690,
+      "reclaimed": 20197376,
+      "retained": 9146368,
+      "high": 10375168,
+      "compacts": 14,
+      "trimmed": 3480,
+      "live": 46738
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 9754483,
+      "reclaimed": 21622784,
+      "retained": 8679424,
+      "high": 10964992,
+      "compacts": 15,
+      "trimmed": 3440,
+      "live": 46738
+    },
+    "relative": {
+      "copied": 1.0635425968387506,
+      "retained": 0.9489476041200179,
+      "peak": 1.0568495854717725
+    }
+  },
+  {
+    "flavor": "stable",
+    "seed": 87203,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 9238741,
+      "reclaimed": 20193280,
+      "retained": 9207808,
+      "high": 10358784,
+      "compacts": 14,
+      "trimmed": 3743,
+      "live": 46760
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 9107957,
+      "reclaimed": 20180992,
+      "retained": 9084928,
+      "high": 10313728,
+      "compacts": 14,
+      "trimmed": 4271,
+      "live": 46760
+    },
+    "relative": {
+      "copied": 0.9858439586086459,
+      "retained": 0.9866548042704626,
+      "peak": 0.9956504547251879
+    }
+  },
+  {
+    "flavor": "stable",
+    "seed": 121001,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 9908562,
+      "reclaimed": 21614592,
+      "retained": 8847360,
+      "high": 10391552,
+      "compacts": 15,
+      "trimmed": 3163,
+      "live": 46681
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 9710865,
+      "reclaimed": 21614592,
+      "retained": 8638464,
+      "high": 11657216,
+      "compacts": 15,
+      "trimmed": 3331,
+      "live": 46681
+    },
+    "relative": {
+      "copied": 0.9800478616372386,
+      "retained": 0.9763888888888889,
+      "peak": 1.1217973985021679
+    }
+  },
+  {
+    "flavor": "rotation",
+    "seed": 3919,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 10705018,
+      "reclaimed": 22843392,
+      "retained": 8626176,
+      "high": 12066816,
+      "compacts": 16,
+      "trimmed": 3914,
+      "live": 44690
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 11442580,
+      "reclaimed": 24281088,
+      "retained": 7929856,
+      "high": 12087296,
+      "compacts": 17,
+      "trimmed": 3904,
+      "live": 44690
+    },
+    "relative": {
+      "copied": 1.068898716471098,
+      "retained": 0.9192782526115859,
+      "peak": 1.0016972165648337
+    }
+  },
+  {
+    "flavor": "rotation",
+    "seed": 87203,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 11474943,
+      "reclaimed": 24281088,
+      "retained": 7946240,
+      "high": 10784768,
+      "compacts": 17,
+      "trimmed": 3500,
+      "live": 44689
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 12157676,
+      "reclaimed": 25710592,
+      "retained": 7577600,
+      "high": 11698176,
+      "compacts": 18,
+      "trimmed": 4309,
+      "live": 44689
+    },
+    "relative": {
+      "copied": 1.0594977247381534,
+      "retained": 0.9536082474226805,
+      "peak": 1.0846942650968476
+    }
+  },
+  {
+    "flavor": "rotation",
+    "seed": 121001,
+    "threshold": 0.5,
+    "stock": {
+      "policy": "victim-order",
+      "copied": 10745312,
+      "reclaimed": 22814720,
+      "retained": 8687616,
+      "high": 10747904,
+      "compacts": 16,
+      "trimmed": 3000,
+      "live": 44596
+    },
+    "candidate": {
+      "policy": "generation",
+      "copied": 10675921,
+      "reclaimed": 22835200,
+      "retained": 8609792,
+      "high": 10870784,
+      "compacts": 16,
+      "trimmed": 3133,
+      "live": 44596
+    },
+    "relative": {
+      "copied": 0.9935422070573661,
+      "retained": 0.991041961338991,
+      "peak": 1.0114329268292683
+    }
+  }
+]

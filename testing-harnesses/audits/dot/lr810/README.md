@@ -14,7 +14,8 @@ recognized ZeroS3 run files.
 Measured allocated blocks on the runtime tmpfs fell 6.6% for the locator files and 1.9%
 across packs plus locator files in this tiny-record cohort. Warm
 mapped point decode CPU was 1.289× and 1.221× stock on the two
-runs; the compared records and CRC results were exact. Do not
-[LR811](../lr811/PLAN.md) separately verifies backing ext4; these are not device-backed measurements.
-change the format. The storage gain alone does not offset the
-lookup penalty, and ordinary larger payloads dilute the store gain.
+runs; the compared records and CRC results were exact.
+[LR811](../lr811/PLAN.md) separately verifies backing ext4; these are
+not device-backed measurements. Do not change the format: the
+storage gain does not offset the lookup penalty, and ordinary
+larger payloads dilute the store gain.
