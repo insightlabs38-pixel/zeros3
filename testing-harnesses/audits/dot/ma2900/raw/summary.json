@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "legacy",
+    "pairs": 7,
+    "alternatives": {
+      "direct": {
+        "cpu": {
+          "ratio": 0.9946,
+          "wins": 4,
+          "candidate": 10138000,
+          "baseline": 11658000
+        },
+        "wall": {
+          "ratio": 0.99154,
+          "wins": 4,
+          "candidate": 8324596,
+          "baseline": 9948057
+        },
+        "alloc": {
+          "ratio": 0.99132,
+          "wins": 7,
+          "candidate": 4885784,
+          "baseline": 4928760
+        },
+        "mallocs": {
+          "ratio": 0.9287,
+          "wins": 7,
+          "candidate": 12495,
+          "baseline": 13454
+        }
+      }
+    }
+  },
+  {
+    "lane": "grouped",
+    "pairs": 7,
+    "alternatives": {
+      "direct": {
+        "cpu": {
+          "ratio": 1.04696,
+          "wins": 3,
+          "candidate": 9434000,
+          "baseline": 8402000
+        },
+        "wall": {
+          "ratio": 1.08664,
+          "wins": 2,
+          "candidate": 7557274,
+          "baseline": 6700799
+        },
+        "alloc": {
+          "ratio": 1.0,
+          "wins": 2,
+          "candidate": 4684520,
+          "baseline": 4684296
+        },
+        "mallocs": {
+          "ratio": 1.00009,
+          "wins": 1,
+          "candidate": 11339,
+          "baseline": 11338
+        }
+      }
+    }
+  },
+  {
+    "lane": "miss",
+    "pairs": 7,
+    "alternatives": {
+      "direct": {
+        "cpu": {
+          "ratio": 0.93376,
+          "wins": 6,
+          "candidate": 2833000,
+          "baseline": 2955000
+        },
+        "wall": {
+          "ratio": 0.93419,
+          "wins": 6,
+          "candidate": 2790586,
+          "baseline": 2952911
+        },
+        "alloc": {
+          "ratio": 0.97607,
+          "wins": 4,
+          "candidate": 1816344,
+          "baseline": 1590296
+        },
+        "mallocs": {
+          "ratio": 0.89372,
+          "wins": 7,
+          "candidate": 8073,
+          "baseline": 9028
+        }
+      }
+    }
+  }
+]
