@@ -7,4 +7,6 @@ Test capturing both frame bytes and identity from the same descriptor,
 using the existing bounded read loop, not changing the fit check or the
 legacy/paged reader. Check same-file identity including replacement,
 directory/not-found/refusal behavior, and actual signed open/describe.
-Compare stat/open counts and wall time independently of MA3041.
+Check path and descriptor stat calls from source, and time signed opens
+independently of MA3041. This machine restricts ptrace; do not report
+measured syscall counts unless an actual trace is available.

@@ -1,8 +1,6 @@
 # DF92/93 independent audit handoff
 
-**Preferred:** [MA3030](ma3030/README.md) at audit commit
-`b022987fa36f879fbe70b5ae88173e82d93791e3`. Apply its one
-patch at integrated `619728c8156c3cf814211c0eee9e356c83e35194`,
+**Preferred:** [MA3039](ma3039/README.md). Apply its [one patch](ma3039/sealed-df9293-comprehensive-audit-portfolio-with-bundle-reader.patch) at integrated `619728c8156c3cf814211c0eee9e356c83e35194`,
 engine blob `bcdd973656f44d850732d9949b40186f7c7b0b07`. Do not
 stack independently stamped patches. This is not merged to
 `research/next`, `main`, or the Duet branch.
@@ -17,7 +15,7 @@ stack independently stamped patches. This is not merged to
 | [Peer-cancel error path](ma3020/README.md) | Controlled first-peer missing-object case released the unused peer read in both header/body delay lanes. No general network latency claim. |
 
 [Bounded warm-catalog sizing](ma3028/README.md) and the [exact single-digest diff](ma3029/README.md) are now included.
-The preferred composition passed 31 focused and 31 race groups,
+The preferred composition passed 33 focused and 33 race groups,
 exact reapply, unchanged producer closure, and Linux amd64/arm64.
 The branch does not claim a fresh full root-suite run. Reuse
 receipts through the [read-only resume classifier](recovery-pack-audit/README.md).
@@ -25,4 +23,8 @@ receipts through the [read-only resume classifier](recovery-pack-audit/README.md
 Not included: [physical read reordering](ma2994/README.md)
 missed the foreground gate; [uniform smaller scratch](ma3008/README.md)
 slowed the wide legacy control; [adaptive reservation](ma3016/README.md)
-failed a phase change. [Read-side bundle verification](ma3031/PLAN.md) and [lazy payload diagnostics](ma3032/PLAN.md) remain independent follow-ups.
+failed a phase change, and [typed incoming import](ma3037/README.md)
+failed the mostly-unique packed-repeat CPU gate. [Read-side verified
+manifest rows](ma3031/PLAN.md) and [lazy payload diagnostics](ma3032/PLAN.md)
+are included via MA3033. The scoped shared-delta-base import experiment
+[MA3038](ma3038/README.md) is separate; MA3040 is under qualification.

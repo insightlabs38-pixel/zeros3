@@ -1,0 +1,36 @@
+    compact_test.go:48: MA2971 clean disappearance exact=2
+--- PASS: TestDF92DF93Combined (0.14s)
+    abrupt_test.go:154: MA2948 complete signed=96
+--- PASS: TestDF93ReachabilityMatchesOracle (0.63s)
+--- PASS: TestDF93ReachabilityConcurrent (0.25s)
+    direct_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    direct_test.go:49: MA2998 repeated identities exact
+    catalog_test.go:26: MA3028 hash limit parity exact=30
+    catalog_test.go:73: MA3028 selector exact=8
+    single_digest_test.go:55: MA3029 signed single-digest comparisons exact=18
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.02s)
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (2.53s)
+    export_test.go:38: MA3010 map handoff exact=65538 and occurrence limit preserved
+    reader_test.go:26: MA3033 exact payload error controls=7
+--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence (0.08s)
+    sparse_test.go:14: MA3015 threshold controls exact=6
+    cancel_test.go:89: MA3020 exact A errors=12 canceled=12
+--- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation (0.00s)
+    compact_test.go:48: MA2971 clean disappearance exact=2
+--- PASS: TestDF92DF93Combined (0.80s)
+    abrupt_test.go:154: MA2948 complete signed=96
+--- PASS: TestDF93ReachabilityMatchesOracle (0.92s)
+--- PASS: TestDF93ReachabilityConcurrent (0.50s)
+    direct_test.go:106: MA2998 official archive signed=36; exact ranges=36
+    direct_test.go:49: MA2998 repeated identities exact
+    catalog_test.go:26: MA3028 hash limit parity exact=30
+    catalog_test.go:73: MA3028 selector exact=8
+    single_digest_test.go:55: MA3029 signed single-digest comparisons exact=18
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.17s)
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (11.02s)
+    export_test.go:38: MA3010 map handoff exact=65538 and occurrence limit preserved
+    reader_test.go:26: MA3033 exact payload error controls=7
+--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence (1.26s)
+    sparse_test.go:14: MA3015 threshold controls exact=6
+    cancel_test.go:89: MA3020 exact A errors=12 canceled=12
+--- PASS: TestObjectDiff_CrossCheckAgainstIndependentComputation (0.00s)
