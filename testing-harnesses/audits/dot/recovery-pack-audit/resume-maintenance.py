@@ -260,6 +260,7 @@ plan=[
  ("3142",["3119","3121"],[("raw/focus.log",r"MA3142 exact real release plans=192",1),("raw/focus.log",r"MA3142_LANE",48)]),
  ("3143",["3133"],[("raw/focus.log",r"MA3143 exact modeled donor sequence events=192",1),("raw/race.log",r"MA3143 exact modeled donor sequence events=192",1),("raw/race.log",r"^--- PASS: TestFB07PhysicalRepairPublicationCut",1)]),
  ("3144",["3121"],[("raw/focus.log",r"MA3144 exact whole-source materializations=14",1),("raw/race.log",r"MA3144 exact whole-source materializations=14",1)]),
+ ("3145",["3135","3121"],build("3145","sealed-df9596-repeat-cdc-pricing.patch",[r"MA3145 exact staged/existing CDC comparisons=8",r"^--- PASS: TestDF24PlanCacheExact"])),
 ]
 completed=set()
 output=[]

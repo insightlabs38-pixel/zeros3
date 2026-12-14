@@ -1,0 +1,18 @@
+=== RUN   TestMA3135CdcRepeatPricing
+=== RUN   TestMA3135CdcRepeatPricing/natural
+    audit_lookup_test.go:59: MA3135_LANE family=natural candidate=false pieces=80 distinct=80 cas_stats=80
+    audit_lookup_test.go:59: MA3135_LANE family=natural candidate=true pieces=80 distinct=80 cas_stats=80
+=== RUN   TestMA3135CdcRepeatPricing/repeat
+    audit_lookup_test.go:59: MA3135_LANE family=repeat candidate=false pieces=36 distinct=9 cas_stats=36
+    audit_lookup_test.go:59: MA3135_LANE family=repeat candidate=true pieces=36 distinct=9 cas_stats=9
+=== NAME  TestMA3135CdcRepeatPricing
+    audit_lookup_test.go:67: MA3135 exact native graph arms=4
+--- PASS: TestMA3135CdcRepeatPricing (0.28s)
+    --- PASS: TestMA3135CdcRepeatPricing/natural (0.11s)
+    --- PASS: TestMA3135CdcRepeatPricing/repeat (0.16s)
+=== RUN   TestDF95FirstSearch
+--- PASS: TestDF95FirstSearch (0.01s)
+=== RUN   TestDF96BackgroundLoadsProbeOnly
+--- PASS: TestDF96BackgroundLoadsProbeOnly (0.16s)
+PASS
+ok  	zeros3	0.462s
