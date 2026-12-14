@@ -1,0 +1,667 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123,30 +123,30 @@ import (
+ //    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+ //    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58355    Delta sync client, credentials, and parallel transfer
+-//    61782    Bulk logical-chunk transport (v2)
+-//    62696    Recursive directory sync
+-//    63626    Remote replication (`zeros3 replicate`)
+-//    64806    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65508    Namespace (prefix/bucket) replication
+-//    67801    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68009    Snapshots and restore
+-//    69988    Structural diff and inspect (introspection)
+-//    72639    Portable snapshot bundles (`zeros3 bundle`)
+-//    74461    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94696    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106451    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113722    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114808    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115942    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117174    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118118    Verified decoded-window cache (B9)
+-//   120404    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121694    Windowed and estimated similarity deltas (extracted dcore)
+-//   123953    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132074    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138346    CLI dispatch, HTTP server/startup, and main
++//    58366    Delta sync client, credentials, and parallel transfer
++//    61793    Bulk logical-chunk transport (v2)
++//    62707    Recursive directory sync
++//    63637    Remote replication (`zeros3 replicate`)
++//    64817    Peer-assisted corruption repair (`zeros3 repair`)
++//    65519    Namespace (prefix/bucket) replication
++//    67812    Copy-on-write namespace fork (`zeros3 fork`)
++//    68020    Snapshots and restore
++//    69999    Structural diff and inspect (introspection)
++//    72650    Portable snapshot bundles (`zeros3 bundle`)
++//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118251    Verified decoded-window cache (B9)
++//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121827    Windowed and estimated similarity deltas (extracted dcore)
++//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138479    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -57846,13 +57846,24 @@ type pipeReader struct {
+ // as an active stream until its reader is closed; it is pipelined only if few
+ // other large streams are active, otherwise the serial reader serves it.
+ func (s *Store) newStreamReader(sm *servedManifest, rng byteRange) objectReader {
++	return s.newStreamReaderFor(sm, rng, false)
++}
++
++// newStreamReaderFor is newStreamReader; a background reader (bg, DF96) does not admit chunks to the cache
++// (a pipelined stream never does).
++func (s *Store) newStreamReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
++	serial := func() *manifestReader {
++		r := s.newServedReader(sm, rng)
++		r.admit = r.admit && !bg
++		return r
++	}
+ 	if rng.end-rng.start+1 < pipeMinRange || pipeWorkers < 2 {
+-		return s.newServedReader(sm, rng)
++		return serial()
+ 	}
+ 	if s.pipeStreams.Add(1) <= pipeStreamLimit {
+ 		return s.newPipeReader(sm, rng) // close returns the count
+ 	}
+-	return &countedReader{objectReader: s.newServedReader(sm, rng), n: &s.pipeStreams}
++	return &countedReader{objectReader: serial(), n: &s.pipeStreams}
+ }
+ 
+ // countedReader returns a large stream's count when it is closed (once).
+@@ -81851,7 +81862,7 @@ func (m *manifestReaderAt) ReadAt(p []byte, off int64) (int, error) {
+ 			if off != m.lastEnd {
+ 				end = min(end, off+int64(len(p)-n)-1) // a jump reads what it asked for, however large
+ 			}
+-			m.rd = m.s.openServedReader(m.sm, byteRange{start: off, end: end})
++			m.rd = m.s.openServedReaderFor(m.sm, byteRange{start: off, end: end}, true) // background reader (DF96)
+ 			m.streamEnd, m.rdEnd = off, end
+ 		}
+ 		data, err := m.rd.next()
+@@ -81883,7 +81894,9 @@ func (m *manifestReaderAt) initAuthBody() {
+ 	if err != nil || rec == nil || rec.Form == authFormRep || rec.Size != m.man.TotalLength {
+ 		return
+ 	}
+-	ctx := m.s.newAuthCtx()
++	// Every manifestReaderAt serves background work (planning, representation and splice builds, migration): it
++	// keeps what it reads and does not fill the serving chunk cache (DF96).
++	ctx := m.s.newAuthBgCtx()
+ 	ctx.pieceCap = authReaderAtPieceBytes
+ 	ctx.wc = m.wc
+ 	if m.wc != nil {
+@@ -83221,21 +83234,32 @@ func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot
+ // mode allows it and it applies, otherwise (or on any failure before the first
+ // byte) the ordinary CDC manifest reader. CDC stays the authority.
+ func (s *Store) openObjectReader(man manifestV1, rng byteRange) objectReader {
++	return s.openObjectReaderFor(man, rng, false)
++}
++
++// openObjectReaderFor is openObjectReader; bg (DF96) marks a background reader (the optimizer's and rebase's
++// whole-object loads): it uses chunks the serving cache holds and adds none.
++func (s *Store) openObjectReaderFor(man manifestV1, rng byteRange, bg bool) objectReader {
+ 	if ra := s.canon.lookup(man); ra != nil {
+ 		return &canonReader{ra: ra, off: rng.start, end: rng.end + 1}
+ 	}
+ 	sm, err := newServedManifest(man, [32]byte{})
+ 	if err != nil {
+ 		return &manifestReader{s: s, err: err, rng: rng}
+ 	}
+-	return s.openServedReader(sm, rng)
++	return s.openServedReaderFor(sm, rng, bg)
+ }
+ 
+ // openServedReader is openObjectReader for a manifest that is already in served form.
+ func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader {
++	return s.openServedReaderFor(sm, rng, false)
++}
++
++// openServedReaderFor is openServedReader; bg as for openObjectReaderFor.
++func (s *Store) openServedReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
+ 	var authErr error
+ 	if s.authMay() {
+-		rd, err := s.authOpenServed(sm.man, sm.sha, rng)
++		rd, err := s.authOpenServedFor(sm.man, sm.sha, rng, bg)
+ 		if rd != nil {
+ 			return rd
+ 		}
+@@ -83245,7 +83269,7 @@ func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader
+ 			authErr = err
+ 		}
+ 	}
+-	rd := s.openFallbackReader(sm, rng)
++	rd := s.openFallbackReaderFor(sm, rng, bg)
+ 	if authErr != nil {
+ 		return &authCauseReader{rd, authErr}
+ 	}
+@@ -83270,6 +83294,11 @@ func (r *authCauseReader) next() ([]byte, error) {
+ }
+ 
+ func (s *Store) openFallbackReader(sm *servedManifest, rng byteRange) objectReader {
++	return s.openFallbackReaderFor(sm, rng, false)
++}
++
++// openFallbackReaderFor is openFallbackReader; bg as for openObjectReaderFor.
++func (s *Store) openFallbackReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
+ 	// Whole structured reconstruction is slower than authoritative CDC for
+ 	// every measured kind. Keep structural decoding for ranges and verification.
+ 	whole := rng.start == 0 && rng.end == sm.man.TotalLength-1
+@@ -83284,7 +83313,7 @@ func (s *Store) openFallbackReader(sm *servedManifest, rng byteRange) objectRead
+ 			log.Printf("zeros3: representation read of manifest %s fell back to CDC: %v", man.ManifestUUID, err)
+ 		}
+ 	}
+-	return s.newStreamReader(sm, rng)
++	return s.newStreamReaderFor(sm, rng, bg)
+ }
+ 
+ // Mechanically extracted from zeros3-z3 codec sources; see provenance manifest.
+@@ -97071,6 +97100,10 @@ type authCtx struct {
+ 	// cc, when set, is the store's chunk cache: served reads share the verified chunks their dependencies
+ 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
+ 	cc *chunkCache
++	// probeOnly (DF96): a background reader (optimizer, rebase, migration, closure) takes chunks the cache holds
++	// but neither admits nor sights any: its reads would otherwise evict the serving hot set for copies of bytes
++	// it already keeps (planning sources, its own pieces).
++	probeOnly bool
+ 	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
+ 	vp      *authPiecePool
+ 	ccEpoch uint64
+@@ -97134,6 +97167,15 @@ func (s *Store) newAuthScanCtx() *authCtx {
+ 	return c
+ }
+ 
++// newAuthBgCtx is a context for background work (optimizer, publication feature probes, pricing) that reads
++// bodies the serving cache may hold (DF96): it probes
++// the chunk cache and never fills it.
++func (s *Store) newAuthBgCtx() *authCtx {
++	c := s.newAuthCtx()
++	c.probeOnly = true
++	return c
++}
++
+ // close waits for the context's prefetches, which may still be reading, and leaves the active count.
+ func (c *authCtx) close() {
+ 	c.pfwg.Wait()
+@@ -97394,7 +97436,9 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
+ // keepPiece accounts for and caches a verified whole piece (shared: it came from the store chunk cache).
+ func (c *authCtx) keepPiece(p authPiece, data []byte, shared bool) []byte {
+ 	if !shared {
+-		c.cc.offerAs(&p.SHA, data, c.ccEpoch, c.tag, c.agen)
++		if !c.probeOnly {
++			c.cc.offerAs(&p.SHA, data, c.ccEpoch, c.tag, c.agen)
++		}
+ 		c.st.pieceReads.Add(1)
+ 		c.st.pieceBytes.Add(p.Len)
+ 		if c.trace != nil {
+@@ -97482,7 +97526,7 @@ func (c *authCtx) readPieceSpanOwned(p authPiece, lo, n int64, probe bool, mine
+ 		}
+ 	}
+ 	// A piece this request keeps returning to, or one read recently, is read whole (and so cached).
+-	if len(spans) >= authSpanPromote || c.cc.repeat(&p.SHA) {
++	if len(spans) >= authSpanPromote || !c.probeOnly && c.cc.repeat(&p.SHA) {
+ 		data, err := c.s.casReadWin(p.SHA, c.win)
+ 		if err != nil {
+ 			return nil, 0, err
+@@ -99310,6 +99354,11 @@ func (s *Store) authOpenReader(man manifestV1, rng byteRange) (objectReader, err
+ // authOpenServed is authOpenReader for a read that resolved the manifest with journal digest tag (zero:
+ // none); the serving-cache entries it inserts carry the tag (DF50).
+ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (objectReader, error) {
++	return s.authOpenServedFor(man, tag, rng, false)
++}
++
++// authOpenServedFor is authOpenServed; bg (DF96) opens the body for a background reader (probe-only contexts).
++func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, bg bool) (objectReader, error) {
+ 	if !s.authMay() || man.TotalLength < 1 {
+ 		return nil, nil
+ 	}
+@@ -99336,6 +99385,7 @@ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (obj
+ 			rd, err = s.repOpenRootReader(rec.Root, rng)
+ 		} else {
+ 			ctx := s.newAuthCtx()
++			ctx.probeOnly = bg
+ 			ctx.structuredRange = structuredRange
+ 			src := s.newRepSource(rec.Root.Descs, nil)
+ 			rb := &authRepBody{c: ctx, rec: rec, depth: 1}
+@@ -99351,6 +99401,7 @@ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (obj
+ 		}
+ 	}
+ 	ctx := s.newAuthCtx()
++	ctx.probeOnly = bg
+ 	ctx.structuredRange = structuredRange
+ 	ctx.prefetch = authPrefetch && s.auth.active.Add(1) <= int64(max(1, runtime.GOMAXPROCS(0)/2))
+ 	if authPrefetch {
+@@ -100072,7 +100123,7 @@ func (s *Store) authCostOf(runCtx context.Context, rec *authRecord, pins map[[32
+ 
+ // zn7DerivesQuant reports whether the container derives any tensor by re-running a quantizer.
+ func (s *Store) zn7DerivesQuant(ps []authPiece) bool {
+-	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(s.newAuthCtx(), ps)}, pieceTotal(ps))
++	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(s.newAuthBgCtx(), ps)}, pieceTotal(ps))
+ 	if err != nil {
+ 		return false
+ 	}
+@@ -100383,7 +100434,7 @@ func (s *Store) manifestBytes(man manifestV1) ([]byte, error) {
+ 	authSrcCalls.Add(1)
+ 	authSrcBytes.Add(man.TotalLength)
+ 	out := make([]byte, 0, man.TotalLength)
+-	rd := s.openObjectReader(man, byteRange{0, man.TotalLength - 1})
++	rd := s.openObjectReaderFor(man, byteRange{0, man.TotalLength - 1}, true)
+ 	defer rd.close()
+ 	for {
+ 		b, err := rd.next()
+@@ -107085,7 +107136,7 @@ type rgEval struct {
+ 	dep                      []int8
+ 	depOK                    []bool
+ 	evals                    int64
+-	tmp                      rgTouch
++	tmp                      *rgTouch
+ 	single                   bool // ablation: single-node moves only
+ 	maxBases                 int  // restricted start: options with at most this many bases (0 = any)
+ 	noRep                    bool // generic incumbent: exclude new structural options
+@@ -107605,45 +107656,89 @@ func (e *rgEval) objective() float64 {
+ 
+ // rgTouch collects the records one read fetches: component -> bitmask of restartable blocks (all ones:
+ // whole); own holds those the content's own record names (the rest are reached through COPYs and are
+-// fetched by the dependency prefetch in parallel).
++// fetched by the dependency prefetch in parallel). DF95: the set is dense and generation-stamped (a
++// component's mask is valid while its stamp is the current generation; keys lists them in first-mark
++// order), so a reset is O(1) and a mark is an index, not a map insertion. Body records (key -1-v) are
++// only counted.
+ type rgTouch struct {
+-	m               map[int32]uint64
+-	own             map[int32]bool
+-	replay          *float64 // B8: modeled codec replay CPU of the read (µs)
+-	whole           bool     // a whole-object read (replay priced per output byte)
+-	structuredRange bool     // derived once from the top-level span
++	mask            []uint64
++	stamp, ownStamp []uint32 // by component: in the set, and named by the content's own record
++	nstamp          []uint32 // by node: its body record is in the set
++	gen             uint32
++	keys            []int32 // components in the set
++	nodes           int     // body records in the set
++	replay          float64 // B8: modeled codec replay CPU of the read (µs)
++	whole           bool    // a whole-object read (replay priced per output byte)
++	structuredRange bool    // derived once from the top-level span
+ 	// dicts holds the primed-frame dictionary ranges (node, offset, length) already expanded: a range
+ 	// is the same whatever part of the frame is read, and marks are idempotent, so each is walked once.
+ 	dicts map[[3]int64]bool
+ }
+ 
+-func newRGTouch() rgTouch {
+-	return rgTouch{m: map[int32]uint64{}, own: map[int32]bool{}, replay: new(float64), dicts: map[[3]int64]bool{}}
++func newRGTouch() *rgTouch {
++	return &rgTouch{gen: 1, dicts: map[[3]int64]bool{}}
+ }
+ 
+-func (t rgTouch) reset() {
+-	clear(t.m)
+-	clear(t.own)
+-	clear(t.dicts)
+-	*t.replay = 0
++func (t *rgTouch) reset() {
++	t.gen++
++	if t.gen == 0 { // wrapped: no stale stamp may equal a live generation
++		clear(t.stamp)
++		clear(t.ownStamp)
++		clear(t.nstamp)
++		t.gen = 1
++	}
++	t.keys, t.nodes, t.replay = t.keys[:0], 0, 0
++	if len(t.dicts) > 0 {
++		clear(t.dicts)
++	}
++}
++
++// has reports whether key c (a component, or -1-v for v's body record) is in the set.
++func (t *rgTouch) has(c int32) bool {
++	if c < 0 {
++		v := -1 - c
++		return int(v) < len(t.nstamp) && t.nstamp[v] == t.gen
++	}
++	return int(c) < len(t.stamp) && t.stamp[c] == t.gen
+ }
+ 
+-func (t rgTouch) mark(c int32, m uint64, depth int) {
+-	t.m[c] |= m
++func (t *rgTouch) mark(c int32, m uint64, depth int) {
++	if c < 0 {
++		v := int(-1 - c)
++		if v >= len(t.nstamp) {
++			t.nstamp = append(t.nstamp, make([]uint32, v+1-len(t.nstamp)+len(t.nstamp)/2)...)
++		}
++		if t.nstamp[v] != t.gen {
++			t.nstamp[v] = t.gen
++			t.nodes++
++		}
++		return
++	}
++	if int(c) >= len(t.stamp) {
++		n := int(c) + 1 + len(t.stamp)/2
++		t.stamp = append(t.stamp, make([]uint32, n-len(t.stamp))...)
++		t.ownStamp = append(t.ownStamp, make([]uint32, n-len(t.ownStamp))...)
++		t.mask = append(t.mask, make([]uint64, n-len(t.mask))...)
++	}
++	if t.stamp[c] != t.gen {
++		t.stamp[c], t.mask[c] = t.gen, 0
++		t.keys = append(t.keys, c)
++	}
++	t.mask[c] |= m
+ 	if depth == 0 {
+-		t.own[c] = true
++		t.ownStamp[c] = t.gen
+ 	}
+ }
+ 
+-func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
++func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
+ 	if a >= b || depth > authHardDepth+1 {
+ 		return
+ 	}
+ 	o := e.opt(v)
+ 	if depth == 0 {
+ 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
+ 	}
+-	_, touched := t.m[-1-v]
++	touched := t.has(-1 - v)
+ 	if o.kind != rgCDC {
+ 		t.mark(-1-v, 0, depth) // the body record file a read of v resolves
+ 	}
+@@ -107654,7 +107749,7 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
+ 			for _, p := range o.comps {
+ 				t.mark(p, ^uint64(0), depth)
+ 			}
+-			*t.replay += g.model.Copy * float64(g.nodes[v].size)
++			t.replay += g.model.Copy * float64(g.nodes[v].size)
+ 		}
+ 		return
+ 	}
+@@ -107666,17 +107761,73 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
+ 		return
+ 	}
+ 	if o.replay != rgReplayNone {
+-		*t.replay += g.replayUS(o, a, b, t.whole)
++		t.replay += g.replayUS(o, a, b, t.whole)
+ 	}
+ 	if o.canon && len(o.bases) == 1 {
+ 		g.canonTouch(e, v, o, a, b, t, depth)
+ 		return
+ 	}
+-	k, _ := slices.BinarySearchFunc(o.units, a, func(u rgUnit, x int64) int { return cmp.Compare(u.tend, x+1) })
++	g.touchUnits(o, a, b, t, depth)
++	c := rgFirstCopy(o.copies, a)
++	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
++		cp := &o.copies[c]
++		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
++		g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
++	}
++	if len(o.dicts) == 0 {
++		return
++	}
++	dk := rgFirstCopy(o.dicts, a)
++	for k := dk; k < len(o.dicts) && o.dicts[k].tpos < b; k++ { // in frame order: one frame's segments are adjacent
++		if d := o.dicts[k]; a < d.tpos+d.n {
++			key := [3]int64{int64(o.bases[d.base]), d.off, o.dictN[k]}
++			if t.dicts != nil {
++				if t.dicts[key] {
++					continue
++				}
++				t.dicts[key] = true
++			}
++			g.touch(e, o.bases[d.base], d.off, d.off+o.dictN[k], t, depth+1)
++		}
++	}
++}
++
++// rgFirstUnit is the first unit ending after a (units ascend and do not overlap): the search
++// slices.BinarySearchFunc made, written out so the hot read model compares fields inline (DF95).
++func rgFirstUnit(us []rgUnit, a int64) int {
++	lo, hi := 0, len(us)
++	for lo < hi {
++		m := int(uint(lo+hi) >> 1)
++		if us[m].tend <= a {
++			lo = m + 1
++		} else {
++			hi = m
++		}
++	}
++	return lo
++}
++
++// rgFirstCopy is the first COPY ending after a (COPYs ascend and do not overlap).
++func rgFirstCopy(cs []rgCopy, a int64) int {
++	lo, hi := 0, len(cs)
++	for lo < hi {
++		m := int(uint(lo+hi) >> 1)
++		if cs[m].tpos+cs[m].n <= a {
++			lo = m + 1
++		} else {
++			hi = m
++		}
++	}
++	return lo
++}
++
++// touchUnits marks the own pieces of o's units that output [a, b) overlaps.
++func (g *rgGraph) touchUnits(o *rgOpt, a, b int64, t *rgTouch, depth int) {
++	k := rgFirstUnit(o.units, a)
+ 	for ; k < len(o.units) && o.units[k].tpos < b; k++ {
+ 		u := o.units[k]
+ 		if len(o.compiledCPU) > 0 {
+-			*t.replay += o.compiledCPU[k]
++			t.replay += o.compiledCPU[k]
+ 		}
+ 		for p := u.p0; p < u.p1; p++ {
+ 			if o.chunky && g.model.Block > 0 && g.clen[o.pieces[p]] > g.model.Block {
+@@ -107695,34 +107846,15 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
+ 			}
+ 		}
+ 	}
+-	c, _ := slices.BinarySearchFunc(o.copies, a, func(x rgCopy, y int64) int { return cmp.Compare(x.tpos+x.n, y+1) })
+-	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
+-		cp := o.copies[c]
+-		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
+-		g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
+-	}
+-	dk, _ := slices.BinarySearchFunc(o.dicts, a, func(x rgCopy, y int64) int { return cmp.Compare(x.tpos+x.n, y+1) })
+-	for k := dk; k < len(o.dicts) && o.dicts[k].tpos < b; k++ { // in frame order: one frame's segments are adjacent
+-		if d := o.dicts[k]; a < d.tpos+d.n {
+-			key := [3]int64{int64(o.bases[d.base]), d.off, o.dictN[k]}
+-			if t.dicts != nil {
+-				if t.dicts[key] {
+-					continue
+-				}
+-				t.dicts[key] = true
+-			}
+-			g.touch(e, o.bases[d.base], d.off, d.off+o.dictN[k], t, depth+1)
+-		}
+-	}
+ }
+ 
+ // cost prices a touch set: one fetch per record (two for a partial restartable read: table, blocks) and
+ // its decoded bytes.
+-func (g *rgGraph) cost(t rgTouch) (us float64, recs int, decoded int64) {
++func (g *rgGraph) cost(t *rgTouch) (us float64, recs int, decoded int64) {
+ 	f := g.features(t)
+ 	md := g.model
+ 	us = md.Fixed + float64(f.nodes)*md.Node + float64(f.rec[0])*md.Rec + float64(f.infl[0])*md.Byte + float64(f.raw[0])*md.RawByte +
+-		float64(f.rec[1])*md.RecB + float64(f.infl[1])*md.ByteB + float64(f.raw[1])*md.RawByte + *t.replay
++		float64(f.rec[1])*md.RecB + float64(f.infl[1])*md.ByteB + float64(f.raw[1])*md.RawByte + t.replay
+ 	return us, f.rec[0] + f.rec[1], f.infl[0] + f.infl[1] + f.raw[0] + f.raw[1]
+ }
+ 
+@@ -107733,14 +107865,12 @@ type rgFeatures struct {
+ 	infl, raw [2]int64
+ }
+ 
+-func (g *rgGraph) features(t rgTouch) (f rgFeatures) {
+-	for c, m := range t.m {
+-		if c < 0 {
+-			f.nodes++
+-			continue
+-		}
++func (g *rgGraph) features(t *rgTouch) (f rgFeatures) {
++	f.nodes = t.nodes
++	for _, c := range t.keys {
++		m := t.mask[c]
+ 		k := 1
+-		if t.own[c] {
++		if t.ownStamp[c] == t.gen {
+ 			k = 0
+ 		}
+ 		n := g.clen[c]
+@@ -107802,19 +107932,19 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
+ 	if !nd.live || nd.size == 0 {
+ 		return 0
+ 	}
+-	t := newRGTouch()
++	t := e.tmp
++	t.reset()
+ 	t.whole = true
+ 	g.touch(e, v, 0, nd.size, t, 0)
++	t.whole = false
+ 	var recs, dec int64
+-	for c := range t.m {
+-		if c >= 0 {
+-			recs++
+-			if !g.craw[c] {
+-				dec += g.clen[c]
+-			}
++	for _, c := range t.keys {
++		recs++
++		if !g.craw[c] {
++			dec += g.clen[c]
+ 		}
+ 	}
+-	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay
++	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + t.replay
+ }
+ 
+ // rgReadStats is the modeled physical work of a read.
+@@ -108298,7 +108428,7 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
+ 				return b[off : off+n], nil
+ 			}
+ 			if actx == nil {
+-				actx = g.s.newAuthCtx()
++				actx = g.s.newAuthBgCtx()
+ 			}
+ 			body, ok := bodies[k]
+ 			if !ok {
+@@ -112031,16 +112161,16 @@ type rgPlanCache struct {
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
+-	'D': "9019c5a03ec75e108aa755dd3a7df592e0adf706dd3ab6c28861ab65c68ae6fa",
+-	'E': "9019c5a03ec75e108aa755dd3a7df592e0adf706dd3ab6c28861ab65c68ae6fa",
++	'D': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
++	'E': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
+-	'P': "adef633b184ed694308582ef147cfb12470828ab9afe318a00e6cdc47d91276e",
+-	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+-	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
++	'O': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
++	'P': "feb16a239e9627e0a995edc5da56effb14e70775673233d19641a2783006e798",
++	'R': "cdb47d8de3fab5014078f717c5c1b448c471ed4c1d86cda74d237128c909893e",
++	'S': "afaed9643a9681cd90e44db389d5848c5b12d5cf739651f029f37476567b2063",
+ }
+ 
+ // END rgProducerSums
+@@ -112049,7 +112179,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bc0af05f2526674bee87d44a4c32714b2538fc0e65f989552ee1f480eeb54d45"
++const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
+ 
+ // END rgProducerSource
+ 
+@@ -112328,9 +112458,12 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 		return
+ 	}
+ 	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
++	// The writer comes from the codec's pool (DF96): a fresh one allocated about 1.2 MiB of encoder state per
++	// entry, ~19% of an optimize pass's allocation. Reset output equals a new writer's.
++	zw := xdFlateGet(flate.BestSpeed, &z)
+ 	zw.Write(raw)
+ 	zw.Close()
++	xdFlatePut(flate.BestSpeed, zw)
+ 	payload := z.Bytes()
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
+ 		return
+@@ -114922,7 +115055,7 @@ func (g *rgGraph) replayUS(o *rgOpt, a, b int64, whole bool) float64 {
+ 
+ // canonTouch maps a read of a canonical wrapper onto its stream: output [a, b) needs plaintext from a warm-up
+ // before the proportional position through the end of the unit.
+-func (g *rgGraph) canonTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t rgTouch, depth int) {
++func (g *rgGraph) canonTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t *rgTouch, depth int) {
+ 	size := max(g.nodes[v].size, 1)
+ 	if o.replay == rgReplayExe { // offsets are the original's, then the unit table after them
+ 		g.touch(e, o.bases[0], max(0, a-exeLookBack), min(o.plain, b+exeBlock/2), t, depth+1)
+@@ -121427,9 +121560,9 @@ func splFixed(t *splTable, kinds []repKind, size int64) float64 {
+ 
+ // spliceTouch maps a read of a splice onto its deep stream: COPY bytes as they are, a page whole, a child's
+ // slice from its codec's warm-up; replay CPU per page and per child restart.
+-func (g *rgGraph) spliceTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t rgTouch, depth int) {
++func (g *rgGraph) spliceTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t *rgTouch, depth int) {
+ 	if t.whole && a == 0 && b >= g.nodes[v].size {
+-		*t.replay += rgReplayCost[rgReplaySplice].Whole * float64(o.plain)
++		t.replay += rgReplayCost[rgReplaySplice].Whole * float64(o.plain)
+ 		g.touch(e, o.bases[0], 0, o.plain, t, depth+1)
+ 		return
+ 	}
+@@ -121448,11 +121581,11 @@ func (g *rgGraph) spliceTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t rgTouc
+ 			case repPQCodecBrotli:
+ 				per = 0.05
+ 			}
+-			*t.replay += 80 + per*float64(sg.plainLen+sg.outLen)
++			t.replay += 80 + per*float64(sg.plainLen+sg.outLen)
+ 			g.touch(e, o.bases[0], sg.plain, sg.plain+sg.plainLen, t, depth+1)
+ 		case splRep:
+ 			c := rgReplayCost[sg.codec]
+-			*t.replay += c.Fixed + c.Byte*float64(hi-lo)
++			t.replay += c.Fixed + c.Byte*float64(hi-lo)
+ 			pa, pb := lo*sg.plainLen/sg.outLen, (hi*sg.plainLen+sg.outLen-1)/sg.outLen
+ 			g.touch(e, o.bases[0], sg.plain+max(0, pa-c.Warm), sg.plain+min(sg.plainLen, pb+64<<10), t, depth+1)
+ 		}
+@@ -131847,7 +131980,7 @@ func (m *authMigrator) tryZN7(i int, o *authObj, plan AuthPlan, finish func(Auth
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(m.s.newAuthCtx(), ps)}, pieceTotal(ps))
++	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(m.s.newAuthBgCtx(), ps)}, pieceTotal(ps))
+ 	if err != nil {
+ 		return false, nil
+ 	}
+@@ -131904,7 +132037,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
+ 	if rec.Form == authFormDelta && len(rec.Pieces) > 0 {
+ 		// F7-002: the envelope header decides the fence, so an unreadable header refuses the record (it was
+ 		// read as "no marker" before), and it is read across pieces like the export closure reads it.
+-		seq := newPieceSeq(s.newAuthCtx(), rec.Pieces)
++		seq := newPieceSeq(s.newAuthBgCtx(), rec.Pieces)
+ 		first := make([]byte, min(seq.size, 5))
+ 		if _, err := seq.ReadAt(first, 0); err != nil {
+ 			return nil, fmt.Errorf("authority features: read delta header: %w", err)
+@@ -131926,7 +132059,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
+ 		}
+ 		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
+ 			out = append(out, authZN7Feature)
+-			iq3, err := zn7DerivesIQ3(newPieceSeq(s.newAuthCtx(), rec.Pieces))
++			iq3, err := zn7DerivesIQ3(newPieceSeq(s.newAuthBgCtx(), rec.Pieces))
+ 			if err != nil {
+ 				return nil, fmt.Errorf("authority features: read ZN7 requirements: %w", err)
+ 			}

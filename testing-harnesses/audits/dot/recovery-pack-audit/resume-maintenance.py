@@ -236,6 +236,7 @@ plan=[
  ("3117",["3044"],[("raw/focus.log",r"MA3117 exact signed batches=120",1),("raw/race.log",r"MA3117 exact signed batches=120",1)]),
  ("3118",["3116"],[("raw/focus.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1),("raw/race.log",r"MA3118 exact history fields=1280 invalid suffixes=640",1)]),
  ("3120",["3111"],[("raw/replay.log",r"MA3120 exact release archive page layouts=6 checked point decodes=3072",1),("raw/replay.log",r"MA3120_LANE",6)]),
+ ("3121",["3044"],[("raw/exact-source.log",r"MA3121 exact DF95/96 root blobs=365; DF94 unchanged roots=362",1),("raw/exact-source.log",r"zeros3.go: exact f116e8feb7e5f94ae39034b7d017d6f2b774aee7",1)]),
 ]
 completed=set()
 output=[]

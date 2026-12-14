@@ -1,0 +1,13 @@
+# DF95/96 independent audit handoff
+
+- Exact baseline: [MA3121](ma3121/README.md). Owner branches
+  remain read-only. Publish only audit/dot. The official owner's
+  combined regression and fast validation are linked in its
+  DF95/DF96 notes; we do not rerun them merely to attest source.
+- DF94 patches remain available in [the prior handoff](DF94-AUDIT-HANDOFF.md).
+  Their native receipts apply to DF94-close, not automatically to
+  this engine. Carry the highest-value scope forward deliberately.
+- The owner already retained dense touch sets / direct searches and
+  no-fill optimizer reads / pooled plan-cache DEFLATE. Do not rerun
+  those owner experiments as new findings. Remaining warm-block
+  storage and read/GC interference are distinct opportunities.
