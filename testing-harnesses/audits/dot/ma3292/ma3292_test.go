@@ -37,6 +37,5 @@ func TestMA3292OriginalSlice(t *testing.T) {
 		}
 		r.close()
 	}
-	t.Run("exact and shutdown", TestMA3281ReadyRelayExact)
 	t.Log("MA3292 exact old page slice")
 }

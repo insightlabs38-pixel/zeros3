@@ -6,14 +6,14 @@ cd "$(dirname "$0")/.."; r="$PWD"; d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock; flock -w 7200 9
 . ./run-tools/run_phase.sh
 test "$(cat ma3284/run.exit)" = 0
-if [[ -f ma3286/raw/unique.skip || -f ma3286/unique.exit ]];then exit 0;fi
-f="$(grep -c 'MA3286 paired round=' ma3286/raw/focus.log)"
-g="$(grep -c 'MA3286 paired round=' ma3286/raw/race.log)"
-if [[ "$f" == 90 && "$g" == 90 ]]; then
+
+focus_count="$(grep -c 'MA3286 paired round=' ma3286/raw/focus.log)"
+race_count="$(grep -c 'MA3286 paired round=' ma3286/raw/race.log)"
+if [[ "$focus_count" == 90 && "$race_count" == 90 ]]; then
   printf 'No supplemental test required; both full 90-receipt lanes present.\n' >ma3286/raw/unique.skip
   exit 0
 fi
-for n in "$f" "$g"; do [[ "$n" == 60 || "$n" == 90 ]] || exit 1; done
+for n in "$focus_count" "$race_count"; do [[ "$n" == 60 || "$n" == 90 ]] || exit 1; done
 mkdir -p ma3286/{unique-src,unique-tmp}
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 1650000000 --age-hours .75
 tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)"; trap 'rm -rf -- "$tmp"' EXIT
@@ -30,11 +30,11 @@ cd ma3286/unique-src
 gofmt -w zeros3.go audit_*test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go audit_*_test.go);$GOMAXPROCS"
 target='^TestMA3286CounterbalancedReplays$/^unique-spread$'
-if [[ "$f" == 60 ]]; then
+if [[ "$focus_count" == 60 ]]; then
  run_phase unique-focus ../raw/unique-focus.log go test -short -v -run "$target" -count=1 -timeout=180s
  test "$(grep -c 'MA3286 paired round=' ../raw/unique-focus.log)" = 30
 fi
-if [[ "$g" == 60 ]]; then
+if [[ "$race_count" == 60 ]]; then
  run_phase unique-race ../raw/unique-race.log go test -race -short -v -run "$target" -count=1 -timeout=210s
  test "$(grep -c 'MA3286 paired round=' ../raw/unique-race.log)" = 30
 fi

@@ -5,7 +5,14 @@ exec 9>native-stage-0329.lock;flock -w 7200 9
 test ! -f ma3288/run.exit || exit 0
 . ./run-tools/run_phase.sh
 for stage in ma3259 ma3284 ma3286;do test "$(cat "$stage/run.exit")" = 0;done
-test "$(grep -c 'MA3286 paired round=' ma3286/raw/race.log)" -ge 60
+for p in focus race;do
+  n="$(grep -c 'MA3286 paired round=' "ma3286/raw/$p.log")"
+  if [[ "$n" == 60 ]];then
+    test "$(grep -c 'MA3286 paired round=' "ma3286/raw/unique-$p.log")" = 30
+  else
+    test "$n" = 90
+  fi
+done
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2600000000 --age-hours .75
 tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$r/ma3288/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false"
