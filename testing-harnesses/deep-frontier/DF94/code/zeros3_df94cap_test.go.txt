@@ -1,0 +1,45 @@
+//go:build df94cap
+
+package main
+
+// DF94 capture (research only; needs the one-line dwDcoreMatchHook in MatchLocal, code/capture.diff): every
+// MatchLocal call of a lab pass is recorded as (target sha, base shas, locality); contents are written once,
+// content-addressed, under DF94_CAP. calls.tsv: tsha  bsha,bsha..  loc (one line per call).
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+)
+
+func init() {
+	dir := os.Getenv("DF94_CAP")
+	if dir == "" {
+		return
+	}
+	os.MkdirAll(filepath.Join(dir, "obj"), 0o755)
+	var mu sync.Mutex
+	seen := map[[32]byte]bool{}
+	log, _ := os.Create(filepath.Join(dir, "calls.tsv"))
+	put := func(b []byte) string {
+		h := sha256.Sum256(b)
+		if !seen[h] {
+			seen[h] = true
+			os.WriteFile(filepath.Join(dir, "obj", hex.EncodeToString(h[:])), b, 0o644)
+		}
+		return hex.EncodeToString(h[:])
+	}
+	dwDcoreMatchHook = func(x *dwDcoreIndex, t []byte, loc int) {
+		mu.Lock()
+		defer mu.Unlock()
+		var bs []string
+		for _, b := range x.bases {
+			bs = append(bs, put(b))
+		}
+		fmt.Fprintf(log, "%s\t%s\t%d\n", put(t), strings.Join(bs, ","), loc)
+	}
+}
