@@ -320,6 +320,7 @@ plan=[
  ("3192",["3189","3187"],build("3192","sealed-df9596-paged-session-index-reproof.patch",[r"MA3192 exact signed replies=48",r"MA3192 small and legacy use stock"])+[("reverse-df9596-paged-session-index-reproof.patch",None,1),("raw/reapply.log",r"MA3192 exact forward and inverse",1)]),
  ("lr872",["3121"],[("raw/trace.log",r"LR872 scope=",10),("raw/trace.json",None,1),("raw/fixed-trace.json",r'"known_sizes"',8)]),
  ("3193",["lr872"],[("raw/measurements.txt",r"MA3193_RESULT",12),("raw/proof.log",r"^--- PASS: TestMA3193NativeBoundedScopes",1)]),
+ ("3194",["3192"],[(phase,r"MA3194 exact signed recovered frame",1) for phase in ["raw/focus.log","raw/race.log"]]),
 ]
 completed=set()
 output=[]

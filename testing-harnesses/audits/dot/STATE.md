@@ -3,6 +3,7 @@
 ## Active audit · DF95/96, archive lookups and optimizer evidence
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-14T15:41:06+00:00; expires 2026-12-14T16:26:06+00:00.
+- [MA3194](ma3194/PLAN.md) checks a new restore opens the correct recovered frame even when file stat identity is unchanged, plus different IDs over identical pages.
 - [MA3187](ma3187/README.md) seals non-portable snapshot opens without copying the canonical frame; exact CRC/SHA and portable output, 14 focused/race groups per lane, Linux builds and inverse.
 - [LR872](lr872/README.md) found a block-density signal in fixed traces; [MA3193](ma3193/PLAN.md) tests actual bounded optimizer misses and writes, not modeled timing.
 - [MA3191](ma3191/PLAN.md) independently tests reusing the warm optimizer plan-cache reader after DF96 pooled only the writer.

@@ -1,0 +1,43 @@
+func TestMA3194SamePagesDistinctIDsAndRecoveredFrame(t *testing.T){
+ srv,_,cfg,closeFn:=newSnapshotTestServer(t,"b")
+ defer closeFn()
+ names:=ma3184Names(t)[:1024]
+ id:=ma3175WideSnapshot(t,srv.store,names)
+ a,_,e:=srv.store.readSnapshotFrame(id);mustOK(t,e)
+ another:=a
+ another.SnapshotID=newUUIDv7()
+ mustOK(t,srv.store.publishSnapshot(another))
+ c,init:=fb02OpenSession(t,cfg,id);if c!=200{t.Fatal("initial",c)}
+ d,other:=fb02OpenSession(t,cfg,another.SnapshotID);if d!=200{t.Fatal("same pages",d)}
+ x,e:=srv.snapSessions.lookup(srv.store,init.Session,id);mustOK(t,e)
+ y,e:=srv.snapSessions.lookup(srv.store,other.Session,another.SnapshotID);mustOK(t,e)
+ if x==nil||y==nil||x.proof==nil||y.proof==nil||!slices.Equal(x.proof.pages,y.proof.pages)||x.proof.frame==y.proof.frame||&x.sums[0]==&y.sums[0]{
+  t.Fatal("did not separate different IDs over identical pages")
+ }
+ key:=names[0]
+ oldCode,oldBody:=fb02SnapshotGet(t,cfg,id,key,init.Session)
+ if oldCode!=200{t.Fatal("existing proof missing",oldCode)}
+ // Build a valid alternative paged frame with a different checked manifest.
+ a.Entries=append([]snapshotEntryV1(nil),a.Entries...)
+ entry:=a.Entries[1]
+ entry.Key=a.Entries[0].Key
+ a.Entries[0]=entry
+ canonical,e:=encodeSnapshotDescriptor(a);mustOK(t,e)
+ frame,e:=srv.store.buildSnapshotPages(a,canonical);mustOK(t,e)
+ path:=srv.store.snapshotPath(id)
+ fi,e:=os.Stat(path);mustOK(t,e)
+ if int64(len(frame))!=fi.Size(){t.Fatal("fixture did not preserve length",len(frame),fi.Size())}
+ // Replicate a legitimate offline file recovery while forcing metadata equality.
+ mustOK(t,os.WriteFile(path,frame,0600))
+ mustOK(t,os.Chtimes(path,fi.ModTime(),fi.ModTime()))
+ after,e:=os.Stat(path);mustOK(t,e)
+ if !os.SameFile(fi,after)||fi.Size()!=after.Size()||!fi.ModTime().Equal(after.ModTime()){t.Fatal("did not preserve stat identity",after)}
+ status,recovered:=fb02OpenSession(t,cfg,id)
+ if status!=200{t.Fatal("new restore refused",status)}
+ z,e:=srv.snapSessions.lookup(srv.store,recovered.Session,id);mustOK(t,e)
+ if z==nil||z.proof==nil||&z.sums[0]==&x.sums[0]||z.proof.frame==x.proof.frame{t.Fatal("old arrays reused under different frame")}
+ expectedCode,expected:=fb02SnapshotGet(t,cfg,id,key,"")
+ actualCode,actual:=fb02SnapshotGet(t,cfg,id,key,recovered.Session)
+ if actualCode!=200||expectedCode!=200||!bytes.Equal(actual,expected)||bytes.Equal(oldBody,actual){t.Fatal("signed recovered frame did not use the new checked manifest")}
+ t.Log("MA3194 exact signed recovered frame, stat identity held, distinct IDs over identical pages")
+}
