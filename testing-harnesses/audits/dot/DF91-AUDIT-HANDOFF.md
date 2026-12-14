@@ -6,7 +6,8 @@ only `audit/dot`. These are standalone research patches, not merges.
 
 | Use | Tested artifact | Evidence |
 |---|---|---|
-| **Preferred full qualified portfolio** | **[MA2952](ma2952/README.md)** | MA2946 plus compact completed reachability and incremental legacy read scratch; one stamp, 13 normal and race groups, signed464 each, both builds. |
+| **Preferred full qualified portfolio** | **[MA2965](ma2965/README.md)** | MA2952 plus validated legacy write scratch and validation-only parsing; one stamp, 17 normal and race groups, signed464 each and both builds. |
+| Previous full portfolio | [MA2952](ma2952/README.md) | MA2946 plus compact completed reachability and incremental legacy read scratch; one stamp, 13 normal and race groups, signed464 each, both builds. |
 | **Combined maint/size/proof package** | **[MA2946](ma2946/README.md)** | MA2943 plus wide reachability, scoped Copy/Restore and Repack scratch from one stamp; exact signed308 per normal/race, both builds. |
 | Initial authority maintenance bundle | **[MA2931](ma2931/README.md)** | Single stamp for MA2923 plus deterministic close, proportional regroup and counted listing; 13 normal/race groups, signed304 per phase and both Linux builds. |
 | Combined grouped authority | [MA2909](ma2909/README.md) | Core grouped bundle: fused seal, dedup, bounded raw/typed scratch and guard; 13 normal/race groups and both Linux builds. |
