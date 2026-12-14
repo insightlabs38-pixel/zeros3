@@ -21,7 +21,7 @@
 - [MA2910](ma2910/PLAN.md) stages native spread and hot-history floor tests, gated on MA2908 standalone proof; checks 216,000 authority outcomes after reopen.
 - [MA2906 source receipt](ma2906/raw/seed-accounting.json) independently verified CRCs, exact seal rows and both all-live 1 MiB groups erroneously eligible on the actual ext4 seed. Native physical proof in MA2906; standalone fix qualified in MA2908.
 - [MA2908](ma2908/README.md) sealed the narrow guard: exact ext4/no-copy/signed proof in 11 normal and 11 race groups, true incremental versus reload, cross-process, producer and both Linux builds.
-- [MA2909](ma2909/CHECKPOINT.md) passed all 13 normal groups under one source stamp; race and builds are underway.
+- [MA2909](ma2909/README.md) sealed the single-stamp bundle: three exact ext4 fixtures, 13 normal and 13 race groups, 256 exact signed reads each and Linux amd64/arm64 builds.
 - [MA2912](ma2912/README.md) found identical allocation and mixed warm-reload timing for the new per-frame counts; 24,000 exact locations.
 - [MA2913](ma2913/PLAN.md) tests one bounded raw and one value-only seal scratch across native grouped reload, against the stronger MA2889 baseline; no two-pass replay.
 - [MA2914](ma2914/PLAN.md) compares stat wrappers in grouped signed reads without skipping refresh, holding the same descriptor under the same lock.
