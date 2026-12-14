@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3234DirectTimestamps/libarchive/1/false-2         	  286575	       355.7 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1/false-2         	  251100	       368.2 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1/false-2         	  248102	       376.2 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1/true-2          	  313119	       326.0 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1/true-2          	  258260	       350.4 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1/true-2          	  240064	       432.5 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/32/false-2        	   21188	      4416 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/32/false-2        	   19364	      4486 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/32/false-2        	   26185	      4208 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/32/true-2         	   21772	      3811 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/32/true-2         	   22840	      3830 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/32/true-2         	   25790	      3351 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1000/false-2      	     512	    994074 ns/op	  172032 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1000/false-2      	     618	    181042 ns/op	  172032 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1000/false-2      	     588	    154986 ns/op	  172032 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1000/true-2       	     687	    127259 ns/op	  172032 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1000/true-2       	     662	    129022 ns/op	  172032 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/libarchive/1000/true-2       	     711	    131091 ns/op	  172032 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1/false-2               	  217137	       446.7 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1/false-2               	  242894	       356.6 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1/false-2               	  211734	       426.8 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1/true-2                	  260485	       402.8 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1/true-2                	  239192	       396.7 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1/true-2                	  243601	       421.7 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/32/false-2              	   19918	     44778 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/32/false-2              	   20944	      4118 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/32/false-2              	   23772	      4971 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/32/true-2               	   22038	      4003 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/32/true-2               	   24892	      4115 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/32/true-2               	   26144	      4050 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1000/false-2            	     604	    147536 ns/op	  163840 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1000/false-2            	     711	    169936 ns/op	  163840 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1000/false-2            	     525	    157953 ns/op	  163840 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1000/true-2             	     871	    112059 ns/op	  163840 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1000/true-2             	     728	    127216 ns/op	  163840 B/op	       1 allocs/op
+BenchmarkMA3234DirectTimestamps/curl/1000/true-2             	     810	    115218 ns/op	  163840 B/op	       1 allocs/op
+PASS
+ok  	zeros3	6.726s
