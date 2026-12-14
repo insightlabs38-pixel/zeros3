@@ -1,7 +1,7 @@
 # DF92/93 independent audit handoff
 
-**Preferred:** [MA3021](ma3021/README.md) at audit commit
-`70d699da47317d304767f2123601b7279679c08e`. Apply its one
+**Preferred:** [MA3030](ma3030/README.md) at audit commit
+`b022987fa36f879fbe70b5ae88173e82d93791e3`. Apply its one
 patch at integrated `619728c8156c3cf814211c0eee9e356c83e35194`,
 engine blob `bcdd973656f44d850732d9949b40186f7c7b0b07`. Do not
 stack independently stamped patches. This is not merged to
@@ -16,7 +16,8 @@ stack independently stamped patches. This is not merged to
 | [Exact diff math](ma3017/README.md) | 54% lower local CPU for equal 16k-chunk unique lists. Signed response and remote behavior preserved. |
 | [Peer-cancel error path](ma3020/README.md) | Controlled first-peer missing-object case released the unused peer read in both header/body delay lanes. No general network latency claim. |
 
-The preferred composition passed 28 focused and 28 race groups,
+[Bounded warm-catalog sizing](ma3028/README.md) and the [exact single-digest diff](ma3029/README.md) are now included.
+The preferred composition passed 31 focused and 31 race groups,
 exact reapply, unchanged producer closure, and Linux amd64/arm64.
 The branch does not claim a fresh full root-suite run. Reuse
 receipts through the [read-only resume classifier](recovery-pack-audit/README.md).
@@ -24,5 +25,4 @@ receipts through the [read-only resume classifier](recovery-pack-audit/README.md
 Not included: [physical read reordering](ma2994/README.md)
 missed the foreground gate; [uniform smaller scratch](ma3008/README.md)
 slowed the wide legacy control; [adaptive reservation](ma3016/README.md)
-failed a phase change. [MA3023](ma3023/PLAN.md) and
-[MA3024](ma3024/PLAN.md) track narrower unfinished follow-ups.
+failed a phase change. [Read-side bundle verification](ma3031/PLAN.md) and [lazy payload diagnostics](ma3032/PLAN.md) remain independent follow-ups.
