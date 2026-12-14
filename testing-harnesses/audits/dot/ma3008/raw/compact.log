@@ -1,0 +1,127 @@
+=== RUN   TestMA3008Snapshots
+=== RUN   TestMA3008Snapshots/legacy
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=0 arm=0 cpu=3261000 wall=3245529 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=0 arm=1 cpu=3394000 wall=3392931 alloc=84912
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=0 arm=2 cpu=3166000 wall=3165319 alloc=273376
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=1 arm=1 cpu=2979000 wall=2944697 alloc=93128
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=1 arm=2 cpu=3087000 wall=3086570 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=1 arm=0 cpu=3667000 wall=3275294 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=2 arm=2 cpu=3054000 wall=3052409 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=2 arm=0 cpu=3101000 wall=3072329 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=2 arm=1 cpu=3198000 wall=3196936 alloc=84912
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=3 arm=0 cpu=3003000 wall=3002024 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=3 arm=1 cpu=3096000 wall=3095895 alloc=93128
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=3 arm=2 cpu=3019000 wall=3017636 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=4 arm=1 cpu=2914000 wall=2885107 alloc=84912
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=4 arm=2 cpu=2940000 wall=2938377 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=4 arm=0 cpu=2921000 wall=2897877 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=5 arm=2 cpu=2774000 wall=2771317 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=5 arm=0 cpu=2890000 wall=2859790 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy temp=warm pair=5 arm=1 cpu=2774000 wall=2771117 alloc=84912
+=== RUN   TestMA3008Snapshots/legacy-wide
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=0 arm=0 cpu=21505000 wall=20221572 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=0 arm=1 cpu=19003000 wall=17918390 alloc=84912
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=0 arm=2 cpu=19995000 wall=18915113 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=1 arm=1 cpu=20380000 wall=18742970 alloc=84912
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=1 arm=2 cpu=19509000 wall=18412242 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=1 arm=0 cpu=18835000 wall=17743877 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=2 arm=2 cpu=19828000 wall=18561827 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=2 arm=0 cpu=24127000 wall=23869187 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=2 arm=1 cpu=17620000 wall=17389234 alloc=84912
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=3 arm=0 cpu=16876000 wall=16828872 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=3 arm=1 cpu=18207000 wall=17452559 alloc=84912
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=3 arm=2 cpu=18114000 wall=17948796 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=4 arm=1 cpu=17868000 wall=17795806 alloc=93128
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=4 arm=2 cpu=17652000 wall=17428003 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=4 arm=0 cpu=17204000 wall=17107802 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=5 arm=2 cpu=17638000 wall=17480912 alloc=273328
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=5 arm=0 cpu=17679000 wall=17642235 alloc=281544
+    compact_test.go:107: MA3008 kind=legacy-wide temp=warm pair=5 arm=1 cpu=19554000 wall=18840944 alloc=93128
+=== RUN   TestMA3008Snapshots/paged-shared
+    compact_test.go:71: MA3008 pages kind=paged-shared distinct=25 total=300
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=0 arm=0 cpu=302000 wall=301843 alloc=298312
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=0 arm=1 cpu=266000 wall=265439 alloc=109896
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=0 arm=2 cpu=309000 wall=307051 alloc=290096
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=1 arm=1 cpu=219000 wall=217246 alloc=101680
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=1 arm=2 cpu=230000 wall=227102 alloc=290096
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=1 arm=0 cpu=258000 wall=257026 alloc=298312
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=2 arm=2 cpu=374000 wall=372059 alloc=298312
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=2 arm=0 cpu=233000 wall=230506 alloc=298312
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=2 arm=1 cpu=253000 wall=251818 alloc=109896
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=3 arm=0 cpu=224000 wall=222695 alloc=290096
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=3 arm=1 cpu=223000 wall=220752 alloc=101680
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=3 arm=2 cpu=222000 wall=220371 alloc=290096
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=4 arm=1 cpu=256000 wall=254713 alloc=109896
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=4 arm=2 cpu=237000 wall=235483 alloc=290096
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=4 arm=0 cpu=278000 wall=276855 alloc=298312
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=5 arm=2 cpu=225000 wall=224016 alloc=290096
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=5 arm=0 cpu=224000 wall=222754 alloc=290096
+    compact_test.go:107: MA3008 kind=paged-shared temp=warm pair=5 arm=1 cpu=369000 wall=368603 alloc=109896
+=== RUN   TestMA3008Snapshots/paged-edited
+    compact_test.go:71: MA3008 pages kind=paged-edited distinct=134 total=276
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=0 arm=0 cpu=1126000 wall=1125030 alloc=375216
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=0 arm=1 cpu=1018000 wall=1015775 alloc=186800
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=0 arm=2 cpu=1154000 wall=1119802 alloc=375216
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=1 arm=1 cpu=897000 wall=896446 alloc=186800
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=1 arm=2 cpu=979000 wall=977387 alloc=367000
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=1 arm=0 cpu=898000 wall=896186 alloc=375216
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=2 arm=2 cpu=1025000 wall=1022946 alloc=367000
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=2 arm=0 cpu=844000 wall=842826 alloc=367000
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=2 arm=1 cpu=925000 wall=924008 alloc=186800
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=3 arm=0 cpu=871000 wall=871019 alloc=375216
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=3 arm=1 cpu=863000 wall=862145 alloc=186800
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=3 arm=2 cpu=895000 wall=893682 alloc=367000
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=4 arm=1 cpu=912000 wall=910808 alloc=178584
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=4 arm=2 cpu=1220000 wall=1217288 alloc=375216
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=4 arm=0 cpu=923000 wall=920563 alloc=367000
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=5 arm=2 cpu=887000 wall=884849 alloc=367000
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=5 arm=0 cpu=1897000 wall=1896157 alloc=367000
+    compact_test.go:107: MA3008 kind=paged-edited temp=warm pair=5 arm=1 cpu=1126000 wall=1020493 alloc=186800
+=== NAME  TestMA3008Snapshots
+    compact_test.go:154: MA3008 complete scans=72 signed=16
+--- PASS: TestMA3008Snapshots (5.52s)
+    --- PASS: TestMA3008Snapshots/legacy (0.55s)
+    --- PASS: TestMA3008Snapshots/legacy-wide (3.94s)
+    --- PASS: TestMA3008Snapshots/paged-shared (0.51s)
+    --- PASS: TestMA3008Snapshots/paged-edited (0.51s)
+=== RUN   TestMA3008Oracles
+=== RUN   TestMA3008Oracles/memo
+=== RUN   TestMA3008Oracles/memo/paged=false
+=== RUN   TestMA3008Oracles/memo/paged=true
+=== RUN   TestMA3008Oracles/stats
+=== RUN   TestMA3008Oracles/stats/paged=false
+=== RUN   TestMA3008Oracles/stats/paged=false/loose
+2026/12/14 01:16:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+=== RUN   TestMA3008Oracles/stats/paged=false/production
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+=== RUN   TestMA3008Oracles/stats/paged=true
+=== RUN   TestMA3008Oracles/stats/paged=true/loose
+2026/12/14 01:16:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+=== RUN   TestMA3008Oracles/stats/paged=true/production
+    zeros3_df93_test.go:495: tables: authority record files 0
+    zeros3_df93_test.go:506: damaged: authority record files 0
+    zeros3_df93_test.go:511: restored: authority record files 0
+--- PASS: TestMA3008Oracles (0.19s)
+    --- PASS: TestMA3008Oracles/memo (0.11s)
+        --- PASS: TestMA3008Oracles/memo/paged=false (0.06s)
+        --- PASS: TestMA3008Oracles/memo/paged=true (0.05s)
+    --- PASS: TestMA3008Oracles/stats (0.08s)
+        --- PASS: TestMA3008Oracles/stats/paged=false (0.04s)
+            --- PASS: TestMA3008Oracles/stats/paged=false/loose (0.02s)
+            --- PASS: TestMA3008Oracles/stats/paged=false/production (0.02s)
+        --- PASS: TestMA3008Oracles/stats/paged=true (0.04s)
+            --- PASS: TestMA3008Oracles/stats/paged=true/loose (0.02s)
+            --- PASS: TestMA3008Oracles/stats/paged=true/production (0.02s)
+=== RUN   TestMA3008HashBounds
+    compact_test.go:184: MA3008 hash limit parity exact=30
+--- PASS: TestMA3008HashBounds (0.01s)
+PASS
+ok  	zeros3	5.723s
