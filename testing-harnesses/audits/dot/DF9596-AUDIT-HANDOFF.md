@@ -12,7 +12,7 @@
 - [MA3123](ma3123/README.md) compacted the measured first-pass nonzero descriptors, with exact applied/reopened outcomes and complete graphs. Tiny-cap rematching raised allocation. [MA3127](ma3127/README.md) scoped what survives a warm block. Neither is a peak-RSS claim. [MA3136](ma3136/PLAN.md) checks release histories; [MA3138](ma3138/PLAN.md) separately checks second-pass reserve-on-admit.
 - [LR858](lr858/README.md) and [MA3130](ma3130/README.md) isolate and verify tail pricing across 774 ordered cases. [MA3131](ma3131/PLAN.md) reprices identical selections as well as measuring actual finalization on curl/libarchive. [MA3139](ma3139/PLAN.md) studies forecast invalidation without changing the price.
 - [MA3125](ma3125/README.md) holds universal program-cache no-fill: fitting windowed cache allocated more than twice as much in the probe-only arm. [LR860](lr860/README.md) explores bounded borrowing; [MA3140](ma3140/PLAN.md) requires actual optimizer source traffic and exact signed foreground reads.
-- [MA3135](ma3135/PLAN.md) isolates no-effect repeated existence checks in CDC pricing. [MA3134](ma3134/PLAN.md) composes checked history-root paths on the current owner, rather than stacking the DF94 stamps.
+- [MA3135](ma3135/PLAN.md) isolates no-effect repeated existence checks in CDC pricing. [MA3134](ma3134/README.md) qualifies the composed checked history-root patch on the current owner, with both Linux builds.
 
 ## Scrub and repair
 
@@ -23,3 +23,6 @@
 - [MA3142](ma3142/PLAN.md) checks both narrower prune-planning ideas on six pinned curl releases, using only genuinely changed members. It does not apply a prune.
 - [MA3133](ma3133/README.md) held the tight donor-cache cap after exact native repair controls: zero singleton retention is useful, but forced eviction raised donor work. [MA3143](ma3143/PLAN.md) tests last-use cleanup separately.
 - [MA3144](ma3144/PLAN.md) tests bypassing the second whole-source copy on the authoritative materializer, without changing priming, fallback, digest proof, or HTTP buffer lifetime.
+
+## Chunking literature
+- [LR861](lr861/README.md) tests the FAST 2027 WideCDC preprint's overlapping wide-region idea with matched chunk sizes and actual release tars. Keep the current Gear format; vectorization is not inferred from this scalar experiment.

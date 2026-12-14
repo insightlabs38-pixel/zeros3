@@ -7,11 +7,11 @@ import (
 
 func TestMA3144WholeSourceBuffer(t *testing.T) {
 	g1CDCSpecific(t, "hook")
-	defer func() { ma3144Enabled = false }()
+	defer func() { ma3144Enabled.Store(false) }()
 	exact := 0
 	for _, shape := range []string{"xd", "windowed", "plain"} {
 		t.Run(shape, func(t *testing.T) {
-			ma3144Enabled = false
+			ma3144Enabled.Store(false)
 			var l *authLab
 			switch shape {
 			case "xd":
@@ -29,7 +29,7 @@ func TestMA3144WholeSourceBuffer(t *testing.T) {
 					continue
 				}
 				for _, arm := range []bool{false, true} {
-					ma3144Enabled = arm
+					ma3144Enabled.Store(arm)
 					ma3144Direct.Store(0)
 					ma3144Copies.Store(0)
 					got, e := l.s.manifestBytes(l.man(key))

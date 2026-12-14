@@ -1,0 +1,177 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111,42 +111,42 @@
+ //    33434    CopyObject
+ //    33720    Multipart upload
+ //    35641    Stats and reachability scanning
+-//    39709    Verify
+-//    40538    Store locking and safe offline GC
+-//    40870    Offline compaction (`zeros3 compact`)
+-//    42530    Pack reclamation and repacking (`zeros3 repack`)
+-//    44637    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45097    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48664    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49176    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49689    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50901    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58366    Delta sync client, credentials, and parallel transfer
+-//    61793    Bulk logical-chunk transport (v2)
+-//    62707    Recursive directory sync
+-//    63637    Remote replication (`zeros3 replicate`)
+-//    64817    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65519    Namespace (prefix/bucket) replication
+-//    67812    Copy-on-write namespace fork (`zeros3 fork`)
+-//    68020    Snapshots and restore
+-//    69999    Structural diff and inspect (introspection)
+-//    72650    Portable snapshot bundles (`zeros3 bundle`)
+-//    74472    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75352    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106502    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113855    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114941    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   116075    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   117307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   118251    Verified decoded-window cache (B9)
+-//   120537    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121827    Windowed and estimated similarity deltas (extracted dcore)
+-//   124086    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   132207    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138479    CLI dispatch, HTTP server/startup, and main
++//    39739    Verify
++//    40568    Store locking and safe offline GC
++//    40900    Offline compaction (`zeros3 compact`)
++//    42560    Pack reclamation and repacking (`zeros3 repack`)
++//    44667    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45127    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48694    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49206    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49719    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50931    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54904    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57427    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58396    Delta sync client, credentials, and parallel transfer
++//    61823    Bulk logical-chunk transport (v2)
++//    62737    Recursive directory sync
++//    63667    Remote replication (`zeros3 replicate`)
++//    64847    Peer-assisted corruption repair (`zeros3 repair`)
++//    65549    Namespace (prefix/bucket) replication
++//    67842    Copy-on-write namespace fork (`zeros3 fork`)
++//    68050    Snapshots and restore
++//    70029    Structural diff and inspect (introspection)
++//    72680    Portable snapshot bundles (`zeros3 bundle`)
++//    74502    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75382    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94755    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106532    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113885    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114971    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   116105    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117337    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   118281    Verified decoded-window cache (B9)
++//   120567    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121857    Windowed and estimated similarity deltas (extracted dcore)
++//   124116    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   132237    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138509    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -36487,16 +36487,32 @@
+ 	return objFromBase(c.obj, ck)
+ }
+ 
+-// history is the retained versions of ck in the capture.
+-func (c *nsCapture) history(ck string) ([]*historyVersionEntry, error) {
++// historyDelta emits the ordered roots of a captured history row.
++func (c *nsCapture) historyDelta(ck string, d *graphDelta, sign int64, scratch []byte) ([]byte, error) {
++	emit := func(l []*historyVersionEntry) {
++		for _, e := range l {
++			d.root(e.manifestSHA256, e.manifestUUID, sign)
++		}
++	}
+ 	if l, ok := nsLayersFind(c.histLayers, ck); ok {
+-		return l, nil
++		emit(l)
++		return scratch, nil
+ 	}
+ 	payload, ok, err := c.hist.get(ck)
+ 	if err != nil || !ok {
+-		return nil, err
++		return scratch, err
+ 	}
+-	return c.hist.g.decodeHistory(payload)
++	if len(payload) < 4<<10 {
++		l, err := c.hist.g.decodeHistory(payload)
++		if err == nil {
++			emit(l)
++		}
++		return scratch, err
++	}
++	// The caller's delta is private until all rows have validated.
++	return historyRoots(payload, scratch, c.hist.g.strs, func(uuid []byte, sha [32]byte) {
++		d.root(sha, string(uuid), sign)
++	})
+ }
+ 
+ // liveGraph is the multiset the persistent roots of one mark reach (see above). Reads from other goroutines
+@@ -37213,22 +37229,36 @@
+ 		s.nsFailed(err)
+ 		return res, "namespace read"
+ 	}
++	var historyScratch [36]byte
++	w := historyScratch[:0]
++	sharedHistory := len(dirtyR) == 0 && !s.rep.mayHaveRoots.Load() && len(g.reps) == 0 && len(g.repZero) == 0
+ 	for _, ck := range histKeys {
+-		o, err := g.cap.history(ck)
+-		if err == nil {
+-			var n []*historyVersionEntry
+-			if n, err = c.history(ck); err == nil {
+-				for _, e := range o {
+-					d.root(e.manifestSHA256, e.manifestUUID, -1)
+-				}
+-				for _, e := range n {
+-					d.root(e.manifestSHA256, e.manifestUUID, 1)
++		if sharedHistory {
++			old, oldOK := nsLayersFind(g.cap.histLayers, ck)
++			if oldOK && len(old) >= 16 {
++				next, nextOK := nsLayersFind(c.histLayers, ck)
++				if nextOK && len(next) >= 16 && &old[0] == &next[0] {
++					skip := min(len(old), len(next))
++					d.n += 2 * skip
++					for _, entry := range old[skip:] {
++						d.root(entry.manifestSHA256, entry.manifestUUID, -1)
++					}
++					for _, entry := range next[skip:] {
++						d.root(entry.manifestSHA256, entry.manifestUUID, 1)
++					}
++					continue
+ 				}
+-				continue
+ 			}
+ 		}
+-		s.nsFailed(err)
+-		return res, "namespace read"
++		var err error
++		w, err = g.cap.historyDelta(ck, d, -1, w)
++		if err == nil {
++			w, err = c.historyDelta(ck, d, 1, w)
++		}
++		if err != nil {
++			s.nsFailed(err)
++			return res, "namespace read"
++		}
+ 	}
+ 
+ 	// Manifests whose count reaches or leaves zero are read and verified; their closures move.
+@@ -112179,7 +112209,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "924e9dceb15c2e7723a65d49c129999365337c7a037122cd0f5dd9c5fef0afbd"
++const rgProducerSource = "869b471f04c66c368be68f6acb24d491522ba3be137a69b491a5c1772c5cf9e4"
+ 
+ // END rgProducerSource
+ 

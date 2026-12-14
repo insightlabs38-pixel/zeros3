@@ -8,7 +8,7 @@ needle='\tfor {\n\t\tb, err := rd.next()'
 assert f.count(needle)==1
 f=f.replace(needle,'''    var pr *primedReader
     var ar *authObjReader
-    if ma3144Enabled {
+    if ma3144Enabled.Load() {
         if p,ok:=rd.(*primedReader);ok {
             if r,ok:=p.rd.(*authObjReader);ok && r.whole {pr,ar=p,r}
         }
@@ -30,7 +30,7 @@ f=f.replace(needle,'''        if len(to)!=0 && len(to)==len(b) && &b[0]==&to[0] 
             out=append(out,b...)
             ma3144Copies.Add(int64(len(b)))
         }''',1)
-Path(sys.argv[2]).write_text(s[:a]+'''var ma3144Enabled bool
+Path(sys.argv[2]).write_text(s[:a]+'''var ma3144Enabled atomic.Bool
 var ma3144Direct,ma3144Copies atomic.Int64
 
 '''+f+s[b:])
