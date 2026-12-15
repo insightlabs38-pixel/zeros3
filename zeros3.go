@@ -13645,20 +13645,24 @@ var pdEncoders sync.Pool
 type pdEncoder struct {
 	P     pdParams // zero: pdDefault
 	price []byte   // packPriceLen's output buffer
-	buf   []byte
-	ctx   *pdContext
-	head  [1 << pdRecHashBits]int32
-	prev  []int32
-	toks  []uint32
-	lf    [286]int32
-	df    [30]int32
-	bw    pdBits
-	ll    [286]uint8
-	dl    [30]uint8
-	cl    [19]uint8
-	lc    [286]uint16
-	dc    [30]uint16
-	scr   pdHuffScratch
+	// fixedBias (bytes) favours the fixed code: it is chosen when its stream
+	// is at most fixedBias bytes longer than the dynamic one (zero; tests
+	// force either code with a large bias).
+	fixedBias int
+	buf       []byte
+	ctx       *pdContext
+	head      [1 << pdRecHashBits]int32
+	prev      []int32
+	toks      []uint32
+	lf        [286]int32
+	df        [30]int32
+	bw        pdBits
+	ll        [286]uint8
+	dl        [30]uint8
+	cl        [19]uint8
+	lc        [286]uint16
+	dc        [30]uint16
+	scr       pdHuffScratch
 }
 
 const pdMatchFlag = 1 << 31
@@ -13982,12 +13986,21 @@ func (e *pdEncoder) write(dst, rec []byte, limit int) ([]byte, bool) {
 	for i, f := range e.df {
 		dyn += int(f) * int(e.dl[i])
 	}
-	best := min(fixed, dyn)
+	// A fixed block decodes with prebuilt tables, while a dynamic one first
+	// reads its header and builds tables: ~1-2 us per small record, up to 2.7x
+	// its decode time (DF102). The fixed code is kept whenever it stores no
+	// more bytes; a dynamic block that saves even one byte is kept, because
+	// rereads of hot records hit the decoded-chunk cache (DF83).
+	useFixed := (fixed+7)/8 <= (dyn+7)/8+e.fixedBias
+	best := dyn
+	if useFixed {
+		best = fixed
+	}
 	if (best+7)/8 > limit {
 		return dst, false
 	}
 	e.bw.reset(dst)
-	if fixed <= dyn {
+	if useFixed {
 		e.bw.put(1, 1)
 		e.bw.put(1, 2)
 		var fc [288]uint16 // the fixed code counts 286 and 287 (RFC 1951 3.2.6)
