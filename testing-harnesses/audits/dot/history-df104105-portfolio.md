@@ -80,6 +80,6 @@ producer stamp.
 dense planning regression: exact pinned capacity cut the
 6.05 MB combined planner to 1.70 MB on the same 8,320-record
 fixture; sparse allocation and physical writes did not change.
-MA3686 qualifies the read-only projection/reservation route in
-isolation, including disabled verified-page cache. Hold the
+[MA3686](ma3686/README.md) qualified the [standalone patch](ma3686/sealed-df104-105-projected-prune-capacity.patch),
+including disabled verified-page cache. Hold the
 full bundle as a default until broader I/O/latency controls.
