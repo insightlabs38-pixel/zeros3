@@ -20,12 +20,12 @@ def pypi(name, vs, kind):
     out = []
     for v in vs:
         d = get(f'https://pypi.org/pypi/{name}/{v}/json')
-        fs = [f for f in d['urls'] if (kind == 'pywheel' and f['packagetype'] == 'bdist_wheel' and f['filename'].endswith('py3-none-any.whl')) or
+        fs = [f for f in d['urls'] if (kind == 'sdist' and f['packagetype'] == 'sdist') or (kind == 'pywheel' and f['packagetype'] == 'bdist_wheel' and f['filename'].endswith('py3-none-any.whl')) or
               (kind == 'wheel' and 'manylinux' in f['filename'] and 'x86_64' in f['filename'] and f['filename'].startswith(name.replace('-', '_')))]
         out.append((v, fs[0]['url']))
     return out
-def arch(name, vs):
-    return [(v, f'https://archive.archlinux.org/packages/{name[0]}/{name}/{name}-{v}-x86_64.pkg.tar.zst') for v in vs]
+def msys2(name, vs):
+    return [(v, f'https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-{name}-{v}-any.pkg.tar.zst') for v in vs]
 def gh(repo, name, vs, ext):
     return [(v, f'https://github.com/{repo}/releases/download/v{v}/{name}-{v}{ext}') for v in vs]
 def maven(g, a, vs):
@@ -39,8 +39,9 @@ FAM = {
  # held-out: families not used by F32/F34/DF107 dev; chosen before any DF107 measurement
  'h-wheel':   (lambda: pypi('ty', ['1.1.0', '1.2.0', '1.3.0', '1.4.0'], 'wheel'), 'ty.whl'),
  'h-jar':     (lambda: maven('com.google.guava', 'guava', ['33.3.1-jre', '33.4.0-jre', '33.4.8-jre', '33.5.0-jre']), 'guava.jar'),
+ 'h-sdist':   (lambda: pypi('sqlalchemy', ['2.0.40', '2.0.41', '2.0.42', '2.0.43'], 'sdist'), 'sqlalchemy.tar.gz'),
  'h-tgz':     (lambda: npm('vite', ['7.1.0', '7.1.5', '7.2.0', '7.2.2']), 'vite.tgz'),
- 'h-zst':     (lambda: arch('fd', ['8.7.0-2', '8.7.1-1', '9.0.0-1', '9.0.0-2']), 'fd.pkg.tar.zst'),
+ 'h-zst':     (lambda: msys2('fd', ['10.3.0-1', '10.4.0-1', '10.4.2-1', '10.5.0-1']), 'fd.pkg.tar.zst'),  # archive.archlinux.org reset every download
 }
 def main():
     data, fams = sys.argv[1], sys.argv[2:]
