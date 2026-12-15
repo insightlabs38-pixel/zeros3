@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3390Write/n1/variant0-2         	  743035	       127.5 ns/op	     192 B/op	       3 allocs/op
+BenchmarkMA3390Write/n1/variant0-2         	  691863	       127.0 ns/op	     192 B/op	       3 allocs/op
+BenchmarkMA3390Write/n1/variant0-2         	  658480	       144.7 ns/op	     192 B/op	       3 allocs/op
+BenchmarkMA3390Write/n1/variant0-2         	  644973	       138.3 ns/op	     192 B/op	       3 allocs/op
+BenchmarkMA3390Write/n1/variant0-2         	  669718	       151.3 ns/op	     192 B/op	       3 allocs/op
+BenchmarkMA3390Write/n1/variant0-2         	  200532	       808.8 ns/op	     192 B/op	       3 allocs/op
+BenchmarkMA3390Write/n1/variant1-2         	 1287679	        68.39 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3390Write/n1/variant1-2         	 1488428	        73.47 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3390Write/n1/variant1-2         	 1273448	        64.76 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3390Write/n1/variant1-2         	 1000000	        76.99 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3390Write/n1/variant1-2         	 1380486	        63.78 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3390Write/n1/variant1-2         	 1392331	        63.31 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3390Write/n128/variant0-2       	    6871	     15528 ns/op	   21248 B/op	     257 allocs/op
+BenchmarkMA3390Write/n128/variant0-2       	    5640	     19283 ns/op	   21248 B/op	     257 allocs/op
+BenchmarkMA3390Write/n128/variant0-2       	    5118	     15212 ns/op	   21248 B/op	     257 allocs/op
+BenchmarkMA3390Write/n128/variant0-2       	    5690	     13603 ns/op	   21248 B/op	     257 allocs/op
+BenchmarkMA3390Write/n128/variant0-2       	    5350	     14449 ns/op	   21248 B/op	     257 allocs/op
+BenchmarkMA3390Write/n128/variant0-2       	    6097	     16034 ns/op	   21248 B/op	     257 allocs/op
+BenchmarkMA3390Write/n128/variant1-2       	   14226	      6159 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3390Write/n128/variant1-2       	   14689	      5860 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3390Write/n128/variant1-2       	   14877	     17708 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3390Write/n128/variant1-2       	   15238	      5960 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3390Write/n128/variant1-2       	   14265	      5895 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3390Write/n128/variant1-2       	   12482	      6042 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA3390Write/n4096/variant0-2      	     188	    595079 ns/op	  679945 B/op	    8193 allocs/op
+BenchmarkMA3390Write/n4096/variant0-2      	     180	    469497 ns/op	  679936 B/op	    8193 allocs/op
+BenchmarkMA3390Write/n4096/variant0-2      	     184	    513683 ns/op	  679936 B/op	    8193 allocs/op
+BenchmarkMA3390Write/n4096/variant0-2      	     165	    539589 ns/op	  679936 B/op	    8193 allocs/op
+BenchmarkMA3390Write/n4096/variant0-2      	     141	    559521 ns/op	  679966 B/op	    8193 allocs/op
+BenchmarkMA3390Write/n4096/variant0-2      	     174	    471642 ns/op	  679948 B/op	    8193 allocs/op
+BenchmarkMA3390Write/n4096/variant1-2      	     450	    180291 ns/op	  155648 B/op	       1 allocs/op
+BenchmarkMA3390Write/n4096/variant1-2      	     463	    181976 ns/op	  155648 B/op	       1 allocs/op
+BenchmarkMA3390Write/n4096/variant1-2      	     442	    191561 ns/op	  155648 B/op	       1 allocs/op
+BenchmarkMA3390Write/n4096/variant1-2      	     493	    194068 ns/op	  155648 B/op	       1 allocs/op
+BenchmarkMA3390Write/n4096/variant1-2      	     451	    204620 ns/op	  155648 B/op	       1 allocs/op
+BenchmarkMA3390Write/n4096/variant1-2      	     447	    185150 ns/op	  155648 B/op	       1 allocs/op
+PASS
+ok  	zeros3	5.081s

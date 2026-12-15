@@ -13,7 +13,7 @@ is [separate](PORTFOLIO-DF103.md).
 | Debt accrued while checkpoint busy | [MA3388](ma3388/README.md) verified witness; not combined with MPU or promoted to default |
 | Shared journal read tails | [MA3396](ma3396/README.md) sealed tail-only on DF104/105; six ordinary/race, both builds. [MA3389](ma3389/README.md) measures real logical read sizes; gap cutting held |
 | Import component buffer ownership | [MA3384](ma3384/README.md) saved 5.24 MB allocation across 20 valid-size components; signed/race exact; [MA3398](ma3398/PLAN.md) clean gate pending |
-| Binary descriptor validation | [MA3390](ma3390/PLAN.md) isolated encoder candidate pending |
+| Binary descriptor validation | [MA3390](ma3390/QUALIFICATION.md) sealed; 4,096-row encoder 8,193→1 allocations, exact signed byte/validation controls |
 | Multipart reachability roster | [MA3391](ma3391/PLAN.md) pointer allocation trial, independent of MA3240 |
 | First retained-history append | [MA3393](ma3393/README.md) held: <0.5% whole-reopen allocation savings, timing mixed; [MA3401](ma3401/PLAN.md) profiles actual cost |
 | Unavailable journal checkpoint guard | [MA3394](ma3394/PLAN.md) defensive qualification pending |
