@@ -34,3 +34,16 @@ and its [exact patch](ma3644/sealed-df104-105-projected-prune-history-view.patch
 now pass the larger real archive, race and both builds.
 See [MA3630](ma3630/README.md) for the real whole-plan
 protected/dense tradeoff; single-key lookup is unchanged.
+
+[MA3646 bounded large-prune frame reuse](ma3646/README.md)
+and its [exact forward patch](ma3646/sealed-df104-105-bounded-prune-frame-reuse.patch)
+pass actual 8,320-row v1/J2 apply, second-sync cut, and
+exact replay. MA3650 is a planned whole-portfolio measure,
+not a claimed additive benefit.
+
+Historical DF103 precursors: MA3343/MA3358/MA3371 already
+qualified streaming and idle-memo shortcuts; MA3362 and
+MA3368 checked ordered and fully protected planning. The
+current-owner work adds reusable frame/row scratch, direct
+plan-backed warm memo handling and selected-field projection,
+rather than inheriting old results or producer stamps.
