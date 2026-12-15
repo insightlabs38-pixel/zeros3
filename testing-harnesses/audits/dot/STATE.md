@@ -735,3 +735,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3764 verified full reopen ordinary/race: zero application cache 32.89 to 26.63 MB logical bytes and 11.55 to 10.47 MB allocations; 16 MiB unchanged, no disk claim. MA3780 queues shared validation, exact source inverse and cross-format/recovery gates.
 
 - Read-only DF108/109 close verified: 377 native root blobs, 372 reused exactly and five fetched by hash, no protected writes. MA3782 queues independent runtime/archive/executable and producer gate; old qualified patches and checks remain at their original owner.
+
+- MA3784 now stages a DF108/109-owned native TAR/CAR delta-base trial: independently prove and publish both representation and dependent fixture, match exact signed replies, compare existing whole-source reconstruction with verified native ranges. Forced legitimate shape, not a placement-default claim.
