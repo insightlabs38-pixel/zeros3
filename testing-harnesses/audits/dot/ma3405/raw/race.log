@@ -1,0 +1,17 @@
+=== RUN   TestMA3405SubmissionBoundaries
+    audit_prefetch_scratch_test.go:20: MA3405 exact: aggregate submissions remain indivisible for notification
+--- PASS: TestMA3405SubmissionBoundaries (0.00s)
+=== RUN   TestMA3405EarlyFollowerAfterDurability
+=== RUN   TestMA3405EarlyFollowerAfterDurability/early=false/late=none
+=== RUN   TestMA3405EarlyFollowerAfterDurability/early=true/late=none
+=== RUN   TestMA3405EarlyFollowerAfterDurability/early=true/late=error
+=== RUN   TestMA3405EarlyFollowerAfterDurability/early=true/late=panic
+=== NAME  TestMA3405EarlyFollowerAfterDurability
+    audit_prefetch_scratch_test.go:174: MA3405 exact: earlier durable follower, waiting leader, and later failure or panic separated
+--- PASS: TestMA3405EarlyFollowerAfterDurability (0.04s)
+    --- PASS: TestMA3405EarlyFollowerAfterDurability/early=false/late=none (0.01s)
+    --- PASS: TestMA3405EarlyFollowerAfterDurability/early=true/late=none (0.01s)
+    --- PASS: TestMA3405EarlyFollowerAfterDurability/early=true/late=error (0.01s)
+    --- PASS: TestMA3405EarlyFollowerAfterDurability/early=true/late=panic (0.01s)
+PASS
+ok  	zeros3	1.071s
