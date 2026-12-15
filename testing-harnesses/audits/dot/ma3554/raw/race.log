@@ -1,0 +1,60 @@
+=== RUN   TestMA3554PhysicalExpiryComposition
+=== RUN   TestMA3554PhysicalExpiryComposition/false
+=== RUN   TestMA3554PhysicalExpiryComposition/false/0/0
+2026/12/15 07:40:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=false r=0 mode=0 eligible=576 protected=72 oldest=12 logical=2977654 allocatedFreed=1138688 elapsed=21759679 lockNS=64468 syncs=128
+=== RUN   TestMA3554PhysicalExpiryComposition/false/0/1
+2026/12/15 07:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=false r=0 mode=1 eligible=576 protected=72 oldest=72 logical=2793668 allocatedFreed=2785280 elapsed=21756929 lockNS=210928 syncs=128
+=== RUN   TestMA3554PhysicalExpiryComposition/false/0/4
+2026/12/15 07:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:40:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=false r=0 mode=4 eligible=576 protected=72 oldest=20 logical=3135987 allocatedFreed=1708032 elapsed=22114193 lockNS=61473 syncs=128
+=== RUN   TestMA3554PhysicalExpiryComposition/false/0/2
+2026/12/15 07:40:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:40:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=false r=0 mode=2 eligible=576 protected=72 oldest=14 logical=3131761 allocatedFreed=1568768 elapsed=20870812 lockNS=59570 syncs=8
+=== RUN   TestMA3554PhysicalExpiryComposition/false/0/3
+2026/12/15 07:40:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:40:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=false r=0 mode=3 eligible=576 protected=72 oldest=72 logical=2793668 allocatedFreed=2785280 elapsed=21972986 lockNS=202755 syncs=8
+=== RUN   TestMA3554PhysicalExpiryComposition/true
+=== RUN   TestMA3554PhysicalExpiryComposition/true/0/0
+2026/12/15 07:41:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:41:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=true r=0 mode=0 eligible=360 protected=72 oldest=24 logical=2729913 allocatedFreed=409600 elapsed=10195906 lockNS=55284 syncs=128
+=== RUN   TestMA3554PhysicalExpiryComposition/true/0/1
+2026/12/15 07:41:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:41:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=true r=0 mode=1 eligible=360 protected=72 oldest=72 logical=2563155 allocatedFreed=909312 elapsed=10803787 lockNS=194524 syncs=128
+=== RUN   TestMA3554PhysicalExpiryComposition/true/0/4
+2026/12/15 07:41:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:41:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=true r=0 mode=4 eligible=360 protected=72 oldest=21 logical=2753866 allocatedFreed=356352 elapsed=9240680 lockNS=75814 syncs=128
+=== RUN   TestMA3554PhysicalExpiryComposition/true/0/2
+2026/12/15 07:41:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:41:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=true r=0 mode=2 eligible=360 protected=72 oldest=19 logical=2261869 allocatedFreed=217088 elapsed=8281273 lockNS=53982 syncs=8
+=== RUN   TestMA3554PhysicalExpiryComposition/true/0/3
+2026/12/15 07:41:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:41:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:259: MA3554 price cmake=true r=0 mode=3 eligible=360 protected=72 oldest=72 logical=2563155 allocatedFreed=909312 elapsed=11104336 lockNS=211119 syncs=8
+=== NAME  TestMA3554PhysicalExpiryComposition
+    audit_prefetch_scratch_test.go:283: MA3554 exact: identical physical reclaim under both age arms and all expiry/last-reference checks
+--- PASS: TestMA3554PhysicalExpiryComposition (26.17s)
+    --- PASS: TestMA3554PhysicalExpiryComposition/false (11.73s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/false/0/0 (0.52s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/false/0/1 (0.51s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/false/0/4 (1.04s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/false/0/2 (0.48s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/false/0/3 (0.51s)
+    --- PASS: TestMA3554PhysicalExpiryComposition/true (14.44s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/true/0/0 (0.30s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/true/0/1 (0.25s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/true/0/4 (0.25s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/true/0/2 (0.23s)
+        --- PASS: TestMA3554PhysicalExpiryComposition/true/0/3 (0.36s)
+PASS
+ok  	zeros3	27.204s
