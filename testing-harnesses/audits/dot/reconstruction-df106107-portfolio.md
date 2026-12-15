@@ -26,9 +26,11 @@ These are audit/dot artifacts, not upstream changes.
   whole per-segment read verification before producing bytes.
   [MA3694](ma3694/PLAN.md) separately prices a 4 KiB clip
   that currently reads into a 16 MiB window.
-- [MA3674](ma3674/README.md) and [MA3678](ma3678/PLAN.md): exact
+- [MA3674](ma3674/README.md) and [MA3678](ma3678/README.md): exact
   Zstd chain work and separately bounded sparse head memory.
   Tests price source parity, not format changes.
+  MA3678 routed zero actual sampled ranges; MA3696 prices a
+  different size-based guard rather than claiming a win.
 - [MA3676](ma3676/PLAN.md) and [MA3682](ma3682/PLAN.md): avoid
   singleton frame prefetch and discard checked-but-unused ZIP
   directory parse tables, respectively. Evidence pending.
