@@ -16,7 +16,8 @@ disposable worktrees.
    (`patches/01-repair-lost-manifests.patch`, +114 lines in zeros3.go, +193 lines of tests) fetches those
    manifests from the peer by the digest the journal records, verifies the bytes, publishes them as manifest
    files, then repairs the chunks they name. With it, 27 of 27 pass (and 11 of 11 at head), and the
-   *unpatched* pin binary's deep verify accepts every result. RESULT_SYN_SWEEP
+   *unpatched* pin binary's deep verify accepts every result. On a sample of 33 of the synthetic store's 347
+   packs, the pin failed on the 6 packs that held manifests (39 to 208 each) and the patch repaired all 33.
 2. **Peer repair is slow because it hashes the whole store twice, not because of the network (measured).**
    On a 2.1 GB held-out store, repairing 4 lost packs (14.6 MB) took the incumbent 5.5 s and 19 s of CPU. The
    two deep scans made up all of it; raising the peer delay from 0 to 10 ms added 3%. A targeted repair
@@ -26,7 +27,7 @@ disposable worktrees.
    same guarantee, it still takes 0.8x the time. Every run passed a full deep verify and read every object.
 3. **At a 25% space budget, cross-pack Reed-Solomon coding protects against any single lost pack on all
    three held-out stores, and replication cannot (modelled on real layouts, checked physically).** Spending
-   the same 25% on copies of the riskiest packs still leaves a 50 to 83% chance that losing one pack loses
+   the same 25% on copies of the riskiest packs still leaves a 50 to 72% chance that losing one pack loses
    data. `stream-rs2` (RS(8,2) over variable-size packs laid end to end, no padding) leaves 0%. The frozen
    candidate (`sizeaware-rs2`) was the wrong design and failed its hypothesis on both real stores: it spent
    its budget copying the largest packs. The physical prototype rebuilt real packs byte for byte from parity,
@@ -34,9 +35,9 @@ disposable worktrees.
 4. **The price of coding is churn.** ZeroS3 rewrites packs often (3.7 to 4.5x the final bytes over the real
    histories). Parity keyed to packs must follow every rewrite: 28 to 36 bytes of I/O per final byte, against
    3.7 to 4.5 for keeping a pack copy. Keying parity to chunk records and rebuilding it lazily cuts that by 62
-   to 71%, but keeps dead bytes 1.6x the store's size pinned until the next rebuild.
+   to 71%, but keeps dead bytes of 1.6 to 1.7 times the store's size pinned until the next rebuild.
 5. **Nothing local survives the loss of the local domain (modelled).** Under the assumed risk rates, a copy
-   in an independent second domain cuts expected bytes lost per year 280 to 1350 times; the best local scheme
+   in an independent second domain cuts expected bytes lost per year 280 to 1350 times (to zero in some cells); the best local scheme
    at a 50% budget cuts it 2 to 4 times. No independent second domain exists in this lab, so that claim is
    modelled and the physical second-domain claim is evidence-blocked.
 
@@ -122,7 +123,7 @@ Frozen at `06b785271` before any held-out data existed (`FROZEN.md`). Held-out: 
 
 | | Hypothesis | Bar | Result | Verdict |
 |---|---|---|---|---|
-| H1 | patch 01 repairs every single-pack loss | 100% | real stores 27/27 (pin 0/27); RESULT_H1_SYN | PASS_H1 |
+| H1 | patch 01 repairs every single-pack loss | 100% | real stores 27/27 (pin 0/27); ho-syn sample 33/33 (pin 27/33, failing on all 6 packs with manifests) | PASS |
 | H2 | incumbent repair is bound by full scans | scans ≥ 60% of wall; 0→10 ms delay < +25% | scans ≈100% (0.98 to 1.12 of wall); +3% | PASS |
 | H3 | targeted repair ≤ 0.5x wall and CPU, TTFR ≤ 0.5x, full-verify variant < 1x, outside A/A noise | all, every cell | medians: wall 0.05 to 0.12x, CPU 0.03 to 0.07x, TTFR 0.07 to 0.29x, full-verify variant 0.80 to 0.90x (one repeat 1.13x); A/A spread 0.84 to 1.23x; 4 of 4 cells | PASS |
 | H4 | `sizeaware-rs2` beats best replication by ≥ 0.2 (single, two-pack loss) at 25% | every store with largest pack ≤ 25% | ho-syn: gap 0.72 and 0.93; ho-redis 0.00 and 0.00; ho-curl -0.06 and -0.01 | **FAIL** |
@@ -132,7 +133,7 @@ Frozen at `06b785271` before any held-out data existed (`FROZEN.md`). Held-out: 
 | H8 | RS(8,2) encodes ≥ 0.5 GB/s on one core | 5 runs | 1.09 to 1.16 GB/s | PASS |
 
 Post-hoc (not a frozen pass): `stream-rs2` at 25% meets the H4 bar on all three stores (single-pack gap
-0.50 to 0.83, two-pack gap 0.40 to 0.93).
+0.50 to 0.72, two-pack gap 0.40 to 0.93).
 
 ### Deviations from the frozen plan
 
@@ -174,7 +175,7 @@ not say which chunks those objects needed.
 | dev st-jq | 7 | 0 | 7 | pass |
 | ho-redis | 11 | 0 | 11 | pass |
 | ho-curl | 16 | 0 | 16 | pass |
-| ho-syn (33 of 347) | 33 | RESULT_SYN_PIN | RESULT_SYN_P1 | RESULT_SYN_VER |
+| ho-syn (33 of 347) | 33 | 27 (fails on all 6 packs holding manifests) | 33 | pass |
 | ho-redis at head 398d6efaf | 11 | 0 | 11 (patch applies cleanly) | pass (head binary) |
 
 A typical case (dev st-sq): 750 manifests unreadable, 750 repaired, then 868 chunks found and repaired on the
