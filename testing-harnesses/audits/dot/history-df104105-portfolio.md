@@ -102,3 +102,7 @@ warm at the kernel level. Do not present checked pages as device I/O.
 by the store, a second descriptor and a child hint. No cold arm
 was established, even for an integrity-checked direct read on that
 inode. The `read_bytes` and page-count results remain separate.
+
+[MA3726](ma3726/README.md) sealed the narrow [one-pass clean patch](ma3726/sealed-df104-105-zero-cache-segmented-history-prune.patch)
+for disabled application cache only. The 16 MiB code path stays as
+measured in MA3716; no claim about cold storage I/O.

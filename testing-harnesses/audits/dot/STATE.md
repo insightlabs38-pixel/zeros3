@@ -701,3 +701,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3740 exact authentic ordinary/race: orphan seeker pinned 49,152 or 28,672 B of whole-table backing versus 1,432/1,958 B selected bytes, warm table did not copy. MA3754 follows with heap after GC. MA3756 stages broader exact composition functional checks (10 reconstruction, 16 adjacent, 9 race) without full-suite or performance claims.
 
 - MA3746 now verifies exact STORED/DEFLATE/raw geometry across all signed-benchmark arms before timing, so the implicated codec path can be separated from transport or scheduling. No actual paired result yet.
+
+- MA3726/MA3742 clean zero-app-cache segmented planner sealed 10 ordinary/9 race, 24 checked pages for 3,902 selected versions per lane, real 279 checkpoint/62 overlay scope and replay, both Linux builds and exact inverse. Default/nonzero caches still use the prior path.
