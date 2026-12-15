@@ -22,6 +22,7 @@ choice; use [MA3368](ma3368/README.md) for the planner alone.
 | [MA3366 combined planner and writer](ma3366/README.md) | One DF103 stamp for MA3362 + MA3358; published/reopened namespace, zero/eight frames, nine ordinary/race plus two builds. |
 | [MA3368 protected exact-key planning](ma3368/README.md) | Includes MA3362 broad planner, adding checked protected point counts. Nine normal/race, two builds and exact inverse. |
 | [MA3371 combined point/prefix/writer](ma3371/README.md) | Preferred combined prune artifact. Real published/reopened checkpoint, protected point and prefix, eight sparse frames, nine ordinary/race, both builds. |
+| [MA3375 guarded repeated CDC](ma3375/README.md) | Pipelined ingest only; masks, cut state and fresh signed identities exact. Seven ordinary/race and both Linux builds. Splitter CPU evidence, not universal ingest latency. |
 
 Do not stack producer stamps or treat audit/dot as integrated.
 
