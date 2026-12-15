@@ -2,7 +2,7 @@
 
 ## Active audit: DF104/105 native owner
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T11:37:23+00:00; expires 2026-12-15T12:22:23+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T12:18:56+00:00; expires 2026-12-15T13:03:56+00:00.
 - Pinned integration owner (read-only): `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. Audit publication goes only to `audit/dot`.
 - Resume this owner with the exact-commit overlay and `--df104105-only` recovery, then the serial launcher with `--run --df104105`. MA3538 checked the actual over-cap profile at f80bbc67: two deterministic shards, 516 plus 515 exact blobs, no downloads or repeated tests. Plan against the latest immutable overlay, validate every shard, then launch.
 - Follow-ups: actual bytes near the bulk limit (MA3469), clean decoded reuse (MA3475), balanced planner allocations/timing (MA3476), LZRC matcher and weighted apply (MA3478/MA3479), count-only pricing (MA3481). Keep experiments separate from qualified production patches.
@@ -585,3 +585,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3528 exact ordinary/race v1/J2 automatic expiry grouping. Width 16 kept 128 cap and cut 128 barriers to 8, survived clean rollback of second sync and resumed exact after restart. MA3530 actual signed foreground fixed counts/delayed and unmodified sync plus in-flight cancellation boundary, no proposed default yet.
 - MA3530 exact both formats normal/race foreground writes and cancellation, width-16 in-flight group completes then stops. Delayed control all 32 signed requests overlap, expiry much faster, foreground PUT tail mixed across formats; normal sync overlap sparse. MA3533 actual process cuts and MA3536 exact clean bounded alternative staged next. Large profile now uses exact bounded shards as needed.
 - MA3533 six actual process terminations each ordinary/race (v1/J2 × three cuts). After before-second-write reopen had 16 aborts; after second sync 32; complete second write before sync happened to recover 32 as well on this host. Signed roster and all retry/scope checks passed; no power-loss inference. MA3536 clean prerequisite met.
+
+- During the MA3536 build handoff, the tool runtime reset. Published head was reread, exact normal/race receipts retained, and only outstanding Linux builds resumed.
