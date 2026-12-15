@@ -1,0 +1,37 @@
+=== RUN   TestMA4006SpoolFirstRun
+=== RUN   TestMA4006SpoolFirstRun/0
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=0 rows=96 arm=0 round=0 prefix=0 spillAt=-1 staged=0 rchar=0 wchar=0 syscr=0 syscw=0 ns=841339 alloc=419936
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=0 rows=96 arm=1 round=0 prefix=0 spillAt=-1 staged=0 rchar=0 wchar=0 syscr=0 syscw=0 ns=585443 alloc=419936
+    audit_history_prune_typed_test.go:145: MA4006 exact: 96 stable sorted records matched
+=== RUN   TestMA4006SpoolFirstRun/1
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=1 rows=28 arm=0 round=0 prefix=2088960 spillAt=17 staged=3441480 rchar=2089060 wchar=4301310 syscr=19 syscw=28 ns=57864670 alloc=22288720
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=1 rows=28 arm=1 round=0 prefix=2088960 spillAt=17 staged=3441480 rchar=110 wchar=2212350 syscr=2 syscw=27 ns=43537049 alloc=22160120
+    audit_history_prune_typed_test.go:145: MA4006 exact: 28 stable sorted records matched
+=== RUN   TestMA4006SpoolFirstRun/2
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=2 rows=50000 arm=0 round=0 prefix=0 spillAt=21845 staged=1500000 rchar=111 wchar=655350 syscr=2 syscw=10 ns=203499828 alloc=8306928
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=2 rows=50000 arm=1 round=0 prefix=0 spillAt=21845 staged=1500000 rchar=111 wchar=655350 syscr=2 syscw=10 ns=195903751 alloc=8306928
+    audit_history_prune_typed_test.go:145: MA4006 exact: 50000 stable sorted records matched
+=== RUN   TestMA4006SpoolFirstRun/3
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=3 rows=50000 arm=0 round=0 prefix=116508 spillAt=19418 staged=1800000 rchar=116620 wchar=815556 syscr=19420 syscw=12 ns=244888839 alloc=10523240
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=3 rows=50000 arm=1 round=0 prefix=116508 spillAt=19418 staged=1800000 rchar=121 wchar=699056 syscr=3 syscw=12 ns=639944508 alloc=10523256
+    audit_history_prune_typed_test.go:145: MA4006 exact: 50000 stable sorted records matched
+=== RUN   TestMA4006SpoolFirstRun/4
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=4 rows=5000 arm=0 round=0 prefix=1990800 spillAt=2212 staged=4650000 rchar=1990913 wchar=4047960 syscr=2214 syscw=33 ns=127685682 alloc=21777976
+    audit_history_prune_typed_test.go:142: MA4006 spill shape=4 rows=5000 arm=1 round=0 prefix=1990800 spillAt=2212 staged=4650000 rchar=113 wchar=2057160 syscr=2 syscw=32 ns=98059129 alloc=21776952
+    audit_history_prune_typed_test.go:145: MA4006 exact: 5000 stable sorted records matched
+--- PASS: TestMA4006SpoolFirstRun (2.31s)
+    --- PASS: TestMA4006SpoolFirstRun/0 (0.00s)
+    --- PASS: TestMA4006SpoolFirstRun/1 (0.14s)
+    --- PASS: TestMA4006SpoolFirstRun/2 (0.67s)
+    --- PASS: TestMA4006SpoolFirstRun/3 (1.17s)
+    --- PASS: TestMA4006SpoolFirstRun/4 (0.32s)
+=== RUN   TestMA4006ManagedBoth
+=== RUN   TestMA4006ManagedBoth/stock
+=== RUN   TestMA4006ManagedBoth/candidate
+--- PASS: TestMA4006ManagedBoth (10.00s)
+    --- PASS: TestMA4006ManagedBoth/stock (5.49s)
+    --- PASS: TestMA4006ManagedBoth/candidate (4.51s)
+=== RUN   TestDF111SpoolSpill
+--- PASS: TestDF111SpoolSpill (0.17s)
+PASS
+ok  	zeros3	13.548s
