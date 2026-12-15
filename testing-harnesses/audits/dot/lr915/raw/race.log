@@ -1,0 +1,10 @@
+=== RUN   TestLR915ThreadCDC
+=== RUN   TestLR915ThreadCDC/squashfs.raw
+=== RUN   TestLR915ThreadCDC/squashfs.raw/0/0
+    audit_thread_gate_test.go:70: LR915 splitter name=squashfs.raw cpu_ns=1114452040 batches=162
+    audit_thread_gate_test.go:131: LR915 exact name=squashfs.raw bytes=126123520 round=0 arm=0 chunks=625 ns=1500903649 pipe=1 gated=144 physical=13623296
+--- PASS: TestLR915ThreadCDC (4.04s)
+    --- PASS: TestLR915ThreadCDC/squashfs.raw (4.04s)
+        --- PASS: TestLR915ThreadCDC/squashfs.raw/0/0 (2.12s)
+PASS
+ok  	zeros3	5.077s

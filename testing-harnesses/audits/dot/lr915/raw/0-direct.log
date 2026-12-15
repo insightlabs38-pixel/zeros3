@@ -1,0 +1,27 @@
+=== RUN   TestLR915ThreadCDC
+=== RUN   TestLR915ThreadCDC/ext4.raw
+=== RUN   TestLR915ThreadCDC/ext4.raw/0/0
+    audit_thread_gate_test.go:70: LR915 splitter name=ext4.raw cpu_ns=22032520 batches=164
+    audit_thread_gate_test.go:131: LR915 exact name=ext4.raw bytes=126123520 round=0 arm=0 chunks=702 ns=281865581 pipe=1 gated=127 physical=32509952
+=== RUN   TestLR915ThreadCDC/squashfs.raw
+=== RUN   TestLR915ThreadCDC/squashfs.raw/0/0
+    audit_thread_gate_test.go:70: LR915 splitter name=squashfs.raw cpu_ns=11811514 batches=162
+    audit_thread_gate_test.go:131: LR915 exact name=squashfs.raw bytes=126123520 round=0 arm=0 chunks=625 ns=248948551 pipe=1 gated=144 physical=13623296
+=== RUN   TestLR915ThreadCDC/sqlite-sparse.raw
+=== RUN   TestLR915ThreadCDC/sqlite-sparse.raw/0/0
+    audit_thread_gate_test.go:70: LR915 splitter name=sqlite-sparse.raw cpu_ns=2363313 batches=14
+    audit_thread_gate_test.go:131: LR915 exact name=sqlite-sparse.raw bytes=10027008 round=0 arm=0 chunks=53 ns=26145805 pipe=1 gated=10 physical=4296704
+=== RUN   TestLR915ThreadCDC/ext4.gz
+=== RUN   TestLR915ThreadCDC/ext4.gz/0/0
+    audit_thread_gate_test.go:70: LR915 splitter name=ext4.gz cpu_ns=5021999 batches=18
+    audit_thread_gate_test.go:131: LR915 exact name=ext4.gz bytes=13813344 round=0 arm=0 chunks=218 ns=38258142 pipe=1 gated=0 physical=13873152
+--- PASS: TestLR915ThreadCDC (2.83s)
+    --- PASS: TestLR915ThreadCDC/ext4.raw (1.68s)
+        --- PASS: TestLR915ThreadCDC/ext4.raw/0/0 (1.33s)
+    --- PASS: TestLR915ThreadCDC/squashfs.raw (0.95s)
+        --- PASS: TestLR915ThreadCDC/squashfs.raw/0/0 (0.57s)
+    --- PASS: TestLR915ThreadCDC/sqlite-sparse.raw (0.08s)
+        --- PASS: TestLR915ThreadCDC/sqlite-sparse.raw/0/0 (0.05s)
+    --- PASS: TestLR915ThreadCDC/ext4.gz (0.12s)
+        --- PASS: TestLR915ThreadCDC/ext4.gz/0/0 (0.08s)
+PASS

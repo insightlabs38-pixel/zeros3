@@ -2256,6 +2256,10 @@
       "blob": "c6cc45340a5ee6b1f9db1e9a10a407453e076864",
       "source": "lr915/PLAN.md"
     },
+    "lr915/README.md": {
+      "blob": "bf497ea2cf22df9b932c049b1c5d06a7e11738a5",
+      "source": "lr915/README.md"
+    },
     "lr915/clock-probe.go": {
       "blob": "7a95b724052220cad6da7e4d3214b6fc253bcdb4",
       "source": "lr915/clock-probe.go"
@@ -2264,13 +2268,57 @@
       "blob": "b57d5fb83f6b0b5e1abb0ba10d52ccf869a7a3d3",
       "source": "lr915/generate.py"
     },
+    "lr915/raw/0-direct.log": {
+      "blob": "757662a0c5d607ecfb45226722e8f659abd1a2d2",
+      "source": "lr915/raw/0-direct.log"
+    },
     "lr915/raw/0-direct.log.0-direct.attempt.53Z1VZ": {
       "blob": "4016149159c353f7de8fcb518306231ae4e6d434",
       "source": "lr915/raw/0-direct.log.0-direct.attempt.53Z1VZ"
     },
+    "lr915/raw/0-stock.log": {
+      "blob": "af374e7bc35ea7c0d9cfaee89a5c18424bc30a00",
+      "source": "lr915/raw/0-stock.log"
+    },
+    "lr915/raw/1-direct.log": {
+      "blob": "9cabb0c1836b0a1ff03ca1207b706a42d9239130",
+      "source": "lr915/raw/1-direct.log"
+    },
+    "lr915/raw/1-stock.log": {
+      "blob": "023d651987e1cb3d3672a502a29e3e2b820e16ec",
+      "source": "lr915/raw/1-stock.log"
+    },
+    "lr915/raw/2-direct.log": {
+      "blob": "7bf1ff3058062577a9250b4593e18b2043318384",
+      "source": "lr915/raw/2-direct.log"
+    },
+    "lr915/raw/2-stock.log": {
+      "blob": "f58d52ff9bc7fef1f80fdbcd93d1b4caab726973",
+      "source": "lr915/raw/2-stock.log"
+    },
+    "lr915/raw/3-direct.log": {
+      "blob": "371b715dd13ed735757cd3803c4992b79041ddc0",
+      "source": "lr915/raw/3-direct.log"
+    },
+    "lr915/raw/3-stock.log": {
+      "blob": "ca06a2f49adcee72c0beb0e60dbfcc122dde2018",
+      "source": "lr915/raw/3-stock.log"
+    },
     "lr915/raw/clock-probe.log": {
       "blob": "4a4093d293d01838a89064b2fa6a627908e61996",
       "source": "lr915/raw/clock-probe.log"
+    },
+    "lr915/raw/race.log": {
+      "blob": "43186cac69e133b379e4de22424d40e31889271b",
+      "source": "lr915/raw/race.log"
+    },
+    "lr915/raw/summary.log": {
+      "blob": "6a0e101cc6dd209fcddfaa5741f17476daa9e995",
+      "source": "lr915/raw/summary.log"
+    },
+    "lr915/run.exit": {
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "source": "lr915/run.exit"
     },
     "lr915/run.sh": {
       "blob": "176c6dc02407ceceba477d02f226768178f66467",
@@ -2279,6 +2327,10 @@
     "lr915/stage.go.py": {
       "blob": "cc9e27aadd4cfab15452b8f9d336c747888c33a5",
       "source": "lr915/stage.go.py"
+    },
+    "lr915/stats.py": {
+      "blob": "273d85da7e651f53f3727558a1291add6baad37d",
+      "source": "lr915/stats.py"
     },
     "ma2407/ma2407_test.go": {
       "blob": "19c2bc1ffcb4e713096045332f00d452ed5c6dd2",
@@ -23060,6 +23112,22 @@
       "blob": "ffed6b3d59c0a7f59860f8eee025f0dc6d9fc86f",
       "source": "ma3374/run.sh"
     },
+    "ma3375/PLAN.md": {
+      "blob": "5e25b57486ce355cb7f0d9c70aa425652531b4bd",
+      "source": "ma3375/PLAN.md"
+    },
+    "ma3375/generate.py": {
+      "blob": "74082fbf34cf65a05982393b03185dcb6c36289b",
+      "source": "ma3375/generate.py"
+    },
+    "ma3375/ma3375_test.go": {
+      "blob": "c2f65206b3803248de7ec5227280048d8b93bd99",
+      "source": "ma3375/ma3375_test.go"
+    },
+    "ma3375/run.sh": {
+      "blob": "346068882e8016b4bb383e63a7c37170f3773011",
+      "source": "ma3375/run.sh"
+    },
     "recovery-pack-audit/README.md": {
       "blob": "dc06fa80d09aeaa49f75f684fb8afd98b9bbae5b",
       "source": "recovery-pack-audit/README.md"
@@ -23153,7 +23221,7 @@
       "source": "run-tools/cache-reclaim.py"
     },
     "run-tools/check-df103-resume.sh": {
-      "blob": "9b2d52918ef8ab4c154f757e5c61d3a55dd38188",
+      "blob": "08babd1c13d7b2de8af9acc8689aff70fe041767",
       "source": "run-tools/check-df103-resume.sh"
     },
     "run-tools/check-stage-receipts-smoke.py": {
@@ -23201,7 +23269,7 @@
       "source": "run-tools/restore-detached-test-inputs.py"
     },
     "run-tools/resume-df103-current.sh": {
-      "blob": "0972cb638d756d4b37f3a62673b7d669143a3167",
+      "blob": "72c7d55e94684c200371fbc4dc2ca2ee59cb1360",
       "source": "run-tools/resume-df103-current.sh"
     },
     "run-tools/resume-df9596-multipart.sh": {
