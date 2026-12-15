@@ -2,7 +2,7 @@
 
 ## Active audit: DF106/107 native owner; DF104/105 final holdouts
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T15:38:34+00:00; expires 2026-12-15T16:23:34+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T16:19:47+00:00; expires 2026-12-15T17:04:47+00:00.
 - Pinned latest read-only owner: `4064266c79cff4e8998e370d24894d95fe975aaa`, engine `eef6ce19277b07e3c3f2ecfdd416d5a4ce0cad5d`. MA3662 verifies 375 exact source inputs; the ordinary gate completed in two receipts; all eleven race groups and both Linux builds passed. MA3680 and MA3684 qualified the verified literal cursor and guarded retained lookup; LR934 held dense restart spacing. MA3668/3672/3674/3676 have exact independent receipts; pressure and clean qualification continue. Publish only to `audit/dot`.
 - Prior DF104/105 archive/multipart receipts stay pinned to `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. MA3650 directly verified combined sparse wins and dense plan regression, so that bundle is held; MA3658 archive point lookup and MA3660 bounded selected-key routing have separate receipts. MA3670 confirmed exact dense allocation reduction; MA3686/3688 check the pinned-view reservation and page-cache pressure.
 - Recovery profile `--df104105-only` intentionally includes contiguous successors such as MA3662/3664. Verify every shard against the exact audit commit overlay, then run the serial launcher `--run --df104105`; completed phases should not be repeated. Last exact rehearsal 7a73db8618ffec89aa2e5d17898465a323b48147: 1,660 files, shards 830 and 830, no repeated tests.
