@@ -659,3 +659,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3712 sealed five reconstructed paths as one DF106/107 stamp: 9 normal, 8 race, 7 exact receipt witnesses per lane, both Linux builds, forward/inverse. MA3714 retains independent composed price; no additive claim.
 
 - MA3724 stages actual ZIP cache-charge and retained-capacity measurements on two wheels. Compare existing estimate, exact backing plus headers, and compact unit arrays across true admission boundaries; no new default until serving cost is known.
+
+- LR937 tested admission versus backing accounting from recent SCION, size-aware cache and FAST storage literature. Controlled sweep, reuse and shifting traces reverse rankings under different parse weights; no promotion, selector or budget default. MA3724 owns native evidence.
