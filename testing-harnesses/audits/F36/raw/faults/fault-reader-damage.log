@@ -1,0 +1,46 @@
+=== RUN   TestF36Fault
+=== RUN   TestF36Fault/put-fails-500
+    zeros3_f36fault_test.go:216: F36RESULT {"after":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"after_collect":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"before":{"Objects":4,"Bytes":8008616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"check_after":"","check_under_fault":"","collect_error":"","deletes":3,"fired":5,"gets":40,"lists":6,"pass_error":"pass 0: remote put packs/429711031a181f3167cea20eb33ab29993a9b899fa00c7719a803c116b64d134.pack: status 500","puts":6,"recovery_error":"","scenario":"put-fails-500","test":"fault","under_fault":{"Objects":1,"Bytes":3203616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0}}
+=== RUN   TestF36Fault/put-acked-not-stored
+    zeros3_f36fault_test.go:216: F36RESULT {"after":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"after_collect":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"before":{"Objects":4,"Bytes":8008616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"check_after":"","check_under_fault":"","collect_error":"","deletes":3,"fired":1,"gets":43,"lists":6,"pass_error":"pass 0: remote: packs/429711031a181f3167cea20eb33ab29993a9b899fa00c7719a803c116b64d134.pack is 0 bytes after upload, want 1601576 (remote head packs/429711031a181f3167cea20eb33ab29993a9b899fa00c7719a803c116b64d134.pack: remote object is missing)","puts":2,"recovery_error":"","scenario":"put-acked-not-stored","test":"fault","under_fault":{"Objects":1,"Bytes":3203616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0}}
+=== RUN   TestF36Fault/readback-corrupt
+    zeros3_f36fault_test.go:216: F36RESULT {"after":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"after_collect":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"before":{"Objects":4,"Bytes":8008616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"check_after":"","check_under_fault":"","collect_error":"","deletes":4,"fired":1,"gets":44,"lists":6,"pass_error":"pass 0: remote: packs/429711031a181f3167cea20eb33ab29993a9b899fa00c7719a803c116b64d134.pack read back with a different SHA-256; nothing was published","puts":2,"recovery_error":"","scenario":"readback-corrupt","test":"fault","under_fault":{"Objects":1,"Bytes":3203616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0}}
+=== RUN   TestF36Fault/new-object-invisible-2
+    zeros3_f36fault_test.go:216: F36RESULT {"after":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"after_collect":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"before":{"Objects":4,"Bytes":8008616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"check_after":"","check_under_fault":"","collect_error":"","deletes":4,"fired":1,"gets":43,"lists":6,"pass_error":"pass 0: remote: packs/429711031a181f3167cea20eb33ab29993a9b899fa00c7719a803c116b64d134.pack is 0 bytes after upload, want 1601576 (remote head packs/429711031a181f3167cea20eb33ab29993a9b899fa00c7719a803c116b64d134.pack: remote object is missing)","puts":2,"recovery_error":"","scenario":"new-object-invisible-2","test":"fault","under_fault":{"Objects":1,"Bytes":3203616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0}}
+=== RUN   TestF36Fault/delete-fails-500
+    zeros3_f36fault_test.go:216: F36RESULT {"after":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"after_collect":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"before":{"Objects":4,"Bytes":8008616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"check_after":"","check_under_fault":"","collect_error":"","deletes":8,"fired":5,"gets":45,"lists":7,"pass_error":"pass 0: remote delete packs/1bdd62dc7323187234de997c1efd12810705110c6926782fffe43968ede90d7d.pack: status 500","puts":1,"recovery_error":"","scenario":"delete-fails-500","test":"fault","under_fault":{"Objects":5,"Bytes":9610192,"Orphans":0,"Unlisted":0,"Retired":3,"Uploads":0}}
+=== RUN   TestF36Fault/list-omits-everything
+    zeros3_f36fault_test.go:216: F36RESULT {"after":{"Objects":5,"Bytes":9610192,"Orphans":3,"Unlisted":0,"Retired":0,"Uploads":0},"after_collect":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"before":{"Objects":4,"Bytes":8008616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"check_after":"","check_under_fault":"","collect_error":"","deletes":3,"fired":3,"gets":44,"lists":6,"pass_error":"","puts":1,"recovery_error":"","scenario":"list-omits-everything","test":"fault","under_fault":{"Objects":5,"Bytes":9610192,"Orphans":3,"Unlisted":0,"Retired":0,"Uploads":0}}
+=== RUN   TestF36Fault/list-phantom-entry
+    zeros3_f36fault_test.go:216: F36RESULT {"after":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"after_collect":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"before":{"Objects":4,"Bytes":8008616,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"check_after":"","check_under_fault":"","collect_error":"","deletes":3,"fired":3,"gets":44,"lists":6,"pass_error":"","puts":1,"recovery_error":"","scenario":"list-phantom-entry","test":"fault","under_fault":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0}}
+--- PASS: TestF36Fault (4.05s)
+    --- PASS: TestF36Fault/put-fails-500 (1.34s)
+    --- PASS: TestF36Fault/put-acked-not-stored (0.34s)
+    --- PASS: TestF36Fault/readback-corrupt (0.35s)
+    --- PASS: TestF36Fault/new-object-invisible-2 (0.35s)
+    --- PASS: TestF36Fault/delete-fails-500 (0.96s)
+    --- PASS: TestF36Fault/list-omits-everything (0.36s)
+    --- PASS: TestF36Fault/list-phantom-entry (0.35s)
+=== RUN   TestF36Reader
+=== RUN   TestF36Reader/0m
+    zeros3_f36fault_test.go:216: F36RESULT {"check":"","collect_error":"","collected":0,"concurrent_bad":0,"concurrent_reads":564,"deletes_total":4,"errors":null,"first_chunk":20019,"grace_min":0,"pass_error":"","paused_reader":"ok","remote":{"Objects":2,"Bytes":4805192,"Orphans":0,"Unlisted":0,"Retired":0,"Uploads":0},"rest_gets":0,"test":"reader"}
+=== RUN   TestF36Reader/15m
+    zeros3_f36fault_test.go:216: F36RESULT {"check":"","collect_error":"","collected":0,"concurrent_bad":0,"concurrent_reads":636,"deletes_total":1,"errors":null,"first_chunk":20019,"grace_min":15,"pass_error":"","paused_reader":"ok","remote":{"Objects":5,"Bytes":9610192,"Orphans":0,"Unlisted":0,"Retired":3,"Uploads":0},"rest_gets":0,"test":"reader"}
+--- PASS: TestF36Reader (0.91s)
+    --- PASS: TestF36Reader/0m (0.40s)
+    --- PASS: TestF36Reader/15m (0.51s)
+=== RUN   TestF36Damage
+=== RUN   TestF36Damage/missing
+    zeros3_f36fault_test.go:216: F36RESULT {"kind":"missing","reads_failed":1,"reads_ok":11,"reads_wrong":0,"test":"damage","verify_error":"","verify_issues":6}
+=== RUN   TestF36Damage/flip-same-size
+    zeros3_f36fault_test.go:216: F36RESULT {"kind":"flip-same-size","reads_failed":0,"reads_ok":12,"reads_wrong":0,"test":"damage","verify_error":"","verify_issues":1}
+=== RUN   TestF36Damage/flip-every-64k
+    zeros3_f36fault_test.go:216: F36RESULT {"kind":"flip-every-64k","reads_failed":1,"reads_ok":11,"reads_wrong":0,"test":"damage","verify_error":"","verify_issues":5}
+=== RUN   TestF36Damage/truncated
+    zeros3_f36fault_test.go:216: F36RESULT {"kind":"truncated","reads_failed":1,"reads_ok":11,"reads_wrong":0,"test":"damage","verify_error":"","verify_issues":6}
+--- PASS: TestF36Damage (1.12s)
+    --- PASS: TestF36Damage/missing (0.28s)
+    --- PASS: TestF36Damage/flip-same-size (0.28s)
+    --- PASS: TestF36Damage/flip-every-64k (0.28s)
+    --- PASS: TestF36Damage/truncated (0.28s)
+PASS

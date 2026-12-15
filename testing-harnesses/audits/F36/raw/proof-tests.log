@@ -1,0 +1,12 @@
+=== RUN   TestF36ProofList
+    zeros3_f36proof_test.go:198: server Date minus local clock on the proving reads: 0s (1 s resolution)
+    zeros3_f36proof_test.go:208: silent corruption: ruleLM=true ruleETag=true fullRead=false
+    zeros3_f36proof_test.go:221: replacement, multipart begun before the proof: ruleLM=true ruleETag=false
+    zeros3_f36proof_test.go:236: replacement after the proof, endpoint clock 0s behind: ruleLM=false ruleETag=false
+    zeros3_f36proof_test.go:236: replacement after the proof, endpoint clock 3s behind: ruleLM=false ruleETag=false
+    zeros3_f36proof_test.go:236: replacement after the proof, endpoint clock 30s behind: ruleLM=true ruleETag=false
+--- PASS: TestF36ProofList (6.08s)
+=== RUN   TestF36MultipartLastModified
+    zeros3_f36proof_test.go:274: multipart: initiated 2026-12-15T02:44:08.897235258Z, completed 2026-12-15T02:44:11.971550766Z, LIST LastModified 2026-12-15T02:44:11.969Z (ETag "594f72748c1a278822ac7e232b8733e2-2")
+--- PASS: TestF36MultipartLastModified (3.11s)
+PASS

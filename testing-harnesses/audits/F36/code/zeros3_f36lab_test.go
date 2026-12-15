@@ -12,9 +12,11 @@ import (
 	"maps"
 	"math"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"slices"
@@ -51,8 +53,14 @@ type f36Cfg struct {
 	Window   bool    `json:"window"` // retention: versions superseded within Keep steps (else keep-last Keep per key)
 	Seals    int     `json:"seals"`  // seal points per step (small packs bundle within a step)
 	Arm      string  `json:"arm"`
-	RTTms    float64 `json:"rtt_ms"` // read-back link emulation (in-process, category 3)
-	Mbps     float64 `json:"mbps"`   // disable DF72 raw recompression in maintenance
+	RTTms    float64 `json:"rtt_ms"` // read-back link emulation: RTT
+	Mbps     float64 `json:"mbps"`   // read-back link emulation: bandwidth
+	// ProxyBin: path to the DF80 netproxy binary. When set, all endpoint
+	// traffic goes over loopback TCP through that separate process
+	// (category 2, network-emulated), unshaped during the lifecycle and
+	// shaped to RTTms/Mbps during the read-back; else the read-back is
+	// shaped in process by the endpoint middleware (category 3).
+	ProxyBin string `json:"proxy_bin"`
 }
 
 type f36Obj struct {
@@ -128,6 +136,7 @@ type f36MW struct {
 	Hook     func(w http.ResponseWriter, r *http.Request) bool // true: handled (fault injected)
 	Reqs     atomic.Int64
 	C        f36Counts
+	Proxy    string // netproxy control URL when traffic goes through it
 }
 
 // f36Counts are counted at the endpoint: the truth whatever client instance
@@ -478,6 +487,9 @@ func TestF36Lifecycle(t *testing.T) {
 
 	mw := &f36MW{}
 	r := f36NewRemote(t, mw) // in-process S3 endpoint, disk cache off
+	if c.ProxyBin != "" {
+		r.url, mw.Proxy = f36StartProxy(t, c.ProxyBin, r.url, filepath.Join(t.TempDir(), "proxy.jsonl"))
+	}
 	dir := t.TempDir()
 	s0, err := OpenStore(dir)
 	f36Must(t, err)
@@ -704,7 +716,7 @@ type f36Read struct {
 	Key                              string
 	Bytes                            int64 // logical bytes asked
 	Gets, GetBytes                   int64
-	Ms                               float64
+	Ms, TtfbMs                       float64
 }
 
 func emit2(out *os.File) func(any) {
@@ -718,7 +730,10 @@ func emit2(out *os.File) func(any) {
 // cache): once whole and once as a 64 KiB range at a seeded offset.
 func f36ReadBack(t *testing.T, cold func() *Store, cur map[string][]byte, mw *f36MW, c f36Cfg, emit func(any)) {
 	rng := rand.New(rand.NewPCG(c.Seed, 99))
-	if c.RTTms > 0 {
+	if c.RTTms > 0 && mw.Proxy != "" {
+		f36ProxySet(t, mw.Proxy, fmt.Sprintf(`{"rtt_ms":%g,"up_mbit":%g,"down_mbit":%g,"label":"read"}`, c.RTTms, c.Mbps, c.Mbps))
+		defer f36ProxySet(t, mw.Proxy, `{}`)
+	} else if c.RTTms > 0 {
 		mw.RTT = time.Duration(c.RTTms * float64(time.Millisecond))
 		mw.BitsPerS = c.Mbps * 1e6
 		defer func() { mw.RTT, mw.BitsPerS = 0, 0 }()
@@ -743,8 +758,12 @@ func f36ReadBack(t *testing.T, cold func() *Store, cur map[string][]byte, mw *f3
 			f36Must(t, err)
 			rd := s.openServedReader(sm, br)
 			var got []byte
+			var ttfb float64
 			for {
 				d, err := rd.next()
+				if ttfb == 0 && len(d) > 0 {
+					ttfb = float64(time.Since(t0).Microseconds()) / 1000
+				}
 				if err == io.EOF {
 					break
 				}
@@ -757,7 +776,47 @@ func f36ReadBack(t *testing.T, cold func() *Store, cur map[string][]byte, mw *f3
 				t.Fatalf("%s %s: content differs", k, kind)
 			}
 			d := mw.C.snap().sub(b0)
-			emit(f36Read{Arm: c.Arm, Tag: c.Tag, Workload: c.Workload, Policy: c.Policy, Kind: kind, Seed: c.Seed, Key: k, Bytes: br.end - br.start + 1, Gets: d.Gets, GetBytes: d.GetBytes, Ms: ms})
+			emit(f36Read{Arm: c.Arm, Tag: c.Tag, Workload: c.Workload, Policy: c.Policy, Kind: kind, Seed: c.Seed, Key: k, Bytes: br.end - br.start + 1, Gets: d.Gets, GetBytes: d.GetBytes, Ms: ms, TtfbMs: ttfb})
 		}
+	}
+}
+
+// f36StartProxy runs the DF80 netproxy as a separate process in front of
+// upstream and returns its data URL and control URL.
+func f36StartProxy(t *testing.T, bin, upstream, logPath string) (string, string) {
+	t.Helper()
+	free := func() string {
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		f36Must(t, err)
+		a := l.Addr().String()
+		l.Close()
+		return a
+	}
+	data, ctl := free(), free()
+	cmd := exec.Command(bin, "-listen", data, "-control", ctl, "-upstream", upstream, "-log", logPath)
+	cmd.Stderr = os.Stderr
+	f36Must(t, cmd.Start())
+	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
+	for range 100 {
+		if c, err := net.Dial("tcp", data); err == nil {
+			c.Close()
+			if c2, err := net.Dial("tcp", ctl); err == nil {
+				c2.Close()
+				return "http://" + data, "http://" + ctl
+			}
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatal("netproxy did not start")
+	return "", ""
+}
+
+func f36ProxySet(t *testing.T, ctl, cfg string) {
+	resp, err := http.Post(ctl+"/set", "application/json", strings.NewReader(cfg))
+	f36Must(t, err)
+	io.Copy(io.Discard, resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("netproxy set: %s", resp.Status)
 	}
 }
