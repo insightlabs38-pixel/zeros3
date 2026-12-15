@@ -1,0 +1,52 @@
+=== RUN   TestMA3600SignedMultipartPageEmission
+=== RUN   TestMA3600SignedMultipartPageEmission/parts-wide
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-wide r=0 mode=0 ns=32009732 alloc=3580352 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-wide r=0 mode=1 ns=18647406 alloc=3188784 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-wide r=0 mode=2 ns=19621136 alloc=2831888 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-wide r=0 mode=3 ns=18107196 alloc=3610360 reps=2
+=== RUN   TestMA3600SignedMultipartPageEmission/parts-late
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-late r=0 mode=0 ns=3767934 alloc=873712 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-late r=0 mode=1 ns=3800592 alloc=782440 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-late r=0 mode=2 ns=4536342 alloc=606136 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-late r=0 mode=3 ns=3431987 alloc=840736 reps=2
+=== RUN   TestMA3600SignedMultipartPageEmission/parts-tiny
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-tiny r=0 mode=0 ns=1756129 alloc=52792 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-tiny r=0 mode=1 ns=1394183 alloc=78512 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-tiny r=0 mode=2 ns=2341341 alloc=82768 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=parts-tiny r=0 mode=3 ns=1088302 alloc=46448 reps=2
+=== RUN   TestMA3600SignedMultipartPageEmission/uploads-wide
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-wide r=0 mode=0 ns=29793008 alloc=4205744 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-wide r=0 mode=1 ns=33030342 alloc=3942016 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-wide r=0 mode=2 ns=24870914 alloc=3077672 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-wide r=0 mode=3 ns=17173204 alloc=4139440 reps=2
+=== RUN   TestMA3600SignedMultipartPageEmission/uploads-group
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-group r=0 mode=0 ns=21625820 alloc=4203776 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-group r=0 mode=1 ns=20795346 alloc=3913760 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-group r=0 mode=2 ns=21342953 alloc=3080856 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-group r=0 mode=3 ns=20499020 alloc=4237288 reps=2
+=== RUN   TestMA3600SignedMultipartPageEmission/uploads-tail
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tail r=0 mode=0 ns=7653635 alloc=1840968 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tail r=0 mode=1 ns=7942460 alloc=1750328 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tail r=0 mode=2 ns=8471769 alloc=1575640 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tail r=0 mode=3 ns=8534578 alloc=1911488 reps=2
+=== RUN   TestMA3600SignedMultipartPageEmission/uploads-tiny
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tiny r=0 mode=0 ns=4003850 alloc=189432 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tiny r=0 mode=1 ns=4155578 alloc=156832 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tiny r=0 mode=2 ns=3949297 alloc=184216 reps=2
+    audit_multipart_page_emission_test.go:101: MA3600 price shape=uploads-tiny r=0 mode=3 ns=4417683 alloc=252328 reps=2
+=== NAME  TestMA3600SignedMultipartPageEmission
+    audit_multipart_page_emission_test.go:106: MA3600 exact: 56 byte-checked signed responses
+--- PASS: TestMA3600SignedMultipartPageEmission (0.54s)
+    --- PASS: TestMA3600SignedMultipartPageEmission/parts-wide (0.12s)
+    --- PASS: TestMA3600SignedMultipartPageEmission/parts-late (0.02s)
+    --- PASS: TestMA3600SignedMultipartPageEmission/parts-tiny (0.01s)
+    --- PASS: TestMA3600SignedMultipartPageEmission/uploads-wide (0.13s)
+    --- PASS: TestMA3600SignedMultipartPageEmission/uploads-group (0.10s)
+    --- PASS: TestMA3600SignedMultipartPageEmission/uploads-tail (0.04s)
+    --- PASS: TestMA3600SignedMultipartPageEmission/uploads-tiny (0.02s)
+=== RUN   TestListParts_Pagination_OverwrittenPartNoDuplicate
+--- PASS: TestListParts_Pagination_OverwrittenPartNoDuplicate (0.01s)
+=== RUN   TestListMultipartUploads_XMLSpecialCharactersAndLongKeys
+--- PASS: TestListMultipartUploads_XMLSpecialCharactersAndLongKeys (0.01s)
+PASS
+ok  	zeros3	2.430s
