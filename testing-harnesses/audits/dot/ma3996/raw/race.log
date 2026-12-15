@@ -1,0 +1,21 @@
+=== RUN   TestMA3996ZN7DirectoryWork
+=== RUN   TestMA3996ZN7DirectoryWork/256
+    audit_history_prune_typed_test.go:71: MA3996 price window=256 round=0 arm=0 slots=49152 adds=186320 payload=161314 decoded=431 anchors=0 ns=47075266 alloc=5068168
+    audit_history_prune_typed_test.go:71: MA3996 price window=256 round=0 arm=1 slots=431 adds=186320 payload=161314 decoded=431 anchors=0 ns=46056028 alloc=5068168
+    audit_history_prune_typed_test.go:71: MA3996 price window=256 round=0 arm=2 slots=49152 adds=6608 payload=161314 decoded=431 anchors=1024 ns=44107659 alloc=5068168
+    audit_history_prune_typed_test.go:71: MA3996 price window=256 round=0 arm=3 slots=431 adds=6608 payload=161314 decoded=431 anchors=1024 ns=43947527 alloc=5068168
+    audit_history_prune_typed_test.go:74: MA3996 exact: 256-element windows, decoded coverage and bits
+=== RUN   TestMA3996ZN7DirectoryWork/65536
+    audit_history_prune_typed_test.go:71: MA3996 price window=65536 round=0 arm=0 slots=192 adds=59 payload=4235584 decoded=49 anchors=0 ns=706033865 alloc=17974848
+    audit_history_prune_typed_test.go:71: MA3996 price window=65536 round=0 arm=1 slots=49 adds=59 payload=4235584 decoded=49 anchors=0 ns=576667152 alloc=17974848
+    audit_history_prune_typed_test.go:71: MA3996 price window=65536 round=0 arm=2 slots=192 adds=59 payload=4235584 decoded=49 anchors=0 ns=555872665 alloc=17974848
+    audit_history_prune_typed_test.go:71: MA3996 price window=65536 round=0 arm=3 slots=49 adds=59 payload=4235584 decoded=49 anchors=0 ns=1068935688 alloc=17974848
+    audit_history_prune_typed_test.go:74: MA3996 exact: 65536-element windows, decoded coverage and bits
+--- PASS: TestMA3996ZN7DirectoryWork (4.29s)
+    --- PASS: TestMA3996ZN7DirectoryWork/256 (0.74s)
+    --- PASS: TestMA3996ZN7DirectoryWork/65536 (3.40s)
+=== RUN   TestDF110ZN7GlobalOption
+    zeros3_df110_test.go:105: containers 2, stats {Options:5 CacheHits:0 Failed:0 InBytes:10487485 OutBytes:1802998 EncSeconds:3.520753329}
+--- PASS: TestDF110ZN7GlobalOption (94.68s)
+PASS
+ok  	zeros3	100.023s
