@@ -1,0 +1,65 @@
+=== RUN   TestMA3510SignedBucketDeleteMPULifecycle
+    audit_prefetch_scratch_test.go:62: MA3510 exact: target upload protects bucket across reopen, foreign upload does not block delete
+--- PASS: TestMA3510SignedBucketDeleteMPULifecycle (0.00s)
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=0 requestNS=232892 scanNS=110 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=1 requestNS=104898 scanNS=100 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=2 requestNS=91869 scanNS=50 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=3 requestNS=75049 scanNS=60 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=4 requestNS=115595 scanNS=91 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=5 requestNS=98993 scanNS=80 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=6 requestNS=109491 scanNS=40 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=7 requestNS=105984 scanNS=71 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=8 requestNS=152230 scanNS=60 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=9 requestNS=162220 scanNS=100 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=10 requestNS=186727 scanNS=121 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=11 requestNS=117613 scanNS=80 visits=0
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=0 requestNS=304204 scanNS=3665 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=1 requestNS=153752 scanNS=3435 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=2 requestNS=143832 scanNS=3465 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=3 requestNS=132460 scanNS=3014 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=4 requestNS=128875 scanNS=3055 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=5 requestNS=88604 scanNS=2794 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=6 requestNS=157237 scanNS=2884 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=7 requestNS=99660 scanNS=3064 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=8 requestNS=43696 scanNS=2854 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=9 requestNS=161264 scanNS=2804 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=10 requestNS=142105 scanNS=2885 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=11 requestNS=80792 scanNS=2664 visits=256
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=0 requestNS=396743 scanNS=64858 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=1 requestNS=217753 scanNS=46490 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=2 requestNS=187272 scanNS=46841 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=3 requestNS=177107 scanNS=68573 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=4 requestNS=144959 scanNS=47872 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=5 requestNS=109526 scanNS=42524 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=6 requestNS=136826 scanNS=41182 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=7 requestNS=126551 scanNS=40982 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=8 requestNS=152951 scanNS=43696 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=9 requestNS=233923 scanNS=46340 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=10 requestNS=147077 scanNS=42915 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=11 requestNS=291163 scanNS=44407 visits=4096
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=0 requestNS=2738841 scanNS=2095851 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=1 requestNS=1452371 scanNS=1220941 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=2 requestNS=1941728 scanNS=1726413 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=3 requestNS=1236895 scanNS=1006799 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=4 requestNS=1166249 scanNS=987429 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=5 requestNS=1064655 scanNS=888610 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=6 requestNS=1109473 scanNS=922171 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=7 requestNS=1143064 scanNS=936402 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=8 requestNS=1068522 scanNS=896172 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=9 requestNS=1082543 scanNS=895140 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=10 requestNS=1093990 scanNS=891775 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=11 requestNS=1193901 scanNS=974710 visits=65536
+=== NAME  TestMA3510ForeignUploadBucketDeletePrice
+    audit_prefetch_scratch_test.go:115: MA3510 exact: signed empty-bucket deletion scanned all unrelated synthetic uploads
+--- PASS: TestMA3510ForeignUploadBucketDeletePrice (0.06s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/0 (0.00s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/256 (0.00s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/4096 (0.01s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/65536 (0.05s)
+PASS
+ok  	zeros3	0.077s

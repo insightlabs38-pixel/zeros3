@@ -1,0 +1,33 @@
+=== RUN   TestMA3510SignedBucketDeleteMPULifecycle
+    audit_prefetch_scratch_test.go:62: MA3510 exact: target upload protects bucket across reopen, foreign upload does not block delete
+--- PASS: TestMA3510SignedBucketDeleteMPULifecycle (0.01s)
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=0 requestNS=909632 scanNS=701 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=1 requestNS=498702 scanNS=521 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=2 requestNS=632223 scanNS=581 visits=0
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=0 r=3 requestNS=484176 scanNS=431 visits=0
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=0 requestNS=1123890 scanNS=44808 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=1 requestNS=544291 scanNS=34853 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=2 requestNS=593741 scanNS=25538 visits=256
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=256 r=3 requestNS=569319 scanNS=46830 visits=256
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=0 requestNS=1072522 scanNS=341956 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=1 requestNS=1575015 scanNS=971965 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=2 requestNS=1278088 scanNS=717001 visits=4096
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=4096 r=3 requestNS=1058392 scanNS=506945 visits=4096
+=== RUN   TestMA3510ForeignUploadBucketDeletePrice/65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=0 requestNS=15573990 scanNS=14254617 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=1 requestNS=14119146 scanNS=13439336 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=2 requestNS=15412242 scanNS=14635201 visits=65536
+    audit_prefetch_scratch_test.go:108: MA3510 price uploads=65536 r=3 requestNS=17037493 scanNS=16032137 visits=65536
+=== NAME  TestMA3510ForeignUploadBucketDeletePrice
+    audit_prefetch_scratch_test.go:115: MA3510 exact: signed empty-bucket deletion scanned all unrelated synthetic uploads
+--- PASS: TestMA3510ForeignUploadBucketDeletePrice (0.22s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/0 (0.00s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/256 (0.01s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/4096 (0.01s)
+    --- PASS: TestMA3510ForeignUploadBucketDeletePrice/65536 (0.19s)
+PASS
+ok  	zeros3	1.259s
