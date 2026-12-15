@@ -715,3 +715,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3766 stages a separate synchronized concurrent incarnation/eviction gate on the exact clean root FIFO patch, forcing a read during an active replacement. Misses are allowed, a mismatched incarnation is not; verify final live ticket and charge accounting.
 
 - MA3768 stages the separate hidden-prefix ownership hypothesis: compare giant/gradual other-kind pressure against exact surviving FIFO and retained Go heap, with explicit synthetic charge but actual ownership. No change to the already measured quiet policy until evidence.
+
+- Archived the immutable initial MA3746 executable hashes and test blob alongside its failed direct harness evidence. Do not reuse them for the corrected native paired trial.
