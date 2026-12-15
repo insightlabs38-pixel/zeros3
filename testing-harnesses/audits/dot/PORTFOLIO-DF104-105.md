@@ -15,6 +15,7 @@ is [separate](PORTFOLIO-DF103.md).
 | Authenticated unit retention | [MA3416](ma3416/README.md) sealed without removing any HMAC/read; [MA3412](ma3412/README.md) isolated allocation, [MA3418](ma3418/README.md) whole warm-open allocs 19% lower by count, 3.8% by bytes; no speed claim |
 | Optional shared reopen bundle | [MA3424](ma3424/README.md) combines tail and authentication-preserving scratch with exact signed, runtime race and both Linux builds |
 | Private journal-unit roster | [MA3430](ma3430/README.md) first-roster adoption passes exact two-segment, empty/duplicate and signed/race recovery |
+| Owner redo preflight | [MA3433](ma3433/README.md) sealed contiguous bounded reads, direct fallback and exact recovery; [MA3429](ma3429/README.md) measured regional call counts |
 | Canonical graph identity comparison | [MA3417](ma3417/README.md) exact native/race isolated proof; [MA3421](ma3421/README.md) sealed with runtime race and both Linux builds |
 | Active segment duplicate confirmation | [MA3428](ma3428/README.md) sealed exact full-digest shortlist; [MA3422](ma3422/README.md) 19–30% lower warm scan allocation |
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |

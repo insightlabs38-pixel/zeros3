@@ -472,3 +472,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3436](ma3436/README.md) removes a restart blocker for half-finished architecture builds: exact output hash or rebuild just that architecture, leaving earlier validated phases alone.
 
 - [MA3432](ma3432/README.md) exact default-4 shortlist: 1,024-key ranking 236→90 µs, 8,192-key 2.34→0.77 ms with 1.10→0.59 MB allocation; existing native real plan/race tests exact. [MA3434](ma3434/PLAN.md) checks real release coverage.
+
+- [MA3433](ma3433/README.md) sealed clean contiguous owner preflight with no sparse overread, first error and one failed-window fallback, seven ordinary/six runtime race groups and both Linux artifact hashes. [MA3437](ma3437/PLAN.md) adds actual abrupt-process cuts.
