@@ -30,6 +30,54 @@ func ma3349Records(t *testing.T,path string) [][]byte {
  return rows
 }
 
+// Lower bound only: every emitted token consumes at least a bit. A
+// prefix code with three or more live symbols cannot have two one-bit codes.
+func ma3353HuffLower(freq []int32)int{
+ n,total,heavy:=0,0,0
+ for _,f:=range freq{
+  if f>0{n++;total+=int(f);heavy=max(heavy,int(f))}
+ }
+ if n>2{return 2*total-heavy}
+ return total
+}
+
+func ma3353PriceGate(t *testing.T,c *packCompressor,rows [][]byte) {
+ fSure,bothReject,actualFixed:=0,0,0
+ for _,r:=range rows{
+  p,codec:=c.encodeIndependent(r)
+  enc:=c.pd
+  if enc==nil||enc.fixedBias!=0{t.Fatal("bound needs natural production encoder")}
+  extra,bits:=0,3
+  for i,f:=range enc.lf {
+   if i>=257&&f>0{_,x,_:=pdLenCode(pdLenBase(i-257));extra+=x*int(f)}
+   bits+=int(f)*int(pdFixedLL[i])
+  }
+  for i,f:=range enc.df{
+   if i>=4{extra+=int(f)*((i>>1)-1)}
+   bits+=int(f)*5
+  }
+  // Dynamic: >=29 bits before its code-length RLE, plus >=16 bits
+  // for at least 259 positions (the most efficient RLE is <=138
+  // zeros per >=8 bits). Payload extra bits are common.
+  dyn:=45+extra+ma3353HuffLower(enc.lf[:])+ma3353HuffLower(enc.df[:])
+  fixedBytes,dynLower:=(extra+bits+7)/8,(dyn+7)/8
+  limit:=len(r)-max(1,len(r)/16)
+  fixed:=codec==packCodecDeflate&&p[0]>>1&3==1
+  if fixed{actualFixed++}
+  if fixedBytes<=dynLower{
+   fSure++
+   if fixedBytes<=limit&&!fixed||fixedBytes>limit&&codec!=packCodecRaw{
+    t.Fatal("fixed lower-bound contradicted the actual emitted block")
+   }
+  }
+  if fixedBytes>limit&&dynLower>limit{
+   bothReject++
+   if codec!=packCodecRaw{t.Fatal("rejection lower-bound contradicted actual output")}
+  }
+ }
+ t.Logf("MA3353 exact bound model: files=%d natural_fixed=%d forced_fixed_decisions=%d both_reject=%d",len(rows),actualFixed,fSure,bothReject)
+}
+
 func TestMA3349RealPackEncoder(t *testing.T) {
  defer ma3340Arm.Store(0)
  for _,family:=range []string{"curl-8.24.0","cmake-4.3.6"}{
@@ -41,11 +89,11 @@ func TestMA3349RealPackEncoder(t *testing.T) {
    var outLens [4]int
    for round:=range rounds {
     for slot,arm:=range []int32{0,1,2,3}{
-     var warm,stockCodecCounts [4]int
+     var stockCodecCounts [4]int
      ma3340Arm.Store(arm)
      c:=newPackCompressor()
      for _,r:=range rows[:min(64,len(rows))]{
-      _,codec:=c.encodeIndependent(r);warm[codec]++
+      _,_=c.encodeIndependent(r)
      }
      h:=sha256.New()
      var metric [9]byte
@@ -70,6 +118,7 @@ func TestMA3349RealPackEncoder(t *testing.T) {
      t.Logf("MA3349 sample round=%d arm=%d eligible_files=%d deflate=%d fixed=%d payload_bytes=%d ns=%d allocated=%d sum=%x",round,arm,len(rows),stockCodecCounts[packCodecDeflate],fixed,total,ns,b.TotalAlloc-a.TotalAlloc,got)
      // Standalone Go inflate, size pricing, and normal corpus samples checked
      // outside the timed loop in the ordinary and race lanes.
+     if round==0&&slot==0{ma3353PriceGate(t,c,rows)}
      if round==0{
       for i:=0;i<len(rows);i+=max(1,len(rows)/100){
        r:=rows[i]
