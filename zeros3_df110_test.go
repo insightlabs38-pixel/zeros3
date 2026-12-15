@@ -225,9 +225,9 @@ func df110Ranges(t *testing.T, l *authLab) {
 	}
 }
 
-// TestDF110ModelRanges (F32 M2/M2c): served ranges of model (kind 8) representations read only what they overlap,
+// TestAuthorityDF110ModelRanges (F32 M2/M2c): served ranges of model (kind 8) representations read only what they overlap,
 // exactly at every kind of boundary, and a damaged pack never yields wrong bytes.
-func TestDF110ModelRanges(t *testing.T) {
+func TestAuthorityDF110ModelRanges(t *testing.T) {
 	l := zn7Lab(t, 4)
 	l.reclaim()
 	p := df110ZN7Policy(false)

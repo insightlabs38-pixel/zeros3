@@ -64,8 +64,10 @@ bytes drop); `OptimizeReport.ZN7` (json `zn7`); plan-cache kind `Z` (exe identit
 gains an entry (persistent read-tab key changes once). Refactor: `Store.authZN7InfoFor`. Private: `rgOpt.zn7`,
 `rgGraph.zinfo/zn7St`, `packCompressor.hw/hbuf`, `packNoEntropyRetry` (tests). Generated: Source map
 (DF106 `code/tocshift.py`) and `rgProducerSource` regenerated; regenerate both after any merge.
-Tests: `zeros3_df110_test.go` (entropy records: decode, price = writer, text/random unchanged; ZN7 global option with
-reopen, reclaim, feature fence, idempotent second pass, NoZN7; kind-8 ranges incl. damaged packs).
+Tests (`zeros3_df110_test.go`): TestDF110EntropyRecords (decode, price = writer, text/random unchanged),
+TestDF110ZN7GlobalOption (all versions whole and in ranges through reopen and reclaim, feature fence, idempotent
+second pass, NoZN7), TestAuthorityDF110ModelRanges (native authority suite: it needs CDC-held objects to admit kind-8
+reps, which the retire-all lane replaces first; boundaries, stored-byte bound, damaged packs).
 
 ## Method
 `code/build.sh FAM POLICY STAGES ARM` with `code/mkbin.sh` (lab tag `df110lab`, `code/zeros3_df110lab_test.go.txt`
