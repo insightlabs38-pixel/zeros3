@@ -1,0 +1,37 @@
+=== RUN   TestMA4012ManagedTableReplay
+=== RUN   TestMA4012ManagedTableReplay/fixture-api24.dex
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-api24.dex groups=17 body=18301 max_group=6403 round=0 arm=0 ns=7522917 alloc=1610216 calls=1691
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-api24.dex groups=17 body=18301 max_group=6403 round=0 arm=1 ns=7943842 alloc=1609688 calls=1687
+    audit_history_prune_typed_test.go:124: MA4012 exact: fixture-api24.dex
+=== RUN   TestMA4012ManagedTableReplay/fixture-api28.dex
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-api28.dex groups=17 body=18107 max_group=6369 round=0 arm=0 ns=9704249 alloc=1609448 calls=1685
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-api28.dex groups=17 body=18107 max_group=6369 round=0 arm=1 ns=8982340 alloc=1609016 calls=1683
+    audit_history_prune_typed_test.go:124: MA4012 exact: fixture-api28.dex
+=== RUN   TestMA4012ManagedTableReplay/fixture-body.dll
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-body.dll groups=24 body=8687 max_group=2203 round=0 arm=0 ns=6192638 alloc=287008 calls=1679
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-body.dll groups=24 body=8687 max_group=2203 round=0 arm=1 ns=5758904 alloc=286512 calls=1677
+    audit_history_prune_typed_test.go:124: MA4012 exact: fixture-body.dll
+=== RUN   TestMA4012ManagedTableReplay/fixture-earlytype.dll
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-earlytype.dll groups=24 body=8718 max_group=2222 round=0 arm=0 ns=5735228 alloc=291416 calls=1699
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-earlytype.dll groups=24 body=8718 max_group=2222 round=0 arm=1 ns=5816320 alloc=290920 calls=1697
+    audit_history_prune_typed_test.go:124: MA4012 exact: fixture-earlytype.dll
+=== RUN   TestMA4012ManagedTableReplay/fixture-r0.dll
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-r0.dll groups=24 body=8687 max_group=2199 round=0 arm=0 ns=5935400 alloc=287008 calls=1679
+    audit_history_prune_typed_test.go:121: MA4012 replay name=fixture-r0.dll groups=24 body=8687 max_group=2199 round=0 arm=1 ns=6021619 alloc=286512 calls=1677
+    audit_history_prune_typed_test.go:124: MA4012 exact: fixture-r0.dll
+=== RUN   TestMA4012ManagedTableReplay/roslyn-4.13.0.dll
+    audit_history_prune_typed_test.go:121: MA4012 replay name=roslyn-4.13.0.dll groups=2472 body=9394291 max_group=28709 round=0 arm=0 ns=10597592712 alloc=268485016 calls=1121261
+    audit_history_prune_typed_test.go:121: MA4012 replay name=roslyn-4.13.0.dll groups=2472 body=9394291 max_group=28709 round=0 arm=1 ns=9571191105 alloc=268464136 calls=1121258
+    audit_history_prune_typed_test.go:124: MA4012 exact: roslyn-4.13.0.dll
+--- PASS: TestMA4012ManagedTableReplay (39.68s)
+    --- PASS: TestMA4012ManagedTableReplay/fixture-api24.dex (0.03s)
+    --- PASS: TestMA4012ManagedTableReplay/fixture-api28.dex (0.03s)
+    --- PASS: TestMA4012ManagedTableReplay/fixture-body.dll (0.02s)
+    --- PASS: TestMA4012ManagedTableReplay/fixture-earlytype.dll (0.02s)
+    --- PASS: TestMA4012ManagedTableReplay/fixture-r0.dll (0.02s)
+    --- PASS: TestMA4012ManagedTableReplay/roslyn-4.13.0.dll (39.50s)
+=== RUN   TestMA4012ManagedTableMaxRows
+    audit_history_prune_typed_test.go:165: MA4012 exact: 65536 max-row offsets equal; second int64 array charged 524296 bytes on stock
+--- PASS: TestMA4012ManagedTableMaxRows (0.01s)
+PASS
+ok  	zeros3	40.738s

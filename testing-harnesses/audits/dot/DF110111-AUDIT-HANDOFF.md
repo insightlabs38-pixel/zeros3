@@ -13,8 +13,10 @@ are in the audit folder on audit/dot, not in the upstream engine.
 | First spilled run and merge descriptors | [LR962](lr962/README.md) separates staging roundtrip from fan-in and metadata | MA4006 and MA4008 are independent native experiments |
 | Signed tensor window reuse | [MA4002](ma4002/RESULTS.md), 12 → 9 decodes at 1 MiB, 23 → 16 wide | Carry budget, concurrent control, and copy isolation before a clean candidate |
 | Tensor directory offsets | [MA3996](ma3996/RESULTS.md), much lower index work on tiny windows, no robust timing | Hold offset table; do not change defaults |
-| Isolated entropy pricing | [MA3990](ma3990/RESULTS.md), random and near-threshold improved, BF16/text flat | Whole cold planner in MA4004, not a default recommendation |
-| Exponent-only windows and shared tables | [LR960](lr960/RESULTS.md) exact generated BF16; [LR966](lr966/README.md) shared-table gains mostly erased by cold reads | Hold shared tables; LR964 tests verified external samples against actual pack output |
+| Isolated entropy pricing | [MA3990](ma3990/RESULTS.md), random and near-threshold improved, BF16/text flat | [Whole planner](ma4004/RESULTS.md) unchanged, no reliable speed; profile its large allocations in MA4018 |
+| Exponent-only windows and shared tables | [LR960](lr960/RESULTS.md) exact generated BF16; [LR966](lr966/README.md) shared-table gains mostly erased by cold reads | [LR964](lr964/RESULTS.md) confirms 15.53% vs independent pack at 4 KiB; hold codec decision until actual kind-8 controls in MA4026 |
+
+| Managed table memory | [MA4012](ma4012/RESULTS.md), real Roslyn and five smaller CLR/DEX fixtures | 20.5 KB saved out of 266 MB Roslyn allocated; hold and profile real replay in MA4028 |
 
 Each patch applies to its named pristine owner. Do not stack
 producer stamps. Read the paired controls, patch inverse and
