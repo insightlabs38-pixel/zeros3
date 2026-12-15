@@ -1,0 +1,24 @@
+=== RUN   TestMA3834CarIndexRetention
+=== RUN   TestMA3834CarIndexRetention/4096KiB-mixedfalse
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=4194304 mixed=false arm=0 entries=18 headers=18 trailers=0 memo=1475100 charged=4008852 heap_delta=6177024
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=4194304 mixed=false arm=1 entries=18 headers=18 trailers=0 memo=0 charged=4008852 heap_delta=4407816
+    audit_history_prune_typed_test.go:135: MA3834 exact: headers and trailers with validated index ownership across both arms
+=== RUN   TestMA3834CarIndexRetention/4096KiB-mixedtrue
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=4194304 mixed=true arm=0 entries=18 headers=14 trailers=4 memo=1475100 charged=4008852 heap_delta=6176896
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=4194304 mixed=true arm=1 entries=18 headers=14 trailers=4 memo=327800 charged=4008852 heap_delta=4801000
+    audit_history_prune_typed_test.go:135: MA3834 exact: headers and trailers with validated index ownership across both arms
+=== RUN   TestMA3834CarIndexRetention/98304KiB-mixedfalse
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=100663296 mixed=false arm=0 entries=36 headers=36 trailers=0 memo=2950200 charged=8017704 heap_delta=12348688
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=100663296 mixed=false arm=1 entries=36 headers=36 trailers=0 memo=0 charged=8017704 heap_delta=8810152
+    audit_history_prune_typed_test.go:135: MA3834 exact: headers and trailers with validated index ownership across both arms
+=== RUN   TestMA3834CarIndexRetention/98304KiB-mixedtrue
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=100663296 mixed=true arm=0 entries=36 headers=27 trailers=9 memo=2950200 charged=8017704 heap_delta=12348688
+    audit_history_prune_typed_test.go:126: MA3834 ownership cap=100663296 mixed=true arm=1 entries=36 headers=27 trailers=9 memo=737550 charged=8017704 heap_delta=9694840
+    audit_history_prune_typed_test.go:135: MA3834 exact: headers and trailers with validated index ownership across both arms
+--- PASS: TestMA3834CarIndexRetention (0.79s)
+    --- PASS: TestMA3834CarIndexRetention/4096KiB-mixedfalse (0.10s)
+    --- PASS: TestMA3834CarIndexRetention/4096KiB-mixedtrue (0.12s)
+    --- PASS: TestMA3834CarIndexRetention/98304KiB-mixedfalse (0.09s)
+    --- PASS: TestMA3834CarIndexRetention/98304KiB-mixedtrue (0.11s)
+PASS
+ok  	zeros3	0.800s
