@@ -13,7 +13,7 @@ import (
 )
 func TestMA3427SignedRequestDigestPrice(t *testing.T){
  useLooseLayout(t,"measure real signed bulk fetch independently of segment scans")
- defer ma3427CompareWire.Store(false)
+ defer ma3427BulkReadMode.Store(0)
  p:=newBulkTestFixture(t);node:=p.node(t)
  n:=4096;if os.Getenv("MA3427_RACE")=="1"{n=512}
  var descs []syncChunkDescriptor
@@ -32,8 +32,8 @@ func TestMA3427SignedRequestDigestPrice(t *testing.T){
    canonical,e:=encodeBulkDescriptors(bulkKindFetch,descs);mustOK(t,e)
    if !bytes.Equal(request,canonical){t.Fatal("request normalization changed")}
    for round:=0;round<5;round++{
-    for _,m:=range []int{round%2,1-round%2}{
-     ma3427CompareWire.Store(m!=0)
+    for _,offset:=range []int{0,1,3,2}{
+     m:=(round+offset)%4;ma3427BulkReadMode.Store(int32(m))
      runtime.GC()
      var a,b runtime.MemStats
      runtime.ReadMemStats(&a);begin:=time.Now()
@@ -46,15 +46,17 @@ func TestMA3427SignedRequestDigestPrice(t *testing.T){
      }
      ns:=time.Since(begin).Nanoseconds();runtime.ReadMemStats(&b)
      if verified!=3*n{t.Fatal("wrong response record count")}
-     t.Logf("MA3427 price rows=%d mixed=%t round=%d binary=%d frames=3 ns=%d bytes=%d allocs=%d",n,mixed,round,m,ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs)
+     t.Logf("MA3427 price rows=%d mixed=%t round=%d mode=%d frames=3 ns=%d bytes=%d allocs=%d",n,mixed,round,m,ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs)
     }
    }
  }
  t.Log("MA3427 exact: actual signed responses, digest case variants and byte-equal request")
 }
 func TestMA3427ExactBulkControls(t *testing.T){
- ma3427CompareWire.Store(true);defer ma3427CompareWire.Store(false)
+ ma3427BulkReadMode.Store(3);defer ma3427BulkReadMode.Store(0)
  t.Run("defensive-response-checks",TestBulkFetch_ClientRejectsDishonestResponses)
+ t.Run("frame-errors",TestBulkFraming_RejectsMalformedFrames)
+ t.Run("frame-boundaries",TestBulkFraming_BoundaryBatchesParse)
  t.Run("bulk-replicate",TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests)
  t.Run("bulk-repair",TestBulkRepair_PartialSuccessSurvivesBatchFailure)
  t.Log("MA3427 exact: response validation, replication and partial repair")

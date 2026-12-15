@@ -1,0 +1,70 @@
+=== RUN   TestMA3425SealPrefilter
+=== RUN   TestMA3425SealPrefilter/false
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=0 mode=0 ns=2360247 bytes=280696 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=0 mode=1 ns=1618520 bytes=341736 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=1 mode=1 ns=1579590 bytes=308944 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=1 mode=0 ns=1566441 bytes=313488 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=2 mode=0 ns=1805191 bytes=313488 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=2 mode=1 ns=1528183 bytes=341736 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=3 mode=1 ns=1565109 bytes=276152 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=3 mode=0 ns=1547012 bytes=346280 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=4 mode=0 ns=1737889 bytes=346280 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=4 mode=1 ns=1645581 bytes=276152 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=5 mode=1 ns=1741695 bytes=308944 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-active round=5 mode=0 ns=1638700 bytes=280696 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=0 mode=0 ns=2984629 bytes=2608832 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=0 mode=1 ns=2988204 bytes=2608960 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=1 mode=1 ns=2520549 bytes=2600744 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=1 mode=0 ns=3022816 bytes=2625264 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=2 mode=0 ns=2695623 bytes=2600616 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=2 mode=1 ns=2804988 bytes=2608960 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=3 mode=1 ns=6871057 bytes=2600744 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=3 mode=0 ns=3137749 bytes=2600616 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=4 mode=0 ns=2699119 bytes=2592400 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=4 mode=1 ns=2657926 bytes=2608960 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=5 mode=1 ns=2738928 bytes=2608960 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=false case=complete-seal round=5 mode=0 ns=2794543 bytes=2592400 opens=16
+=== RUN   TestMA3425SealPrefilter/true
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=0 mode=0 ns=1523656 bytes=296976 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=0 mode=1 ns=1903679 bytes=292432 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=1 mode=1 ns=1331757 bytes=265144 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=1 mode=0 ns=1500552 bytes=242400 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=2 mode=0 ns=1420752 bytes=269688 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=2 mode=1 ns=1584649 bytes=292432 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=3 mode=1 ns=1324837 bytes=292432 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=3 mode=0 ns=1364106 bytes=351552 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=4 mode=0 ns=1343896 bytes=242400 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=4 mode=1 ns=1309334 bytes=292432 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=5 mode=1 ns=1305528 bytes=237856 opens=0
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-active round=5 mode=0 ns=1382083 bytes=269688 opens=8
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=0 mode=0 ns=2895985 bytes=2600616 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=0 mode=1 ns=3048706 bytes=2617176 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=1 mode=1 ns=2631506 bytes=2600744 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=1 mode=0 ns=2473729 bytes=2608832 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=2 mode=0 ns=2517004 bytes=2592400 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=2 mode=1 ns=2538536 bytes=2584312 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=3 mode=1 ns=2530294 bytes=2608960 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=3 mode=0 ns=2476903 bytes=2592400 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=4 mode=0 ns=2558647 bytes=2575968 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=4 mode=1 ns=2412717 bytes=2617176 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=5 mode=1 ns=2651727 bytes=2600744 opens=16
+    audit_prefetch_scratch_test.go:108: MA3425 price v2=true case=complete-seal round=5 mode=0 ns=2481010 bytes=2584184 opens=16
+=== NAME  TestMA3425SealPrefilter
+    audit_prefetch_scratch_test.go:114: MA3425 exact: seven physical segment forms in each format
+--- PASS: TestMA3425SealPrefilter (0.16s)
+    --- PASS: TestMA3425SealPrefilter/false (0.09s)
+    --- PASS: TestMA3425SealPrefilter/true (0.07s)
+=== RUN   TestMA3425LiveSeal
+=== RUN   TestMA3425LiveSeal/writer-retires-segment
+=== RUN   TestMA3425LiveSeal/reader-spans-rollover
+=== RUN   TestMA3425LiveSeal/reader-spans-rollover/seg-read-only-scanned
+=== RUN   TestMA3425LiveSeal/reader-spans-rollover/seg-before-rename
+=== NAME  TestMA3425LiveSeal
+    audit_prefetch_scratch_test.go:121: MA3425 exact: live seal tests with footer prefilter
+--- PASS: TestMA3425LiveSeal (0.02s)
+    --- PASS: TestMA3425LiveSeal/writer-retires-segment (0.01s)
+    --- PASS: TestMA3425LiveSeal/reader-spans-rollover (0.01s)
+        --- PASS: TestMA3425LiveSeal/reader-spans-rollover/seg-read-only-scanned (0.00s)
+        --- PASS: TestMA3425LiveSeal/reader-spans-rollover/seg-before-rename (0.00s)
+PASS
+ok  	zeros3	1.221s

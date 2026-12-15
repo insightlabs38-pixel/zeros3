@@ -456,3 +456,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 
 - [MA3424](ma3424/README.md) qualifies the optional tail/scratch bundle under exact signed bytes, 384 authenticated units, six runtime race groups and both Linux builds; alternative to the standalones.
 - [LR921](hosted/lr921-historical-base-candidate-survival.md) models in-budget historical shortlist reserve vs repricing survivor bases; no default.
+
+- [MA3425](ma3425/README.md) held extra footer probe: fourteen physical forms and live seal controls passed ordinary/race, but active scans slowed in V2 despite one fewer descriptor open.
