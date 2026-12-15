@@ -537,3 +537,4 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 
 - MA3465 sealed exact standalone signed wire sizing, 7 ordinary / 6 runtime race, both Linux builds. MA3475 is an independent clean decoded scratch qualification. No wire change; qualify mixed maximum records and cold staging before combining.
 - LR923 hosted model enumerated every range start and matched exact intersection formulas. At 64 KiB uniform ranges the frame touch ratio can be 2.13 times the span heuristic. Model only; capture native signed read widths before changing policy.
+- MA3463 clean aggregate patch sealed (8 ordinary / 7 race, two architectures); near cap remains separate MA3469 unshortened gate. MA3476 stages six position-balanced stock/stock/reused planner comparisons before deciding on MA3470 reuse; isolated allocation savings do not settle elapsed performance.
