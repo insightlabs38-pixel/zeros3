@@ -1,0 +1,23 @@
+=== RUN   TestMA3428FirstRepeatedRow
+=== RUN   TestMA3428FirstRepeatedRow/tiny
+=== RUN   TestMA3428FirstRepeatedRow/alternating
+=== RUN   TestMA3428FirstRepeatedRow/tiny-first
+=== RUN   TestMA3428FirstRepeatedRow/wide-first
+=== NAME  TestMA3428FirstRepeatedRow
+    audit_clean_current_test.go:85: MA3428 exact: four genuine segment shapes and first-repeat truncation controls
+--- PASS: TestMA3428FirstRepeatedRow (1.75s)
+    --- PASS: TestMA3428FirstRepeatedRow/tiny (0.18s)
+    --- PASS: TestMA3428FirstRepeatedRow/alternating (0.26s)
+    --- PASS: TestMA3428FirstRepeatedRow/tiny-first (0.54s)
+    --- PASS: TestMA3428FirstRepeatedRow/wide-first (0.76s)
+=== RUN   TestDF104SharedUnits
+2026/12/15 04:33:55 zeros3: checking publication units: the journal at 18332 holds other frames than the unit an owner open restores there
+--- PASS: TestDF104SharedUnits (0.17s)
+=== RUN   TestDF75SharedViewPartialGroup
+--- PASS: TestDF75SharedViewPartialGroup (0.20s)
+=== RUN   TestP1C_RecoveryDropsUnusedAndBadSegments
+--- PASS: TestP1C_RecoveryDropsUnusedAndBadSegments (0.01s)
+=== RUN   TestP1C_SharedReaderSurvivesSealByOwner
+--- PASS: TestP1C_SharedReaderSurvivesSealByOwner (0.01s)
+PASS
+ok  	zeros3	3.170s

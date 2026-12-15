@@ -462,3 +462,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3426](ma3426/README.md) populated quiet-recheck holdout: 4,096 live keys, 18,574 valid cycles, ~305 KB extra checkpoint, 17.26–17.30 MB uncovered→0; whole shared-open allocation median 35.32→12.80 MB, timing mixed; signed/owner/deep verification and separate race matched.
 
 - [MA3427](ma3427/README.md) exact signed full-cap bulk fetch: combined comparison and descriptor scratch cut aggregate allocs 16,384–18,432/batch, 0.92–1.05 MB less; ordinary/race framing, replication and partial repair passed. [MA3431](ma3431/PLAN.md) clean combined gate, no latency claim.
+
+- [MA3428](ma3428/README.md) seals exact standalone active-segment repeat shortlist with four real shapes, owner/recovery/live race, producer stamp and both Linux builds.
