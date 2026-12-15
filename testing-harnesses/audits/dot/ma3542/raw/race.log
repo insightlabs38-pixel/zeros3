@@ -1,0 +1,23 @@
+=== RUN   TestMA3542ExpiryBacklogAgeTradeoff
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=0 r=0 mode=0 ns=162795 selected=128 overdue=0 logicalBytes=131072
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=0 r=0 mode=1 ns=770902 selected=128 overdue=3 logicalBytes=914432
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=0 r=0 mode=2 ns=33405627 selected=128 overdue=128 logicalBytes=33554432
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=0 r=1 mode=1 ns=623090 selected=128 overdue=4 logicalBytes=1175552
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=0 r=1 mode=2 ns=32933636 selected=128 overdue=128 logicalBytes=33554432
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=0 r=1 mode=0 ns=53641 selected=128 overdue=0 logicalBytes=131072
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=1 r=0 mode=0 ns=2476466 selected=128 overdue=31 logicalBytes=8225792
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=1 r=0 mode=1 ns=7849390 selected=128 overdue=128 logicalBytes=33554432
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=1 r=0 mode=2 ns=15266107 selected=128 overdue=128 logicalBytes=33554432
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=1 r=1 mode=1 ns=7266530 selected=128 overdue=128 logicalBytes=33554432
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=1 r=1 mode=2 ns=14308792 selected=128 overdue=128 logicalBytes=33554432
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=1 r=1 mode=0 ns=1646764 selected=128 overdue=37 logicalBytes=9792512
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=2 r=0 mode=0 ns=22359345 selected=100 overdue=1 logicalBytes=363520
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=2 r=0 mode=1 ns=19262465 selected=100 overdue=1 logicalBytes=363520
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=2 r=0 mode=2 ns=21930779 selected=100 overdue=1 logicalBytes=363520
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=2 r=1 mode=1 ns=21333048 selected=100 overdue=1 logicalBytes=363520
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=2 r=1 mode=2 ns=24658373 selected=100 overdue=1 logicalBytes=363520
+    audit_prefetch_scratch_test.go:136: MA3542 price shape=2 r=1 mode=0 ns=20578499 selected=100 overdue=1 logicalBytes=363520
+    audit_prefetch_scratch_test.go:140: MA3542 exact: strict eligibility, no duplicates, cap and bounded oldest oracle
+--- PASS: TestMA3542ExpiryBacklogAgeTradeoff (0.96s)
+PASS
+ok  	zeros3	2.002s
