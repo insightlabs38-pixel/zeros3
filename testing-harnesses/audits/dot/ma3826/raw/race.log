@@ -1,0 +1,32 @@
+=== RUN   TestMA3826CarColdAllocation
+=== RUN   TestMA3826CarColdAllocation/small
+    audit_history_prune_typed_test.go:92: MA3826 price name=small refs=31 table=1024 members=1 round=0 arm=0 ns=273954 alloc=140880 mallocs=570
+    audit_history_prune_typed_test.go:92: MA3826 price name=small refs=31 table=1024 members=1 round=0 arm=1 ns=239061 alloc=99120 mallocs=470
+    audit_history_prune_typed_test.go:92: MA3826 price name=small refs=31 table=1024 members=1 round=0 arm=2 ns=417800 alloc=140880 mallocs=570
+    audit_history_prune_typed_test.go:92: MA3826 price name=small refs=31 table=1024 members=1 round=0 arm=3 ns=214864 alloc=99120 mallocs=470
+    audit_history_prune_typed_test.go:95: MA3826 exact: small native metadata and published original SHA
+=== RUN   TestMA3826CarColdAllocation/wide
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide refs=9871 table=325745 members=80 round=0 arm=0 ns=160958292 alloc=77550384 mallocs=103312
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide refs=9871 table=325745 members=80 round=0 arm=1 ns=156515439 alloc=70565792 mallocs=103031
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide refs=9871 table=325745 members=80 round=0 arm=2 ns=119681795 alloc=64298800 mallocs=103160
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide refs=9871 table=325745 members=80 round=0 arm=3 ns=120343433 alloc=57314320 mallocs=102880
+    audit_history_prune_typed_test.go:95: MA3826 exact: wide native metadata and published original SHA
+=== RUN   TestMA3826CarColdAllocation/wide-v2
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide-v2 refs=1771 table=58445 members=15 round=0 arm=0 ns=17176998 alloc=10515600 mallocs=18880
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide-v2 refs=1771 table=58445 members=15 round=0 arm=1 ns=11289745 alloc=5743184 mallocs=18642
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide-v2 refs=1771 table=58445 members=15 round=0 arm=2 ns=15470032 alloc=8978752 mallocs=18801
+    audit_history_prune_typed_test.go:92: MA3826 price name=wide-v2 refs=1771 table=58445 members=15 round=0 arm=3 ns=9288548 alloc=4206000 mallocs=18560
+    audit_history_prune_typed_test.go:95: MA3826 exact: wide-v2 native metadata and published original SHA
+=== RUN   TestMA3826CarColdAllocation/public-v2
+    audit_history_prune_typed_test.go:92: MA3826 price name=public-v2 refs=1049 table=35332 members=9 round=0 arm=0 ns=11163766 alloc=8254000 mallocs=21810
+    audit_history_prune_typed_test.go:92: MA3826 price name=public-v2 refs=1049 table=35332 members=9 round=0 arm=1 ns=9505349 alloc=5201680 mallocs=21590
+    audit_history_prune_typed_test.go:92: MA3826 price name=public-v2 refs=1049 table=35332 members=9 round=0 arm=2 ns=9710980 alloc=6553200 mallocs=21730
+    audit_history_prune_typed_test.go:92: MA3826 price name=public-v2 refs=1049 table=35332 members=9 round=0 arm=3 ns=7740256 alloc=3500880 mallocs=21510
+    audit_history_prune_typed_test.go:95: MA3826 exact: public-v2 native metadata and published original SHA
+--- PASS: TestMA3826CarColdAllocation (1.30s)
+    --- PASS: TestMA3826CarColdAllocation/small (0.00s)
+    --- PASS: TestMA3826CarColdAllocation/wide (0.99s)
+    --- PASS: TestMA3826CarColdAllocation/wide-v2 (0.19s)
+    --- PASS: TestMA3826CarColdAllocation/public-v2 (0.11s)
+PASS
+ok  	zeros3	2.334s
