@@ -1,0 +1,42 @@
+=== RUN   TestMA3692ZipScratch
+=== RUN   TestMA3692ZipScratch/pydantic-core
+    audit_history_prune_typed_test.go:40: MA3692 fixture family=pydantic-core small=9 large=2 compressed=2242782
+    audit_history_prune_typed_test.go:70: MA3692 price family=pydantic-core shape=0 r=0 arm=0 ns=6862050844 bytes=79670096 allocs=8074 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=pydantic-core shape=0 r=0 arm=1 ns=6804246179 bytes=72863136 allocs=8064 tiny=4
+    audit_history_prune_typed_test.go:70: MA3692 price family=pydantic-core shape=0 r=0 arm=2 ns=6113850310 bytes=75255016 allocs=8066 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=pydantic-core shape=1 r=0 arm=0 ns=2323444514 bytes=28808536 allocs=2586 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=pydantic-core shape=1 r=0 arm=1 ns=2165998786 bytes=25108112 allocs=2345 tiny=1
+    audit_history_prune_typed_test.go:70: MA3692 price family=pydantic-core shape=1 r=0 arm=2 ns=2181368551 bytes=28311000 allocs=2350 tiny=0
+    audit_history_prune_typed_test.go:74: MA3692 exact: source compressed bytes matched each whole and interior range
+=== RUN   TestMA3692ZipScratch/sqlglot
+    audit_history_prune_typed_test.go:40: MA3692 fixture family=sqlglot small=88 large=3 compressed=536127
+    audit_history_prune_typed_test.go:70: MA3692 price family=sqlglot shape=0 r=0 arm=0 ns=1110833283 bytes=37004720 allocs=8527 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=sqlglot shape=0 r=0 arm=1 ns=1012973879 bytes=41955176 allocs=8574 tiny=28
+    audit_history_prune_typed_test.go:70: MA3692 price family=sqlglot shape=0 r=0 arm=2 ns=1202315957 bytes=34596240 allocs=8520 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=sqlglot shape=1 r=0 arm=0 ns=570550689 bytes=9077744 allocs=1658 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=sqlglot shape=1 r=0 arm=1 ns=541300978 bytes=12301640 allocs=1623 tiny=4
+    audit_history_prune_typed_test.go:70: MA3692 price family=sqlglot shape=1 r=0 arm=2 ns=653565102 bytes=13481008 allocs=1621 tiny=0
+    audit_history_prune_typed_test.go:74: MA3692 exact: source compressed bytes matched each whole and interior range
+=== RUN   TestMA3692ZipScratch/many-native
+    audit_history_prune_typed_test.go:40: MA3692 fixture family=many-native small=24 large=11 compressed=2588534
+    audit_history_prune_typed_test.go:70: MA3692 price family=many-native shape=0 r=0 arm=0 ns=2796145840 bytes=67168936 allocs=8354 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=many-native shape=0 r=0 arm=1 ns=2782014724 bytes=73207488 allocs=8378 tiny=4
+    audit_history_prune_typed_test.go:70: MA3692 price family=many-native shape=0 r=0 arm=2 ns=3114023360 bytes=75598848 allocs=8377 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=many-native shape=1 r=0 arm=0 ns=1413022453 bytes=33544728 allocs=3692 tiny=0
+    audit_history_prune_typed_test.go:70: MA3692 price family=many-native shape=1 r=0 arm=1 ns=1646976819 bytes=37152944 allocs=3653 tiny=1
+    audit_history_prune_typed_test.go:70: MA3692 price family=many-native shape=1 r=0 arm=2 ns=1542837300 bytes=38750112 allocs=3654 tiny=0
+    audit_history_prune_typed_test.go:74: MA3692 exact: source compressed bytes matched each whole and interior range
+--- PASS: TestMA3692ZipScratch (77.25s)
+    --- PASS: TestMA3692ZipScratch/pydantic-core (42.41s)
+    --- PASS: TestMA3692ZipScratch/sqlglot (10.83s)
+    --- PASS: TestMA3692ZipScratch/many-native (24.01s)
+=== RUN   TestMA3692Integrity
+=== RUN   TestMA3692Integrity/learned
+=== RUN   TestMA3692Integrity/stored
+=== NAME  TestMA3692Integrity
+    audit_history_prune_typed_test.go:104: MA3692 exact: original ZIP rejection, declared length and tiny pool isolation
+--- PASS: TestMA3692Integrity (15.42s)
+    --- PASS: TestMA3692Integrity/learned (5.23s)
+    --- PASS: TestMA3692Integrity/stored (4.39s)
+PASS
+ok  	zeros3	93.708s

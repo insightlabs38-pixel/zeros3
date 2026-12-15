@@ -10,3 +10,8 @@ selection unchanged. Record actual elided clears separately
 from eligible units. Main controls are the two authentic
 wheel layouts; stop this line if the single-pool retry is
 still mixed. No new default or wire change.
+
+Both duplicate stock arms force the old full clear even
+when they inherit a clean pooled object from a preceding
+candidate arm. This avoids crediting the baseline with the
+candidate shortcut during interleaved measurement.

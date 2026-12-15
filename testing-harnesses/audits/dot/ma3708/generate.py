@@ -32,7 +32,7 @@ p=p.replace(x,'''		w.headClean=false
 '''+x,1)
 x='''	if !w.tinyHead{clear(w.head[:])}'''
 assert p.count(x)==1
-p=p.replace(x,'''	if !w.headClean{clear(w.head[:])}else{ma3708ClearElided.Add(1)}
+p=p.replace(x,'''	if !ma3692Tiny||!w.headClean{clear(w.head[:])}else{ma3708ClearElided.Add(1)}
 	w.headClean=false
 	if wantTiny{
 		w.tinyHead=true

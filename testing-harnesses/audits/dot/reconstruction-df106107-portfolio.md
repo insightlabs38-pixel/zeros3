@@ -44,3 +44,8 @@ Standalone patch stamps should not be stacked blindly.
 Recompose source and attest once before recommending any
 cross-patch bundle. Be explicit when isolated measurements
 don't include signed serving or whole-command work.
+
+[MA3692](ma3692/README.md) held the dedicated tiny predictor
+pool after actual route activation failed to pay. MA3708
+tests a shared-pool alternative rather than adding a second
+resident table pool by default.
