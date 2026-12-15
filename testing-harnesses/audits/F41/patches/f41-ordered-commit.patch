@@ -1,0 +1,1045 @@
+diff --git a/zeros3.go b/zeros3.go
+index 379e2843c..98d94d003 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31503,6 +31503,7 @@ type Server struct {
+ 	// readOnly, when set, refuses every request but GET and HEAD (DF38).
+ 	readOnly         string
+ 	nativeStreams    nativeStreamFlights
++	ordered          orderedCommitTable
+ 	projections      *projectionCache
+ 	projectionMirror bool
+ 
+@@ -59354,6 +59355,10 @@ type syncDiscoveryResponse struct {
+ 	AuthorityImportBatchBytes int64 `json:"authority_import_batch_bytes,omitempty"`
+ 	// CommitSnapshotWitness: the commit honours syncCommitRequest.WitnessSnapshot (DF100).
+ 	CommitSnapshotWitness bool `json:"commit_snapshot_witness,omitempty"`
++	// OrderedCommit and ServerEpoch (F41): the most items one ordered commit takes, and the identity of
++	// this server process, whose ordered-commit completion table does not outlive it.
++	OrderedCommit int    `json:"ordered_commit,omitempty"`
++	ServerEpoch   string `json:"server_epoch,omitempty"`
+ }
+ 
+ // syncChunkDescriptor unambiguously identifies one expected chunk: its
+@@ -59535,6 +59540,9 @@ const (
+ 	nativeBatchNegotiate  = nativeBatchPrefix + "negotiate"
+ 	nativeBatchCommit     = nativeBatchPrefix + "commit"
+ 	nativeBatchStream     = nativeBatchPrefix + "stream"
++	// nativeBatchCommitOrdered (F41) publishes its items one at a time in request order.
++	nativeBatchCommitOrdered = nativeBatchPrefix + "commit-ordered"
++	maxOrderedCommitItems    = 256
+ )
+ 
+ type nativeBatchEnvelope[T any] struct {
+@@ -59667,6 +59675,8 @@ func (srv *Server) handleNativeBatch(w http.ResponseWriter, r *http.Request, raw
+ 			}
+ 		}
+ 		writeSyncJSON(w, http.StatusOK, reply)
++	case nativeBatchCommitOrdered:
++		srv.handleOrderedCommit(w, body)
+ 	case nativeBatchCommit:
+ 		items, err := decodeNativeBatch[syncCommitRequest](body, maxNativeBatchObjects)
+ 		if err != nil {
+@@ -60473,6 +60483,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
+ 	d.NativeStream = true
+ 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
+ 	d.CommitSnapshotWitness = true
++	d.OrderedCommit, d.ServerEpoch = maxOrderedCommitItems, srv.ordered.serverEpoch()
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+ 
+@@ -62311,17 +62322,24 @@ func (ss *syncSession) discover(cfg syncClientConfig) (syncDiscoveryResponse, er
+ // describe a source gets, its object SHA-256, size, content type and
+ // metadata (FB-02 M-A5). It replaces a HEAD, so it costs no extra request.
+ func describeSyncDestination(cfg syncClientConfig) (exists bool, etag string, id syncIdentity, err error) {
++	exists, etag, _, id, err = describeSyncDestinationVersion(cfg)
++	return exists, etag, id, err
++}
++
++// describeSyncDestinationVersion is describeSyncDestination with the current version's ID (F41: an
++// ordered commit whose answer was lost compares it to tell an applied commit from one never applied).
++func describeSyncDestinationVersion(cfg syncClientConfig) (exists bool, etag, version string, id syncIdentity, err error) {
+ 	d, err := requestSyncDescriptor(cfg, false, false, "")
+ 	if errors.Is(err, errSyncDescriptorMissing) {
+-		return false, "", syncIdentity{}, nil
++		return false, "", "", syncIdentity{}, nil
+ 	}
+ 	if err != nil {
+-		return false, "", syncIdentity{}, fmt.Errorf("describe destination failed: %w", err)
++		return false, "", "", syncIdentity{}, fmt.Errorf("describe destination failed: %w", err)
+ 	}
+ 	if d.Bucket != cfg.Bucket || d.Key != cfg.Key {
+-		return false, "", syncIdentity{}, errors.New("describe destination: descriptor names another object")
++		return false, "", "", syncIdentity{}, errors.New("describe destination: descriptor names another object")
+ 	}
+-	return true, d.ETag, descriptorIdentity(d), nil
++	return true, d.ETag, d.VersionID, descriptorIdentity(d), nil
+ }
+ 
+ // syncObjectPath returns the request-target path for an ordinary S3
+@@ -62592,6 +62610,19 @@ type syncPrecondition struct {
+ // A 412 response is translated to errSyncRemoteConflict; every other
+ // non-200 becomes a plain error.
+ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition) (syncCommitResponse, error) {
++	reqBody, err := json.Marshal(buildSyncCommitRequest(cfg, plan, pre))
++	if err != nil {
++		return syncCommitResponse{}, err
++	}
++	resp, body, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, reqBody, map[string]string{"Content-Type": "application/json"})
++	if err != nil {
++		return syncCommitResponse{}, fmt.Errorf("commit request failed: %w", err)
++	}
++	return syncCommitResult(resp.StatusCode, body, pre)
++}
++
++// buildSyncCommitRequest is the commit request for plan under pre.
++func buildSyncCommitRequest(cfg syncClientConfig, plan syncPlan, pre syncPrecondition) syncCommitRequest {
+ 	chunks := make([]syncChunkDescriptor, len(plan.ordered))
+ 	for i, c := range plan.ordered {
+ 		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+@@ -62600,20 +62631,18 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
+ 	if contentType == "" {
+ 		contentType = "application/octet-stream"
+ 	}
+-	reqBody, err := json.Marshal(syncCommitRequest{
++	return syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
+ 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
+ 		WitnessSnapshot: pre.witness, WitnessSession: pre.session,
+-	})
+-	if err != nil {
+-		return syncCommitResponse{}, err
+-	}
+-	resp, body, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, reqBody, map[string]string{"Content-Type": "application/json"})
+-	if err != nil {
+-		return syncCommitResponse{}, fmt.Errorf("commit request failed: %w", err)
+ 	}
+-	switch resp.StatusCode {
++}
++
++// syncCommitResult maps one commit's answer (a single commit's, or one item of an ordered commit's) to
++// its outcome: a 412 is errSyncRemoteConflict, a refused witness errSnapshotWitnessFailed.
++func syncCommitResult(status int, body []byte, pre syncPrecondition) (syncCommitResponse, error) {
++	switch status {
+ 	case http.StatusOK:
+ 		var cr syncCommitResponse
+ 		if err := json.Unmarshal(body, &cr); err != nil {
+@@ -62624,10 +62653,10 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
+ 		return syncCommitResponse{}, errSyncRemoteConflict
+ 	default:
+ 		var eb syncErrorBody
+-		if pre.witness != "" && resp.StatusCode == http.StatusConflict && json.Unmarshal(body, &eb) == nil && eb.Code == "SnapshotWitnessFailed" {
++		if pre.witness != "" && status == http.StatusConflict && json.Unmarshal(body, &eb) == nil && eb.Code == "SnapshotWitnessFailed" {
+ 			return syncCommitResponse{}, errSnapshotWitnessFailed
+ 		}
+-		return syncCommitResponse{}, fmt.Errorf("commit failed: status %d: %s", resp.StatusCode, body)
++		return syncCommitResponse{}, fmt.Errorf("commit failed: status %d: %s", status, body)
+ 	}
+ }
+ 
+@@ -64956,9 +64985,10 @@ type replicationPlan struct {
+ 	missing       map[string]bool
+ 	pre           syncPrecondition
+ 
+-	destExists bool
+-	destETag   string
+-	action     destinationAction
++	destExists  bool
++	destETag    string
++	destVersion string // the destination version observed, "" if absent or unknown (F41)
++	action      destinationAction
+ 	// skip: IfUnchanged and the destination is already equivalent, so
+ 	// nothing is transferred or committed.
+ 	skip bool
+@@ -65007,13 +65037,14 @@ func planReplication(cfg replicateConfig) (replicationPlan, error) {
+ 	var etag string
+ 	var destID syncIdentity
+ 	var destDesc *syncObjectDescriptor
++	var destVersion string
+ 	if cfg.authPrefix {
+ 		desc, destDesc, err = describeAuthorityPair(cfg)
+ 		if destDesc != nil {
+ 			exists, etag, destID = true, destDesc.ETag, descriptorIdentity(*destDesc)
+ 		}
+ 	} else if desc, err = fetchSourceDescriptor(cfg.Source); err == nil {
+-		exists, etag, destID, err = describeSyncDestination(cfg.Dest)
++		exists, etag, destVersion, destID, err = describeSyncDestinationVersion(cfg.Dest)
+ 	}
+ 	if err != nil {
+ 		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+@@ -65080,7 +65111,7 @@ func planReplication(cfg replicateConfig) (replicationPlan, error) {
+ 
+ 	return replicationPlan{
+ 		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, plan: plan, missing: missing, pre: pre,
+-		destExists: exists, destETag: etag, action: action, skip: skip,
++		destExists: exists, destETag: etag, destVersion: destVersion, action: action, skip: skip,
+ 		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes, destDesc: destDesc,
+ 	}, nil
+ }
+@@ -68244,6 +68275,10 @@ func replicateEach(cfg namespaceReplicateConfig, session *syncSession, objects [
+ 		replicateAuthorityNamespace(cfg, session, objects, result)
+ 		return
+ 	}
++	if cfg.DestMustBeAbsent && !cfg.PreferAuthority && orderedCommitBatch > 0 && len(objects) > 1 && !cfg.partitioned &&
++		forkOrdered(cfg, session, objects, result) {
++		return
++	}
+ 	for _, obj := range objects {
+ 		dstKey, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, obj.Key)
+ 		if err != nil {
+@@ -71452,6 +71487,9 @@ type restorePrepared struct {
+ 	// rewitness (DF100), with pre.witness set, settles the entry when the destination refuses the
+ 	// witness: today's client-side witness, whose error is then the entry's outcome.
+ 	rewitness func() error
++	// destExists and destVersion are the destination state the precondition was taken from (F41).
++	destExists  bool
++	destVersion string
+ }
+ 
+ // prepareRestoreObject is restoreObject up to, not including, any write: discovery, the snapshot
+@@ -71481,7 +71519,7 @@ func prepareRestoreObject(cfg restoreObjectConfig, described func(error)) (*rest
+ 	// exactly what this restore is about to publish -- see section 15i's
+ 	// own doc comment. "Matches" is syncIdentity, never the ETag (FB-02
+ 	// M-A5); with an identity unknown the destination decides.
+-	exists, etag, destID, err := describeSyncDestination(cfg.Dest)
++	exists, etag, destVersion, destID, err := describeSyncDestinationVersion(cfg.Dest)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("restore: %w", err)
+ 	}
+@@ -71508,69 +71546,107 @@ func prepareRestoreObject(cfg restoreObjectConfig, described func(error)) (*rest
+ 	if err != nil {
+ 		return nil, fmt.Errorf("restore: %w", err)
+ 	}
+-	return &restorePrepared{srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, desc: desc, pre: pre, plan: plan, missing: missing}, nil
++	return &restorePrepared{srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, desc: desc, pre: pre, plan: plan, missing: missing,
++		destExists: exists, destVersion: destVersion}, nil
+ }
+ 
+ // commit relays the chunks the destination lacked and publishes the entry with the precondition its
+ // preparation observed. delivered (nil outside a namespace restore) holds the chunks earlier entries of
+ // this run relayed: the destination has them, as a sequential run's negotiation would have found.
+ func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]bool) (syncStats, error) {
+-	plan, desc := p.plan, p.desc
++	r, err := p.relay(cfg, delivered)
++	if err != nil {
++		return syncStats{}, err
++	}
++	committed, err := p.commitOne(cfg)
++	if err != nil {
++		return syncStats{}, err
++	}
++	return r.stats(p, committed), nil
++}
++
++// restoreRelayed is what one entry's relay sent.
++type restoreRelayed struct {
++	want         []syncChunkDescriptor
++	relay        map[string]bool
++	relayedBytes int64
++}
++
++// relay sends the chunks the destination lacked and earlier entries of the run did not deliver.
++func (p *restorePrepared) relay(cfg restoreObjectConfig, delivered map[string]bool) (restoreRelayed, error) {
+ 	// restoreObject's transfer is deliberately sequential (M8H-B3.3): one worker, bulk or not.
+-	var relayedBytes int64
+-	var want []syncChunkDescriptor
+-	relay := map[string]bool{}
+-	for _, d := range plan.unique {
++	r := restoreRelayed{relay: map[string]bool{}}
++	for _, d := range p.plan.unique {
+ 		if p.missing[d.SHA256] && !delivered[d.SHA256] {
+-			want = append(want, d)
+-			relay[d.SHA256] = true
+-			relayedBytes += d.Length
++			r.want = append(r.want, d)
++			r.relay[d.SHA256] = true
++			r.relayedBytes += d.Length
+ 		}
+ 	}
+-	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, p.srcDiscovery, p.destDiscovery, want, "restore"); err != nil {
+-		return syncStats{}, err
++	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, p.srcDiscovery, p.destDiscovery, r.want, "restore"); err != nil {
++		return restoreRelayed{}, err
+ 	}
+ 	if delivered != nil {
+-		for _, d := range want {
++		for _, d := range r.want {
+ 			delivered[d.SHA256] = true
+ 		}
+ 	}
++	return r, nil
++}
+ 
+-	destCommitCfg := cfg.Dest
+-	destCommitCfg.ContentType = desc.ContentType
+-	destCommitCfg.Metadata = desc.Metadata
+-	committed, err := commitSyncObject(destCommitCfg, plan, p.pre)
++// commitConfig is the destination config the entry commits with.
++func (p *restorePrepared) commitConfig(cfg restoreObjectConfig) syncClientConfig {
++	c := cfg.Dest
++	c.ContentType = p.desc.ContentType
++	c.Metadata = p.desc.Metadata
++	return c
++}
++
++// commitOne publishes the entry with one commit request.
++func (p *restorePrepared) commitOne(cfg restoreObjectConfig) (syncCommitResponse, error) {
++	committed, err := commitSyncObject(p.commitConfig(cfg), p.plan, p.pre)
+ 	if errors.Is(err, errSnapshotWitnessFailed) && p.rewitness != nil {
+-		// The snapshot was unreadable when the commit arrived: settle the entry exactly as the
+-		// client-side witness does, and commit without the server's check if that admits it.
+-		if err := p.rewitness(); err != nil {
+-			return syncStats{}, err
+-		}
+-		pre := p.pre
+-		pre.witness, pre.session = "", ""
+-		committed, err = commitSyncObject(destCommitCfg, plan, pre)
++		return p.settleWitness(cfg)
+ 	}
+ 	if err != nil {
+-		return syncStats{}, fmt.Errorf("restore: %w", err)
++		return syncCommitResponse{}, fmt.Errorf("restore: %w", err)
+ 	}
++	return committed, nil
++}
+ 
++// settleWitness follows a refused witness: the snapshot was unreadable when the commit arrived, so the
++// entry is settled exactly as the client-side witness does, and committed without the server's check if
++// that admits it.
++func (p *restorePrepared) settleWitness(cfg restoreObjectConfig) (syncCommitResponse, error) {
++	if err := p.rewitness(); err != nil {
++		return syncCommitResponse{}, err
++	}
++	pre := p.pre
++	pre.witness, pre.session = "", ""
++	committed, err := commitSyncObject(p.commitConfig(cfg), p.plan, pre)
++	if err != nil {
++		return syncCommitResponse{}, fmt.Errorf("restore: %w", err)
++	}
++	return committed, nil
++}
++
++func (r restoreRelayed) stats(p *restorePrepared, committed syncCommitResponse) syncStats {
+ 	missingOccur := 0
+-	for _, c := range plan.ordered {
+-		if relay[c.SHA256] {
++	for _, c := range p.plan.ordered {
++		if r.relay[c.SHA256] {
+ 			missingOccur++
+ 		}
+ 	}
+-	missing := len(want)
+ 	return syncStats{
+-		LogicalBytes:         desc.Size,
+-		TotalChunks:          len(plan.ordered),
++		LogicalBytes:         p.desc.Size,
++		TotalChunks:          len(p.plan.ordered),
+ 		MissingChunkOccur:    missingOccur,
+-		ChunksReused:         len(plan.ordered) - missingOccur,
+-		UniqueChunksUploaded: missing,
+-		UploadedBytes:        relayedBytes,
+-		BytesAvoided:         desc.Size - relayedBytes,
++		ChunksReused:         len(p.plan.ordered) - missingOccur,
++		UniqueChunksUploaded: len(r.want),
++		UploadedBytes:        r.relayedBytes,
++		BytesAvoided:         p.desc.Size - r.relayedBytes,
+ 		Unchanged:            btoi(committed.Unchanged),
+-	}, nil
++	}
+ }
+ 
+ // restoreNamespaceConfig configures one whole-snapshot restore.
+@@ -71591,6 +71667,10 @@ var restoreLookahead = 8
+ // destination advertises commit_snapshot_witness (DF100); false keeps the separate witness read.
+ var restoreCommitWitness = true
+ 
++// restoreWitnessFailedPrep (F41) also witnesses an entry whose preparation failed on its own key; false
++// is the pin's behavior, which records that failure even when the snapshot was deleted before its turn.
++var restoreWitnessFailedPrep = true
++
+ // restoreNamespace is M8E-B's complete orchestration: fetch the
+ // snapshot's full entry list once (showSnapshotRemote with entries=1) ->
+ // for each entry, map it to a destination key (namespaceDestKey,
+@@ -71628,6 +71708,14 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
+ 		session.discover(cfg.Snapshot)
+ 		session.discover(cfg.Dest)
+ 	}
++	if dst, err := session.discover(cfg.Dest); err == nil && orderedCommitBatch > 0 && len(show.Entries) > 1 && restoreCommitWitness &&
++		snapSession != "" && dst.CommitSnapshotWitness && dst.OrderedCommit > 0 && dst.ServerEpoch != "" && sameRestoreEndpoint(cfg.Snapshot, cfg.Dest) {
++		restoreOrdered(cfg, show, session, snapSession, dst.ServerEpoch, min(orderedCommitBatch, dst.OrderedCommit), &result)
++		if cfg.Out != nil {
++			printRestoreSummary(cfg.Out, result)
++		}
++		return result, nil
++	}
+ 	n, width := len(show.Entries), max(1, restoreLookahead)
+ 	steps := make([]*restoreStep, n)
+ 	launch := func(j, finished int) {
+@@ -71663,6 +71751,20 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
+ 	for k, st := range steps {
+ 		<-st.ready
+ 		err := st.err
++		var de *snapshotDescribeError
++		if err != nil && restoreWitnessFailedPrep && st.issued < k && st.dst != "" && !(errors.As(err, &de) && de.snapshotWide()) {
++			// F41: an entry whose preparation failed on its own key was described before entry k-1
++			// finished; the sequential restore would have read the snapshot first, after it.
++			if werr := restoreWitness(steps[k:], k, width, func() error {
++				if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
++					return nil
++				}
++				_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
++				return derr
++			}); werr != nil {
++				err = werr
++			}
++		}
+ 		if err == nil && st.issued < k {
+ 			ahead := steps[k:]
+ 			witness := func() error {
+@@ -71707,6 +71809,585 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
+ 	return result, nil
+ }
+ 
++// F41: ordered commits. One request carries up to maxOrderedCommitItems ordinary sync commits, which the
++// server publishes one at a time in request order, each with its own precondition and (for a restore)
++// its own snapshot witness, checked after the item before it was published. An item that commits (200) or
++// fails its precondition (412, unless StopOnConflict) is followed by the next; any other answer stops the
++// request and the rest are answered NotAttempted (status 0), for the client to settle and resend. The
++// answer is kept, per client token, for the life of the server process (ServerEpoch): a resend after a
++// lost answer gets the original outcomes, never a second execution. A client that sees another epoch on
++// a resend cannot know what ran, and reconciles each unanswered item against the destination state its
++// precondition was taken from.
++
++// orderedCommitRequest is POST nativeBatchCommitOrdered's body.
++type orderedCommitRequest struct {
++	Version int    `json:"version"`
++	Token   string `json:"token"`
++	Epoch   string `json:"epoch"`
++	// StopOnConflict stops at a failed precondition too: the client follows it with a write of its own
++	// (a fork's equivalent-content recheck), which must come before the next item.
++	StopOnConflict bool                `json:"stop_on_conflict,omitempty"`
++	Items          []syncCommitRequest `json:"items"`
++}
++
++type orderedCommitReply struct {
++	Version  int               `json:"version"`
++	Epoch    string            `json:"epoch"`
++	Replayed bool              `json:"replayed,omitempty"`
++	Items    []nativeBatchItem `json:"items"`
++}
++
++// maxOrderedCommitRuns bounds the completion table; the oldest finished runs are forgotten first.
++const maxOrderedCommitRuns = 512
++
++// orderedCommitTable holds the outcomes of this process's ordered commits by client token.
++type orderedCommitTable struct {
++	once  sync.Once
++	epoch string
++	mu    sync.Mutex
++	runs  map[string]*orderedCommitRun
++	order []string
++}
++
++type orderedCommitRun struct {
++	digest [32]byte
++	done   chan struct{}
++	reply  orderedCommitReply
++}
++
++func (t *orderedCommitTable) serverEpoch() string {
++	t.once.Do(func() {
++		var b [16]byte
++		_, _ = cryptorand.Read(b[:])
++		t.epoch = hex.EncodeToString(b[:])
++		t.runs = map[string]*orderedCommitRun{}
++	})
++	return t.epoch
++}
++
++// begin returns the run for token: a new one to execute, or the existing one (fresh false) to wait for.
++func (t *orderedCommitTable) begin(token string, digest [32]byte) (run *orderedCommitRun, fresh bool, err error) {
++	t.serverEpoch()
++	t.mu.Lock()
++	defer t.mu.Unlock()
++	if r := t.runs[token]; r != nil {
++		if r.digest != digest {
++			return nil, false, errors.New("token already names other items")
++		}
++		return r, false, nil
++	}
++	for len(t.order) >= maxOrderedCommitRuns {
++		old := t.runs[t.order[0]]
++		select {
++		case <-old.done:
++		default:
++			return nil, false, errors.New("too many ordered commits in flight")
++		}
++		delete(t.runs, t.order[0])
++		t.order = t.order[1:]
++	}
++	run = &orderedCommitRun{digest: digest, done: make(chan struct{})}
++	t.runs[token] = run
++	t.order = append(t.order, token)
++	return run, true, nil
++}
++
++func (srv *Server) handleOrderedCommit(w http.ResponseWriter, body []byte) {
++	var req orderedCommitRequest
++	if err := json.Unmarshal(body, &req); err != nil || req.Version != nativeBatchVersion || len(req.Items) == 0 ||
++		len(req.Items) > maxOrderedCommitItems || req.Token == "" || len(req.Token) > 64 {
++		writeSyncError(w, http.StatusBadRequest, "InvalidBatch", "invalid ordered commit")
++		return
++	}
++	seen := make(map[[2]string]bool, len(req.Items))
++	for _, item := range req.Items {
++		id := [2]string{item.Bucket, item.Key}
++		if id[0] == "" || id[1] == "" || seen[id] {
++			writeSyncError(w, http.StatusBadRequest, "InvalidBatch", "every ordered commit destination must be unique and named")
++			return
++		}
++		seen[id] = true
++	}
++	epoch := srv.ordered.serverEpoch()
++	if req.Epoch != epoch {
++		writeSyncError(w, http.StatusConflict, "EpochChanged", "this server did not see the commit's earlier attempts")
++		return
++	}
++	items, _ := json.Marshal(req.Items)
++	digest := sha256.Sum256(append(items, byte(btoi(req.StopOnConflict))))
++	run, fresh, err := srv.ordered.begin(req.Token, digest)
++	if err != nil {
++		writeSyncError(w, http.StatusConflict, "TokenConflict", err.Error())
++		return
++	}
++	if !fresh {
++		<-run.done
++		reply := run.reply
++		reply.Replayed = true
++		writeSyncJSON(w, http.StatusOK, reply)
++		return
++	}
++	run.reply = orderedCommitReply{Version: nativeBatchVersion, Epoch: epoch, Items: make([]nativeBatchItem, len(req.Items))}
++	func() {
++		// The items run to their end whether or not this request's client is still there: the outcome
++		// a resend will be given must be the one that happened.
++		defer close(run.done)
++		for i, item := range req.Items {
++			var captured nativeBatchWriter
++			srv.commitSyncRequest(&captured, item)
++			run.reply.Items[i] = captured.item
++			if s := captured.item.Status; s != http.StatusOK && (s != http.StatusPreconditionFailed || req.StopOnConflict) {
++				break
++			}
++		}
++	}()
++	writeSyncJSON(w, http.StatusOK, run.reply)
++}
++
++// orderedCommitBatch is how many items a client puts in one ordered commit (0: ordered commits off), and
++// orderedCommitLookahead how many entries prepare ahead of them.
++var orderedCommitBatch = 64
++var orderedCommitLookahead = 128
++
++// orderedCommitRetries is how many times a client resends an ordered commit whose answer was lost.
++var orderedCommitRetries = 3
++
++// maxOrderedCommitBodyBytes keeps one ordered commit's body well inside maxNativeBatchBytes.
++const maxOrderedCommitBodyBytes = maxNativeBatchBytes / 2
++
++// orderedCommitOutcome is what a client learned of one ordered commit request.
++type orderedCommitOutcome int
++
++const (
++	orderedAnswered    orderedCommitOutcome = iota // reply holds each item's answer
++	orderedNotExecuted                             // refused before any item ran: commit them singly
++	orderedUnknown                                 // sent, no answer the client can trust: reconcile
++)
++
++// sendOrderedCommit sends items as one ordered commit, resending the same token after a lost answer.
++func sendOrderedCommit(cfg syncClientConfig, epoch string, items []syncCommitRequest, stopOnConflict bool) (orderedCommitReply, orderedCommitOutcome) {
++	var tok [16]byte
++	_, _ = cryptorand.Read(tok[:])
++	body, err := json.Marshal(orderedCommitRequest{Version: nativeBatchVersion, Token: hex.EncodeToString(tok[:]), Epoch: epoch,
++		StopOnConflict: stopOnConflict, Items: items})
++	if err != nil {
++		return orderedCommitReply{}, orderedNotExecuted
++	}
++	sent := false
++	for attempt := 0; attempt <= orderedCommitRetries; attempt++ {
++		resp, rb, err := cfg.signAndDo(context.Background(), http.MethodPost, nativeBatchCommitOrdered, body, map[string]string{"Content-Type": "application/json"})
++		if err != nil {
++			sent = true
++			continue
++		}
++		switch {
++		case resp.StatusCode == http.StatusOK:
++			var reply orderedCommitReply
++			if json.Unmarshal(rb, &reply) != nil || len(reply.Items) != len(items) || reply.Epoch != epoch {
++				return orderedCommitReply{}, orderedUnknown
++			}
++			return reply, orderedAnswered
++		case resp.StatusCode >= 500:
++			sent = true
++			continue
++		case !sent:
++			// Refused as a whole (invalid, another epoch, a table in use): no item ran.
++			return orderedCommitReply{}, orderedNotExecuted
++		default:
++			return orderedCommitReply{}, orderedUnknown
++		}
++	}
++	return orderedCommitReply{}, orderedUnknown
++}
++
++// errOrderedOutcomeUnknown: an ordered commit's answer was lost across a destination restart, and the
++// destination no longer holds the state the item's precondition was taken from, so whether this run's
++// commit or another writer changed it cannot be told. Nothing more is written for the entry.
++var errOrderedOutcomeUnknown = errors.New("commit outcome unknown: its answer was lost and the destination has changed since")
++
++// destinationUnchanged reports whether dest still holds the state a precondition was taken from.
++func destinationUnchanged(dest syncClientConfig, existed bool, version string) (bool, error) {
++	exists, _, v, _, err := describeSyncDestinationVersion(dest)
++	if err != nil {
++		return false, err
++	}
++	return exists == existed && (!exists || version != "" && v == version), nil
++}
++
++// orderedEntry is one entry of an ordered run, by its caller: its request, how to commit it alone, how
++// to take one answer, and the destination state its precondition came from.
++type orderedEntry struct {
++	req     syncCommitRequest
++	dest    syncClientConfig
++	existed bool
++	version string
++	// single commits the entry alone, as the per-entry path does.
++	single func() (syncCommitResponse, error)
++	// answer takes the entry's answer in an ordered commit; follow, if set, is a write the entry still
++	// needs (its own single commit after a refused witness or a conflict recheck), made before the next.
++	answer func(item nativeBatchItem) (resp syncCommitResponse, err error, follow func() (syncCommitResponse, error))
++	// outcome, set by commitOrdered.
++	resp syncCommitResponse
++	err  error
++}
++
++// commitOrdered publishes entries in order through ordered commits of at most batch items, settling
++// every entry exactly once. Writes stay one at a time in entry order: a resend carries only items the
++// server answered NotAttempted, after every earlier entry was settled.
++func commitOrdered(cfg syncClientConfig, epoch string, entries []*orderedEntry, batch int, stopOnConflict bool) {
++	for len(entries) > 0 {
++		n, size := 0, 0
++		for n < len(entries) && n < batch {
++			size += 512 + 100*len(entries[n].req.Chunks)
++			if n > 0 && size > maxOrderedCommitBodyBytes {
++				break
++			}
++			n++
++		}
++		items := make([]syncCommitRequest, n)
++		for i := range items {
++			items[i] = entries[i].req
++		}
++		reply, outcome := sendOrderedCommit(cfg, epoch, items, stopOnConflict)
++		switch outcome {
++		case orderedNotExecuted:
++			for _, e := range entries[:n] {
++				e.resp, e.err = e.single()
++			}
++			entries = entries[n:]
++			continue
++		case orderedUnknown:
++			for _, e := range entries[:n] {
++				same, err := destinationUnchanged(e.dest, e.existed, e.version)
++				switch {
++				case err != nil:
++					e.err = err
++				case same:
++					e.resp, e.err = e.single()
++				default:
++					e.err = errOrderedOutcomeUnknown
++				}
++			}
++			entries = entries[n:]
++			continue
++		}
++		i := 0
++		for ; i < n && reply.Items[i].Status != 0; i++ {
++			e := entries[i]
++			var follow func() (syncCommitResponse, error)
++			e.resp, e.err, follow = e.answer(reply.Items[i])
++			if follow != nil {
++				e.resp, e.err = follow()
++			}
++		}
++		if i == 0 {
++			// Nothing answered: the server took no item; commit the first alone so the run advances.
++			entries[0].resp, entries[0].err = entries[0].single()
++			i = 1
++		}
++		entries = entries[i:]
++	}
++}
++
++// restoreOrdered is restoreNamespace's loop when the destination takes ordered commits (F41). Up to
++// orderedCommitLookahead entries prepare concurrently, as in DF89; the prepared entries at the head of
++// the run are relayed and published by ordered commits, every item carrying the DF100 witness, which the
++// server checks after the item before it was published: entry k is committed only once a snapshot read
++// made after entry k-1 finished saw the snapshot. Outcomes are recorded per entry in snapshot order.
++func restoreOrdered(cfg restoreNamespaceConfig, show snapshotShowResponse, session *syncSession, snapSession, epoch string, batch int, result *nsReplicateResult) {
++	n, width := len(show.Entries), max(1, orderedCommitLookahead)
++	steps := make([]*restoreStep, n)
++	launch := func(j int) {
++		e := show.Entries[j]
++		st := &restoreStep{key: e.Key, ready: make(chan struct{})}
++		steps[j] = st
++		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
++		if st.err != nil {
++			close(st.ready)
++			return
++		}
++		st.cfg = restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: e.Key, Dest: cfg.Dest, session: session, snapshot: snapSession}
++		st.cfg.Dest.Key = st.dst
++		go func() {
++			defer close(st.ready)
++			st.prep, st.err = prepareRestoreObject(st.cfg, nil)
++		}()
++	}
++	launched := min(width, n)
++	for j := 0; j < launched; j++ {
++		launch(j)
++	}
++	type pending struct {
++		at      int
++		p       *restorePrepared
++		relayed restoreRelayed
++		entry   *orderedEntry
++	}
++	delivered := map[string]bool{}
++	again := func(st *restoreStep) func() error {
++		return func() error {
++			// A summary read is answered from the snapshot store's memo of the bytes it validated.
++			if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
++				return nil
++			}
++			_, derr := fetchSnapshotObjectDescriptorIn(st.cfg.Snapshot, st.cfg.SnapshotID, st.key, st.cfg.snapshot)
++			return derr
++		}
++	}
++	for k := 0; k < n; {
++		<-steps[k].ready
++		end := k + 1
++	gather:
++		// An entry whose preparation failed ends the batch before it: it was prepared before the
++		// entries ahead of it finished, so it is settled on its own once they have.
++		for end < launched && end-k < batch {
++			select {
++			case <-steps[end].ready:
++				if steps[end].err != nil {
++					break gather
++				}
++				end++
++			default:
++				break gather
++			}
++		}
++		stats := make([]syncStats, end-k)
++		errs := make([]error, end-k)
++		var pend []pending
++		var entries []*orderedEntry
++		for i := k; i < end; i++ {
++			st := steps[i]
++			if st.err != nil {
++				errs[i-k] = st.err
++				var de *snapshotDescribeError
++				if k > 0 && st.dst != "" && !(errors.As(st.err, &de) && de.snapshotWide()) {
++					// The sequential restore would have read the snapshot first, after entry k-1
++					// finished: if it is gone now, that is this entry's outcome.
++					if err := restoreWitness(nil, 0, 1, again(st)); err != nil {
++						errs[i-k] = err
++					}
++				}
++				continue
++			}
++			p, scfg := st.prep, st.cfg
++			p.pre.witness, p.pre.session = cfg.SnapshotID, snapSession
++			p.rewitness = func() error { return restoreWitness(nil, 0, 1, again(st)) }
++			r, err := p.relay(scfg, delivered)
++			if err != nil {
++				errs[i-k] = err
++				continue
++			}
++			e := &orderedEntry{req: buildSyncCommitRequest(p.commitConfig(scfg), p.plan, p.pre), dest: scfg.Dest, existed: p.destExists, version: p.destVersion}
++			e.single = func() (syncCommitResponse, error) { return p.commitOne(scfg) }
++			e.answer = func(item nativeBatchItem) (syncCommitResponse, error, func() (syncCommitResponse, error)) {
++				resp, err := syncCommitResult(item.Status, item.Body, p.pre)
++				if errors.Is(err, errSnapshotWitnessFailed) {
++					return syncCommitResponse{}, nil, func() (syncCommitResponse, error) { return p.settleWitness(scfg) }
++				}
++				if err != nil {
++					return syncCommitResponse{}, fmt.Errorf("restore: %w", err), nil
++				}
++				return resp, nil, nil
++			}
++			pend = append(pend, pending{at: i - k, p: p, relayed: r, entry: e})
++			entries = append(entries, e)
++		}
++		commitOrdered(cfg.Dest, epoch, entries, batch, false)
++		for _, q := range pend {
++			if q.entry.err != nil {
++				errs[q.at] = q.entry.err
++			} else {
++				stats[q.at] = q.relayed.stats(q.p, q.entry.resp)
++			}
++		}
++		for i := k; i < end; i++ {
++			st := steps[i]
++			if st.dst == "" && errs[i-k] != nil {
++				result.Failed++
++				result.Failures = append(result.Failures, nsReplicateFailure{Key: st.key, Err: errs[i-k]})
++			} else {
++				result.add(st.key, st.dst, stats[i-k], errs[i-k])
++			}
++			steps[i] = nil
++		}
++		k = end
++		for ; launched < min(k+width, n); launched++ {
++			launch(launched)
++		}
++	}
++}
++
++// forkOrdered is replicateEach for a fork (create-only, no authority path) whose destination takes
++// ordered commits (F41): up to orderedCommitLookahead objects plan concurrently (source describe,
++// destination describe, negotiate), and the planned objects at the head of the listing are relayed and
++// published by ordered commits that stop at a failed precondition, whose equivalent-content recheck is
++// made before the next object is published. Every write stays one at a time in listing order. As with
++// any lookahead (DF88), an object's source version is the one current when its plan read it, which may
++// precede the publication of the objects before it. It reports false, having done nothing, when the
++// destination does not take ordered commits.
++func forkOrdered(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) bool {
++	dst, err := session.discover(cfg.Dest)
++	if err != nil || dst.OrderedCommit <= 0 || dst.ServerEpoch == "" || dst.NativeBatchVersion != nativeBatchVersion {
++		return false
++	}
++	if _, err := resolveTransferWorkers(cfg.Workers); err != nil {
++		return false
++	}
++	batch := min(orderedCommitBatch, dst.OrderedCommit)
++	type step struct {
++		key, dst string
++		objCfg   replicateConfig
++		plan     replicationPlan
++		err      error
++		ready    chan struct{}
++	}
++	n, width := len(objects), max(1, orderedCommitLookahead)
++	steps := make([]*step, n)
++	launch := func(j int) {
++		obj := objects[j]
++		st := &step{key: obj.Key, ready: make(chan struct{})}
++		steps[j] = st
++		st.dst, st.err = namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, obj.Key)
++		if st.err != nil {
++			close(st.ready)
++			return
++		}
++		st.objCfg = replicateConfig{Source: cfg.Source, Dest: cfg.Dest, DestMustBeAbsent: cfg.DestMustBeAbsent, Workers: cfg.Workers,
++			IfUnchanged: cfg.IfUnchanged, session: session}
++		st.objCfg.Source.Key = obj.Key
++		st.objCfg.Dest.Key = st.dst
++		go func() {
++			defer close(st.ready)
++			st.plan, st.err = planReplication(st.objCfg)
++		}()
++	}
++	launched := min(width, n)
++	for j := 0; j < launched; j++ {
++		launch(j)
++	}
++	type pending struct {
++		at    int
++		p     replicationPlan
++		entry *orderedEntry
++	}
++	for k := 0; k < n; {
++		<-steps[k].ready
++		end := k + 1
++	gather:
++		for end < launched && end-k < batch {
++			select {
++			case <-steps[end].ready:
++				end++
++			default:
++				break gather
++			}
++		}
++		stats := make([]syncStats, end-k)
++		errs := make([]error, end-k)
++		var pend []pending
++		var entries []*orderedEntry
++		for i := k; i < end; i++ {
++			st := steps[i]
++			if st.err != nil {
++				errs[i-k] = st.err
++				continue
++			}
++			p := st.plan
++			if p.skip {
++				stats[i-k], errs[i-k] = executeReplicationPlan(p)
++				continue
++			}
++			workers, _ := resolveTransferWorkers(p.cfg.Workers)
++			var want []syncChunkDescriptor
++			for _, d := range p.plan.unique {
++				if p.missing[d.SHA256] {
++					want = append(want, d)
++				}
++			}
++			if err := relayMissingChunks(workers, p.cfg.Source, p.cfg.Dest, p.srcDiscovery, p.destDiscovery, want, "replicate"); err != nil {
++				errs[i-k] = err
++				continue
++			}
++			commitCfg := p.cfg.Dest
++			commitCfg.ContentType, commitCfg.Metadata = p.desc.ContentType, p.desc.Metadata
++			recheck := func(commitErr error) (syncCommitResponse, error) {
++				// replicateChunks' killed-client recheck, unchanged.
++				var committed syncCommitResponse
++				exists, etag, destID, descErr := describeSyncDestination(p.cfg.Dest)
++				equivalent, known := descriptorIdentity(p.desc).match(destID)
++				switch {
++				case descErr != nil:
++					commitErr = descErr
++				case exists && equivalent:
++					committed, commitErr = commitSyncObject(commitCfg, p.plan, syncPrecondition{expectedETag: etag, ifUnchanged: p.cfg.IfUnchanged})
++				case exists && !known && !p.pre.ifUnchanged:
++					committed, commitErr = commitSyncObject(commitCfg, p.plan, syncPrecondition{expectAbsent: true, ifUnchanged: true})
++				}
++				if commitErr != nil {
++					return syncCommitResponse{}, fmt.Errorf("replicate: %w", commitErr)
++				}
++				return committed, nil
++			}
++			e := &orderedEntry{req: buildSyncCommitRequest(commitCfg, p.plan, p.pre), dest: p.cfg.Dest, existed: p.destExists, version: p.destVersion}
++			e.single = func() (syncCommitResponse, error) {
++				committed, err := commitSyncObject(commitCfg, p.plan, p.pre)
++				if errors.Is(err, errSyncRemoteConflict) {
++					return recheck(err)
++				}
++				if err != nil {
++					return syncCommitResponse{}, fmt.Errorf("replicate: %w", err)
++				}
++				return committed, nil
++			}
++			e.answer = func(item nativeBatchItem) (syncCommitResponse, error, func() (syncCommitResponse, error)) {
++				resp, err := syncCommitResult(item.Status, item.Body, p.pre)
++				if errors.Is(err, errSyncRemoteConflict) {
++					return syncCommitResponse{}, nil, func() (syncCommitResponse, error) { return recheck(err) }
++				}
++				if err != nil {
++					return syncCommitResponse{}, fmt.Errorf("replicate: %w", err), nil
++				}
++				return resp, nil, nil
++			}
++			pend = append(pend, pending{at: i - k, p: p, entry: e})
++			entries = append(entries, e)
++		}
++		commitOrdered(cfg.Dest, dst.ServerEpoch, entries, batch, true)
++		for _, q := range pend {
++			if q.entry.err != nil {
++				errs[q.at] = q.entry.err
++				continue
++			}
++			p := q.p
++			stats[q.at] = syncStats{
++				LogicalBytes:         p.desc.Size,
++				TotalChunks:          len(p.plan.ordered),
++				MissingChunkOccur:    p.missingOccur,
++				ChunksReused:         len(p.plan.ordered) - p.missingOccur,
++				UniqueChunksUploaded: len(p.missing),
++				UploadedBytes:        p.wouldTransferBytes,
++				BytesAvoided:         p.desc.Size - p.wouldTransferBytes,
++				Unchanged:            btoi(q.entry.resp.Unchanged),
++			}
++		}
++		for i := k; i < end; i++ {
++			st := steps[i]
++			if st.dst == "" && errs[i-k] != nil {
++				result.Failed++
++				result.Failures = append(result.Failures, nsReplicateFailure{Key: st.key, Err: errs[i-k]})
++			} else {
++				result.add(st.key, st.dst, stats[i-k], errs[i-k])
++			}
++			steps[i] = nil
++		}
++		k = end
++		for ; launched < min(k+width, n); launched++ {
++			launch(launched)
++		}
++	}
++	return true
++}
++
+ // sameRestoreEndpoint reports whether a restore's snapshot and destination are one server.
+ func sameRestoreEndpoint(a, b syncClientConfig) bool {
+ 	return a.Endpoint != "" && strings.TrimRight(a.Endpoint, "/") == strings.TrimRight(b.Endpoint, "/")
+diff --git a/zeros3_df100_test.go b/zeros3_df100_test.go
+index 9023ee502..64c85ad23 100644
+--- a/zeros3_df100_test.go
++++ b/zeros3_df100_test.go
+@@ -481,7 +481,7 @@ type df100CountRT struct {
+ func (c *df100CountRT) RoundTrip(r *http.Request) (*http.Response, error) {
+ 	c.mu.Lock()
+ 	c.paths[r.URL.Path]++
+-	if r.URL.Path == zeros3SyncCommitPath && r.GetBody != nil {
++	if (r.URL.Path == zeros3SyncCommitPath || r.URL.Path == nativeBatchCommitOrdered) && r.GetBody != nil {
+ 		if b, err := r.GetBody(); err == nil {
+ 			body, _ := io.ReadAll(b)
+ 			if bytes.Contains(body, []byte(`"witness_snapshot"`)) {
+diff --git a/zeros3_df89_test.go b/zeros3_df89_test.go
+index e97ef741c..a641e0e5a 100644
+--- a/zeros3_df89_test.go
++++ b/zeros3_df89_test.go
+@@ -391,7 +391,7 @@ func (g *df89GateRT) RoundTrip(r *http.Request) (*http.Response, error) {
+ 		}
+ 	}
+ 	g.mu.Unlock()
+-	if strings.HasPrefix(r.URL.Path, zeros3SyncChunksPrefix) || r.URL.Path == zeros3SyncCommitPath {
++	if strings.HasPrefix(r.URL.Path, zeros3SyncChunksPrefix) || r.URL.Path == zeros3SyncCommitPath || r.URL.Path == nativeBatchCommitOrdered {
+ 		select {
+ 		case <-open:
+ 		case <-time.After(300 * time.Millisecond):
+diff --git a/zeros3_test.go b/zeros3_test.go
+index 1e03df525..053e964d1 100644
+--- a/zeros3_test.go
++++ b/zeros3_test.go
+@@ -19698,11 +19698,18 @@ func TestFork_DestinationKeyCreatedConcurrentlyDuringOperationIsNotOverwritten(t
+ 
+ 	raced := false
+ 	dstWrapper := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+-		if !raced && r.URL.Path == zeros3SyncCommitPath && r.Method == http.MethodPost {
++		if !raced && (r.URL.Path == zeros3SyncCommitPath || r.URL.Path == nativeBatchCommitOrdered) && r.Method == http.MethodPost {
+ 			body, _ := io.ReadAll(r.Body)
+ 			r.Body = io.NopCloser(bytes.NewReader(body))
+ 			var req syncCommitRequest
+-			if json.Unmarshal(body, &req) == nil && req.Key == "racing.bin" {
++			var ordered orderedCommitRequest
++			racing := json.Unmarshal(body, &req) == nil && req.Key == "racing.bin"
++			if r.URL.Path == nativeBatchCommitOrdered && json.Unmarshal(body, &ordered) == nil {
++				for _, item := range ordered.Items {
++					racing = racing || item.Key == "racing.bin"
++				}
++			}
++			if racing {
+ 				raced = true
+ 				if _, err := srv.store.PutObject("dst", "racing.bin", []byte("concurrent writer's content"), "text/plain", nil); err != nil {
+ 					t.Fatal(err)
+@@ -25484,7 +25491,7 @@ func (n noMutatingVerbs) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+ 		n.t.Errorf("M8G command issued a DELETE: %s %s", r.Method, r.URL.Path)
+ 	case r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, zeros3SyncChunksPrefix):
+ 		n.t.Errorf("M8G command issued a chunk PUT: %s %s", r.Method, r.URL.Path)
+-	case r.Method == http.MethodPost && r.URL.Path == zeros3SyncCommitPath:
++	case r.Method == http.MethodPost && (r.URL.Path == zeros3SyncCommitPath || r.URL.Path == nativeBatchCommitOrdered):
+ 		n.t.Errorf("M8G command issued a commit POST: %s %s", r.Method, r.URL.Path)
+ 	case r.Method == http.MethodPost && r.URL.Path == zeros3SnapshotCreatePath:
+ 		n.t.Errorf("M8G command issued a snapshot-create POST: %s %s", r.Method, r.URL.Path)

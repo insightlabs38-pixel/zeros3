@@ -1,0 +1,447 @@
+//go:build f41lab
+
+package main
+
+// F41 lab: equivalence and failure tests of the ordered-commit candidate. Out of ordinary test
+// discovery (build tag f41lab); run with go test -tags f41lab -run TestF41Eq.
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+)
+
+func f41WithOrdered(t *testing.T, batch, look int) {
+	t.Helper()
+	ob, ol := orderedCommitBatch, orderedCommitLookahead
+	orderedCommitBatch, orderedCommitLookahead = batch, look
+	t.Cleanup(func() { orderedCommitBatch, orderedCommitLookahead = ob, ol })
+}
+
+func f41SameRounds(t *testing.T, label string, seq, got []df89RestoreRound) {
+	t.Helper()
+	for r := range seq {
+		if got[r].result != seq[r].result || !slices.Equal(got[r].fails, seq[r].fails) || !slices.Equal(got[r].objects, seq[r].objects) {
+			t.Fatalf("%s round %d differs from the sequential restore:\nseq  %s\n     %q\n     %q\ngot  %s\n     %q\n     %q",
+				label, r, seq[r].result, seq[r].fails, seq[r].objects, got[r].result, got[r].fails, got[r].objects)
+		}
+	}
+}
+
+// TestF41EqRestore: an ordered-commit restore is observably the sequential restore over DF100's four
+// rounds (empty, resumed, partial with a conflict, snapshot deleted after the 10th published entry):
+// outcomes, error text, statistics, bytes, metadata, history and publication order.
+func TestF41EqRestore(t *testing.T) {
+	for _, paged := range []bool{false, true} {
+		t.Run(fmt.Sprintf("paged=%v", paged), func(t *testing.T) {
+			f41WithOrdered(t, 0, 64)
+			seq, _ := df100RestoreRun(t, 1, paged, false)
+			for _, batch := range []int{1, 3, 32, 256} {
+				for _, look := range []int{1, 8, 64} {
+					f41WithOrdered(t, batch, look)
+					got, c := df100RestoreRun(t, 8, paged, true)
+					f41SameRounds(t, fmt.Sprintf("batch %d look %d", batch, look), seq, got)
+					if c.paths[nativeBatchCommitOrdered] == 0 {
+						t.Fatalf("batch %d: no ordered commit sent: %v", batch, c.paths)
+					}
+				}
+			}
+		})
+	}
+}
+
+// f41DropRT loses the answers of chosen ordered commits after the server ran them, and can run a
+// callback (a simulated restart) when it does.
+type f41DropRT struct {
+	base   http.RoundTripper
+	mu     sync.Mutex
+	n      int
+	drop   func(n int) bool
+	onDrop func()
+	paths  map[string]int
+	drops  int
+}
+
+func (d *f41DropRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	resp, err := d.base.RoundTrip(r)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.paths[r.URL.Path]++
+	if err == nil && r.URL.Path == nativeBatchCommitOrdered {
+		d.n++
+		if d.drop(d.n) {
+			_, _ = io.Copy(io.Discard, resp.Body)
+			resp.Body.Close()
+			d.drops++
+			if d.onDrop != nil {
+				d.onDrop()
+			}
+			return nil, errors.New("f41: answer lost")
+		}
+	}
+	return resp, err
+}
+
+// f41RestoreRounds is df100RestoreRun with a transport wrapper and an optional competing writer: four
+// rounds as DF100's, the third also overwriting out/k020 with other content after the 5th published entry.
+func f41RestoreRounds(t *testing.T, paged bool, wrap func(*Server, http.RoundTripper) http.RoundTripper, racer bool) []df89RestoreRound {
+	t.Helper()
+	oldW, oldC := restoreLookahead, restoreCommitWitness
+	restoreLookahead, restoreCommitWitness = f41IncWidth, true
+	defer func() { restoreLookahead, restoreCommitWitness = oldW, oldC }()
+	srv, _, cfg, closeFn := newSnapshotTestServer(t, "b", "d")
+	defer closeFn()
+	if paged {
+		mustOK(t, srv.store.enableSnapshotPages())
+	}
+	const n = 30
+	for i := range n {
+		body := genRandomBytes(int64(8900+i%5), 3000+(i%5)*40000)
+		_, err := srv.store.PutObject("b", fmt.Sprintf("src/k%03d", i), body, "text/x-df89", map[string]string{"i": fmt.Sprint(i)})
+		mustOK(t, err)
+	}
+	snap, err := createSnapshotRemote(cfg, "b", "src")
+	mustOK(t, err)
+	src := cfg
+	src.HTTPClient = &http.Client{Transport: wrap(srv, cfg.HTTPClient.Transport)}
+	dst := src
+	dst.Bucket = "d"
+	dkey := func(i int) string { return fmt.Sprintf("out/k%03d", i) }
+	var rounds []df89RestoreRound
+	for round := range 4 {
+		switch round {
+		case 2, 3:
+			for i := round - 2; i < n; i += 3 {
+				mustOK(t, srv.store.DeleteObject("d", dkey(i)))
+			}
+			if round == 2 {
+				_, err := srv.store.PutObject("d", dkey(4), []byte("other"), "text/plain", nil)
+				mustOK(t, err)
+			}
+		}
+		var acks int
+		var racerSeq uint64
+		withTestHook(t, func(point string) {
+			if point != hookAfterAck {
+				return
+			}
+			acks++
+			if round == 3 && acks == 10 {
+				mustOK(t, srv.store.deleteSnapshot(snap.SnapshotID))
+			}
+			if racer && round == 2 && acks == 5 {
+				_, err := srv.store.PutObject("d", dkey(f41RacerKey), []byte("racer"), "text/plain", nil)
+				mustOK(t, err)
+				e, err := srv.store.lookupObject("d", dkey(f41RacerKey))
+				mustOK(t, err)
+				racerSeq = e.seq
+			}
+		})
+		var before uint64
+		for i := range n {
+			if e, err := srv.store.lookupObject("d", dkey(i)); err == nil && e != nil {
+				before = max(before, e.seq)
+			}
+		}
+		res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: src, SnapshotID: snap.SnapshotID, Dest: dst, DestPrefix: "out"})
+		mustOK(t, err)
+		withTestHook(t, nil)
+		r := df89RestoreRound{result: fmt.Sprintf("discovered=%d replicated=%d failed=%d stats=%+v", res.Discovered, res.Replicated, res.Failed, res.Stats)}
+		for _, f := range res.Failures {
+			r.fails = append(r.fails, f.Key+": "+strings.ReplaceAll(f.Err.Error(), cfg.Endpoint, "EP"))
+		}
+		var lastSeq uint64
+		for i := range n {
+			e, m, err := srv.store.HeadObject("d", dkey(i))
+			if err != nil {
+				r.objects = append(r.objects, dkey(i)+" absent")
+				continue
+			}
+			vs, _, err := srv.store.ListVersions("d", dkey(i))
+			mustOK(t, err)
+			published := e.seq > before && e.seq != racerSeq
+			if published {
+				if e.seq <= lastSeq {
+					t.Fatalf("round %d: %s published out of snapshot order", round, dkey(i))
+				}
+				lastSeq = e.seq
+			}
+			r.objects = append(r.objects, fmt.Sprintf("%s etag=%s size=%d type=%s meta=%v history=%d published=%v",
+				dkey(i), e.etag, e.size, e.contentType, m.Metadata, len(vs), published))
+		}
+		rounds = append(rounds, r)
+	}
+	return rounds
+}
+
+func f41Plain(_ *Server, base http.RoundTripper) http.RoundTripper { return base }
+
+// TestF41EqLostReply: answers lost after the server ran the items (once, every other request, twice in
+// a row) are resent with the same token and give exactly the sequential outcomes, never a second write.
+func TestF41EqLostReply(t *testing.T) {
+	f41WithOrdered(t, 0, 64)
+	seq := f41RestoreRounds(t, true, f41Plain, false)
+	for name, drop := range map[string]func(int) bool{
+		"first":      func(n int) bool { return n == 1 },
+		"alternate":  func(n int) bool { return n%2 == 1 },
+		"twice":      func(n int) bool { return n == 3 || n == 4 },
+		"every-late": func(n int) bool { return n > 2 && n%3 == 0 },
+	} {
+		t.Run(name, func(t *testing.T) {
+			f41WithOrdered(t, 8, 64)
+			var d *f41DropRT
+			got := f41RestoreRounds(t, true, func(_ *Server, base http.RoundTripper) http.RoundTripper {
+				d = &f41DropRT{base: base, drop: drop, paths: map[string]int{}}
+				return d
+			}, false)
+			f41SameRounds(t, name, seq, got)
+			if d.drops == 0 {
+				t.Fatal("no answer was lost")
+			}
+			t.Logf("%s: %d answers lost, %d ordered commits", name, d.drops, d.paths[nativeBatchCommitOrdered])
+		})
+	}
+}
+
+// TestF41EqRestart: an answer lost across a server restart (a new epoch and an empty completion table)
+// is never resent; each unanswered entry whose destination still holds the observed state is committed
+// alone, every other one reported as an unknown outcome. Destination contents, history and order equal
+// the sequential restore's, and only those entries' reported outcomes differ, by that one class.
+func TestF41EqRestart(t *testing.T) {
+	f41WithOrdered(t, 0, 64)
+	seq := f41RestoreRounds(t, true, f41Plain, false)
+	f41WithOrdered(t, 8, 64)
+	var d *f41DropRT
+	got := f41RestoreRounds(t, true, func(srv *Server, base http.RoundTripper) http.RoundTripper {
+		d = &f41DropRT{base: base, drop: func(n int) bool { return n == 2 }, paths: map[string]int{}}
+		d.onDrop = func() { srv.ordered = orderedCommitTable{} }
+		return d
+	}, false)
+	unknown := 0
+	for r := range seq {
+		if !slices.Equal(got[r].objects, seq[r].objects) {
+			t.Fatalf("round %d objects differ:\nseq %q\ngot %q", r, seq[r].objects, got[r].objects)
+		}
+		var rest []string
+		for _, f := range got[r].fails {
+			if strings.Contains(f, errOrderedOutcomeUnknown.Error()) {
+				unknown++
+				continue
+			}
+			rest = append(rest, f)
+		}
+		if !slices.Equal(rest, seq[r].fails) {
+			t.Fatalf("round %d failures differ beyond unknown outcomes:\nseq %q\ngot %q", r, seq[r].fails, got[r].fails)
+		}
+	}
+	if unknown == 0 {
+		t.Fatal("restart fixture reported no unknown outcome")
+	}
+	t.Logf("restart: %d entries reported as unknown outcomes; %d ordered commits", unknown, d.paths[nativeBatchCommitOrdered])
+}
+
+// TestF41EqRacer: a competing writer that overwrites a destination key mid-run (after the 5th published
+// entry) gets the same outcome classes and destination contents as the incumbent pipelined restore.
+func TestF41EqRacer(t *testing.T) {
+	f41WithOrdered(t, 0, 64)
+	inc := f41RestoreRounds(t, true, f41Plain, true)
+	f41WithOrdered(t, 8, 64)
+	got := f41RestoreRounds(t, true, f41Plain, true)
+	// The two conflict forms are one class: a destination with other content, nothing written. Which
+	// one an entry reports depends on whether its preparation ran before or after the writer, as with
+	// the incumbent lookahead (an entry within its 8 reports the commit-time form too).
+	class := func(rs []df89RestoreRound) []df89RestoreRound {
+		out := slices.Clone(rs)
+		for i := range out {
+			out[i].fails = slices.Clone(out[i].fails)
+			for j, f := range out[i].fails {
+				f = strings.Replace(f, errSyncRemoteConflict.Error(), "CONFLICT", 1)
+				if k := strings.Index(f, "restore: destination "); k >= 0 && strings.HasSuffix(f, "with different content (conflict)") {
+					f = f[:k] + "restore: CONFLICT"
+				}
+				out[i].fails[j] = f
+			}
+		}
+		return out
+	}
+	f41SameRounds(t, "racer", class(inc), class(got))
+	if slices.Equal(inc[2].fails, got[2].fails) {
+		t.Log("racer: identical text")
+	} else {
+		t.Logf("racer: same classes, texts %q vs %q", inc[2].fails, got[2].fails)
+	}
+}
+
+var _ = bytes.Contains
+
+var f41RacerKey, f41IncWidth = 20, 8
+
+// TestF41IncumbentWitnessGap: the incumbent pipelined restore (DF89/DF100, lookahead 8) records an
+// entry whose preparation failed on its own key (a conflict) without the witness read, so when the
+// snapshot is deleted while that entry waits in the window, it reports the conflict where the
+// sequential restore reports the deleted snapshot. Destination contents are the same.
+func TestF41IncumbentWitnessGap(t *testing.T) {
+	f41WithOrdered(t, 0, 64)
+	f41RacerKey = 12
+	defer func() { f41RacerKey, f41IncWidth = 20, 8 }()
+	f41IncWidth = 1
+	seq := f41RestoreRounds(t, true, f41Plain, true)
+	f41IncWidth = 8
+	restoreWitnessFailedPrep = false
+	inc := f41RestoreRounds(t, true, f41Plain, true)
+	restoreWitnessFailedPrep = true
+	fixed := f41RestoreRounds(t, true, f41Plain, true)
+	if !slices.Equal(seq[3].fails, fixed[3].fails) || !slices.Equal(seq[3].objects, fixed[3].objects) {
+		t.Fatalf("fixed incumbent differs from sequential: %q", fixed[3].fails)
+	}
+	if slices.Equal(seq[3].fails, inc[3].fails) {
+		t.Fatal("pin behavior did not reproduce the gap")
+	}
+	f41WithOrdered(t, 8, 64)
+	cand := f41RestoreRounds(t, true, f41Plain, true)
+	t.Logf("seq  round 3 k012: %q", f41Find(seq[3].fails, "src/k012"))
+	t.Logf("inc  round 3 k012: %q", f41Find(inc[3].fails, "src/k012"))
+	t.Logf("cand round 3 k012: %q", f41Find(cand[3].fails, "src/k012"))
+	if !slices.Equal(seq[3].objects, inc[3].objects) || !slices.Equal(seq[3].objects, cand[3].objects) {
+		t.Fatal("destination contents differ")
+	}
+	if !slices.Equal(seq[3].fails, cand[3].fails) {
+		t.Fatalf("candidate differs from sequential: %q", cand[3].fails)
+	}
+}
+
+func f41Find(fails []string, prefix string) string {
+	for _, f := range fails {
+		if strings.HasPrefix(f, prefix) {
+			return f
+		}
+	}
+	return ""
+}
+
+// f41ForkRounds forks b/src into b/f four times through the CLI's configuration (create-only, same
+// store): an empty destination; a rerun over its own result; a destination with every third key
+// deleted and two holding other content; and a run where, after the 5th published object, one later
+// destination key gets other content and one gets the source's own content.
+func f41ForkRounds(t *testing.T, wrap func(*Server, http.RoundTripper) http.RoundTripper) []df89RestoreRound {
+	t.Helper()
+	srv, _, cfg, closeFn := newSnapshotTestServer(t, "b")
+	defer closeFn()
+	const n = 40
+	bodies := make([][]byte, n)
+	for i := range n {
+		bodies[i] = genRandomBytes(int64(4100+i%7), 2000+(i%7)*30000)
+		_, err := srv.store.PutObject("b", fmt.Sprintf("src/k%03d", i), bodies[i], "text/x-f41", map[string]string{"i": fmt.Sprint(i)})
+		mustOK(t, err)
+	}
+	c := cfg
+	c.Bucket = "b"
+	c.HTTPClient = &http.Client{Transport: wrap(srv, cfg.HTTPClient.Transport)}
+	dkey := func(i int) string { return fmt.Sprintf("f/k%03d", i) }
+	var rounds []df89RestoreRound
+	for round := range 4 {
+		switch round {
+		case 2, 3:
+			for i := round - 2; i < n; i += 3 {
+				mustOK(t, srv.store.DeleteObject("b", dkey(i)))
+			}
+			if round == 2 {
+				for _, i := range []int{6, 17} {
+					_, err := srv.store.PutObject("b", dkey(i), []byte("other"), "text/plain", nil)
+					mustOK(t, err)
+				}
+			}
+		}
+		var acks int
+		var racerSeqs []uint64
+		withTestHook(t, func(point string) {
+			if point != hookAfterAck || round != 3 {
+				return
+			}
+			if acks++; acks == 5 {
+				_, err := srv.store.PutObject("b", dkey(22), []byte("racer"), "text/plain", nil)
+				mustOK(t, err)
+				_, err = srv.store.PutObject("b", dkey(25), bodies[25], "text/x-f41", map[string]string{"i": "25"})
+				mustOK(t, err)
+				for _, i := range []int{22, 25} {
+					e, err := srv.store.lookupObject("b", dkey(i))
+					mustOK(t, err)
+					racerSeqs = append(racerSeqs, e.seq)
+				}
+			}
+		})
+		var before uint64
+		for i := range n {
+			if e, err := srv.store.lookupObject("b", dkey(i)); err == nil && e != nil {
+				before = max(before, e.seq)
+			}
+		}
+		res, err := replicateNamespace(namespaceReplicateConfig{Source: c, SourcePrefix: "src", Dest: c, DestPrefix: "f", DestMustBeAbsent: true})
+		mustOK(t, err)
+		withTestHook(t, nil)
+		r := df89RestoreRound{result: fmt.Sprintf("discovered=%d replicated=%d failed=%d stats=%+v", res.Discovered, res.Replicated, res.Failed, res.Stats)}
+		for _, f := range res.Failures {
+			r.fails = append(r.fails, f.Key+": "+strings.ReplaceAll(f.Err.Error(), cfg.Endpoint, "EP"))
+		}
+		var lastSeq uint64
+		for i := range n {
+			e, m, err := srv.store.HeadObject("b", dkey(i))
+			if err != nil {
+				r.objects = append(r.objects, dkey(i)+" absent")
+				continue
+			}
+			vs, _, err := srv.store.ListVersions("b", dkey(i))
+			mustOK(t, err)
+			published := e.seq > before && !slices.Contains(racerSeqs, e.seq)
+			if published {
+				if e.seq <= lastSeq {
+					t.Fatalf("round %d: %s published out of listing order", round, dkey(i))
+				}
+				lastSeq = e.seq
+			}
+			r.objects = append(r.objects, fmt.Sprintf("%s etag=%s size=%d type=%s meta=%v history=%d published=%v",
+				dkey(i), e.etag, e.size, e.contentType, m.Metadata, len(vs), published))
+		}
+		rounds = append(rounds, r)
+	}
+	return rounds
+}
+
+// TestF41EqFork: an ordered-commit fork is observably the per-object fork over four rounds (empty,
+// rerun, partial with conflicts, competing writers mid-run, conflicting and equivalent), and with answers
+// lost after the server ran them.
+func TestF41EqFork(t *testing.T) {
+	f41WithOrdered(t, 0, 64)
+	seq := f41ForkRounds(t, f41Plain)
+	if len(seq[2].fails) == 0 || len(seq[3].fails) == 0 {
+		t.Fatalf("fixture lacks conflicts: %q / %q", seq[2].fails, seq[3].fails)
+	}
+	for _, batch := range []int{1, 8, 256} {
+		for _, look := range []int{1, 16, 64} {
+			f41WithOrdered(t, batch, look)
+			var d *f41DropRT
+			got := f41ForkRounds(t, func(_ *Server, base http.RoundTripper) http.RoundTripper {
+				d = &f41DropRT{base: base, drop: func(int) bool { return false }, paths: map[string]int{}}
+				return d
+			})
+			f41SameRounds(t, fmt.Sprintf("fork batch %d look %d", batch, look), seq, got)
+			if d.paths[nativeBatchCommitOrdered] == 0 {
+				t.Fatalf("no ordered commit: %v", d.paths)
+			}
+		}
+	}
+	f41WithOrdered(t, 8, 64)
+	var d *f41DropRT
+	got := f41ForkRounds(t, func(_ *Server, base http.RoundTripper) http.RoundTripper {
+		d = &f41DropRT{base: base, drop: func(n int) bool { return n%2 == 1 }, paths: map[string]int{}}
+		return d
+	})
+	f41SameRounds(t, "fork lost answers", seq, got)
+	t.Logf("fork: %d answers lost; %d ordered commits; failures %q", d.drops, d.paths[nativeBatchCommitOrdered], seq[3].fails)
+}

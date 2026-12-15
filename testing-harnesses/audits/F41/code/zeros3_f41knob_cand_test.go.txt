@@ -1,0 +1,19 @@
+//go:build f41lab
+
+package main
+
+import (
+	"os"
+	"strconv"
+	"testing"
+)
+
+// f41Knobs (candidate arm): F41_BATCH sets orderedCommitBatch, F41_LOOK orderedCommitLookahead.
+func f41Knobs(t testing.TB) {
+	if v, err := strconv.Atoi(os.Getenv("F41_BATCH")); err == nil {
+		orderedCommitBatch = v
+	}
+	if v, err := strconv.Atoi(os.Getenv("F41_LOOK")); err == nil {
+		orderedCommitLookahead = v
+	}
+}

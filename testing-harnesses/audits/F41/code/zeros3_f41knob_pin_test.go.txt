@@ -1,0 +1,8 @@
+//go:build f41lab
+
+package main
+
+import "testing"
+
+// f41Knobs: the pin has no F41 knobs.
+func f41Knobs(t testing.TB) {}
