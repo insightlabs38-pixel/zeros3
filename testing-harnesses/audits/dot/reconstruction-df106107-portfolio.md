@@ -117,3 +117,7 @@ useful case without changing any admission or budget.
 ticket patch: no warm lookup allocations, but about 262 KB more
 retained memory at 16,384 stable roots. This is distinct from
 the clear quiet-churn bound in MA3722.
+
+[MA3744/MA3760](ma3744/README.md) held the first shrinking variant
+then qualified its corrected native in-place bound. [MA3776](ma3776/PLAN.md)
+will independently qualify the exact alternative patch before recommending it.

@@ -727,3 +727,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3756 first broad gate passed nine recon tests, one gzip file absent from the test worktree. MA3774 binds the exact pinned 187,525-byte gzip and available 2,854,573-byte structured JSON vector, reuses build receipts, and retries without changing engine or weakening the test set.
 
 - MA3758 all nine signed-independent exact warm lookup lanes completed; report parser only repaired and receipts rehashed, no Go replay. 16,384 stable roots 3.171 to 3.433 MB retained, root entry 40 to 48 B, queue key 56 B unchanged, alloc-free lookup and overlapping timings. Same report tokenization correction applied to unstarted MA3762 retry.
+
+- MA3744/MA3760 corrected in-place filtering passed ordinary/race and wide contraction: 69–74 KB cumulative churn allocation vs ~8.45 MB copying, 5/5 elapsed pairs against copy/stocks. Visible large backing shrank to 940, not as tight as copy at 321. MA3776 clean alternative queued. The 17:15 interruption check observed a progressing native stage and did not start a duplicate.

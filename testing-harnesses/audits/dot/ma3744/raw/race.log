@@ -1,0 +1,16 @@
+=== RUN   TestMA3744Retention
+    audit_history_prune_typed_test.go:64: MA3744 price replace=false r=0 arm=0 ns=11066362 bytes=2001832 allocs=35 len=8192 cap=9216
+    audit_history_prune_typed_test.go:64: MA3744 price replace=false r=0 arm=1 ns=11049616 bytes=1090424 allocs=103 len=72 cap=87
+    audit_history_prune_typed_test.go:64: MA3744 price replace=false r=0 arm=2 ns=10795984 bytes=74360 allocs=18 len=72 cap=585
+    audit_history_prune_typed_test.go:64: MA3744 price replace=false r=0 arm=3 ns=10493728 bytes=1999480 allocs=26 len=8192 cap=9216
+    audit_history_prune_typed_test.go:64: MA3744 price replace=true r=0 arm=0 ns=8721656 bytes=1994600 allocs=25 len=8192 cap=9216
+    audit_history_prune_typed_test.go:64: MA3744 price replace=true r=0 arm=1 ns=7626944 bytes=1085528 allocs=101 len=43 cap=88
+    audit_history_prune_typed_test.go:64: MA3744 price replace=true r=0 arm=2 ns=7834978 bytes=69464 allocs=16 len=43 cap=585
+    audit_history_prune_typed_test.go:64: MA3744 price replace=true r=0 arm=3 ns=7107095 bytes=1994584 allocs=24 len=8192 cap=9216
+    audit_history_prune_typed_test.go:84: MA3744 contraction arm=0 before=9216 after=9216
+    audit_history_prune_typed_test.go:84: MA3744 contraction arm=1 before=9216 after=335
+    audit_history_prune_typed_test.go:84: MA3744 contraction arm=2 before=9216 after=335
+    audit_history_prune_typed_test.go:86: MA3744 exact: quiet root incarnations and wide-to-small contraction
+--- PASS: TestMA3744Retention (0.14s)
+PASS
+ok  	zeros3	1.162s
