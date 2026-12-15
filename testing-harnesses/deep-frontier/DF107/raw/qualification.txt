@@ -1,0 +1,13 @@
+# DF106+DF107 combined candidate qualification (once each)
+Tested SHA: d259cf504508db6e753f8501fd03e5bbcea9b55d (research/df106-107-integration: DF107_READY 6bbfb2418 + DF106_READY
+2392cf5ef (candidate 52f2bf7d), Source map / rgProducerSums / rgProducerSource regenerated). Host 4 vCPU, Go 1.27.0.
+Interaction tests on the tested SHA: go test -run 'TestDF106|TestDF107|TestRepCodecSeek|TestZstdReach|TestB8Zip|TestB8Reads|
+  TestB8Canon|TestAuthoritySeekableCodecReplay|TestC11Gzip|TestDF45ProducerIdentity|TestDF50' -> ok (223.7 s)
+scripts/validate.sh fast -> PASS (167 s): gofmt, vet, source/test maps;
+  t1run normal (subset, non-strict): 2307 selected of 2680, 2015 pass, 292 skip; 0 unexpected skips, 0 failing
+scripts/validate.sh authority -> PASS (1186 s), strict, both lanes:
+  t1run authority (retire-all lane): 2560 selected of 2680, 2278 pass, 282 skip; 0 unexpected skips, 0 failing
+  t1run normal (native authority suite): 120 selected of 2680, 109 pass, 11 skip; 0 unexpected skips, 0 failing
+  (20 selected tests have no recorded cost: new DF106/DF107 tests; informational)
+Not run: authority-race, broad race, root-qualify/full root, qualify/all/normal. Targeted race on DF107's shared
+seeker: raw/tests/race.txt (candidate bcc5252de engine).

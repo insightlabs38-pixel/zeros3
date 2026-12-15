@@ -1,14 +1,14 @@
 # DF107 state
 
-DF107_READY
+DF106_COMPLETE DF107_COMPLETE DF106_DF107_INTEGRATED
 
-- Owner token: df107 integrator lease held for integration (DF107 odd integrator and sole publisher; DF106 even
-  contributor, DF106_READY 2392cf5ef, candidate 52f2bf7d).
+- Owner token: released (DF107 odd integrator and sole publisher; DF106 even contributor).
 - Baseline: research/next b82b981af56f90bbc8201e3eb055948b738b2ffa (DF104_COMPLETE DF105_COMPLETE DF104_DF105_INTEGRATED).
-- Candidate: bcc5252de (research/df107; engine as measured on held-out = b17f28f4b plus gofmt and regenerated
-  identities). Commits after it change only DF107 state and report files.
-- Lease: active, expires 2026-12-15T16:00:00Z (UTC).
-- Receipts on the candidate: focused DF107/B8/B3/codec/seek/optimizer suites PASS; targeted race PASS
-  (raw/tests/race.txt). Gates run once on the combined candidate (research/df106-107-integration).
-- Remaining work: held-out h-wheel reads (report only); integrate DF106_READY on research/df106-107-integration,
-  regenerate identities, interaction tests, validate.sh fast and authority once each; publish; close.
+- Candidates: DF107_READY 6bbfb2418 (engine bcc5252de), DF106_READY 2392cf5ef (engine 52f2bf7d).
+- Tested SHA: d259cf504508db6e753f8501fd03e5bbcea9b55d (research/df106-107-integration). Commits after it change only
+  DF106/DF107 state and report files.
+- Lanes on the tested SHA, once each: validate.sh fast PASS; validate.sh authority PASS (retire-all and native lanes,
+  strict, 0 unexpected skips, 0 failing). raw/qualification.txt. Not run: authority-race, broad race, root-qualify.
+- Lease: released at closure (both).
+- Published: research/next fast-forwarded (non-forced) to the closure commit.
+- Remaining work: none. Future research: IDEAS.md.

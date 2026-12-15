@@ -65,6 +65,13 @@ Held-out Zstd replay is therefore not confirmed; dev d-zst is its only evidence.
   (before 3, 4 and 6); d-pywheel was re-measured on the final candidate, and the other dev stores are
   byte-identical under it (raw/builds/*.b2.txt).
 
+## Integration
+
+Merged with DF106_READY (52f2bf7d: delta frame operations sized once; long uncoded frames executed in place) on
+research/df106-107-integration; the only conflicts were generated sections (regenerated). DF107's delta-over-ZIP
+range test runs on DF106's frame execution. Tested SHA d259cf504: validate.sh fast PASS, validate.sh authority PASS
+(both lanes strict, 0 failing; raw/qualification.txt).
+
 ## Method
 
 Stores: `code/build.sh` (PUT four versions, strong policy optimize, online maintenance, offline compact, exact
