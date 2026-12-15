@@ -1,0 +1,56 @@
+=== RUN   TestMA3347Ordinals
+    audit_prefetch_scratch_test.go:41: MA3347 exact live and reopened selections, order, no match, checked options
+--- PASS: TestMA3347Ordinals (0.00s)
+=== RUN   TestMA3347NativePrice
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=0 arm=0 keys=1024 versions=5120 selected=0 ns=405371 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=0 arm=1 keys=1024 versions=5120 selected=0 ns=112119 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=0 arm=2 keys=1024 versions=5120 selected=0 ns=60642 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=0 arm=3 keys=1024 versions=5120 selected=0 ns=567286 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=1 arm=0 keys=1024 versions=5120 selected=0 ns=475347 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=1 arm=1 keys=1024 versions=5120 selected=0 ns=62995 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=1 arm=2 keys=1024 versions=5120 selected=0 ns=59500 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=1 arm=3 keys=1024 versions=5120 selected=0 ns=406263 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=2 arm=0 keys=1024 versions=5120 selected=0 ns=345341 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=2 arm=1 keys=1024 versions=5120 selected=0 ns=60261 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=2 arm=2 keys=1024 versions=5120 selected=0 ns=64297 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=2 arm=3 keys=1024 versions=5120 selected=0 ns=444120 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=3 arm=0 keys=1024 versions=5120 selected=0 ns=371892 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=3 arm=1 keys=1024 versions=5120 selected=0 ns=62895 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=3 arm=2 keys=1024 versions=5120 selected=0 ns=56945 allocated=392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=fully-protected round=3 arm=3 keys=1024 versions=5120 selected=0 ns=410790 allocated=360376
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=0 arm=0 keys=1024 versions=5120 selected=2048 ns=515627 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=0 arm=1 keys=1024 versions=5120 selected=2048 ns=231569 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=0 arm=2 keys=1024 versions=5120 selected=2048 ns=190167 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=0 arm=3 keys=1024 versions=5120 selected=2048 ns=395827 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=1 arm=0 keys=1024 versions=5120 selected=2048 ns=634777 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=1 arm=1 keys=1024 versions=5120 selected=2048 ns=400454 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=1 arm=2 keys=1024 versions=5120 selected=2048 ns=388506 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=1 arm=3 keys=1024 versions=5120 selected=2048 ns=652194 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=2 arm=0 keys=1024 versions=5120 selected=2048 ns=469147 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=2 arm=1 keys=1024 versions=5120 selected=2048 ns=418802 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=2 arm=2 keys=1024 versions=5120 selected=2048 ns=409648 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=2 arm=3 keys=1024 versions=5120 selected=2048 ns=646365 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=3 arm=0 keys=1024 versions=5120 selected=2048 ns=432322 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=3 arm=1 keys=1024 versions=5120 selected=2048 ns=196767 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=3 arm=2 keys=1024 versions=5120 selected=2048 ns=416098 allocated=450600
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=one-selected-per-key round=3 arm=3 keys=1024 versions=5120 selected=2048 ns=436128 allocated=638904
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=0 arm=0 keys=1024 versions=5120 selected=5120 ns=694027 allocated=1056696
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=0 arm=1 keys=1024 versions=5120 selected=5120 ns=640717 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=0 arm=2 keys=1024 versions=5120 selected=5120 ns=257629 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=0 arm=3 keys=1024 versions=5120 selected=5120 ns=534687 allocated=1056696
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=1 arm=0 keys=1024 versions=5120 selected=5120 ns=931305 allocated=1056696
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=1 arm=1 keys=1024 versions=5120 selected=5120 ns=641438 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=1 arm=2 keys=1024 versions=5120 selected=5120 ns=659835 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=1 arm=3 keys=1024 versions=5120 selected=5120 ns=506194 allocated=1056696
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=2 arm=0 keys=1024 versions=5120 selected=5120 ns=475217 allocated=1056696
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=2 arm=1 keys=1024 versions=5120 selected=5120 ns=241224 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=2 arm=2 keys=1024 versions=5120 selected=5120 ns=659305 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=2 arm=3 keys=1024 versions=5120 selected=5120 ns=898686 allocated=1056696
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=3 arm=0 keys=1024 versions=5120 selected=5120 ns=483820 allocated=1056696
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=3 arm=1 keys=1024 versions=5120 selected=5120 ns=663401 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=3 arm=2 keys=1024 versions=5120 selected=5120 ns=281725 allocated=868392
+    audit_prefetch_scratch_test.go:78: MA3347 sample workload=dense round=3 arm=3 keys=1024 versions=5120 selected=5120 ns=857824 allocated=1056696
+    audit_prefetch_scratch_test.go:82: MA3347 exact native 1024-key plans
+--- PASS: TestMA3347NativePrice (0.29s)
+PASS
+ok  	zeros3	0.298s
