@@ -838,3 +838,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 
 - Executor detached after MA3826 qualification. Reattached the same workspace, confirmed both serial locks were idle, restarted at the first incomplete MA3828 phase and preserved its interrupted receipt. Reconciled the interrupted connector publication against the live ref before retrying; it now includes the exact MA3826 receipts and successor sources. No completed native stage repeated.
 - MA3850 hosted extent model shows why the ceiling is a control rather than a default: where a request-local cache already covers repeated extents, early full materialization can increase total logical fetch despite helping no-reuse cases.
+
+- MA3858 separately tests the smallest existing verified source-local reuse mechanism across reconstructed readers: carry one bounded content-addressed last chunk, never a locator or an open descriptor, and keep the declared-length check. It compares clustered and scattered workload controls against the narrow guard rather than assuming reuse or early full materialization dominates.
