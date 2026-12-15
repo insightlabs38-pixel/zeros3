@@ -1,0 +1,223 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    64692    Remote replication (`zeros3 replicate`)
+ //    66062    Peer-assisted corruption repair (`zeros3 repair`)
+ //    66764    Namespace (prefix/bucket) replication
+-//    69416    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69624    Snapshots and restore
+-//    71897    Structural diff and inspect (introspection)
+-//    74548    Portable snapshot bundles (`zeros3 bundle`)
+-//    76370    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77250    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96728    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108956    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116328    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117414    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118697    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119929    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121381    Verified decoded-window cache (B9)
+-//   123667    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124957    Windowed and estimated similarity deltas (extracted dcore)
+-//   127216    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135337    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141609    CLI dispatch, HTTP server/startup, and main
++//    69340    Copy-on-write namespace fork (`zeros3 fork`)
++//    69548    Snapshots and restore
++//    71821    Structural diff and inspect (introspection)
++//    74472    Portable snapshot bundles (`zeros3 bundle`)
++//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121305    Verified decoded-window cache (B9)
++//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124881    Windowed and estimated similarity deltas (extracted dcore)
++//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141533    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -67076,30 +67076,24 @@
+ 
+ // projectionTree keeps only the portable rows and at most 65,536 fixed
+ // leaf partitions. A changed key recomputes one leaf and four ancestors.
+-// Small scopes keep only populated hash nodes; a growing scope
+-// materializes the original fixed-width array before a dense commit.
+-const projectionSparseCap = 128
+-
+ type projectionTree struct {
+-	boundary     [32]byte
+-	levels       [namespaceProjectionDepth + 1][][32]byte
+-	leaves       map[int][]projectionRow
+-	rows         int
+-	sparseHashes bool
+-	sparseSums   [namespaceProjectionDepth + 1]map[int][32]byte
++	boundary [32]byte
++	levels   [namespaceProjectionDepth + 1][][32]byte
++	leaves   map[int][]projectionRow
++	rows     int
+ }
+ 
+ func newProjectionTree(boundary [32]byte, rows []projectionRow) (*projectionTree, error) {
+ 	if len(rows) > namespaceProjectionRows {
+ 		return nil, errProjectionUnavailable
+ 	}
+-	t := &projectionTree{boundary: boundary, leaves: make(map[int][]projectionRow), sparseHashes: len(rows) <= projectionSparseCap}
++	t := &projectionTree{boundary: boundary, leaves: make(map[int][]projectionRow)}
+ 	for _, row := range rows {
+ 		n := projectionLeafNumber(t.boundary, row.key)
+ 		t.leaves[n] = append(t.leaves[n], row)
+ 	}
+-	if !t.sparseHashes {
+-		t.materializeDenseHashes()
++	for level := range t.levels {
++		t.levels[level] = make([][32]byte, 1<<(4*level))
+ 	}
+ 	for n, entries := range t.leaves {
+ 		slices.SortFunc(entries, func(a, b projectionRow) int { return cmp.Compare(a.key, b.key) })
+@@ -67108,68 +67102,19 @@
+ 				return nil, errProjectionProof
+ 			}
+ 		}
+-		t.setHash(namespaceProjectionDepth, n, projectionLeaf(entries))
++		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
+ 	}
+ 	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+-		if t.sparseHashes {
+-			for child := range t.sparseSums[level+1] {
+-				parent := child / namespaceProjectionWidth
+-				if _, ok := t.sparseSums[level][parent]; ok {
+-					continue
+-				}
+-				children := t.branchHashes(level+1, parent*namespaceProjectionWidth)
+-				t.setHash(level, parent, projectionBranch(level, &children))
+-			}
+-		} else {
+-			down := t.levels[level+1]
+-			for n := range t.levels[level] {
+-				t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
+-			}
++		down := t.levels[level+1]
++		for n := range t.levels[level] {
++			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
+ 		}
+ 	}
+ 	t.rows = len(rows)
+ 	return t, nil
+ }
+ 
+-func (t *projectionTree) root() [32]byte {
+-	if t.sparseHashes {
+-		return t.sparseSums[0][0]
+-	}
+-	return t.levels[0][0]
+-}
+-func (t *projectionTree) setHash(level, id int, sum [32]byte) {
+-	if !t.sparseHashes {
+-		t.levels[level][id] = sum
+-		return
+-	}
+-	if sum == [32]byte{} {
+-		delete(t.sparseSums[level], id)
+-		return
+-	}
+-	if t.sparseSums[level] == nil {
+-		t.sparseSums[level] = make(map[int][32]byte)
+-	}
+-	t.sparseSums[level][id] = sum
+-}
+-func (t *projectionTree) branchHashes(level, start int) (out [namespaceProjectionWidth][32]byte) {
+-	if !t.sparseHashes {
+-		return *(*[namespaceProjectionWidth][32]byte)(t.levels[level][start:])
+-	}
+-	for i := range out {
+-		out[i] = t.sparseSums[level][start+i]
+-	}
+-	return
+-}
+-func (t *projectionTree) materializeDenseHashes() {
+-	for level := range t.levels {
+-		t.levels[level] = make([][32]byte, 1<<(4*level))
+-		for id, sum := range t.sparseSums[level] {
+-			t.levels[level][id] = sum
+-		}
+-		t.sparseSums[level] = nil
+-	}
+-	t.sparseHashes = false
+-}
++func (t *projectionTree) root() [32]byte { return t.levels[0][0] }
+ 
+ func (t *projectionTree) affected(edits []projectionEdit) (map[int][]projectionRow, []byte, int, error) {
+ 	leaves := make(map[int][]projectionRow)
+@@ -67225,20 +67170,6 @@
+ 		return t.root()
+ 	}
+ 	lvl := namespaceProjectionDepth
+-	if commit && t.sparseHashes && len(leaves)+len(t.sparseSums[lvl]) > projectionSparseCap {
+-		after := len(t.sparseSums[lvl])
+-		for id, rows := range leaves {
+-			_, exists := t.sparseSums[lvl][id]
+-			if !exists && len(rows) > 0 {
+-				after++
+-			} else if exists && len(rows) == 0 {
+-				after--
+-			}
+-		}
+-		if after > projectionSparseCap {
+-			t.materializeDenseHashes()
+-		}
+-	}
+ 	changed := make(map[int][32]byte, len(leaves))
+ 	for id, rows := range leaves {
+ 		changed[id] = projectionLeaf(rows)
+@@ -67253,7 +67184,7 @@
+ 	for {
+ 		if commit {
+ 			for id, sum := range changed {
+-				t.setHash(lvl, id, sum)
++				t.levels[lvl][id] = sum
+ 			}
+ 		}
+ 		if lvl == 0 {
+@@ -67266,7 +67197,7 @@
+ 				continue
+ 			}
+ 			start := parent * namespaceProjectionWidth
+-			children := t.branchHashes(lvl, start)
++			children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][start:])
+ 			for i := range children {
+ 				if s, ok := changed[start+i]; ok {
+ 					children[i] = s
+@@ -67648,16 +67579,9 @@
+ 		if width != 4 && width != 32 {
+ 			return nil, errProjectionProof
+ 		}
+-		ids := projectionIDs(&r, 1<<(4*level))
++		ids := projectionIDs(&r, len(t.levels[level]))
+ 		out = make([]byte, 0, len(ids)*namespaceProjectionWidth*width)
+ 		for _, id := range ids {
+-			if t.sparseHashes {
+-				children := t.branchHashes(level+1, id*namespaceProjectionWidth)
+-				for _, child := range children {
+-					out = append(out, child[:width]...)
+-				}
+-				continue
+-			}
+ 			children := t.levels[level+1][id*namespaceProjectionWidth : (id+1)*namespaceProjectionWidth]
+ 			for _, child := range children {
+ 				out = append(out, child[:width]...)
+@@ -114652,7 +114576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8007cb89dbb8bd4a129d0c8348efd61ab5ffac96a1c9394be839c8874f266b28"
++const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
+ 
+ // END rgProducerSource
+ 
