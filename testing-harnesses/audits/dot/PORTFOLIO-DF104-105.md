@@ -21,6 +21,7 @@ is [separate](PORTFOLIO-DF103.md).
 | First retained-history append | [MA3393](ma3393/README.md) held: <0.5% whole-reopen allocation savings, timing mixed; [MA3401](ma3401/PLAN.md) profiles actual cost |
 | Unavailable journal checkpoint guard | [MA3394](ma3394/PLAN.md) defensive qualification pending |
 | Optional combined checkpoint patch | [MA3415](ma3415/README.md) sealed on DF104/105: three controls, unchanged existing bound/failure/cuts, both Linux builds. Alternative, not additive. |
+| Optional durable follower notification | [MA3419](ma3419/README.md) sealed, all import cuts ordinary/race and both Linux builds; no default speed claim |
 
 [MA3387](ma3387/README.md) attests identical unstamped edits for six
 DF103 candidates, not their gate on this owner. No old producer

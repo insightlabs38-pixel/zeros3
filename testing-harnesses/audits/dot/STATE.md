@@ -444,3 +444,6 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 
 - [LR920](hosted/lr920-multipart-fast-forward.md) ties recent primary papers to validated multipart replay boundaries; 444,444 finite-prefix controls, naive cancellation rejected, no production change.
 - [MA3424](ma3424/PLAN.md) queues the independent shared-open tail/read-allocation combination, without adding isolated performance claims.
+
+- [MA3419](ma3419/README.md) sealed the non-default durable follower path: exact submission/failure/panic bounds, all 11 import cuts in ordinary and race, both Linux builds, exact inverse. Slower-flush latency evidence stays separate.
+- [MA3418](ma3418/README.md) full warm open allocated 3.8% fewer bytes and 19% fewer objects; no repeatable timing win. [MA3417](ma3417/README.md) isolated canonical identity comparisons used zero heap, with exact normal/race graph checks.

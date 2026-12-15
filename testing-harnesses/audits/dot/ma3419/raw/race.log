@@ -1,0 +1,82 @@
+=== RUN   TestMA3419SubmissionBoundaries
+    audit_clean_current_test.go:20: MA3419 exact: aggregate submissions remain indivisible for notification
+--- PASS: TestMA3419SubmissionBoundaries (0.00s)
+=== RUN   TestMA3419EarlyFollowerAfterDurability
+=== RUN   TestMA3419EarlyFollowerAfterDurability/early=true/late=none
+=== RUN   TestMA3419EarlyFollowerAfterDurability/early=true/late=error
+=== RUN   TestMA3419EarlyFollowerAfterDurability/early=true/late=panic
+=== NAME  TestMA3419EarlyFollowerAfterDurability
+    audit_clean_current_test.go:172: MA3419 exact: earlier durable follower, waiting leader, and later failure or panic separated
+--- PASS: TestMA3419EarlyFollowerAfterDurability (0.03s)
+    --- PASS: TestMA3419EarlyFollowerAfterDurability/early=true/late=none (0.01s)
+    --- PASS: TestMA3419EarlyFollowerAfterDurability/early=true/late=error (0.01s)
+    --- PASS: TestMA3419EarlyFollowerAfterDurability/early=true/late=panic (0.01s)
+=== RUN   TestDF105OrderedPublication
+--- PASS: TestDF105OrderedPublication (0.00s)
+=== RUN   TestDF105ImportFaults
+--- PASS: TestDF105ImportFaults (1.29s)
+=== RUN   TestDF105KillDuringImports
+=== RUN   TestDF105KillDuringImports/la=1/auth-import-chunks@3
+    zeros3_df105_test.go:397: 2 acknowledged, 3 attempted imports before the kill
+2026/12/15 04:09:52 zeros3: restored 3 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/auth-import-record@4
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:10:02 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/after-manifest-published@5
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:10:11 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-before-sync@9
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:10:17 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 04:10:21 zeros3: restored 5 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-after-sync@10
+    zeros3_df105_test.go:397: 4 acknowledged, 5 attempted imports before the kill
+2026/12/15 04:10:30 zeros3: restored 5 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-after-sync@13
+    zeros3_df105_test.go:397: 5 acknowledged, 6 attempted imports before the kill
+2026/12/15 04:10:35 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 04:10:39 zeros3: restored 7 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/after-apply-before-response@6
+    zeros3_df105_test.go:397: 4 acknowledged, 5 attempted imports before the kill
+2026/12/15 04:10:48 zeros3: restored 6 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/auth-import-chunks@4
+    zeros3_df105_test.go:397: 1 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:10:57 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/seg-after-sync@7
+    zeros3_df105_test.go:397: 1 acknowledged, 3 attempted imports before the kill
+2026/12/15 04:11:03 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 04:11:05 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/after-manifest-published@4
+    zeros3_df105_test.go:397: 1 acknowledged, 3 attempted imports before the kill
+2026/12/15 04:11:14 zeros3: restored 3 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/after-apply-before-response@5
+    zeros3_df105_test.go:397: 1 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:11:23 zeros3: restored 5 publication unit(s) into the journal
+--- PASS: TestDF105KillDuringImports (99.36s)
+    --- PASS: TestDF105KillDuringImports/la=1/auth-import-chunks@3 (9.14s)
+    --- PASS: TestDF105KillDuringImports/la=1/auth-import-record@4 (10.00s)
+    --- PASS: TestDF105KillDuringImports/la=1/after-manifest-published@5 (9.26s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-before-sync@9 (9.33s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-after-sync@10 (8.73s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-after-sync@13 (9.21s)
+    --- PASS: TestDF105KillDuringImports/la=1/after-apply-before-response@6 (9.26s)
+    --- PASS: TestDF105KillDuringImports/la=32/auth-import-chunks@4 (8.93s)
+    --- PASS: TestDF105KillDuringImports/la=32/seg-after-sync@7 (8.62s)
+    --- PASS: TestDF105KillDuringImports/la=32/after-manifest-published@4 (8.71s)
+    --- PASS: TestDF105KillDuringImports/la=32/after-apply-before-response@5 (8.12s)
+=== RUN   TestDF75SharedViewPartialGroup
+--- PASS: TestDF75SharedViewPartialGroup (0.25s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.91s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.14s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.12s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.54s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.09s)
+=== RUN   TestBulkSync_UsesBulkAndMatchesV1Stats
+--- PASS: TestBulkSync_UsesBulkAndMatchesV1Stats (1.13s)
+PASS
+ok  	zeros3	104.024s
