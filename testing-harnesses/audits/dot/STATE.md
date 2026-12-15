@@ -2,7 +2,7 @@
 
 ## Active audit: DF104/105 native owner
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T10:56:57+00:00; expires 2026-12-15T11:41:57+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T11:37:23+00:00; expires 2026-12-15T12:22:23+00:00.
 - Pinned integration owner (read-only): `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. Audit publication goes only to `audit/dot`.
 - Resume this owner with the exact-commit overlay and `--df104105-only` recovery, then the serial launcher with `--run --df104105`. A local check after MA3472 verified all 799 selected paths against Git blobs without redownloading or restarting completed phases.
 - Follow-ups: actual bytes near the bulk limit (MA3469), clean decoded reuse (MA3475), balanced planner allocations/timing (MA3476), LZRC matcher and weighted apply (MA3478/MA3479), count-only pricing (MA3481). Keep experiments separate from qualified production patches.
@@ -564,3 +564,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3492 four-way holdout: both reuse and count-only beat both stock allocations every pair; CPU favored reuse on tight curl and leaned count for CMake, no universal winner. Count is simpler because it reuses an existing exact helper; MA3496 clean qualification is queued. MA3498 independently tests bucket XML intermediate rows/timestamps plus bounded response pre-sizing, with unchanged lock scope and one-write response.
 - MA3500 stages an intermediate namespace crossover (256/1,024/2,048 durable buckets) to avoid generalizing the 4,096-bucket signed concurrent benefit to small rosters. Compare same work and two repeat-stock controls.
 - MA3494 ordinary/race exact fixed signed request counts, full XML hashes and durable PUT reads. At 4,096 buckets detached reflective improved HEAD p95 against both stocks all four and PUT p95 three; LIST/batch timing mixed and 64-bucket case held. MA3500 midway sizes next.
+
+- MA3502 stages clean direct XML after the MA3498 independent factorial; keep serving bytes/headers, one response write, durable roster and lock scope unchanged.
