@@ -1,0 +1,151 @@
+=== RUN   TestMA3453SignedBulkScratch
+2026/12/15 05:40:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:40:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:40:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:40:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:40:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=0 mode=0 transfers=6 ns=1429406 bytes=1767376 allocs=1164
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=0 mode=1 transfers=6 ns=734538 bytes=94248 allocs=1035
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=1 mode=1 transfers=6 ns=787577 bytes=93688 allocs=1030
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=1 mode=0 transfers=6 ns=765905 bytes=1666568 allocs=1032
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=2 mode=0 transfers=6 ns=1379561 bytes=1707824 allocs=1038
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=2 mode=1 transfers=6 ns=640366 bytes=95832 allocs=1033
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=3 mode=1 transfers=6 ns=618162 bytes=99248 allocs=1037
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=3 mode=0 transfers=6 ns=791809 bytes=1666344 allocs=1030
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=4 mode=0 transfers=6 ns=1154721 bytes=1666456 allocs=1031
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=31 round=4 mode=1 transfers=6 ns=565858 bytes=93672 allocs=1030
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=0 mode=0 transfers=6 ns=910223 bytes=1657976 allocs=1014
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=0 mode=1 transfers=6 ns=602169 bytes=82696 allocs=977
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=1 mode=1 transfers=6 ns=602379 bytes=82696 allocs=977
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=1 mode=0 transfers=6 ns=639395 bytes=1655368 allocs=977
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=2 mode=0 transfers=6 ns=1054431 bytes=1655528 allocs=979
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=2 mode=1 transfers=6 ns=583726 bytes=82696 allocs=977
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=3 mode=1 transfers=6 ns=687287 bytes=82616 allocs=976
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=3 mode=0 transfers=6 ns=697202 bytes=1655368 allocs=977
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=4 mode=0 transfers=6 ns=1061451 bytes=1655432 allocs=978
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=31 round=4 mode=1 transfers=6 ns=586695 bytes=83160 allocs=978
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=0 mode=0 transfers=6 ns=1045246 bytes=1754376 allocs=1567
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=0 mode=1 transfers=6 ns=979407 bytes=185496 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=1 mode=1 transfers=6 ns=865236 bytes=185496 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=1 mode=0 transfers=6 ns=1082102 bytes=1753048 allocs=1568
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=2 mode=0 transfers=6 ns=1256996 bytes=1834520 allocs=1573
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=2 mode=1 transfers=6 ns=915551 bytes=185496 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=3 mode=1 transfers=6 ns=865115 bytes=185496 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=3 mode=0 transfers=6 ns=884525 bytes=1752216 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=4 mode=0 transfers=6 ns=1327141 bytes=1752216 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=1024 round=4 mode=1 transfers=6 ns=833417 bytes=185496 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=0 mode=0 transfers=6 ns=575298 bytes=1685384 allocs=1114
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=0 mode=1 transfers=6 ns=745615 bytes=207512 allocs=1148
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=1 mode=1 transfers=6 ns=577361 bytes=118216 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=1 mode=0 transfers=6 ns=894500 bytes=1684936 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=2 mode=0 transfers=6 ns=1136134 bytes=1684920 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=2 mode=1 transfers=6 ns=668638 bytes=118200 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=3 mode=1 transfers=6 ns=630621 bytes=118664 allocs=1113
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=3 mode=0 transfers=6 ns=746076 bytes=1685144 allocs=1111
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=4 mode=0 transfers=6 ns=1053649 bytes=1690504 allocs=1127
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=1024 round=4 mode=1 transfers=6 ns=607376 bytes=118216 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=0 mode=0 transfers=6 ns=3477014 bytes=2555624 allocs=5671
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=0 mode=1 transfers=6 ns=3252035 bytes=1220800 allocs=5679
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=1 mode=1 transfers=6 ns=2730808 bytes=1179032 allocs=5668
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=1 mode=0 transfers=6 ns=2812882 bytes=2559592 allocs=5674
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=2 mode=0 transfers=6 ns=2859824 bytes=2555288 allocs=5668
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=2 mode=1 transfers=6 ns=3037942 bytes=1260968 allocs=5674
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=3 mode=1 transfers=6 ns=2935017 bytes=1179016 allocs=5668
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=3 mode=0 transfers=6 ns=3174648 bytes=2555256 allocs=5668
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=4 mode=0 transfers=6 ns=3107286 bytes=2555304 allocs=5668
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=64 payload=32768 round=4 mode=1 transfers=6 ns=3217623 bytes=1179016 allocs=5668
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=0 mode=0 transfers=6 ns=1989631 bytes=2127624 allocs=2191
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=0 mode=1 transfers=6 ns=1810341 bytes=750568 allocs=2183
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=1 mode=1 transfers=6 ns=1737340 bytes=750568 allocs=2183
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=1 mode=0 transfers=6 ns=2244535 bytes=2126824 allocs=2183
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=2 mode=0 transfers=6 ns=2359383 bytes=2126824 allocs=2183
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=2 mode=1 transfers=6 ns=1844402 bytes=750552 allocs=2183
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=3 mode=1 transfers=6 ns=1893746 bytes=750632 allocs=2184
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=3 mode=0 transfers=6 ns=1957242 bytes=2126808 allocs=2183
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=4 mode=0 transfers=6 ns=2201956 bytes=2126872 allocs=2184
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=64 payload=32768 round=4 mode=1 transfers=6 ns=1775573 bytes=750568 allocs=2183
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=0 mode=0 transfers=6 ns=9313186 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=0 mode=1 transfers=6 ns=15152539 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=1 mode=1 transfers=6 ns=15171692 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=1 mode=0 transfers=6 ns=14809887 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=2 mode=0 transfers=6 ns=14862226 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=2 mode=1 transfers=6 ns=14907028 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=3 mode=1 transfers=6 ns=15003520 bytes=3373896 allocs=1565
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=3 mode=0 transfers=6 ns=17178589 bytes=3373832 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=4 mode=0 transfers=6 ns=17594763 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=8 payload=265728 round=4 mode=1 transfers=6 ns=116448553 bytes=3373848 allocs=1564
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=0 mode=0 transfers=6 ns=9696820 bytes=1873896 allocs=1117
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=0 mode=1 transfers=6 ns=4452500 bytes=1873304 allocs=1111
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=1 mode=1 transfers=6 ns=4342640 bytes=1873864 allocs=1116
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=1 mode=0 transfers=6 ns=4106137 bytes=1873096 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=2 mode=0 transfers=6 ns=4273019 bytes=1873560 allocs=1113
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=2 mode=1 transfers=6 ns=3836266 bytes=1873080 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=3 mode=1 transfers=6 ns=3956247 bytes=1873096 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=3 mode=0 transfers=6 ns=4191057 bytes=1873096 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=4 mode=0 transfers=6 ns=3844834 bytes=1873096 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=8 payload=265728 round=4 mode=1 transfers=6 ns=3905335 bytes=1873080 allocs=1109
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=0 mode=0 transfers=6 ns=10045026 bytes=3285368 allocs=1036
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=0 mode=1 transfers=6 ns=3505512 bytes=3285368 allocs=1036
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=1 mode=1 transfers=6 ns=3386418 bytes=3285368 allocs=1036
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=1 mode=0 transfers=6 ns=3662070 bytes=3368680 allocs=1056
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=2 mode=0 transfers=6 ns=3251534 bytes=3285352 allocs=1036
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=2 mode=1 transfers=6 ns=3005468 bytes=3285384 allocs=1036
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=3 mode=1 transfers=6 ns=3436788 bytes=3289688 allocs=1042
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=3 mode=0 transfers=6 ns=3212626 bytes=3285384 allocs=1036
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=4 mode=0 transfers=6 ns=4683835 bytes=3329184 allocs=1049
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=fetch rows=1 payload=262144 round=4 mode=1 transfers=6 ns=4123054 bytes=3285512 allocs=1038
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=0 mode=0 transfers=6 ns=4534308 bytes=1852632 allocs=993
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=0 mode=1 transfers=6 ns=3791278 bytes=1851592 allocs=983
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=1 mode=1 transfers=6 ns=3902061 bytes=1851912 allocs=986
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=1 mode=0 transfers=6 ns=3805781 bytes=1851592 allocs=983
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=2 mode=0 transfers=6 ns=4182243 bytes=1852056 allocs=987
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=2 mode=1 transfers=6 ns=3844158 bytes=1852248 allocs=989
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=3 mode=1 transfers=6 ns=3727907 bytes=1851688 allocs=984
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=3 mode=0 transfers=6 ns=3694398 bytes=1851912 allocs=986
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=4 mode=0 transfers=6 ns=4225709 bytes=1851576 allocs=983
+    audit_prefetch_scratch_test.go:69: MA3453 price flow=upload rows=1 payload=262144 round=4 mode=1 transfers=6 ns=3733721 bytes=1851608 allocs=983
+    audit_prefetch_scratch_test.go:74: MA3453 exact: small, mixed and maximum signed transfers
+--- PASS: TestMA3453SignedBulkScratch (0.60s)
+=== RUN   TestMA3453BoundErrorPrecedence
+=== RUN   TestMA3453BoundErrorPrecedence/false
+=== RUN   TestMA3453BoundErrorPrecedence/true
+=== RUN   TestMA3453BoundErrorPrecedence/existing-validation
+2026/12/15 05:41:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:41:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:41:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:41:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 05:41:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA3453BoundErrorPrecedence/existing-validation/records_reordered
+=== RUN   TestMA3453BoundErrorPrecedence/existing-validation/truncated_frame
+=== RUN   TestMA3453BoundErrorPrecedence/existing-validation/payload_altered
+=== RUN   TestMA3453BoundErrorPrecedence/existing-validation/bytes_after_the_frame
+=== RUN   TestMA3453BoundErrorPrecedence/existing-validation/fewer_chunks_than_requested
+=== RUN   TestMA3453BoundErrorPrecedence/existing-validation/no_body
+=== RUN   TestMA3453BoundErrorPrecedence/upload-faults
+=== RUN   TestMA3453BoundErrorPrecedence/upload-faults/digest_mismatch_in_a_later_record
+=== RUN   TestMA3453BoundErrorPrecedence/upload-faults/declared_length_disagrees_with_payload
+=== RUN   TestMA3453BoundErrorPrecedence/upload-faults/duplicate_record
+=== RUN   TestMA3453BoundErrorPrecedence/upload-faults/malformed_later_record
+=== RUN   TestMA3453BoundErrorPrecedence/upload-faults/request_payload_hash_mismatch_is_not_acknowledged
+=== RUN   TestMA3453BoundErrorPrecedence/upload-faults/interrupted_body
+=== NAME  TestMA3453BoundErrorPrecedence
+    audit_prefetch_scratch_test.go:98: MA3453 exact: aggregate bound, failure, verified prefix and no full publication
+--- PASS: TestMA3453BoundErrorPrecedence (0.09s)
+    --- PASS: TestMA3453BoundErrorPrecedence/false (0.01s)
+    --- PASS: TestMA3453BoundErrorPrecedence/true (0.00s)
+    --- PASS: TestMA3453BoundErrorPrecedence/existing-validation (0.07s)
+        --- PASS: TestMA3453BoundErrorPrecedence/existing-validation/records_reordered (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/existing-validation/truncated_frame (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/existing-validation/payload_altered (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/existing-validation/bytes_after_the_frame (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/existing-validation/fewer_chunks_than_requested (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/existing-validation/no_body (0.00s)
+    --- PASS: TestMA3453BoundErrorPrecedence/upload-faults (0.01s)
+        --- PASS: TestMA3453BoundErrorPrecedence/upload-faults/digest_mismatch_in_a_later_record (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/upload-faults/declared_length_disagrees_with_payload (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/upload-faults/duplicate_record (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/upload-faults/malformed_later_record (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/upload-faults/request_payload_hash_mismatch_is_not_acknowledged (0.00s)
+        --- PASS: TestMA3453BoundErrorPrecedence/upload-faults/interrupted_body (0.00s)
+PASS
+ok  	zeros3	0.698s
