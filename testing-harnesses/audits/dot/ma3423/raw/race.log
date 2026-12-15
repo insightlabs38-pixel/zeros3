@@ -1,0 +1,13 @@
+=== RUN   TestMA3423WholeSharedRosterMemory
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=0 mode=0 opens=3 ns=123300835 bytes=29673744 allocs=35351
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=0 mode=1 opens=3 ns=136550037 bytes=29227704 allocs=35375
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=0 mode=3 opens=3 ns=127798613 bytes=28511280 allocs=29026
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=0 mode=2 opens=3 ns=125955553 bytes=28443384 allocs=29018
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=1 mode=1 opens=3 ns=133543104 bytes=29234912 allocs=35344
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=1 mode=2 opens=3 ns=131922386 bytes=28977992 allocs=29034
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=1 mode=0 opens=3 ns=694988283 bytes=29161488 allocs=35354
+    audit_prefetch_scratch_test.go:109: MA3423 units=2112 round=1 mode=3 opens=3 ns=146089968 bytes=28486912 allocs=29004
+    audit_prefetch_scratch_test.go:112: MA3423 exact: signed warm shared reopen and unchanged published-prefix state
+--- PASS: TestMA3423WholeSharedRosterMemory (2.82s)
+PASS
+ok  	zeros3	4.358s

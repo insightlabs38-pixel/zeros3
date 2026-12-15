@@ -1,0 +1,37 @@
+=== RUN   TestMA3423WholeSharedRosterMemory
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=0 mode=0 opens=6 ns=140315548 bytes=142386208 allocs=265831
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=0 mode=1 opens=6 ns=126745207 bytes=137126592 allocs=265836
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=0 mode=3 opens=6 ns=124880616 bytes=131375960 allocs=215112
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=0 mode=2 opens=6 ns=119683575 bytes=135103264 allocs=215168
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=1 mode=1 opens=6 ns=116052946 bytes=137621584 allocs=265829
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=1 mode=2 opens=6 ns=140434462 bytes=135643448 allocs=215163
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=1 mode=0 opens=6 ns=142599111 bytes=140784048 allocs=265836
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=1 mode=3 opens=6 ns=148662293 bytes=131428448 allocs=215158
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=2 mode=2 opens=6 ns=884149455 bytes=135636544 allocs=215172
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=2 mode=3 opens=6 ns=166954178 bytes=131414672 allocs=215150
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=2 mode=1 opens=6 ns=125320003 bytes=137660144 allocs=265858
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=2 mode=0 opens=6 ns=110792780 bytes=140254616 allocs=265830
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=3 mode=3 opens=6 ns=147794815 bytes=131930736 allocs=215131
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=3 mode=0 opens=6 ns=132552072 bytes=140342080 allocs=265840
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=3 mode=2 opens=6 ns=147547016 bytes=135619536 allocs=215156
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=3 mode=1 opens=6 ns=144980637 bytes=137625144 allocs=265808
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=4 mode=0 opens=6 ns=130170883 bytes=140787832 allocs=265836
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=4 mode=1 opens=6 ns=144368542 bytes=137662528 allocs=265862
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=4 mode=3 opens=6 ns=145530526 bytes=131946192 allocs=215161
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=4 mode=2 opens=6 ns=145777714 bytes=136170528 allocs=215189
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=5 mode=1 opens=6 ns=155726921 bytes=138159544 allocs=265815
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=5 mode=2 opens=6 ns=147334245 bytes=135623048 allocs=215157
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=5 mode=0 opens=6 ns=726855077 bytes=140273824 allocs=265854
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=5 mode=3 opens=6 ns=131942146 bytes=130906288 allocs=215176
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=6 mode=2 opens=6 ns=134550135 bytes=135640944 allocs=215192
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=6 mode=3 opens=6 ns=146284524 bytes=130359560 allocs=215150
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=6 mode=1 opens=6 ns=152020116 bytes=137107200 allocs=265830
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=6 mode=0 opens=6 ns=142230445 bytes=141856720 allocs=265853
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=7 mode=3 opens=6 ns=144073985 bytes=132471400 allocs=215134
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=7 mode=0 opens=6 ns=129763246 bytes=140820480 allocs=265846
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=7 mode=2 opens=6 ns=148655317 bytes=135629504 allocs=215141
+    audit_prefetch_scratch_test.go:109: MA3423 units=8448 round=7 mode=1 opens=6 ns=144464810 bytes=137647832 allocs=265859
+    audit_prefetch_scratch_test.go:112: MA3423 exact: signed warm shared reopen and unchanged published-prefix state
+--- PASS: TestMA3423WholeSharedRosterMemory (6.34s)
+PASS
+ok  	zeros3	6.351s
