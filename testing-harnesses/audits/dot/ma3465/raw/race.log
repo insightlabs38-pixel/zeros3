@@ -1,0 +1,39 @@
+=== RUN   TestMA3465NativeWireScratch
+    audit_clean_current_test.go:90: MA3465 exact: genuine signed raw and compressed transport with byte-exact stored bodies
+--- PASS: TestMA3465NativeWireScratch (0.15s)
+=== RUN   TestFB08NativeControlSignedAndBounded
+--- PASS: TestFB08NativeControlSignedAndBounded (0.03s)
+=== RUN   TestFB08NativeStreamKeepsVerifiedPrefix
+    zeros3_fb08_test.go:283: cut after one authenticated record, retained one durable record, retransmitted zero verified records
+--- PASS: TestFB08NativeStreamKeepsVerifiedPrefix (0.01s)
+=== RUN   TestFB08NativeResumeWaitsForMatchingStream
+--- PASS: TestFB08NativeResumeWaitsForMatchingStream (0.00s)
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames/reorder
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames/duplicate
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames/drop
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames/kind
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames/extend
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames/end
+=== RUN   TestFB08NativeStreamRejectsMalformedFrames/tamper
+--- PASS: TestFB08NativeStreamRejectsMalformedFrames (0.02s)
+    --- PASS: TestFB08NativeStreamRejectsMalformedFrames/reorder (0.00s)
+    --- PASS: TestFB08NativeStreamRejectsMalformedFrames/duplicate (0.00s)
+    --- PASS: TestFB08NativeStreamRejectsMalformedFrames/drop (0.00s)
+    --- PASS: TestFB08NativeStreamRejectsMalformedFrames/kind (0.00s)
+    --- PASS: TestFB08NativeStreamRejectsMalformedFrames/extend (0.00s)
+    --- PASS: TestFB08NativeStreamRejectsMalformedFrames/end (0.00s)
+    --- PASS: TestFB08NativeStreamRejectsMalformedFrames/tamper (0.00s)
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:495: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=481915 raw_ms=626.316 selected_ms=468.841
+    zeros3_fb08_test.go:495: wire pair=0 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=423.762 selected_ms=437.123
+    zeros3_fb08_test.go:495: wire pair=0 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=12.796 selected_ms=13.431
+    zeros3_fb08_test.go:495: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=391564 raw_ms=479.491 selected_ms=396.182
+    zeros3_fb08_test.go:495: wire pair=1 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=423.821 selected_ms=475.656
+    zeros3_fb08_test.go:495: wire pair=1 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=24.906 selected_ms=12.534
+    zeros3_fb08_test.go:495: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=436442 raw_ms=423.388 selected_ms=401.296
+    zeros3_fb08_test.go:495: wire pair=2 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=468.384 selected_ms=463.434
+    zeros3_fb08_test.go:495: wire pair=2 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=13.428 selected_ms=14.139
+--- PASS: TestFB08NativeWireSelection (5.92s)
+PASS
+ok  	zeros3	7.171s
