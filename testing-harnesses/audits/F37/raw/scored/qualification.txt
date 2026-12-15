@@ -1,0 +1,15 @@
+# patched engine qualification, worktree at pin 619728c81 + patches/01, 2026-12-15T04:42:58Z
+## go vet
+## gofmt -l
+## new tests
+--- PASS: TestF37RepairRestoresLostInlineManifests (0.40s)
+--- PASS: TestF37RepairManifestPeerMissing (0.10s)
+--- PASS: TestF37RepairManifestWrongPeerBytes (0.06s)
+ok  	zeros3	0.573s
+## repository repair, scrub, verify, sync tests
+ok  	zeros3	113.941s
+## focused race
+ok  	zeros3	1.695s
+## head 398d6efaf + patch: new and peer-repair tests
+ok  	zeros3	0.249s
+## tests matched by Repair|Scrub|Verify|Sync: 215

@@ -1,0 +1,50 @@
+goos: linux
+goarch: amd64
+pkg: f37/protect
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkEncode/XOR(8)-4         	    1176	   1949226 ns/op	4303.56 MB/s
+BenchmarkEncode/RS(8,2)-4        	     328	   7571666 ns/op	1107.89 MB/s
+BenchmarkEncode/RS(10,4)-4       	     128	  18976402 ns/op	 552.57 MB/s
+BenchmarkEncode/LRC(12,2,2)-4    	     168	  14080518 ns/op	 893.64 MB/s
+PASS
+ok  	f37/protect	9.625s
+goos: linux
+goarch: amd64
+pkg: f37/protect
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkEncode/XOR(8)-4         	    1124	   1984943 ns/op	4226.12 MB/s
+BenchmarkEncode/RS(8,2)-4        	     303	   7668129 ns/op	1093.96 MB/s
+BenchmarkEncode/RS(10,4)-4       	     128	  18909159 ns/op	 554.53 MB/s
+BenchmarkEncode/LRC(12,2,2)-4    	     180	  13303716 ns/op	 945.82 MB/s
+PASS
+ok  	f37/protect	9.428s
+goos: linux
+goarch: amd64
+pkg: f37/protect
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkEncode/XOR(8)-4         	    1177	   1984456 ns/op	4227.16 MB/s
+BenchmarkEncode/RS(8,2)-4        	     324	   7251074 ns/op	1156.88 MB/s
+BenchmarkEncode/RS(10,4)-4       	     123	  19121504 ns/op	 548.38 MB/s
+BenchmarkEncode/LRC(12,2,2)-4    	     174	  13662858 ns/op	 920.96 MB/s
+PASS
+ok  	f37/protect	9.483s
+goos: linux
+goarch: amd64
+pkg: f37/protect
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkEncode/XOR(8)-4         	    1008	   2554329 ns/op	3284.08 MB/s
+BenchmarkEncode/RS(8,2)-4        	     315	   7429650 ns/op	1129.07 MB/s
+BenchmarkEncode/RS(10,4)-4       	     122	  20360973 ns/op	 514.99 MB/s
+BenchmarkEncode/LRC(12,2,2)-4    	     160	  14570453 ns/op	 863.59 MB/s
+PASS
+ok  	f37/protect	9.785s
+goos: linux
+goarch: amd64
+pkg: f37/protect
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkEncode/XOR(8)-4         	    1225	   2059101 ns/op	4073.92 MB/s
+BenchmarkEncode/RS(8,2)-4        	     319	   7393943 ns/op	1134.52 MB/s
+BenchmarkEncode/RS(10,4)-4       	     127	  18891157 ns/op	 555.06 MB/s
+BenchmarkEncode/LRC(12,2,2)-4    	     172	  13997296 ns/op	 898.95 MB/s
+PASS
+ok  	f37/protect	9.745s
