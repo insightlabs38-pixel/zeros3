@@ -1,0 +1,25 @@
+=== RUN   TestMA3440ReleaseShortlist
+    audit_prefetch_scratch_test.go:156: MA3440 coverage reverse=false names=192 new=93 guarded=88 totalScores=8252 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=0 mode=0 queries=372 ns=9995268 bytes=1863008 allocs=3644
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=0 mode=1 queries=372 ns=10337685 bytes=1831392 allocs=3540
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=0 mode=2 queries=372 ns=9182101 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=1 mode=1 queries=372 ns=9766654 bytes=1831392 allocs=3540
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=1 mode=2 queries=372 ns=8795588 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=1 mode=0 queries=372 ns=10172546 bytes=1863008 allocs=3644
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=2 mode=2 queries=372 ns=9183364 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=2 mode=0 queries=372 ns=9243414 bytes=1863008 allocs=3644
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=2 mode=1 queries=372 ns=9039947 bytes=1831392 allocs=3540
+    audit_prefetch_scratch_test.go:156: MA3440 coverage reverse=true names=192 new=93 guarded=88 totalScores=7898 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=0 mode=0 queries=372 ns=16008650 bytes=1843424 allocs=3636
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=0 mode=1 queries=372 ns=9690819 bytes=1811808 allocs=3532
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=0 mode=2 queries=372 ns=8778003 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=1 mode=1 queries=372 ns=9354742 bytes=1811808 allocs=3532
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=1 mode=2 queries=372 ns=8923492 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=1 mode=0 queries=372 ns=9242773 bytes=1843424 allocs=3636
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=2 mode=2 queries=372 ns=8709329 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=2 mode=0 queries=372 ns=9164986 bytes=1843424 allocs=3636
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=2 mode=1 queries=372 ns=9157505 bytes=1811808 allocs=3532
+    audit_prefetch_scratch_test.go:178: MA3440 exact: held-out official release candidate identities, both base orders
+--- PASS: TestMA3440ReleaseShortlist (10.32s)
+PASS
+ok  	zeros3	11.357s

@@ -1,0 +1,20 @@
+=== RUN   TestMA3441UniformHeapPressure
+=== RUN   TestMA3441UniformHeapPressure/uniform
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=2112 round=0 mode=0 opens=3 ns=134592900 cpuNS=148895000 bytes=29211448 gc=2 startHeap=1103048
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=2112 round=0 mode=3 opens=3 ns=130828053 cpuNS=146004000 bytes=27132240 gc=2 startHeap=524504
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=2112 round=1 mode=3 opens=3 ns=132714047 cpuNS=147219000 bytes=27120896 gc=2 startHeap=524504
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=2112 round=1 mode=0 opens=3 ns=806435611 cpuNS=859506000 bytes=29716312 gc=2 startHeap=524136
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=2112 round=0 mode=0 opens=3 ns=130425336 cpuNS=143813000 bytes=29739616 gc=2 startHeap=524488
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=2112 round=0 mode=3 opens=3 ns=137880749 cpuNS=151539000 bytes=26589608 gc=2 startHeap=526408
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=2112 round=1 mode=3 opens=3 ns=132003516 cpuNS=147008000 bytes=26603016 gc=2 startHeap=527384
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=2112 round=1 mode=0 opens=3 ns=129267459 cpuNS=141657000 bytes=29206352 gc=2 startHeap=528600
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=2112 round=0 mode=0 opens=3 ns=126652000 cpuNS=138980000 bytes=29199704 gc=2 startHeap=529560
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=2112 round=0 mode=3 opens=3 ns=132342897 cpuNS=145089000 bytes=27651376 gc=2 startHeap=529544
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=2112 round=1 mode=3 opens=3 ns=131658131 cpuNS=144333000 bytes=26605424 gc=2 startHeap=529560
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=2112 round=1 mode=0 opens=3 ns=125358374 cpuNS=138719000 bytes=29228544 gc=2 startHeap=530520
+=== NAME  TestMA3441UniformHeapPressure
+    audit_prefetch_scratch_test.go:154: MA3441 exact: signed warm shared reopen and unchanged published-prefix state
+--- PASS: TestMA3441UniformHeapPressure (3.19s)
+    --- PASS: TestMA3441UniformHeapPressure/uniform (3.19s)
+PASS
+ok  	zeros3	4.227s

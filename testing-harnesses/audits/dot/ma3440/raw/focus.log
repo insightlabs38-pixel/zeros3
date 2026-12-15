@@ -1,0 +1,49 @@
+=== RUN   TestMA3440ReleaseShortlist
+    audit_prefetch_scratch_test.go:156: MA3440 coverage reverse=false names=192 new=93 guarded=88 totalScores=8252 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=0 mode=0 queries=1116 ns=11333198 bytes=5587424 allocs=10837
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=0 mode=1 queries=1116 ns=8874530 bytes=5492544 allocs=10524
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=0 mode=2 queries=1116 ns=7217640 bytes=4020288 allocs=5988
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=1 mode=1 queries=1116 ns=9250477 bytes=5492544 allocs=10524
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=1 mode=2 queries=1116 ns=8026640 bytes=4020288 allocs=5988
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=1 mode=0 queries=1116 ns=9229506 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=2 mode=2 queries=1116 ns=7427706 bytes=4020288 allocs=5988
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=2 mode=0 queries=1116 ns=9193652 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=2 mode=1 queries=1116 ns=9082334 bytes=5492544 allocs=10524
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=3 mode=0 queries=1116 ns=9067011 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=3 mode=1 queries=1116 ns=9930283 bytes=5492544 allocs=10524
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=3 mode=2 queries=1116 ns=7384592 bytes=4020288 allocs=5988
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=4 mode=1 queries=1116 ns=9230847 bytes=5492544 allocs=10524
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=4 mode=2 queries=1116 ns=7058871 bytes=4020288 allocs=5988
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=4 mode=0 queries=1116 ns=9237598 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=5 mode=2 queries=1116 ns=7492604 bytes=4020288 allocs=5988
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=5 mode=0 queries=1116 ns=8921320 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=5 mode=1 queries=1116 ns=9486883 bytes=5492544 allocs=10524
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=6 mode=0 queries=1116 ns=9762790 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=6 mode=1 queries=1116 ns=9103405 bytes=5492544 allocs=10524
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=false round=6 mode=2 queries=1116 ns=6937106 bytes=4020288 allocs=5988
+    audit_prefetch_scratch_test.go:156: MA3440 coverage reverse=true names=192 new=93 guarded=88 totalScores=7898 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=0 mode=0 queries=1116 ns=9291679 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=0 mode=1 queries=1116 ns=8678133 bytes=5433792 allocs=10500
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=0 mode=2 queries=1116 ns=10403662 bytes=3961536 allocs=5964
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=1 mode=1 queries=1116 ns=10411639 bytes=5433792 allocs=10500
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=1 mode=2 queries=1116 ns=7027633 bytes=3961536 allocs=5964
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=1 mode=0 queries=1116 ns=9259311 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=2 mode=2 queries=1116 ns=7020984 bytes=3961536 allocs=5964
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=2 mode=0 queries=1116 ns=9945906 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=2 mode=1 queries=1116 ns=9206140 bytes=5433792 allocs=10500
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=3 mode=0 queries=1116 ns=10188683 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=3 mode=1 queries=1116 ns=9616228 bytes=5433792 allocs=10500
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=3 mode=2 queries=1116 ns=7011099 bytes=3961536 allocs=5964
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=4 mode=1 queries=1116 ns=8529870 bytes=5433792 allocs=10500
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=4 mode=2 queries=1116 ns=6657995 bytes=3961536 allocs=5964
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=4 mode=0 queries=1116 ns=10145408 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=5 mode=2 queries=1116 ns=6961794 bytes=3961536 allocs=5964
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=5 mode=0 queries=1116 ns=8584221 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=5 mode=1 queries=1116 ns=9155584 bytes=5433792 allocs=10500
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=6 mode=0 queries=1116 ns=8996504 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=6 mode=1 queries=1116 ns=8966378 bytes=5433792 allocs=10500
+    audit_prefetch_scratch_test.go:174: MA3440 price reverse=true round=6 mode=2 queries=1116 ns=7484432 bytes=3961536 allocs=5964
+    audit_prefetch_scratch_test.go:178: MA3440 exact: held-out official release candidate identities, both base orders
+--- PASS: TestMA3440ReleaseShortlist (1.09s)
+PASS
+ok  	zeros3	1.102s

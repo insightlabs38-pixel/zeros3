@@ -1,0 +1,44 @@
+=== RUN   TestMA3441UniformHeapPressure
+=== RUN   TestMA3441UniformHeapPressure/uniform
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=0 mode=0 opens=6 ns=153127069 cpuNS=187031000 bytes=141789248 gc=15 startHeap=863240
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=0 mode=3 opens=6 ns=114013165 cpuNS=134371000 bytes=124976272 gc=11 startHeap=527992
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=1 mode=3 opens=6 ns=120275571 cpuNS=147385000 bytes=124976008 gc=12 startHeap=1053040
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=1 mode=0 opens=6 ns=139297804 cpuNS=173088000 bytes=142306264 gc=16 startHeap=514488
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=2 mode=0 opens=6 ns=132938892 cpuNS=164187000 bytes=141785024 gc=16 startHeap=528520
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=2 mode=3 opens=6 ns=137069522 cpuNS=164685000 bytes=125490968 gc=12 startHeap=528520
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=3 mode=3 opens=6 ns=139038783 cpuNS=164856000 bytes=124939472 gc=11 startHeap=528632
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=3 mode=0 opens=6 ns=152961935 cpuNS=193209000 bytes=142323728 gc=16 startHeap=514712
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=4 mode=0 opens=6 ns=642821820 cpuNS=873073000 bytes=142324824 gc=16 startHeap=529424
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=4 mode=3 opens=6 ns=162283245 cpuNS=201693000 bytes=124432352 gc=12 startHeap=515688
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=5 mode=3 opens=6 ns=143368975 cpuNS=173699000 bytes=122832008 gc=11 startHeap=1054272
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=25165824 units=8448 round=5 mode=0 opens=6 ns=151690542 cpuNS=190935000 bytes=142324368 gc=16 startHeap=530184
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=0 mode=0 opens=6 ns=119159538 cpuNS=136145000 bytes=140182048 gc=11 startHeap=531144
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=0 mode=3 opens=6 ns=122726769 cpuNS=149446000 bytes=124420976 gc=9 startHeap=517592
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=1 mode=3 opens=6 ns=111580380 cpuNS=127309000 bytes=124403696 gc=9 startHeap=1056192
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=1 mode=0 opens=6 ns=112582027 cpuNS=132157000 bytes=140182304 gc=11 startHeap=1056432
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=2 mode=0 opens=6 ns=129670602 cpuNS=155053000 bytes=141776600 gc=11 startHeap=517704
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=2 mode=3 opens=6 ns=160109987 cpuNS=182217000 bytes=123884664 gc=7 startHeap=517704
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=3 mode=3 opens=6 ns=128165432 cpuNS=146875000 bytes=123868680 gc=7 startHeap=518232
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=3 mode=0 opens=6 ns=142654017 cpuNS=164829000 bytes=142312368 gc=11 startHeap=518712
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=4 mode=0 opens=6 ns=137196925 cpuNS=161485000 bytes=141761936 gc=11 startHeap=518712
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=4 mode=3 opens=6 ns=119962013 cpuNS=139039000 bytes=123344000 gc=7 startHeap=518712
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=5 mode=3 opens=6 ns=450948296 cpuNS=503384000 bytes=124402848 gc=9 startHeap=1057424
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=67108864 units=8448 round=5 mode=0 opens=6 ns=151755609 cpuNS=176955000 bytes=141768768 gc=9 startHeap=518712
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=0 mode=0 opens=6 ns=117754850 cpuNS=135050000 bytes=140713344 gc=11 startHeap=518712
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=0 mode=3 opens=6 ns=131097104 cpuNS=165503000 bytes=123881008 gc=11 startHeap=518712
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=1 mode=3 opens=6 ns=125949850 cpuNS=149543000 bytes=123358616 gc=9 startHeap=519928
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=1 mode=0 opens=6 ns=118842028 cpuNS=141480000 bytes=140164128 gc=11 startHeap=1058528
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=2 mode=0 opens=6 ns=115275459 cpuNS=136325000 bytes=140720696 gc=11 startHeap=519928
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=2 mode=3 opens=6 ns=126317759 cpuNS=154820000 bytes=123908520 gc=11 startHeap=520456
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=3 mode=3 opens=6 ns=116089438 cpuNS=133539000 bytes=124398216 gc=9 startHeap=1058640
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=3 mode=0 opens=6 ns=117498352 cpuNS=137871000 bytes=141218136 gc=11 startHeap=519928
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=4 mode=0 opens=6 ns=122451488 cpuNS=140927000 bytes=140698808 gc=11 startHeap=519928
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=4 mode=3 opens=6 ns=113709892 cpuNS=132440000 bytes=122799184 gc=7 startHeap=519928
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=5 mode=3 opens=6 ns=110619987 cpuNS=127995000 bytes=123884248 gc=8 startHeap=519928
+    audit_prefetch_scratch_test.go:147: MA3441 sample limit=268435456 units=8448 round=5 mode=0 opens=6 ns=115272775 cpuNS=132517000 bytes=141241784 gc=11 startHeap=1058528
+=== NAME  TestMA3441UniformHeapPressure
+    audit_prefetch_scratch_test.go:154: MA3441 exact: signed warm shared reopen and unchanged published-prefix state
+--- PASS: TestMA3441UniformHeapPressure (6.07s)
+    --- PASS: TestMA3441UniformHeapPressure/uniform (6.07s)
+PASS
+ok  	zeros3	6.085s
