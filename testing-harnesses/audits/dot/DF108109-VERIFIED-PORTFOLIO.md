@@ -70,6 +70,11 @@ an independent focused gate, not a replay of the full upstream suite.
   whole/range output allocation change, index untouched, native
   public signed holdouts and normal/race/both Linux builds.
 
+- [MA3896 wide-only CAR index sorting](ma3896/README.md):
+  typed comparator and fresh-owned row reuse at 4,096+,
+  actual public + 4,608-row signed native archive and both Linux.
+  Smaller indexes and format unchanged.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.

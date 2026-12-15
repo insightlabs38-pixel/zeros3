@@ -1,0 +1,22 @@
+=== RUN   TestMA3896IndexSort
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 400 and 24 index records preserved
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 401 and 24 index records preserved
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 400 and 4095 index records preserved
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 401 and 4095 index records preserved
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 400 and 4096 index records preserved
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 401 and 4096 index records preserved
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 400 and 65536 index records preserved
+    audit_history_prune_typed_test.go:49: MA3896 exact: codec 401 and 65536 index records preserved
+--- PASS: TestMA3896IndexSort (3.09s)
+=== RUN   TestMA3896SignedPublicCAR
+=== RUN   TestMA3896SignedPublicCAR/sample-v1.car
+=== RUN   TestMA3896SignedPublicCAR/sample-wrapped-v2.car
+=== RUN   TestMA3896SignedPublicCAR/sample-v2-indexless.car
+=== RUN   TestMA3896SignedPublicCAR/wide-derived-v2
+--- PASS: TestMA3896SignedPublicCAR (2.59s)
+    --- PASS: TestMA3896SignedPublicCAR/sample-v1.car (0.27s)
+    --- PASS: TestMA3896SignedPublicCAR/sample-wrapped-v2.car (0.80s)
+    --- PASS: TestMA3896SignedPublicCAR/sample-v2-indexless.car (0.28s)
+    --- PASS: TestMA3896SignedPublicCAR/wide-derived-v2 (1.24s)
+PASS
+ok  	zeros3	6.729s
