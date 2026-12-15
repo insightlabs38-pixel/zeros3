@@ -84,3 +84,9 @@ count trial [MA3516](ma3516/PLAN.md) has no default recommendation.
 [MA3524](ma3524/README.md) seals the no-index multipart delete
 fairness option at 32,768 active uploads. [MA3520](ma3520/README.md)
 holds automatic count construction (cold cost and mutation overhead).
+
+[MA3536](ma3536/README.md) seals an alternative width-16 automatic
+multipart-expiry patch. [MA3533](ma3533/README.md) has actual
+process cuts, [MA3530](ma3530/README.md) foreground/cancellation
+and [MA3540](ma3540/README.md) matched loose chunk reclamation.
+Do not infer a universal fast-storage improvement.
