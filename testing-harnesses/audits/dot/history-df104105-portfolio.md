@@ -91,3 +91,9 @@ Disabled and 1 MiB caches nearly doubled the page calls
 while still lowering elapsed on this host. No physical-I/O
 conclusion. [LR935](lr935/README.md) separately holds any
 general temporal page summary under overlay and date skew.
+
+[MA3716](ma3716/README.md) found a one-pass alternative at zero app
+page cache: 256 checked pages, 27.36 MB cumulative allocation versus
+51.71 MB stock. Two-pass remains better at 16 MiB where 256 checks fit.
+Measured live checkpoint residency showed every dense arm remained
+warm at the kernel level. Do not present checked pages as device I/O.

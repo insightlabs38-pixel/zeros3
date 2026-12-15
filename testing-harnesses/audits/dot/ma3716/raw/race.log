@@ -1,0 +1,34 @@
+=== RUN   TestMA3716CachePhysical
+    audit_history_prune_typed_test.go:130: MA3716 checkpoint descriptor file="namespace-v4.zck" bytes=600499 private=false
+=== RUN   TestMA3716CachePhysical/cap-0-cold-false
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=false r=0 arm=0 ns=12712765 alloc=4032536 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=false r=0 arm=1 ns=9165825 alloc=2407776 pageReads=62 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=false r=0 arm=2 ns=10486687 alloc=2689408 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=false r=0 arm=3 ns=10900391 alloc=2967648 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=false r=0 arm=4 ns=11633667 alloc=4032536 pageReads=32 readBytes=0 residentBefore=147
+=== RUN   TestMA3716CachePhysical/cap-0-cold-true
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=true r=0 arm=0 ns=12534446 alloc=4032536 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=true r=0 arm=1 ns=9410764 alloc=2407776 pageReads=62 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=true r=0 arm=2 ns=10713239 alloc=2689408 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=true r=0 arm=3 ns=9955636 alloc=2967648 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=0 hint=true r=0 arm=4 ns=11701800 alloc=4032536 pageReads=32 readBytes=0 residentBefore=147
+=== RUN   TestMA3716CachePhysical/cap-16-cold-false
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=false r=0 arm=0 ns=11348237 alloc=4037144 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=false r=0 arm=1 ns=8944832 alloc=1858464 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=false r=0 arm=2 ns=10909735 alloc=2694016 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=false r=0 arm=3 ns=9800492 alloc=2972256 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=false r=0 arm=4 ns=12286953 alloc=4037144 pageReads=32 readBytes=0 residentBefore=147
+=== RUN   TestMA3716CachePhysical/cap-16-cold-true
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=true r=0 arm=0 ns=98210693 alloc=4037144 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=true r=0 arm=1 ns=14041239 alloc=1858464 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=true r=0 arm=2 ns=17773759 alloc=2694016 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=true r=0 arm=3 ns=10507489 alloc=2972256 pageReads=32 readBytes=0 residentBefore=147
+    audit_history_prune_typed_test.go:177: MA3716 price cache=16 hint=true r=0 arm=4 ns=23219353 alloc=4037144 pageReads=32 readBytes=0 residentBefore=147
+=== NAME  TestMA3716CachePhysical
+    audit_history_prune_typed_test.go:186: MA3716 exact: whole plans match; cold classification comes from measured bytes only
+--- PASS: TestMA3716CachePhysical (1.94s)
+    --- PASS: TestMA3716CachePhysical/cap-0-cold-false (0.37s)
+    --- PASS: TestMA3716CachePhysical/cap-0-cold-true (0.37s)
+    --- PASS: TestMA3716CachePhysical/cap-16-cold-false (0.53s)
+    --- PASS: TestMA3716CachePhysical/cap-16-cold-true (0.53s)
+PASS
