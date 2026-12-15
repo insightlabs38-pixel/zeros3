@@ -1,0 +1,493 @@
+=== RUN   TestMA3660ManyKeyPlanning
+=== RUN   TestMA3660ManyKeyPlanning/512-all-protected
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=0 mode=0 ns=118289 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=0 mode=1 ns=18338 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=0 mode=2 ns=7501 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=0 mode=3 ns=115965 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=1 mode=3 ns=88735 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=1 mode=2 ns=11478 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=1 mode=1 ns=10947 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=1 mode=0 ns=91378 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=2 mode=0 ns=93201 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=2 mode=1 ns=11317 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=2 mode=2 ns=10957 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=2 mode=3 ns=88584 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=3 mode=3 ns=85459 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=3 mode=2 ns=11327 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=3 mode=1 ns=10767 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=3 mode=0 ns=90998 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=4 mode=0 ns=85269 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=4 mode=1 ns=11217 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=4 mode=2 ns=11317 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=all-protected r=4 mode=3 ns=86521 alloc=32440 count=0
+=== RUN   TestMA3660ManyKeyPlanning/512-some
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=0 mode=0 ns=176907 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=0 mode=1 ns=148925 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=0 mode=2 ns=166271 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=0 mode=3 ns=120342 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=1 mode=3 ns=106832 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=1 mode=2 ns=129866 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=1 mode=1 ns=122115 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=1 mode=0 ns=129196 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=2 mode=0 ns=117167 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=2 mode=1 ns=141454 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=2 mode=2 ns=131279 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=2 mode=3 ns=118339 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=3 mode=3 ns=157348 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=3 mode=2 ns=129315 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=3 mode=1 ns=118860 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=3 mode=0 ns=125360 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=4 mode=0 ns=108665 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=4 mode=1 ns=119470 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=4 mode=2 ns=120963 alloc=245432 count=1536
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=some r=4 mode=3 ns=110397 alloc=245432 count=1536
+=== RUN   TestMA3660ManyKeyPlanning/512-clock-step
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=0 mode=0 ns=146331 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=0 mode=1 ns=121404 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=0 mode=2 ns=142005 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=0 mode=3 ns=152260 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=1 mode=3 ns=156647 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=1 mode=2 ns=130367 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=1 mode=1 ns=142786 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=1 mode=0 ns=154774 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=2 mode=0 ns=141204 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=2 mode=1 ns=130768 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=2 mode=2 ns=142776 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=2 mode=3 ns=128754 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=3 mode=3 ns=139471 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=3 mode=2 ns=125690 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=3 mode=1 ns=141043 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=3 mode=0 ns=131559 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=4 mode=0 ns=119000 alloc=179896 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=4 mode=1 ns=128976 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=4 mode=2 ns=129987 alloc=180168 count=1024
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=clock-step r=4 mode=3 ns=144539 alloc=179896 count=1024
+=== RUN   TestMA3660ManyKeyPlanning/512-protected-plus-cutoff
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=0 mode=0 ns=88664 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=0 mode=1 ns=11668 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=0 mode=2 ns=11067 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=0 mode=3 ns=95695 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=1 mode=3 ns=87532 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=1 mode=2 ns=11598 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=1 mode=1 ns=10917 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=1 mode=0 ns=86330 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=2 mode=0 ns=86531 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=2 mode=1 ns=11176 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=2 mode=2 ns=10817 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=2 mode=3 ns=85920 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=3 mode=3 ns=88404 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=3 mode=2 ns=10986 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=3 mode=1 ns=10796 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=3 mode=0 ns=87943 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=4 mode=0 ns=85790 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=4 mode=1 ns=11277 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=4 mode=2 ns=10897 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=protected-plus-cutoff r=4 mode=3 ns=87963 alloc=32440 count=0
+=== RUN   TestMA3660ManyKeyPlanning/512-cutoff-none
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=0 mode=0 ns=103917 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=0 mode=1 ns=29735 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=0 mode=2 ns=29345 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=0 mode=3 ns=111338 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=1 mode=3 ns=125009 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=1 mode=2 ns=28573 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=1 mode=1 ns=29604 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=1 mode=0 ns=108925 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=2 mode=0 ns=129586 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=2 mode=1 ns=61263 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=2 mode=2 ns=29324 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=2 mode=3 ns=108874 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=3 mode=3 ns=104307 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=3 mode=2 ns=29705 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=3 mode=1 ns=27953 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=3 mode=0 ns=139521 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=4 mode=0 ns=135304 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=4 mode=1 ns=28463 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=4 mode=2 ns=29144 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-none r=4 mode=3 ns=107233 alloc=32440 count=0
+=== RUN   TestMA3660ManyKeyPlanning/512-one-eligible
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=0 mode=0 ns=88043 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=0 mode=1 ns=12088 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=0 mode=2 ns=11788 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=0 mode=3 ns=87984 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=1 mode=3 ns=88204 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=1 mode=2 ns=11628 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=1 mode=1 ns=11147 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=1 mode=0 ns=99490 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=2 mode=0 ns=88964 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=2 mode=1 ns=12078 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=2 mode=2 ns=10996 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=2 mode=3 ns=66310 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=3 mode=3 ns=62975 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=3 mode=2 ns=7552 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=3 mode=1 ns=8112 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=3 mode=0 ns=63596 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=4 mode=0 ns=63897 alloc=32584 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=4 mode=1 ns=7371 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=4 mode=2 ns=7160 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=one-eligible r=4 mode=3 ns=66380 alloc=32584 count=1
+=== RUN   TestMA3660ManyKeyPlanning/512-cutoff-only
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=0 mode=0 ns=80932 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=0 mode=1 ns=23325 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=0 mode=2 ns=20701 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=0 mode=3 ns=89025 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=1 mode=3 ns=83807 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=1 mode=2 ns=17687 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=1 mode=1 ns=19490 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=1 mode=0 ns=85670 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=2 mode=0 ns=78849 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=2 mode=1 ns=19900 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=2 mode=2 ns=19149 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=2 mode=3 ns=82886 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=3 mode=3 ns=79160 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=3 mode=2 ns=19770 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=3 mode=1 ns=19700 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=3 mode=0 ns=95224 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=4 mode=0 ns=80382 alloc=32440 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=4 mode=1 ns=19370 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=4 mode=2 ns=20351 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=cutoff-only r=4 mode=3 ns=78489 alloc=32440 count=0
+=== RUN   TestMA3660ManyKeyPlanning/512-sixteen
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=0 mode=0 ns=67121 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=0 mode=1 ns=19540 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=0 mode=2 ns=10016 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=0 mode=3 ns=70286 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=1 mode=3 ns=67472 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=1 mode=2 ns=9535 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=1 mode=1 ns=10466 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=1 mode=0 ns=69415 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=2 mode=0 ns=64978 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=2 mode=1 ns=9044 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=2 mode=2 ns=10025 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=2 mode=3 ns=65479 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=3 mode=3 ns=64057 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=3 mode=2 ns=9775 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=3 mode=1 ns=9734 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=3 mode=0 ns=64538 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=4 mode=0 ns=81053 alloc=34744 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=4 mode=1 ns=9234 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=4 mode=2 ns=8343 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixteen r=4 mode=3 ns=66060 alloc=34744 count=16
+=== RUN   TestMA3660ManyKeyPlanning/512-seventeen
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=0 mode=0 ns=97518 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=0 mode=1 ns=72119 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=0 mode=2 ns=199952 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=0 mode=3 ns=64527 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=1 mode=3 ns=64678 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=1 mode=2 ns=74593 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=1 mode=1 ns=173833 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=1 mode=0 ns=66040 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=2 mode=0 ns=67342 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=2 mode=1 ns=73141 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=2 mode=2 ns=71108 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=2 mode=3 ns=80512 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=3 mode=3 ns=66040 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=3 mode=2 ns=71659 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=3 mode=1 ns=69496 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=3 mode=0 ns=63406 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=4 mode=0 ns=68213 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=4 mode=1 ns=72029 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=4 mode=2 ns=71819 alloc=35128 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=seventeen r=4 mode=3 ns=64838 alloc=35128 count=17
+=== RUN   TestMA3660ManyKeyPlanning/512-sixty-four
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=0 mode=0 ns=73862 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=0 mode=1 ns=73131 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=0 mode=2 ns=75815 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=0 mode=3 ns=67171 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=1 mode=3 ns=68524 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=1 mode=2 ns=76696 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=1 mode=1 ns=80692 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=1 mode=0 ns=69224 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=2 mode=0 ns=149075 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=2 mode=1 ns=99740 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=2 mode=2 ns=116346 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=2 mode=3 ns=81163 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=3 mode=3 ns=126562 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=3 mode=2 ns=94272 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=3 mode=1 ns=91148 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=3 mode=0 ns=88724 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=4 mode=0 ns=88875 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=4 mode=1 ns=93631 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=4 mode=2 ns=92450 alloc=41912 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=sixty-four r=4 mode=3 ns=88925 alloc=41912 count=64
+=== RUN   TestMA3660ManyKeyPlanning/512-two-fifty-six
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=0 mode=0 ns=114593 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=0 mode=1 ns=126091 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=0 mode=2 ns=98649 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=0 mode=3 ns=88434 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=1 mode=3 ns=90537 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=1 mode=2 ns=99310 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=1 mode=1 ns=101644 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=1 mode=0 ns=100492 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=2 mode=0 ns=121484 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=2 mode=1 ns=120122 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=2 mode=2 ns=99521 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=2 mode=3 ns=97247 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=3 mode=3 ns=89195 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=3 mode=2 ns=132481 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=3 mode=1 ns=97037 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=3 mode=0 ns=121614 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=4 mode=0 ns=95915 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=4 mode=1 ns=97418 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=4 mode=2 ns=90196 alloc=73400 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=512 shape=two-fifty-six r=4 mode=3 ns=97257 alloc=73400 count=256
+=== RUN   TestMA3660ManyKeyPlanning/16384-all-protected
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=0 mode=0 ns=3042313 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=0 mode=1 ns=229067 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=0 mode=2 ns=274345 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=0 mode=3 ns=3475768 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=1 mode=3 ns=3116535 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=1 mode=2 ns=215707 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=1 mode=1 ns=205631 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=1 mode=0 ns=2961651 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=2 mode=0 ns=3457661 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=2 mode=1 ns=208154 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=2 mode=2 ns=203618 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=2 mode=3 ns=2962141 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=3 mode=3 ns=2927559 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=3 mode=2 ns=213422 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=3 mode=1 ns=207113 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=3 mode=0 ns=3703814 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=4 mode=0 ns=3080410 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=4 mode=1 ns=387956 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=4 mode=2 ns=217930 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=all-protected r=4 mode=3 ns=2943623 alloc=1583544 count=0
+=== RUN   TestMA3660ManyKeyPlanning/16384-some
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=0 mode=0 ns=9291256 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=0 mode=1 ns=6731054 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=0 mode=2 ns=7138690 alloc=8291128 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=0 mode=3 ns=8101905 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=1 mode=3 ns=7178110 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=1 mode=2 ns=8374426 alloc=8291128 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=1 mode=1 ns=7090217 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=1 mode=0 ns=23716634 alloc=8273792 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=2 mode=0 ns=13598440 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=2 mode=1 ns=263773028 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=2 mode=2 ns=17400757 alloc=8291128 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=2 mode=3 ns=12103237 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=3 mode=3 ns=8065891 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=3 mode=2 ns=7906148 alloc=8291128 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=3 mode=1 ns=10712688 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=3 mode=0 ns=12749512 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=4 mode=0 ns=10264265 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=4 mode=1 ns=9264381 alloc=8268216 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=4 mode=2 ns=8212852 alloc=8291128 count=49152
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=some r=4 mode=3 ns=9395958 alloc=8268216 count=49152
+=== RUN   TestMA3660ManyKeyPlanning/16384-clock-step
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=0 mode=0 ns=8278282 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=0 mode=1 ns=8261836 alloc=6302408 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=0 mode=2 ns=10102265 alloc=6329160 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=0 mode=3 ns=8657723 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=1 mode=3 ns=7462829 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=1 mode=2 ns=7974181 alloc=6329160 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=1 mode=1 ns=7367146 alloc=6302408 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=1 mode=0 ns=8365203 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=2 mode=0 ns=7860140 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=2 mode=1 ns=7147813 alloc=6302408 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=2 mode=2 ns=7296808 alloc=6329160 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=2 mode=3 ns=7410490 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=3 mode=3 ns=8051779 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=3 mode=2 ns=6414396 alloc=6329160 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=3 mode=1 ns=13707660 alloc=6302408 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=3 mode=0 ns=8860960 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=4 mode=0 ns=6690182 alloc=6302136 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=4 mode=1 ns=8013250 alloc=6302408 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=4 mode=2 ns=7494027 alloc=6329160 count=32768
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=clock-step r=4 mode=3 ns=7093473 alloc=6302136 count=32768
+=== RUN   TestMA3660ManyKeyPlanning/16384-protected-plus-cutoff
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=0 mode=0 ns=3713148 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=0 mode=1 ns=198049 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=0 mode=2 ns=251960 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=0 mode=3 ns=3431712 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=1 mode=3 ns=3050666 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=1 mode=2 ns=200273 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=1 mode=1 ns=199091 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=1 mode=0 ns=3447286 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=2 mode=0 ns=3025739 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=2 mode=1 ns=196257 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=2 mode=2 ns=190759 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=2 mode=3 ns=3730573 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=3 mode=3 ns=3159031 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=3 mode=2 ns=196898 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=3 mode=1 ns=325802 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=3 mode=0 ns=3238761 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=4 mode=0 ns=2999950 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=4 mode=1 ns=3164358 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=4 mode=2 ns=209487 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=protected-plus-cutoff r=4 mode=3 ns=3283148 alloc=1583544 count=0
+=== RUN   TestMA3660ManyKeyPlanning/16384-cutoff-none
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=0 mode=0 ns=5135094 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=0 mode=1 ns=1134413 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=0 mode=2 ns=1127473 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=0 mode=3 ns=5623602 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=1 mode=3 ns=4615830 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=1 mode=2 ns=1520076 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=1 mode=1 ns=1138710 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=1 mode=0 ns=4625074 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=2 mode=0 ns=6244245 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=2 mode=1 ns=1878316 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=2 mode=2 ns=1045849 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=2 mode=3 ns=4509339 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=3 mode=3 ns=4277640 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=3 mode=2 ns=1070536 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=3 mode=1 ns=929934 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=3 mode=0 ns=4544022 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=4 mode=0 ns=3928643 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=4 mode=1 ns=942553 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=4 mode=2 ns=1002014 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-none r=4 mode=3 ns=4325712 alloc=1583544 count=0
+=== RUN   TestMA3660ManyKeyPlanning/16384-one-eligible
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=0 mode=0 ns=3146141 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=0 mode=1 ns=196657 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=0 mode=2 ns=223758 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=0 mode=3 ns=3743463 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=1 mode=3 ns=3251180 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=1 mode=2 ns=197228 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=1 mode=1 ns=228926 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=1 mode=0 ns=3162015 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=2 mode=0 ns=2972178 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=2 mode=1 ns=195736 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=2 mode=2 ns=229587 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=2 mode=3 ns=3284269 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=3 mode=3 ns=2923955 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=3 mode=2 ns=194774 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=3 mode=1 ns=212491 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=3 mode=0 ns=3230799 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=4 mode=0 ns=2899568 alloc=1583688 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=4 mode=1 ns=203408 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=4 mode=2 ns=333484 alloc=144 count=1
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=one-eligible r=4 mode=3 ns=3345161 alloc=1583688 count=1
+=== RUN   TestMA3660ManyKeyPlanning/16384-cutoff-only
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=0 mode=0 ns=4120953 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=0 mode=1 ns=2038128 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=0 mode=2 ns=2437350 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=0 mode=3 ns=5219041 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=1 mode=3 ns=5463361 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=1 mode=2 ns=1593256 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=1 mode=1 ns=1648238 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=1 mode=0 ns=4225802 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=2 mode=0 ns=3967511 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=2 mode=1 ns=1192400 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=2 mode=2 ns=1302867 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=2 mode=3 ns=4297269 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=3 mode=3 ns=4579305 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=3 mode=2 ns=1360745 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=3 mode=1 ns=1078459 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=3 mode=0 ns=4252892 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=4 mode=0 ns=4233893 alloc=1583544 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=4 mode=1 ns=1269366 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=4 mode=2 ns=1050416 alloc=0 count=0
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=cutoff-only r=4 mode=3 ns=4503351 alloc=1583544 count=0
+=== RUN   TestMA3660ManyKeyPlanning/16384-sixteen
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=0 mode=0 ns=2990406 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=0 mode=1 ns=204048 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=0 mode=2 ns=212871 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=0 mode=3 ns=4023596 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=1 mode=3 ns=3012328 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=1 mode=2 ns=198069 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=1 mode=1 ns=227093 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=1 mode=0 ns=3168375 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=2 mode=0 ns=3019519 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=2 mode=1 ns=260413 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=2 mode=2 ns=239081 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=2 mode=3 ns=3360395 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=3 mode=3 ns=2898056 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=3 mode=2 ns=195776 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=3 mode=1 ns=226001 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=3 mode=0 ns=3484382 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=4 mode=0 ns=3030055 alloc=1585848 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=4 mode=1 ns=319623 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=4 mode=2 ns=254925 alloc=2304 count=16
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixteen r=4 mode=3 ns=3590853 alloc=1585848 count=16
+=== RUN   TestMA3660ManyKeyPlanning/16384-seventeen
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=0 mode=0 ns=3189557 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=0 mode=1 ns=3301135 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=0 mode=2 ns=256126 alloc=4096 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=0 mode=3 ns=3334245 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=1 mode=3 ns=3015164 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=1 mode=2 ns=237739 alloc=4096 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=1 mode=1 ns=4173772 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=1 mode=0 ns=2969123 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=2 mode=0 ns=3314025 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=2 mode=1 ns=3049005 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=2 mode=2 ns=238891 alloc=4096 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=2 mode=3 ns=3288827 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=3 mode=3 ns=2976374 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=3 mode=2 ns=214544 alloc=4096 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=3 mode=1 ns=3191550 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=3 mode=0 ns=2975533 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=4 mode=0 ns=2862743 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=4 mode=1 ns=3133842 alloc=1586232 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=4 mode=2 ns=275256 alloc=4096 count=17
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=seventeen r=4 mode=3 ns=3018218 alloc=1586232 count=17
+=== RUN   TestMA3660ManyKeyPlanning/16384-sixty-four
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=0 mode=0 ns=3395397 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=0 mode=1 ns=3027051 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=0 mode=2 ns=223407 alloc=13952 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=0 mode=3 ns=3437681 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=1 mode=3 ns=3277560 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=1 mode=2 ns=227964 alloc=13952 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=1 mode=1 ns=3591974 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=1 mode=0 ns=3629040 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=2 mode=0 ns=3516781 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=2 mode=1 ns=3396690 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=2 mode=2 ns=227013 alloc=13952 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=2 mode=3 ns=3084488 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=3 mode=3 ns=2963976 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=3 mode=2 ns=268055 alloc=13952 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=3 mode=1 ns=3178300 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=3 mode=0 ns=3087422 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=4 mode=0 ns=3046581 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=4 mode=1 ns=3134694 alloc=1593016 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=4 mode=2 ns=290048 alloc=13952 count=64
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=sixty-four r=4 mode=3 ns=4571093 alloc=1593016 count=64
+=== RUN   TestMA3660ManyKeyPlanning/16384-two-fifty-six
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=0 mode=0 ns=10327956 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=0 mode=1 ns=7469289 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=0 mode=2 ns=1113291 alloc=63872 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=0 mode=3 ns=7824195 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=1 mode=3 ns=7514588 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=1 mode=2 ns=1252671 alloc=63872 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=1 mode=1 ns=8597433 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=1 mode=0 ns=7006690 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=2 mode=0 ns=3943987 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=2 mode=1 ns=3069174 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=2 mode=2 ns=395277 alloc=63872 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=2 mode=3 ns=3448888 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=3 mode=3 ns=3032840 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=3 mode=2 ns=289628 alloc=63872 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=3 mode=1 ns=6060952 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=3 mode=0 ns=4219081 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=4 mode=0 ns=3336829 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=4 mode=1 ns=3127282 alloc=1624504 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=4 mode=2 ns=258291 alloc=63872 count=256
+    audit_history_selected_keys_test.go:82: MA3660 price n=16384 shape=two-fifty-six r=4 mode=3 ns=4330399 alloc=1624504 count=256
+=== NAME  TestMA3660ManyKeyPlanning
+    audit_history_selected_keys_test.go:88: MA3660 exact: owned header replacement leaves ordered result and full counts unchanged
+--- PASS: TestMA3660ManyKeyPlanning (3.69s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-all-protected (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-some (0.03s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-clock-step (0.03s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-protected-plus-cutoff (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-cutoff-none (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-one-eligible (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-cutoff-only (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-sixteen (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-seventeen (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-sixty-four (0.01s)
+    --- PASS: TestMA3660ManyKeyPlanning/512-two-fifty-six (0.02s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-all-protected (0.11s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-some (1.52s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-clock-step (0.64s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-protected-plus-cutoff (0.12s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-cutoff-none (0.15s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-one-eligible (0.10s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-cutoff-only (0.14s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-sixteen (0.11s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-seventeen (0.14s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-sixty-four (0.13s)
+    --- PASS: TestMA3660ManyKeyPlanning/16384-two-fifty-six (0.37s)
+=== RUN   TestMA3660NativeArchive
+    audit_history_selected_keys_test.go:154: MA3660 exact: actual archived prefix scope, same plan and durable current/history
+--- PASS: TestMA3660NativeArchive (0.03s)
+PASS
+ok  	zeros3	3.736s
