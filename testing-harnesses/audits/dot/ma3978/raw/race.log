@@ -1,0 +1,220 @@
+=== RUN   TestMA3978SignedMultiBase
+=== RUN   TestMA3978SignedMultiBase/frames1-[0_2_4]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=0 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=0 mode=0 fetch=1410313 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=0 arm=0 calls=3 distinct=3 total-logical=1536
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=0 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=0 mode=4 fetch=92798 held-per=90915 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=0 arm=4 calls=3 distinct=3 total-logical=1536
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=0 mode=7 keys=3 caps=90915 max=35836
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=0 mode=7 fetch=90912 held-per=0 held-total=90915
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=0 arm=7 calls=3 distinct=3 total-logical=1536
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=0 mode=8 keys=3 caps=90915 max=35836
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=0 mode=8 fetch=90912 held-per=0 held-total=90915
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=0 arm=8 calls=3 distinct=3 total-logical=1536
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=0 mode=9 keys=3 caps=90915 max=35836
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=0 mode=9 fetch=90912 held-per=0 held-total=90915
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=0 arm=9 calls=3 distinct=3 total-logical=1536
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 0
+=== RUN   TestMA3978SignedMultiBase/frames1-[0_2_4_6]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=1 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=1 mode=0 fetch=2978620 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=1 arm=0 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=1 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=1 mode=4 fetch=213075 held-per=212448 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=1 arm=4 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=1 mode=7 keys=4 caps=212448 max=121533
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=1 mode=7 fetch=212444 held-per=0 held-total=212448
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=1 arm=7 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=1 mode=8 keys=4 caps=212448 max=121533
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=1 mode=8 fetch=212444 held-per=0 held-total=212448
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=1 arm=8 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=1 mode=9 keys=4 caps=212448 max=121533
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=1 mode=9 fetch=212444 held-per=0 held-total=212448
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=1 arm=9 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 1
+=== RUN   TestMA3978SignedMultiBase/frames1-[0_4_7_8]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=2 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=2 mode=0 fetch=6519192 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=2 arm=0 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=2 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=2 mode=4 fetch=452560 held-per=451302 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=2 arm=4 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=2 mode=7 keys=4 caps=451302 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=2 mode=7 fetch=451298 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=2 arm=7 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=2 mode=8 keys=4 caps=451302 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=2 mode=8 fetch=451298 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=2 arm=8 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=2 mode=9 keys=4 caps=451302 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=2 mode=9 fetch=451298 held-per=0 held-total=217590
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=2 arm=9 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 2
+=== RUN   TestMA3978SignedMultiBase/frames1-[0_2_7_9]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=3 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=3 mode=0 fetch=7324340 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=3 arm=0 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=3 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=3 mode=4 fetch=444743 held-per=444116 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=3 arm=4 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=3 mode=7 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=3 mode=7 fetch=444112 held-per=0 held-total=242928
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=3 arm=7 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=3 mode=8 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=3 mode=8 fetch=444112 held-per=0 held-total=242928
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=3 arm=8 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=3 mode=9 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=3 mode=9 fetch=444112 held-per=0 held-total=201188
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=3 arm=9 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 3
+=== RUN   TestMA3978SignedMultiBase/frames1-[8]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=4 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=4 mode=0 fetch=3223808 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=4 arm=0 calls=1 distinct=1 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=4 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=4 mode=4 fetch=233711 held-per=233712 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=4 arm=4 calls=1 distinct=1 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=4 mode=7 keys=1 caps=233712 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=4 mode=7 fetch=233711 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=4 arm=7 calls=1 distinct=1 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=4 mode=8 keys=1 caps=233712 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=4 mode=8 fetch=233711 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=4 arm=8 calls=1 distinct=1 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=4 mode=9 keys=1 caps=233712 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=4 mode=9 fetch=233711 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=4 arm=9 calls=1 distinct=1 total-logical=512
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 4
+=== RUN   TestMA3978SignedMultiBase/frames1-[9_0_2_7]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=5 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=5 mode=0 fetch=7324340 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=5 arm=0 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=5 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=5 mode=4 fetch=444112 held-per=444116 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=5 arm=4 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=5 mode=7 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=5 mode=7 fetch=444112 held-per=0 held-total=201188
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=5 arm=7 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=5 mode=8 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=5 mode=8 fetch=444112 held-per=0 held-total=201188
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=5 arm=8 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=1 shape=5 mode=9 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=1 shape=5 mode=9 fetch=444112 held-per=0 held-total=201188
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=1 scope=5 arm=9 calls=4 distinct=4 total-logical=512
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 5
+=== RUN   TestMA3978SignedMultiBase/frames4-[0_2_4]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=0 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=0 mode=0 fetch=1410697 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=0 arm=0 calls=12 distinct=12 total-logical=6144
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=0 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=0 mode=4 fetch=90912 held-per=90915 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=0 arm=4 calls=12 distinct=12 total-logical=6144
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=0 mode=7 keys=3 caps=90915 max=35836
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=0 mode=7 fetch=90912 held-per=0 held-total=90915
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=0 arm=7 calls=12 distinct=12 total-logical=6144
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=0 mode=8 keys=3 caps=90915 max=35836
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=0 mode=8 fetch=90912 held-per=0 held-total=90915
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=0 arm=8 calls=12 distinct=12 total-logical=6144
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=0 mode=9 keys=3 caps=90915 max=35836
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=0 mode=9 fetch=90912 held-per=0 held-total=90915
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=0 arm=9 calls=12 distinct=12 total-logical=6144
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 0
+=== RUN   TestMA3978SignedMultiBase/frames4-[0_2_4_6]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=1 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=1 mode=0 fetch=2979004 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=1 arm=0 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=1 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=1 mode=4 fetch=212444 held-per=212448 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=1 arm=4 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=1 mode=7 keys=4 caps=212448 max=121533
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=1 mode=7 fetch=212444 held-per=0 held-total=212448
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=1 arm=7 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=1 mode=8 keys=4 caps=212448 max=121533
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=1 mode=8 fetch=212444 held-per=0 held-total=212448
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=1 arm=8 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=1 mode=9 keys=4 caps=212448 max=121533
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=1 mode=9 fetch=212444 held-per=0 held-total=212448
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=1 arm=9 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 1
+=== RUN   TestMA3978SignedMultiBase/frames4-[0_4_7_8]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=2 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=2 mode=0 fetch=6519576 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=2 arm=0 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=2 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=2 mode=4 fetch=451298 held-per=451302 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=2 arm=4 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=2 mode=7 keys=4 caps=451302 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=2 mode=7 fetch=1805192 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=2 arm=7 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=2 mode=8 keys=4 caps=451302 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=2 mode=8 fetch=1805192 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=2 arm=8 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=2 mode=9 keys=4 caps=451302 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=2 mode=9 fetch=1152431 held-per=0 held-total=217590
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=2 arm=9 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 2
+=== RUN   TestMA3978SignedMultiBase/frames4-[0_2_7_9]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=3 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=3 mode=0 fetch=7324739 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=3 arm=0 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=3 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=3 mode=4 fetch=552602 held-per=444895 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=3 arm=4 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=3 mode=7 keys=5 caps=480540 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=3 mode=7 fetch=1778006 held-per=0 held-total=242928
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=3 arm=7 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=3 mode=8 keys=5 caps=480540 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=3 mode=8 fetch=1778006 held-per=0 held-total=242928
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=3 arm=8 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=3 mode=9 keys=5 caps=480540 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=3 mode=9 fetch=1209316 held-per=0 held-total=237612
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=3 arm=9 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 3
+=== RUN   TestMA3978SignedMultiBase/frames4-[8]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=4 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=4 mode=0 fetch=3224192 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=4 arm=0 calls=4 distinct=4 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=4 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=4 mode=4 fetch=233711 held-per=233712 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=4 arm=4 calls=4 distinct=4 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=4 mode=7 keys=1 caps=233712 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=4 mode=7 fetch=233711 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=4 arm=7 calls=4 distinct=4 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=4 mode=8 keys=1 caps=233712 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=4 mode=8 fetch=233711 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=4 arm=8 calls=4 distinct=4 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=4 mode=9 keys=1 caps=233712 max=233712
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=4 mode=9 fetch=233711 held-per=0 held-total=233712
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=4 arm=9 calls=4 distinct=4 total-logical=2048
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 4
+=== RUN   TestMA3978SignedMultiBase/frames4-[9_0_2_7]
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=5 mode=0 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=5 mode=0 fetch=7324724 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=5 arm=0 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=5 mode=4 keys=0 caps=0 max=0
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=5 mode=4 fetch=444112 held-per=444116 held-total=0
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=5 arm=4 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=5 mode=7 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=5 mode=7 fetch=1776448 held-per=0 held-total=201188
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=5 arm=7 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=5 mode=8 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=5 mode=8 fetch=1776448 held-per=0 held-total=201188
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=5 arm=8 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:157: MA3978 extent frames=4 shape=5 mode=9 keys=4 caps=444116 max=242928
+    audit_history_prune_typed_test.go:177: MA3978 price frames=4 shape=5 mode=9 fetch=1172893 held-per=0 held-total=201188
+    audit_history_prune_typed_test.go:195: MA3978 signed geometry frames=4 scope=5 arm=9 calls=16 distinct=16 total-logical=2048
+    audit_history_prune_typed_test.go:204: MA3978 exact: proved signed descendant scope 5
+--- PASS: TestMA3978SignedMultiBase (7.88s)
+    --- PASS: TestMA3978SignedMultiBase/frames1-[0_2_4] (0.11s)
+    --- PASS: TestMA3978SignedMultiBase/frames1-[0_2_4_6] (0.66s)
+    --- PASS: TestMA3978SignedMultiBase/frames1-[0_4_7_8] (0.62s)
+    --- PASS: TestMA3978SignedMultiBase/frames1-[0_2_7_9] (0.79s)
+    --- PASS: TestMA3978SignedMultiBase/frames1-[8] (0.32s)
+    --- PASS: TestMA3978SignedMultiBase/frames1-[9_0_2_7] (0.90s)
+    --- PASS: TestMA3978SignedMultiBase/frames4-[0_2_4] (0.12s)
+    --- PASS: TestMA3978SignedMultiBase/frames4-[0_2_4_6] (0.27s)
+    --- PASS: TestMA3978SignedMultiBase/frames4-[0_4_7_8] (0.69s)
+    --- PASS: TestMA3978SignedMultiBase/frames4-[0_2_7_9] (1.30s)
+    --- PASS: TestMA3978SignedMultiBase/frames4-[8] (0.32s)
+    --- PASS: TestMA3978SignedMultiBase/frames4-[9_0_2_7] (0.74s)
+PASS
+ok  	zeros3	8.922s
