@@ -68,3 +68,10 @@ clones but shows 46% more dense plan allocation. The
 unconditional combined route is held. MA3660's bounded
 selected-only fallback is a separate experiment, not yet a
 solution for dense persisted-row projection.
+
+[MA3658](ma3658/README.md) qualifies the prior retained-version
+point projection on this exact owner, including signed retained
+descriptors and actual restored bodies. [MA3666](ma3666/README.md)
+attests separate pricing on the newer DF106/107 owner; MA3684's
+small-row guard is a candidate for that owner, not this patch's
+producer stamp.

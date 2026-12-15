@@ -1,0 +1,166 @@
+=== RUN   TestMA3666PointPricing
+=== RUN   TestMA3666PointPricing/1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=0 mode=0 ns=1159 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=0 mode=1 ns=1973 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=0 mode=2 ns=1071 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=1 mode=2 ns=971 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=1 mode=1 ns=1291 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=1 mode=0 ns=973 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=2 mode=0 ns=1107 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=2 mode=1 ns=1035 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=2 mode=2 ns=1096 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=3 mode=2 ns=962 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=3 mode=1 ns=1152 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=3 mode=0 ns=927 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=4 mode=0 ns=963 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=4 mode=1 ns=1105 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=4 mode=2 ns=989 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=0 mode=0 ns=128 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=0 mode=1 ns=128 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=0 mode=2 ns=261 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=1 mode=2 ns=124 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=1 mode=1 ns=119 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=1 mode=0 ns=117 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=2 mode=0 ns=130 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=2 mode=1 ns=123 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=2 mode=2 ns=119 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=3 mode=2 ns=115 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=3 mode=1 ns=120 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=3 mode=0 ns=121 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=4 mode=0 ns=142 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=4 mode=1 ns=123 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=4 mode=2 ns=203 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/8
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=0 mode=0 ns=2770 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=0 mode=1 ns=1407 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=0 mode=2 ns=4133 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=1 mode=2 ns=2927 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=1 mode=1 ns=1323 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=1 mode=0 ns=3539 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=2 mode=0 ns=2278 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=2 mode=1 ns=1286 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=2 mode=2 ns=3839 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=3 mode=2 ns=3039 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=3 mode=1 ns=1376 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=3 mode=0 ns=4776 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=4 mode=0 ns=2533 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=4 mode=1 ns=1405 bytes=346 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=4 mode=2 ns=3148 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=0 mode=0 ns=173 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=0 mode=1 ns=129 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=0 mode=2 ns=129 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=1 mode=2 ns=136 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=1 mode=1 ns=134 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=1 mode=0 ns=130 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=2 mode=0 ns=127 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=2 mode=1 ns=142 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=2 mode=2 ns=130 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=3 mode=2 ns=143 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=3 mode=1 ns=138 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=3 mode=0 ns=135 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=4 mode=0 ns=134 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=4 mode=1 ns=134 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=4 mode=2 ns=131 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/64
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=0 mode=0 ns=20112 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=0 mode=1 ns=4543 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=0 mode=2 ns=17327 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=1 mode=2 ns=14562 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=1 mode=1 ns=3816 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=1 mode=0 ns=21370 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=2 mode=0 ns=14398 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=2 mode=1 ns=3068 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=2 mode=2 ns=18784 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=3 mode=2 ns=13858 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=3 mode=1 ns=3871 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=3 mode=0 ns=20819 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=4 mode=0 ns=17064 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=4 mode=1 ns=3144 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=4 mode=2 ns=21454 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=0 mode=0 ns=204 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=0 mode=1 ns=216 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=0 mode=2 ns=203 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=1 mode=2 ns=191 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=1 mode=1 ns=203 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=1 mode=0 ns=202 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=2 mode=0 ns=207 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=2 mode=1 ns=195 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=2 mode=2 ns=207 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=3 mode=2 ns=361 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=3 mode=1 ns=195 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=3 mode=0 ns=204 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=4 mode=0 ns=196 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=4 mode=1 ns=375 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=4 mode=2 ns=208 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/512
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=0 mode=0 ns=126058 bytes=176916 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=0 mode=1 ns=23262 bytes=350 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=0 mode=2 ns=126318 bytes=176912 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=1 mode=2 ns=122974 bytes=176917 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=1 mode=1 ns=21770 bytes=350 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=1 mode=0 ns=124663 bytes=176914 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=2 mode=0 ns=178633 bytes=176912 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=2 mode=1 ns=22634 bytes=350 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=2 mode=2 ns=115732 bytes=176918 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=3 mode=2 ns=113506 bytes=176912 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=3 mode=1 ns=19732 bytes=350 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=3 mode=0 ns=122138 bytes=176912 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=4 mode=0 ns=124783 bytes=176912 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=4 mode=1 ns=22403 bytes=350 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=4 mode=2 ns=136985 bytes=176914 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=0 mode=0 ns=1132 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=0 mode=1 ns=899 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=0 mode=2 ns=1256 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=1 mode=2 ns=1274 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=1 mode=1 ns=1081 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=1 mode=0 ns=1423 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=2 mode=0 ns=1365 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=2 mode=1 ns=1062 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=2 mode=2 ns=1254 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=3 mode=2 ns=1273 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=3 mode=1 ns=941 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=3 mode=0 ns=1381 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=4 mode=0 ns=1209 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=4 mode=1 ns=1039 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=4 mode=2 ns=1262 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/2048
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=0 mode=0 ns=557242 bytes=706577 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=0 mode=1 ns=77147 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=0 mode=2 ns=527659 bytes=706576 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=1 mode=2 ns=521847 bytes=706578 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=1 mode=1 ns=66890 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=1 mode=0 ns=528081 bytes=706588 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=2 mode=0 ns=533622 bytes=706584 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=2 mode=1 ns=72523 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=2 mode=2 ns=532964 bytes=706595 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=3 mode=2 ns=541371 bytes=706594 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=3 mode=1 ns=69913 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=3 mode=0 ns=539535 bytes=706582 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=4 mode=0 ns=524443 bytes=706578 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=4 mode=1 ns=69724 bytes=354 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=4 mode=2 ns=597207 bytes=706583 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=0 mode=0 ns=2616 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=0 mode=1 ns=3103 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=0 mode=2 ns=2643 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=1 mode=2 ns=2653 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=1 mode=1 ns=2791 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=1 mode=0 ns=2752 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=2 mode=0 ns=10983 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=2 mode=1 ns=3858 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=2 mode=2 ns=2807 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=3 mode=2 ns=2588 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=3 mode=1 ns=2784 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=3 mode=0 ns=2742 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=4 mode=0 ns=3169 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=4 mode=1 ns=3110 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=4 mode=2 ns=2695 bytes=16 allocs=1
+=== NAME  TestMA3666PointPricing
+    audit_history_prune_typed_test.go:78: MA3666 exact: every actual persisted and mutable lookup matched first/middle/last and miss oracles
+--- PASS: TestMA3666PointPricing (1.34s)
+    --- PASS: TestMA3666PointPricing/1 (0.02s)
+    --- PASS: TestMA3666PointPricing/8 (0.02s)
+    --- PASS: TestMA3666PointPricing/64 (0.05s)
+    --- PASS: TestMA3666PointPricing/512 (0.26s)
+    --- PASS: TestMA3666PointPricing/2048 (1.00s)
+PASS
+ok  	zeros3	1.346s

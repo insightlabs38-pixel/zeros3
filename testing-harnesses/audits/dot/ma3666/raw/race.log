@@ -1,0 +1,46 @@
+=== RUN   TestMA3666PointPricing
+=== RUN   TestMA3666PointPricing/1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=0 mode=0 ns=14171 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=0 mode=1 ns=14552 bytes=358 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=persisted r=0 mode=2 ns=13149 bytes=360 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=0 mode=0 ns=1796 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=0 mode=1 ns=1123 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=1 layer=overlay r=0 mode=2 ns=1132 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/8
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=0 mode=0 ns=33522 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=0 mode=1 ns=17104 bytes=358 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=persisted r=0 mode=2 ns=41986 bytes=2768 allocs=34
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=0 mode=0 ns=1207 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=0 mode=1 ns=1201 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=8 layer=overlay r=0 mode=2 ns=1461 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/64
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=0 mode=0 ns=193830 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=0 mode=1 ns=44436 bytes=366 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=persisted r=0 mode=2 ns=185810 bytes=22032 allocs=258
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=0 mode=0 ns=1740 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=0 mode=1 ns=2107 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=64 layer=overlay r=0 mode=2 ns=1711 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/512
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=0 mode=0 ns=1432744 bytes=176916 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=0 mode=1 ns=276920 bytes=362 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=persisted r=0 mode=2 ns=1542973 bytes=176913 allocs=2050
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=0 mode=0 ns=8184 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=0 mode=1 ns=6927 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=512 layer=overlay r=0 mode=2 ns=6166 bytes=16 allocs=1
+=== RUN   TestMA3666PointPricing/2048
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=0 mode=0 ns=5873363 bytes=706580 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=0 mode=1 ns=932537 bytes=366 allocs=6
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=persisted r=0 mode=2 ns=8579341 bytes=706581 allocs=8194
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=0 mode=0 ns=27282 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=0 mode=1 ns=27418 bytes=16 allocs=1
+    audit_history_prune_typed_test.go:72: MA3666 price width=2048 layer=overlay r=0 mode=2 ns=21577 bytes=16 allocs=1
+=== NAME  TestMA3666PointPricing
+    audit_history_prune_typed_test.go:78: MA3666 exact: every actual persisted and mutable lookup matched first/middle/last and miss oracles
+--- PASS: TestMA3666PointPricing (4.14s)
+    --- PASS: TestMA3666PointPricing/1 (0.02s)
+    --- PASS: TestMA3666PointPricing/8 (0.02s)
+    --- PASS: TestMA3666PointPricing/64 (0.09s)
+    --- PASS: TestMA3666PointPricing/512 (0.61s)
+    --- PASS: TestMA3666PointPricing/2048 (3.41s)
+PASS
+ok  	zeros3	5.172s
