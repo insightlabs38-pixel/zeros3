@@ -23,7 +23,11 @@ targets='^Test(MA3846RemoteIndexLRU|DF23RemoteSpanRaw|DF23RemoteSpanBlocked|Test
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA3846_RACE=1 go test -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA3846 exact' "../raw/$p.log")" = 2;done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 4
+# The original selector had a double Test prefix for producer.
+# Keep the three replay receipts and independently validate exact producer.
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 3
+run_phase producer ../raw/producer.log go test -v -run '^TestDF45ProducerIdentity$' -count=1 -timeout=220s
+test "$(grep -c '^--- PASS: TestDF45ProducerIdentity' ../raw/producer.log)" = 1
 test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 3
 
 for arch in amd64 arm64;do

@@ -872,3 +872,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3870 stages exact shadow victim pricing on native packs and checks stock maintained/reopened survivors, separately from lifetime guesses. Renewed the same lease with both native locks active.
 
 - MA3872 stages independent reconstruction layout key and co-access scratch experiments, with actual pin/delta plan and window receipts plus both pin modes and wide exact rank controls. This selection is independent of the CAR path.
+
+- MA3846 MRU exact and native raw/blocked remote replay passed ordinary/race. Correcting a duplicate Test prefix on producer separately under MA3874, preserving both exact replay receipts and requiring both builds and inverse before seal. Reviewed later queue selectors for this exact typo.

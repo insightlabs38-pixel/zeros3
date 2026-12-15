@@ -1,0 +1,29 @@
+=== RUN   TestMA3846RemoteIndexLRU
+=== RUN   TestMA3846RemoteIndexLRU/32
+    audit_history_prune_typed_test.go:120: MA3846 price n=32 shape=mru mode=1 round=0 ops=512 ns=467515
+    audit_history_prune_typed_test.go:120: MA3846 price n=32 shape=alternating-tail mode=1 round=0 ops=512 ns=806597
+    audit_history_prune_typed_test.go:120: MA3846 price n=32 shape=uniform mode=1 round=0 ops=512 ns=763873
+    audit_history_prune_typed_test.go:120: MA3846 price n=32 shape=bursts mode=1 round=0 ops=512 ns=428056
+    audit_history_prune_typed_test.go:137: MA3846 exact: 32 verified stubs, ordered profiles and concurrent immutable hits
+=== RUN   TestMA3846RemoteIndexLRU/1024
+    audit_history_prune_typed_test.go:120: MA3846 price n=1024 shape=mru mode=1 round=0 ops=512 ns=425121
+    audit_history_prune_typed_test.go:120: MA3846 price n=1024 shape=alternating-tail mode=1 round=0 ops=512 ns=4529734
+    audit_history_prune_typed_test.go:120: MA3846 price n=1024 shape=uniform mode=1 round=0 ops=512 ns=8981531
+    audit_history_prune_typed_test.go:120: MA3846 price n=1024 shape=bursts mode=1 round=0 ops=512 ns=749351
+    audit_history_prune_typed_test.go:137: MA3846 exact: 1024 verified stubs, ordered profiles and concurrent immutable hits
+--- PASS: TestMA3846RemoteIndexLRU (0.08s)
+    --- PASS: TestMA3846RemoteIndexLRU/32 (0.01s)
+    --- PASS: TestMA3846RemoteIndexLRU/1024 (0.07s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.35s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/15 14:17:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 14:17:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 14:17:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 14:17:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 14:17:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.84s)
+PASS
+ok  	zeros3	9.292s
