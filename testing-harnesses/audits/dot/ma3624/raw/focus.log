@@ -1,0 +1,111 @@
+=== RUN   TestMA3624Formats
+    audit_prune_binary_projection_test.go:68: MA3624 exact: packed/legacy identities and times, sequence-wrap fallback, and truncated row validation
+--- PASS: TestMA3624Formats (0.01s)
+=== RUN   TestMA3624Pricing
+=== RUN   TestMA3624Pricing/1024-count-mostly-protected
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=0 mode=0 ns=144008 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=0 mode=1 ns=44147 alloc=1456 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=0 mode=2 ns=361105 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=1 mode=2 ns=232191 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=1 mode=1 ns=69075 alloc=1456 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=1 mode=0 ns=220633 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=2 mode=0 ns=188264 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=2 mode=1 ns=69695 alloc=1456 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=2 mode=2 ns=226532 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=3 mode=2 ns=233333 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=3 mode=1 ns=36215 alloc=1456 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=3 mode=0 ns=141364 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=4 mode=0 ns=140372 alloc=286944 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=4 mode=1 ns=35754 alloc=1456 count=8
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=count-mostly-protected r=4 mode=2 ns=140322 alloc=286944 count=8
+=== RUN   TestMA3624Pricing/1024-half-by-date
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=0 mode=0 ns=255716 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=0 mode=1 ns=94243 alloc=185360 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=0 mode=2 ns=236277 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=1 mode=2 ns=160282 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=1 mode=1 ns=80972 alloc=185360 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=1 mode=0 ns=157067 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=2 mode=0 ns=173953 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=2 mode=1 ns=72610 alloc=185360 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=2 mode=2 ns=177288 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=3 mode=2 ns=165500 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=3 mode=1 ns=76035 alloc=185360 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=3 mode=0 ns=167213 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=4 mode=0 ns=280824 alloc=359520 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=4 mode=1 ns=75284 alloc=185360 count=529
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=half-by-date r=4 mode=2 ns=198230 alloc=359520 count=529
+=== RUN   TestMA3624Pricing/1024-all-protected
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=0 mode=0 ns=199431 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=0 mode=1 ns=40832 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=0 mode=2 ns=172540 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=1 mode=2 ns=143517 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=1 mode=1 ns=34031 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=1 mode=0 ns=141233 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=2 mode=0 ns=138229 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=2 mode=1 ns=33921 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=2 mode=2 ns=178259 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=3 mode=2 ns=143286 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=3 mode=1 ns=34111 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=3 mode=0 ns=139460 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=4 mode=0 ns=139761 alloc=285792 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=4 mode=1 ns=151599 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=1024 shape=all-protected r=4 mode=2 ns=140522 alloc=285792 count=0
+=== RUN   TestMA3624Pricing/65536-count-mostly-protected
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=0 mode=0 ns=15179768 alloc=18272896 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=0 mode=1 ns=2296038 alloc=96112 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=0 mode=2 ns=17241960 alloc=18272864 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=1 mode=2 ns=15361984 alloc=18272864 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=1 mode=1 ns=2602902 alloc=96112 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=1 mode=0 ns=18263547 alloc=18272864 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=2 mode=0 ns=14913821 alloc=18272976 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=2 mode=1 ns=3128736 alloc=96112 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=2 mode=2 ns=18075713 alloc=18272864 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=3 mode=2 ns=12829589 alloc=18272976 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=3 mode=1 ns=2488458 alloc=96112 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=3 mode=0 ns=17227862 alloc=18272864 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=4 mode=0 ns=12841127 alloc=18272976 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=4 mode=1 ns=2405083 alloc=96112 count=516
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=count-mostly-protected r=4 mode=2 ns=15546088 alloc=18272864 count=516
+=== RUN   TestMA3624Pricing/65536-half-by-date
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=0 mode=0 ns=18055007 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=0 mode=1 ns=19611704 alloc=27739248 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=0 mode=2 ns=24670655 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=1 mode=2 ns=19959389 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=1 mode=1 ns=17003634 alloc=27739248 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=1 mode=0 ns=24537614 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=2 mode=0 ns=22480206 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=2 mode=1 ns=344555610 alloc=27739248 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=2 mode=2 ns=105466038 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=3 mode=2 ns=21909724 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=3 mode=1 ns=34135272 alloc=27739248 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=3 mode=0 ns=28868867 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=4 mode=0 ns=21018489 alloc=22803040 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=4 mode=1 ns=21920972 alloc=27739248 count=33825
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=half-by-date r=4 mode=2 ns=17475937 alloc=22803040 count=33825
+=== RUN   TestMA3624Pricing/65536-all-protected
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=0 mode=0 ns=25244537 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=0 mode=1 ns=2573187 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=0 mode=2 ns=15957874 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=1 mode=2 ns=13555676 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=1 mode=1 ns=2265051 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=1 mode=0 ns=16135162 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=2 mode=0 ns=14104044 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=2 mode=1 ns=2336319 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=2 mode=2 ns=16476157 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=3 mode=2 ns=12616828 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=3 mode=1 ns=4336731 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=3 mode=0 ns=16454249 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=4 mode=0 ns=12001202 alloc=18199136 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=4 mode=1 ns=2138390 alloc=0 count=0
+    audit_prune_binary_projection_test.go:113: MA3624 price n=65536 shape=all-protected r=4 mode=2 ns=14198377 alloc=18199248 count=0
+=== NAME  TestMA3624Pricing
+    audit_prune_binary_projection_test.go:119: MA3624 exact: binary generation projections equal the stock selected facts
+--- PASS: TestMA3624Pricing (1.80s)
+    --- PASS: TestMA3624Pricing/1024-count-mostly-protected (0.01s)
+    --- PASS: TestMA3624Pricing/1024-half-by-date (0.01s)
+    --- PASS: TestMA3624Pricing/1024-all-protected (0.01s)
+    --- PASS: TestMA3624Pricing/65536-count-mostly-protected (0.22s)
+    --- PASS: TestMA3624Pricing/65536-half-by-date (1.27s)
+    --- PASS: TestMA3624Pricing/65536-all-protected (0.20s)
+PASS
+ok  	zeros3	1.820s
