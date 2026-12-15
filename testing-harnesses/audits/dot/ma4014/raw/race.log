@@ -1,0 +1,24 @@
+=== RUN   TestMA4014SignedZN7Pieces
+=== RUN   TestMA4014SignedZN7Pieces/tiny
+    audit_history_prune_typed_test.go:108: MA4014 price shape=tiny round=0 arm=0 ns=14469893 alloc=1254592 payload=17794 raw=131072 decoded=1 filled=4096
+    audit_history_prune_typed_test.go:108: MA4014 price shape=tiny round=0 arm=1 ns=11841111 alloc=774856 payload=17794 raw=131072 decoded=1 filled=4096
+    audit_history_prune_typed_test.go:111: MA4014 exact: tiny signed ZN7 bytes without fallback
+=== RUN   TestMA4014SignedZN7Pieces/cross-edge
+    audit_history_prune_typed_test.go:108: MA4014 price shape=cross-edge round=0 arm=0 ns=20034746 alloc=3025344 payload=35663 raw=262144 decoded=2 filled=131072
+    audit_history_prune_typed_test.go:108: MA4014 price shape=cross-edge round=0 arm=1 ns=18568428 alloc=2568024 payload=35663 raw=262144 decoded=2 filled=131072
+    audit_history_prune_typed_test.go:111: MA4014 exact: cross-edge signed ZN7 bytes without fallback
+=== RUN   TestMA4014SignedZN7Pieces/piece-reuse
+    audit_history_prune_typed_test.go:108: MA4014 price shape=piece-reuse round=0 arm=0 ns=149966521 alloc=15844952 payload=213986 raw=1572864 decoded=12 filled=1048576
+    audit_history_prune_typed_test.go:108: MA4014 price shape=piece-reuse round=0 arm=1 ns=141193715 alloc=13690408 payload=213986 raw=1572864 decoded=12 filled=1048576
+    audit_history_prune_typed_test.go:111: MA4014 exact: piece-reuse signed ZN7 bytes without fallback
+=== RUN   TestMA4014SignedZN7Pieces/wide
+    audit_history_prune_typed_test.go:108: MA4014 price shape=wide round=0 arm=0 ns=272198641 alloc=28805320 payload=409143 raw=3014656 decoded=23 filled=2031961
+    audit_history_prune_typed_test.go:108: MA4014 price shape=wide round=0 arm=1 ns=301878960 alloc=27746376 payload=409143 raw=3014656 decoded=23 filled=2031961
+    audit_history_prune_typed_test.go:111: MA4014 exact: wide signed ZN7 bytes without fallback
+--- PASS: TestMA4014SignedZN7Pieces (11.73s)
+    --- PASS: TestMA4014SignedZN7Pieces/tiny (0.03s)
+    --- PASS: TestMA4014SignedZN7Pieces/cross-edge (0.04s)
+    --- PASS: TestMA4014SignedZN7Pieces/piece-reuse (0.29s)
+    --- PASS: TestMA4014SignedZN7Pieces/wide (0.58s)
+PASS
+ok  	zeros3	12.800s

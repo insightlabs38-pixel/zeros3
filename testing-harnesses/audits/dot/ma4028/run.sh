@@ -34,15 +34,17 @@ for fixture in clr dex; do
         receipt="../tmp/$name.sha256"; done_log="../raw/$name.log"
         if [[ -f "$receipt" && -f "$done_log" ]] && sha256sum -c "$receipt" >/dev/null 2>&1;then continue;fi
         rm -f -- "$mem" "$cpu" "$receipt" "$done_log"
-        MA4028_FIXTURE="$fixture" MA4028_ARM="$arm" ../tmp/profile.test -test.run '^TestMA4028ManagedReplayProfile$' -test.v -test.timeout=180s -test.memprofilerate=65536 -test.memprofile="$mem" -test.cpuprofile="$cpu" >"$done_log" 2>&1
+        MA4028_FIXTURE="$fixture" MA4028_ARM="$arm" MA4028_PROFILE_CPU="$cpu" ../tmp/profile.test -test.run '^TestMA4028ManagedReplayProfile$' -test.v -test.timeout=180s -test.memprofilerate=65536 -test.memprofile="$mem" >"$done_log" 2>&1
         test "$(grep -c 'MA4028 exact' "$done_log")" = 1
-        sha256sum "$mem" "$cpu" "$done_log" ../tmp/profile.test >"$receipt"
+        files=("$mem" "$done_log" ../tmp/profile.test)
+        if [[ "$arm" == decode ]];then files+=("$cpu");fi
+        sha256sum "${files[@]}" >"$receipt"
     done
     name="$fixture-$rep"
     go tool pprof -top -alloc_space -nodecount=26 -unit=bytes -base "../tmp/$name-setup.mem" ../tmp/profile.test "../tmp/$name-decode.mem" >"../raw/$name.alloc.txt"
     go tool pprof -top -cum -alloc_space -nodecount=26 -unit=bytes -base "../tmp/$name-setup.mem" ../tmp/profile.test "../tmp/$name-decode.mem" >"../raw/$name.cumulative.txt"
     go tool pprof -top -alloc_objects -nodecount=26 -base "../tmp/$name-setup.mem" ../tmp/profile.test "../tmp/$name-decode.mem" >"../raw/$name.objects.txt"
-    go tool pprof -top -nodecount=22 -base "../tmp/$name-setup.cpu" ../tmp/profile.test "../tmp/$name-decode.cpu" >"../raw/$name.cpu.txt"
+    go tool pprof -top -nodecount=22 ../tmp/profile.test "../tmp/$name-decode.cpu" >"../raw/$name.cpu.txt"
  done
 done
 printf '0\n' >../run.exit

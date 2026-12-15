@@ -7,6 +7,8 @@ one million calls. Rather than promote an immaterial tweak,
 profile actual MGS1 decoding on that assembly and the existing
 DEX control. Use stock engine, same-fixture fresh setup-only
 processes for profile subtraction, exact rebuilt outputs,
-cumulative and flat allocation/object counts, plus CPU samples.
+cumulative and flat allocation/object counts, plus decode-only
+CPU samples. Repeat the small DEX 64 times per profile and record
+counts accordingly; one real large CLR replay per process.
 Preserve whole-body digest and work checks. Attribute dominant
 calls before scaling or changing the materialization strategy.

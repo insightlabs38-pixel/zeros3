@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/pprof"
 	"testing"
 )
 
@@ -65,12 +66,26 @@ func TestMA4028ManagedReplayProfile(t *testing.T) {
 		t.Logf("MA4028 exact: %s setup %d bytes, %d groups", fixture, len(body), len(cs))
 		return
 	}
+
+	cpu, e := os.Create(os.Getenv("MA4028_PROFILE_CPU"))
+	mustOK(t, e)
+	mustOK(t, pprof.StartCPUProfile(cpu))
+	defer func() { pprof.StopCPUProfile(); mustOK(t, cpu.Close()) }()
+	runs := 1
+	if fixture == "dex" {
+		runs = 64
+	}
 	var a, b runtime.MemStats
 	runtime.ReadMemStats(&a)
-	mustOK(t, repMCstreamDecode(&call))
-	runtime.ReadMemStats(&b)
-	if !bytes.Equal(out.Bytes(), raw) || call.work.steps.Load() != int64(len(cs)) || call.work.bytes.Load() != 2*int64(len(body))+int64(len(raw)) {
-		t.Fatal("profiled body or work accounting changed")
+	for range runs {
+		out.Reset()
+		call.work = nil
+		mustOK(t, repMCstreamDecode(&call))
+		if !bytes.Equal(out.Bytes(), raw) || call.work.steps.Load() != int64(len(cs)) || call.work.bytes.Load() != 2*int64(len(body))+int64(len(raw)) {
+			t.Fatal("profiled body or work accounting changed")
+		}
 	}
-	t.Logf("MA4028 exact: %s replay output=%d body=%d groups=%d alloc=%d calls=%d gc=%d", fixture, len(raw), len(body), len(cs), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, b.NumGC-a.NumGC)
+	runtime.ReadMemStats(&b)
+	t.Logf("MA4028 exact: %s replay runs=%d output=%d body=%d groups=%d alloc=%d calls=%d gc=%d", fixture, runs, len(raw), len(body), len(cs), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, b.NumGC-a.NumGC)
+
 }
