@@ -190,6 +190,34 @@ func TestDF106RawFramesExecutedInPlace(t *testing.T) {
 	if _, err := b.ReadAt(make([]byte, 10), size-5); err != io.EOF {
 		t.Fatalf("read past the end: %v", err)
 	}
+	// nested: a delta whose COPYs read the raw-frame delta at depth 2 (the walk runs inside a base read)
+	var p2 []byte
+	var t2 []byte
+	for i := range 40 {
+		o, n := int64((i*131071)%int(size-70000)), int64(20000+i*1000)
+		p2 = binary.AppendUvarint(binary.AppendUvarint(binary.AppendUvarint(append(p2, 1), 0), uint64(o)), uint64(n))
+		t2 = append(t2, target[o:o+n]...)
+		p2 = append(binary.AppendUvarint(append(p2, 0), 3), 'x', 'y', 'z')
+		t2 = append(t2, 'x', 'y', 'z')
+	}
+	refs2 := []xdBaseRef{{rec.SHA, size}}
+	blob2 := df106Envelope(int64(len(t2)), sha256Sum(t2), refs2, []int64{int64(len(t2))}, [][]byte{p2})
+	for _, ranged := range []bool{true, false} {
+		c3, rec2 := df106Delta(t, s, t2, blob2, refs2, ranged)
+		c3.overlay[rec.SHA] = rec
+		rec2.Depth = 2
+		b3, _, err := c3.body(rec2.SHA, 0, 1)
+		mustOK(t, err)
+		for range 100 {
+			n := []int64{1, 4096, 65536}[rng.IntN(3)]
+			off := rng.Int64N(int64(len(t2)) - n + 1)
+			got := make([]byte, n)
+			mustOK(t, df106ReadAll(b3, got, off))
+			if !bytes.Equal(got, t2[off:off+n]) {
+				t.Fatalf("nested (ranged %v) [%d,+%d): wrong bytes", ranged, off, n)
+			}
+		}
+	}
 	// a 4 KiB read deep in the long literal reads the header's piece and the one or two holding the bytes
 	c2, _ := df106Delta(t, s, target, blob, refs, true)
 	b2, _, err := c2.body(rec.SHA, 0, 1)
