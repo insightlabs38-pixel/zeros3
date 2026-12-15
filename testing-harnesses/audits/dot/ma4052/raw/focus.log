@@ -1,0 +1,18 @@
+=== RUN   TestMA4052SetMembershipParity
+    audit_history_prune_typed_test.go:46: MA4052 exact: every set, table and encoding-boundary grid
+--- PASS: TestMA4052SetMembershipParity (0.01s)
+=== RUN   TestMA4052RoslynSetReplay
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=0 arm=0 groups=2472 ns=971512365 alloc=266131912 calls=1059927
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=0 arm=1 groups=2472 ns=883050547 alloc=260461680 calls=799843
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=1 arm=1 groups=2472 ns=1371750512 alloc=260461696 calls=799843
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=1 arm=0 groups=2472 ns=926341219 alloc=266131576 calls=1059925
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=2 arm=0 groups=2472 ns=1467786282 alloc=266131576 calls=1059925
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=2 arm=1 groups=2472 ns=912080429 alloc=260461696 calls=799843
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=3 arm=1 groups=2472 ns=1384509751 alloc=260461696 calls=799843
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=3 arm=0 groups=2472 ns=1606356238 alloc=266131592 calls=1059925
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=4 arm=0 groups=2472 ns=1075182937 alloc=266131576 calls=1059925
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=4 arm=1 groups=2472 ns=2013408678 alloc=260461680 calls=799843
+    audit_history_prune_typed_test.go:112: MA4052 exact: all encoded CLR components and all native MGS1 replays
+--- PASS: TestMA4052RoslynSetReplay (16.49s)
+PASS
+ok  	zeros3	16.538s

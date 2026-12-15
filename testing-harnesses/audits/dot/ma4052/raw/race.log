@@ -1,0 +1,10 @@
+=== RUN   TestMA4052SetMembershipParity
+    audit_history_prune_typed_test.go:46: MA4052 exact: every set, table and encoding-boundary grid
+--- PASS: TestMA4052SetMembershipParity (0.06s)
+=== RUN   TestMA4052RoslynSetReplay
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=0 arm=0 groups=2472 ns=10327163758 alloc=268485064 calls=1121262
+    audit_history_prune_typed_test.go:109: MA4052 Roslyn round=0 arm=1 groups=2472 ns=9831774202 alloc=262724416 calls=861178
+    audit_history_prune_typed_test.go:112: MA4052 exact: all encoded CLR components and all native MGS1 replays
+--- PASS: TestMA4052RoslynSetReplay (55.49s)
+PASS
+ok  	zeros3	56.609s

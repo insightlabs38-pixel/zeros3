@@ -170,13 +170,13 @@ func TestMA4058ActiveModelWindowWidth(t *testing.T) {
 							scatter = append(scatter, query{base + off + (j*47383+781)%((512<<10)-4096), 4096})
 						}
 					}
-					signed := gf2SignedReader(t, l)
-					// Read/guard statistics use synchronous internal reads and
-					// restore the observer before issuing signed HTTP requests.
-					for _, group := range []struct {
+					// Measure synchronous internal reads before opening any
+					// signed HTTP connection in this fixture.
+					workloads := []struct {
 						name string
 						qs   []query
-					}{{"edges", edge}, {"scatter", scatter}, {"dense", dense}} {
+					}{{"edges", edge}, {"scatter", scatter}, {"dense", dense}}
+					for _, group := range workloads {
 						var stored, chunks, logical atomic.Int64
 						wanted := 0
 						func() {
@@ -201,12 +201,15 @@ func TestMA4058ActiveModelWindowWidth(t *testing.T) {
 						if stored.Load() == 0 || chunks.Load() == 0 {
 							t.Fatal("ranged model instrumentation was bypassed")
 						}
+						t.Logf("MA4058 ranges family=%s window=%d workload=%s requested=%d stored=%d logical=%d chunks=%d", family, width, group.name, wanted, stored.Load(), logical.Load(), chunks.Load())
+					}
+					signed := gf2SignedReader(t, l)
+					for _, group := range workloads {
 						for _, q := range group.qs {
 							if !bytes.Equal(signed(key, q.at, q.n), raw[q.at:q.at+q.n]) {
 								t.Fatalf("signed range differs at %d", q.at)
 							}
 						}
-						t.Logf("MA4058 ranges family=%s window=%d workload=%s requested=%d stored=%d logical=%d chunks=%d", family, width, group.name, wanted, stored.Load(), logical.Load(), chunks.Load())
 					}
 					if !bytes.Equal(signed(key, 0, 0), raw) {
 						t.Fatal("different signed whole bytes")
