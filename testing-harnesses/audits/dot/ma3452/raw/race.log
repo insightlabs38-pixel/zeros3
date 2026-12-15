@@ -1,0 +1,58 @@
+=== RUN   TestMA3452LostJournalCPU
+=== RUN   TestMA3452LostJournalCPU/128
+=== RUN   TestMA3452LostJournalCPU/128/round=0/mode=0
+2026/12/15 05:30:31 zeros3: restored 128 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=128 span=13568 round=0 mode=0 ns=3404444 cpuNS=3445000 bytes=743872 allocs=999 reserve=0
+=== RUN   TestMA3452LostJournalCPU/128/round=0/mode=1
+2026/12/15 05:30:31 zeros3: restored 128 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=128 span=13568 round=0 mode=1 ns=3043981 cpuNS=3081000 bytes=747824 allocs=992 reserve=0
+=== RUN   TestMA3452LostJournalCPU/128/round=0/mode=2
+2026/12/15 05:30:31 zeros3: restored 128 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=128 span=13568 round=0 mode=2 ns=3018242 cpuNS=3023000 bytes=741656 allocs=995 reserve=0
+=== RUN   TestMA3452LostJournalCPU/128/round=1/mode=1
+2026/12/15 05:30:31 zeros3: restored 128 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=128 span=13568 round=1 mode=1 ns=2931451 cpuNS=2963000 bytes=747744 allocs=992 reserve=0
+=== RUN   TestMA3452LostJournalCPU/128/round=1/mode=2
+2026/12/15 05:30:31 zeros3: restored 128 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=128 span=13568 round=1 mode=2 ns=2964691 cpuNS=2970000 bytes=731176 allocs=986 reserve=0
+=== RUN   TestMA3452LostJournalCPU/128/round=1/mode=0
+2026/12/15 05:30:31 zeros3: restored 128 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=128 span=13568 round=1 mode=0 ns=2756176 cpuNS=2787000 bytes=736608 allocs=993 reserve=0
+=== RUN   TestMA3452LostJournalCPU/1024
+=== RUN   TestMA3452LostJournalCPU/1024/round=0/mode=0
+2026/12/15 05:30:31 zeros3: restored 1024 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=1024 span=108544 round=0 mode=0 ns=19913141 cpuNS=19992000 bytes=3778176 allocs=4610 reserve=0
+=== RUN   TestMA3452LostJournalCPU/1024/round=0/mode=1
+2026/12/15 05:30:31 zeros3: restored 1024 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=1024 span=108544 round=0 mode=1 ns=19549066 cpuNS=19600000 bytes=3393008 allocs=4601 reserve=1
+=== RUN   TestMA3452LostJournalCPU/1024/round=0/mode=2
+2026/12/15 05:30:31 zeros3: restored 1024 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=1024 span=108544 round=0 mode=2 ns=19231955 cpuNS=19375000 bytes=3777912 allocs=4607 reserve=0
+=== RUN   TestMA3452LostJournalCPU/1024/round=1/mode=1
+2026/12/15 05:30:31 zeros3: restored 1024 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=1024 span=108544 round=1 mode=1 ns=19128415 cpuNS=19212000 bytes=3387264 allocs=4590 reserve=1
+=== RUN   TestMA3452LostJournalCPU/1024/round=1/mode=2
+2026/12/15 05:30:31 zeros3: restored 1024 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=1024 span=108544 round=1 mode=2 ns=18974578 cpuNS=19031000 bytes=3772648 allocs=4602 reserve=0
+=== RUN   TestMA3452LostJournalCPU/1024/round=1/mode=0
+2026/12/15 05:30:31 zeros3: restored 1024 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3452 sample units=1024 span=108544 round=1 mode=0 ns=18466044 cpuNS=18528000 bytes=3777752 allocs=4607 reserve=0
+=== NAME  TestMA3452LostJournalCPU
+    audit_prefetch_scratch_test.go:113: MA3452 exact: native small and large lost suffixes restored identical journals and signed objects
+--- PASS: TestMA3452LostJournalCPU (0.58s)
+    --- PASS: TestMA3452LostJournalCPU/128 (0.12s)
+        --- PASS: TestMA3452LostJournalCPU/128/round=0/mode=0 (0.02s)
+        --- PASS: TestMA3452LostJournalCPU/128/round=0/mode=1 (0.02s)
+        --- PASS: TestMA3452LostJournalCPU/128/round=0/mode=2 (0.01s)
+        --- PASS: TestMA3452LostJournalCPU/128/round=1/mode=1 (0.02s)
+        --- PASS: TestMA3452LostJournalCPU/128/round=1/mode=2 (0.02s)
+        --- PASS: TestMA3452LostJournalCPU/128/round=1/mode=0 (0.02s)
+    --- PASS: TestMA3452LostJournalCPU/1024 (0.45s)
+        --- PASS: TestMA3452LostJournalCPU/1024/round=0/mode=0 (0.05s)
+        --- PASS: TestMA3452LostJournalCPU/1024/round=0/mode=1 (0.05s)
+        --- PASS: TestMA3452LostJournalCPU/1024/round=0/mode=2 (0.05s)
+        --- PASS: TestMA3452LostJournalCPU/1024/round=1/mode=1 (0.05s)
+        --- PASS: TestMA3452LostJournalCPU/1024/round=1/mode=2 (0.04s)
+        --- PASS: TestMA3452LostJournalCPU/1024/round=1/mode=0 (0.04s)
+PASS
+ok  	zeros3	1.603s

@@ -508,3 +508,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3450](ma3450/README.md) reuse of local posting slice headers retained exact curl/CMake rank, 23/28 paired ranking timings improved, allocation effectively unchanged; [MA3454](ma3454/PLAN.md) clean gate.
 
 - [MA3451](ma3451/README.md) seals optional large-sparse quarantine: actual process cut, exact logical old/recovered bytes, preserved physical holes and dense/small fallbacks, ordinary/race and both Linux builds. Alternative to MA3443.
+
+- [MA3452](ma3452/README.md) repeats ~1.55 MB saved in all six large real lost-journal pairs; identical A/A software moved CPU/wall as often. Allocation only. [MA3457](ma3457/PLAN.md) clean checked-range guard.
