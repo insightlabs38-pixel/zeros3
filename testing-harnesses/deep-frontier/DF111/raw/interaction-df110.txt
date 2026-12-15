@@ -1,0 +1,15 @@
+# combined DF110+DF111 build (arm i, research/df110-111-integration f10470f82) vs DF111 alone (c4) and baseline (bK): optimize CPU s, managed reps, K-state packs/plan-cache/allocated bytes
+dev-clr.arc.bK cpu=24.568 reps=0 2846720=packs 4702208=plan-cache  7675904 verify_deep=ok
+dev-clr.exearc.c4 cpu=45.917 reps=32 2498560=packs 4612096=plan-cache  7245824 verify_deep=ok
+dev-clr.arc.i cpu=18.271 reps=0 2842624=packs 4702208=plan-cache  7671808 verify_deep=ok
+dev-clr.exearc.i cpu=45.883 reps=32 2498560=packs 4624384=plan-cache  7258112 verify_deep=ok
+dev-dex.arc.bK cpu=60.144 reps=0 24702976=packs 7409664=plan-cache  32243712 verify_deep=ok
+dev-dex.exearc.c4 cpu=184.206 reps=18 20881408=packs 10096640=plan-cache  31117312 verify_deep=ok
+dev-dex.arc.i cpu=57.030 reps=0 24498176=packs 7409664=plan-cache  32038912 verify_deep=ok
+dev-dex.exearc.i cpu=205.043 reps=18 20881408=packs 10100736=plan-cache  31121408 verify_deep=ok
+ho-dex.arc.bK cpu=94.158 reps=0 28471296=packs 11075584=plan-cache  39690240 verify_deep=ok
+ho-dex.exearc.c4 cpu=235.508 reps=17 27848704=packs 12468224=plan-cache  40464384 verify_deep=ok
+ho-dex.arc.i cpu=83.998 reps=0 28356608=packs 11055104=plan-cache  39555072 verify_deep=ok
+ho-dex.exearc.i cpu=255.946 reps=17 27848704=packs 12447744=plan-cache  40443904 verify_deep=ok
+
+[exited with code 0]
