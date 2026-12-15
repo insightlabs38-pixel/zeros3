@@ -1,0 +1,275 @@
+=== RUN   TestMA3868CarSectionBytes
+=== RUN   TestMA3868CarSectionBytes/n31-v2false
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=header n=31 v2=false round=0 ns=62375 alloc=14728 mallocs=63
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=header n=31 v2=false round=0 ns=41232 alloc=14728 mallocs=63
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=header n=31 v2=false round=0 ns=38578 alloc=14728 mallocs=63
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=header n=31 v2=false round=0 ns=81714 alloc=14728 mallocs=63
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=header n=31 v2=false round=0 ns=2824 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=header n=31 v2=false round=0 ns=2754 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=header n=31 v2=false round=0 ns=2013 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=header n=31 v2=false round=0 ns=2163 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=header n=31 v2=false round=0 ns=3446 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=header n=31 v2=false round=0 ns=2303 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=header n=31 v2=false round=0 ns=3986 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=header n=31 v2=false round=0 ns=1913 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=early n=31 v2=false round=0 ns=39740 alloc=15816 mallocs=73
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=early n=31 v2=false round=0 ns=44387 alloc=15752 mallocs=71
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=early n=31 v2=false round=0 ns=50807 alloc=15816 mallocs=73
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=early n=31 v2=false round=0 ns=33330 alloc=15752 mallocs=71
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=early n=31 v2=false round=0 ns=24567 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=early n=31 v2=false round=0 ns=7731 alloc=1136 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=early n=31 v2=false round=0 ns=8273 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=early n=31 v2=false round=0 ns=21563 alloc=1136 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=early n=31 v2=false round=0 ns=6259 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=early n=31 v2=false round=0 ns=9885 alloc=1136 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=early n=31 v2=false round=0 ns=8002 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=early n=31 v2=false round=0 ns=7511 alloc=1136 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=late n=31 v2=false round=0 ns=52239 alloc=16936 mallocs=110
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=late n=31 v2=false round=0 ns=71588 alloc=16808 mallocs=106
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=late n=31 v2=false round=0 ns=39109 alloc=16936 mallocs=110
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=late n=31 v2=false round=0 ns=58899 alloc=16808 mallocs=106
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=late n=31 v2=false round=0 ns=15313 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=late n=31 v2=false round=0 ns=25278 alloc=2192 mallocs=47
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=late n=31 v2=false round=0 ns=14021 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=late n=31 v2=false round=0 ns=14072 alloc=2192 mallocs=47
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=late n=31 v2=false round=0 ns=41333 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=late n=31 v2=false round=0 ns=11888 alloc=2192 mallocs=47
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=late n=31 v2=false round=0 ns=12759 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=late n=31 v2=false round=0 ns=16315 alloc=2192 mallocs=47
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=whole n=31 v2=false round=0 ns=282356 alloc=38504 mallocs=303
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=whole n=31 v2=false round=0 ns=238000 alloc=32384 mallocs=234
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=whole n=31 v2=false round=0 ns=231179 alloc=34368 mallocs=296
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=whole n=31 v2=false round=0 ns=227693 alloc=32384 mallocs=234
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=whole n=31 v2=false round=0 ns=243567 alloc=19112 mallocs=230
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=whole n=31 v2=false round=0 ns=352542 alloc=17128 mallocs=168
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=whole n=31 v2=false round=0 ns=202466 alloc=19112 mallocs=230
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=whole n=31 v2=false round=0 ns=204799 alloc=17128 mallocs=168
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=whole n=31 v2=false round=0 ns=158249 alloc=19112 mallocs=230
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=whole n=31 v2=false round=0 ns=157177 alloc=17128 mallocs=168
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=whole n=31 v2=false round=0 ns=167923 alloc=19112 mallocs=230
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=whole n=31 v2=false round=0 ns=156736 alloc=17128 mallocs=168
+    audit_history_prune_typed_test.go:116: MA3868 exact: 31 refs v2=false all cache and boundary controls
+=== RUN   TestMA3868CarSectionBytes/n31-v2true
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=header n=31 v2=true round=0 ns=174573 alloc=23936 mallocs=207
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=header n=31 v2=true round=0 ns=186592 alloc=23936 mallocs=207
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=header n=31 v2=true round=0 ns=99440 alloc=21952 mallocs=145
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=header n=31 v2=true round=0 ns=121233 alloc=21952 mallocs=145
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=header n=31 v2=true round=0 ns=70095 alloc=9288 mallocs=147
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=header n=31 v2=true round=0 ns=92379 alloc=9288 mallocs=147
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=header n=31 v2=true round=0 ns=66941 alloc=7304 mallocs=85
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=header n=31 v2=true round=0 ns=60412 alloc=7304 mallocs=85
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=header n=31 v2=true round=0 ns=8002 alloc=752 mallocs=37
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=header n=31 v2=true round=0 ns=6309 alloc=752 mallocs=37
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=header n=31 v2=true round=0 ns=8203 alloc=752 mallocs=37
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=header n=31 v2=true round=0 ns=7031 alloc=752 mallocs=37
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=early n=31 v2=true round=0 ns=107402 alloc=25024 mallocs=217
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=early n=31 v2=true round=0 ns=106160 alloc=24960 mallocs=215
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=early n=31 v2=true round=0 ns=292471 alloc=23040 mallocs=155
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=early n=31 v2=true round=0 ns=124968 alloc=22976 mallocs=153
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=early n=31 v2=true round=0 ns=80051 alloc=10376 mallocs=157
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=early n=31 v2=true round=0 ns=103647 alloc=10312 mallocs=155
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=early n=31 v2=true round=0 ns=200592 alloc=8392 mallocs=95
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=early n=31 v2=true round=0 ns=73821 alloc=8328 mallocs=93
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=early n=31 v2=true round=0 ns=27892 alloc=1840 mallocs=47
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=early n=31 v2=true round=0 ns=23666 alloc=1776 mallocs=45
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=early n=31 v2=true round=0 ns=37797 alloc=1840 mallocs=47
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=early n=31 v2=true round=0 ns=18237 alloc=1776 mallocs=45
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=late n=31 v2=true round=0 ns=245140 alloc=26144 mallocs=254
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=late n=31 v2=true round=0 ns=127913 alloc=26016 mallocs=250
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=late n=31 v2=true round=0 ns=135525 alloc=24160 mallocs=192
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=late n=31 v2=true round=0 ns=130647 alloc=24032 mallocs=188
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=late n=31 v2=true round=0 ns=87272 alloc=11496 mallocs=194
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=late n=31 v2=true round=0 ns=85048 alloc=11368 mallocs=190
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=late n=31 v2=true round=0 ns=96195 alloc=9512 mallocs=132
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=late n=31 v2=true round=0 ns=77096 alloc=9384 mallocs=128
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=late n=31 v2=true round=0 ns=21182 alloc=2960 mallocs=84
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=late n=31 v2=true round=0 ns=17556 alloc=2832 mallocs=80
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=late n=31 v2=true round=0 ns=19148 alloc=2960 mallocs=84
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=late n=31 v2=true round=0 ns=27432 alloc=2832 mallocs=80
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=whole n=31 v2=true round=0 ns=316618 alloc=47664 mallocs=447
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=whole n=31 v2=true round=0 ns=415207 alloc=41544 mallocs=378
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=whole n=31 v2=true round=0 ns=287093 alloc=41544 mallocs=378
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=whole n=31 v2=true round=0 ns=250197 alloc=39560 mallocs=316
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=whole n=31 v2=true round=0 ns=275165 alloc=28208 mallocs=373
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=whole n=31 v2=true round=0 ns=227193 alloc=26224 mallocs=311
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=whole n=31 v2=true round=0 ns=215986 alloc=26224 mallocs=311
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=whole n=31 v2=true round=0 ns=227092 alloc=24240 mallocs=249
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=whole n=31 v2=true round=0 ns=276087 alloc=19672 mallocs=263
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=whole n=31 v2=true round=0 ns=167202 alloc=17688 mallocs=201
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=whole n=31 v2=true round=0 ns=168494 alloc=19720 mallocs=264
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=whole n=31 v2=true round=0 ns=225490 alloc=17688 mallocs=201
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=cross n=31 v2=true round=0 ns=114052 alloc=25408 mallocs=247
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=cross n=31 v2=true round=0 ns=101924 alloc=25344 mallocs=245
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=cross n=31 v2=true round=0 ns=198810 alloc=23424 mallocs=185
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=cross n=31 v2=true round=0 ns=97447 alloc=23360 mallocs=183
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=cross n=31 v2=true round=0 ns=75864 alloc=10760 mallocs=187
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=cross n=31 v2=true round=0 ns=74934 alloc=10696 mallocs=185
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=cross n=31 v2=true round=0 ns=67462 alloc=8776 mallocs=125
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=cross n=31 v2=true round=0 ns=67382 alloc=8712 mallocs=123
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=cross n=31 v2=true round=0 ns=14922 alloc=2224 mallocs=77
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=cross n=31 v2=true round=0 ns=17236 alloc=2160 mallocs=75
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=cross n=31 v2=true round=0 ns=14902 alloc=2224 mallocs=77
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=cross n=31 v2=true round=0 ns=13461 alloc=2160 mallocs=75
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=index n=31 v2=true round=0 ns=117337 alloc=24416 mallocs=237
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=index n=31 v2=true round=0 ns=120692 alloc=24416 mallocs=237
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=index n=31 v2=true round=0 ns=81312 alloc=22432 mallocs=175
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=index n=31 v2=true round=0 ns=96425 alloc=22432 mallocs=175
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=index n=31 v2=true round=0 ns=84788 alloc=9768 mallocs=177
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=index n=31 v2=true round=0 ns=68313 alloc=9768 mallocs=177
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=index n=31 v2=true round=0 ns=61423 alloc=7784 mallocs=115
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=index n=31 v2=true round=0 ns=60241 alloc=7784 mallocs=115
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=index n=31 v2=true round=0 ns=8303 alloc=1232 mallocs=67
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=index n=31 v2=true round=0 ns=10545 alloc=1232 mallocs=67
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=index n=31 v2=true round=0 ns=10095 alloc=1232 mallocs=67
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=index n=31 v2=true round=0 ns=8413 alloc=1232 mallocs=67
+    audit_history_prune_typed_test.go:116: MA3868 exact: 31 refs v2=true all cache and boundary controls
+=== RUN   TestMA3868CarSectionBytes/n1537-v2false
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=header n=1537 v2=false round=0 ns=1028461 alloc=789704 mallocs=1581
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=header n=1537 v2=false round=0 ns=919116 alloc=789704 mallocs=1581
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=header n=1537 v2=false round=0 ns=1444679 alloc=789704 mallocs=1581
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=header n=1537 v2=false round=0 ns=906498 alloc=789704 mallocs=1581
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=header n=1537 v2=false round=0 ns=4146 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=header n=1537 v2=false round=0 ns=4947 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=header n=1537 v2=false round=0 ns=5108 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=header n=1537 v2=false round=0 ns=5769 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=header n=1537 v2=false round=0 ns=4667 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=header n=1537 v2=false round=0 ns=4266 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=header n=1537 v2=false round=0 ns=4616 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=header n=1537 v2=false round=0 ns=15343 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=early n=1537 v2=false round=0 ns=807528 alloc=790504 mallocs=1591
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=early n=1537 v2=false round=0 ns=1020199 alloc=790440 mallocs=1589
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=early n=1537 v2=false round=0 ns=1452356 alloc=790504 mallocs=1591
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=early n=1537 v2=false round=0 ns=974710 alloc=790440 mallocs=1589
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=early n=1537 v2=false round=0 ns=12569 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=early n=1537 v2=false round=0 ns=13891 alloc=848 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=early n=1537 v2=false round=0 ns=11197 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=early n=1537 v2=false round=0 ns=11046 alloc=848 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=early n=1537 v2=false round=0 ns=14652 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=early n=1537 v2=false round=0 ns=11547 alloc=848 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=early n=1537 v2=false round=0 ns=11477 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=early n=1537 v2=false round=0 ns=14342 alloc=848 mallocs=12
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=late n=1537 v2=false round=0 ns=1037905 alloc=816104 mallocs=3135
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=late n=1537 v2=false round=0 ns=2564438 alloc=815976 mallocs=3131
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=late n=1537 v2=false round=0 ns=1233241 alloc=816104 mallocs=3135
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=late n=1537 v2=false round=0 ns=1114572 alloc=815976 mallocs=3131
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=late n=1537 v2=false round=0 ns=928881 alloc=26512 mallocs=1558
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=late n=1537 v2=false round=0 ns=256016 alloc=26384 mallocs=1554
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=late n=1537 v2=false round=0 ns=247263 alloc=26512 mallocs=1558
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=late n=1537 v2=false round=0 ns=280883 alloc=26384 mallocs=1554
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=late n=1537 v2=false round=0 ns=310529 alloc=26512 mallocs=1558
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=late n=1537 v2=false round=0 ns=936062 alloc=26384 mallocs=1554
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=late n=1537 v2=false round=0 ns=247723 alloc=26512 mallocs=1558
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=late n=1537 v2=false round=0 ns=287845 alloc=26384 mallocs=1554
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=whole n=1537 v2=false round=0 ns=12312984 alloc=1768936 mallocs=12424
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=whole n=1537 v2=false round=0 ns=10087136 alloc=1510576 mallocs=9330
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=whole n=1537 v2=false round=0 ns=9910790 alloc=1608944 mallocs=12404
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=whole n=1537 v2=false round=0 ns=11187717 alloc=1510576 mallocs=9330
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=whole n=1537 v2=false round=0 ns=9294741 alloc=809320 mallocs=10820
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=whole n=1537 v2=false round=0 ns=7708549 alloc=710952 mallocs=7746
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=whole n=1537 v2=false round=0 ns=9298888 alloc=809320 mallocs=10820
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=whole n=1537 v2=false round=0 ns=8515666 alloc=711064 mallocs=7747
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=whole n=1537 v2=false round=0 ns=8969210 alloc=809432 mallocs=10821
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=whole n=1537 v2=false round=0 ns=8391228 alloc=710952 mallocs=7746
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=whole n=1537 v2=false round=0 ns=8774015 alloc=809320 mallocs=10820
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=whole n=1537 v2=false round=0 ns=8649979 alloc=710952 mallocs=7746
+    audit_history_prune_typed_test.go:116: MA3868 exact: 1537 refs v2=false all cache and boundary controls
+=== RUN   TestMA3868CarSectionBytes/n1537-v2true
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=header n=1537 v2=true round=0 ns=10512889 alloc=1354224 mallocs=7763
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=header n=1537 v2=true round=0 ns=10186436 alloc=1354112 mallocs=7762
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=header n=1537 v2=true round=0 ns=9294771 alloc=1255744 mallocs=4688
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=header n=1537 v2=true round=0 ns=10785180 alloc=1255744 mallocs=4688
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=header n=1537 v2=true round=0 ns=9033347 alloc=564488 mallocs=6184
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=header n=1537 v2=true round=0 ns=9039561 alloc=564600 mallocs=6185
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=header n=1537 v2=true round=0 ns=8373702 alloc=466120 mallocs=3110
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=header n=1537 v2=true round=0 ns=8513853 alloc=466120 mallocs=3110
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=header n=1537 v2=true round=0 ns=142274 alloc=24848 mallocs=1543
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=header n=1537 v2=true round=0 ns=153531 alloc=24848 mallocs=1543
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=header n=1537 v2=true round=0 ns=169736 alloc=24848 mallocs=1543
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=header n=1537 v2=true round=0 ns=137888 alloc=24848 mallocs=1543
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=early n=1537 v2=true round=0 ns=9963701 alloc=1354912 mallocs=7772
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=early n=1537 v2=true round=0 ns=11466207 alloc=1354848 mallocs=7770
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=early n=1537 v2=true round=0 ns=9002490 alloc=1256544 mallocs=4698
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=early n=1537 v2=true round=0 ns=9442835 alloc=1256480 mallocs=4696
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=early n=1537 v2=true round=0 ns=8669168 alloc=565288 mallocs=6194
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=early n=1537 v2=true round=0 ns=8529497 alloc=565224 mallocs=6192
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=early n=1537 v2=true round=0 ns=9191335 alloc=466920 mallocs=3120
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=early n=1537 v2=true round=0 ns=8875749 alloc=466856 mallocs=3118
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=early n=1537 v2=true round=0 ns=151890 alloc=25648 mallocs=1553
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=early n=1537 v2=true round=0 ns=156836 alloc=25584 mallocs=1551
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=early n=1537 v2=true round=0 ns=162746 alloc=25648 mallocs=1553
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=early n=1537 v2=true round=0 ns=319512 alloc=25584 mallocs=1551
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=late n=1537 v2=true round=0 ns=10608633 alloc=1380512 mallocs=9316
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=late n=1537 v2=true round=0 ns=10227439 alloc=1380384 mallocs=9312
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=late n=1537 v2=true round=0 ns=9886173 alloc=1282144 mallocs=6242
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=late n=1537 v2=true round=0 ns=9178576 alloc=1282016 mallocs=6238
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=late n=1537 v2=true round=0 ns=10049710 alloc=590888 mallocs=7738
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=late n=1537 v2=true round=0 ns=8917171 alloc=590760 mallocs=7734
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=late n=1537 v2=true round=0 ns=9345908 alloc=492520 mallocs=4664
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=late n=1537 v2=true round=0 ns=8326931 alloc=492392 mallocs=4660
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=late n=1537 v2=true round=0 ns=317509 alloc=51248 mallocs=3097
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=late n=1537 v2=true round=0 ns=376327 alloc=51120 mallocs=3093
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=late n=1537 v2=true round=0 ns=528958 alloc=51248 mallocs=3097
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=late n=1537 v2=true round=0 ns=378140 alloc=51120 mallocs=3093
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=whole n=1537 v2=true round=0 ns=18370793 alloc=2333264 mallocs=18605
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=whole n=1537 v2=true round=0 ns=18395359 alloc=2074904 mallocs=15511
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=whole n=1537 v2=true round=0 ns=19035125 alloc=2074904 mallocs=15511
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=whole n=1537 v2=true round=0 ns=18943843 alloc=1976536 mallocs=12437
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=whole n=1537 v2=true round=0 ns=18059478 alloc=1373616 mallocs=17000
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=whole n=1537 v2=true round=0 ns=17953518 alloc=1275248 mallocs=13926
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=whole n=1537 v2=true round=0 ns=18675282 alloc=1275248 mallocs=13926
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=whole n=1537 v2=true round=0 ns=18465365 alloc=1176880 mallocs=10852
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=whole n=1537 v2=true round=0 ns=10142665 alloc=833976 mallocs=12359
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=whole n=1537 v2=true round=0 ns=8800389 alloc=735608 mallocs=9285
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=whole n=1537 v2=true round=0 ns=9162882 alloc=833976 mallocs=12359
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=whole n=1537 v2=true round=0 ns=8782138 alloc=735608 mallocs=9285
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=cross n=1537 v2=true round=0 ns=12276540 alloc=1379872 mallocs=9308
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=cross n=1537 v2=true round=0 ns=10164053 alloc=1379808 mallocs=9306
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=cross n=1537 v2=true round=0 ns=10372792 alloc=1281504 mallocs=6234
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=cross n=1537 v2=true round=0 ns=10001348 alloc=1281440 mallocs=6232
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=cross n=1537 v2=true round=0 ns=9646722 alloc=590248 mallocs=7730
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=cross n=1537 v2=true round=0 ns=9542665 alloc=590184 mallocs=7728
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=cross n=1537 v2=true round=0 ns=8197075 alloc=491880 mallocs=4656
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=cross n=1537 v2=true round=0 ns=8505521 alloc=491816 mallocs=4654
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=cross n=1537 v2=true round=0 ns=325441 alloc=50608 mallocs=3089
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=cross n=1537 v2=true round=0 ns=282666 alloc=50544 mallocs=3087
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=cross n=1537 v2=true round=0 ns=305731 alloc=50608 mallocs=3089
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=cross n=1537 v2=true round=0 ns=286712 alloc=50544 mallocs=3087
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=cold shape=index n=1537 v2=true round=0 ns=9784059 alloc=1378688 mallocs=9298
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=cold shape=index n=1537 v2=true round=0 ns=10142831 alloc=1378688 mallocs=9298
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=cold shape=index n=1537 v2=true round=0 ns=9359289 alloc=1280320 mallocs=6224
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=cold shape=index n=1537 v2=true round=0 ns=17150021 alloc=1280320 mallocs=6224
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=parsed shape=index n=1537 v2=true round=0 ns=9263003 alloc=589064 mallocs=7720
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=parsed shape=index n=1537 v2=true round=0 ns=10095384 alloc=589064 mallocs=7720
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=parsed shape=index n=1537 v2=true round=0 ns=8681616 alloc=490696 mallocs=4646
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=parsed shape=index n=1537 v2=true round=0 ns=8814933 alloc=490696 mallocs=4646
+    audit_history_prune_typed_test.go:111: MA3868 price mode=0 state=indexed shape=index n=1537 v2=true round=0 ns=312852 alloc=49424 mallocs=3079
+    audit_history_prune_typed_test.go:111: MA3868 price mode=1 state=indexed shape=index n=1537 v2=true round=0 ns=317579 alloc=49424 mallocs=3079
+    audit_history_prune_typed_test.go:111: MA3868 price mode=2 state=indexed shape=index n=1537 v2=true round=0 ns=313343 alloc=49424 mallocs=3079
+    audit_history_prune_typed_test.go:111: MA3868 price mode=3 state=indexed shape=index n=1537 v2=true round=0 ns=261575 alloc=49424 mallocs=3079
+    audit_history_prune_typed_test.go:116: MA3868 exact: 1537 refs v2=true all cache and boundary controls
+--- PASS: TestMA3868CarSectionBytes (1.22s)
+    --- PASS: TestMA3868CarSectionBytes/n31-v2false (0.01s)
+    --- PASS: TestMA3868CarSectionBytes/n31-v2true (0.02s)
+    --- PASS: TestMA3868CarSectionBytes/n1537-v2false (0.24s)
+    --- PASS: TestMA3868CarSectionBytes/n1537-v2true (0.93s)
+=== RUN   TestMA3868IndexArms
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=400 round=0 arm=0 ns=7338129 alloc=464856 mallocs=4738
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=400 round=0 arm=2 ns=6331000 alloc=408984 mallocs=2992
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=400 round=1 arm=2 ns=9196764 alloc=408984 mallocs=2992
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=400 round=1 arm=0 ns=13086811 alloc=464856 mallocs=4738
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=401 round=0 arm=0 ns=49539411 alloc=464920 mallocs=4741
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=401 round=0 arm=2 ns=16779853 alloc=409048 mallocs=2995
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=401 round=1 arm=2 ns=50097567 alloc=409048 mallocs=2995
+    audit_history_prune_typed_test.go:168: MA3868 index n=1800 unique-prefixes=5 codec=401 round=1 arm=0 ns=39495569 alloc=464920 mallocs=4741
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=400 round=0 arm=0 ns=6418081 alloc=27608 mallocs=279
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=400 round=0 arm=2 ns=4526979 alloc=27608 mallocs=279
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=400 round=1 arm=2 ns=3256292 alloc=27608 mallocs=279
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=400 round=1 arm=0 ns=2024435 alloc=27608 mallocs=279
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=401 round=0 arm=0 ns=1939425 alloc=27672 mallocs=282
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=401 round=0 arm=2 ns=857914 alloc=27672 mallocs=282
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=401 round=1 arm=2 ns=1277097 alloc=27672 mallocs=282
+    audit_history_prune_typed_test.go:168: MA3868 index n=100 unique-prefixes=65 codec=401 round=1 arm=0 ns=958987 alloc=27672 mallocs=282
+    audit_history_prune_typed_test.go:173: MA3868 exact: mixed CID versions, identity exclusion, duplicate keys and prefix-cap fallback
+--- PASS: TestMA3868IndexArms (0.34s)
+PASS
+ok  	zeros3	2.688s
