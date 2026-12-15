@@ -1,0 +1,44 @@
+=== RUN   TestMA3349RealPackEncoder
+=== RUN   TestMA3349RealPackEncoder/curl-8.24.0
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=0 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=82320686 allocated=32 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:109: MA3353 exact bound model: files=3742 natural_fixed=3 forced_fixed_decisions=0 both_reject=0
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=1 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=83330819 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=2 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=103701132 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=3 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=176542596 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=0 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=99273917 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=1 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=87611033 allocated=16 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=2 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=81830107 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=3 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=82834030 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=0 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=82367377 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=1 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=82383041 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=2 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=82184090 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=3 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=81186757 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=0 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=84806013 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=1 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=81971269 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=2 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=101370793 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=3 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=82856682 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+=== RUN   TestMA3349RealPackEncoder/cmake-4.3.6
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=0 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=245828462 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:109: MA3353 exact bound model: files=21980 natural_fixed=4642 forced_fixed_decisions=0 both_reject=0
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=1 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=432932642 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=2 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=236682493 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=3 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=231027256 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=0 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=233902472 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=1 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=236047806 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=2 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=233737723 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=1 arm=3 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=248241581 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=0 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=247689392 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=1 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=304973245 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=2 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=278061459 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=2 arm=3 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=244249642 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=0 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=242857508 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=1 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=237856484 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=2 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=238684321 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=3 arm=3 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=268365491 allocated=48704 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+=== NAME  TestMA3349RealPackEncoder
+    real_pack_encoder_test.go:190: MA3349 exact real independent pack payloads, planner lengths and decoded bytes
+--- PASS: TestMA3349RealPackEncoder (6.73s)
+    --- PASS: TestMA3349RealPackEncoder/curl-8.24.0 (1.84s)
+    --- PASS: TestMA3349RealPackEncoder/cmake-4.3.6 (4.88s)
+PASS
+ok  	zeros3	6.735s

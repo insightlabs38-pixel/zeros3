@@ -1,0 +1,20 @@
+=== RUN   TestMA3349RealPackEncoder
+=== RUN   TestMA3349RealPackEncoder/curl-8.24.0
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=0 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=1364608570 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:109: MA3353 exact bound model: files=3742 natural_fixed=3 forced_fixed_decisions=0 both_reject=0
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=1 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=1528764840 allocated=16 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=2 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=1399925321 allocated=32 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=3 eligible_files=3742 deflate=3740 fixed=3 payload_bytes=2437203 ns=1358039828 allocated=0 sum=029cfba711c9996aef363fa1084b28440981e2ee1fc50c72a4a4ed084d2917ce
+=== RUN   TestMA3349RealPackEncoder/cmake-4.3.6
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=0 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=4038446851 allocated=49648 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:109: MA3353 exact bound model: files=21980 natural_fixed=4642 forced_fixed_decisions=0 both_reject=0
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=1 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=3861708721 allocated=49648 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=2 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=3741078348 allocated=49648 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+    real_pack_encoder_test.go:160: MA3349 sample round=0 arm=3 eligible_files=21980 deflate=19146 fixed=4642 payload_bytes=5528394 ns=3699755505 allocated=49648 sum=8f817f5f7490201529afbc61c5d923b87e6d8ab4a268ee1b70278a7742f24f40
+=== NAME  TestMA3349RealPackEncoder
+    real_pack_encoder_test.go:190: MA3349 exact real independent pack payloads, planner lengths and decoded bytes
+--- PASS: TestMA3349RealPackEncoder (33.87s)
+    --- PASS: TestMA3349RealPackEncoder/curl-8.24.0 (9.46s)
+    --- PASS: TestMA3349RealPackEncoder/cmake-4.3.6 (24.41s)
+PASS
+ok  	zeros3	34.900s
