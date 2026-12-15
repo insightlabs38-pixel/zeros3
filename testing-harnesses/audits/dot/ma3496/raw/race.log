@@ -1,0 +1,115 @@
+=== RUN   TestMA3496CleanCountPriceSigned
+=== RUN   TestMA3496CleanCountPriceSigned/false
+=== RUN   TestMA3496CleanCountPriceSigned/true
+=== NAME  TestMA3496CleanCountPriceSigned
+    audit_clean_current_test.go:40: MA3496 exact: signed native counted and raw pricing publish and reopen
+--- PASS: TestMA3496CleanCountPriceSigned (1.95s)
+    --- PASS: TestMA3496CleanCountPriceSigned/false (1.22s)
+    --- PASS: TestMA3496CleanCountPriceSigned/true (0.73s)
+=== RUN   TestMA3496PieceBoundaryCosts
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=0 mode=0 ns=29469487 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=0 mode=1 ns=9856304 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=1 mode=1 ns=9318237 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=1 mode=0 ns=29882726 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=2 mode=0 ns=28496364 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=2 mode=1 ns=9778191 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=3 mode=1 ns=9695076 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=3 mode=0 ns=36796361 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=4 mode=0 ns=32032854 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=0 r=4 mode=1 ns=9608676 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=0 mode=0 ns=31233469 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=0 mode=1 ns=8169254 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=1 mode=1 ns=8437339 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=1 mode=0 ns=35434276 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=2 mode=0 ns=34879349 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=2 mode=1 ns=9023923 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=3 mode=1 ns=9306499 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=3 mode=0 ns=31300009 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=4 mode=0 ns=35832936 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=1 r=4 mode=1 ns=8751553 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=0 mode=0 ns=36224737 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=0 mode=1 ns=3464086 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=1 mode=1 ns=3374952 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=1 mode=0 ns=36726515 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=2 mode=0 ns=45924350 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=2 mode=1 ns=3975207 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=3 mode=1 ns=4068298 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=3 mode=0 ns=35012409 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=4 mode=0 ns=38086838 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=4096 shape=2 r=4 mode=1 ns=3865342 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=0 mode=0 ns=31427181 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=0 mode=1 ns=13515335 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=1 mode=1 ns=10187478 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=1 mode=0 ns=28466084 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=2 mode=0 ns=30778031 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=2 mode=1 ns=5965925 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=3 mode=1 ns=5783556 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=3 mode=0 ns=30506627 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=4 mode=0 ns=27806894 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=0 r=4 mode=1 ns=9077799 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=0 mode=0 ns=41035105 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=0 mode=1 ns=34461328 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=1 mode=1 ns=37998935 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=1 mode=0 ns=45750534 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=2 mode=0 ns=50113851 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=2 mode=1 ns=48292804 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=3 mode=1 ns=144500110 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=3 mode=0 ns=98649136 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=4 mode=0 ns=41145042 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=1 r=4 mode=1 ns=44297416 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=0 mode=0 ns=43644431 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=0 mode=1 ns=28996694 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=1 mode=1 ns=28143698 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=1 mode=0 ns=50098898 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=2 mode=0 ns=49084028 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=2 mode=1 ns=29783911 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=3 mode=1 ns=24534052 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=3 mode=0 ns=53477195 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=4 mode=0 ns=44802950 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32767 shape=2 r=4 mode=1 ns=37027810 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=0 mode=0 ns=34416880 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=0 mode=1 ns=7012639 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=1 mode=1 ns=1835278 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=1 mode=0 ns=22534445 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=2 mode=0 ns=30407448 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=2 mode=1 ns=10047467 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=3 mode=1 ns=3799051 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=3 mode=0 ns=27226144 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=4 mode=0 ns=22404244 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=0 r=4 mode=1 ns=6237284 raw=true
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=0 mode=0 ns=38306048 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=0 mode=1 ns=36925425 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=1 mode=1 ns=30513748 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=1 mode=0 ns=39889066 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=2 mode=0 ns=40028411 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=2 mode=1 ns=29971795 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=3 mode=1 ns=35067217 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=3 mode=0 ns=47347097 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=4 mode=0 ns=39317239 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=1 r=4 mode=1 ns=36464519 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=0 mode=0 ns=48285217 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=0 mode=1 ns=31287239 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=1 mode=1 ns=27435418 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=1 mode=0 ns=45386249 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=2 mode=0 ns=41022586 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=2 mode=1 ns=22552943 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=3 mode=1 ns=22764292 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=3 mode=0 ns=47428430 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=4 mode=0 ns=44228854 raw=false
+    audit_clean_current_test.go:77: MA3496 piece n=32768 shape=2 r=4 mode=1 ns=29041280 raw=false
+--- PASS: TestMA3496PieceBoundaryCosts (2.75s)
+=== RUN   TestAuthorityPlannerReusesPlansAndReverts
+    zeros3_authority_test.go:2771: cdc=11248376 final=3872997 (0.344x) admitted=4/6 reuse=4 repNotBuilt=0 secs=0.78
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (6.55s)
+=== RUN   TestDF29LZRCFrameRoundTrip
+    zeros3_df29_test.go:69: json: 26793 -> 23114 bytes (9 LZRC frames)
+    zeros3_df29_test.go:69: reloc: 60607 -> 50850 bytes (5 LZRC frames)
+    zeros3_df29_test.go:69: random: 5105 -> 5105 bytes (0 LZRC frames)
+    zeros3_df29_test.go:69: unrelated: 307253 -> 307253 bytes (0 LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 30017 bytes (9 primed LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 31440 bytes (0 primed LZRC frames)
+--- PASS: TestDF29LZRCFrameRoundTrip (17.47s)
+=== RUN   TestAuthorityPlanCacheNeverHidesPhysicalCorruption
+--- PASS: TestAuthorityPlanCacheNeverHidesPhysicalCorruption (1.11s)
+PASS
+ok  	zeros3	30.883s

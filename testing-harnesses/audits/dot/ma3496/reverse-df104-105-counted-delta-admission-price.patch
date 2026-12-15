@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108584    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115937    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117023    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118157    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119389    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120333    Verified decoded-window cache (B9)
+-//   122619    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123909    Windowed and estimated similarity deltas (extracted dcore)
+-//   126168    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134289    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140561    CLI dispatch, HTTP server/startup, and main
++//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120331    Verified decoded-window cache (B9)
++//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123907    Windowed and estimated similarity deltas (extracted dcore)
++//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140559    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -103628,7 +103628,7 @@
+ // deltaAddedBytes prices the exact record and its distinct pieces using the
+ // compaction codec. A piece owned solely by the target remains charged when
+ // the new record retains it.
+-func (m *authMigrator) deltaAddedBytes(o *authObj, rec *authRecord, blob []byte, pins []int) (int64, error) {
++func (m *authMigrator) deltaAddedBytes(o *authObj, rec *authRecord, blob []byte, pins []int, comp *packCompressor) (int64, error) {
+ 	targetChunks := make(map[[32]byte]bool, len(o.man.Chunks))
+ 	for _, c := range o.man.Chunks {
+ 		sum, err := decodeHexSHA256(c.SHA256)
+@@ -103652,11 +103652,8 @@
+ 			refs--
+ 		}
+ 		if refs <= 0 {
+-			price := int64(len(piece))
+-			if !m.pol.PriceCurrentStorage {
+-				price = packPriceLen(piece)
+-			}
+-			added += price + packRecordBytes
++			data, _ := comp.encode(piece)
++			added += int64(len(data)) + packRecordBytes
+ 		}
+ 	}
+ 	body, err := rec.marshal()
+@@ -103837,6 +103834,7 @@
+ 			order = append(order, k)
+ 		}
+ 	}
++	comp := newCompressor(!pol.PriceCurrentStorage)
+ 	var best *authCand
+ 	var bestSrcs []xdSrc
+ 	for _, k := range order {
+@@ -103870,7 +103868,7 @@
+ 			rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 			start = end
+ 		}
+-		added, err := m.deltaAddedBytes(o, rec, blob, bj)
++		added, err := m.deltaAddedBytes(o, rec, blob, bj, comp)
+ 		if err != nil {
+ 			continue
+ 		}
+@@ -103892,7 +103890,7 @@
+ 				rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 				start = end
+ 			}
+-			if added, err := m.deltaAddedBytes(o, &rec, blob, best.pins); err == nil {
++			if added, err := m.deltaAddedBytes(o, &rec, blob, best.pins, comp); err == nil {
+ 				best.rec, best.blob, best.added = &rec, blob, added
+ 			}
+ 		}
+@@ -104007,7 +104005,7 @@
+ 		}
+ 		if cached != nil {
+ 			// Reprice the plan's encoding against the state reached in this pass.
+-			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins)
++			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, newCompressor(!pol.PriceCurrentStorage))
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -114261,7 +114259,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8911dd0d30af84dbd8168eee7c4fc4cbe576d4df5e5f312bbcba6c5c81eaa1fb"
++const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
+ 
+ // END rgProducerSource
+ 

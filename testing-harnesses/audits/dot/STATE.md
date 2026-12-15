@@ -567,3 +567,4 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 
 - MA3502 stages clean direct XML after the MA3498 independent factorial; keep serving bytes/headers, one response write, durable roster and lock scope unchanged.
 - MA3498 normal/race exact signed XML and independent unusual-name/time fixtures. At 4,096 buckets combined direct body/reserve 40.64 to 18.71 MB and ~52,000 to 2,388 allocations across twelve requests. Both changes beat matched base; MA3502 qualifies clean independently from lock trials.
+- MA3496 clean count-only migration price sealed with exact raw/count policies and signed post-reopen data, 6 ordinary/5 race and Linux amd64/arm64. Existing helper only; no rank, format or default on protected branches changed. Direct 32 KiB piece shape prices stayed exact.
