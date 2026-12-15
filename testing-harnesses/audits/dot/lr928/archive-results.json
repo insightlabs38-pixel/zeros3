@@ -1,0 +1,114 @@
+[
+  {
+    "family": "curl",
+    "burst": 1,
+    "rows": 21601,
+    "protected_whole_hashes": 4571,
+    "median": {
+      "random128": {
+        "oldest_cohort": 23.5,
+        "logical": 573622.5,
+        "reclaim_whole_hash_proxy": 292172.5
+      },
+      "age512": {
+        "oldest_cohort": 95.5,
+        "logical": 565171.0,
+        "reclaim_whole_hash_proxy": 300098.5
+      },
+      "ageAll": {
+        "oldest_cohort": 128.0,
+        "logical": 538151.0,
+        "reclaim_whole_hash_proxy": 349867.0
+      }
+    },
+    "more_reclaim_than_random": {
+      "random128": 0,
+      "age512": 15,
+      "ageAll": 13
+    }
+  },
+  {
+    "family": "curl",
+    "burst": 8,
+    "rows": 53206,
+    "protected_whole_hashes": 4571,
+    "median": {
+      "random128": {
+        "oldest_cohort": 9.0,
+        "logical": 484123.5,
+        "reclaim_whole_hash_proxy": 63821.5
+      },
+      "age512": {
+        "oldest_cohort": 42.0,
+        "logical": 545911.0,
+        "reclaim_whole_hash_proxy": 260079.5
+      },
+      "ageAll": {
+        "oldest_cohort": 128.0,
+        "logical": 560960.0,
+        "reclaim_whole_hash_proxy": 364319.0
+      }
+    },
+    "more_reclaim_than_random": {
+      "random128": 0,
+      "age512": 24,
+      "ageAll": 23
+    }
+  },
+  {
+    "family": "CMake",
+    "burst": 1,
+    "rows": 56090,
+    "protected_whole_hashes": 22784,
+    "median": {
+      "random128": {
+        "oldest_cohort": 64.5,
+        "logical": 224081.0,
+        "reclaim_whole_hash_proxy": 27492.5
+      },
+      "age512": {
+        "oldest_cohort": 128.0,
+        "logical": 233058.5,
+        "reclaim_whole_hash_proxy": 72295.5
+      },
+      "ageAll": {
+        "oldest_cohort": 128.0,
+        "logical": 233058.5,
+        "reclaim_whole_hash_proxy": 72295.5
+      }
+    },
+    "more_reclaim_than_random": {
+      "random128": 0,
+      "age512": 23,
+      "ageAll": 23
+    }
+  },
+  {
+    "family": "CMake",
+    "burst": 8,
+    "rows": 256199,
+    "protected_whole_hashes": 22784,
+    "median": {
+      "random128": {
+        "oldest_cohort": 13.0,
+        "logical": 312675.5,
+        "reclaim_whole_hash_proxy": 1534.0
+      },
+      "age512": {
+        "oldest_cohort": 56.0,
+        "logical": 275389.0,
+        "reclaim_whole_hash_proxy": 11209.5
+      },
+      "ageAll": {
+        "oldest_cohort": 128.0,
+        "logical": 212478.5,
+        "reclaim_whole_hash_proxy": 37609.0
+      }
+    },
+    "more_reclaim_than_random": {
+      "random128": 0,
+      "age512": 21,
+      "ageAll": 24
+    }
+  }
+]
