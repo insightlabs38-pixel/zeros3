@@ -2,6 +2,7 @@ package main
 
 import (
     "bytes"
+    "crypto/sha256"
     "fmt"
     "io/fs"
     "os"
@@ -98,15 +99,22 @@ func TestLR905NativeDuplicateRecoveryBytes(t *testing.T){
             packs,e:=os.ReadDir(packDir)
             mustOK(t,e)
             witnesses:=map[int64]txnUnit{}
+            framing:=int64(0)
             for _,p:=range packs{
                 if p.IsDir()||filepath.Ext(p.Name())!=packFileSuffix{continue}
                 path:=filepath.Join(packDir,p.Name())
                 _,index,e:=verifyPackFile(path)
                 mustOK(t,e)
+                byDigest:=make(map[[32]byte]packEntry,len(index))
+                for _,entry:=range index{byDigest[entry.sha]=entry}
                 physically,e:=readTxnUnits(path,index,s.txnKey,s.txnTag)
                 mustOK(t,e)
                 for _,u:=range physically{
                     if _,ok:=witnesses[u.off];ok{t.Fatal("unexpected repeated physical unit",u.off)}
+                    encoded:=encodeTxnUnit(s.txnKey,s.txnTag,u)
+                    entry,ok:=byDigest[sha256.Sum256(encoded)]
+                    if !ok||len(encoded)!=int(entry.stored){t.Fatal("unit is not accounted in sealed framing",u.off)}
+                    framing+=int64(packIndexEntrySize)+packRecHdr(entry.v2)
                     witnesses[u.off]=u
                 }
             }
@@ -117,7 +125,7 @@ func TestLR905NativeDuplicateRecoveryBytes(t *testing.T){
                     t.Fatal("sealed physical unit differs",u.off)
                 }
             }
-            t.Logf("LR905 physical workers=%d sealed_authenticated_units=%d sealed_encoded_bytes=%d replay_candidates=%d",workers,len(witnesses),unitBytes,len(sealed))
+            t.Logf("LR905 physical workers=%d sealed_authenticated_units=%d sealed_encoded_bytes=%d record_index_bytes=%d replay_candidates=%d",workers,len(witnesses),unitBytes,framing,len(sealed))
             t.Logf("LR905 exact workers=%d roots=%d units=%d maxgroup=%d duplicate_frame_bytes=%d unit_encoded_bytes=%d logical_before=%d logical_after=%d physical_before=%d physical_after=%d",workers,n,len(units),maxN,dup,unitBytes,logBefore,logAfter,blocksBefore,blocksAfter)
         })
     }

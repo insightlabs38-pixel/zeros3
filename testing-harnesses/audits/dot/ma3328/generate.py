@@ -30,7 +30,9 @@ func ma3328ScanUnits(path string,sc segScan,key []byte,tag [16]byte)([]txnUnit,e
 }
 func ma3328ReadUnits(path string,entries []packEntry,candidates []int,known bool,key []byte,tag [16]byte)([]txnUnit,error){
 	f, err := os.Open(path)''')
-fix('''	for _, e := range entries {''','''    count:=len(entries)
+fix('''	for _, e := range entries {''','''    var magicReads int64
+    defer func(){if magicReads>0{ma3328MagicReads.Add(magicReads)}}()
+    count:=len(entries)
     if known{count=len(candidates)}
     for k:=0;k<count;k++{
         i:=k
@@ -45,7 +47,7 @@ fix('''		if _, err := f.ReadAt(magic[:], int64(e.off)); err != nil {
 		if string(magic[:]) != txnMagic {
 			continue
 		}''','''        if !known{
-            ma3328MagicReads.Add(1)
+            magicReads++
             if _,err:=f.ReadAt(magic[:],int64(e.off));err!=nil{return nil,err}
             if string(magic[:])!=txnMagic{continue}
         }''')

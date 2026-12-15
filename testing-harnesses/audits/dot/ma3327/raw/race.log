@@ -1,0 +1,62 @@
+=== RUN   TestMA3327StreamingPlanCheckpointOverlay
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=0 arm=0 selected=0 examined=1560 ns=5165493 bytes=586360
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=0 arm=1 selected=0 examined=1560 ns=4726630 bytes=508456
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=0 arm=2 selected=0 examined=1560 ns=4797458 bytes=586360
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=1 arm=0 selected=0 examined=1560 ns=9575216 bytes=586360
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=1 arm=1 selected=0 examined=1560 ns=4343022 bytes=508456
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=1 arm=2 selected=0 examined=1560 ns=4926843 bytes=586360
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=2 arm=0 selected=0 examined=1560 ns=4649294 bytes=586360
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=2 arm=1 selected=0 examined=1560 ns=5864657 bytes=508456
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=none round=2 arm=2 selected=0 examined=1560 ns=4908345 bytes=586360
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=0 arm=0 selected=24 examined=1560 ns=4727302 bytes=589816
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=0 arm=1 selected=24 examined=1560 ns=4551777 bytes=515016
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=0 arm=2 selected=24 examined=1560 ns=4539699 bytes=589816
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=1 arm=0 selected=24 examined=1560 ns=4451947 bytes=589816
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=1 arm=1 selected=24 examined=1560 ns=4575803 bytes=515016
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=1 arm=2 selected=24 examined=1560 ns=7969233 bytes=589816
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=2 arm=0 selected=24 examined=1560 ns=4495873 bytes=589816
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=2 arm=1 selected=24 examined=1560 ns=6465534 bytes=515016
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=some round=2 arm=2 selected=24 examined=1560 ns=11844519 bytes=589816
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=0 arm=0 selected=1560 examined=1560 ns=5271403 bytes=799352
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=0 arm=1 selected=1560 examined=1560 ns=5085231 bytes=776392
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=0 arm=2 selected=1560 examined=1560 ns=5001275 bytes=799352
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=1 arm=0 selected=1560 examined=1560 ns=5122298 bytes=799352
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=1 arm=1 selected=1560 examined=1560 ns=5090118 bytes=776392
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=1 arm=2 selected=1560 examined=1560 ns=5141437 bytes=799352
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=2 arm=0 selected=1560 examined=1560 ns=5547860 bytes=799352
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=2 arm=1 selected=1560 examined=1560 ns=5675152 bytes=776392
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=dense round=2 arm=2 selected=1560 examined=1560 ns=6240425 bytes=799352
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=0 arm=0 selected=2 examined=4 ns=63726 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=0 arm=1 selected=2 examined=4 ns=53761 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=0 arm=2 selected=2 examined=4 ns=52960 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=1 arm=0 selected=2 examined=4 ns=46820 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=1 arm=1 selected=2 examined=4 ns=49064 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=1 arm=2 selected=2 examined=4 ns=47832 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=2 arm=0 selected=2 examined=4 ns=45378 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=2 arm=1 selected=2 examined=4 ns=43185 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=point round=2 arm=2 selected=2 examined=4 ns=41803 bytes=2200
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=0 arm=0 selected=0 examined=0 ns=20571 bytes=528
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=0 arm=1 selected=0 examined=0 ns=24317 bytes=408
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=0 arm=2 selected=0 examined=0 ns=21181 bytes=528
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=1 arm=0 selected=0 examined=0 ns=19960 bytes=528
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=1 arm=1 selected=0 examined=0 ns=22685 bytes=408
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=1 arm=2 selected=0 examined=0 ns=20702 bytes=528
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=2 arm=0 selected=0 examined=0 ns=21232 bytes=528
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=2 arm=1 selected=0 examined=0 ns=24327 bytes=408
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=absent round=2 arm=2 selected=0 examined=0 ns=22715 bytes=528
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=0 arm=0 selected=1176 examined=1560 ns=5728833 bytes=750248
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=0 arm=1 selected=1176 examined=1560 ns=5681912 bytes=727288
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=0 arm=2 selected=1176 examined=1560 ns=5448419 bytes=750248
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=1 arm=0 selected=1176 examined=1560 ns=5565386 bytes=750248
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=1 arm=1 selected=1176 examined=1560 ns=6645686 bytes=727288
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=1 arm=2 selected=1176 examined=1560 ns=5836125 bytes=750248
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=2 arm=0 selected=1176 examined=1560 ns=5052372 bytes=750248
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=2 arm=1 selected=1176 examined=1560 ns=5245082 bytes=727288
+    audit_stream_prune_plan_test.go:59: MA3327 sample shape=age round=2 arm=2 selected=1176 examined=1560 ns=5354478 bytes=750248
+    audit_stream_prune_plan_test.go:63: MA3327 exact on-disk history and overlay, all six plans
+--- PASS: TestMA3327StreamingPlanCheckpointOverlay (0.92s)
+=== RUN   TestMA3327WriterAfterCapturedPlan
+    audit_stream_prune_plan_test.go:96: MA3327 exact captured ordering with a real later archive
+--- PASS: TestMA3327WriterAfterCapturedPlan (0.01s)
+PASS
+ok  	zeros3	1.956s
