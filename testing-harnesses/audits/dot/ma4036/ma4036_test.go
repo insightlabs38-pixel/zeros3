@@ -2,8 +2,12 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -90,4 +94,23 @@ func TestMA4036ManagedLifecycleBothBudgets(t *testing.T) {
 	t.Run("normal", TestDF111ManagedLifecycle)
 	repIXspoolMem = 4096
 	t.Run("forced-spill", TestDF111ManagedLifecycle)
+}
+
+func TestMA4036RoslynSpillInvariant(t *testing.T) {
+	old := repIXspoolMem
+	defer func() { repIXspoolMem = old }()
+	raw, e := os.ReadFile(filepath.Join(os.Getenv("MA4012_DATA"), "roslyn-4.13.0.dll"))
+	mustOK(t, e)
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != "f821a111a5bb6404a1000884bd52bcf911a47f3449ae3a793bdc8f632451f04d" {
+		t.Fatal("pinned CLR bytes differ")
+	}
+	repIXspoolMem = 32 << 20
+	meta, cs := df111Components(t, raw)
+	repIXspoolMem = 1 << 20
+	other, ds := df111Components(t, raw)
+	if len(cs) < 100 || !bytes.Equal(meta, other) || !slices.EqualFunc(cs, ds, bytes.Equal) {
+		t.Fatal("CLR component sequence changes with spill pressure")
+	}
+	t.Logf("MA4036 exact: %d Roslyn components at both staging budgets", len(cs))
 }

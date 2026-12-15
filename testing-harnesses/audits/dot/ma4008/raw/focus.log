@@ -1,0 +1,79 @@
+=== RUN   TestMA4008SpoolPackedRuns
+=== RUN   TestMA4008SpoolPackedRuns/0
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=0 arm=0 runs=0 fds=0
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=0 arm=1 runs=0 fds=0
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=1 round=1 runs=0 fds=0 staged=0 ns=392362 alloc=419920
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=0 round=1 runs=0 fds=0 staged=0 ns=191599 alloc=419920
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=0 round=2 runs=0 fds=0 staged=0 ns=180502 alloc=419920
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=1 round=2 runs=0 fds=0 staged=0 ns=204368 alloc=419920
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=1 round=3 runs=0 fds=0 staged=0 ns=217558 alloc=419920
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=0 round=3 runs=0 fds=0 staged=0 ns=1056058 alloc=422160
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=0 round=4 runs=0 fds=0 staged=0 ns=169255 alloc=419920
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=1 round=4 runs=0 fds=0 staged=0 ns=118148 alloc=419920
+    audit_history_prune_typed_test.go:170: MA4008 exact: 96 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/1
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=1 arm=0 runs=2 fds=3
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=1 arm=1 runs=2 fds=2
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=1 round=1 runs=2 fds=2 staged=3441480 ns=11675361 alloc=22278024
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=0 round=1 runs=2 fds=3 staged=3441480 ns=19415193 alloc=22278840
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=0 round=2 runs=2 fds=3 staged=3441480 ns=10409102 alloc=22278952
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=1 round=2 runs=2 fds=2 staged=3441480 ns=10279357 alloc=22278008
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=1 round=3 runs=2 fds=2 staged=3441480 ns=8728713 alloc=22278008
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=0 round=3 runs=2 fds=3 staged=3441480 ns=10161043 alloc=22278840
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=0 round=4 runs=2 fds=3 staged=3441480 ns=16444438 alloc=22278840
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=1 round=4 runs=2 fds=2 staged=3441480 ns=12023802 alloc=22278008
+    audit_history_prune_typed_test.go:170: MA4008 exact: 28 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/2
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=2 arm=0 runs=8 fds=9
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=2 arm=1 runs=8 fds=2
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=1 round=1 runs=8 fds=2 staged=1500000 ns=28783205 alloc=8298400
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=0 round=1 runs=8 fds=9 staged=1500000 ns=25173493 alloc=8302864
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=0 round=2 runs=8 fds=9 staged=1500000 ns=24698255 alloc=8302864
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=1 round=2 runs=8 fds=2 staged=1500000 ns=27805616 alloc=8298400
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=1 round=3 runs=8 fds=2 staged=1500000 ns=27722266 alloc=8298288
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=0 round=3 runs=8 fds=9 staged=1500000 ns=28298064 alloc=8302864
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=0 round=4 runs=8 fds=9 staged=1500000 ns=27298606 alloc=8302848
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=1 round=4 runs=8 fds=2 staged=1500000 ns=26003048 alloc=8298288
+    audit_history_prune_typed_test.go:170: MA4008 exact: 50000 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/3
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=3 arm=0 runs=55 fds=56
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=3 arm=1 runs=55 fds=2
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=1 round=1 runs=55 fds=2 staged=8640000 ns=152278743 alloc=28665424
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=0 round=1 runs=55 fds=56 staged=8640000 ns=154937113 alloc=28699168
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=0 round=2 runs=55 fds=56 staged=8640000 ns=180699484 alloc=28699168
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=1 round=2 runs=55 fds=2 staged=8640000 ns=158160654 alloc=28665424
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=1 round=3 runs=55 fds=2 staged=8640000 ns=151659478 alloc=28665424
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=0 round=3 runs=55 fds=56 staged=8640000 ns=159795646 alloc=28699168
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=0 round=4 runs=55 fds=56 staged=8640000 ns=151336956 alloc=28699168
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=1 round=4 runs=55 fds=2 staged=8640000 ns=149605966 alloc=28665424
+    audit_history_prune_typed_test.go:170: MA4008 exact: 240000 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/4
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=4 arm=0 runs=7 fds=8
+    audit_history_prune_typed_test.go:166: MA4008 descriptor probe shape=4 arm=1 runs=7 fds=2
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=1 round=1 runs=7 fds=2 staged=23250000 ns=44058255 alloc=23408288
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=0 round=1 runs=7 fds=8 staged=23250000 ns=43755644 alloc=23412144
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=0 round=2 runs=7 fds=8 staged=23250000 ns=41187249 alloc=23412144
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=1 round=2 runs=7 fds=2 staged=23250000 ns=45221155 alloc=23408288
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=1 round=3 runs=7 fds=2 staged=23250000 ns=43224928 alloc=23408288
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=0 round=3 runs=7 fds=8 staged=23250000 ns=43240918 alloc=23412144
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=0 round=4 runs=7 fds=8 staged=23250000 ns=50101647 alloc=23412144
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=1 round=4 runs=7 fds=2 staged=23250000 ns=44467423 alloc=23408288
+    audit_history_prune_typed_test.go:170: MA4008 exact: 25000 stable sorted records matched
+--- PASS: TestMA4008SpoolPackedRuns (4.77s)
+    --- PASS: TestMA4008SpoolPackedRuns/0 (0.01s)
+    --- PASS: TestMA4008SpoolPackedRuns/1 (0.20s)
+    --- PASS: TestMA4008SpoolPackedRuns/2 (0.40s)
+    --- PASS: TestMA4008SpoolPackedRuns/3 (2.62s)
+    --- PASS: TestMA4008SpoolPackedRuns/4 (1.54s)
+=== RUN   TestMA4008SpoolSectionShort
+--- PASS: TestMA4008SpoolSectionShort (0.01s)
+=== RUN   TestMA4008ManagedBoth
+=== RUN   TestMA4008ManagedBoth/stock
+=== RUN   TestMA4008ManagedBoth/candidate
+--- PASS: TestMA4008ManagedBoth (0.97s)
+    --- PASS: TestMA4008ManagedBoth/stock (0.55s)
+    --- PASS: TestMA4008ManagedBoth/candidate (0.43s)
+=== RUN   TestDF111SpoolSpill
+--- PASS: TestDF111SpoolSpill (0.02s)
+PASS
+ok  	zeros3	5.782s

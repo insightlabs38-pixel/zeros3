@@ -1,0 +1,39 @@
+=== RUN   TestMA4008SpoolPackedRuns
+=== RUN   TestMA4008SpoolPackedRuns/0
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=0 round=0 runs=0 fds=0 staged=0 ns=926749 alloc=419984
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=0 rows=96 arm=1 round=0 runs=0 fds=0 staged=0 ns=838175 alloc=419984
+    audit_history_prune_typed_test.go:170: MA4008 exact: 96 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/1
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=0 round=0 runs=2 fds=3 staged=3441480 ns=525435182 alloc=22292120
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=1 rows=28 arm=1 round=0 runs=2 fds=2 staged=3441480 ns=78433511 alloc=22290832
+    audit_history_prune_typed_test.go:170: MA4008 exact: 28 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/2
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=0 round=0 runs=8 fds=9 staged=1500000 ns=185624175 alloc=8319392
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=2 rows=50000 arm=1 round=0 runs=8 fds=2 staged=1500000 ns=188430544 alloc=8311112
+    audit_history_prune_typed_test.go:170: MA4008 exact: 50000 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/3
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=0 round=0 runs=55 fds=56 staged=8640000 ns=1582252349 alloc=28737440
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=3 rows=240000 arm=1 round=0 runs=55 fds=2 staged=8640000 ns=1591296194 alloc=28678696
+    audit_history_prune_typed_test.go:170: MA4008 exact: 240000 stable sorted records matched
+=== RUN   TestMA4008SpoolPackedRuns/4
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=0 round=0 runs=7 fds=8 staged=23250000 ns=367987066 alloc=23427512
+    audit_history_prune_typed_test.go:164: MA4008 spool shape=4 rows=25000 arm=1 round=0 runs=7 fds=2 staged=23250000 ns=611305169 alloc=23412632
+    audit_history_prune_typed_test.go:170: MA4008 exact: 25000 stable sorted records matched
+--- PASS: TestMA4008SpoolPackedRuns (7.74s)
+    --- PASS: TestMA4008SpoolPackedRuns/0 (0.00s)
+    --- PASS: TestMA4008SpoolPackedRuns/1 (0.66s)
+    --- PASS: TestMA4008SpoolPackedRuns/2 (0.66s)
+    --- PASS: TestMA4008SpoolPackedRuns/3 (5.01s)
+    --- PASS: TestMA4008SpoolPackedRuns/4 (1.40s)
+=== RUN   TestMA4008SpoolSectionShort
+--- PASS: TestMA4008SpoolSectionShort (0.05s)
+=== RUN   TestMA4008ManagedBoth
+=== RUN   TestMA4008ManagedBoth/stock
+=== RUN   TestMA4008ManagedBoth/candidate
+--- PASS: TestMA4008ManagedBoth (9.82s)
+    --- PASS: TestMA4008ManagedBoth/stock (5.32s)
+    --- PASS: TestMA4008ManagedBoth/candidate (4.50s)
+=== RUN   TestDF111SpoolSpill
+--- PASS: TestDF111SpoolSpill (0.16s)
+PASS
+ok  	zeros3	18.835s
