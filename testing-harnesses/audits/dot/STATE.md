@@ -759,3 +759,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3796 read-verified exact full recovery state and published the proof entirely through the hosted connector, without needing the active native runner for this step. Full overlay, latest owner manifest and launcher Git blobs matched the immutable tree.
 
 - MA3780 clean zero-app-cache one-read open sealed 7 ordinary/6 race, actual prior/current cache lanes, wrong digest, legacy fallback and checkpoint/replay cuts, both Linux builds and exact inverse. Hosted MA3796 checkpoint read/publish independently verified, then synchronized all five changed blobs to the live executor using exact Git blob hashes.
+
+- MA3782 rejected two passes with three executable test skips: the pinned fixture helper cleared GOFLAGS and Go detected a parent .git marker even with TMPDIR moved from the checkout to /tmp. Retained both rejected receipts. A stage-only PATH wrapper now passes the Go compiler's explicit no-VCS option to child builds; no fixture source or pass threshold changed. MA3798 independently prices deferring pure exception checks when a native code operand has no valid target.

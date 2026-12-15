@@ -10,9 +10,11 @@ bash ma3782/hydrate-fixture.sh >ma3782/raw/fixture.gitblob
 test "$(git hash-object ma3782/upstream/zeros3.go)" = e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2300000000 --age-hours .75
 tmp=$(mktemp -d /tmp/zeros3-build.XXXXXX);trap 'rm -rf "$tmp"' EXIT
-export TMPDIR="$r/ma3782/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=78 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false"
+export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=78 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false"
+. ./run-tools/go-fixture-no-vcs.sh
+audit_go_fixture_novcs "$tmp/bin"
 cd ma3782/upstream
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../owner-root.json zeros3.go ../raw/fixture.gitblob);$GOMAXPROCS"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../owner-root.json zeros3.go ../raw/fixture.gitblob);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" | cut -d" " -f1)"
 run_phase focus ../raw/focus.log go test -short -v -run '^(TestDF10[89].*|TestDF45ProducerIdentity)$' -count=1 -timeout=380s
 test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 7
 run_phase race ../raw/race.log go test -short -race -v -run '^TestDF10[89].*$' -count=1 -timeout=460s
