@@ -1,0 +1,11 @@
+//go:build df110lab
+
+package main
+
+import "os"
+
+// df110Ablate applies DF110 lab ablations (candidate engine only): DF110_NOENTROPY=1 turns the pack records'
+// Huffman-only attempt off; DF110_NOZN7=1 is the policy switch (set in df110Policy).
+func df110Ablate() {
+	packNoEntropyRetry = os.Getenv("DF110_NOENTROPY") == "1"
+}

@@ -1,0 +1,19 @@
+== h-smolq default ogk b5ne
+DF110BYTES	put	allocated=288571392	apparent=288465595
+DF110STAGE	optimize	cpu=38.759	wall=22.926	rchar=1809136143	wchar=670022	write_bytes=757760	applied=0	failed=0	written=0	policy=default	heap_mib=563
+DF110FORMS	map[]
+DF110BYTES	o	allocated=289255424	apparent=289135473
+DF110STAGE	maint	cpu=0.029	wall=0.027	rchar=1992968	wchar=0	write_bytes=0
+DF110BYTES	g	allocated=289255424	apparent=289135473
+DF110BYTES	k	allocated=289255424	apparent=289135641
+DF110CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=2238708
+== d-gguf default ogk b5ne
+DF110BYTES	put	allocated=294969344	apparent=293753599
+DF110STAGE	optimize	cpu=32.699	wall=18.304	rchar=3857515278	wchar=1390294	write_bytes=1650688	applied=1	failed=0	written=23694	policy=default	heap_mib=600
+DF110FORMS	map[zn7:1]
+DF110BYTES	o	allocated=296407040	apparent=295142563
+DF110STAGE	maint	cpu=0.445	wall=0.313	rchar=201665818	wchar=65821728	write_bytes=67084288
+DF110BYTES	g	allocated=218910720	apparent=218765417
+DF110BYTES	k	allocated=218910720	apparent=218765741
+DF110CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=1996532
+QUEUE2 DONE

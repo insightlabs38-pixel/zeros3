@@ -97,56 +97,56 @@ import (
 //      900    Content-addressed chunk storage (CAS)
 //     3003    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    11544    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14794    Small-object segments (inline manifests, store level 11)
-//    16504    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17278    Manifests (immutable, JSON)
-//    19007    Visibility journal (append-only, checksummed)
-//    21575    Store: format, namespace, and object CRUD
-//    22439    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28847    Version history/restore, history pruning, ListObjectsV2
-//    29520    SigV4 authentication (header and presigned-URL)
-//    30761    Request payload checksums and S3-shaped XML error/response types
-//    31486    HTTP routing and S3 operation handlers
-//    32351    Conditional operations (PUT/GET/HEAD preconditions)
-//    33613    CopyObject
-//    33899    Multipart upload
-//    35820    Stats and reachability scanning
-//    39957    Verify
-//    40829    Store locking and safe offline GC
-//    41161    Offline compaction (`zeros3 compact`)
-//    42821    Pack reclamation and repacking (`zeros3 repack`)
-//    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
-//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
-//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
-//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    59204    Delta sync client, credentials, and parallel transfer
-//    62848    Bulk logical-chunk transport (v2)
-//    63762    Recursive directory sync
-//    64692    Remote replication (`zeros3 replicate`)
-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
-//    66764    Namespace (prefix/bucket) replication
-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
-//    69548    Snapshots and restore
-//    71821    Structural diff and inspect (introspection)
-//    74472    Portable snapshot bundles (`zeros3 bundle`)
-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108884    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116268    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117354    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   118662    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119894    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121346    Verified decoded-window cache (B9)
-//   123632    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   124923    Windowed and estimated similarity deltas (extracted dcore)
-//   127182    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135303    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141575    CLI dispatch, HTTP server/startup, and main
+//    14840    Small-object segments (inline manifests, store level 11)
+//    16550    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17324    Manifests (immutable, JSON)
+//    19053    Visibility journal (append-only, checksummed)
+//    21621    Store: format, namespace, and object CRUD
+//    22485    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28893    Version history/restore, history pruning, ListObjectsV2
+//    29566    SigV4 authentication (header and presigned-URL)
+//    30807    Request payload checksums and S3-shaped XML error/response types
+//    31532    HTTP routing and S3 operation handlers
+//    32397    Conditional operations (PUT/GET/HEAD preconditions)
+//    33659    CopyObject
+//    33945    Multipart upload
+//    35866    Stats and reachability scanning
+//    40003    Verify
+//    40875    Store locking and safe offline GC
+//    41207    Offline compaction (`zeros3 compact`)
+//    42867    Pack reclamation and repacking (`zeros3 repack`)
+//    44974    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    45434    Online maintenance: epochs, pins, live GC and repack (B4)
+//    49239    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49751    Physical tiers: status and pack movement (`zeros3 tier`)
+//    50264    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    51476    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    55758    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    58281    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    59250    Delta sync client, credentials, and parallel transfer
+//    62894    Bulk logical-chunk transport (v2)
+//    63808    Recursive directory sync
+//    64738    Remote replication (`zeros3 replicate`)
+//    66108    Peer-assisted corruption repair (`zeros3 repair`)
+//    66810    Namespace (prefix/bucket) replication
+//    69386    Copy-on-write namespace fork (`zeros3 fork`)
+//    69594    Snapshots and restore
+//    71867    Structural diff and inspect (introspection)
+//    74518    Portable snapshot bundles (`zeros3 bundle`)
+//    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116639    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117725    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   119037    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   120269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121721    Verified decoded-window cache (B9)
+//   124007    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   125299    Windowed and estimated similarity deltas (extracted dcore)
+//   127558    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135685    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141957    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -13331,11 +13331,26 @@ func packPriceLen(data []byte) int64 {
 		}
 		return int64(n)
 	}
-	if d := xdDeflateLen(data, packPriceLevel); d <= n-max(1, n/16) {
+	d := xdDeflateLen(data, packPriceLevel)
+	if packEntropyRetry(d, n) {
+		d = min(d, xdDeflateLen(data, flate.HuffmanOnly))
+	}
+	if d <= n-max(1, n/16) {
 		return int64(d)
 	}
 	return int64(n)
 }
+
+// packEntropyRetry reports whether a record whose level-6 DEFLATE is d bytes of n is also tried as Huffman-only
+// DEFLATE (DF110). compress/flate's levels 1-6 store a block outright when their match finder makes no match, so
+// bytes with a skewed symbol distribution and no repeats (the exponent planes and raw words of float tensors)
+// were stored raw: an fp16 exponent plane is 1.00 at level 6 and 0.70 Huffman-only, a raw BF16 tensor 0.96
+// (raw: under the 1/16 rule) and 0.78. Huffman-only is plain DEFLATE (dynamic blocks of literals), so readers are
+// unchanged; on incompressible bytes it gives up after one histogram (about 2 GB/s).
+func packEntropyRetry(d, n int) bool { return !packNoEntropyRetry && n >= 256 && d > n-n/8 }
+
+// packNoEntropyRetry turns the Huffman-only attempt off (tests and lab ablations only).
+var packNoEntropyRetry bool
 
 // packCompressor chooses each record's codec. A record is stored deflated
 // only when that saves at least 1/16 of its logical size (and so is
@@ -13346,6 +13361,9 @@ func packPriceLen(data []byte) int64 {
 type packCompressor struct {
 	fw  *flate.Writer
 	out packCompressorBuf
+	// hw and hbuf are the Huffman-only attempt for records level 6 leaves nearly raw (DF110, packEntropyRetry)
+	hw   *flate.Writer
+	hbuf packCompressorBuf
 	// blockLog > 0 writes records longer than one block as restartable records
 	// primed with blk, the dictionary of the pack being staged (nil: none).
 	blockLog uint8
@@ -13482,13 +13500,41 @@ func (c *packCompressor) encodeIndependentBelow(data []byte, below int) ([]byte,
 		return c.out.b, packCodecDeflate
 	}
 	c.fw.Reset(&c.out)
-	if _, err := c.fw.Write(data); err != nil {
-		return data, packCodecRaw
+	_, err := c.fw.Write(data)
+	if err == nil {
+		err = c.fw.Close()
 	}
-	if err := c.fw.Close(); err != nil {
-		return data, packCodecRaw
+	d := len(data) // a failed attempt only shows that it could not stay under the limit
+	if err == nil {
+		d = len(c.out.b)
 	}
-	return c.out.b, packCodecDeflate
+	if !packEntropyRetry(d, len(data)) {
+		if err != nil {
+			return data, packCodecRaw
+		}
+		return c.out.b, packCodecDeflate
+	}
+	// DF110: the Huffman-only attempt must beat the level-6 record (or the limit) to replace it
+	if err == nil {
+		c.hbuf.b, c.hbuf.limit = c.hbuf.b[:0], len(c.out.b)-1
+	} else {
+		c.hbuf.b, c.hbuf.limit = c.hbuf.b[:0], c.out.limit
+	}
+	if c.hw == nil {
+		c.hw, _ = flate.NewWriter(io.Discard, flate.HuffmanOnly)
+	}
+	c.hw.Reset(&c.hbuf)
+	_, herr := c.hw.Write(data)
+	if herr == nil {
+		herr = c.hw.Close()
+	}
+	switch {
+	case herr == nil:
+		return c.hbuf.b, packCodecDeflate
+	case err == nil:
+		return c.out.b, packCodecDeflate
+	}
+	return data, packCodecRaw
 }
 
 // encodePreset must beat the independent record. The caller prices the two
@@ -94130,8 +94176,37 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
 		return func(w io.Writer) error { return bitPatchRead(c, off, n, w) }, nil
 	case repKindDeflateTranslate:
 		return func(w io.Writer) error { return deflateTranslateRead(c, off, n, w) }, nil
+	case repKindModel:
+		// DF110 (F32 M2): only the tensor chunks, planes and base ranges the request overlaps (repModelRangeOK).
+		if repModelRangeOK(c, n) {
+			return func(w io.Writer) error {
+				b, err := repMDReadModelRange(c, off, n)
+				if err == nil {
+					_, err = w.Write(b)
+				}
+				return err
+			}, nil
+		}
 	}
 	return nil, nil
+}
+
+// repModelRangeOK reports whether a model (kind 8) range of n bytes is served by repMDReadModelRange: any part of
+// the object short of all of it, up to 64 MiB (its output is one buffer). On pythia-14m (DF110 raw/model-ranges)
+// the range path costs 3.3 ms per MiB against 104 ms for a whole 27 MiB reconstruction, so it is never the more
+// expensive one; F32's half-object cap handed 14-20 MiB ranges to the whole path at no gain. A whole read keeps
+// the sequential reconstruction and its object digest.
+// A framed member (never written by encodeModel) leaves the whole-object path to serve it.
+func repModelRangeOK(c *repCall, n int64) bool {
+	if n > 64<<20 || n >= c.Rep.Size {
+		return false
+	}
+	for _, m := range c.Rep.Members {
+		if len(m.Frame.Prefix) != 0 || m.Frame.Zeros != 0 {
+			return false
+		}
+	}
+	return true
 }
 
 func (c *repCall) codecTrace() *repCodecTrace {
@@ -96753,10 +96828,17 @@ func xdWindowHash(b []byte) uint64 {
 	return h
 }
 
-var xdFlatePools [10]sync.Pool
+var xdFlatePools [11]sync.Pool // levels 0-9; slot 10 is flate.HuffmanOnly
+
+func xdFlateSlot(level int) int {
+	if level == flate.HuffmanOnly {
+		return 10
+	}
+	return level
+}
 
 func xdFlateGet(level int, dst io.Writer) *flate.Writer {
-	if w, _ := xdFlatePools[level].Get().(*flate.Writer); w != nil {
+	if w, _ := xdFlatePools[xdFlateSlot(level)].Get().(*flate.Writer); w != nil {
 		w.Reset(dst)
 		return w
 	}
@@ -96766,7 +96848,7 @@ func xdFlateGet(level int, dst io.Writer) *flate.Writer {
 
 func xdFlatePut(level int, w *flate.Writer) {
 	w.Reset(io.Discard)
-	xdFlatePools[level].Put(w)
+	xdFlatePools[xdFlateSlot(level)].Put(w)
 }
 
 func xdDeflate(b []byte, level int) []byte {
@@ -99717,6 +99799,22 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 		if err := sk.readRange(call, off, want, repAppendWriter{&buf}); err != nil {
 			return 0, true, err
 		}
+	case repKindModel:
+		// DF110 (F32 M2c): a model base serves the sparse requests of a served range read; a whole or long read
+		// reaches the base window by window and reconstructs it once instead.
+		if !b.c.sparse || !repModelRangeOK(call, want) {
+			b.noSeek = true
+			return 0, false, nil
+		}
+		part, err := repMDReadModelRange(call, off, want)
+		if errors.Is(err, errRepUnsupported) { // a framed member: the whole-object path serves it
+			b.noSeek = true
+			return 0, false, nil
+		}
+		if err != nil {
+			return 0, true, err
+		}
+		buf = append(buf, part...)
 	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe:
 		// DF107: a ZIP base restarts inside its entries (stored or learned unit offsets), so a ranged read no longer
 		// materializes the whole archive (the decoded-object cache is off by default: every read paid it).
@@ -101570,7 +101668,9 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 		ctx.close()
 		return nil, err
 	}
-	if zn, ok := body.(*authZN7Body); ok && !whole && rng.end-rng.start+1 <= authReadPiece {
+	// DF110: every ranged read decodes only the windows it overlaps (the window directory is authenticated and
+	// decoded windows are cached); the aligned 4 MiB spans remain for whole reads, which stream in order.
+	if zn, ok := body.(*authZN7Body); ok && !whole {
 		zn.directRange = true
 	}
 	if wb, ok := body.(*authWinBody); ok {
@@ -109079,6 +109179,7 @@ type rgOpt struct {
 	segs        []rgSeg    // B10: the splice table, for the read model
 	id          [32]byte   // DF24: identity of the option's immutable part (zero: unknown)
 	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
+	zn7         bool       // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
 }
 
 // rgProgOp is one operation of a delta option's retained program: a copy of n bytes from base slot base at off,
@@ -109250,17 +109351,19 @@ type rgGraph struct {
 	planBytes   int
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
 	planTight   bool
-	chunkRefs   map[[32]byte]int32   // eligible contents holding each CDC chunk (B7 share discount)
-	canonSt     CanonStats           // B8 canonical analysis
-	splSt       SpliceStats          // B10 deep-stream analysis
-	splShared   map[[32]byte]bool    // B10: nested containers several objects hold byte for byte
-	survives    []bool               // DF17: contents the survivor horizon keeps after a prune
-	readMemo    rgReadMemo           // DF17: modeled read costs by dependency-closure selection
-	pc          *rgPlanCache         // DF24: reusable immutable analysis (nil: none)
-	extBy       map[int32][][32]byte // DF41: records outside the model that name a node as a base
-	rtab        *rgReadTab           // DF24: modeled read costs of closures earlier passes priced
-	work        int64                // DF24: content bytes analysed afresh this pass
-	deferred    int                  // DF24: analysis units the work budget deferred
+	chunkRefs   map[[32]byte]int32     // eligible contents holding each CDC chunk (B7 share discount)
+	canonSt     CanonStats             // B8 canonical analysis
+	splSt       SpliceStats            // B10 deep-stream analysis
+	splShared   map[[32]byte]bool      // B10: nested containers several objects hold byte for byte
+	survives    []bool                 // DF17: contents the survivor horizon keeps after a prune
+	readMemo    rgReadMemo             // DF17: modeled read costs by dependency-closure selection
+	pc          *rgPlanCache           // DF24: reusable immutable analysis (nil: none)
+	extBy       map[int32][][32]byte   // DF41: records outside the model that name a node as a base
+	rtab        *rgReadTab             // DF24: modeled read costs of closures earlier passes priced
+	work        int64                  // DF24: content bytes analysed afresh this pass
+	deferred    int                    // DF24: analysis units the work budget deferred
+	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
+	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
 }
 
 // rgReadTab persists modeled read costs across passes, keyed by a closure's identity: in depth-first
@@ -110654,6 +110757,16 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			off += p.Len
 		}
 	case authFormDelta:
+		if authZN7IsContainer(g.s.newAuthBgCtx(), r) {
+			// DF110: a ZN7 container is not an XD envelope; it is priced as zn7Opt prices one (windows read in
+			// place, the first base at the same offsets), whichever planner wrote it.
+			o.zn7, o.replay = true, rgReplayZN7
+			g.layoutLinear(o, nd.size)
+			if len(o.bases) > 0 {
+				o.copies = []rgCopy{{tpos: 0, n: min(nd.size, g.nodes[o.bases[0]].size), off: 0, base: 0}}
+			}
+			break
+		}
 		// The record's bytes name its pieces, so they key the layout its envelope yields.
 		var lk [32]byte
 		if g.pc != nil && recBytes != nil {
@@ -111478,6 +111591,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			}
 			if g.exeNorm { // DF109: a normalized stream and a raw image are poor bases for each other
 				cs = cs.pairedWith(g, nd.exeNorm)
+			}
+			if err := g.zn7Opt(ctx, m, v, byKey, cs.singles); err != nil {
+				return err
 			}
 			if len(sparse) == 0 && len(cs.singles) == 0 && len(cs.multi) == 0 {
 				delete(g.vops, v)
@@ -112762,6 +112878,254 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 	return nil
 }
 
+// ---- DF110: ZN7 containers as options of the global optimizer ----------------------------------------------
+
+// ZN7PlanStats reports the ZN7 options one optimizer pass priced (DF110).
+type ZN7PlanStats struct {
+	Options    int     `json:"options"`     // containers encoded (dry) and offered
+	CacheHits  int     `json:"cache_hits"`  // priced from the plan cache instead
+	Failed     int     `json:"failed"`      // model files the encoder could not code against their bases
+	InBytes    int64   `json:"in_bytes"`    // target bytes encoded
+	OutBytes   int64   `json:"out_bytes"`   // container bytes priced
+	EncSeconds float64 `json:"enc_seconds"` // wall time of the dry encodes
+}
+
+// zn7MinObject is the smallest model file offered a ZN7 container: a layout parse per eligible object is
+// cheap, but below this the window directory and record outweigh what prediction can free.
+const zn7MinObject = 1 << 20
+
+// zn7Info is the node's tensor layout (nil: not a safetensors or GGUF model).
+func (g *rgGraph) zn7Info(v int32) *authZN7Info {
+	if info, ok := g.zinfo[v]; ok {
+		return info
+	}
+	if g.zinfo == nil {
+		g.zinfo = map[int32]*authZN7Info{}
+	}
+	nd := g.nodes[v]
+	var info *authZN7Info
+	if nd.obj != nil && nd.canon == nil && !nd.deep && !nd.exeNorm && nd.size >= zn7MinObject {
+		info = g.s.authZN7InfoFor(nd.obj.man)
+	}
+	g.zinfo[v] = info
+	return info
+}
+
+// zn7Bases picks the bases of v's container: model nodes sharing at least a quarter of its bytes as tensors,
+// most shared first, then nearest in time (the neighbouring checkpoints of a history), at most two.
+func (g *rgGraph) zn7Bases(v int32, byKey map[string][]int32, singles []int32) []int32 {
+	nd := g.nodes[v]
+	tinfo := g.zn7Info(v)
+	if tinfo == nil {
+		return nil
+	}
+	type bc struct {
+		u      int32
+		shared int64
+		dt     time.Duration
+	}
+	var cs []bc
+	seen := map[int32]bool{v: true}
+	for _, u := range append(slices.Clone(byKey[nd.obj.bucket+"\x00"+nd.obj.key]), singles...) {
+		if seen[u] {
+			continue
+		}
+		seen[u] = true
+		binfo := g.zn7Info(u)
+		if binfo == nil {
+			continue
+		}
+		var shared int64
+		for _, t := range tinfo.lay.T {
+			if k, ok := tinfo.baseTensor(t, binfo); ok && t.DT != ncNumcoreDRaw && binfo.lay.T[k].DT != ncNumcoreDRaw {
+				shared += min(t.Len, binfo.lay.T[k].Len)
+			}
+		}
+		if shared >= nd.size/4 {
+			dt := nd.obj.t.Sub(g.nodes[u].obj.t)
+			cs = append(cs, bc{u, shared, max(dt, -dt)})
+		}
+	}
+	slices.SortFunc(cs, func(a, b bc) int {
+		return cmp.Or(cmp.Compare(b.shared, a.shared), cmp.Compare(a.dt, b.dt), cmp.Compare(a.u, b.u))
+	})
+	out := make([]int32, 0, 2)
+	for _, c := range cs[:min(len(cs), min(max(g.pol.MaxBases, 1), 2))] {
+		out = append(out, c.u)
+	}
+	return out
+}
+
+// zn7Inputs opens the target and base sources of a container encode; the caller closes them.
+func (g *rgGraph) zn7Inputs(ctx context.Context, v int32, bases []int32) (*authObjAt, []ncNumcoreBaseIn, func(ti int) []ncNumcoreCand, func()) {
+	tinfo := g.zn7Info(v)
+	tgt := g.s.newAuthObjAt(g.nodes[v].obj.man)
+	tgt.ctx = ctx
+	closers := []*authObjAt{tgt}
+	var in []ncNumcoreBaseIn
+	for _, u := range bases {
+		ra := g.s.newAuthObjAt(g.nodes[u].obj.man)
+		ra.ctx = ctx
+		closers = append(closers, ra)
+		in = append(in, ncNumcoreBaseIn{ID: ncNumcoreID(g.nodes[u].sha), Len: g.nodes[u].size, Src: ncNumcoreRawSource{R: ra, L: g.zn7Info(u).lay}})
+	}
+	cands := func(ti int) []ncNumcoreCand {
+		var out []ncNumcoreCand
+		for slot, u := range bases {
+			if k, ok := tinfo.baseTensor(tinfo.lay.T[ti], g.zn7Info(u)); ok {
+				out = append(out, ncNumcoreCand{Slot: slot, TIdx: k})
+			}
+		}
+		return out
+	}
+	return tgt, in, cands, func() {
+		for _, c := range closers {
+			c.close()
+		}
+	}
+}
+
+// zn7Opt offers v ZN7 containers over its closest model relatives and, when it is not among them, over the
+// newest version of its key alone: a chain of neighbours predicts best, and the newest version keeps a long
+// history within the depth limit. Each container is encoded once without writing anything (or priced from the
+// plan cache); the option's components stand for its windows, so the read model touches what a ranged read
+// decodes, and each read also touches the first base at the same offsets. Apply encodes it again
+// (deterministic) and the record is proved before publication like every delta.
+func (g *rgGraph) zn7Opt(ctx context.Context, m *authMigrator, v int32, byKey map[string][]int32, singles []int32) error {
+	pol := g.pol
+	nd := g.nodes[v]
+	if pol.NoZN7 || !pol.AllowDelta || nd.obj == nil || nd.size < zn7MinObject {
+		return nil
+	}
+	near := g.zn7Bases(v, byKey, singles)
+	if len(near) == 0 {
+		return nil
+	}
+	sets := [][]int32{near}
+	var root int32 = -1
+	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
+		if u != v && g.nodes[u].newest && g.zn7Info(u) != nil {
+			root = u
+		}
+	}
+	if root >= 0 && !slices.Contains(near, root) {
+		sets = append(sets, []int32{root})
+	}
+	for _, bases := range sets {
+		if err := g.zn7OptOver(ctx, m, v, bases); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// zn7OptOver prices and offers v's container over bases.
+func (g *rgGraph) zn7OptOver(ctx context.Context, m *authMigrator, v int32, bases []int32) error {
+	pol := g.pol
+	nd := g.nodes[v]
+	var key [32]byte
+	if g.pc != nil {
+		var w rgPW
+		w.shas(g.nodeSHAs(append([]int32{v}, bases...)))
+		w.i(nd.size)
+		key = g.pc.key('Z', w.b)
+	}
+	var size, windows int64
+	if b := g.pcGet('Z', key); len(b) == 16 {
+		size, windows = int64(binary.LittleEndian.Uint64(b)), int64(binary.LittleEndian.Uint64(b[8:]))
+		g.zn7St.CacheHits++
+	} else {
+		if !g.spend(m, nd.size) {
+			return nil
+		}
+		tgt, in, cands, done := g.zn7Inputs(ctx, v, bases)
+		t0 := time.Now()
+		var cw authCountWriter
+		st, err := ncNumcoreEncode(ctx, &cw, tgt, g.zn7Info(v).lay, in, cands, nil, ncNumcoreEncOpts{Workers: pol.workers()})
+		done()
+		g.zn7St.EncSeconds += time.Since(t0).Seconds()
+		if err != nil {
+			if cerr := ctx.Err(); cerr != nil {
+				return cerr
+			}
+			g.zn7St.Failed++
+			return nil // not codable against these bases: the other options decide
+		}
+		size, windows = cw.n, max(st.Windows, 1)
+		if g.pc != nil {
+			g.pc.put('Z', key, binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(nil, uint64(size)), uint64(windows)))
+		}
+		g.zn7St.Options++
+		g.zn7St.InBytes += nd.size
+	}
+	g.zn7St.OutBytes += size
+	o := &rgOpt{kind: rgDelta, label: "zn7", bases: bases, zn7: true, replay: rgReplayZN7}
+	k := min(windows, 1024)
+	ps := make([]authPiece, k)
+	for i := range k {
+		h := sha256.New()
+		fmt.Fprintf(h, "zeros3 df110 zn7 option\x00%x\x00%d\x00%d", key, size, i)
+		for _, u := range bases {
+			h.Write(g.nodes[u].sha[:])
+		}
+		ps[i] = authPiece{[32]byte(h.Sum(nil)), size*(i+1)/k - size*i/k}
+	}
+	if err := g.deltaShell(nd, o, ps, func(i int) int64 { return ps[i].Len + packRecordBytes }); err != nil {
+		return err
+	}
+	g.layoutLinear(o, nd.size)
+	o.copies = []rgCopy{{tpos: 0, n: min(nd.size, g.nodes[bases[0]].size), off: 0, base: 0}}
+	nd.opts = append(nd.opts, o)
+	return nil
+}
+
+// pcGet reads a plan-cache entry (nil without a cache).
+func (g *rgGraph) pcGet(kind byte, k [32]byte) []byte {
+	if g.pc == nil {
+		return nil
+	}
+	return g.pc.get(kind, k)
+}
+
+// zn7Encode writes v's container (apply). The bases it records must be the option's, in order: the record names
+// them and the dependency closure keeps exactly those alive.
+func (g *rgGraph) zn7Encode(ctx context.Context, nd *rgNode, o *rgOpt) ([]authPiece, error) {
+	v := g.idx[nd.sha]
+	tinfo := g.zn7Info(v)
+	if tinfo == nil {
+		return nil, errors.New("zn7: target is not a model file")
+	}
+	for _, u := range o.bases {
+		if g.zn7Info(u) == nil {
+			return nil, errors.New("zn7: base is not a model file")
+		}
+	}
+	tgt, in, cands, done := g.zn7Inputs(ctx, v, o.bases)
+	defer done()
+	pw := g.s.newAuthPieceWriter()
+	defer pw.abort()
+	if _, err := ncNumcoreEncode(ctx, pw, tgt, tinfo.lay, in, cands, nil, ncNumcoreEncOpts{Workers: g.pol.workers()}); err != nil {
+		return nil, cmp.Or(pw.err, ctx.Err(), err)
+	}
+	ps, err := pw.finish()
+	if err != nil {
+		return nil, err
+	}
+	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(g.s.newAuthBgCtx(), ps)}, pieceTotal(ps))
+	if err != nil {
+		return nil, err
+	}
+	if len(obj.Aux) != 0 || len(obj.Bases) != len(o.bases) {
+		return nil, errors.New("zn7: container bases differ from the plan")
+	}
+	for k, b := range obj.Bases {
+		if u := g.nodes[o.bases[k]]; [32]byte(b.ID) != u.sha || b.Len != u.size {
+			return nil, errors.New("zn7: container bases differ from the plan")
+		}
+	}
+	return ps, nil
+}
+
 // ---- partitions and search -----------------------------------------------------
 
 // partition groups nodes that interact: a base relation or a component two options share.
@@ -113597,6 +113961,7 @@ type OptimizeReport struct {
 	SourceHits       int64            `json:"source_hits,omitempty"`   // DF94: planning decoded-source cache hits
 	SourceMisses     int64            `json:"source_misses,omitempty"` // and misses (reads, re-reads after eviction)
 	Canon            *CanonStats      `json:"canon,omitempty"`
+	ZN7              *ZN7PlanStats    `json:"zn7,omitempty"` // DF110: ZN7 options of model files
 	Splice           *SpliceStats     `json:"splice,omitempty"`
 	Nodes            int              `json:"nodes"`
 	Live             int              `json:"live"`
@@ -114242,6 +114607,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	if pol.Splice {
 		rep.Splice = &g.splSt
 	}
+	if g.zn7St.Options > 0 || g.zn7St.Failed > 0 {
+		rep.ZN7 = &g.zn7St
+	}
 	if err != nil {
 		return rep, err
 	}
@@ -114573,17 +114941,18 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "26dbb66fe83689145b2782f9910a101645ccc6fab535eebe4a513a824066157e",
-	'D': "3f70385bbf30b65ce81068d9a5a2e8d848b6f6179af87e2b74068c975350b7ea",
-	'E': "3f70385bbf30b65ce81068d9a5a2e8d848b6f6179af87e2b74068c975350b7ea",
+	'C': "d5346f42fc0117b7dd5a8c29d0978c9ddd91874ec274ec619d4dc26274a3546f",
+	'D': "c0f2545202270962cbc7ec816973f5a01b456767d512f1d3f81a56cdf3bfa866",
+	'E': "c0f2545202270962cbc7ec816973f5a01b456767d512f1d3f81a56cdf3bfa866",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "5436a2f9c45f710bfbcb98733b9410c6459417f700408ca5195d12af9adb6493",
-	'P': "5436a2f9c45f710bfbcb98733b9410c6459417f700408ca5195d12af9adb6493",
-	'R': "5c65fc56e29c3a47b4e459409f4ff0e654679551377acc2e5ff78b5090ca8a5c",
-	'S': "5a7bf39f7cf7832bf11beb78b6039500b09a80e77d9f6ac7e17af894ba1105cf",
+	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
+	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
+	'R': "ccd1034884875d6c7542cecedc1804158dd9cd0a5bb9833472e85686322997bd",
+	'S': "b2168ee4e21c9061b9e6d51c0ef78d1779ef45259e3e042ce2e20085aadcdfdc",
+	'Z': "",
 }
 
 // END rgProducerSums
@@ -114592,7 +114961,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "704c2dbc2d00630ea55cb3f8a8db696bf72b994c8dc4d6bd8bb8198e0844b386"
+const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
 
 // END rgProducerSource
 
@@ -116019,7 +116388,7 @@ func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32,
 	start := slices.Index(changed, v)
 	for _, u := range changed[max(start, 0):] {
 		o := e.opt(u)
-		if state[u] != "" || o.kind != rgDelta || o.win {
+		if state[u] != "" || o.kind != rgDelta || o.win || o.zn7 {
 			continue
 		}
 		if _, ok := g.prep[o]; ok {
@@ -116058,6 +116427,9 @@ var rgBridgeFirst bool
 // encodeFor re-runs the option's encoder (deterministic) and stores its pieces; a different envelope
 // than the one priced is refused, so what is published is what was planned.
 func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]authPiece, error) {
+	if o.zn7 {
+		return g.zn7Encode(ctx, nd, o)
+	}
 	if blob := g.plans[o.sum]; blob != nil && sha256.Sum256(blob) == o.sum {
 		// Preserve the selected plan's piece boundaries as well as its bytes.
 		ends := make([]int, 0, len(o.pieces))
@@ -117438,7 +117810,11 @@ const (
 var rgReplayCost = [...]struct {
 	Fixed, Byte, Whole float64
 	Warm               int64
-}{{}, {7000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {5000, 0.11, 0.11, 128 << 10}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10}, {0, 0, rgManagedDecodeUS, 0}}
+}{{}, {7000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {5000, 0.11, 0.11, 128 << 10}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10},
+	// DF110 ZN7 (pythia-14m fp16 steps, 4 vCPU, raw/zn7-reads): a ranged read decodes its windows (4 KiB 2.0 ms,
+	// 64 KiB 2.7 ms, 1 MiB 24 ms CPU), a whole read 12.5 ns/B CPU including the base and container fetches.
+	{1500, 0.02, 0.006, 0},
+	{0, 0, rgManagedDecodeUS, 0}} // DF111 managed stream
 
 // rgManagedDecodeUS is the measured decode of a managed stream per output byte (DF111: 0.05-0.14 µs on genuine
 // DEX and CLR files); every read of it, sparse or whole, decodes the whole file (rfix carries the sparse case).
@@ -123659,7 +124035,8 @@ const (
 	splMaxExpand            = 32      // deep-stream bytes per object byte (bomb guard)
 	splMaxHeldPlain         = 512 << 20
 	rgReplaySplice          = rgReplayExe + 1
-	rgReplayManaged         = rgReplaySplice + 1 // DF111: a managed stream decodes whole for any read
+	rgReplayZN7             = rgReplaySplice + 1 // DF110: a ZN7 container (window decode, predicted from its bases)
+	rgReplayManaged         = rgReplayZN7 + 1    // DF111: a managed stream decodes whole for any read
 	pqPageDataV2            = 3
 )
 
@@ -134877,9 +135254,16 @@ func (m *authMigrator) zn7Info(j int) *authZN7Info {
 	if m.zl == nil {
 		m.zl = map[int]*authZN7Info{}
 	}
+	info := m.s.authZN7InfoFor(m.order[j].man)
+	m.zl[j] = info
+	return info
+}
+
+// authZN7InfoFor derives the tensor layout and name index of a model-shaped object (nil when it is not one).
+func (s *Store) authZN7InfoFor(man manifestV1) *authZN7Info {
 	var info *authZN7Info
-	if mt := m.order[j].man.TotalLength; mt >= 4096 {
-		ra := m.s.newAuthObjAt(m.order[j].man)
+	if mt := man.TotalLength; mt >= 4096 {
+		ra := s.newAuthObjAt(man)
 		if lay, err := authZN7Layout(ra, mt); err == nil && len(lay.T) > 0 {
 			info = &authZN7Info{lay: lay, name: map[string]int{}}
 			if lay.llamaNames {
@@ -134896,7 +135280,6 @@ func (m *authMigrator) zn7Info(j int) *authZN7Info {
 		}
 		ra.close()
 	}
-	m.zl[j] = info
 	return info
 }
 
