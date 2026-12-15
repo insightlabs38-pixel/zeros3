@@ -1,0 +1,62 @@
+=== RUN   TestMA3484SignedBucketRoster
+    audit_prefetch_scratch_test.go:73: MA3484 exact signed roster before/after durable namespace edits and restart
+--- PASS: TestMA3484SignedBucketRoster (0.01s)
+=== RUN   TestMA3484BucketLockPrice
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=0 mode=0 listNS=97417 lockNS=93861 heads=3 p95=54193 p99=54193
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=0 mode=1 listNS=105320 lockNS=26689 heads=409 p95=60 p99=2334
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=0 mode=2 listNS=91588 lockNS=20823 heads=164 p95=80 p99=2694
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=1 mode=1 listNS=98229 lockNS=22595 heads=362 p95=80 p99=2814
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=1 mode=0 listNS=97697 lockNS=94154 heads=4 p95=95335 p99=95335
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=1 mode=2 listNS=114733 lockNS=44168 heads=146 p95=261 p99=3846
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=2 mode=2 listNS=91167 lockNS=21920 heads=341 p95=210 p99=2313
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=2 mode=1 listNS=145349 lockNS=50437 heads=342 p95=70 p99=3115
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=2 mode=0 listNS=106802 lockNS=103457 heads=3 p95=68964 p99=68964
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=3 mode=0 listNS=96336 lockNS=92739 heads=6 p95=96536 p99=96536
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=3 mode=2 listNS=87111 lockNS=20544 heads=159 p95=80 p99=2373
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=3 mode=1 listNS=96957 lockNS=18911 heads=150 p95=60 p99=2304
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=4 mode=1 listNS=92449 lockNS=20350 heads=361 p95=981 p99=2664
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=4 mode=2 listNS=135765 lockNS=22096 heads=307 p95=51 p99=2313
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=4 mode=0 listNS=99341 lockNS=95801 heads=5 p95=95454 p99=95454
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=5 mode=2 listNS=89745 lockNS=20202 heads=133 p95=91 p99=1643
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=5 mode=0 listNS=588749 lockNS=583780 heads=4 p95=605595 p99=605595
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=5 mode=1 listNS=156877 lockNS=37027 heads=31 p95=60 p99=460
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=0 mode=0 listNS=10752250 lockNS=10490907 heads=22 p95=2642402 p99=2643182
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=0 mode=1 listNS=13345798 lockNS=1822019 heads=47379 p95=51 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=0 mode=2 listNS=12145961 lockNS=907180 heads=48131 p95=60 p99=70
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=1 mode=1 listNS=13431547 lockNS=1783963 heads=55335 p95=60 p99=70
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=1 mode=0 listNS=10792150 lockNS=10532518 heads=21 p95=3143227 p99=3143227
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=1 mode=2 listNS=11582214 lockNS=1332292 heads=43966 p95=50 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=2 mode=2 listNS=13590747 lockNS=1566307 heads=61539 p95=60 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=2 mode=1 listNS=11723556 lockNS=1596532 heads=49225 p95=51 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=2 mode=0 listNS=11001166 lockNS=10505890 heads=20 p95=2778637 p99=2778637
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=3 mode=0 listNS=10784660 lockNS=10547312 heads=31 p95=3193794 p99=3195086
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=3 mode=2 listNS=12358647 lockNS=1022113 heads=55203 p95=51 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=3 mode=1 listNS=10987305 lockNS=1235475 heads=45266 p95=51 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=4 mode=1 listNS=10461261 lockNS=1034809 heads=53147 p95=70 p99=80
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=4 mode=2 listNS=11197664 lockNS=1392002 heads=46779 p95=51 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=4 mode=0 listNS=11102489 lockNS=10751948 heads=641 p95=51 p99=2456095
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=5 mode=2 listNS=12032133 lockNS=1350038 heads=54863 p95=60 p99=60
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=5 mode=0 listNS=11092765 lockNS=10808144 heads=59 p95=3245718 p99=3288446
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=5 mode=1 listNS=14173062 lockNS=851838 heads=58899 p95=60 p99=61
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=0 mode=0 listNS=49745687 lockNS=49083946 heads=909 p95=51 p99=8182459
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=0 mode=1 listNS=52284085 lockNS=9769359 heads=80000 p95=50 p99=51
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=0 mode=2 listNS=57125143 lockNS=12270478 heads=80000 p95=50 p99=51
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=1 mode=1 listNS=56837358 lockNS=10617961 heads=80000 p95=50 p99=51
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=1 mode=0 listNS=54619212 lockNS=53710508 heads=794 p95=71 p99=9203231
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=1 mode=2 listNS=62322442 lockNS=10648804 heads=80000 p95=70 p99=71
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=2 mode=2 listNS=58088598 lockNS=9772261 heads=80000 p95=70 p99=71
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=2 mode=1 listNS=59477976 lockNS=8129027 heads=80000 p95=61 p99=70
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=2 mode=0 listNS=53004579 lockNS=51898065 heads=1414 p95=70 p99=8194477
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=3 mode=0 listNS=50678947 lockNS=49630885 heads=1355 p95=70 p99=7660791
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=3 mode=2 listNS=62186728 lockNS=10606841 heads=80000 p95=70 p99=71
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=3 mode=1 listNS=59812461 lockNS=12247178 heads=80000 p95=61 p99=70
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=4 mode=1 listNS=59152085 lockNS=11988195 heads=80000 p95=61 p99=70
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=4 mode=2 listNS=61009731 lockNS=12882949 heads=80000 p95=70 p99=71
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=4 mode=0 listNS=55702063 lockNS=54719990 heads=1332 p95=70 p99=7950588
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=5 mode=2 listNS=56020414 lockNS=10239195 heads=80000 p95=50 p99=51
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=5 mode=0 listNS=55761873 lockNS=55029636 heads=677 p95=51 p99=10204452
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=5 mode=1 listNS=182076872 lockNS=77965607 heads=80000 p95=61 p99=101
+    audit_prefetch_scratch_test.go:149: MA3484 exact detached values and ordered roster under concurrent namespace readers
+--- PASS: TestMA3484BucketLockPrice (1.43s)
+PASS
+ok  	zeros3	1.469s

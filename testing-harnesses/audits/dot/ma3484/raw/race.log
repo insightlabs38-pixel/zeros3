@@ -1,0 +1,26 @@
+=== RUN   TestMA3484SignedBucketRoster
+    audit_prefetch_scratch_test.go:73: MA3484 exact signed roster before/after durable namespace edits and restart
+--- PASS: TestMA3484SignedBucketRoster (0.02s)
+=== RUN   TestMA3484BucketLockPrice
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=0 mode=0 listNS=325201 lockNS=295195 heads=6 p95=266447 p99=266447
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=0 mode=1 listNS=210073 lockNS=31377 heads=154 p95=1682 p99=64453
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=0 mode=2 listNS=150828 lockNS=32589 heads=83 p95=741 p99=114472
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=1 mode=1 listNS=203812 lockNS=31608 heads=281 p95=461 p99=10937
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=1 mode=0 listNS=169536 lockNS=145690 heads=4 p95=192711 p99=192711
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=64 r=1 mode=2 listNS=133947 lockNS=30705 heads=104 p95=2404 p99=10796
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=0 mode=0 listNS=16385872 lockNS=15704122 heads=881 p95=441 p99=5220963
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=0 mode=1 listNS=17292310 lockNS=2318321 heads=26704 p95=370 p99=491
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=0 mode=2 listNS=12218549 lockNS=2222057 heads=16522 p95=371 p99=490
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=1 mode=1 listNS=18807197 lockNS=3983034 heads=26087 p95=371 p99=500
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=1 mode=0 listNS=15682555 lockNS=15048558 heads=545 p95=591 p99=5078533
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=4096 r=1 mode=2 listNS=13367134 lockNS=2056275 heads=17341 p95=461 p99=521
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=0 mode=0 listNS=82843979 lockNS=80508542 heads=3634 p95=381 p99=561
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=0 mode=1 listNS=92138348 lockNS=17493028 heads=80000 p95=361 p99=510
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=0 mode=2 listNS=74916307 lockNS=16279412 heads=80000 p95=420 p99=591
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=1 mode=1 listNS=94260303 lockNS=16774549 heads=80000 p95=410 p99=621
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=1 mode=0 listNS=87826260 lockNS=85435684 heads=3205 p95=421 p99=681
+    audit_prefetch_scratch_test.go:145: MA3484 price buckets=16384 r=1 mode=2 listNS=73663020 lockNS=18425085 heads=77757 p95=431 p99=631
+    audit_prefetch_scratch_test.go:149: MA3484 exact detached values and ordered roster under concurrent namespace readers
+--- PASS: TestMA3484BucketLockPrice (0.72s)
+PASS
+ok  	zeros3	1.775s
