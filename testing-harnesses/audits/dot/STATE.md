@@ -747,3 +747,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3782 now binds the immutable eight-row Git fixture (67,727 bytes, exact owner API Git blob) before DF108 native qualification. Fresh recovery uses the verified pinned URL; no latent missing-file shortcut.
 
 - MA3772 actual default 96 MiB cache test passed normal/race: legal 31.15 MB controlled archive kept exact bytes and 29.26 MB stock retention fell to about 3.7 KB, no prevalence claim. MA3790 stages reproducible native Git pack leaf-inflation headroom against independent exact Git object inventory; no skipped decode or default.
+
+- MA3792 stages fresh DF108/109 requalification of the two independently proved ZIP memory changes (small STORED clip bound and orphan seeker detachment) only, not the broader signed latency composition or any old stamp. Exact cold/warm, short-read, signed and concurrent controls.
