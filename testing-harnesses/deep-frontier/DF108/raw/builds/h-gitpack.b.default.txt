@@ -1,0 +1,20 @@
+DF108BUILD fam=h-gitpack pol=default stages=ogk arm=b.default bin=8047f4d0634f start=2026-12-15T15:31:13Z
+DF108STAGE	put	cpu=0.087	wall=0.043	rchar=9596321	wchar=9612359	write_bytes=9678848	keys=1	versions=4	logical=20249825
+DF108BYTES	put	allocated=9707520	apparent=9614006
+DF108STAGE	optimize	cpu=3.110	wall=2.460	rchar=140953913	wchar=592634	write_bytes=778240	applied=3	failed=0	written=28460	policy=default	heap_mib=48
+DF108OPT	{"Canon":null,"Planned":{"name":"global","read_weight":20,"bytes":5153092,"component_bytes":5149425,"meta_bytes":3667,"logical_component_bytes":5219997,"components":79,"cold_4k_us":943.4630062500001,"cold_64k_us":1119.1437875,"sparse_us":1031.303396875,"whole_us":50890.034400000004,"records_4k":2.0625,"decoded_4k":110345.78125,"max_depth":1,"mean_depth":0.75,"max_fanout":3,"deltas":3,"local_deltas":1,"reps":0,"pins":1,"cdc":0,"required_nodes":4,"write_bytes":29997,"objective":5442156.109350001,"survivor_bytes":5120363,"survivors":1,"survivor_pinned":0}}
+DF108CHANGE	022a996a5bc4	rg.pack	cdc->delta	d1	done
+DF108CHANGE	6b5196fae06c	rg.pack	cdc->delta	d1	done
+DF108CHANGE	0efb29ba831e	rg.pack	cdc->delta-local32	d1	done
+DF108STATE	cdc=9338962/9338962	planned=5153092/5149425	reps=0	deltas=3	components=79	meta=3667	options=35
+DF108FORMS	map[delta:2 delta-local32:1]
+DF108BYTES	o	allocated=10395648	apparent=10205270
+DF108STAGE	maint	cpu=0.037	wall=0.036	rchar=11068876	wchar=3528661	write_bytes=3563520
+DF108BYTES	g	allocated=5976064	apparent=5789928
+DF108STAGE	compact	cpu=0.002	wall=0.002	rchar=79480	wchar=480	write_bytes=20480
+DF108BYTES	k	allocated=5980160	apparent=5790408
+DF108STAGE	verify	cpu=0.048	wall=0.016	rchar=25744717	wchar=0	write_bytes=0
+DF108CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=251660
+--- PASS: TestDF108Lab (2.64s)
+PASS
+DF108END 2026-12-15T15:31:16Z

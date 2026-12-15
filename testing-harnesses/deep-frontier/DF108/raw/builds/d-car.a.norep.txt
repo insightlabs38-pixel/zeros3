@@ -1,0 +1,22 @@
+DF108BUILD fam=d-car pol=norep stages=ogk arm=a.norep bin=9a8a1f5bf752 start=2026-12-15T15:30:32Z
+DF108STAGE	put	cpu=0.067	wall=0.040	rchar=9310518	wchar=9790446	write_bytes=9924608	keys=4	versions=6	logical=13016730
+DF108BYTES	put	allocated=9887744	apparent=9791069
+DF108STAGE	optimize	cpu=3.688	wall=1.694	rchar=126535140	wchar=540056	write_bytes=749568	applied=5	failed=0	written=2136	policy=norep	heap_mib=42
+DF108OPT	{"Canon":null,"Planned":{"name":"global","read_weight":20,"bytes":1646233,"component_bytes":1643410,"meta_bytes":2823,"logical_component_bytes":3904729,"components":40,"cold_4k_us":1794.793466666667,"cold_64k_us":2016.0046666666667,"sparse_us":1905.3990666666668,"whole_us":20552.764333333336,"records_4k":1.9166666666666667,"decoded_4k":189071.75,"max_depth":1,"mean_depth":0.8333333333333334,"max_fanout":5,"deltas":5,"local_deltas":1,"reps":0,"pins":1,"cdc":0,"required_nodes":6,"write_bytes":4282,"objective":1998625.6740000003,"survivor_bytes":1643463,"survivors":4,"survivor_pinned":0}}
+DF108CHANGE	dd220ae96124	sub/http-gateways.car	cdc->delta	d1	done
+DF108CHANGE	2654f7ff0af1	sub/ipips.car	cdc->delta-local32	d1	done
+DF108CHANGE	d4c32dad42a7	sub/routing.car	cdc->delta	d1	done
+DF108CHANGE	c5512073ef1c	specs.car	cdc->delta	d1	done
+DF108CHANGE	bd80c178e2ee	specs.car	cdc->delta	d1	done
+DF108STATE	cdc=3816743/3816743	planned=1646233/1643410	reps=0	deltas=5	components=40	meta=2823	options=57
+DF108FORMS	map[delta:4 delta-local32:1]
+DF108BYTES	o	allocated=10588160	apparent=10329931
+DF108STAGE	maint	cpu=0.088	wall=0.085	rchar=7405319	wchar=1639738	write_bytes=1642496
+DF108BYTES	g	allocated=2912256	apparent=2659512
+DF108STAGE	compact	cpu=0.003	wall=0.002	rchar=983339	wchar=948	write_bytes=8192
+DF108BYTES	k	allocated=2916352	apparent=2660460
+DF108STAGE	verify	cpu=0.055	wall=0.019	rchar=7773075	wchar=0	write_bytes=0
+DF108CHECK	reads=6	exact=6	verify_deep=ok	peak_rss_kib=255508
+--- PASS: TestDF108Lab (1.91s)
+PASS
+DF108END 2026-12-15T15:30:34Z

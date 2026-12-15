@@ -1,0 +1,5 @@
+# optimize stage (code/build.sh FAM default o|ogk ARM), arms interleaved; cpu/wall seconds; plans and written bytes identical
+d-gitpack a 3.872 2.964 | b 3.207 2.459 | a 4.016 3.057 | b 3.045 2.378 | a 3.778 2.872 | b 3.115 2.400
+h-gitpack a 4.140 3.120 | b 3.057 2.353 | b 2.915 2.204 | a 3.547 2.717 | a 3.883 2.903 | b 3.110 2.460
+d-packparam a 21.217 16.666 | b 20.190 15.575 (one rep each; 38.6 MB window=0 pack dominates with delta work)
+d-gitpack second optimize pass (plan cache): 0.276 cpu (rep options not rebuilt)

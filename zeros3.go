@@ -135,18 +135,18 @@ import (
 //    74472    Portable snapshot bundles (`zeros3 bundle`)
 //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108885    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116257    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117343    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   118626    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119858    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121310    Verified decoded-window cache (B9)
-//   123596    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   124886    Windowed and estimated similarity deltas (extracted dcore)
-//   127145    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135266    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141538    CLI dispatch, HTTP server/startup, and main
+//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121305    Verified decoded-window cache (B9)
+//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   124881    Windowed and estimated similarity deltas (extracted dcore)
+//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141533    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -95982,6 +95982,10 @@ type repGTzreader struct {
 	i, n int
 	h    int    // buf[h:i] is consumed but not yet folded into crc
 	crc  uint32 // CRC-32 over the header bytes given to reset plus every consumed byte
+	// DF108: the inflater and copy buffer stay with the pooled reader. A pack of N entries otherwise allocated
+	// and zeroed a decompressor window and a 32 KiB copy buffer per entry, twice per analysis (parse, resolve).
+	fr   io.ReadCloser
+	copy []byte
 }
 
 // Port source: zeros3-z3/gitz3/pack.go
@@ -96056,21 +96060,6 @@ func (z *repGTzreader) Read(p []byte) (int, error) {
 }
 
 // Port source: zeros3-z3/gitz3/pack.go
-type repGTadlerSink struct {
-	h repGThashAdler
-	n int64
-}
-
-// Port source: zeros3-z3/gitz3/pack.go
-type repGThashAdler = interface {
-	io.Writer
-	Sum32() uint32
-}
-
-// Port source: zeros3-z3/gitz3/pack.go
-func (s *repGTadlerSink) Write(b []byte) (int, error) { s.n += int64(len(b)); return s.h.Write(b) }
-
-// Port source: zeros3-z3/gitz3/pack.go
 // inflateZlibFrom decodes the zlib stream at z's position into w, requires it to
 // produce exactly want bytes with a valid Adler-32, and returns its length. It
 // consumes no byte beyond the stream and never allocates from the claimed length.
@@ -96089,10 +96078,16 @@ func repGTinflateZlibFrom(z *repGTzreader, want int64, w io.Writer) (int64, erro
 	if cmf&15 != 8 || cmf>>4 > 7 || (uint(cmf)<<8|uint(flg))%31 != 0 || flg&0x20 != 0 {
 		return 0, repGTcorrupt("zlib header %02x%02x", cmf, flg)
 	}
-	fr := flate.NewReader(z)
-	defer fr.Close()
-	sink := &repGTadlerSink{h: adler32.New()}
-	n, err := io.Copy(io.MultiWriter(sink, w), io.LimitReader(fr, want+1))
+	if z.fr == nil {
+		z.fr = flate.NewReader(z)
+	} else if err := z.fr.(flate.Resetter).Reset(z, nil); err != nil {
+		return 0, repGTcorrupt("inflate: %v", err)
+	}
+	if z.copy == nil {
+		z.copy = make([]byte, 32<<10)
+	}
+	sum := adler32.New()
+	n, err := io.CopyBuffer(io.MultiWriter(sum, w), io.LimitReader(z.fr, want+1), z.copy)
 	if err != nil {
 		return 0, repGTcorrupt("inflate: %v", err)
 	}
@@ -96107,7 +96102,7 @@ func repGTinflateZlibFrom(z *repGTzreader, want int64, w io.Writer) (int64, erro
 		}
 		tr[k] = c
 	}
-	if binary.BigEndian.Uint32(tr[:]) != sink.h.Sum32() {
+	if binary.BigEndian.Uint32(tr[:]) != sum.Sum32() {
 		return 0, repGTcorrupt("zlib Adler-32")
 	}
 	return z.pos() - start, nil
@@ -114581,7 +114576,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "678ef8b54d939db18480abeef248b5164ed661eeb84479a6ca10d35f0c572b9b"
+const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
 
 // END rgProducerSource
 
