@@ -520,3 +520,87 @@ func TestDF101ControlOff(t *testing.T) {
 		t.Fatalf("control packed: %+v", rep)
 	}
 }
+
+// DF101 x DF102 (pair-4 integration): authority pieces packed by the loose path are coded by the same small-record
+// encoder as any hot pack, so DF102's byte-tie rule decides their block type. Every small DEFLATE or preset record of the
+// packs the pass wrote must carry exactly the encoder's choice (type and length), that choice must obey the rule
+// (shorter in bytes, fixed on a tie, both inflaters), and the pieces must prove and verify after reopen.
+func TestDF101DF102Combined(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	dir := t.TempDir()
+	s, want, recs := df101Fixture(t, dir, 160, true)
+	defer func() { s.Close() }()
+	old := map[string]bool{}
+	for _, p := range df101Packs(t, dir) {
+		old[p] = true
+	}
+	df101Age(t, dir, 1000*time.Hour)
+	if rep := df85Pass(t, s, df72TestOpts()); rep.LoosePacked < 160 {
+		t.Fatalf("packed %d loose files", rep.LoosePacked)
+	}
+	var fixed, dynamic, ties int
+	for _, p := range df101Packs(t, dir) {
+		if old[p] {
+			continue
+		}
+		raw, err := os.ReadFile(p)
+		mustOK(t, err)
+		var ctx *pdContext
+		var dict []byte
+		_, err = scanPackLayout(bytes.NewReader(raw), int64(len(raw)), nil, nil, func(_ uint64, e *packEntry) error {
+			if e.codec == packCodecPresetDict { // the pack's preset context, stored raw
+				dict = raw[e.off : e.off+uint64(e.stored)]
+				ctx = newPDContext(dict)
+				return nil
+			}
+			c, d := (*pdContext)(nil), []byte(nil)
+			switch {
+			case e.codec == packCodecPreset && ctx != nil:
+				c, d = ctx, dict
+			case e.codec != packCodecDeflate:
+				return nil
+			}
+			if e.logical > packPresetMaxRecord || e.stored == 0 {
+				return nil
+			}
+			data, err := s.casRead(e.sha)
+			mustOK(t, err)
+			stored := raw[e.off : e.off+uint64(e.stored)]
+			var enc pdEncoder
+			out, ok := enc.Encode(nil, c, data, len(data))
+			if !ok || len(out) != len(stored) || out[0]>>1&3 != stored[0]>>1&3 {
+				t.Fatalf("record %x (codec %d): stored %d bytes type %d, encoder %d bytes type %d", e.sha[:6], e.codec, len(stored), stored[0]>>1&3, len(out), out[0]>>1&3)
+			}
+			if tie, ok := df102CheckChoice(t, c, d, data); ok && tie {
+				ties++
+			}
+			if stored[0]>>1&3 == 1 {
+				fixed++
+			} else {
+				dynamic++
+			}
+			return nil
+		})
+		mustOK(t, err)
+	}
+	if fixed+dynamic == 0 {
+		t.Fatal("no small DEFLATE or preset records in the packs the pass wrote")
+	}
+	t.Logf("loose-packed small records: %d fixed, %d dynamic, %d byte ties", fixed, dynamic, ties)
+	b4Check(t, s, want)
+	df101Prove(t, s, recs)
+	mustOK(t, s.Close())
+	b4Verify(t, dir, want)
+	s = b4OpenMaint(t, dir)
+	df101Prove(t, s, recs)
+}
+
+func df101Packs(t *testing.T, dir string) (out []string) {
+	mustOK(t, filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
+		if err == nil && !e.IsDir() && filepath.Ext(p) == ".pack" {
+			out = append(out, p)
+		}
+		return err
+	}))
+	return out
+}

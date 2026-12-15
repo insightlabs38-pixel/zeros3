@@ -1,0 +1,6 @@
+# Frozen before held-out encoder runs (written 2026-12-15T00:28:13Z; held-out runs began 00:28:17Z). Dev families: src, json, logs, big, bin, mixed, rep, rand (DF72/DF83 workloads).
+# D74-E: a native coder for records > 4 KiB replaces compress/flate L6 only if, on every held-out family (incl, py, so, isojson):
+#   bytes <= flate6 bytes AND encode ns/B <= 1.05 x flate6 (same run, interleaved, min of rounds),
+#   or bytes <= flate6 x 1.003 AND encode ns/B <= 0.85 x flate6. Dev result: no bd/pd arm meets either on any dev family.
+# D74-F (byte-tie rule: fixed block whenever its stream is not longer in bytes): held-out must show
+#   0 bytes changed in total stored length (it is length-preserving by construction) and lower decode time on the affected records.

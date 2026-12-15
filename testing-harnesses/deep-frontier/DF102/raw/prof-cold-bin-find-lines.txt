@@ -1,0 +1,25 @@
+Total: 12.95s
+ROUTINE ======================== zeros3.(*lzrcEncoder).find in /home/user/zeros3/zeros3.go
+     4.10s      5.28s (flat, cum) 40.77% of Total
+      10ms       10ms  12313:func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
+      10ms       10ms  12314:	ms := e.matches[:0]
+      90ms       90ms  12316:	b := w[i:]
+      20ms       50ms  12319:	s3, s4 := lzrcH3(b), lzrcH4(b)
+     650ms      1.39s  12320:	c2, c3, c := e.headPos(e.head2[s2], 0, s2), e.headPos(e.head3[s3], 1, s3), e.headPos(e.head4[s4], 2, s4)
+     190ms      190ms  12326:	for step := 0; best < limit; step++ {
+      50ms       50ms  12329:		case step < 2:
+      30ms       30ms  12331:		case c > 0 && depth > 0:
+     190ms      190ms  12332:			cand, c = c, int(e.chain[c-1])
+     1.62s      1.64s  12333:			depth--
+      60ms       60ms  12334:			if cand == c2 || cand == c3 {
+      10ms       10ms  12335:				continue
+     190ms      190ms  12340:		if step < 0 {
+      40ms       40ms  12343:		if cand <= 0 || cand > i {
+      10ms       10ms  12344:			continue
+     760ms      760ms  12347:		if w[j+best] != b[best] {
+      30ms      220ms  12350:		if n := lzrcCommon(w[j:], b, limit); n > best {
+      20ms       20ms  12352:			ms = append(ms, lzrcMatch{uint32(n), uint32(i - j)})
+      20ms      220ms  12355:	e.insert(i)
+      50ms       50ms  12358:	e.matches = ms
+      10ms       10ms  12361:		ms = ms[1:]
+      40ms       40ms  12363:	return ms

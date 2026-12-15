@@ -1,0 +1,119 @@
+== src
+Duration: 1.46s, Total samples = 2450ms (167.97%)
+Showing nodes accounting for 1570ms, 64.08% of 2450ms total
+Dropped 118 nodes (cum <= 12.25ms)
+Showing top 12 nodes out of 185
+      flat  flat%   sum%        cum   cum%
+     350ms 14.29% 14.29%      700ms 28.57%  compress/flate.(*fastEncL6).encode
+     230ms  9.39% 23.67%      270ms 11.02%  zeros3.infFast
+     220ms  8.98% 32.65%      220ms  8.98%  crypto/internal/fips140/sha256.blockSHANI
+     180ms  7.35% 40.00%      180ms  7.35%  internal/runtime/syscall/linux.Syscall6
+     130ms  5.31% 45.31%      150ms  6.12%  zeros3.(*pdEncoder).find
+     100ms  4.08% 49.39%      100ms  4.08%  compress/flate.loadLE64[go.shape.int32] (inline)
+      80ms  3.27% 52.65%       80ms  3.27%  compress/flate.(*huffmanEncoder).bitCounts
+      70ms  2.86% 55.51%       70ms  2.86%  runtime.madvise
+      60ms  2.45% 57.96%       80ms  3.27%  compress/flate.(*huffmanBitWriter).writeTokens
+      50ms  2.04% 60.00%       50ms  2.04%  compress/flate.(*tokens).AddMatchLong
+      50ms  2.04% 62.04%       50ms  2.04%  compress/flate.loadLE32[go.shape.int32] (inline)
+== json
+Duration: 675.77ms, Total samples = 1520ms (224.93%)
+Showing nodes accounting for 870ms, 57.24% of 1520ms total
+Showing top 12 nodes out of 302
+      flat  flat%   sum%        cum   cum%
+     290ms 19.08% 19.08%      290ms 19.08%  internal/runtime/syscall/linux.Syscall6
+      90ms  5.92% 25.00%      100ms  6.58%  zeros3.(*pdEncoder).find
+      80ms  5.26% 30.26%       80ms  5.26%  cmpbody
+      80ms  5.26% 35.53%      250ms 16.45%  zeros3.(*pdEncoder).write
+      60ms  3.95% 39.47%      100ms  6.58%  zeros3.pdHuffLens
+      50ms  3.29% 42.76%       50ms  3.29%  crypto/internal/fips140/sha256.blockSHANI
+      50ms  3.29% 46.05%       50ms  3.29%  runtime.futex
+      40ms  2.63% 48.68%       40ms  2.63%  runtime.memmove
+      40ms  2.63% 51.32%       40ms  2.63%  zeros3.pdCanon
+      30ms  1.97% 53.29%       30ms  1.97%  internal/runtime/atomic.(*Uint32).CompareAndSwap
+      30ms  1.97% 55.26%       30ms  1.97%  memeqbody
+      30ms  1.97% 57.24%       30ms  1.97%  runtime.memclrNoHeapPointers
+== logs
+Duration: 731.77ms, Total samples = 1590ms (217.28%)
+Showing nodes accounting for 1230ms, 77.36% of 1590ms total
+Showing top 12 nodes out of 192
+      flat  flat%   sum%        cum   cum%
+     290ms 18.24% 18.24%      620ms 38.99%  compress/flate.(*fastEncL6).encode
+     180ms 11.32% 29.56%      180ms 11.32%  crypto/internal/fips140/sha256.blockSHANI
+     150ms  9.43% 38.99%      170ms 10.69%  zeros3.infFast
+     130ms  8.18% 47.17%      130ms  8.18%  internal/runtime/syscall/linux.Syscall6
+     120ms  7.55% 54.72%      180ms 11.32%  compress/flate.(*huffmanBitWriter).writeTokens
+      90ms  5.66% 60.38%       90ms  5.66%  compress/flate.loadLE32[go.shape.int32] (inline)
+      70ms  4.40% 64.78%       70ms  4.40%  compress/flate.loadLE64[go.shape.int32] (inline)
+      60ms  3.77% 68.55%       60ms  3.77%  compress/flate.hashLen (inline)
+      50ms  3.14% 71.70%       60ms  3.77%  compress/flate.matchLen
+      40ms  2.52% 74.21%       40ms  2.52%  compress/flate.token.length (inline)
+      30ms  1.89% 76.10%       30ms  1.89%  runtime.madvise
+      20ms  1.26% 77.36%       50ms  3.14%  compress/flate.(*fastGen).matchLenLong (inline)
+== big
+Duration: 542.69ms, Total samples = 950ms (175.05%)
+Showing nodes accounting for 740ms, 77.89% of 950ms total
+Showing top 12 nodes out of 154
+      flat  flat%   sum%        cum   cum%
+     190ms 20.00% 20.00%      350ms 36.84%  compress/flate.(*fastEncL6).encode
+     150ms 15.79% 35.79%      150ms 15.79%  crypto/internal/fips140/sha256.blockSHANI
+     130ms 13.68% 49.47%      130ms 13.68%  internal/runtime/syscall/linux.Syscall6
+      70ms  7.37% 56.84%       90ms  9.47%  zeros3.infFast
+      40ms  4.21% 61.05%       40ms  4.21%  compress/flate.loadLE32[go.shape.int32] (inline)
+      30ms  3.16% 64.21%       70ms  7.37%  compress/flate.(*huffmanBitWriter).writeTokens
+      30ms  3.16% 67.37%       30ms  3.16%  compress/flate.(*huffmanEncoder).bitCounts
+      20ms  2.11% 69.47%       30ms  3.16%  compress/flate.(*fastGen).matchLenLimited
+      20ms  2.11% 71.58%       30ms  3.16%  compress/flate.(*tokens).AddMatchLong
+      20ms  2.11% 73.68%       20ms  2.11%  compress/flate.hashLen (inline)
+      20ms  2.11% 75.79%       20ms  2.11%  compress/flate.lengthCode (inline)
+      20ms  2.11% 77.89%       20ms  2.11%  compress/flate.loadLE64[go.shape.int32] (inline)
+== bin
+Duration: 824.88ms, Total samples = 1820ms (220.64%)
+Showing nodes accounting for 1530ms, 84.07% of 1820ms total
+Showing top 12 nodes out of 172
+      flat  flat%   sum%        cum   cum%
+     570ms 31.32% 31.32%      820ms 45.05%  compress/flate.(*fastEncL6).encode
+     290ms 15.93% 47.25%      300ms 16.48%  zeros3.infFast
+     250ms 13.74% 60.99%      250ms 13.74%  crypto/internal/fips140/sha256.blockSHANI
+      90ms  4.95% 65.93%       90ms  4.95%  internal/runtime/syscall/linux.Syscall6
+      80ms  4.40% 70.33%       80ms  4.40%  compress/flate.loadLE32[go.shape.int32] (inline)
+      60ms  3.30% 73.63%       60ms  3.30%  compress/flate.loadLE64[go.shape.int32] (inline)
+      40ms  2.20% 75.82%       40ms  2.20%  runtime.asyncPreempt
+      30ms  1.65% 77.47%       80ms  4.40%  compress/flate.(*huffmanBitWriter).writeTokens
+      30ms  1.65% 79.12%       30ms  1.65%  compress/flate.(*huffmanEncoder).bitCounts
+      30ms  1.65% 80.77%       50ms  2.75%  compress/flate.(*tokens).AddMatchLong
+      30ms  1.65% 82.42%       30ms  1.65%  compress/flate.matchLen
+      30ms  1.65% 84.07%       30ms  1.65%  compress/flate.token.length (inline)
+== mixed
+Duration: 1.42s, Total samples = 2840ms (199.79%)
+Showing nodes accounting for 1820ms, 64.08% of 2840ms total
+Dropped 125 nodes (cum <= 14.20ms)
+Showing top 12 nodes out of 197
+      flat  flat%   sum%        cum   cum%
+     310ms 10.92% 10.92%      310ms 10.92%  internal/runtime/syscall/linux.Syscall6
+     290ms 10.21% 21.13%      610ms 21.48%  compress/flate.(*fastEncL6).encode
+     260ms  9.15% 30.28%      270ms  9.51%  zeros3.infFast
+     240ms  8.45% 38.73%      240ms  8.45%  crypto/internal/fips140/sha256.blockSHANI
+     170ms  5.99% 44.72%      180ms  6.34%  zeros3.(*pdEncoder).find
+     110ms  3.87% 48.59%      150ms  5.28%  compress/flate.(*huffmanBitWriter).writeTokens
+     110ms  3.87% 52.46%      110ms  3.87%  runtime.madvise
+      80ms  2.82% 55.28%       80ms  2.82%  compress/flate.loadLE64[go.shape.int32] (inline)
+      70ms  2.46% 57.75%      180ms  6.34%  zeros3.(*pdEncoder).write
+      60ms  2.11% 59.86%       60ms  2.11%  compress/flate.(*huffmanEncoder).bitCounts
+      60ms  2.11% 61.97%       60ms  2.11%  compress/flate.hashLen (inline)
+== rep
+Duration: 516.73ms, Total samples = 1100ms (212.88%)
+Showing nodes accounting for 700ms, 63.64% of 1100ms total
+Showing top 12 nodes out of 219
+      flat  flat%   sum%        cum   cum%
+     130ms 11.82% 11.82%      130ms 11.82%  crypto/internal/fips140/sha256.blockSHANI
+     130ms 11.82% 23.64%      130ms 11.82%  internal/runtime/syscall/linux.Syscall6
+     110ms 10.00% 33.64%      150ms 13.64%  compress/flate.(*fastEncL6).encode
+      70ms  6.36% 40.00%       70ms  6.36%  compress/flate.(*huffmanEncoder).bitCounts
+      60ms  5.45% 45.45%       80ms  7.27%  slices.partitionCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]
+      60ms  5.45% 50.91%       60ms  5.45%  zeros3.infFast
+      30ms  2.73% 53.64%       30ms  2.73%  compress/flate.(*huffmanEncoder).generate.func1
+      30ms  2.73% 56.36%       30ms  2.73%  runtime.madvise
+      20ms  1.82% 58.18%       20ms  1.82%  compress/flate.(*huffmanBitWriter).writeTokens
+      20ms  1.82% 60.00%       20ms  1.82%  runtime.futex
+      20ms  1.82% 61.82%       30ms  2.73%  slices.insertionSortCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]
+      20ms  1.82% 63.64%       20ms  1.82%  sync/atomic.(*Int64).Add
