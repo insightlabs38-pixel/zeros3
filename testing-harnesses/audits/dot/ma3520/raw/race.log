@@ -1,0 +1,62 @@
+=== RUN   TestMA3520MultipartIndexAmortization
+=== RUN   TestMA3520MultipartIndexAmortization/16384-16
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=0 mode=0 ns=5335656 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=0 mode=1 ns=4275718 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=0 mode=3 ns=492027 visits=0
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=0 mode=2 ns=6922446 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=1 mode=1 ns=3025726 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=1 mode=2 ns=6025552 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=1 mode=0 ns=3238833 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=16 r=1 mode=3 ns=469854 visits=0
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=16 r=0 mode=0 ns=908151 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=16 r=0 mode=1 ns=459343 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=16 r=1 mode=1 ns=452182 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=16 r=1 mode=0 ns=359783 cycles=8
+=== RUN   TestMA3520MultipartIndexAmortization/16384-1024
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=0 mode=0 ns=5244539 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=0 mode=1 ns=3808363 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=0 mode=3 ns=488387 visits=0
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=0 mode=2 ns=6587341 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=1 mode=1 ns=2942195 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=1 mode=2 ns=4106967 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=1 mode=0 ns=1551852 visits=16384
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=16384 span=1024 r=1 mode=3 ns=566209 visits=0
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=1024 r=0 mode=0 ns=513365 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=1024 r=0 mode=1 ns=423619 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=1024 r=1 mode=1 ns=382146 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=16384 span=1024 r=1 mode=0 ns=350569 cycles=8
+=== RUN   TestMA3520MultipartIndexAmortization/65536-16
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=0 mode=0 ns=15358561 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=0 mode=1 ns=14631429 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=0 mode=3 ns=544216 visits=0
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=0 mode=2 ns=25751150 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=1 mode=1 ns=12258769 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=1 mode=2 ns=27804392 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=1 mode=0 ns=13782188 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=16 r=1 mode=3 ns=552900 visits=0
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=16 r=0 mode=0 ns=431781 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=16 r=0 mode=1 ns=461977 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=16 r=1 mode=1 ns=522298 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=16 r=1 mode=0 ns=377901 cycles=8
+=== RUN   TestMA3520MultipartIndexAmortization/65536-1024
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=0 mode=0 ns=18954868 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=0 mode=1 ns=20117854 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=0 mode=3 ns=596540 visits=0
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=0 mode=2 ns=35421432 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=1 mode=1 ns=15287870 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=1 mode=2 ns=35981046 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=1 mode=0 ns=17123449 visits=65536
+    audit_prefetch_scratch_test.go:84: MA3520 delete uploads=65536 span=1024 r=1 mode=3 ns=606230 visits=0
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=1024 r=0 mode=0 ns=478422 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=1024 r=0 mode=1 ns=1444700 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=1024 r=1 mode=1 ns=894690 cycles=8
+    audit_prefetch_scratch_test.go:115: MA3520 write uploads=65536 span=1024 r=1 mode=0 ns=487115 cycles=8
+=== NAME  TestMA3520MultipartIndexAmortization
+    audit_prefetch_scratch_test.go:121: MA3520 exact: cold/warm signed delete, repeated stock and independent durable mutations
+--- PASS: TestMA3520MultipartIndexAmortization (1.51s)
+    --- PASS: TestMA3520MultipartIndexAmortization/16384-16 (0.10s)
+    --- PASS: TestMA3520MultipartIndexAmortization/16384-1024 (0.09s)
+    --- PASS: TestMA3520MultipartIndexAmortization/65536-16 (0.36s)
+    --- PASS: TestMA3520MultipartIndexAmortization/65536-1024 (0.96s)
+PASS
+ok  	zeros3	2.543s
