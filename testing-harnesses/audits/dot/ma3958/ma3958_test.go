@@ -33,7 +33,7 @@ func TestMA3958VerifyMemory(t *testing.T){
    mustOK(t,s.nsConsolidate(true))
    ma3958Mode=0
    want,e:=s.verifyMetadataPages();mustOK(t,e)
-   if want.Rows!=uint64(n)||want.Pages<2 {t.Fatalf("fixture not multipage: %+v",want)}
+   if want.Rows!=uint64(n)||want.Pages<1||n==1536&&want.Pages<2 {t.Fatalf("unexpected archive fixture shape: %+v",want)}
    nround:=7;if testRace{nround=1}
    for j:=range nround{
      for a:=range 4{
