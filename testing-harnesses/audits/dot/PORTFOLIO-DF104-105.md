@@ -1,0 +1,23 @@
+# Current audit portfolio: DF104/105
+
+Read-only integration close `b82b981af56f90bbc8201e3eb055948b738b2ffa`,
+engine `379e2843c58b26c3a97af3799f458a923bb302ab`.
+[MA3382](ma3382/README.md) independently passed 11 focused, eight
+race groups and both Linux cross-builds. Earlier DF103 evidence
+is [separate](PORTFOLIO-DF103.md).
+
+| Scope | Status |
+|---|---|
+| Empty bulk negotiation reply | [MA3385](ma3385/README.md) sealed, current owner; same framing, no new wire behavior |
+| Multipart-only replay debt | [MA3386](ma3386/README.md) verified small-floor reproduction; [MA3392](ma3392/PLAN.md) default-floor patch gate pending |
+| Debt accrued while checkpoint busy | [MA3388](ma3388/README.md) verified witness; not combined with MPU or promoted to default |
+| Shared journal read tails | [MA3383](ma3383/README.md) exact geometry; [MA3389](ma3389/PLAN.md) actual mixed live journals pending; sparse gap cutting held |
+| Import component buffer ownership | [MA3384](ma3384/PLAN.md) signed controls passed ordinary; corrected valid-size and multi-flush allocation gate pending |
+| Binary descriptor validation | [MA3390](ma3390/PLAN.md) isolated encoder candidate pending |
+| Multipart reachability roster | [MA3391](ma3391/PLAN.md) pointer allocation trial, independent of MA3240 |
+| First retained-history append | [MA3393](ma3393/PLAN.md) shared-replay price pending |
+| Unavailable journal checkpoint guard | [MA3394](ma3394/PLAN.md) defensive qualification pending |
+
+[MA3387](ma3387/README.md) attests identical unstamped edits for six
+DF103 candidates, not their gate on this owner. No old producer
+identity, failure or performance result is implicitly transferred.
