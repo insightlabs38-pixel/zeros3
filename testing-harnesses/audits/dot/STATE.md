@@ -854,3 +854,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3834 showed deferred CAR trailer indexing cut retained derived memo from 2.95 MB to zero header-only and 0.74 MB mixed at 96 MiB; the 4 MiB control kept the same admitted roots and fell 1.48 MB to 0/0.33 MB. All four ordinary/race workloads exact. Charges did not change; no effective admission-cap claim.
 
 - MA3864 stages only the stateless CAR geometry width substitution, leaving trailer caching and emitted bytes unchanged. Existing warm/cold controls are paired with three public signed CAR cases and the full producer/race/build/inverse gate.
+
+- MA3836 exact width-only normal/race: on index-hot 1,537-ref CARv2, header allocation 12,512→224 B and trailer 24,800→224 B. Width alone does not eliminate eager index construction; composition addresses two independent costs. Whole-object elapsed was not qualified.
