@@ -1,0 +1,27 @@
+=== RUN   TestMA3481WholePricingReuse
+=== RUN   TestMA3481WholePricingReuse/false
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=false objects=56 round=0 mode=0 ns=4419352345 cpuNS=4852376000 bytes=228671792 queries=56 broad=0 constructors=49
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=false objects=56 round=0 mode=1 ns=4033912761 cpuNS=4298251000 bytes=198719096 queries=56 broad=0 constructors=0
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=false objects=56 round=1 mode=1 ns=3628722353 cpuNS=3860750000 bytes=205708096 queries=56 broad=0 constructors=0
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=false objects=56 round=1 mode=0 ns=3406921702 cpuNS=3674413000 bytes=231850976 queries=56 broad=0 constructors=49
+=== RUN   TestMA3481WholePricingReuse/true
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=true objects=18 round=0 mode=0 ns=443921862 cpuNS=508158000 bytes=49916640 queries=18 broad=0 constructors=10
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=true objects=18 round=0 mode=1 ns=440951227 cpuNS=496437000 bytes=33072016 queries=18 broad=0 constructors=0
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=true objects=18 round=1 mode=1 ns=435573341 cpuNS=496431000 bytes=46199416 queries=18 broad=0 constructors=0
+    audit_prefetch_scratch_test.go:161: MA3481 price cmake=true objects=18 round=1 mode=0 ns=504425088 cpuNS=569026000 bytes=47937784 queries=18 broad=0 constructors=10
+=== NAME  TestMA3481WholePricingReuse
+    audit_prefetch_scratch_test.go:177: MA3481 exact: unchanged whole native delta plans and signed objects on curl and CMake
+--- PASS: TestMA3481WholePricingReuse (42.52s)
+    --- PASS: TestMA3481WholePricingReuse/false (28.11s)
+    --- PASS: TestMA3481WholePricingReuse/true (14.41s)
+=== RUN   TestMA3481PricingCodecState
+=== RUN   TestMA3481PricingCodecState/applied-and-replayed
+    zeros3_authority_test.go:2771: cdc=11248376 final=3872997 (0.344x) admitted=4/6 reuse=4 repNotBuilt=0 secs=0.84
+=== RUN   TestMA3481PricingCodecState/corruption-refused
+=== NAME  TestMA3481PricingCodecState
+    audit_prefetch_scratch_test.go:206: MA3481 exact: exact writer and derived counting prices across 112 boundary cases, raw pricing and genuine cache/apply paths
+--- PASS: TestMA3481PricingCodecState (8.15s)
+    --- PASS: TestMA3481PricingCodecState/applied-and-replayed (6.28s)
+    --- PASS: TestMA3481PricingCodecState/corruption-refused (1.05s)
+PASS
+ok  	zeros3	51.711s
