@@ -102346,6 +102346,64 @@ func (s *Store) authWritePieces(ctx context.Context, blob []byte) ([]authPiece, 
 	return ps, nil
 }
 
+// componentSink writes the components of an imported authority closure (DF105). Components small enough to be segment records are written as segment commits,
+// one grouped fsync per flush with no loose file, shard directory or rename barrier and nothing for
+// maintenance to re-pack (DF101); larger ones are loose CAS files as before. Flush returns once every
+// component added is durable and readable; Abort discards what was not flushed.
+type componentSink struct {
+	b      *casBatch
+	seg    *segSink
+	staged int // loose bytes staged since the last flush
+}
+
+// componentSegMax is the largest component written as a segment record.
+const componentSegMax = 1 << 20
+
+func (s *Store) newComponentSink() *componentSink {
+	k := &componentSink{b: s.newCASBatch()}
+	if s.segmentsEnabled() {
+		k.seg = s.newSegSink()
+	}
+	return k
+}
+
+// add stages data, whose SHA-256 the caller verified or computed as sum.
+func (k *componentSink) add(sum [32]byte, data []byte) error {
+	if k.seg != nil && len(data) <= componentSegMax {
+		if k.seg.bytes+len(data) > segSinkMaxBytes {
+			if err := k.seg.Flush(); err != nil {
+				return err
+			}
+		}
+		return k.seg.Put(sum, data)
+	}
+	if _, err := k.b.add(sum, data); err != nil {
+		return err
+	}
+	if k.staged += len(data); k.staged >= 16<<20 {
+		k.staged = 0
+		return k.b.Flush()
+	}
+	return nil
+}
+
+func (k *componentSink) Flush() error {
+	if err := k.b.Flush(); err != nil {
+		return err
+	}
+	if k.seg != nil {
+		return k.seg.Flush()
+	}
+	return nil
+}
+
+func (k *componentSink) Abort() {
+	k.b.Abort()
+	if k.seg != nil {
+		k.seg.Abort()
+	}
+}
+
 func chunkPieces(man manifestV1) ([]authPiece, error) {
 	ps := make([]authPiece, 0, len(man.Chunks))
 	for _, c := range man.Chunks {
@@ -105340,17 +105398,8 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 	if err != nil || nch > authMaxPieces*8 {
 		return fmt.Errorf("import closure: chunk count")
 	}
-	b := s.newCASBatch()
+	b := s.newComponentSink() // durable before any record is published (DF105)
 	defer b.Abort()
-	var pending int
-	// DF105: components small enough to be segment records are written as one segment commit (one
-	// grouped fsync, no loose file, shard directory or rename barrier, and nothing for maintenance to
-	// re-pack later); larger ones stay loose CAS. Both are durable before any record is published.
-	var seg *segSink
-	if repair == nil && s.segmentsEnabled() {
-		seg = s.newSegSink()
-		defer seg.Abort()
-	}
 	for i := uint64(0); i < nch; i++ {
 		var sum [32]byte
 		if _, err := io.ReadFull(tr, sum[:]); err != nil {
@@ -105377,25 +105426,8 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 			}
 			continue
 		}
-		if seg != nil && len(data) <= closureSegRecordMax {
-			if seg.bytes+len(data) > segSinkMaxBytes {
-				if err := seg.Flush(); err != nil {
-					return err
-				}
-			}
-			if err := seg.Put(sum, data); err != nil {
-				return err
-			}
-			continue
-		}
-		if _, err := b.add(sum, data); err != nil {
+		if err := b.add(sum, data); err != nil {
 			return err
-		}
-		if pending += int(l); pending >= 16<<20 {
-			if err := b.Flush(); err != nil {
-				return err
-			}
-			pending = 0
 		}
 	}
 	want := h.Sum(nil)
@@ -105413,11 +105445,6 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 	}
 	if err := b.Flush(); err != nil {
 		return err
-	}
-	if seg != nil {
-		if err := seg.Flush(); err != nil {
-			return err
-		}
 	}
 	if needsDerived {
 		if err := derived.install(); err != nil {
@@ -105449,9 +105476,6 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 	}
 	return nil
 }
-
-// closureSegRecordMax is the largest imported closure component written as a segment record (DF105).
-const closureSegRecordMax = 1 << 20
 
 type countingByteReader struct{ r io.Reader }
 
