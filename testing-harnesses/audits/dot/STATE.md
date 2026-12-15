@@ -689,3 +689,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - LR939 literature/model separates ordered SHA from parallel page validation: two modeled slabs reduce ordinary dependency stalls, more only helps isolated oversized work at higher memory. MA3748 first prices actual checked bytes and bounded waves; no new format or pipeline default.
 
 - MA3734 clean cold skeleton patch sealed: 4 ordinary/3 race, 3 exact receipts per lane including 6 signed authority ranges, both Linux builds and forward/inverse. Optional cold allocation only, not a signed time claim.
+
+- MA3750 launcher smoke separates resolved retry gates from outstanding and hard process failures. A recorded completion from an explicit appended retry clears only final unresolved status; no repeated stage or erased attempt. Existing running wrapper remains on its started code, recovery will use the new script.

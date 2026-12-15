@@ -42,3 +42,31 @@ if (cd "$d"; bash run-tools/resume-df103-current.sh --run --df104105);then
 fi
 test "$(cat "$d/witness")" = $'failed-once\nappended'
 echo 'Exact: failure stayed recorded, its duplicate did not rerun, and the independent append still ran.'
+
+rm -- "$d/ma7002/run.exit" "$d/witness"
+sed 's/^stages=.*/stages=(ma7001)/' run-tools/resume-df103-current.sh >"$d/run-tools/resume-df103-current.sh"
+cat >"$d/ma7002/run.sh" <<'INNER'
+#!/bin/bash
+printf 'recovered\n' >> witness
+printf '0\n' > ma7001/run.exit
+printf '0\n' > ma7002/run.exit
+INNER
+result=$(cd "$d"; bash run-tools/resume-df103-current.sh --run --df104105)
+grep -Fq 'Recovered during this run: ma7001' <<< "$result"
+test "$(cat "$d/witness")" = $'failed-once\nrecovered'
+echo 'Exact: explicit alias completed the old gate and cleared only the final unresolved status.'
+
+rm -- "$d/ma7001/run.exit" "$d/ma7002/run.exit" "$d/witness"
+sed 's/^stages=.*/stages=(ma7001 ma7002)/' run-tools/resume-df103-current.sh >"$d/run-tools/resume-df103-current.sh"
+cat >"$d/ma7001/run.sh" <<'INNER'
+#!/bin/bash
+printf 'stamped but failed\n' >> witness
+printf '0\n' > ma7001/run.exit
+exit 42
+INNER
+if (cd "$d"; bash run-tools/resume-df103-current.sh --run --df104105);then
+ echo "a success marker hid a hard process failure" >&2
+ exit 1
+fi
+test "$(cat "$d/witness")" = $'stamped but failed\nrecovered'
+echo 'Exact: an existing success marker did not hide a hard process error.'

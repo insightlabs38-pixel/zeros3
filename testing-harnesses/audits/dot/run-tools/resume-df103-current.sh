@@ -90,7 +90,8 @@ refresh_appended_stages() {
     done
     declared_stages=("${updated[@]}")
 }
-failures=0
+had_hard_failure=0
+failed_stages=()
 while (( ${#stages[@]} )); do
     for stage in "${stages[@]}";do
         if done_stage "$stage";then continue;fi
@@ -99,11 +100,26 @@ while (( ${#stages[@]} )); do
             continue
         fi
         printf 'Resume %s at %s\n' "$stage" "$(date -u +%FT%TZ)"
-        if ! bash "$stage/run.sh" || ! done_stage "$stage"; then
-            printf 'Unfinished: %s\n' "$stage" >&2
-            failures=1
+        stage_rc=0
+        bash "$stage/run.sh" || stage_rc=$?
+        if (( stage_rc != 0 )) || ! done_stage "$stage"; then
+            printf 'Unfinished: %s (exit %d)\n' "$stage" "$stage_rc" >&2
+            if (( stage_rc != 0 )) && done_stage "$stage"; then
+                had_hard_failure=1
+            else
+                failed_stages+=("$stage")
+            fi
         fi
     done
     refresh_appended_stages
 done
-exit "$failures"
+remaining=$had_hard_failure
+for incomplete in "${failed_stages[@]}"; do
+    if done_stage "$incomplete"; then
+        printf 'Recovered during this run: %s\n' "$incomplete"
+    else
+        printf 'Still unfinished: %s\n' "$incomplete" >&2
+        remaining=1
+    fi
+done
+exit "$remaining"
