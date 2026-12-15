@@ -930,3 +930,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3882 exact ordinary/race: small CAR clip-only output cuts clustered CAR1 10.66→5.42 MB allocation and CAR2 10.74→5.50 MB, at unchanged 36,935 B logical fetch. TAR/near-whole unchanged. Clean uncomposed MA3900 staged with writer and signed public controls; renewed same active lease with both native locks.
 
 - MA3884 exact native shared egress, 180 normal/72 race. At four slots with 4 KiB/3ms, correct bounded 58.49→49.89 ms while wrong increases 22.80→34.89 ms and doubles wire. Control isolates by disabling other knobs; MA3902 stages current defaults and readahead-only comparisons.
+
+- MA3886 exact ordinary/race physical counters: dense CAR 66 read calls for 66 records while TAR 64 for 89; sparse nearly all 1:1 and warm zero. MA3904 stages physical-order same-member prefetch experiments only for known whole CAR batches, no byte widening.

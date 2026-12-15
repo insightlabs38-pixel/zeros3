@@ -1,0 +1,1057 @@
+=== RUN   TestMA3886PackedSourceTrace
+=== RUN   TestMA3886PackedSourceTrace/car1
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=small ordinal=0 plain=4096 wire=35678 loose=0 3:188710-188972,3:98583-100840,3:764924-798083
+    audit_history_prune_typed_test.go:172: MA3886 native family=car1 warm=false shape=small runs=0 readats=3 opens=1 records=3 physical=35678
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=small ordinal=0 plain=4096 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car1 warm=true shape=small runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=0 plain=65536 wire=2148901 loose=0 3:188710-188972,3:98583-100840,3:244508-281459,3:464770-506299,3:381617-399955,3:725740-764924,2:1019569-1037984,3:572756-623586,3:281459-299581,2:914816-961308,3:1001638-1035686,3:399955-439978,2:457791-493113,2:809327-836411,2:724755-745700,3:100840-130633,2:318818-345648,2:224336-274598,2:961308-993158,2:64645-94076,2:16-31495,3:27575-59050,2:1037984-1076936,3:764924-798083,2:836411-865976,2:667253-693532,3:956858-1001638,2:183511-224336,3:623586-663807,2:865976-914816,3:841691-881177,3:1035686-1071997,2:150910-183511,2:395561-431066,3:702085-725740,2:530157-553537,3:506299-550191,2:993158-1019569,2:493113-530157,2:274598-318818,2:127489-150910,2:767375-809327,2:31495-64645,3:550191-572756,2:364123-395561,2:94076-127489,3:59050-98583,3:130633-152667,3:881177-927663,2:693532-724755,3:188972-207947,3:152667-188710,2:345648-364123,3:336875-381617,2:745700-767375,2:553537-582877,3:439978-464770,3:16-27575,3:798083-841691,3:207947-244508,2:582877-622915,3:927663-956858,3:299581-336875,3:663807-702085,2:622915-667253,2:431066-457791
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=1 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=2 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=3 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=4 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=5 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=6 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=7 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=8 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=9 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=10 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=11 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=12 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=13 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=14 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=15 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=16 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=17 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=18 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=19 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=20 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=21 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=22 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=23 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=24 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=25 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=26 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=27 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=28 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=29 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=30 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=31 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=full-64KiB ordinal=32 plain=50761 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car1 warm=false shape=full-64KiB runs=0 readats=66 opens=0 records=66 physical=2148901
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=0 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=1 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=2 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=3 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=4 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=5 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=6 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=7 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=8 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=9 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=10 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=11 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=12 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=13 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=14 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=15 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=16 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=17 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=18 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=19 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=20 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=21 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=22 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=23 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=24 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=25 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=26 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=27 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=28 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=29 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=30 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=31 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=full-64KiB ordinal=32 plain=50761 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car1 warm=true shape=full-64KiB runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=0 plain=128 wire=36951 loose=0 3:244508-281459
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=1 plain=128 wire=39184 loose=0 3:725740-764924
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=2 plain=128 wire=18122 loose=0 3:281459-299581
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=3 plain=128 wire=40023 loose=0 3:399955-439978
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=4 plain=128 wire=29793 loose=0 3:100840-130633
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=5 plain=128 wire=31850 loose=0 2:961308-993158
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=6 plain=128 wire=31475 loose=0 3:27575-59050
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=7 plain=128 wire=26279 loose=0 2:667253-693532
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=8 plain=128 wire=40221 loose=0 3:623586-663807
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=9 plain=128 wire=39486 loose=0 3:841691-881177
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=10 plain=128 wire=35505 loose=0 2:395561-431066
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=11 plain=128 wire=26411 loose=0 2:993158-1019569
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=12 plain=128 wire=23421 loose=0 2:127489-150910
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=13 plain=128 wire=22565 loose=0 3:550191-572756
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=14 plain=128 wire=39533 loose=0 3:59050-98583
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=15 plain=128 wire=18975 loose=0 3:188972-207947
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=16 plain=128 wire=44742 loose=0 3:336875-381617
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=17 plain=128 wire=43608 loose=0 3:798083-841691
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=18 plain=128 wire=40038 loose=0 2:582877-622915
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=19 plain=128 wire=38278 loose=0 3:663807-702085
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=20 plain=128 wire=36951 loose=0 3:244508-281459
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=21 plain=128 wire=18415 loose=0 2:1019569-1037984
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=22 plain=128 wire=46492 loose=0 2:914816-961308
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=23 plain=128 wire=35322 loose=0 2:457791-493113
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=24 plain=128 wire=26830 loose=0 2:318818-345648
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=25 plain=128 wire=29431 loose=0 2:64645-94076
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=26 plain=128 wire=38952 loose=0 2:1037984-1076936
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=27 plain=128 wire=44780 loose=0 3:956858-1001638
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=28 plain=128 wire=40221 loose=0 3:623586-663807
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=29 plain=128 wire=36311 loose=0 3:1035686-1071997
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=30 plain=128 wire=23655 loose=0 3:702085-725740
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=31 plain=128 wire=37044 loose=0 2:493113-530157
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=32 plain=128 wire=41952 loose=0 2:767375-809327
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=33 plain=128 wire=31438 loose=0 2:364123-395561
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=34 plain=128 wire=46486 loose=0 3:881177-927663
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=35 plain=128 wire=36043 loose=0 3:152667-188710
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=36 plain=128 wire=29340 loose=0 2:553537-582877
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=37 plain=128 wire=43608 loose=0 3:798083-841691
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=38 plain=128 wire=29195 loose=0 3:927663-956858
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=39 plain=128 wire=44338 loose=0 2:622915-667253
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=40 plain=128 wire=41529 loose=0 3:464770-506299
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=41 plain=128 wire=50830 loose=0 3:572756-623586
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=42 plain=128 wire=34048 loose=0 3:1001638-1035686
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=43 plain=128 wire=27084 loose=0 2:809327-836411
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=44 plain=128 wire=50262 loose=0 2:224336-274598
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=45 plain=128 wire=31479 loose=0 2:16-31495
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=46 plain=128 wire=33159 loose=0 3:764924-798083
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=47 plain=128 wire=40825 loose=0 2:183511-224336
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=48 plain=128 wire=48840 loose=0 2:865976-914816
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=49 plain=128 wire=32601 loose=0 2:150910-183511
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=50 plain=128 wire=43892 loose=0 3:506299-550191
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=51 plain=128 wire=44220 loose=0 2:274598-318818
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=52 plain=128 wire=33150 loose=0 2:31495-64645
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=53 plain=128 wire=33413 loose=0 2:94076-127489
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=54 plain=128 wire=46486 loose=0 3:881177-927663
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=55 plain=128 wire=44742 loose=0 3:336875-381617
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=56 plain=128 wire=24792 loose=0 3:439978-464770
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=57 plain=128 wire=36561 loose=0 3:207947-244508
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=58 plain=128 wire=37294 loose=0 3:299581-336875
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=59 plain=128 wire=26725 loose=0 2:431066-457791
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=60 plain=128 wire=39184 loose=0 3:725740-764924
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=61 plain=128 wire=18122 loose=0 3:281459-299581
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=62 plain=128 wire=40023 loose=0 3:399955-439978
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=63 plain=128 wire=29793 loose=0 3:100840-130633
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=64 plain=128 wire=31850 loose=0 2:961308-993158
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=65 plain=128 wire=31475 loose=0 3:27575-59050
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=66 plain=128 wire=29565 loose=0 2:836411-865976
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=67 plain=128 wire=40825 loose=0 2:183511-224336
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=68 plain=128 wire=39486 loose=0 3:841691-881177
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=69 plain=128 wire=35505 loose=0 2:395561-431066
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=70 plain=128 wire=43892 loose=0 3:506299-550191
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=71 plain=128 wire=44220 loose=0 2:274598-318818
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=72 plain=128 wire=22565 loose=0 3:550191-572756
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=73 plain=128 wire=39533 loose=0 3:59050-98583
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=74 plain=128 wire=18975 loose=0 3:188972-207947
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=75 plain=128 wire=44742 loose=0 3:336875-381617
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=76 plain=128 wire=27559 loose=0 3:16-27575
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=77 plain=128 wire=40038 loose=0 2:582877-622915
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=78 plain=128 wire=38278 loose=0 3:663807-702085
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=79 plain=128 wire=36951 loose=0 3:244508-281459
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=80 plain=128 wire=18415 loose=0 2:1019569-1037984
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=81 plain=128 wire=46492 loose=0 2:914816-961308
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=82 plain=128 wire=35322 loose=0 2:457791-493113
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=83 plain=128 wire=26830 loose=0 2:318818-345648
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=84 plain=128 wire=29431 loose=0 2:64645-94076
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=85 plain=128 wire=38952 loose=0 2:1037984-1076936
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=86 plain=128 wire=44780 loose=0 3:956858-1001638
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=87 plain=128 wire=40221 loose=0 3:623586-663807
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=88 plain=128 wire=36311 loose=0 3:1035686-1071997
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=89 plain=128 wire=23655 loose=0 3:702085-725740
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=90 plain=128 wire=37044 loose=0 2:493113-530157
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=91 plain=128 wire=41952 loose=0 2:767375-809327
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=92 plain=128 wire=31438 loose=0 2:364123-395561
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=93 plain=128 wire=46486 loose=0 3:881177-927663
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=94 plain=128 wire=36043 loose=0 3:152667-188710
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=95 plain=128 wire=29340 loose=0 2:553537-582877
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=96 plain=128 wire=43608 loose=0 3:798083-841691
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=97 plain=128 wire=29195 loose=0 3:927663-956858
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=98 plain=128 wire=44338 loose=0 2:622915-667253
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=99 plain=128 wire=41529 loose=0 3:464770-506299
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=100 plain=128 wire=50830 loose=0 3:572756-623586
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=101 plain=128 wire=34048 loose=0 3:1001638-1035686
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=102 plain=128 wire=27084 loose=0 2:809327-836411
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=103 plain=128 wire=50262 loose=0 2:224336-274598
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=104 plain=128 wire=31479 loose=0 2:16-31495
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=105 plain=128 wire=33159 loose=0 3:764924-798083
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=106 plain=128 wire=44780 loose=0 3:956858-1001638
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=107 plain=128 wire=48840 loose=0 2:865976-914816
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=108 plain=128 wire=32601 loose=0 2:150910-183511
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=109 plain=128 wire=43892 loose=0 3:506299-550191
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=110 plain=128 wire=44220 loose=0 2:274598-318818
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=111 plain=128 wire=33150 loose=0 2:31495-64645
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=112 plain=128 wire=33413 loose=0 2:94076-127489
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=113 plain=128 wire=46486 loose=0 3:881177-927663
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=114 plain=128 wire=18475 loose=0 2:345648-364123
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=115 plain=128 wire=24792 loose=0 3:439978-464770
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=116 plain=128 wire=36561 loose=0 3:207947-244508
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=117 plain=128 wire=37294 loose=0 3:299581-336875
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=118 plain=128 wire=26725 loose=0 2:431066-457791
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=119 plain=128 wire=39184 loose=0 3:725740-764924
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=120 plain=128 wire=18122 loose=0 3:281459-299581
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=121 plain=128 wire=40023 loose=0 3:399955-439978
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=122 plain=128 wire=20945 loose=0 2:724755-745700
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=123 plain=128 wire=31850 loose=0 2:961308-993158
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=124 plain=128 wire=31475 loose=0 3:27575-59050
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=125 plain=128 wire=29565 loose=0 2:836411-865976
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=126 plain=128 wire=40825 loose=0 2:183511-224336
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=false shape=spray-16KiB ordinal=127 plain=128 wire=39486 loose=0 3:841691-881177
+    audit_history_prune_typed_test.go:172: MA3886 native family=car1 warm=false shape=spray-16KiB runs=0 readats=128 opens=0 records=128 physical=4548725
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=0 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=1 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=2 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=3 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=4 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=5 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=6 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=7 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=8 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=9 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=10 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=11 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=12 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=13 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=14 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=15 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=16 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=17 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=18 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=19 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=20 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=21 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=22 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=23 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=24 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=25 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=26 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=27 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=28 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=29 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=30 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=31 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=32 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=33 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=34 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=35 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=36 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=37 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=38 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=39 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=40 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=41 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=42 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=43 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=44 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=45 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=46 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=47 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=48 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=49 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=50 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=51 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=52 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=53 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=54 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=55 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=56 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=57 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=58 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=59 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=60 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=61 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=62 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=63 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=64 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=65 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=66 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=67 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=68 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=69 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=70 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=71 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=72 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=73 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=74 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=75 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=76 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=77 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=78 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=79 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=80 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=81 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=82 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=83 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=84 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=85 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=86 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=87 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=88 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=89 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=90 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=91 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=92 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=93 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=94 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=95 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=96 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=97 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=98 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=99 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=100 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=101 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=102 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=103 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=104 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=105 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=106 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=107 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=108 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=109 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=110 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=111 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=112 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=113 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=114 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=115 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=116 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=117 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=118 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=119 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=120 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=121 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=122 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=123 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=124 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=125 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=126 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car1 warm=true shape=spray-16KiB ordinal=127 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car1 warm=true shape=spray-16KiB runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:179: MA3886 exact: car1 packed source trace reconciled across cold and warm controls
+=== RUN   TestMA3886PackedSourceTrace/car2
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=small ordinal=0 plain=4096 wire=35699 loose=0 3:27575-27858,3:98866-101123,3:764945-798104
+    audit_history_prune_typed_test.go:172: MA3886 native family=car2 warm=false shape=small runs=0 readats=3 opens=1 records=3 physical=35699
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=small ordinal=0 plain=4096 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car2 warm=true shape=small runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=0 plain=65536 wire=2148922 loose=0 3:27575-27858,3:98866-101123,3:244529-281480,3:464791-506320,3:381638-399976,3:725761-764945,2:1019569-1037984,3:572777-623607,3:281480-299602,2:914816-961308,3:1001659-1035707,3:399976-439999,2:457791-493113,2:809327-836411,2:724755-745700,3:101123-130916,2:318818-345648,2:224336-274598,2:961308-993158,2:64645-94076,2:16-31495,3:27858-59333,2:1037984-1076936,3:764945-798104,2:836411-865976,2:667253-693532,3:956879-1001659,2:183511-224336,3:623607-663828,2:865976-914816,3:841712-881198,3:1035707-1072018,2:150910-183511,2:395561-431066,3:702106-725761,2:530157-553537,3:506320-550212,2:993158-1019569,2:493113-530157,2:274598-318818,2:127489-150910,2:767375-809327,2:31495-64645,3:550212-572777,2:364123-395561,2:94076-127489,3:59333-98866,3:130916-152950,3:881198-927684,2:693532-724755,3:188993-207968,3:152950-188993,2:345648-364123,3:336896-381638,2:745700-767375,2:553537-582877,3:439999-464791,3:16-27575,3:798104-841712,3:207968-244529,2:582877-622915,3:927684-956879,3:299602-336896,3:663828-702106,2:622915-667253,2:431066-457791
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=1 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=2 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=3 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=4 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=5 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=6 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=7 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=8 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=9 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=10 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=11 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=12 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=13 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=14 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=15 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=16 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=17 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=18 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=19 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=20 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=21 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=22 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=23 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=24 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=25 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=26 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=27 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=28 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=29 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=30 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=31 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=full-64KiB ordinal=32 plain=53402 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car2 warm=false shape=full-64KiB runs=0 readats=66 opens=0 records=66 physical=2148922
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=0 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=1 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=2 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=3 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=4 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=5 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=6 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=7 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=8 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=9 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=10 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=11 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=12 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=13 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=14 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=15 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=16 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=17 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=18 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=19 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=20 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=21 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=22 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=23 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=24 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=25 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=26 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=27 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=28 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=29 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=30 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=31 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=full-64KiB ordinal=32 plain=53402 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car2 warm=true shape=full-64KiB runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=0 plain=128 wire=36951 loose=0 3:244529-281480
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=1 plain=128 wire=39184 loose=0 3:725761-764945
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=2 plain=128 wire=18122 loose=0 3:281480-299602
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=3 plain=128 wire=40023 loose=0 3:399976-439999
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=4 plain=128 wire=29793 loose=0 3:101123-130916
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=5 plain=128 wire=31850 loose=0 2:961308-993158
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=6 plain=128 wire=31475 loose=0 3:27858-59333
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=7 plain=128 wire=26279 loose=0 2:667253-693532
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=8 plain=128 wire=40221 loose=0 3:623607-663828
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=9 plain=128 wire=39486 loose=0 3:841712-881198
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=10 plain=128 wire=35505 loose=0 2:395561-431066
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=11 plain=128 wire=26411 loose=0 2:993158-1019569
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=12 plain=128 wire=23421 loose=0 2:127489-150910
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=13 plain=128 wire=22565 loose=0 3:550212-572777
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=14 plain=128 wire=39533 loose=0 3:59333-98866
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=15 plain=128 wire=18975 loose=0 3:188993-207968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=16 plain=128 wire=44742 loose=0 3:336896-381638
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=17 plain=128 wire=43608 loose=0 3:798104-841712
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=18 plain=128 wire=40038 loose=0 2:582877-622915
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=19 plain=128 wire=38278 loose=0 3:663828-702106
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=20 plain=128 wire=36951 loose=0 3:244529-281480
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=21 plain=128 wire=18415 loose=0 2:1019569-1037984
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=22 plain=128 wire=46492 loose=0 2:914816-961308
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=23 plain=128 wire=35322 loose=0 2:457791-493113
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=24 plain=128 wire=26830 loose=0 2:318818-345648
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=25 plain=128 wire=29431 loose=0 2:64645-94076
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=26 plain=128 wire=38952 loose=0 2:1037984-1076936
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=27 plain=128 wire=44780 loose=0 3:956879-1001659
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=28 plain=128 wire=40221 loose=0 3:623607-663828
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=29 plain=128 wire=36311 loose=0 3:1035707-1072018
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=30 plain=128 wire=23655 loose=0 3:702106-725761
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=31 plain=128 wire=37044 loose=0 2:493113-530157
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=32 plain=128 wire=41952 loose=0 2:767375-809327
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=33 plain=128 wire=31438 loose=0 2:364123-395561
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=34 plain=128 wire=46486 loose=0 3:881198-927684
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=35 plain=128 wire=36043 loose=0 3:152950-188993
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=36 plain=128 wire=29340 loose=0 2:553537-582877
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=37 plain=128 wire=43608 loose=0 3:798104-841712
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=38 plain=128 wire=29195 loose=0 3:927684-956879
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=39 plain=128 wire=44338 loose=0 2:622915-667253
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=40 plain=128 wire=41529 loose=0 3:464791-506320
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=41 plain=128 wire=50830 loose=0 3:572777-623607
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=42 plain=128 wire=34048 loose=0 3:1001659-1035707
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=43 plain=128 wire=27084 loose=0 2:809327-836411
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=44 plain=128 wire=50262 loose=0 2:224336-274598
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=45 plain=128 wire=31479 loose=0 2:16-31495
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=46 plain=128 wire=33159 loose=0 3:764945-798104
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=47 plain=128 wire=44780 loose=0 3:956879-1001659
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=48 plain=128 wire=48840 loose=0 2:865976-914816
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=49 plain=128 wire=32601 loose=0 2:150910-183511
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=50 plain=128 wire=43892 loose=0 3:506320-550212
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=51 plain=128 wire=44220 loose=0 2:274598-318818
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=52 plain=128 wire=33150 loose=0 2:31495-64645
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=53 plain=128 wire=33413 loose=0 2:94076-127489
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=54 plain=128 wire=46486 loose=0 3:881198-927684
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=55 plain=128 wire=18475 loose=0 2:345648-364123
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=56 plain=128 wire=24792 loose=0 3:439999-464791
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=57 plain=128 wire=36561 loose=0 3:207968-244529
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=58 plain=128 wire=37294 loose=0 3:299602-336896
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=59 plain=128 wire=26725 loose=0 2:431066-457791
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=60 plain=128 wire=18338 loose=0 3:381638-399976
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=61 plain=128 wire=50830 loose=0 3:572777-623607
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=62 plain=128 wire=40023 loose=0 3:399976-439999
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=63 plain=128 wire=20945 loose=0 2:724755-745700
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=64 plain=128 wire=50262 loose=0 2:224336-274598
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=65 plain=128 wire=31475 loose=0 3:27858-59333
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=66 plain=128 wire=29565 loose=0 2:836411-865976
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=67 plain=128 wire=40825 loose=0 2:183511-224336
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=68 plain=128 wire=39486 loose=0 3:841712-881198
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=69 plain=128 wire=35505 loose=0 2:395561-431066
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=70 plain=128 wire=43892 loose=0 3:506320-550212
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=71 plain=128 wire=44220 loose=0 2:274598-318818
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=72 plain=128 wire=22565 loose=0 3:550212-572777
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=73 plain=128 wire=39533 loose=0 3:59333-98866
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=74 plain=128 wire=31223 loose=0 2:693532-724755
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=75 plain=128 wire=44742 loose=0 3:336896-381638
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=76 plain=128 wire=27559 loose=0 3:16-27575
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=77 plain=128 wire=40038 loose=0 2:582877-622915
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=78 plain=128 wire=38278 loose=0 3:663828-702106
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=79 plain=128 wire=36951 loose=0 3:244529-281480
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=80 plain=128 wire=39184 loose=0 3:725761-764945
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=81 plain=128 wire=46492 loose=0 2:914816-961308
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=82 plain=128 wire=35322 loose=0 2:457791-493113
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=83 plain=128 wire=29793 loose=0 3:101123-130916
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=84 plain=128 wire=31850 loose=0 2:961308-993158
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=85 plain=128 wire=38952 loose=0 2:1037984-1076936
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=86 plain=128 wire=26279 loose=0 2:667253-693532
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=87 plain=128 wire=40221 loose=0 3:623607-663828
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=88 plain=128 wire=39486 loose=0 3:841712-881198
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=89 plain=128 wire=23655 loose=0 3:702106-725761
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=90 plain=128 wire=26411 loose=0 2:993158-1019569
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=91 plain=128 wire=65373 loose=0 2:127489-150910,2:767375-809327
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=92 plain=128 wire=31438 loose=0 2:364123-395561
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=93 plain=128 wire=22034 loose=0 3:130916-152950
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=94 plain=128 wire=36043 loose=0 3:152950-188993
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=95 plain=128 wire=21675 loose=0 2:745700-767375
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=96 plain=128 wire=43608 loose=0 3:798104-841712
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=97 plain=128 wire=29195 loose=0 3:927684-956879
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=98 plain=128 wire=44338 loose=0 2:622915-667253
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=99 plain=128 wire=41529 loose=0 3:464791-506320
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=100 plain=128 wire=50830 loose=0 3:572777-623607
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=101 plain=128 wire=46492 loose=0 2:914816-961308
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=102 plain=128 wire=35322 loose=0 2:457791-493113
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=103 plain=128 wire=50262 loose=0 2:224336-274598
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=104 plain=128 wire=31479 loose=0 2:16-31495
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=105 plain=128 wire=33159 loose=0 3:764945-798104
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=106 plain=128 wire=44780 loose=0 3:956879-1001659
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=107 plain=128 wire=48840 loose=0 2:865976-914816
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=108 plain=128 wire=36311 loose=0 3:1035707-1072018
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=109 plain=128 wire=23380 loose=0 2:530157-553537
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=110 plain=128 wire=37044 loose=0 2:493113-530157
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=111 plain=128 wire=41952 loose=0 2:767375-809327
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=112 plain=128 wire=33413 loose=0 2:94076-127489
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=113 plain=128 wire=46486 loose=0 3:881198-927684
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=114 plain=128 wire=18475 loose=0 2:345648-364123
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=115 plain=128 wire=29340 loose=0 2:553537-582877
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=116 plain=128 wire=36561 loose=0 3:207968-244529
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=117 plain=128 wire=37294 loose=0 3:299602-336896
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=118 plain=128 wire=26725 loose=0 2:431066-457791
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=119 plain=128 wire=18338 loose=0 3:381638-399976
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=120 plain=128 wire=50830 loose=0 3:572777-623607
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=121 plain=128 wire=34048 loose=0 3:1001659-1035707
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=122 plain=128 wire=20945 loose=0 2:724755-745700
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=123 plain=128 wire=50262 loose=0 2:224336-274598
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=124 plain=128 wire=31475 loose=0 3:27858-59333
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=125 plain=128 wire=29565 loose=0 2:836411-865976
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=126 plain=128 wire=40825 loose=0 2:183511-224336
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=false shape=spray-16KiB ordinal=127 plain=128 wire=48840 loose=0 2:865976-914816
+    audit_history_prune_typed_test.go:172: MA3886 native family=car2 warm=false shape=spray-16KiB runs=0 readats=129 opens=0 records=129 physical=4595290
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=0 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=1 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=2 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=3 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=4 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=5 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=6 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=7 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=8 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=9 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=10 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=11 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=12 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=13 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=14 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=15 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=16 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=17 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=18 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=19 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=20 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=21 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=22 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=23 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=24 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=25 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=26 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=27 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=28 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=29 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=30 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=31 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=32 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=33 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=34 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=35 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=36 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=37 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=38 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=39 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=40 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=41 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=42 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=43 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=44 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=45 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=46 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=47 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=48 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=49 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=50 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=51 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=52 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=53 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=54 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=55 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=56 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=57 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=58 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=59 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=60 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=61 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=62 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=63 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=64 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=65 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=66 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=67 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=68 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=69 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=70 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=71 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=72 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=73 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=74 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=75 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=76 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=77 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=78 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=79 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=80 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=81 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=82 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=83 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=84 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=85 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=86 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=87 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=88 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=89 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=90 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=91 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=92 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=93 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=94 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=95 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=96 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=97 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=98 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=99 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=100 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=101 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=102 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=103 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=104 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=105 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=106 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=107 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=108 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=109 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=110 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=111 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=112 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=113 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=114 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=115 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=116 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=117 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=118 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=119 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=120 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=121 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=122 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=123 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=124 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=125 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=126 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=car2 warm=true shape=spray-16KiB ordinal=127 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=car2 warm=true shape=spray-16KiB runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:179: MA3886 exact: car2 packed source trace reconciled across cold and warm controls
+=== RUN   TestMA3886PackedSourceTrace/tar
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=small ordinal=0 plain=4096 wire=32035 loose=0 2:914653-916269,0:1291257-1321676
+    audit_history_prune_typed_test.go:172: MA3886 native family=tar warm=false shape=small runs=0 readats=2 opens=2 records=2 physical=32035
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=small ordinal=0 plain=4096 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=tar warm=true shape=small runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=0 plain=65536 wire=3889104 loose=0 2:914653-916269,2:917853-918381,2:914125-914653,2:913597-914125,2:973010-973538,2:16-5152,2:916797-917325,2:238006-278982,2:209968-210496,2:284118-488934,2:511300-511828,3:6208-26227,0:274579-356213,0:356213-379582,0:379582-501602,0:501602-556261,0:556261-579492,0:579492-598428,0:598428-665275,0:665275-697171,0:697171-954461,2:918381-935456,2:510772-511300,2:237478-238006,2:518020-518548,2:847860-848388,2:512884-518020,3:16-544,2:765380-806356,2:488934-489462,2:5152-209968,2:490518-491046,2:848388-913597,0:1291257-1321676,0:1321676-1394595,0:1394595-1420869,0:1420869-1442636,0:1442636-1506868,0:1506868-1580995,0:1580995-1611979,0:1611979-1687648,0:1687648-1758670,0:1758670-1916058,2:210496-237478,2:916269-916797,2:511828-512356,3:5680-6208,2:512356-512884,2:278982-284118,2:847332-847860,2:724404-765380,3:136831-137359,2:973538-1178354,2:489462-489990,2:935456-973010,0:2235090-2300979,0:2300979-2348404,0:2348404-2418144,0:2418144-2502341,0:2502341-2585132,0:2585132-2652307,0:2652307-2698406,0:2698406-2796567,0:2796567-2828714,3:49977-135775,3:135775-136303,2:489990-490518,3:137887-138415,3:137359-137887,3:544-5680,3:26227-26755,2:806356-847332,2:917325-917853,2:518548-723364,3:136303-136831,2:491046-510772,0:3188766-3307874,0:3307874-3387701,0:3387701-3445838,0:3445838-3462689,0:3462689-3481762,0:3481762-3564952,0:3564952-3609141,0:3609141-3681316,0:3681316-3707081,0:3707081-3815987,0:3815987-3862826,3:26755-49977,2:723364-724404
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=1 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=2 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=3 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=4 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=5 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=6 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=7 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=8 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=9 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=10 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=11 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=12 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=13 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=14 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=15 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=16 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=17 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=18 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=19 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=20 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=21 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=22 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=23 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=24 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=25 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=26 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=27 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=28 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=29 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=30 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=31 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=32 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=33 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=34 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=35 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=36 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=37 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=38 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=39 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=40 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=41 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=42 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=43 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=44 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=45 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=46 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=47 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=48 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=49 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=50 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=51 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=52 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=53 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=54 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=55 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=56 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=57 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=58 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=full-64KiB ordinal=59 plain=19456 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=tar warm=false shape=full-64KiB runs=0 readats=64 opens=0 records=89 physical=3889104
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=0 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=1 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=2 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=3 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=4 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=5 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=6 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=7 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=8 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=9 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=10 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=11 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=12 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=13 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=14 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=15 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=16 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=17 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=18 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=19 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=20 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=21 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=22 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=23 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=24 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=25 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=26 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=27 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=28 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=29 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=30 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=31 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=32 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=33 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=34 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=35 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=36 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=37 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=38 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=39 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=40 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=41 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=42 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=43 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=44 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=45 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=46 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=47 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=48 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=49 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=50 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=51 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=52 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=53 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=54 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=55 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=56 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=57 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=58 plain=65536 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=full-64KiB ordinal=59 plain=19456 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=tar warm=true shape=full-64KiB runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=0 plain=128 wire=528 loose=0 2:917853-918381
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=1 plain=128 wire=204816 loose=0 2:284118-488934
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=2 plain=128 wire=204816 loose=0 2:284118-488934
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=3 plain=128 wire=81634 loose=0 0:274579-356213
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=4 plain=128 wire=122020 loose=0 0:379582-501602
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=5 plain=128 wire=54659 loose=0 0:501602-556261
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=6 plain=128 wire=66847 loose=0 0:598428-665275
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=7 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=8 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=9 plain=128 wire=40976 loose=0 2:765380-806356
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=10 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=11 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=12 plain=128 wire=30419 loose=0 0:1291257-1321676
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=13 plain=128 wire=26274 loose=0 0:1394595-1420869
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=14 plain=128 wire=74127 loose=0 0:1506868-1580995
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=15 plain=128 wire=75669 loose=0 0:1611979-1687648
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=16 plain=128 wire=71022 loose=0 0:1687648-1758670
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=17 plain=128 wire=157388 loose=0 0:1758670-1916058
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=18 plain=128 wire=40976 loose=0 2:724404-765380
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=19 plain=128 wire=204816 loose=0 2:973538-1178354
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=20 plain=128 wire=204816 loose=0 2:973538-1178354
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=21 plain=128 wire=65889 loose=0 0:2235090-2300979
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=22 plain=128 wire=69740 loose=0 0:2348404-2418144
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=23 plain=128 wire=82791 loose=0 0:2502341-2585132
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=24 plain=128 wire=67175 loose=0 0:2585132-2652307
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=25 plain=128 wire=98161 loose=0 0:2698406-2796567
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=26 plain=128 wire=85798 loose=0 3:49977-135775
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=27 plain=128 wire=40976 loose=0 2:806356-847332
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=28 plain=128 wire=204816 loose=0 2:518548-723364
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=29 plain=128 wire=204816 loose=0 2:518548-723364
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=30 plain=128 wire=119108 loose=0 0:3188766-3307874
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=31 plain=128 wire=79827 loose=0 0:3307874-3387701
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=32 plain=128 wire=83190 loose=0 0:3481762-3564952
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=33 plain=128 wire=44189 loose=0 0:3564952-3609141
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=34 plain=128 wire=108906 loose=0 0:3707081-3815987
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=35 plain=128 wire=46839 loose=0 0:3815987-3862826
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=36 plain=128 wire=40976 loose=0 2:238006-278982
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=37 plain=128 wire=204816 loose=0 2:284118-488934
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=38 plain=128 wire=20019 loose=0 3:6208-26227
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=39 plain=128 wire=23369 loose=0 0:356213-379582
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=40 plain=128 wire=122020 loose=0 0:379582-501602
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=41 plain=128 wire=18936 loose=0 0:579492-598428
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=42 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=43 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=44 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=45 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=46 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=47 plain=128 wire=65209 loose=0 2:848388-913597
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=48 plain=128 wire=72919 loose=0 0:1321676-1394595
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=49 plain=128 wire=64232 loose=0 0:1442636-1506868
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=50 plain=128 wire=74127 loose=0 0:1506868-1580995
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=51 plain=128 wire=75669 loose=0 0:1611979-1687648
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=52 plain=128 wire=157388 loose=0 0:1758670-1916058
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=53 plain=128 wire=157388 loose=0 0:1758670-1916058
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=54 plain=128 wire=204816 loose=0 2:973538-1178354
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=55 plain=128 wire=204816 loose=0 2:973538-1178354
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=56 plain=128 wire=37554 loose=0 2:935456-973010
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=57 plain=128 wire=47425 loose=0 0:2300979-2348404
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=58 plain=128 wire=84197 loose=0 0:2418144-2502341
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=59 plain=128 wire=82791 loose=0 0:2502341-2585132
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=60 plain=128 wire=46099 loose=0 0:2652307-2698406
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=61 plain=128 wire=98161 loose=0 0:2698406-2796567
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=62 plain=128 wire=85798 loose=0 3:49977-135775
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=63 plain=128 wire=204816 loose=0 2:518548-723364
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=64 plain=128 wire=204816 loose=0 2:518548-723364
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=65 plain=128 wire=119108 loose=0 0:3188766-3307874
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=66 plain=128 wire=79827 loose=0 0:3307874-3387701
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=67 plain=128 wire=58137 loose=0 0:3387701-3445838
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=68 plain=128 wire=83190 loose=0 0:3481762-3564952
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=69 plain=128 wire=72175 loose=0 0:3609141-3681316
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=70 plain=128 wire=108906 loose=0 0:3707081-3815987
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=71 plain=128 wire=46839 loose=0 0:3815987-3862826
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=72 plain=128 wire=204816 loose=0 2:284118-488934
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=73 plain=128 wire=204816 loose=0 2:284118-488934
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=74 plain=128 wire=81634 loose=0 0:274579-356213
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=75 plain=128 wire=122020 loose=0 0:379582-501602
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=76 plain=128 wire=54659 loose=0 0:501602-556261
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=77 plain=128 wire=66847 loose=0 0:598428-665275
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=78 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=79 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=80 plain=128 wire=17075 loose=0 2:918381-935456
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=81 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=82 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=83 plain=128 wire=65209 loose=0 2:848388-913597
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=84 plain=128 wire=72919 loose=0 0:1321676-1394595
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=85 plain=128 wire=64232 loose=0 0:1442636-1506868
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=86 plain=128 wire=75669 loose=0 0:1611979-1687648
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=87 plain=128 wire=71022 loose=0 0:1687648-1758670
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=88 plain=128 wire=157388 loose=0 0:1758670-1916058
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=89 plain=128 wire=26982 loose=0 2:210496-237478
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=90 plain=128 wire=204816 loose=0 2:973538-1178354
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=91 plain=128 wire=204816 loose=0 2:973538-1178354
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=92 plain=128 wire=65889 loose=0 0:2235090-2300979
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=93 plain=128 wire=69740 loose=0 0:2348404-2418144
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=94 plain=128 wire=84197 loose=0 0:2418144-2502341
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=95 plain=128 wire=67175 loose=0 0:2585132-2652307
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=96 plain=128 wire=98161 loose=0 0:2698406-2796567
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=97 plain=128 wire=32147 loose=0 0:2796567-2828714
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=98 plain=128 wire=40976 loose=0 2:806356-847332
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=99 plain=128 wire=204816 loose=0 2:518548-723364
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=100 plain=128 wire=204816 loose=0 2:518548-723364
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=101 plain=128 wire=119108 loose=0 0:3188766-3307874
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=102 plain=128 wire=79827 loose=0 0:3307874-3387701
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=103 plain=128 wire=19073 loose=0 0:3462689-3481762
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=104 plain=128 wire=44189 loose=0 0:3564952-3609141
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=105 plain=128 wire=25765 loose=0 0:3681316-3707081
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=106 plain=128 wire=108906 loose=0 0:3707081-3815987
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=107 plain=128 wire=40976 loose=0 2:238006-278982
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=108 plain=128 wire=204816 loose=0 2:284118-488934
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=109 plain=128 wire=204816 loose=0 2:284118-488934
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=110 plain=128 wire=81634 loose=0 0:274579-356213
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=111 plain=128 wire=122020 loose=0 0:379582-501602
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=112 plain=128 wire=23231 loose=0 0:556261-579492
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=113 plain=128 wire=31896 loose=0 0:665275-697171
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=114 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=115 plain=128 wire=257290 loose=0 0:697171-954461
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=116 plain=128 wire=40976 loose=0 2:765380-806356
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=117 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=118 plain=128 wire=204816 loose=0 2:5152-209968
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=119 plain=128 wire=72919 loose=0 0:1321676-1394595
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=120 plain=128 wire=21767 loose=0 0:1420869-1442636
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=121 plain=128 wire=74127 loose=0 0:1506868-1580995
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=122 plain=128 wire=75669 loose=0 0:1611979-1687648
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=123 plain=128 wire=157388 loose=0 0:1758670-1916058
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=124 plain=128 wire=157388 loose=0 0:1758670-1916058
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=125 plain=128 wire=40976 loose=0 2:724404-765380
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=126 plain=128 wire=204816 loose=0 2:973538-1178354
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=false shape=spray-16KiB ordinal=127 plain=128 wire=37554 loose=0 2:935456-973010
+    audit_history_prune_typed_test.go:172: MA3886 native family=tar warm=false shape=spray-16KiB runs=0 readats=128 opens=0 records=128 physical=14537375
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=0 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=1 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=2 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=3 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=4 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=5 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=6 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=7 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=8 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=9 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=10 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=11 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=12 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=13 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=14 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=15 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=16 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=17 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=18 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=19 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=20 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=21 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=22 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=23 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=24 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=25 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=26 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=27 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=28 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=29 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=30 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=31 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=32 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=33 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=34 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=35 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=36 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=37 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=38 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=39 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=40 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=41 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=42 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=43 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=44 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=45 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=46 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=47 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=48 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=49 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=50 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=51 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=52 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=53 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=54 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=55 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=56 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=57 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=58 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=59 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=60 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=61 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=62 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=63 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=64 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=65 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=66 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=67 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=68 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=69 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=70 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=71 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=72 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=73 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=74 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=75 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=76 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=77 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=78 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=79 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=80 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=81 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=82 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=83 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=84 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=85 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=86 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=87 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=88 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=89 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=90 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=91 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=92 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=93 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=94 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=95 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=96 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=97 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=98 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=99 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=100 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=101 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=102 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=103 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=104 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=105 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=106 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=107 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=108 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=109 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=110 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=111 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=112 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=113 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=114 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=115 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=116 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=117 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=118 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=119 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=120 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=121 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=122 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=123 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=124 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=125 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=126 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:164: MA3886 trace family=tar warm=true shape=spray-16KiB ordinal=127 plain=128 wire=0 loose=0 
+    audit_history_prune_typed_test.go:172: MA3886 native family=tar warm=true shape=spray-16KiB runs=0 readats=0 opens=0 records=0 physical=0
+    audit_history_prune_typed_test.go:179: MA3886 exact: tar packed source trace reconciled across cold and warm controls
+--- PASS: TestMA3886PackedSourceTrace (0.32s)
+    --- PASS: TestMA3886PackedSourceTrace/car1 (0.10s)
+    --- PASS: TestMA3886PackedSourceTrace/car2 (0.08s)
+    --- PASS: TestMA3886PackedSourceTrace/tar (0.14s)
+PASS
+ok  	zeros3	0.347s
