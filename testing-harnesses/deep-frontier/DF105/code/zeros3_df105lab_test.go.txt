@@ -196,7 +196,7 @@ func TestDF105LabGroup(t *testing.T) {
 	}
 	df105Print("DF105GROUP", map[string]any{"flush_us": df105Flush.S.Microseconds(), "rate": rate, "size": size, "puts": n, "wall_ms": wall.Milliseconds(),
 		"cpu_ms": cpu.Milliseconds(), "syncs_per_put": float64(df105SyncN.Load()-s0) / float64(n), "groups": tot, "mean_group": float64(members) / float64(max(tot, 1)),
-		"hist": hist, "p50": df105Pct(lat, .5), "p99": df105Pct(lat, .99), "leader_p50": df105Pct(lead, .5), "leader_p99": df105Pct(lead, .99),
+		"hist": hist, "p50": df105Pct(lat, .5), "p95": df105Pct(lat, .95), "p99": df105Pct(lat, .99), "leader_p50": df105Pct(lead, .5), "leader_p99": df105Pct(lead, .99),
 		"sites": df105Short(df105SyncSites(true))})
 	gmu.Unlock()
 }

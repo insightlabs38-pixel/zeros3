@@ -32,3 +32,21 @@ else:  # import
     for k in sorted(d):
         v = d[k]; m = lambda f: round(st.median(y[f] for y in v), 1)
         print(k, '|', len(v), m('wall_ms'), m('cpu_ms'), m('syncs'))
+    # fsync attribution by call site (rep medians), DF105_SITES=1
+    import os
+    if os.environ.get('DF105_SITES'):
+        lab = [('publishUnit', 'root unit'), ('casEnsureShardDirs', 'CAS shard dirs'), ('casPublishClaimed', 'CAS dir sync'), ('syncDirShared', 'CAS dir sync'),
+               ('casFlushFiles', 'CAS file fsync'), ('appendFrame', 'journal frame'), ('publishManifest', 'manifest segment'),
+               ('agWrite', 'authority record group'), ('componentSink', 'component segment'),
+               ('newSegment', 'segment roll'), ('segSink', 'component segment')]
+        agg = collections.defaultdict(lambda: collections.defaultdict(list))
+        for x in rows:
+            r = x['r']; c = collections.Counter()
+            for site, n in r['sites'].items():
+                c[next((l for k, l in lab if k in site), 'other')] += n
+            for l in set(c) | set(agg[(r['ns'] or 'dev', r['base'], r['flush_us'], x['arm'])]):
+                agg[(r['ns'] or 'dev', r['base'], r['flush_us'], x['arm'])][l].append(c[l] / max(r['imports'], 1))
+        print('fsyncs per import by site (medians)')
+        for k in sorted(agg):
+            if k[2] == 0:
+                print(k, {l: round(st.median(v), 2) for l, v in sorted(agg[k].items())})

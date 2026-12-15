@@ -81,6 +81,25 @@ func df105Exactly1(t *testing.T, s *Store, key string, want []byte) {
 	}
 }
 
+// df105Retired checks a run with every manifest retired (ZEROS3_G1_RETIRE_ALL), as df99AllReplicated
+// does: no closure was used or imported, and every key replicated by chunks reads exactly, once.
+func df105Retired(t *testing.T, res nsReplicateResult, attempts []string, s *Store, cur map[string][]byte) bool {
+	t.Helper()
+	if authCommitHook == nil {
+		return false
+	}
+	if !res.OK() || res.Replicated != len(cur) || len(attempts) != 0 || res.Stats.AuthorityBytes != 0 {
+		t.Fatalf("retired manifests: %+v, imports %v", res, attempts)
+	}
+	for k, v := range cur {
+		df105Exactly1(t, s, k, v)
+	}
+	if vr, err := s.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+	}
+	return true
+}
+
 // TestDF105ImportOneBarrier: per-object and batched authority imports publish each object with one
 // segment commit for its closure's components and one publication unit for its manifest and root
 // frame: no journal fsync, no loose file, no shard directory. The imported objects read exactly,
@@ -108,6 +127,9 @@ func TestDF105ImportOneBarrier(t *testing.T) {
 				}
 				defer func() { testJournalFault = nil }()
 				res, _, attempts := df99Replicate(t, src, dst, la, nil, nil)
+				if df105Retired(t, res, attempts, dst.s, cur) {
+					return
+				}
 				if !res.OK() || len(attempts) == 0 {
 					t.Fatalf("%+v %v", res, attempts)
 				}
@@ -321,8 +343,15 @@ func TestDF105KillDuringImports(t *testing.T) {
 		df105Child(t, dir)
 		return
 	}
-	if testing.Short() {
-		t.Skip("subprocess kill lane")
+	if authCommitHook != nil {
+		// Every manifest retired (ZEROS3_G1_RETIRE_ALL): no closure is used, so there is no import to cut.
+		src, cur, newDest := df99Chains(t, 6)
+		dst := newDest(true)
+		res, _, attempts := df99Replicate(t, src, dst, 32, nil, nil)
+		if !df105Retired(t, res, attempts, dst.s, cur) {
+			t.Fatal("retired manifests, yet not the retired path")
+		}
+		return
 	}
 	chains := 8
 	cur, allowed := df105Cur(chains)
