@@ -189,7 +189,7 @@ func TestMA3464WholeDeltaProfile(t *testing.T) {
 			if !reflect.DeepEqual(final.Plans, ref.Plans) || final.CDCBytes != ref.CDCBytes || final.AddedBytes != ref.AddedBytes || nsDump(t, s) != namespace {
 				t.Fatal("profile changed selected delta plan, bytes or live namespace")
 			}
-			t.Logf("MA3464 profile family=%s objects=%d passes=%d ns=%d cpuNS=%d bytes=%d queries=%d broad=%d", family, len(keys), passes, ns, c, b.TotalAlloc-a.TotalAlloc, ma3461Queries.Load(), ma3461Broad.Load())
+			t.Logf("MA3464 profile family=%s objects=%d passes=%d ns=%d cpuNS=%d bytes=%d queries=%d broad=%d finalHits=%d finalMisses=%d finalDecoded=%d", family, len(keys), passes, ns, c, b.TotalAlloc-a.TotalAlloc, ma3461Queries.Load(), ma3461Broad.Load(), final.CacheHits, final.CacheMisses, final.DecodedBytes)
 
 			creds := Credentials{AccessKeyID: "audit", SecretAccessKey: "audit-secret"}
 			const region = "us-east-1"
