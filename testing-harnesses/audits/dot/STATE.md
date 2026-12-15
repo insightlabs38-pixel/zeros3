@@ -506,3 +506,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3449](ma3449/README.md) seals exact shortlist and bounded score reserve; nine ordinary/eight runtime race, both Linux builds, actual optimizer apply/revert and cache-corruption control. [MA3454](ma3454/PLAN.md) stages measured local posting-header reuse.
 
 - [MA3450](ma3450/README.md) reuse of local posting slice headers retained exact curl/CMake rank, 23/28 paired ranking timings improved, allocation effectively unchanged; [MA3454](ma3454/PLAN.md) clean gate.
+
+- [MA3451](ma3451/README.md) seals optional large-sparse quarantine: actual process cut, exact logical old/recovered bytes, preserved physical holes and dense/small fallbacks, ordinary/race and both Linux builds. Alternative to MA3443.
