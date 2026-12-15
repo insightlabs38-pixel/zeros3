@@ -1,0 +1,66 @@
+=== RUN   TestMA3856CarColdAllocation
+=== RUN   TestMA3856CarColdAllocation/small
+    audit_car_cold_test.go:87: MA3856 price name=small refs=31 table=1024 members=1 round=0 arm=3 ns=68313 alloc=98880 mallocs=470
+    audit_car_cold_test.go:90: MA3856 exact: small native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/wide
+    audit_car_cold_test.go:87: MA3856 price name=wide refs=9871 table=325745 members=80 round=0 arm=3 ns=18951601 alloc=57314160 mallocs=102880
+    audit_car_cold_test.go:90: MA3856 exact: wide native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/wide-v2
+    audit_car_cold_test.go:87: MA3856 price name=wide-v2 refs=1771 table=58445 members=15 round=0 arm=3 ns=2178988 alloc=4205776 mallocs=18560
+    audit_car_cold_test.go:90: MA3856 exact: wide-v2 native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/public-v2
+    audit_car_cold_test.go:87: MA3856 price name=public-v2 refs=1049 table=35332 members=9 round=0 arm=3 ns=1998645 alloc=3500720 mallocs=21510
+    audit_car_cold_test.go:90: MA3856 exact: public-v2 native metadata and published original SHA
+--- PASS: TestMA3856CarColdAllocation (0.08s)
+    --- PASS: TestMA3856CarColdAllocation/small (0.00s)
+    --- PASS: TestMA3856CarColdAllocation/wide (0.06s)
+    --- PASS: TestMA3856CarColdAllocation/wide-v2 (0.01s)
+    --- PASS: TestMA3856CarColdAllocation/public-v2 (0.01s)
+=== RUN   TestMA3838CarPublicHoldout
+=== RUN   TestMA3838CarPublicHoldout/sample-v1.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v1.car ns=17790302 alloc=31062696 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v1.car ns=375998 alloc=666808 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:84: MA3838 exact: sample-v1.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-wrapped-v2.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-wrapped-v2.car ns=33472242 alloc=33990624 warm=false mode=1 refs=1049 indexmode=1 windows=69
+    audit_car_public_test.go:81: MA3838 holdout name=sample-wrapped-v2.car ns=1320726 alloc=968928 warm=true mode=1 refs=1049 indexmode=1 windows=69
+    audit_car_public_test.go:84: MA3838 exact: sample-wrapped-v2.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-v2-indexless.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v2-indexless.car ns=20787641 alloc=31071176 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v2-indexless.car ns=502279 alloc=674408 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:84: MA3838 exact: sample-v2-indexless.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-rw-bs-v2.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-rw-bs-v2.car ns=400625 alloc=963384 warm=false mode=1 refs=3 indexmode=1 windows=69
+    audit_car_public_test.go:81: MA3838 holdout name=sample-rw-bs-v2.car ns=125129 alloc=324384 warm=true mode=1 refs=3 indexmode=1 windows=69
+    audit_car_public_test.go:84: MA3838 exact: sample-rw-bs-v2.car public archive ranges and complete replay
+--- PASS: TestMA3838CarPublicHoldout (0.10s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-v1.car (0.03s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-wrapped-v2.car (0.05s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-v2-indexless.car (0.03s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-rw-bs-v2.car (0.00s)
+=== RUN   TestMA3838SignedPublicCAR
+=== RUN   TestMA3838SignedPublicCAR/sample-v1.car
+=== RUN   TestMA3838SignedPublicCAR/sample-wrapped-v2.car
+=== RUN   TestMA3838SignedPublicCAR/sample-v2-indexless.car
+--- PASS: TestMA3838SignedPublicCAR (0.26s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-v1.car (0.09s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-wrapped-v2.car (0.08s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-v2-indexless.car (0.08s)
+=== RUN   TestMA3906Width
+    audit_history_prune_typed_test.go:18: MA3906 exact: width boundaries through MaxUint64
+--- PASS: TestMA3906Width (0.00s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: F: 4188 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 564 declarations, digest 84edb508e1b1c9c6, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: R: 67 declarations, digest 85d33682b47dac16, escapes []
+    zeros3_df45_test.go:152: L: 3641 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 156 declarations, digest 4474da7583ac99f7, escapes []
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: N: 3653 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3641 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 565 declarations, digest 84edb508e1b1c9c6, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+--- PASS: TestDF45ProducerIdentity (4.46s)
+PASS
+ok  	zeros3	4.927s

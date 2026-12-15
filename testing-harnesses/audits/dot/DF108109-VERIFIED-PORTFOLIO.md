@@ -80,6 +80,12 @@ an independent focused gate, not a replay of the full upstream suite.
   partial <=4 KiB output is assembled narrowly. Public signed,
   writer error, ordinary/race and both Linux builds passed.
 
+- [MA3906 one-stamp CAR memory bundle](ma3906/README.md):
+  deferred trailer, bounded cold reservation, stateless width and
+  append-only CID together. Five ordinary/four race groups,
+  public signed exact ranges/whole, both Linux builds and inverse.
+  A reusable composition, not additive benchmark numbers.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.

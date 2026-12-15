@@ -1,0 +1,53 @@
+=== RUN   TestMA3856CarColdAllocation
+=== RUN   TestMA3856CarColdAllocation/small
+    audit_car_cold_test.go:87: MA3856 price name=small refs=31 table=1024 members=1 round=0 arm=3 ns=258390 alloc=99120 mallocs=470
+    audit_car_cold_test.go:90: MA3856 exact: small native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/wide
+    audit_car_cold_test.go:87: MA3856 price name=wide refs=9871 table=325745 members=80 round=0 arm=3 ns=103389601 alloc=57314368 mallocs=102882
+    audit_car_cold_test.go:90: MA3856 exact: wide native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/wide-v2
+    audit_car_cold_test.go:87: MA3856 price name=wide-v2 refs=1771 table=58445 members=15 round=0 arm=3 ns=10397005 alloc=4206000 mallocs=18560
+    audit_car_cold_test.go:90: MA3856 exact: wide-v2 native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/public-v2
+    audit_car_cold_test.go:87: MA3856 price name=public-v2 refs=1049 table=35332 members=9 round=0 arm=3 ns=7914707 alloc=3500992 mallocs=21511
+    audit_car_cold_test.go:90: MA3856 exact: public-v2 native metadata and published original SHA
+--- PASS: TestMA3856CarColdAllocation (0.37s)
+    --- PASS: TestMA3856CarColdAllocation/small (0.00s)
+    --- PASS: TestMA3856CarColdAllocation/wide (0.27s)
+    --- PASS: TestMA3856CarColdAllocation/wide-v2 (0.07s)
+    --- PASS: TestMA3856CarColdAllocation/public-v2 (0.03s)
+=== RUN   TestMA3838CarPublicHoldout
+=== RUN   TestMA3838CarPublicHoldout/sample-v1.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v1.car ns=62921569 alloc=31087064 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v1.car ns=2577992 alloc=690296 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:84: MA3838 exact: sample-v1.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-wrapped-v2.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-wrapped-v2.car ns=108326398 alloc=34014192 warm=false mode=1 refs=1049 indexmode=1 windows=69
+    audit_car_public_test.go:81: MA3838 holdout name=sample-wrapped-v2.car ns=10389131 alloc=991152 warm=true mode=1 refs=1049 indexmode=1 windows=69
+    audit_car_public_test.go:84: MA3838 exact: sample-wrapped-v2.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-v2-indexless.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v2-indexless.car ns=92861484 alloc=31095560 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:81: MA3838 holdout name=sample-v2-indexless.car ns=43542638 alloc=697720 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_car_public_test.go:84: MA3838 exact: sample-v2-indexless.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-rw-bs-v2.car
+    audit_car_public_test.go:81: MA3838 holdout name=sample-rw-bs-v2.car ns=5921599 alloc=985464 warm=false mode=1 refs=3 indexmode=1 windows=69
+    audit_car_public_test.go:81: MA3838 holdout name=sample-rw-bs-v2.car ns=1433894 alloc=344752 warm=true mode=1 refs=3 indexmode=1 windows=69
+    audit_car_public_test.go:84: MA3838 exact: sample-rw-bs-v2.car public archive ranges and complete replay
+--- PASS: TestMA3838CarPublicHoldout (0.79s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-v1.car (0.10s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-wrapped-v2.car (0.18s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-v2-indexless.car (0.50s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-rw-bs-v2.car (0.01s)
+=== RUN   TestMA3838SignedPublicCAR
+=== RUN   TestMA3838SignedPublicCAR/sample-v1.car
+=== RUN   TestMA3838SignedPublicCAR/sample-wrapped-v2.car
+=== RUN   TestMA3838SignedPublicCAR/sample-v2-indexless.car
+--- PASS: TestMA3838SignedPublicCAR (0.80s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-v1.car (0.28s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-wrapped-v2.car (0.26s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-v2-indexless.car (0.26s)
+=== RUN   TestMA3906Width
+    audit_history_prune_typed_test.go:18: MA3906 exact: width boundaries through MaxUint64
+--- PASS: TestMA3906Width (0.00s)
+PASS
+ok  	zeros3	2.982s

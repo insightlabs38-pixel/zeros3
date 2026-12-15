@@ -950,3 +950,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3902 exact 180 ordinary/72 race enabled-knob holdout: current knobs with 4 KiB/3ms correct 58.37→50.01 ms at equal 48 KiB, wrong 22.74→34.78 ms and 16→32 KiB. Correct 5/5 faster, wrong 0/5 faster; nondefault still.
 
 - MA3904 exact normal/race: native same-member physical prefetch cuts dense CAR read calls 66→40 v1, 66→39 v2 at unchanged stored bytes/records; sparse, warm and TAR unchanged. MA3916 stages signed public holdout. Renewed same live serial lease.
+
+- MA3906 clean one-stamp four CAR memory bundle sealed: exact public signed, small/wide cold parser, memo ownership and varint widths; five ordinary/four race, both Linux and inverse. No structural base routing, output clip, optional index sort, or speculative remote composition.
