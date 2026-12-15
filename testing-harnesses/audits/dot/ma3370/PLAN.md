@@ -12,3 +12,7 @@ Keep all-young, dispersed, and clustered time-order controls,
 including early-old to young and late-old to young transitions.
 This is a price/guard experiment, not a new criterion for what
 may be pruned. No persistent state or format change.
+
+Also exercise alternating early- and late-expiration at 50%
+and dispersed late expiration at 75%. Consecutive-miss gates
+must not hide poor behavior under interleaving.

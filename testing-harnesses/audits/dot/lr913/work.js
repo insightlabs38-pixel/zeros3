@@ -7,12 +7,16 @@ function lr913() {
    cluster:Array.from({length:192},(_,i)=>i<48?5:0),
    dispersed:Array.from({length:192},(_,i)=>i%4===0?5:0),
    reversal:Array.from({length:192},(_,i)=>i<144?5:0),
+   mostlyEarly:Array.from({length:192},(_,i)=>i<144?1:0),
+   alternatingLate:Array.from({length:192},(_,i)=>i%2===0?5:0),
+   alternatingEarly:Array.from({length:192},(_,i)=>i%2===0?1:0),
+   scatteredLate:Array.from({length:192},(_,i)=>i%4!==3?5:0),
  };
  function simulate(events,policy) {
    let decoded=0,checked=0,duplicated=0,streak=0,cooldown=0;
    let protectedRows=0,paused=0;
    for(const e of events) {
-     if(policy==="stock"||(policy==="adaptive"&&cooldown>0)){
+     if(policy==="stock"||((policy==="adaptive"||policy==="weighted")&&cooldown>0)){
        if(cooldown>0){cooldown--;paused++;}
        decoded+=row;
        continue;

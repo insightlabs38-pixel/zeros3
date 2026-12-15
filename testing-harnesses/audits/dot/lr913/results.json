@@ -52,11 +52,11 @@
       "paused": 0
     },
     "weighted": {
-      "parsedEntries": 1152,
+      "parsedEntries": 982,
       "materializedEntries": 960,
-      "duplicatedChecks": 192,
+      "duplicatedChecks": 22,
       "protectedRows": 0,
-      "paused": 0
+      "paused": 170
     }
   },
   "late": {
@@ -82,11 +82,11 @@
       "paused": 178
     },
     "weighted": {
-      "parsedEntries": 1920,
+      "parsedEntries": 1030,
       "materializedEntries": 960,
-      "duplicatedChecks": 960,
+      "duplicatedChecks": 70,
       "protectedRows": 0,
-      "paused": 0
+      "paused": 178
     }
   },
   "cluster": {
@@ -112,11 +112,11 @@
       "paused": 48
     },
     "weighted": {
-      "parsedEntries": 1200,
-      "materializedEntries": 240,
-      "duplicatedChecks": 240,
-      "protectedRows": 144,
-      "paused": 0
+      "parsedEntries": 985,
+      "materializedEntries": 265,
+      "duplicatedChecks": 25,
+      "protectedRows": 139,
+      "paused": 48
     }
   },
   "dispersed": {
@@ -172,11 +172,131 @@
       "paused": 144
     },
     "weighted": {
+      "parsedEntries": 1015,
+      "materializedEntries": 775,
+      "duplicatedChecks": 55,
+      "protectedRows": 37,
+      "paused": 144
+    }
+  },
+  "mostlyEarly": {
+    "stock": {
+      "parsedEntries": 960,
+      "materializedEntries": 960,
+      "duplicatedChecks": 0,
+      "protectedRows": 0,
+      "paused": 0
+    },
+    "eager": {
+      "parsedEntries": 1104,
+      "materializedEntries": 720,
+      "duplicatedChecks": 144,
+      "protectedRows": 48,
+      "paused": 0
+    },
+    "adaptive": {
+      "parsedEntries": 1104,
+      "materializedEntries": 720,
+      "duplicatedChecks": 144,
+      "protectedRows": 48,
+      "paused": 0
+    },
+    "weighted": {
+      "parsedEntries": 979,
+      "materializedEntries": 735,
+      "duplicatedChecks": 19,
+      "protectedRows": 45,
+      "paused": 128
+    }
+  },
+  "alternatingLate": {
+    "stock": {
+      "parsedEntries": 960,
+      "materializedEntries": 960,
+      "duplicatedChecks": 0,
+      "protectedRows": 0,
+      "paused": 0
+    },
+    "eager": {
+      "parsedEntries": 1440,
+      "materializedEntries": 480,
+      "duplicatedChecks": 480,
+      "protectedRows": 96,
+      "paused": 0
+    },
+    "adaptive": {
+      "parsedEntries": 1440,
+      "materializedEntries": 480,
+      "duplicatedChecks": 480,
+      "protectedRows": 96,
+      "paused": 0
+    },
+    "weighted": {
+      "parsedEntries": 1440,
+      "materializedEntries": 480,
+      "duplicatedChecks": 480,
+      "protectedRows": 96,
+      "paused": 0
+    }
+  },
+  "alternatingEarly": {
+    "stock": {
+      "parsedEntries": 960,
+      "materializedEntries": 960,
+      "duplicatedChecks": 0,
+      "protectedRows": 0,
+      "paused": 0
+    },
+    "eager": {
+      "parsedEntries": 1056,
+      "materializedEntries": 480,
+      "duplicatedChecks": 96,
+      "protectedRows": 96,
+      "paused": 0
+    },
+    "adaptive": {
+      "parsedEntries": 1056,
+      "materializedEntries": 480,
+      "duplicatedChecks": 96,
+      "protectedRows": 96,
+      "paused": 0
+    },
+    "weighted": {
+      "parsedEntries": 1056,
+      "materializedEntries": 480,
+      "duplicatedChecks": 96,
+      "protectedRows": 96,
+      "paused": 0
+    }
+  },
+  "scatteredLate": {
+    "stock": {
+      "parsedEntries": 960,
+      "materializedEntries": 960,
+      "duplicatedChecks": 0,
+      "protectedRows": 0,
+      "paused": 0
+    },
+    "eager": {
       "parsedEntries": 1680,
       "materializedEntries": 720,
       "duplicatedChecks": 720,
       "protectedRows": 48,
       "paused": 0
+    },
+    "adaptive": {
+      "parsedEntries": 1110,
+      "materializedEntries": 915,
+      "duplicatedChecks": 150,
+      "protectedRows": 9,
+      "paused": 153
+    },
+    "weighted": {
+      "parsedEntries": 1110,
+      "materializedEntries": 915,
+      "duplicatedChecks": 150,
+      "protectedRows": 9,
+      "paused": 153
     }
   }
 }

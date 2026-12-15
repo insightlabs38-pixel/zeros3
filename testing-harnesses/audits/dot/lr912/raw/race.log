@@ -1,0 +1,39 @@
+=== RUN   TestLR912RotatedCDC
+=== RUN   TestLR912RotatedCDC/ext4.raw
+=== RUN   TestLR912RotatedCDC/ext4.raw/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=ext4.raw bytes=126123520 round=0 arm=0 chunks=702 ns=1419306682 pipe=1 gated=127 physical=32509952
+=== RUN   TestLR912RotatedCDC/ext4.gz
+=== RUN   TestLR912RotatedCDC/ext4.gz/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=ext4.gz bytes=13813344 round=0 arm=0 chunks=218 ns=273072097 pipe=1 gated=0 physical=13873152
+=== RUN   TestLR912RotatedCDC/squashfs.raw
+=== RUN   TestLR912RotatedCDC/squashfs.raw/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=squashfs.raw bytes=126123520 round=0 arm=0 chunks=625 ns=1555735465 pipe=1 gated=144 physical=13623296
+=== RUN   TestLR912RotatedCDC/squashfs.gz
+=== RUN   TestLR912RotatedCDC/squashfs.gz/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=squashfs.gz bytes=12498825 round=0 arm=0 chunks=191 ns=229019180 pipe=1 gated=0 physical=12550144
+=== RUN   TestLR912RotatedCDC/sqlite-dense.raw
+=== RUN   TestLR912RotatedCDC/sqlite-dense.raw/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=sqlite-dense.raw bytes=10027008 round=0 arm=0 chunks=82 ns=198727748 pipe=1 gated=1 physical=10067968
+=== RUN   TestLR912RotatedCDC/sqlite-sparse.raw
+=== RUN   TestLR912RotatedCDC/sqlite-sparse.raw/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=sqlite-sparse.raw bytes=10027008 round=0 arm=0 chunks=53 ns=174831363 pipe=1 gated=10 physical=4296704
+=== RUN   TestLR912RotatedCDC/sqlite-sparse.gz
+=== RUN   TestLR912RotatedCDC/sqlite-sparse.gz/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=sqlite-sparse.gz bytes=556440 round=0 arm=0 chunks=8 ns=15070958 pipe=0 gated=0 physical=589824
+--- PASS: TestLR912RotatedCDC (10.90s)
+    --- PASS: TestLR912RotatedCDC/ext4.raw (4.31s)
+        --- PASS: TestLR912RotatedCDC/ext4.raw/0/0 (2.39s)
+    --- PASS: TestLR912RotatedCDC/ext4.gz (0.61s)
+        --- PASS: TestLR912RotatedCDC/ext4.gz/0/0 (0.43s)
+    --- PASS: TestLR912RotatedCDC/squashfs.raw (4.06s)
+        --- PASS: TestLR912RotatedCDC/squashfs.raw/0/0 (2.09s)
+    --- PASS: TestLR912RotatedCDC/squashfs.gz (0.59s)
+        --- PASS: TestLR912RotatedCDC/squashfs.gz/0/0 (0.37s)
+    --- PASS: TestLR912RotatedCDC/sqlite-dense.raw (0.50s)
+        --- PASS: TestLR912RotatedCDC/sqlite-dense.raw/0/0 (0.32s)
+    --- PASS: TestLR912RotatedCDC/sqlite-sparse.raw (0.79s)
+        --- PASS: TestLR912RotatedCDC/sqlite-sparse.raw/0/0 (0.28s)
+    --- PASS: TestLR912RotatedCDC/sqlite-sparse.gz (0.05s)
+        --- PASS: TestLR912RotatedCDC/sqlite-sparse.gz/0/0 (0.04s)
+PASS
+ok  	zeros3	11.942s

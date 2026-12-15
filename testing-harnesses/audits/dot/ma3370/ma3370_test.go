@@ -18,7 +18,7 @@ func TestMA3370AgeProofHoldout(t *testing.T){
  if os.Getenv("MA3370_RACE")=="1"{rounds=1}
  opt:=historyPruneOptions{Bucket:"b",Prefix:"life/",OlderThan:time.Hour,Now:cutoff.Add(time.Hour)}
  for _,x:=range []struct{tag string;oldGroups int;where int;expected int}{
-  {"young-or-tie",0,0,0},{"first-old",192,0,192},{"last-old",192,4,192},{"mixed-last-old",48,4,48},{"interleaved-last-old",48,4,48},{"mostly-last-old",144,4,144},{"mostly-first-old",144,0,144},
+  {"young-or-tie",0,0,0},{"first-old",192,0,192},{"last-old",192,4,192},{"mixed-last-old",48,4,48},{"interleaved-last-old",48,4,48},{"mostly-last-old",144,4,144},{"mostly-first-old",144,0,144},{"alternating-late",96,4,96},{"alternating-early",96,0,96},{"scattered-75%-late",144,4,144},
  }{
   t.Run(x.tag,func(t *testing.T){
    dir,s:=pruneFixture(t,keys,5)
@@ -33,7 +33,13 @@ func TestMA3370AgeProofHoldout(t *testing.T){
      v:=*e
      v.archivedAt=cutoff.Add(time.Duration((j+3)%5)*time.Minute)
      if j%2==0{v.archivedAt=v.archivedAt.In(legacy)}
-     if ((x.tag=="interleaved-last-old"&&i%4==0)||(x.tag!="interleaved-last-old"&&i<x.oldGroups))&&j==x.where{v.archivedAt=cutoff.Add(-time.Nanosecond).In(legacy)}
+     old:=i<x.oldGroups
+     switch x.tag{
+     case "interleaved-last-old":old=i%4==0
+     case "alternating-late","alternating-early":old=i%2==0
+     case "scattered-75%-late":old=i%4!=3
+     }
+     if old&&j==x.where{v.archivedAt=cutoff.Add(-time.Nanosecond).In(legacy)}
      staged[j]=&v
     }
     s.histSet("b",k,staged)

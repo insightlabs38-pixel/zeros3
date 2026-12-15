@@ -22,3 +22,10 @@ certificates during recovery. Interleaved old rows do not
 trigger the consecutive-miss guard. These counts predict no
 latency on their own. MA3369 tested the observed work in
 native plans; MA3370 tests charging early misses as well.
+
+The weighted extension in the same simulator reduces
+all-early duplicate checks from 192 to 22. It still cannot
+avoid 480 duplicate visits in the alternating late case
+without abandoning successful adjacent young proofs. MA3370
+prices these difficult arrangements natively before adopting
+an adaptive rule.
