@@ -2,7 +2,7 @@
 
 ## Active audit: DF110/111 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T22:01:29+00:00; expires 2026-12-15T22:46:29+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T22:26:14+00:00; expires 2026-12-15T23:11:14+00:00.
 - New read-only upstream owner: `a3312015460ea99e451a681aafd875b38edab760` (DF108/109), tested parent `c6240416f7f059e6feb3982709a5650ada9e9d8d`, engine `e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47`. MA3782 verified 377 root blobs and passed the independent seven normal/six race/native builds.  Earlier DF106/107 patches remain pinned separately to `4064266c79cff4e8998e370d24894d95fe975aaa`; no older receipt changes owner. Publish only to `audit/dot`.
 - Prior DF104/105 archive/multipart receipts stay pinned to `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. MA3650 directly verified combined sparse wins and dense plan regression, so that bundle is held; MA3658 archive point lookup and MA3660 bounded selected-key routing have separate receipts. MA3670 confirmed exact dense allocation reduction; MA3686/3688 check the pinned-view reservation and page-cache pressure.
 - Recovery profile `--df104105-only` intentionally includes contiguous successors such as MA3662/3664. Verify every shard against the exact audit commit overlay, then run the serial launcher `--run --df104105`; completed phases should not be repeated. Last exact rehearsal 7a73db8618ffec89aa2e5d17898465a323b48147: 1,660 files, shards 830 and 830, no repeated tests.
