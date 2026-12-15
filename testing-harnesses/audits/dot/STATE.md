@@ -852,3 +852,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - LR945 read WaRP, ACOS 2.0 and ByteTier primary material; exact legal-partition comparison over 1,344 shared-egress model cells found the range planner can pick 36% more completion time and more bytes at two slots. A six-plan shortlist helped but is not a remote measurement or an integration recommendation.
 
 - MA3834 showed deferred CAR trailer indexing cut retained derived memo from 2.95 MB to zero header-only and 0.74 MB mixed at 96 MiB; the 4 MiB control kept the same admitted roots and fell 1.48 MB to 0/0.33 MB. All four ordinary/race workloads exact. Charges did not change; no effective admission-cap claim.
+
+- MA3864 stages only the stateless CAR geometry width substitution, leaving trailer caching and emitted bytes unchanged. Existing warm/cold controls are paired with three public signed CAR cases and the full producer/race/build/inverse gate.
