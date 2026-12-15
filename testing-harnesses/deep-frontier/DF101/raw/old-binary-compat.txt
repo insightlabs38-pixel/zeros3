@@ -1,0 +1,14 @@
+## pin binary on a candidate-maintained auth20k store (packs=4, loose=2350)
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+pack reclaim     0 fully dead packs (0 bytes removed by gc -apply) | 1 partly dead (16058715 bytes via `zeros3 repack`)
+deleted          0 chunks | 0 manifests | 0 packs | 0 bytes
+remove           1 packs (31037695 bytes)
+reclaimed        16058715 bytes
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+## candidate after pin gc+repack
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+zeros3: authority: want migrate, optimize, rebase, status, features, groups, revert, recover, index-build, index-refresh, index-publish, index-status, index-inspect, index-prune or index-run-verify

@@ -10,11 +10,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"runtime/pprof"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -25,8 +27,8 @@ import (
 )
 
 type df101Class struct {
-	Dirs, Files      int
-	Apparent, Alloc  int64
+	Dirs, Files     int
+	Apparent, Alloc int64
 }
 
 type df101Census struct {
@@ -172,6 +174,11 @@ func TestDF101LabAuth(t *testing.T) {
 		mustOK(t, s.Close())
 	}
 	dir := t.TempDir()
+	if k := os.Getenv("DF101_KEEP"); k != "" { // keep the maintained store (old-binary compatibility checks)
+		os.RemoveAll(k)
+		mustOK(t, os.MkdirAll(k, 0o755))
+		dir = k
+	}
 	mustOK(t, exec.Command("cp", "-a", fix+"/.", dir).Run())
 	df101Print("DF101CENSUS", df101Count(dir))
 	s, err := openStoreWith(dir, true, true, true)
@@ -214,10 +221,12 @@ func TestDF101LabAuth(t *testing.T) {
 			pprof.StartCPUProfile(f)
 			defer func() { pprof.StopCPUProfile(); f.Close() }()
 		}
+		fg := df101Foreground(t, s, n, epoch)
 		wb0, sc0 := df101IO()
 		c0, w0 := df101CPU(), time.Now()
 		rep, err := s.maintainOnline(t.Context(), opt)
 		mustOK(t, err)
+		fg()
 		cpu, w := df101CPU()-c0, time.Since(w0)
 		wb1, sc1 := df101IO()
 		runtime.ReadMemStats(&m1)
@@ -259,6 +268,45 @@ func TestDF101LabAuth(t *testing.T) {
 	df101Print("DF101CENSUS-END", df101Count(dir))
 	s, err = openStoreWith(dir, true, true, true)
 	mustOK(t, err)
+}
+
+// df101Foreground (DF101_FG=1) runs one GET loop over random keys while a pass runs and prints DF101FG with the
+// latency quantiles when the returned stop is called; "idle" rows (no pass) are the reference. Pass CPU rows then
+// include the reader's CPU, so foreground runs are kept apart from the cost runs.
+func df101Foreground(t *testing.T, s *Store, n int, epoch string) func() {
+	if os.Getenv("DF101_FG") == "" {
+		return func() {}
+	}
+	run := func(stop <-chan struct{}) []float64 {
+		r := rand.New(rand.NewSource(101))
+		var lat []float64
+		for {
+			select {
+			case <-stop:
+				return lat
+			default:
+			}
+			t0 := time.Now()
+			if _, _, err := s.GetObject("b", fmt.Sprintf("k%07d", r.Intn(n))); err != nil {
+				t.Error(err)
+				return lat
+			}
+			lat = append(lat, float64(time.Since(t0).Microseconds()))
+		}
+	}
+	report := func(tag string, lat []float64) {
+		slices.Sort(lat)
+		q := func(p float64) float64 { return lat[min(len(lat)-1, int(p*float64(len(lat))))] }
+		if len(lat) > 0 {
+			df101Print("DF101FG", map[string]any{"Epoch": tag, "N": len(lat), "P50us": q(0.5), "P99us": q(0.99), "Maxus": lat[len(lat)-1]})
+		}
+	}
+	idle := make(chan struct{})
+	go func() { time.Sleep(300 * time.Millisecond); close(idle) }()
+	report("idle-"+epoch, run(idle))
+	stop, done := make(chan struct{}), make(chan []float64)
+	go func() { done <- run(stop) }()
+	return func() { close(stop); report(epoch, <-done) }
 }
 
 // ---- D75-F: transaction-unit footprint attribution ----
