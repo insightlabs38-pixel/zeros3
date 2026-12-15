@@ -962,3 +962,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3914 proves exact real signed descendants normal/race across two shared/two and three disjoint CAR bases. Actual descendant direct contexts make one/two slots equal on disjoint shapes, unlike direct-base stress. Shared digest case benefits one slot; no two-slot promotion. MA3922 traces one/four frame geometry.
 
 - MA3916 exact public signed holdout reduces ~2.7% whole-read calls at equal physical bytes, but no reliable elapsed gains; hold dense physical sort for general use. MA3918 scale test had only a donor toggle-name compile error; repaired via MA3924. Renewed same active lease.
+
+- MA3926 stages metadata front-coded key prefix scan pricing across actual repository names and deep hierarchical controls while preserving the existing keyed cut, ordered page bytes and exact snapshot path. It is independent of the already-audited warm validation buffer.
