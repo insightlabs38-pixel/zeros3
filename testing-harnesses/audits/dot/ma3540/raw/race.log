@@ -1,0 +1,26 @@
+=== RUN   TestMA3540ExpiryAndWholeGC
+=== RUN   TestMA3540ExpiryAndWholeGC/#00
+=== RUN   TestMA3540ExpiryAndWholeGC/#00/1
+2026/12/15 07:21:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:21:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:142: MA3540 price j2=false width=1 ns=19509310 deadChunks=128 examined=128 keptChunks=3 keptUploads=4
+=== RUN   TestMA3540ExpiryAndWholeGC/#00/16
+2026/12/15 07:21:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:21:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:142: MA3540 price j2=false width=16 ns=15184661 deadChunks=128 examined=128 keptChunks=3 keptUploads=4
+=== RUN   TestMA3540ExpiryAndWholeGC/j2
+=== RUN   TestMA3540ExpiryAndWholeGC/j2/1
+    audit_prefetch_scratch_test.go:142: MA3540 price j2=true width=1 ns=19568956 deadChunks=128 examined=128 keptChunks=3 keptUploads=4
+=== RUN   TestMA3540ExpiryAndWholeGC/j2/16
+    audit_prefetch_scratch_test.go:142: MA3540 price j2=true width=16 ns=18209234 deadChunks=128 examined=128 keptChunks=3 keptUploads=4
+=== NAME  TestMA3540ExpiryAndWholeGC
+    audit_prefetch_scratch_test.go:150: MA3540 exact: whole maintenance expiry and reclaimed loose chunks with protected shared data
+--- PASS: TestMA3540ExpiryAndWholeGC (0.67s)
+    --- PASS: TestMA3540ExpiryAndWholeGC/#00 (0.36s)
+        --- PASS: TestMA3540ExpiryAndWholeGC/#00/1 (0.18s)
+        --- PASS: TestMA3540ExpiryAndWholeGC/#00/16 (0.18s)
+    --- PASS: TestMA3540ExpiryAndWholeGC/j2 (0.32s)
+        --- PASS: TestMA3540ExpiryAndWholeGC/j2/1 (0.15s)
+        --- PASS: TestMA3540ExpiryAndWholeGC/j2/16 (0.17s)
+PASS
+ok  	zeros3	1.714s
