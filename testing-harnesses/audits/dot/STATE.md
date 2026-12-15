@@ -966,3 +966,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3926 stages metadata front-coded key prefix scan pricing across actual repository names and deep hierarchical controls while preserving the existing keyed cut, ordered page bytes and exact snapshot path. It is independent of the already-audited warm validation buffer.
 
 - MA3920 combined rank/relayout and producer ordinary/race passed. Filename _windows_test.go silently scoped the estimator to Windows; MA3928 adds only omitted portable normal/race checks, preserves initial receipts and requires both Linux builds/inverse. Candidate source unchanged.
+
+- MA3922 exact signed geometry: one frame groups to 2/3 base calls; four issues 8/12. At two disjoint bases four-frame two-slot 220,308→55,077 B vs one slot, but three bases still thrash. MA3930 bounded four-slot follow-up staged; no global sharing/default.
