@@ -1,8 +1,14 @@
 # Audit checkpoint
 
-## Active audit · DF103 owner and DF99/100 recovery
+## Active audit: DF104/105 native owner
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T10:56:57+00:00; expires 2026-12-15T11:41:57+00:00.
+- Pinned integration owner (read-only): `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. Audit publication goes only to `audit/dot`.
+- Resume this owner with the exact-commit overlay and `--df104105-only` recovery, then the serial launcher with `--run --df104105`. A local check after MA3472 verified all 799 selected paths against Git blobs without redownloading or restarting completed phases.
+- Follow-ups: actual bytes near the bulk limit (MA3469), clean decoded reuse (MA3475), balanced planner allocations/timing (MA3476), LZRC matcher and weighted apply (MA3478/MA3479), count-only pricing (MA3481). Keep experiments separate from qualified production patches.
+
+## Earlier owner anchors: DF103 and DF99/100 recovery
+
 - DF103 read-only baseline: `fd67455d9c279035b245be27afa2ca89ae38c463`, engine `cb73ae26516bdb211defa9fbf6a6aaee7f7b907b`. Exact root tree inventory: 371 files, seven changed or added from DF99/100. Older stamps stay pinned, and recovery resumes only unfinished checks.
 - Read-only integration anchor: `5e63f63e392cd29ea519ed6fa4024cfd0423af98` ([portfolio](PORTFOLIO-DF99-100.md)). Current phases can resume independently; earlier DF97/98 checkpoints remain below.
 - New read-only owner qualified: [DF97/98](ma3259/README.md) at `0fdbf475832f35958a30492e6ac991f73e5df0e1`, engine `aa73397937384e88f2646b2417ef8ce3327ffb0d`. Previous DF95/96 artifacts stay pinned. [MA3260](ma3260/README.md) proves duplicate same-page hedges; [MA3263](ma3263/README.md) verifies one flight serves all 16 before original release on loopback; [MA3265](ma3265/README.md) isolates transient-retry benefits versus persistent-error request cost and [MA3261](ma3261/README.md) measures 86,678 B of context-held frames outside a tight pass pool, within the gate quote; [MA3264](ma3264/README.md) proves eight gated concurrent reads versus one serial read for one live shared piece; [MA3270](ma3270/README.md) verifies one physical read for eight overlapping complete proofs, preserves independent error retry and the DF97 proof contract; [MA3274](ma3274/README.md) reproduces 31/36→24 natural storage entries on shared pins only in ordinary tests; migrated and disjoint controls do not justify a default. [LR889](lr889/README.md) models overlap vs disjoint hedge sharing and the correlated-failure p95 limit. [MA3266](ma3266/README.md) seals the exact-range hedge patch (11 normal/race groups and both builds), preserving retry policy.
