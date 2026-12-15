@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    64738    Remote replication (`zeros3 replicate`)
+ //    66108    Peer-assisted corruption repair (`zeros3 repair`)
+ //    66810    Namespace (prefix/bucket) replication
+-//    69388    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69596    Snapshots and restore
+-//    71869    Structural diff and inspect (introspection)
+-//    74520    Portable snapshot bundles (`zeros3 bundle`)
+-//    76342    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77222    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96729    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108986    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116642    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117728    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119040    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120272    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121724    Verified decoded-window cache (B9)
+-//   124010    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125302    Windowed and estimated similarity deltas (extracted dcore)
+-//   127561    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135688    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141960    CLI dispatch, HTTP server/startup, and main
++//    69386    Copy-on-write namespace fork (`zeros3 fork`)
++//    69594    Snapshots and restore
++//    71867    Structural diff and inspect (introspection)
++//    74518    Portable snapshot bundles (`zeros3 bundle`)
++//    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121722    Verified decoded-window cache (B9)
++//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125300    Windowed and estimated similarity deltas (extracted dcore)
++//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141958    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -67305,9 +67305,7 @@
+ 		case recordTypePutObjectRootV2:
+ 			if journalIsBinPut(rec.payload) {
+ 				var p journalPutPayloadV2
+-				var prev journalArchivedVersionPayload
+-				var prevSum [32]byte
+-				if _, _, err := decodeJournalBinPutTo(rec.payload, &p, &prev, &prevSum, nil, nil); err != nil {
++				if _, err := decodeJournalBinPut(rec.payload, &p); err != nil {
+ 					return err
+ 				}
+ 				return add(p.Bucket, p.Key)
+@@ -67315,8 +67313,8 @@
+ 			fallthrough
+ 		case recordTypeDeleteObjectRootV2:
+ 			if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
+-				var p journalDeleteObjectPayloadV2
+-				if _, err := decodeJournalBinDeleteTo(rec.payload, &p, nil, nil); err != nil {
++				p, err := decodeJournalBinDelete(rec.payload)
++				if err != nil {
+ 					return err
+ 				}
+ 				return add(p.Bucket, p.Key)
+@@ -114963,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "230feadc2f1dfb9b7356cf882222b491079c7856bbdf4c406b73574e81b3de32"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 

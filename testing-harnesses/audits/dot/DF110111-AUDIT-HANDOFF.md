@@ -8,7 +8,7 @@ are in the audit folder on audit/dot, not in the upstream engine.
 | Area | Evidence | Decision |
 |---|---|---|
 | Sparse projection + short hints | [MA3992](ma3992/README.md), clean one-stamp retarget; six normal, five race, both Linux | Reusable patch; older performance numbers stay pinned to earlier source |
-| Typed journal suffix | [MA3994](ma3994/RESULTS.md), J2 full-scope allocated 2.61 → 1.92 MB; legacy unchanged | Qualify uninstrumented exact-generation patch in MA4010 |
+| Typed journal suffix | [MA3994](ma3994/RESULTS.md), J2 full-scope allocated 2.61 → 1.92 MB; legacy unchanged | [Clean typed patch](ma4010/README.md) qualifies four encodings and reopen; MA4040 tests a one-stamp signed portfolio |
 | Managed spool index retention | [MA4000](ma4000/README.md), 18,432 → 4,096 backing slots at real spill; same output | Reusable clean trim; no claim about RSS |
 | First spilled run and merge descriptors | [LR962](lr962/README.md) separates staging roundtrip from fan-in and metadata | [First spill](ma4006/RESULTS.md) avoided reading and writing the staged payload; [packed runs](ma4008/RESULTS.md) cut 56 → 2 source descriptors; clean ports independent |
 | Signed tensor window reuse | [MA4002](ma4002/RESULTS.md), 12 → 9 decodes at 1 MiB, 23 → 16 wide | [Carry](ma4016/RESULTS.md) 2.10 MB → 262 KB and same window counts; [copy](ma4014/RESULTS.md) saves an output-sized allocation independently |

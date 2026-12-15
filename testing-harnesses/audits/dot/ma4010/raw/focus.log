@@ -1,0 +1,16 @@
+=== RUN   TestMA4010ProjectionReplayGenerations
+=== RUN   TestMA4010ProjectionReplayGenerations/json
+    audit_history_prune_typed_test.go:101: MA4010 exact: json PUT [384 0 0] DELETE [16 0] in process and reopened
+=== RUN   TestMA4010ProjectionReplayGenerations/compact1
+    audit_history_prune_typed_test.go:101: MA4010 exact: compact1 PUT [0 384 0] DELETE [16 0] in process and reopened
+=== RUN   TestMA4010ProjectionReplayGenerations/compact2
+    audit_history_prune_typed_test.go:101: MA4010 exact: compact2 PUT [0 0 384] DELETE [0 16] in process and reopened
+=== RUN   TestMA4010ProjectionReplayGenerations/grouped
+    audit_history_prune_typed_test.go:101: MA4010 exact: grouped PUT [0 384 0] DELETE [16 0] in process and reopened
+--- PASS: TestMA4010ProjectionReplayGenerations (0.06s)
+    --- PASS: TestMA4010ProjectionReplayGenerations/json (0.02s)
+    --- PASS: TestMA4010ProjectionReplayGenerations/compact1 (0.01s)
+    --- PASS: TestMA4010ProjectionReplayGenerations/compact2 (0.01s)
+    --- PASS: TestMA4010ProjectionReplayGenerations/grouped (0.01s)
+PASS
+ok  	zeros3	0.073s
