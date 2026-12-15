@@ -1,0 +1,22 @@
+=== RUN   TestMA4054FramePlanner
+=== RUN   TestMA4054FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=0 ns=17986872497 alloc=1717081360 calls=243819 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=1 ns=17160318939 alloc=1622649432 calls=239834 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=2 ns=16444217930 alloc=1714272208 calls=243847 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=3 ns=16613670057 alloc=1628650360 calls=239854 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:115: MA4054 exact: tensor-history
+=== RUN   TestMA4054FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=0 ns=3757451482 alloc=225594304 calls=10864 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=1 ns=3783331224 alloc=232410616 calls=10714 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=2 ns=3866314747 alloc=236222304 calls=10951 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=3 ns=3768393339 alloc=245955792 calls=10806 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:115: MA4054 exact: mixed-record-history
+--- PASS: TestMA4054FramePlanner (85.27s)
+    --- PASS: TestMA4054FramePlanner/tensor-history (68.96s)
+    --- PASS: TestMA4054FramePlanner/mixed-record-history (16.31s)
+=== RUN   TestMA4054FrameWire
+    audit_history_prune_typed_test.go:149: MA4054 exact: 307200-byte framed wire and output
+    audit_history_prune_typed_test.go:149: MA4054 exact: 2097152-byte framed wire and output
+--- PASS: TestMA4054FrameWire (14.61s)
+PASS
+ok  	zeros3	100.924s

@@ -1,0 +1,46 @@
+=== RUN   TestMA4054FramePlanner
+=== RUN   TestMA4054FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=0 ns=1709133500 alloc=1018482120 calls=236832 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=1 ns=1246603069 alloc=907194448 calls=232673 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=2 ns=1684700924 alloc=1013309680 calls=236365 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=0 arm=3 ns=1621123004 alloc=913721392 calls=232822 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=1 arm=1 ns=1328663334 alloc=900831816 calls=232439 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=1 arm=2 ns=1599072717 alloc=1022691960 calls=236614 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=1 arm=3 ns=1572460506 alloc=899807168 calls=232377 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=1 arm=0 ns=1373098872 alloc=1009075808 calls=236662 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=2 arm=2 ns=1572151968 alloc=1022902104 calls=236439 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=2 arm=3 ns=1546014613 alloc=904837824 calls=232560 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=2 arm=0 ns=1373615261 alloc=1010503896 calls=237300 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=2 arm=1 ns=1549837458 alloc=913053928 calls=232620 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=3 arm=3 ns=1230316776 alloc=904588640 calls=232617 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=3 arm=0 ns=1550448056 alloc=1009643912 calls=236775 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=3 arm=1 ns=1474259436 alloc=901090616 calls=232732 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=tensor-history round=3 arm=2 ns=1290585603 alloc=1012633792 calls=236898 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:115: MA4054 exact: tensor-history
+=== RUN   TestMA4054FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=0 ns=638261434 alloc=144565640 calls=8258 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=1 ns=346776299 alloc=139992408 calls=8200 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=2 ns=323241482 alloc=146162840 calls=8220 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=0 arm=3 ns=329472345 alloc=141053832 calls=8189 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=1 arm=1 ns=321495088 alloc=144866328 calls=8241 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=1 arm=2 ns=313202910 alloc=145892504 calls=8219 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=1 arm=3 ns=631655360 alloc=143776840 calls=8212 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=1 arm=0 ns=355783153 alloc=142688840 calls=8236 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=2 arm=2 ns=326700259 alloc=145859736 calls=8218 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=2 arm=3 ns=359450645 alloc=142162632 calls=8205 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=2 arm=0 ns=327261305 alloc=142176456 calls=8223 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=2 arm=1 ns=336821498 alloc=146176664 calls=8238 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=3 arm=3 ns=740438063 alloc=142162824 calls=8207 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=3 arm=0 ns=373652594 alloc=140024984 calls=8199 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=3 arm=1 ns=375434602 alloc=141067864 calls=8209 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4054 planner shape=mixed-record-history round=3 arm=2 ns=379947833 alloc=142162808 calls=8207 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:115: MA4054 exact: mixed-record-history
+--- PASS: TestMA4054FramePlanner (30.46s)
+    --- PASS: TestMA4054FramePlanner/tensor-history (23.86s)
+    --- PASS: TestMA4054FramePlanner/mixed-record-history (6.60s)
+=== RUN   TestMA4054FrameWire
+    audit_history_prune_typed_test.go:149: MA4054 exact: 307200-byte framed wire and output
+    audit_history_prune_typed_test.go:149: MA4054 exact: 2097152-byte framed wire and output
+--- PASS: TestMA4054FrameWire (1.43s)
+PASS
+ok  	zeros3	31.907s
