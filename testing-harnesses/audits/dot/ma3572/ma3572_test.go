@@ -3,6 +3,9 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"reflect"
 	"runtime"
@@ -90,14 +93,14 @@ func TestMA3572ActualAssembly(t *testing.T) {
 					return z
 				}())
 			}
-			defer func() { ma3572ReuseSlot = false }()
+			defer func() { ma3572ReuseSlot.Store(false) }()
 			check := func(got, expected ingestResult) {
 				t.Helper()
 				if !reflect.DeepEqual(got.chunks, expected.chunks) || got.size != int64(len(body)) || got.objSHA256 != sha256.Sum256(body) {
 					t.Fatal("assembled canonical output changed")
 				}
 			}
-			ma3572ReuseSlot = false
+			ma3572ReuseSlot.Store(false)
 			expected, e := s.assembleMultipart(parts, int64(len(body)), nil, 0, nil)
 			mustOK(t, e)
 			pairs := 5
@@ -112,7 +115,7 @@ func TestMA3572ActualAssembly(t *testing.T) {
 				for _, m := range seq {
 					runtime.GC()
 					var a, b runtime.MemStats
-					ma3572ReuseSlot = m == 1
+					ma3572ReuseSlot.Store(m == 1)
 					runtime.ReadMemStats(&a)
 					ts := time.Now()
 					got, e := s.assembleMultipart(parts, int64(len(body)), nil, 0, nil)
@@ -123,13 +126,30 @@ func TestMA3572ActualAssembly(t *testing.T) {
 					t.Logf("MA3572 price shape=%s r=%d mode=%d ns=%d alloc=%d refs=%d", shape, r, m, ns, b.TotalAlloc-a.TotalAlloc, len(got.chunks))
 				}
 			}
-			ma3572ReuseSlot = true
-			entry, _, e := s.CompleteMultipartUpload("b", "mp", id, requested)
+			ma3572ReuseSlot.Store(true)
+			const region = "us-east-1"
+			creds := Credentials{AccessKeyID: "audit", SecretAccessKey: "audit-secret"}
+			signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: region}
+			ts := httptest.NewServer(NewServer(s, creds, region))
+			defer ts.Close()
+			var wire []completedPartXML
+			for _, p := range requested {
+				wire = append(wire, completedPartXML{PartNumber: p.PartNumber, ETag: p.ETag})
+			}
+			result, status, detail := doCompleteMultipartUpload(t, ts.Client(), ts.URL, signer, "b", "mp", id, wire)
+			want, e := multipartETag(parts)
 			mustOK(t, e)
-			_, read, e := s.GetObject("b", "mp")
+			if status != http.StatusOK || result.ETag != `"`+want+`"` {
+				t.Fatalf("signed completion status=%d: %s", status, detail)
+			}
+			resp := doSignedRequest(t, ts.Client(), ts.URL, signer, http.MethodGet, "/b/mp", nil, nil)
+			read, e := io.ReadAll(resp.Body)
+			resp.Body.Close()
 			mustOK(t, e)
-			if !bytes.Equal(body, read) || !reflect.DeepEqual(mustManifestFor(t, s, entry).Chunks, expected.chunks) {
-				t.Fatal("complete read or canonical chunks mismatch")
+			entry, _, e := s.GetObject("b", "mp")
+			mustOK(t, e)
+			if resp.StatusCode != http.StatusOK || !bytes.Equal(body, read) || !reflect.DeepEqual(mustManifestFor(t, s, entry).Chunks, expected.chunks) {
+				t.Fatal("signed complete read or canonical chunks mismatch")
 			}
 		})
 	}

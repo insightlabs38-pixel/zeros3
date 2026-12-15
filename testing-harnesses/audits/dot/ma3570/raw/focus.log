@@ -1,0 +1,45 @@
+=== RUN   TestMA3570ActualAssembly
+=== RUN   TestMA3570ActualAssembly/false
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=0 mode=0 ns=12659849 alloc=12712048 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=0 mode=1 ns=12159595 alloc=12164344 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=0 mode=2 ns=11347715 alloc=12712528 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=1 mode=2 ns=11415125 alloc=12187256 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=1 mode=1 ns=16121350 alloc=12688656 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=1 mode=0 ns=11164332 alloc=12187104 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=2 mode=0 ns=10536691 alloc=12711568 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=2 mode=1 ns=10619521 alloc=12164344 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=2 mode=2 ns=11555973 alloc=12187256 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=3 mode=2 ns=11166815 alloc=12187104 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=3 mode=1 ns=10315131 alloc=12164080 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=3 mode=0 ns=10850850 alloc=12711792 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=4 mode=0 ns=11322681 alloc=12187592 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=4 mode=1 ns=10106986 alloc=12689616 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=false r=4 mode=2 ns=11287078 alloc=12711904 refs=182
+=== RUN   TestMA3570ActualAssembly/true
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=0 mode=0 ns=11070075 alloc=12209872 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=0 mode=1 ns=13666356 alloc=12711272 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=0 mode=2 ns=12083970 alloc=12209872 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=1 mode=2 ns=11617871 alloc=12209872 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=1 mode=1 ns=13773114 alloc=12711272 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=1 mode=0 ns=19496548 alloc=12734184 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=2 mode=0 ns=118595472 alloc=12739760 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=2 mode=1 ns=50814092 alloc=12711272 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=2 mode=2 ns=35358376 alloc=12209872 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=3 mode=2 ns=20706868 alloc=12209872 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=3 mode=1 ns=12562663 alloc=12187440 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=3 mode=0 ns=13241120 alloc=12735144 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=4 mode=0 ns=11145674 alloc=12209872 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=4 mode=1 ns=11516374 alloc=12712232 refs=182
+    audit_delim_compaction_test.go:85: MA3570 price packed=true r=4 mode=2 ns=11306351 alloc=12209872 refs=182
+=== NAME  TestMA3570ActualAssembly
+    audit_delim_compaction_test.go:101: MA3570 exact: actual loose/packed assembly, uppercase normalization and final publication
+--- PASS: TestMA3570ActualAssembly (1.27s)
+    --- PASS: TestMA3570ActualAssembly/false (0.42s)
+    --- PASS: TestMA3570ActualAssembly/true (0.85s)
+=== RUN   TestFB02_LargePartsHTTP
+    zeros3_fb02_multipart_test.go:199: ingests about 9 GiB of adversarial parts
+--- SKIP: TestFB02_LargePartsHTTP (0.00s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (0.17s)
+PASS
+ok  	zeros3	1.457s

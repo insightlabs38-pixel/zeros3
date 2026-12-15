@@ -15,7 +15,7 @@ cp ma3572/ma3572_test.go ma3572/src/audit_assembly_slot_scratch_test.go
 cd ma3572/src
 gofmt -w zeros3.go audit_assembly_slot_scratch_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3382/owner-root.json zeros3.go audit_assembly_slot_scratch_test.go);$GOMAXPROCS"
-targets='^(TestMA3572ActualAssembly|TestDirectPack_MultipartPartsAndCompleteAreCanonical|TestFB02_LargePartsHTTP)$'
+targets='^(TestMA3572ActualAssembly|TestDirectPack_MultipartPartsAndCompleteAreCanonical|TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=230s
 run_phase race ../raw/race.log env MA3572_RACE=1 go test -short -race -v -run "$targets" -count=1 -timeout=260s
 for p in focus race;do test "$(grep -c 'MA3572 exact' "../raw/$p.log")" = 1;done

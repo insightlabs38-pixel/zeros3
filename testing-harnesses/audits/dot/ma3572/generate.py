@@ -10,7 +10,7 @@ j=s.index('// mpPrefix',i)
 v=s[i:j]
 p='\tp.data, p.err = s.casReadH(p.sum, nil, h)'
 assert v.count(p)==1
-v=v.replace(p,'''	if ma3572ReuseSlot {
+v=v.replace(p,'''	if ma3572ReuseSlot.Load() {
 		// Borrow only this slot's arenas. Each worker returns the arenas
 		// before signaling p.done; it may immediately read a different
 		// slot while the consumer still uses p.data.
@@ -24,4 +24,4 @@ v=v.replace(p,'''	if ma3572ReuseSlot {
 		}()
 	}
 	p.data, p.err = s.casReadH(p.sum, nil, h)''')
-b.write_text(s[:i]+'var ma3572ReuseSlot bool\n\n'+v+s[j:])
+b.write_text(s[:i]+'var ma3572ReuseSlot atomic.Bool\n\n'+v+s[j:])
