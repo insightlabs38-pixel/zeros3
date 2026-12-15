@@ -858,3 +858,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3836 exact width-only normal/race: on index-hot 1,537-ref CARv2, header allocation 12,512→224 B and trailer 24,800→224 B. Width alone does not eliminate eager index construction; composition addresses two independent costs. Whole-object elapsed was not qualified.
 
 - MA3866 stages native pack-interval capture for LR945, using existing verified-fetch and representation-close observations with exact accounting. It preserves per-call boundaries and does not price hypothetical across-call grouping as immediately issuable.
+
+- LR946 provides a separate trace-pricing script with only within-call same-pack legal groupings. Its current smoke input is synthetic; there are no new throughput or integration claims.
