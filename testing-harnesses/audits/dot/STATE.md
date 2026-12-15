@@ -2,7 +2,7 @@
 
 ## Active audit: DF108/109 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T18:14:46+00:00; expires 2026-12-15T18:59:46+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T18:52:53+00:00; expires 2026-12-15T19:37:53+00:00.
 - New read-only upstream owner: `a3312015460ea99e451a681aafd875b38edab760` (DF108/109), tested parent `c6240416f7f059e6feb3982709a5650ada9e9d8d`, engine `e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47`. MA3782 verified 377 root blobs and passed the independent seven normal/six race/native builds.  Earlier DF106/107 patches remain pinned separately to `4064266c79cff4e8998e370d24894d95fe975aaa`; no older receipt changes owner. Publish only to `audit/dot`.
 - Prior DF104/105 archive/multipart receipts stay pinned to `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. MA3650 directly verified combined sparse wins and dense plan regression, so that bundle is held; MA3658 archive point lookup and MA3660 bounded selected-key routing have separate receipts. MA3670 confirmed exact dense allocation reduction; MA3686/3688 check the pinned-view reservation and page-cache pressure.
 - Recovery profile `--df104105-only` intentionally includes contiguous successors such as MA3662/3664. Verify every shard against the exact audit commit overlay, then run the serial launcher `--run --df104105`; completed phases should not be repeated. Last exact rehearsal 7a73db8618ffec89aa2e5d17898465a323b48147: 1,660 files, shards 830 and 830, no repeated tests.
@@ -829,3 +829,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3820 strict independent zlib C Git history all 29 native object IDs, outputs, stats and compressed-read counts exact normal/race. No-delta alloc 1,254,048 to 29,616 B (97.6%, 7/7); elapsed near equal. REF/OFS tiny streamed lengths and negligible allocation. Confirms MA3848 narrow no-delta direction from a second source family.
 
 - Exact GitHub scope comparison across two contiguous audit windows: 37 commits and no changed path outside the audit directory, correct author and committer throughout. Indexed Git-source allocation proof in portfolio and added all eight legacy SHA variants to the MA3848 clean no-delta qualification, separate from real C/Go pack holdouts.
+
+- MA3822 clean split executable-body writes sealed after real exact canonical body/digest, ordinary DF109 lifecycle and producer, focused race and both Linux builds with exact patch inverse. Renewed the same lease with both live locks. Hosted connector re-verified the updated 993,056-byte checkpoint (8,929 registered entries) against immutable Git metadata. Hosted legal geometry cross-checks retained in MA3824 and MA3842 without using or duplicating the native queue.

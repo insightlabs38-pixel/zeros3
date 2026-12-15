@@ -24,6 +24,10 @@ an independent focused gate, not a replay of the full upstream suite.
   decoded reuse and dense intent in these cases, but a synthetic 16 KiB
   scatter still costs 3.74x TAR fetch. A per-base cap is being priced.
 
+- [MA3822 executable publication](ma3822/README.md): split existing
+  canonical body and unit table writes. Exact lifecycle, original
+  object and producer checks; MA3794 provides separate priced memory.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.

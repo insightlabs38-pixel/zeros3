@@ -1,0 +1,18 @@
+=== RUN   TestMA3822ExePublishMemory
+=== RUN   TestMA3822ExePublishMemory/native-compiler
+    audit_history_prune_typed_test.go:34: MA3822 fixture name=native-compiler size=28238898 sha=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b
+    audit_history_prune_typed_test.go:107: MA3822 price family=native-compiler r=0 arm=0 ns=2426180697 alloc=125522968 objects=2 body=28402876
+    audit_history_prune_typed_test.go:107: MA3822 price family=native-compiler r=0 arm=1 ns=2763157684 alloc=125606816 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3822 exact: canonical body and components unchanged, original full digest verified
+=== RUN   TestMA3822ExePublishMemory/windows-go
+    audit_history_prune_typed_test.go:34: MA3822 fixture name=windows-go size=1792000 sha=4c2f43d0a8b23a3a538ff3a47547e4e8592bf545713a00b392e1a45c535c9201
+    audit_history_prune_typed_test.go:107: MA3822 price family=windows-go r=0 arm=0 ns=103421380 alloc=8202760 objects=2 body=1806632
+    audit_history_prune_typed_test.go:107: MA3822 price family=windows-go r=0 arm=1 ns=92899636 alloc=8187904 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3822 exact: canonical body and components unchanged, original full digest verified
+--- PASS: TestMA3822ExePublishMemory (9.24s)
+    --- PASS: TestMA3822ExePublishMemory/native-compiler (7.69s)
+    --- PASS: TestMA3822ExePublishMemory/windows-go (0.33s)
+=== RUN   TestDF109PclnExact
+--- PASS: TestDF109PclnExact (11.73s)
+PASS
+ok  	zeros3	22.042s

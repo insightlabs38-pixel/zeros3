@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141,12 +141,12 @@
+ //   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+ //   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121308    Verified decoded-window cache (B9)
+-//   123594    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124884    Windowed and estimated similarity deltas (extracted dcore)
+-//   127143    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135264    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141536    CLI dispatch, HTTP server/startup, and main
++//   121305    Verified decoded-window cache (B9)
++//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124881    Windowed and estimated similarity deltas (extracted dcore)
++//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141533    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114576,7 +114576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "34649723ab324c8113794ffe4311f37e239e47234ad9d23685a18333ab5e5361"
++const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
+ 
+ // END rgProducerSource
+ 
+@@ -121071,11 +121071,8 @@
+ 		}
+ 	}()
+ 	digest := sha256.New()
+-	w := io.MultiWriter(f, digest)
+-	for _, part := range [][]byte{data, ut} {
+-		if _, err := w.Write(part); err != nil {
+-			return nil, err
+-		}
++	if _, err := io.MultiWriter(f, digest).Write(append(data, ut...)); err != nil {
++		return nil, err
+ 	}
+ 	members, err := b.codecTable(t.marshal())
+ 	if err != nil {
