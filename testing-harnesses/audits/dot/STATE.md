@@ -779,3 +779,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3808 stages native exact cold/warm CAR ranges and full replay on all four independent pinned LR941 public assets; original files stay external. MA3810 stages the clean existing-dispatch CAR/flat-concat nested adapter with existing checked claims, no tree/default planner change, signed selective and direct whole/EOF controls, exact patch inverse, both Linux builds, and adjacent producer/race gates.
 
 - MA3786 exact native function-table trims normal/race: early clipped work 0.318x ELF and 0.215x PE elapsed, 5/5 each, same materialized bytes and unused-tail error behavior. Wide PE 1.193x with zero trimmed rows, so broad prototype held; no .pdata performance claim.
+
+- MA3812 follows the MA3786 hold with untouched wide restore and row walkers, one small-short-tail guard, and separate no-op checked trailing rows. Actual PE exception and function controls include single checkpoints; no patch committed before native ordinary/race results.
