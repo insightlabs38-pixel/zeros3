@@ -9,11 +9,12 @@ anchors, but an older stamp does not qualify a DF103 binary.
 |---|---|
 | [MA3337 loose-pack wake](ma3337/README.md) | Uses the earliest payable prefix and persists it in the current idle state. Native lock/drain semantics unchanged, eight ordinary/race groups and both builds. |
 | [MA3339 checked transaction hints](ma3339/README.md) | Discovery only, complete candidates still authenticated, cached ordinary scans use incumbent probes. Seven ordinary/race groups and both builds. |
+| [MA3343 streamed prune and idle memo](ma3343/README.md) | Byte/error parity, malformed later frame, ten groups including recovery cuts ordinary/race, exact inverse and both builds. Prior-owner timing is separate. |
 
 Do not stack producer stamps or treat audit/dot as integrated.
 
 [MA3329](ma3329/README.md) is durable-command timing evidence
-from the *previous* owner; [MA3343](ma3343/PLAN.md) is its
+from the *previous* owner; [MA3343](ma3343/README.md) is its
 separate DF103 qualification. [MA3338](ma3338/README.md) held
 the compact prefetch span: small measured backing-byte wins,
 no eligible list in the migrated holdout.
