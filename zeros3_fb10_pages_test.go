@@ -76,9 +76,14 @@ func TestFB10PartPageReplayAndReconciliation(t *testing.T) {
 	mustOK(t, err)
 	entry, _, err := s.HeadObject("b", "compact")
 	mustOK(t, err)
+	// The pending session's parts are a list since DF104 (reachUpload); part 1 is found by number.
+	part1 := -1
+	if len(pending) == 1 {
+		part1 = slices.IndexFunc(pending[0].parts, func(q *multipartPart) bool { return q.partNumber == 1 })
+	}
 	if len(mans) != 1 || mans[0].ManifestUUID != entry.manifestUUID ||
 		mans[0].ManifestSHA256 != fmt.Sprintf("%x", entry.manifestSHA256) ||
-		len(pending) != 1 || !slices.Equal(pending[0].parts[1].chunks, p.chunks) {
+		len(pending) != 1 || part1 < 0 || !slices.Equal(pending[0].parts[part1].chunks, p.chunks) {
 		t.Fatal("maintenance reconciliation did not retain the exact compact root and all part chunks")
 	}
 	mustOK(t, s.nsConsolidate(true))
