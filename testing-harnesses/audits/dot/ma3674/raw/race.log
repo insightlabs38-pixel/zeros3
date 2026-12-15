@@ -1,0 +1,25 @@
+=== RUN   TestMA3674RankChain
+    audit_history_prune_typed_test.go:51: MA3674 exact: all head/previous states and walked rank sequences match, including wrap
+--- PASS: TestMA3674RankChain (9.67s)
+=== RUN   TestMA3674ZstdPricing
+=== RUN   TestMA3674ZstdPricing/text
+    audit_history_prune_typed_test.go:81: MA3674 fixture family=text input=2191846 compressed=399417 modelBlocks=26
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=0 parseNs=2379686265 replayNs=1263024808 parseAlloc=50747224 replayAlloc=42693760
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=1 parseNs=1239486384 replayNs=1100203211 parseAlloc=50747224 replayAlloc=42693760
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=2 parseNs=2016874128 replayNs=889273144 parseAlloc=50747224 replayAlloc=42693760
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=3 parseNs=1437269259 replayNs=690235018 parseAlloc=50747224 replayAlloc=42693760
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=4 parseNs=2065501859 replayNs=950492524 parseAlloc=50747224 replayAlloc=42693760
+    audit_history_prune_typed_test.go:116: MA3674 exact: all representations and reconstructed compressed bytes equal
+=== RUN   TestMA3674ZstdPricing/binary
+    audit_history_prune_typed_test.go:81: MA3674 fixture family=binary input=5002784 compressed=1914295 modelBlocks=72
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=0 parseNs=4608577904 replayNs=2913786560 parseAlloc=103666144 replayAlloc=81110984
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=1 parseNs=3817635570 replayNs=2489663329 parseAlloc=103666144 replayAlloc=81110984
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=2 parseNs=4424558487 replayNs=2429950865 parseAlloc=103666144 replayAlloc=81110984
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=3 parseNs=3566916263 replayNs=2131187158 parseAlloc=103666144 replayAlloc=81110984
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=4 parseNs=4897724986 replayNs=2869201985 parseAlloc=103666144 replayAlloc=81110984
+    audit_history_prune_typed_test.go:116: MA3674 exact: all representations and reconstructed compressed bytes equal
+--- PASS: TestMA3674ZstdPricing (55.92s)
+    --- PASS: TestMA3674ZstdPricing/text (16.35s)
+    --- PASS: TestMA3674ZstdPricing/binary (39.56s)
+PASS
+ok  	zeros3	66.649s

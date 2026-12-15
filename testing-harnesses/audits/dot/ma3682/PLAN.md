@@ -10,3 +10,9 @@ checks. Test separate exact unit-slice pre-sizing for
 large entries. Include real cold directory allocation, warm
 control, exact ranges, and syntax/error parity. Keep the
 format and all code-length, footer and proof checks intact.
+
+Run compile and execution as separate resumable native
+phases. The compiler may use four cores; both timed arms
+still use two. Reuse only exact matching executable and
+phase fingerprints. This is interruption hardening, not
+a measured compiler speed claim.

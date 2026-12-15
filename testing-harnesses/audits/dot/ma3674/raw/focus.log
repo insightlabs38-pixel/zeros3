@@ -1,0 +1,65 @@
+=== RUN   TestMA3674RankChain
+    audit_history_prune_typed_test.go:51: MA3674 exact: all head/previous states and walked rank sequences match, including wrap
+--- PASS: TestMA3674RankChain (0.54s)
+=== RUN   TestMA3674ZstdPricing
+=== RUN   TestMA3674ZstdPricing/text
+    audit_history_prune_typed_test.go:81: MA3674 fixture family=text input=2191846 compressed=399417 modelBlocks=26
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=0 parseNs=101481384 replayNs=66678654 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=1 parseNs=69804329 replayNs=50007501 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=2 parseNs=85501392 replayNs=49145741 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=3 parseNs=67125693 replayNs=44973989 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=0 arm=4 parseNs=90172864 replayNs=53394899 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=1 arm=4 parseNs=88392473 replayNs=52813142 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=1 arm=3 parseNs=69025083 replayNs=48428649 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=1 arm=2 parseNs=87018921 replayNs=694573060 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=1 arm=1 parseNs=83837202 replayNs=50006479 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=1 arm=0 parseNs=95730310 replayNs=56664621 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=2 arm=0 parseNs=90746553 replayNs=55410199 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=2 arm=1 parseNs=75384645 replayNs=49679036 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=2 arm=2 parseNs=89867748 replayNs=55516670 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=2 arm=3 parseNs=67296586 replayNs=42785599 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=2 arm=4 parseNs=95169464 replayNs=51016313 parseAlloc=50741240 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=3 arm=4 parseNs=91623616 replayNs=52983760 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=3 arm=3 parseNs=68961177 replayNs=47517405 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=3 arm=2 parseNs=98764676 replayNs=56358279 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=3 arm=1 parseNs=84521365 replayNs=49853318 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=3 arm=0 parseNs=95443147 replayNs=54906630 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=4 arm=0 parseNs=99527577 replayNs=55207289 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=4 arm=1 parseNs=592197393 replayNs=72398521 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=4 arm=2 parseNs=86590304 replayNs=52477116 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=4 arm=3 parseNs=71565936 replayNs=43824676 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:113: MA3674 price family=text r=4 arm=4 parseNs=88330263 replayNs=50763655 parseAlloc=50741128 replayAlloc=42684480
+    audit_history_prune_typed_test.go:116: MA3674 exact: all representations and reconstructed compressed bytes equal
+=== RUN   TestMA3674ZstdPricing/binary
+    audit_history_prune_typed_test.go:81: MA3674 fixture family=binary input=5002784 compressed=1914295 modelBlocks=72
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=0 parseNs=266191416 replayNs=195590844 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=1 parseNs=255201648 replayNs=180689427 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=2 parseNs=728528006 replayNs=175330555 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=3 parseNs=226229404 replayNs=158202023 parseAlloc=103648128 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=0 arm=4 parseNs=283057614 replayNs=181770838 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=1 arm=4 parseNs=275758636 replayNs=182262309 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=1 arm=3 parseNs=238700736 replayNs=398313587 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=1 arm=2 parseNs=460420915 replayNs=179695002 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=1 arm=1 parseNs=252770100 replayNs=187235209 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=1 arm=0 parseNs=277199649 replayNs=181441582 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=2 arm=0 parseNs=288258397 replayNs=206755554 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=2 arm=1 parseNs=723967323 replayNs=258419927 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=2 arm=2 parseNs=290641692 replayNs=194918086 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=2 arm=3 parseNs=243589354 replayNs=214747272 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=2 arm=4 parseNs=350466583 replayNs=680696960 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=3 arm=4 parseNs=314918671 replayNs=235075209 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=3 arm=3 parseNs=295237624 replayNs=205914381 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=3 arm=2 parseNs=315013939 replayNs=203542914 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=3 arm=1 parseNs=858226437 replayNs=207567974 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=3 arm=0 parseNs=273776037 replayNs=188442290 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=4 arm=0 parseNs=284702390 replayNs=188438013 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=4 arm=1 parseNs=257670292 replayNs=210783368 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=4 arm=2 parseNs=770390863 replayNs=218625266 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=4 arm=3 parseNs=295957128 replayNs=160737872 parseAlloc=103648112 replayAlloc=81083240
+    audit_history_prune_typed_test.go:113: MA3674 price family=binary r=4 arm=4 parseNs=296212008 replayNs=188276110 parseAlloc=103648128 replayAlloc=81083240
+    audit_history_prune_typed_test.go:116: MA3674 exact: all representations and reconstructed compressed bytes equal
+--- PASS: TestMA3674ZstdPricing (20.02s)
+    --- PASS: TestMA3674ZstdPricing/text (4.76s)
+    --- PASS: TestMA3674ZstdPricing/binary (15.26s)
+PASS
+ok  	zeros3	20.589s

@@ -75,3 +75,11 @@ descriptors and actual restored bodies. [MA3666](ma3666/README.md)
 attests separate pricing on the newer DF106/107 owner; MA3684's
 small-row guard is a candidate for that owner, not this patch's
 producer stamp.
+
+[MA3670](ma3670/README.md) independently addresses MA3650's
+dense planning regression: exact pinned capacity cut the
+6.05 MB combined planner to 1.70 MB on the same 8,320-record
+fixture; sparse allocation and physical writes did not change.
+MA3686 qualifies the read-only projection/reservation route in
+isolation, including disabled verified-page cache. Hold the
+full bundle as a default until broader I/O/latency controls.

@@ -1,0 +1,15 @@
+=== RUN   TestMA3670Run
+=== RUN   TestMA3670Run/protected
+    audit_whole_prune_integration_test.go:194: MA3670 exact shape=protected r=1 mode=0 digest=d491cfcd0d6aa7d9039f4fcab5785071482629f0b5aa715993297b2dda65cf4d plan=362456 apply=120 open=24274188 planAlloc=1272 applyAlloc=0 openAlloc=21401280 logicalDelta=0 diskDelta=0 selected=0 frames=0
+=== RUN   TestMA3670Run/dense
+    audit_whole_prune_integration_test.go:194: MA3670 exact shape=dense r=1 mode=0 digest=5eb0fc6018c2332a7aae8716dbce9a5d309318ef660eca0392ce852f67bcb5b8 plan=2687964 apply=10011974 open=30568467 planAlloc=6051688 applyAlloc=11724248 openAlloc=31151680 logicalDelta=330359 diskDelta=331776 selected=8320 frames=2
+=== RUN   TestMA3670Run/wide-cold
+    audit_whole_prune_integration_test.go:194: MA3670 exact shape=wide-cold r=1 mode=0 digest=97d5e7e5dcdd167234e9e4adc5afe7dfb523658a66a585ad0aaa4f2e45560cc4 plan=407855 apply=1802539 open=20060373 planAlloc=1112 applyAlloc=2896712 openAlloc=23953296 logicalDelta=160 diskDelta=0 selected=2 frames=1
+=== RUN   TestMA3670Run/wide-warm
+    audit_whole_prune_integration_test.go:194: MA3670 exact shape=wide-warm r=1 mode=0 digest=97d5e7e5dcdd167234e9e4adc5afe7dfb523658a66a585ad0aaa4f2e45560cc4 plan=290578 apply=2138966 open=23659436 planAlloc=1112 applyAlloc=3683864 openAlloc=23953056 logicalDelta=160 diskDelta=0 selected=2 frames=1
+--- PASS: TestMA3670Run (0.29s)
+    --- PASS: TestMA3670Run/protected (0.08s)
+    --- PASS: TestMA3670Run/dense (0.08s)
+    --- PASS: TestMA3670Run/wide-cold (0.05s)
+    --- PASS: TestMA3670Run/wide-warm (0.08s)
+PASS
