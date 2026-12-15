@@ -35842,6 +35842,36 @@ func (s *Store) snapshotUploads() []*multipartUpload {
 	return s.snapshotUploadsLocked()
 }
 
+// reachUpload is a multipart session as reachability roots (DF104): its identity and its parts (immutable
+// values), in part-number order once the scan sorted them.
+type reachUpload struct {
+	bucket, key, uploadID string
+	parts                 []*multipartPart
+}
+
+// reachUploadsLocked captures the sessions that hold parts, without copying a session or its part map: an
+// empty session roots nothing, and the scan sorts each session's parts outside the lock. Held: mu.
+func (s *Store) reachUploadsLocked() []reachUpload {
+	n := 0
+	for _, up := range s.uploads {
+		if len(up.parts) > 0 {
+			n++
+		}
+	}
+	out := make([]reachUpload, 0, n)
+	for _, up := range s.uploads {
+		if len(up.parts) == 0 {
+			continue
+		}
+		parts := make([]*multipartPart, 0, len(up.parts))
+		for _, p := range up.parts {
+			parts = append(parts, p)
+		}
+		out = append(out, reachUpload{up.bucket, up.key, up.uploadID, parts})
+	}
+	return out
+}
+
 // snapshotUploadsLocked copies each upload with its part map: commitPart adds
 // parts to the live map in place. Held: mu.
 func (s *Store) snapshotUploadsLocked() []*multipartUpload {
@@ -36913,6 +36943,30 @@ func newGraphSnap(sn *snapshotDescriptorV1, used int) graphSnap {
 		}
 	}
 	gs.kept, gs.roots = true, roots
+	return gs
+}
+
+// newGraphSnapRoots is newGraphSnap for a snapshot given as its fingerprint and validated root table
+// (DF104): the same roots, in entry order, as newGraphSnap builds from the descriptor itself.
+func newGraphSnapRoots(fp [32]byte, roots []snapshotRoot, used int) graphSnap {
+	gs := graphSnap{fp: fp}
+	if used+len(roots) > graphSnapRootCap {
+		return gs
+	}
+	out := make([]graphSnapRoot, len(roots))
+	for i := range roots {
+		r := &roots[i]
+		out[i].sha = r.sha
+		if u, ok := nsParseUUID(r.uuid); ok && string(nsAppendUUID(nil, u[:])) == r.uuid {
+			out[i].uuid = u
+		} else {
+			out[i].odd = strings.Clone(r.uuid)
+			if out[i].odd == "" {
+				return gs
+			}
+		}
+	}
+	gs.kept, gs.roots = true, out
 	return gs
 }
 
@@ -38540,7 +38594,7 @@ type reachStep struct {
 	kind  uint8 // stepManifest, stepMultipart or stepIssue
 	scope rootScope
 	jr    bool  // a root of a reconciled journal frame (online maintenance)
-	aux   int32 // manifest roots: position among the distinct manifests; others: index into the side lists
+	aux   int32 // manifest roots: position among the distinct manifests; issue steps: index into the issues
 	uuid  string
 	sha   [32]byte
 	size  int64 // current roots: the size the namespace records
@@ -38593,15 +38647,16 @@ type reachOpts struct {
 	memo *markMemoUse
 	// graph (DF49) collects the live graph of the persistent roots.
 	graph *graphBuilder
-	// snapRoots (DF93) takes snapshot roots from validated root tables (scanSnapshotRoots); ignored with graph.
-	snapRoots bool
+	// fullSnapshots decodes every snapshot in full for its roots instead of taking them from the validated
+	// root tables of scanSnapshotRoots (DF93, DF104): the independent oracle of the tests.
+	fullSnapshots bool
 }
 
 // maintMark is the root set of an online pass (section 13d2).
 type maintMark struct {
 	ep    *maintEpoch
 	mans  []journalRoot
-	parts []*multipartUpload
+	parts []reachUpload
 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
 }
 
@@ -38636,8 +38691,8 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// is deterministic when an observer is attached; GC and verify only take
 	// the union, so order is otherwise moot.
 	var steps []reachStep
-	var ups []*multipartUpload // multipart steps point here
-	var issues []VerifyIssue   // so do issue steps
+	var ups []reachUpload    // the multipart step's sessions
+	var issues []VerifyIssue // so do issue steps
 	var curObjs []namespaceObject
 	if o.mark != nil {
 		curObjs, err = s.collectObjects(o.mark.ep.objs)
@@ -38652,12 +38707,16 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
 		})
 	}
-	steps = make([]reachStep, 0, len(curObjs))
+	nRoots := len(curObjs) + 1 // and the multipart run
+	if o.mark != nil {
+		nRoots += len(o.mark.mans)
+	}
+	steps = make([]reachStep, 0, nRoots)
 	for _, o := range curObjs {
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: o.bucket, key: o.key, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256, size: o.entry.size})
 	}
 	curObjs = nil
-	var uploads []*multipartUpload
+	var uploads []reachUpload
 	if o.mark != nil {
 		for _, r := range o.mark.mans {
 			sha, herr := decodeHexSHA256(r.ManifestSHA256)
@@ -38669,56 +38728,74 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		}
 		uploads = append(slices.Clip(o.mark.ep.uploads), o.mark.parts...)
 	} else {
-		uploads = s.snapshotUploads()
+		s.mu.Lock()
+		uploads = s.reachUploadsLocked()
+		s.mu.Unlock()
 	}
 	if obs != nil {
-		sort.Slice(uploads, func(i, j int) bool {
-			a, b := uploads[i], uploads[j]
-			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID)) < 0
+		slices.SortFunc(uploads, func(a, b reachUpload) int {
+			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID))
 		})
 	}
-	for _, up := range uploads {
-		ups = append(ups, up)
-		steps = append(steps, reachStep{kind: stepMultipart, scope: scopeMultipart, aux: int32(len(ups) - 1)})
+	if len(uploads) > 0 {
+		// One step for every session (MA3268): in enumeration order multipart is one consecutive run.
+		ups = uploads
+		steps = append(steps, reachStep{kind: stepMultipart, scope: scopeMultipart})
 	}
 	// Root category 4 (section 15h): durable namespace snapshots, read fresh off
 	// disk (never cached -- see Store.snapshotMu's doc comment). A corrupt or
 	// malformed snapshot flips OK() to false exactly like a corrupt manifest,
 	// which is what makes destructive GC's fail-closed gate refuse to sweep.
-	if o.snapRoots && o.graph == nil {
-		// DF93: each valid snapshot as roots, from a root table its re-hashed bytes match (a valid
-		// descriptor has no malformed manifest digest), with exactly the full scan's issues.
-		sets, snapIssues := s.scanSnapshotRoots()
-		for _, iss := range snapIssues {
-			issues = append(issues, iss)
-			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
-		}
-		n := 0
-		for _, sn := range sets {
-			n += len(sn.roots)
-		}
-		steps = slices.Grow(steps, n)
-		for _, sn := range sets {
-			for _, se := range sn.roots {
-				res.SnapshotRootCount++
-				steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
-			}
-		}
-	}
+	// DF104: every scan (stats, verify, gc, marks and graph builds) takes each valid snapshot as roots from a
+	// root table its re-hashed bytes and pages match (DF93; a valid descriptor has no malformed manifest
+	// digest), with exactly the full scan's issues; a snapshot without one is decoded in full and gets one.
+	var snapSets []snapshotRootSet
 	var validSnaps []snapshotDescriptorV1
-	if !o.snapRoots || o.graph != nil {
-		var snapIssues []VerifyIssue
+	var snapIssues []VerifyIssue
+	if o.fullSnapshots {
 		validSnaps, snapIssues = s.scanSnapshots()
-		for _, iss := range snapIssues {
-			issues = append(issues, iss)
-			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
-		}
+	} else {
+		snapSets, snapIssues = s.scanSnapshotRoots()
 	}
-	n := 0
+	var histObjs []historyNamespaceObject
+	if o.mark != nil {
+		histObjs, err = s.collectHistory(o.mark.ep.hist)
+	} else {
+		histObjs, err = s.snapshotHistory()
+	}
+	if err != nil {
+		return reachabilityResult{}, err
+	}
+	if obs != nil { // newest retained version first
+		sort.Slice(histObjs, func(i, j int) bool {
+			a, b := histObjs[i], histObjs[j]
+			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+		})
+	}
+	n := len(snapIssues) + len(histObjs)
+	for i := range snapSets {
+		n += len(snapSets[i].roots)
+	}
 	for i := range validSnaps {
 		n += len(validSnaps[i].Entries)
 	}
 	steps = slices.Grow(steps, n)
+	for _, iss := range snapIssues {
+		issues = append(issues, iss)
+		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+	}
+	for _, sn := range snapSets {
+		if o.graph != nil {
+			gs := newGraphSnapRoots(sn.fp, sn.roots, o.graph.g.sroots)
+			o.graph.g.snaps[sn.id] = gs
+			o.graph.g.sroots += len(gs.roots)
+		}
+		for _, se := range sn.roots {
+			res.SnapshotRootCount++
+			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
+		}
+	}
+	snapSets = nil
 	for _, snap := range validSnaps {
 		if o.graph != nil {
 			gs := newGraphSnap(&snap, o.graph.g.sroots)
@@ -38737,22 +38814,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: snap.SourceBucket, key: se.Key, key2: snap.SnapshotID, uuid: se.ManifestUUID, sha: sum})
 		}
 	}
-	var histObjs []historyNamespaceObject
-	if o.mark != nil {
-		histObjs, err = s.collectHistory(o.mark.ep.hist)
-	} else {
-		histObjs, err = s.snapshotHistory()
-	}
-	if err != nil {
-		return reachabilityResult{}, err
-	}
-	if obs != nil { // newest retained version first
-		sort.Slice(histObjs, func(i, j int) bool {
-			a, b := histObjs[i], histObjs[j]
-			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
-		})
-	}
-	steps = slices.Grow(steps, len(histObjs))
+	validSnaps = nil
 	for _, o := range histObjs {
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
 	}
@@ -38873,20 +38935,21 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				iss := issues[st.aux]
 				res.addIssue(iss.Kind, iss.Subject, iss.Detail)
 			case stepMultipart:
-				up := ups[st.aux]
-				for _, pn := range slices.Sorted(maps.Keys(up.parts)) {
-					p := up.parts[pn]
-					res.MultipartRootCount++
-					subject := fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
-					valid := p.chunks[:0:0]
-					for i, c := range p.chunks {
-						if _, herr := decodeHexSHA256(c.SHA256); herr != nil {
-							res.addIssue("invalid", subject, fmt.Sprintf("part chunk %d has a malformed sha256: %s", i, c.SHA256))
-							continue
+				for _, up := range ups {
+					slices.SortFunc(up.parts, func(a, b *multipartPart) int { return cmp.Compare(a.partNumber, b.partNumber) })
+					for _, p := range up.parts {
+						res.MultipartRootCount++
+						subject := fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
+						valid := p.chunks[:0:0]
+						for i, c := range p.chunks {
+							if _, herr := decodeHexSHA256(c.SHA256); herr != nil {
+								res.addIssue("invalid", subject, fmt.Sprintf("part chunk %d has a malformed sha256: %s", i, c.SHA256))
+								continue
+							}
+							valid = append(valid, c)
 						}
-						valid = append(valid, c)
+						want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 					}
-					want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 				}
 			case stepManifest:
 				switch {
@@ -39639,7 +39702,7 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	obsTbl := newDigestTable(1024)
 	var obsFlags []scopeFlags
 	var scanErr error
-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, snapRoots: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
 		if m == nil {
 			if scanErr == nil {
 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
@@ -45502,7 +45565,7 @@ type maintEpoch struct {
 	objs     *nsView[*objectEntry]
 	hist     *nsView[[]*historyVersionEntry]
 	release  func()
-	uploads  []*multipartUpload
+	uploads  []reachUpload // sessions holding parts
 	jOff     int64
 	jSeq     uint64 // last sequence covered by the mark
 	packs0   map[[2]string]bool
@@ -45667,7 +45730,7 @@ func (s *Store) maintBegin() (ep *maintEpoch, err error) {
 	}
 	ep.objs, ep.hist, ep.release = objs, hist, func() { relObjs(); relHist() }
 	ep.cap = s.nsCaptureLocked(objs, hist)
-	ep.uploads = s.snapshotUploadsLocked()
+	ep.uploads = s.reachUploadsLocked()
 	ep.jOff, ep.jSeq = s.journal.writeOffset, s.journal.nextSeq-1
 	ep.agMark = s.agEnd()
 	st := s.packSnap()
@@ -45722,7 +45785,7 @@ type journalRoot struct {
 
 // journalRoots decodes the roots the frames in [start, end) introduce: object
 // and multipart-completion roots, and uploaded parts.
-func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot, parts []*multipartUpload, err error) {
+func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot, parts []reachUpload, err error) {
 	if end <= start {
 		return nil, nil, nil
 	}
@@ -45749,7 +45812,7 @@ func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot,
 			if err != nil {
 				return fmt.Errorf("journal frame %d: %w", rec.seq, err)
 			}
-			parts = append(parts, &multipartUpload{uploadID: r.UploadID, parts: map[int]*multipartPart{r.PartNumber: {partNumber: r.PartNumber, chunks: refs}}})
+			parts = append(parts, reachUpload{uploadID: r.UploadID, parts: []*multipartPart{{partNumber: r.PartNumber, chunks: refs}}})
 		} else {
 			mans = append(mans, r)
 		}
@@ -70473,16 +70536,15 @@ func (s *Store) snapMemoDropLocked(id string) {
 
 // snapMemoAttachRoots gives the memo m of snapshot id, if it is still the current one, the root table of
 // the descriptor whose full decode created m. The memo is replaced, never changed in place.
-func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescriptorV1) {
-	roots := make([]snapshotRoot, len(d.Entries))
+// roots is the table the caller built from that descriptor's entries (snapshotRootsOf): it is shared, never
+// changed. entries is the descriptor's entry count; a table that left an entry out is not attached.
+func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, roots []snapshotRoot, entries int) {
+	if len(roots) != entries { // a valid descriptor has no malformed digest
+		return
+	}
 	cost := int64(len(roots)) * 64 // two string headers and the digest
-	for i, e := range d.Entries {
-		sum, err := decodeHexSHA256(e.ManifestSHA256)
-		if err != nil { // a valid descriptor has none
-			return
-		}
-		roots[i] = snapshotRoot{key: e.Key, uuid: e.ManifestUUID, sha: sum}
-		cost += int64(len(e.Key) + len(e.ManifestUUID))
+	for i := range roots {
+		cost += int64(len(roots[i].key) + len(roots[i].uuid))
 	}
 	s.snapMemoMu.Lock()
 	defer s.snapMemoMu.Unlock()
@@ -70498,6 +70560,7 @@ func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescr
 // snapshotRootSet is one valid snapshot as roots: its ID, source bucket and entries.
 type snapshotRootSet struct {
 	id, bucket string
+	fp         [32]byte // graphSnapPrint of the descriptor
 	roots      []snapshotRoot
 }
 
@@ -70516,7 +70579,7 @@ func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
 			valid, issues := s.scanSnapshots()
 			out := make([]snapshotRootSet, len(valid))
 			for i := range valid {
-				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, snapshotRootsOf(&valid[i])}
+				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, graphSnapPrint(&valid[i]), snapshotRootsOf(&valid[i])}
 			}
 			return out, issues
 		}
@@ -70524,10 +70587,10 @@ func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
 	out := make([]snapshotRootSet, len(entries))
 	for i, e := range entries {
 		if e.desc != nil {
-			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, snapshotRootsOf(e.desc)}
-			s.snapMemoAttachRoots(e.id, e.memo, e.desc)
+			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, snapshotRootsOf(e.desc)}
+			s.snapMemoAttachRoots(e.id, e.memo, out[i].roots, len(e.desc.Entries))
 		} else {
-			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.roots}
+			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.fp, e.memo.roots}
 		}
 	}
 	return out, issues
@@ -101378,22 +101441,23 @@ func (a *authReachCtx) finish() {
 func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	n := len(rr.AuthLive)
 	type job struct {
-		sha  [32]byte
-		rec  *authRecord
-		base [32]byte // first base, the visiting key
+		sha [32]byte
+		rec *authRecord
 	}
 	jobs := make([]job, n)
-	order := make([]int, n)
+	hasBases := false
 	for i, hx := range rr.AuthLive {
 		jobs[i].sha, _ = decodeHexSHA256(hx)
 		if rec, err := s.authLoad(jobs[i].sha); err == nil && rec != nil {
 			jobs[i].rec = rec
-			if len(rec.Bases) > 0 {
-				jobs[i].base = rec.Bases[0].SHA
-			}
+			hasBases = hasBases || len(rec.Bases) > 0
 		}
 	}
-	order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
+	// With no loaded record naming a base, dependency order is list order (MA3276): no graph is built.
+	var order []int
+	if hasBases {
+		order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
+	}
 	// The pass pool, not each context, keeps verified pieces: one copy serves
 	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
 	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
@@ -101421,7 +101485,10 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	errs := make([]error, n)
 	var decoded atomic.Int64 // delta frames the pass decoded (tests)
 	forEachBounded(n, workers, func(k int) error {
-		i := order[k]
+		i := k
+		if order != nil {
+			i = order[k]
+		}
 		ctx := s.newAuthScanCtx()
 		defer ctx.close()
 		ctx.vp, ctx.fp = pool, pool

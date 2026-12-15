@@ -1,0 +1,400 @@
+//go:build df104lab
+
+package main
+
+// DF104 lab: metadata cost map. Copy into the root as zeros3_df104lab_test.go and build with -tags df104lab;
+// it joins no root discovery otherwise. Lines start with DF104 and are key=value.
+// DF104_PROF=dir writes CPU/alloc profiles per phase.
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df104Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func df104CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df104IO() (r, w int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) == 2 && f[0] == "rchar:" {
+			r, _ = strconv.ParseInt(f[1], 10, 64)
+		}
+		if len(f) == 2 && f[0] == "wchar:" {
+			w, _ = strconv.ParseInt(f[1], 10, 64)
+		}
+	}
+	return
+}
+
+func df104Measure(t testing.TB, tag string, fn func() string) {
+	t.Helper()
+	runtime.GC()
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	var cpuf *os.File
+	if dir := os.Getenv("DF104_PROF"); dir != "" {
+		os.MkdirAll(dir, 0o755)
+		cpuf, _ = os.Create(filepath.Join(dir, tag+".cpu"))
+		pprof.StartCPUProfile(cpuf)
+	}
+	r0, w0b := df104IO()
+	c0, w0 := df104CPU(), time.Now()
+	extra := fn()
+	wall, cpu := time.Since(w0), df104CPU()-c0
+	r1, w1b := df104IO()
+	if cpuf != nil {
+		pprof.StopCPUProfile()
+		cpuf.Close()
+		if f, err := os.Create(filepath.Join(os.Getenv("DF104_PROF"), tag+".alloc")); err == nil {
+			pprof.Lookup("allocs").WriteTo(f, 0)
+			f.Close()
+		}
+	}
+	runtime.ReadMemStats(&m1)
+	fmt.Printf("DF104 phase=%s wall_ms=%.2f cpu_ms=%.2f alloc_mb=%.2f mallocs=%d read_kb=%d write_kb=%d %s\n", tag,
+		float64(wall.Microseconds())/1000, float64(cpu.Microseconds())/1000, float64(m1.TotalAlloc-m0.TotalAlloc)/(1<<20),
+		m1.Mallocs-m0.Mallocs, (r1-r0)>>10, (w1b-w0b)>>10, extra)
+}
+
+func df104DirBytes(dir string) (files int, bytes int64) {
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err == nil && !fi.IsDir() {
+			files++
+			bytes += fi.Size()
+		}
+		return nil
+	})
+	return
+}
+
+func df104Key(i int) string { return fmt.Sprintf("src/dir-%03d/obj-%07d", i%997, i) }
+
+// df104Fill builds the scan store: DF104_N current keys (64 B bodies, unique), DF104_HIST overwrites of every
+// DF104_HSTRIDE-th key, DF104_SNAPS snapshots of the whole bucket (paged with DF104_PAGES=1) taken between rounds,
+// and DF104_MPU multipart sessions of which every DF104_MPUDENSE-th has 3 parts (0: all empty).
+func df104Fill(t testing.TB, dir string) {
+	n, hist, stride := df104Env("DF104_N", 20000), df104Env("DF104_HIST", 2), df104Env("DF104_HSTRIDE", 4)
+	snaps, mpu, dense := df104Env("DF104_SNAPS", 4), df104Env("DF104_MPU", 0), df104Env("DF104_MPUDENSE", 7)
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	if os.Getenv("DF104_PAGES") == "1" {
+		if err := s.enableSnapshotPages(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := make([]byte, 64)
+	for i := 0; i < n; i++ {
+		copy(body, fmt.Sprintf("0-%d-", i))
+		if _, err := s.PutObject("b", df104Key(i), body, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	snap := func() {
+		e, err := s.captureSnapshotEntries("b", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
+			SourceBucket: "b", Entries: e}
+		if err := s.publishSnapshot(d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rounds := max(hist, snaps)
+	for r := 1; r <= rounds; r++ {
+		if r <= snaps {
+			snap()
+		}
+		if r <= hist {
+			for i := 0; i < n; i += stride {
+				copy(body, fmt.Sprintf("%d-%d-", r, i))
+				if _, err := s.PutObject("b", df104Key(i), body, "application/octet-stream", nil); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	part := bytes.Repeat([]byte("p"), 5<<10)
+	for u := 0; u < mpu; u++ {
+		id, err := s.CreateMultipartUpload("b", fmt.Sprintf("mpu/%06d", u), "application/octet-stream", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if dense > 0 && u%dense == 0 {
+			for p := 1; p <= 3; p++ {
+				copy(part, fmt.Sprintf("%d-%d", u, p))
+				ing, err := s.ingestStream(bytes.NewReader(part), true, ingestOptions{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := s.commitPart("b", fmt.Sprintf("mpu/%06d", u), id, p, ing); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	fmt.Printf("DF104 phase=fill n=%d hist=%d stride=%d snaps=%d mpu=%d dense=%d\n", n, hist, stride, snaps, mpu, dense)
+}
+
+// TestDF104LabScan: the reachability scan behind stats, verify, gc and a non-graph mark, each run twice in one
+// process (cold and warm snapshot memos).
+func TestDF104LabScan(t *testing.T) {
+	dir := os.Getenv("DF104_STORE")
+	if dir == "" {
+		dir = t.TempDir()
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil {
+		df104Fill(t, dir)
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	modes := strings.Split(os.Getenv("DF104_MODES"), ",")
+	if modes[0] == "" {
+		modes = []string{"stats", "verify", "gc", "stats", "verify", "gc"}
+	}
+	for i, mode := range modes {
+		var o reachOpts
+		switch mode {
+		case "stats":
+			o = reachOpts{dependencies: true, cur: func(string, string, int64, *reachManifest, string) {}}
+		case "verify":
+			o = reachOpts{}
+		case "deep":
+			o = reachOpts{deep: true, keepManifests: true}
+		case "gc":
+			o = reachOpts{}
+		case "obs":
+			o = reachOpts{obs: func(rootScope, string, string, []chunkRef) {}}
+		}
+		df104Measure(t, fmt.Sprintf("scan-%s-%d", mode, i), func() string {
+			rr, err := s.reachabilityScanOpts(o)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("cur=%d hist=%d snap=%d mpu=%d mans=%d chunks=%d issues=%d", rr.CurrentRootCount, rr.HistoricalRootCount,
+				rr.SnapshotRootCount, rr.MultipartRootCount, rr.ManifestsChecked, rr.ChunksChecked, len(rr.Issues))
+		})
+	}
+	if os.Getenv("DF104_MAINT") == "1" {
+		for i := 0; i < 2; i++ {
+			df104Measure(t, fmt.Sprintf("maint-%d", i), func() string {
+				rep, err := s.maintainOnline(t.Context(), MaintOptions{GC: true, reuse: true})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return "graph=" + strings.ReplaceAll(rep.GraphMark, " ", "_")
+			})
+		}
+	}
+}
+
+// TestDF104LabDebt: journal debt. DF104_KEYS keys, DF104_PUTS overwrites in total spread over the keys (hot when
+// DF104_KEYS=1), with a keep-last-DF104_KEEP prune every DF104_PRUNE puts (0: never). Reports the checkpoints the
+// live trigger published, the journal and checkpoint bytes, and the reopen.
+func TestDF104LabDebt(t *testing.T) {
+	keys, puts := df104Env("DF104_KEYS", 40000), df104Env("DF104_PUTS", 440000)
+	prune, keep := df104Env("DF104_PRUNE", 0), df104Env("DF104_KEEP", 1)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	genPath := filepath.Join(dir, "journal", nsGenName)
+	ckpts, lastMod := 0, time.Time{}
+	note := func() {
+		if fi, err := os.Stat(genPath); err == nil && !fi.ModTime().Equal(lastMod) {
+			ckpts, lastMod = ckpts+1, fi.ModTime()
+		}
+	}
+	rng := rand.New(rand.NewSource(104))
+	body := make([]byte, 128)
+	var pruned int
+	df104Measure(t, "debt-fill", func() string {
+		for i := 0; i < puts; i++ {
+			k := i % keys
+			if os.Getenv("DF104_RANDOM") == "1" {
+				k = rng.Intn(keys)
+			}
+			copy(body, fmt.Sprintf("%d-%d-", k, i))
+			if _, err := s.PutObject("b", df104Key(k), body, "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+			if prune > 0 && (i+1)%prune == 0 {
+				res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := s.ApplyHistoryPrune(&res); err != nil {
+					t.Fatal(err)
+				}
+				pruned += res.VersionsPruned
+			}
+			if i%1000 == 0 {
+				note()
+			}
+		}
+		s.ns.wg.Wait()
+		note()
+		return fmt.Sprintf("keys=%d puts=%d prune=%d pruned=%d", keys, puts, prune, pruned)
+	})
+	s.mu.Lock()
+	covered, rows := int64(-1), 0
+	if g := s.ns.gen; g != nil && g.meta.Published {
+		covered = g.meta.Offset
+	}
+	if s.ns.obj != nil {
+		rows = s.ns.obj.dir.Rows + s.ns.hist.dir.Rows
+	}
+	jend := s.journal.writeOffset
+	ov := s.ns.overlayLen()
+	s.mu.Unlock()
+	var ckb int64
+	if fi, err := os.Stat(genPath); err == nil {
+		ckb = fi.Size()
+	}
+	_, jb := df104DirBytes(filepath.Join(dir, "journal"))
+	fmt.Printf("DF104 phase=debt-state ckpts=%d covered=%d journal_end=%d suffix=%d table_rows=%d overlay=%d ckpt_bytes=%d journal_dir_bytes=%d\n",
+		ckpts, covered, jend, jend-max(covered, 0), rows, ov, ckb, jb)
+	s.Close()
+	for rep := 0; rep < 2; rep++ {
+		df104Measure(t, fmt.Sprintf("debt-reopen%d", rep), func() string {
+			s, err = openStoreWith(dir, true, true, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.ns.auto = false // measure the open alone
+			return ""
+		})
+		s.Close()
+	}
+	df104Measure(t, "debt-reopen-shared", func() string {
+		s, err = OpenStoreShared(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ""
+	})
+	s.Close()
+	df104Measure(t, "debt-reopen-replay", func() string {
+		s, err = openStoreWith(dir, true, false, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.ns.auto = false
+		return ""
+	})
+	s.Close()
+	if os.Getenv("DF104_CKPT") != "1" {
+		return
+	}
+	s, err = openStoreWith(dir, true, true, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.ns.auto = false
+	df104Measure(t, "debt-ckpt", func() string {
+		if err := s.nsConsolidate(true); err != nil {
+			t.Fatal(err)
+		}
+		fi, _ := os.Stat(genPath)
+		return fmt.Sprintf("ckpt_bytes=%d", fi.Size())
+	})
+	s.Close()
+	for rep := 0; rep < 2; rep++ {
+		df104Measure(t, fmt.Sprintf("debt-reopen-ckpt%d", rep), func() string {
+			s, err = openStoreWith(dir, true, true, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.ns.auto = false
+			return ""
+		})
+		s.Close()
+	}
+	df104Measure(t, "debt-reopen-ckpt-shared", func() string {
+		s, err = OpenStoreShared(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ""
+	})
+	s.Close()
+}
+
+// TestDF104LabShared: a shared open beside a live owner with DF104_N unit-published objects in unsealed segments.
+func TestDF104LabShared(t *testing.T) {
+	n := df104Env("DF104_N", 40000)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	body := make([]byte, 64)
+	for i := 0; i < n; i++ {
+		copy(body, fmt.Sprintf("0-%d-", i))
+		if _, err := s.PutObject("b", df104Key(i), body, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.ns.wg.Wait()
+	f, segb := df104DirBytes(filepath.Join(dir, segDirName))
+	fmt.Printf("DF104 phase=shared-state txn=%v segs=%d seg_bytes=%d journal=%d\n", s.txnFenced, f, segb, s.journal.writeOffset)
+	for rep := 0; rep < 3; rep++ {
+		var r *Store
+		df104Measure(t, fmt.Sprintf("shared-open%d", rep), func() string {
+			r, err = OpenStoreShared(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("pending=%d", r.txnPending)
+		})
+		r.Close()
+	}
+	for rep := 0; rep < 2; rep++ {
+		df104Measure(t, fmt.Sprintf("shared-units%d", rep), func() string {
+			units, err := txnUnitsOf(dir, s.formatSnapshot(), true, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("units=%d", len(units))
+		})
+	}
+}
