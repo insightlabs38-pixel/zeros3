@@ -1,0 +1,53 @@
+=== RUN   TestMA3384OwnedComponentPrice
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=0 owned=false loose=false ns=2058045 bytes=568856
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=0 owned=true loose=false ns=1944554 bytes=302208
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=1 owned=true loose=false ns=1157586 bytes=301408
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=1 owned=false loose=false ns=1895409 bytes=564576
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=2 owned=false loose=false ns=1799605 bytes=566136
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=2 owned=true loose=false ns=1198278 bytes=302432
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=3 owned=true loose=false ns=1197586 bytes=303504
+    audit_prefetch_scratch_test.go:70: MA3384 length=32768 count=8 round=3 owned=false loose=false ns=1251398 bytes=564792
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=0 owned=false loose=false ns=31093898 bytes=9491504
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=0 owned=true loose=false ns=13825244 bytes=4247880
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=1 owned=true loose=false ns=14009783 bytes=4249328
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=1 owned=false loose=false ns=21854750 bytes=9491848
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=2 owned=false loose=false ns=21939304 bytes=9491248
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=2 owned=true loose=false ns=13490269 bytes=4249704
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=3 owned=true loose=false ns=14369635 bytes=5303560
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=20 round=3 owned=false loose=false ns=24696974 bytes=9490768
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=0 owned=false loose=true ns=3441921 bytes=58416
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=0 owned=true loose=true ns=2947942 bytes=53696
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=1 owned=true loose=true ns=2926935 bytes=54304
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=1 owned=false loose=true ns=2762246 bytes=54272
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=2 owned=false loose=true ns=3105539 bytes=51776
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=2 owned=true loose=true ns=3227063 bytes=53120
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=3 owned=true loose=true ns=3723577 bytes=55744
+    audit_prefetch_scratch_test.go:70: MA3384 length=262144 count=8 round=3 owned=false loose=true ns=3269185 bytes=54368
+    audit_prefetch_scratch_test.go:75: MA3384 exact readbacks after close/reopen for segment, duplicate, multi-flush and valid no-segment loose controls
+--- PASS: TestMA3384OwnedComponentPrice (0.72s)
+=== RUN   TestMA3384SignedImport
+=== RUN   TestMA3384SignedImport/owned=false
+=== RUN   TestMA3384SignedImport/owned=false/txn=true/la=1
+=== RUN   TestMA3384SignedImport/owned=false/txn=true/la=32
+=== RUN   TestMA3384SignedImport/owned=false/txn=false/la=1
+=== RUN   TestMA3384SignedImport/owned=false/txn=false/la=32
+=== RUN   TestMA3384SignedImport/owned=true
+=== RUN   TestMA3384SignedImport/owned=true/txn=true/la=1
+=== RUN   TestMA3384SignedImport/owned=true/txn=true/la=32
+=== RUN   TestMA3384SignedImport/owned=true/txn=false/la=1
+=== RUN   TestMA3384SignedImport/owned=true/txn=false/la=32
+=== NAME  TestMA3384SignedImport
+    audit_prefetch_scratch_test.go:86: MA3384 exact signed imports: durability, native fault responses, and idempotent restart
+--- PASS: TestMA3384SignedImport (9.25s)
+    --- PASS: TestMA3384SignedImport/owned=false (4.62s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=true/la=1 (0.30s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=true/la=32 (0.27s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=false/la=1 (0.60s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=false/la=32 (0.28s)
+    --- PASS: TestMA3384SignedImport/owned=true (4.63s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=true/la=1 (0.29s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=true/la=32 (0.48s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=false/la=1 (0.47s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=false/la=32 (0.26s)
+PASS
+ok  	zeros3	11.010s
