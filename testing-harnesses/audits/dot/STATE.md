@@ -924,3 +924,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3872 exact ordinary/race planner rank and actual relocation. Wide pins-apart 32,768 sorted numeric key arm 38.35→14.42 ms and 12.17→6.18 MB in isolated pricing; minimum 4,096 chosen for clean MA3894 trial. Cross-cluster scratch is distinct with no wide timing selection.
 
 - MA3876 wide sorted and multihash native exact normal/race, generic+owned 65,536 entries 85.8→27.8 ms/83.4→28.4 ms and ~2.62 MB allocation saved; 4,096 all pairs, small mixed. MA3896 clean wide-only signed control staged, excludes digest borrow.
+
+- MA3878 actual native bounded retention split: one context slot halves per-base fetch when alternating shared CAR data but thrashes disjoint 2.872 MB vs per-base 44.9 KB. Normal/race exact. MA3898 stages two slots under one 256 KiB cap plus three-way churn control. No default.
