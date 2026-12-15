@@ -731,3 +731,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3744/MA3760 corrected in-place filtering passed ordinary/race and wide contraction: 69–74 KB cumulative churn allocation vs ~8.45 MB copying, 5/5 elapsed pairs against copy/stocks. Visible large backing shrank to 940, not as tight as copy at 321. MA3776 clean alternative queued. The 17:15 interruption check observed a progressing native stage and did not start a duplicate.
 
 - MA3746/MA3762 rotated actual signed work: 1,116 exact replies, no STORED bytes in four short shapes. Initial broad short slowdown did not transfer. Middle 4 KiB DEFLATE pooled medians remain 3–12% worse, mixed pairwise; MA3778 traces work below HTTP on exact sources before attribution. No broad speed claim.
+
+- MA3764 verified full reopen ordinary/race: zero application cache 32.89 to 26.63 MB logical bytes and 11.55 to 10.47 MB allocations; 16 MiB unchanged, no disk claim. MA3780 queues shared validation, exact source inverse and cross-format/recovery gates.

@@ -1,0 +1,17 @@
+=== RUN   TestMA3764Open
+    audit_history_prune_typed_test.go:74: MA3764 fixture bytes=600499 sha=a9025763214e22bf1c09877f3660333a75fcca1c8c041d079555f6b32ae0d067 journal=5a2cc7be7c74ec8a69ee052be414ec3841901f2ba8e5fe475d41a05708d2d797
+=== RUN   TestMA3764Open/cap-0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=0 arm=0 ns=101476277 alloc=14643592 read=9240681 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=0 arm=1 ns=83852267 alloc=13552456 read=8642100 fused=1
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=0 arm=2 ns=92975133 alloc=14598960 read=9240648 fused=0
+=== RUN   TestMA3764Open/cap-16
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=0 arm=0 ns=86784169 alloc=15136976 read=9240648 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=0 arm=1 ns=98881598 alloc=15115056 read=9240648 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=0 arm=2 ns=92633182 alloc=15115392 read=9240648 fused=0
+=== NAME  TestMA3764Open
+    audit_history_prune_typed_test.go:128: MA3764 exact: actual checkpoint adopted, suffix scope exact, no journal or checkpoint changes
+--- PASS: TestMA3764Open (0.62s)
+    --- PASS: TestMA3764Open/cap-0 (0.30s)
+    --- PASS: TestMA3764Open/cap-16 (0.30s)
+PASS
+ok  	zeros3	1.693s

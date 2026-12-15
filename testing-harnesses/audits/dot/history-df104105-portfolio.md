@@ -111,3 +111,8 @@ measured in MA3716; no claim about cold storage I/O.
 generation format can be checked in one logical read pass. Whole
 open and replay remain separate in [MA3764](ma3764/PLAN.md); neither
 isolated direction skipped the whole-file SHA or claimed device I/O.
+
+[MA3764](ma3764/README.md) applied the one-read idea to actual reopen
+on the subsequent DF106/107 owner. The 6.26 MB logical saving transfers
+to full open with cache disabled, not the default 16 MiB route. [MA3780](ma3780/PLAN.md)
+qualifies the separate clean artifact and legacy/recovery behavior.

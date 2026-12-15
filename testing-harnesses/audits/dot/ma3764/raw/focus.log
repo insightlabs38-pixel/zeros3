@@ -1,0 +1,41 @@
+=== RUN   TestMA3764Open
+    audit_history_prune_typed_test.go:74: MA3764 fixture bytes=6266213 sha=ebdf3134bf14edddfff9e1550e17c26f115a7dcd076ddd5a136580144858f1f3 journal=dcc1315b8fb032e2bfd7f14af54a418f4347330af8a5e11ff423750dfeb42e19
+=== RUN   TestMA3764Open/cap-0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=0 arm=0 ns=22617796 alloc=11561216 read=32888220 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=0 arm=1 ns=22791428 alloc=10482504 read=26629570 fused=1
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=0 arm=2 ns=22026605 alloc=11556328 read=32888185 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=1 arm=2 ns=23422130 alloc=11550456 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=1 arm=1 ns=21333369 alloc=10473216 read=26629571 fused=1
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=1 arm=0 ns=25345090 alloc=11616016 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=2 arm=0 ns=22734071 alloc=11555928 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=2 arm=1 ns=25975200 alloc=10473216 read=26629571 fused=1
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=2 arm=2 ns=35213556 alloc=11550456 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=3 arm=2 ns=25197036 alloc=11551528 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=3 arm=1 ns=23791947 alloc=10473216 read=26629571 fused=1
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=3 arm=0 ns=24322623 alloc=11542240 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=4 arm=0 ns=25583920 alloc=11580808 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=4 arm=1 ns=24189687 alloc=10487160 read=26629571 fused=1
+    audit_history_prune_typed_test.go:123: MA3764 price cache=0 r=4 arm=2 ns=25968546 alloc=11580808 read=32888186 fused=0
+=== RUN   TestMA3764Open/cap-16
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=0 arm=0 ns=29466506 alloc=17811912 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=0 arm=1 ns=25747692 alloc=17811912 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=0 arm=2 ns=25548447 alloc=17817160 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=1 arm=2 ns=26655992 alloc=17810984 read=32888186 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=1 arm=1 ns=25665469 alloc=17815304 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=1 arm=0 ns=25357078 alloc=17818088 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=2 arm=0 ns=24595860 alloc=17801840 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=2 arm=1 ns=24838627 alloc=17803696 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=2 arm=2 ns=24509595 alloc=17811912 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=3 arm=2 ns=24657017 alloc=17810984 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=3 arm=1 ns=25984470 alloc=17816232 read=32888195 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=3 arm=0 ns=24508769 alloc=17817160 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=4 arm=0 ns=23956696 alloc=17810008 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=4 arm=1 ns=25774052 alloc=17812840 read=32888187 fused=0
+    audit_history_prune_typed_test.go:123: MA3764 price cache=16 r=4 arm=2 ns=26526301 alloc=17810056 read=32888187 fused=0
+=== NAME  TestMA3764Open
+    audit_history_prune_typed_test.go:128: MA3764 exact: actual checkpoint adopted, suffix scope exact, no journal or checkpoint changes
+--- PASS: TestMA3764Open (1.40s)
+    --- PASS: TestMA3764Open/cap-0 (0.68s)
+    --- PASS: TestMA3764Open/cap-16 (0.63s)
+PASS
+ok  	zeros3	1.410s
