@@ -8,6 +8,7 @@ python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2200000000 --age-hours 
 . ./run-tools/run_phase.sh
 mkdir -p ma3688/{src,tmp,raw}
 tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
+export MA3688_ROOT="$PWD/ma3688/tmp"
 export TMPDIR="$PWD/ma3688/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=100 GOFLAGS="-p=1 -buildvcs=false"
 for f in "$PWD"/ma3382/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3688/src/;done
 python3 ma3688/generate.py ma3382/upstream/zeros3.go ma3688/src/zeros3.go
@@ -16,7 +17,17 @@ cd ma3688/src
 gofmt -w zeros3.go audit_history_prune_typed_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3382/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS"
 targets='^TestMA3688CachePressure$'
-run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=420s
-run_phase race ../raw/race.log env MA3688_RACE=1 go test -short -race -v -run "$targets" -count=1 -timeout=460s
+run_executable_phase normal-build ../raw/normal-build.log ../tmp/probe-normal env GOMAXPROCS=4 go test -c -o ../tmp/probe-normal
+run_executable_phase race-build ../raw/race-build.log ../tmp/probe-race env GOMAXPROCS=4 go test -race -c -o ../tmp/probe-race
+if [[ ! -s ../tmp/seed-large/journal.sha256 ]];then
+ ../tmp/probe-normal -test.short -test.v -test.run '^TestMA3688Seed$' -test.count=1 -test.timeout=350s
+fi
+if [[ ! -s ../tmp/seed-small/journal.sha256 ]];then
+ MA3688_RACE=1 ../tmp/probe-normal -test.short -test.v -test.run '^TestMA3688Seed$' -test.count=1 -test.timeout=150s
+fi
+cat ../tmp/seed-{large,small}/journal.sha256 >../raw/seed-journals.sha256
+export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum ../tmp/probe-{normal,race} ../raw/seed-journals.sha256)"
+run_phase focus ../raw/focus.log ../tmp/probe-normal -test.short -test.v -test.run "$targets" -test.count=1 -test.timeout=420s
+run_phase race ../raw/race.log env MA3688_RACE=1 ../tmp/probe-race -test.short -test.v -test.run "$targets" -test.count=1 -test.timeout=460s
 for p in focus race;do test "$(grep -c 'MA3688 exact' "../raw/$p.log")" = 1;done
 printf '0\n' >../run.exit

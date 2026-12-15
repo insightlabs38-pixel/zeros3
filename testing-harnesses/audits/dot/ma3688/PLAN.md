@@ -10,3 +10,9 @@ with fresh 0/1/16 MiB page caches and exact ordered plans.
 Capture generation page reads separately from wall time and
 Go allocation. A page read is not a disk I/O measurement.
 Keep the source journal read-only and check exact bytes.
+
+Stage heavy seed trees separately and publish their journal
+digests. A timed arm uses a verified clone, never the seed
+directory itself. Compile and measurement have independent
+verified markers so interruption doesn't repeat finished
+setup on a retained workspace.

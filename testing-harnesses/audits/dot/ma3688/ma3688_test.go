@@ -4,20 +4,30 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"runtime"
 	"testing"
 	"time"
 )
 
-func TestMA3688CachePressure(t *testing.T){
+func ma3688Shape()(label string,keys,width,rounds int){
+	if os.Getenv("MA3688_RACE")=="1"{return "small",192,32,1}
+	return "large",512,128,5
+}
+
+func TestMA3688Seed(t *testing.T){
 	useProductionLayout(t)
-	defer func(){ma3688Reserve=false}()
-	d:=t.TempDir()
+	root:=os.Getenv("MA3688_ROOT")
+	if root==""{t.Fatal("exact seed workspace required")}
+	label,keys,width,_:=ma3688Shape()
+	seed:=filepath.Join(root,"seed-"+label)
+	if _,e:=os.Stat(filepath.Join(seed,"journal.sha256"));e==nil{return}
+	tmp,e:=os.MkdirTemp(root,"building-"+label+"-");mustOK(t,e)
+	defer os.RemoveAll(tmp)
+	d:=filepath.Join(tmp,"archive")
 	s,e:=OpenStore(d);mustOK(t,e)
 	mustOK(t,s.CreateBucket("b"))
-	keys,width,rounds:=512,128,5
-	if os.Getenv("MA3688_RACE")=="1"{keys,width,rounds=192,32,1}
 	for i:=0;i<keys;i++{
 		key:=fmt.Sprintf("archives/%04d",i)
 		for j:=0;j<=width;j++{
@@ -26,7 +36,25 @@ func TestMA3688CachePressure(t *testing.T){
 		}
 	}
 	s.ns.wg.Wait();mustOK(t,s.nsPublishNow(1));s.ns.wg.Wait();mustOK(t,s.Close())
-	s,e=OpenStore(d);mustOK(t,e);defer s.Close()
+	sha:=fmt.Sprintf("%x",sha256.Sum256(journalBytes(t,d)))
+	mustOK(t,os.WriteFile(filepath.Join(tmp,"journal.sha256"),[]byte(sha+"\n"),0600))
+	mustOK(t,os.Rename(tmp,seed))
+	t.Logf("MA3688 seed %s original journal %s",label,sha)
+}
+
+func TestMA3688CachePressure(t *testing.T){
+	useProductionLayout(t)
+	defer func(){ma3688Reserve=false}()
+	label,keys,width,rounds:=ma3688Shape()
+	seed:=filepath.Join(os.Getenv("MA3688_ROOT"),"seed-"+label)
+	digest,e:=os.ReadFile(filepath.Join(seed,"journal.sha256"));mustOK(t,e)
+	original:=filepath.Join(seed,"archive")
+	if string(digest)!=fmt.Sprintf("%x\n",sha256.Sum256(journalBytes(t,original))){
+		t.Fatal("wrong immutable seed journal")
+	}
+	d:=t.TempDir()
+	copyTreeT(t,original,d)
+	s,e:=OpenStore(d);mustOK(t,e);defer s.Close()
 	if s.ns.gen==nil || s.ns.hist==nil{t.Fatal("no immutable archived pages")}
 	gen:=s.ns.gen
 	keep:=1
