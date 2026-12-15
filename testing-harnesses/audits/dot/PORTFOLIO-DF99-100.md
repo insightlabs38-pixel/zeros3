@@ -12,6 +12,7 @@ normal/race plus both architectures. Publish only to audit/dot.
 | [MA3311 compact authority ring](ma3311/README.md) | Qualified ordinary/race and both builds; same 110 required digests without 32 full finished steps or their payloads in MA3308. |
 | [MA3321 absent prune memo](ma3321/README.md) | Avoid only the throwaway digests when the memo is absent; normal/race, recovery and both builds. |
 | [MA3322 streamed prune frames](ma3322/README.md) | Exact bytes, malformed later-frame and checkpoint interruption recovery; bounded serialized staging. |
+| [MA3324 transaction predecessor](ma3324/README.md) | Replaces frame-sized suffix backing with a detached 32-byte witness; byte/readback, shared-open and seal controls. |
 
 Do not stack producer stamps. Earlier owner's remote planner
 [MA3302](ma3302/README.md) remains a separately qualified option

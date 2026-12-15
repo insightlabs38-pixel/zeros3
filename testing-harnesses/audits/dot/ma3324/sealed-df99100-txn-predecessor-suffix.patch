@@ -1,0 +1,143 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101,52 +101,52 @@
+ //    16482    Unified publication units: one-barrier commit groups, journal redo (DF56)
+ //    17208    Manifests (immutable, JSON)
+ //    18924    Visibility journal (append-only, checksummed)
+-//    21485    Store: format, namespace, and object CRUD
+-//    22349    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28710    Version history/restore, history pruning, ListObjectsV2
+-//    29383    SigV4 authentication (header and presigned-URL)
+-//    30624    Request payload checksums and S3-shaped XML error/response types
+-//    31349    HTTP routing and S3 operation handlers
+-//    32214    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33476    CopyObject
+-//    33762    Multipart upload
+-//    35683    Stats and reachability scanning
+-//    39751    Verify
+-//    40623    Store locking and safe offline GC
+-//    40955    Offline compaction (`zeros3 compact`)
+-//    42615    Pack reclamation and repacking (`zeros3 repack`)
+-//    44722    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45182    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48749    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49261    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49774    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50986    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55268    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    57791    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    58760    Delta sync client, credentials, and parallel transfer
+-//    62404    Bulk logical-chunk transport (v2)
+-//    63318    Recursive directory sync
+-//    64248    Remote replication (`zeros3 replicate`)
+-//    65618    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66320    Namespace (prefix/bucket) replication
+-//    68896    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69104    Snapshots and restore
+-//    71377    Structural diff and inspect (introspection)
+-//    74028    Portable snapshot bundles (`zeros3 bundle`)
+-//    75850    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    76730    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96103    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108070    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115423    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   116509    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   117643    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   118875    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   119819    Verified decoded-window cache (B9)
+-//   122105    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123395    Windowed and estimated similarity deltas (extracted dcore)
+-//   125654    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   133775    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140047    CLI dispatch, HTTP server/startup, and main
++//    21500    Store: format, namespace, and object CRUD
++//    22364    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28725    Version history/restore, history pruning, ListObjectsV2
++//    29398    SigV4 authentication (header and presigned-URL)
++//    30639    Request payload checksums and S3-shaped XML error/response types
++//    31364    HTTP routing and S3 operation handlers
++//    32229    Conditional operations (PUT/GET/HEAD preconditions)
++//    33491    CopyObject
++//    33777    Multipart upload
++//    35698    Stats and reachability scanning
++//    39766    Verify
++//    40638    Store locking and safe offline GC
++//    40970    Offline compaction (`zeros3 compact`)
++//    42630    Pack reclamation and repacking (`zeros3 repack`)
++//    44737    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45197    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48764    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49276    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49789    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51001    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55283    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57806    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58775    Delta sync client, credentials, and parallel transfer
++//    62419    Bulk logical-chunk transport (v2)
++//    63333    Recursive directory sync
++//    64263    Remote replication (`zeros3 replicate`)
++//    65633    Peer-assisted corruption repair (`zeros3 repair`)
++//    66335    Namespace (prefix/bucket) replication
++//    68911    Copy-on-write namespace fork (`zeros3 fork`)
++//    69119    Snapshots and restore
++//    71392    Structural diff and inspect (introspection)
++//    74043    Portable snapshot bundles (`zeros3 bundle`)
++//    75865    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    76745    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96118    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108085    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115438    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   116524    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   117658    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   118890    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   119834    Verified decoded-window cache (B9)
++//   122120    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123410    Windowed and estimated similarity deltas (extracted dcore)
++//   125669    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   133790    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140062    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -20066,8 +20066,7 @@
+ 	released = true
+ 	written(werr == nil)
+ 	fireTestHook(hookAfterJournalWriteBeforeSync)
+-	t := append(append(j.prevTail[:0:0], j.prevTail...), frames...)
+-	j.prevTail = t[max(0, len(t)-txnTailBytes):]
++	j.prevTail = txnNextTail(j.prevTail, frames)
+ 	j.tailAt = j.writeOffset + int64(len(frames))
+ 	j.lastFrameOff = j.writeOffset + int64(lastStart)
+ 	j.writeOffset += int64(len(frames))
+@@ -20092,6 +20091,22 @@
+ 	return first, nil
+ }
+ 
++// txnNextTail owns exactly the suffix needed by the next publication unit.
++// Never retain the new frame buffer, which can be much larger.
++func txnNextTail(prev, frames []byte) []byte {
++	if len(frames) >= txnTailBytes {
++		return slices.Clone(frames[len(frames)-txnTailBytes:])
++	}
++	if prev == nil && len(frames) == 0 {
++		return nil
++	}
++	prev = prev[max(0, len(prev)-(txnTailBytes-len(frames))):]
++	tail := make([]byte, len(prev)+len(frames))
++	copy(tail, prev)
++	copy(tail[len(prev):], frames)
++	return tail
++}
++
+ // appendFramesWith is appendFrames whose durability barrier is commit when it
+ // is non-nil. A failed commit is treated as a failed sync: the written frames
+ // are cut and the journal is poisoned, so no other frame can ever be written
+@@ -113747,7 +113762,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "48eac186fb6a651a5a57039654d8713a5a1ad036cb55121cfbe6273d89df3135"
++const rgProducerSource = "f837e0afa2c2c76318046d8ed3ebe86ead7b662be27bbbdee054cc7351ea0583"
+ 
+ // END rgProducerSource
+ 

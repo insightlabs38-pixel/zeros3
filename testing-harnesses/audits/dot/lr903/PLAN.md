@@ -20,3 +20,15 @@ replay cost under ordinary one-entry batches and grouped wide batches.
 A ref-only format or earlier reclamation would need a separate recovery
 proof, mixed-reader compatibility and a demonstrated disk win. No
 new dependency, format, ordering or learned checkpoint policy here.
+
+Transfer limits after reading the full sections:
+XLL §4.2.3 uses the persisted applied index, not the fresher
+in-memory watermark, and also checks KV locator liveness
+before reclamation. Its principal performance evaluation
+typically disables GC (§5); the separate full-GC sweep uses
+synthetic live fractions (§5.5). Do not adopt either result
+as ZeroS3's mixed compaction economics. Oxbow's staging
+transactions can repeat data to remain recoverable from the
+named journal prefix. One copy is not an invariant by itself.
+[LR905](../lr905/PLAN.md) now prices native duplicate bytes and
+tests the data that replay recovers after a journal suffix loss.
