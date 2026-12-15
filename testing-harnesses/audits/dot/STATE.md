@@ -516,3 +516,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3460](ma3460/README.md) lints literal native selectors against the actual checked-out test names before compilation; detects the exact previous typo without rerunning any test.
 
 - [MA3454](ma3454/README.md) seals exact optimizer shortlist/reserve/posting view portfolio with 4,608 full-sort comparisons, real optimizer/race, both builds. Disjoint from journal/signed transport patches; do not stack earlier rank alternatives.
+
+- [MA3457](ma3457/README.md) seals exact checked-range redo buffer allocation with same signed bytes, small/large loss, real refusal/race and both Linux builds. [MA3462](ma3462/PLAN.md) tests the portable recovery bundle.
