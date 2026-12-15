@@ -1,0 +1,12 @@
+=== RUN   TestMA3854ExceptionWindow
+=== RUN   TestMA3854ExceptionWindow/compiler
+    audit_history_prune_typed_test.go:70: MA3854 exact: compiler native code and persisted bytes with active and unavailable window hint
+=== RUN   TestMA3854ExceptionWindow/windows
+    audit_history_prune_typed_test.go:70: MA3854 exact: windows native code and persisted bytes with active and unavailable window hint
+--- PASS: TestMA3854ExceptionWindow (4.56s)
+    --- PASS: TestMA3854ExceptionWindow/compiler (3.69s)
+    --- PASS: TestMA3854ExceptionWindow/windows (0.23s)
+=== RUN   TestDF109PclnExact
+--- PASS: TestDF109PclnExact (11.82s)
+PASS
+ok  	zeros3	17.438s

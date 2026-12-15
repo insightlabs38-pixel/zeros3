@@ -888,3 +888,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3852 one-stamp clean composition sealed: root FIFO + ZIP memory + executable canonical writes, with 15 ordinary and 13 race checks, exact shared real ZIP/PE cache, both Linux builds, exact forward/inverse. Held policies excluded.
 
 - Active checkpoint after combined MA3852 seal: same serial worker advanced into MA3854; no second worker started.
+
+- MA3854 qualified clean bounded exception-window hint on actual compiler and PE with present/absent hints, normal/race lifecycle, exact producer, both Linux and inverse. Sparse map work is priced separately in MA3824; no signed time claim.

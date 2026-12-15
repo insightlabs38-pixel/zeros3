@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141,12 +141,12 @@
+ //   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+ //   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121305    Verified decoded-window cache (B9)
+-//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124881    Windowed and estimated similarity deltas (extracted dcore)
+-//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141533    CLI dispatch, HTTP server/startup, and main
++//   121318    Verified decoded-window cache (B9)
++//   123604    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124894    Windowed and estimated similarity deltas (extracted dcore)
++//   127153    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135274    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141546    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114576,7 +114576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
++const rgProducerSource = "9348d163798fd067d075db82d5869d3f2ab64960224aa67182178a9079b8a175"
+ 
+ // END rgProducerSource
+ 
+@@ -120607,15 +120607,16 @@
+ 
+ // exeTables is the per-object decoding state.
+ type exeTables struct {
+-	regions  []exeRegion
+-	restart  [][]uint16       // per region, per block: restart point minus the block start
+-	pcp      [][]exePclnState // DF109: per pcln region, per block: its checkpoint
+-	secs     []exeRegion      // DF109: section-relative targets (va, size)
+-	except   map[int64]bool
+-	units    map[uint32]uint64
+-	hashes   []exeUnit // address order (the unit table of the canonical stream)
+-	unitOff  int64     // the unit table's offset in the canonical stream (the original size)
+-	unitSize int64
++	regions          []exeRegion
++	restart          [][]uint16       // per region, per block: restart point minus the block start
++	pcp              [][]exePclnState // DF109: per pcln region, per block: its checkpoint
++	secs             []exeRegion      // DF109: section-relative targets (va, size)
++	except           map[int64]bool
++	units            map[uint32]uint64
++	hashes           []exeUnit // address order (the unit table of the canonical stream)
++	unitOff          int64     // the unit table's offset in the canonical stream (the original size)
++	unitSize         int64
++	exceptionOffsets []int64 // small serving-only hint, in wire order
+ }
+ 
+ // exeNormalize rewrites b (the whole file) in place into the canonical payload and returns the tables.
+@@ -120766,6 +120767,12 @@
+ func (t *exeTables) exeRestore(ri int, buf []byte, base, p, end int64) error {
+ 	r := t.regions[ri]
+ 	lim := min(base+int64(len(buf)), r.size)
++	checkException := len(t.except) > 0
++	if checkException && len(t.exceptionOffsets) == len(t.except) {
++		ex := t.exceptionOffsets
++		j := sort.Search(len(ex), func(i int) bool { return ex[i] >= r.off+p })
++		checkException = j < len(ex) && ex[j] < r.off+lim
++	}
+ 	for i := p; i < end && i < lim; {
+ 		slot, bias, ok := exeCandidate(buf, base, i, lim) // a rewritten instruction never extends past the buffer
+ 		if !ok || slot+4 > lim {
+@@ -120774,7 +120781,7 @@
+ 		}
+ 		s := buf[slot-base:]
+ 		v := binary.LittleEndian.Uint32(s)
+-		if t.except[r.off+slot] {
++		if checkException && t.except[r.off+slot] {
+ 			i++
+ 			continue
+ 		}
+@@ -121020,6 +121027,9 @@
+ 	if !ok || ne > exeMaxExceptions {
+ 		return nil, bad("exceptions")
+ 	}
++	if ne > 0 && ne <= 16 {
++		t.exceptionOffsets = make([]int64, 0, ne)
++	}
+ 	prev := int64(0)
+ 	for i := uint64(0); i < ne; i++ {
+ 		d, ok := uv()
+@@ -121028,6 +121038,9 @@
+ 		}
+ 		prev += int64(d)
+ 		t.except[prev] = true
++		if t.exceptionOffsets != nil {
++			t.exceptionOffsets = append(t.exceptionOffsets, prev)
++		}
+ 	}
+ 	if len(b) != 0 {
+ 		return nil, bad("trailing bytes")
+@@ -121146,7 +121159,7 @@
+ 		return nil, nil, repCorrupt("executable unit table")
+ 	}
+ 	if c.env.Cache != nil {
+-		c.env.Cache.putDerived(c.ID, t, int64(len(t.units))*48+int64(len(t.except))*40+int64(len(tb))+1024+t.pclnBytes())
++		c.env.Cache.putDerived(c.ID, t, int64(len(t.units))*48+int64(len(t.except))*40+8*int64(cap(t.exceptionOffsets))+int64(len(tb))+1024+t.pclnBytes())
+ 	}
+ 	return t, body, nil
+ }
