@@ -1,0 +1,22 @@
+=== RUN   TestMA3800ExeReplayScratch
+=== RUN   TestMA3800ExeReplayScratch/compiler
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=0 arm=0 ns=608266240 alloc=28364592 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=0 arm=1 ns=954335738 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=0 arm=0 ns=117028933 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=0 arm=1 ns=115329388 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=0 arm=0 ns=46508764 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=0 arm=1 ns=46572159 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:157: MA3800 exact: compiler whole, wide, sparse, read-error and independent replay scratch
+=== RUN   TestMA3800ExeReplayScratch/windows
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=0 arm=0 ns=33253782 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=0 arm=1 ns=33355195 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=0 arm=0 ns=17756806 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=0 arm=1 ns=17121608 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=0 arm=0 ns=38915706 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=0 arm=1 ns=36180638 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:157: MA3800 exact: windows whole, wide, sparse, read-error and independent replay scratch
+--- PASS: TestMA3800ExeReplayScratch (7.39s)
+    --- PASS: TestMA3800ExeReplayScratch/compiler (6.19s)
+    --- PASS: TestMA3800ExeReplayScratch/windows (0.49s)
+PASS
+ok  	zeros3	8.447s

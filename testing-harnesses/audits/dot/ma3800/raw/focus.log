@@ -1,0 +1,70 @@
+=== RUN   TestMA3800ExeReplayScratch
+=== RUN   TestMA3800ExeReplayScratch/compiler
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=0 arm=0 ns=89256523 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=0 arm=1 ns=92005585 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=1 arm=1 ns=89292432 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=1 arm=0 ns=89206642 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=2 arm=0 ns=669932665 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=2 arm=1 ns=96167114 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=3 arm=1 ns=91585722 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=3 arm=0 ns=105922283 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=4 arm=0 ns=92009441 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=whole round=4 arm=1 ns=82682699 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=0 arm=0 ns=18697319 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=0 arm=1 ns=19712102 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=1 arm=1 ns=17859055 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=1 arm=0 ns=20775636 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=2 arm=0 ns=20757849 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=2 arm=1 ns=18671601 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=3 arm=1 ns=17571872 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=3 arm=0 ns=25012908 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=4 arm=0 ns=20860213 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=wide-late round=4 arm=1 ns=16144418 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=0 arm=0 ns=7877095 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=0 arm=1 ns=8423098 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=1 arm=1 ns=9389066 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=1 arm=0 ns=7489881 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=2 arm=0 ns=8962673 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=2 arm=1 ns=8649320 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=3 arm=1 ns=8844154 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=3 arm=0 ns=9415887 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=4 arm=0 ns=8418441 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:153: MA3800 price name=compiler shape=sparse round=4 arm=1 ns=8527817 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:157: MA3800 exact: compiler whole, wide, sparse, read-error and independent replay scratch
+=== RUN   TestMA3800ExeReplayScratch/windows
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=0 arm=0 ns=4482283 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=0 arm=1 ns=3965463 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=1 arm=1 ns=3395323 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=1 arm=0 ns=4228189 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=2 arm=0 ns=4833452 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=2 arm=1 ns=4311054 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=3 arm=1 ns=3337877 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=3 arm=0 ns=4334420 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=4 arm=0 ns=3814606 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=whole round=4 arm=1 ns=3706463 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=0 arm=0 ns=1318790 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=0 arm=1 ns=875441 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=1 arm=1 ns=859717 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=1 arm=0 ns=1109884 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=2 arm=0 ns=1068292 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=2 arm=1 ns=960579 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=3 arm=1 ns=831845 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=3 arm=0 ns=1429106 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=4 arm=0 ns=1119088 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=wide-late round=4 arm=1 ns=781749 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=0 arm=0 ns=4850067 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=0 arm=1 ns=4637607 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=1 arm=1 ns=5079504 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=1 arm=0 ns=4834844 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=2 arm=0 ns=4982798 alloc=1609232 mallocs=122 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=2 arm=1 ns=5802245 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=3 arm=1 ns=5256321 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=3 arm=0 ns=4802916 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=4 arm=0 ns=4746822 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:153: MA3800 price name=windows shape=sparse round=4 arm=1 ns=5314218 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:157: MA3800 exact: windows whole, wide, sparse, read-error and independent replay scratch
+--- PASS: TestMA3800ExeReplayScratch (3.03s)
+    --- PASS: TestMA3800ExeReplayScratch/compiler (2.29s)
+    --- PASS: TestMA3800ExeReplayScratch/windows (0.14s)
+PASS
+ok  	zeros3	3.048s
