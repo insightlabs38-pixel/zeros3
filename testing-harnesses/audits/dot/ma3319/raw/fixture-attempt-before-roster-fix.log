@@ -1,0 +1,13 @@
+=== RUN   TestMA3319SignedClassificationCompatibility
+    zeros3_authority_test.go:1657: load f0b3f2e8: <nil>
+--- FAIL: TestMA3319SignedClassificationCompatibility (0.47s)
+=== RUN   TestMA3319ClassEchoValidation
+    audit_authority_projection_test.go:130: MA3319 exact echo/name/missing-bit verdicts
+--- PASS: TestMA3319ClassEchoValidation (0.00s)
+=== RUN   TestDF99AuthorityPartitionMixed
+--- PASS: TestDF99AuthorityPartitionMixed (0.28s)
+=== RUN   TestDF99AuthorityPartitionConflictAndFailure
+--- PASS: TestDF99AuthorityPartitionConflictAndFailure (0.13s)
+FAIL
+exit status 1
+FAIL	zeros3	0.910s

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+ "maps"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -13,7 +14,10 @@ import (
 
 func TestMA3319SignedClassificationCompatibility(t *testing.T) {
 	defer ma3319Projection.Store(false)
-	src, want, dest := df99Chains(t, 12)
+	src, authOnly, dest := df99Chains(t, 12)
+    // The destination factory iterates authOnly to import real closure bases.
+    // Plain additions belong to the complete source expectation, not that map.
+    want:=maps.Clone(authOnly)
 	seed := make([]byte, 2<<20)
 	rng := rand.New(rand.NewPCG(55, 299))
 	for i := range seed {
