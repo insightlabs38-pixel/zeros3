@@ -1,0 +1,18 @@
+=== RUN   TestMA3634NativePruneFrames
+=== RUN   TestMA3634NativePruneFrames/#00
+=== RUN   TestMA3634NativePruneFrames/#00/false
+=== RUN   TestMA3634NativePruneFrames/#00/true
+=== RUN   TestMA3634NativePruneFrames/j2
+=== RUN   TestMA3634NativePruneFrames/j2/false
+=== RUN   TestMA3634NativePruneFrames/j2/true
+=== NAME  TestMA3634NativePruneFrames
+    audit_history_prune_lifetime_test.go:109: MA3634 exact: normal and controlled-failure journal bytes, native replay and final retention
+--- PASS: TestMA3634NativePruneFrames (0.84s)
+    --- PASS: TestMA3634NativePruneFrames/#00 (0.57s)
+        --- PASS: TestMA3634NativePruneFrames/#00/false (0.11s)
+        --- PASS: TestMA3634NativePruneFrames/#00/true (0.09s)
+    --- PASS: TestMA3634NativePruneFrames/j2 (0.27s)
+        --- PASS: TestMA3634NativePruneFrames/j2/false (0.11s)
+        --- PASS: TestMA3634NativePruneFrames/j2/true (0.11s)
+PASS
+ok  	zeros3	2.053s
