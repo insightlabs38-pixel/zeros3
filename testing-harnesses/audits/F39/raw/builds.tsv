@@ -1,0 +1,283 @@
+== build-ctl-rand-default-cand
+F39STAGE	put	cpu=0.070	wall=0.034	versions=3	logical=12582912
+F39STAGE	optimize	cpu=0.231	wall=0.212	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":12600096,"component_bytes":12600096,"meta_bytes":0,"logical_component_bytes":12582912,"components":179,"cold_4k_us":519.2377416666667,"cold_64k_us":820.6756499999998,"sparse_us":669.9566958333334,"whole_us":20450.666666666668,"records_4k":1.0833333333333333,"decoded_4k":119407.04166666667,"max_depth":0,"mean_dep
+F39STAGE	maint+compact	cpu=0.006	wall=0.005	disk=13307904	plan=667648
+F39GRAPH	rand0	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	rand1	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	rand2	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=3	exact=3	verify_deep=ok	disk=13307904
+== build-ctl-rand-default
+F39STAGE	put	cpu=0.084	wall=0.039	versions=3	logical=12582912
+F39STAGE	optimize	cpu=0.291	wall=0.241	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":12600096,"component_bytes":12600096,"meta_bytes":0,"logical_component_bytes":12582912,"components":179,"cold_4k_us":519.2377416666667,"cold_64k_us":820.6756499999998,"sparse_us":669.9566958333334,"whole_us":20450.666666666668,"records_4k":1.0833333333333333,"decoded_4k":119407.04166666667,"max_depth":0,"mean_dep
+F39STAGE	maint+compact	cpu=0.004	wall=0.005	disk=13307904	plan=667648
+F39GRAPH	rand0	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	rand1	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	rand2	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=3	exact=3	verify_deep=ok	disk=13307904
+== build-ctl-rand-strong
+F39STAGE	put	cpu=0.080	wall=0.041	versions=3	logical=12582912
+F39STAGE	optimize	cpu=0.290	wall=0.242	applied=0	failed=0	written=0	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":0,"shared":0,"plain_bytes":0,"recipe_bytes":0,"seconds":0.00022175,"temp_peak":0,"materialized":0},"Splice":{"objects":0,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.000362365},"Planned":{"name":"global","bytes":12600096,"component_bytes":12600096,"meta_bytes":0,"logical_com
+F39STAGE	maint+compact	cpu=0.007	wall=0.006	disk=13307904	plan=667648
+F39GRAPH	rand0	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	rand1	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	rand2	v0	size=4194304	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=3	exact=3	verify_deep=ok	disk=13307904
+== build-d-ctl-npm-default
+F39STAGE	put	cpu=0.063	wall=0.034	versions=4	logical=8634337
+F39STAGE	optimize	cpu=3.223	wall=1.807	applied=1	failed=0	written=1736716	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":8237972,"component_bytes":8232705,"meta_bytes":5267,"logical_component_bytes":8219472,"components":161,"cold_4k_us":723.3240187499999,"cold_64k_us":1214.5393000000001,"sparse_us":968.931659375,"whole_us":22991.92285,"records_4k":2.25,"decoded_4k":119612.875,"max_depth":1,"mean_depth":0.25,"max_fanout":1,"deltas"
+F39STAGE	maint+compact	cpu=0.016	wall=0.014	disk=9072640	plan=757760
+F39GRAPH	prettier.tgz	v0	size=2151649	depth=1	closure_recs=1	closure_logical=2151649	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+F39GRAPH	prettier.tgz	v1	size=2151581	depth=2	closure_recs=3	closure_logical=6455862	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(2:pin,pin)
+F39GRAPH	prettier.tgz	v2	size=2152632	depth=1	closure_recs=1	closure_logical=2152632	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+F39GRAPH	prettier.tgz	v3	size=2178475	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=3	logical=6455862	kinds=map[delta:1 pin:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=9072640
+== build-d-ctl-npm-strong-cand
+F39STAGE	put	cpu=0.054	wall=0.030	versions=4	logical=8634337
+F39STAGE	optimize	cpu=21.323	wall=8.348	applied=7	failed=0	written=886390	policy=strong	ctr=plainwin.fetch#b=4194304 plainwin.fetch#n=16 rb.mat#b=8634337 rb.mat#n=4 rb.readat#b=8667105 rb.readat#n=44 rb.seek.k6#b=32768 rb.seek.k6#n=8
+F39OPT	{"Canon":{"containers":4,"rejected":0,"streams":4,"shared":0,"plain_bytes":34138624,"recipe_bytes":344303,"seconds":1.831052396,"temp_peak":34138624,"materialized":1},"Splice":{"objects":4,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.001436236},"Planned":{"name":"global","bytes":3526453,"component_bytes":3518019,"meta_byt
+F39STAGE	maint+compact	cpu=0.257	wall=0.298	disk=4186112	plan=786432
+F39GRAPH	prettier.tgz	v0	size=2151649	depth=2	closure_recs=2	closure_logical=10652385	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:pin]
+F39GRAPH	prettier.tgz	v1	size=2151581	depth=3	closure_recs=3	closure_logical=19153053	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:pin)]
+F39GRAPH	prettier.tgz	v2	size=2152632	depth=4	closure_recs=4	closure_logical=27658936	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:pin))]
+F39GRAPH	prettier.tgz	v3	size=2178475	depth=5	closure_recs=5	closure_logical=36317099	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=42772961	kinds=map[delta:6 pin:4 rep6:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=4186112
+== build-d-ctl-npm-strong
+F39STAGE	put	cpu=0.066	wall=0.037	versions=4	logical=8634337
+F39STAGE	optimize	cpu=21.759	wall=8.481	applied=7	failed=0	written=886390	policy=strong	ctr=plainwin.fetch#b=4194304 plainwin.fetch#n=16 rb.mat#b=8634337 rb.mat#n=4 rb.readat#b=8667105 rb.readat#n=44 rb.seek.k6#b=32768 rb.seek.k6#n=8
+F39OPT	{"Canon":{"containers":4,"rejected":0,"streams":4,"shared":0,"plain_bytes":34138624,"recipe_bytes":344303,"seconds":1.843017191,"temp_peak":34138624,"materialized":1},"Splice":{"objects":4,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.001025828},"Planned":{"name":"global","bytes":3526453,"component_bytes":3518019,"meta_byt
+F39STAGE	maint+compact	cpu=0.259	wall=0.349	disk=4186112	plan=786432
+F39GRAPH	prettier.tgz	v0	size=2151649	depth=2	closure_recs=2	closure_logical=10652385	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:pin]
+F39GRAPH	prettier.tgz	v1	size=2151581	depth=3	closure_recs=3	closure_logical=19153053	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:pin)]
+F39GRAPH	prettier.tgz	v2	size=2152632	depth=4	closure_recs=4	closure_logical=27658936	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:pin))]
+F39GRAPH	prettier.tgz	v3	size=2178475	depth=5	closure_recs=5	closure_logical=36317099	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=42772961	kinds=map[delta:6 pin:4 rep6:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=4186112
+== build-d-gemj-default-c2
+F39STAGE	put	cpu=0.253	wall=0.103	versions=4	logical=52279808
+F39STAGE	optimize	cpu=32.566	wall=12.910	applied=3	failed=0	written=0	policy=default	ctr=plainwin.fetch#b=1835008 plainwin.fetch#n=7 rb.mat#b=39207936 rb.mat#n=3 rb.readat#b=39232512 rb.readat#n=156 rb.seek.k1#b=24576 rb.seek.k1#n=6
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":27694250,"component_bytes":27671540,"meta_bytes":22710,"logical_component_bytes":30387852,"components":1581,"cold_4k_us":623.4329687500001,"cold_64k_us":907.0373,"sparse_us":765.2351343750001,"whole_us":212772.55615,"records_4k":1.125,"decoded_4k":78374.09375,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":
+F39STAGE	maint+compact	cpu=0.081	wall=0.067	disk=31158272	plan=1273856
+F39GRAPH	nokogiri-java.gem	v0	size=13064192	depth=1	closure_recs=1	closure_logical=13064192	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s2 d1 b0 1xk1[s449 d0 b0]]]
+F39GRAPH	nokogiri-java.gem	v1	size=13071872	depth=1	closure_recs=1	closure_logical=13071872	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s451 d0 b0]]]
+F39GRAPH	nokogiri-java.gem	v2	size=13071872	depth=1	closure_recs=1	closure_logical=13071872	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s451 d0 b0]]]
+F39GRAPH	nokogiri-java.gem	v3	size=13071872	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=3	logical=39207936	kinds=map[rep1:9 rep6:6]	repkids=map[1:6 6:6]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=31158272
+== build-d-gemj-default
+F39STAGE	put	cpu=0.244	wall=0.099	versions=4	logical=52279808
+F39STAGE	optimize	cpu=38.851	wall=15.339	applied=3	failed=0	written=0	policy=default	ctr=rb.mat#b=117623808 rb.mat#n=9 rb.readat#b=39232512 rb.readat#n=156
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":27688183,"component_bytes":27665473,"meta_bytes":22710,"logical_component_bytes":30381645,"components":1581,"cold_4k_us":631.42656875,"cold_64k_us":907.0373,"sparse_us":769.231934375,"whole_us":212771.56254999997,"records_4k":1.15625,"decoded_4k":78998.09375,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0
+F39STAGE	maint+compact	cpu=0.073	wall=0.067	disk=31150080	plan=1273856
+F39GRAPH	nokogiri-java.gem	v0	size=13064192	depth=1	closure_recs=1	closure_logical=13064192	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s2 d1 b0 1xk1[s449 d0 b0]]]
+F39GRAPH	nokogiri-java.gem	v1	size=13071872	depth=1	closure_recs=1	closure_logical=13071872	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s451 d0 b0]]]
+F39GRAPH	nokogiri-java.gem	v2	size=13071872	depth=1	closure_recs=1	closure_logical=13071872	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s451 d0 b0]]]
+F39GRAPH	nokogiri-java.gem	v3	size=13071872	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=3	logical=39207936	kinds=map[rep1:9 rep6:6]	repkids=map[1:6 6:6]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=31150080
+== build-d-gemj-strong
+F39STAGE	put	cpu=0.255	wall=0.106	versions=4	logical=52279808
+F39STAGE	optimize	cpu=71.352	wall=27.232	applied=7	failed=0	written=98750	policy=strong	ctr=plainwin.fetch#b=2359296 plainwin.fetch#n=9 rb.mat#b=52279808 rb.mat#n=4 rb.readat#b=52312576 rb.readat#n=208 rb.seek.k16#b=32768 rb.seek.k16#n=8 spl.rep.k6#b=156796112 spl.rep.k6#n=20
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":4,"shared":0,"plain_bytes":62280976,"recipe_bytes":0,"seconds":0.000396854,"temp_peak":62280976,"materialized":1},"Splice":{"objects":4,"built":4,"children":4,"pages":0,"refused":0,"kept":0,"plain_bytes":62280976,"table_bytes":64,"recipe_bytes":208544,"seconds":4.6870405250000005},"Planned":{"name":"global","bytes":13756548,"component_bytes":1
+F39STAGE	maint+compact	cpu=0.244	wall=0.280	disk=15552512	plan=1748992
+F39GRAPH	nokogiri-java.gem	v0	size=13064192	depth=3	closure_recs=2	closure_logical=28612223	segs=C2/R1/P0	segout=C6271/R13057921/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s2 d0 b1 body:slice] body:pin]
+F39GRAPH	nokogiri-java.gem	v1	size=13071872	depth=3	closure_recs=3	closure_logical=44197284	segs=C2/R1/P0	segout=C6437/R13065435/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:pin)]
+F39GRAPH	nokogiri-java.gem	v2	size=13071872	depth=4	closure_recs=4	closure_logical=59775070	segs=C2/R1/P0	segout=C6330/R13065542/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:delta(1:pin))]
+F39GRAPH	nokogiri-java.gem	v3	size=13071872	depth=5	closure_recs=5	closure_logical=75352848	segs=C2/R1/P0	segout=C6322/R13065550/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=114560784	kinds=map[delta:6 pin:4 rep16:4 rep6:4]	repkids=map[6:4]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=15552512
+== build-d-gemn-default
+F39STAGE	put	cpu=0.084	wall=0.042	versions=4	logical=16451584
+F39STAGE	optimize	cpu=16.150	wall=5.752	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":12360660,"component_bytes":12360660,"meta_bytes":0,"logical_component_bytes":12350499,"components":192,"cold_4k_us":462.8448875,"cold_64k_us":748.1546375,"sparse_us":605.4997625,"whole_us":21628.379,"records_4k":1.09375,"decoded_4k":87336.9375,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas"
+F39STAGE	maint+compact	cpu=0.007	wall=0.006	disk=13402112	plan=987136
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v0	size=4083712	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v1	size=4122624	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v2	size=4122624	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v3	size=4122624	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=13402112
+== build-d-gemn-strong
+F39STAGE	put	cpu=0.089	wall=0.045	versions=4	logical=16451584
+F39STAGE	optimize	cpu=53.057	wall=18.222	applied=6	failed=0	written=798289	policy=strong	ctr=plainwin.fetch#b=3670016 plainwin.fetch#n=14 rb.mat#b=16451584 rb.mat#n=4 rb.readat#b=16482743 rb.readat#n=74 rb.seek.k16#b=32768 rb.seek.k16#n=8 spl.rep.k6#b=45200006 spl.rep.k6#n=19
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":4,"shared":0,"plain_bytes":42594900,"recipe_bytes":0,"seconds":0.000227544,"temp_peak":42594900,"materialized":1},"Splice":{"objects":4,"built":4,"children":4,"pages":0,"refused":0,"kept":0,"plain_bytes":42594900,"table_bytes":64,"recipe_bytes":786302,"seconds":5.15958286},"Planned":{"name":"global","bytes":5350646,"component_bytes":5341704,"m
+F39STAGE	maint+compact	cpu=0.297	wall=0.346	disk=6225920	plan=1056768
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v0	size=4083712	depth=3	closure_recs=2	closure_logical=14639657	segs=C2/R1/P0	segout=C5673/R4078039/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:pin]
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v1	size=4122624	depth=3	closure_recs=3	closure_logical=25358251	segs=C2/R1/P0	segout=C6018/R4116606/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:pin)]
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v2	size=4122624	depth=4	closure_recs=4	closure_logical=29480875	segs=C2/R1/P0	segout=C6018/R4116606/P0	kids=map[6:1]	delta(1:k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:pin)])
+F39GRAPH	nokogiri-x86_64-linux-gnu.gem	v3	size=4122624	depth=4	closure_recs=4	closure_logical=36037842	segs=C2/R1/P0	segout=C5927/R4116697/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:delta(1:pin))]
+F39KIND	records=7	logical=48366802	kinds=map[delta:5 pin:4 rep16:4 rep6:4]	repkids=map[6:3]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=6225920
+== build-d-mvn-default
+F39STAGE	put	cpu=0.200	wall=0.085	versions=4	logical=37373525
+F39STAGE	optimize	cpu=2.384	wall=1.190	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":37424885,"component_bytes":37424885,"meta_bytes":0,"logical_component_bytes":37373525,"components":535,"cold_4k_us":483.9277625,"cold_64k_us":702.973225,"sparse_us":593.4504937500001,"whole_us":45639,"records_4k":1,"decoded_4k":105716.3125,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"
+F39STAGE	maint+compact	cpu=0.010	wall=0.009	disk=38088704	plan=614400
+F39GRAPH	apache-maven-bin.tar.gz	v0	size=9620438	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	apache-maven-bin.tar.gz	v1	size=9238692	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	apache-maven-bin.tar.gz	v2	size=9236330	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	apache-maven-bin.tar.gz	v3	size=9278065	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=38088704
+== build-d-mvn-strong
+F39STAGE	put	cpu=0.195	wall=0.084	versions=4	logical=37373525
+F39STAGE	optimize	cpu=70.143	wall=23.542	applied=8	failed=0	written=1879038	policy=strong	ctr=plainwin.fetch#b=2097152 plainwin.fetch#n=8 rb.mat#b=128243285 rb.mat#n=12 rb.readat#b=123153422 rb.readat#n=3660 rb.seek.k16#b=2055675 rb.seek.k16#n=64 rb.seek.k6#b=32768 rb.seek.k6#n=8 spl.rep.k14#b=32108625 spl.rep.k14#n=229 zip.entry.replay#b=39236720 zip.entry.replay#n=28949 zip.entry.want#b=39225378
+F39OPT	{"Canon":{"containers":4,"rejected":0,"streams":8,"shared":0,"plain_bytes":102382652,"recipe_bytes":117801,"seconds":2.219185242,"temp_peak":102382652,"materialized":1},"Splice":{"objects":4,"built":4,"children":59,"pages":0,"refused":0,"kept":146,"plain_bytes":58255932,"table_bytes":486,"recipe_bytes":684669,"seconds":6.272554583},"Planned":{"name":"global","bytes":11573317,"component_byte
+F39STAGE	maint+compact	cpu=0.282	wall=0.421	disk=12128256	plan=532480
+F39GRAPH	apache-maven-bin.tar.gz	v0	size=9620438	depth=4	closure_recs=3	closure_logical=35307761	segs=C19/R18/P0	segout=C9030144/R2328576/P0	kids=map[14:18]	k6[s1 d0 b1 body:k16[s1 d18 b1 18xk14[s1 d0 b1 body:slice] body:pin]]
+F39GRAPH	apache-maven-bin.tar.gz	v1	size=9238692	depth=5	closure_recs=4	closure_logical=45831615	segs=C19/R18/P0	segout=C9030144/R2328576/P0	kids=map[14:18]	k6[s1 d0 b1 body:delta(1:k16[s1 d18 b1 18xk14[s1 d0 b1 body:slice] body:pin])]
+F39GRAPH	apache-maven-bin.tar.gz	v2	size=9236330	depth=5	closure_recs=4	closure_logical=45830789	segs=C19/R18/P0	segout=C9030144/R2328576/P0	kids=map[14:18]	k6[s1 d0 b1 body:delta(1:k16[s1 d18 b1 18xk14[s1 d0 b1 body:slice] body:pin])]
+F39GRAPH	apache-maven-bin.tar.gz	v3	size=9278065	depth=6	closure_recs=5	closure_logical=56827788	segs=C19/R18/P0	segout=C9030144/R2328576/P0	kids=map[14:18]	k6[s1 d0 b1 body:delta(1:delta(1:k16[s1 d18 b1 18xk14[s1 d0 b1 body:slice] body:pin]))]
+F39KIND	records=9	logical=95828848	kinds=map[delta:4 pin:4 rep14:72 rep16:4 rep6:4]	repkids=map[14:18]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=12128256
+== build-d-mvnzip-default
+F39STAGE	put	cpu=0.183	wall=0.084	versions=4	logical=37830640
+F39STAGE	optimize	cpu=5.873	wall=3.470	applied=3	failed=0	written=8002424	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":17382724,"component_bytes":17367073,"meta_bytes":15651,"logical_component_bytes":17398228,"components":420,"cold_4k_us":1739.09010625,"cold_64k_us":2454.8181,"sparse_us":2096.954103125,"whole_us":161109.14345,"records_4k":7.21875,"decoded_4k":229012.5,"max_depth":2,"mean_depth":1.25,"max_fanout":3,"deltas":3,"lo
+F39STAGE	maint+compact	cpu=0.055	wall=0.059	disk=18358272	plan=720896
+F39GRAPH	apache-maven-bin.zip	v0	size=9739035	depth=2	closure_recs=2	closure_logical=19134510	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+F39GRAPH	apache-maven-bin.zip	v1	size=9347269	depth=3	closure_recs=3	closure_logical=28481779	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(2:delta(1:pin),pin)
+F39GRAPH	apache-maven-bin.zip	v2	size=9348861	depth=3	closure_recs=3	closure_logical=28483371	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(2:delta(1:pin),pin)
+F39GRAPH	apache-maven-bin.zip	v3	size=9395475	depth=1	closure_recs=1	closure_logical=9395475	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+F39KIND	records=4	logical=37830640	kinds=map[delta:5 pin:6]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=18358272
+== build-d-mvnzip-strong
+F39STAGE	put	cpu=0.193	wall=0.084	versions=4	logical=37830640
+F39STAGE	optimize	cpu=34.322	wall=12.030	applied=7	failed=0	written=1869032	policy=strong	ctr=rb.mat#b=113491920 rb.mat#n=12 rb.readat#b=37863408 rb.readat#n=154 zip.entry.replay#b=188779230 zip.entry.replay#n=1950 zip.entry.want#b=188779230 zip.entry.want#n=1950 zip.range#b=189153200 zip.range#n=20
+F39OPT	{"Canon":{"containers":4,"rejected":0,"streams":4,"shared":0,"plain_bytes":43779489,"recipe_bytes":110508,"seconds":3.009337862,"temp_peak":43779489,"materialized":1},"Splice":{"objects":0,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.001003981},"Planned":{"name":"global","bytes":12016104,"component_bytes":12005562,"meta_b
+F39STAGE	maint+compact	cpu=0.176	wall=0.160	disk=12877824	plan=831488
+F39GRAPH	apache-maven-bin.zip	v0	size=9739035	depth=2	closure_recs=2	closure_logical=21007415	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k14[s2 d0 b1 body:pin]
+F39GRAPH	apache-maven-bin.zip	v1	size=9347269	depth=3	closure_recs=3	closure_logical=31435265	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k14[s2 d0 b1 body:delta(1:pin)]
+F39GRAPH	apache-maven-bin.zip	v2	size=9348861	depth=4	closure_recs=4	closure_logical=42258517	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k14[s2 d0 b1 body:delta(1:delta(1:pin))]
+F39GRAPH	apache-maven-bin.zip	v3	size=9395475	depth=5	closure_recs=5	closure_logical=53174964	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k14[s2 d0 b1 body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=81610129	kinds=map[delta:6 pin:4 rep14:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=12877824
+== build-d-pq-br-default
+F39STAGE	put	cpu=0.072	wall=0.040	versions=4	logical=12403411
+F39STAGE	optimize	cpu=1.087	wall=0.617	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":12421555,"component_bytes":12421555,"meta_bytes":0,"logical_component_bytes":12403411,"components":189,"cold_4k_us":460.37134374999994,"cold_64k_us":755.5219249999999,"sparse_us":607.9466343749999,"whole_us":16229,"records_4k":1.0625,"decoded_4k":88184.96875,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0
+F39STAGE	maint+compact	cpu=0.007	wall=0.006	disk=13164544	plan=696320
+F39GRAPH	data.parquet	v0	size=3054713	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	data.parquet	v1	size=3086197	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	data.parquet	v2	size=3115393	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	data.parquet	v3	size=3147108	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=13164544
+== build-d-pq-br-strong
+F39STAGE	put	cpu=0.073	wall=0.039	versions=4	logical=12403411
+F39STAGE	optimize	cpu=40.125	wall=37.435	applied=7	failed=0	written=228748	policy=strong	ctr=rb.mat#b=12403411 rb.mat#n=4 rb.readat#b=12436179 rb.readat#n=57 rb.seek.k16#b=32768 rb.seek.k16#n=8 spl.page.replay#b=39230377 spl.page.replay#n=321
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":4,"shared":0,"plain_bytes":39577233,"recipe_bytes":0,"seconds":0.000535009,"temp_peak":39577233,"materialized":1},"Splice":{"objects":4,"built":4,"children":0,"pages":104,"refused":0,"kept":0,"plain_bytes":39577233,"table_bytes":1147,"recipe_bytes":1834,"seconds":10.820664399},"Planned":{"name":"global","bytes":4386139,"component_bytes":437795
+F39STAGE	maint+compact	cpu=0.217	wall=0.150	disk=5079040	plan=655360
+F39GRAPH	data.parquet	v0	size=3054713	depth=2	closure_recs=2	closure_logical=12829004	segs=C26/R0/P25	segout=C9479/R0/P3045234	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	data.parquet	v1	size=3086197	depth=3	closure_recs=3	closure_logical=22716182	segs=C26/R0/P25	segout=C9574/R0/P3076623	kids=map[]	k16[s1 d0 b1 body:delta(1:pin)]
+F39GRAPH	data.parquet	v2	size=3115393	depth=4	closure_recs=4	closure_logical=32678381	segs=C26/R0/P25	segout=C9501/R0/P3105892	kids=map[]	k16[s1 d0 b1 body:delta(1:delta(1:pin))]
+F39GRAPH	data.parquet	v3	size=3147108	depth=5	closure_recs=5	closure_logical=42724341	segs=C30/R0/P29	segout=C10795/R0/P3136313	kids=map[]	k16[s1 d0 b1 body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=51980644	kinds=map[delta:6 pin:4 rep16:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=5079040
+== build-d-pq-lz4-default
+F39STAGE	put	cpu=0.123	wall=0.059	versions=4	logical=25380222
+F39STAGE	optimize	cpu=16.571	wall=6.928	applied=3	failed=0	written=3186301	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":8704100,"component_bytes":8693734,"meta_bytes":10366,"logical_component_bytes":9967676,"components":271,"cold_4k_us":1718.7622000000001,"cold_64k_us":5510.694362500001,"sparse_us":3614.72828125,"whole_us":123371.43160000001,"records_4k":4.40625,"decoded_4k":164897.21875,"max_depth":2,"mean_depth":1.25,"max_fanou
+F39STAGE	maint+compact	cpu=0.023	wall=0.029	disk=14626816	plan=4669440
+F39GRAPH	data.parquet	v0	size=6255103	depth=3	closure_recs=3	closure_logical=19005964	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	data.parquet	v1	size=6315619	depth=2	closure_recs=2	closure_logical=12750861	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+F39GRAPH	data.parquet	v2	size=6374258	depth=3	closure_recs=3	closure_logical=19125119	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(2:pin,delta(1:pin))
+F39GRAPH	data.parquet	v3	size=6435242	depth=1	closure_recs=1	closure_logical=6435242	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+F39KIND	records=4	logical=25380222	kinds=map[delta:5 pin:5]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=14626816
+== build-d-pq-lz4-strong
+F39STAGE	put	cpu=0.133	wall=0.067	versions=4	logical=25380222
+F39STAGE	optimize	cpu=22.148	wall=11.353	applied=7	failed=0	written=226325	policy=strong	ctr=rb.mat#b=25380222 rb.mat#n=4 rb.readat#b=25412990 rb.readat#n=107 rb.seek.k16#b=32768 rb.seek.k16#n=8 spl.page.replay#b=81710896 spl.page.replay#n=320
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":4,"shared":0,"plain_bytes":39566330,"recipe_bytes":0,"seconds":0.000290998,"temp_peak":39566330,"materialized":1},"Splice":{"objects":4,"built":4,"children":0,"pages":104,"refused":0,"kept":0,"plain_bytes":39566330,"table_bytes":1147,"recipe_bytes":1833,"seconds":1.6484460090000002},"Planned":{"name":"global","bytes":4383670,"component_bytes":
+F39STAGE	maint+compact	cpu=0.214	wall=0.148	disk=10211328	plan=5787648
+F39GRAPH	data.parquet	v0	size=6255103	depth=2	closure_recs=2	closure_logical=16029414	segs=C26/R0/P25	segout=C9499/R0/P6245604	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	data.parquet	v1	size=6315619	depth=3	closure_recs=3	closure_logical=25941765	segs=C26/R0/P25	segout=C9538/R0/P6306081	kids=map[]	k16[s1 d0 b1 body:delta(1:pin)]
+F39GRAPH	data.parquet	v2	size=6374258	depth=4	closure_recs=4	closure_logical=35931139	segs=C26/R0/P25	segout=C9449/R0/P6364809	kids=map[]	k16[s1 d0 b1 body:delta(1:delta(1:pin))]
+F39GRAPH	data.parquet	v3	size=6435242	depth=5	closure_recs=5	closure_logical=46001572	segs=C30/R0/P29	segout=C10723/R0/P6424519	kids=map[]	k16[s1 d0 b1 body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=64946552	kinds=map[delta:6 pin:4 rep16:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=10211328
+== build-d-venv-default
+F39STAGE	put	cpu=0.109	wall=0.056	versions=4	logical=21466267
+F39STAGE	optimize	cpu=6.949	wall=3.234	applied=3	failed=0	written=9280228	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":14710840,"component_bytes":14695948,"meta_bytes":14892,"logical_component_bytes":14657644,"components":399,"cold_4k_us":1359.12565,"cold_64k_us":1723.7466000000002,"sparse_us":1541.436125,"whole_us":88384.89600000001,"records_4k":5.40625,"decoded_4k":186982,"max_depth":2,"mean_depth":1,"max_fanout":3,"deltas":3,
+F39STAGE	maint+compact	cpu=0.106	wall=0.148	disk=15581184	plan=827392
+F39GRAPH	virtualenv.tar.gz	v0	size=5348882	depth=2	closure_recs=2	closure_logical=10725918	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+F39GRAPH	virtualenv.tar.gz	v1	size=5367579	depth=3	closure_recs=3	closure_logical=16117385	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(2:pin,delta(1:pin))
+F39GRAPH	virtualenv.tar.gz	v2	size=5372770	depth=2	closure_recs=2	closure_logical=10749806	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+F39GRAPH	virtualenv.tar.gz	v3	size=5377036	depth=1	closure_recs=1	closure_logical=5377036	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+F39KIND	records=4	logical=21466267	kinds=map[delta:4 pin:5]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=15581184
+== build-d-venv-strong
+F39STAGE	put	cpu=0.119	wall=0.056	versions=4	logical=21466267
+F39STAGE	optimize	cpu=19.833	wall=8.527	applied=7	failed=0	written=42638	policy=strong	ctr=plainwin.fetch#b=2097152 plainwin.fetch#n=8 rb.mat#b=21466267 rb.mat#n=4 rb.readat#b=21499035 rb.readat#n=92 rb.seek.k6#b=32768 rb.seek.k6#n=8
+F39OPT	{"Canon":{"containers":4,"rejected":0,"streams":4,"shared":0,"plain_bytes":24944640,"recipe_bytes":82788,"seconds":1.205840608,"temp_peak":24944640,"materialized":1},"Splice":{"objects":4,"built":0,"children":0,"pages":0,"refused":0,"kept":16,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.036491394},"Planned":{"name":"global","bytes":5552807,"component_bytes":5547404,"meta_byt
+F39STAGE	maint+compact	cpu=0.020	wall=0.029	disk=8052736	plan=1093632
+F39GRAPH	virtualenv.tar.gz	v0	size=5348882	depth=2	closure_recs=2	closure_logical=11513362	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:pin]
+F39GRAPH	virtualenv.tar.gz	v1	size=5367579	depth=3	closure_recs=3	closure_logical=17778459	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:pin)]
+F39GRAPH	virtualenv.tar.gz	v2	size=5372770	depth=4	closure_recs=4	closure_logical=24040290	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:pin))]
+F39GRAPH	virtualenv.tar.gz	v3	size=5377036	depth=5	closure_recs=5	closure_logical=30321676	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=46410907	kinds=map[delta:6 pin:4 rep6:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=8052736
+== build-h-gem-default-base
+F39STAGE	put	cpu=0.062	wall=0.035	versions=4	logical=10836992
+F39STAGE	optimize	cpu=8.409	wall=3.095	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":10852352,"component_bytes":10852352,"meta_bytes":0,"logical_component_bytes":10836992,"components":160,"cold_4k_us":464.32329375,"cold_64k_us":768.3380374999999,"sparse_us":616.3306656249999,"whole_us":13764,"records_4k":1.03125,"decoded_4k":92602.71875,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"loc
+F39STAGE	maint+compact	cpu=0.005	wall=0.007	disk=11513856	plan=618496
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v0	size=2683392	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v1	size=2689536	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v2	size=2730496	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v3	size=2733568	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=11513856
+== build-h-gem-default-cand
+F39STAGE	put	cpu=0.059	wall=0.033	versions=4	logical=10836992
+F39STAGE	optimize	cpu=8.272	wall=3.014	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":10852352,"component_bytes":10852352,"meta_bytes":0,"logical_component_bytes":10836992,"components":160,"cold_4k_us":464.32329375,"cold_64k_us":768.3380374999999,"sparse_us":616.3306656249999,"whole_us":13764,"records_4k":1.03125,"decoded_4k":92602.71875,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"loc
+F39STAGE	maint+compact	cpu=0.006	wall=0.006	disk=11513856	plan=618496
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v0	size=2683392	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v1	size=2689536	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v2	size=2730496	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	sqlite3-x86_64-linux-gnu.gem	v3	size=2733568	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=11513856
+== build-h-pq-br-strong-cand
+F39STAGE	put	cpu=0.088	wall=0.044	versions=4	logical=14764670
+F39STAGE	optimize	cpu=48.088	wall=44.145	applied=7	failed=0	written=1104982	policy=strong	ctr=br.emit#b=142674999 br.emit#n=2436 rb.mat#b=14764670 rb.mat#n=4 rb.readat#b=14797438 rb.readat#n=66 rb.seek.k16#b=32768 rb.seek.k16#n=8 spl.page.replay#b=45681388 spl.page.replay#n=812
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":4,"shared":0,"plain_bytes":56843160,"recipe_bytes":0,"seconds":0.000348449,"temp_peak":56843160,"materialized":1},"Splice":{"objects":4,"built":4,"children":0,"pages":268,"refused":0,"kept":0,"plain_bytes":56843160,"table_bytes":2938,"recipe_bytes":3112,"seconds":13.045010815},"Planned":{"name":"global","bytes":5260528,"component_bytes":525035
+F39STAGE	maint+compact	cpu=0.222	wall=0.171	disk=6017024	plan=778240
+F39GRAPH	data.parquet	v0	size=3458078	depth=2	closure_recs=2	closure_logical=15245290	segs=C64/R0/P63	segout=C26821/R0/P3431257	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	data.parquet	v1	size=3596665	depth=3	closure_recs=3	closure_logical=27842002	segs=C64/R0/P63	segout=C26477/R0/P3570188	kids=map[]	k16[s1 d0 b1 body:delta(1:pin)]
+F39GRAPH	data.parquet	v2	size=3783538	depth=4	closure_recs=4	closure_logical=44004322	segs=C66/R0/P65	segout=C29863/R0/P3753675	kids=map[]	k16[s1 d0 b1 body:delta(1:delta(1:pin))]
+F39GRAPH	data.parquet	v3	size=3926389	depth=5	closure_recs=5	closure_logical=60769549	segs=C78/R0/P77	segout=C34712/R0/P3891677	kids=map[]	k16[s1 d0 b1 body:delta(1:delta(1:delta(1:pin)))]
+F39KIND	records=8	logical=71607830	kinds=map[delta:6 pin:4 rep16:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=6017024
+== build-h-tomcat-strong-base
+F39STAGE	put	cpu=0.279	wall=0.122	versions=4	logical=58477536
+F39STAGE	optimize	cpu=242.685	wall=79.929	applied=11	failed=0	written=4614391	policy=strong	ctr=plainwin.fetch#b=2359296 plainwin.fetch#n=9 rb.mat#b=221354976 rb.mat#n=12 rb.readat#b=223779808 rb.readat#n=643 rb.seek.k16#b=2392064 rb.seek.k16#n=17 rb.seek.k6#b=32768 rb.seek.k6#n=8 spl.rep.k14#b=133363266 spl.rep.k14#n=578 zip.entry.replay#b=176283930 zip.entry.replay#n=106406 zip.entry.want#b=1762
+F39OPT	{"Canon":{"containers":4,"rejected":0,"streams":8,"shared":0,"plain_bytes":205164332,"recipe_bytes":352351,"seconds":3.5932445140000002,"temp_peak":205164332,"materialized":1},"Splice":{"objects":4,"built":4,"children":141,"pages":0,"refused":0,"kept":31,"plain_bytes":123725612,"table_bytes":1055,"recipe_bytes":1722632,"seconds":16.657251373},"Planned":{"name":"global","bytes":18473292,"com
+F39STAGE	maint+compact	cpu=0.676	wall=0.629	disk=20189184	plan=1966080
+F39GRAPH	tomcat.tar.gz	v0	size=14435753	depth=4	closure_recs=3	closure_logical=66229881	segs=C37/R36/P0	segout=C10908067/R9193053/P0	kids=map[14:36]	k6[s1 d0 b1 body:k16[s1 d36 b1 34xk14[s1 d0 b1 body:slice] 2xk14[s2 d0 b1 body:slice] body:pin]]
+F39GRAPH	tomcat.tar.gz	v1	size=14488199	depth=4	closure_recs=4	closure_logical=96541315	segs=C36/R35/P0	segout=C12391903/R7770657/P0	kids=map[14:35]	k6[s1 d0 b1 body:k16[s1 d35 b1 30xk14[s1 d0 b1 body:slice] 5xk14[s2 d0 b1 body:slice] body:delta(1:pin)]]
+F39GRAPH	tomcat.tar.gz	v2	size=14738045	depth=4	closure_recs=4	closure_logical=97753559	segs=C36/R35/P0	segout=C12531084/R7989876/P0	kids=map[14:35]	k6[s1 d0 b1 body:k16[s1 d35 b1 33xk14[s1 d0 b1 body:slice] 1xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:pin)]]
+F39GRAPH	tomcat.tar.gz	v3	size=14815539	depth=5	closure_recs=5	closure_logical=128997683	segs=C36/R35/P0	segout=C12596329/R8057751/P0	kids=map[14:35]	k6[s1 d0 b1 body:k16[s1 d35 b1 32xk14[s1 d0 b1 body:slice] 2xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:delta(1:pin))]]
+F39KIND	records=12	logical=263641868	kinds=map[delta:4 pin:4 rep14:141 rep16:4 rep6:4]	repkids=map[14:141]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=20189184
+== build-h-tomcat-strong-cand
+F39STAGE	put	cpu=0.296	wall=0.126	versions=4	logical=58477536
+F39STAGE	optimize	cpu=170.089	wall=60.564	applied=11	failed=0	written=4614391	policy=strong	ctr=plainwin.fetch#b=2359296 plainwin.fetch#n=9 rb.mat#b=221354976 rb.mat#n=12 rb.readat#b=223779808 rb.readat#n=643 rb.seek.k16#b=2392064 rb.seek.k16#n=17 rb.seek.k6#b=32768 rb.seek.k6#n=8 spl.rep.k14#b=133363266 spl.rep.k14#n=578 zip.entry.replay#b=176283930 zip.entry.replay#n=106406 zip.entry.want#b=1762
+F39OPT	{"Canon":{"containers":4,"rejected":0,"streams":8,"shared":0,"plain_bytes":205164332,"recipe_bytes":352351,"seconds":3.695599867,"temp_peak":205164332,"materialized":1},"Splice":{"objects":4,"built":4,"children":141,"pages":0,"refused":0,"kept":31,"plain_bytes":123725612,"table_bytes":1055,"recipe_bytes":1722632,"seconds":9.746358353},"Planned":{"name":"global","bytes":18473292,"component_b
+F39STAGE	maint+compact	cpu=0.748	wall=0.704	disk=20189184	plan=1966080
+F39GRAPH	tomcat.tar.gz	v0	size=14435753	depth=4	closure_recs=3	closure_logical=66229881	segs=C37/R36/P0	segout=C10908067/R9193053/P0	kids=map[14:36]	k6[s1 d0 b1 body:k16[s1 d36 b1 34xk14[s1 d0 b1 body:slice] 2xk14[s2 d0 b1 body:slice] body:pin]]
+F39GRAPH	tomcat.tar.gz	v1	size=14488199	depth=4	closure_recs=4	closure_logical=96541315	segs=C36/R35/P0	segout=C12391903/R7770657/P0	kids=map[14:35]	k6[s1 d0 b1 body:k16[s1 d35 b1 30xk14[s1 d0 b1 body:slice] 5xk14[s2 d0 b1 body:slice] body:delta(1:pin)]]
+F39GRAPH	tomcat.tar.gz	v2	size=14738045	depth=4	closure_recs=4	closure_logical=97753559	segs=C36/R35/P0	segout=C12531084/R7989876/P0	kids=map[14:35]	k6[s1 d0 b1 body:k16[s1 d35 b1 33xk14[s1 d0 b1 body:slice] 1xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:pin)]]
+F39GRAPH	tomcat.tar.gz	v3	size=14815539	depth=5	closure_recs=5	closure_logical=128997683	segs=C36/R35/P0	segout=C12596329/R8057751/P0	kids=map[14:35]	k6[s1 d0 b1 body:k16[s1 d35 b1 32xk14[s1 d0 b1 body:slice] 2xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:delta(1:pin))]]
+F39KIND	records=12	logical=263641868	kinds=map[delta:4 pin:4 rep14:141 rep16:4 rep6:4]	repkids=map[14:141]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=20189184

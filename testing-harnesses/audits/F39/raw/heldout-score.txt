@@ -1,0 +1,20 @@
+## h-tomcat.strong-base vs h-tomcat.strong-cand
+class | base p50 us | cand p50 us | p50 ratio | base cpu ms/read | cand | base MB/read | cand | A/A p50 (A1+A2 vs A3)
+r4k | 28259 | 11796 | 2.40x | 69.339 | 25.885 | 301.46 | 12.03 | 1.09
+edge | 5578 | 4936 | 1.13x | 4.875 | 4.917 | 1.86 | 1.90 | 0.87
+serial | 44623 | 22732 | 1.96x | 150.544 | 59.576 | 683.33 | 25.37 | 1.03
+whole | 1790266 | 925066 | 1.94x | 5752.000 | 2549.125 | 21449.36 | 867.03 | 1.13
+## h-gem.default-base vs h-gem.default-cand
+class | base p50 us | cand p50 us | p50 ratio | base cpu ms/read | cand | base MB/read | cand | A/A p50 (A1+A2 vs A3)
+r4k | 13 | 9 | 1.44x | 0.057 | 0.047 | 0.04 | 0.04 | 0.69
+edge | 4 | 4 | 0.88x | 0.000 | 0.031 | 0.03 | 0.03 | 1.14
+serial | 30 | 26 | 1.11x | 0.073 | 0.062 | 0.12 | 0.12 | 0.95
+whole | 9813 | 7265 | 1.35x | 16.250 | 14.125 | 17.44 | 18.48 | 0.96
+## d-ctl-npm.strong vs d-ctl-npm.strong-cand
+class | base p50 us | cand p50 us | p50 ratio | base cpu ms/read | cand | base MB/read | cand | A/A p50 (A1+A2 vs A3)
+r4k | 13193 | 13226 | 1.00x | 15.297 | 15.281 | 5.56 | 5.58 | 1.00
+whole | 238800 | 242936 | 0.98x | 779.750 | 774.875 | 108.13 | 107.83 | 0.97
+## ctl-rand.default vs ctl-rand.default-cand
+class | base p50 us | cand p50 us | p50 ratio | base cpu ms/read | cand | base MB/read | cand | A/A p50 (A1+A2 vs A3)
+r4k | 66 | 62 | 1.06x | 0.069 | 0.069 | 0.07 | 0.06 | 0.94
+whole | 4970 | 5432 | 0.92x | 14.500 | 15.833 | 21.45 | 22.54 | 1.09

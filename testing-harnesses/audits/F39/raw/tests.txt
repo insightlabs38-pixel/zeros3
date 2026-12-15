@@ -1,0 +1,10 @@
+F39 candidate tests (worktree of pin b82b981af + patches/f39-candidate.patch, go1.27.5, 2026-12-15)
+go test -count=1 -run '^(TestF39.*|TestAuthoritySeekableCodecReplay|TestAuthorityConcurrentRangedReadsSharedCaches|TestB10Splice.*|TestB8Zip.*|TestC11GzipProofCheckpoint|TestC2SpliceWindowReuseAndExactFailure|TestRepCodecSeekIndexIntegrity|TestRepCodecSeekableRanges|TestDF12TreeRangeDisjointDamage|TestDF12NativeTreeClosure|TestRepCodec.*)$' .
+  -> ok zeros3 251.988s
+go test -count=1 -run '^$' -fuzz '^FuzzF39ConcatRange$' -fuzztime 60s .   -> PASS (62528 execs)
+go test -count=1 -run '^$' -fuzz '^FuzzRepCodecDecode$' -fuzztime 45s .   -> PASS
+go test -count=1 -run '^$' -fuzz '^FuzzRepDecoders$' -fuzztime 45s .      -> PASS
+go test -race -count=1 -run '^(TestF39.*|TestAuthorityConcurrentRangedReadsSharedCaches|TestB10SpliceConcurrentReads)$' . -> ok 71.315s
+Pin control: TestF39ConcatComposedRanges on the unpatched pin -> FAIL "range 6002+4096: no reader" (the test discriminates).
+Not run (per assignment): validate.sh fast/authority/qualify/all/normal, broad race, full root.
+Lab harness: code/zeros3_f39lab_test.go behind build tag f39lab (outside default test discovery).

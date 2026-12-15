@@ -8,6 +8,4 @@ validate.sh fast PASS and authority PASS strict once each, receipt DF105/raw/qua
 Latest published research/next at claim. Planning pin fd67455d9 (DF103) is its ancestor; F38 used fd67455d9.
 Predecessor: F38_COMPLETE close 39b5e3eae, lease released 2026-12-15T08:06:46Z; verified 2026-12-15T08:09:10Z (STATE complete, identity on all
 commits, no trailers, only F38 dir changed vs base).
-Checkpoint: frozen (FROZEN.md). Dev cost map and profiles done; candidate patches/f39-candidate.patch passes focused tests,
-60 s range fuzz, 45 s FuzzRepCodecDecode and FuzzRepDecoders, targeted race. Next: fetch held-out, interleaved A/B per FROZEN.md.
-Resume: worktrees /home/user/f39/{eng,cand,candlab,lab-eng}; harness code/zeros3_f39lab_test.go (build tag f39lab).
+Checkpoint: held-out scored (raw/heldout-score.txt); README, IDEAS, raw evidence written. Next: close.
