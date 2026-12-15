@@ -151,6 +151,69 @@ func TestDF101LooseChunksPacked(t *testing.T) {
 	b4Verify(t, dir, want)
 }
 
+// A loose file is the hot copy: while its only packed copy sits in a warm
+// tier, the pass keeps it; once a hot pack holds the chunk, it goes.
+func TestDF101LooseKeptBesideWarmCopy(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	dir := t.TempDir()
+	s, want, _ := df101Fixture(t, dir, 60, false)
+	defer func() { s.Close() }()
+	df101Age(t, dir, 1000*time.Hour)
+	opt := df72TestOpts()
+	opt.MaxDeletes = 1
+	rep := df85Pass(t, s, opt)
+	if rep.LoosePacked < 60 || rep.LooseDropped != 1 {
+		t.Fatalf("first pass packed %d, dropped %d", rep.LoosePacked, rep.LooseDropped)
+	}
+	var sum [32]byte
+	for k := range df101LooseFiles(t, dir) {
+		if loc, ok := s.packLookup(k); ok && loc.tier == tierHot {
+			sum = k
+			break
+		}
+	}
+	// move the pack holding sum as `zeros3 tier move` does: exclusive open, move, reload, close
+	move := func(from, to tier) {
+		loc, ok := s.packLookup(sum)
+		if !ok || loc.tier != from {
+			t.Fatalf("packed copy %+v %v, want tier %v", loc, ok, from)
+		}
+		id := s.packSnap().packs[loc.pack].id
+		mustOK(t, s.Close())
+		x, err := OpenStore(dir)
+		mustOK(t, err)
+		mustOK(t, x.movePack(id, from, to))
+		mustOK(t, x.reloadPacks())
+		mustOK(t, x.Close())
+		s = b4OpenMaint(t, dir)
+		if loc, ok := s.packLookup(sum); !ok || loc.tier != to {
+			t.Fatalf("after the move: %+v %v", loc, ok)
+		}
+	}
+	move(tierHot, tierWarm)
+	// One pass sees the warm copy only (a later pass may place that pack back in the hot tier).
+	if rep := df85Pass(t, s, df72TestOpts()); rep.LooseDropped != 0 {
+		t.Fatalf("dropped %d loose files whose packed copy was warm", rep.LooseDropped)
+	}
+	if !df101LooseFiles(t, dir)[sum] {
+		t.Fatal("the hot loose copy of a warm-packed chunk was removed")
+	}
+	b4Check(t, s, want)
+	if loc, ok := s.packLookup(sum); ok && loc.tier == tierWarm {
+		move(tierWarm, tierHot)
+	}
+	for range 2 {
+		df85Pass(t, s, df72TestOpts())
+	}
+	if df101LooseFiles(t, dir)[sum] {
+		t.Fatal("redundant loose copy kept beside a hot pack")
+	}
+	b4Check(t, s, want)
+	mustOK(t, s.Close())
+	b4Verify(t, dir, want)
+	s = b4OpenMaint(t, dir)
+}
+
 // Young files hold back too little to pay yet: the pass leaves them loose and
 // names when they fall due; at that time (the clock seam) they are packed.
 func TestDF101LooseRentTiming(t *testing.T) {
