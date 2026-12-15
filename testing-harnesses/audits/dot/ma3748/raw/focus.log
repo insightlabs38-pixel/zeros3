@@ -1,0 +1,30 @@
+=== RUN   TestMA3748Once
+    audit_history_prune_typed_test.go:217: MA3748 fixture bytes=6266213 hash=ebdf3134bf14edddfff9e1550e17c26f115a7dcd076ddd5a136580144858f1f3
+    audit_history_prune_typed_test.go:229: MA3748 budget bodyAndDigest=6266213 duplicatedPageBytes=6258615
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=0 arm=0 ns=8326254 alloc=1274464 read=12524935
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=0 arm=1 ns=9437505 alloc=231584 read=6266322
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=0 arm=2 ns=8872679 alloc=2175360 read=6266322
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=0 arm=3 ns=7447574 alloc=1248224 read=12524937
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=1 arm=3 ns=7669098 alloc=1248112 read=12524937
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=1 arm=2 ns=9372513 alloc=2174416 read=6266323
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=1 arm=1 ns=11258753 alloc=231584 read=6266323
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=1 arm=0 ns=9503855 alloc=1248960 read=12524940
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=2 arm=0 ns=8235333 alloc=1248112 read=12524940
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=2 arm=1 ns=7937482 alloc=231584 read=6266325
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=2 arm=2 ns=8166369 alloc=2174400 read=6266326
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=2 arm=3 ns=8922279 alloc=1248224 read=12524941
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=3 arm=3 ns=8667794 alloc=1248704 read=12524941
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=3 arm=2 ns=8172118 alloc=2174400 read=6266326
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=3 arm=1 ns=8291166 alloc=231584 read=6266326
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=3 arm=0 ns=8091024 alloc=1248112 read=12524941
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=4 arm=0 ns=8084535 alloc=1248112 read=12524941
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=4 arm=1 ns=8400501 alloc=231584 read=6266326
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=4 arm=2 ns=8183264 alloc=2174400 read=6266326
+    audit_history_prune_typed_test.go:251: MA3748 price name=large r=4 arm=3 ns=8610608 alloc=1248112 read=12524941
+=== RUN   TestMA3748Once/damaged-digest
+=== NAME  TestMA3748Once
+    audit_history_prune_typed_test.go:274: MA3748 exact: native object/history pages, row counts, and full digest checked
+--- PASS: TestMA3748Once (0.22s)
+    --- PASS: TestMA3748Once/damaged-digest (0.03s)
+PASS
+ok  	zeros3	0.237s

@@ -1,0 +1,14 @@
+=== RUN   TestMA3748Once
+    audit_history_prune_typed_test.go:217: MA3748 fixture bytes=600499 hash=a9025763214e22bf1c09877f3660333a75fcca1c8c041d079555f6b32ae0d067
+    audit_history_prune_typed_test.go:229: MA3748 budget bodyAndDigest=600499 duplicatedPageBytes=598555
+    audit_history_prune_typed_test.go:251: MA3748 price name=small r=0 arm=0 ns=6218539 alloc=1160832 read=1199160
+    audit_history_prune_typed_test.go:251: MA3748 price name=small r=0 arm=1 ns=9394781 alloc=142528 read=600606
+    audit_history_prune_typed_test.go:251: MA3748 price name=small r=0 arm=2 ns=10797045 alloc=675744 read=600607
+    audit_history_prune_typed_test.go:251: MA3748 price name=small r=0 arm=3 ns=23649011 alloc=1181168 read=1199162
+=== RUN   TestMA3748Once/damaged-digest
+=== NAME  TestMA3748Once
+    audit_history_prune_typed_test.go:274: MA3748 exact: native object/history pages, row counts, and full digest checked
+--- PASS: TestMA3748Once (0.09s)
+    --- PASS: TestMA3748Once/damaged-digest (0.03s)
+PASS
+ok  	zeros3	1.118s

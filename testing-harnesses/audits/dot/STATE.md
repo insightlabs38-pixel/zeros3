@@ -709,3 +709,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3744 first native in-place attempt saved quiet allocations but failed the wide-to-small backing bound. Fix the capacity trigger itself rather than weakening the assertion; keep original failed attempt and append gated MA3760 retry. No clean default from this experiment yet.
 
 - MA3746 first stock loopback confirmed four short shapes with zero STORED overlap. Direct control lacked net/http server-populated RequestURI and was rejected; correct harness ingress only and preserve the rejected attempt. MA3762 appends retry, no engine change or reported signed time result.
+
+- MA3748 actual native normal/race verified every row and whole SHA in one pass, including wrong footer refusal. Logical 12.525 to 6.266 MB; serial alloc 1.248 to .232 MB, parallel waves 2.174 MB and no timing win. MA3764 checks actual low-cache reopen, no baseline format changes.

@@ -106,3 +106,8 @@ inode. The `read_bytes` and page-count results remain separate.
 [MA3726](ma3726/README.md) sealed the narrow [one-pass clean patch](ma3726/sealed-df104-105-zero-cache-segmented-history-prune.patch)
 for disabled application cache only. The 16 MiB code path stays as
 measured in MA3716; no claim about cold storage I/O.
+
+[MA3748](ma3748/README.md) independently verified the adopted
+generation format can be checked in one logical read pass. Whole
+open and replay remain separate in [MA3764](ma3764/PLAN.md); neither
+isolated direction skipped the whole-file SHA or claimed device I/O.
