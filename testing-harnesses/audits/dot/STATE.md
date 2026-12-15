@@ -844,3 +844,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3828 resumed at its interrupted focus after reattachment; reused the exact producer stamp and finished three ordinary/two race groups, both Linux builds, exact forward/inverse. Sparse allocations exactly tied with near-equal elapsed; selected allocation benefit isolated to wide request-owned scratch. No extra decoded cache or format change.
 
 - MA3830 exact normal/race remote local fixture: skip an oversized prefix rather than clipping, which holds wide/ordinary/head-only wire costs, but wrong tail hints still spent 64 KiB unrestricted or 32 KiB bounded vs stock 16 KiB. No latency selection. LR944 links a primary cache episode study and 360-cell overlap model: with the same bytes a tail hint may help at four slots but harm at one. Renewed active exact lease without restarting the runner.
+
+- MA3860 stages a controlled loopback request with 1 versus 4 origin slots, exact wire and demand completion before speculative drain. It keeps correct and incorrect tail predictions, holding the general policy until overlap is actually measured.
