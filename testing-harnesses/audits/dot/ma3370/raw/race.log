@@ -1,0 +1,86 @@
+=== RUN   TestMA3370AgeProofHoldout
+=== RUN   TestMA3370AgeProofHoldout/young-or-tie
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=young-or-tie round=0 arm=0 mode=0 selected=0 ns=3532795 allocated=341504 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=young-or-tie round=0 arm=1 mode=2 selected=0 ns=1363979 allocated=512 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=young-or-tie round=0 arm=2 mode=3 selected=0 ns=1808241 allocated=512 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=young-or-tie round=0 arm=3 mode=3 selected=0 ns=1441637 allocated=512 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=young-or-tie round=0 arm=4 mode=2 selected=0 ns=1460095 allocated=512 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=young-or-tie round=0 arm=5 mode=0 selected=0 ns=3348656 allocated=341504 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/first-old
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=first-old round=0 arm=0 mode=0 selected=192 ns=3987491 allocated=396064 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=first-old round=0 arm=1 mode=2 selected=192 ns=3915223 allocated=396064 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=first-old round=0 arm=2 mode=3 selected=192 ns=3224559 allocated=396064 probes=22 skipped=170
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=first-old round=0 arm=3 mode=3 selected=192 ns=3213112 allocated=396064 probes=22 skipped=170
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=first-old round=0 arm=4 mode=2 selected=192 ns=3897716 allocated=396064 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=first-old round=0 arm=5 mode=0 selected=192 ns=3398523 allocated=396064 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/last-old
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=last-old round=0 arm=0 mode=0 selected=192 ns=3815132 allocated=396064 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=last-old round=0 arm=1 mode=2 selected=192 ns=3744675 allocated=396064 probes=14 skipped=178
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=last-old round=0 arm=2 mode=3 selected=192 ns=3776443 allocated=396064 probes=14 skipped=178
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=last-old round=0 arm=3 mode=3 selected=192 ns=3268035 allocated=396064 probes=14 skipped=178
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=last-old round=0 arm=4 mode=2 selected=192 ns=3695070 allocated=396064 probes=14 skipped=178
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=last-old round=0 arm=5 mode=0 selected=192 ns=3212852 allocated=396064 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/mixed-last-old
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mixed-last-old round=0 arm=0 mode=0 selected=48 ns=3346203 allocated=354848 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mixed-last-old round=0 arm=1 mode=2 selected=48 ns=1953380 allocated=107984 probes=144 skipped=48
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mixed-last-old round=0 arm=2 mode=3 selected=48 ns=1922103 allocated=107984 probes=144 skipped=48
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mixed-last-old round=0 arm=3 mode=3 selected=48 ns=2053150 allocated=107984 probes=144 skipped=48
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mixed-last-old round=0 arm=4 mode=2 selected=48 ns=2052649 allocated=107984 probes=144 skipped=48
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mixed-last-old round=0 arm=5 mode=0 selected=48 ns=3178720 allocated=354848 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/interleaved-last-old
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=interleaved-last-old round=0 arm=0 mode=0 selected=48 ns=4012910 allocated=354848 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=interleaved-last-old round=0 arm=1 mode=2 selected=48 ns=2189176 allocated=99104 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=interleaved-last-old round=0 arm=2 mode=3 selected=48 ns=2158049 allocated=99104 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=interleaved-last-old round=0 arm=3 mode=3 selected=48 ns=2206242 allocated=99104 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=interleaved-last-old round=0 arm=4 mode=2 selected=48 ns=2205400 allocated=99104 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=interleaved-last-old round=0 arm=5 mode=0 selected=48 ns=3230779 allocated=354848 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/mostly-last-old
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-last-old round=0 arm=0 mode=0 selected=144 ns=3570982 allocated=376224 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-last-old round=0 arm=1 mode=2 selected=144 ns=3911387 allocated=310512 probes=48 skipped=144
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-last-old round=0 arm=2 mode=3 selected=144 ns=2873319 allocated=310512 probes=48 skipped=144
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-last-old round=0 arm=3 mode=3 selected=144 ns=3171449 allocated=310512 probes=48 skipped=144
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-last-old round=0 arm=4 mode=2 selected=144 ns=2878357 allocated=310512 probes=48 skipped=144
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-last-old round=0 arm=5 mode=0 selected=144 ns=4488287 allocated=376224 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/mostly-first-old
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-first-old round=0 arm=0 mode=0 selected=144 ns=6131309 allocated=376224 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-first-old round=0 arm=1 mode=2 selected=144 ns=3289969 allocated=290976 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-first-old round=0 arm=2 mode=3 selected=144 ns=4414937 allocated=296304 probes=64 skipped=128
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-first-old round=0 arm=3 mode=3 selected=144 ns=3339623 allocated=296304 probes=64 skipped=128
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-first-old round=0 arm=4 mode=2 selected=144 ns=3827859 allocated=290976 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=mostly-first-old round=0 arm=5 mode=0 selected=144 ns=3768189 allocated=376224 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/alternating-late
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-late round=0 arm=0 mode=0 selected=96 ns=3881400 allocated=368544 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-late round=0 arm=1 mode=2 selected=96 ns=2959318 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-late round=0 arm=2 mode=3 selected=96 ns=2896323 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-late round=0 arm=3 mode=3 selected=96 ns=2928802 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-late round=0 arm=4 mode=2 selected=96 ns=2922973 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-late round=0 arm=5 mode=0 selected=96 ns=3158168 allocated=368544 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/alternating-early
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-early round=0 arm=0 mode=0 selected=96 ns=3617541 allocated=368544 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-early round=0 arm=1 mode=2 selected=96 ns=2557942 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-early round=0 arm=2 mode=3 selected=96 ns=2618183 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-early round=0 arm=3 mode=3 selected=96 ns=2537180 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-early round=0 arm=4 mode=2 selected=96 ns=2599956 allocated=198048 probes=192 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=alternating-early round=0 arm=5 mode=0 selected=96 ns=4050195 allocated=368544 probes=0 skipped=0
+=== RUN   TestMA3370AgeProofHoldout/scattered-75%-late
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=scattered-75%-late round=0 arm=0 mode=0 selected=144 ns=4093261 allocated=376224 probes=0 skipped=0
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=scattered-75%-late round=0 arm=1 mode=2 selected=144 ns=3291068 allocated=360240 probes=39 skipped=153
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=scattered-75%-late round=0 arm=2 mode=3 selected=144 ns=3800618 allocated=360240 probes=39 skipped=153
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=scattered-75%-late round=0 arm=3 mode=3 selected=144 ns=3369537 allocated=360240 probes=39 skipped=153
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=scattered-75%-late round=0 arm=4 mode=2 selected=144 ns=3397239 allocated=360240 probes=39 skipped=153
+    audit_prefetch_scratch_test.go:102: MA3370 sample age=scattered-75%-late round=0 arm=5 mode=0 selected=144 ns=3231940 allocated=376224 probes=0 skipped=0
+=== NAME  TestMA3370AgeProofHoldout
+    audit_prefetch_scratch_test.go:107: MA3370 exact published age plans with ties, clock disorder, early and late expirations
+--- PASS: TestMA3370AgeProofHoldout (2.86s)
+    --- PASS: TestMA3370AgeProofHoldout/young-or-tie (0.24s)
+    --- PASS: TestMA3370AgeProofHoldout/first-old (0.26s)
+    --- PASS: TestMA3370AgeProofHoldout/last-old (0.25s)
+    --- PASS: TestMA3370AgeProofHoldout/mixed-last-old (0.24s)
+    --- PASS: TestMA3370AgeProofHoldout/interleaved-last-old (0.23s)
+    --- PASS: TestMA3370AgeProofHoldout/mostly-last-old (0.24s)
+    --- PASS: TestMA3370AgeProofHoldout/mostly-first-old (0.67s)
+    --- PASS: TestMA3370AgeProofHoldout/alternating-late (0.24s)
+    --- PASS: TestMA3370AgeProofHoldout/alternating-early (0.24s)
+    --- PASS: TestMA3370AgeProofHoldout/scattered-75%-late (0.25s)
+PASS
+ok  	zeros3	3.880s
