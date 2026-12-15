@@ -28,7 +28,11 @@ func TestMA3429OwnerRedoPreflightPrice(t *testing.T){
    }
    format:=s.formatSnapshot();want:=nsDump(t,s);mustOK(t,s.Close())
    units,e:=txnUnitsOf(d,format,false,nil);mustOK(t,e)
-   if len(units)<n{t.Fatalf("need actual retained units: %d < %d",len(units),n)}
+   if len(units)!=n{t.Fatalf("need exactly one retained unit per object: %d != %d",len(units),n)}
+   gaps:=0
+   for i:=1;i<len(units);i++{if units[i].off!=units[i-1].end(){gaps++}}
+   expected:=0;if gap>0{expected=(n-2)/gap+1}
+   if gaps!=expected{t.Fatalf("interleave geometry differs: got %d want %d",gaps,expected)}
    p:=filepath.Join(d,"journal","visibility.log");before,e:=os.ReadFile(p);mustOK(t,e)
    for round:=0;round<rounds;round++{
     for phase:=0;phase<3;phase++{
@@ -41,6 +45,10 @@ func TestMA3429OwnerRedoPreflightPrice(t *testing.T){
        if n!=0{t.Fatal("intact journal was redone")}
      }
      ns:=time.Since(start).Nanoseconds();runtime.ReadMemStats(&b);ma3429Count.Reads.Store(false)
+     var needed int64;for _,u:=range units{needed+=int64(len(u.frames))}
+     if ma3429Count.B.Load()!=needed*int64(reps){t.Fatal("changed compared-byte read volume on healthy journal")}
+     if (mode<2||gap==1)&&ma3429Count.N.Load()!=int64(n*reps){t.Fatal("direct read count differs")}
+     if mode==2&&gap!=1&&ma3429Count.N.Load()>=int64(n*reps){t.Fatal("contiguous journal failed to coalesce")}
      t.Logf("MA3429 price gap=%d units=%d round=%d mode=%d reps=%d ns=%d bytes=%d allocs=%d reads=%d readB=%d",gap,len(units),round,mode,reps,ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs,ma3429Count.N.Load(),ma3429Count.B.Load())
     }
    }
