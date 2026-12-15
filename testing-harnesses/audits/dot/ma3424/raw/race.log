@@ -1,0 +1,21 @@
+=== RUN   TestMA3424SignedTail
+    audit_clean_current_test.go:57: MA3424 exact: shared signed bytes, fully checked intervals, original tail 74699 trimmed 1520
+--- PASS: TestMA3424SignedTail (0.03s)
+=== RUN   TestMA3424WindowFrames
+    audit_clean_current_test.go:123: MA3424 exact: 384 independently authenticated disk units, correct frame and tail after window reuse
+--- PASS: TestMA3424WindowFrames (0.12s)
+=== RUN   TestDF104SharedUnits
+2026/12/15 04:23:59 zeros3: checking publication units: the journal at 18302 holds other frames than the unit an owner open restores there
+--- PASS: TestDF104SharedUnits (0.19s)
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/same-boot
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/unproven
+--- PASS: TestDF75SharedOpenConfirmsInflightUnit (0.01s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/same-boot (0.00s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/unproven (0.01s)
+=== RUN   TestDF75SharedOpenUnconfirmedUnitDegraded
+--- PASS: TestDF75SharedOpenUnconfirmedUnitDegraded (0.20s)
+=== RUN   TestDF75SharedViewPartialGroup
+--- PASS: TestDF75SharedViewPartialGroup (0.20s)
+PASS
+ok  	zeros3	1.782s

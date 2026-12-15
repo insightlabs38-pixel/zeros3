@@ -453,3 +453,6 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3422](ma3422/README.md) exact native/race scan shortlist cut median allocation 19–30% across four physical shapes (24/24 allocation pairs); identical first repeat, prefix and unit trim. [MA3428](ma3428/PLAN.md) gates clean standalone.
 
 - [MA3423](ma3423/README.md) full warm reopen stock 23.46 MB, first private roster 22.94 MB, scratch 22.61 MB, both 21.90 MB, allocation only. [MA3430](ma3430/PLAN.md) clean multi-segment qualification queued.
+
+- [MA3424](ma3424/README.md) qualifies the optional tail/scratch bundle under exact signed bytes, 384 authenticated units, six runtime race groups and both Linux builds; alternative to the standalones.
+- [LR921](hosted/lr921-historical-base-candidate-survival.md) models in-budget historical shortlist reserve vs repricing survivor bases; no default.
