@@ -393,3 +393,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3385](ma3385/README.md) sealed empty-reply negotiation on exact DF104/105: eight normal/race, signed cold/warm, exact refusal for malformed trailing bytes, forward/inverse, both Linux builds.
 - [MA3391](ma3391/PLAN.md) separately prices one capped per-capture pointer slab under the DF104 multipart roster lock (not MA3240's earlier merge path).
 - [MA3386](ma3386/README.md) reproduces untouched MPU-only debt on DF104/105: 121,649→4,931 B quiet suffix at a deliberately small 8 KiB floor, exact reopened/live state and race repeat. [MA3392](ma3392/PLAN.md) now targets the real default floor and a standalone tested patch.
+- [MA3388](ma3388/README.md) independently confirms debt arriving during a busy generation can stay unpaid once traffic goes quiet; 123,027/117,936 B to zero in ordinary/race at the small floor. Busy follow-on remains experimental, separate from MPU MA3392.
+- [MA3393](ma3393/PLAN.md) prices the first append into a published retained-history pointer list on shared replay, without changing the normal decoder or coallocating history entries.

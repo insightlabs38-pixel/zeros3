@@ -1,0 +1,12 @@
+=== RUN   TestMA3388QuietAfterBusy
+=== RUN   TestMA3388QuietAfterBusy/recheck=false
+    audit_prefetch_scratch_test.go:75: MA3388 recheck=false checkpoint=9259 end=132286 suffix=123027 file=5726
+=== RUN   TestMA3388QuietAfterBusy/recheck=true
+    audit_prefetch_scratch_test.go:75: MA3388 recheck=true checkpoint=130414 end=130414 suffix=0 file=1447
+=== NAME  TestMA3388QuietAfterBusy
+    audit_prefetch_scratch_test.go:93: MA3388 exact: covered prefix, quiet suffix, and independent full replay
+--- PASS: TestMA3388QuietAfterBusy (0.14s)
+    --- PASS: TestMA3388QuietAfterBusy/recheck=false (0.04s)
+    --- PASS: TestMA3388QuietAfterBusy/recheck=true (0.10s)
+PASS
+ok  	zeros3	0.152s
