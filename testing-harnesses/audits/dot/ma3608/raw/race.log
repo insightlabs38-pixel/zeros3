@@ -1,0 +1,18 @@
+=== RUN   TestMA3608SignedForeground
+=== RUN   TestMA3608SignedForeground/511
+    audit_completion_foreground_test.go:151: MA3608 price n=511 r=0 mode=0 headP95=2166181 putP95=10192779 elapsed=64381091 overlaps=48 validations=763
+    audit_completion_foreground_test.go:151: MA3608 price n=511 r=0 mode=1 headP95=2005139 putP95=7240213 elapsed=62218675 overlaps=48 validations=670
+    audit_completion_foreground_test.go:151: MA3608 price n=511 r=0 mode=2 headP95=6057319 putP95=14337816 elapsed=77887312 overlaps=48 validations=772
+    audit_completion_foreground_test.go:151: MA3608 price n=511 r=0 mode=3 headP95=3579177 putP95=16862387 elapsed=78229168 overlaps=48 validations=731
+=== RUN   TestMA3608SignedForeground/10000
+    audit_completion_foreground_test.go:151: MA3608 price n=10000 r=0 mode=0 headP95=5186802 putP95=23754330 elapsed=167620873 overlaps=48 validations=85
+    audit_completion_foreground_test.go:151: MA3608 price n=10000 r=0 mode=1 headP95=2689235 putP95=2092966 elapsed=28787664 overlaps=48 validations=13
+    audit_completion_foreground_test.go:151: MA3608 price n=10000 r=0 mode=2 headP95=2757137 putP95=1772718 elapsed=28484858 overlaps=48 validations=13
+    audit_completion_foreground_test.go:151: MA3608 price n=10000 r=0 mode=3 headP95=73528259 putP95=19719280 elapsed=362173791 overlaps=48 validations=83
+=== NAME  TestMA3608SignedForeground
+    audit_completion_foreground_test.go:156: MA3608 exact: foreground signed HEAD and PUT paired tails and final bytes
+--- PASS: TestMA3608SignedForeground (0.96s)
+    --- PASS: TestMA3608SignedForeground/511 (0.29s)
+    --- PASS: TestMA3608SignedForeground/10000 (0.67s)
+PASS
+ok  	zeros3	2.014s
