@@ -13,4 +13,4 @@ forward/inverse byte parity. [LR950](../lr950/README.md) measured
 1,538 → 1,164 cumulative allocation calls for a full in-memory walk
 of the 377 real repository paths; little change for long-prefix
 shapes. No physical scan speed claim. Separate frame reuse and a
-real on-disk factorial remain independently tested.
+real on-disk factorial are being tested separately.
