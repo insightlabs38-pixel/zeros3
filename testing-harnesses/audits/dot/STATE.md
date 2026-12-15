@@ -946,3 +946,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3898 exact ordinary/race: two context slots under shared 256 KiB match per-base 44,870 B fetch on two disjoint CAR streams vs 2.87 MB with one slot, but still churn against three disjoint bases. MA3914 stages proved signed descendant context to test actual request behavior. No policy default.
 
 - MA3900 clean CAR partial <=4 KiB clip-only output qualified: exact public signed/index/source bytes and writer call/error witness, ordinary/race producer both Linux and inverse. No structural base route, cross-call cache or format change.
+
+- MA3902 exact 180 ordinary/72 race enabled-knob holdout: current knobs with 4 KiB/3ms correct 58.37→50.01 ms at equal 48 KiB, wrong 22.74→34.78 ms and 16→32 KiB. Correct 5/5 faster, wrong 0/5 faster; nondefault still.
