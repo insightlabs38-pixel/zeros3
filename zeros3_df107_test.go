@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"math/rand/v2"
+	"os"
 	"slices"
 	"sync"
 	"testing"
@@ -258,4 +259,82 @@ func mustBits(t *testing.T, s *zipSeg) []int64 {
 	b, err := zipIndexBits(s, len(s.units))
 	mustOK(t, err)
 	return b
+}
+
+// TestDF107RestartHeaders: a seekable stream keeps the exact header of every dynamic block longer than
+// repIRrestartPredMax (only shorter blocks predict theirs), the encoding stays exact, and a 4 KiB range inside a
+// long block decodes only a few units instead of the whole block.
+func TestDF107RestartHeaders(t *testing.T) {
+	gz, err := os.ReadFile("testing-harnesses/testdata/b2-seek/text.l9.gz")
+	mustOK(t, err)
+	hl, err := repDFGzipHeader(bytes.NewReader(gz))
+	mustOK(t, err)
+	stream := gz[len(hl) : len(gz)-8]
+	enc := func(restart bool) (*repIRStreamStats, *repIRSkeleton) {
+		sink := &zipPlainSink{}
+		st, _, err := repIREncodeStream(bytes.NewReader(stream), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: restart}, sink)
+		mustOK(t, err)
+		sk, err := repIRParseSkeleton(st.Skeleton, len(sink.plain))
+		mustOK(t, err)
+		units := sink.units
+		var out bytes.Buffer
+		mustOK(t, repIRReconstructStream(&out, st.Skeleton, func(i int) ([]byte, error) { return units[i], nil }, bytes.NewReader(sink.plain), repIRStreamDecodeOptions{Workers: 1}))
+		if !bytes.Equal(out.Bytes(), stream) {
+			t.Fatalf("restart=%v: stream not exact", restart)
+		}
+		return st, sk
+	}
+	blockTokens := func(sk *repIRSkeleton) []int64 { // the block layout (token counts) must not change
+		out := make([]int64, len(sk.Blocks))
+		for i, b := range sk.Blocks {
+			out[i] = int64(b.NTokens)
+		}
+		return out
+	}
+	stOld, skOld := enc(false)
+	stNew, skNew := enc(true)
+	if len(skOld.Blocks) != len(skNew.Blocks) || !slices.Equal(blockTokens(skOld), blockTokens(skNew)) {
+		t.Fatal("block layout changed")
+	}
+	if stOld.PredictedHdrs == 0 || stNew.PredictedHdrs >= stOld.PredictedHdrs {
+		t.Fatalf("predicted headers %d -> %d: the fixture has no long predicted block", stOld.PredictedHdrs, stNew.PredictedHdrs)
+	}
+	t.Logf("predicted headers %d -> %d, skeleton %d -> %d bytes", stOld.PredictedHdrs, stNew.PredictedHdrs, len(stOld.Skeleton), len(stNew.Skeleton))
+	// the canonical gzip build is seekable: no predicted block it writes is longer than the limit, and ranges are exact
+	l := newAuthLab(t)
+	l.put("t.gz", gz)
+	root, _, err := l.s.repConstructAt(l.man("t.gz"), nil, nil, 0, true)
+	mustOK(t, err)
+	z := seekOf(t, l.s, root).(*gzSeek)
+	for bi, b := range z.sk.Blocks {
+		if !b.Pred {
+			continue
+		}
+		var n int64
+		for k := range z.upos {
+			if z.utok[k] >= z.btok[bi] && z.utok[k] < z.btok[bi+1] {
+				n += int64(z.sk.Units[k].PlainLen)
+			}
+		}
+		if n > repIRrestartPredMax+int64(repIRwarmMax) {
+			t.Fatalf("block %d predicts its header over %d plaintext bytes", bi, n)
+		}
+	}
+	r := rand.New(rand.NewPCG(107, 3))
+	var units int
+	for range 40 {
+		off := int64(r.IntN(len(gz) - 4096))
+		var tr repCodecTrace
+		repSourceObserver = func(_ repReadStats, cw repCodecTrace) { tr.add(cw) }
+		got, err := seekRead(t, l.s, root, off, 4096)
+		repSourceObserver = nil
+		mustOK(t, err)
+		if !bytes.Equal(got, gz[off:off+4096]) {
+			t.Fatalf("range %d inexact", off)
+		}
+		units += int(tr.Units)
+	}
+	if units > 40*6 {
+		t.Fatalf("4 KiB ranges decoded %d units on average", units/40)
+	}
 }

@@ -82755,7 +82755,7 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 			return nil, err
 		}
 		sink = &repCodecSink{b: b, plain: f, max: min(int64(MaxGzipInflated), size*MaxGzipRatio+4096), digest: sha256.New()}
-		stats, _, err = repIREncodeStream(io.NewSectionReader(src, int64(len(header)), size-int64(len(header))), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Mode: mode, ExplicitDynamic: explicit, WorkPrice: int64(workPrice)}, sink)
+		stats, _, err = repIREncodeStream(io.NewSectionReader(src, int64(len(header)), size-int64(len(header))), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Mode: mode, ExplicitDynamic: explicit, RestartHeaders: b.seek && b.depth == 1, WorkPrice: int64(workPrice)}, sink)
 		if err == nil || !errors.Is(err, repIRErrLimit) {
 			break
 		}
@@ -88712,12 +88712,20 @@ func repIRExpandLengths(m *repIRBlockMeta) (lit, dist []uint8) {
 
 // Port source: zeros3-z3/ir/stream.go
 // StreamConfig configures EncodeStream.
+// repIRrestartPredMax is the longest dynamic block (plaintext bytes, four target units) a seekable stream lets
+// predict its header from its tokens (DF107).
+const repIRrestartPredMax = 64 << 10
+
 type repIRStreamConfig struct {
 	Target          int   // token-run unit target in plaintext bytes (default 16 KiB)
 	Profile         uint8 // predictor profile, or AutoProfile
 	NoHeaderPred    bool
 	Mode            string // profile set for AutoProfile: ratio | balanced | fast
 	ExplicitDynamic bool   // keep exact dynamic headers at the existing restart points
+	// RestartHeaders (DF107, seekable streams): a dynamic block longer than repIRrestartPredMax keeps its exact
+	// header instead of a predicted one, so a range restart inside it decodes only from its restart unit, not
+	// every unit of the block (prettier.tgz 4 KiB ranges 0.40x for +0.21% bytes; ruff sdist 0.50x, +0.03%)
+	RestartHeaders bool
 	WorkPrice       int64  // predictor work allowed per byte saved (zero keeps size-only profile selection)
 	// Auto profile: units 0..ProbeFirst-1 and every ProbeEvery-th unit are
 	// encoded with every profile and the smallest wins until the next probe.
@@ -89011,7 +89019,7 @@ func (e *repIRstreamEnc) EndBlock(b *repDFBlock, tokens int) error {
 		m.NTokens = tokens
 		if b.Kind == repDFDynamic {
 			m.HLIT, m.HDIST, m.HCLEN, m.CLLens, m.CLSyms = e.cur.HLIT, e.cur.HDIST, e.cur.HCLEN, e.cur.CLLens, e.cur.CLSyms
-			if !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over {
+			if !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over && !(e.cfg.RestartHeaders && e.blkPlain > repIRrestartPredMax) {
 				blk := e.cur
 				blk.Tokens, blk.PlainLen = e.toks, e.blkPlain
 				if repIRblockPredicted(&blk) {
@@ -91554,7 +91562,12 @@ type repZSmatchModel struct {
 // Port source: zeros3-z3/zstdz3/model.go
 // newMatchModel returns nil when the window is too large for the model; such frames
 // keep the explicit coding.
-func repZSnewMatchModel(window int64) *repZSmatchModel {
+func repZSnewMatchModel(window int64) *repZSmatchModel { return repZSnewMatchModelSpan(window, window) }
+
+// repZSnewMatchModelSpan is newMatchModel for a replay that indexes only positions within span bytes of each other
+// (DF107: a restart): the position ring covers min(window, span) plus two blocks, so no two indexed positions share
+// a slot and every chain is the one a frame-window ring holds. The hash width still follows the window.
+func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
 	if window <= 0 || window > repZSmodelMaxWindow {
 		return nil
 	}
@@ -91563,7 +91576,7 @@ func repZSnewMatchModel(window int64) *repZSmatchModel {
 		hb++
 	}
 	size := uint32(1)
-	for int64(size) < window+2*repZSmaxBlock {
+	for int64(size) < min(window, max(span, 0))+2*repZSmaxBlock {
 		size <<= 1
 	}
 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
@@ -94976,20 +94989,31 @@ func (z *zsSeek) enter(c *repCall, pw *repPlainWin, sg zsSeg, at, last int) (*re
 			return nil, err
 		}
 	}
+	model := false
 	for j := sg.block; j < len(f.Blocks); j++ {
 		if f.Blocks[j].Model {
-			rf.model = repZSnewMatchModel(fh.window)
+			model = true
 			break
 		}
 	}
 	rf.hist.total = sg.plain - fplain
-	if rf.model != nil && sg.plain > fplain {
-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
+	if !model {
+		return rf, nil
+	}
+	from := sg.plain
+	if sg.plain > fplain {
+		from = z.windowStart(f, fh, sg, at, last, fplain)
+		wb, err := pw.at(from, sg.plain)
 		if err != nil {
 			return nil, err
 		}
 		rf.hist.buf = append([]byte(nil), wb...)
 	}
+	// DF107: the replay indexes only positions in [from, the end of the requested segments), so the model's
+	// position ring need only span those (same hash width: identical chains); a frame-window ring cost a 64 MiB
+	// zeroed allocation per restart of an 8 MiB-window frame
+	lastSeg := z.segs[min(last, len(z.segs))-1]
+	rf.model = repZSnewMatchModelSpan(fh.window, lastSeg.plain+repZSsegPlain(z.s, lastSeg)-from)
 	return rf, nil
 }
 
@@ -117935,7 +117959,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 			go func(j *job, buf []byte) {
 				defer func() { <-sem; wg.Done() }()
 				sink := &zipPlainSink{}
-				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1}, sink)
+				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed}, sink)
 				if errors.Is(err, syscall.ENOSPC) {
 					emu.Lock()
 					rerr = err

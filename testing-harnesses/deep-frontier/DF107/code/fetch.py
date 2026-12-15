@@ -26,6 +26,8 @@ def pypi(name, vs, kind):
     return out
 def arch(name, vs):
     return [(v, f'https://archive.archlinux.org/packages/{name[0]}/{name}/{name}-{v}-x86_64.pkg.tar.zst') for v in vs]
+def gh(repo, name, vs, ext):
+    return [(v, f'https://github.com/{repo}/releases/download/v{v}/{name}-{v}{ext}') for v in vs]
 def maven(g, a, vs):
     return [(v, f'https://repo1.maven.org/maven2/{g.replace(".", "/")}/{a}/{v}/{a}-{v}.jar') for v in vs]
 FAM = {
@@ -33,7 +35,7 @@ FAM = {
  'd-wheel':   (lambda: pypi('ruff', ['0.9.2', '0.9.3', '0.9.4', '0.9.5'], 'wheel'), 'ruff.whl'),
  'd-pywheel': (lambda: pypi('django', ['6.1.1', '6.1.2', '6.1.3', '6.1.4'], 'pywheel'), 'django.whl'),
  'd-tgz':     (lambda: npm('prettier', ['3.9.8', '3.9.9', '3.9.10', '3.10.0']), 'prettier.tgz'),
- 'd-zst':     (lambda: arch('ripgrep', ['15.1.0-2', '15.1.0-3', '15.2.0-1', '16.0.0-1']), 'ripgrep.pkg.tar.zst'),
+ 'd-zst':     (lambda: gh('facebook/zstd', 'zstd', ['1.5.4', '1.5.5', '1.5.6', '1.5.7'], '.tar.zst'), 'zstd.tar.zst'),  # archive.archlinux.org reset every download
  # held-out: families not used by F32/F34/DF107 dev; chosen before any DF107 measurement
  'h-wheel':   (lambda: pypi('ty', ['1.1.0', '1.2.0', '1.3.0', '1.4.0'], 'wheel'), 'ty.whl'),
  'h-jar':     (lambda: maven('com.google.guava', 'guava', ['33.3.1-jre', '33.4.0-jre', '33.4.8-jre', '33.5.0-jre']), 'guava.jar'),
