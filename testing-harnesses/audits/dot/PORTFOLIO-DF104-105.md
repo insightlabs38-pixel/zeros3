@@ -14,6 +14,7 @@ is [separate](PORTFOLIO-DF103.md).
 | Shared journal read tails | [MA3396](ma3396/README.md) sealed tail-only on DF104/105; six ordinary/race, both builds. [MA3389](ma3389/README.md) measures real logical read sizes; gap cutting held |
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |
 | Binary descriptor validation | [MA3390](ma3390/QUALIFICATION.md) sealed; 4,096-row encoder 8,193→1 allocations, exact signed byte/validation controls |
+| Optional end-to-end negotiation bundle | [MA3413](ma3413/README.md) sealed client/server together; exact signed bytes, retry/accounting and both Linux builds. Alternative to standalone patches. |
 | Multipart reachability roster | [MA3391](ma3391/PLAN.md) pointer allocation trial, independent of MA3240 |
 | First retained-history append | [MA3393](ma3393/README.md) held: <0.5% whole-reopen allocation savings, timing mixed; [MA3401](ma3401/PLAN.md) profiles actual cost |
 | Unavailable journal checkpoint guard | [MA3394](ma3394/PLAN.md) defensive qualification pending |

@@ -1,0 +1,167 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    59204    Delta sync client, credentials, and parallel transfer
+-//    62858    Bulk logical-chunk transport (v2)
+-//    63781    Recursive directory sync
+-//    64711    Remote replication (`zeros3 replicate`)
+-//    66081    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66783    Namespace (prefix/bucket) replication
+-//    69359    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69567    Snapshots and restore
+-//    71840    Structural diff and inspect (introspection)
+-//    74491    Portable snapshot bundles (`zeros3 bundle`)
+-//    76313    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77193    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96566    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108601    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115954    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117040    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118174    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119406    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120350    Verified decoded-window cache (B9)
+-//   122636    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123926    Windowed and estimated similarity deltas (extracted dcore)
+-//   126185    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134306    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140578    CLI dispatch, HTTP server/startup, and main
++//    62848    Bulk logical-chunk transport (v2)
++//    63762    Recursive directory sync
++//    64692    Remote replication (`zeros3 replicate`)
++//    66062    Peer-assisted corruption repair (`zeros3 repair`)
++//    66764    Namespace (prefix/bucket) replication
++//    69340    Copy-on-write namespace fork (`zeros3 fork`)
++//    69548    Snapshots and restore
++//    71821    Structural diff and inspect (introspection)
++//    74472    Portable snapshot bundles (`zeros3 bundle`)
++//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120331    Verified decoded-window cache (B9)
++//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123907    Windowed and estimated similarity deltas (extracted dcore)
++//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140559    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -59923,24 +59923,14 @@
+ // digest"/"invalid length" are rejected identically everywhere instead of
+ // each endpoint growing its own slightly different validation.
+ func normalizedSyncDigest(hexDigest string, length int64) ([32]byte, string, error) {
+-	sum, err := validatedSyncDigestBytes(hexDigest, length)
+-	if err != nil {
+-		return sum, "", err
+-	}
+-	return sum, hex.EncodeToString(sum[:]), nil
+-}
+-
+-// validatedSyncDigestBytes performs the same validation for binary-only
+-// callers which do not use corrected hex output.
+-func validatedSyncDigestBytes(hexDigest string, length int64) ([32]byte, error) {
+ 	sum, err := decodeHexSHA256(hexDigest)
+ 	if err != nil {
+-		return sum, fmt.Errorf("invalid chunk digest: %w", err)
++		return sum, "", fmt.Errorf("invalid chunk digest: %w", err)
+ 	}
+ 	if length <= 0 || length > maxSyncChunkBytes {
+-		return sum, fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
++		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
+-	return sum, nil
++	return sum, hex.EncodeToString(sum[:]), nil
+ }
+ 
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+@@ -62982,7 +62972,7 @@
+ func encodeBulkDescriptors(kind byte, descs []syncChunkDescriptor) ([]byte, error) {
+ 	b := appendBulkHeader(make([]byte, 0, bulkFrameSize(kind, descs)), kind, len(descs), bulkDescriptorBytes(descs))
+ 	for _, d := range descs {
+-		sum, err := validatedSyncDigestBytes(d.SHA256, d.Length)
++		sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -63160,9 +63150,7 @@
+ 		writeBulkParseError(w, err)
+ 		return nil, false
+ 	}
+-	// Reserve no more than the authenticated body actually carries.
+-	// The reader still checks every descriptor and the exact frame tail.
+-	recs := make([]bulkRecord, 0, min(int(br.left), (len(body)-bulkHeaderLen)/bulkDescLen))
++	var recs []bulkRecord
+ 	for {
+ 		rec, err := br.next(nil)
+ 		if err == io.EOF {
+@@ -63188,20 +63176,21 @@
+ 	if !ok {
+ 		return
+ 	}
+-	out := make([]byte, bulkHeaderLen)
+-	var count int
++	missing := make([]bulkRecord, 0)
+ 	var total int64
+ 	for _, rec := range recs {
+ 		if rec.dup {
+ 			continue
+ 		}
+ 		if _, err := srv.store.casStatOrVirtual(rec.sum); err != nil {
+-			out = appendBulkDesc(out, rec.sum, rec.length)
+-			count++
++			missing = append(missing, rec)
+ 			total += int64(rec.length)
+ 		}
+ 	}
+-	appendBulkHeader(out[:0], bulkKindMissing, count, total)
++	out := appendBulkHeader(make([]byte, 0, bulkHeaderLen+bulkDescLen*len(missing)), bulkKindMissing, len(missing), total)
++	for _, rec := range missing {
++		out = appendBulkDesc(out, rec.sum, rec.length)
++	}
+ 	w.Header().Set("Content-Type", "application/octet-stream")
+ 	w.Header().Set("Content-Length", strconv.Itoa(len(out)))
+ 	w.WriteHeader(http.StatusOK)
+@@ -63519,23 +63508,15 @@
+ 			if resp.StatusCode != http.StatusOK {
+ 				return bulkStatusError("bulk negotiate", resp)
+ 			}
++			want := make(map[string]int64, len(batch))
++			for _, d := range batch {
++				want[strings.ToLower(d.SHA256)] = d.Length
++			}
+ 			br, err := newBulkReader(io.LimitReader(resp.Body, bulkFrameSize(bulkKindMissing, batch)+1), bulkKindMissing,
+ 				bulkLimits{maxRecords: len(batch), allowEmpty: true})
+ 			if err != nil {
+ 				return fmt.Errorf("bulk negotiate response: %w", err)
+ 			}
+-			if br.left == 0 {
+-				// Nothing requires membership lookup, but the same frame/tail
+-				// validation still applies to an empty response.
+-				if err := br.finish(); err != nil {
+-					return fmt.Errorf("bulk negotiate response: %w", err)
+-				}
+-				return nil
+-			}
+-			want := make(map[string]int64, len(batch))
+-			for _, d := range batch {
+-				want[strings.ToLower(d.SHA256)] = d.Length
+-			}
+ 			for {
+ 				rec, err := br.next(nil)
+ 				if err == io.EOF {
+@@ -114278,7 +114259,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "daf1737fe24c6d73ce2e2b6810156c5b4ed199f802710a53d91432aecde14900"
++const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
+ 
+ // END rgProducerSource
+ 
