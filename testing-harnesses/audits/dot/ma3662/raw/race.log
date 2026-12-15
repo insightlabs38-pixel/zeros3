@@ -1,0 +1,37 @@
+=== RUN   TestDF106FrameOpsSizedExactly
+--- PASS: TestDF106FrameOpsSizedExactly (15.67s)
+=== RUN   TestDF106CountOpsMalformed
+--- PASS: TestDF106CountOpsMalformed (0.00s)
+=== RUN   TestDF106RawFramesExecutedInPlace
+--- PASS: TestDF106RawFramesExecutedInPlace (0.23s)
+=== RUN   TestDF106RawFramesMalformed
+--- PASS: TestDF106RawFramesMalformed (0.06s)
+=== RUN   TestDF106RawFramesCorruptPiece
+--- PASS: TestDF106RawFramesCorruptPiece (0.36s)
+=== RUN   TestDF107ZipSeekExact
+=== RUN   TestDF107ZipSeekExact/learned
+=== RUN   TestDF107ZipSeekExact/stored
+--- PASS: TestDF107ZipSeekExact (171.87s)
+    --- PASS: TestDF107ZipSeekExact/learned (85.83s)
+    --- PASS: TestDF107ZipSeekExact/stored (85.21s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.19s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.40s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.12s)
+=== RUN   TestDF107RestartHeaders
+    zeros3_df107_test.go:305: predicted headers 10 -> 9, skeleton 130 -> 220 bytes
+--- PASS: TestDF107RestartHeaders (4.93s)
+=== RUN   TestDF107ZipSeekFeature
+=== RUN   TestDF107ZipSeekFeature/indexed=true
+=== RUN   TestDF107ZipSeekFeature/indexed=false
+--- PASS: TestDF107ZipSeekFeature (123.36s)
+    --- PASS: TestDF107ZipSeekFeature/indexed=true (57.35s)
+    --- PASS: TestDF107ZipSeekFeature/indexed=false (61.23s)
+=== RUN   TestDF107ZipConcurrentFirstTouch
+--- PASS: TestDF107ZipConcurrentFirstTouch (8.37s)
+=== RUN   TestDF107ZipDeclaredSizeHint
+--- PASS: TestDF107ZipDeclaredSizeHint (4.87s)
+PASS
+ok  	zeros3	339.972s
