@@ -56,3 +56,15 @@ current-version and history-only packs (SepBIT GC-write grouping; ingest classes
 the hot-copy rule (warm pack: kept; fails without it), concurrent GET/PUT, the piece lifecycle with snapshots/prune, 6 kill cuts, and the control-off path. They pass
 native and ZEROS3_G1_RETIRE_ALL=1, with affected DF20..DF93, B4/B9/B10 and FB05 (raw/regression-*.txt).
 Targeted race on the new path: raw/race-targeted.txt.
+
+**Integration (DF102_READY 4cb8a997, candidate 583085f6).** Reviewed the actual diff: pdEncoder keeps the fixed block
+on a byte tie (stored lengths unchanged; fixedBias is zero outside tests, which never pool a biased encoder) plus
+zeros3_df102_test.go; lab code under DF102/code is tagged. Merge 3d2b48fc on research/df101-102-integration: conflicts
+only in generated text (source map re-derived from the baseline map; rgProducerSource regenerated, producer sums equal
+DF102's). TestDF101DF102Combined: every small DEFLATE/preset record of a loose-packed pack carries the DF102 encoder's
+choice exactly. Qualification on the frozen tree, each lane once (raw/integration-*): fast 2044/292/2, combined affected regression
+347/46/0, authority strict retire-all 2257/282/1 and native 109/11/0, no unexpected skip. The failures,
+TestDF92LooseInventoryConcurrentPublish (fast, authority; the known load flake) and TestDF100PagedPublishWriters
+(fast; it damages a page chosen by map order, which may belong to the first tree only), are pre-existing: interleaved
+4-way isolation, baseline vs integrated, 102/480 vs 94/480 and 11/240 vs 5/240 (raw/integration-isolation.txt).
+No lane rerun.

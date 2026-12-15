@@ -1,0 +1,55 @@
+# Failure isolation for the two lane failures (DF99 practice): baseline 5e63f63e vs integrated 3d2b48fc test binaries,
+# 4 processes at once (base, int, base, int), 4 interleaved rounds; each process runs the test -count N (30 or 60).
+# Result: both pre-existing; the integrated tree fails no more often than the baseline. No lane was rerun.
+TestDF100PagedPublishWriters base 11/240 int 5/240
+TestDF92LooseInventoryConcurrentPublish base 102/480 int 94/480
+## TestDF100PagedPublishWriters
+int round1 fails=0
+base round1 fails=2
+base round1 fails=2
+int round1 fails=2
+int round2 fails=0
+int round2 fails=1
+base round2 fails=0
+base round2 fails=2
+int round3 fails=0
+base round3 fails=0
+int round3 fails=2
+base round3 fails=2
+base round4 fails=0
+int round4 fails=0
+base round4 fails=3
+int round4 fails=0
+## TestDF92LooseInventoryConcurrentPublish
+base round1 fails=14
+int round1 fails=10
+int round1 fails=11
+base round1 fails=10
+int round2 fails=18
+base round2 fails=11
+int round2 fails=10
+base round2 fails=10
+base round3 fails=12
+base round3 fails=9
+int round3 fails=9
+int round3 fails=14
+base round4 fails=20
+base round4 fails=16
+int round4 fails=14
+int round4 fails=8
+## isolation script
+#!/bin/bash
+# Failure isolation (DF99 practice): baseline 5e63f63e vs integrated 3d2b48fc test binaries, 4 processes at once
+# (2 base + 2 integrated), interleaved rounds; each process runs the named test -count times in its own temp dir.
+cd $(dirname $0)
+while [ ! -f ../val/done.txt ]; do sleep 20; done
+iso() { # name count rounds
+  for r in $(seq 1 $3); do
+    for b in base int base int; do
+      ( ./$b.test -test.run "^$1\$" -test.count=$2 -test.v 2>&1 | grep -cE "^--- FAIL: $1" | sed "s/^/$b round$r fails=/" ; ./$b.test -test.run "^$1\$" -test.count=0 >/dev/null 2>&1 ) >> $1.txt &
+    done; wait
+  done
+}
+iso TestDF100PagedPublishWriters 30 4
+iso TestDF92LooseInventoryConcurrentPublish 60 4
+echo DONE > done.txt

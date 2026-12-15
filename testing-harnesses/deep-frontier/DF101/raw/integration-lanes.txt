@@ -1,0 +1,7 @@
+tree 3d2b48fca4c0e0bd1df4721ec2ee994fcdf0417e start 2026-12-15T01:22:55Z
+fast: EXIT 1 2026-12-15T01:28:46Z
+combined: EXIT 0 2026-12-15T01:44:00Z
+authority: EXIT 1 2026-12-15T02:27:40Z
+t1run normal (subset, non-strict): 2338 selected of 2660, 2338 fresh, 0 reused: 2044 pass, 292 skip, 2 fail; 0 unexpected skips, 2 failing; build 32.9s wall 344.9s (test wall 1217s, cpu 1090s = 87% of 4 jobs, idle slots 0s, peak rss 1974 MiB, scratch 995 MiB) bin=594166cce26b id=0b9e57d8 run=20261215T012301Z-12cd3b6e29f1
+t1run authority (subset, strict): 2540 selected of 2660, 2540 fresh, 0 reused: 2257 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 3.8s wall 2503.0s (test wall 20209s, cpu 9737s = 97% of 4 jobs, idle slots 0s, peak rss 3047 MiB, scratch 1827 MiB) bin=594166cce26b id=854b5446 run=20261215T014401Z-f70077518d69
+t1run normal (subset, strict): 120 selected of 2660, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.3s wall 115.1s (test wall 882s, cpu 419s = 91% of 4 jobs, idle slots 0s, peak rss 1779 MiB, scratch 310 MiB) bin=594166cce26b id=0b9e57d8 run=20261215T022545Z-c904cbe56d35

@@ -15,3 +15,7 @@
 - Loose packing of fresh churn: today new pieces wait for the DF85 rent (hours). A server with steady
   authority churn would hold about one hour of pieces loose. If that matters, a per-store rent scale (as for
   segments) is the knob, not a new rule.
+- TestDF100PagedPublishWriters picks the page to damage in map order, so ~2-5% of runs damage a page that only the
+  first snapshot holds; the third publication then rightly succeeds and the test fails (raw/integration-isolation.txt).
+  Damaging a page of the second tree (the one the third snapshot reuses) would make it deterministic. This is a DF100
+  correctness test, so changing it needs that owner's authorization.
