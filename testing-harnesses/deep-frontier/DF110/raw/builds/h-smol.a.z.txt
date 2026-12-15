@@ -1,0 +1,12 @@
+DF110BUILD fam=h-smol pol=default stages=z arm=a.z bin=1bdb32f14d3b start=2026-12-15T20:29:29Z
+DF110STAGE	put	cpu=2.482	wall=0.791	rchar=537723437	wchar=539044251	write_bytes=539422720	keys=1	versions=2	logical=538121104
+DF110BYTES	put	allocated=539332608	apparent=539046922
+DF110PLAN	a1228783f240	form=rep	reason=""	saving=0.243	added=199010995	cdc=263020969	bases=[]
+DF110PLAN	3a79036f8ee4	form=rep	reason=""	saving=0.247	added=198565635	cdc=263862611	bases=[]
+DF110STAGE	migrate	cpu=26.954	wall=20.761	rchar=11862301733	wchar=540541671	write_bytes=541388800	reasons=map[:2]
+DF110BYTES	z	allocated=1078943744	apparent=1078324403
+DF110STAGE	verify	cpu=3.827	wall=1.777	rchar=1995229584	wchar=392	write_bytes=0
+DF110CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=2424860
+--- PASS: TestDF110Lab (25.61s)
+PASS
+DF110END 2026-12-15T20:29:55Z

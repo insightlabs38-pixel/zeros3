@@ -1,0 +1,14 @@
+DF110BUILD fam=d-pythia pol=default stages=zgk arm=a.z bin=be054140eab4 start=2026-12-15T20:25:50Z
+DF110STAGE	put	cpu=0.512	wall=0.180	rchar=112687978	wchar=112752673	write_bytes=112861184	keys=1	versions=4	logical=112575680
+DF110BYTES	put	allocated=112840704	apparent=112754319
+DF110STAGE	migrate	cpu=11.764	wall=5.552	rchar=3600303600	wchar=162763724	write_bytes=171491328	reasons=map[no admissible exact representation:1 zn7:3]
+DF110BYTES	z	allocated=282869760	apparent=275516825
+DF110STAGE	maint	cpu=0.066	wall=0.106	rchar=1233094	wchar=0	write_bytes=24576
+DF110BYTES	g	allocated=85565440	apparent=78220973
+DF110STAGE	compact	cpu=0.276	wall=0.419	rchar=100531555	wchar=50016917	write_bytes=50028544
+DF110BYTES	k	allocated=78434304	apparent=78323620
+DF110STAGE	verify	cpu=1.524	wall=0.405	rchar=281638079	wchar=0	write_bytes=0
+DF110CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=611984
+--- PASS: TestDF110Lab (7.24s)
+PASS
+DF110END 2026-12-15T20:25:57Z

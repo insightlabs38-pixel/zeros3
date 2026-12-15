@@ -13331,11 +13331,23 @@ func packPriceLen(data []byte) int64 {
 		}
 		return int64(n)
 	}
-	if d := xdDeflateLen(data, packPriceLevel); d <= n-max(1, n/16) {
+	d := xdDeflateLen(data, packPriceLevel)
+	if packEntropyRetry(d, n) {
+		d = min(d, xdDeflateLen(data, flate.HuffmanOnly))
+	}
+	if d <= n-max(1, n/16) {
 		return int64(d)
 	}
 	return int64(n)
 }
+
+// packEntropyRetry reports whether a record whose level-6 DEFLATE is d bytes of n is also tried as Huffman-only
+// DEFLATE (DF110). compress/flate's levels 1-6 store a block outright when their match finder makes no match, so
+// bytes with a skewed symbol distribution and no repeats (the exponent planes and raw words of float tensors)
+// were stored raw: an fp16 exponent plane is 1.00 at level 6 and 0.70 Huffman-only, a raw BF16 tensor 0.96
+// (raw: under the 1/16 rule) and 0.78. Huffman-only is plain DEFLATE (dynamic blocks of literals), so readers are
+// unchanged; on incompressible bytes it gives up after one histogram (about 2 GB/s).
+func packEntropyRetry(d, n int) bool { return n >= 256 && d > n-n/8 }
 
 // packCompressor chooses each record's codec. A record is stored deflated
 // only when that saves at least 1/16 of its logical size (and so is
@@ -13346,6 +13358,9 @@ func packPriceLen(data []byte) int64 {
 type packCompressor struct {
 	fw  *flate.Writer
 	out packCompressorBuf
+	// hw and hbuf are the Huffman-only attempt for records level 6 leaves nearly raw (DF110, packEntropyRetry)
+	hw   *flate.Writer
+	hbuf packCompressorBuf
 	// blockLog > 0 writes records longer than one block as restartable records
 	// primed with blk, the dictionary of the pack being staged (nil: none).
 	blockLog uint8
@@ -13482,13 +13497,41 @@ func (c *packCompressor) encodeIndependentBelow(data []byte, below int) ([]byte,
 		return c.out.b, packCodecDeflate
 	}
 	c.fw.Reset(&c.out)
-	if _, err := c.fw.Write(data); err != nil {
-		return data, packCodecRaw
+	_, err := c.fw.Write(data)
+	if err == nil {
+		err = c.fw.Close()
 	}
-	if err := c.fw.Close(); err != nil {
-		return data, packCodecRaw
+	d := len(data) // a failed attempt only shows that it could not stay under the limit
+	if err == nil {
+		d = len(c.out.b)
 	}
-	return c.out.b, packCodecDeflate
+	if !packEntropyRetry(d, len(data)) {
+		if err != nil {
+			return data, packCodecRaw
+		}
+		return c.out.b, packCodecDeflate
+	}
+	// DF110: the Huffman-only attempt must beat the level-6 record (or the limit) to replace it
+	if err == nil {
+		c.hbuf.b, c.hbuf.limit = c.hbuf.b[:0], len(c.out.b)-1
+	} else {
+		c.hbuf.b, c.hbuf.limit = c.hbuf.b[:0], c.out.limit
+	}
+	if c.hw == nil {
+		c.hw, _ = flate.NewWriter(io.Discard, flate.HuffmanOnly)
+	}
+	c.hw.Reset(&c.hbuf)
+	_, herr := c.hw.Write(data)
+	if herr == nil {
+		herr = c.hw.Close()
+	}
+	switch {
+	case herr == nil:
+		return c.hbuf.b, packCodecDeflate
+	case err == nil:
+		return c.out.b, packCodecDeflate
+	}
+	return data, packCodecRaw
 }
 
 // encodePreset must beat the independent record. The caller prices the two
@@ -96753,10 +96796,17 @@ func xdWindowHash(b []byte) uint64 {
 	return h
 }
 
-var xdFlatePools [10]sync.Pool
+var xdFlatePools [11]sync.Pool // levels 0-9; slot 10 is flate.HuffmanOnly
+
+func xdFlateSlot(level int) int {
+	if level == flate.HuffmanOnly {
+		return 10
+	}
+	return level
+}
 
 func xdFlateGet(level int, dst io.Writer) *flate.Writer {
-	if w, _ := xdFlatePools[level].Get().(*flate.Writer); w != nil {
+	if w, _ := xdFlatePools[xdFlateSlot(level)].Get().(*flate.Writer); w != nil {
 		w.Reset(dst)
 		return w
 	}
@@ -96766,7 +96816,7 @@ func xdFlateGet(level int, dst io.Writer) *flate.Writer {
 
 func xdFlatePut(level int, w *flate.Writer) {
 	w.Reset(io.Discard)
-	xdFlatePools[level].Put(w)
+	xdFlatePools[xdFlateSlot(level)].Put(w)
 }
 
 func xdDeflate(b []byte, level int) []byte {
@@ -101570,7 +101620,9 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 		ctx.close()
 		return nil, err
 	}
-	if zn, ok := body.(*authZN7Body); ok && !whole && rng.end-rng.start+1 <= authReadPiece {
+	// DF110: every ranged read decodes only the windows it overlaps (the window directory is authenticated and
+	// decoded windows are cached); the aligned 4 MiB spans remain for whole reads, which stream in order.
+	if zn, ok := body.(*authZN7Body); ok && !whole {
 		zn.directRange = true
 	}
 	if wb, ok := body.(*authWinBody); ok {
@@ -109074,6 +109126,7 @@ type rgOpt struct {
 	segs        []rgSeg    // B10: the splice table, for the read model
 	id          [32]byte   // DF24: identity of the option's immutable part (zero: unknown)
 	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
+	zn7         bool       // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
 }
 
 // rgProgOp is one operation of a delta option's retained program: a copy of n bytes from base slot base at off,
@@ -109245,17 +109298,19 @@ type rgGraph struct {
 	planBytes   int
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
 	planTight   bool
-	chunkRefs   map[[32]byte]int32   // eligible contents holding each CDC chunk (B7 share discount)
-	canonSt     CanonStats           // B8 canonical analysis
-	splSt       SpliceStats          // B10 deep-stream analysis
-	splShared   map[[32]byte]bool    // B10: nested containers several objects hold byte for byte
-	survives    []bool               // DF17: contents the survivor horizon keeps after a prune
-	readMemo    rgReadMemo           // DF17: modeled read costs by dependency-closure selection
-	pc          *rgPlanCache         // DF24: reusable immutable analysis (nil: none)
-	extBy       map[int32][][32]byte // DF41: records outside the model that name a node as a base
-	rtab        *rgReadTab           // DF24: modeled read costs of closures earlier passes priced
-	work        int64                // DF24: content bytes analysed afresh this pass
-	deferred    int                  // DF24: analysis units the work budget deferred
+	chunkRefs   map[[32]byte]int32     // eligible contents holding each CDC chunk (B7 share discount)
+	canonSt     CanonStats             // B8 canonical analysis
+	splSt       SpliceStats            // B10 deep-stream analysis
+	splShared   map[[32]byte]bool      // B10: nested containers several objects hold byte for byte
+	survives    []bool                 // DF17: contents the survivor horizon keeps after a prune
+	readMemo    rgReadMemo             // DF17: modeled read costs by dependency-closure selection
+	pc          *rgPlanCache           // DF24: reusable immutable analysis (nil: none)
+	extBy       map[int32][][32]byte   // DF41: records outside the model that name a node as a base
+	rtab        *rgReadTab             // DF24: modeled read costs of closures earlier passes priced
+	work        int64                  // DF24: content bytes analysed afresh this pass
+	deferred    int                    // DF24: analysis units the work budget deferred
+	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
+	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
 }
 
 // rgReadTab persists modeled read costs across passes, keyed by a closure's identity: in depth-first
@@ -111468,6 +111523,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			if g.exeNorm { // DF109: a normalized stream and a raw image are poor bases for each other
 				cs = cs.pairedWith(g, nd.exeNorm)
 			}
+			if err := g.zn7Opt(ctx, m, v, byKey, cs.singles); err != nil {
+				return err
+			}
 			if len(sparse) == 0 && len(cs.singles) == 0 && len(cs.multi) == 0 {
 				delete(g.vops, v)
 				continue
@@ -112746,6 +112804,230 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 	return nil
 }
 
+// ---- DF110: ZN7 containers as options of the global optimizer ----------------------------------------------
+
+// ZN7PlanStats reports the ZN7 options one optimizer pass priced (DF110).
+type ZN7PlanStats struct {
+	Options    int     `json:"options"`     // containers encoded (dry) and offered
+	CacheHits  int     `json:"cache_hits"`  // priced from the plan cache instead
+	Failed     int     `json:"failed"`      // model files the encoder could not code against their bases
+	InBytes    int64   `json:"in_bytes"`    // target bytes encoded
+	OutBytes   int64   `json:"out_bytes"`   // container bytes priced
+	EncSeconds float64 `json:"enc_seconds"` // wall time of the dry encodes
+}
+
+// zn7MinObject is the smallest model file offered a ZN7 container: a layout parse per eligible object is
+// cheap, but below this the window directory and record outweigh what prediction can free.
+const zn7MinObject = 1 << 20
+
+// zn7Info is the node's tensor layout (nil: not a safetensors or GGUF model).
+func (g *rgGraph) zn7Info(v int32) *authZN7Info {
+	if info, ok := g.zinfo[v]; ok {
+		return info
+	}
+	if g.zinfo == nil {
+		g.zinfo = map[int32]*authZN7Info{}
+	}
+	nd := g.nodes[v]
+	var info *authZN7Info
+	if nd.obj != nil && nd.canon == nil && !nd.deep && !nd.exeNorm && nd.size >= zn7MinObject {
+		info = g.s.authZN7InfoFor(nd.obj.man)
+	}
+	g.zinfo[v] = info
+	return info
+}
+
+// zn7Bases picks the bases of v's container: model nodes sharing at least a quarter of its bytes as tensors,
+// most shared first, then nearest in time (the neighbouring checkpoints of a history), at most two.
+func (g *rgGraph) zn7Bases(v int32, byKey map[string][]int32, singles []int32) []int32 {
+	nd := g.nodes[v]
+	tinfo := g.zn7Info(v)
+	if tinfo == nil {
+		return nil
+	}
+	type bc struct {
+		u      int32
+		shared int64
+		dt     time.Duration
+	}
+	var cs []bc
+	seen := map[int32]bool{v: true}
+	for _, u := range append(slices.Clone(byKey[nd.obj.bucket+"\x00"+nd.obj.key]), singles...) {
+		if seen[u] {
+			continue
+		}
+		seen[u] = true
+		binfo := g.zn7Info(u)
+		if binfo == nil {
+			continue
+		}
+		var shared int64
+		for _, t := range tinfo.lay.T {
+			if k, ok := tinfo.baseTensor(t, binfo); ok && t.DT != ncNumcoreDRaw && binfo.lay.T[k].DT != ncNumcoreDRaw {
+				shared += min(t.Len, binfo.lay.T[k].Len)
+			}
+		}
+		if shared >= nd.size/4 {
+			dt := nd.obj.t.Sub(g.nodes[u].obj.t)
+			cs = append(cs, bc{u, shared, max(dt, -dt)})
+		}
+	}
+	slices.SortFunc(cs, func(a, b bc) int {
+		return cmp.Or(cmp.Compare(b.shared, a.shared), cmp.Compare(a.dt, b.dt), cmp.Compare(a.u, b.u))
+	})
+	out := make([]int32, 0, 2)
+	for _, c := range cs[:min(len(cs), min(max(g.pol.MaxBases, 1), 2))] {
+		out = append(out, c.u)
+	}
+	return out
+}
+
+// zn7Inputs opens the target and base sources of a container encode; the caller closes them.
+func (g *rgGraph) zn7Inputs(ctx context.Context, v int32, bases []int32) (*authObjAt, []ncNumcoreBaseIn, func(ti int) []ncNumcoreCand, func()) {
+	tinfo := g.zn7Info(v)
+	tgt := g.s.newAuthObjAt(g.nodes[v].obj.man)
+	tgt.ctx = ctx
+	closers := []*authObjAt{tgt}
+	var in []ncNumcoreBaseIn
+	for _, u := range bases {
+		ra := g.s.newAuthObjAt(g.nodes[u].obj.man)
+		ra.ctx = ctx
+		closers = append(closers, ra)
+		in = append(in, ncNumcoreBaseIn{ID: ncNumcoreID(g.nodes[u].sha), Len: g.nodes[u].size, Src: ncNumcoreRawSource{R: ra, L: g.zn7Info(u).lay}})
+	}
+	cands := func(ti int) []ncNumcoreCand {
+		var out []ncNumcoreCand
+		for slot, u := range bases {
+			if k, ok := tinfo.baseTensor(tinfo.lay.T[ti], g.zn7Info(u)); ok {
+				out = append(out, ncNumcoreCand{Slot: slot, TIdx: k})
+			}
+		}
+		return out
+	}
+	return tgt, in, cands, func() {
+		for _, c := range closers {
+			c.close()
+		}
+	}
+}
+
+// zn7Opt offers v a ZN7 container over its closest model relatives. The container is encoded once without
+// writing anything (or priced from the plan cache); the option's components stand for its windows, so the read
+// model touches what a ranged read decodes, and each read also touches the first base at the same offsets.
+// Apply encodes it again (deterministic) and the record is proved before publication like every delta.
+func (g *rgGraph) zn7Opt(ctx context.Context, m *authMigrator, v int32, byKey map[string][]int32, singles []int32) error {
+	pol := g.pol
+	nd := g.nodes[v]
+	if pol.NoZN7 || !pol.AllowDelta || nd.obj == nil || nd.size < zn7MinObject {
+		return nil
+	}
+	bases := g.zn7Bases(v, byKey, singles)
+	if len(bases) == 0 {
+		return nil
+	}
+	var key [32]byte
+	if g.pc != nil {
+		var w rgPW
+		w.shas(g.nodeSHAs(append([]int32{v}, bases...)))
+		w.i(nd.size)
+		key = g.pc.key('Z', w.b)
+	}
+	var size, windows int64
+	if b := g.pcGet('Z', key); len(b) == 16 {
+		size, windows = int64(binary.LittleEndian.Uint64(b)), int64(binary.LittleEndian.Uint64(b[8:]))
+		g.zn7St.CacheHits++
+	} else {
+		if !g.spend(m, nd.size) {
+			return nil
+		}
+		tgt, in, cands, done := g.zn7Inputs(ctx, v, bases)
+		t0 := time.Now()
+		var cw authCountWriter
+		st, err := ncNumcoreEncode(ctx, &cw, tgt, g.zn7Info(v).lay, in, cands, nil, ncNumcoreEncOpts{Workers: pol.workers()})
+		done()
+		g.zn7St.EncSeconds += time.Since(t0).Seconds()
+		if err != nil {
+			if cerr := ctx.Err(); cerr != nil {
+				return cerr
+			}
+			g.zn7St.Failed++
+			return nil // not codable against these bases: the other options decide
+		}
+		size, windows = cw.n, max(st.Windows, 1)
+		if g.pc != nil {
+			g.pc.put('Z', key, binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(nil, uint64(size)), uint64(windows)))
+		}
+		g.zn7St.Options++
+		g.zn7St.InBytes += nd.size
+	}
+	g.zn7St.OutBytes += size
+	o := &rgOpt{kind: rgDelta, label: "zn7", bases: bases, zn7: true, replay: rgReplayZN7}
+	k := min(windows, 1024)
+	ps := make([]authPiece, k)
+	for i := range k {
+		h := sha256.New()
+		fmt.Fprintf(h, "zeros3 df110 zn7 option\x00%x\x00%d\x00%d", key, size, i)
+		for _, u := range bases {
+			h.Write(g.nodes[u].sha[:])
+		}
+		ps[i] = authPiece{[32]byte(h.Sum(nil)), size*(i+1)/k - size*i/k}
+	}
+	if err := g.deltaShell(nd, o, ps, func(i int) int64 { return ps[i].Len + packRecordBytes }); err != nil {
+		return err
+	}
+	g.layoutLinear(o, nd.size)
+	o.copies = []rgCopy{{tpos: 0, n: min(nd.size, g.nodes[bases[0]].size), off: 0, base: 0}}
+	nd.opts = append(nd.opts, o)
+	return nil
+}
+
+// pcGet reads a plan-cache entry (nil without a cache).
+func (g *rgGraph) pcGet(kind byte, k [32]byte) []byte {
+	if g.pc == nil {
+		return nil
+	}
+	return g.pc.get(kind, k)
+}
+
+// zn7Encode writes v's container (apply). The bases it records must be the option's, in order: the record names
+// them and the dependency closure keeps exactly those alive.
+func (g *rgGraph) zn7Encode(ctx context.Context, nd *rgNode, o *rgOpt) ([]authPiece, error) {
+	v := g.idx[nd.sha]
+	tinfo := g.zn7Info(v)
+	if tinfo == nil {
+		return nil, errors.New("zn7: target is not a model file")
+	}
+	for _, u := range o.bases {
+		if g.zn7Info(u) == nil {
+			return nil, errors.New("zn7: base is not a model file")
+		}
+	}
+	tgt, in, cands, done := g.zn7Inputs(ctx, v, o.bases)
+	defer done()
+	pw := g.s.newAuthPieceWriter()
+	defer pw.abort()
+	if _, err := ncNumcoreEncode(ctx, pw, tgt, tinfo.lay, in, cands, nil, ncNumcoreEncOpts{Workers: g.pol.workers()}); err != nil {
+		return nil, cmp.Or(pw.err, ctx.Err(), err)
+	}
+	ps, err := pw.finish()
+	if err != nil {
+		return nil, err
+	}
+	obj, err := ncNumcoreOpenObject(&authZN7Locked{r: newPieceSeq(g.s.newAuthBgCtx(), ps)}, pieceTotal(ps))
+	if err != nil {
+		return nil, err
+	}
+	if len(obj.Aux) != 0 || len(obj.Bases) != len(o.bases) {
+		return nil, errors.New("zn7: container bases differ from the plan")
+	}
+	for k, b := range obj.Bases {
+		if u := g.nodes[o.bases[k]]; [32]byte(b.ID) != u.sha || b.Len != u.size {
+			return nil, errors.New("zn7: container bases differ from the plan")
+		}
+	}
+	return ps, nil
+}
+
 // ---- partitions and search -----------------------------------------------------
 
 // partition groups nodes that interact: a base relation or a component two options share.
@@ -113581,6 +113863,7 @@ type OptimizeReport struct {
 	SourceHits       int64            `json:"source_hits,omitempty"`   // DF94: planning decoded-source cache hits
 	SourceMisses     int64            `json:"source_misses,omitempty"` // and misses (reads, re-reads after eviction)
 	Canon            *CanonStats      `json:"canon,omitempty"`
+	ZN7              *ZN7PlanStats    `json:"zn7,omitempty"` // DF110: ZN7 options of model files
 	Splice           *SpliceStats     `json:"splice,omitempty"`
 	Nodes            int              `json:"nodes"`
 	Live             int              `json:"live"`
@@ -114225,6 +114508,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	}
 	if pol.Splice {
 		rep.Splice = &g.splSt
+	}
+	if g.zn7St.Options > 0 || g.zn7St.Failed > 0 {
+		rep.ZN7 = &g.zn7St
 	}
 	if err != nil {
 		return rep, err
@@ -116003,7 +116289,7 @@ func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32,
 	start := slices.Index(changed, v)
 	for _, u := range changed[max(start, 0):] {
 		o := e.opt(u)
-		if state[u] != "" || o.kind != rgDelta || o.win {
+		if state[u] != "" || o.kind != rgDelta || o.win || o.zn7 {
 			continue
 		}
 		if _, ok := g.prep[o]; ok {
@@ -116042,6 +116328,9 @@ var rgBridgeFirst bool
 // encodeFor re-runs the option's encoder (deterministic) and stores its pieces; a different envelope
 // than the one priced is refused, so what is published is what was planned.
 func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]authPiece, error) {
+	if o.zn7 {
+		return g.zn7Encode(ctx, nd, o)
+	}
 	if blob := g.plans[o.sum]; blob != nil && sha256.Sum256(blob) == o.sum {
 		// Preserve the selected plan's piece boundaries as well as its bytes.
 		ends := make([]int, 0, len(o.pieces))
@@ -117422,7 +117711,10 @@ const (
 var rgReplayCost = [...]struct {
 	Fixed, Byte, Whole float64
 	Warm               int64
-}{{}, {7000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {5000, 0.11, 0.11, 128 << 10}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10}}
+}{{}, {7000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {5000, 0.11, 0.11, 128 << 10}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10},
+	// DF110 ZN7 (pythia-14m fp16 steps, 4 vCPU, raw/zn7-reads): a ranged read decodes its windows (4 KiB 2.0 ms,
+	// 64 KiB 2.7 ms, 1 MiB 24 ms CPU), a whole read 12.5 ns/B CPU including the base and container fetches.
+	{1500, 0.02, 0.006, 0}}
 
 func rgReplayOf(k repKind) byte {
 	switch k {
@@ -123618,6 +123910,7 @@ const (
 	splMaxExpand            = 32      // deep-stream bytes per object byte (bomb guard)
 	splMaxHeldPlain         = 512 << 20
 	rgReplaySplice          = rgReplayExe + 1
+	rgReplayZN7             = rgReplaySplice + 1 // DF110: a ZN7 container (window decode, predicted from its bases)
 	pqPageDataV2            = 3
 )
 
@@ -134835,9 +135128,16 @@ func (m *authMigrator) zn7Info(j int) *authZN7Info {
 	if m.zl == nil {
 		m.zl = map[int]*authZN7Info{}
 	}
+	info := m.s.authZN7InfoFor(m.order[j].man)
+	m.zl[j] = info
+	return info
+}
+
+// authZN7InfoFor derives the tensor layout and name index of a model-shaped object (nil when it is not one).
+func (s *Store) authZN7InfoFor(man manifestV1) *authZN7Info {
 	var info *authZN7Info
-	if mt := m.order[j].man.TotalLength; mt >= 4096 {
-		ra := m.s.newAuthObjAt(m.order[j].man)
+	if mt := man.TotalLength; mt >= 4096 {
+		ra := s.newAuthObjAt(man)
 		if lay, err := authZN7Layout(ra, mt); err == nil && len(lay.T) > 0 {
 			info = &authZN7Info{lay: lay, name: map[string]int{}}
 			if lay.llamaNames {
@@ -134854,7 +135154,6 @@ func (m *authMigrator) zn7Info(j int) *authZN7Info {
 		}
 		ra.close()
 	}
-	m.zl[j] = info
 	return info
 }
 
