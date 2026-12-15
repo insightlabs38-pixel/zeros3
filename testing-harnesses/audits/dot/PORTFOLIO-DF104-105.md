@@ -20,6 +20,7 @@ is [separate](PORTFOLIO-DF103.md).
 | Active segment duplicate confirmation | [MA3428](ma3428/README.md) sealed exact full-digest shortlist; [MA3422](ma3422/README.md) 19–30% lower warm scan allocation |
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |
 | Binary descriptor validation | [MA3390](ma3390/QUALIFICATION.md) sealed; 4,096-row encoder 8,193→1 allocations, exact signed byte/validation controls |
+| Already-verified bulk fetch frame | [MA3431](ma3431/README.md) sealed full-cap byte parity and both builds; [MA3427](ma3427/README.md) separate allocation factorial |
 | Optional end-to-end negotiation bundle | [MA3413](ma3413/README.md) sealed client/server together; exact signed bytes, retry/accounting and both Linux builds. Alternative to standalone patches. |
 | Multipart reachability roster | [MA3391](ma3391/PLAN.md) blanket trial held: dense multi-part CPU regression despite fewer allocations |
 | First retained-history append | [MA3393](ma3393/README.md) held: <0.5% whole-reopen allocation savings, timing mixed; [MA3407](ma3407/README.md) matched physical geometry before interpreting CPU |

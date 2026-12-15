@@ -482,3 +482,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [LR922](lr922/README.md) matches exact range hashes in 12 ext4 controls and distinguishes logical tail bytes from physical hole preservation. [MA3438](ma3438/PLAN.md) counts real quarantine allocation before any new storage policy.
 
 - [MA3437](ma3437/README.md) passes all 11 actual import process cuts in both lanes against the exact sealed MA3433 redo engine, not a power-loss test.
+
+- [MA3431](ma3431/README.md) sealed exact bulk binary identity/scratch. Architecture retry reused stamp, normal and race receipts, then both Linux builds passed; [MA3427](ma3427/README.md) separate signed allocation evidence.

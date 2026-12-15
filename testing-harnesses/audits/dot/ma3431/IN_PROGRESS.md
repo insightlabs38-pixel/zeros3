@@ -7,3 +7,7 @@ published. It exited before either build with shell status 127
 boundary, not a failed Go test. Restart uses the now-consistent
 scripts and the same phase fingerprints for the completed work.
 Do not promote the patch until both Linux builds pass.
+
+Resolved: the new shell reused the original stamp [4f2eaa7dfa9c],
+normal [7322062f6fbe] and race [eed51bd8d314] phases, then built
+both architectures. See [the qualified output](README.md).
