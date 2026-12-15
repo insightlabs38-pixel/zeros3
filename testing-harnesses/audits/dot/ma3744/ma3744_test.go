@@ -79,7 +79,7 @@ func TestMA3744Retention(t *testing.T) {
 			t.Fatal("contraction accounting invalid")
 		}
 		if mode != 0 && cap(c.order) > 1500 {
-			t.Fatal("large backing retained after contraction")
+			t.Fatalf("large backing retained after contraction: cap=%d live=%d", cap(c.order), len(c.roots))
 		}
 		t.Logf("MA3744 contraction arm=%d before=%d after=%d", mode, big, cap(c.order))
 	}
