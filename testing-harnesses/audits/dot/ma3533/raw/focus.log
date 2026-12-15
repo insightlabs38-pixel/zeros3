@@ -1,0 +1,28 @@
+=== RUN   TestMA3533ExpiryProcessCuts
+=== RUN   TestMA3533ExpiryProcessCuts/#00
+=== RUN   TestMA3533ExpiryProcessCuts/#00/before-second-write
+    audit_prefetch_scratch_test.go:191: MA3533 cut layout="" cut=before-second-write expired=16 retry=17
+=== RUN   TestMA3533ExpiryProcessCuts/#00/after-second-write-before-sync
+    audit_prefetch_scratch_test.go:191: MA3533 cut layout="" cut=after-second-write-before-sync expired=32 retry=1
+=== RUN   TestMA3533ExpiryProcessCuts/#00/after-second-sync
+    audit_prefetch_scratch_test.go:191: MA3533 cut layout="" cut=after-second-sync expired=32 retry=1
+=== RUN   TestMA3533ExpiryProcessCuts/j2
+=== RUN   TestMA3533ExpiryProcessCuts/j2/before-second-write
+    audit_prefetch_scratch_test.go:191: MA3533 cut layout="j2" cut=before-second-write expired=16 retry=17
+=== RUN   TestMA3533ExpiryProcessCuts/j2/after-second-write-before-sync
+    audit_prefetch_scratch_test.go:191: MA3533 cut layout="j2" cut=after-second-write-before-sync expired=32 retry=1
+=== RUN   TestMA3533ExpiryProcessCuts/j2/after-second-sync
+    audit_prefetch_scratch_test.go:191: MA3533 cut layout="j2" cut=after-second-sync expired=32 retry=1
+=== NAME  TestMA3533ExpiryProcessCuts
+    audit_prefetch_scratch_test.go:196: MA3533 exact: confirmed abort prefix and protected controls across actual process termination
+--- PASS: TestMA3533ExpiryProcessCuts (0.04s)
+    --- PASS: TestMA3533ExpiryProcessCuts/#00 (0.02s)
+        --- PASS: TestMA3533ExpiryProcessCuts/#00/before-second-write (0.01s)
+        --- PASS: TestMA3533ExpiryProcessCuts/#00/after-second-write-before-sync (0.01s)
+        --- PASS: TestMA3533ExpiryProcessCuts/#00/after-second-sync (0.01s)
+    --- PASS: TestMA3533ExpiryProcessCuts/j2 (0.02s)
+        --- PASS: TestMA3533ExpiryProcessCuts/j2/before-second-write (0.01s)
+        --- PASS: TestMA3533ExpiryProcessCuts/j2/after-second-write-before-sync (0.01s)
+        --- PASS: TestMA3533ExpiryProcessCuts/j2/after-second-sync (0.01s)
+PASS
+ok  	zeros3	0.050s
