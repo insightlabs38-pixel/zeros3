@@ -665,3 +665,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3716 actual 65,536 rows: exact segmented one-pass keeps 256 checked pages, 51.71 to 27.36 MB allocation at zero namespace cache; two-pass 24.69 MB at 510 calls. At 16 MiB two-pass still better, 256 calls/18.48 MB. Live descriptor had all 1,530 pages resident, even with FADV, so not cold-device evidence.
 
 - MA3726 queues the clean zero namespace-cache guard for segmented history plans only. Default 16 MiB, cutoff and no-table paths keep the previous route; compare actual checkpoint/overlay and durable replay with the clean stamp.
+
+- MA3714 initial stock benchmark compilation rejected an unused benchmark-only import. Old attempt retained; append MA3728 for corrected paired price, not a rerun of already qualified MA3712. Independent native work continued while this was fixed.
