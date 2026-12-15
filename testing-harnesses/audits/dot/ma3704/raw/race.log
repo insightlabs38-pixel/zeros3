@@ -1,0 +1,25 @@
+=== RUN   TestMA3704CachePhysical
+=== RUN   TestMA3704CachePhysical/cap-0-cold-false
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=0 arm=0 ns=13264958 alloc=4032552 pageReads=32 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=0 arm=1 ns=10665039 alloc=2407776 pageReads=62 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=0 arm=2 ns=12786730 alloc=4032536 pageReads=32 readBytes=0
+=== RUN   TestMA3704CachePhysical/cap-0-cold-true
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=0 arm=0 ns=11333448 alloc=4032536 pageReads=32 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=0 arm=1 ns=10421302 alloc=2407776 pageReads=62 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=0 arm=2 ns=14368231 alloc=4032536 pageReads=32 readBytes=0
+=== RUN   TestMA3704CachePhysical/cap-16-cold-false
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=0 arm=0 ns=11534041 alloc=4037144 pageReads=32 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=0 arm=1 ns=9215463 alloc=1858464 pageReads=32 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=0 arm=2 ns=12332515 alloc=4037144 pageReads=32 readBytes=0
+=== RUN   TestMA3704CachePhysical/cap-16-cold-true
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=0 arm=0 ns=11596335 alloc=4037144 pageReads=32 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=0 arm=1 ns=10954356 alloc=1858464 pageReads=32 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=0 arm=2 ns=15111878 alloc=4037144 pageReads=32 readBytes=0
+=== NAME  TestMA3704CachePhysical
+    audit_history_prune_typed_test.go:147: MA3704 exact: whole plans match; cold classification comes from measured bytes only
+--- PASS: TestMA3704CachePhysical (1.04s)
+    --- PASS: TestMA3704CachePhysical/cap-0-cold-false (0.22s)
+    --- PASS: TestMA3704CachePhysical/cap-0-cold-true (0.23s)
+    --- PASS: TestMA3704CachePhysical/cap-16-cold-false (0.22s)
+    --- PASS: TestMA3704CachePhysical/cap-16-cold-true (0.24s)
+PASS

@@ -1,0 +1,73 @@
+=== RUN   TestMA3704CachePhysical
+=== RUN   TestMA3704CachePhysical/cap-0-cold-false
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=0 arm=0 ns=20108796 alloc=51706920 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=0 arm=1 ns=14231069 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=0 arm=2 ns=16544614 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=1 arm=2 ns=18166547 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=1 arm=1 ns=13393586 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=1 arm=0 ns=18539685 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=2 arm=0 ns=18435498 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=2 arm=1 ns=14118213 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=2 arm=2 ns=16815453 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=3 arm=2 ns=18422884 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=3 arm=1 ns=17359759 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=3 arm=0 ns=21433966 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=4 arm=0 ns=18171494 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=4 arm=1 ns=17781777 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=false r=4 arm=2 ns=16506783 alloc=51706904 pageReads=256 readBytes=0
+=== RUN   TestMA3704CachePhysical/cap-0-cold-true
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=0 arm=0 ns=18325777 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=0 arm=1 ns=14090558 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=0 arm=2 ns=53307602 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=1 arm=2 ns=237969810 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=1 arm=1 ns=13212482 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=1 arm=0 ns=24051725 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=2 arm=0 ns=14209717 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=2 arm=1 ns=11563936 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=2 arm=2 ns=18286247 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=3 arm=2 ns=15026068 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=3 arm=1 ns=12060575 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=3 arm=0 ns=19223901 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=4 arm=0 ns=33465938 alloc=51706904 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=4 arm=1 ns=12311824 alloc=24690016 pageReads=510 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=0 hint=true r=4 arm=2 ns=17973044 alloc=51706904 pageReads=256 readBytes=0
+=== RUN   TestMA3704CachePhysical/cap-16-cold-false
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=0 arm=0 ns=14284750 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=0 arm=1 ns=8983342 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=0 arm=2 ns=22158839 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=1 arm=2 ns=16167351 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=1 arm=1 ns=10335662 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=1 arm=0 ns=22238179 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=2 arm=0 ns=15608288 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=2 arm=1 ns=8480233 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=2 arm=2 ns=56456593 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=3 arm=2 ns=18261399 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=3 arm=1 ns=10114790 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=3 arm=0 ns=27416381 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=4 arm=0 ns=16183926 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=4 arm=1 ns=9609297 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=false r=4 arm=2 ns=19192595 alloc=51749368 pageReads=256 readBytes=0
+=== RUN   TestMA3704CachePhysical/cap-16-cold-true
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=0 arm=0 ns=22862000 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=0 arm=1 ns=10081659 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=0 arm=2 ns=23682879 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=1 arm=2 ns=17974026 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=1 arm=1 ns=48918420 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=1 arm=0 ns=77610762 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=2 arm=0 ns=18073942 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=2 arm=1 ns=12032413 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=2 arm=2 ns=27125683 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=3 arm=2 ns=24024559 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=3 arm=1 ns=14230709 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=3 arm=0 ns=22630291 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=4 arm=0 ns=18462493 alloc=51749368 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=4 arm=1 ns=9869009 alloc=18482048 pageReads=256 readBytes=0
+    audit_history_prune_typed_test.go:138: MA3704 price cache=16 hint=true r=4 arm=2 ns=19071932 alloc=51749368 pageReads=256 readBytes=0
+=== NAME  TestMA3704CachePhysical
+    audit_history_prune_typed_test.go:147: MA3704 exact: whole plans match; cold classification comes from measured bytes only
+--- PASS: TestMA3704CachePhysical (4.64s)
+    --- PASS: TestMA3704CachePhysical/cap-0-cold-false (0.86s)
+    --- PASS: TestMA3704CachePhysical/cap-0-cold-true (1.42s)
+    --- PASS: TestMA3704CachePhysical/cap-16-cold-false (0.90s)
+    --- PASS: TestMA3704CachePhysical/cap-16-cold-true (1.35s)
+PASS
