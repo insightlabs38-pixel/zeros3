@@ -1,0 +1,440 @@
+//go:build df106lab
+
+package main
+
+// DF106 execution lab (copied into the repository root for a run, never committed there).
+// DF106_MANIFEST = fetch53.py manifest. The family is PUT into a fresh store and AuthorityOptimize runs with the
+// serving default; then every authority-served object is censused (form, frames, spans, payload modes) and read:
+// whole, and ranges of 1 B / 4 KiB / 64 KiB at seeded offsets, each through the served reader's context settings,
+// cold (chunk and program caches purged) and warm (third repetition). Per read: CAS piece reads and bytes, frames
+// decoded and their payload bytes, shared hits, wall time, output bytes.
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"runtime/pprof"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// df106Load returns the store and every distinct content stored (all versions), by SHA-256 hex.
+func df106Load(t *testing.T) (*Store, map[string][]byte) {
+	mf := os.Getenv("DF106_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF106_MANIFEST")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	type row struct {
+		key, path string
+		vi        int
+	}
+	var rows []row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b row) int { return a.vi - b.vi })
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	t.Cleanup(func() { s.Close() })
+	mustOK(t, s.CreateBucket("b"))
+	cur := map[string][]byte{}
+	all := map[string][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if prev, ok := cur[r.key]; ok && string(prev) == string(b) {
+			continue
+		}
+		cur[r.key] = b
+		all[fmt.Sprintf("%x", sha256.Sum256(b))] = b
+		_, err = s.PutObject("b", r.key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	_, err = s.AuthorityOptimize(t.Context(), defaultServeOptimizePolicy())
+	mustOK(t, err)
+	return s, all
+}
+
+// df106Census prints one line per authority record: form, depth, size, and for XD deltas the frame shape.
+func TestDF106Census(t *testing.T) {
+	s, _ := df106Load(t)
+	shas, err := s.authFiles()
+	mustOK(t, err)
+	var spans, plens []int64
+	big := 0
+	for _, sha := range shas {
+		rec, err := s.authLoad(sha)
+		if err != nil || rec == nil {
+			continue
+		}
+		c := s.newAuthScanCtx()
+		b, _, err := c.body(sha, 0, 1)
+		c.close()
+		if err != nil {
+			fmt.Printf("DF106REC\t%x\terr=%v\n", sha[:6], err)
+			continue
+		}
+		switch d := b.(type) {
+		case *authDeltaBody:
+			modes := map[byte]int{}
+			var mx, mxp int64
+			for _, f := range d.hdr.frames {
+				modes[f.mode]++
+				mx, mxp = max(mx, f.span), max(mxp, f.plen)
+				spans, plens = append(spans, f.span), append(plens, f.plen)
+				if f.span > 256<<10 {
+					big++
+				}
+			}
+			fmt.Printf("DF106REC\t%x\txd\tdepth=%d\tsize=%d\tbases=%d\tframes=%d\tmaxspan=%d\tmaxplen=%d\tmodes=%v\n", sha[:6], rec.Depth, rec.Size, len(rec.Bases), len(d.hdr.frames), mx, mxp, modes)
+		default:
+			fmt.Printf("DF106REC\t%x\t%T\tdepth=%d\tsize=%d\tbases=%d\n", sha[:6], b, rec.Depth, rec.Size, len(rec.Bases))
+		}
+	}
+	q := func(v []int64, p float64) int64 {
+		if len(v) == 0 {
+			return 0
+		}
+		slices.Sort(v)
+		return v[int(p*float64(len(v)-1))]
+	}
+	fmt.Printf("DF106FRAMES\tn=%d\tspan p50=%d p90=%d p99=%d max=%d\tplen p50=%d p90=%d p99=%d max=%d\tover256k=%d\n",
+		len(spans), q(spans, .5), q(spans, .9), q(spans, .99), q(spans, 1), q(plens, .5), q(plens, .9), q(plens, .99), q(plens, 1), big)
+}
+
+type df106Row struct {
+	key                          string
+	kind                         string
+	n                            int64
+	pieces, pieceBytes, hits     int64
+	progs, progBytes, wins, dict int64
+	wall                         time.Duration
+}
+
+// df106Read reads [off, off+n) of man's authority body as authOpenServedFor would serve it, on a fresh context.
+func df106Read(t *testing.T, s *Store, man manifestV1, off, n int64, want []byte) df106Row {
+	sha, _ := decodeHexSHA256(man.ObjectSHA256)
+	t0 := time.Now()
+	rd, err := s.authOpenServedFor(man, [32]byte{}, byteRange{off, off + n - 1}, false)
+	mustOK(t, err)
+	if rd == nil {
+		t.Fatalf("%x not authority-served", sha[:6])
+	}
+	var got []byte
+	var st *authReadStats
+	if pr, ok := rd.(*primedReader); ok {
+		if ar, ok := pr.rd.(*authObjReader); ok {
+			st = &ar.ctx.st
+		}
+	}
+	for {
+		b, err := rd.next()
+		got = append(got, b...)
+		if err != nil {
+			break
+		}
+	}
+	rd.close()
+	if string(got) != string(want) {
+		t.Fatalf("%x [%d,+%d): wrong bytes (%d)", sha[:6], off, n, len(got))
+	}
+	r := df106Row{n: n, wall: time.Since(t0)}
+	if st != nil {
+		r.pieces, r.pieceBytes, r.hits = st.pieceReads.Load(), st.pieceBytes.Load(), st.sharedHits.Load()
+		r.progs, r.progBytes, r.wins, r.dict = st.progs.Load(), st.progBytes.Load(), st.windows.Load(), st.dicts.Load()
+	}
+	return r
+}
+
+func TestDF106Reads(t *testing.T) {
+	s, cur := df106Load(t)
+	keys := make([]string, 0, len(cur))
+	for k := range cur {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	rng := rand.New(rand.NewPCG(106, 1))
+	type agg struct {
+		reads                                       int
+		out, pieceBytes, progBytes, pieces, progs   int64
+		wall                                        time.Duration
+	}
+	tot := map[string]*agg{}
+	for _, k := range keys {
+		body := cur[k]
+		size := int64(len(body))
+		man := manifestV1{ObjectSHA256: k, TotalLength: size}
+		sha, _ := decodeHexSHA256(man.ObjectSHA256)
+		rec, _ := s.authLoad(sha)
+		if rec == nil || size < 1 {
+			continue
+		}
+		form := map[byte]string{authFormPin: "pin", authFormRep: "rep", authFormDelta: "delta"}[rec.Form]
+		for _, l := range []int64{1, 4096, 65536, size} {
+			reps := 4
+			if l == size {
+				reps = 1
+			}
+			for r := 0; r < reps; r++ {
+				off := int64(0)
+				if l < size {
+					off = rng.Int64N(size - l + 1)
+				}
+				n := min(l, size-off)
+				for pass := 0; pass < 3; pass++ {
+					if pass == 0 {
+						s.ccache.purge()
+						s.xdprogs.purge()
+					}
+					row := df106Read(t, s, man, off, n, body[off:off+n])
+					cls := fmt.Sprintf("%s/d%d/%s/p%d", form, rec.Depth, map[bool]string{true: "whole", false: strconv.FormatInt(l, 10)}[l == size], pass)
+					a := tot[cls]
+					if a == nil {
+						a = &agg{}
+						tot[cls] = a
+					}
+					a.reads++
+					a.out += n
+					a.pieceBytes += row.pieceBytes
+					a.progBytes += row.progBytes
+					a.pieces += row.pieces
+					a.progs += row.progs
+					a.wall += row.wall
+					if os.Getenv("DF106_ROWS") != "" {
+						fmt.Printf("DF106ROW\t%s\t%s\t%d\t%d\tpieces=%d/%d\thits=%d\tprogs=%d/%d\twins=%d\tdicts=%d\twall_us=%d\n", cls, k, off, n, row.pieces, row.pieceBytes, row.hits, row.progs, row.progBytes, row.wins, row.dict, row.wall.Microseconds())
+					}
+				}
+			}
+		}
+	}
+	cls := make([]string, 0, len(tot))
+	for c := range tot {
+		cls = append(cls, c)
+	}
+	sort.Strings(cls)
+	for _, c := range cls {
+		a := tot[c]
+		fmt.Printf("DF106AGG\t%s\treads=%d\tout=%d\tpieceB/read=%d\tprogB/read=%d\tpieces/read=%.1f\tprogs/read=%.2f\twall_us/read=%d\tamp=%.1f\n", c, a.reads, a.out,
+			a.pieceBytes/int64(a.reads), a.progBytes/int64(a.reads), float64(a.pieces)/float64(a.reads), float64(a.progs)/float64(a.reads), a.wall.Microseconds()/int64(a.reads), float64(a.pieceBytes)/float64(a.out))
+	}
+}
+
+// TestDF106Prof repeats 4 KiB delta reads with warm chunks and a purged program cache (each read decodes its frames:
+// the first and second sighting of a frame in production), under DF106_PROF.
+func TestDF106Prof(t *testing.T) {
+	s, all := df106Load(t)
+	type rd struct {
+		man  manifestV1
+		off  int64
+		body []byte
+	}
+	var reads []rd
+	rng := rand.New(rand.NewPCG(106, 2))
+	for k, b := range all {
+		sha, _ := decodeHexSHA256(k)
+		if rec, _ := s.authLoad(sha); rec == nil || rec.Form != authFormDelta || len(b) < 8192 {
+			continue
+		}
+		for i := 0; i < 4; i++ {
+			reads = append(reads, rd{manifestV1{ObjectSHA256: k, TotalLength: int64(len(b))}, rng.Int64N(int64(len(b)) - 4096), b})
+		}
+	}
+	for _, r := range reads {
+		df106Read(t, s, r.man, r.off, 4096, r.body[r.off:r.off+4096])
+	}
+	if p := os.Getenv("DF106_PROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+		defer pprof.StopCPUProfile()
+	}
+	t0 := time.Now()
+	n := 0
+	for time.Since(t0) < 20*time.Second {
+		for _, r := range reads {
+			if os.Getenv("DF106_WARMPROG") == "" {
+				s.xdprogs.purge()
+			}
+			df106Read(t, s, r.man, r.off, 4096, r.body[r.off:r.off+4096])
+			n++
+		}
+	}
+	fmt.Printf("DF106PROF\treads=%d\tus/read=%.1f\n", n, float64(time.Since(t0).Microseconds())/float64(n))
+}
+
+// TestDF106Insert: two versions of one object, the second with an incompressible 1 MiB block inserted (an
+// embedded asset) and, with DF106_EDIT=n, a one-byte edit every n bytes elsewhere into authentic text (DF106_MANIFEST's files concatenated to 3 MiB). AuthorityOptimize selects
+// the representation; then 4 KiB reads inside the insert, cold (caches purged), second and third sighting,
+// and cold whole reads, are timed. DF106_REPS repeats the read set.
+func TestDF106Insert(t *testing.T) {
+	mf := os.Getenv("DF106_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF106_MANIFEST")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var text []byte
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		b, err := os.ReadFile(f[5])
+		mustOK(t, err)
+		if text = append(text, b...); len(text) >= 3<<20 {
+			break
+		}
+	}
+	text = text[:3<<20]
+	ins := genRandomBytes(106, 1<<20)
+	v2 := append(append(append([]byte{}, text[:3<<19]...), ins...), text[3<<19:]...)
+	if e, _ := strconv.Atoi(os.Getenv("DF106_EDIT")); e > 0 {
+		for i := 100; i < len(v2); i += e { // scattered one-byte edits (a rebuilt binary): CDC shares nothing
+			if i < 3<<19 || i >= 3<<19+1<<20 {
+				v2[i] ^= 0x20
+			}
+		}
+	}
+	// The newest version is served from a pin and an older one from a delta against it: with DF106_REMOVED=1 the
+	// block exists only in the older version (removed later), whose delta then holds it as a literal.
+	order := [][]byte{text, v2}
+	if os.Getenv("DF106_REMOVED") != "" {
+		order = [][]byte{v2, text}
+	}
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	for _, b := range order {
+		_, err = s.PutObject("b", "k", b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	_, err = s.AuthorityOptimize(t.Context(), defaultServeOptimizePolicy())
+	mustOK(t, err)
+	var sel []string
+	for _, b := range [][]byte{text, v2} {
+		sha := sha256.Sum256(b)
+		rec, _ := s.authLoad(sha)
+		if rec == nil {
+			sel = append(sel, "cdc")
+			continue
+		}
+		desc := map[byte]string{authFormPin: "pin", authFormRep: "rep", authFormDelta: "delta"}[rec.Form]
+		c := s.newAuthScanCtx()
+		if body, _, err := c.body(sha, 0, 1); err == nil {
+			if d, ok := body.(*authDeltaBody); ok {
+				for _, f := range d.hdr.frames {
+					if f.plen >= 64<<10 {
+						desc += fmt.Sprintf(" frame[span=%d mode=%d plen=%d]", f.span, f.mode, f.plen)
+					}
+				}
+			}
+		}
+		c.close()
+		sel = append(sel, desc)
+	}
+	fmt.Printf("DF106SEL\tv1=%s\tv2=%s\n", sel[0], sel[1])
+	sha := sha256.Sum256(v2)
+	man := manifestV1{ObjectSHA256: fmt.Sprintf("%x", sha), TotalLength: int64(len(v2))}
+	reps, _ := strconv.Atoi(os.Getenv("DF106_REPS"))
+	reps = max(reps, 1)
+	rng := rand.New(rand.NewPCG(106, 4))
+	var offs []int64
+	for range 100 {
+		offs = append(offs, 3<<19+rng.Int64N(1<<20-4096))
+	}
+	var wall [4]time.Duration
+	var pb [4]int64
+	for range reps {
+		for _, off := range offs {
+			for pass := 0; pass < 3; pass++ {
+				if pass == 0 {
+					s.ccache.purge()
+					s.xdprogs.purge()
+				}
+				r := df106Read(t, s, man, off, 4096, v2[off:off+4096])
+				wall[pass] += r.wall
+				pb[pass] += r.pieceBytes
+			}
+		}
+		for range 5 {
+			s.ccache.purge()
+			s.xdprogs.purge()
+			r := df106Read(t, s, man, 0, int64(len(v2)), v2)
+			wall[3] += r.wall
+			pb[3] += r.pieceBytes
+		}
+	}
+	n := int64(reps * len(offs))
+	fmt.Printf("DF106INS\tcold_us=%d\tsecond_us=%d\tthird_us=%d\twhole_ms=%.2f\tcold_pieceB=%d\tsecond_pieceB=%d\twhole_pieceB=%d\n",
+		wall[0].Microseconds()/n, wall[1].Microseconds()/n, wall[2].Microseconds()/n, float64(wall[3].Microseconds())/float64(5*reps)/1000, pb[0]/n, pb[1]/n, pb[3]/int64(5*reps))
+}
+
+// TestDF106Negative times the authority lookup of a content without a record (a CDC-served object) after
+// AuthorityOptimize, against the served GET of such an object (DF91's negative-lookup question after DF104).
+func TestDF106Negative(t *testing.T) {
+	s, all := df106Load(t)
+	var cdc []string
+	for k := range all {
+		sha, _ := decodeHexSHA256(k)
+		if rec, _ := s.authLoad(sha); rec == nil {
+			cdc = append(cdc, k)
+		}
+	}
+	if len(cdc) == 0 {
+		t.Skip("no CDC-served content")
+	}
+	sort.Strings(cdc)
+	const n = 20000
+	t0 := time.Now()
+	for i := range n {
+		sha, _ := decodeHexSHA256(cdc[i%len(cdc)])
+		if rec, err := s.authLoad(sha); rec != nil || err != nil {
+			t.Fatal(rec, err)
+		}
+	}
+	look := time.Since(t0)
+	// served GETs of the same contents through the store's reader (current versions only: keys by content)
+	keys := map[string]string{}
+	for _, l := range strings.Split(strings.TrimSpace(string(must(os.ReadFile(os.Getenv("DF106_MANIFEST"))))), "\n") {
+		f := strings.Split(l, "\t")
+		keys[f[3]] = f[0]
+	}
+	var gets int
+	var got time.Duration
+	for _, k := range cdc {
+		key, ok := keys[k]
+		if !ok {
+			continue
+		}
+		_, man, err := s.HeadObject("b", key)
+		if err != nil || man.ObjectSHA256 != k {
+			continue
+		}
+		for range 50 {
+			t1 := time.Now()
+			rd := s.openObjectReaderFor(man, byteRange{0, min(4095, man.TotalLength-1)}, false)
+			for {
+				if _, err := rd.next(); err != nil {
+					break
+				}
+			}
+			rd.close()
+			got += time.Since(t1)
+			gets++
+		}
+	}
+	fmt.Printf("DF106NEG\tcdc_contents=%d\tlookup_ns=%d\tgets=%d\tget4k_ns=%d\n", len(cdc), look.Nanoseconds()/n, gets, got.Nanoseconds()/int64(max(gets, 1)))
+}
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}

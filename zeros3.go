@@ -136,17 +136,17 @@ import (
 //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108697    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116050    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117136    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   118415    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119647    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   120591    Verified decoded-window cache (B9)
-//   122877    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   124167    Windowed and estimated similarity deltas (extracted dcore)
-//   126426    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   134547    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   140819    CLI dispatch, HTTP server/startup, and main
+//   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   120775    Verified decoded-window cache (B9)
+//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   124351    Windowed and estimated similarity deltas (extracted dcore)
+//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141003    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -98219,7 +98219,10 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 		}
 	}
 	var shift [xdMaxBases]int64
-	var ops []xdOp
+	// Sized once (DF106): appending 80-byte operations one at a time reallocated and cleared the slice
+	// O(log n) times per frame, a third of a warm-chunk 4 KiB read; the decoded frame also kept up to 2x
+	// the memory xdFrameBytes charges for it.
+	ops := make([]xdOp, 0, xdCountOps(prog[pos:], f.mode&xdModeSplit != 0))
 	tpos := f.tpos
 	for pos < len(prog) {
 		tag := prog[pos]
@@ -98299,6 +98302,39 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 		return nil, errDelta
 	}
 	return ops, nil
+}
+
+// xdCountOps counts the operations of a frame's op stream as xdDecodeFrameWith walks it (split: literal
+// bytes are in their own section). It stops at the first malformed operation, which the decoder rejects,
+// and never counts past xdMaxOps+1.
+func xdCountOps(prog []byte, split bool) int {
+	n, pos := 0, 0
+	for pos < len(prog) && n <= xdMaxOps {
+		tag := prog[pos]
+		pos++
+		v, w := binary.Uvarint(prog[pos:])
+		if w <= 0 {
+			break
+		}
+		pos += w
+		if tag == 0 {
+			if !split {
+				if v > uint64(len(prog)-pos) {
+					break
+				}
+				pos += int(v)
+			}
+		} else {
+			for range 2 {
+				if _, w = binary.Uvarint(prog[pos:]); w <= 0 {
+					return n
+				}
+				pos += w
+			}
+		}
+		n++
+	}
+	return n
 }
 
 // xdLZRCDecode decodes an xdModeLZRC payload (uvarint length, LZRC stream) primed with dict; the
@@ -99780,7 +99816,19 @@ type authDeltaBody struct {
 	pkeyOK bool
 	// pf lists, in order, the frames prefetchFrames may decode off the reader (LZRC without a dictionary).
 	pf []int
+	// raw is where execRaw stopped: an operation of frame raw.fi at envelope offset raw.pos and target
+	// offset raw.tpos (raw.ok), from which a later read at or past raw.tpos continues the walk.
+	raw struct {
+		ok        bool
+		fi        int
+		pos, tpos int64
+	}
+	rawOps []xdOp // execRaw's run of copies (no literal bytes)
 }
+
+// authRawSparseMin is the smallest uncoded frame program a ranged read executes in place (execRaw) instead of
+// decoding the frame: below two pieces, the decode reads no more than the walk.
+const authRawSparseMin = 2 * xdPieceSize
 
 // authServedFrameBytes bounds the decoded frames a served read keeps per delta body beyond 16 frames
 // (DF29): a whole replay of a delta over a delta reaches its base's frames out of order, and with only 16
@@ -100498,6 +100546,17 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 			last := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
 			d.prefetchFrames(fi, last)
 		}
+		if f.mode == 0 && f.plen >= authRawSparseMin && d.c.ranged && d.c.sparse && d.cprogs[fi] == nil {
+			if _, ok := d.frames[fi]; !ok {
+				k, err := d.execRaw(fi, q, off)
+				n += k
+				off += int64(k)
+				if err != nil {
+					return n, err
+				}
+				continue
+			}
+		}
 		if d.c.pc != nil {
 			pr, err := d.sharedFrame(fi)
 			if err != nil {
@@ -100528,6 +100587,131 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 		return n, io.EOF
 	}
 	return n, nil
+}
+
+// execRaw writes q = target[off:off+len(q)) (within frame fi, an uncoded version-1 program) by walking the
+// frame's operations in the envelope instead of decoding it (DF106). Operation headers are read where they are;
+// a literal is read from the envelope straight into q, only for the bytes q needs; runs of copies go to exec. So
+// a ranged read of a long literal reads the pieces holding its header and the requested bytes, not the whole
+// frame, and nothing is allocated per frame. Every byte comes from verified pieces as with decodeFrame, and each
+// operation is checked as xdDecodeFrameWith checks it; the operations after the last one the read needs are
+// not walked (a ranged read is not a proof: proofs and verification decode whole frames, ranged unset). An
+// operation ending at the frame's last byte must end its program, and the program must not end before it.
+func (d *authDeltaBody) execRaw(fi int, q []byte, off int64) (int, error) {
+	f := d.hdr.frames[fi]
+	pos, tpos, end, fend := f.poff, f.tpos, f.poff+f.plen, f.tpos+f.span
+	if r := &d.raw; r.ok && r.fi == fi && r.tpos <= off {
+		pos, tpos = r.pos, r.tpos
+	}
+	ops := d.rawOps[:0]
+	defer func() {
+		clear(ops)
+		d.rawOps = ops[:0]
+	}()
+	var runQ, runN int
+	var runOff int64
+	flush := func() error {
+		if len(ops) == 0 {
+			return nil
+		}
+		k, err := d.x.exec(ops, d.bases, q[runQ:runQ+runN], runOff)
+		ops = ops[:0]
+		if err == nil && k != runN {
+			err = errDelta
+		}
+		return err
+	}
+	var hb [1 + 3*binary.MaxVarintLen64]byte
+	n := 0
+	for n < len(q) {
+		if pos >= end {
+			return n, errDelta
+		}
+		h := hb[:min(int64(len(hb)), end-pos)]
+		if err := d.blobFull(h, pos); err != nil {
+			return n, err
+		}
+		var u [3]uint64
+		hl, k := 1, 1
+		if h[0] == 1 {
+			k = 3
+		} else if h[0] != 0 {
+			return n, errDelta
+		}
+		for j := range k {
+			v, w := binary.Uvarint(h[hl:])
+			if w <= 0 {
+				return n, errDelta
+			}
+			u[j], hl = v, hl+w
+		}
+		opPos, opT := pos, tpos
+		var ln uint64
+		if h[0] == 0 {
+			ln = u[0]
+			if ln == 0 || ln > uint64(end-pos-int64(hl)) {
+				return n, errDelta
+			}
+			pos += int64(hl) + int64(ln)
+		} else {
+			bi, boff := u[0], u[1]
+			ln = u[2]
+			if ln == 0 || ln > uint64(xdMaxObject) || bi >= uint64(len(d.hdr.bases)) || boff > uint64(d.hdr.bases[bi].Size) || ln > uint64(d.hdr.bases[bi].Size)-boff {
+				return n, errDelta
+			}
+			pos += int64(hl)
+		}
+		if ln > uint64(fend-tpos) {
+			return n, errDelta
+		}
+		tpos += int64(ln)
+		if (pos == end) != (tpos == fend) {
+			return n, errDelta // the operations end before the frame does, or more follow its last byte
+		}
+		if tpos <= off {
+			d.raw.ok, d.raw.fi, d.raw.pos, d.raw.tpos = true, fi, pos, tpos // wholly before the read
+			continue
+		}
+		skip := off - opT
+		take := int(min(int64(ln)-skip, int64(len(q)-n)))
+		if h[0] == 0 {
+			if err := flush(); err != nil {
+				return n - runN, err
+			}
+			if err := d.blobFull(q[n:n+take], opPos+int64(hl)+skip); err != nil {
+				return n, err
+			}
+		} else {
+			if len(ops) == 0 {
+				runQ, runN, runOff = n, 0, off
+			}
+			ops = append(ops, xdOp{tpos: opT, n: int64(ln), base: int(u[0]), off: int64(u[1])})
+			runN += take
+		}
+		n += take
+		off += int64(take)
+		if tpos > off {
+			d.raw.ok, d.raw.fi, d.raw.pos, d.raw.tpos = true, fi, opPos, opT // q ends inside this operation
+		} else {
+			d.raw.ok, d.raw.fi, d.raw.pos, d.raw.tpos = true, fi, pos, tpos
+		}
+	}
+	if err := flush(); err != nil {
+		// exec reports only that bytes are missing: the whole copy run counts as unproduced
+		return n - runN, err
+	}
+	return n, nil
+}
+
+// blobFull reads all of p from the envelope at off (a short read is a corrupt envelope).
+func (d *authDeltaBody) blobFull(p []byte, off int64) error {
+	if k, err := d.blob.ReadAt(p, off); k != len(p) {
+		if err == nil || err == io.EOF {
+			err = errDelta
+		}
+		return err
+	}
+	return nil
 }
 
 // ---- windowed delta bodies (objects above authWindowMin) -------------------------
@@ -114362,8 +114546,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "9a836d24f8972e6c7976024ddef0c42d4957f9107a0d2a187bc93d7feb82d742",
-	'P': "9a836d24f8972e6c7976024ddef0c42d4957f9107a0d2a187bc93d7feb82d742",
+	'O': "84edb508e1b1c9c6bedc496a5d3f58b651b2aa557b2b71b366efd34273b7793e",
+	'P': "84edb508e1b1c9c6bedc496a5d3f58b651b2aa557b2b71b366efd34273b7793e",
 	'R': "85d33682b47dac16dd38b7dab894fbba02e6b883cdee2d7fac862ef50fb3952a",
 	'S': "4474da7583ac99f762b076c2abc9cb36c32879c777e4fa456044bf0353ea8643",
 }
@@ -114374,7 +114558,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "43c303c2295e41687b1a8bbd3edfeae821bbf9710771864aa76c892805802b84"
+const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
 
 // END rgProducerSource
 

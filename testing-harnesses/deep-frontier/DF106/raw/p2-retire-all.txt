@@ -1,0 +1,7 @@
+# TestP2_RangeReadsMatchReferenceOnEveryLayout, ZEROS3_G1_RETIRE_ALL=1, same host, one run each
+# baseline b82b981a: 115.06 s (cpu profile: authCtx.readPiece->casRead 33%, SHA-256 18%)
+#   instrumented loose/nocache subtest: 3355 frame decodes, 6320 MiB of frame payload, 203835 CAS reads (6321 MiB)
+#   cause: the G1 hook encodes with xdEncode(frameSpan 0), so its random bodies are uncoded literal frames of up
+#   to xdLitSplit (4 MiB); every ranged request decoded (read and hashed) the whole frame.
+# execRaw (ungated):              38.96 s, all 12 subtests pass
+# execRaw (sparse reads <= 1 MiB): 40.27 s, all 12 subtests pass
