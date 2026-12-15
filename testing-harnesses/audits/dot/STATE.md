@@ -587,3 +587,4 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3533 six actual process terminations each ordinary/race (v1/J2 × three cuts). After before-second-write reopen had 16 aborts; after second sync 32; complete second write before sync happened to recover 32 as well on this host. Signed roster and all retry/scope checks passed; no power-loss inference. MA3536 clean prerequisite met.
 
 - During the MA3536 build handoff, the tool runtime reset. Published head was reread, exact normal/race receipts retained, and only outstanding Linux builds resumed.
+- MA3536 post-run guard expected one witness but both valid normal/race logs emitted two distinct local receipts (signed roster, cancellation), with 4/3 passing groups. Corrected receipt count only; native stamp and matching focus/race are reused, not suppressed. MA3540 stages whole maintenance with actual retained/shared and reclaimed loose part chunks as a different storage witness.
