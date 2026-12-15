@@ -74,3 +74,9 @@ not as a substitute for the clean durability and XML gate.
 outside the lock with a 2,048-entry threshold. [MA3508](ma3508/PLAN.md)
 compares its combination with the direct XML patch; do not sum their
 independent measurements.
+[MA3512](ma3512/README.md) seals the exact XML plus guarded lock
+composition; [MA3508](ma3508/README.md) has equal-work signed
+interaction results. This is an alternative to the two standalones,
+not an additional overlay. [MA3510](ma3510/README.md) separately
+prices empty bucket deletion under foreign multipart work; the lazy
+count trial [MA3516](ma3516/PLAN.md) has no default recommendation.

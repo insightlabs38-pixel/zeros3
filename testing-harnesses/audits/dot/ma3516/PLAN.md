@@ -14,3 +14,10 @@ exact test uses a lowered lab threshold to exercise real part
 completion, abort, V4 consolidation/reopen, preservation of
 independent uploads, and dropping to nil. Huge test inventory is
 synthetic; not a throughput or operational-default recommendation.
+
+Do not assume compatibility with MA3220's older experimental
+multipart listing roster: that test cached whole-upload pointers
+and MA3223 measured retained part graphs. This design holds only
+bucket-name keys and scalar counts; if a future roster index is
+already authoritative, compare against reusing it rather than
+stacking redundant derived structures.

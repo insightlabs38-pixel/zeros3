@@ -1,0 +1,15 @@
+=== RUN   TestMA3512SignedRosterThreshold
+    audit_clean_current_test.go:105: MA3512 exact: signed threshold crossings, concurrent same-name edits and durable reopen
+--- PASS: TestMA3512SignedRosterThreshold (0.36s)
+=== RUN   TestMA3512ExactRosterXML
+--- PASS: TestMA3512ExactRosterXML (0.00s)
+=== RUN   TestDF68ISO8601
+--- PASS: TestDF68ISO8601 (0.05s)
+=== RUN   TestDF68ResponseTypesMatchEncodingXML
+--- PASS: TestDF68ResponseTypesMatchEncodingXML (1.03s)
+=== RUN   TestListBuckets_EmptyNonEmptyOrder
+--- PASS: TestListBuckets_EmptyNonEmptyOrder (0.01s)
+=== RUN   TestVHost_ListBucketsStillWorksOnBareHost
+--- PASS: TestVHost_ListBucketsStillWorksOnBareHost (0.00s)
+PASS
+ok  	zeros3	2.503s
