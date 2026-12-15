@@ -1,0 +1,90 @@
+=== RUN   TestMA3374AgeDensity
+=== RUN   TestMA3374AgeDensity/none
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=0 round=0 arm=0 mode=0 selected=0 ns=5910440 allocated=541184 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=0 round=0 arm=1 mode=1 selected=0 ns=1073929 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=0 round=0 arm=2 mode=2 selected=0 ns=1137905 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=0 round=0 arm=3 mode=2 selected=0 ns=1075341 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=0 round=0 arm=4 mode=1 selected=0 ns=1156253 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=0 round=0 arm=5 mode=0 selected=0 ns=4779105 allocated=541184 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=2 round=0 arm=0 mode=0 selected=0 ns=4784332 allocated=541184 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=2 round=0 arm=1 mode=1 selected=0 ns=1076333 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=2 round=0 arm=2 mode=2 selected=0 ns=1097164 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=2 round=0 arm=3 mode=2 selected=0 ns=1085507 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=2 round=0 arm=4 mode=1 selected=0 ns=1230585 allocated=512 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=none keep=2 round=0 arm=5 mode=0 selected=0 ns=4797553 allocated=541184 probes=0 paused=0
+=== RUN   TestMA3374AgeDensity/one-head
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=0 round=0 arm=0 mode=0 selected=192 ns=5762117 allocated=595744 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=0 round=0 arm=1 mode=1 selected=192 ns=2229221 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=0 round=0 arm=2 mode=2 selected=192 ns=1806013 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=0 round=0 arm=3 mode=2 selected=192 ns=1793854 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=0 round=0 arm=4 mode=1 selected=192 ns=1692191 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=0 round=0 arm=5 mode=0 selected=192 ns=7109628 allocated=595744 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=2 round=0 arm=0 mode=0 selected=192 ns=7300646 allocated=595744 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=2 round=0 arm=1 mode=1 selected=192 ns=2176041 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=2 round=0 arm=2 mode=2 selected=192 ns=1789938 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=2 round=0 arm=3 mode=2 selected=192 ns=1722056 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=2 round=0 arm=4 mode=1 selected=192 ns=2119575 allocated=121120 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=one-head keep=2 round=0 arm=5 mode=0 selected=192 ns=5104575 allocated=595744 probes=0 paused=0
+=== RUN   TestMA3374AgeDensity/six-tail
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=0 round=0 arm=0 mode=0 selected=1152 ns=7456331 allocated=732320 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=0 round=0 arm=1 mode=1 selected=1152 ns=5941868 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=0 round=0 arm=2 mode=2 selected=1152 ns=5876099 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=0 round=0 arm=3 mode=2 selected=1152 ns=6299487 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=0 round=0 arm=4 mode=1 selected=1152 ns=6008789 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=0 round=0 arm=5 mode=0 selected=1152 ns=7434688 allocated=732320 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=2 round=0 arm=0 mode=0 selected=768 ns=7496161 allocated=674976 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=2 round=0 arm=1 mode=1 selected=768 ns=3470622 allocated=403104 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=2 round=0 arm=2 mode=2 selected=768 ns=4634897 allocated=403104 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=2 round=0 arm=3 mode=2 selected=768 ns=3404793 allocated=403104 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=2 round=0 arm=4 mode=1 selected=768 ns=3429040 allocated=403104 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=six-tail keep=2 round=0 arm=5 mode=0 selected=768 ns=7901572 allocated=674976 probes=0 paused=0
+=== RUN   TestMA3374AgeDensity/all
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=0 round=0 arm=0 mode=0 selected=1536 ns=9036683 allocated=781472 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=0 round=0 arm=1 mode=1 selected=1536 ns=5980596 allocated=779936 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=0 round=0 arm=2 mode=2 selected=1536 ns=8085590 allocated=781360 probes=14 paused=178
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=0 round=0 arm=3 mode=2 selected=1536 ns=8720056 allocated=781360 probes=14 paused=178
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=0 round=0 arm=4 mode=1 selected=1536 ns=8534506 allocated=779936 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=0 round=0 arm=5 mode=0 selected=1536 ns=6666901 allocated=781472 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=2 round=0 arm=0 mode=0 selected=1152 ns=5449966 allocated=732320 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=2 round=0 arm=1 mode=1 selected=1152 ns=5042161 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=2 round=0 arm=2 mode=2 selected=1152 ns=6216292 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=2 round=0 arm=3 mode=2 selected=1152 ns=6385697 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=2 round=0 arm=4 mode=1 selected=1152 ns=6228921 allocated=601760 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=all keep=2 round=0 arm=5 mode=0 selected=1152 ns=5087270 allocated=732320 probes=0 paused=0
+=== RUN   TestMA3374AgeDensity/clustered-dense
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=0 round=0 arm=0 mode=0 selected=1152 ns=7224160 allocated=719264 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=0 round=0 arm=1 mode=1 selected=1152 ns=4931024 allocated=582944 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=0 round=0 arm=2 mode=2 selected=1152 ns=6470595 allocated=614984 probes=48 paused=144
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=0 round=0 arm=3 mode=2 selected=1152 ns=6325476 allocated=614984 probes=48 paused=144
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=0 round=0 arm=4 mode=1 selected=1152 ns=4203907 allocated=582944 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=0 round=0 arm=5 mode=0 selected=1152 ns=7125522 allocated=719264 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=2 round=0 arm=0 mode=0 selected=864 ns=4985756 allocated=678304 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=2 round=0 arm=1 mode=1 selected=864 ns=3446145 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=2 round=0 arm=2 mode=2 selected=864 ns=3573968 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=2 round=0 arm=3 mode=2 selected=864 ns=3827780 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=2 round=0 arm=4 mode=1 selected=864 ns=3454088 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=clustered-dense keep=2 round=0 arm=5 mode=0 selected=864 ns=5093449 allocated=678304 probes=0 paused=0
+=== RUN   TestMA3374AgeDensity/interleaved-dense
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=0 round=0 arm=0 mode=0 selected=1152 ns=6147327 allocated=719264 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=0 round=0 arm=1 mode=1 selected=1152 ns=4343208 allocated=582944 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=0 round=0 arm=2 mode=2 selected=1152 ns=5212267 allocated=693680 probes=39 paused=153
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=0 round=0 arm=3 mode=2 selected=1152 ns=5362234 allocated=693680 probes=39 paused=153
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=0 round=0 arm=4 mode=1 selected=1152 ns=4443489 allocated=582944 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=0 round=0 arm=5 mode=0 selected=1152 ns=5286890 allocated=719264 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=2 round=0 arm=0 mode=0 selected=864 ns=5244426 allocated=678304 probes=0 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=2 round=0 arm=1 mode=1 selected=864 ns=3889453 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=2 round=0 arm=2 mode=2 selected=864 ns=3906900 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=2 round=0 arm=3 mode=2 selected=864 ns=3703053 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=2 round=0 arm=4 mode=1 selected=864 ns=3669272 allocated=445216 probes=192 paused=0
+    audit_prefetch_scratch_test.go:113: MA3374 sample density=interleaved-dense keep=2 round=0 arm=5 mode=0 selected=864 ns=5051735 allocated=678304 probes=0 paused=0
+=== NAME  TestMA3374AgeDensity
+    audit_prefetch_scratch_test.go:119: MA3374 exact zero-to-dense published selection and keep-last clipping
+--- PASS: TestMA3374AgeDensity (4.42s)
+    --- PASS: TestMA3374AgeDensity/none (0.40s)
+    --- PASS: TestMA3374AgeDensity/one-head (1.06s)
+    --- PASS: TestMA3374AgeDensity/six-tail (0.60s)
+    --- PASS: TestMA3374AgeDensity/all (0.64s)
+    --- PASS: TestMA3374AgeDensity/clustered-dense (1.13s)
+    --- PASS: TestMA3374AgeDensity/interleaved-dense (0.59s)
+PASS
+ok  	zeros3	5.450s
