@@ -1,0 +1,18 @@
+=== RUN   TestMA3416WindowFrames
+    audit_clean_current_test.go:74: MA3416 exact: 384 independently authenticated disk units, correct frame and tail after window reuse
+--- PASS: TestMA3416WindowFrames (0.11s)
+=== RUN   TestDF104SharedUnits
+2026/12/15 04:02:20 zeros3: checking publication units: the journal at 18332 holds other frames than the unit an owner open restores there
+--- PASS: TestDF104SharedUnits (0.21s)
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/same-boot
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/unproven
+--- PASS: TestDF75SharedOpenConfirmsInflightUnit (0.01s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/same-boot (0.00s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/unproven (0.01s)
+=== RUN   TestDF75SharedOpenUnconfirmedUnitDegraded
+--- PASS: TestDF75SharedOpenUnconfirmedUnitDegraded (0.20s)
+=== RUN   TestDF75SharedViewPartialGroup
+--- PASS: TestDF75SharedViewPartialGroup (0.20s)
+PASS
+ok  	zeros3	1.748s
