@@ -1,0 +1,14 @@
+=== RUN   TestMA3391Rosters
+    audit_prefetch_scratch_test.go:69: MA3391 exact: nine roster shapes, stable immutable parts, isolated windows
+--- PASS: TestMA3391Rosters (0.04s)
+=== RUN   TestMA3391Native
+    zeros3_fb10_pages_test.go:123: native UploadPart verified 265 references in checkpoint and exact maintenance closure, then completed 16777216 bytes
+=== RUN   TestMA3391Native/paged=false
+=== RUN   TestMA3391Native/paged=true
+=== NAME  TestMA3391Native
+    audit_prefetch_scratch_test.go:76: MA3391 exact: native signed multipart verification and reachability oracle
+--- PASS: TestMA3391Native (2.36s)
+    --- PASS: TestMA3391Native/paged=false (0.24s)
+    --- PASS: TestMA3391Native/paged=true (0.30s)
+PASS
+ok  	zeros3	3.445s

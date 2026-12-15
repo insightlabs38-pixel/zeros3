@@ -1,0 +1,56 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3391Capture/density0/parts1/flatfalse-2         	      31	   1923047 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flatfalse-2         	      34	   3360264 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flatfalse-2         	      31	   1790821 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flatfalse-2         	      34	   1655382 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flatfalse-2         	      34	   1673913 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flattrue-2          	      31	   1686999 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flattrue-2          	      32	   1740531 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flattrue-2          	      34	   1883857 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flattrue-2          	      31	   1786397 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density0/parts1/flattrue-2          	      30	   1697110 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flatfalse-2         	      12	   5180007 ns/op	  754840 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flatfalse-2         	       8	   6334130 ns/op	  754840 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flatfalse-2         	      10	  41740391 ns/op	  754840 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flatfalse-2         	      12	   4378940 ns/op	  754840 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flatfalse-2         	       8	   6926351 ns/op	  754840 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flattrue-2          	      10	   7154630 ns/op	  761856 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flattrue-2          	      10	   5442838 ns/op	  761856 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flattrue-2          	      12	   4435022 ns/op	  761856 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flattrue-2          	      14	   3727451 ns/op	  761856 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts1/flattrue-2          	      14	   3815148 ns/op	  761856 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flatfalse-2         	      10	   5215188 ns/op	  979552 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flatfalse-2         	      10	   5863802 ns/op	  979552 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flatfalse-2         	      12	   4189220 ns/op	  979552 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flatfalse-2         	      13	  31222729 ns/op	  979552 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flatfalse-2         	      10	   5230739 ns/op	  979552 B/op	    9364 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flattrue-2          	      12	   5696474 ns/op	  983040 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flattrue-2          	      14	   4000055 ns/op	  983040 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flattrue-2          	      12	   4907700 ns/op	  983040 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flattrue-2          	      12	   5272889 ns/op	  983040 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density7/parts4/flattrue-2          	      13	   4286824 ns/op	  983040 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flatfalse-2         	       2	  44312192 ns/op	 5242880 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flatfalse-2         	       2	  35767956 ns/op	 5242880 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flatfalse-2         	       1	  52427801 ns/op	 5242880 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flatfalse-2         	       1	 307934083 ns/op	 5242880 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flatfalse-2         	       2	  35228078 ns/op	 5242880 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flattrue-2          	       2	  36610056 ns/op	 5242880 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flattrue-2          	       2	  34954710 ns/op	 5242880 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flattrue-2          	       2	  36724564 ns/op	 5242880 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flattrue-2          	       2	  34955722 ns/op	 5242880 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts1/flattrue-2          	       2	  38625546 ns/op	 5242880 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flatfalse-2         	       2	  31087340 ns/op	 6815744 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flatfalse-2         	       2	  27375660 ns/op	 6815744 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flatfalse-2         	       2	  31504557 ns/op	 6815744 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flatfalse-2         	       2	  28094832 ns/op	 6815744 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flatfalse-2         	       2	  28734641 ns/op	 6815744 B/op	   65537 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flattrue-2          	       2	  29531148 ns/op	 6815744 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flattrue-2          	       2	  33718945 ns/op	 6815744 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flattrue-2          	       2	  33695598 ns/op	 6815744 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flattrue-2          	       2	  33118252 ns/op	 6815744 B/op	       2 allocs/op
+BenchmarkMA3391Capture/density1/parts4/flattrue-2          	       2	  33086584 ns/op	 6815744 B/op	       2 allocs/op
+PASS
+ok  	zeros3	11.226s
