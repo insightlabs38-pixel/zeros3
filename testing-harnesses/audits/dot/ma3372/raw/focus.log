@@ -1,0 +1,142 @@
+=== RUN   TestMA3372AgeProofHoldout
+=== RUN   TestMA3372AgeProofHoldout/young-or-tie
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=0 arm=0 selected=0 ns=333423 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=0 arm=1 selected=0 ns=55243 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=0 arm=2 selected=0 ns=55213 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=0 arm=3 selected=0 ns=214003 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=1 arm=0 selected=0 ns=254564 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=1 arm=1 selected=0 ns=50467 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=1 arm=2 selected=0 ns=54172 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=1 arm=3 selected=0 ns=222286 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=2 arm=0 selected=0 ns=226322 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=2 arm=1 selected=0 ns=53340 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=2 arm=2 selected=0 ns=51758 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=2 arm=3 selected=0 ns=197608 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=3 arm=0 selected=0 ns=247443 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=3 arm=1 selected=0 ns=52749 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=3 arm=2 selected=0 ns=52179 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=false round=3 arm=3 selected=0 ns=210328 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=0 arm=0 selected=0 ns=264930 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=0 arm=1 selected=0 ns=51998 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=0 arm=2 selected=0 ns=54792 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=0 arm=3 selected=0 ns=217739 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=1 arm=0 selected=0 ns=205329 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=1 arm=1 selected=0 ns=72529 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=1 arm=2 selected=0 ns=50486 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=1 arm=3 selected=0 ns=236527 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=2 arm=0 selected=0 ns=207062 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=2 arm=1 selected=0 ns=50667 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=2 arm=2 selected=0 ns=55033 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=2 arm=3 selected=0 ns=217158 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=3 arm=0 selected=0 ns=220523 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=3 arm=1 selected=0 ns=66350 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=3 arm=2 selected=0 ns=52158 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=young-or-tie keep=true round=3 arm=3 selected=0 ns=213902 allocated=341488
+=== RUN   TestMA3372AgeProofHoldout/first-old
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=0 arm=0 selected=192 ns=227623 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=0 arm=1 selected=192 ns=104147 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=0 arm=2 selected=192 ns=98328 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=0 arm=3 selected=192 ns=228865 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=1 arm=0 selected=192 ns=303187 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=1 arm=1 selected=192 ns=134052 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=1 arm=2 selected=192 ns=97737 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=1 arm=3 selected=192 ns=211650 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=2 arm=0 selected=192 ns=235645 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=2 arm=1 selected=192 ns=101513 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=2 arm=2 selected=192 ns=109536 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=2 arm=3 selected=192 ns=207644 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=3 arm=0 selected=192 ns=213713 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=3 arm=1 selected=192 ns=99380 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=3 arm=2 selected=192 ns=95625 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=false round=3 arm=3 selected=192 ns=226852 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=0 arm=0 selected=192 ns=213532 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=0 arm=1 selected=192 ns=114733 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=0 arm=2 selected=192 ns=113010 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=0 arm=3 selected=192 ns=249847 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=1 arm=0 selected=192 ns=323599 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=1 arm=1 selected=192 ns=101483 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=1 arm=2 selected=192 ns=102475 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=1 arm=3 selected=192 ns=209396 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=2 arm=0 selected=192 ns=300233 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=2 arm=1 selected=192 ns=102344 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=2 arm=2 selected=192 ns=96586 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=2 arm=3 selected=192 ns=206772 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=3 arm=0 selected=192 ns=219441 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=3 arm=1 selected=192 ns=113511 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=3 arm=2 selected=192 ns=99530 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=first-old keep=true round=3 arm=3 selected=192 ns=220983 allocated=394512
+=== RUN   TestMA3372AgeProofHoldout/last-old
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=0 arm=0 selected=192 ns=253012 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=0 arm=1 selected=192 ns=283217 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=0 arm=2 selected=192 ns=103396 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=0 arm=3 selected=192 ns=219391 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=1 arm=0 selected=192 ns=227283 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=1 arm=1 selected=192 ns=104938 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=1 arm=2 selected=192 ns=100372 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=1 arm=3 selected=192 ns=233572 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=2 arm=0 selected=192 ns=241875 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=2 arm=1 selected=192 ns=105139 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=2 arm=2 selected=192 ns=113982 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=2 arm=3 selected=192 ns=219491 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=3 arm=0 selected=192 ns=218119 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=3 arm=1 selected=192 ns=153641 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=3 arm=2 selected=192 ns=100321 allocated=119568
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=false round=3 arm=3 selected=192 ns=218469 allocated=394512
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=0 arm=0 selected=0 ns=261835 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=0 arm=1 selected=0 ns=53831 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=0 arm=2 selected=0 ns=50366 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=0 arm=3 selected=0 ns=210227 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=1 arm=0 selected=0 ns=235796 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=1 arm=1 selected=0 ns=51818 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=1 arm=2 selected=0 ns=50647 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=1 arm=3 selected=0 ns=200893 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=2 arm=0 selected=0 ns=242476 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=2 arm=1 selected=0 ns=50245 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=2 arm=2 selected=0 ns=49104 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=2 arm=3 selected=0 ns=223397 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=3 arm=0 selected=0 ns=241895 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=3 arm=1 selected=0 ns=53922 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=3 arm=2 selected=0 ns=52649 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=last-old keep=true round=3 arm=3 selected=0 ns=200092 allocated=341488
+=== RUN   TestMA3372AgeProofHoldout/mixed-last-old
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=0 arm=0 selected=48 ns=227233 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=0 arm=1 selected=48 ns=165420 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=0 arm=2 selected=48 ns=67752 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=0 arm=3 selected=48 ns=266051 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=1 arm=0 selected=48 ns=246061 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=1 arm=1 selected=48 ns=69655 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=1 arm=2 selected=48 ns=81333 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=1 arm=3 selected=48 ns=209916 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=2 arm=0 selected=48 ns=232220 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=2 arm=1 selected=48 ns=68443 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=2 arm=2 selected=48 ns=79920 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=2 arm=3 selected=48 ns=213742 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=3 arm=0 selected=48 ns=235626 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=3 arm=1 selected=48 ns=64828 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=3 arm=2 selected=48 ns=83085 allocated=29968
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=false round=3 arm=3 selected=48 ns=204068 allocated=354448
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=0 arm=0 selected=0 ns=207132 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=0 arm=1 selected=0 ns=53300 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=0 arm=2 selected=0 ns=53290 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=0 arm=3 selected=0 ns=229747 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=1 arm=0 selected=0 ns=200433 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=1 arm=1 selected=0 ns=51087 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=1 arm=2 selected=0 ns=55664 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=1 arm=3 selected=0 ns=209677 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=2 arm=0 selected=0 ns=199421 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=2 arm=1 selected=0 ns=50236 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=2 arm=2 selected=0 ns=52069 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=2 arm=3 selected=0 ns=206051 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=3 arm=0 selected=0 ns=204728 allocated=341488
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=3 arm=1 selected=0 ns=50867 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=3 arm=2 selected=0 ns=55434 allocated=496
+    audit_prefetch_scratch_test.go:91: MA3372 sample age=mixed-last-old keep=true round=3 arm=3 selected=0 ns=216266 allocated=341488
+=== NAME  TestMA3372AgeProofHoldout
+    audit_prefetch_scratch_test.go:97: MA3372 exact published age plans with keep, ties, clock disorder, early and late expirations
+--- PASS: TestMA3372AgeProofHoldout (0.23s)
+    --- PASS: TestMA3372AgeProofHoldout/young-or-tie (0.06s)
+    --- PASS: TestMA3372AgeProofHoldout/first-old (0.06s)
+    --- PASS: TestMA3372AgeProofHoldout/last-old (0.06s)
+    --- PASS: TestMA3372AgeProofHoldout/mixed-last-old (0.05s)
+PASS
+ok  	zeros3	0.235s
