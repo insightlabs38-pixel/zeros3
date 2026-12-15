@@ -3,6 +3,7 @@ package main
 import (
     "bytes"
     "math/rand/v2"
+    "math/bits"
     "runtime"
     "testing"
     "time"
@@ -17,7 +18,7 @@ func ma3340Corpus()[][]byte{
         case 0:out[i]=df102JSON(r,n)
         case 1:out[i]=df44Text(r,n)
         case 2:out[i]=bytes.Repeat([]byte("adab\x00\x00aa"),n/8)
-        default:out[i]=genRandomBytes(uint64(i+1),n)
+        default:out[i]=genRandomBytes(int64(i+1),n)
         }
     }
     return out
@@ -25,6 +26,24 @@ func ma3340Corpus()[][]byte{
 
 func TestMA3340ExactFixedTables(t *testing.T){
     defer ma3340Arm.Store(0)
+    for i,lenCode:=range ma3340FixedLL{
+        var width int
+        var code uint16
+        switch{
+        case i<144: width,code=8,uint16(48+i)
+        case i<256: width,code=9,uint16(400+i-144)
+        case i<280: width,code=7,uint16(i-256)
+        default: width,code=8,uint16(192+i-280)
+        }
+        if int(lenCode)!=width||ma3340FixedLC[i]!=bits.Reverse16(code)>>uint(16-width){
+            t.Fatal("fixed literal code disagrees with RFC ranges",i,lenCode,ma3340FixedLC[i])
+        }
+    }
+    for i,n:=range ma3340FixedDL{
+        if n!=5||ma3340FixedDC[i]!=bits.Reverse16(uint16(i))>>11{
+            t.Fatal("fixed distance code differs",i,n,ma3340FixedDC[i])
+        }
+    }
     r:=rand.New(rand.NewPCG(201,3310))
     dict:=df102JSON(r,16<<10)
     shared:=newPDContext(dict)

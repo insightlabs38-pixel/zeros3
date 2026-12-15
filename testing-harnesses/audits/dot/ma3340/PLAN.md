@@ -12,3 +12,8 @@ Compare natural, forced fixed and forced dynamic paths, reused
 encoders, dictionaries and one-byte-short limits. Native Go
 fixtures are not a full maintenance or compression throughput
 claim. Select nothing before exactness and real matched controls.
+
+[Go's flate writer](https://go.dev/src/compress/flate/huffman_code.go)
+also initializes fixed tables once. The native test independently
+checks all 286 used literal/length and 30 distance entries against
+the canonical DEFLATE ranges before comparing full encoded bytes.
