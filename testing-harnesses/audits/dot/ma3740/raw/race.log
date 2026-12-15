@@ -1,0 +1,34 @@
+=== RUN   TestMA3740Retained
+=== RUN   TestMA3740Retained/pydantic-core
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=0 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=43379249 allocated=1224712
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=0 arm=1 table=8698 seek=5202 pinnedUnitBacking=1432 ns=106315624 allocated=824640
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=0 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=43779043 allocated=823008
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=0 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=39222296 allocated=823120
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=0 arm=1 table=8698 seek=5202 pinnedUnitBacking=49152 ns=31966494 allocated=1224528
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=0 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=35986171 allocated=1224800
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=0 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=56920160 allocated=2562104
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=0 arm=1 table=251118 seek=46541 pinnedUnitBacking=40330 ns=44058151 allocated=2206488
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=0 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=47406150 allocated=2160664
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=0 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=46062936 allocated=2160776
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=0 arm=1 table=251118 seek=46541 pinnedUnitBacking=335872 ns=44132703 allocated=2562448
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=0 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=41611968 allocated=2160776
+    audit_history_prune_typed_test.go:143: MA3740 exact: real compression bytes under independent table/seeker admission
+=== RUN   TestMA3740Retained/sqlglot
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=0 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=76863637 allocated=1570440
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=0 arm=1 table=48048 seek=6376 pinnedUnitBacking=1958 ns=85555774 allocated=1572872
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=0 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=91502293 allocated=1570408
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=0 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=79288902 allocated=1971928
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=0 arm=1 table=48048 seek=6376 pinnedUnitBacking=28672 ns=86478026 allocated=1971928
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=0 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=83252233 allocated=1971928
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=0 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=75359685 allocated=2648976
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=0 arm=1 table=290468 seek=6376 pinnedUnitBacking=1958 ns=72348502 allocated=2651672
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=0 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=72409419 allocated=2649208
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=0 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=80189577 allocated=3050728
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=0 arm=1 table=290468 seek=6376 pinnedUnitBacking=335872 ns=75315354 allocated=3050728
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=0 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=75856094 allocated=2649320
+    audit_history_prune_typed_test.go:143: MA3740 exact: real compression bytes under independent table/seeker admission
+--- PASS: TestMA3740Retained (46.00s)
+    --- PASS: TestMA3740Retained/pydantic-core (32.44s)
+    --- PASS: TestMA3740Retained/sqlglot (13.55s)
+PASS
+ok  	zeros3	47.038s

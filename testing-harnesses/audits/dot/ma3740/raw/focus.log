@@ -1,0 +1,82 @@
+=== RUN   TestMA3740Retained
+=== RUN   TestMA3740Retained/pydantic-core
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=0 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=5459874 allocated=638352
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=0 arm=1 table=8698 seek=5202 pinnedUnitBacking=1432 ns=2775691 allocated=639952
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=0 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2763272 allocated=638320
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=1 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2690743 allocated=638320
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=1 arm=1 table=8698 seek=5202 pinnedUnitBacking=1432 ns=3131219 allocated=639952
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=1 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2728540 allocated=638320
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=2 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2736142 allocated=638320
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=2 arm=1 table=8698 seek=5202 pinnedUnitBacking=1432 ns=3187773 allocated=639952
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=20808 r=2 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2794019 allocated=638320
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=0 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=3050366 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=0 arm=1 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2784825 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=0 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=3721380 allocated=1040112
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=1 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2785987 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=1 arm=1 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2905858 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=1 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=3153101 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=2 arm=0 table=8698 seek=5202 pinnedUnitBacking=49152 ns=3066210 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=2 arm=1 table=8698 seek=5202 pinnedUnitBacking=49152 ns=2840590 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=false cap=33554432 r=2 arm=2 table=8698 seek=5202 pinnedUnitBacking=49152 ns=3198229 allocated=638432
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=0 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=38982803 allocated=1894192
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=0 arm=1 table=251118 seek=46541 pinnedUnitBacking=40330 ns=9964146 allocated=1939720
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=0 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=10292821 allocated=1893896
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=1 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=10332821 allocated=1893896
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=1 arm=1 table=251118 seek=46541 pinnedUnitBacking=40330 ns=6275516 allocated=1939720
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=1 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=6832127 allocated=1894160
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=2 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=4899648 allocated=1893896
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=2 arm=1 table=251118 seek=46541 pinnedUnitBacking=40330 ns=7374456 allocated=1939984
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=186164 r=2 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=4998567 allocated=1893896
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=0 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=5884906 allocated=1894272
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=0 arm=1 table=251118 seek=46541 pinnedUnitBacking=335872 ns=5809813 allocated=1894008
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=0 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=5028152 allocated=1894008
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=1 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=6344170 allocated=1894272
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=1 arm=1 table=251118 seek=46541 pinnedUnitBacking=335872 ns=5710823 allocated=1894008
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=1 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=4580447 allocated=1894008
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=2 arm=0 table=251118 seek=46541 pinnedUnitBacking=335872 ns=5011447 allocated=1894008
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=2 arm=1 table=251118 seek=46541 pinnedUnitBacking=335872 ns=4666786 allocated=1894008
+    audit_history_prune_typed_test.go:135: MA3740 price family=pydantic-core stress=true cap=33554432 r=2 arm=2 table=251118 seek=46541 pinnedUnitBacking=335872 ns=5481687 allocated=1894008
+    audit_history_prune_typed_test.go:143: MA3740 exact: real compression bytes under independent table/seeker admission
+=== RUN   TestMA3740Retained/sqlglot
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=0 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7359944 allocated=902096
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=0 arm=1 table=48048 seek=6376 pinnedUnitBacking=1958 ns=7123866 allocated=904528
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=0 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7546466 allocated=902328
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=1 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=6902472 allocated=902064
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=1 arm=1 table=48048 seek=6376 pinnedUnitBacking=1958 ns=7422788 allocated=904528
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=1 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7206892 allocated=902064
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=2 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7114622 allocated=902064
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=2 arm=1 table=48048 seek=6376 pinnedUnitBacking=1958 ns=7177097 allocated=904528
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=25504 r=2 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=6932678 allocated=902064
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=0 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7549829 allocated=902176
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=0 arm=1 table=48048 seek=6376 pinnedUnitBacking=28672 ns=6670643 allocated=902176
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=0 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=6653546 allocated=902176
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=1 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=11528737 allocated=902176
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=1 arm=1 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7254705 allocated=902176
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=1 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7716581 allocated=902440
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=2 arm=0 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7141502 allocated=902440
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=2 arm=1 table=48048 seek=6376 pinnedUnitBacking=28672 ns=8318632 allocated=902440
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=false cap=33554432 r=2 arm=2 table=48048 seek=6376 pinnedUnitBacking=28672 ns=7432352 allocated=902440
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=0 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7121970 allocated=1980896
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=0 arm=1 table=290468 seek=6376 pinnedUnitBacking=1958 ns=8365758 allocated=1983328
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=0 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=8110053 allocated=1981128
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=1 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=8821511 allocated=1981128
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=1 arm=1 table=290468 seek=6376 pinnedUnitBacking=1958 ns=7897957 allocated=1983592
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=1 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=9308827 allocated=2382536
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=2 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=9523434 allocated=2382536
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=2 arm=1 table=290468 seek=6376 pinnedUnitBacking=1958 ns=10097802 allocated=2385000
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=25504 r=2 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7927206 allocated=2382536
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=0 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7544829 allocated=2382648
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=0 arm=1 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7697571 allocated=2382648
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=0 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7620577 allocated=1980976
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=1 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=8843669 allocated=1980976
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=1 arm=1 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7667164 allocated=1981240
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=1 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7459319 allocated=2382648
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=2 arm=0 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7326044 allocated=2382648
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=2 arm=1 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7431778 allocated=1980976
+    audit_history_prune_typed_test.go:135: MA3740 price family=sqlglot stress=true cap=33554432 r=2 arm=2 table=290468 seek=6376 pinnedUnitBacking=335872 ns=7055159 allocated=1980976
+    audit_history_prune_typed_test.go:143: MA3740 exact: real compression bytes under independent table/seeker admission
+--- PASS: TestMA3740Retained (5.05s)
+    --- PASS: TestMA3740Retained/pydantic-core (3.60s)
+    --- PASS: TestMA3740Retained/sqlglot (1.45s)
+PASS
+ok  	zeros3	5.058s

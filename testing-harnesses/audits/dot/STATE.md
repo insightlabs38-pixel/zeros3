@@ -697,3 +697,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3752 stages the clean, exact bounded root ticket fix after positive MA3722/MA3736 ordinary/race; independent of the still-experimental in-place alternative. Existing namespace, signed auth and descriptor validation remain in gate.
 
 - MA3754 stages actual retained heap after dropping all temporary call state and forcing GC across independent pressure caches. Keep warm-admitted table as a negative control; one production cache frequency and performance remain separate. Gate on MA3740 exact normal/race.
+
+- MA3740 exact authentic ordinary/race: orphan seeker pinned 49,152 or 28,672 B of whole-table backing versus 1,432/1,958 B selected bytes, warm table did not copy. MA3754 follows with heap after GC. MA3756 stages broader exact composition functional checks (10 reconstruction, 16 adjacent, 9 race) without full-suite or performance claims.

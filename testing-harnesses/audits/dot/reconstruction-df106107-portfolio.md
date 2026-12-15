@@ -97,3 +97,8 @@ lifecycle fix: bounded quiet FIFO tickets while preserving signed
 root replacement. [MA3752](ma3752/PLAN.md) will produce the exact clean
 copy-compaction patch; [MA3744](ma3744/PLAN.md) separately prices recycling
 its backing, so costs and correctness are not conflated.
+
+[MA3740](ma3740/README.md) reproduced the distinct orphan seeker
+backing in two original wheels. [MA3754](ma3754/PLAN.md) measures
+actual retained heap; [MA3756](ma3756/PLAN.md) broadens the already
+qualified composition's adjacent native functional checks.
