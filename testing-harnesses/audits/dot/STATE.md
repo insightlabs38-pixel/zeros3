@@ -677,3 +677,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3722 reproduced quiet root ticket buildup; first signed check selected the wrong named archive and failed rather than crediting fallback. Correct fixture route discovery in MA3722/MA3734, retain the original attempt and append MA3736 to resume the failed validation only.
 
 - MA3738 hosted root FIFO oracle rechecks three compaction thresholds across 324,000 mixed transitions, showing retained tickets versus sweeps; no timing claim, native exact receipt remains separate.
+
+- MA3724 measured actual wheel backing: Pydantic 8,698 B charged vs 60,912 B storage estimate, SQLGlot 48,048 vs 57,536 B. Corrected charge caused 12 vs 7 parses in tight control and is held. MA3740 isolates retained seeker backing; MA3742 retries uncompiled MA3726 after correcting the test counter type only.

@@ -105,7 +105,7 @@ func ma3726Exercise(t *testing.T) {
 		if all.HistoricalSelected <= 2048 {
 			t.Fatal("no substantial segmented population")
 		}
-		want := uint64(len(v.base.t.dir.Len))
+		want := int64(len(v.base.t.dir.Len))
 		if got := g.reads.Load() - pageBefore; got != want || got < 2 {
 			t.Fatalf("one-pass invariant checked=%d pages=%d", got, want)
 		}

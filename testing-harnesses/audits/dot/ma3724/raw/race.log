@@ -1,0 +1,19 @@
+=== RUN   TestMA3724ZipCacheCost
+    audit_history_prune_typed_test.go:63: MA3724 footprint family=pydantic-core tableStock=8698 tableBacking=60912 reservedBacking=57552
+    audit_history_prune_typed_test.go:63: MA3724 footprint family=sqlglot tableStock=48048 tableBacking=57536 reservedBacking=56864
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=0 ns=394755953 bytes=9728600 allocs=2663 tables=1 parses=3
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=1 ns=721340946 bytes=8742712 allocs=2978 tables=0 parses=4
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=2 ns=396029105 bytes=10321984 allocs=2898 tables=0 parses=4
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=3 ns=396448584 bytes=9728624 allocs=2661 tables=1 parses=3
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=0 ns=380117757 bytes=9883976 allocs=1879 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=1 ns=388570209 bytes=10285384 allocs=1880 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=2 ns=773728394 bytes=10673744 allocs=1840 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=3 ns=383788387 bytes=9482568 allocs=1878 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=0 ns=376092582 bytes=10686792 allocs=1881 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=1 ns=374635737 bytes=9883976 allocs=1879 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=2 ns=381941548 bytes=8666440 allocs=1833 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=3 ns=757391395 bytes=10285648 allocs=1882 tables=2 parses=2
+    audit_history_prune_typed_test.go:115: MA3724 exact: authentic compressed range parity across admission boundaries
+--- PASS: TestMA3724ZipCacheCost (27.41s)
+PASS
+ok  	zeros3	28.444s

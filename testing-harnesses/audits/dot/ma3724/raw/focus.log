@@ -1,0 +1,67 @@
+=== RUN   TestMA3724ZipCacheCost
+    audit_history_prune_typed_test.go:63: MA3724 footprint family=pydantic-core tableStock=8698 tableBacking=60912 reservedBacking=57552
+    audit_history_prune_typed_test.go:63: MA3724 footprint family=sqlglot tableStock=48048 tableBacking=57536 reservedBacking=56864
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=0 ns=138289889 bytes=19580120 allocs=6912 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=1 ns=161663493 bytes=20671560 allocs=8518 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=2 ns=137131429 bytes=20591440 allocs=8258 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=0 arm=3 ns=138041073 bytes=19981720 allocs=6913 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=1 arm=3 ns=132317615 bytes=19178904 allocs=6911 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=1 arm=2 ns=142824641 bytes=20189736 allocs=8255 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=1 arm=1 ns=143842349 bytes=21072704 allocs=8517 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=1 arm=0 ns=136052743 bytes=19178640 allocs=6909 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=2 arm=0 ns=715006988 bytes=19981736 allocs=6913 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=2 arm=1 ns=145665995 bytes=20671280 allocs=8516 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=2 arm=2 ns=133824132 bytes=20591424 allocs=8258 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=2 arm=3 ns=126433293 bytes=19178904 allocs=6911 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=3 arm=3 ns=126997186 bytes=19580328 allocs=6912 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=3 arm=2 ns=131252976 bytes=20992848 allocs=8259 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=3 arm=1 ns=142953190 bytes=20270168 allocs=8517 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=3 arm=0 ns=148414418 bytes=19981752 allocs=6913 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=4 arm=0 ns=133911604 bytes=19178936 allocs=6911 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=4 arm=1 ns=126745346 bytes=20269608 allocs=8513 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=4 arm=2 ns=129324712 bytes=20992832 allocs=8259 tables=0 parses=12
+    audit_history_prune_typed_test.go:111: MA3724 price cap=34792 r=4 arm=3 ns=124541089 bytes=19178904 allocs=6911 tables=1 parses=7
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=0 ns=126898892 bytes=18751896 allocs=2997 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=1 ns=130404205 bytes=17949080 allocs=2995 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=2 ns=124147614 bytes=18337160 allocs=2953 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=0 arm=3 ns=433676166 bytes=18751632 allocs=2995 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=1 arm=3 ns=156124282 bytes=18751896 allocs=2997 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=1 arm=2 ns=132822337 bytes=18337160 allocs=2953 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=1 arm=1 ns=127144853 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=1 arm=0 ns=124200650 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=2 arm=0 ns=128917648 bytes=17949064 allocs=2995 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=2 arm=1 ns=121029398 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=2 arm=2 ns=123416956 bytes=18738832 allocs=2956 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=2 arm=3 ns=130820022 bytes=17949064 allocs=2995 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=3 arm=3 ns=124060589 bytes=17949080 allocs=2995 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=3 arm=2 ns=138480538 bytes=17935768 allocs=2952 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=3 arm=1 ns=124472144 bytes=17948800 allocs=2993 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=3 arm=0 ns=139075652 bytes=18350504 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=4 arm=0 ns=134212513 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=4 arm=1 ns=125644417 bytes=17948800 allocs=2993 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=4 arm=2 ns=143289044 bytes=18337440 allocs=2955 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=243648 r=4 arm=3 ns=529849490 bytes=19554888 allocs=3001 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=0 ns=133199187 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=1 ns=129976043 bytes=19153288 allocs=2998 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=2 ns=128808152 bytes=18337160 allocs=2953 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=0 arm=3 ns=125089283 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=1 arm=3 ns=121710327 bytes=17949064 allocs=2995 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=1 arm=2 ns=120846038 bytes=17935752 allocs=2952 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=1 arm=1 ns=120679965 bytes=17949344 allocs=2997 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=1 arm=0 ns=128780927 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=2 arm=0 ns=128997544 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=2 arm=1 ns=131463150 bytes=18350752 allocs=2998 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=2 arm=2 ns=131398667 bytes=18738568 allocs=2954 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=2 arm=3 ns=131440261 bytes=18751880 allocs=2997 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=3 arm=3 ns=129985545 bytes=17949344 allocs=2997 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=3 arm=2 ns=132317253 bytes=18337144 allocs=2953 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=3 arm=1 ns=268436281 bytes=18350504 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=3 arm=0 ns=421596773 bytes=18350648 allocs=2998 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=4 arm=0 ns=144714174 bytes=17949064 allocs=2995 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=4 arm=1 ns=142249294 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=4 arm=2 ns=140400368 bytes=18337176 allocs=2953 tables=2 parses=2
+    audit_history_prune_typed_test.go:111: MA3724 price cap=33554432 r=4 arm=3 ns=123844461 bytes=18350472 allocs=2996 tables=2 parses=2
+    audit_history_prune_typed_test.go:115: MA3724 exact: authentic compressed range parity across admission boundaries
+--- PASS: TestMA3724ZipCacheCost (11.95s)
+PASS
+ok  	zeros3	11.961s

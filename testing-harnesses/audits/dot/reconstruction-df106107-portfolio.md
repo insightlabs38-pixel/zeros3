@@ -76,3 +76,8 @@ fewer jobs/allocations; whole authentic elapsed results did not transfer.
 [MA3720](ma3720/README.md) removed the repeated skeleton parse on actual
 cold clips; warm/raw stayed on their original routes. [MA3734](ma3734/PLAN.md)
 qualifies the narrow allocation-only patch, without new persistent cache.
+
+[MA3724](ma3724/README.md) measured the ZIP backing charge gap in
+both actual wheel tables but held the policy change because it caused
+more reparsing under pressure. [MA3740](ma3740/PLAN.md) separates the
+independent seeker's retained lifetime from admission accounting.
