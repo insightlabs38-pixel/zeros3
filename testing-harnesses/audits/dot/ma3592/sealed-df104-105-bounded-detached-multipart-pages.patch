@@ -1,0 +1,257 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110,43 +110,43 @@
+ //    32351    Conditional operations (PUT/GET/HEAD preconditions)
+ //    33613    CopyObject
+ //    33899    Multipart upload
+-//    35820    Stats and reachability scanning
+-//    39957    Verify
+-//    40829    Store locking and safe offline GC
+-//    41161    Offline compaction (`zeros3 compact`)
+-//    42821    Pack reclamation and repacking (`zeros3 repack`)
+-//    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59204    Delta sync client, credentials, and parallel transfer
+-//    62848    Bulk logical-chunk transport (v2)
+-//    63762    Recursive directory sync
+-//    64692    Remote replication (`zeros3 replicate`)
+-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66764    Namespace (prefix/bucket) replication
+-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69548    Snapshots and restore
+-//    71821    Structural diff and inspect (introspection)
+-//    74472    Portable snapshot bundles (`zeros3 bundle`)
+-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120331    Verified decoded-window cache (B9)
+-//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123907    Windowed and estimated similarity deltas (extracted dcore)
+-//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140559    CLI dispatch, HTTP server/startup, and main
++//    35887    Stats and reachability scanning
++//    40024    Verify
++//    40896    Store locking and safe offline GC
++//    41228    Offline compaction (`zeros3 compact`)
++//    42888    Pack reclamation and repacking (`zeros3 repack`)
++//    44995    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45455    Online maintenance: epochs, pins, live GC and repack (B4)
++//    49260    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49772    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50285    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51497    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55779    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58302    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59271    Delta sync client, credentials, and parallel transfer
++//    62915    Bulk logical-chunk transport (v2)
++//    63829    Recursive directory sync
++//    64759    Remote replication (`zeros3 replicate`)
++//    66129    Peer-assisted corruption repair (`zeros3 repair`)
++//    66831    Namespace (prefix/bucket) replication
++//    69407    Copy-on-write namespace fork (`zeros3 fork`)
++//    69615    Snapshots and restore
++//    71888    Structural diff and inspect (introspection)
++//    74539    Portable snapshot bundles (`zeros3 bundle`)
++//    76361    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77241    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96614    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108649    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116002    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117088    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118222    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119454    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120398    Verified decoded-window cache (B9)
++//   122684    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123974    Windowed and estimated similarity deltas (extracted dcore)
++//   126233    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134354    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140626    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -34525,12 +34525,9 @@
+ 
+ // ListPartsPage returns the page of uploadID's parts with part number
+ // strictly greater than partNumberMarker, in ascending part-number order,
+-// capped at maxParts entries. It re-sorts up.parts (a plain map) on every
+-// call rather than maintaining a separate index -- parts-per-upload is
+-// bounded by maxPartNumber (10000) and this mirrors the ordering approach
+-// ListParts and ListMultipartUploads already use, so a page is always
+-// correct even immediately after a part is replaced (UploadPart overwrites
+-// the map entry in place, so a replaced part number never appears twice).
++// capped at maxParts entries. The fast selectors read only the current
++// part map under Store.mu; neither an index nor part pointers are cached.
++// Very small or out-of-domain rosters retain the original sort.
+ func (s *Store) ListPartsPage(bucket, key, uploadID string, partNumberMarker, maxParts int) (listPartsPage, error) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -34541,6 +34538,11 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
++	if len(up.parts) >= 128 {
++		if page, ok := boundedMultipartPartPage(up.parts, partNumberMarker, maxParts); ok {
++			return page, nil
++		}
++	}
+ 	nums := make([]int, 0, len(up.parts))
+ 	for n := range up.parts {
+ 		if n > partNumberMarker {
+@@ -34564,6 +34566,68 @@
+ 	return page, nil
+ }
+ 
++// boundedMultipartPartPage uses an ephemeral bitmap over the normal part
++// numbers. If a cheap bounded numeric probe proves there is one further part,
++// the page is final even if an out-of-domain key exists above the valid range.
++func boundedMultipartPartPage(parts map[int]*multipartPart, marker, limit int) (listPartsPage, bool) {
++	first := maxPartNumber + 1
++	if marker < maxPartNumber {
++		first = max(1, marker+1)
++	}
++	remaining := maxPartNumber - first + 1
++	capacity := min(limit, len(parts), remaining)
++	var result listPartsPage
++	var last int
++	add := func(n int) bool {
++		if len(result.parts) == limit {
++			result.truncated = true
++			result.nextPartNumberMarker = last
++			return false
++		}
++		result.parts = append(result.parts, parts[n])
++		last = n
++		return true
++	}
++	// In the valid domain, this many probes suffice for a complete page and
++	// one lookahead. Never return the numeric probe's partial prefix.
++	if marker >= 0 && limit < len(parts) {
++		bound := min(remaining, limit+1+max(0, maxPartNumber-len(parts)))
++		if bound <= len(parts)/3 {
++			result.parts = make([]*multipartPart, 0, capacity)
++			for n := first; n < first+bound; n++ {
++				if _, ok := parts[n]; ok && !add(n) {
++					return result, true
++				}
++			}
++			result.parts = result.parts[:0]
++		}
++	}
++	var present [maxPartNumber/64 + 1]uint64
++	for n := range parts {
++		// Older journal-backed lists are allowed the exact existing sort
++		// behavior if a roster has a key outside the normal domain.
++		if n < 1 || n > maxPartNumber {
++			return listPartsPage{}, false
++		}
++		if n > marker {
++			present[n/64] |= uint64(1) << uint(n%64)
++		}
++	}
++	if result.parts == nil {
++		result.parts = make([]*multipartPart, 0, capacity)
++	}
++	for w, m := range present {
++		for m != 0 {
++			n := w*64 + bits.TrailingZeros64(m)
++			if !add(n) {
++				return result, true
++			}
++			m &= m - 1
++		}
++	}
++	return result, true
++}
++
+ // AbortMultipartUpload permanently invalidates uploadID. Its already-
+ // published part chunks are not deleted -- like a deleted object's former
+ // chunks, they simply become ordinary unreferenced, reclaimable CAS
+@@ -34667,40 +34731,41 @@
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
++	var page listMultipartUploadsPage
++	if maxUploads <= 0 {
++		s.mu.Unlock()
++		return page, nil
++	}
++	if keyMarker == "" {
++		uploadIDMarker = ""
++	}
++
++	// This is the same Store.mu snapshot of immutable upload identities.
++	// Filter the existing compound cursor before retaining/sorting candidates.
+ 	var out []*multipartUpload
+ 	for _, up := range s.uploads {
+-		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) {
++		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) &&
++			afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+ 			out = append(out, up)
+ 		}
+ 	}
+ 	s.mu.Unlock()
+-	sort.Slice(out, func(i, j int) bool {
+-		if out[i].key != out[j].key {
+-			return out[i].key < out[j].key
++	slices.SortFunc(out, func(a, b *multipartUpload) int {
++		if c := cmp.Compare(a.key, b.key); c != 0 {
++			return c
+ 		}
+-		return out[i].uploadID < out[j].uploadID
++		return cmp.Compare(a.uploadID, b.uploadID)
+ 	})
+ 
+-	var page listMultipartUploadsPage
+-	if maxUploads <= 0 {
+-		return page, nil
+-	}
+-	if keyMarker == "" {
+-		uploadIDMarker = ""
+-	}
+-
+ 	var lastGroupPrefix string
+ 	haveGroup := false
+ 	var lastKey, lastUploadID string
+ 	haveLast := false
+ 	for _, up := range out {
+-		if !afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+-			continue
+-		}
+ 		remainder := up.key[len(prefix):]
+ 		if delimiter != "" {
+ 			if idx := strings.Index(remainder, delimiter); idx >= 0 {
+-				cp := prefix + remainder[:idx+len(delimiter)]
++				cp := up.key[:len(prefix)+idx+len(delimiter)]
+ 				if cp <= keyMarker || (haveGroup && cp == lastGroupPrefix) {
+ 					// Either already surfaced as this exact CommonPrefix on
+ 					// an earlier page (cp <= keyMarker: see the doc comment
+@@ -34716,6 +34781,8 @@
+ 					page.truncated = true
+ 					break
+ 				}
++				// Retain only the emitted bytes, not the entire key backing.
++				cp = strings.Clone(cp)
+ 				page.commonPrefixes = append(page.commonPrefixes, cp)
+ 				lastGroupPrefix = cp
+ 				haveGroup = true
+@@ -114259,7 +114326,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
++const rgProducerSource = "190231d1819ff9e49c1e4e38340d3e646c73f7454c2d49b354e48ed81632748a"
+ 
+ // END rgProducerSource
+ 
