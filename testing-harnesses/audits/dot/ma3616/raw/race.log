@@ -1,0 +1,43 @@
+=== RUN   TestMA3616Exact
+    audit_history_prune_emitter_test.go:73: MA3616 exact: schema bytes, order, grouping, and stop on writer failure
+--- PASS: TestMA3616Exact (0.22s)
+=== RUN   TestMA3616Pricing
+=== RUN   TestMA3616Pricing/4096-false
+    audit_history_prune_emitter_test.go:126: MA3616 price n=4096 spread=false r=0 mode=0 ns=6844985 alloc=1091824 frames=1
+    audit_history_prune_emitter_test.go:126: MA3616 price n=4096 spread=false r=0 mode=1 ns=5175666 alloc=404376 frames=1
+    audit_history_prune_emitter_test.go:126: MA3616 price n=4096 spread=false r=0 mode=2 ns=6530690 alloc=1091792 frames=1
+=== RUN   TestMA3616Pricing/4096-true
+    audit_history_prune_emitter_test.go:126: MA3616 price n=4096 spread=true r=0 mode=0 ns=7657109 alloc=460256 frames=1
+    audit_history_prune_emitter_test.go:126: MA3616 price n=4096 spread=true r=0 mode=1 ns=8000126 alloc=460216 frames=1
+    audit_history_prune_emitter_test.go:126: MA3616 price n=4096 spread=true r=0 mode=2 ns=10057360 alloc=1368768 frames=1
+=== RUN   TestMA3616Pricing/65536-false
+    audit_history_prune_emitter_test.go:126: MA3616 price n=65536 spread=false r=0 mode=0 ns=108179414 alloc=9653600 frames=11
+    audit_history_prune_emitter_test.go:126: MA3616 price n=65536 spread=false r=0 mode=1 ns=102201195 alloc=9648312 frames=11
+    audit_history_prune_emitter_test.go:126: MA3616 price n=65536 spread=false r=0 mode=2 ns=436922286 alloc=10838432 frames=11
+=== RUN   TestMA3616Pricing/65536-true
+    audit_history_prune_emitter_test.go:126: MA3616 price n=65536 spread=true r=0 mode=0 ns=131437422 alloc=14175752 frames=14
+    audit_history_prune_emitter_test.go:126: MA3616 price n=65536 spread=true r=0 mode=1 ns=138017859 alloc=14175008 frames=14
+    audit_history_prune_emitter_test.go:126: MA3616 price n=65536 spread=true r=0 mode=2 ns=145686794 alloc=14210552 frames=14
+=== RUN   TestMA3616Pricing/240000-false
+    audit_history_prune_emitter_test.go:126: MA3616 price n=240000 spread=false r=0 mode=0 ns=875287547 alloc=31817920 frames=37
+    audit_history_prune_emitter_test.go:126: MA3616 price n=240000 spread=false r=0 mode=1 ns=400409885 alloc=35377592 frames=37
+    audit_history_prune_emitter_test.go:126: MA3616 price n=240000 spread=false r=0 mode=2 ns=358219245 alloc=30630816 frames=37
+    audit_history_prune_emitter_test.go:138: MA3616 emitted n=240000 spread=false mode=0 firstHeap=44649296 observedHeap=74780368 frames=37
+    audit_history_prune_emitter_test.go:138: MA3616 emitted n=240000 spread=false mode=1 firstHeap=44821264 observedHeap=78324328 frames=37
+=== RUN   TestMA3616Pricing/240000-true
+    audit_history_prune_emitter_test.go:126: MA3616 price n=240000 spread=true r=0 mode=0 ns=484789597 alloc=38858336 frames=48
+    audit_history_prune_emitter_test.go:126: MA3616 price n=240000 spread=true r=0 mode=1 ns=960789887 alloc=40042104 frames=48
+    audit_history_prune_emitter_test.go:126: MA3616 price n=240000 spread=true r=0 mode=2 ns=463366274 alloc=37671184 frames=48
+    audit_history_prune_emitter_test.go:138: MA3616 emitted n=240000 spread=true mode=0 firstHeap=50688352 observedHeap=85706672 frames=48
+    audit_history_prune_emitter_test.go:138: MA3616 emitted n=240000 spread=true mode=1 firstHeap=50631024 observedHeap=85924440 frames=48
+=== NAME  TestMA3616Pricing
+    audit_history_prune_emitter_test.go:144: MA3616 exact: ordered checksums across all timed and heap-sampled emission passes
+--- PASS: TestMA3616Pricing (10.00s)
+    --- PASS: TestMA3616Pricing/4096-false (0.04s)
+    --- PASS: TestMA3616Pricing/4096-true (0.05s)
+    --- PASS: TestMA3616Pricing/65536-false (0.91s)
+    --- PASS: TestMA3616Pricing/65536-true (1.01s)
+    --- PASS: TestMA3616Pricing/240000-false (3.29s)
+    --- PASS: TestMA3616Pricing/240000-true (4.69s)
+PASS
+ok  	zeros3	11.278s
