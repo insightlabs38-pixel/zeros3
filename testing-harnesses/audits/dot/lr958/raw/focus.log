@@ -1,0 +1,41 @@
+=== RUN   TestLR956NativeProjectionCosts
+=== RUN   TestLR956NativeProjectionCosts/512
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=0 shape=lexical touchedleaves=0 rounds=1 actualdiscovery=0 fullapp=314 hypotheticalsketch=0 coldmembership=1024
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=0 shape=leaf-cluster touchedleaves=0 rounds=1 actualdiscovery=0 fullapp=314 hypotheticalsketch=0 coldmembership=1024
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=1 shape=lexical touchedleaves=1 rounds=8 actualdiscovery=1158 fullapp=1857 hypotheticalsketch=264 coldmembership=1024
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=1 shape=leaf-cluster touchedleaves=1 rounds=8 actualdiscovery=1150 fullapp=1845 hypotheticalsketch=264 coldmembership=1024
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=16 shape=lexical touchedleaves=16 rounds=8 actualdiscovery=6238 fullapp=9526 hypotheticalsketch=4224 coldmembership=1024
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=16 shape=leaf-cluster touchedleaves=16 rounds=8 actualdiscovery=4356 fullapp=7614 hypotheticalsketch=4224 coldmembership=1024
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=128 shape=lexical touchedleaves=128 rounds=8 actualdiscovery=34672 fullapp=57289 hypotheticalsketch=33792 coldmembership=1024
+    audit_history_prune_typed_test.go:76: LR956 price rows=512 updated=128 shape=leaf-cluster touchedleaves=128 rounds=8 actualdiscovery=26956 fullapp=49387 hypotheticalsketch=33792 coldmembership=1024
+    audit_history_prune_typed_test.go:79: LR956 exact: 512 native projection rows and independent diff
+=== RUN   TestLR956NativeProjectionCosts/8192
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=0 shape=lexical touchedleaves=0 rounds=1 actualdiscovery=0 fullapp=314 hypotheticalsketch=0 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=0 shape=leaf-cluster touchedleaves=0 rounds=1 actualdiscovery=0 fullapp=314 hypotheticalsketch=0 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=1 shape=lexical touchedleaves=1 rounds=8 actualdiscovery=1158 fullapp=1857 hypotheticalsketch=264 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=1 shape=leaf-cluster touchedleaves=1 rounds=8 actualdiscovery=1150 fullapp=1845 hypotheticalsketch=264 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=16 shape=lexical touchedleaves=16 rounds=8 actualdiscovery=6254 fullapp=9542 hypotheticalsketch=4224 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=16 shape=leaf-cluster touchedleaves=16 rounds=8 actualdiscovery=1980 fullapp=5210 hypotheticalsketch=4224 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=128 shape=lexical touchedleaves=128 rounds=8 actualdiscovery=34776 fullapp=57393 hypotheticalsketch=33792 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=128 shape=leaf-cluster touchedleaves=118 rounds=8 actualdiscovery=10630 fullapp=33005 hypotheticalsketch=33792 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=1024 shape=lexical touchedleaves=1016 rounds=8 actualdiscovery=171578 fullapp=348751 hypotheticalsketch=270336 coldmembership=16384
+    audit_history_prune_typed_test.go:76: LR956 price rows=8192 updated=1024 shape=leaf-cluster touchedleaves=959 rounds=8 actualdiscovery=79030 fullapp=254621 hypotheticalsketch=270336 coldmembership=16384
+    audit_history_prune_typed_test.go:79: LR956 exact: 8192 native projection rows and independent diff
+=== RUN   TestLR956NativeProjectionCosts/65536
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=0 shape=lexical touchedleaves=0 rounds=1 actualdiscovery=0 fullapp=314 hypotheticalsketch=0 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=0 shape=leaf-cluster touchedleaves=0 rounds=1 actualdiscovery=0 fullapp=314 hypotheticalsketch=0 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=1 shape=lexical touchedleaves=1 rounds=8 actualdiscovery=1166 fullapp=1865 hypotheticalsketch=264 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=1 shape=leaf-cluster touchedleaves=1 rounds=8 actualdiscovery=1150 fullapp=1845 hypotheticalsketch=264 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=16 shape=lexical touchedleaves=16 rounds=8 actualdiscovery=6326 fullapp=9614 hypotheticalsketch=4224 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=16 shape=leaf-cluster touchedleaves=11 rounds=8 actualdiscovery=1310 fullapp=4540 hypotheticalsketch=4224 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=128 shape=lexical touchedleaves=128 rounds=8 actualdiscovery=35648 fullapp=58265 hypotheticalsketch=33792 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=128 shape=leaf-cluster touchedleaves=77 rounds=8 actualdiscovery=3380 fullapp=25541 hypotheticalsketch=33792 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=1024 shape=lexical touchedleaves=1016 rounds=8 actualdiscovery=179122 fullapp=356295 hypotheticalsketch=270336 coldmembership=131072
+    audit_history_prune_typed_test.go:76: LR956 price rows=65536 updated=1024 shape=leaf-cluster touchedleaves=642 rounds=8 actualdiscovery=22112 fullapp=197463 hypotheticalsketch=270336 coldmembership=131072
+    audit_history_prune_typed_test.go:79: LR956 exact: 65536 native projection rows and independent diff
+--- PASS: TestLR956NativeProjectionCosts (2.28s)
+    --- PASS: TestLR956NativeProjectionCosts/512 (0.02s)
+    --- PASS: TestLR956NativeProjectionCosts/8192 (0.18s)
+    --- PASS: TestLR956NativeProjectionCosts/65536 (2.07s)
+PASS
+ok  	zeros3	2.295s
