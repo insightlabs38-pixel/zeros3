@@ -1,0 +1,13 @@
+=== RUN   TestMA3892WindowPricing
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=33 round=0 arm=0 ns=21018150 alloc=2126096 mallocs=16578
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=33 round=0 arm=1 ns=6754498 alloc=2122384 mallocs=16570
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=33 round=0 arm=2 ns=20094825 alloc=12240 mallocs=16
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=33 round=0 arm=3 ns=5840147 alloc=8528 mallocs=8
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=16 round=0 arm=0 ns=20440948 alloc=2122864 mallocs=16576
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=16 round=0 arm=1 ns=6677601 alloc=2120336 mallocs=16570
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=16 round=0 arm=2 ns=21069907 alloc=9008 mallocs=14
+    audit_history_prune_typed_test.go:89: MA3892 price probes=4160 pieces=16 round=0 arm=3 ns=7181822 alloc=6480 mallocs=8
+    audit_history_prune_typed_test.go:94: MA3892 exact: packed family plan and repeated window counts preserved
+--- PASS: TestMA3892WindowPricing (4.28s)
+PASS
+ok  	zeros3	5.316s

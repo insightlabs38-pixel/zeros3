@@ -2,7 +2,7 @@ from pathlib import Path
 import sys
 a,b,c=map(Path,sys.argv[1:])
 s=a.read_text().replace('MA3872','MA3894').replace('ma3872Wide','ma3894Wide')
-s=s.replace('"runtime"','').replace('"time"','').replace('var ma3872Mode int','')
+s=s.replace('"runtime"','').replace('"fmt"','').replace('"time"','').replace('var ma3872Mode int','')
 x=s.index('func TestMA3894ReconScratch')
 s=s[:x]+'''func TestMA3894ExactWideRank(t *testing.T) {
     for _,n:=range []int{64,4095,4096,32768}{
