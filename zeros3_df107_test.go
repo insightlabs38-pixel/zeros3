@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"fmt"
 	"io"
 	"math/rand/v2"
 	"os"
@@ -336,5 +337,153 @@ func TestDF107RestartHeaders(t *testing.T) {
 	}
 	if units > 40*6 {
 		t.Fatalf("4 KiB ranges decoded %d units on average", units/40)
+	}
+}
+
+// TestDF107ZipSeekFeature: through the store, an optimized ZIP history publishes indexed ZIP recipes, raises
+// "zipseek" before them, and serves exact ranges (cold, after reopen, after gc/compact) that restart inside large
+// entries; a legacy (index-less) build raises nothing and still serves exact ranges through learned offsets. The
+// feature is negotiated for transfers, and a recipe whose flag and segments disagree is refused.
+func TestDF107ZipSeekFeature(t *testing.T) {
+	v1 := b8Tree(7, 18)
+	v2 := b8Edit(b8Tree(7, 18), 3)
+	for _, indexed := range []bool{true, false} {
+		t.Run(fmt.Sprintf("indexed=%v", indexed), func(t *testing.T) {
+			f34Set(t, indexed)
+			l := newAuthLab(t)
+			l.put("rel/v1.zip", b8Zip(t, v1))
+			l.put("rel/v1.tar", b8Tar(t, v1, 1700000000)) // shares the entries' content: the ZIP is canonicalized
+			l.put("rel/v2.zip", b8Zip(t, v2))
+			pol := OptimizePolicy{}
+			pol.noLZRCFrames = true
+			rep := b8Optimize(t, l, pol)
+			if rep.Failed != 0 {
+				t.Fatalf("failed %d: %+v", rep.Failed, rep.Changes)
+			}
+			var zipRoots int
+			for key, r := range b8Forms(t, l) {
+				if r.Form != authFormRep || r.Root == nil {
+					continue
+				}
+				need, err := l.s.repRootReplay(r.Root)
+				mustOK(t, err)
+				if need.canon && need.codec {
+					zipRoots++
+					if need.zipSeek != indexed {
+						t.Fatalf("%s: zipSeek need %v", key, need.zipSeek)
+					}
+				}
+			}
+			if zipRoots == 0 {
+				t.Fatal("no ZIP representation published")
+			}
+			if got := slices.Contains(l.s.formatSnapshot().Features, zipSeekFeature); got != indexed {
+				t.Fatalf("store features %v (indexed %v)", l.s.formatSnapshot().Features, indexed)
+			}
+			ranges := func(stage string) {
+				r := rand.New(rand.NewPCG(107, 7))
+				for key, want := range l.want {
+					for range 30 {
+						a := int64(r.IntN(len(want)))
+						n := min(int64(1+r.IntN(70000)), int64(len(want))-a)
+						_, _, got, err := l.s.GetObjectRange("b", key, byteRange{a, a + n - 1})
+						if err != nil || !bytes.Equal(got, want[a:a+n]) {
+							t.Fatalf("%s: %s range %d+%d inexact: %v", stage, key, a, n, err)
+						}
+					}
+				}
+			}
+			ranges("applied")
+			l.offline(func() {})
+			ranges("reopened")
+			l.reclaim()
+			ranges("reclaimed")
+			l.exact("whole")
+			l.verifyOK("zipseek")
+		})
+	}
+	if x := (storeFormat{Features: []string{zipSeekFeature}}).unknownFeature(); x != "" {
+		t.Fatalf("this build refuses its own feature %q", x)
+	}
+	caps := (&Store{}).AuthorityCaps()
+	if !slices.Contains(caps.Features, zipSeekFeature) {
+		t.Fatal("transfer capabilities omit zipseek")
+	}
+	old := caps
+	old.Features = slices.DeleteFunc(slices.Clone(caps.Features), func(f string) bool { return f == zipSeekFeature })
+	src := caps
+	src.Features = []string{authCanonFeature, zipSeekFeature}
+	if AuthTransferMode(src, old) == "native" || AuthTransferMode(src, caps) != "native" {
+		t.Fatal("zipseek is not negotiated")
+	}
+	// recipe flag and segment types must agree
+	data := b8Zip(t, v1)
+	f34Set(t, true)
+	l := newAuthLab(t)
+	_, call, _, done := f34ZipCall(t, l, "z", data)
+	defer done()
+	if _, err := zipParse(call); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range [][]byte{call.Rep.Recipe[:len(call.Rep.Recipe)-1], append(slices.Clone(call.Rep.Recipe), 0), append(slices.Clone(call.Rep.Recipe[:len(call.Rep.Recipe)-1]), 2)} {
+		bad := *call
+		o := *call.Rep
+		o.Recipe = r
+		bad.Rep = &o
+		bad.env = &repEnv{Src: call.env.Src, Limits: call.env.Limits, Body: call.env.Body}
+		if _, err := zipParse(&bad); !errors.Is(err, errRepCorrupt) {
+			t.Fatalf("recipe %x parsed: %v", r, err)
+		}
+	}
+}
+
+// TestDF107ZipConcurrentFirstTouch: readers that touch a legacy (index-less) entry for the first time at once all
+// learn and publish offsets into the one shared seeker; every range is exact and the published prefix is the one a
+// single full replay records.
+func TestDF107ZipConcurrentFirstTouch(t *testing.T) {
+	f34Set(t, false)
+	data := b8Zip(t, b8Tree(7, 18))
+	l := newAuthLab(t)
+	_, call, _, done := f34ZipCall(t, l, "z", data)
+	defer done()
+	segs, err := zipParse(call)
+	mustOK(t, err)
+	big := 0
+	for k := range segs {
+		if segs[k].kind == zipSegDeflate && segs[k].outLen > segs[big].outLen {
+			big = k
+		}
+	}
+	s := &segs[big]
+	var wg sync.WaitGroup
+	errs := make(chan error, 16)
+	for g := range 16 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			a := s.out + s.outLen*int64(g+1)/18
+			cc := *call
+			cc.trace = &repCodecTrace{}
+			var out bytes.Buffer
+			if err := zipReadRange(&cc, a, 4096, &out); err != nil || !bytes.Equal(out.Bytes(), data[a:a+4096]) {
+				errs <- errors.Join(err, errors.New("concurrent first touch inexact"))
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatal(err)
+	}
+	z, err := zipSeekOf(call, big, s)
+	mustOK(t, err)
+	ref, err := newDFSeek(mustSkel(t, s), s.plainLen, make([]int64, len(s.units)), 0)
+	mustOK(t, err)
+	units := s.units
+	ref.unit = func(_ *repCall, i int) ([]byte, error) { return units[i], nil }
+	pw := &repPlainWin{body: io.NewSectionReader(mustBody(t, call), s.plain, s.plainLen), size: s.plainLen, tr: &repCodecTrace{}}
+	mustOK(t, ref.deflate(call, 0, s.outLen, io.Discard, pw))
+	if ref.known != len(ref.bits) || z.known < len(z.bits)/2 || !slices.Equal(z.bits[:z.known], ref.bits[:z.known]) {
+		t.Fatalf("learned %d of %d offsets, reference %d; prefixes differ", z.known, len(z.bits), ref.known)
 	}
 }
