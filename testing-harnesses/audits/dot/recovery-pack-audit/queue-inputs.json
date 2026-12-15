@@ -13,7 +13,7 @@
       "source": "DF9596-AUDIT-HANDOFF.md"
     },
     "PORTFOLIO-DF103.md": {
-      "blob": "0259ce87f2e42535368b4915421df69a7b8dd656",
+      "blob": "4fc95909a7e4c3b2938dcea0a43cc0d8def948ea",
       "source": "PORTFOLIO-DF103.md"
     },
     "PORTFOLIO-DF95-96.md": {
@@ -2019,6 +2019,10 @@
     "lr912/stage.go.py": {
       "blob": "4648b5c78da1b50a3f739a3a30e329c00fa07f30",
       "source": "lr912/stage.go.py"
+    },
+    "lr912/stats.py": {
+      "blob": "6224bbe2ccc2750366b69dfdea8f62b0f671b798",
+      "source": "lr912/stats.py"
     },
     "lr913/README.md": {
       "blob": "27ac09a7f50c96e5ac786d4adc04f37808ceec19",
@@ -22560,6 +22564,10 @@
       "blob": "cf25282dfee4a0c58a4c2d39429b6a2664ccb825",
       "source": "ma3368/PLAN.md"
     },
+    "ma3368/README.md": {
+      "blob": "d7569ef52b5e3286fbd668c5939b0414d4b80780",
+      "source": "ma3368/README.md"
+    },
     "ma3368/generate.py": {
       "blob": "fd524422dcf02e265dbd99b459920861e0259200",
       "source": "ma3368/generate.py"
@@ -22568,9 +22576,45 @@
       "blob": "3ca2506df2c49d56e7ca7122cc04a7d1cd7f0296",
       "source": "ma3368/ma3368_test.go"
     },
+    "ma3368/raw/build-artifacts.txt": {
+      "blob": "df553d450dfa8d687c0c91625e4c48958123777e",
+      "source": "ma3368/raw/build-artifacts.txt"
+    },
+    "ma3368/raw/engine.blob": {
+      "blob": "fb334a130eb89d2b7ddabd5e238432a5664696cf",
+      "source": "ma3368/raw/engine.blob"
+    },
+    "ma3368/raw/focus.log": {
+      "blob": "7e0b7a70560b0bc2e970b4a398062d0b083f822c",
+      "source": "ma3368/raw/focus.log"
+    },
+    "ma3368/raw/race.log": {
+      "blob": "10a240b8276a164ce6a7ed041d43163c914be65c",
+      "source": "ma3368/raw/race.log"
+    },
+    "ma3368/raw/reapply.log": {
+      "blob": "165398c1a9045801dc30d42c1eb299e40e788617",
+      "source": "ma3368/raw/reapply.log"
+    },
+    "ma3368/raw/stamp.log": {
+      "blob": "8f785ddbff53545cc14fa08471f7473067bef342",
+      "source": "ma3368/raw/stamp.log"
+    },
+    "ma3368/reverse-df103-protected-prune-point.patch": {
+      "blob": "77bee3a4e3b652a3a6e20df3519047d1282e69b8",
+      "source": "ma3368/reverse-df103-protected-prune-point.patch"
+    },
+    "ma3368/run.exit": {
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "source": "ma3368/run.exit"
+    },
     "ma3368/run.sh": {
       "blob": "d1ce237ae77751a4b45a50ae09e6ddd316f18aae",
       "source": "ma3368/run.sh"
+    },
+    "ma3368/sealed-df103-protected-prune-point.patch": {
+      "blob": "901b35422c82bfff1d913a948c8e7f9eae18000e",
+      "source": "ma3368/sealed-df103-protected-prune-point.patch"
     },
     "ma3369/PLAN.md": {
       "blob": "a012bd95ffbb27bf5229be27db70e801889bbba4",
@@ -22619,6 +22663,22 @@
     "ma3370/run.sh": {
       "blob": "faa3dcddee38f018f776ef05e16f9f3a458e131b",
       "source": "ma3370/run.sh"
+    },
+    "ma3371/PLAN.md": {
+      "blob": "ae4d42f7a96f00bcb63e08c11249e0b696a45159",
+      "source": "ma3371/PLAN.md"
+    },
+    "ma3371/generate.py": {
+      "blob": "31ec4f7f0b8ab60b147b9327ac2d27215b238c52",
+      "source": "ma3371/generate.py"
+    },
+    "ma3371/ma3371_test.go": {
+      "blob": "43cacdb5fb8f94ada0ca3c9977da1d8b6c102020",
+      "source": "ma3371/ma3371_test.go"
+    },
+    "ma3371/run.sh": {
+      "blob": "ab26b9227dd8fa8997c37b22ffdb47b56d6d43b3",
+      "source": "ma3371/run.sh"
     },
     "recovery-pack-audit/README.md": {
       "blob": "dc06fa80d09aeaa49f75f684fb8afd98b9bbae5b",
@@ -22713,7 +22773,7 @@
       "source": "run-tools/cache-reclaim.py"
     },
     "run-tools/check-df103-resume.sh": {
-      "blob": "c9e79f39b08bc919aa29cbfd00a4430fc6d78a1e",
+      "blob": "91120569491c030a2740c7ff7480c12c5fb8c5c3",
       "source": "run-tools/check-df103-resume.sh"
     },
     "run-tools/check-stage-receipts-smoke.py": {
@@ -22761,7 +22821,7 @@
       "source": "run-tools/restore-detached-test-inputs.py"
     },
     "run-tools/resume-df103-current.sh": {
-      "blob": "10d530ebb2022d579391cc03d416b951c0a1a85c",
+      "blob": "6a83aa0a0d96b56e7f9ee96efe31c75548735736",
       "source": "run-tools/resume-df103-current.sh"
     },
     "run-tools/resume-df9596-multipart.sh": {
