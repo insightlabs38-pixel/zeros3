@@ -1,0 +1,28 @@
+=== RUN   TestMA3856CarColdAllocation
+=== RUN   TestMA3856CarColdAllocation/small
+    audit_history_prune_typed_test.go:87: MA3856 price name=small refs=31 table=1024 members=1 round=0 arm=3 ns=262977 alloc=99120 mallocs=470
+    audit_history_prune_typed_test.go:90: MA3856 exact: small native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/wide
+    audit_history_prune_typed_test.go:87: MA3856 price name=wide refs=9871 table=325745 members=80 round=0 arm=3 ns=126284086 alloc=57314336 mallocs=102881
+    audit_history_prune_typed_test.go:90: MA3856 exact: wide native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/wide-v2
+    audit_history_prune_typed_test.go:87: MA3856 price name=wide-v2 refs=1771 table=58445 members=15 round=0 arm=3 ns=10614719 alloc=4206112 mallocs=18561
+    audit_history_prune_typed_test.go:90: MA3856 exact: wide-v2 native metadata and published original SHA
+=== RUN   TestMA3856CarColdAllocation/public-v2
+    audit_history_prune_typed_test.go:87: MA3856 price name=public-v2 refs=1049 table=35332 members=9 round=0 arm=3 ns=7935252 alloc=3500880 mallocs=21510
+    audit_history_prune_typed_test.go:90: MA3856 exact: public-v2 native metadata and published original SHA
+--- PASS: TestMA3856CarColdAllocation (0.43s)
+    --- PASS: TestMA3856CarColdAllocation/small (0.00s)
+    --- PASS: TestMA3856CarColdAllocation/wide (0.32s)
+    --- PASS: TestMA3856CarColdAllocation/wide-v2 (0.07s)
+    --- PASS: TestMA3856CarColdAllocation/public-v2 (0.03s)
+=== RUN   TestMA3856SignedPublicCAR
+=== RUN   TestMA3856SignedPublicCAR/sample-v1.car
+=== RUN   TestMA3856SignedPublicCAR/sample-wrapped-v2.car
+=== RUN   TestMA3856SignedPublicCAR/sample-v2-indexless.car
+--- PASS: TestMA3856SignedPublicCAR (1.33s)
+    --- PASS: TestMA3856SignedPublicCAR/sample-v1.car (0.25s)
+    --- PASS: TestMA3856SignedPublicCAR/sample-wrapped-v2.car (0.83s)
+    --- PASS: TestMA3856SignedPublicCAR/sample-v2-indexless.car (0.25s)
+PASS
+ok  	zeros3	2.786s

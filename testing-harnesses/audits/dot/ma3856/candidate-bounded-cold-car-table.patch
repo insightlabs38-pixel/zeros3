@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74472    Portable snapshot bundles (`zeros3 bundle`)
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121305    Verified decoded-window cache (B9)
+-//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124881    Windowed and estimated similarity deltas (extracted dcore)
+-//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141533    CLI dispatch, HTTP server/startup, and main
++//    96673    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108901    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116273    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117359    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118642    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119874    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121326    Verified decoded-window cache (B9)
++//   123612    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124902    Windowed and estimated similarity deltas (extracted dcore)
++//   127161    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135282    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141554    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -81252,6 +81252,9 @@
+ 		ln  int64
+ 	}
+ 	var tbl []tableEntry
++	if n >= 16 && n <= uint64(len(b)-p)/33 {
++		tbl = make([]tableEntry, 0, min(n, 4096))
++	}
+ 	for i := uint64(0); i < n; i++ {
+ 		s, err := take(32)
+ 		if err != nil {
+@@ -81275,6 +81278,9 @@
+ 	if n > carMaxBlocks {
+ 		return nil, fmt.Errorf("%w: %d CAR blocks", errRepLimit, n)
+ 	}
++	if n >= 16 && n <= uint64(len(b)-p)/2 {
++		rep.refs = make([]carRef, 0, min(n, 4096))
++	}
+ 	for i := uint64(0); i < n; i++ {
+ 		var r carRef
+ 		k, err := u()
+@@ -81334,7 +81340,22 @@
+ 		return nil, repCorrupt("CAR recipe head")
+ 	}
+ 	head, tail := c.Rep.Recipe[n:n+int(hl)], c.Rep.Recipe[n+int(hl):]
+-	buf := append([]byte(nil), head...)
++	var buf []byte
++	{
++		const bound = 512 << 10
++		total := len(head) + len(tail)
++		for _, m := range c.Rep.Members {
++			if m.Size < 0 || m.Size > int64(bound-total) {
++				total = 0
++				break
++			}
++			total += int(m.Size)
++		}
++		if total >= 4096 && total <= bound {
++			buf = make([]byte, 0, total)
++		}
++	}
++	buf = append(buf, head...)
+ 	for i := range c.Rep.Members {
+ 		if i%16 == 0 {
+ 			c.prefetchFrom(i, 16)
+@@ -114576,7 +114597,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
++const rgProducerSource = "d70322dedf7f90ca05163fe77bd4185d1ab50da00293efb2de754e104af3cd82"
+ 
+ // END rgProducerSource
+ 

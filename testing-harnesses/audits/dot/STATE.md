@@ -890,3 +890,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - Active checkpoint after combined MA3852 seal: same serial worker advanced into MA3854; no second worker started.
 
 - MA3854 qualified clean bounded exception-window hint on actual compiler and PE with present/absent hints, normal/race lifecycle, exact producer, both Linux and inverse. Sparse map work is priced separately in MA3824; no signed time claim.
+
+- MA3856 sealed standalone bounded cold CAR allocation patch across four exact native groups, public signed clips/whole, race, producer, both Linux, and inverse. At 19:36 a genuine runner detach interrupted ARM64 only; exact connector checkpoint was available, restored same workspace and reused completed receipts. New serial wrapper launched after exactly the missing ARM64 phase.

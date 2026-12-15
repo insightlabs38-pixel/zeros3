@@ -52,6 +52,11 @@ an independent focused gate, not a replay of the full upstream suite.
   retain only for at most 16 entries; old authoritative map fallback.
   Exact real PE/compiler with both hint cases, normal/race/Linux.
 
+- [MA3856 bounded cold CAR arrays/assembly](ma3856/README.md):
+  separate from trailer deferral; four exact native cases and three
+  signed public files, normal/race and both Linux builds. Prior paired
+  public wrapped CARv2 allocation 8.25 to 3.50 MB per ten cold parses.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
