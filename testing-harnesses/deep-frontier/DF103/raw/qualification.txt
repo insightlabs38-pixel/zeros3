@@ -1,0 +1,17 @@
+# DF103 final qualification, frozen tree d2829c31 (untracked DF103/IDEAS.md only; no code change after), fresh log dir, T1_FRESH=1
+# VALIDATE_LOG_DIR=<scratch>/v-final T1_FRESH=1 scripts/validate.sh fast      (04:18:46Z..04:20:08Z)
+fast.log:PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+fast.log:PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+fast.log:t1run normal (subset, non-strict): 2287 selected of 2660, 2287 fresh, 0 reused: 1995 pass, 292 skip; 0 unexpected skips, 0 failing; build 2.3s wall 75.0s (test wall 285s, cpu 239s = 82% of 4 jobs, idle slots 0s, peak rss 2263 MiB, scratch 342 MiB) bin=ffa4da09de08 id=039c61ce run=20261215T041853Z-f3a2a1e741eb
+fast.out:== fast: running (log <scratch>/v-final/fast.log)
+fast.out:== fast: PASS (81s)
+fast.out:== summary
+fast.out:== all requested stages passed
+# VALIDATE_LOG_DIR=<scratch>/v-final T1_FRESH=1 scripts/validate.sh authority (once, 04:20:32Z..04:34:11Z)
+authority.out:== authority: running (log <scratch>/v-final/authority.log)
+authority.out:== authority: PASS (819s)
+authority.out:== summary
+authority.out:== all requested stages passed
+authority.log:t1run authority (subset, strict): 2540 selected of 2660, 2540 fresh, 0 reused: 2258 pass, 282 skip; 0 unexpected skips, 0 failing; build 1.5s wall 761.9s (test wall 6691s, cpu 2832s = 93% of 4 jobs, idle slots 0s, peak rss 2856 MiB, scratch 1317 MiB) bin=ffa4da09de08 id=718c0ead run=20261215T042033Z-543cfcdfc3ea
+authority.log:t1run normal (subset, strict): 120 selected of 2660, 120 fresh, 0 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 56.2s (test wall 425s, cpu 203s = 91% of 4 jobs, idle slots 0s, peak rss 1631 MiB, scratch 250 MiB) bin=ffa4da09de08 id=039c61ce run=20261215T043315Z-bbf24f40f961
+# per-test results: qual-fast.tsv, qual-authority.tsv (retire-all), qual-authority-native.tsv
