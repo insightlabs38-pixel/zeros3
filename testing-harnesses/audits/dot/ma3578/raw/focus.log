@@ -1,0 +1,99 @@
+=== RUN   TestMA3578ActualAssembly
+=== RUN   TestMA3578ActualAssembly/loose
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=0 mode=0 ns=11674469 alloc=12393376 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=0 mode=1 ns=12454655 alloc=12918216 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=0 mode=2 ns=14611850 alloc=12393232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=1 mode=2 ns=15582889 alloc=12918504 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=1 mode=1 ns=11763683 alloc=12393424 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=1 mode=0 ns=10697776 alloc=12918504 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=2 mode=0 ns=11447552 alloc=12393232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=2 mode=1 ns=11614820 alloc=12919208 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=2 mode=2 ns=11690133 alloc=12917544 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=3 mode=2 ns=12819235 alloc=12393232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=3 mode=1 ns=11828437 alloc=12393536 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=3 mode=0 ns=11979339 alloc=12917992 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=4 mode=0 ns=12958790 alloc=12393568 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=4 mode=1 ns=11700619 alloc=12393648 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=loose r=4 mode=2 ns=11179939 alloc=12393344 refs=182
+=== RUN   TestMA3578ActualAssembly/raw-serial
+    audit_assembly_raw_scratch_test.go:105: actual raw pack refs=164 non-raw=0
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=0 mode=0 ns=17760979 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=0 mode=1 ns=16836585 alloc=1718112 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=0 mode=2 ns=19512411 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=1 mode=2 ns=18636430 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=1 mode=1 ns=16645136 alloc=1718112 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=1 mode=0 ns=19418760 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=2 mode=0 ns=16787942 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=2 mode=1 ns=16977839 alloc=1718112 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=2 mode=2 ns=19266951 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=3 mode=2 ns=17784334 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=3 mode=1 ns=15579549 alloc=1718112 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=3 mode=0 ns=19740275 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=4 mode=0 ns=17461948 alloc=12208232 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=4 mode=1 ns=16963527 alloc=1718112 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-serial r=4 mode=2 ns=18678293 alloc=12208232 refs=182
+=== RUN   TestMA3578ActualAssembly/raw-pipe
+    audit_assembly_raw_scratch_test.go:105: actual raw pack refs=164 non-raw=0
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=0 mode=0 ns=13918179 alloc=12209808 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=0 mode=1 ns=11838792 alloc=3919304 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=0 mode=2 ns=12540817 alloc=12209808 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=1 mode=2 ns=12994090 alloc=12209808 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=1 mode=1 ns=11527096 alloc=3919304 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=1 mode=0 ns=11305729 alloc=12209808 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=2 mode=0 ns=11336464 alloc=12209808 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=2 mode=1 ns=11179612 alloc=4443616 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=2 mode=2 ns=13861298 alloc=12734120 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=3 mode=2 ns=11814705 alloc=12209808 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=3 mode=1 ns=11403476 alloc=4443616 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=3 mode=0 ns=12870348 alloc=12734120 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=4 mode=0 ns=11770385 alloc=12209808 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=4 mode=1 ns=11407582 alloc=3919304 refs=182
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=raw-pipe r=4 mode=2 ns=11481683 alloc=12209808 refs=182
+=== RUN   TestMA3578ActualAssembly/compressed-pipe
+    audit_assembly_raw_scratch_test.go:105: actual raw pack refs=0 non-raw=70
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=0 mode=0 ns=16866104 alloc=16044688 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=0 mode=1 ns=15094628 alloc=15553160 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=0 mode=2 ns=17234496 alloc=15553144 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=1 mode=2 ns=15261795 alloc=15553144 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=1 mode=1 ns=15969278 alloc=15520568 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=1 mode=0 ns=15595278 alloc=16044512 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=2 mode=0 ns=15776411 alloc=16077456 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=2 mode=1 ns=15355882 alloc=16044880 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=2 mode=2 ns=22161918 alloc=16077456 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=3 mode=2 ns=15027737 alloc=15520200 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=3 mode=1 ns=16258668 alloc=16044704 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=3 mode=0 ns=15229050 alloc=16044512 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=4 mode=0 ns=20068471 alloc=15520200 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=4 mode=1 ns=49789832 alloc=15520392 refs=79
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=compressed-pipe r=4 mode=2 ns=154329939 alloc=16077280 refs=79
+=== RUN   TestMA3578ActualAssembly/small-raw
+    audit_assembly_raw_scratch_test.go:105: actual raw pack refs=58 non-raw=0
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=0 mode=0 ns=3629253 alloc=4432144 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=0 mode=1 ns=6267192 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=0 mode=2 ns=6112228 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=1 mode=2 ns=9006763 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=1 mode=1 ns=5013441 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=1 mode=0 ns=5876603 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=2 mode=0 ns=4594229 alloc=4432144 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=2 mode=1 ns=3955786 alloc=4432144 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=2 mode=2 ns=3889105 alloc=4432144 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=3 mode=2 ns=4144270 alloc=4432144 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=3 mode=1 ns=4760580 alloc=4432144 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=3 mode=0 ns=4540988 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=4 mode=0 ns=4410171 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=4 mode=1 ns=4752066 alloc=4956720 refs=58
+    audit_assembly_raw_scratch_test.go:145: MA3578 price shape=small-raw r=4 mode=2 ns=4578856 alloc=4956720 refs=58
+=== NAME  TestMA3578ActualAssembly
+    audit_assembly_raw_scratch_test.go:175: MA3578 exact: signed complete and readback across exact raw, compressed, true loose and below-guard fixtures
+--- PASS: TestMA3578ActualAssembly (3.08s)
+    --- PASS: TestMA3578ActualAssembly/loose (0.94s)
+    --- PASS: TestMA3578ActualAssembly/raw-serial (0.54s)
+    --- PASS: TestMA3578ActualAssembly/raw-pipe (0.44s)
+    --- PASS: TestMA3578ActualAssembly/compressed-pipe (0.95s)
+    --- PASS: TestMA3578ActualAssembly/small-raw (0.19s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (0.11s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (0.16s)
+PASS
+ok  	zeros3	3.402s
