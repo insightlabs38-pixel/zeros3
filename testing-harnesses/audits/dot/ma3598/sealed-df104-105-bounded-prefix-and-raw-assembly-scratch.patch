@@ -1,0 +1,214 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110,43 +110,43 @@
+ //    32351    Conditional operations (PUT/GET/HEAD preconditions)
+ //    33613    CopyObject
+ //    33899    Multipart upload
+-//    35820    Stats and reachability scanning
+-//    39957    Verify
+-//    40829    Store locking and safe offline GC
+-//    41161    Offline compaction (`zeros3 compact`)
+-//    42821    Pack reclamation and repacking (`zeros3 repack`)
+-//    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59204    Delta sync client, credentials, and parallel transfer
+-//    62848    Bulk logical-chunk transport (v2)
+-//    63762    Recursive directory sync
+-//    64692    Remote replication (`zeros3 replicate`)
+-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66764    Namespace (prefix/bucket) replication
+-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69548    Snapshots and restore
+-//    71821    Structural diff and inspect (introspection)
+-//    74472    Portable snapshot bundles (`zeros3 bundle`)
+-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120331    Verified decoded-window cache (B9)
+-//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123907    Windowed and estimated similarity deltas (extracted dcore)
+-//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140559    CLI dispatch, HTTP server/startup, and main
++//    35854    Stats and reachability scanning
++//    39991    Verify
++//    40863    Store locking and safe offline GC
++//    41195    Offline compaction (`zeros3 compact`)
++//    42855    Pack reclamation and repacking (`zeros3 repack`)
++//    44962    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45422    Online maintenance: epochs, pins, live GC and repack (B4)
++//    49227    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49739    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50252    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51464    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55746    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58269    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59238    Delta sync client, credentials, and parallel transfer
++//    62882    Bulk logical-chunk transport (v2)
++//    63796    Recursive directory sync
++//    64726    Remote replication (`zeros3 replicate`)
++//    66096    Peer-assisted corruption repair (`zeros3 repair`)
++//    66798    Namespace (prefix/bucket) replication
++//    69374    Copy-on-write namespace fork (`zeros3 fork`)
++//    69582    Snapshots and restore
++//    71855    Structural diff and inspect (introspection)
++//    74506    Portable snapshot bundles (`zeros3 bundle`)
++//    76328    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77208    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96581    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108616    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115969    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117055    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118189    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119421    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120365    Verified decoded-window cache (B9)
++//   122651    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123941    Windowed and estimated similarity deltas (extracted dcore)
++//   126200    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134321    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140593    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -9909,8 +9909,8 @@
+ 	// drops them, so a record is read and decoded into these buffers, valid
+ 	// until the next read through the handles. buf holds the stored record,
+ 	// out a decoded payload.
+-	scratch  bool
+-	buf, out []byte
++	scratch, rawScratch bool
++	buf, out            []byte
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -10029,7 +10029,7 @@
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+ 	var buf, dst []byte
+-	if h != nil && h.scratch {
++	if h != nil && (h.scratch || (h.rawScratch && loc.codec == packCodecRaw)) {
+ 		h.buf = slices.Grow(h.buf[:0], int(rh)+int(loc.stored))[:rh+int64(loc.stored)]
+ 		buf, dst = h.buf, h.out
+ 	} else {
+@@ -34875,12 +34875,22 @@
+ 	done chan struct{}
+ }
+ 
+-func (s *Store) readAssemblePiece(p *assemblePiece, h *packHandles) {
++func (s *Store) readAssemblePiece(p *assemblePiece, h *packHandles, arena *[]byte) {
+ 	defer func() {
+ 		if r := recover(); r != nil {
+ 			p.pan = r
+ 		}
+ 	}()
++	if arena != nil {
++		h.rawScratch, h.buf = true, *arena
++		defer func() {
++			*arena = nil
++			if cap(h.buf) <= 2*cdcMaxChunkSize {
++				*arena = h.buf[:0]
++			}
++			h.rawScratch, h.buf = false, nil
++		}()
++	}
+ 	p.data, p.err = s.casReadH(p.sum, nil, h)
+ 	if p.err == nil && int64(len(p.data)) != p.n {
+ 		p.err = errors.New("chunk length mismatch")
+@@ -34960,6 +34970,12 @@
+ 		}
+ 	}
+ 	for {
++		// The SHA write consumes each verified record synchronously;
++		// no other reader can observe this worker's backing buffers.
++		h.scratch = next.size >= 2<<20 && len(next.chunks) > 8
++		if !h.scratch {
++			h.buf, h.out = nil, nil
++		}
+ 		for _, ref := range next.chunks {
+ 			digest, err := decodeHexSHA256(ref.SHA256)
+ 			if err != nil || s.prefixClosed.Load() {
+@@ -35074,23 +35090,37 @@
+ 		return true, nil
+ 	}
+ 	var ring [assembleLookahead]assemblePiece
+-	var jobs chan *assemblePiece
++	reuseRaw := total >= 8<<20
++	var inlineArena []byte
++	var inlineScratch *[]byte
++	if reuseRaw {
++		inlineScratch = &inlineArena
++	}
++	type assembleJob struct {
++		p     *assemblePiece
++		arena *[]byte
++	}
++	var jobs chan assembleJob
++	var arenaRing *[assembleLookahead][]byte
+ 	var wg sync.WaitGroup
+ 	inline := &packHandles{fds: &s.fds}
+ 	defer inline.close()
+ 	if total >= pipeMinBytes && runtime.GOMAXPROCS(0) > 1 && !ingestAblate.noPipe {
+ 		if release, ok := acquirePipeSlot(); ok {
+ 			defer release()
+-			jobs = make(chan *assemblePiece, assembleLookahead)
++			jobs = make(chan assembleJob, assembleLookahead)
++			if reuseRaw {
++				arenaRing = new([assembleLookahead][]byte)
++			}
+ 			for range assembleWorkers {
+ 				wg.Add(1)
+ 				go func() {
+ 					defer wg.Done()
+ 					h := &packHandles{fds: &s.fds}
+ 					defer h.close()
+-					for p := range jobs {
+-						s.readAssemblePiece(p, h)
+-						p.done <- struct{}{}
++					for item := range jobs {
++						s.readAssemblePiece(item.p, h, item.arena)
++						item.p.done <- struct{}{}
+ 					}
+ 				}()
+ 			}
+@@ -35118,7 +35148,11 @@
+ 				if p.done == nil {
+ 					p.done = make(chan struct{}, 1)
+ 				}
+-				jobs <- p
++				var arena *[]byte
++				if arenaRing != nil {
++					arena = &arenaRing[(issued-1)%assembleLookahead]
++				}
++				jobs <- assembleJob{p, arena}
+ 			}
+ 		}
+ 		return nil
+@@ -35183,7 +35217,7 @@
+ 		case jobs != nil && !p.lazy:
+ 			<-p.done
+ 		default:
+-			s.readAssemblePiece(p, inline)
++			s.readAssemblePiece(p, inline, inlineScratch)
+ 		}
+ 		if p.pan != nil {
+ 			panic(p.pan)
+@@ -114259,7 +114293,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
++const rgProducerSource = "97a8f9f547ad40abcd13eee5db0eef9b83a9695c0e68cae3b45f63edf8fe4963"
+ 
+ // END rgProducerSource
+ 

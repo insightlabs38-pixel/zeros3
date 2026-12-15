@@ -1,0 +1,34 @@
+=== RUN   TestMA3598PackedReleaseExact
+=== RUN   TestMA3598PackedReleaseExact/curl-settled
+    audit_clean_current_test.go:103: checked TestMA3598PackedReleaseExact/curl-settled refs=194 prefixReady=2
+=== RUN   TestMA3598PackedReleaseExact/curl-no-prefix
+    audit_clean_current_test.go:103: checked TestMA3598PackedReleaseExact/curl-no-prefix refs=194 prefixReady=0
+=== RUN   TestMA3598PackedReleaseExact/cmake-settled
+    audit_clean_current_test.go:103: checked TestMA3598PackedReleaseExact/cmake-settled refs=373 prefixReady=2
+=== RUN   TestMA3598PackedReleaseExact/cmake-no-prefix
+    audit_clean_current_test.go:103: checked TestMA3598PackedReleaseExact/cmake-no-prefix refs=373 prefixReady=0
+=== NAME  TestMA3598PackedReleaseExact
+    audit_clean_current_test.go:107: MA3598 exact: clean composition signed release completion and GET across both prefix routes
+--- PASS: TestMA3598PackedReleaseExact (3.77s)
+    --- PASS: TestMA3598PackedReleaseExact/curl-settled (0.79s)
+    --- PASS: TestMA3598PackedReleaseExact/curl-no-prefix (0.52s)
+    --- PASS: TestMA3598PackedReleaseExact/cmake-settled (0.95s)
+    --- PASS: TestMA3598PackedReleaseExact/cmake-no-prefix (1.10s)
+=== RUN   TestDF78AssemblyCanonical
+=== RUN   TestDF78AssemblyCanonical/workers
+=== RUN   TestDF78AssemblyCanonical/inline
+=== RUN   TestDF78AssemblyCanonical/noprefix
+--- PASS: TestDF78AssemblyCanonical (64.29s)
+    --- PASS: TestDF78AssemblyCanonical/workers (23.27s)
+    --- PASS: TestDF78AssemblyCanonical/inline (20.16s)
+    --- PASS: TestDF78AssemblyCanonical/noprefix (20.86s)
+=== RUN   TestDF78PrefixRaces
+--- PASS: TestDF78PrefixRaces (6.07s)
+=== RUN   TestDF78ReopenPagedParts
+--- PASS: TestDF78ReopenPagedParts (1.26s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (0.96s)
+=== RUN   TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree
+--- PASS: TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree (0.34s)
+PASS
+ok  	zeros3	78.103s

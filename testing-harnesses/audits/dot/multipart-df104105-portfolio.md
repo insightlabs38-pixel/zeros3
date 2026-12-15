@@ -29,3 +29,11 @@ ranges; the separate [MA3584 raw-only patch](ma3584/sealed-df104-105-bounded-raw
 stamped independent patches are each against the same
 original engine; compose source changes and reattest
 producer once rather than stacking the generated stamps.
+
+[MA3598 combined prefix + raw assembly](ma3598/README.md) and
+[exact forward patch](ma3598/sealed-df104-105-bounded-prefix-and-raw-assembly-scratch.patch)
+are now available as a one-stamp substitute for MA3580 and
+MA3584. [MA3586's five arms](ma3586/README.md) show why their
+savings are not additive on real release archives.
+[MA3592 detached paging](ma3592/README.md) is the optional
+successor to (not an extra patch on top of) MA3558.
