@@ -898,3 +898,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3846 clean verified read-index MRU no-op sealed after exact raw/blocked native replay, concurrency/race, isolated producer check and both Linux/inverse. The prior ordinary/race receipts were reused; broad reverse scan remains rejected.
 
 - MA3882 stages the remaining CAR small-clip output allocation separately: copy only requested CID/header/payload intersections into one write after unchanged authentication. Compares with existing verified extent reuse and TAR controls.
+
+- MA3858 normal/race exact: clustered CAR guard 4.728→0.037 MB logical fetch with one verified extent; TAR 0.655→0.005 MB. Scatter remains behind whole stock and CAR cluster allocation is still above stock. Hold default; compare context-wide retention and tiny output clip cost independently.
