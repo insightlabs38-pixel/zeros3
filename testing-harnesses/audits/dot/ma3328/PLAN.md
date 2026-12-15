@@ -14,3 +14,6 @@ with two stock controls and exact authenticated unit fields.
 Check actual lose-visibility-suffix redo and a live shared-open
 writer cut through the new candidate path. Measure extra list
 cost before contemplating a default; no on-disk metadata.
+
+Still open the segment even when no candidate is listed, preserving
+the incumbent path's file-availability error at that step.

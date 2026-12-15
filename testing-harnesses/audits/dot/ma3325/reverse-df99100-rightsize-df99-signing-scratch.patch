@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65063,7 +65063,7 @@
+ 	produced := make(chan error, 1)
+ 	go func() {
+ 		src := io.MultiReader(parts...)
+-		block := make([]byte, int(min(decoded, authImportBatchFrame)))
++		block := make([]byte, authImportBatchFrame)
+ 		var err error
+ 		for sent := int64(0); err == nil && sent < decoded; {
+ 			n := int(min(decoded-sent, authImportBatchFrame))
+@@ -113747,7 +113747,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5b661730ddda8234c9a44c7bd10526be0cd827176d033779bb05a821ee92427e"
++const rgProducerSource = "48eac186fb6a651a5a57039654d8713a5a1ad036cb55121cfbe6273d89df3135"
+ 
+ // END rgProducerSource
+ 

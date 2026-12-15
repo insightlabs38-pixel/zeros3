@@ -29,7 +29,6 @@ func ma3328ScanUnits(path string,sc segScan,key []byte,tag [16]byte)([]txnUnit,e
     return ma3328ReadUnits(path,sc.entries,sc.unitCandidates,sc.unitsChecked,key,tag)
 }
 func ma3328ReadUnits(path string,entries []packEntry,candidates []int,known bool,key []byte,tag [16]byte)([]txnUnit,error){
-    if known && len(candidates)==0 {return nil,nil}
 	f, err := os.Open(path)''')
 fix('''	for _, e := range entries {''','''    count:=len(entries)
     if known{count=len(candidates)}
