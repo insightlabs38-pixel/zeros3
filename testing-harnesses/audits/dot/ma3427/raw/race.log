@@ -1,0 +1,148 @@
+=== RUN   TestMA3427SignedRequestDigestPrice
+2026/12/15 04:31:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=0 mode=0 frames=3 ns=46018956 bytes=5040488 allocs=25343
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=0 mode=1 frames=3 ns=42162426 bytes=4812168 allocs=22162
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=0 mode=3 frames=3 ns=40062038 bytes=4622528 allocs=19075
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=0 mode=2 frames=3 ns=40836792 bytes=4871800 allocs=22168
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=1 mode=1 frames=3 ns=40018498 bytes=4810464 allocs=22168
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=1 mode=2 frames=3 ns=39309228 bytes=4839400 allocs=22174
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=1 mode=0 frames=3 ns=46662781 bytes=4997840 allocs=25221
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=1 mode=3 frames=3 ns=42867338 bytes=4671456 allocs=19097
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=2 mode=2 frames=3 ns=41566577 bytes=4899072 allocs=22150
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=2 mode=3 frames=3 ns=41423571 bytes=4697920 allocs=19096
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=2 mode=1 frames=3 ns=38969832 bytes=4809880 allocs=22153
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=2 mode=0 frames=3 ns=42001664 bytes=4976840 allocs=25246
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=3 mode=3 frames=3 ns=38291147 bytes=4631512 allocs=19082
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=3 mode=0 frames=3 ns=68512808 bytes=4975872 allocs=25244
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=3 mode=2 frames=3 ns=36440257 bytes=4854360 allocs=22167
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=3 mode=1 frames=3 ns=36575591 bytes=4817320 allocs=22155
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=4 mode=0 frames=3 ns=37618384 bytes=5015008 allocs=25239
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=4 mode=1 frames=3 ns=35951159 bytes=4740000 allocs=22154
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=4 mode=3 frames=3 ns=39137224 bytes=4662584 allocs=19089
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=false round=4 mode=2 frames=3 ns=35913883 bytes=4918256 allocs=22158
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=0 mode=0 frames=3 ns=42293903 bytes=5059616 allocs=26013
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=0 mode=1 frames=3 ns=35448812 bytes=4815720 allocs=22158
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=0 mode=3 frames=3 ns=35667191 bytes=4672320 allocs=19088
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=0 mode=2 frames=3 ns=39712516 bytes=4908400 allocs=22930
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=1 mode=1 frames=3 ns=37857939 bytes=4777296 allocs=22160
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=1 mode=2 frames=3 ns=36734496 bytes=4877360 allocs=22924
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=1 mode=0 frames=3 ns=38241754 bytes=5027528 allocs=26010
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=1 mode=3 frames=3 ns=37753888 bytes=4663728 allocs=19080
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=2 mode=2 frames=3 ns=39259999 bytes=4941000 allocs=22927
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=2 mode=3 frames=3 ns=37713938 bytes=4666704 allocs=19089
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=2 mode=1 frames=3 ns=35715103 bytes=4779008 allocs=22156
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=2 mode=0 frames=3 ns=37598283 bytes=4981912 allocs=25993
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=3 mode=3 frames=3 ns=41375900 bytes=4631584 allocs=19086
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=3 mode=0 frames=3 ns=38920608 bytes=5026528 allocs=25997
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=3 mode=2 frames=3 ns=37965727 bytes=4876528 allocs=22916
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=3 mode=1 frames=3 ns=35083211 bytes=4743832 allocs=22150
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=4 mode=0 frames=3 ns=36509201 bytes=4994432 allocs=26005
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=4 mode=1 frames=3 ns=39020398 bytes=4812472 allocs=22146
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=4 mode=3 frames=3 ns=626682984 bytes=4631016 allocs=19078
+    audit_prefetch_scratch_test.go:75: MA3427 price rows=512 mixed=true round=4 mode=2 frames=3 ns=53569365 bytes=4876944 allocs=22922
+    audit_prefetch_scratch_test.go:79: MA3427 exact: actual signed responses, digest case variants and byte-equal request
+--- PASS: TestMA3427SignedRequestDigestPrice (3.23s)
+=== RUN   TestMA3427ExactBulkControls
+=== RUN   TestMA3427ExactBulkControls/defensive-response-checks
+2026/12/15 04:31:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA3427ExactBulkControls/defensive-response-checks/records_reordered
+=== RUN   TestMA3427ExactBulkControls/defensive-response-checks/truncated_frame
+=== RUN   TestMA3427ExactBulkControls/defensive-response-checks/payload_altered
+=== RUN   TestMA3427ExactBulkControls/defensive-response-checks/bytes_after_the_frame
+=== RUN   TestMA3427ExactBulkControls/defensive-response-checks/fewer_chunks_than_requested
+=== RUN   TestMA3427ExactBulkControls/defensive-response-checks/no_body
+=== RUN   TestMA3427ExactBulkControls/frame-errors
+=== RUN   TestMA3427ExactBulkControls/frame-errors/wrong_magic
+=== RUN   TestMA3427ExactBulkControls/frame-errors/unsupported_version
+=== RUN   TestMA3427ExactBulkControls/frame-errors/unsupported_message_type
+=== RUN   TestMA3427ExactBulkControls/frame-errors/wrong_message_type_for_the_endpoint
+=== RUN   TestMA3427ExactBulkControls/frame-errors/nonzero_reserved
+=== RUN   TestMA3427ExactBulkControls/frame-errors/zero_count
+=== RUN   TestMA3427ExactBulkControls/frame-errors/empty_frame
+=== RUN   TestMA3427ExactBulkControls/frame-errors/oversized_count
+=== RUN   TestMA3427ExactBulkControls/frame-errors/huge_count_is_refused_before_allocation
+=== RUN   TestMA3427ExactBulkControls/frame-errors/count_larger_than_body
+=== RUN   TestMA3427ExactBulkControls/frame-errors/count_smaller_than_body
+=== RUN   TestMA3427ExactBulkControls/frame-errors/zero_chunk_length
+=== RUN   TestMA3427ExactBulkControls/frame-errors/length_above_the_CDC_maximum
+=== RUN   TestMA3427ExactBulkControls/frame-errors/cumulative_bytes_above_the_batch_maximum
+=== RUN   TestMA3427ExactBulkControls/frame-errors/total_below_the_record_count
+=== RUN   TestMA3427ExactBulkControls/frame-errors/total_above_what_the_records_can_hold
+=== RUN   TestMA3427ExactBulkControls/frame-errors/declared_total_smaller_than_the_records
+=== RUN   TestMA3427ExactBulkControls/frame-errors/declared_total_larger_than_the_records
+=== RUN   TestMA3427ExactBulkControls/frame-errors/truncated_header
+=== RUN   TestMA3427ExactBulkControls/frame-errors/truncated_descriptor
+=== RUN   TestMA3427ExactBulkControls/frame-errors/truncated_payload
+=== RUN   TestMA3427ExactBulkControls/frame-errors/payload_longer_than_declared
+=== RUN   TestMA3427ExactBulkControls/frame-errors/payload_shorter_than_declared
+=== RUN   TestMA3427ExactBulkControls/frame-errors/trailing_garbage
+=== RUN   TestMA3427ExactBulkControls/frame-errors/payload_does_not_match_its_digest
+=== RUN   TestMA3427ExactBulkControls/frame-errors/duplicate_descriptors
+=== RUN   TestMA3427ExactBulkControls/frame-errors/same_digest_with_contradictory_lengths
+=== RUN   TestMA3427ExactBulkControls/frame-boundaries
+=== RUN   TestMA3427ExactBulkControls/bulk-replicate
+=== RUN   TestMA3427ExactBulkControls/bulk-repair
+=== RUN   TestMA3427ExactBulkControls/bulk-repair/one_corrupt_chunk_on_the_peer
+2026/12/15 04:31:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:28 zeros3: bulk fetch aborted mid-stream at chunk fbacb28d9edaab9d67b602c738eea8e939fdd5ee337c84867b8b3145fd3d3a56: cas: chunk fbacb28d9edaab9d67b602c738eea8e939fdd5ee337c84867b8b3145fd3d3a56 is corrupt (content hash mismatch)
+=== RUN   TestMA3427ExactBulkControls/bulk-repair/one_chunk_absent_from_the_peer
+2026/12/15 04:31:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA3427ExactBulkControls/bulk-repair/bulk_endpoint_failing_outright
+2026/12/15 04:31:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 04:31:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== NAME  TestMA3427ExactBulkControls
+    audit_prefetch_scratch_test.go:89: MA3427 exact: response validation, replication and partial repair
+--- PASS: TestMA3427ExactBulkControls (4.47s)
+    --- PASS: TestMA3427ExactBulkControls/defensive-response-checks (0.38s)
+        --- PASS: TestMA3427ExactBulkControls/defensive-response-checks/records_reordered (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/defensive-response-checks/truncated_frame (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/defensive-response-checks/payload_altered (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/defensive-response-checks/bytes_after_the_frame (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/defensive-response-checks/fewer_chunks_than_requested (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/defensive-response-checks/no_body (0.00s)
+    --- PASS: TestMA3427ExactBulkControls/frame-errors (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/wrong_magic (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/unsupported_version (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/unsupported_message_type (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/wrong_message_type_for_the_endpoint (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/nonzero_reserved (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/zero_count (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/empty_frame (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/oversized_count (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/huge_count_is_refused_before_allocation (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/count_larger_than_body (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/count_smaller_than_body (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/zero_chunk_length (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/length_above_the_CDC_maximum (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/cumulative_bytes_above_the_batch_maximum (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/total_below_the_record_count (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/total_above_what_the_records_can_hold (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/declared_total_smaller_than_the_records (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/declared_total_larger_than_the_records (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/truncated_header (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/truncated_descriptor (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/truncated_payload (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/payload_longer_than_declared (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/payload_shorter_than_declared (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/trailing_garbage (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/payload_does_not_match_its_digest (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/duplicate_descriptors (0.00s)
+        --- PASS: TestMA3427ExactBulkControls/frame-errors/same_digest_with_contradictory_lengths (0.00s)
+    --- PASS: TestMA3427ExactBulkControls/frame-boundaries (2.42s)
+    --- PASS: TestMA3427ExactBulkControls/bulk-replicate (0.85s)
+    --- PASS: TestMA3427ExactBulkControls/bulk-repair (0.81s)
+        --- PASS: TestMA3427ExactBulkControls/bulk-repair/one_corrupt_chunk_on_the_peer (0.18s)
+        --- PASS: TestMA3427ExactBulkControls/bulk-repair/one_chunk_absent_from_the_peer (0.26s)
+        --- PASS: TestMA3427ExactBulkControls/bulk-repair/bulk_endpoint_failing_outright (0.33s)
+PASS
+ok  	zeros3	8.784s
