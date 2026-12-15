@@ -876,3 +876,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3846 MRU exact and native raw/blocked remote replay passed ordinary/race. Correcting a duplicate Test prefix on producer separately under MA3874, preserving both exact replay receipts and requiring both builds and inverse before seal. Reviewed later queue selectors for this exact typo.
 
 - MA3848 sealed clean no-delta Git memory fix on both pinned Go and zlib corpora, six native full/REF/OFS witnesses, eight historical SHA fixtures, normal/race, producer and both Linux builds. Both verification passes retained and exact patch inverse. REF/OFS restore unchanged.
+
+- MA3876 separately compares stable index sort, allocation-free generic comparison overhead and caller-owned record scratch. Comparators use all emitted fields and exact ties, with four public holdouts; no persistent layout or main path change.
