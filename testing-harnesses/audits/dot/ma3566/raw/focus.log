@@ -1,0 +1,111 @@
+=== RUN   TestMA3566Methods
+=== RUN   TestMA3566Methods/dense4
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=0 mode=0 ns=26295856 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=0 mode=1 ns=7350431 alloc=2873800 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=0 mode=2 ns=80904681 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=1 mode=2 ns=20989539 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=1 mode=1 ns=6051731 alloc=2873800 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=1 mode=0 ns=22415382 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=2 mode=0 ns=24363229 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=2 mode=1 ns=6129758 alloc=2873800 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=2 mode=2 ns=21040578 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=3 mode=2 ns=23579958 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=3 mode=1 ns=6896785 alloc=2873800 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=3 mode=0 ns=25282692 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=4 mode=0 ns=22309921 alloc=2868040 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=4 mode=1 ns=81343203 alloc=2873800 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=4 mode=2 ns=24674363 alloc=2868040 reps=5
+=== RUN   TestMA3566Methods/dense128
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=0 mode=0 ns=20384992 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=0 mode=1 ns=83126414 alloc=2886232 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=0 mode=2 ns=317933356 alloc=2873232 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=1 mode=2 ns=38681690 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=1 mode=1 ns=32824523 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=1 mode=0 ns=21387869 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=2 mode=0 ns=42287755 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=2 mode=1 ns=34781939 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=2 mode=2 ns=21011483 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=3 mode=2 ns=21250232 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=3 mode=1 ns=24718146 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=3 mode=0 ns=22186987 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=4 mode=0 ns=23345343 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=4 mode=1 ns=15798097 alloc=2899264 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=4 mode=2 ns=28968718 alloc=2873200 reps=5
+=== RUN   TestMA3566Methods/mostly-unique
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=0 mode=0 ns=20031519 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=0 mode=1 ns=27479366 alloc=3410120 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=0 mode=2 ns=19987507 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=1 mode=2 ns=21634423 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=1 mode=1 ns=22261410 alloc=3302736 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=1 mode=0 ns=22306586 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=2 mode=0 ns=22271444 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=2 mode=1 ns=21984992 alloc=3410120 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=2 mode=2 ns=23117675 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=3 mode=2 ns=20642797 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=3 mode=1 ns=21553360 alloc=3410120 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=3 mode=0 ns=24270965 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=4 mode=0 ns=26255093 alloc=2873200 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=4 mode=1 ns=25624744 alloc=3410120 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=4 mode=2 ns=22406567 alloc=2873200 reps=5
+=== RUN   TestMA3566Methods/flat
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=0 mode=0 ns=20953524 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=0 mode=1 ns=20005916 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=0 mode=2 ns=24136788 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=1 mode=2 ns=35154692 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=1 mode=1 ns=20161169 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=1 mode=0 ns=20764741 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=2 mode=0 ns=24880300 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=2 mode=1 ns=32447367 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=2 mode=2 ns=25184499 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=3 mode=2 ns=20535294 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=3 mode=1 ns=18435101 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=3 mode=0 ns=18905220 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=4 mode=0 ns=18511675 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=4 mode=1 ns=18450038 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=4 mode=2 ns=20890330 alloc=2867480 reps=5
+=== RUN   TestMA3566Methods/non-delimited
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=0 mode=0 ns=19142663 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=0 mode=1 ns=17071778 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=0 mode=2 ns=19970557 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=1 mode=2 ns=16582651 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=1 mode=1 ns=17381485 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=1 mode=0 ns=17495864 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=2 mode=0 ns=17892026 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=2 mode=1 ns=18142133 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=2 mode=2 ns=17658284 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=3 mode=2 ns=18166921 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=3 mode=1 ns=19264407 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=3 mode=0 ns=16917256 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=4 mode=0 ns=16769773 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=4 mode=1 ns=17229693 alloc=2867480 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=4 mode=2 ns=16966605 alloc=2867480 reps=5
+=== RUN   TestMA3566Methods/late-dense
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=0 mode=0 ns=12066900 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=0 mode=1 ns=4945743 alloc=1562600 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=0 mode=2 ns=11956454 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=1 mode=2 ns=11844395 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=1 mode=1 ns=4828797 alloc=1562600 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=1 mode=0 ns=12382216 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=2 mode=0 ns=11638023 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=2 mode=1 ns=4966636 alloc=1562600 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=2 mode=2 ns=11699947 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=3 mode=2 ns=11741749 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=3 mode=1 ns=4795738 alloc=1562600 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=3 mode=0 ns=11712916 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=4 mode=0 ns=11617582 alloc=1556840 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=4 mode=1 ns=4870800 alloc=1562600 reps=5
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=4 mode=2 ns=12587947 alloc=1556840 reps=5
+=== NAME  TestMA3566Methods
+    audit_delim_compaction_test.go:86: MA3566 exact: current methods preserve items and raw marker in six roster shapes
+--- PASS: TestMA3566Methods (2.48s)
+    --- PASS: TestMA3566Methods/dense4 (0.44s)
+    --- PASS: TestMA3566Methods/dense128 (0.80s)
+    --- PASS: TestMA3566Methods/mostly-unique (0.38s)
+    --- PASS: TestMA3566Methods/flat (0.38s)
+    --- PASS: TestMA3566Methods/non-delimited (0.30s)
+    --- PASS: TestMA3566Methods/late-dense (0.17s)
+=== RUN   TestMA3566SignedPages
+    audit_delim_compaction_test.go:150: MA3566 exact: 35 signed unicode delimiter and continuation page pairs
+--- PASS: TestMA3566SignedPages (0.06s)
+PASS
+ok  	zeros3	2.546s

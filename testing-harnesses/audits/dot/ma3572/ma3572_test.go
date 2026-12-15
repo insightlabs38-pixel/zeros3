@@ -1,0 +1,137 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA3572ActualAssembly(t *testing.T) {
+	useProductionLayout(t)
+	for _, shape := range []string{"loose", "raw-serial", "raw-pipe", "compressed-pipe"} {
+		t.Run(shape, func(t *testing.T) {
+			packed := shape != "loose"
+			if packed {
+				setDirectPack(t, 1<<20, 1<<20, shape == "compressed-pipe")
+			}
+			nproc := 2
+			if shape == "raw-serial" {
+				nproc = 1
+			}
+			previous := runtime.GOMAXPROCS(nproc)
+			defer runtime.GOMAXPROCS(previous)
+
+			s, dir := dpOpenStore(t)
+			body := genRandomBytes(60193, 11<<20)
+			if shape == "compressed-pipe" {
+				for off := 0; off+4096 <= len(body); off += 4096 {
+					for j := 1024; j < 4096; j += 1024 {
+						copy(body[off+j:off+j+1024], body[off:off+1024])
+					}
+				}
+			}
+			id, e := s.CreateMultipartUpload("b", "mp", "application/octet-stream", nil)
+			mustOK(t, e)
+			var requested []completedPart
+			prev := 0
+			for i, end := range []int{(5 << 20) + 79, (10 << 20) + 125, len(body)} {
+				etag, e := s.UploadPart("b", "mp", id, i+1, body[prev:end])
+				mustOK(t, e)
+				requested = append(requested, completedPart{PartNumber: i + 1, ETag: etag})
+				prev = end
+			}
+			s.mu.Lock()
+			var parts []*multipartPart
+			for i := range requested {
+				parts = append(parts, s.uploads[id].parts[i+1])
+			}
+			s.mu.Unlock()
+			if packed {
+				p, _ := dpCounts(t, dir)
+				if p == 0 {
+					t.Fatal("missing packed fixture")
+				}
+			}
+			if packed {
+				var counts [256]int
+				for _, p := range parts {
+					for _, ref := range p.chunks {
+						sum, e := decodeHexSHA256(ref.SHA256)
+						mustOK(t, e)
+						if loc, ok := s.packLookup(sum); ok {
+							counts[loc.codec]++
+						}
+					}
+				}
+				if shape == "compressed-pipe" {
+					compressed := 0
+					for k, n := range counts {
+						if byte(k) != packCodecRaw {
+							compressed += n
+						}
+					}
+					if compressed == 0 {
+						t.Fatal("fixture has no compressed pack records")
+					}
+				} else if counts[packCodecRaw] == 0 {
+					t.Fatal("fixture has no raw pack records")
+				}
+				t.Logf("actual raw pack refs=%d non-raw=%d", counts[packCodecRaw], func() int {
+					z := 0
+					for k, n := range counts {
+						if byte(k) != packCodecRaw {
+							z += n
+						}
+					}
+					return z
+				}())
+			}
+			defer func() { ma3572ReuseSlot = false }()
+			check := func(got, expected ingestResult) {
+				t.Helper()
+				if !reflect.DeepEqual(got.chunks, expected.chunks) || got.size != int64(len(body)) || got.objSHA256 != sha256.Sum256(body) {
+					t.Fatal("assembled canonical output changed")
+				}
+			}
+			ma3572ReuseSlot = false
+			expected, e := s.assembleMultipart(parts, int64(len(body)), nil, 0, nil)
+			mustOK(t, e)
+			pairs := 5
+			if os.Getenv("MA3572_RACE") == "1" {
+				pairs = 1
+			}
+			for r := 0; r < pairs; r++ {
+				seq := []int{0, 1, 2}
+				if r%2 != 0 {
+					seq = []int{2, 1, 0}
+				}
+				for _, m := range seq {
+					runtime.GC()
+					var a, b runtime.MemStats
+					ma3572ReuseSlot = m == 1
+					runtime.ReadMemStats(&a)
+					ts := time.Now()
+					got, e := s.assembleMultipart(parts, int64(len(body)), nil, 0, nil)
+					ns := time.Since(ts).Nanoseconds()
+					runtime.ReadMemStats(&b)
+					mustOK(t, e)
+					check(got, expected)
+					t.Logf("MA3572 price shape=%s r=%d mode=%d ns=%d alloc=%d refs=%d", shape, r, m, ns, b.TotalAlloc-a.TotalAlloc, len(got.chunks))
+				}
+			}
+			ma3572ReuseSlot = true
+			entry, _, e := s.CompleteMultipartUpload("b", "mp", id, requested)
+			mustOK(t, e)
+			_, read, e := s.GetObject("b", "mp")
+			mustOK(t, e)
+			if !bytes.Equal(body, read) || !reflect.DeepEqual(mustManifestFor(t, s, entry).Chunks, expected.chunks) {
+				t.Fatal("complete read or canonical chunks mismatch")
+			}
+		})
+	}
+	t.Log("MA3572 exact: actual loose/raw/compressed slot reuse with canonical manifest and final bytes")
+}

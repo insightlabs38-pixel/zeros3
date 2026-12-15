@@ -1,0 +1,39 @@
+=== RUN   TestMA3566Methods
+=== RUN   TestMA3566Methods/dense4
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=0 mode=0 ns=76081542 alloc=1147328 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=0 mode=1 ns=25066235 alloc=1149632 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense4 r=0 mode=2 ns=58559473 alloc=1147360 reps=2
+=== RUN   TestMA3566Methods/dense128
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=0 mode=0 ns=49532474 alloc=1149392 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=0 mode=1 ns=22412080 alloc=1162440 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=dense128 r=0 mode=2 ns=36342246 alloc=1149392 reps=2
+=== RUN   TestMA3566Methods/mostly-unique
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=0 mode=0 ns=65160290 alloc=1149392 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=0 mode=1 ns=66433496 alloc=1364160 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=mostly-unique r=0 mode=2 ns=46420439 alloc=1149392 reps=2
+=== RUN   TestMA3566Methods/flat
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=0 mode=0 ns=66108165 alloc=1147104 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=0 mode=1 ns=49814701 alloc=1147104 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=flat r=0 mode=2 ns=69037641 alloc=1147104 reps=2
+=== RUN   TestMA3566Methods/non-delimited
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=0 mode=0 ns=58262445 alloc=1147104 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=0 mode=1 ns=57358262 alloc=1147104 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=non-delimited r=0 mode=2 ns=59748188 alloc=1147104 reps=2
+=== RUN   TestMA3566Methods/late-dense
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=0 mode=0 ns=26395614 alloc=622848 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=0 mode=1 ns=24336021 alloc=625152 reps=2
+    audit_delim_compaction_test.go:81: MA3566 price shape=late-dense r=0 mode=2 ns=24268400 alloc=622848 reps=2
+=== NAME  TestMA3566Methods
+    audit_delim_compaction_test.go:86: MA3566 exact: current methods preserve items and raw marker in six roster shapes
+--- PASS: TestMA3566Methods (2.07s)
+    --- PASS: TestMA3566Methods/dense4 (0.28s)
+    --- PASS: TestMA3566Methods/dense128 (0.70s)
+    --- PASS: TestMA3566Methods/mostly-unique (0.29s)
+    --- PASS: TestMA3566Methods/flat (0.34s)
+    --- PASS: TestMA3566Methods/non-delimited (0.28s)
+    --- PASS: TestMA3566Methods/late-dense (0.17s)
+=== RUN   TestMA3566SignedPages
+    audit_delim_compaction_test.go:150: MA3566 exact: 35 signed unicode delimiter and continuation page pairs
+--- PASS: TestMA3566SignedPages (0.15s)
+PASS
+ok  	zeros3	3.278s
