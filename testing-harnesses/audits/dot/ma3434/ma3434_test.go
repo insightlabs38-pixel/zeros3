@@ -2,6 +2,7 @@ package main
 import(
  "archive/tar"
  "compress/gzip"
+ "crypto/sha256"
  "fmt"
  "io"
  "os"
@@ -56,23 +57,34 @@ func TestMA3434ReleaseShortlist(t *testing.T){
     m.sketch[i]=authFeatures(body,16)
     return i
   }
+  seen:=map[[32]byte]bool{}
   for step:=0;step<len(corpus)-1;step++{
     at:=step;if rev{at=len(corpus)-2-step}
-    for _,n:=range names{m.addBase(add(n,corpus[at][n]))}
+    for _,n:=range names{
+       body:=corpus[at][n];digest:=sha256.Sum256(body)
+       if !seen[digest]{
+           seen[digest]=true
+           m.addBase(add(n,body))
+       }
+    }
   }
   var workload []int
   var want [][]int
   widths:=0;wide:=0
   ma3432SmallRank.Store(false)
   for _,name:=range names{
-    i:=add(name,corpus[len(corpus)-1][name])
+    body:=corpus[len(corpus)-1][name];digest:=sha256.Sum256(body)
+    if seen[digest]{continue}
+    seen[digest]=true
+    i:=add(name,body)
     targets:=map[int]bool{}
     for _,feature:=range m.sketch[i]{for _,j:=range m.index[feature]{targets[j]=true}}
     for _,j:=range m.byKey["releases\x00"+name]{targets[j]=true}
     widths+=len(targets);if len(targets)>=16{wide++}
     workload=append(workload,i);want=append(want,m.candidates(i,m.sketch[i],false))
   }
-  t.Logf("MA3434 coverage reverse=%t names=%d guarded=%d totalScores=%d",rev,len(names),wide,widths)
+  if len(workload)<16{t.Fatalf("not enough distinct new holdout source objects: %d",len(workload))}
+  t.Logf("MA3434 coverage reverse=%t names=%d new=%d guarded=%d totalScores=%d",rev,len(names),len(workload),wide,widths)
   for r:=0;r<rounds;r++{
    for _,arm:=range []int{r%2,1-r%2}{
     ma3432SmallRank.Store(arm!=0);runtime.GC()

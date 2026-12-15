@@ -1,0 +1,88 @@
+=== RUN   TestMA3429OwnerRedoPreflightPrice
+=== RUN   TestMA3429OwnerRedoPreflightPrice/0
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=0 mode=0 reps=4 ns=37094052 bytes=31252864 allocs=33292 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=0 mode=1 reps=4 ns=38915237 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=0 mode=2 reps=4 ns=31166859 bytes=28885416 allocs=16907 reads=16 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=1 mode=1 reps=4 ns=37410964 bytes=28369528 allocs=16907 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=1 mode=2 reps=4 ns=33621786 bytes=29409352 allocs=16906 reads=16 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=1 mode=0 reps=4 ns=35551550 bytes=30195760 allocs=33284 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=2 mode=2 reps=4 ns=28959277 bytes=29409616 allocs=16908 reads=16 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=2 mode=0 reps=4 ns=74039043 bytes=30720072 allocs=33286 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=2 mode=1 reps=4 ns=30988561 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=3 mode=0 reps=4 ns=31810640 bytes=31252864 allocs=33292 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=3 mode=1 reps=4 ns=30802805 bytes=28885512 allocs=16906 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=3 mode=2 reps=4 ns=23958556 bytes=29933928 allocs=16910 reads=16 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=4 mode=1 reps=4 ns=30390283 bytes=28885248 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=4 mode=2 reps=4 ns=30495873 bytes=28885304 allocs=16906 reads=16 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=4 mode=0 reps=4 ns=36411297 bytes=30728664 allocs=33291 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=5 mode=2 reps=4 ns=31430988 bytes=29409616 allocs=16908 reads=16 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=5 mode=0 reps=4 ns=34418307 bytes=30719808 allocs=33284 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=0 units=4096 round=5 mode=1 reps=4 ns=35427870 bytes=28885512 allocs=16906 reads=16384 readB=1785856
+=== RUN   TestMA3429OwnerRedoPreflightPrice/23
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=0 mode=0 reps=4 ns=33867306 bytes=30204240 allocs=33288 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=0 mode=1 reps=4 ns=31570873 bytes=28352720 allocs=16900 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=0 mode=2 reps=4 ns=23846837 bytes=28896000 allocs=16908 reads=720 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=1 mode=1 reps=4 ns=57137604 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=1 mode=2 reps=4 ns=23143497 bytes=28896264 allocs=16910 reads=720 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=1 mode=0 reps=4 ns=27869051 bytes=31252600 allocs=33290 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=2 mode=2 reps=4 ns=25018363 bytes=29429056 allocs=16916 reads=720 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=2 mode=0 reps=4 ns=27330209 bytes=29671448 allocs=33282 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=2 mode=1 reps=4 ns=30541541 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=3 mode=0 reps=4 ns=30602293 bytes=30728552 allocs=33290 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=3 mode=1 reps=4 ns=27892697 bytes=29418304 allocs=16912 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=3 mode=2 reps=4 ns=24931783 bytes=29420624 allocs=16913 reads=720 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=4 mode=1 reps=4 ns=27444993 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=4 mode=2 reps=4 ns=27337265 bytes=28904480 allocs=16912 reads=720 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=4 mode=0 reps=4 ns=28584525 bytes=30720336 allocs=33288 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=5 mode=2 reps=4 ns=27743623 bytes=29429056 allocs=16916 reads=720 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=5 mode=0 reps=4 ns=32345641 bytes=30720336 allocs=33288 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=23 units=4096 round=5 mode=1 reps=4 ns=29299084 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+=== RUN   TestMA3429OwnerRedoPreflightPrice/1
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=0 mode=0 reps=4 ns=55174645 bytes=30195760 allocs=33284 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=0 mode=1 reps=4 ns=39741819 bytes=29417776 allocs=16908 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=0 mode=2 reps=4 ns=28930688 bytes=28893464 allocs=16906 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=1 mode=1 reps=4 ns=38356355 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=1 mode=2 reps=4 ns=33565652 bytes=28361200 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=1 mode=0 reps=4 ns=33263366 bytes=30195760 allocs=33284 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=2 mode=2 reps=4 ns=34373515 bytes=28353096 allocs=16903 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=2 mode=0 reps=4 ns=31209103 bytes=29671448 allocs=33282 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=2 mode=1 reps=4 ns=34074719 bytes=28360936 allocs=16902 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=3 mode=0 reps=4 ns=37252861 bytes=30728288 allocs=33288 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=3 mode=1 reps=4 ns=32934229 bytes=28885512 allocs=16906 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=3 mode=2 reps=4 ns=30674131 bytes=28352720 allocs=16900 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=4 mode=1 reps=4 ns=33951744 bytes=28885248 allocs=16904 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=4 mode=2 reps=4 ns=28187647 bytes=29417776 allocs=16908 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=4 mode=0 reps=4 ns=27376575 bytes=31252600 allocs=33290 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=5 mode=2 reps=4 ns=28343708 bytes=28885512 allocs=16906 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=5 mode=0 reps=4 ns=29394767 bytes=29662968 allocs=33278 reads=16384 readB=1785856
+    audit_prefetch_scratch_test.go:99: MA3429 price gap=1 units=4096 round=5 mode=1 reps=4 ns=25533100 bytes=28360936 allocs=16902 reads=16384 readB=1785856
+=== NAME  TestMA3429OwnerRedoPreflightPrice
+    audit_prefetch_scratch_test.go:127: MA3429 exact: intact native journals and same owner state
+--- PASS: TestMA3429OwnerRedoPreflightPrice (2.68s)
+    --- PASS: TestMA3429OwnerRedoPreflightPrice/0 (0.78s)
+    --- PASS: TestMA3429OwnerRedoPreflightPrice/23 (0.69s)
+    --- PASS: TestMA3429OwnerRedoPreflightPrice/1 (1.21s)
+=== RUN   TestMA3429OwnerRedoControls
+=== RUN   TestMA3429OwnerRedoControls/lost-or-torn
+=== RUN   TestMA3429OwnerRedoControls/lost-or-torn/holes
+2026/12/15 04:35:26 zeros3: restored 135 publication unit(s) into the journal
+=== RUN   TestMA3429OwnerRedoControls/lost-or-torn/intact
+=== RUN   TestMA3429OwnerRedoControls/lost-or-torn/lost
+2026/12/15 04:35:26 zeros3: restored 135 publication unit(s) into the journal
+=== RUN   TestMA3429OwnerRedoControls/lost-or-torn/torn
+2026/12/15 04:35:26 zeros3: restored 60 publication unit(s) into the journal
+=== RUN   TestMA3429OwnerRedoControls/lost-or-torn/zeros
+2026/12/15 04:35:26 zeros3: restored 135 publication unit(s) into the journal
+=== RUN   TestMA3429OwnerRedoControls/gap-refused
+=== NAME  TestMA3429OwnerRedoControls
+    audit_prefetch_scratch_test.go:134: MA3429 exact: real loss, tear, hole, zero, idempotence and gap refusal
+--- PASS: TestMA3429OwnerRedoControls (0.30s)
+    --- PASS: TestMA3429OwnerRedoControls/lost-or-torn (0.26s)
+        --- PASS: TestMA3429OwnerRedoControls/lost-or-torn/holes (0.05s)
+        --- PASS: TestMA3429OwnerRedoControls/lost-or-torn/intact (0.04s)
+        --- PASS: TestMA3429OwnerRedoControls/lost-or-torn/lost (0.04s)
+        --- PASS: TestMA3429OwnerRedoControls/lost-or-torn/torn (0.05s)
+        --- PASS: TestMA3429OwnerRedoControls/lost-or-torn/zeros (0.04s)
+    --- PASS: TestMA3429OwnerRedoControls/gap-refused (0.04s)
+PASS
+ok  	zeros3	2.989s

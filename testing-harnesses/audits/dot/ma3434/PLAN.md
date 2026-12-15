@@ -7,3 +7,7 @@ candidate identities at production budget four. Replay opposite base
 ingestion orders, record actual score-width coverage and paired
 planner-only time/allocation. No new storage ranking policy or whole
 Optimize claim; treat poor guard coverage or inconclusive time as a hold.
+
+The holdout removes byte-identical base and target members as the
+optimizer inventory does before candidate admission. Report the new
+target count, not just the common-member roster size.

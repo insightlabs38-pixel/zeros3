@@ -464,3 +464,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3427](ma3427/README.md) exact signed full-cap bulk fetch: combined comparison and descriptor scratch cut aggregate allocs 16,384–18,432/batch, 0.92–1.05 MB less; ordinary/race framing, replication and partial repair passed. [MA3431](ma3431/PLAN.md) clean combined gate, no latency claim.
 
 - [MA3428](ma3428/README.md) seals exact standalone active-segment repeat shortlist with four real shapes, owner/recovery/live race, producer stamp and both Linux builds.
+
+- [MA3429](ma3429/README.md) actual owner redo preflight read count 4,096→4 dense or →180 periodic gaps, unchanged every-unit gaps, exact same 446,464 compared bytes. Recovery/corruption/race and one failed-prefetch fallback exact; [MA3433](ma3433/PLAN.md) clean qualification.
