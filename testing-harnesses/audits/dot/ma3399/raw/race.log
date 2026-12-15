@@ -1,0 +1,5 @@
+=== RUN   TestMA3399FollowerWaitsForUnrelatedUnit
+    audit_prefetch_scratch_test.go:104: MA3399 exact: an earlier unit was durable and signed-readable before its follower received completion
+--- PASS: TestMA3399FollowerWaitsForUnrelatedUnit (0.01s)
+PASS
+ok  	zeros3	1.029s
