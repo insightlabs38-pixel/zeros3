@@ -19,4 +19,28 @@ x='at:=2048+(i%4)*128+frame*113'
 assert s.count(x)==1
 s=s.replace(x,x+'\n        if offset==3 && j==0 && frame%2==1 {at+=80<<10}')
 s=s.replace('[]int{0,3,4,5,6,7}','[]int{0,4,7,8}')
+x='func TestMA3940SignedMultiBase(t *testing.T) {'
+assert s.count(x)==1
+s=s.replace(x,'''var ma3940Observe func([32]byte,int)
+'''+x+'''
+ var extentCapture atomic.Bool
+ var extentMu sync.Mutex
+ sizes:=map[[32]byte]int{}
+ ma3940Observe=func(id [32]byte,n int){
+   if !extentCapture.Load(){return}
+   extentMu.Lock();sizes[id]=max(sizes[id],n);extentMu.Unlock()
+ }
+ defer func(){extentCapture.Store(false)}()
+''')
+x='mustOK(t,authReadFull(b,got,0))'
+assert s.count(x)==1
+s=s.replace(x,'''extentMu.Lock();clear(sizes);extentMu.Unlock()
+      extentCapture.Store(true)
+      b.write_text(s)
+      extentCapture.Store(false)
+      extentMu.Lock()
+      ceiling,total:=0,0
+      for _,n:=range sizes{ceiling=max(ceiling,n);total+=n}
+      t.Logf("MA3940 extent frames=%d shape=%d mode=%d keys=%d caps=%d max=%d",frames,offset,mode,len(sizes),total,ceiling)
+      extentMu.Unlock()''')
 b.write_text(s)
