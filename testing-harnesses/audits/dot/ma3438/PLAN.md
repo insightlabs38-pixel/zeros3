@@ -1,9 +1,10 @@
 # MA3438: bounded old-tail quarantine during actual owner repair
-Primary readings: [DJFS, FAST 2025](https://www.usenix.org/system/files/fast25-yoo.pdf)
-on directory-centered application persistence. The ZeroS3 quarantine spans two directory
-levels, and [JFS, OSDI 2025](https://www.usenix.org/system/files/osdi25-pan.pdf)
-on storage-dependent crash-consistency boundaries. Neither makes
-regular ext4 file-data sync equivalent to directory publication.
+[DJFS, FAST 2025](https://www.usenix.org/system/files/fast25-yoo.pdf)
+describes directory-centered application persistence. [JFS, OSDI
+2025](https://www.usenix.org/system/files/osdi25-pan.pdf) illustrates
+storage-dependent crash-consistency boundaries. In ZeroS3, the file
+and parent-directory operations above the quarantine are distinct;
+do not infer power-loss durability from a process-only crash test.
 
 Price only buffering the old journal tail before repair. Preserve the
 current cap, EOF-prefix behavior, immutable temp/sync/rename path, final

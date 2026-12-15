@@ -1,0 +1,19 @@
+=== RUN   TestMA3434ReleaseShortlist
+    audit_prefetch_scratch_test.go:156: MA3434 coverage reverse=false names=192 new=93 guarded=88 totalScores=8252 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=0 mode=0 queries=372 ns=275805046 bytes=3435616 allocs=8132
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=0 mode=1 queries=372 ns=13481176 bytes=1863024 allocs=3645
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=1 mode=1 queries=372 ns=11202168 bytes=1863008 allocs=3644
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=1 mode=0 queries=372 ns=47676155 bytes=3435616 allocs=8132
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=2 mode=0 queries=372 ns=43401948 bytes=3435616 allocs=8132
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=2 mode=1 queries=372 ns=15841245 bytes=1863008 allocs=3644
+    audit_prefetch_scratch_test.go:156: MA3434 coverage reverse=true names=192 new=93 guarded=88 totalScores=7898 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=0 mode=0 queries=372 ns=42271051 bytes=3334112 allocs=8104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=0 mode=1 queries=372 ns=11026593 bytes=1843424 allocs=3636
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=1 mode=1 queries=372 ns=10154096 bytes=1843424 allocs=3636
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=1 mode=0 queries=372 ns=39809102 bytes=3334112 allocs=8104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=2 mode=0 queries=372 ns=39451499 bytes=3334112 allocs=8104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=2 mode=1 queries=372 ns=9790708 bytes=1843424 allocs=3636
+    audit_prefetch_scratch_test.go:177: MA3434 exact: held-out official release candidate identities, both base orders
+--- PASS: TestMA3434ReleaseShortlist (10.45s)
+PASS
+ok  	zeros3	11.496s

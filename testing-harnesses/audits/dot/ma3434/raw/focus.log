@@ -1,0 +1,35 @@
+=== RUN   TestMA3434ReleaseShortlist
+    audit_prefetch_scratch_test.go:156: MA3434 coverage reverse=false names=192 new=93 guarded=88 totalScores=8252 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=0 mode=0 queries=1116 ns=21882286 bytes=10271424 allocs=22188
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=0 mode=1 queries=1116 ns=9541421 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=1 mode=1 queries=1116 ns=9135249 bytes=5587424 allocs=10837
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=1 mode=0 queries=1116 ns=21488230 bytes=10271424 allocs=22188
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=2 mode=0 queries=1116 ns=20783749 bytes=10271424 allocs=22188
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=2 mode=1 queries=1116 ns=8857550 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=3 mode=1 queries=1116 ns=8727504 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=3 mode=0 queries=1116 ns=20425278 bytes=10271424 allocs=22188
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=4 mode=0 queries=1116 ns=20895927 bytes=10271424 allocs=22188
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=4 mode=1 queries=1116 ns=8680603 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=5 mode=1 queries=1116 ns=8604288 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=5 mode=0 queries=1116 ns=22118873 bytes=10271424 allocs=22188
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=6 mode=0 queries=1116 ns=20278817 bytes=10271424 allocs=22188
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=false round=6 mode=1 queries=1116 ns=8584999 bytes=5587392 allocs=10836
+    audit_prefetch_scratch_test.go:156: MA3434 coverage reverse=true names=192 new=93 guarded=88 totalScores=7898 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=0 mode=0 queries=1116 ns=19728747 bytes=9966912 allocs=22104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=0 mode=1 queries=1116 ns=8503917 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=1 mode=1 queries=1116 ns=8411267 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=1 mode=0 queries=1116 ns=21031427 bytes=9966912 allocs=22104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=2 mode=0 queries=1116 ns=20116381 bytes=9966912 allocs=22104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=2 mode=1 queries=1116 ns=8702967 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=3 mode=1 queries=1116 ns=8546691 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=3 mode=0 queries=1116 ns=19802378 bytes=9966912 allocs=22104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=4 mode=0 queries=1116 ns=19376507 bytes=9966912 allocs=22104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=4 mode=1 queries=1116 ns=8575324 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=5 mode=1 queries=1116 ns=8538068 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=5 mode=0 queries=1116 ns=22555391 bytes=9966912 allocs=22104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=6 mode=0 queries=1116 ns=24758804 bytes=9966912 allocs=22104
+    audit_prefetch_scratch_test.go:173: MA3434 price reverse=true round=6 mode=1 queries=1116 ns=10963807 bytes=5528640 allocs=10812
+    audit_prefetch_scratch_test.go:177: MA3434 exact: held-out official release candidate identities, both base orders
+--- PASS: TestMA3434ReleaseShortlist (1.41s)
+PASS
+ok  	zeros3	1.439s

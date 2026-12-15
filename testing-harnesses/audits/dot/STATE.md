@@ -474,3 +474,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3432](ma3432/README.md) exact default-4 shortlist: 1,024-key ranking 236→90 µs, 8,192-key 2.34→0.77 ms with 1.10→0.59 MB allocation; existing native real plan/race tests exact. [MA3434](ma3434/PLAN.md) checks real release coverage.
 
 - [MA3433](ma3433/README.md) sealed clean contiguous owner preflight with no sparse overread, first error and one failed-window fallback, seven ordinary/six runtime race groups and both Linux artifact hashes. [MA3437](ma3437/PLAN.md) adds actual abrupt-process cuts.
+
+- [MA3434](ma3434/README.md) real six-release ranking: 93 new held-out source objects, 88 hit guard in both orders; 18.03–18.72→7.66–7.82 µs, 44–46% less allocation and exact order ordinary/race; [MA3439](ma3439/PLAN.md) clean qualification queued.
