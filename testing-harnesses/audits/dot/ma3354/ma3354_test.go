@@ -1,5 +1,6 @@
 package main
 import(
+ "bytes"
  "fmt"
  "reflect"
  "runtime"
@@ -19,14 +20,14 @@ func TestMA3354CheckpointPrice(t *testing.T){
   opt:=historyPruneOptions{Bucket:"b",KeepLast:pruneKeep(c.keep)}
   want:=mustPrunePlan(t,s,opt)
   for round:=range 4{
-   for slot,m:=range []int{0,1,2,1,2,0}{
+   for slot,m:=range []int{0,1,2,3,1,2,3,0}{
     runtime.GC()
     var a,b runtime.MemStats
     runtime.ReadMemStats(&a)
     var actual HistoryPruneResult
     var err error
     launch:=time.Now()
-    switch m{case 1:actual,err=s.ma3354GuardOnly(opt);case 2:actual,err=s.ma3347PlanHistoryPrune(opt);default:actual,err=s.PlanHistoryPrune(opt)}
+    switch m{case 1:actual,err=s.ma3354GuardOnly(opt);case 2:actual,err=s.ma3347PlanHistoryPrune(opt);case 3:actual,err=s.ma3355CountOnlyPlan(opt);default:actual,err=s.PlanHistoryPrune(opt)}
     ns:=time.Since(launch).Nanoseconds()
     runtime.ReadMemStats(&b)
     mustOK(t,err)
@@ -35,7 +36,7 @@ func TestMA3354CheckpointPrice(t *testing.T){
    }
   }
  }
- t.Log("MA3354 exact reopened durable-table plans across three modes")
+ t.Log("MA3354 exact reopened durable-table plans across four modes")
 }
 func TestMA3354ConcurrentGeneration(t *testing.T){
  keys:=make([]string,256)
@@ -44,6 +45,33 @@ func TestMA3354ConcurrentGeneration(t *testing.T){
  defer s.Close()
  mustOK(t,s.nsConsolidate(true))
  old,e:=s.historyRows("b","zone/","");mustOK(t,e)
+ s.mu.Lock()
+ view,release,e:=s.nsHistoryView(nsKey("b","zone/"))
+ s.mu.Unlock()
+ mustOK(t,e)
+ if !view.next()||view.from>=0{release();t.Fatal("expected a real table payload")}
+ payload:=bytes.Clone(view.payload)
+ held:=view.base.t.g
+ cases:=[][]byte{payload}
+ for i:=range payload{
+  cases=append(cases,payload[:i])
+  for _,mask:=range []byte{1,128,255}{
+   p:=bytes.Clone(payload);p[i]^=mask
+   cases=append(cases,p)
+  }
+ }
+ good:=0
+ for _,p:=range cases{
+   count,_,ok:=ma3355Protected(p,held.strs,64,nil)
+   want,err:=held.decodeHistory(p)
+   if ok{
+    good++
+    if err!=nil||count!=len(want){release();t.Fatal("validated count path disagreed")}
+   } else if err==nil&&len(want)<=64{release();t.Fatal("unexpected legacy parity gap")}
+ }
+ release()
+ if good==0{t.Fatal("no protected table row")}
+ t.Logf("MA3355 checked %d on-disk row mutations/truncations, %d valid",len(cases),good)
  started,signal:=make(chan struct{}),make(chan struct{})
   var once sync.Once
  got:=make(map[string][]*historyVersionEntry)

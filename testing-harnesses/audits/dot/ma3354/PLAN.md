@@ -8,3 +8,7 @@ Compare fully protected, two selections per key, and dense.
 Native bytes/order must match. Hold a pre-existing view across
 a concurrent write and generation swap, race-checking exact
 old and newly visible history. No production patch yet.
+
+A fourth [MA3355](../ma3355/PLAN.md) arm tests counting
+protected on-disk rows by the existing fully checked
+structure walk, without materializing typed entries.

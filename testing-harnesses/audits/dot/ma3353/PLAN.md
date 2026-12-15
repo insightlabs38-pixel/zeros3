@@ -18,3 +18,8 @@ tree bounds, not speed. [MA3349](../ma3349/PLAN.md) checks actual
 natural pack outputs and counts eligible real records outside
 timing. Do not change the writer unless prevalence pays for
 collecting the frequency statistics.
+
+[RFC 1951 §3.2.7](https://www.rfc-editor.org/rfc/rfc1951.html#section-3.2.7)
+defines the encoded length and run fields; the two-distance
+minimum used here is the ZeroS3 writer's rule, not a general
+DEFLATE requirement.
