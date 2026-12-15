@@ -1,0 +1,11 @@
+=== RUN   TestMA3972SignedProjectionScopes
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=0 warm=0 ns=32877975 bytes=5596608 calls=8202
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=0 warm=1 ns=4814080 bytes=610864 calls=2993
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=1 warm=0 ns=9805986 bytes=1119288 calls=7970
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=1 warm=1 ns=6915107 bytes=591104 calls=2998
+    audit_history_prune_typed_test.go:100: MA3972 exact: cold/warm signed plans, warm sparse growth, fixed-cache eviction
+--- PASS: TestMA3972SignedProjectionScopes (0.18s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.09s)
+PASS
+ok  	zeros3	1.313s

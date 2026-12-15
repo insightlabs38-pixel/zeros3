@@ -1,0 +1,43 @@
+=== RUN   TestMA3972SignedProjectionScopes
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=0 warm=0 ns=4477259 bytes=5417776 calls=8066
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=0 warm=1 ns=833538 bytes=221104 calls=2814
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=1 warm=0 ns=1590381 bytes=746184 calls=7781
+    audit_history_prune_typed_test.go:64: MA3972 price round=0 arm=1 warm=1 ns=1163827 bytes=222584 calls=2834
+    audit_history_prune_typed_test.go:64: MA3972 price round=1 arm=1 warm=0 ns=1638133 bytes=746800 calls=7765
+    audit_history_prune_typed_test.go:64: MA3972 price round=1 arm=1 warm=1 ns=936244 bytes=222904 calls=2877
+    audit_history_prune_typed_test.go:64: MA3972 price round=1 arm=0 warm=0 ns=3086990 bytes=5151600 calls=7713
+    audit_history_prune_typed_test.go:64: MA3972 price round=1 arm=0 warm=1 ns=830364 bytes=219712 calls=2808
+    audit_history_prune_typed_test.go:64: MA3972 price round=2 arm=0 warm=0 ns=7708957 bytes=5148808 calls=7652
+    audit_history_prune_typed_test.go:64: MA3972 price round=2 arm=0 warm=1 ns=1200723 bytes=220488 calls=2828
+    audit_history_prune_typed_test.go:64: MA3972 price round=2 arm=1 warm=0 ns=1918727 bytes=745752 calls=7775
+    audit_history_prune_typed_test.go:64: MA3972 price round=2 arm=1 warm=1 ns=1254784 bytes=218368 calls=2770
+    audit_history_prune_typed_test.go:64: MA3972 price round=3 arm=1 warm=0 ns=1582349 bytes=744832 calls=7754
+    audit_history_prune_typed_test.go:64: MA3972 price round=3 arm=1 warm=1 ns=822001 bytes=218176 calls=2768
+    audit_history_prune_typed_test.go:64: MA3972 price round=3 arm=0 warm=0 ns=7091756 bytes=5149424 calls=7670
+    audit_history_prune_typed_test.go:64: MA3972 price round=3 arm=0 warm=1 ns=1015623 bytes=218968 calls=2788
+    audit_history_prune_typed_test.go:64: MA3972 price round=4 arm=0 warm=0 ns=3468296 bytes=5239824 calls=7728
+    audit_history_prune_typed_test.go:64: MA3972 price round=4 arm=0 warm=1 ns=1252210 bytes=219080 calls=2789
+    audit_history_prune_typed_test.go:64: MA3972 price round=4 arm=1 warm=0 ns=1701650 bytes=746400 calls=7795
+    audit_history_prune_typed_test.go:64: MA3972 price round=4 arm=1 warm=1 ns=823593 bytes=222024 calls=2835
+    audit_history_prune_typed_test.go:64: MA3972 price round=5 arm=1 warm=0 ns=1493795 bytes=746216 calls=7776
+    audit_history_prune_typed_test.go:64: MA3972 price round=5 arm=1 warm=1 ns=897885 bytes=218968 calls=2788
+    audit_history_prune_typed_test.go:64: MA3972 price round=5 arm=0 warm=0 ns=3069895 bytes=5152856 calls=7734
+    audit_history_prune_typed_test.go:64: MA3972 price round=5 arm=0 warm=1 ns=1392412 bytes=219952 calls=2810
+    audit_history_prune_typed_test.go:64: MA3972 price round=6 arm=0 warm=0 ns=4165838 bytes=5235432 calls=7724
+    audit_history_prune_typed_test.go:64: MA3972 price round=6 arm=0 warm=1 ns=1038407 bytes=221096 calls=2834
+    audit_history_prune_typed_test.go:64: MA3972 price round=6 arm=1 warm=0 ns=1898976 bytes=748128 calls=7770
+    audit_history_prune_typed_test.go:64: MA3972 price round=6 arm=1 warm=1 ns=1029303 bytes=220824 calls=2831
+    audit_history_prune_typed_test.go:64: MA3972 price round=7 arm=1 warm=0 ns=1684502 bytes=745512 calls=7773
+    audit_history_prune_typed_test.go:64: MA3972 price round=7 arm=1 warm=1 ns=1205430 bytes=220744 calls=2831
+    audit_history_prune_typed_test.go:64: MA3972 price round=7 arm=0 warm=0 ns=3214322 bytes=5150216 calls=7690
+    audit_history_prune_typed_test.go:64: MA3972 price round=7 arm=0 warm=1 ns=1434656 bytes=221248 calls=2848
+    audit_history_prune_typed_test.go:64: MA3972 price round=8 arm=0 warm=0 ns=4249865 bytes=5234768 calls=7738
+    audit_history_prune_typed_test.go:64: MA3972 price round=8 arm=0 warm=1 ns=1116666 bytes=220520 calls=2829
+    audit_history_prune_typed_test.go:64: MA3972 price round=8 arm=1 warm=0 ns=1923613 bytes=745592 calls=7774
+    audit_history_prune_typed_test.go:64: MA3972 price round=8 arm=1 warm=1 ns=1399042 bytes=219728 calls=2808
+    audit_history_prune_typed_test.go:100: MA3972 exact: cold/warm signed plans, warm sparse growth, fixed-cache eviction
+--- PASS: TestMA3972SignedProjectionScopes (0.11s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.03s)
+PASS
+ok  	zeros3	0.152s
