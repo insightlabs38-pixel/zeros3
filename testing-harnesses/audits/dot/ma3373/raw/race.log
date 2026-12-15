@@ -1,0 +1,90 @@
+=== RUN   TestMA3373AgeDensity
+=== RUN   TestMA3373AgeDensity/none
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=0 round=0 arm=0 mode=0 selected=0 ns=6702086 allocated=541184
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=0 round=0 arm=1 mode=1 selected=0 ns=1288794 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=0 round=0 arm=2 mode=2 selected=0 ns=1179479 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=0 round=0 arm=3 mode=2 selected=0 ns=1091876 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=0 round=0 arm=4 mode=1 selected=0 ns=1139689 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=0 round=0 arm=5 mode=0 selected=0 ns=4929453 allocated=541184
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=2 round=0 arm=0 mode=0 selected=0 ns=5456517 allocated=541184
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=2 round=0 arm=1 mode=1 selected=0 ns=1091125 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=2 round=0 arm=2 mode=2 selected=0 ns=1052678 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=2 round=0 arm=3 mode=2 selected=0 ns=1182954 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=2 round=0 arm=4 mode=1 selected=0 ns=1049472 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=none keep=2 round=0 arm=5 mode=0 selected=0 ns=4807109 allocated=541184
+=== RUN   TestMA3373AgeDensity/one-head
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=0 round=0 arm=0 mode=0 selected=192 ns=5309466 allocated=595744
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=0 round=0 arm=1 mode=1 selected=192 ns=1962690 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=0 round=0 arm=2 mode=2 selected=192 ns=1713574 allocated=131872
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=0 round=0 arm=3 mode=2 selected=192 ns=1716648 allocated=131872
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=0 round=0 arm=4 mode=1 selected=192 ns=1927046 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=0 round=0 arm=5 mode=0 selected=192 ns=4906618 allocated=595744
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=2 round=0 arm=0 mode=0 selected=192 ns=7242831 allocated=595744
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=2 round=0 arm=1 mode=1 selected=192 ns=1797350 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=2 round=0 arm=2 mode=2 selected=192 ns=1662948 allocated=128800
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=2 round=0 arm=3 mode=2 selected=192 ns=1695186 allocated=128800
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=2 round=0 arm=4 mode=1 selected=192 ns=1769979 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-head keep=2 round=0 arm=5 mode=0 selected=192 ns=4906949 allocated=595744
+=== RUN   TestMA3373AgeDensity/one-tail
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=0 round=0 arm=0 mode=0 selected=192 ns=4974451 allocated=595744
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=0 round=0 arm=1 mode=1 selected=192 ns=1785422 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=0 round=0 arm=2 mode=2 selected=192 ns=1691451 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=0 round=0 arm=3 mode=2 selected=192 ns=1936851 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=0 round=0 arm=4 mode=1 selected=192 ns=1640323 allocated=121120
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=0 round=0 arm=5 mode=0 selected=192 ns=4661808 allocated=595744
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=2 round=0 arm=0 mode=0 selected=0 ns=5419572 allocated=541184
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=2 round=0 arm=1 mode=1 selected=0 ns=1039928 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=2 round=0 arm=2 mode=2 selected=0 ns=1059548 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=2 round=0 arm=3 mode=2 selected=0 ns=1149063 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=2 round=0 arm=4 mode=1 selected=0 ns=1130695 allocated=512
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=one-tail keep=2 round=0 arm=5 mode=0 selected=0 ns=4784053 allocated=541184
+=== RUN   TestMA3373AgeDensity/three-head
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=0 round=0 arm=0 mode=0 selected=576 ns=5900557 allocated=650400
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=0 round=0 arm=1 mode=1 selected=576 ns=2724638 allocated=314016
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=0 round=0 arm=2 mode=2 selected=576 ns=2949497 allocated=315552
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=0 round=0 arm=3 mode=2 selected=576 ns=2970439 allocated=315552
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=0 round=0 arm=4 mode=1 selected=576 ns=2814714 allocated=314016
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=0 round=0 arm=5 mode=0 selected=576 ns=5993607 allocated=650400
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=2 round=0 arm=0 mode=0 selected=576 ns=5180211 allocated=650400
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=2 round=0 arm=1 mode=1 selected=576 ns=2815816 allocated=314016
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=2 round=0 arm=2 mode=2 selected=576 ns=2847073 allocated=312480
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=2 round=0 arm=3 mode=2 selected=576 ns=2848976 allocated=312480
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=2 round=0 arm=4 mode=1 selected=576 ns=3074827 allocated=314016
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=three-head keep=2 round=0 arm=5 mode=0 selected=576 ns=5199230 allocated=650400
+=== RUN   TestMA3373AgeDensity/six-tail
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=0 round=0 arm=0 mode=0 selected=1152 ns=6086648 allocated=732320
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=0 round=0 arm=1 mode=1 selected=1152 ns=5002784 allocated=601760
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=0 round=0 arm=2 mode=2 selected=1152 ns=4883273 allocated=587936
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=0 round=0 arm=3 mode=2 selected=1152 ns=4221085 allocated=587936
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=0 round=0 arm=4 mode=1 selected=1152 ns=4518623 allocated=601760
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=0 round=0 arm=5 mode=0 selected=1152 ns=5367142 allocated=732320
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=2 round=0 arm=0 mode=0 selected=768 ns=5512102 allocated=674976
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=2 round=0 arm=1 mode=1 selected=768 ns=3271613 allocated=403104
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=2 round=0 arm=2 mode=2 selected=768 ns=3871888 allocated=398496
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=2 round=0 arm=3 mode=2 selected=768 ns=3497864 allocated=398496
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=2 round=0 arm=4 mode=1 selected=768 ns=3424974 allocated=403104
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=six-tail keep=2 round=0 arm=5 mode=0 selected=768 ns=5343267 allocated=674976
+=== RUN   TestMA3373AgeDensity/all
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=0 round=0 arm=0 mode=0 selected=1536 ns=6288162 allocated=781472
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=0 round=0 arm=1 mode=1 selected=1536 ns=5577069 allocated=779936
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=0 round=0 arm=2 mode=2 selected=1536 ns=5221874 allocated=769184
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=0 round=0 arm=3 mode=2 selected=1536 ns=5186000 allocated=769184
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=0 round=0 arm=4 mode=1 selected=1536 ns=5737722 allocated=779936
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=0 round=0 arm=5 mode=0 selected=1536 ns=5317337 allocated=781472
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=2 round=0 arm=0 mode=0 selected=1152 ns=5240021 allocated=732320
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=2 round=0 arm=1 mode=1 selected=1152 ns=4359023 allocated=601760
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=2 round=0 arm=2 mode=2 selected=1152 ns=4227054 allocated=587936
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=2 round=0 arm=3 mode=2 selected=1152 ns=4093182 allocated=587936
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=2 round=0 arm=4 mode=1 selected=1152 ns=4462079 allocated=601760
+    audit_prefetch_scratch_test.go:94: MA3373 sample density=all keep=2 round=0 arm=5 mode=0 selected=1152 ns=5147401 allocated=732320
+=== NAME  TestMA3373AgeDensity
+    audit_prefetch_scratch_test.go:100: MA3373 exact zero-to-dense published selection and keep-last clipping
+--- PASS: TestMA3373AgeDensity (3.33s)
+    --- PASS: TestMA3373AgeDensity/none (0.59s)
+    --- PASS: TestMA3373AgeDensity/one-head (0.40s)
+    --- PASS: TestMA3373AgeDensity/one-tail (0.39s)
+    --- PASS: TestMA3373AgeDensity/three-head (0.47s)
+    --- PASS: TestMA3373AgeDensity/six-tail (0.52s)
+    --- PASS: TestMA3373AgeDensity/all (0.95s)
+PASS
+ok  	zeros3	4.361s

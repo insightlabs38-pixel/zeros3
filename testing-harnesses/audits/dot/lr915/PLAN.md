@@ -13,3 +13,16 @@ SQLite and inert ext4 gzip. Separate scanner/splitter CPU
 from process CPU. A smaller splitter cost is not proof that
 the whole signed ingest path is faster. No kernel feature
 or runtime dependency should enter the production engine.
+
+The initial getrusage prototype returned a zero delta for
+fourteen short SQLite split batches, so its phase was rejected.
+Use the Linux thread CPU clock at nanosecond resolution in
+both arms; preserve the nonzero measurement and exact signed
+result requirements. The initial partial log is not a zero-CPU
+claim or a prefetch failure.
+
+[A native clock probe](clock-probe.go) independently observed
+128 out of 128 positive sub-millisecond CPU intervals on the
+pinned compiler. This establishes clock resolution, not
+ingest performance. The actual re-run still checks both
+stock/direct signed fixtures and measured splitter work.

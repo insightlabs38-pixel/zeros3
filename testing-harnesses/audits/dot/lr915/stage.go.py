@@ -10,7 +10,7 @@ assert s.count(q)==1
 s=s.replace(q,q+'''
                         splitCPU,splitBatches,splitInvalid:=lr915CPU.Load()-baseCPU,lr915Batches.Load()-baseBatches,lr915Invalid.Load()-baseInvalid
                         if splitInvalid!=0||splitBatches==0||splitCPU<=0{t.Fatal("splitter CPU measurement failed",splitCPU,splitBatches,splitInvalid)}
-                        t.Logf("LR915 splitter name=%s cpu_us=%d batches=%d",name,splitCPU,splitBatches)
+                        t.Logf("LR915 splitter name=%s cpu_ns=%d batches=%d",name,splitCPU,splitBatches)
 ''')
 q='[]string{"ext4.raw", "ext4.gz", "squashfs.raw", "squashfs.gz", "sqlite-dense.raw", "sqlite-sparse.raw", "sqlite-sparse.gz"}'
 assert s.count(q)==1
