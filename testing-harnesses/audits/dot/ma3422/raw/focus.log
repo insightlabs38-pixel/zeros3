@@ -1,0 +1,62 @@
+=== RUN   TestMA3422SegmentDigestShortlist
+=== RUN   TestMA3422SegmentDigestShortlist/tiny
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=0 narrow=0 scans=6 ns=7035709 bytes=4309144 allocs=294
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=0 narrow=1 scans=6 ns=5931023 bytes=3906264 allocs=258
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=1 narrow=1 scans=6 ns=6037814 bytes=3906264 allocs=258
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=1 narrow=0 scans=6 ns=6870660 bytes=4833456 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=2 narrow=0 scans=6 ns=5783431 bytes=4833456 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=2 narrow=1 scans=6 ns=5218338 bytes=3906264 allocs=258
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=3 narrow=1 scans=6 ns=4529811 bytes=3381936 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=3 narrow=0 scans=6 ns=6011365 bytes=4833456 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=4 narrow=0 scans=6 ns=5558382 bytes=4833456 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=4 narrow=1 scans=6 ns=4871575 bytes=3381936 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=5 narrow=1 scans=6 ns=5350628 bytes=3906264 allocs=258
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny rows=3072 size=493584 round=5 narrow=0 scans=6 ns=6316524 bytes=4833440 allocs=296
+=== RUN   TestMA3422SegmentDigestShortlist/alternating
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=0 narrow=0 scans=6 ns=11425768 bytes=4309336 allocs=294
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=0 narrow=1 scans=6 ns=9989173 bytes=3906704 allocs=260
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=1 narrow=1 scans=6 ns=10227486 bytes=3382128 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=1 narrow=0 scans=6 ns=10090641 bytes=4833648 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=2 narrow=0 scans=6 ns=10541871 bytes=4833648 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=2 narrow=1 scans=6 ns=10129879 bytes=3906456 allocs=258
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=3 narrow=1 scans=6 ns=10330221 bytes=3382144 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=3 narrow=0 scans=6 ns=13874791 bytes=4833648 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=4 narrow=0 scans=6 ns=10177436 bytes=4309056 allocs=292
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=4 narrow=1 scans=6 ns=13301702 bytes=3382144 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=5 narrow=1 scans=6 ns=10515941 bytes=3382128 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=alternating rows=3075 size=1730892 round=5 narrow=0 scans=6 ns=11780543 bytes=4833648 allocs=296
+=== RUN   TestMA3422SegmentDigestShortlist/tiny-first
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=0 narrow=0 scans=6 ns=29748340 bytes=4309144 allocs=294
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=0 narrow=1 scans=6 ns=27971321 bytes=3906264 allocs=258
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=1 narrow=1 scans=6 ns=27116743 bytes=3381936 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=1 narrow=0 scans=6 ns=33350062 bytes=4833440 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=2 narrow=0 scans=6 ns=28677642 bytes=4833456 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=2 narrow=1 scans=6 ns=27384877 bytes=3381936 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=3 narrow=1 scans=6 ns=26665046 bytes=3381936 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=3 narrow=0 scans=6 ns=29166294 bytes=4309144 allocs=294
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=4 narrow=0 scans=6 ns=29217159 bytes=4833456 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=4 narrow=1 scans=6 ns=25567863 bytes=3381936 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=5 narrow=1 scans=6 ns=27228441 bytes=3906264 allocs=258
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=tiny-first rows=3081 size=5442564 round=5 narrow=0 scans=6 ns=29601755 bytes=4308880 allocs=292
+=== RUN   TestMA3422SegmentDigestShortlist/wide-first
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=0 narrow=0 scans=6 ns=26462741 bytes=4309144 allocs=294
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=0 narrow=1 scans=6 ns=25411361 bytes=3381952 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=1 narrow=1 scans=6 ns=23751745 bytes=3381952 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=1 narrow=0 scans=6 ns=27511253 bytes=4309144 allocs=294
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=2 narrow=0 scans=6 ns=27377486 bytes=5357928 allocs=300
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=2 narrow=1 scans=6 ns=27164971 bytes=3906528 allocs=260
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=3 narrow=1 scans=6 ns=25910049 bytes=3906528 allocs=260
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=3 narrow=0 scans=6 ns=28487184 bytes=4309144 allocs=294
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=4 narrow=0 scans=6 ns=245620043 bytes=4833456 allocs=296
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=4 narrow=1 scans=6 ns=434834287 bytes=4430856 allocs=262
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=5 narrow=1 scans=6 ns=310313939 bytes=3381952 allocs=256
+    audit_prefetch_scratch_test.go:86: MA3422 sample shape=wide-first rows=3081 size=5442564 round=5 narrow=0 scans=6 ns=37508561 bytes=4833440 allocs=296
+=== NAME  TestMA3422SegmentDigestShortlist
+    audit_prefetch_scratch_test.go:114: MA3422 exact: four genuine segment shapes and first-repeat truncation controls
+--- PASS: TestMA3422SegmentDigestShortlist (2.34s)
+    --- PASS: TestMA3422SegmentDigestShortlist/tiny (0.14s)
+    --- PASS: TestMA3422SegmentDigestShortlist/alternating (0.20s)
+    --- PASS: TestMA3422SegmentDigestShortlist/tiny-first (0.45s)
+    --- PASS: TestMA3422SegmentDigestShortlist/wide-first (1.55s)
+PASS
+ok  	zeros3	2.349s
