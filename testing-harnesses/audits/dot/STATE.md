@@ -968,3 +968,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3920 combined rank/relayout and producer ordinary/race passed. Filename _windows_test.go silently scoped the estimator to Windows; MA3928 adds only omitted portable normal/race checks, preserves initial receipts and requires both Linux builds/inverse. Candidate source unchanged.
 
 - MA3922 exact signed geometry: one frame groups to 2/3 base calls; four issues 8/12. At two disjoint bases four-frame two-slot 220,308→55,077 B vs one slot, but three bases still thrash. MA3930 bounded four-slot follow-up staged; no global sharing/default.
+
+- LR949 read Dec 2026 Yucca, RASK and Spongeblob primary material; a matched-leaf synthetic model showed existing keyed cuts already avoid rank-shift write churn. Stable fences help some deletes but lose early inserts vs keyed, no format/default recommendation. Pair with exact native metadata front-code pricing, not weaker authentication.
