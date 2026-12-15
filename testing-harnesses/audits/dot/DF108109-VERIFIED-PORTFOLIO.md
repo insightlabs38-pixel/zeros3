@@ -28,6 +28,10 @@ an independent focused gate, not a replay of the full upstream suite.
   canonical body and unit table writes. Exact lifecycle, original
   object and producer checks; MA3794 provides separate priced memory.
 
+- [MA3828 wide executable read scratch](ma3828/README.md): request-local
+  buffer for wide reads only; exact read/write geometry and unchanged
+  sparse allocations. No retained-cache or throughput claim.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.

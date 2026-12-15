@@ -840,3 +840,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3850 hosted extent model shows why the ceiling is a control rather than a default: where a request-local cache already covers repeated extents, early full materialization can increase total logical fetch despite helping no-reuse cases.
 
 - MA3858 separately tests the smallest existing verified source-local reuse mechanism across reconstructed readers: carry one bounded content-addressed last chunk, never a locator or an open descriptor, and keep the declared-length check. It compares clustered and scattered workload controls against the narrow guard rather than assuming reuse or early full materialization dominates.
+
+- MA3828 resumed at its interrupted focus after reattachment; reused the exact producer stamp and finished three ordinary/two race groups, both Linux builds, exact forward/inverse. Sparse allocations exactly tied with near-equal elapsed; selected allocation benefit isolated to wide request-owned scratch. No extra decoded cache or format change.

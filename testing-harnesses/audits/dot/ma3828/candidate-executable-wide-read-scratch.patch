@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141,12 +141,12 @@
+ //   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+ //   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+ //   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121305    Verified decoded-window cache (B9)
+-//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124881    Windowed and estimated similarity deltas (extracted dcore)
+-//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141533    CLI dispatch, HTTP server/startup, and main
++//   121330    Verified decoded-window cache (B9)
++//   123616    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124906    Windowed and estimated similarity deltas (extracted dcore)
++//   127165    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135286    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141558    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114576,7 +114576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
++const rgProducerSource = "091a8bf0daceada53a999bd9a8a2d8926eb9cbb10195ad2e486eced4730d431c"
+ 
+ // END rgProducerSource
+ 
+@@ -121163,11 +121163,30 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return exeReadRangeWithScratch(t, body, off, n, w, true)
++}
++
++type exeRangeScratch struct{ b []byte }
++
++func (s *exeRangeScratch) get(n int64) []byte {
++	if s == nil {
++		return make([]byte, n)
++	}
++	if int64(cap(s.b)) < n {
++		s.b = make([]byte, n)
++	}
++	return s.b[:n]
++}
++func exeReadRangeWithScratch(t *exeTables, body io.ReaderAt, off, n int64, w io.Writer, reuse bool) error {
++	var scratch *exeRangeScratch
++	if reuse && n >= 1<<20 {
++		scratch = &exeRangeScratch{}
++	}
+ 	end := off + n
+ 	copyRaw := func(a, b int64) error {
+ 		for a < b {
+ 			k := min(b-a, 1<<20)
+-			buf := make([]byte, k)
++			buf := scratch.get(k)
+ 			if err := repReadFullAt(body, buf, a); err != nil {
+ 				return err
+ 			}
+@@ -121193,7 +121212,7 @@
+ 			pos = r.off
+ 		}
+ 		lo, hi := pos-r.off, min(end, r.off+r.size)-r.off
+-		if err := t.readRegion(ri, body, lo, hi, w); err != nil {
++		if err := t.readRegionScratch(ri, body, lo, hi, w, scratch); err != nil {
+ 			return err
+ 		}
+ 		pos = r.off + hi
+@@ -121203,15 +121222,18 @@
+ 
+ // readRegion writes region indexes [lo, hi) of region ri.
+ func (t *exeTables) readRegion(ri int, body io.ReaderAt, lo, hi int64, w io.Writer) error {
++	return t.readRegionScratch(ri, body, lo, hi, w, nil)
++}
++func (t *exeTables) readRegionScratch(ri int, body io.ReaderAt, lo, hi int64, w io.Writer, scratch *exeRangeScratch) error {
+ 	r := t.regions[ri]
+ 	if r.columns() {
+-		return t.readPcln(ri, body, lo, hi, w)
++		return t.readPclnScratch(ri, body, lo, hi, w, scratch)
+ 	}
+ 	if !r.code {
+ 		for a := lo; a < hi; {
+ 			b := min(hi, a+1<<20)
+ 			wlo, whi := a&^7, min(r.size, (b+7)&^7)
+-			buf := make([]byte, whi-wlo)
++			buf := scratch.get(whi - wlo)
+ 			if err := repReadFullAt(body, buf, r.off+wlo); err != nil {
+ 				return err
+ 			}
+@@ -121241,7 +121263,7 @@
+ 			q = point(k + 1)
+ 		}
+ 		base := max(0, p-exeLookBack)
+-		buf := make([]byte, q-base)
++		buf := scratch.get(q - base)
+ 		if err := repReadFullAt(body, buf, r.off+base); err != nil {
+ 			return err
+ 		}
+@@ -121262,6 +121284,9 @@
+ // readPcln writes function table indexes [lo, hi) of region ri, decoding from the checkpoint at or before lo
+ // in windows of up to 1 MiB that end at a checkpoint (a unit start) or the region end.
+ func (t *exeTables) readPcln(ri int, body io.ReaderAt, lo, hi int64, w io.Writer) error {
++	return t.readPclnScratch(ri, body, lo, hi, w, nil)
++}
++func (t *exeTables) readPclnScratch(ri int, body io.ReaderAt, lo, hi int64, w io.Writer, scratch *exeRangeScratch) error {
+ 	r, cps := t.regions[ri], t.pcp[ri]
+ 	if len(cps) == 0 {
+ 		return repCorrupt("executable function table without checkpoints")
+@@ -121280,7 +121305,7 @@
+ 		if j < len(cps) {
+ 			q = cps[j].off
+ 		}
+-		buf := make([]byte, q-p.off)
++		buf := scratch.get(q - p.off)
+ 		if err := repReadFullAt(body, buf, r.off+p.off); err != nil {
+ 			return err
+ 		}

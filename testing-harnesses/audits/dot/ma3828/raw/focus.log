@@ -1,0 +1,85 @@
+=== RUN   TestMA3828ExeReplayScratch
+=== RUN   TestMA3828ExeReplayScratch/compiler
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=0 arm=0 ns=66683903 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=0 arm=1 ns=67513024 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=1 arm=1 ns=653958466 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=1 arm=0 ns=128811492 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=2 arm=0 ns=78290942 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=2 arm=1 ns=69890219 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=3 arm=1 ns=62523707 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=3 arm=0 ns=63909646 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=4 arm=0 ns=67025629 alloc=28364560 mallocs=47 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=whole round=4 arm=1 ns=61242784 alloc=4280416 mallocs=7 demand=28238958 calls=45 writes=45
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=0 arm=0 ns=17022908 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=0 arm=1 ns=15233942 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=1 arm=1 ns=16500571 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=1 arm=0 ns=15679683 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=2 arm=0 ns=16507331 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=2 arm=1 ns=15592821 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=3 arm=1 ns=15481835 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=3 arm=0 ns=15761516 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=4 arm=0 ns=15588105 alloc=4263136 mallocs=8 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=wide-late round=4 arm=1 ns=16634505 alloc=1056864 mallocs=3 demand=4231548 calls=6 writes=6
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=0 arm=0 ns=7009633 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=0 arm=1 ns=6651394 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=1 arm=1 ns=6278311 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=1 arm=0 ns=6159001 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=2 arm=0 ns=6413144 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=2 arm=1 ns=6502188 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=3 arm=1 ns=6509294 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=3 arm=0 ns=7520564 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=4 arm=0 ns=6217389 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:152: MA3828 price name=compiler shape=sparse round=4 arm=1 ns=6212131 alloc=1891328 mallocs=120 demand=1720518 calls=40 writes=40
+    audit_history_prune_typed_test.go:156: MA3828 exact: compiler whole, wide, sparse, read-error and independent replay scratch
+=== RUN   TestMA3828ExeReplayScratch/windows
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=0 arm=0 ns=3236712 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=0 arm=1 ns=3055239 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=1 arm=1 ns=3019064 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=1 arm=0 ns=3108309 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=2 arm=0 ns=3163562 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=2 arm=1 ns=3003320 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=3 arm=1 ns=3158495 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=3 arm=0 ns=3173072 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=4 arm=0 ns=3235431 alloc=1819632 mallocs=21 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=whole round=4 arm=1 ns=3222040 alloc=689760 mallocs=4 demand=1792000 calls=19 writes=19
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=0 arm=0 ns=796482 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=0 arm=1 ns=759516 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=1 arm=1 ns=1017505 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=1 arm=0 ns=834128 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=2 arm=0 ns=816522 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=2 arm=1 ns=741849 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=3 arm=1 ns=850904 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=3 arm=0 ns=822531 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=4 arm=0 ns=951956 alloc=1228272 mallocs=20 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=wide-late round=4 arm=1 ns=774148 alloc=540768 mallocs=4 demand=1200645 calls=18 writes=18
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=0 arm=0 ns=4540559 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=0 arm=1 ns=4569073 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=1 arm=1 ns=4557936 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=1 arm=0 ns=5154645 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=2 arm=0 ns=5239704 alloc=1609232 mallocs=122 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=2 arm=1 ns=4486287 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=3 arm=1 ns=4734151 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=3 arm=0 ns=4516222 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=4 arm=0 ns=4446207 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:152: MA3828 price name=windows shape=sparse round=4 arm=1 ns=4467359 alloc=1609216 mallocs=121 demand=1458656 calls=41 writes=41
+    audit_history_prune_typed_test.go:156: MA3828 exact: windows whole, wide, sparse, read-error and independent replay scratch
+--- PASS: TestMA3828ExeReplayScratch (2.63s)
+    --- PASS: TestMA3828ExeReplayScratch/compiler (1.92s)
+    --- PASS: TestMA3828ExeReplayScratch/windows (0.11s)
+=== RUN   TestDF109PclnExact
+--- PASS: TestDF109PclnExact (2.06s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: S: 156 declarations, digest 4474da7583ac99f7, escapes []
+    zeros3_df45_test.go:152: L: 3642 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3654 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 67 declarations, digest 85d33682b47dac16, escapes []
+    zeros3_df45_test.go:152: K: 3642 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4189 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 564 declarations, digest 84edb508e1b1c9c6, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: P: 565 declarations, digest 84edb508e1b1c9c6, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (5.26s)
+PASS
+ok  	zeros3	9.984s
