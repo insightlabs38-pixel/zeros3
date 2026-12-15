@@ -617,11 +617,11 @@ func df109Canon(t *testing.T, raw []byte) ([]byte, time.Duration) {
 		im.regions = im.code()
 	}
 	c := bytes.Clone(raw)
-	if _, err := exeNormalize(c, im); err != nil {
-		t.Fatal(err)
-	}
 	if os.Getenv("DF109_PCLN") == "1" {
 		df109PclnDelta(c)
+	}
+	if _, err := exeNormalize(c, im); err != nil {
+		t.Fatal(err)
 	}
 	return append(c, exeUnitTable(im.units)...), time.Since(t0)
 }
@@ -678,9 +678,29 @@ func TestDF109Probe(t *testing.T) {
 
 // df109PclnDelta (probe only, B9's b9PclnDelta): offset columns of the Go function table as differences.
 func df109PclnDelta(b []byte) {
-	at := bytes.Index(b, []byte{0xf1, 0xff, 0xff, 0xff, 0x00, 0x00, 0x01, 0x08})
-	if at < 0 {
-		return
+	at, from := -1, 0
+	for {
+		j := bytes.Index(b[from:], []byte{0xf1, 0xff, 0xff, 0xff, 0x00, 0x00, 0x01, 0x08})
+		if j < 0 {
+			return
+		}
+		at = from + j
+		from = at + 1
+		q := b[at:]
+		if len(q) < 72 || (at%8) != 0 {
+			continue
+		}
+		nf, pl := binary.LittleEndian.Uint64(q[8:]), binary.LittleEndian.Uint64(q[64:])
+		if nf > 0 && nf < 1<<21 && pl < uint64(len(q)) && pl+nf*8 < uint64(len(q)) {
+			ok := true
+			for i := uint64(0); i < nf && ok; i++ {
+				fo := uint64(binary.LittleEndian.Uint32(q[pl+i*8+4:]))
+				ok = pl+fo+48 < uint64(len(q)) && binary.LittleEndian.Uint32(q[pl+fo:]) == binary.LittleEndian.Uint32(q[pl+i*8:])
+			}
+			if ok {
+				break
+			}
+		}
 	}
 	p := b[at:]
 	u64 := func(o int) uint64 { return binary.LittleEndian.Uint64(p[o:]) }

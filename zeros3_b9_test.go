@@ -860,7 +860,9 @@ func TestB9ExeMalformed(t *testing.T) {
 			mustOK(t, err)
 			tb.units = m
 			for ri, r := range tb.regions {
-				if r.code {
+				if r.pcln > 0 {
+					mustOK(t, tb.restorePcln(ri, canon[r.off:r.off+r.size], exePclnState{}, r.size))
+				} else if r.code {
 					mustOK(t, tb.exeRestore(ri, canon[r.off:r.off+r.size], 0, 0, r.size))
 				} else {
 					tb.restorePtrs(ri, canon[r.off:r.off+r.size], 0, 0, r.size)
@@ -1099,7 +1101,7 @@ func TestB9ActiveGroupReclaimed(t *testing.T) {
 // TestB9ExeRestoreEdges: a decode window that ends inside an opcode (0F, E8, a ModRM byte) never reads
 // past its buffer, and restores nothing it cannot see whole.
 func TestB9ExeRestoreEdges(t *testing.T) {
-	tb := &exeTables{regions: []exeRegion{{0, 64, 0x1000, true}}, units: map[uint32]uint64{0x11223344: 0x1000}, except: map[int64]bool{}}
+	tb := &exeTables{regions: []exeRegion{{0, 64, 0x1000, true, 0}}, units: map[uint32]uint64{0x11223344: 0x1000}, except: map[int64]bool{}}
 	for _, tail := range [][]byte{{0x0F}, {0x0F, 0x85}, {0xE8, 0x44, 0x33}, {0x8B, 0x05}, {0x48, 0x8D, 0x05, 0x44}} {
 		buf := append(make([]byte, 20), tail...)
 		want := slices.Clone(buf)

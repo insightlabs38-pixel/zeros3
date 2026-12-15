@@ -1,0 +1,19 @@
+DF109BUILD fam=dev pol=arc stages=ogk arm=b bin=21ef169de3eb start=2026-12-15T15:25:16Z
+DF109STAGE	put	cpu=1.575	wall=0.641	rchar=314509867	wchar=314663515	write_bytes=314990592	keys=8	versions=24	logical=321965047
+DF109BYTES	put	allocated=314789888	apparent=314654922
+DF109SUB	put	4096=FORMAT.json 4096=chunks 24576=journal 4096=manifests 314556416=packs 147456=segments 0=segments.lock 4096=snapshots 36864=tiers 4096=tmp 
+DF109STAGE	optimize	cpu=289.385	wall=100.185	rchar=7452733358	wchar=74573179	write_bytes=92090368	applied=19	failed=0	written=27718006	policy=arc	heap_mib=1157
+DF109OPT	{"Canon":null,"Planned":{"name":"global","bytes":59366259,"component_bytes":59272117,"meta_bytes":94142,"logical_component_bytes":96445192,"components":2548,"cold_4k_us":2525.0078447916662,"cold_64k_us":6513.2531145833345,"sparse_us":4519.130479687501,"whole_us":214112.943675,"records_4k":4.484375,"decoded_4k":277382.859375,"max_depth":2,"mean_depth":1.0833333333333333,"max_fanout":5,"deltas":19,"local_deltas":1,"reps":0,"pins":5,"cdc":0,"required_nodes":24,"write_bytes":34942413,"objective":62860500.3,"survivor_bytes":38178591,"survivors":8,"survivor_pinned":2}}
+DF109BYTES	o	allocated=400347136	apparent=389223795
+DF109SUB	o	4096=FORMAT.json 98304=bodies 38207488=chunks 24576=journal 4096=manifests 314556416=packs 47247360=plan-cache 147456=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF109STAGE	maint	cpu=1.449	wall=0.776	rchar=113031690	wchar=24380847	write_bytes=24477696
+DF109BYTES	g	allocated=110178304	apparent=99096658
+DF109SUB	g	4096=FORMAT.json 98304=bodies 38207488=chunks 24576=journal 4096=manifests 24387584=packs 47247360=plan-cache 147456=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF109STAGE	compact	cpu=0.272	wall=0.552	rchar=56600634	wchar=27828278	write_bytes=35913728
+DF109BYTES	k	allocated=99807232	apparent=99206770
+DF109SUB	k	4096=FORMAT.json 0=LOCK 98304=bodies 4096=chunks 24576=journal 4096=manifests 52363264=packs 47247360=plan-cache 4096=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF109STAGE	verify	cpu=4.143	wall=1.115	rchar=265930788	wchar=24	write_bytes=0
+DF109CHECK	reads=24	exact=24	verify_deep=ok	peak_rss_kib=4597348
+--- PASS: TestDF109Lab (107.11s)
+PASS
+DF109END 2026-12-15T15:27:03Z

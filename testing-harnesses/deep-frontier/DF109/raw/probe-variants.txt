@@ -1,0 +1,22 @@
+== DF109_PCLN=1
+DF109PROBE	/tmp/df109c/data/elf/1.25.0/compile:/tmp/df109c/data/elf/1.25.4/compile	size=21649033	raw_delta=3569500	raw_enc_ms=366	raw_lit=7986516	norm_delta=1994138	norm_enc_ms=319	norm_lit=4789992	norm_ms=160,150
+DF109PROBE	/tmp/df109c/data/elf/1.25.4/compile:/tmp/df109c/data/elf/1.26.0/compile	size=25766202	raw_delta=7632913	raw_enc_ms=788	raw_lit=19039372	norm_delta=6709582	norm_enc_ms=606	norm_lit=17227270	norm_ms=181,215
+DF109PROBE	/tmp/df109c/data/pe/1.25.0/go.exe:/tmp/df109c/data/pe/1.25.4/go.exe	size=15317504	raw_delta=2692514	raw_enc_ms=351	raw_lit=5043567	norm_delta=1674248	norm_enc_ms=335	norm_lit=3259602	norm_ms=114,149
+--- FAIL: TestDF109Probe (6.49s)
+panic: runtime error: slice bounds out of range [:17185697068] with capacity 11498272 [recovered, repanicked]
+panic({0x2b4b750?, 0x2e43fab3e3a8?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:859 +0x125
+== DF109_PCLN=1 DF109_PCLNE=1
+DF109PROBE	/tmp/df109c/data/elf/1.25.0/compile:/tmp/df109c/data/elf/1.25.4/compile	size=21649033	raw_delta=3569500	raw_enc_ms=482	raw_lit=7986516	norm_delta=1879949	norm_enc_ms=286	norm_lit=4417918	norm_ms=283,213
+DF109PROBE	/tmp/df109c/data/elf/1.25.4/compile:/tmp/df109c/data/elf/1.26.0/compile	size=25766202	raw_delta=7632913	raw_enc_ms=594	raw_lit=19039372	norm_delta=6650886	norm_enc_ms=583	norm_lit=17082986	norm_ms=214,146
+DF109PROBE	/tmp/df109c/data/pe/1.25.0/go.exe:/tmp/df109c/data/pe/1.25.4/go.exe	size=15317504	raw_delta=2692514	raw_enc_ms=311	raw_lit=5043567	norm_delta=1585334	norm_enc_ms=226	norm_lit=2990304	norm_ms=137,120
+--- FAIL: TestDF109Probe (6.43s)
+panic: runtime error: slice bounds out of range [:17185697068] with capacity 11498272 [recovered, repanicked]
+panic({0x2b4b750?, 0xe7d38d0a3a8?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:859 +0x125
+== DF109_NOPTR=1
+DF109PROBE	/tmp/df109c/data/elf/1.25.0/compile:/tmp/df109c/data/elf/1.25.4/compile	size=21649033	raw_delta=3569500	raw_enc_ms=530	raw_lit=7986516	norm_delta=2137371	norm_enc_ms=246	norm_lit=5617353	norm_ms=120,177
+DF109PROBE	/tmp/df109c/data/elf/1.25.4/compile:/tmp/df109c/data/elf/1.26.0/compile	size=25766202	raw_delta=7632913	raw_enc_ms=675	raw_lit=19039372	norm_delta=6726372	norm_enc_ms=717	norm_lit=17577044	norm_ms=117,129
+DF109PROBE	/tmp/df109c/data/pe/1.25.0/go.exe:/tmp/df109c/data/pe/1.25.4/go.exe	size=15317504	raw_delta=2692514	raw_enc_ms=379	raw_lit=5043567	norm_delta=1826521	norm_enc_ms=250	norm_lit=3822965	norm_ms=79,80
+DF109PROBE	/tmp/df109c/data/tf-lin/1.9.0/terraform:/tmp/df109c/data/tf-lin/1.9.1/terraform	size=88993944	raw_delta=15779846	raw_enc_ms=1434	raw_lit=44547261	norm_delta=13160054	norm_enc_ms=1307	norm_lit=39782146	norm_ms=571,516
+DF109PROBE	/tmp/df109c/data/tf-win/1.9.0/terraform.exe:/tmp/df109c/data/tf-win/1.9.1/terraform.exe	size=91038384	raw_delta=15550913	raw_enc_ms=1512	raw_lit=42854702	norm_delta=12974883	norm_enc_ms=1484	norm_lit=38120163	norm_ms=581,487

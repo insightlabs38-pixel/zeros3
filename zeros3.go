@@ -105456,7 +105456,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature},
 	}
 }
 
@@ -105647,6 +105647,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			}
 			if need.translateRelative {
 				addFeature(deflateTranslateRelativeFeature)
+			}
+			if need.exePcln {
+				addFeature(authExePclnFeature)
 			}
 			if need.zipSeek {
 				addFeature(zipSeekFeature)
@@ -119863,7 +119866,8 @@ var errExe = errors.New("executable: unsupported or malformed")
 type exeRegion struct {
 	off, size int64
 	va        uint64
-	code      bool // x86 reference scan; otherwise aligned 64-bit pointer words
+	code      bool  // x86 reference scan; otherwise aligned 64-bit pointer words
+	pcln      int64 // DF109: > 0 for the Go function table (functab and _func records of pcln functions)
 }
 
 // exeTag marks a canonical pointer word: the low half is the target's name hash.
@@ -119874,6 +119878,7 @@ const exeTag = uint64(0xFFFFFFFE) << 32
 type exeImage struct {
 	regions []exeRegion
 	units   []exeUnit // address order
+	pcln    exeRegion // DF109: the function table's functab and _func records, when they are laid out contiguously
 }
 
 func (im *exeImage) code() []exeRegion {
@@ -119920,7 +119925,7 @@ func exeParse(b []byte) (*exeImage, error) {
 			if off > uint64(len(b)) || size > uint64(len(b))-off || addr+size < addr {
 				return nil, fmt.Errorf("%w: ELF section %d outside the file", errExe, i)
 			}
-			r := exeRegion{int64(off), int64(size), addr, false}
+			r := exeRegion{off: int64(off), size: int64(size), va: addr}
 			switch {
 			case typ == 2:
 				link := int64(binary.LittleEndian.Uint32(h[40:]))
@@ -119973,7 +119978,7 @@ func exeParse(b []byte) (*exeImage, error) {
 			}
 			pes := exeCOFF{b[symOff : symOff+nsym*18], strs, secVA}
 			coff = &pes
-			ptrs = append(ptrs, exeRegion{symOff, nsym * 18, 0, false})
+			ptrs = append(ptrs, exeRegion{off: symOff, size: nsym * 18})
 		}
 		for i := int64(0); i < nsec; i++ {
 			h := b[st+i*40:]
@@ -119986,7 +119991,7 @@ func exeParse(b []byte) (*exeImage, error) {
 			if rawOff > uint64(len(b)) || size > uint64(len(b))-rawOff {
 				return nil, fmt.Errorf("%w: PE section %d outside the file", errExe, i)
 			}
-			r := exeRegion{int64(rawOff), int64(size), base + rva, false}
+			r := exeRegion{off: int64(rawOff), size: int64(size), va: base + rva}
 			if ch&0x20000000 != 0 {
 				r.code = true
 				im.regions = append(im.regions, r)
@@ -120010,8 +120015,12 @@ func exeParse(b []byte) (*exeImage, error) {
 	var err error
 	found := false
 	for _, d := range append(slices.Clone(data), im.regions...) {
-		if im.units, err = exePclntab(b[d.off:d.off+d.size], &im); err == nil {
+		var at int64
+		if im.units, at, err = exePclntab(b[d.off:d.off+d.size], &im); err == nil {
 			found = true
+			if !d.code && !exePclnOff {
+				im.pcln = exePclnRegion(b[d.off:d.off+d.size], at, d.off)
+			}
 			break
 		}
 	}
@@ -120025,6 +120034,18 @@ func exeParse(b []byte) (*exeImage, error) {
 		im.units = append(im.units, coff.units()...)
 	}
 	im.units = exeUniqueUnits(im.units)
+	if im.pcln.pcln > 0 { // DF109: the function table is column coded, not scanned for pointer words
+		im.regions = append(im.regions, im.pcln)
+		var cut []exeRegion
+		for _, p := range ptrs {
+			if lo, hi := im.pcln.off, im.pcln.off+im.pcln.size; p.off < hi && lo < p.off+p.size {
+				cut = append(cut, exeRegion{off: p.off, size: lo - p.off, va: p.va}, exeRegion{off: hi, size: p.off + p.size - hi, va: p.va + uint64(hi-p.off)})
+				continue
+			}
+			cut = append(cut, p)
+		}
+		ptrs = cut
+	}
 	for _, p := range ptrs {
 		p.off, p.size = (p.off+7)&^7, (p.off+p.size)&^7-(p.off+7)&^7
 		if p.size > 0 {
@@ -120125,11 +120146,11 @@ func exeUniqueUnits(us []exeUnit) []exeUnit {
 
 // exePclntab finds and reads a Go 1.18+ function table (pcHeader magic 0xfffffff0/1, x86, 8-byte pointers)
 // inside sec, returning the units whose name hash is unique.
-func exePclntab(sec []byte, im *exeImage) ([]exeUnit, error) {
+func exePclntab(sec []byte, im *exeImage) ([]exeUnit, int64, error) {
 	for at := 0; at+72 <= len(sec); at += 8 {
 		j := bytes.Index(sec[at:], []byte{0xff, 0xff, 0xff, 0x00, 0x00, 0x01, 0x08})
 		if j < 1 {
-			return nil, errExe
+			return nil, 0, errExe
 		}
 		at += j - 1
 		if at%8 != 0 || (sec[at] != 0xf0 && sec[at] != 0xf1) {
@@ -120139,10 +120160,10 @@ func exePclntab(sec []byte, im *exeImage) ([]exeUnit, error) {
 		}
 		u, err := exeReadPcln(sec[at:], im)
 		if err == nil {
-			return u, nil
+			return u, int64(at), nil
 		}
 	}
-	return nil, errExe
+	return nil, 0, errExe
 }
 
 func exeReadPcln(p []byte, im *exeImage) ([]exeUnit, error) {
@@ -120198,6 +120219,197 @@ func exeReadPcln(p []byte, im *exeImage) ([]exeUnit, error) {
 	}
 	_ = seen
 	return units, nil
+}
+
+// ---- DF109: the Go function table, column coded ---------------------------------------------------------------
+//
+// Between releases most of a function table's bytes that differ are offsets that moved: functab's entry and
+// _func offsets, and each _func's entry, name, pc-table, CU and funcdata offsets. Each such 32-bit cell is
+// replaced by its difference from the same column's previous value (a function's size, a name's length, the
+// size of the previous function's tables), which stays equal when the code around it did not change. The
+// coding is a bijection per column state (exePclnEnc), so it needs no exceptions. The table is a sequence of units (functab's nfunc+1 entries, then nfunc _func
+// records, each at the next 8-byte boundary), so a checkpoint per 64 KiB block (first unit at or after the block start and the
+// columns' previous values) lets a range decode start near it. Only a table laid out that way is coded.
+
+const (
+	exePclnData        = 64                 // pcdata or funcdata entries of one _func record
+	exePclnKeys        = 8 + 2*exePclnData  // columns
+	exePclnMaxN        = 44 + 8*exePclnData // a _func record's size
+	exeFormatV2        = 2                  // a table with a pcln region (store feature "exepcln")
+	authExePclnFeature = "exepcln"
+)
+
+var errExeShort = errors.New("executable: unit outside the buffer")
+
+// exePclnOff makes normalization write version-1 tables (tests: stores of builds before DF109).
+var exePclnOff bool
+
+type exePclnState struct {
+	u, off int64 // next unit (functab entries 0..nfunc, then records) and its region offset
+	prev   [exePclnKeys]uint32
+}
+
+// exePclnRegion returns the function table region of the Go function table at sec[at:] (sec at file offset
+// secOff), or a zero region when its functab and _func records are not laid out contiguously in order.
+func exePclnRegion(sec []byte, at, secOff int64) exeRegion {
+	p := sec[at:]
+	nfunc, pclnOff := binary.LittleEndian.Uint64(p[8:]), binary.LittleEndian.Uint64(p[64:])
+	if nfunc == 0 || nfunc > exeMaxUnits || pclnOff+(nfunc+1)*8 > uint64(len(p)) {
+		return exeRegion{}
+	}
+	ft := p[pclnOff:]
+	next := (nfunc + 1) * 8
+	for i := uint64(0); i < nfunc; i++ {
+		if uint64(binary.LittleEndian.Uint32(ft[i*8+4:])) != next || next+44 > uint64(len(ft)) {
+			return exeRegion{}
+		}
+		npc, nfd := binary.LittleEndian.Uint32(ft[next+28:]), uint32(ft[next+43])
+		if npc > exePclnData || nfd > exePclnData {
+			return exeRegion{}
+		}
+		next += 44 + 4*uint64(npc+nfd)
+		if next > uint64(len(ft)) {
+			return exeRegion{}
+		}
+		if i+1 < nfunc {
+			next = (next + 7) &^ 7 // the linker aligns each record to 8 bytes
+		}
+	}
+	return exeRegion{off: secOff + at + int64(pclnOff), size: int64(next), pcln: int64(nfunc)}
+}
+
+// step visits the cells of unit st.u (buf holds region bytes from index base) and returns its size; 0 once
+// every unit is done, errExeShort if the unit is not wholly in buf, errExe if it is malformed.
+func (st *exePclnState) step(buf []byte, base, nfunc, size int64, cell func(c []byte, pos int64, key int)) (int64, error) {
+	if st.u > 2*nfunc {
+		return 0, nil
+	}
+	o := st.off - base
+	if st.u <= nfunc {
+		if st.off+8 > size {
+			return 0, errExe
+		}
+		if o < 0 || o+8 > int64(len(buf)) {
+			return 0, errExeShort
+		}
+		cell(buf[o:], st.off, 0)
+		cell(buf[o+4:], st.off+4, 1)
+		return 8, nil
+	}
+	if st.off+44 > size {
+		return 0, errExe
+	}
+	if o < 0 || o+44 > int64(len(buf)) {
+		return 0, errExeShort
+	}
+	r := buf[o:]
+	npc, nfd := int64(binary.LittleEndian.Uint32(r[28:])), int64(r[43])
+	n := 44 + 4*(npc+nfd)
+	if npc > exePclnData || nfd > exePclnData || st.off+n > size {
+		return 0, errExe
+	}
+	if st.u < 2*nfunc {
+		n = (n + 7) &^ 7 // up to the next record (8-aligned; the padding is not coded)
+	}
+	if o+n > int64(len(buf)) {
+		return 0, errExeShort
+	}
+	for i, c := range [6]int64{0, 4, 16, 20, 24, 32} {
+		cell(r[c:], st.off+c, 2+i)
+	}
+	for k := int64(0); k < npc+nfd; k++ {
+		key := 8 + int(k)
+		if k >= npc {
+			key = 8 + exePclnData + int(k-npc)
+		}
+		cell(r[44+4*k:], st.off+44+4*k, key)
+	}
+	return n, nil
+}
+
+// exePclnEnc codes cell value v given its column's previous value p (the last value other than 0 and
+// 0xFFFFFFFF, "no table"): 0 and 0xFFFFFFFF stay, a repeat is 1, otherwise v - p + 1, except that the two
+// values whose difference would land on 0 or 0xFFFFFFFF (p - 1 and p - 2) take the codes 0 and 0xFFFFFFFF
+// would have had (1 - p and -p). For p in {0, 1, 2} those sets overlap, and the value is kept.
+func exePclnEnc(v, p uint32) uint32 {
+	switch {
+	case p <= 2 || v == 0 || v == 0xffffffff:
+		return v
+	case v == p-1:
+		return 1 - p
+	case v == p-2:
+		return -p
+	}
+	return v - p + 1
+}
+
+func exePclnDec(c, p uint32) uint32 {
+	switch {
+	case p <= 2 || c == 0 || c == 0xffffffff:
+		return c
+	case c == 1-p:
+		return p - 1
+	case c == -p:
+		return p - 2
+	}
+	return c + p - 1
+}
+
+func (st *exePclnState) note(key int, v uint32) {
+	if v != 0 && v != 0xffffffff {
+		st.prev[key] = v
+	}
+}
+
+// normPcln codes region r (reg holds its bytes) in place and returns its per-block checkpoints.
+func (t *exeTables) normPcln(reg []byte, r exeRegion) ([]exePclnState, error) {
+	var st exePclnState
+	var cps []exePclnState
+	enc := func(c []byte, pos int64, key int) {
+		v := binary.LittleEndian.Uint32(c)
+		binary.LittleEndian.PutUint32(c, exePclnEnc(v, st.prev[key]))
+		st.note(key, v)
+	}
+	for {
+		for int64(len(cps))*exeBlock < r.size && int64(len(cps))*exeBlock <= st.off {
+			cps = append(cps, st)
+		}
+		n, err := st.step(reg, 0, r.pcln, r.size, enc)
+		if err != nil {
+			return nil, err
+		}
+		if n == 0 {
+			break
+		}
+		st.u, st.off = st.u+1, st.off+n
+	}
+	if st.off != r.size {
+		return nil, fmt.Errorf("%w: function table ends at %d of %d", errExe, st.off, r.size)
+	}
+	return cps, nil
+}
+
+// restorePcln decodes region ri's canonical bytes in buf (region indexes from st.off) from checkpoint st, a
+// whole unit at a time, until the unit containing hi - 1 is done or buf ends.
+func (t *exeTables) restorePcln(ri int, buf []byte, st exePclnState, hi int64) error {
+	r := t.regions[ri]
+	base := st.off
+	dec := func(c []byte, pos int64, key int) {
+		v := exePclnDec(binary.LittleEndian.Uint32(c), st.prev[key])
+		binary.LittleEndian.PutUint32(c, v)
+		st.note(key, v)
+	}
+	for st.off < hi {
+		n, err := st.step(buf, base, r.pcln, r.size, dec)
+		if err != nil {
+			return repCorrupt("executable function table at %d: %v", r.off+st.off, err)
+		}
+		if n == 0 {
+			return nil
+		}
+		st.u, st.off = st.u+1, st.off+n
+	}
+	return nil
 }
 
 // exeRIPForm reports whether the ModRM byte at region index i (b holds region bytes from index base) begins a
@@ -120298,7 +120510,8 @@ func exeCandidate(b []byte, base, i, end int64) (slot int64, bias uint8, ok bool
 // exeTables is the per-object decoding state.
 type exeTables struct {
 	regions  []exeRegion
-	restart  [][]uint16 // per region, per block: restart point minus the block start
+	restart  [][]uint16       // per region, per block: restart point minus the block start
+	pcp      [][]exePclnState // DF109: per pcln region, per block: its checkpoint
 	except   map[int64]bool
 	units    map[uint32]uint64
 	hashes   []exeUnit // address order (the unit table of the canonical stream)
@@ -120314,7 +120527,17 @@ func exeNormalize(b []byte, im *exeImage) (*exeTables, error) {
 		t.units[u.hash] = u.va
 		byVA[u.va] = u.hash
 	}
-	for _, r := range im.regions {
+	t.pcp = make([][]exePclnState, len(im.regions))
+	for ri, r := range im.regions {
+		if r.pcln > 0 {
+			t.restart = append(t.restart, nil)
+			cps, err := t.normPcln(b[r.off:r.off+r.size], r)
+			if err != nil {
+				return nil, err
+			}
+			t.pcp[ri] = cps
+			continue
+		}
 		if !r.code {
 			t.restart = append(t.restart, nil)
 			if err := t.normPtrs(b[r.off:r.off+r.size], r, byVA); err != nil {
@@ -120479,8 +120702,17 @@ func exeParseUnits(b []byte) ([]exeUnit, map[uint32]uint64, error) {
 
 // ---- representation (kind 15): table members, then the canonical stream as a BODY -------------------------
 
+func (t *exeTables) version() byte {
+	for _, r := range t.regions {
+		if r.pcln > 0 {
+			return exeFormatV2
+		}
+	}
+	return exeFormatV1
+}
+
 func (t *exeTables) marshal() []byte {
-	b := []byte{exeFormatV1}
+	b := []byte{t.version()}
 	b = binary.AppendUvarint(b, uint64(t.unitOff))
 	b = binary.AppendUvarint(b, uint64(t.unitSize))
 	b = binary.AppendUvarint(b, uint64(len(t.regions)))
@@ -120488,6 +120720,28 @@ func (t *exeTables) marshal() []byte {
 		b = binary.AppendUvarint(b, uint64(r.off))
 		b = binary.AppendUvarint(b, uint64(r.size))
 		b = binary.AppendUvarint(b, r.va)
+		if r.pcln > 0 {
+			b = append(b, 2)
+			b = binary.AppendUvarint(b, uint64(r.pcln))
+			for k, cp := range t.pcp[i] {
+				b = binary.AppendUvarint(b, uint64(cp.u))
+				b = binary.AppendUvarint(b, uint64(cp.off-int64(k)*exeBlock))
+				n := 0
+				for _, v := range cp.prev {
+					if v != 0 {
+						n++
+					}
+				}
+				b = binary.AppendUvarint(b, uint64(n))
+				for key, v := range cp.prev {
+					if v != 0 {
+						b = binary.AppendUvarint(b, uint64(key))
+						b = binary.AppendUvarint(b, uint64(v))
+					}
+				}
+			}
+			continue
+		}
 		if !r.code {
 			b = append(b, 0)
 			continue
@@ -120510,9 +120764,10 @@ func (t *exeTables) marshal() []byte {
 // exeParseTables reads the table of an object of size bytes (the units come from the body separately).
 func exeParseTables(b []byte, size int64) (*exeTables, error) {
 	bad := func(what string) error { return repCorrupt("executable table %s", what) }
-	if len(b) < 1 || b[0] != exeFormatV1 {
+	if len(b) < 1 || b[0] != exeFormatV1 && b[0] != exeFormatV2 {
 		return nil, bad("version")
 	}
+	ver := b[0]
 	b = b[1:]
 	uv := func() (uint64, bool) {
 		v, k := binary.Uvarint(b)
@@ -120538,11 +120793,45 @@ func exeParseTables(b []byte, size int64) (*exeTables, error) {
 		if !ok1 || !ok2 || !ok3 || len(b) < 1 || int64(off) < end || sz == 0 || off+sz > uint64(size) || va+sz < va {
 			return nil, bad("region")
 		}
-		r := exeRegion{int64(off), int64(sz), va, b[0] == 1}
+		r := exeRegion{off: int64(off), size: int64(sz), va: va, code: b[0] == 1}
+		kind := b[0]
 		b = b[1:]
 		end = r.off + r.size
 		var rs []uint16
-		if r.code {
+		var cps []exePclnState
+		if kind > 2 || kind == 2 && ver < exeFormatV2 {
+			return nil, bad("region kind")
+		}
+		if kind == 2 {
+			nf, ok := uv()
+			if !ok || nf == 0 || nf > exeMaxUnits || r.size < 8*int64(nf+1) {
+				return nil, bad("function table")
+			}
+			r.pcln = int64(nf)
+			for blk := int64(0); blk < r.size; blk += exeBlock {
+				u, ok1 := uv()
+				d, ok2 := uv()
+				n, ok3 := uv()
+				if !ok1 || !ok2 || !ok3 || u > 2*nf+1 || d > uint64(r.size-blk) || n > exePclnKeys {
+					return nil, bad("function table checkpoint")
+				}
+				cp := exePclnState{u: int64(u), off: blk + int64(d)}
+				if len(cps) > 0 && (cp.off < cps[len(cps)-1].off || cp.u < cps[len(cps)-1].u) || blk == 0 && (u != 0 || d != 0 || n != 0) {
+					return nil, bad("function table checkpoint order")
+				}
+				last := -1
+				for range n {
+					key, ok1 := uv()
+					v, ok2 := uv()
+					if !ok1 || !ok2 || int(key) <= last || key >= exePclnKeys || v == 0 || v > 0xffffffff {
+						return nil, bad("function table column")
+					}
+					last = int(key)
+					cp.prev[key] = uint32(v)
+				}
+				cps = append(cps, cp)
+			}
+		} else if r.code {
 			for blk := int64(0); blk < r.size; blk += exeBlock {
 				d, ok := uv()
 				if !ok || d > 0xffff {
@@ -120555,6 +120844,7 @@ func exeParseTables(b []byte, size int64) (*exeTables, error) {
 		}
 		t.regions = append(t.regions, r)
 		t.restart = append(t.restart, rs)
+		t.pcp = append(t.pcp, cps)
 	}
 	ne, ok := uv()
 	if !ok || ne > exeMaxExceptions {
@@ -120623,14 +120913,36 @@ func (b *repBuilder) encodeExe(src io.ReaderAt, size int64) (*repObject, error) 
 		return nil, fmt.Errorf("%w: executable canonical stream", errRepUnsupported)
 	}
 	keep = true
-	return &repObject{Kind: repKindExe, Size: size, Members: append(members, body), Recipe: binary.AppendUvarint(nil, uint64(len(members)))}, nil
+	recipe := binary.AppendUvarint(nil, uint64(len(members)))
+	if v := t.version(); v != exeFormatV1 {
+		recipe = append(recipe, v) // DF109: the table version, visible to the feature check without loading it
+	}
+	return &repObject{Kind: repKindExe, Size: size, Members: append(members, body), Recipe: recipe}, nil
+}
+
+func (t *exeTables) pclnBytes() (n int64) {
+	for _, cps := range t.pcp {
+		n += int64(len(cps)) * (16 + 4*exePclnKeys)
+	}
+	return n
+}
+
+// exeRecipe reads a kind-15 recipe: the table member count, then (DF109, version 2 and later) the table version.
+func exeRecipe(r []byte) (nt uint64, ver byte, ok bool) {
+	nt, k := binary.Uvarint(r)
+	switch {
+	case k > 0 && k == len(r):
+		return nt, exeFormatV1, true
+	case k > 0 && k+1 == len(r) && r[k] == exeFormatV2:
+		return nt, r[k], true
+	}
+	return 0, 0, false
 }
 
 // exeLoad parses (once per representation and cache) the table and the unit table of the body.
 func exeLoad(c *repCall) (*exeTables, io.ReaderAt, error) {
-	r := c.Rep.Recipe
-	nt, k := binary.Uvarint(r)
-	if k != len(r) || nt < 1 || nt+1 != uint64(len(c.Rep.Members)) || c.Rep.Members[nt].Role != repBody {
+	nt, ver, ok := exeRecipe(c.Rep.Recipe)
+	if !ok || nt < 1 || nt+1 != uint64(len(c.Rep.Members)) || c.Rep.Members[nt].Role != repBody {
 		return nil, nil, repCorrupt("executable recipe members")
 	}
 	body, err := c.bodyAt(&c.Rep.Members[nt])
@@ -120650,6 +120962,9 @@ func exeLoad(c *repCall) (*exeTables, io.ReaderAt, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	if len(tb) == 0 || tb[0] != ver {
+		return nil, nil, repCorrupt("executable table version %d, the recipe says %d", tb[0], ver)
+	}
 	if c.Rep.Members[nt].Size != t.unitOff+t.unitSize {
 		return nil, nil, repCorrupt("executable stream is %d bytes, the table says %d", c.Rep.Members[nt].Size, t.unitOff+t.unitSize)
 	}
@@ -120661,7 +120976,7 @@ func exeLoad(c *repCall) (*exeTables, io.ReaderAt, error) {
 		return nil, nil, repCorrupt("executable unit table")
 	}
 	if c.env.Cache != nil {
-		c.env.Cache.putDerived(c.ID, t, int64(len(t.units))*48+int64(len(t.except))*40+int64(len(tb))+1024)
+		c.env.Cache.putDerived(c.ID, t, int64(len(t.units))*48+int64(len(t.except))*40+int64(len(tb))+1024+t.pclnBytes())
 	}
 	return t, body, nil
 }
@@ -120719,6 +121034,9 @@ func exeReadRange(c *repCall, off, n int64, w io.Writer) error {
 // readRegion writes region indexes [lo, hi) of region ri.
 func (t *exeTables) readRegion(ri int, body io.ReaderAt, lo, hi int64, w io.Writer) error {
 	r := t.regions[ri]
+	if r.pcln > 0 {
+		return t.readPcln(ri, body, lo, hi, w)
+	}
 	if !r.code {
 		for a := lo; a < hi; {
 			b := min(hi, a+1<<20)
@@ -120767,6 +121085,48 @@ func (t *exeTables) readRegion(ri int, body io.ReaderAt, lo, hi int64, w io.Writ
 			}
 		}
 		k++
+	}
+	return nil
+}
+
+// readPcln writes function table indexes [lo, hi) of region ri, decoding from the checkpoint at or before lo
+// in windows of up to 1 MiB that end at a checkpoint (a unit start) or the region end.
+func (t *exeTables) readPcln(ri int, body io.ReaderAt, lo, hi int64, w io.Writer) error {
+	r, cps := t.regions[ri], t.pcp[ri]
+	if len(cps) == 0 {
+		return repCorrupt("executable function table without checkpoints")
+	}
+	k := min(int(lo/exeBlock), len(cps)-1)
+	for k > 0 && cps[k].off > lo {
+		k--
+	}
+	for lo < hi {
+		p := cps[k]
+		j := k + 1
+		for j < len(cps) && (cps[j].off <= p.off || cps[j].off < hi && cps[j].off-p.off < 1<<20) {
+			j++
+		}
+		q := r.size
+		if j < len(cps) {
+			q = cps[j].off
+		}
+		buf := make([]byte, q-p.off)
+		if err := repReadFullAt(body, buf, r.off+p.off); err != nil {
+			return err
+		}
+		if err := t.restorePcln(ri, buf, p, q); err != nil {
+			return err
+		}
+		a, b := max(lo, p.off), min(hi, q)
+		if a < b {
+			if _, err := w.Write(buf[a-p.off : b-p.off]); err != nil {
+				return err
+			}
+		}
+		if j >= len(cps) || b >= hi {
+			return nil
+		}
+		lo, k = b, j
 	}
 	return nil
 }
@@ -134546,7 +134906,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -134600,7 +134960,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -143141,6 +143501,7 @@ type repReplayNeeds struct {
 	translate         bool // GF7: exact translated DEFLATE blocks
 	translateRelative bool // DF2: sparse arithmetic distance corrections
 	zipSeek           bool // DF107: ZIP DEFLATE entries carry seek indexes
+	exePcln           bool // DF109: a kind-15 table codes the Go function table
 }
 
 func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
@@ -143169,6 +143530,10 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 		}
 		need.canon = need.canon || obj.Kind == repKindZip
 		need.exe = need.exe || obj.Kind == repKindExe
+		if obj.Kind == repKindExe {
+			_, v, _ := exeRecipe(obj.Recipe)
+			need.exePcln = need.exePcln || v >= exeFormatV2
+		}
 		need.splice = need.splice || obj.Kind == repKindSplice
 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
