@@ -1,0 +1,163 @@
+=== RUN   TestMA2410PartPagePreservesOrder
+--- PASS: TestMA2410PartPagePreservesOrder (0.63s)
+=== RUN   TestMA2411ExactCursorFilter
+--- PASS: TestMA2411ExactCursorFilter (1.90s)
+=== RUN   TestMA3558CurrentOwnerMethodCosts
+=== RUN   TestMA3558CurrentOwnerMethodCosts/dense-part32
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=0 mode=0 ns=8196864 alloc=986112 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=0 mode=1 ns=29685 alloc=3072 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=1 mode=1 ns=15433 alloc=3072 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=1 mode=0 ns=6997626 alloc=986112 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=2 mode=0 ns=8051054 alloc=986112 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=2 mode=1 ns=17746 alloc=3072 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=3 mode=1 ns=17827 alloc=3072 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=dense-part32 r=3 mode=0 ns=8268623 alloc=986112 reps=12
+=== RUN   TestMA3558CurrentOwnerMethodCosts/late-part
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=0 mode=0 ns=3278686 alloc=1081344 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=0 mode=1 ns=221094 alloc=98304 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=1 mode=1 ns=207343 alloc=98304 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=1 mode=0 ns=3278104 alloc=1081344 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=2 mode=0 ns=1907397 alloc=1081344 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=2 mode=1 ns=267954 alloc=98304 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=3 mode=1 ns=227403 alloc=98304 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=late-part r=3 mode=0 ns=3050512 alloc=1081344 reps=12
+=== RUN   TestMA3558CurrentOwnerMethodCosts/wide-upload-tail
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=0 mode=0 ns=373230514 alloc=35814528 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=0 mode=1 ns=53204125 alloc=3372864 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=1 mode=1 ns=85687615 alloc=3372864 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=1 mode=0 ns=351187900 alloc=35814528 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=2 mode=0 ns=323761668 alloc=35814528 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=2 mode=1 ns=53599693 alloc=3372864 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=3 mode=1 ns=44682361 alloc=3372864 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-tail r=3 mode=0 ns=316380695 alloc=35814528 reps=12
+=== RUN   TestMA3558CurrentOwnerMethodCosts/wide-upload-first
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=0 mode=0 ns=321284074 alloc=35814528 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=0 mode=1 ns=637941005 alloc=35813184 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=1 mode=1 ns=260413211 alloc=35813184 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=1 mode=0 ns=306967067 alloc=35814528 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=2 mode=0 ns=349442499 alloc=35814528 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=2 mode=1 ns=278703046 alloc=35813184 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=3 mode=1 ns=267785089 alloc=35813184 reps=12
+    audit_clean_current_test.go:268: MA3558 price shape=wide-upload-first r=3 mode=0 ns=610806108 alloc=35814528 reps=12
+=== NAME  TestMA3558CurrentOwnerMethodCosts
+    audit_clean_current_test.go:273: MA3558 exact: current-owner bounded part and upload pagination oracles
+--- PASS: TestMA3558CurrentOwnerMethodCosts (5.15s)
+    --- PASS: TestMA3558CurrentOwnerMethodCosts/dense-part32 (0.03s)
+    --- PASS: TestMA3558CurrentOwnerMethodCosts/late-part (0.01s)
+    --- PASS: TestMA3558CurrentOwnerMethodCosts/wide-upload-tail (2.01s)
+    --- PASS: TestMA3558CurrentOwnerMethodCosts/wide-upload-first (3.09s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: P: 564 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+    zeros3_df45_test.go:152: K: 3609 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3622 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: L: 3609 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4155 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 563 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+--- PASS: TestDF45ProducerIdentity (3.84s)
+=== RUN   TestListParts_Pagination
+=== RUN   TestListParts_Pagination/zero-parts
+=== RUN   TestListParts_Pagination/one-part
+=== RUN   TestListParts_Pagination/fewer-than-max
+=== RUN   TestListParts_Pagination/exactly-max
+=== RUN   TestListParts_Pagination/max-plus-one
+=== RUN   TestListParts_Pagination/marker-at-beginning
+=== RUN   TestListParts_Pagination/marker-in-middle
+=== RUN   TestListParts_Pagination/marker-at-end
+=== RUN   TestListParts_Pagination/marker-beyond-highest
+=== RUN   TestListParts_Pagination/default-max-parts
+=== RUN   TestListParts_Pagination/explicit-small-max-parts
+=== RUN   TestListParts_Pagination/max-parts-clamped-to-1000
+=== RUN   TestListParts_Pagination/multiple-pages
+--- PASS: TestListParts_Pagination (0.01s)
+    --- PASS: TestListParts_Pagination/zero-parts (0.00s)
+    --- PASS: TestListParts_Pagination/one-part (0.00s)
+    --- PASS: TestListParts_Pagination/fewer-than-max (0.00s)
+    --- PASS: TestListParts_Pagination/exactly-max (0.00s)
+    --- PASS: TestListParts_Pagination/max-plus-one (0.00s)
+    --- PASS: TestListParts_Pagination/marker-at-beginning (0.00s)
+    --- PASS: TestListParts_Pagination/marker-in-middle (0.00s)
+    --- PASS: TestListParts_Pagination/marker-at-end (0.00s)
+    --- PASS: TestListParts_Pagination/marker-beyond-highest (0.00s)
+    --- PASS: TestListParts_Pagination/default-max-parts (0.00s)
+    --- PASS: TestListParts_Pagination/explicit-small-max-parts (0.00s)
+    --- PASS: TestListParts_Pagination/max-parts-clamped-to-1000 (0.00s)
+    --- PASS: TestListParts_Pagination/multiple-pages (0.00s)
+=== RUN   TestListParts_Pagination_InvalidQueryValues
+=== RUN   TestListParts_Pagination_InvalidQueryValues/part-number-marker=abc
+=== RUN   TestListParts_Pagination_InvalidQueryValues/part-number-marker=-1
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=abc
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=-1
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=0-is-a-valid-empty-page
+--- PASS: TestListParts_Pagination_InvalidQueryValues (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/part-number-marker=abc (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/part-number-marker=-1 (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=abc (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=-1 (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=0-is-a-valid-empty-page (0.00s)
+=== RUN   TestListParts_Pagination_RestartThenPaginate
+--- PASS: TestListParts_Pagination_RestartThenPaginate (0.00s)
+=== RUN   TestListParts_Pagination_OverwrittenPartNoDuplicate
+--- PASS: TestListParts_Pagination_OverwrittenPartNoDuplicate (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_Matrix
+=== RUN   TestListMultipartUploads_Pagination_Matrix/fewer-than-max
+=== RUN   TestListMultipartUploads_Pagination_Matrix/exactly-max
+=== RUN   TestListMultipartUploads_Pagination_Matrix/max-plus-one
+=== RUN   TestListMultipartUploads_Pagination_Matrix/default-max-uploads
+=== RUN   TestListMultipartUploads_Pagination_Matrix/max-uploads-clamped-to-1000
+=== RUN   TestListMultipartUploads_Pagination_Matrix/multiple-pages
+=== RUN   TestListMultipartUploads_Pagination_Matrix/resume-between-keys
+=== RUN   TestListMultipartUploads_Pagination_Matrix/resume-within-same-key-multiple-uploads
+=== RUN   TestListMultipartUploads_Pagination_Matrix/marker-at-end
+=== RUN   TestListMultipartUploads_Pagination_Matrix/marker-beyond-existing
+=== RUN   TestListMultipartUploads_Pagination_Matrix/upload-id-marker-ignored-without-key-marker
+=== RUN   TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads
+=== RUN   TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/abc
+=== RUN   TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/-1
+=== RUN   TestListMultipartUploads_Pagination_Matrix/max-uploads=0-is-a-valid-empty-page
+--- PASS: TestListMultipartUploads_Pagination_Matrix (0.01s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/fewer-than-max (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/exactly-max (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/max-plus-one (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/default-max-uploads (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/max-uploads-clamped-to-1000 (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/multiple-pages (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/resume-between-keys (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/resume-within-same-key-multiple-uploads (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/marker-at-end (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/marker-beyond-existing (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/upload-id-marker-ignored-without-key-marker (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/abc (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/-1 (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/max-uploads=0-is-a-valid-empty-page (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_RestartStableOrdering
+--- PASS: TestListMultipartUploads_Pagination_RestartStableOrdering (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_CompletedAndAbortedAreAbsent
+--- PASS: TestListMultipartUploads_Pagination_CompletedAndAbortedAreAbsent (0.00s)
+=== RUN   TestListMultipartUploads_Delimiter_MultiCharacter
+--- PASS: TestListMultipartUploads_Delimiter_MultiCharacter (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk
+--- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1 (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit
+--- PASS: TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit (0.00s)
+=== RUN   TestListMultipartUploads_Scale_1200Traversal
+=== RUN   TestListMultipartUploads_Scale_1200Traversal/default-max-uploads
+=== RUN   TestListMultipartUploads_Scale_1200Traversal/odd-small-page
+=== RUN   TestListMultipartUploads_Scale_1200Traversal/odd-small-page-repeat
+--- PASS: TestListMultipartUploads_Scale_1200Traversal (0.02s)
+    --- PASS: TestListMultipartUploads_Scale_1200Traversal/default-max-uploads (0.00s)
+    --- PASS: TestListMultipartUploads_Scale_1200Traversal/odd-small-page (0.01s)
+    --- PASS: TestListMultipartUploads_Scale_1200Traversal/odd-small-page-repeat (0.01s)
+PASS
+ok  	zeros3	11.593s
