@@ -18,7 +18,8 @@ func (s *Store) ma3327PruneRows(res HistoryPruneResult,opt historyPruneOptions,c
     v,release,err:=s.nsHistoryView(lo)
     s.mu.Unlock()
     if err!=nil{return res,err}
-    defer release()
+    released:=false
+    defer func(){if !released{release()}}()
     if h:=ma3327Cut.Load();h!=nil{(*h)()}
     type group struct{key string; rows []*historyVersionEntry}
     var groups []group
@@ -35,6 +36,8 @@ func (s *Store) ma3327PruneRows(res HistoryPruneResult,opt historyPruneOptions,c
         }
     }
     if err=s.nsFailed(v.err);err!=nil{return res,err}
+    released=true
+    release()
     res.KeysMatched=k
     res.HistoricalExamined=n
     res.Versions=make([]historyPruneVersion,0,total)
