@@ -18,8 +18,8 @@ func TestMA3388QuietAfterBusy(t *testing.T){
     _,e=s.PutObject("b","seed",[]byte("a"),"text/plain",nil);mustOK(t,e)
     mustOK(t,s.nsConsolidate(true))
     if !s.ns.auto||!s.ns.publish {t.Fatal("need automatic checkpoint")}
-    // Arm one build between freeze and swap while later real signed-store
-    // semantics (journal durability + in-memory application) remain active.
+    // Arm one build between freeze and swap while later ordinary store
+    // mutations still write the journal and apply in memory.
     reached,release:=make(chan struct{}),make(chan struct{})
     var hit,done sync.Once
     unblock:=func(){done.Do(func(){close(release)})}
