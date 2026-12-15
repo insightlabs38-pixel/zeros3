@@ -1,0 +1,170 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139,14 +139,14 @@
+ //   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
+ //   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118652    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119884    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120828    Verified decoded-window cache (B9)
+-//   123114    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124404    Windowed and estimated similarity deltas (extracted dcore)
+-//   126663    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134784    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141056    CLI dispatch, HTTP server/startup, and main
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114558,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d8aa2a9c11d33e894d655ce8233c507ce394b4dc31ca065d40ffaa2fa8bf357"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 
+@@ -118261,13 +118261,6 @@
+ 
+ // zipParse reads and checks a ZIP representation's table against the output and plaintext sizes.
+ func zipParse(c *repCall) ([]zipSeg, error) {
+-	return zipParseRejectedBacking(c, nil)
+-}
+-
+-func zipParseRejectedBacking(c *repCall, rejected *int) ([]zipSeg, error) {
+-	if rejected != nil {
+-		*rejected = 0
+-	}
+ 	if c.env.Cache != nil {
+ 		if v, ok := c.env.Cache.getDerived(c.ID).([]zipSeg); ok {
+ 			return v, nil
+@@ -118281,7 +118274,6 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	backing := cap(t)
+ 	bad := func(what string) error { return repCorrupt("zip table %s", what) }
+ 	uv := func() (int64, bool) {
+ 		v, k := binary.Uvarint(t)
+@@ -118365,20 +118357,13 @@
+ 		return nil, bad("totals")
+ 	}
+ 	if c.env.Cache != nil {
+-		charge := cost + int64(cap(segs))*120
+-		if rejected != nil && charge > c.env.Cache.max/4 {
+-			*rejected = backing
+-		}
+-		c.env.Cache.putDerived(c.ID, segs, charge)
++		c.env.Cache.putDerived(c.ID, segs, cost+int64(cap(segs))*120)
+ 	}
+ 	return segs, nil
+ }
+ 
+ // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
+ func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+-	return zipWriteWithRejectedBacking(c, k, s, plain, lo, hi, w, 0)
+-}
+-func zipWriteWithRejectedBacking(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer, rejected int) error {
+ 	switch s.kind {
+ 	case zipSegRaw:
+ 		_, err := w.Write(s.raw[lo:hi])
+@@ -118394,7 +118379,7 @@
+ 	if (lo > 0 || hi < s.outLen) && len(s.units) > 1 {
+ 		// DF107: a part of an entry is regenerated from the nearest unit whose offset is stored or was learned,
+ 		// up to the range end; a whole entry is replayed serially below (F34: parallel pieces cost 1.6x)
+-		z, err := zipSeekRejectedBacking(c, k, s, rejected)
++		z, err := zipSeekOf(c, k, s)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -118432,9 +118417,6 @@
+ // zipSeekOf returns the restart structure of DEFLATE segment k, shared through the read cache so
+ // learned unit offsets outlive the request; nil when the segment's units are not predictive.
+ func zipSeekOf(c *repCall, k int, s *zipSeg) (*dfSeek, error) {
+-	return zipSeekRejectedBacking(c, k, s, 0)
+-}
+-func zipSeekRejectedBacking(c *repCall, k int, s *zipSeg, rejected int) (*dfSeek, error) {
+ 	var kb [37]byte
+ 	copy(kb[:], c.ID[:])
+ 	kb[32] = 'Z'
+@@ -118464,10 +118446,6 @@
+ 		return nil, err
+ 	}
+ 	units := s.units
+-	charge := int64(len(s.skel)) + 224*int64(len(sk.Blocks)) + 80*int64(len(sk.Units)) + 4096
+-	if rejected > 0 && c.env.Cache != nil && charge <= c.env.Cache.max/4 {
+-		units = zipDetachedSeekUnits(units, rejected)
+-	}
+ 	z.unit = func(_ *repCall, i int) ([]byte, error) {
+ 		if i < 0 || i >= len(units) {
+ 			return nil, repCorrupt("zip unit %d of %d", i, len(units))
+@@ -118476,41 +118454,11 @@
+ 	}
+ 	z.key = key
+ 	if c.env.Cache != nil {
+-		c.env.Cache.putDerived(key, z, charge)
++		c.env.Cache.putDerived(key, z, int64(len(s.skel))+224*int64(len(sk.Blocks))+80*int64(len(sk.Units))+4096)
+ 	}
+ 	return z, nil
+ }
+ 
+-// A rejected table would otherwise remain live through a small cached
+-// seeker's units. Bound added ownership without changing admission.
+-func zipDetachedSeekUnits(units [][]byte, backing int) [][]byte {
+-	const header = 3 * strconv.IntSize / 8
+-	budget := 4096 - len(units)*header
+-	if budget <= 0 {
+-		return units
+-	}
+-	total := 0
+-	for _, u := range units {
+-		if len(u) > budget-total {
+-			return units
+-		}
+-		total += len(u)
+-	}
+-	if total == 0 || total > backing/4 {
+-		return units
+-	}
+-	slab := make([]byte, total)
+-	out := make([][]byte, len(units))
+-	at := 0
+-	for i, u := range units {
+-		copy(slab[at:], u)
+-		end := at + len(u)
+-		out[i] = slab[at:end:end]
+-		at = end
+-	}
+-	return out
+-}
+-
+ // zipIndexBits decodes segment s's stored seek index into the bit offset of each of its nu units.
+ func zipIndexBits(s *zipSeg, nu int) ([]int64, error) {
+ 	bits := make([]int64, 0, nu)
+@@ -118570,8 +118518,7 @@
+ // zipReadRange writes archive bytes [off, off+n): only the segments the range overlaps are produced (a DEFLATE
+ // entry is replayed from its start).
+ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
+-	var rejected int
+-	segs, err := zipParseRejectedBacking(c, &rejected)
++	segs, err := zipParse(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -118594,7 +118541,7 @@
+ 	}
+ 	clip := func(c *repCall, k int, w io.Writer) error {
+ 		s := &segs[k]
+-		return zipWriteWithRejectedBacking(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w, rejected)
++		return zipWrite(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	if j-i < 8 || workers < 2 {

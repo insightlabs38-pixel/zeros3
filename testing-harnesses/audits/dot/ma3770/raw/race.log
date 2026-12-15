@@ -1,0 +1,18 @@
+=== RUN   TestMA3770PressureWheels
+=== RUN   TestMA3770PressureWheels/pydantic-core
+    audit_clean_current_test.go:83: MA3770 exact: authentic clips and unit bytes; rejected detached, admitted shared
+=== RUN   TestMA3770PressureWheels/sqlglot
+    audit_clean_current_test.go:83: MA3770 exact: authentic clips and unit bytes; rejected detached, admitted shared
+--- PASS: TestMA3770PressureWheels (21.46s)
+    --- PASS: TestMA3770PressureWheels/pydantic-core (15.30s)
+    --- PASS: TestMA3770PressureWheels/sqlglot (6.16s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.86s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.65s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.44s)
+=== RUN   TestDF107ZipConcurrentFirstTouch
+--- PASS: TestDF107ZipConcurrentFirstTouch (9.20s)
+PASS
+ok  	zeros3	41.561s

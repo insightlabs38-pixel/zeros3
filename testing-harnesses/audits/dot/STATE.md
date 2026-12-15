@@ -741,3 +741,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3766 exact ordinary/race verified 7,851/7,113 concurrent root hits and final ticket/charge identity. MA3768 independently verified giant and gradual pressure both preserve exact live order and reclaim about 4.04/3.76 MB of native post-GC retained heap under synthetic charges; no cache growth or disk claim.
 
 - MA3786 stages independently priced DF109 Go function/exception table clipped restore: stop arithmetic updates after requested row while retaining every trailing geometry check and exact byte demand. Genuine ELF/PE and invalid unused-tail checks mandatory; no feature or format change.
+
+- MA3770 sealed the conservative rejected-table seeker detachment on the old DF106/107 stamp: 4 ordinary/3 race, both Linux builds and exact inverse, wheel bytes and ownership, first touch. MA3788 stages a fresh latest-owner root FIFO composition with quiet and pressure guards, not a stacked prior producer stamp.

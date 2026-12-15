@@ -131,3 +131,7 @@ the codec/authority work from transport before attributing it.
 on the clean root stamp. [MA3768](ma3768/README.md) prices a second
 lifetime issue: a detached FIFO suffix retains less actual heap
 after pressure from other cache entry kinds. It remains separate.
+
+[MA3770](ma3770/README.md) seals the [narrow orphan-seeker patch](ma3770/sealed-df106-107-bounded-orphan-zip-seek-units.patch)
+for this owner. No charge or admission change. [MA3772](ma3772/PLAN.md)
+checks default-budget reachability with controlled wide metadata.
