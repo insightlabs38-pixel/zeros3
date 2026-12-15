@@ -695,3 +695,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3722/MA3736 exact native ordinary/race: quiet root FIFO 65,538 to 88/52 tickets, 20.20 to about 7.98 MB allocation, both churn modes 5/5 time pairs. Current-incarnation eviction and 24 actual durable/signed replacements passed in each lane. MA3748 input now also checks an isolated wrong footer digest with all page bytes intact.
 
 - MA3752 stages the clean, exact bounded root ticket fix after positive MA3722/MA3736 ordinary/race; independent of the still-experimental in-place alternative. Existing namespace, signed auth and descriptor validation remain in gate.
+
+- MA3754 stages actual retained heap after dropping all temporary call state and forcing GC across independent pressure caches. Keep warm-admitted table as a negative control; one production cache frequency and performance remain separate. Gate on MA3740 exact normal/race.
