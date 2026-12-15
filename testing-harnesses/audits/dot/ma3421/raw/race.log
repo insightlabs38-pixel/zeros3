@@ -1,0 +1,67 @@
+=== RUN   TestMA3421CanonicalIdentity
+    audit_clean_current_test.go:21: MA3421 exact: 1536 lowercase, mixed-case or malformed text comparisons
+--- PASS: TestMA3421CanonicalIdentity (0.00s)
+=== RUN   TestMA3421RealGraphs
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:447: delta marks 204, side moves 17, record reads 592; live records 0
+=== RUN   TestMA3421RealGraphs/paged=false
+=== RUN   TestMA3421RealGraphs/paged=true
+=== NAME  TestMA3421RealGraphs
+    audit_clean_current_test.go:28: MA3421 exact: representation root equality and authority/full-scan oracles
+    zeros3_df49_test.go:57: pack usages: 228 incremental, verified against the full walk
+    zeros3_df49_test.go:57: pack usages: 228 incremental, verified against the full walk
+--- PASS: TestMA3421RealGraphs (6.59s)
+    --- PASS: TestMA3421RealGraphs/paged=false (0.26s)
+    --- PASS: TestMA3421RealGraphs/paged=true (0.32s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.13s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+2026/12/15 04:16:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.12s)
+=== RUN   TestDF82GraphConcurrentAuthority
+    zeros3_df82_test.go:609: pass 0: rebuild: no graph
+    zeros3_df82_test.go:609: pass 1: delta
+    zeros3_df82_test.go:609: pass 2: delta
+    zeros3_df82_test.go:609: pass 3: delta
+    zeros3_df82_test.go:609: pass 4: audit
+    zeros3_df82_test.go:609: pass 5: delta
+    zeros3_df82_test.go:609: pass 6: delta
+    zeros3_df82_test.go:609: pass 7: delta
+    zeros3_df82_test.go:609: pass 8: delta
+    zeros3_df82_test.go:609: pass 9: audit
+    zeros3_df82_test.go:609: pass 10: delta
+    zeros3_df82_test.go:609: pass 11: delta
+    zeros3_df82_test.go:609: pass 12: delta
+    zeros3_df82_test.go:609: pass 13: delta
+    zeros3_df82_test.go:609: pass 14: audit
+    zeros3_df82_test.go:609: pass 15: delta
+    zeros3_df82_test.go:609: pass 16: delta
+    zeros3_df82_test.go:609: pass 17: delta
+    zeros3_df82_test.go:609: pass 18: delta
+    zeros3_df82_test.go:609: pass 19: audit
+    zeros3_df82_test.go:609: pass 20: delta
+    zeros3_df82_test.go:609: pass 21: delta
+    zeros3_df82_test.go:609: pass 22: delta
+    zeros3_df82_test.go:609: pass 23: delta
+    zeros3_df82_test.go:609: pass 24: audit
+    zeros3_df82_test.go:609: pass 25: delta
+    zeros3_df82_test.go:609: pass 26: delta
+    zeros3_df82_test.go:609: pass 27: delta
+    zeros3_df82_test.go:609: pass 28: delta
+    zeros3_df82_test.go:609: pass 29: audit
+    zeros3_df82_test.go:658: 23 delta marks, 0 explicit audits inconclusive (records changed during the scan)
+    zeros3_df49_test.go:57: pack usages: 12 incremental, verified against the full walk
+--- PASS: TestDF82GraphConcurrentAuthority (7.73s)
+PASS
+ok  	zeros3	17.620s
