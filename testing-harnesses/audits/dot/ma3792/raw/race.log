@@ -1,0 +1,40 @@
+=== RUN   TestMA3792StoredWhole
+=== RUN   TestMA3792StoredWhole/false
+    audit_clean_current_test.go:108: MA3792 price big=false shape=0 r=0 arm=0 requested=23204 ns=1012287 bytes=1704640 allocs=919 requestedPlain=18500
+    audit_clean_current_test.go:108: MA3792 price big=false shape=1 r=0 arm=0 requested=1700 ns=129235 bytes=135560 allocs=45 requestedPlain=1503
+    audit_clean_current_test.go:112: MA3792 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3792StoredWhole/true
+    audit_clean_current_test.go:108: MA3792 price big=true shape=0 r=0 arm=0 requested=24693306 ns=164111668 bytes=117158584 allocs=932 requestedPlain=41456818
+    audit_clean_current_test.go:108: MA3792 price big=true shape=1 r=0 arm=0 requested=1700 ns=134072 bytes=135560 allocs=45 requestedPlain=1503
+    audit_clean_current_test.go:108: MA3792 price big=true shape=2 r=0 arm=0 requested=24669802 ns=87420960 bytes=49348792 allocs=6 requestedPlain=24669802
+    audit_clean_current_test.go:108: MA3792 price big=true shape=3 r=0 arm=0 requested=4096 ns=210217 bytes=75808 allocs=25 requestedPlain=4532
+    audit_clean_current_test.go:108: MA3792 price big=true shape=4 r=0 arm=0 requested=4096 ns=27962 bytes=8376 allocs=6 requestedPlain=4096
+    audit_clean_current_test.go:108: MA3792 price big=true shape=5 r=0 arm=0 requested=8192 ns=21308959 bytes=17207016 allocs=236 requestedPlain=16785312
+    audit_clean_current_test.go:112: MA3792 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3792StoredWhole (2.49s)
+    --- PASS: TestMA3792StoredWhole/false (0.03s)
+    --- PASS: TestMA3792StoredWhole/true (2.45s)
+=== RUN   TestMA3792WriteFailure
+    audit_clean_current_test.go:129: MA3792 exact: no output from a short stored segment; same error class
+--- PASS: TestMA3792WriteFailure (0.02s)
+=== RUN   TestMA3792PressureWheels
+=== RUN   TestMA3792PressureWheels/pydantic-core
+    audit_clean_current_test.go:204: MA3792 exact: authentic clips and unit bytes; rejected detached, admitted shared
+=== RUN   TestMA3792PressureWheels/sqlglot
+    audit_clean_current_test.go:204: MA3792 exact: authentic clips and unit bytes; rejected detached, admitted shared
+--- PASS: TestMA3792PressureWheels (21.33s)
+    --- PASS: TestMA3792PressureWheels/pydantic-core (15.09s)
+    --- PASS: TestMA3792PressureWheels/sqlglot (6.24s)
+=== RUN   TestMA3792Signed
+    audit_clean_current_test.go:270: MA3792 exact: cold-cache signed indexed ZIP ranges
+--- PASS: TestMA3792Signed (39.57s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.09s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.34s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.04s)
+=== RUN   TestDF107ZipConcurrentFirstTouch
+--- PASS: TestDF107ZipConcurrentFirstTouch (8.74s)
+PASS
+ok  	zeros3	82.305s
