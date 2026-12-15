@@ -21,3 +21,8 @@ The executed model checks 4,838,400 deterministic ASCII cases
 ties, response caps and shuffled maps). All agreed; taking the
 earliest representative instead failed 70,329 cases. This is
 a finite model, not Go verification or a latency claim.
+
+Prior ZeroS3 MA2437/MA2439 already explored the latest-tuple
+representative and bounded selection. This model adds a
+reproducible current-campaign equivalence/negative-control
+matrix rather than claiming a new algorithm.

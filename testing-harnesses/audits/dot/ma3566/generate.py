@@ -3,14 +3,16 @@ import sys
 a,b=map(Path,sys.argv[1:]); s=a.read_text()
 i=s.index('func (s *Store) ListMultipartUploads(')
 j=s.index('// multipartETag',i)
-p='\ts.mu.Unlock()\n\tslices.SortFunc(out,'
+p='slices.SortFunc(out,'
 v=s[i:j]
 assert v.count(p)==1
-v=v.replace(p,'''	s.mu.Unlock()
-	if ma3566CompactEnabled.Load() && delimiter != "" && len(out) >= 2048 {
-		out = ma3566GroupRepresentatives(out, len(prefix), delimiter)
-	}
-	slices.SortFunc(out,''',1)
+old='cp := prefix + remainder[:idx+len(delimiter)]'
+new='cp := up.key[:len(prefix)+idx+len(delimiter)]'
+assert v.count(old)==1
+v=v.replace(old,new).replace(p,'''if ma3566CompactEnabled.Load() && delimiter != "" && len(out) >= 2048 {
+        out = ma3566GroupRepresentatives(out, len(prefix), delimiter)
+    }
+    slices.SortFunc(out,''',1)
 extra='''var ma3566CompactEnabled atomic.Bool
 
 func ma3566GroupRepresentatives(rows []*multipartUpload, start int, delim string) []*multipartUpload {

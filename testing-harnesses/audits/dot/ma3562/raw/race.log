@@ -1,0 +1,29 @@
+=== RUN   TestMA3562CancelBetweenCommittedGroups
+=== RUN   TestMA3562CancelBetweenCommittedGroups/#00
+=== RUN   TestMA3562CancelBetweenCommittedGroups/j2
+=== NAME  TestMA3562CancelBetweenCommittedGroups
+    audit_clean_current_test.go:124: MA3562 exact: cancellation between durable groups and exact retry
+--- PASS: TestMA3562CancelBetweenCommittedGroups (0.02s)
+    --- PASS: TestMA3562CancelBetweenCommittedGroups/#00 (0.01s)
+    --- PASS: TestMA3562CancelBetweenCommittedGroups/j2 (0.01s)
+=== RUN   TestMA3562BoundedDurableExpiry
+=== RUN   TestMA3562BoundedDurableExpiry/#00
+=== RUN   TestMA3562BoundedDurableExpiry/j2
+=== NAME  TestMA3562BoundedDurableExpiry
+    audit_clean_current_test.go:193: MA3562 exact bounded expiry, signed remaining roster and durable retry
+--- PASS: TestMA3562BoundedDurableExpiry (0.03s)
+    --- PASS: TestMA3562BoundedDurableExpiry/#00 (0.02s)
+    --- PASS: TestMA3562BoundedDurableExpiry/j2 (0.02s)
+=== RUN   TestMA3562IdleProbeAndTail
+    audit_clean_current_test.go:230: MA3562 exact: one-row maintenance probe kept cheap and discarded pointers cleared
+--- PASS: TestMA3562IdleProbeAndTail (0.00s)
+=== RUN   TestFB05MultipartExpiryScopeAndRetry
+=== RUN   TestFB05MultipartExpiryScopeAndRetry/v1
+    zeros3_fb05_test.go:178: v1: default expired=0, failed sync expired=0, retry expired=1, guards survived reopen=3
+=== RUN   TestFB05MultipartExpiryScopeAndRetry/j2
+    zeros3_fb05_test.go:178: j2: default expired=0, failed sync expired=0, retry expired=1, guards survived reopen=3
+--- PASS: TestFB05MultipartExpiryScopeAndRetry (0.03s)
+    --- PASS: TestFB05MultipartExpiryScopeAndRetry/v1 (0.01s)
+    --- PASS: TestFB05MultipartExpiryScopeAndRetry/j2 (0.01s)
+PASS
+ok  	zeros3	1.117s
