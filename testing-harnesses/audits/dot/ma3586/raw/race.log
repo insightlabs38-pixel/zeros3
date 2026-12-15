@@ -1,0 +1,34 @@
+=== RUN   TestMA3586PackedReleaseComposition
+=== RUN   TestMA3586PackedReleaseComposition/curl-settled
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-settled r=0 mode=0 ns=809460246 alloc=21949080 ready=2 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-settled r=0 mode=1 ns=220587103 alloc=9590848 ready=2 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-settled r=0 mode=2 ns=277795512 alloc=21100744 ready=2 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-settled r=0 mode=3 ns=298163503 alloc=9124104 ready=2 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-settled r=0 mode=4 ns=531645184 alloc=20815104 ready=2 rawRefs=194
+=== RUN   TestMA3586PackedReleaseComposition/curl-no-prefix
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-no-prefix r=0 mode=0 ns=329539037 alloc=20659824 ready=0 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-no-prefix r=0 mode=1 ns=399758449 alloc=20426832 ready=0 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-no-prefix r=0 mode=2 ns=334649643 alloc=12601080 ready=0 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-no-prefix r=0 mode=3 ns=309455249 alloc=11432464 ready=0 rawRefs=194
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/curl-no-prefix r=0 mode=4 ns=340080386 alloc=21518856 ready=0 rawRefs=194
+=== RUN   TestMA3586PackedReleaseComposition/cmake-settled
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-settled r=0 mode=0 ns=1062617876 alloc=37425568 ready=2 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-settled r=0 mode=1 ns=565469542 alloc=11772272 ready=2 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-settled r=0 mode=2 ns=970971724 alloc=35524272 ready=2 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-settled r=0 mode=3 ns=596521702 alloc=11073776 ready=2 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-settled r=0 mode=4 ns=877953615 alloc=36973304 ready=2 rawRefs=373
+=== RUN   TestMA3586PackedReleaseComposition/cmake-no-prefix
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-no-prefix r=0 mode=0 ns=667972164 alloc=38328368 ready=0 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-no-prefix r=0 mode=1 ns=663228754 alloc=36400896 ready=0 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-no-prefix r=0 mode=2 ns=563768692 alloc=15224064 ready=0 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-no-prefix r=0 mode=3 ns=572735837 alloc=13571896 ready=0 rawRefs=373
+    audit_release_prefix_assembly_test.go:118: MA3586 price shape=TestMA3586PackedReleaseComposition/cmake-no-prefix r=0 mode=4 ns=1037580778 alloc=38295264 ready=0 rawRefs=373
+=== NAME  TestMA3586PackedReleaseComposition
+    audit_release_prefix_assembly_test.go:124: MA3586 exact: release corpus signed complete and bytes, actual raw packs and route
+--- PASS: TestMA3586PackedReleaseComposition (19.76s)
+    --- PASS: TestMA3586PackedReleaseComposition/curl-settled (3.36s)
+    --- PASS: TestMA3586PackedReleaseComposition/curl-no-prefix (3.29s)
+    --- PASS: TestMA3586PackedReleaseComposition/cmake-settled (6.20s)
+    --- PASS: TestMA3586PackedReleaseComposition/cmake-no-prefix (6.79s)
+PASS
+ok  	zeros3	20.804s
