@@ -1,0 +1,717 @@
+//go:build df111lab
+
+package main
+
+// DF111 lab harness (research; derived from F34 TestF34Lab/TestF34Read). Copied into a disposable engine worktree
+// (baseline or candidate) and built with -tags df111lab; it uses only APIs present in both.
+//
+// TestDF111Lab (DF111_MANIFEST, DF111_KEEP, DF111_POLICY=default|strong, DF111_STAGES of o=optimize, k=offline compact,
+// g=online maintenance) PUTs every version of the manifest, runs the stages, reads every version back exactly and
+// runs verify -deep; it prints DF111STAGE (cpu, wall, io), DF111OPT (report) and DF111BYTES (allocated store bytes).
+// TestDF111Read (DF111_STORE, DF111_MANIFEST) times read classes against the original files (byte-exact oracle):
+// classes r1 r4k r4ka r64k r1m edge rep near seq whole conc4; passes cold (fresh open), warm (same requests),
+// fresh (new requests on the warm store).
+
+import (
+	"compress/zlib"
+	"errors"
+	"io"
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math/rand"
+	"os"
+	"os/exec"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df111Range(s *Store, man manifestV1, off, end int64) ([]byte, error) {
+	rd := s.openObjectReader(man, byteRange{off, end})
+	defer rd.close()
+	out := make([]byte, 0, end-off+1)
+	for {
+		b, err := rd.next()
+		out = append(out, b...)
+		if err != nil {
+			if err.Error() == "EOF" {
+				return out, nil
+			}
+			return out, err
+		}
+	}
+}
+
+func f34CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f34IO() [4]int64 {
+	var out [4]int64
+	b, err := os.ReadFile("/proc/self/io")
+	if err != nil {
+		return out
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) != 2 {
+			continue
+		}
+		v, _ := strconv.ParseInt(f[1], 10, 64)
+		switch f[0] {
+		case "rchar:":
+			out[0] = v
+		case "wchar:":
+			out[1] = v
+		case "read_bytes:":
+			out[2] = v
+		case "write_bytes:":
+			out[3] = v
+		}
+	}
+	return out
+}
+
+type f34Row struct {
+	key, path string
+	vi        int
+}
+
+func df111Policy(name string) OptimizePolicy {
+	p := defaultServeOptimizePolicy()
+	switch name {
+	case "", "default":
+	case "exe": // default plus B9 executables (implies canonical, as the CLI's -executables)
+		p.Canonical, p.Executables = true, true
+	case "exearc": // archive profile plus executables
+		p.Profile, p.Order = "archive", "oldest"
+		p.Canonical, p.Executables = true, true
+	case "arc":
+		p.Profile, p.Order = "archive", "oldest"
+	case "norep": // default without structural representations (delta/CDC only)
+		p.AllowRep = false
+	case "arcnorep":
+		p.Profile, p.Order = "archive", "oldest"
+		p.AllowRep = false
+	case "strong": // archive profile plus B8 canonical, B9 executables, B10 splice, hard codecs (F34 "strong")
+		p.Profile, p.Order = "archive", "oldest"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+		p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
+	default:
+		panic("policy " + name)
+	}
+	return p
+}
+
+func df111Stage(name string, c0 time.Duration, w0 time.Time, io0 [4]int64, extra string) {
+	io := f34IO()
+	fmt.Printf("DF111STAGE\t%s\tcpu=%.3f\twall=%.3f\trchar=%d\twchar=%d\twrite_bytes=%d%s\n", name, (f34CPU() - c0).Seconds(),
+		time.Since(w0).Seconds(), io[0]-io0[0], io[1]-io0[1], io[3]-io0[3], extra)
+}
+
+func df111Bytes(dir, stage string) {
+	out, _ := exec.Command("du", "-sB1", dir).Output()
+	app, _ := exec.Command("du", "-sb", dir).Output()
+	fmt.Printf("DF111BYTES\t%s\tallocated=%s\tapparent=%s\n", stage, strings.Fields(string(out))[0], strings.Fields(string(app))[0])
+	sub, _ := exec.Command("sh", "-c", "cd "+dir+" && du -sB1 * | tr '\\n\\t' ' ='").Output()
+	fmt.Printf("DF111SUB\t%s\t%s\n", stage, sub)
+}
+
+func TestDF111Lab(t *testing.T) {
+	mf := os.Getenv("DF111_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF111_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	dir := t.TempDir()
+	if d := os.Getenv("DF111_KEEP"); d != "" {
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	reuse := os.Getenv("DF111_REUSE") == "1" // run the stages on an existing store built from the same manifest
+	if !reuse {
+		mustOK(t, s.CreateBucket("b"))
+	}
+	c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+	var logical int64
+	nver := 0
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for _, b := range hist[k] {
+			if reuse {
+				break
+			}
+			_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+			mustOK(t, err)
+			logical += int64(len(b))
+			nver++
+		}
+	}
+	df111Stage("put", c0, w0, io0, fmt.Sprintf("\tkeys=%d\tversions=%d\tlogical=%d", len(hist), nver, logical))
+	mustOK(t, s.Close())
+	df111Bytes(dir, "put")
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	for _, stage := range os.Getenv("DF111_STAGES") {
+		switch stage {
+		case 'o':
+			pol := df111Policy(os.Getenv("DF111_POLICY"))
+			var hwm0 runtime.MemStats
+			runtime.ReadMemStats(&hwm0)
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			if pp := os.Getenv("DF111_PPROF"); pp != "" {
+				pf, err := os.Create(pp)
+				mustOK(t, err)
+				mustOK(t, pprof.StartCPUProfile(pf))
+			}
+			rep, err := s.AuthorityOptimize(t.Context(), pol)
+			if os.Getenv("DF111_PPROF") != "" {
+				pprof.StopCPUProfile()
+			}
+			mustOK(t, err)
+			df111Stage("optimize", c0, w0, io0, fmt.Sprintf("\tapplied=%d\tfailed=%d\twritten=%d\tpolicy=%s\theap_mib=%d", rep.Applied, rep.Failed, rep.Written, os.Getenv("DF111_POLICY"), rep.HeapMiB))
+			j, _ := json.Marshal(struct {
+				Canon *CanonStats
+				Planned OptimizeState
+			}{rep.Canon, rep.Planned})
+			fmt.Printf("DF111OPT\t%s\n", j)
+			forms := map[string]int{}
+			for _, c := range rep.Changes {
+				forms[c.From+">"+c.To+":"+c.Status]++
+			}
+			fmt.Printf("DF111FORMS\t%v\tcdc_only=%d\tplanned=%d\treps=%d\tdeltas=%d\tcdc=%d\tencode_s=%.2f\n", forms, rep.CDCOnly.Bytes, rep.Planned.Bytes, rep.Planned.Reps, rep.Planned.Deltas, rep.Planned.CDC, rep.EncodeSeconds)
+		case 'g':
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			for range 4 {
+				_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+				mustOK(t, err)
+			}
+			df111Stage("maint", c0, w0, io0, "")
+		case 'k', 'K': // K: every loose chunk into compressed packs (the settled state of a larger store)
+			mustOK(t, s.Close())
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			co := defaultCompactOptions()
+			if stage == 'K' {
+				co.MinBytes = 0
+			}
+			_, err := compactStore(dir, co)
+			mustOK(t, err)
+			df111Stage("compact", c0, w0, io0, "")
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+		}
+		mustOK(t, s.Close())
+		df111Bytes(dir, string(stage))
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+	}
+	nread := 0
+	for key, vs := range hist {
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for i := range vs {
+			var man manifestV1
+			if i == len(vs)-1 {
+				_, man, err = s.HeadObject("b", key)
+			} else {
+				man, err = s.readVerifiedManifest(old[i].manifestUUID, old[i].manifestSHA256)
+			}
+			mustOK(t, err)
+			b, err := df111Range(s, man, 0, man.TotalLength-1)
+			mustOK(t, err)
+			if !bytes.Equal(b, vs[i]) {
+				t.Fatalf("%s v%d differs", key, i)
+			}
+			nread++
+		}
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	c0, w0, io0 = f34CPU(), time.Now(), f34IO()
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep: %+v", v.Issues)
+	}
+	df111Stage("verify", c0, w0, io0, "")
+	mustOK(t, s.Close())
+	fmt.Printf("DF111CHECK\treads=%d\texact=%d\tverify_deep=ok\tpeak_rss_kib=%d\n", nread, nread, f34HWM())
+}
+
+func f34LoadHist(t *testing.T, mf string) map[string][][]byte {
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var rows []f34Row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, f34Row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b f34Row) int { return a.vi - b.vi })
+	hist := map[string][][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		hist[r.key] = append(hist[r.key], b)
+	}
+	return hist
+}
+
+func f34Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func f34HWMReset() { os.WriteFile("/proc/self/clear_refs", []byte("5"), 0) }
+
+func f34HWM() int64 {
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			f := strings.Fields(l)
+			v, _ := strconv.ParseInt(f[1], 10, 64)
+			return v
+		}
+	}
+	return 0
+}
+
+type f34Tgt struct {
+	key string
+	vi  int
+}
+
+type f34Req struct {
+	x        f34Tgt
+	off, end int64 // inclusive end
+}
+
+
+
+
+func f34Requests(class string, seed int64, tg []f34Tgt, hist map[string][][]byte, maxOps int) []f34Req {
+	r := rand.New(rand.NewSource(seed))
+	size := func(x f34Tgt) int64 { return int64(len(hist[x.key][x.vi])) }
+	pick := func() f34Tgt { return tg[r.Intn(len(tg))] }
+	rnd := func(x f34Tgt, n int64) f34Req {
+		sz := size(x)
+		n = min(n, sz)
+		off := int64(0)
+		if sz > n {
+			off = r.Int63n(sz - n + 1)
+		}
+		return f34Req{x, off, off + n - 1}
+	}
+	var out []f34Req
+	switch class {
+	case "r1":
+		for range maxOps {
+			out = append(out, rnd(pick(), 1))
+		}
+	case "r4k", "conc4":
+		for range maxOps {
+			out = append(out, rnd(pick(), 4096))
+		}
+	case "r4ka":
+		for range maxOps {
+			x := pick()
+			sz := size(x)
+			off := int64(0)
+			if sz > 4096 {
+				off = r.Int63n(sz/4096) * 4096
+			}
+			out = append(out, f34Req{x, off, min(off+4095, sz-1)})
+		}
+	case "r64k":
+		for range maxOps {
+			out = append(out, rnd(pick(), 64<<10))
+		}
+	case "r1m":
+		for range max(1, maxOps/4) {
+			out = append(out, rnd(pick(), 1<<20))
+		}
+	case "edge":
+		for _, x := range tg {
+			sz := size(x)
+			out = append(out, f34Req{x, 0, 0}, f34Req{x, sz - 1, sz - 1}, f34Req{x, max(0, sz-4096), sz - 1})
+			if sz > 8192 {
+				out = append(out, f34Req{x, sz/2 - 2048, sz/2 + 2047})
+			}
+		}
+	case "rep":
+		for range max(1, maxOps/8) {
+			q := rnd(pick(), 4096)
+			for range 8 {
+				out = append(out, q)
+			}
+		}
+	case "near":
+		for range max(1, maxOps/8) {
+			x := pick()
+			sz := size(x)
+			a := int64(0)
+			if sz > 8*32<<10 {
+				a = r.Int63n(sz - 8*32<<10)
+			}
+			for i := range int64(8) {
+				off := min(a+i*32<<10, max(0, sz-4096))
+				out = append(out, f34Req{x, off, min(off+4095, sz-1)})
+			}
+		}
+	case "seq":
+		for range max(1, maxOps/16) {
+			x := pick()
+			sz := size(x)
+			a := int64(0)
+			if sz > 16*64<<10 {
+				a = r.Int63n(sz - 16*64<<10)
+			}
+			for i := range int64(16) {
+				off := a + i*64<<10
+				if off >= sz {
+					break
+				}
+				out = append(out, f34Req{x, off, min(off+64<<10-1, sz-1)})
+			}
+		}
+	case "whole":
+		for _, x := range tg {
+			out = append(out, f34Req{x, 0, size(x) - 1})
+		}
+	default:
+		panic("class " + class)
+	}
+	return out
+}
+
+func TestDF111Read(t *testing.T) {
+	store, mf := os.Getenv("DF111_STORE"), os.Getenv("DF111_MANIFEST")
+	if store == "" || mf == "" {
+		t.Skip("set DF111_STORE and DF111_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	var tg []f34Tgt
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for i := range hist[k] {
+			tg = append(tg, f34Tgt{k, i})
+		}
+	}
+	classes := strings.Split(f34Or(os.Getenv("DF111_CLASSES"), "r1,r4k,r4ka,r64k,r1m,edge,rep,near,seq,whole,conc4"), ",")
+	seed := int64(f34Env("DF111_SEED", 3434))
+	maxOps := f34Env("DF111_MAXOPS", 64)
+	maxSec := float64(f34Env("DF111_MAXSEC", 90))
+	passes := strings.Split(f34Or(os.Getenv("DF111_PASSES"), "cold,warm"), ",")
+	fmt.Printf("DF111RUN\tstore=%s\ttargets=%d\tclasses=%s\tseed=%d\tmaxops=%d\tgomaxprocs=%d\n", store, len(tg), strings.Join(classes, ","), seed, maxOps, runtime.GOMAXPROCS(0))
+
+	var obsMu sync.Mutex
+	var obsRS repReadStats
+	var obsCT repCodecTrace
+	var obsN int64
+	repSourceObserver = func(st repReadStats, cw repCodecTrace) {
+		obsMu.Lock()
+		obsRS.Chunks += st.Chunks
+		obsRS.StoredBytes += st.StoredBytes
+		obsRS.LogicalBytes += st.LogicalBytes
+		obsCT.add(cw)
+		obsN++
+		obsMu.Unlock()
+	}
+	defer func() { repSourceObserver = nil }()
+
+	for ci, class := range classes {
+		reqs := f34Requests(class, seed+int64(ci)*7919, tg, hist, maxOps)
+		s, err := openStoreWith(store, true, true, false)
+		mustOK(t, err)
+		mans := map[f34Tgt]manifestV1{}
+		for _, x := range tg {
+			vs := hist[x.key]
+			if x.vi == len(vs)-1 {
+				_, m, err := s.HeadObject("b", x.key)
+				mustOK(t, err)
+				mans[x] = m
+				continue
+			}
+			old, _, err := s.ListVersions("b", x.key)
+			mustOK(t, err)
+			m, err := s.readVerifiedManifest(old[x.vi].manifestUUID, old[x.vi].manifestSHA256)
+			mustOK(t, err)
+			mans[x] = m
+		}
+		check := func(q f34Req, b []byte) {
+			want := hist[q.x.key][q.x.vi][q.off : q.end+1]
+			if !bytes.Equal(b, want) {
+				t.Fatalf("DF111EXACT FAIL class=%s key=%s v%d range %d-%d: got %d bytes, sha %x want %x", class, q.x.key, q.x.vi, q.off, q.end, len(b), sha256.Sum256(b), sha256.Sum256(want))
+			}
+		}
+		for _, pass := range passes {
+			reqs := reqs
+			if pass == "fresh" { // warm process and page caches, different requests (seeded apart)
+				reqs = f34Requests(class, seed+int64(ci)*7919+104729, tg, hist, maxOps)
+			}
+			if pass == "cold" && os.Getenv("DF111_DROP") == "1" {
+				runtime.GC()
+				os.WriteFile("/proc/sys/vm/drop_caches", []byte("1"), 0)
+			}
+			var prof *os.File
+			if pp := os.Getenv("DF111_PROF"); pp != "" && (os.Getenv("DF111_PROFPASS") == "" || os.Getenv("DF111_PROFPASS") == pass+":"+class) {
+				prof, err = os.Create(fmt.Sprintf("%s.%s.%s.pprof", pp, class, pass))
+				mustOK(t, err)
+				mustOK(t, pprof.StartCPUProfile(prof))
+			}
+			obsMu.Lock()
+			obsRS, obsCT, obsN = repReadStats{}, repCodecTrace{}, 0
+			obsMu.Unlock()
+			var m0, m1 runtime.MemStats
+			runtime.ReadMemStats(&m0)
+			f34HWMReset()
+			io0 := f34IO()
+			c0 := f34CPU()
+			w0 := time.Now()
+			var lat []float64
+			var latMu sync.Mutex
+			var outBytes int64
+			deadline := w0.Add(time.Duration(maxSec * float64(time.Second)))
+			if class == "conc4" {
+				var wg sync.WaitGroup
+				for g := range 4 {
+					wg.Add(1)
+					go func(g int) {
+						defer wg.Done()
+						for i := g; i < len(reqs); i += 4 {
+							if time.Now().After(deadline) {
+								return
+							}
+							q := reqs[i]
+							t0 := time.Now()
+							b, err := df111Range(s, mans[q.x], q.off, q.end)
+							d := float64(time.Since(t0).Microseconds())
+							if err != nil {
+								t.Errorf("DF111READERR class=%s: %v", class, err)
+								return
+							}
+							check(q, b)
+							latMu.Lock()
+							lat = append(lat, d)
+							outBytes += int64(len(b))
+							latMu.Unlock()
+						}
+					}(g)
+				}
+				wg.Wait()
+			} else {
+				for _, q := range reqs {
+					if time.Now().After(deadline) && len(lat) > 0 {
+						break
+					}
+					t0 := time.Now()
+					b, err := df111Range(s, mans[q.x], q.off, q.end)
+					d := float64(time.Since(t0).Microseconds())
+					mustOK(t, err)
+					check(q, b)
+					lat = append(lat, d)
+					outBytes += int64(len(b))
+				}
+			}
+			wall := time.Since(w0).Seconds()
+			cpu := f34CPU() - c0
+			io1 := f34IO()
+			runtime.ReadMemStats(&m1)
+			hwm := f34HWM()
+			if prof != nil {
+				pprof.StopCPUProfile()
+				prof.Close()
+			}
+			if len(lat) == 0 {
+				fmt.Printf("DF111READ\t%s\t%s\tn=0\n", class, pass)
+				continue
+			}
+			obsMu.Lock()
+			rs, ct, on := obsRS, obsCT, obsN
+			obsMu.Unlock()
+			n := float64(len(lat))
+			slices.Sort(lat)
+			qf := func(p float64) float64 { return lat[min(len(lat)-1, int(p*n))] }
+			fmt.Printf("DF111READ\t%s\t%s\tn=%d\tp50_us=%.0f\tp95_us=%.0f\tp99_us=%.0f\tmax_us=%.0f\tmean_us=%.1f\tcpu_us=%.1f\talloc_b=%.0f\tmallocs=%.0f\tstored_b=%.0f\tlogical_b=%.0f\tchunks=%.2f\tunits=%.2f\tunit_b=%.0f\tplain_b=%.0f\tout_b=%.0f\trestarts=%.2f\tsources=%d\trchar_b=%.0f\tread_b=%.0f\tbytes_out=%.0f\thwm_kib=%d\twall_s=%.3f\theap_inuse=%d\n",
+				class, pass, len(lat), qf(0.5), qf(0.95), qf(0.99), lat[len(lat)-1], func() float64 {
+					s := 0.0
+					for _, v := range lat {
+						s += v
+					}
+					return s / n
+				}(),
+				float64(cpu.Microseconds())/n, float64(m1.TotalAlloc-m0.TotalAlloc)/n, float64(m1.Mallocs-m0.Mallocs)/n,
+				float64(rs.StoredBytes)/n, float64(rs.LogicalBytes)/n, float64(rs.Chunks)/n, float64(ct.Units)/n, float64(ct.UnitBytes)/n,
+				float64(ct.PlainBytes)/n, float64(ct.OutBytes)/n, float64(ct.Restarts)/n, on, float64(io1[0]-io0[0])/n, float64(io1[2]-io0[2])/n,
+				float64(outBytes)/n, hwm, wall, m1.HeapInuse)
+		}
+		mustOK(t, s.Close())
+	}
+}
+
+func f34Or(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+func TestDF111Probe(t *testing.T) {
+	mf := os.Getenv("DF111_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF111_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	tmp := t.TempDir()
+	comp := func(b []byte) int64 {
+		var buf bytes.Buffer
+		w, _ := zlib.NewWriterLevel(&buf, 6)
+		w.Write(b)
+		w.Close()
+		return int64(min(buf.Len(), len(b)))
+	}
+	var totRaw, totCDC, totMC, totMeta, totPR, totPM int64
+	io0, c00 := f34IO(), f34CPU()
+	if pp := os.Getenv("DF111_PPROF"); pp != "" {
+		pf, err := os.Create(pp)
+		mustOK(t, err)
+		mustOK(t, pprof.StartCPUProfile(pf))
+		defer pprof.StopCPUProfile()
+	}
+	for _, key := range slices.Sorted(maps.Keys(hist)) {
+		seenC, seenM := map[[32]byte]bool{}, map[[32]byte]bool{}
+		var prevRaw, prevMS []byte
+		for vi, b := range hist[key] {
+			ra := bytes.NewReader(b)
+			kind, ok := repCandidate(ra, int64(len(b)))
+			var comps [][]byte
+			emit := func(c []byte) error { comps = append(comps, slices.Clone(c)); return nil }
+			cut := func(r io.ReaderAt, s []repIXSec) ([]int, error) { return repMCUnitCutAt(r, s, f34Env("DF111_CUT", 4096)) }
+			var meta []byte
+			var encErr error
+			c0 := f34CPU()
+			switch {
+			case ok && kind == repKindDEX:
+				f, e := repDXParse(ra, int64(len(b)), repDXLimits{MaxFile: 32 << 20})
+				if encErr = e; e == nil {
+					rep, e := repDXEncodeAt(f, ra, repDXStreamConfig{Auto: 12, TempDir: tmp, Cut: func(r io.ReaderAt, s []repDXSec) ([]int, error) { return repMCUnitCutAt(r, s, f34Env("DF111_CUT", 4096)) }, Emit: emit})
+					if encErr = e; e == nil {
+						meta = rep.Meta
+					}
+				}
+			case ok && kind == repKindCLR:
+				f, e := repCLParse(ra, int64(len(b)), repCLLimits{})
+				if encErr = e; e == nil {
+					rep, e := repCLEncodeAt(f, ra, repCLStreamConfig{Auto: 12, TempDir: tmp, Cut: cut, Emit: emit})
+					if encErr = e; e == nil {
+						meta = rep.Meta
+					}
+				}
+			default:
+				encErr = errors.New("no managed candidate")
+			}
+			enc := f34CPU() - c0
+			// CDC pieces of the original
+			var cdcNew, cdcN int64
+			ch := newCDCChunker(bytes.NewReader(b))
+			for {
+				v, err := ch.nextView()
+				if err != nil {
+					break
+				}
+				cdcN++
+				if s := sha256.Sum256(v); !seenC[s] {
+					seenC[s] = true
+					cdcNew += comp(v)
+				}
+			}
+			ch.release()
+			totRaw += int64(len(b))
+			totCDC += cdcNew
+			if encErr != nil {
+				fmt.Printf("DF111PROBE\t%s\tv%d\tsize=%d\tkind=-\tfallback=%q\tcdc_new=%d\n", key, vi, len(b), encErr.Error(), cdcNew)
+				totMC += cdcNew
+				continue
+			}
+			var mcNew, mcBytes int64
+			for _, c := range comps {
+				mcBytes += int64(len(c))
+				if s := sha256.Sum256(c); !seenM[s] {
+					seenM[s] = true
+					mcNew += comp(c)
+				}
+			}
+			metaC := comp(meta)
+			c1 := f34CPU()
+			var out []byte
+			var err error
+			get := func(i int) ([]byte, error) { return comps[i], nil }
+			if kind == repKindDEX {
+				out, err = repDXDecodeFrom(meta, len(comps), get)
+			} else {
+				out, err = repCLDecodeFrom(meta, len(comps), get)
+			}
+			dec := f34CPU() - c1
+			if err != nil || !bytes.Equal(out, b) {
+				t.Fatalf("%s v%d: decode mismatch %v", key, vi, err)
+			}
+			totMC += mcNew + metaC
+			totMeta += metaC
+			ms := slices.Concat(append([][]byte{meta}, comps...)...)
+			if prevRaw != nil && os.Getenv("DF111_PAIRS") == "1" {
+				dr, _, err := xdEncode([]xdSrc{{data: prevRaw}}, b, 1<<20)
+				mustOK(t, err)
+				dm, _, err := xdEncode([]xdSrc{{data: prevMS}}, ms, 1<<20)
+				mustOK(t, err)
+				zr, zm := comp(dr), comp(dm)
+				totPR += zr
+				totPM += zm
+				fmt.Printf("DF111PAIR\t%s\tv%d\traw_delta=%d\tmanaged_stream_delta=%d\traw_delta_z=%d\tmanaged_stream_delta_z=%d\tstream=%d\n", key, vi, len(dr), len(dm), zr, zm, len(ms))
+			}
+			prevRaw, prevMS = b, ms
+			fmt.Printf("DF111PROBE\t%s\tv%d\tsize=%d\tkind=%s\tcomps=%d\tcomp_bytes=%d\tmeta=%d\tmeta_z=%d\tmc_new_z=%d\tcdc_chunks=%d\tcdc_new_z=%d\tenc_ms=%.1f\tdec_ms=%.1f\n",
+				key, vi, len(b), repKindName(kind), len(comps), mcBytes, len(meta), metaC, mcNew, cdcN, cdcNew, enc.Seconds()*1e3, dec.Seconds()*1e3)
+		}
+	}
+	io1 := f34IO()
+	fmt.Printf("DF111PROBEIO\tcpu=%.2f\twchar=%d\twrite_bytes=%d\n", (f34CPU()-c00).Seconds(), io1[1]-io0[1], io1[3]-io0[3])
+	fmt.Printf("DF111PAIRTOTAL\traw_delta_z=%d\tmanaged_stream_delta_z=%d\n", totPR, totPM)
+	fmt.Printf("DF111PROBETOTAL\traw=%d\tcdc_new_z=%d\tmanaged_new_z=%d\tmeta_z=%d\tratio=%.3f\n", totRaw, totCDC, totMC, totMeta, float64(totMC)/float64(max(totCDC, 1)))
+}
+
+// TestDF111Canon (DF111_FILE): one canonical build of a file, error or stream size.
+func TestDF111Canon(t *testing.T) {
+	fn := os.Getenv("DF111_FILE")
+	if fn == "" {
+		t.Skip("DF111_FILE")
+	}
+	b, err := os.ReadFile(fn)
+	mustOK(t, err)
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	_, err = s.PutObject("b", "k", b, "application/octet-stream", nil)
+	mustOK(t, err)
+	_, man, err := s.HeadObject("b", "k")
+	mustOK(t, err)
+	root, canon, err := s.repConstructCanon(man, nil, 0, map[[32]byte][]byte{}, true)
+	if err != nil {
+		fmt.Printf("DF111CANON\t%s\terr=%v\n", fn, err)
+		return
+	}
+	fmt.Printf("DF111CANON\t%s\tstream=%d\troot=%x\n", fn, canon.Size, root.Rep[:6])
+	canon.close()
+}

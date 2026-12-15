@@ -77379,7 +77379,7 @@ func (r *repObject) validate(lim repLimits) error {
 				return repCorrupt("member %d: frame exceeds the framed length", i)
 			}
 		case repBody:
-			if r.Kind != repKindGzip && r.Kind != repKindZstd && r.Kind != repKindZip && r.Kind != repKindExe && r.Kind != repKindSplice || m.Size < 1 {
+			if r.Kind != repKindGzip && r.Kind != repKindZstd && r.Kind != repKindZip && r.Kind != repKindExe && r.Kind != repKindSplice && !((r.Kind == repKindDEX || r.Kind == repKindCLR) && repMCisStream(r.Recipe)) || m.Size < 1 {
 				return repCorrupt("member %d: body reference in kind %d", i, r.Kind)
 			}
 		case repVia:
@@ -83814,10 +83814,10 @@ func (s *Store) repConstructOpt(man manifestV1, src io.ReaderAt, live func() boo
 		ra = mra
 	}
 	kind, ok := repCandidate(ra, man.TotalLength)
-	if ck := canonKind(ra, man.TotalLength); canon != nil && (ck == repKindZip || ck == repKindExe && canon.Exe) {
+	if ck := canonKind(ra, man.TotalLength); canon != nil && (ck == repKindZip || (ck == repKindExe || ck == repKindDEX || ck == repKindCLR) && canon.Exe) {
 		kind, ok = ck, true
 	}
-	if !ok || canon != nil && kind != repKindGzip && kind != repKindZstd && kind != repKindZip && kind != repKindExe {
+	if !ok || canon != nil && kind != repKindGzip && kind != repKindZstd && kind != repKindZip && kind != repKindExe && kind != repKindDEX && kind != repKindCLR {
 		return nil, 0, errRepUnsupported
 	}
 	s.repEnsure()
@@ -103132,6 +103132,7 @@ type authMigrator struct {
 	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
 	rep          AuthReport
 	dryRep       bool // planning: representation candidates are built in memory, not staged (B7)
+	noManaged    bool // DF111: the global planner builds no stored-group DEX/CLR candidates
 }
 
 // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
@@ -103445,7 +103446,7 @@ func (m *authMigrator) planRepGroups() error {
 		ra := m.s.newManifestReaderAt(o.man)
 		kind, ok := repCandidate(ra, o.man.TotalLength)
 		ra.close()
-		if !ok {
+		if !ok || m.noManaged && (kind == repKindDEX || kind == repKindCLR) {
 			continue
 		}
 		if kind == repKindGzip || kind == repKindZstd {
@@ -105452,7 +105453,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature},
 	}
 }
 
@@ -105649,6 +105650,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			}
 			if need.zipSeek {
 				addFeature(zipSeekFeature)
+			}
+			if need.managed {
+				addFeature(authManagedFeature)
 			}
 		}
 	}
@@ -112694,6 +112698,11 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32) error {
 	m.pol.MinSaving = -1e9 // build every candidate: the graph, not the group rule, prices them
 	m.dryRep = !g.pol.StageReps
+	// DF111: stored-group DEX/CLR components (4 KiB, individually compressed, every read decoding the whole
+	// file) never beat the delta plan on genuine histories (dev and held-out, every profile) and cost a third
+	// to half of the optimize CPU and 7.6x their input in staging writes; managed files take the canonical
+	// stream (with the policy's Executables) instead.
+	m.noManaged = true
 	for _, v := range eligible {
 		nd := g.nodes[v]
 		if nd.cur == nil {
@@ -117422,7 +117431,11 @@ const (
 var rgReplayCost = [...]struct {
 	Fixed, Byte, Whole float64
 	Warm               int64
-}{{}, {7000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {5000, 0.11, 0.11, 128 << 10}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10}}
+}{{}, {7000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {5000, 0.11, 0.11, 128 << 10}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10}, {0, 0, rgManagedDecodeUS, 0}}
+
+// rgManagedDecodeUS is the measured decode of a managed stream per output byte (DF111: 0.05-0.14 µs on genuine
+// DEX and CLR files); every read of it, sparse or whole, decodes the whole file (rfix carries the sparse case).
+const rgManagedDecodeUS = 0.08
 
 func rgReplayOf(k repKind) byte {
 	switch k {
@@ -117436,6 +117449,8 @@ func rgReplayOf(k repKind) byte {
 		return rgReplayExe
 	case repKindSplice:
 		return rgReplaySplice
+	case repKindDEX, repKindCLR:
+		return rgReplayManaged
 	}
 	return rgReplayNone
 }
@@ -117456,6 +117471,10 @@ func (g *rgGraph) replayUS(o *rgOpt, a, b int64, whole bool) float64 {
 // before the proportional position through the end of the unit.
 func (g *rgGraph) canonTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t *rgTouch, depth int) {
 	size := max(g.nodes[v].size, 1)
+	if o.replay == rgReplayManaged { // DF111: the whole stream for any read
+		g.touch(e, o.bases[0], 0, o.plain, t, depth+1)
+		return
+	}
 	if o.replay == rgReplayExe { // offsets are the original's, then the unit table after them
 		g.touch(e, o.bases[0], max(0, a-exeLookBack), min(o.plain, b+exeBlock/2), t, depth+1)
 		g.touch(e, o.bases[0], size, o.plain, t, depth+1)
@@ -117553,6 +117572,10 @@ func canonKind(ra io.ReaderAt, size int64) repKind {
 		return repKindZstd
 	case bytes.Equal(hd[:], []byte("PK\x03\x04")):
 		return repKindZip
+	case bytes.Equal(hd[:], []byte("dex\n")):
+		return repKindDEX // DF111: managed canonical stream, with the policy's Executables
+	case hd[0] == 'M' && hd[1] == 'Z' && repIsCLRImage(ra, size):
+		return repKindCLR // DF111: a PE with a CLI header is a managed assembly
 	case bytes.Equal(hd[:], []byte("\x7fELF")), hd[0] == 'M' && hd[1] == 'Z':
 		return repKindExe // B9: only with the policy's Executables; the builder refuses what it cannot normalize
 	}
@@ -117577,7 +117600,12 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 		ra := s.newManifestReaderAt(nd.obj.man)
 		kind := canonKind(ra, nd.size)
 		ra.close()
-		if kind == 0 || kind == repKindZip && g.pol.noZip || kind == repKindExe && !g.pol.Executables {
+		if kind == 0 || kind == repKindZip && g.pol.noZip || (kind == repKindExe || kind == repKindDEX || kind == repKindCLR) && !g.pol.Executables {
+			continue
+		}
+		// DF111: every read of a managed stream decodes the whole file; where a modeled µs of sparse read is
+		// worth more than 1/rgManagedDecodeUS bytes, that price exceeds any saving the object can offer.
+		if (kind == repKindDEX || kind == repKindCLR) && g.pol.ReadWeight*rgManagedDecodeUS >= 1 {
 			continue
 		}
 		g.canonSt.Containers++
@@ -117658,6 +117686,9 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 		}
 		o := &rgOpt{kind: rgRep, label: "canon-" + repKindName(kind), bases: []int32{u}, enc: []int32{u},
 			rep: &authRepCand{kind: kind, root: root, chunks: chunks, lazy: true}, replay: rgReplayOf(kind), plain: g.nodes[u].size, canon: true}
+		if o.replay == rgReplayManaged {
+			o.rfix = rgManagedDecodeUS * float64(nd.size)
+		}
 		rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Depth: 1, Bases: []xdBaseRef{{g.nodes[u].sha, g.nodes[u].size}}, Root: root, Sketch: make([]uint64, 16)}
 		if b, err := rec.marshal(); err == nil {
 			o.meta = g.roundMeta(int64(len(b)))
@@ -123618,6 +123649,7 @@ const (
 	splMaxExpand            = 32      // deep-stream bytes per object byte (bomb guard)
 	splMaxHeldPlain         = 512 << 20
 	rgReplaySplice          = rgReplayExe + 1
+	rgReplayManaged         = rgReplaySplice + 1 // DF111: a managed stream decodes whole for any read
 	pqPageDataV2            = 3
 )
 
@@ -135076,7 +135108,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -135130,7 +135162,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -143672,6 +143704,7 @@ type repReplayNeeds struct {
 	translateRelative bool // DF2: sparse arithmetic distance corrections
 	zipSeek           bool // DF107: ZIP DEFLATE entries carry seek indexes
 	exePcln           bool // DF109: a kind-15 table codes the Go function table
+	managed           bool // DF111: a DEX or CLR representation over a canonical stream
 }
 
 func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
@@ -143705,6 +143738,7 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 			need.exePcln = need.exePcln || v >= exeFormatV2
 		}
 		need.splice = need.splice || obj.Kind == repKindSplice
+		need.managed = need.managed || (obj.Kind == repKindDEX || obj.Kind == repKindCLR) && repMCisStream(obj.Recipe)
 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
 		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
@@ -152623,19 +152657,29 @@ func (s *repIXSortedRefSpool) CopySorted(dst *repIXRefSpool) error {
 }
 
 // Port source: zeros3-z3/idxref/spool.go
-// RefSpool stages sorted references on disk. Only one bounded record is retained
-// per iterator. Call Close on every exit; callers must not publish partial output.
+// RefSpool stages sorted references. Only one bounded record is retained per iterator. Call Close on every
+// exit; callers must not publish partial output.
+// DF111: records are staged in memory up to repIXspoolMem bytes and spill to a temp file beyond it (a 9 MB
+// DEX staged about 20 MB on disk per build, a CLR assembly 7.6x its size across its spools); a record is
+// uvarint(pos - previous pos), stream, class, uvarint(len), bytes. The limit still counts 14 bytes a record.
 type repIXRefSpool struct {
+	dir         string
+	mem         []byte
+	rpos        int
 	writer      *bufio.Writer
 	reader      *bufio.Reader
 	reading     bool
 	f           *os.File
 	size, limit int64
-	last        int64
+	last, rlast int64
 	count       int
 	readCount   int
 	buf         []byte
+	hdr         []byte
 }
+
+// repIXspoolMem bounds the in-memory part of one reference spool (and of a sorted spool's records).
+const repIXspoolMem = 32 << 20
 
 // Port source: zeros3-z3/idxref/spool.go
 type repIXSpoolRef struct {
@@ -152649,15 +152693,15 @@ func repIXNewRefSpool(dir string, limit int64) (*repIXRefSpool, error) {
 	if limit < 0 {
 		return nil, repIXbad("reference spool limit")
 	}
-	f, e := os.CreateTemp(dir, "zeros3-refs-*")
-	if e != nil {
-		return nil, e
-	}
-	return &repIXRefSpool{f: f, limit: limit, last: -1, writer: bufio.NewWriterSize(f, 64<<10), reader: bufio.NewReaderSize(f, 64<<10)}, nil
+	return &repIXRefSpool{dir: dir, limit: limit, last: -1}, nil
 }
 
 // Port source: zeros3-z3/idxref/spool.go
 func (s *repIXRefSpool) Close() error {
+	s.mem = nil
+	if s.f == nil {
+		return nil
+	}
 	name := s.f.Name()
 	e := s.f.Close()
 	r := os.Remove(name)
@@ -152667,22 +152711,43 @@ func (s *repIXRefSpool) Close() error {
 	return r
 }
 
+// spill moves the staged records to a temp file; later records append to it.
+func (s *repIXRefSpool) spill() error {
+	f, e := os.CreateTemp(s.dir, "zeros3-refs-*")
+	if e != nil {
+		return e
+	}
+	s.f, s.writer = f, bufio.NewWriterSize(f, 64<<10)
+	_, e = s.writer.Write(s.mem)
+	s.mem = nil
+	return e
+}
+
 // Port source: zeros3-z3/idxref/spool.go
 func (s *repIXRefSpool) Append(pos int64, stream, class uint8, b []byte) error {
 	if s.reading || pos < 0 || pos < s.last || len(b) > 16<<20 || s.size > s.limit || int64(len(b))+14 > s.limit-s.size {
 		return repIXbad("reference spool limits/order")
 	}
-	var h [14]byte
-	binary.LittleEndian.PutUint64(h[:], uint64(pos))
-	h[8], h[9] = stream, class
-	binary.LittleEndian.PutUint32(h[10:], uint32(len(b)))
-	for _, p := range [][]byte{h[:], b} {
-		n, e := s.writer.Write(p)
-		if e != nil {
+	h := binary.AppendUvarint(s.hdr[:0], uint64(pos-max(s.last, 0)))
+	h = append(h, stream, class)
+	h = binary.AppendUvarint(h, uint64(len(b)))
+	s.hdr = h
+	if s.f == nil && len(s.mem)+len(h)+len(b) > repIXspoolMem {
+		if e := s.spill(); e != nil {
 			return e
 		}
-		if n != len(p) {
-			return io.ErrShortWrite
+	}
+	if s.f == nil {
+		s.mem = append(append(s.mem, h...), b...)
+	} else {
+		for _, p := range [][]byte{h, b} {
+			n, e := s.writer.Write(p)
+			if e != nil {
+				return e
+			}
+			if n != len(p) {
+				return io.ErrShortWrite
+			}
 		}
 	}
 	s.size += int64(len(b)) + 14
@@ -152693,14 +152758,33 @@ func (s *repIXRefSpool) Append(pos int64, stream, class uint8, b []byte) error {
 
 // Port source: zeros3-z3/idxref/spool.go
 func (s *repIXRefSpool) Rewind() error {
+	s.reading = true
+	s.readCount, s.rpos, s.rlast = 0, 0, 0
+	if s.f == nil {
+		return nil
+	}
 	if e := s.writer.Flush(); e != nil {
 		return e
 	}
-	s.reading = true
-	s.readCount = 0
 	_, e := s.f.Seek(0, io.SeekStart)
-	s.reader.Reset(s.f)
+	if s.reader == nil {
+		s.reader = bufio.NewReaderSize(s.f, 64<<10)
+	} else {
+		s.reader.Reset(s.f)
+	}
 	return e
+}
+
+// next byte of the staged records, from memory or the file.
+func (s *repIXRefSpool) ReadByte() (byte, error) {
+	if s.f != nil {
+		return s.reader.ReadByte()
+	}
+	if s.rpos >= len(s.mem) {
+		return 0, io.EOF
+	}
+	s.rpos++
+	return s.mem[s.rpos-1], nil
 }
 
 // Port source: zeros3-z3/idxref/spool.go
@@ -152708,27 +152792,46 @@ func (s *repIXRefSpool) Next() (repIXSpoolRef, error) {
 	if !s.reading {
 		return repIXSpoolRef{}, repIXbad("reference spool not rewound")
 	}
-	var h [14]byte
-	if _, e := io.ReadFull(s.reader, h[:]); e != nil {
+	d, e := binary.ReadUvarint(s)
+	if e != nil {
 		if e == io.EOF && s.readCount < s.count {
 			e = io.ErrUnexpectedEOF
 		}
 		return repIXSpoolRef{}, e
 	}
-	n := int(binary.LittleEndian.Uint32(h[10:]))
-	if n > 16<<20 {
+	var sc [2]byte
+	for i := range sc {
+		if sc[i], e = s.ReadByte(); e != nil {
+			return repIXSpoolRef{}, io.ErrUnexpectedEOF
+		}
+	}
+	n64, e := binary.ReadUvarint(s)
+	if e != nil {
+		return repIXSpoolRef{}, io.ErrUnexpectedEOF
+	}
+	if n64 > 16<<20 || d > 1<<40 {
 		return repIXSpoolRef{}, repIXbad("reference record limit")
 	}
-	if cap(s.buf) < n {
-		s.buf = make([]byte, n)
+	n := int(n64)
+	if s.f == nil {
+		if n > len(s.mem)-s.rpos {
+			return repIXSpoolRef{}, io.ErrUnexpectedEOF
+		}
+		s.buf = s.mem[s.rpos : s.rpos+n : s.rpos+n]
+		s.rpos += n
 	} else {
-		s.buf = s.buf[:n]
+		if cap(s.buf) < n {
+			s.buf = make([]byte, n)
+		} else {
+			s.buf = s.buf[:n]
+		}
+		if _, e := io.ReadFull(s.reader, s.buf); e != nil {
+			return repIXSpoolRef{}, e
+		}
 	}
-	if _, e := io.ReadFull(s.reader, s.buf); e != nil {
-		return repIXSpoolRef{}, e
-	}
+	s.rlast += int64(d)
 	s.readCount++
-	return repIXSpoolRef{int64(binary.LittleEndian.Uint64(h[:])), h[8], h[9], s.buf}, nil
+	return repIXSpoolRef{s.rlast, sc[0], sc[1], s.buf}, nil
 }
 
 // Port source: zeros3-z3/idxref/window.go
@@ -160365,6 +160468,9 @@ func repMCclrGroups(c *repCall) ([][32]byte, error) {
 
 // Port source: zeros3-z3/repz3/kinds/clr.go
 func (repMCclrDecoder) Decode(c *repCall) error {
+	if repMCisStream(c.Rep.Recipe) {
+		return repMCstreamDecode(c)
+	}
 	ids, err := repMCclrGroups(c)
 	if err != nil {
 		return err
@@ -160403,6 +160509,9 @@ func (repMCclrDecoder) Decode(c *repCall) error {
 // Port source: zeros3-z3/repz3/kinds/clr.go
 // Expand names the component groups (the members are the nodes; the groups are only in them).
 func (repMCclrDecoder) Expand(c *repCall, emit func([32]byte)) error {
+	if repMCisStream(c.Rep.Recipe) {
+		return nil // DF111: table members and the body are the members; nothing is named inside them
+	}
 	ids, err := repMCclrGroups(c)
 	if err != nil {
 		return err
@@ -160456,6 +160565,9 @@ func repMCdexGroups(c *repCall) ([][32]byte, error) {
 
 // Port source: zeros3-z3/repz3/kinds/dex.go
 func (repMCdexDecoder) Decode(c *repCall) error {
+	if repMCisStream(c.Rep.Recipe) {
+		return repMCstreamDecode(c)
+	}
 	ids, err := repMCdexGroups(c)
 	if err != nil {
 		return err
@@ -160494,6 +160606,9 @@ func (repMCdexDecoder) Decode(c *repCall) error {
 // Port source: zeros3-z3/repz3/kinds/dex.go
 // Expand names the component groups (the members are the nodes; the groups are only in them).
 func (repMCdexDecoder) Expand(c *repCall, emit func([32]byte)) error {
+	if repMCisStream(c.Rep.Recipe) {
+		return nil // DF111: table members and the body are the members; nothing is named inside them
+	}
 	ids, err := repMCdexGroups(c)
 	if err != nil {
 		return err
@@ -160511,6 +160626,9 @@ func repManagedBounds(c *repCall) error {
 		return fmt.Errorf("%w: managed representation bounds", errRepLimit)
 	}
 	r := c.Rep.Recipe
+	if repMCisStream(r) {
+		return nil // DF111: the stream decoder bounds its table and body itself
+	}
 	if c.Rep.Kind == repKindDEX {
 		if len(r) < 6+repDXHeaderSize || int64(binary.LittleEndian.Uint32(r[38:42])) != c.Rep.Size {
 			return repCorrupt("DEX output size")
@@ -160557,6 +160675,24 @@ func (b *repBuilder) encodeManaged(src io.ReaderAt, size int64, k repKind) (*rep
 	var node []byte
 	count, groups := 0, 0
 	var total int64
+	// DF111: a canonical build writes the components in order into one stream (the body a delta can
+	// reference) and keeps only their lengths and the metadata in the table.
+	var stream *os.File
+	var digest hash.Hash
+	var lens []byte
+	keepStream := false
+	if b.canon != nil && b.depth == 1 {
+		f, err := b.codecTemp()
+		if err != nil {
+			return nil, err
+		}
+		stream, digest = f, sha256.New()
+		defer func() {
+			if !keepStream {
+				repRemoveTemp(stream)
+			}
+		}()
+	}
 	flush := func() error {
 		if len(node) == 0 {
 			return nil
@@ -160577,6 +160713,11 @@ func (b *repBuilder) encodeManaged(src io.ReaderAt, size int64, k repKind) (*rep
 		}
 		total += n
 		groups++
+		if stream != nil {
+			lens = binary.AppendUvarint(lens, uint64(n))
+			_, e := io.MultiWriter(stream, digest).Write(comp)
+			return e
+		}
 		id, e := b.putBlob(comp)
 		if e != nil {
 			return e
@@ -160624,6 +160765,9 @@ func (b *repBuilder) encodeManaged(src io.ReaderAt, size int64, k repKind) (*rep
 		}
 		return nil, err
 	}
+	if stream != nil {
+		return b.managedStreamRep(r, stream, digest, groups, total, lens, &keepStream)
+	}
 	if err = flush(); err != nil {
 		return nil, err
 	}
@@ -160631,6 +160775,168 @@ func (b *repBuilder) encodeManaged(src io.ReaderAt, size int64, k repKind) (*rep
 		return nil, err
 	}
 	return r, nil
+}
+
+// ---- DF111: managed canonical streams ----------------------------------------------------------------------
+//
+// A canonical build of a DEX or CLR file (the policy's Executables) stores the same components the kind-11/12
+// recipe names, but as one body stream in component order: identities replace table indexes and offsets are
+// coded, so consecutive builds of one program share long runs and the stream deltas against its predecessor
+// (raw-file deltas 2.9-5.9x larger on genuine DEX histories, 1.5-5.1x on CLR; testing-harnesses/deep-frontier/DF111).
+// Recipe "MGS1" + uvarint(table members); members: the table, then the body. Table: uvarint(len meta), meta (the
+// kind's recipe), uvarint(count), count x uvarint(component length). Store feature "mgdstream" fences it.
+const (
+	repMCstreamMagic   = "MGS1"
+	authManagedFeature = "mgdstream"
+)
+
+func repMCisStream(r []byte) bool { return len(r) > 4 && string(r[:4]) == repMCstreamMagic }
+
+func (b *repBuilder) managedStreamRep(r *repObject, stream *os.File, digest hash.Hash, groups int, total int64, lens []byte, keep *bool) (*repObject, error) {
+	if groups == 0 || total <= 0 {
+		return nil, fmt.Errorf("%w: empty managed stream", errRepUnsupported)
+	}
+	table := binary.AppendUvarint(nil, uint64(len(r.Recipe)))
+	table = append(table, r.Recipe...)
+	table = binary.AppendUvarint(table, uint64(groups))
+	table = append(table, lens...)
+	members, err := b.codecTable(table)
+	if err != nil {
+		return nil, err
+	}
+	body, ok := b.canonPlain(stream, [32]byte(digest.Sum(nil)), total)
+	if !ok {
+		return nil, fmt.Errorf("%w: managed canonical stream", errRepUnsupported)
+	}
+	*keep = true
+	r.Members = append(members, body)
+	r.Recipe = binary.AppendUvarint([]byte(repMCstreamMagic), uint64(len(members)))
+	return r, nil
+}
+
+// repMCstreamTable parses a stream recipe and its table: the kind's recipe and the component lengths.
+func repMCstreamTable(c *repCall) (meta []byte, lens []int64, body *repMember, err error) {
+	nt, k := binary.Uvarint(c.Rep.Recipe[4:])
+	if k <= 0 || 4+k != len(c.Rep.Recipe) || nt < 1 || nt+1 != uint64(len(c.Rep.Members)) || c.Rep.Members[nt].Role != repBody {
+		return nil, nil, nil, repCorrupt("managed stream recipe members")
+	}
+	if c.Rep.Size <= 0 || c.Rep.Size > 32<<20 {
+		return nil, nil, nil, fmt.Errorf("%w: managed representation bounds", errRepLimit)
+	}
+	tb, err := readTable(c, int(nt), 16<<20)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	ml, k := binary.Uvarint(tb)
+	if k <= 0 || ml > uint64(len(tb)-k) {
+		return nil, nil, nil, repCorrupt("managed stream table")
+	}
+	meta, tb = tb[k:k+int(ml)], tb[k+int(ml):]
+	n, k := binary.Uvarint(tb)
+	if k <= 0 || n < 1 || n > 1<<16 || n > uint64(len(tb)-k) {
+		return nil, nil, nil, repCorrupt("managed stream component count")
+	}
+	tb = tb[k:]
+	body = &c.Rep.Members[nt]
+	var total int64
+	lens = make([]int64, n)
+	for i := range lens {
+		v, k := binary.Uvarint(tb)
+		if k <= 0 || v == 0 || v > 16<<20 || int64(v) > (128<<20)-total {
+			return nil, nil, nil, repCorrupt("managed stream component %d", i)
+		}
+		tb, lens[i], total = tb[k:], int64(v), total+int64(v)
+	}
+	if len(tb) != 0 || total != body.Size {
+		return nil, nil, nil, repCorrupt("managed stream is %d bytes, the table says %d", body.Size, total)
+	}
+	return meta, lens, body, nil
+}
+
+// repMCstreamDecode materializes the original from the stream: the components are self-delimiting in the
+// kind's decoder, which validates them exactly as it validates stored groups; the stream's digest is checked.
+func repMCstreamDecode(c *repCall) error {
+	meta, lens, body, err := repMCstreamTable(c)
+	if err != nil {
+		return err
+	}
+	if e := c.decodeWork().reserveBytes(2*body.Size + c.Rep.Size); e != nil {
+		return e
+	}
+	if e := c.decodeWork().step(int64(len(lens))); e != nil {
+		return e
+	}
+	ra, err := c.bodyAt(body)
+	if err != nil {
+		return err
+	}
+	data := make([]byte, body.Size)
+	if err := repReadFullAt(ra, data, 0); err != nil {
+		return err
+	}
+	if sha256.Sum256(data) != body.SHA {
+		return fmt.Errorf("%w: managed stream digest", errRepMismatch)
+	}
+	offs := make([]int64, len(lens)+1)
+	for i, n := range lens {
+		offs[i+1] = offs[i] + n
+	}
+	get := func(i int) ([]byte, error) { return data[offs[i]:offs[i+1]:offs[i+1]], nil }
+	var out []byte
+	switch c.Rep.Kind {
+	case repKindDEX:
+		out, err = repDXDecodeFrom(meta, len(lens), get)
+		if errors.Is(err, repDXErrFormat) || errors.Is(err, repDXErrUnsupported) || errors.Is(err, repDXErrLimit) {
+			err = fmt.Errorf("%w: %v", errRepCorrupt, err)
+		}
+	case repKindCLR:
+		out, err = repCLDecodeFrom(meta, len(lens), get)
+		if errors.Is(err, repCLErrFormat) || errors.Is(err, repCLErrUnsupported) || errors.Is(err, repCLErrLimit) {
+			err = fmt.Errorf("%w: %v", errRepCorrupt, err)
+		}
+	default:
+		err = repCorrupt("managed stream kind %d", c.Rep.Kind)
+	}
+	if err != nil {
+		return err
+	}
+	if int64(len(out)) != c.Rep.Size {
+		return errRepMismatch
+	}
+	n, err := c.W.Write(out)
+	if err == nil && n != len(out) {
+		return io.ErrShortWrite
+	}
+	return err
+}
+
+// repIsCLRImage reports a PE image with a CLI header (data directory 14): a managed assembly, which a
+// canonical build normalizes as CLR before trying the native executable normalization.
+func repIsCLRImage(ra io.ReaderAt, size int64) bool {
+	var h [0x40]byte
+	if size < 0x200 || repReadFullAt(ra, h[:], 0) != nil || h[0] != 'M' || h[1] != 'Z' {
+		return false
+	}
+	pe := int64(binary.LittleEndian.Uint32(h[0x3c:]))
+	var p [24 + 240]byte
+	if pe < 0x40 || pe > size-int64(len(p)) || repReadFullAt(ra, p[:], pe) != nil || string(p[:4]) != "PE\x00\x00" {
+		return false
+	}
+	opt := p[24:]
+	var dirs int
+	switch binary.LittleEndian.Uint16(opt) {
+	case 0x10b:
+		dirs = 96
+	case 0x20b:
+		dirs = 112
+	default:
+		return false
+	}
+	if binary.LittleEndian.Uint32(opt[dirs-4:]) <= 14 {
+		return false
+	}
+	d := opt[dirs+14*8:]
+	return binary.LittleEndian.Uint32(d) != 0 && binary.LittleEndian.Uint32(d[4:]) != 0
 }
 
 // Charge managed node traversal and both component passes to the caller's shared
