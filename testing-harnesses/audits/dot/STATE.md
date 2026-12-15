@@ -653,3 +653,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - LR936 read the recent bounded ordered reassembly study and prices immutable raw ownership separately from another output cap; 125 exact modeled prefixes. Actual ZIP coverage belongs to MA3718; no default cap or disk spill.
 
 - MA3710 exact wheel ordinary/race held narrower DEFLATE read-ahead: demand fell 16–44% but calls rose and each trial won only 4/20 small elapsed pairs. MA3720 now stages independent request-local cold skeleton borrowing, no additional persistent table cache.
+
+- MA3722 audits the uncharged ticket backlog in the quiet root cache, distinct from the old stale-incarnation eviction finding. Stock-vs-candidate mixed-cache price, exact durable replacement and signed authority route are staged.
