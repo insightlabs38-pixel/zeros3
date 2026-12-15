@@ -1,0 +1,108 @@
+=== RUN   TestMA3946PathCorpus
+    audit_history_prune_typed_test.go:66: MA3946 corpus unmodified rows=12017 SHA256=64f726a3a6b21f632853ae20c0de11719aa5f3182625732a791a07dc707a32ac
+=== RUN   TestMA3946PathCorpus/unmodified
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=0 arm=0 treens=7909528 alloc=3106304 calls=28562
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=0 arm=1 treens=7096100 alloc=3082560 calls=28183
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=0 arm=2 treens=7130182 alloc=3105704 calls=28557
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=0 arm=3 treens=9339998 alloc=3082840 calls=28185
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=1 arm=1 treens=16189480 alloc=3083392 calls=28211
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=1 arm=2 treens=31293157 alloc=3106520 calls=28584
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=1 arm=3 treens=49591692 alloc=3083640 calls=28212
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=1 arm=0 treens=196496577 alloc=3106520 calls=28584
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=2 arm=2 treens=109980148 alloc=3105704 calls=28557
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=2 arm=3 treens=103396712 alloc=3082576 calls=28183
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=2 arm=0 treens=67471839 alloc=3105984 calls=28559
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=2 arm=1 treens=19347542 alloc=3082560 calls=28183
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=3 arm=3 treens=15711114 alloc=3083360 calls=28210
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=3 arm=0 treens=19284466 alloc=3106504 calls=28584
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=3 arm=1 treens=12794451 alloc=3083672 calls=28213
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=3 arm=2 treens=8347970 alloc=3106504 calls=28584
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=4 arm=0 treens=7687233 alloc=3105704 calls=28557
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=4 arm=1 treens=9936978 alloc=3082840 calls=28185
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=4 arm=2 treens=7964081 alloc=3105704 calls=28557
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=4 arm=3 treens=7240799 alloc=3082560 calls=28183
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=5 arm=1 treens=11166113 alloc=3083640 calls=28212
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=5 arm=2 treens=8187258 alloc=3106504 calls=28584
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=5 arm=3 treens=8068658 alloc=3083360 calls=28210
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=5 arm=0 treens=7713873 alloc=3106504 calls=28584
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=6 arm=2 treens=11020353 alloc=3105984 calls=28559
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=6 arm=3 treens=7801074 alloc=3082560 calls=28183
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=6 arm=0 treens=7751180 alloc=3105704 calls=28557
+    audit_history_prune_typed_test.go:140: MA3946 price shape=unmodified rows=12017 round=6 arm=1 treens=9419287 alloc=3082824 calls=28185
+    audit_history_prune_typed_test.go:143: MA3946 exact: unmodified canonical rows, leaf pages, sparse edits, root
+=== NAME  TestMA3946PathCorpus
+    audit_history_prune_typed_test.go:66: MA3946 corpus sparse-long rows=12017 SHA256=606e3a810b58fc7c7cb6c24a12f3646aa8139705a862ab79af629722850de98c
+=== RUN   TestMA3946PathCorpus/sparse-long
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=0 arm=0 treens=10531866 alloc=3632936 calls=29047
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=0 arm=1 treens=11266145 alloc=3563384 calls=28686
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=0 arm=2 treens=10226124 alloc=3632936 calls=29047
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=0 arm=3 treens=9753922 alloc=3563368 calls=28686
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=1 arm=1 treens=10807182 alloc=3565352 calls=28708
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=1 arm=2 treens=11843085 alloc=3635248 calls=29071
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=1 arm=3 treens=10269951 alloc=3565352 calls=28708
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=1 arm=0 treens=12375078 alloc=3634760 calls=29067
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=2 arm=2 treens=11792078 alloc=3633216 calls=29049
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=2 arm=3 treens=10252715 alloc=3563368 calls=28686
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=2 arm=0 treens=10130351 alloc=3632936 calls=29047
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=2 arm=1 treens=10818849 alloc=3563648 calls=28688
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=3 arm=3 treens=10429252 alloc=3565352 calls=28708
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=3 arm=0 treens=10921383 alloc=3634760 calls=29067
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=3 arm=1 treens=10681071 alloc=3565352 calls=28708
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=3 arm=2 treens=11635101 alloc=3635248 calls=29071
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=4 arm=0 treens=10101187 alloc=3632936 calls=29047
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=4 arm=1 treens=10019453 alloc=3563368 calls=28686
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=4 arm=2 treens=11768388 alloc=3633216 calls=29049
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=4 arm=3 treens=9819370 alloc=3563368 calls=28686
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=5 arm=1 treens=11255449 alloc=3565352 calls=28708
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=5 arm=2 treens=22862607 alloc=3635040 calls=29069
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=5 arm=3 treens=17094217 alloc=3565544 calls=28710
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=5 arm=0 treens=11161165 alloc=3634760 calls=29067
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=6 arm=2 treens=10269701 alloc=3633216 calls=29049
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=6 arm=3 treens=9629418 alloc=3563368 calls=28686
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=6 arm=0 treens=10094387 alloc=3632936 calls=29047
+    audit_history_prune_typed_test.go:140: MA3946 price shape=sparse-long rows=12017 round=6 arm=1 treens=11153901 alloc=3563648 calls=28688
+    audit_history_prune_typed_test.go:143: MA3946 exact: sparse-long canonical rows, leaf pages, sparse edits, root
+=== NAME  TestMA3946PathCorpus
+    audit_history_prune_typed_test.go:66: MA3946 corpus hierarchical rows=12017 SHA256=67490f5d070fba6d85af3bab5fe2203f9c467b70d942526b1b4bd864ca28f5d7
+=== RUN   TestMA3946PathCorpus/hierarchical
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=0 arm=0 treens=18307887 alloc=4186544 calls=29536
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=0 arm=1 treens=22354975 alloc=3996712 calls=29232
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=0 arm=2 treens=17915906 alloc=4185896 calls=29530
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=0 arm=3 treens=16610821 alloc=3996992 calls=29234
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=1 arm=1 treens=19421618 alloc=3998280 calls=29234
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=1 arm=2 treens=16642966 alloc=4187464 calls=29532
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=1 arm=3 treens=17966913 alloc=3998560 calls=29236
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=1 arm=0 treens=19188937 alloc=4187464 calls=29532
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=2 arm=2 treens=15095850 alloc=4185896 calls=29530
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=2 arm=3 treens=16120357 alloc=3996992 calls=29234
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=2 arm=0 treens=18189298 alloc=4185896 calls=29530
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=2 arm=1 treens=18317582 alloc=3996976 calls=29234
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=3 arm=3 treens=16767007 alloc=3998280 calls=29234
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=3 arm=0 treens=18460067 alloc=4187464 calls=29532
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=3 arm=1 treens=19590198 alloc=3998504 calls=29236
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=3 arm=2 treens=17546860 alloc=4187480 calls=29532
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=4 arm=0 treens=17101977 alloc=4185896 calls=29530
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=4 arm=1 treens=17112232 alloc=3996712 calls=29232
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=4 arm=2 treens=16097101 alloc=4185912 calls=29530
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=4 arm=3 treens=14853155 alloc=3996712 calls=29232
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=5 arm=1 treens=19931657 alloc=3998280 calls=29234
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=5 arm=2 treens=18819664 alloc=4187952 calls=29536
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=5 arm=3 treens=16639099 alloc=3998280 calls=29234
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=5 arm=0 treens=19979836 alloc=4187744 calls=29534
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=6 arm=2 treens=14475364 alloc=4185896 calls=29530
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=6 arm=3 treens=14713923 alloc=3996712 calls=29232
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=6 arm=0 treens=18320416 alloc=4186160 calls=29532
+    audit_history_prune_typed_test.go:140: MA3946 price shape=hierarchical rows=12017 round=6 arm=1 treens=16655995 alloc=3996712 calls=29232
+    audit_history_prune_typed_test.go:143: MA3946 exact: hierarchical canonical rows, leaf pages, sparse edits, root
+--- PASS: TestMA3946PathCorpus (2.14s)
+    --- PASS: TestMA3946PathCorpus/unmodified (0.90s)
+    --- PASS: TestMA3946PathCorpus/sparse-long (0.42s)
+    --- PASS: TestMA3946PathCorpus/hierarchical (0.64s)
+=== RUN   TestFB09MetadataPagesMatchCheckpoint
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.01s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.06s)
+PASS
+ok  	zeros3	2.232s
