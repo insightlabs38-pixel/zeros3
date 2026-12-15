@@ -1,0 +1,50 @@
+=== RUN   TestMA3528ExpiryGroupDurability
+=== RUN   TestMA3528ExpiryGroupDurability/#00
+=== RUN   TestMA3528ExpiryGroupDurability/#00/1
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=false width=1 ns=141365638 syncs=128 expired=128
+=== RUN   TestMA3528ExpiryGroupDurability/#00/8
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=false width=8 ns=18006633 syncs=16 expired=128
+=== RUN   TestMA3528ExpiryGroupDurability/#00/16
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=false width=16 ns=8131859 syncs=8 expired=128
+=== RUN   TestMA3528ExpiryGroupDurability/#00/32
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=false width=32 ns=4672307 syncs=4 expired=128
+=== RUN   TestMA3528ExpiryGroupDurability/j2
+=== RUN   TestMA3528ExpiryGroupDurability/j2/1
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=true width=1 ns=143102641 syncs=128 expired=128
+=== RUN   TestMA3528ExpiryGroupDurability/j2/8
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=true width=8 ns=15725683 syncs=16 expired=128
+=== RUN   TestMA3528ExpiryGroupDurability/j2/16
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=true width=16 ns=9089430 syncs=8 expired=128
+=== RUN   TestMA3528ExpiryGroupDurability/j2/32
+    audit_prefetch_scratch_test.go:104: MA3528 price j2=true width=32 ns=4421068 syncs=4 expired=128
+=== NAME  TestMA3528ExpiryGroupDurability
+    audit_prefetch_scratch_test.go:109: MA3528 exact: capped durable expiry, scope/boundary and reopen in v1 and j2
+--- PASS: TestMA3528ExpiryGroupDurability (0.36s)
+    --- PASS: TestMA3528ExpiryGroupDurability/#00 (0.18s)
+        --- PASS: TestMA3528ExpiryGroupDurability/#00/1 (0.15s)
+        --- PASS: TestMA3528ExpiryGroupDurability/#00/8 (0.02s)
+        --- PASS: TestMA3528ExpiryGroupDurability/#00/16 (0.01s)
+        --- PASS: TestMA3528ExpiryGroupDurability/#00/32 (0.01s)
+    --- PASS: TestMA3528ExpiryGroupDurability/j2 (0.18s)
+        --- PASS: TestMA3528ExpiryGroupDurability/j2/1 (0.15s)
+        --- PASS: TestMA3528ExpiryGroupDurability/j2/8 (0.02s)
+        --- PASS: TestMA3528ExpiryGroupDurability/j2/16 (0.01s)
+        --- PASS: TestMA3528ExpiryGroupDurability/j2/32 (0.01s)
+=== RUN   TestMA3528ExpiryFailedGroup
+=== RUN   TestMA3528ExpiryFailedGroup/#00
+=== RUN   TestMA3528ExpiryFailedGroup/j2
+=== NAME  TestMA3528ExpiryFailedGroup
+    audit_prefetch_scratch_test.go:167: MA3528 exact: canceled no-op, confirmed prior group, clean rollback and retry
+--- PASS: TestMA3528ExpiryFailedGroup (0.00s)
+    --- PASS: TestMA3528ExpiryFailedGroup/#00 (0.00s)
+    --- PASS: TestMA3528ExpiryFailedGroup/j2 (0.00s)
+=== RUN   TestFB05MultipartExpiryScopeAndRetry
+=== RUN   TestFB05MultipartExpiryScopeAndRetry/v1
+    zeros3_fb05_test.go:178: v1: default expired=0, failed sync expired=0, retry expired=1, guards survived reopen=3
+=== RUN   TestFB05MultipartExpiryScopeAndRetry/j2
+    zeros3_fb05_test.go:178: j2: default expired=0, failed sync expired=0, retry expired=1, guards survived reopen=3
+--- PASS: TestFB05MultipartExpiryScopeAndRetry (0.01s)
+    --- PASS: TestFB05MultipartExpiryScopeAndRetry/v1 (0.00s)
+    --- PASS: TestFB05MultipartExpiryScopeAndRetry/j2 (0.00s)
+PASS
+ok  	zeros3	0.381s
