@@ -6,6 +6,7 @@
 - Pinned latest read-only owner: `4064266c79cff4e8998e370d24894d95fe975aaa`, engine `eef6ce19277b07e3c3f2ecfdd416d5a4ce0cad5d`. MA3662 verifies 375 exact source inputs; the ordinary gate completed in two receipts; all eleven race groups and both Linux builds passed. MA3664 checks verified piece and literal cursor behavior; LR934 prices exact restart spacing on public wheels. MA3668/3672/3674/3676 test independent archive and reconstruction costs. Publish only to `audit/dot`.
 - Prior DF104/105 archive/multipart receipts stay pinned to `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. MA3650 directly verified combined sparse wins and dense plan regression, so that bundle is held; MA3658 archive point lookup and MA3660 bounded selected-key routing have separate receipts. MA3670 is testing exact dense allocation from the pinned view.
 - Recovery profile `--df104105-only` intentionally includes contiguous successors such as MA3662/3664. Verify every shard against the exact audit commit overlay, then run the serial launcher `--run --df104105`; completed phases should not be repeated. Last exact rehearsal a6adc560b12f9c69b7f65797ebddd5913483d6e4: 1,583 files, shards 792 and 791, no repeated tests.
+- Independent remote-tree verification: 1,994 direct current-scope inputs matched the immutable manifest at d1a65eac3835521be4b03843dccab32c21a8d20a.
 
 ## Earlier owner anchors: DF103 and DF99/100 recovery
 
