@@ -934,3 +934,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3886 exact ordinary/race physical counters: dense CAR 66 read calls for 66 records while TAR 64 for 89; sparse nearly all 1:1 and warm zero. MA3904 stages physical-order same-member prefetch experiments only for known whole CAR batches, no byte widening.
 
 - MA3888 append-only clean CAR output sealed on public direct/signed original-byte holdouts, ordinary/race, producer, both Linux and exact inverse. No index or memo change. Separate from small-clipped output trial.
+
+- MA3906 stages only four independently exact clean CAR memory patches under a single new producer stamp; signed original bytes, cold narrow/wide parse, memo ownership and varint width replayed. Excludes newer experimental routing, clips, index and remote policies.
