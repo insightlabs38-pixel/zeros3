@@ -9,7 +9,7 @@ for r in range(3):
  for a in range(3):
   log=d/f'r{r}-m{a}.log'
   for l in log.read_text().splitlines():
-   kv=dict(re.findall(r'(w+)=([^s]+)',l))
+   kv=dict(token.split('=',1) for token in l.split() if '=' in token)
    if 'MA3758 footprint' in l:space[kv['case']][r,a]=[int(kv[k]) for k in ('retained','entry','key')]
    if 'MA3758 price' in l:
     key=kv['case']+'/'+kv['cluster']

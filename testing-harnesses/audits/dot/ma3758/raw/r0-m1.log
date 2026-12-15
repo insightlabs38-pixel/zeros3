@@ -1,0 +1,31 @@
+=== RUN   TestMA3758Stable
+=== RUN   TestMA3758Stable/128
+    audit_reconstruction_composition_test.go:33: MA3758 footprint case=128 retained=25976 entry=48 key=56
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=false sample=0 lookups=131072 ns=2737468 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=false sample=1 lookups=131072 ns=2620833 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=false sample=2 lookups=131072 ns=2650648 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=false sample=3 lookups=131072 ns=2780068 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=false sample=4 lookups=131072 ns=2753152 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=true sample=0 lookups=131072 ns=2650918 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=true sample=1 lookups=131072 ns=2656627 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=true sample=2 lookups=131072 ns=2609565 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=true sample=3 lookups=131072 ns=2434211 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=128 cluster=true sample=4 lookups=131072 ns=2537737 alloc=0
+=== RUN   TestMA3758Stable/16384
+    audit_reconstruction_composition_test.go:33: MA3758 footprint case=16384 retained=3433432 entry=48 key=56
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=false sample=0 lookups=131072 ns=6497879 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=false sample=1 lookups=131072 ns=7010502 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=false sample=2 lookups=131072 ns=8528001 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=false sample=3 lookups=131072 ns=6722358 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=false sample=4 lookups=131072 ns=6142053 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=true sample=0 lookups=131072 ns=3162700 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=true sample=1 lookups=131072 ns=2993835 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=true sample=2 lookups=131072 ns=3059073 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=true sample=3 lookups=131072 ns=2898972 alloc=0
+    audit_reconstruction_composition_test.go:55: MA3758 price case=16384 cluster=true sample=4 lookups=131072 ns=3120766 alloc=0
+=== NAME  TestMA3758Stable
+    audit_reconstruction_composition_test.go:64: MA3758 exact: stable admissions, identities and cache charge
+--- PASS: TestMA3758Stable (0.09s)
+    --- PASS: TestMA3758Stable/128 (0.03s)
+    --- PASS: TestMA3758Stable/16384 (0.06s)
+PASS

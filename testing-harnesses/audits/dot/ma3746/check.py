@@ -8,7 +8,7 @@ for r in range(3):
  for a in range(3):
   f=p/f'r{r}-m{a}.log'
   for line in f.read_text().splitlines():
-   d=dict(re.findall(r'(w+)=([^s]+)',line))
+   d=dict(token.split('=',1) for token in line.split() if '=' in token)
    if 'MA3746 fixture' in line:seen[r,a]=d
    if 'MA3746 geometry' in line:geometry[d['shape']][r,a]=d
    if 'MA3746 price' in line:

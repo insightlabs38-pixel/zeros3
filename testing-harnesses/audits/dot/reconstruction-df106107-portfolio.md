@@ -112,3 +112,8 @@ queue retention or admission pressure.
 backing affects retained Go heap even after full collection, with
 equal headroom control. [MA3770](ma3770/PLAN.md) isolates the narrower
 useful case without changing any admission or budget.
+
+[MA3758](ma3758/README.md) qualifies the trade for the clean root
+ticket patch: no warm lookup allocations, but about 262 KB more
+retained memory at 16,384 stable roots. This is distinct from
+the clear quiet-churn bound in MA3722.
