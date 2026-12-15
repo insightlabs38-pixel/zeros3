@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"math/rand/v2"
 	"os"
 	"slices"
@@ -178,6 +179,7 @@ func TestDF109ExeLifecycle(t *testing.T) {
 			t.Fatalf("legacy=%v: exenorm not raised", legacy)
 		}
 		l.exact("normalized")
+		df109RangedBase(t, l)
 		l.reclaim()
 		l.exact("reclaimed")
 		l.verifyOK("reclaimed")
@@ -331,5 +333,44 @@ func TestDF109ExeCandidates(t *testing.T) {
 	}
 	if raw := cs.pairedWith(g, false); !slices.Equal(raw.singles, []int32{r1}) || len(raw.multi) != 0 {
 		t.Fatalf("raw target: %v %v", raw.singles, raw.multi)
+	}
+}
+
+// df109RangedBase reads every kind-15 record as an authority body by ranges, as a delta over it does, and
+// checks the bytes and that the object was not materialized (DF109: it was, for every base read).
+func df109RangedBase(t *testing.T, l *authLab) {
+	t.Helper()
+	byLen := map[int64][]byte{}
+	for _, want := range l.want {
+		byLen[int64(len(want))] = want
+	}
+	files, _ := l.s.authFiles()
+	n := 0
+	for _, f := range files {
+		r := mustLoad(t, l.s, f)
+		if r.Form != authFormRep || r.Root == nil {
+			continue
+		}
+		obj, err := (&repEnv{Src: l.s.newRepSource(r.Root.Descs, nil), Limits: repProdLimits}).loadRep(r.Root.Rep)
+		mustOK(t, err)
+		want := byLen[r.Size]
+		if obj.Kind != repKindExe || want == nil || sha256.Sum256(want) != r.SHA {
+			continue
+		}
+		ctx := l.s.newAuthCtx()
+		body := authRepBody{c: ctx, rec: r, depth: 1}
+		for _, off := range []int64{0, r.Size / 3, r.Size / 2, r.Size - 4096} {
+			buf := make([]byte, 4096)
+			k, err := body.ReadAt(buf, off)
+			mustOK(t, err)
+			if k != len(buf) || !bytes.Equal(buf, want[off:off+4096]) || body.data != nil {
+				t.Fatalf("kind-15 base read at %d: %d bytes, exact %v, materialized %v", off, k, bytes.Equal(buf, want[off:off+int64(k)]), body.data != nil)
+			}
+		}
+		ctx.close()
+		n++
+	}
+	if n == 0 {
+		t.Fatal("no kind-15 record to read")
 	}
 }

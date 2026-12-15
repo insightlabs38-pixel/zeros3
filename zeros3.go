@@ -136,17 +136,17 @@ import (
 //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108884    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116256    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117342    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   118625    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119857    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121309    Verified decoded-window cache (B9)
-//   123595    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   124885    Windowed and estimated similarity deltas (extracted dcore)
-//   127144    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135265    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141537    CLI dispatch, HTTP server/startup, and main
+//   108885    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116257    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117343    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   118626    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119858    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121310    Verified decoded-window cache (B9)
+//   123596    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   124886    Windowed and estimated similarity deltas (extracted dcore)
+//   127145    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135266    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141538    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -99722,9 +99722,10 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 		if err := sk.readRange(call, off, want, repAppendWriter{&buf}); err != nil {
 			return 0, true, err
 		}
-	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip:
+	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe:
 		// DF107: a ZIP base restarts inside its entries (stored or learned unit offsets), so a ranged read no longer
-		// materializes the whole archive (the decoded-object cache is off by default: every read paid it)
+		// materializes the whole archive (the decoded-object cache is off by default: every read paid it).
+		// DF109: likewise a normalized executable restores from the restart point or checkpoint before the range.
 		if (call.Rep.Kind == repKindParquet || call.Rep.Kind == repKindSST) && !b.c.structuredRange {
 			b.noSeek = true
 			return 0, false, nil
@@ -114580,7 +114581,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "766858ec29eea185dc45b794be9348593a6d8ed0dd68aae98d6fce34d4504e80"
+const rgProducerSource = "678ef8b54d939db18480abeef248b5164ed661eeb84479a6ca10d35f0c572b9b"
 
 // END rgProducerSource
 
