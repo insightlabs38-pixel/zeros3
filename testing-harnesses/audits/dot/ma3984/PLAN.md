@@ -15,3 +15,10 @@ pinned. Research next emphasis: Huffman fallback intent vs actual
 record bytes/CPU, kept ZN7 window/range amplification, managed
 read cost and memory-first spool cutoff behavior. Remote branch
 `research/next` stays read-only; only publish to audit/dot.
+
+The managed-fixture path was not a root Go input. Its exact gzip
+blob is pinned separately by hash and validated before the four
+fixture-dependent ordinary tests. The earlier five ordinary PASS
+receipts are preserved; only the missing four are rerun before
+the independent race and cross-build lanes. Dependent campaigns
+check the completed owner marker rather than restart a failed one.

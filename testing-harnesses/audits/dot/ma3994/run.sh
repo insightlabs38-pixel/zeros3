@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/..";d="$(dirname "$PWD")"
-if [[ ! -f ma3984/run.exit ]];then bash ma3984/run.sh;fi
+test "$(cat ma3984/run.exit)" = 0
 exec 9>native-stage-0329.lock; flock -w 7200 9
 test "$(git hash-object ma3984/upstream/zeros3.go)" = f5d66b7ca7c1fbc9c8c08b4dd808d8e2d145e62e
 test "$(cat ma3984/run.exit)" = 0

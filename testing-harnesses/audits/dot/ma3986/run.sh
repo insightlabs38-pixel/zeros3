@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/..";d="$(dirname "$PWD")"
-if [[ ! -f ma3984/run.exit ]];then bash ma3984/run.sh;fi
+test "$(cat ma3984/run.exit)" = 0
 exec 9>native-stage-0329.lock; flock -w 7200 9
 test "$(git hash-object ma3984/upstream/zeros3.go)" = f5d66b7ca7c1fbc9c8c08b4dd808d8e2d145e62e
 test "$(cat ma3984/run.exit)" = 0
@@ -16,6 +16,10 @@ audit_go_fixture_novcs "$tmp/bin"
 for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3986/src/;done
 python3 ma3986/generate.py ma3984/upstream/zeros3.go ma3986/src/zeros3.go
 cp ma3986/ma3986_test.go ma3986/src/audit_history_prune_typed_test.go
+f=testing-harnesses/z4/testdata/a4-managed/lab-managed.json.gz
+test "$(git hash-object "ma3984/upstream/$f")" = 835450741963d83580c19775d3ae8c379cb5f082
+mkdir -p "ma3986/src/$(dirname "$f")"
+ln -sfn "$PWD/ma3984/upstream/$f" "ma3986/src/$f"
 cd ma3986/src
 gofmt -w zeros3.go audit_history_prune_typed_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
