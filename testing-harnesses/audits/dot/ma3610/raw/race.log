@@ -1,0 +1,69 @@
+=== RUN   TestMA3610Selection
+=== RUN   TestMA3610Selection/512-count-only
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=count-only r=0 mode=0 ns=82364 alloc=14592 selected=342
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=count-only r=0 mode=1 ns=73681 alloc=0 selected=342
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=count-only r=0 mode=2 ns=67472 alloc=14592 selected=342
+=== RUN   TestMA3610Selection/512-monotonic
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=monotonic r=0 mode=0 ns=110838 alloc=14592 selected=128
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=monotonic r=0 mode=1 ns=107222 alloc=0 selected=128
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=monotonic r=0 mode=2 ns=118719 alloc=14592 selected=128
+=== RUN   TestMA3610Selection/512-sparse
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=sparse r=0 mode=0 ns=94863 alloc=14592 selected=3
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=sparse r=0 mode=1 ns=162946 alloc=72 selected=3
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=sparse r=0 mode=2 ns=125720 alloc=14592 selected=3
+=== RUN   TestMA3610Selection/512-clock-step
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=clock-step r=0 mode=0 ns=139171 alloc=14592 selected=214
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=clock-step r=0 mode=1 ns=126882 alloc=5376 selected=214
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=clock-step r=0 mode=2 ns=125490 alloc=14592 selected=214
+=== RUN   TestMA3610Selection/512-unordered
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=unordered r=0 mode=0 ns=251970 alloc=14592 selected=128
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=unordered r=0 mode=1 ns=217959 alloc=14592 selected=128
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=unordered r=0 mode=2 ns=225221 alloc=14592 selected=128
+=== RUN   TestMA3610Selection/512-none
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=none r=0 mode=0 ns=118469 alloc=14592 selected=0
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=none r=0 mode=1 ns=136325 alloc=0 selected=0
+    audit_history_prune_fences_test.go:75: MA3610 price n=512 shape=none r=0 mode=2 ns=132490 alloc=14592 selected=0
+=== RUN   TestMA3610Selection/65536-count-only
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=count-only r=0 mode=0 ns=10975828 alloc=1572864 selected=43691
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=count-only r=0 mode=1 ns=7189349 alloc=0 selected=43691
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=count-only r=0 mode=2 ns=12133468 alloc=1572864 selected=43691
+=== RUN   TestMA3610Selection/65536-monotonic
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=monotonic r=0 mode=0 ns=27610907 alloc=1572864 selected=16384
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=monotonic r=0 mode=1 ns=21274869 alloc=0 selected=16384
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=monotonic r=0 mode=2 ns=24941266 alloc=1572864 selected=16384
+=== RUN   TestMA3610Selection/65536-sparse
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=sparse r=0 mode=0 ns=24576234 alloc=1572864 selected=345
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=sparse r=0 mode=1 ns=55952449 alloc=9216 selected=345
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=sparse r=0 mode=2 ns=25585689 alloc=1572864 selected=345
+=== RUN   TestMA3610Selection/65536-clock-step
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=clock-step r=0 mode=0 ns=24014487 alloc=1572864 selected=27307
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=clock-step r=0 mode=1 ns=28969219 alloc=663552 selected=27307
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=clock-step r=0 mode=2 ns=25710228 alloc=1572864 selected=27307
+=== RUN   TestMA3610Selection/65536-unordered
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=unordered r=0 mode=0 ns=60965265 alloc=1572864 selected=16384
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=unordered r=0 mode=1 ns=79373685 alloc=1572864 selected=16384
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=unordered r=0 mode=2 ns=59354962 alloc=1572864 selected=16384
+=== RUN   TestMA3610Selection/65536-none
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=none r=0 mode=0 ns=323759384 alloc=1572864 selected=0
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=none r=0 mode=1 ns=25171284 alloc=0 selected=0
+    audit_history_prune_fences_test.go:75: MA3610 price n=65536 shape=none r=0 mode=2 ns=25550566 alloc=1572864 selected=0
+=== NAME  TestMA3610Selection
+    audit_history_prune_fences_test.go:81: MA3610 exact: readonly selected cohorts match under wall clock steps and sequence permutations
+--- PASS: TestMA3610Selection (3.58s)
+    --- PASS: TestMA3610Selection/512-count-only (0.01s)
+    --- PASS: TestMA3610Selection/512-monotonic (0.00s)
+    --- PASS: TestMA3610Selection/512-sparse (0.00s)
+    --- PASS: TestMA3610Selection/512-clock-step (0.00s)
+    --- PASS: TestMA3610Selection/512-unordered (0.00s)
+    --- PASS: TestMA3610Selection/512-none (0.00s)
+    --- PASS: TestMA3610Selection/65536-count-only (1.02s)
+    --- PASS: TestMA3610Selection/65536-monotonic (0.42s)
+    --- PASS: TestMA3610Selection/65536-sparse (0.41s)
+    --- PASS: TestMA3610Selection/65536-clock-step (0.42s)
+    --- PASS: TestMA3610Selection/65536-unordered (0.53s)
+    --- PASS: TestMA3610Selection/65536-none (0.75s)
+=== RUN   TestMA3610NativePlan
+    audit_history_prune_fences_test.go:124: MA3610 exact: real archive prune plan and durable retained rows after reopen
+--- PASS: TestMA3610NativePlan (0.03s)
+PASS
+ok  	zeros3	4.634s
