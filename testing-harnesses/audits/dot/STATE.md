@@ -739,3 +739,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3784 now stages a DF108/109-owned native TAR/CAR delta-base trial: independently prove and publish both representation and dependent fixture, match exact signed replies, compare existing whole-source reconstruction with verified native ranges. Forced legitimate shape, not a placement-default claim.
 
 - MA3766 exact ordinary/race verified 7,851/7,113 concurrent root hits and final ticket/charge identity. MA3768 independently verified giant and gradual pressure both preserve exact live order and reclaim about 4.04/3.76 MB of native post-GC retained heap under synthetic charges; no cache growth or disk claim.
+
+- MA3786 stages independently priced DF109 Go function/exception table clipped restore: stop arithmetic updates after requested row while retaining every trailing geometry check and exact byte demand. Genuine ELF/PE and invalid unused-tail checks mandatory; no feature or format change.
