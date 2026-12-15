@@ -48,11 +48,12 @@ func TestMA3682Directory(t *testing.T){
 						runtime.GC()
 						var a,z runtime.MemStats;runtime.ReadMemStats(&a)
 						start:=time.Now()
+						var got []zipSeg
 						for range 12{
-							got,e:=zipParse(&cc);mustOK(t,e)
-							if !reflect.DeepEqual(got,want){t.Fatal("ZIP directory or exact unit spans changed")}
+							got,e=zipParse(&cc);mustOK(t,e)
 						}
 						ns:=time.Since(start).Nanoseconds();runtime.ReadMemStats(&z)
+						if !reflect.DeepEqual(got,want){t.Fatal("ZIP directory or exact unit spans changed")}
 						t.Logf("MA3682 price family=%s warm=%t r=%d arm=%d segments=%d ns=%d bytes=%d allocs=%d",family,warm,r,m,len(want),ns,z.TotalAlloc-a.TotalAlloc,z.Mallocs-a.Mallocs)
 					}
 				}

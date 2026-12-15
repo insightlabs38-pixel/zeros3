@@ -1,0 +1,132 @@
+=== RUN   TestLR934WheelRestart
+=== RUN   TestLR934WheelRestart/pydantic-core
+    audit_zip_restart_pricing_test.go:50: LR934 index family=pydantic-core zip=2242782 units=211 actualBytes=611 hypotheticalStride2=313 hypotheticalStride4=158 hypotheticalStride8=83
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=0 requests=24 ns=313405991 alloc=40874424 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=1 requests=24 ns=277044012 alloc=42385144 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=2 requests=24 ns=314884647 alloc=46836272 units=99 plain=8388608 regen=427717
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=4 requests=24 ns=417099351 alloc=55467848 units=120 plain=9437184 regen=762991
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=8 requests=24 ns=875960061 alloc=71314952 units=168 plain=10747904 regen=1314377
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=9 requests=24 ns=320527007 alloc=42385184 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=1 arm=9 requests=24 ns=301239716 alloc=41582880 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=1 arm=8 requests=24 ns=557376260 alloc=68906456 units=168 plain=10747904 regen=1314377
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=1 arm=4 requests=24 ns=395248111 alloc=55066088 units=120 plain=9437184 regen=762991
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=1 arm=2 requests=24 ns=670891899 alloc=48040656 units=99 plain=8388608 regen=427717
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=1 arm=1 requests=24 ns=293849932 alloc=41582344 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=1 arm=0 requests=24 ns=284888825 alloc=42385176 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=2 arm=0 requests=24 ns=304293956 alloc=42787080 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=2 arm=1 requests=24 ns=300459933 alloc=41181400 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=2 arm=2 requests=24 ns=328610973 alloc=47639176 units=99 plain=8388608 regen=427717
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=2 arm=4 requests=24 ns=689986247 alloc=56672272 units=120 plain=9437184 regen=762991
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=2 arm=8 requests=24 ns=588344008 alloc=70110960 units=168 plain=10747904 regen=1314377
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=2 arm=9 requests=24 ns=306837074 alloc=41181200 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=3 arm=9 requests=24 ns=288751952 alloc=42385408 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=3 arm=8 requests=24 ns=600917468 alloc=69709536 units=168 plain=10747904 regen=1314377
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=3 arm=4 requests=24 ns=666375596 alloc=57073144 units=120 plain=9437184 regen=762991
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=3 arm=2 requests=24 ns=361002330 alloc=46033456 units=99 plain=8388608 regen=427717
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=3 arm=1 requests=24 ns=297886084 alloc=42786832 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=3 arm=0 requests=24 ns=294454534 alloc=42385720 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=4 arm=0 requests=24 ns=287901885 alloc=41582600 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=4 arm=1 requests=24 ns=292028144 alloc=42385456 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=4 arm=2 requests=24 ns=565501699 alloc=46434888 units=99 plain=8388608 regen=427717
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=4 arm=4 requests=24 ns=447701123 alloc=58679016 units=120 plain=9437184 regen=762991
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=4 arm=8 requests=24 ns=532365614 alloc=70110664 units=168 plain=10747904 regen=1314377
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=4 arm=9 requests=24 ns=288825119 alloc=41181184 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=0 requests=24 ns=217256143 alloc=34824776 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=1 requests=24 ns=197459300 alloc=31822984 units=84 plain=6815744 regen=110957
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=2 requests=24 ns=228775143 alloc=36365704 units=97 plain=7602176 regen=275134
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=4 requests=24 ns=575654585 alloc=41598496 units=112 plain=8650752 regen=407574
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=8 requests=24 ns=492066931 alloc=73060744 units=166 plain=12058624 regen=1322901
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=9 requests=24 ns=237303065 alloc=34423632 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=1 arm=9 requests=24 ns=227642529 alloc=35627872 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=1 arm=8 requests=24 ns=466775430 alloc=71855712 units=166 plain=12058624 regen=1322901
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=1 arm=4 requests=24 ns=253739470 alloc=41999448 units=112 plain=8650752 regen=407574
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=1 arm=2 requests=24 ns=461991664 alloc=36365704 units=97 plain=7602176 regen=275134
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=1 arm=1 requests=24 ns=224314125 alloc=31822680 units=84 plain=6815744 regen=110957
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=1 arm=0 requests=24 ns=245384349 alloc=35226760 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=2 arm=0 requests=24 ns=234352481 alloc=34825040 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=2 arm=1 requests=24 ns=226227029 alloc=31421288 units=84 plain=6815744 regen=110957
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=2 arm=2 requests=24 ns=237616187 alloc=36365656 units=97 plain=7602176 regen=275134
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=2 arm=4 requests=24 ns=249503235 alloc=40393912 units=112 plain=8650752 regen=407574
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=2 arm=8 requests=24 ns=493948490 alloc=72257584 units=166 plain=12058624 regen=1322901
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=2 arm=9 requests=24 ns=514109303 alloc=36029472 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=3 arm=9 requests=24 ns=234572161 alloc=34825304 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=3 arm=8 requests=24 ns=467102798 alloc=73461872 units=166 plain=12058624 regen=1322901
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=3 arm=4 requests=24 ns=260174405 alloc=40795488 units=112 plain=8650752 regen=407574
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=3 arm=2 requests=24 ns=231078689 alloc=35963752 units=97 plain=7602176 regen=275134
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=3 arm=1 requests=24 ns=238307853 alloc=31421816 units=84 plain=6815744 regen=110957
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=3 arm=0 requests=24 ns=273716466 alloc=35226512 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=4 arm=0 requests=24 ns=395491277 alloc=34825072 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=4 arm=1 requests=24 ns=218095098 alloc=31020128 units=84 plain=6815744 regen=110957
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=4 arm=2 requests=24 ns=227469974 alloc=36766848 units=97 plain=7602176 regen=275134
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=4 arm=4 requests=24 ns=261168898 alloc=41999992 units=112 plain=8650752 regen=407574
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=4 arm=8 requests=24 ns=462328479 alloc=73060032 units=166 plain=12058624 regen=1322901
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=4 arm=9 requests=24 ns=214517947 alloc=34824792 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:121: LR934 exact: pydantic-core 2242782, 202 indexed units in selected entry
+=== RUN   TestLR934WheelRestart/sqlglot
+    audit_zip_restart_pricing_test.go:50: LR934 index family=sqlglot zip=536127 units=63 actualBytes=164 hypotheticalStride2=84 hypotheticalStride4=54 hypotheticalStride8=42
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=0 requests=24 ns=118093744 alloc=12378896 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=1 requests=24 ns=112412225 alloc=13570440 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=2 requests=24 ns=291225252 alloc=13995432 units=55 plain=6100782 regen=224823
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=4 requests=24 ns=181626403 alloc=16544672 units=75 plain=6275118 regen=346932
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=8 requests=24 ns=213420925 alloc=20675416 units=115 plain=6555636 regen=494356
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=9 requests=24 ns=120370176 alloc=13168768 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=1 arm=9 requests=24 ns=128646003 alloc=12768128 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=1 arm=8 requests=24 ns=228258900 alloc=21879792 units=115 plain=6555636 regen=494356
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=1 arm=4 requests=24 ns=158346581 alloc=15741280 units=75 plain=6275118 regen=346932
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=1 arm=2 requests=24 ns=125958459 alloc=13192616 units=55 plain=6100782 regen=224823
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=1 arm=1 requests=24 ns=120194286 alloc=12365704 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=1 arm=0 requests=24 ns=124532824 alloc=12767376 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=2 arm=0 requests=24 ns=115505429 alloc=12365968 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=2 arm=1 requests=24 ns=114769548 alloc=12366216 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=2 arm=2 requests=24 ns=122762043 alloc=12791224 units=55 plain=6100782 regen=224823
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=2 arm=4 requests=24 ns=164043078 alloc=16544360 units=75 plain=6275118 regen=346932
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=2 arm=8 requests=24 ns=319855807 alloc=21478136 units=115 plain=6555636 regen=494356
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=2 arm=9 requests=24 ns=114760345 alloc=12365968 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=3 arm=9 requests=24 ns=114634634 alloc=12767640 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=3 arm=8 requests=24 ns=244648402 alloc=21076680 units=115 plain=6555636 regen=494356
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=3 arm=4 requests=24 ns=159681229 alloc=16142424 units=75 plain=6275118 regen=346932
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=3 arm=2 requests=24 ns=121237769 alloc=12791208 units=55 plain=6100782 regen=224823
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=3 arm=1 requests=24 ns=119446312 alloc=12365936 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=3 arm=0 requests=24 ns=117436351 alloc=13169048 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=4 arm=0 requests=24 ns=124063226 alloc=13169032 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=4 arm=1 requests=24 ns=124939633 alloc=12366512 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=4 arm=2 requests=24 ns=120604529 alloc=13594008 units=55 plain=6100782 regen=224823
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=4 arm=4 requests=24 ns=176579252 alloc=16142952 units=75 plain=6275118 regen=346932
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=4 arm=8 requests=24 ns=234552689 alloc=20675040 units=115 plain=6555636 regen=494356
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=4 arm=9 requests=24 ns=115098103 alloc=12366216 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=0 requests=3 ns=9898190 alloc=985904 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=1 requests=3 ns=8009661 alloc=943488 units=4 plain=786432 regen=5427
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=2 requests=3 ns=30621026 alloc=1186216 units=7 plain=786432 regen=17830
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=4 requests=3 ns=60457629 alloc=1960232 units=11 plain=786432 regen=51874
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=8 requests=3 ns=113151643 alloc=2891096 units=15 plain=786432 regen=76275
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=9 requests=3 ns=11211695 alloc=1387592 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=1 arm=9 requests=3 ns=6485502 alloc=985904 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=1 arm=8 requests=3 ns=49689948 alloc=2891344 units=15 plain=786432 regen=76275
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=1 arm=4 requests=3 ns=19210185 alloc=1960232 units=11 plain=786432 regen=51874
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=1 arm=2 requests=3 ns=9550125 alloc=1186216 units=7 plain=786432 regen=17830
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=1 arm=1 requests=3 ns=4005292 alloc=943488 units=4 plain=786432 regen=5427
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=1 arm=0 requests=3 ns=5272893 alloc=986168 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=2 arm=0 requests=3 ns=5721495 alloc=986168 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=2 arm=1 requests=3 ns=3868254 alloc=943488 units=4 plain=786432 regen=5427
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=2 arm=2 requests=3 ns=9539533 alloc=1587624 units=7 plain=786432 regen=17830
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=2 arm=4 requests=3 ns=19278039 alloc=1960232 units=11 plain=786432 regen=51874
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=2 arm=8 requests=3 ns=27795850 alloc=2489672 units=15 plain=786432 regen=76275
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=2 arm=9 requests=3 ns=6618414 alloc=1387592 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=3 arm=9 requests=3 ns=5327407 alloc=985904 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=3 arm=8 requests=3 ns=28094541 alloc=2489936 units=15 plain=786432 regen=76275
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=3 arm=4 requests=3 ns=25751015 alloc=2361640 units=11 plain=786432 regen=51874
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=3 arm=2 requests=3 ns=13011008 alloc=1186216 units=7 plain=786432 regen=17830
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=3 arm=1 requests=3 ns=6709271 alloc=943488 units=4 plain=786432 regen=5427
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=3 arm=0 requests=3 ns=6381907 alloc=986184 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=4 arm=0 requests=3 ns=4930277 alloc=985904 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=4 arm=1 requests=3 ns=4819019 alloc=943752 units=4 plain=786432 regen=5427
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=4 arm=2 requests=3 ns=10666341 alloc=1186232 units=7 plain=786432 regen=17830
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=4 arm=4 requests=3 ns=18894962 alloc=1960232 units=11 plain=786432 regen=51874
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=4 arm=8 requests=3 ns=27662248 alloc=2489672 units=15 plain=786432 regen=76275
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=4 arm=9 requests=3 ns=5734179 alloc=986168 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:121: LR934 exact: sqlglot 536127, 17 indexed units in selected entry
+--- PASS: TestLR934WheelRestart (29.17s)
+    --- PASS: TestLR934WheelRestart/pydantic-core (23.53s)
+    --- PASS: TestLR934WheelRestart/sqlglot (5.64s)
+PASS
+ok  	zeros3	29.184s

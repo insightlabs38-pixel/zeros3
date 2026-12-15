@@ -1,0 +1,36 @@
+=== RUN   TestLR934WheelRestart
+=== RUN   TestLR934WheelRestart/pydantic-core
+    audit_zip_restart_pricing_test.go:50: LR934 index family=pydantic-core zip=2242782 units=211 actualBytes=611 hypotheticalStride2=313 hypotheticalStride4=158 hypotheticalStride8=83
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=0 requests=24 ns=3336604026 alloc=56782232 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=1 requests=24 ns=3055494831 alloc=60701736 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=2 requests=24 ns=3236857568 alloc=64072640 units=99 plain=8388608 regen=427717
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=4 requests=24 ns=4269229801 alloc=76164488 units=120 plain=9437184 regen=762991
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=8 requests=24 ns=5641276414 alloc=98548248 units=168 plain=10747904 regen=1314377
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=scattered r=0 arm=9 requests=24 ns=2693754135 alloc=59898656 units=87 plain=7864320 regen=295394
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=0 requests=24 ns=2527085822 alloc=52215736 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=1 requests=24 ns=2268359592 alloc=46279192 units=84 plain=6815744 regen=110957
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=2 requests=24 ns=2496831985 alloc=56427272 units=97 plain=7602176 regen=275134
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=4 requests=24 ns=2698199175 alloc=60703456 units=112 plain=8650752 regen=407574
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=8 requests=24 ns=5153389839 alloc=102964712 units=166 plain=12058624 regen=1322901
+    audit_zip_restart_pricing_test.go:116: LR934 price family=pydantic-core shape=aligned-neighbors r=0 arm=9 requests=24 ns=2422091657 alloc=55025856 units=93 plain=7340032 regen=197334
+    audit_zip_restart_pricing_test.go:121: LR934 exact: pydantic-core 2242782, 202 indexed units in selected entry
+=== RUN   TestLR934WheelRestart/sqlglot
+    audit_zip_restart_pricing_test.go:50: LR934 index family=sqlglot zip=536127 units=63 actualBytes=164 hypotheticalStride2=84 hypotheticalStride4=54 hypotheticalStride8=42
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=0 requests=24 ns=1298184490 alloc=23329872 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=1 requests=24 ns=1178224873 alloc=25324392 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=2 requests=24 ns=1316098846 alloc=26150720 units=55 plain=6100782 regen=224823
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=4 requests=24 ns=1708813468 alloc=30872792 units=75 plain=6275118 regen=346932
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=8 requests=24 ns=2326942368 alloc=39709304 units=115 plain=6555636 regen=494356
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=scattered r=0 arm=9 requests=24 ns=1131413029 alloc=22915416 units=53 plain=6100782 regen=197910
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=0 requests=3 ns=59517814 alloc=2174392 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=1 requests=3 ns=50390027 alloc=2131896 units=4 plain=786432 regen=5427
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=2 requests=3 ns=113467251 alloc=3177400 units=7 plain=786432 regen=17830
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=4 requests=3 ns=206483436 alloc=4353736 units=11 plain=786432 regen=51874
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=8 requests=3 ns=412022784 alloc=5284936 units=15 plain=786432 regen=76275
+    audit_zip_restart_pricing_test.go:116: LR934 price family=sqlglot shape=aligned-neighbors r=0 arm=9 requests=3 ns=93122022 alloc=2174392 units=5 plain=786432 regen=7782
+    audit_zip_restart_pricing_test.go:121: LR934 exact: sqlglot 536127, 17 indexed units in selected entry
+--- PASS: TestLR934WheelRestart (70.93s)
+    --- PASS: TestLR934WheelRestart/pydantic-core (55.60s)
+    --- PASS: TestLR934WheelRestart/sqlglot (15.33s)
+PASS
+ok  	zeros3	71.964s

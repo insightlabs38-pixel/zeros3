@@ -42,20 +42,21 @@ x='''			sk, err := repIRParseSkeleton(s.skel, int(max(pl, 1)))
 				return nil, bad("units")
 			}'''
 assert p.count(x)==1
-p=p.replace(x,'''			var size,unitN,plainSum int
+p=p.replace(x,'''			var size,unitN int
+			var plainSum int64
 			if ma3682Mode&1!=0 {
 				var ss ma3682Summary
 				_,err:=ma3682ReadSkeleton(s.skel,int(max(pl,1)),&ss)
 				if err!=nil{return nil,bad("skeleton")}
-				size,unitN,plainSum=ss.stream,ss.units,ss.plain
+				size,unitN,plainSum=ss.stream,ss.units,int64(ss.plain)
 			}else{
 				sk,err:=repIRParseSkeleton(s.skel,int(max(pl,1)))
 				if err!=nil{return nil,bad("skeleton")}
 				size,unitN=sk.StreamLen,len(sk.Units)
-				for _,u:=range sk.Units{plainSum+=u.PlainLen}
+				for _,u:=range sk.Units{plainSum+=int64(u.PlainLen)}
 			}
 			if int64(size)!=cl{return nil,bad("skeleton")}
 			nu,ok:=uv()
-			if !ok || nu!=int64(unitN) || int64(plainSum)>pl {return nil,bad("units")}
+			if !ok || nu!=int64(unitN) || plainSum>pl {return nil,bad("units")}
 			if ma3682Mode&2!=0 && nu>=16 {s.units=make([][]byte,0,nu)}''')
 b.write_text(s[:i]+p+s[j:])
