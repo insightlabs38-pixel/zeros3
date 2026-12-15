@@ -1,0 +1,12 @@
+=== RUN   TestMA3652PublicLargeVersions
+    audit_clean_current_test.go:66: MA3652 exact: 4102 actual persisted versions compile/reopen in both exact output forms
+--- PASS: TestMA3652PublicLargeVersions (2.68s)
+=== RUN   TestMA3652AllEscapes
+    audit_clean_current_test.go:92: MA3652 exact: standard encoder escaping, malformed UTF-8, timestamp precision and empty array convention
+--- PASS: TestMA3652AllEscapes (0.00s)
+=== RUN   TestVersions_FullLifecycleAcrossRestart
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.00s)
+=== RUN   TestCLI_VersionsRestoreGCDoctor_Smoke
+--- PASS: TestCLI_VersionsRestoreGCDoctor_Smoke (1.64s)
+PASS
+ok  	zeros3	5.363s

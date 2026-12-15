@@ -56,3 +56,8 @@ comparison of the clean components under the same immutable
 seeds rather than treating their stand-alone percentages
 as additive. Read-only all-protected and warm/cold controls
 test routing separately.
+
+[MA3652 direct bounded JSON CLI](ma3652/README.md) replaces
+MA3614 in this shortlist. The [exact patch](ma3652/sealed-df104-105-bounded-history-direct-json.patch)
+keeps compiled 4,102-version outputs exact; MA3640 is the
+separate formatter-only allocation receipt.
