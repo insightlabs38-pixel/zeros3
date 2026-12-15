@@ -38,7 +38,7 @@ p=p.replace(x,'''	h:=m.hash(cur)
 	var p uint32
 	if m.sparse!=nil{p=m.ma3678Get(h)}else{p=m.head[h]}''')
 helper='''var ma3678SparseHead bool
-var ma3678Routed atomic.Int64
+var ma3678Routed,ma3678Promoted atomic.Int64
 
 func(m *repZSmatchModel)ma3678Slot(h uint32) uint32{
 	return h*2654435761>>(32-m.sparseBits)
@@ -46,7 +46,7 @@ func(m *repZSmatchModel)ma3678Slot(h uint32) uint32{
 func(m *repZSmatchModel)ma3678Put(h,value uint32)uint32{
 	slot:=m.ma3678Slot(h)
 	mask:=uint32(len(m.sparse)-1)
-	for k:=0;k<len(m.sparse);k++{
+	for k:=0;k<min(32,len(m.sparse));k++{
 		e:=m.sparse[slot]
 		key:=uint32(e>>32)
 		if key==0||key==h+1{
@@ -56,8 +56,9 @@ func(m *repZSmatchModel)ma3678Put(h,value uint32)uint32{
 		slot=(slot+1)&mask
 	}
 	// Unexpected wider coverage shouldn't change the hash semantics.
+	ma3678Promoted.Add(1)
 	m.head=make([]uint32,1<<m.hbits)
-	for _,e:=range m.sparse{m.head[uint32(e>>32)-1]=uint32(e)}
+	for _,e:=range m.sparse{if e!=0{m.head[uint32(e>>32)-1]=uint32(e)}}
 	m.sparse=nil
 	old:=m.head[h];m.head[h]=value
 	return old
@@ -65,7 +66,7 @@ func(m *repZSmatchModel)ma3678Put(h,value uint32)uint32{
 func(m *repZSmatchModel)ma3678Get(h uint32)uint32{
 	slot:=m.ma3678Slot(h)
 	mask:=uint32(len(m.sparse)-1)
-	for k:=0;k<len(m.sparse);k++{
+	for k:=0;k<min(32,len(m.sparse));k++{
 		e:=m.sparse[slot]; key:=uint32(e>>32)
 		if key==h+1{return uint32(e)}
 		if key==0{return 0}

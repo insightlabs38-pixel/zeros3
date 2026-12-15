@@ -11,3 +11,12 @@ real families, with unchanged codes, collision/order and
 uint32 sentinel witnesses. A lightweight standalone model
 checks probe counts and nominal bytes without a cloud compiler;
 it is not a measurement of serving or allocations.
+
+Both slot operations are bounded to 32 probes. A put that
+cannot land within that cap promotes all nonempty keys with
+their exact values. Record promotions explicitly instead of
+concealing their added allocation. A deterministic independent
+model gives nominal hash-table bytes of 1 MiB at 65,536 visited
+positions, versus 16 MiB for the dense window's head table;
+these calculations exclude the other arrays and predict no
+latency result.

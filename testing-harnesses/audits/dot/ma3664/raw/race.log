@@ -1,0 +1,45 @@
+=== RUN   TestMA3664Cursor
+=== RUN   TestMA3664Cursor/1
+=== RUN   TestMA3664Cursor/2
+=== RUN   TestMA3664Cursor/3
+=== NAME  TestMA3664Cursor
+    audit_history_prune_typed_test.go:23: MA3664 exact: native mixed, nested, backward, and existing error behavior
+--- PASS: TestMA3664Cursor (1.28s)
+    --- PASS: TestMA3664Cursor/1 (0.28s)
+    --- PASS: TestMA3664Cursor/2 (0.28s)
+    --- PASS: TestMA3664Cursor/3 (0.72s)
+=== RUN   TestMA3664Pricing
+    audit_history_prune_typed_test.go:42: MA3664 fixture real pieces, 2097152-byte literal
+=== RUN   TestMA3664Pricing/linear
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=0 ns=3320749 alloc=1277872 pieceBytes=557056 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=1 ns=1642877 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=2 ns=2002760 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=3 ns=1516197 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=4 ns=1608066 alloc=7504 pieceBytes=0 ranges=128
+=== RUN   TestMA3664Pricing/far-local
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=0 ns=1687064 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=1 ns=1740916 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=2 ns=1613363 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=3 ns=1380312 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=4 ns=1716749 alloc=128 pieceBytes=0 ranges=128
+=== RUN   TestMA3664Pricing/reverse
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=0 ns=3574101 alloc=82024 pieceBytes=32768 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=1 ns=1843190 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=2 ns=1783941 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=3 ns=1540714 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=4 ns=1779574 alloc=7504 pieceBytes=0 ranges=128
+=== RUN   TestMA3664Pricing/single
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=0 ns=23476 alloc=448 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=1 ns=35353 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=2 ns=21672 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=3 ns=22044 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=4 ns=26299 alloc=256 pieceBytes=0 ranges=1
+=== NAME  TestMA3664Pricing
+    audit_history_prune_typed_test.go:89: MA3664 exact: every result matched source bytes through real verified-piece reads
+--- PASS: TestMA3664Pricing (0.18s)
+    --- PASS: TestMA3664Pricing/linear (0.04s)
+    --- PASS: TestMA3664Pricing/far-local (0.02s)
+    --- PASS: TestMA3664Pricing/reverse (0.03s)
+    --- PASS: TestMA3664Pricing/single (0.02s)
+PASS
+ok  	zeros3	2.487s

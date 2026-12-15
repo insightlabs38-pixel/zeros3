@@ -30,7 +30,7 @@ func TestMA3678ExactHeads(t *testing.T) {
 			}
 			if !reflect.DeepEqual(get(a),get(z)){t.Fatal("rank sequence changed")}
 		}
-		for h,value:=range a.head{if z.ma3678Get(uint32(h))!=value{t.Fatal("stored position changed")}}
+		for h,value:=range a.head{got:=uint32(0);if z.sparse!=nil{got=z.ma3678Get(uint32(h))}else{got=z.head[h]};if got!=value{t.Fatal("stored position changed")}}
 	}
 	m:=&repZSmatchModel{sparse:make([]uint64,8),sparseBits:3,hbits:8}
 	for i:=uint32(0);i<16;i++{
@@ -61,7 +61,7 @@ func TestMA3678RangePricing(t *testing.T) {
 				if r%2==1{arms=[]int{2,1,0}}
 				for _,m:=range arms{
 					ma3678SparseHead=m==1
-					before:=ma3678Routed.Load()
+					before,promo:=ma3678Routed.Load(),ma3678Promoted.Load()
 					runtime.GC()
 					var a,z runtime.MemStats;runtime.ReadMemStats(&a)
 					start:=time.Now()
@@ -72,7 +72,7 @@ func TestMA3678RangePricing(t *testing.T) {
 						if !bytes.Equal(got,data[off:off+n]){t.Fatal("compressed response bytes changed")}
 					}
 					ns:=time.Since(start).Nanoseconds();runtime.ReadMemStats(&z)
-					t.Logf("MA3678 price family=%s r=%d arm=%d ranges=%d ns=%d bytes=%d actualRoutes=%d",family,r,m,len(where),ns,z.TotalAlloc-a.TotalAlloc,ma3678Routed.Load()-before)
+					t.Logf("MA3678 price family=%s r=%d arm=%d ranges=%d ns=%d bytes=%d actualRoutes=%d promotions=%d",family,r,m,len(where),ns,z.TotalAlloc-a.TotalAlloc,ma3678Routed.Load()-before,ma3678Promoted.Load()-promo)
 				}
 			}
 			t.Logf("MA3678 exact: native compressed ranges over %s",fmt.Sprint(family))

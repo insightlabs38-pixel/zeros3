@@ -1,0 +1,125 @@
+=== RUN   TestMA3664Cursor
+=== RUN   TestMA3664Cursor/1
+=== RUN   TestMA3664Cursor/2
+=== RUN   TestMA3664Cursor/3
+=== NAME  TestMA3664Cursor
+    audit_history_prune_typed_test.go:23: MA3664 exact: native mixed, nested, backward, and existing error behavior
+--- PASS: TestMA3664Cursor (0.15s)
+    --- PASS: TestMA3664Cursor/1 (0.05s)
+    --- PASS: TestMA3664Cursor/2 (0.05s)
+    --- PASS: TestMA3664Cursor/3 (0.05s)
+=== RUN   TestMA3664Pricing
+    audit_history_prune_typed_test.go:42: MA3664 fixture real pieces, 2097152-byte literal
+=== RUN   TestMA3664Pricing/linear
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=0 ns=723852 alloc=1277872 pieceBytes=557056 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=1 ns=77847 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=2 ns=142254 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=3 ns=51858 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=0 arm=4 ns=63286 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=1 arm=4 ns=72359 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=1 arm=3 ns=56416 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=1 arm=2 ns=76074 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=1 arm=1 ns=61152 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=1 arm=0 ns=99531 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=2 arm=0 ns=67561 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=2 arm=1 ns=55203 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=2 arm=2 ns=64097 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=2 arm=3 ns=56516 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=2 arm=4 ns=72319 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=3 arm=4 ns=73571 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=3 arm=3 ns=71788 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=3 arm=2 ns=81543 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=3 arm=1 ns=53941 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=3 arm=0 ns=85539 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=4 arm=0 ns=65239 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=4 arm=1 ns=49424 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=4 arm=2 ns=70276 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=4 arm=3 ns=53130 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=linear round=4 arm=4 ns=76796 alloc=7504 pieceBytes=0 ranges=128
+=== RUN   TestMA3664Pricing/far-local
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=0 ns=42935 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=1 ns=32379 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=2 ns=43596 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=3 ns=31628 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=0 arm=4 ns=42985 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=1 arm=4 ns=43185 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=1 arm=3 ns=31287 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=1 arm=2 ns=43245 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=1 arm=1 ns=32659 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=1 arm=0 ns=44808 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=2 arm=0 ns=42384 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=2 arm=1 ns=32248 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=2 arm=2 ns=43725 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=2 arm=3 ns=32209 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=2 arm=4 ns=42674 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=3 arm=4 ns=59600 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=3 arm=3 ns=33441 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=3 arm=2 ns=43786 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=3 arm=1 ns=32459 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=3 arm=0 ns=44537 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=4 arm=0 ns=44728 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=4 arm=1 ns=31748 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=4 arm=2 ns=44687 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=4 arm=3 ns=46730 alloc=128 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=far-local round=4 arm=4 ns=43586 alloc=128 pieceBytes=0 ranges=128
+=== RUN   TestMA3664Pricing/reverse
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=0 ns=208985 alloc=82024 pieceBytes=32768 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=1 ns=98368 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=2 ns=92650 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=3 ns=65598 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=0 arm=4 ns=74803 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=1 arm=4 ns=89455 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=1 arm=3 ns=70256 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=1 arm=2 ns=170347 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=1 arm=1 ns=77767 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=1 arm=0 ns=143216 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=2 arm=0 ns=147582 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=2 arm=1 ns=143196 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=2 arm=2 ns=83476 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=2 arm=3 ns=90476 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=2 arm=4 ns=93872 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=3 arm=4 ns=95254 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=3 arm=3 ns=98929 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=3 arm=2 ns=85339 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=3 arm=1 ns=179010 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=3 arm=0 ns=75884 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=4 arm=0 ns=89625 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=4 arm=1 ns=60661 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=4 arm=2 ns=74763 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=4 arm=3 ns=70286 alloc=7504 pieceBytes=0 ranges=128
+    audit_history_prune_typed_test.go:84: MA3664 price shape=reverse round=4 arm=4 ns=93350 alloc=7504 pieceBytes=0 ranges=128
+=== RUN   TestMA3664Pricing/single
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=0 ns=4938 alloc=448 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=1 ns=3756 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=2 ns=3835 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=3 ns=5018 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=0 arm=4 ns=4206 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=1 arm=4 ns=4187 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=1 arm=3 ns=4367 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=1 arm=2 ns=3476 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=1 arm=1 ns=3244 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=1 arm=0 ns=3386 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=2 arm=0 ns=3075 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=2 arm=1 ns=3025 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=2 arm=2 ns=2784 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=2 arm=3 ns=2855 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=2 arm=4 ns=2544 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=3 arm=4 ns=3005 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=3 arm=3 ns=2623 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=3 arm=2 ns=4166 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=3 arm=1 ns=3525 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=3 arm=0 ns=2784 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=4 arm=0 ns=2984 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=4 arm=1 ns=3175 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=4 arm=2 ns=4407 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=4 arm=3 ns=3806 alloc=256 pieceBytes=0 ranges=1
+    audit_history_prune_typed_test.go:84: MA3664 price shape=single round=4 arm=4 ns=4266 alloc=256 pieceBytes=0 ranges=1
+=== NAME  TestMA3664Pricing
+    audit_history_prune_typed_test.go:89: MA3664 exact: every result matched source bytes through real verified-piece reads
+--- PASS: TestMA3664Pricing (0.29s)
+    --- PASS: TestMA3664Pricing/linear (0.08s)
+    --- PASS: TestMA3664Pricing/far-local (0.07s)
+    --- PASS: TestMA3664Pricing/reverse (0.07s)
+    --- PASS: TestMA3664Pricing/single (0.07s)
+PASS
+ok  	zeros3	0.444s
