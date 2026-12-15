@@ -95,7 +95,7 @@ if opts.df103_only:
         'run-tools/resume-df103-current.sh','ma2510/tmp/srcmap.py',
         'ma3335/owner-root.json','ma3335/hydrate.py','ma3335/run.sh',
     }
-    linked={'ma3321/generate.py','ma3322/generate.py','ma3328/generate.py','ma3328/run.exit','ma3329/run.exit','run-tools/register-current-publication.py','run-tools/ready-phase-receipts.py'}
+    linked={'ma3321/generate.py','ma3322/generate.py','ma3328/generate.py','ma3328/run.exit','ma3329/run.exit','ma3331/generate.py','ma3331/run.exit','run-tools/register-current-publication.py','run-tools/ready-phase-receipts.py'}
     def new_stage(path):
         stage=path.split('/')[0]
         m=re.fullmatch(r'ma([0-9]+)',stage)
