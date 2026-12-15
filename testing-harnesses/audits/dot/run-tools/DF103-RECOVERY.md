@@ -9,7 +9,7 @@ for their tests, including the source map and phase runner.
 The narrower 32-file runtime profile passed a local hash check
 at this checkpoint; the DF103 native root is hydrated separately.
 
-Then run `bash run-tools/resume-df103-current.sh`. The native
+Then run `bash run-tools/resume-df103-current.sh --run --df103`. The native
 stage lock and successful phase fingerprints still apply.
 Do not use this mode to recover the old DF99/100 measurement queue.
 For that, use `--latest-owner` and its separate launcher.
@@ -35,7 +35,7 @@ If the combined profile reaches its manifest cap, recover the
 owners separately. Use `--df99100-only` with the same attested
 overlay for the historical work, then run
 `bash run-tools/resume-df99100-current.sh --run` if it is still
-needed. Use `--df103-only` for the live owner. `--plan-only`
+needed. Use `--df103-only` for the historical DF103 owner. `--plan-only`
 prints the rotated profile size without any downloads.
 
 The tracked DF99/100 coordinator has now exited successfully:
@@ -44,11 +44,11 @@ all 33 stage markers match the durable inputs (see
 during ordinary DF103 recovery. Its split profile remains
 available for independent historical reproduction.
 
-The same `--df103-only` profile resumes the DF103 tail and bootstraps
-MA3382's read-only DF104/105 comparison. The owner verifier reuses
-only exact old bytes, fetching the nine changed/new compiled files
-from the immutable closure. Do not apply older sealed patches to the
-new owner and claim identical qualification.
+The `--df103-only` profile ends before MA3382; it does not bootstrap
+the later DF104/105 owner. Use the separate integrated profile below.
+The newer owner verifier reuses exact old bytes and fetches changed
+compiled files from the immutable closure. Do not apply older sealed
+patches to the new owner and claim identical qualification.
 
 For a new clean gate, the default still uses its full selected
 suite in both normal and race. An explicit new stage may omit

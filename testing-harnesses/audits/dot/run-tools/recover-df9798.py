@@ -103,7 +103,10 @@ if opts.df103_only:
     def new_stage(path):
         stage=path.split('/')[0]
         m=re.fullmatch(r'(ma|lr)([0-9]+)',stage)
-        return m is not None and int(m[2]) >= (3335 if m[1]=='ma' else 910)
+        if m is None:
+            return False
+        n=int(m[2])
+        return 3335<=n<3382 if m[1]=='ma' else 910<=n<917
     items=[x for x in items if x['to'] in required or x['to'] in linked or new_stage(x['to'])]
     missing=required-{x['to'] for x in items}
     if missing:raise SystemExit('DF103 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))

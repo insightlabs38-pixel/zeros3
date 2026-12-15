@@ -5,6 +5,17 @@ stages=(ma3335 ma3337 ma3338 ma3339 ma3340 ma3342 ma3343 ma3344 ma3345 lr910 ma3
 scope="${2:---all}"
 case "$scope" in
 --all) ;;
+--df103)
+    selected=()
+    for stage in "${stages[@]}"; do
+        if [[ "$stage" =~ ^ma[0-9]+$ ]] && (( ${stage#ma} >= 3335 && ${stage#ma} < 3382 ));then
+            selected+=("$stage")
+        elif [[ "$stage" =~ ^lr[0-9]+$ ]] && (( ${stage#lr} >= 910 && ${stage#lr} < 917 ));then
+            selected+=("$stage")
+        fi
+    done
+    stages=("${selected[@]}")
+    ;;
 --df104105)
     selected=()
     for stage in "${stages[@]}"; do
@@ -14,7 +25,7 @@ case "$scope" in
     done
     stages=("${selected[@]}")
     ;;
-*) echo "Use --status or --run with optional --df104105" >&2;exit 2;;
+*) echo "Use --status or --run with optional --df103 or --df104105" >&2;exit 2;;
 esac
 done_stage() { [[ -f "$1/run.exit" && "$(cat "$1/run.exit")" == 0 ]] && { [[ "$1" != ma3390 ]] || [[ -f "$1/pricing.exit" && "$(cat "$1/pricing.exit")" == 0 ]]; }; }
 case "${1:---run}" in
@@ -33,12 +44,12 @@ esac
 exec 8>resume-df103-current.lock
 flock -n 8 || { echo "DF103 resume already running"; exit 0; }
 bash run-tools/bootstrap-df103-go.sh
-if [[ "$scope" == --all ]] && [[ ! -f ma3335/upstream/zeros3.go || "$(git hash-object ma3335/upstream/zeros3.go)" != cb73ae26516bdb211defa9fbf6a6aaee7f7b907b ]];then
+if [[ "$scope" != --df104105 ]] && [[ ! -f ma3335/upstream/zeros3.go || "$(git hash-object ma3335/upstream/zeros3.go)" != cb73ae26516bdb211defa9fbf6a6aaee7f7b907b ]];then
     python3 ma3335/hydrate.py
 fi
 # A successful native marker doesn't mean its derived checkout was persisted.
 # Restore the owner source without rerunning the successful qualification.
-if [[ ! -f ma3382/upstream/zeros3.go || "$(git hash-object ma3382/upstream/zeros3.go)" != 379e2843c58b26c3a97af3799f458a923bb302ab ]];then
+if [[ "$scope" != --df103 ]] && [[ ! -f ma3382/upstream/zeros3.go || "$(git hash-object ma3382/upstream/zeros3.go)" != 379e2843c58b26c3a97af3799f458a923bb302ab ]];then
     python3 ma3382/hydrate.py
 fi
 failures=0

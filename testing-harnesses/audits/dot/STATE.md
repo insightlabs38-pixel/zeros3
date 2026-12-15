@@ -488,3 +488,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3438](ma3438/README.md) real owner repair of a 32 MiB old tail fell from 36.08 to 2.54 MB allocations with exact quarantine and recovered bytes; physical output was still dense. [MA3442](ma3442/PLAN.md) sparse lab and [MA3443](ma3443/PLAN.md) exact standalone crash gate.
 
 - [MA3439](ma3439/README.md) seals bounded exact optimizer ranking: 2,304 same-order comparisons, real similarity/alias/older-base/cache/race and both Linux builds. [MA3434](ma3434/README.md) real-held-out performance, not whole optimizer.
+
+- [MA3444](ma3444/README.md) compacts the byte-identical recovery manifest schema; [MA3445](ma3445/README.md) bounds the older DF103-only profile at the owner transition while leaving active DF104/105 and DF99/100 selection unchanged.
