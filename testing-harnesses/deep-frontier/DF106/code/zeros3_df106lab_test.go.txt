@@ -374,3 +374,67 @@ func TestDF106Insert(t *testing.T) {
 	fmt.Printf("DF106INS\tcold_us=%d\tsecond_us=%d\tthird_us=%d\twhole_ms=%.2f\tcold_pieceB=%d\tsecond_pieceB=%d\twhole_pieceB=%d\n",
 		wall[0].Microseconds()/n, wall[1].Microseconds()/n, wall[2].Microseconds()/n, float64(wall[3].Microseconds())/float64(5*reps)/1000, pb[0]/n, pb[1]/n, pb[3]/int64(5*reps))
 }
+
+// TestDF106Negative times the authority lookup of a content without a record (a CDC-served object) after
+// AuthorityOptimize, against the served GET of such an object (DF91's negative-lookup question after DF104).
+func TestDF106Negative(t *testing.T) {
+	s, all := df106Load(t)
+	var cdc []string
+	for k := range all {
+		sha, _ := decodeHexSHA256(k)
+		if rec, _ := s.authLoad(sha); rec == nil {
+			cdc = append(cdc, k)
+		}
+	}
+	if len(cdc) == 0 {
+		t.Skip("no CDC-served content")
+	}
+	sort.Strings(cdc)
+	const n = 20000
+	t0 := time.Now()
+	for i := range n {
+		sha, _ := decodeHexSHA256(cdc[i%len(cdc)])
+		if rec, err := s.authLoad(sha); rec != nil || err != nil {
+			t.Fatal(rec, err)
+		}
+	}
+	look := time.Since(t0)
+	// served GETs of the same contents through the store's reader (current versions only: keys by content)
+	keys := map[string]string{}
+	for _, l := range strings.Split(strings.TrimSpace(string(must(os.ReadFile(os.Getenv("DF106_MANIFEST"))))), "\n") {
+		f := strings.Split(l, "\t")
+		keys[f[3]] = f[0]
+	}
+	var gets int
+	var got time.Duration
+	for _, k := range cdc {
+		key, ok := keys[k]
+		if !ok {
+			continue
+		}
+		_, man, err := s.HeadObject("b", key)
+		if err != nil || man.ObjectSHA256 != k {
+			continue
+		}
+		for range 50 {
+			t1 := time.Now()
+			rd := s.openObjectReaderFor(man, byteRange{0, min(4095, man.TotalLength-1)}, false)
+			for {
+				if _, err := rd.next(); err != nil {
+					break
+				}
+			}
+			rd.close()
+			got += time.Since(t1)
+			gets++
+		}
+	}
+	fmt.Printf("DF106NEG\tcdc_contents=%d\tlookup_ns=%d\tgets=%d\tget4k_ns=%d\n", len(cdc), look.Nanoseconds()/n, gets, got.Nanoseconds()/int64(max(gets, 1)))
+}
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
