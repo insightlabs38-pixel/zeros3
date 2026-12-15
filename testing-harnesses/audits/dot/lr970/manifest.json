@@ -1,0 +1,542 @@
+[
+  {
+    "file": "smol-1440000-embedding.raw",
+    "family": "smol",
+    "step": 1440000,
+    "role": "embedding",
+    "rev": "7d524e6e0203ec6caf26212aa04545791720a7f5",
+    "key": "model.embed_tokens.weight",
+    "dtype": "BF16",
+    "shape": [
+      49152,
+      576
+    ],
+    "relative": 14090240,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/7d524e6e0203ec6caf26212aa04545791720a7f5/model.safetensors",
+    "total": 269060552,
+    "offset": 14120776,
+    "count": 262144,
+    "sha256": "f72cebcdfb4bd74dadddc70036fb11e649322901be26144b84793c47912a437a",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1440000-attention.raw",
+    "family": "smol",
+    "step": 1440000,
+    "role": "attention",
+    "rev": "7d524e6e0203ec6caf26212aa04545791720a7f5",
+    "key": "model.layers.0.self_attn.q_proj.weight",
+    "dtype": "BF16",
+    "shape": [
+      576,
+      576
+    ],
+    "relative": 100352,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/7d524e6e0203ec6caf26212aa04545791720a7f5/model.safetensors",
+    "total": 269060552,
+    "offset": 62949448,
+    "count": 262144,
+    "sha256": "0ee6888ebc5c0b8438a9c6c981b7324cf119efab3ff964a3434e35ecbe0cca00",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1440000-mlp.raw",
+    "family": "smol",
+    "step": 1440000,
+    "role": "mlp",
+    "rev": "7d524e6e0203ec6caf26212aa04545791720a7f5",
+    "key": "model.layers.5.mlp.down_proj.weight",
+    "dtype": "BF16",
+    "shape": [
+      576,
+      1536
+    ],
+    "relative": 376832,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/7d524e6e0203ec6caf26212aa04545791720a7f5/model.safetensors",
+    "total": 269060552,
+    "offset": 234036424,
+    "count": 262144,
+    "sha256": "bd3c03fc1e4d7020b15e8f0d3dbe8145ad84f7037f048f8f9e1900c27088d2f8",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1680000-embedding.raw",
+    "family": "smol",
+    "step": 1680000,
+    "role": "embedding",
+    "rev": "0358168bedba488ef105b46bcab4fba876bc4d08",
+    "key": "model.embed_tokens.weight",
+    "dtype": "BF16",
+    "shape": [
+      49152,
+      576
+    ],
+    "relative": 14090240,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/0358168bedba488ef105b46bcab4fba876bc4d08/model.safetensors",
+    "total": 269060552,
+    "offset": 14120776,
+    "count": 262144,
+    "sha256": "890ab2418d478bd3ddf3e615c188120b6c10c34ac2aed56bdb424c656efc7882",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1680000-attention.raw",
+    "family": "smol",
+    "step": 1680000,
+    "role": "attention",
+    "rev": "0358168bedba488ef105b46bcab4fba876bc4d08",
+    "key": "model.layers.0.self_attn.q_proj.weight",
+    "dtype": "BF16",
+    "shape": [
+      576,
+      576
+    ],
+    "relative": 100352,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/0358168bedba488ef105b46bcab4fba876bc4d08/model.safetensors",
+    "total": 269060552,
+    "offset": 62949448,
+    "count": 262144,
+    "sha256": "8df25226d6367f4fdf4480accaea89f5ec72e47eb771c94df07d5bb15ef0965e",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1680000-mlp.raw",
+    "family": "smol",
+    "step": 1680000,
+    "role": "mlp",
+    "rev": "0358168bedba488ef105b46bcab4fba876bc4d08",
+    "key": "model.layers.5.mlp.down_proj.weight",
+    "dtype": "BF16",
+    "shape": [
+      576,
+      1536
+    ],
+    "relative": 376832,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/0358168bedba488ef105b46bcab4fba876bc4d08/model.safetensors",
+    "total": 269060552,
+    "offset": 234036424,
+    "count": 262144,
+    "sha256": "6bb8d2fb570f2a08c3ddfeecd912616f5a79efe0fdf8e28f3a875a504cac017a",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1920000-embedding.raw",
+    "family": "smol",
+    "step": 1920000,
+    "role": "embedding",
+    "rev": "7b33576aa44871e16089e3eb7b108639f3cd6f7d",
+    "key": "model.embed_tokens.weight",
+    "dtype": "BF16",
+    "shape": [
+      49152,
+      576
+    ],
+    "relative": 14090240,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/7b33576aa44871e16089e3eb7b108639f3cd6f7d/model.safetensors",
+    "total": 269060552,
+    "offset": 14120776,
+    "count": 262144,
+    "sha256": "06e3b4eb1a131a70f9dac5bb22b250fbc9db7a89f3394e6b43aa6815d2d37bbf",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1920000-attention.raw",
+    "family": "smol",
+    "step": 1920000,
+    "role": "attention",
+    "rev": "7b33576aa44871e16089e3eb7b108639f3cd6f7d",
+    "key": "model.layers.0.self_attn.q_proj.weight",
+    "dtype": "BF16",
+    "shape": [
+      576,
+      576
+    ],
+    "relative": 100352,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/7b33576aa44871e16089e3eb7b108639f3cd6f7d/model.safetensors",
+    "total": 269060552,
+    "offset": 62949448,
+    "count": 262144,
+    "sha256": "1ce3170ae06d2c9e47139ab1fb2e9d5ef591b372485fdb0af32914525b022d48",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "smol-1920000-mlp.raw",
+    "family": "smol",
+    "step": 1920000,
+    "role": "mlp",
+    "rev": "7b33576aa44871e16089e3eb7b108639f3cd6f7d",
+    "key": "model.layers.5.mlp.down_proj.weight",
+    "dtype": "BF16",
+    "shape": [
+      576,
+      1536
+    ],
+    "relative": 376832,
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/7b33576aa44871e16089e3eb7b108639f3cd6f7d/model.safetensors",
+    "total": 269060552,
+    "offset": 234036424,
+    "count": 262144,
+    "sha256": "892cf0164270e598c9b3849a4a35df51a263443d1de4ba6aea70585e6457ca27",
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49"
+  },
+  {
+    "file": "pythia-140000-embedding.raw",
+    "family": "pythia",
+    "step": 140000,
+    "role": "embedding",
+    "rev": "75712a7276ef7c13ed2d45d39715e11e4bc1fe6d",
+    "key": "gpt_neox.embed_in.weight",
+    "dtype": "F32",
+    "shape": [
+      50304,
+      512
+    ],
+    "relative": 25690112,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/75712a7276ef7c13ed2d45d39715e11e4bc1fe6d/model.safetensors",
+    "total": 281715176,
+    "offset": 128721384,
+    "count": 262144,
+    "sha256": "9c93784d2bf7a66832d474382ddcbfc31e337b4047ea1b84df2cc6c12225e599",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-140000-attention.raw",
+    "family": "pythia",
+    "step": 140000,
+    "role": "attention",
+    "rev": "75712a7276ef7c13ed2d45d39715e11e4bc1fe6d",
+    "key": "gpt_neox.layers.0.attention.query_key_value.weight",
+    "dtype": "F32",
+    "shape": [
+      1536,
+      512
+    ],
+    "relative": 720896,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/75712a7276ef7c13ed2d45d39715e11e4bc1fe6d/model.safetensors",
+    "total": 281715176,
+    "offset": 207835624,
+    "count": 262144,
+    "sha256": "32b5e36102fc1cc40e9793f5e6e6780796b9a6d0291ba799b5d0e196fcfc0bba",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-140000-mlp.raw",
+    "family": "pythia",
+    "step": 140000,
+    "role": "mlp",
+    "rev": "75712a7276ef7c13ed2d45d39715e11e4bc1fe6d",
+    "key": "gpt_neox.layers.3.mlp.dense_4h_to_h.weight",
+    "dtype": "F32",
+    "shape": [
+      512,
+      2048
+    ],
+    "relative": 983040,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/75712a7276ef7c13ed2d45d39715e11e4bc1fe6d/model.safetensors",
+    "total": 281715176,
+    "offset": 249078248,
+    "count": 262144,
+    "sha256": "2d49fdf0ab72ce305d352b2498dccb9f5d5236deede38672960fd72c2369b123",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-142000-embedding.raw",
+    "family": "pythia",
+    "step": 142000,
+    "role": "embedding",
+    "rev": "98ed6786d8d131baeb4f687da6a06fbdb9d97bbc",
+    "key": "gpt_neox.embed_in.weight",
+    "dtype": "F32",
+    "shape": [
+      50304,
+      512
+    ],
+    "relative": 25690112,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/98ed6786d8d131baeb4f687da6a06fbdb9d97bbc/model.safetensors",
+    "total": 281715176,
+    "offset": 128721384,
+    "count": 262144,
+    "sha256": "5fbd68b074c2e1479d8846197bed25d8592ed81b0ff9dec13be4b7ee709e845a",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-142000-attention.raw",
+    "family": "pythia",
+    "step": 142000,
+    "role": "attention",
+    "rev": "98ed6786d8d131baeb4f687da6a06fbdb9d97bbc",
+    "key": "gpt_neox.layers.0.attention.query_key_value.weight",
+    "dtype": "F32",
+    "shape": [
+      1536,
+      512
+    ],
+    "relative": 720896,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/98ed6786d8d131baeb4f687da6a06fbdb9d97bbc/model.safetensors",
+    "total": 281715176,
+    "offset": 207835624,
+    "count": 262144,
+    "sha256": "f5699b7fef14ed4d2ae82587a206ade3535be67be694c3dba7beec6b595ced93",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-142000-mlp.raw",
+    "family": "pythia",
+    "step": 142000,
+    "role": "mlp",
+    "rev": "98ed6786d8d131baeb4f687da6a06fbdb9d97bbc",
+    "key": "gpt_neox.layers.3.mlp.dense_4h_to_h.weight",
+    "dtype": "F32",
+    "shape": [
+      512,
+      2048
+    ],
+    "relative": 983040,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/98ed6786d8d131baeb4f687da6a06fbdb9d97bbc/model.safetensors",
+    "total": 281715176,
+    "offset": 249078248,
+    "count": 262144,
+    "sha256": "66e6de56e090dc8e8c577370cd0be5b574e2fc4e9135913b6738c95bb3472804",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-143000-embedding.raw",
+    "family": "pythia",
+    "step": 143000,
+    "role": "embedding",
+    "rev": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+    "key": "gpt_neox.embed_in.weight",
+    "dtype": "F32",
+    "shape": [
+      50304,
+      512
+    ],
+    "relative": 25690112,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852/model.safetensors",
+    "total": 281715176,
+    "offset": 128721384,
+    "count": 262144,
+    "sha256": "850f171a89d544d6a4784f39288b4e52fc249ff02845bd8f4701ec188f9e425c",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-143000-attention.raw",
+    "family": "pythia",
+    "step": 143000,
+    "role": "attention",
+    "rev": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+    "key": "gpt_neox.layers.0.attention.query_key_value.weight",
+    "dtype": "F32",
+    "shape": [
+      1536,
+      512
+    ],
+    "relative": 720896,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852/model.safetensors",
+    "total": 281715176,
+    "offset": 207835624,
+    "count": 262144,
+    "sha256": "b7599128a3608eb3e0bb592a6eaa4bafafa8c9add25f71324782cd4cdd5c5dbc",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "pythia-143000-mlp.raw",
+    "family": "pythia",
+    "step": 143000,
+    "role": "mlp",
+    "rev": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+    "key": "gpt_neox.layers.3.mlp.dense_4h_to_h.weight",
+    "dtype": "F32",
+    "shape": [
+      512,
+      2048
+    ],
+    "relative": 983040,
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852/model.safetensors",
+    "total": 281715176,
+    "offset": 249078248,
+    "count": 262144,
+    "sha256": "c8604567242f1b5c83763f26b79dcc3e70f0647eeedfe44b79093694bce5f62b",
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2"
+  },
+  {
+    "file": "olmo-19000-embedding.raw",
+    "family": "olmo",
+    "step": 19000,
+    "role": "embedding",
+    "rev": "3796ece5d541492072d7691109a9b5b76dd831e9",
+    "key": "model.embed_tokens.weight",
+    "dtype": "F32",
+    "shape": [
+      100352,
+      2048
+    ],
+    "relative": 205455360,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/3796ece5d541492072d7691109a9b5b76dd831e9/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 205475296,
+    "count": 262144,
+    "sha256": "5dd5aa2a52abc28ca7aa731f374d499b9b0281aa84f151596d8bf391e8e7a65d",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-19000-attention.raw",
+    "family": "olmo",
+    "step": 19000,
+    "role": "attention",
+    "rev": "3796ece5d541492072d7691109a9b5b76dd831e9",
+    "key": "model.layers.0.self_attn.q_proj.weight",
+    "dtype": "F32",
+    "shape": [
+      2048,
+      2048
+    ],
+    "relative": 4128768,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/3796ece5d541492072d7691109a9b5b76dd831e9/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 1061146080,
+    "count": 262144,
+    "sha256": "a5ebe1017f8fea79eeececadc63d373433ffcab0aee6278285e21c06889a4d25",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-19000-mlp.raw",
+    "family": "olmo",
+    "step": 19000,
+    "role": "mlp",
+    "rev": "3796ece5d541492072d7691109a9b5b76dd831e9",
+    "key": "model.layers.5.mlp.down_proj.weight",
+    "dtype": "F32",
+    "shape": [
+      2048,
+      8192
+    ],
+    "relative": 16711680,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/3796ece5d541492072d7691109a9b5b76dd831e9/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 3657731552,
+    "count": 262144,
+    "sha256": "4fd33486b22ecfb25d830bf6ac96fe5310c19f471486741faad04a8b0b3408e5",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-22000-embedding.raw",
+    "family": "olmo",
+    "step": 22000,
+    "role": "embedding",
+    "rev": "73a8332f5f249e61473ac89e8e1ee61674cc1fc3",
+    "key": "model.embed_tokens.weight",
+    "dtype": "F32",
+    "shape": [
+      100352,
+      2048
+    ],
+    "relative": 205455360,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/73a8332f5f249e61473ac89e8e1ee61674cc1fc3/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 205475296,
+    "count": 262144,
+    "sha256": "16a0c86eccfb3686649ae09be0f0c4ec0f6c147d6b4299a5f9c76976073e9e77",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-22000-attention.raw",
+    "family": "olmo",
+    "step": 22000,
+    "role": "attention",
+    "rev": "73a8332f5f249e61473ac89e8e1ee61674cc1fc3",
+    "key": "model.layers.0.self_attn.q_proj.weight",
+    "dtype": "F32",
+    "shape": [
+      2048,
+      2048
+    ],
+    "relative": 4128768,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/73a8332f5f249e61473ac89e8e1ee61674cc1fc3/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 1061146080,
+    "count": 262144,
+    "sha256": "22623043246759ca138fc7a56e4f2bf9daaa7d6e683a5a6cd45fc2a0064ee9a4",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-22000-mlp.raw",
+    "family": "olmo",
+    "step": 22000,
+    "role": "mlp",
+    "rev": "73a8332f5f249e61473ac89e8e1ee61674cc1fc3",
+    "key": "model.layers.5.mlp.down_proj.weight",
+    "dtype": "F32",
+    "shape": [
+      2048,
+      8192
+    ],
+    "relative": 16711680,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/73a8332f5f249e61473ac89e8e1ee61674cc1fc3/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 3657731552,
+    "count": 262144,
+    "sha256": "92b67fa3bee297d8cf699578b822a3dc2992ca2bcf739ae64a72910c155fd438",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-23000-embedding.raw",
+    "family": "olmo",
+    "step": 23000,
+    "role": "embedding",
+    "rev": "51ba6598a9e4e0368d8134d79839aa7e895a1e68",
+    "key": "model.embed_tokens.weight",
+    "dtype": "F32",
+    "shape": [
+      100352,
+      2048
+    ],
+    "relative": 205455360,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/51ba6598a9e4e0368d8134d79839aa7e895a1e68/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 205475296,
+    "count": 262144,
+    "sha256": "55d2130fc8843d2757785848490fc0bf04e5d16876e4f59d2749c25d2d45b53a",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-23000-attention.raw",
+    "family": "olmo",
+    "step": 23000,
+    "role": "attention",
+    "rev": "51ba6598a9e4e0368d8134d79839aa7e895a1e68",
+    "key": "model.layers.0.self_attn.q_proj.weight",
+    "dtype": "F32",
+    "shape": [
+      2048,
+      2048
+    ],
+    "relative": 4128768,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/51ba6598a9e4e0368d8134d79839aa7e895a1e68/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 1061146080,
+    "count": 262144,
+    "sha256": "cd93caad93d7102beb805d94a3c99c4c4cd5749177a756c1433a377108833d7a",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  },
+  {
+    "file": "olmo-23000-mlp.raw",
+    "family": "olmo",
+    "step": 23000,
+    "role": "mlp",
+    "rev": "51ba6598a9e4e0368d8134d79839aa7e895a1e68",
+    "key": "model.layers.5.mlp.down_proj.weight",
+    "dtype": "F32",
+    "shape": [
+      2048,
+      8192
+    ],
+    "relative": 16711680,
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/51ba6598a9e4e0368d8134d79839aa7e895a1e68/model-00001-of-00002.safetensors",
+    "total": 4983360992,
+    "offset": 3657731552,
+    "count": 262144,
+    "sha256": "46172919b18172ff19f499c1cb588b63888632365cf5063de4c1360df88cdb1f",
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2"
+  }
+]
