@@ -13,32 +13,40 @@ import (
 func TestMA3642ManyKeyPlanning(t *testing.T) {
 	defer func() { ma3642PlanMode = 0 }()
 	for _, n := range []int{512, 16384} {
-		for _, shape := range []string{"all-protected", "some", "clock-step", "protected-plus-cutoff", "cutoff-none"} {
+		for _, shape := range []string{"all-protected", "some", "clock-step", "protected-plus-cutoff", "cutoff-none", "one-eligible", "cutoff-only"} {
 			t.Run(fmt.Sprintf("%d-%s", n, shape), func(t *testing.T) {
 				snap := make(map[string][]*historyVersionEntry, n)
 				at := time.Unix(1760000000, 0).UTC()
 				keep := 1
-				if shape == "all-protected" || shape == "protected-plus-cutoff" {
+				if shape == "all-protected" || shape == "protected-plus-cutoff" || shape == "one-eligible" {
 					keep = 4
 				}
 				var cutoff *time.Time
-				if shape == "clock-step" || shape == "protected-plus-cutoff" || shape == "cutoff-none" {
+				if shape == "clock-step" || shape == "protected-plus-cutoff" || shape == "cutoff-none" || shape == "cutoff-only" {
 					cutoff = &at
 				}
 				for i := 0; i < n; i++ {
 					var list []*historyVersionEntry
-					for j := 0; j < 4; j++ {
+					width := 4
+					if shape == "one-eligible" && i == n/2 {
+						width = 5
+					}
+					for j := 0; j < width; j++ {
 						stamp := at.Add(time.Duration(j%2*2-1) * time.Second)
-						if shape == "cutoff-none" {
+						if shape == "cutoff-none" || shape == "cutoff-only" {
 							stamp = at
 						}
 						list = append(list, &historyVersionEntry{versionID: fmt.Sprintf("history-%d-%d", i, j), archivedAt: stamp, seq: uint64(j + 1), size: int64(i + j)})
 					}
 					snap[fmt.Sprintf("prefix/k-%08d", n-i)] = list
 				}
+				keepPtr := &keep
+				if shape == "cutoff-only" {
+					keepPtr = nil
+				}
 				run := func(m int, owned map[string][]*historyVersionEntry) HistoryPruneResult {
 					ma3642PlanMode = m % 4
-					return ma3622CollectOwnedHistory(owned, &keep, cutoff, HistoryPruneResult{Bucket: "b"})
+					return ma3622CollectOwnedHistory(owned, keepPtr, cutoff, HistoryPruneResult{Bucket: "b"})
 				}
 				old := run(0, maps.Clone(snap))
 				rounds := 5
@@ -63,7 +71,7 @@ func TestMA3642ManyKeyPlanning(t *testing.T) {
 							t.Fatal("ordered result, counts or pointers differ")
 						}
 						for _, original := range snap {
-							if len(original) != 4 {
+							if len(original) != 4 && (shape != "one-eligible" || len(original) != 5) {
 								t.Fatal("original headers changed")
 							}
 						}
