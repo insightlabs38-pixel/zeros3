@@ -1,6 +1,6 @@
 # MA3438: bounded old-tail quarantine during actual owner repair
 Primary readings: [DJFS, FAST 2025](https://www.usenix.org/system/files/fast25-yoo.pdf)
-on how application atomic replacement actually spans two directory
+on directory-centered application persistence. The ZeroS3 quarantine spans two directory
 levels, and [JFS, OSDI 2025](https://www.usenix.org/system/files/osdi25-pan.pdf)
 on storage-dependent crash-consistency boundaries. Neither makes
 regular ext4 file-data sync equivalent to directory publication.
