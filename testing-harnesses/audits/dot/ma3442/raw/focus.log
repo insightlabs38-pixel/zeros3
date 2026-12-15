@@ -1,0 +1,153 @@
+=== RUN   TestMA3442OwnerSparseQuarantine
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/1048576/0/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=1048576 round=0 mode=0 ns=2454952 bytes=2566112 allocs=1878 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/1048576/0/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=1048576 round=0 mode=1 ns=4428207 bytes=2526504 allocs=1874 srcBlocks=12288 quarantineBlocks=12288
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/1048576/1/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=1048576 round=1 mode=1 ns=2633707 bytes=2534720 allocs=1876 srcBlocks=12288 quarantineBlocks=12288
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/1048576/1/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=1048576 round=1 mode=0 ns=1912784 bytes=2549296 allocs=1863 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/1048576/2/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=1048576 round=2 mode=0 ns=1898833 bytes=2557512 allocs=1865 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/1048576/2/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=1048576 round=2 mode=1 ns=1519932 bytes=2534720 allocs=1876 srcBlocks=12288 quarantineBlocks=12288
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/33554432/0/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=33554432 round=0 mode=0 ns=12794773 bytes=2557512 allocs=1865 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/33554432/0/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=33554432 round=0 mode=1 ns=2034958 bytes=2534912 allocs=1876 srcBlocks=12288 quarantineBlocks=12288
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/33554432/1/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=33554432 round=1 mode=1 ns=1695326 bytes=2526408 allocs=1870 srcBlocks=12288 quarantineBlocks=12288
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/33554432/1/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=33554432 round=1 mode=0 ns=10426222 bytes=2549232 allocs=1859 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/33554432/2/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=33554432 round=2 mode=0 ns=12131603 bytes=2549568 allocs=1864 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/sparse/33554432/2/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=sparse tail=33554432 round=2 mode=1 ns=1884221 bytes=2526696 allocs=1874 srcBlocks=12288 quarantineBlocks=12288
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/1048576/0/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=1048576 round=0 mode=0 ns=2404035 bytes=2557560 allocs=1866 srcBlocks=1052672 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/1048576/0/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=1048576 round=0 mode=1 ns=1851783 bytes=2549152 allocs=1860 srcBlocks=1052672 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/1048576/1/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=1048576 round=1 mode=1 ns=2712460 bytes=2557624 allocs=1866 srcBlocks=1052672 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/1048576/1/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=1048576 round=1 mode=0 ns=2405087 bytes=2557464 allocs=1865 srcBlocks=1052672 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/1048576/2/0
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=1048576 round=2 mode=0 ns=2530146 bytes=2557496 allocs=1865 srcBlocks=1052672 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/1048576/2/1
+2026/12/15 05:08:59 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=1048576 round=2 mode=1 ns=2087538 bytes=2557672 allocs=1866 srcBlocks=1052672 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/33554432/0/0
+2026/12/15 05:09:00 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=33554432 round=0 mode=0 ns=16615814 bytes=2549328 allocs=1863 srcBlocks=33558528 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/33554432/0/1
+2026/12/15 05:09:00 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=33554432 round=0 mode=1 ns=17514570 bytes=2557752 allocs=1866 srcBlocks=33558528 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/33554432/1/1
+2026/12/15 05:09:00 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=33554432 round=1 mode=1 ns=16716556 bytes=2019672 allocs=1851 srcBlocks=33558528 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/33554432/1/0
+2026/12/15 05:09:00 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=33554432 round=1 mode=0 ns=101832375 bytes=2562768 allocs=1869 srcBlocks=33558528 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/33554432/2/0
+2026/12/15 05:09:00 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=33554432 round=2 mode=0 ns=20069522 bytes=2557512 allocs=1865 srcBlocks=33558528 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/dense/33554432/2/1
+2026/12/15 05:09:00 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=dense tail=33554432 round=2 mode=1 ns=18437860 bytes=2557752 allocs=1866 srcBlocks=33558528 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/1048576/0/0
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=1048576 round=0 mode=0 ns=1903171 bytes=2549728 allocs=1863 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/1048576/0/1
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=1048576 round=0 mode=1 ns=2185206 bytes=2559368 allocs=1878 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/1048576/1/1
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=1048576 round=1 mode=1 ns=1700195 bytes=2559320 allocs=1877 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/1048576/1/0
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=1048576 round=1 mode=0 ns=2486951 bytes=2557944 allocs=1865 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/1048576/2/0
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=1048576 round=2 mode=0 ns=2078705 bytes=2557944 allocs=1865 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/1048576/2/1
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=1048576 round=2 mode=1 ns=2797930 bytes=2559320 allocs=1877 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/33554432/0/0
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=33554432 round=0 mode=0 ns=10308909 bytes=2549424 allocs=1859 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/33554432/0/1
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=33554432 round=0 mode=1 ns=12194123 bytes=2559528 allocs=1877 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/33554432/1/1
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=33554432 round=1 mode=1 ns=8970541 bytes=2551312 allocs=1875 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/33554432/1/0
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=33554432 round=1 mode=0 ns=9533690 bytes=2558152 allocs=1865 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/33554432/2/0
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=33554432 round=2 mode=0 ns=10086523 bytes=2549936 allocs=1863 srcBlocks=12288 quarantineBlocks=33554432
+=== RUN   TestMA3442OwnerSparseQuarantine/fallback/33554432/2/1
+2026/12/15 05:09:01 zeros3: restored 97 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:131: MA3442 sample shape=fallback tail=33554432 round=2 mode=1 ns=9411956 bytes=2559528 allocs=1877 srcBlocks=12288 quarantineBlocks=33554432
+=== NAME  TestMA3442OwnerSparseQuarantine
+    audit_prefetch_scratch_test.go:137: MA3442 exact: restored visibility, all object bodies and same quarantine bytes
+--- PASS: TestMA3442OwnerSparseQuarantine (2.56s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/1048576/0/0 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/1048576/0/1 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/1048576/1/1 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/1048576/1/0 (0.02s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/1048576/2/0 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/1048576/2/1 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/33554432/0/0 (0.11s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/33554432/0/1 (0.08s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/33554432/1/1 (0.07s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/33554432/1/0 (0.08s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/33554432/2/0 (0.10s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/sparse/33554432/2/1 (0.07s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/1048576/0/0 (0.02s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/1048576/0/1 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/1048576/1/1 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/1048576/1/0 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/1048576/2/0 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/1048576/2/1 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/33554432/0/0 (0.11s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/33554432/0/1 (0.10s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/33554432/1/1 (0.10s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/33554432/1/0 (0.52s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/33554432/2/0 (0.10s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/dense/33554432/2/1 (0.10s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/1048576/0/0 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/1048576/0/1 (0.02s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/1048576/1/1 (0.02s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/1048576/1/0 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/1048576/2/0 (0.04s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/1048576/2/1 (0.03s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/33554432/0/0 (0.09s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/33554432/0/1 (0.08s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/33554432/1/1 (0.08s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/33554432/1/0 (0.08s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/33554432/2/0 (0.08s)
+    --- PASS: TestMA3442OwnerSparseQuarantine/fallback/33554432/2/1 (0.09s)
+=== RUN   TestMA3442SparseCopyReadFailure
+    audit_prefetch_scratch_test.go:188: MA3442 exact: corrupt read publishes nothing, sparse descriptor and fallback preserve original position
+--- PASS: TestMA3442SparseCopyReadFailure (0.00s)
+PASS
+ok  	zeros3	2.572s

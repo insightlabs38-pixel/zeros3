@@ -492,3 +492,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3444](ma3444/README.md) compacts the byte-identical recovery manifest schema; [MA3445](ma3445/README.md) bounds the older DF103-only profile at the owner transition while leaving active DF104/105 and DF99/100 selection unchanged.
 
 - [MA3440](ma3440/README.md) max-posting hint cut a further ~28% allocations and won 13/14 curl rank timing pairs; exact normal/race results. First-only hint held. [MA3441](ma3441/README.md) uniform bundle CPU improved at 24 MiB (5/6), left inconclusive at 64/256 MiB; no default.
+
+- [MA3442](ma3442/README.md) actual sparse owner-quarantine 32 MiB→12 KiB on ext4, byte-exact normal/race, dense/fallback stayed dense; 1 MiB sparse latency mixed, so no blanket default.
