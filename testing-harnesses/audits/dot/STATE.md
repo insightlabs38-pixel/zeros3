@@ -753,3 +753,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3756/MA3774 exact old-owner broad gate complete: 10 reconstruction + 16 adjacent + 9 race, 0 skips, immutable gzip and structured vectors, executable proofs unchanged. MA3790 real Git-generated asset check: 13 objects with 5 vs 0 deltas, strict native Git accepted both; no engine performance result yet.
 
 - MA3776 sealed the in-place root FIFO alternative 6 normal/5 race, signed/concurrent/visible shrink and both Linux builds. MA3794 stages a separate DF109 encoder allocation hypothesis: avoid full executable clone when appending unit table; verify identical canonical body/hash and original replay, no traffic or format claim.
+
+- MA3778 causal stock/composed traces exact: 180 original replies, equal recipe and every measured work counter for all 30 lanes. Middle 4 KiB has 204,800 B semantic plaintext and 3 units in both. Not physical I/O and no claim that residual signed timing must be noise.

@@ -150,3 +150,7 @@ full-suite or general signed-latency result.
 alternative instead of stacking it on the copied clean patch.
 [MA3788](ma3788/PLAN.md) ports the selected root FIFO improvements
 to the actual newer owner under one fresh stamp.
+
+[MA3778](ma3778/README.md) found equal authority work in every
+measured short/medium lane of the exact same recipe. It closes
+the measured-work question, not all possible runtime timing cost.
