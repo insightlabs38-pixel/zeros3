@@ -900,3 +900,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3882 stages the remaining CAR small-clip output allocation separately: copy only requested CID/header/payload intersections into one write after unchanged authentication. Compares with existing verified extent reuse and TAR controls.
 
 - MA3858 normal/race exact: clustered CAR guard 4.728→0.037 MB logical fetch with one verified extent; TAR 0.655→0.005 MB. Scatter remains behind whole stock and CAR cluster allocation is still above stock. Hold default; compare context-wide retention and tiny output clip cost independently.
+
+- MA3884 extends the native speculative tail control with a shared paced response byte pipe, not merely independent slots. It keeps exact drained wire and foreground completion, with no policy enablement.
