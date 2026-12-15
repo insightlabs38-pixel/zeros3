@@ -20,6 +20,7 @@ is [separate](PORTFOLIO-DF103.md).
 | Canonical graph identity comparison | [MA3417](ma3417/README.md) exact native/race isolated proof; [MA3421](ma3421/README.md) sealed with runtime race and both Linux builds |
 | Low-budget optimizer candidate ranking | [MA3439](ma3439/README.md) sealed exact ordered shortlist; [MA3434](ma3434/README.md) real held-out ranking only |
 | Optimizer rank plus score buffer | [MA3449](ma3449/README.md) sealed allocation-forward alternative to MA3439; real curl/CMake controls documented |
+| Combined exact rank with posting reuse | [MA3454](ma3454/README.md) sealed alternative to MA3439/MA3449; unchanged candidate and full-sort oracle |
 | Active segment duplicate confirmation | [MA3428](ma3428/README.md) sealed exact full-digest shortlist; [MA3422](ma3422/README.md) 19–30% lower warm scan allocation |
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |
 | Binary descriptor validation | [MA3390](ma3390/QUALIFICATION.md) sealed; 4,096-row encoder 8,193→1 allocations, exact signed byte/validation controls |

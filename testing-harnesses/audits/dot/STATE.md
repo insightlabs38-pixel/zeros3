@@ -514,3 +514,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3459](ma3459/README.md) corrects inherited selectors on four lab stages and makes a no-tests ordinary/race exit ineligible for publishing a success receipt.
 
 - [MA3460](ma3460/README.md) lints literal native selectors against the actual checked-out test names before compilation; detects the exact previous typo without rerunning any test.
+
+- [MA3454](ma3454/README.md) seals exact optimizer shortlist/reserve/posting view portfolio with 4,608 full-sort comparisons, real optimizer/race, both builds. Disjoint from journal/signed transport patches; do not stack earlier rank alternatives.
