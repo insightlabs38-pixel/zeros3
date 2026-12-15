@@ -136,17 +136,17 @@ import (
 //    76099    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    76979    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108319    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   115672    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   116758    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   117892    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119124    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   120068    Verified decoded-window cache (B9)
-//   122354    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   123644    Windowed and estimated similarity deltas (extracted dcore)
-//   125903    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   134024    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   140296    CLI dispatch, HTTP server/startup, and main
+//   108332    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   115685    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   116771    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   117905    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119137    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   120081    Verified decoded-window cache (B9)
+//   122367    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   123657    Windowed and estimated similarity deltas (extracted dcore)
+//   125916    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   134037    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   140309    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -99471,6 +99471,8 @@ type authDeltaBody struct {
 	cprogs map[int]*xdProg
 	pkey   [32]byte
 	pkeyOK bool
+	// pf lists, in order, the frames prefetchFrames may decode off the reader (LZRC without a dictionary).
+	pf []int
 }
 
 // authServedFrameBytes bounds the decoded frames a served read keeps per delta body beyond 16 frames
@@ -100003,6 +100005,11 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 		return nil, fmt.Errorf("%w: envelope does not match its record", errAuthCorrupt)
 	}
 	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int][]xdOp{}}
+	for i, f := range hdr.frames {
+		if f.mode&xdModeLZRC != 0 && f.mode&xdModeDict == 0 {
+			d.pf = append(d.pf, i)
+		}
+	}
 	maxDepth := 0
 	for i, br := range hdr.bases {
 		if br != rec.Bases[i] {
@@ -100089,6 +100096,11 @@ func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
 // and frames are independent. Payloads are read in order on the caller's goroutine; only frames without
 // a dictionary are decoded off it (a dictionary reads the bases). A frame that fails is left to
 // loadFrame, which decodes it again and reports the error.
+//
+// Only those frames (d.pf) are visited (DF103). ReadAt calls this at every uncached frame of a request,
+// and walking every frame of [lo, hi] to skip the others cost O(frames^2) per range: 1.6 billion frame
+// visits for one 3 MiB object's range reads in TestStreamingGet_Matrix under the retire-all hook, none
+// of them LZRC. The frames chosen are the same.
 func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 	type job struct {
 		i   int
@@ -100097,9 +100109,10 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		err error
 	}
 	var jobs []job
-	for i := lo; i <= hi && len(jobs) < 8; i++ {
+	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && len(jobs) < 8; k++ {
+		i := d.pf[k]
 		f := d.hdr.frames[i]
-		if _, ok := d.frames[i]; ok || f.mode&xdModeLZRC == 0 || f.mode&xdModeDict != 0 || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
+		if _, ok := d.frames[i]; ok || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
 			continue
 		}
 		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
@@ -113996,7 +114009,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "4a6c69c0691afaed27264d6090f30c19bb058ba373c1aadd43c28b827fd87451"
+const rgProducerSource = "340613fcf5312fe6efe846e89fc069eb188b72a18c9bceaf1dbd1ad54eb19c05"
 
 // END rgProducerSource
 
