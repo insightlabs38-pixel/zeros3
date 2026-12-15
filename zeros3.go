@@ -98109,7 +98109,10 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 		}
 	}
 	var shift [xdMaxBases]int64
-	var ops []xdOp
+	// Sized once (DF106): appending 80-byte operations one at a time reallocated and cleared the slice
+	// O(log n) times per frame, a third of a warm-chunk 4 KiB read; the decoded frame also kept up to 2x
+	// the memory xdFrameBytes charges for it.
+	ops := make([]xdOp, 0, xdCountOps(prog[pos:], f.mode&xdModeSplit != 0))
 	tpos := f.tpos
 	for pos < len(prog) {
 		tag := prog[pos]
@@ -98189,6 +98192,39 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 		return nil, errDelta
 	}
 	return ops, nil
+}
+
+// xdCountOps counts the operations of a frame's op stream as xdDecodeFrameWith walks it (split: literal
+// bytes are in their own section). It stops at the first malformed operation, which the decoder rejects,
+// and never counts past xdMaxOps+1.
+func xdCountOps(prog []byte, split bool) int {
+	n, pos := 0, 0
+	for pos < len(prog) && n <= xdMaxOps {
+		tag := prog[pos]
+		pos++
+		v, w := binary.Uvarint(prog[pos:])
+		if w <= 0 {
+			break
+		}
+		pos += w
+		if tag == 0 {
+			if !split {
+				if v > uint64(len(prog)-pos) {
+					break
+				}
+				pos += int(v)
+			}
+		} else {
+			for range 2 {
+				if _, w = binary.Uvarint(prog[pos:]); w <= 0 {
+					return n
+				}
+				pos += w
+			}
+		}
+		n++
+	}
+	return n
 }
 
 // xdLZRCDecode decodes an xdModeLZRC payload (uvarint length, LZRC stream) primed with dict; the
