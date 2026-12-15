@@ -449,3 +449,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3418](ma3418/README.md) full warm open allocated 3.8% fewer bytes and 19% fewer objects; no repeatable timing win. [MA3417](ma3417/README.md) isolated canonical identity comparisons used zero heap, with exact normal/race graph checks.
 
 - [MA3420](ma3420/README.md) held size-driven scan reserve after opposite size-skew controls; all native scans matched. [MA3425](ma3425/PLAN.md) prices a separate footer-only negative proof prefilter with full existing verification on every plausible seal.
+
+- [MA3422](ma3422/README.md) exact native/race scan shortlist cut median allocation 19–30% across four physical shapes (24/24 allocation pairs); identical first repeat, prefix and unit trim. [MA3428](ma3428/PLAN.md) gates clean standalone.
