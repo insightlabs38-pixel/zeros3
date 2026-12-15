@@ -17,6 +17,8 @@ import (
 	"runtime/pprof"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -257,4 +259,205 @@ func TestDF101LabAuth(t *testing.T) {
 	df101Print("DF101CENSUS-END", df101Count(dir))
 	s, err = openStoreWith(dir, true, true, true)
 	mustOK(t, err)
+}
+
+// ---- D75-F: transaction-unit footprint attribution ----
+
+func df101Body(content string, seed, n int) []byte {
+	if content == "text" {
+		return df72Text(seed, n)
+	}
+	return df85Random(seed, n)
+}
+
+// TestDF101LabTxnPut writes DF101_TXN_N objects of DF101_TXN_SIZE bytes (DF101_TXN_CONTENT rand|text) with
+// DF101_TXN_CONC writers into a fresh store DF101_TXN_DIR, publishing with DF101_TXN_ARM (split|txn), then closes.
+// DF101_TXN_VERSIONS > 1 overwrites every key that many times in rounds.
+func TestDF101LabTxnPut(t *testing.T) {
+	dir := os.Getenv("DF101_TXN_DIR")
+	if dir == "" {
+		t.Skip("lab: set DF101_TXN_DIR")
+	}
+	txnPublicationForce = os.Getenv("DF101_TXN_ARM")
+	defer func() { txnPublicationForce = "" }()
+	n, size, conc := df101Env("DF101_TXN_N", 1000), df101Env("DF101_TXN_SIZE", 4096), df101Env("DF101_TXN_CONC", 4)
+	vers := df101Env("DF101_TXN_VERSIONS", 1)
+	content := os.Getenv("DF101_TXN_CONTENT")
+	var files []string // DF101_TXN_CONTENT=dir:<path>: every regular file below path, one object each (authentic sizes)
+	if root, ok := strings.CutPrefix(content, "dir:"); ok {
+		filepath.WalkDir(root, func(p string, e fs.DirEntry, err error) error {
+			if err == nil && e.Type().IsRegular() {
+				files = append(files, p)
+			}
+			return nil
+		})
+		n = len(files)
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	for v := range vers {
+		var wg sync.WaitGroup
+		next := atomic.Int64{}
+		for range conc {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for {
+					i := int(next.Add(1)) - 1
+					if i >= n {
+						return
+					}
+					var body []byte
+					if files != nil {
+						body, _ = os.ReadFile(files[i])
+					} else {
+						body = df101Body(content, v*1000003+i, size)
+					}
+					if _, err := s.PutObject("b", fmt.Sprintf("k%06d", i), body, "application/octet-stream", nil); err != nil {
+						t.Error(err)
+						return
+					}
+				}
+			}()
+		}
+		wg.Wait()
+	}
+	if os.Getenv("DF101_TXN_ONLINE") != "" { // scheduled passes after a long quiet period (DF85 rent), then close
+		mustOK(t, s.Close())
+		es, _ := os.ReadDir(filepath.Join(dir, "segments"))
+		for _, e := range es {
+			p := filepath.Join(dir, "segments", e.Name())
+			old := time.Now().Add(-1000 * time.Hour)
+			os.Chtimes(p, old, old)
+		}
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		for range 4 {
+			rep, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+			mustOK(t, err)
+			df101Print("DF101TXNPASS", map[string]any{"rotated": rep.RotatedBytes, "written": rep.BytesWritten, "reclaimed": rep.BytesReclaimed, "declined": rep.RawDeclined, "due": rep.RotateDue})
+		}
+	}
+	mustOK(t, s.Close())
+}
+
+type df101Attr struct {
+	Files                                            map[string]int
+	Apparent, Alloc                                  map[string]int64
+	LiveChunk, LiveManifest, DeadUnit, DeadChunk     int64 // stored payload bytes of records
+	DeadManifest, DeadOther, Dict                    int64
+	NLiveChunk, NLiveManifest, NDeadUnit, NDeadChunk int
+	NDeadManifest, NDeadOther                        int
+	RecHdr, Index, PackFixed, SegTail                int64
+	Packs, Segments                                  int
+	PackSizes                                        []int64
+	UnitPacks                                        map[string]int64 // pack id -> dead unit bytes
+	UnitPackLive                                     map[string]float64
+}
+
+// TestDF101LabAttr attributes every byte of DF101_ATTR_DIR (opened shared: nothing is written) by st_blocks and by
+// record: live chunks and manifests (the store's own reachability scan), dead publication units (ZTXN payload), dead
+// chunks and manifests, record headers, index, pack header/footer, unsealed segment tails, and filesystem slack.
+func TestDF101LabAttr(t *testing.T) {
+	dir := os.Getenv("DF101_ATTR_DIR")
+	if dir == "" {
+		t.Skip("lab: set DF101_ATTR_DIR")
+	}
+	s, err := OpenStoreShared(dir)
+	mustOK(t, err)
+	defer s.Close()
+	rr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	live := rr.liveSet()
+	man := map[[32]byte]bool{}
+	for _, sha := range rr.ManifestSHA {
+		man[sha] = true
+	}
+	a := df101Attr{Files: map[string]int{}, Apparent: map[string]int64{}, Alloc: map[string]int64{}, UnitPacks: map[string]int64{}, UnitPackLive: map[string]float64{}}
+	classify := func(path string, entries []packEntry, pack bool, id string) {
+		f, err := os.Open(path)
+		mustOK(t, err)
+		defer f.Close()
+		var liveB, all int64
+		for _, e := range entries {
+			a.RecHdr += e.recHdr()
+			st := int64(e.stored)
+			all += st
+			switch {
+			case e.codec == packCodecDict || e.codec == packCodecNativeDict || e.codec == packCodecPresetDict:
+				a.Dict += st
+			case live.has(e.sha):
+				a.LiveChunk += st
+				a.NLiveChunk++
+				liveB += st
+			case man[e.sha]:
+				a.LiveManifest += st
+				a.NLiveManifest++
+				liveB += st
+			default:
+				var head [4]byte
+				f.ReadAt(head[:], int64(e.off))
+				switch {
+				case string(head[:]) == txnMagic && e.codec == packCodecRaw:
+					a.DeadUnit += st
+					a.NDeadUnit++
+					a.UnitPacks[id] += st
+				case e.logical > 0:
+					// a manifest record decodes as a manifest; anything else is a dead chunk
+					var m manifestV1
+					if data, err := s.casRead(e.sha); err == nil && unmarshalManifest(data, &m) == nil {
+						a.DeadManifest += st
+						a.NDeadManifest++
+					} else {
+						a.DeadChunk += st
+						a.NDeadChunk++
+					}
+				default:
+					a.DeadOther += st
+					a.NDeadOther++
+				}
+			}
+		}
+		if _, ok := a.UnitPacks[id]; ok && all > 0 {
+			a.UnitPackLive[id] = float64(liveB) / float64(all)
+		}
+		if pack {
+			a.Index += int64(len(entries)) * packIndexEntrySize
+			a.PackFixed += packHeaderSize + packFooterSize
+		}
+	}
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == dir {
+			return nil
+		}
+		rel, _ := filepath.Rel(dir, p)
+		k := df101Classify(rel, d.IsDir())
+		var st syscall.Stat_t
+		if syscall.Lstat(p, &st) != nil {
+			return nil
+		}
+		a.Alloc[k] += st.Blocks * 512
+		if d.IsDir() {
+			return nil
+		}
+		a.Files[k]++
+		a.Apparent[k] += st.Size
+		switch {
+		case strings.HasSuffix(p, packFileSuffix):
+			_, es, err := loadPackFile(p)
+			mustOK(t, err)
+			a.Packs++
+			a.PackSizes = append(a.PackSizes, st.Size)
+			classify(p, es, true, strings.TrimSuffix(filepath.Base(p), packFileSuffix))
+		case strings.HasSuffix(p, ".seg") || strings.HasSuffix(p, ".sg2"):
+			sc, err := scanSegmentFile(p)
+			mustOK(t, err)
+			a.Segments++
+			a.SegTail += sc.size - sc.valid
+			classify(p, sc.entries, false, filepath.Base(p))
+		}
+		return nil
+	})
+	df101Print("DF101ATTR", a)
 }

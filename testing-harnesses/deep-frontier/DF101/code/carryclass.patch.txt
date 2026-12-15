@@ -1,0 +1,35 @@
+diff --git a/zeros3.go b/zeros3.go
+index da5c5afb..21eb5720 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44162,6 +44162,20 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}
++		if carryClassHook != nil { // DF101 lab: lifetime classes of carried records get packs of their own
++			var split [][]compactCandidate
++			for _, g := range groups {
++				by := map[int][]compactCandidate{}
++				for _, c := range g {
++					k := carryClassHook(c.sum)
++					by[k] = append(by[k], c)
++				}
++				for _, k := range slices.Sorted(maps.Keys(by)) {
++					split = append(split, by[k])
++				}
++			}
++			groups = split
++		}
+ 		if t == tierCold && cc != nil {
+ 			var fam [][]compactCandidate
+ 			for _, g := range groups {
+@@ -47939,6 +47953,9 @@ func (s *Store) maintCarryExtra(need []tieredChunk, carry *packCarry, opt MaintO
+ // Only stores already in the packed format are touched (no format raise), and
+ // only with an undamaged mark, GC (the inventory) and repack enabled.
+ 
++// carryClassHook (DF101 lab patch only) names a carried record's lifetime class.
++var carryClassHook func([32]byte) int
++
+ // maintPackLooseOn: false keeps every live loose chunk loose (the pre-DF101
+ // behavior; a test and lab control).
+ var maintPackLooseOn = true
