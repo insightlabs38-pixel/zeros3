@@ -43,3 +43,9 @@ all 33 stage markers match the durable inputs (see
 `recovery-pack-audit/df99100-closed.json`). Do not resume it
 during ordinary DF103 recovery. Its split profile remains
 available for independent historical reproduction.
+
+The same `--df103-only` profile resumes the DF103 tail and bootstraps
+MA3382's read-only DF104/105 comparison. The owner verifier reuses
+only exact old bytes, fetching the nine changed/new compiled files
+from the immutable closure. Do not apply older sealed patches to the
+new owner and claim identical qualification.
