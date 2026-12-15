@@ -14,10 +14,10 @@ export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="
 . ./run-tools/go-fixture-no-vcs.sh
 audit_go_fixture_novcs "$tmp/bin"
 cd ma3782/upstream
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../owner-root.json zeros3.go ../raw/fixture.gitblob);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" | cut -d" " -f1)"
-run_phase focus ../raw/focus.log go test -short -v -run '^(TestDF10[89].*|TestDF45ProducerIdentity)$' -count=1 -timeout=380s
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../owner-root.json zeros3.go ../raw/fixture.gitblob);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" | cut -d" " -f1)"
+run_phase focus ../raw/focus.log go test -exec "$tmp/bin/audit-test-exec" -short -v -run '^(TestDF10[89].*|TestDF45ProducerIdentity)$' -count=1 -timeout=380s
 test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 7
-run_phase race ../raw/race.log go test -short -race -v -run '^TestDF10[89].*$' -count=1 -timeout=460s
+run_phase race ../raw/race.log go test -exec "$tmp/bin/audit-test-exec" -short -race -v -run '^TestDF10[89].*$' -count=1 -timeout=460s
 test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 6
 for arch in amd64 arm64;do
  run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go

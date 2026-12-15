@@ -18,9 +18,9 @@ python3 ma3786/generate.py ma3782/upstream/zeros3.go ma3786/src/zeros3.go
 cp ma3786/ma3786_test.go ma3786/src/audit_history_prune_typed_test.go
 cd ma3786/src
 gofmt -w zeros3.go audit_history_prune_typed_test.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3782/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" | cut -d" " -f1)"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3782/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" | cut -d" " -f1)"
 targets='^TestMA3786Columns$'
-run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=380s
-run_phase race ../raw/race.log env MA3786_RACE=1 go test -short -race -v -run "$targets" -count=1 -timeout=460s
+run_phase focus ../raw/focus.log go test -exec "$tmp/bin/audit-test-exec" -short -v -run "$targets" -count=1 -timeout=380s
+run_phase race ../raw/race.log env MA3786_RACE=1 go test -exec "$tmp/bin/audit-test-exec" -short -race -v -run "$targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA3786 exact' "../raw/$p.log")" = 2;done
 printf '0\n' >../run.exit
