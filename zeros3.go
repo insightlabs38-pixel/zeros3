@@ -13347,7 +13347,10 @@ func packPriceLen(data []byte) int64 {
 // were stored raw: an fp16 exponent plane is 1.00 at level 6 and 0.70 Huffman-only, a raw BF16 tensor 0.96
 // (raw: under the 1/16 rule) and 0.78. Huffman-only is plain DEFLATE (dynamic blocks of literals), so readers are
 // unchanged; on incompressible bytes it gives up after one histogram (about 2 GB/s).
-func packEntropyRetry(d, n int) bool { return n >= 256 && d > n-n/8 }
+func packEntropyRetry(d, n int) bool { return !packNoEntropyRetry && n >= 256 && d > n-n/8 }
+
+// packNoEntropyRetry turns the Huffman-only attempt off (tests and lab ablations only).
+var packNoEntropyRetry bool
 
 // packCompressor chooses each record's codec. A record is stored deflated
 // only when that saves at least 1/16 of its logical size (and so is
@@ -94173,8 +94176,37 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
 		return func(w io.Writer) error { return bitPatchRead(c, off, n, w) }, nil
 	case repKindDeflateTranslate:
 		return func(w io.Writer) error { return deflateTranslateRead(c, off, n, w) }, nil
+	case repKindModel:
+		// DF110 (F32 M2): only the tensor chunks, planes and base ranges the request overlaps (repModelRangeOK).
+		if repModelRangeOK(c, n) {
+			return func(w io.Writer) error {
+				b, err := repMDReadModelRange(c, off, n)
+				if err == nil {
+					_, err = w.Write(b)
+				}
+				return err
+			}, nil
+		}
 	}
 	return nil, nil
+}
+
+// repModelRangeOK reports whether a model (kind 8) range of n bytes is served by repMDReadModelRange: any part of
+// the object short of all of it, up to 64 MiB (its output is one buffer). On pythia-14m (DF110 raw/model-ranges)
+// the range path costs 3.3 ms per MiB against 104 ms for a whole 27 MiB reconstruction, so it is never the more
+// expensive one; F32's half-object cap handed 14-20 MiB ranges to the whole path at no gain. A whole read keeps
+// the sequential reconstruction and its object digest.
+// A framed member (never written by encodeModel) leaves the whole-object path to serve it.
+func repModelRangeOK(c *repCall, n int64) bool {
+	if n > 64<<20 || n >= c.Rep.Size {
+		return false
+	}
+	for _, m := range c.Rep.Members {
+		if len(m.Frame.Prefix) != 0 || m.Frame.Zeros != 0 {
+			return false
+		}
+	}
+	return true
 }
 
 func (c *repCall) codecTrace() *repCodecTrace {
@@ -99767,6 +99799,22 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 		if err := sk.readRange(call, off, want, repAppendWriter{&buf}); err != nil {
 			return 0, true, err
 		}
+	case repKindModel:
+		// DF110 (F32 M2c): a model base serves the sparse requests of a served range read; a whole or long read
+		// reaches the base window by window and reconstructs it once instead.
+		if !b.c.sparse || !repModelRangeOK(call, want) {
+			b.noSeek = true
+			return 0, false, nil
+		}
+		part, err := repMDReadModelRange(call, off, want)
+		if errors.Is(err, errRepUnsupported) { // a framed member: the whole-object path serves it
+			b.noSeek = true
+			return 0, false, nil
+		}
+		if err != nil {
+			return 0, true, err
+		}
+		buf = append(buf, part...)
 	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe:
 		// DF107: a ZIP base restarts inside its entries (stored or learned unit offsets), so a ranged read no longer
 		// materializes the whole archive (the decoded-object cache is off by default: every read paid it).
@@ -110704,6 +110752,16 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			off += p.Len
 		}
 	case authFormDelta:
+		if authZN7IsContainer(g.s.newAuthBgCtx(), r) {
+			// DF110: a ZN7 container is not an XD envelope; it is priced as zn7Opt prices one (windows read in
+			// place, the first base at the same offsets), whichever planner wrote it.
+			o.zn7, o.replay = true, rgReplayZN7
+			g.layoutLinear(o, nd.size)
+			if len(o.bases) > 0 {
+				o.copies = []rgCopy{{tpos: 0, n: min(nd.size, g.nodes[o.bases[0]].size), off: 0, base: 0}}
+			}
+			break
+		}
 		// The record's bytes name its pieces, so they key the layout its envelope yields.
 		var lk [32]byte
 		if g.pc != nil && recBytes != nil {
@@ -112911,20 +112969,44 @@ func (g *rgGraph) zn7Inputs(ctx context.Context, v int32, bases []int32) (*authO
 	}
 }
 
-// zn7Opt offers v a ZN7 container over its closest model relatives. The container is encoded once without
-// writing anything (or priced from the plan cache); the option's components stand for its windows, so the read
-// model touches what a ranged read decodes, and each read also touches the first base at the same offsets.
-// Apply encodes it again (deterministic) and the record is proved before publication like every delta.
+// zn7Opt offers v ZN7 containers over its closest model relatives and, when it is not among them, over the
+// newest version of its key alone: a chain of neighbours predicts best, and the newest version keeps a long
+// history within the depth limit. Each container is encoded once without writing anything (or priced from the
+// plan cache); the option's components stand for its windows, so the read model touches what a ranged read
+// decodes, and each read also touches the first base at the same offsets. Apply encodes it again
+// (deterministic) and the record is proved before publication like every delta.
 func (g *rgGraph) zn7Opt(ctx context.Context, m *authMigrator, v int32, byKey map[string][]int32, singles []int32) error {
 	pol := g.pol
 	nd := g.nodes[v]
 	if pol.NoZN7 || !pol.AllowDelta || nd.obj == nil || nd.size < zn7MinObject {
 		return nil
 	}
-	bases := g.zn7Bases(v, byKey, singles)
-	if len(bases) == 0 {
+	near := g.zn7Bases(v, byKey, singles)
+	if len(near) == 0 {
 		return nil
 	}
+	sets := [][]int32{near}
+	var root int32 = -1
+	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
+		if u != v && g.nodes[u].newest && g.zn7Info(u) != nil {
+			root = u
+		}
+	}
+	if root >= 0 && !slices.Contains(near, root) {
+		sets = append(sets, []int32{root})
+	}
+	for _, bases := range sets {
+		if err := g.zn7OptOver(ctx, m, v, bases); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// zn7OptOver prices and offers v's container over bases.
+func (g *rgGraph) zn7OptOver(ctx context.Context, m *authMigrator, v int32, bases []int32) error {
+	pol := g.pol
+	nd := g.nodes[v]
 	var key [32]byte
 	if g.pc != nil {
 		var w rgPW

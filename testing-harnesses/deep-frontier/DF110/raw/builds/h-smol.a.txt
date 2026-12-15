@@ -1,0 +1,18 @@
+DF110BUILD fam=h-smol pol=default stages=ogk arm=a bin=1bdb32f14d3b start=2026-12-15T20:34:54Z
+DF110STAGE	put	cpu=2.551	wall=0.814	rchar=537723438	wchar=539044249	write_bytes=539521024	keys=1	versions=2	logical=538121104
+DF110BYTES	put	allocated=539332608	apparent=539046920
+DF110STAGE	optimize	cpu=17.715	wall=15.864	rchar=3296037434	wchar=270581639	write_bytes=271122432	applied=1	failed=0	written=0	policy=default	heap_mib=533
+DF110OPT	{"Canon":null,"Planned":{"name":"global","read_weight":20,"bytes":462873999,"component_bytes":462702154,"meta_bytes":171845,"logical_component_bytes":538208413,"components":9441,"cold_4k_us":654.7353499999999,"cold_64k_us":1377.725475,"sparse_us":1016.2304125,"whole_us":1806052.1024,"records_4k":1,"decoded_4k":75096.9375,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":1,"pins":0,"cdc":1,"required_nodes":2,"write_bytes":199011388,"objective":486427891.2213,"survivor_bytes":263862611,"survivors":1,"survivor_pinned":0}}
+DF110CHANGE	a1228783f240	m/model.safetensors	cdc->rep-model	d0	done
+DF110STATE	cdc=526883580/526883580	planned=462873999/462702154	reps=1	deltas=0	components=9441	meta=171845	options=4
+DF110FORMS	map[rep-model:1]
+DF110BYTES	o	allocated=809435136	apparent=808951600
+DF110STAGE	maint	cpu=1.935	wall=0.961	rchar=337901678	wchar=99201534	write_bytes=99405824
+DF110BYTES	g	allocated=504754176	apparent=504383660
+DF110STAGE	compact	cpu=0.015	wall=0.014	rchar=1834786	wchar=168	write_bytes=8192
+DF110BYTES	k	allocated=504754176	apparent=504383828
+DF110STAGE	verify	cpu=2.439	wall=1.646	rchar=1437869885	wchar=112	write_bytes=0
+DF110CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=1951308
+--- PASS: TestDF110Lab (21.00s)
+PASS
+DF110END 2026-12-15T20:35:15Z

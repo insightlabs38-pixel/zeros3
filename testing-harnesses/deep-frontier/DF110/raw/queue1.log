@@ -1,0 +1,89 @@
+== d-pythia default ogk b5ne
+DF110BYTES	put	allocated=112840704	apparent=112754326
+DF110STAGE	optimize	cpu=16.908	wall=8.401	rchar=4088082934	wchar=51847134	write_bytes=66039808	applied=3	failed=0	written=50756161	policy=default	heap_mib=236
+DF110FORMS	map[zn7:3]
+DF110BYTES	o	allocated=172060672	apparent=164599970
+DF110BYTES	g	allocated=87543808	apparent=80084194
+DF110BYTES	k	allocated=80338944	apparent=80189521
+DF110CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=796956
+== d-pythia nozn7 ogk b5nz
+DF110BYTES	put	allocated=112840704	apparent=112754326
+DF110STAGE	optimize	cpu=7.117	wall=4.071	rchar=289537354	wchar=1042809	write_bytes=1089536	applied=0	failed=0	written=0	policy=nozn7	heap_mib=237
+DF110FORMS	map[]
+DF110BYTES	o	allocated=113905664	apparent=113797111
+DF110BYTES	g	allocated=113905664	apparent=113797111
+DF110BYTES	k	allocated=113905664	apparent=113797591
+DF110CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=748244
+== d-pyx default ogk a
+DF110BYTES	put	allocated=76222464	apparent=76131397
+DF110STAGE	optimize	cpu=4.245	wall=2.942	rchar=436034203	wchar=15896873	write_bytes=16031744	applied=1	failed=0	written=0	policy=default	heap_mib=207
+DF110FORMS	map[rep-model:1]
+DF110BYTES	o	allocated=92147712	apparent=92027442
+DF110BYTES	g	allocated=76865536	apparent=76746726
+DF110BYTES	k	allocated=76865536	apparent=76747102
+DF110CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=649952
+== d-pyx default ogk b5
+DF110BYTES	put	allocated=76222464	apparent=76131401
+DF110STAGE	optimize	cpu=7.747	wall=4.920	rchar=1970265802	wchar=3567581	write_bytes=5009408	applied=1	failed=0	written=2946108	policy=default	heap_mib=188
+DF110FORMS	map[zn7:1]
+DF110BYTES	o	allocated=80502784	apparent=79697668
+DF110BYTES	g	allocated=65220608	apparent=64416952
+DF110BYTES	k	allocated=65220608	apparent=64417328
+DF110CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=688424
+== d-gguf default ogk a
+DF110BYTES	put	allocated=294969344	apparent=293753599
+DF110STAGE	optimize	cpu=22.175	wall=14.362	rchar=1344600871	wchar=1252800	write_bytes=1302528	applied=0	failed=0	written=0	policy=default	heap_mib=617
+DF110FORMS	map[]
+DF110BYTES	o	allocated=296243200	apparent=295006343
+DF110BYTES	g	allocated=294899712	apparent=293665737
+DF110BYTES	k	allocated=294899712	apparent=293666061
+DF110CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=2008672
+== d-gguf default ogk b5
+DF110BYTES	put	allocated=294969344	apparent=293753599
+DF110STAGE	optimize	cpu=31.051	wall=19.715	rchar=3667442081	wchar=1429090	write_bytes=1630208	applied=1	failed=0	written=23694	policy=default	heap_mib=600
+DF110FORMS	map[zn7:1]
+DF110BYTES	o	allocated=296443904	apparent=295181375
+DF110BYTES	g	allocated=210276352	apparent=210133338
+DF110BYTES	k	allocated=210276352	apparent=210133662
+DF110CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=2001076
+== h-smolq default ogk a
+DF110BYTES	put	allocated=288575488	apparent=288465598
+DF110STAGE	optimize	cpu=31.707	wall=19.497	rchar=1244298447	wchar=669969	write_bytes=708608	applied=0	failed=0	written=0	policy=default	heap_mib=565
+DF110FORMS	map[]
+DF110BYTES	o	allocated=289255424	apparent=289135415
+DF110BYTES	g	allocated=289255424	apparent=289135415
+DF110BYTES	k	allocated=289255424	apparent=289135583
+DF110CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=2075552
+== h-smolq default ogk b5
+DF110BYTES	put	allocated=288571392	apparent=288465598
+DF110STAGE	optimize	cpu=36.850	wall=22.628	rchar=1790670693	wchar=678378	write_bytes=761856	applied=0	failed=0	written=0	policy=default	heap_mib=563
+DF110FORMS	map[]
+DF110BYTES	o	allocated=289263616	apparent=289143856
+DF110BYTES	g	allocated=266260480	apparent=266137782
+DF110BYTES	k	allocated=266260480	apparent=266137950
+DF110CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=2192948
+== c-rand default ogk a
+DF110BYTES	put	allocated=40161280	apparent=40071672
+DF110STAGE	optimize	cpu=1.037	wall=0.541	rchar=144248923	wchar=263273	write_bytes=286720	applied=0	failed=0	written=0	policy=default	heap_mib=96
+DF110FORMS	map[]
+DF110BYTES	o	allocated=40443904	apparent=40334945
+DF110BYTES	g	allocated=40443904	apparent=40334945
+DF110BYTES	k	allocated=40443904	apparent=40335217
+DF110CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=346780
+== c-rand default ogk b5
+DF110BYTES	put	allocated=40161280	apparent=40071672
+DF110STAGE	optimize	cpu=1.020	wall=0.557	rchar=151412314	wchar=263273	write_bytes=282624	applied=0	failed=0	written=0	policy=default	heap_mib=96
+DF110FORMS	map[]
+DF110BYTES	o	allocated=40443904	apparent=40334945
+DF110BYTES	g	allocated=40443904	apparent=40334945
+DF110BYTES	k	allocated=40443904	apparent=40335217
+DF110CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=345392
+== d-pythia default ogk b5
+DF110BYTES	put	allocated=112840704	apparent=112754326
+DF110STAGE	optimize	cpu=16.902	wall=9.231	rchar=4051320254	wchar=51870194	write_bytes=61034496	applied=3	failed=0	written=50756161	policy=default	heap_mib=236
+DF110FORMS	map[zn7:3]
+DF110BYTES	o	allocated=172085248	apparent=164623030
+DF110BYTES	g	allocated=87568384	apparent=80107254
+DF110BYTES	k	allocated=80363520	apparent=80212581
+DF110CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=792052
+QUEUE1 DONE

@@ -94,6 +94,10 @@ func df110Policy(name string) OptimizePolicy {
 		p.Profile, p.Order = "archive", "oldest"
 		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
 		p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
+	case "hot": // DF110: the serving default under the hot (read-latency) profile
+		p.Profile = "hot"
+	case "nozn7": // DF110 ablation: the serving default without ZN7 options
+		p.NoZN7 = true
 	case "norep": // control: the serving default without structural representations
 		p.AllowRep = false
 	case "nodelta": // diagnostic: structural representations only
@@ -122,6 +126,7 @@ func TestDF110Lab(t *testing.T) {
 		t.Skip("set DF110_MANIFEST")
 	}
 	hist := f34LoadHist(t, mf)
+	df110Ablate()
 	dir := t.TempDir()
 	if d := os.Getenv("DF110_KEEP"); d != "" {
 		dir = d
@@ -190,6 +195,15 @@ func TestDF110Lab(t *testing.T) {
 				fmt.Printf("DF110PLAN\t%.12s\tform=%s\treason=%q\tsaving=%.3f\tadded=%d\tcdc=%d\tbases=%v\n", p.SHA, p.Form, p.Reason, p.Saving, p.AddedBytes, p.CDCBytes, p.Bases)
 			}
 			df110Stage("migrate", c0, w0, io0, fmt.Sprintf("\treasons=%v", reasons))
+		case 'r': // DF110: force structural representations only (kind 8 for models), as TestDF110ForceRep
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			rep, err := s.AuthorityMigrateContext(t.Context(), AuthPolicy{AllowRep: true, MinSaving: -100, Apply: true, Workers: 2, NoZN7: true})
+			mustOK(t, err)
+			forms := map[string]int{}
+			for _, p := range rep.Plans {
+				forms[p.Form]++
+			}
+			df110Stage("forcerep", c0, w0, io0, fmt.Sprintf("\tforms=%v", forms))
 		case 'g':
 			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
 			for range 4 {
@@ -388,6 +402,12 @@ func f34Requests(class string, seed int64, tg []f34Tgt, hist map[string][][]byte
 			out = append(out, f34Req{x, 0, size(x) - 1})
 		}
 	default:
+		if kib, err := strconv.Atoi(strings.TrimPrefix(class, "rk")); strings.HasPrefix(class, "rk") && err == nil { // DF110: rkN, N KiB
+			for range max(1, maxOps/4) {
+				out = append(out, rnd(pick(), int64(kib)<<10))
+			}
+			break
+		}
 		panic("class " + class)
 	}
 	return out

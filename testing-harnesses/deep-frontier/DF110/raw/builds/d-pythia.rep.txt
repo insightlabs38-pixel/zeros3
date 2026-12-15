@@ -1,0 +1,12 @@
+DF110BUILD fam=d-pythia pol=default stages=rg arm=rep bin=4f502104686c start=2026-12-15T20:47:57Z
+DF110STAGE	put	cpu=0.507	wall=0.181	rchar=112687978	wchar=112752673	write_bytes=112893952	keys=1	versions=4	logical=112575680
+DF110BYTES	put	allocated=112840704	apparent=112754320
+DF110STAGE	forcerep	cpu=3.954	wall=3.272	rchar=902363715	wchar=112834087	write_bytes=112926720	forms=map[rep:4]
+DF110BYTES	r	allocated=225689600	apparent=225587651
+DF110STAGE	maint	cpu=0.020	wall=0.042	rchar=2175147	wchar=0	write_bytes=49152
+DF110BYTES	g	allocated=113000448	apparent=112900131
+DF110STAGE	verify	cpu=0.659	wall=0.178	rchar=319577804	wchar=16	write_bytes=0
+DF110CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=628308
+--- PASS: TestDF110Lab (4.16s)
+PASS
+DF110END 2026-12-15T20:48:01Z
