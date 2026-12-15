@@ -1,0 +1,91 @@
+=== RUN   TestMA3630CheckpointedPlans
+=== RUN   TestMA3630CheckpointedPlans/protected
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=0 mode=0 ns=5446435 alloc=4441696 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=0 mode=1 ns=559724 alloc=69760 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=0 mode=2 ns=4390036 alloc=4441808 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=1 mode=2 ns=4292069 alloc=4441808 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=1 mode=1 ns=574657 alloc=69760 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=1 mode=0 ns=4407628 alloc=4441696 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=2 mode=0 ns=4078662 alloc=4441696 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=2 mode=1 ns=581597 alloc=69760 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=2 mode=2 ns=4256195 alloc=4441680 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=3 mode=2 ns=4318519 alloc=4441680 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=3 mode=1 ns=600776 alloc=69760 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=3 mode=0 ns=4523939 alloc=4441696 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=4 mode=0 ns=3898425 alloc=4441696 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=4 mode=1 ns=524431 alloc=69760 selected=11 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=4 mode=2 ns=4192388 alloc=4441696 selected=11 disk=163 overlay=11 reps=10
+=== RUN   TestMA3630CheckpointedPlans/dense
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=0 mode=0 ns=5150859 alloc=5900896 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=0 mode=1 ns=3866161 alloc=5395536 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=0 mode=2 ns=5797393 alloc=5900896 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=1 mode=2 ns=6142148 alloc=5900896 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=1 mode=1 ns=4046709 alloc=5395664 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=1 mode=0 ns=5879994 alloc=5900912 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=2 mode=0 ns=6499804 alloc=5900912 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=2 mode=1 ns=3578497 alloc=5395536 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=2 mode=2 ns=6031462 alloc=5901024 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=3 mode=2 ns=5741079 alloc=5900896 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=3 mode=1 ns=3564947 alloc=5395536 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=3 mode=0 ns=5112632 alloc=5900912 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=4 mode=0 ns=4381263 alloc=5900896 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=4 mode=1 ns=3127187 alloc=5395536 selected=1055 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=4 mode=2 ns=5279062 alloc=5900896 selected=1055 disk=163 overlay=11 reps=10
+=== RUN   TestMA3630CheckpointedPlans/strict-empty
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=0 mode=0 ns=4371284 alloc=4426656 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=0 mode=1 ns=771624 alloc=25440 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=0 mode=2 ns=4257983 alloc=4426672 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=1 mode=2 ns=3788424 alloc=4426640 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=1 mode=1 ns=613756 alloc=25440 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=1 mode=0 ns=3715995 alloc=4426656 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=2 mode=0 ns=3856546 alloc=4426672 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=2 mode=1 ns=535197 alloc=25440 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=2 mode=2 ns=4892450 alloc=4426656 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=3 mode=2 ns=4177230 alloc=4426656 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=3 mode=1 ns=546554 alloc=25440 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=3 mode=0 ns=3987144 alloc=4426656 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=4 mode=0 ns=5516826 alloc=4426656 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=4 mode=1 ns=561347 alloc=25440 selected=0 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=4 mode=2 ns=5032651 alloc=4426656 selected=0 disk=163 overlay=11 reps=10
+=== RUN   TestMA3630CheckpointedPlans/other-prefix
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=0 mode=0 ns=510791 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=0 mode=1 ns=211639 alloc=454240 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=0 mode=2 ns=400524 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=1 mode=2 ns=518352 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=1 mode=1 ns=221815 alloc=454240 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=1 mode=0 ns=477329 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=2 mode=0 ns=467335 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=2 mode=1 ns=213532 alloc=454240 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=2 mode=2 ns=420815 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=3 mode=2 ns=418151 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=3 mode=1 ns=231539 alloc=454240 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=3 mode=0 ns=398131 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=4 mode=0 ns=381826 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=4 mode=1 ns=231459 alloc=454240 selected=108 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=4 mode=2 ns=380134 alloc=658320 selected=108 disk=163 overlay=11 reps=10
+=== RUN   TestMA3630CheckpointedPlans/single-key
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=0 mode=0 ns=19229 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=0 mode=1 ns=22795 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=0 mode=2 ns=18498 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=1 mode=2 ns=18148 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=1 mode=1 ns=17867 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=1 mode=0 ns=43055 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=2 mode=0 ns=16866 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=2 mode=1 ns=17626 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=2 mode=2 ns=21723 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=3 mode=2 ns=17998 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=3 mode=1 ns=18227 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=3 mode=0 ns=18287 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=4 mode=0 ns=18237 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=4 mode=1 ns=18398 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=4 mode=2 ns=17597 alloc=15840 selected=7 disk=163 overlay=11 reps=10
+=== NAME  TestMA3630CheckpointedPlans
+    audit_pinned_prune_projection_test.go:111: MA3630 exact: actual mixed checkpoint and overlay planner counts and ordered receipts
+--- PASS: TestMA3630CheckpointedPlans (0.28s)
+    --- PASS: TestMA3630CheckpointedPlans/protected (0.06s)
+    --- PASS: TestMA3630CheckpointedPlans/dense (0.09s)
+    --- PASS: TestMA3630CheckpointedPlans/strict-empty (0.06s)
+    --- PASS: TestMA3630CheckpointedPlans/other-prefix (0.02s)
+    --- PASS: TestMA3630CheckpointedPlans/single-key (0.01s)
+PASS
+ok  	zeros3	0.305s

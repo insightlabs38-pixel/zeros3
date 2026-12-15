@@ -1,0 +1,31 @@
+=== RUN   TestMA3630CheckpointedPlans
+=== RUN   TestMA3630CheckpointedPlans/protected
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=0 mode=0 ns=8353187 alloc=891152 selected=11 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=0 mode=1 ns=1321146 alloc=16752 selected=11 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=protected r=0 mode=2 ns=7151940 alloc=891152 selected=11 disk=163 overlay=11 reps=2
+=== RUN   TestMA3630CheckpointedPlans/dense
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=0 mode=0 ns=14427706 alloc=1182992 selected=1055 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=0 mode=1 ns=4859841 alloc=1081904 selected=1055 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=dense r=0 mode=2 ns=8122953 alloc=1182992 selected=1055 disk=163 overlay=11 reps=2
+=== RUN   TestMA3630CheckpointedPlans/strict-empty
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=0 mode=0 ns=7645499 alloc=888160 selected=0 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=0 mode=1 ns=1474837 alloc=7904 selected=0 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=strict-empty r=0 mode=2 ns=7626260 alloc=888160 selected=0 disk=163 overlay=11 reps=2
+=== RUN   TestMA3630CheckpointedPlans/other-prefix
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=0 mode=0 ns=857653 alloc=131696 selected=108 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=0 mode=1 ns=365517 alloc=90864 selected=108 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=other-prefix r=0 mode=2 ns=1013526 alloc=131696 selected=108 disk=163 overlay=11 reps=2
+=== RUN   TestMA3630CheckpointedPlans/single-key
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=0 mode=0 ns=49013 alloc=3184 selected=7 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=0 mode=1 ns=31728 alloc=3184 selected=7 disk=163 overlay=11 reps=2
+    audit_pinned_prune_projection_test.go:106: MA3630 price shape=single-key r=0 mode=2 ns=26129 alloc=3184 selected=7 disk=163 overlay=11 reps=2
+=== NAME  TestMA3630CheckpointedPlans
+    audit_pinned_prune_projection_test.go:111: MA3630 exact: actual mixed checkpoint and overlay planner counts and ordered receipts
+--- PASS: TestMA3630CheckpointedPlans (0.42s)
+    --- PASS: TestMA3630CheckpointedPlans/protected (0.02s)
+    --- PASS: TestMA3630CheckpointedPlans/dense (0.07s)
+    --- PASS: TestMA3630CheckpointedPlans/strict-empty (0.02s)
+    --- PASS: TestMA3630CheckpointedPlans/other-prefix (0.01s)
+    --- PASS: TestMA3630CheckpointedPlans/single-key (0.00s)
+PASS
+ok  	zeros3	1.450s
