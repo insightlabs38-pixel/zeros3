@@ -683,3 +683,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3714 corrected paired price exact: 24.69 MB STORED whole 92.46 to 41.67 MB and ~26.3 to 12.7 ms, edge demands verified; signed short medians regressed in the separate ZIP fixture. Hold the signed claim and queue balanced MA3746. MA3744 independently prices reusing bounded FIFO compaction backing.
 
 - MA3732 same-inode normal/race diagnostics exact: successful live/independent/child hints did not evict any live checkpoint pages, even with no matching Go process map seen. Direct file probe on that inode was warm too. Keep device results unclassified as cold; no I/O policy changes.
+
+- MA3748 takes exact generation verification in a different direction: single read with serial or bounded parallel validation, all SHA/CRC/key/row checks preserved, separate logical rchar and CPU price. This is a laboratory arm, not an adoption or I/O-policy patch.
