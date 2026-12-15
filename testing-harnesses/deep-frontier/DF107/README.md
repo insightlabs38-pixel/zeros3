@@ -23,7 +23,7 @@ Exact gzip, ZIP and Zstd representations are now practical range sources. Native
 3. **Replay rings sized to the stream.** The DEFLATE replay allocated and zeroed a 4 MiB ring per stream: 48% of
    d-pywheel whole-read CPU (2,700 small entries, 20 GB allocated per 8 MB read). A stream shorter than the ring is
    held whole (exact: it never wraps); ZIP encoding sizes its ring from the declared entry size (an understated
-   entry stays raw).
+   entry stays raw). gzip streams under 4 MiB of plaintext gain too (h-tgz below).
 4. **ZIP delta bases read by range.** The decoded-object cache is off by default, so each ranged read of a delta
    whose base is a ZIP representation rebuilt the whole archive. ZIP joins the range-capable base kinds.
    With 3 and 4, d-pywheel (final candidate, raw/score-dev-pywheel-final.tsv): 4 KiB p99 1.4 s -> 6-15 ms
@@ -33,6 +33,23 @@ Exact gzip, ZIP and Zstd representations are now practical range sources. Native
    window frame zeroed ~80 MiB. d-zst ranges 0.79-0.96x, peak RSS 0.65-0.92x, bytes and whole reads unchanged.
 6. **Read model refit**: gzip restart 15 -> 7 ms, ZIP 3 -> 5 ms with a 128 KiB warm-up (it was priced as if a range
    did not replay the entry); plan-cache read tables are keyed by the price table.
+
+## Held-out confirmation (final candidate; families chosen before any DF107 measurement)
+
+h-wheel (ty 1.1-1.4, one rep per arm: the baseline arm takes 20 min), h-jar (guava 33.x), h-tgz (vite 7.x),
+h-sdist (SQLAlchemy 2.0.40-43), h-zst (MSYS2 fd 10.x). Every read exact; every store verify -deep clean
+(raw/score-holdout.tsv, raw/builds).
+
+| family | bytes | 4 KiB p50 | 1 MiB | whole | other |
+|---|---|---|---|---|---|
+| h-wheel | +0.16% | 126 s -> 17 ms (cold, fresh, warm) | 0.06-0.14x | 0.98-0.99x | conc4 0.001-0.004x; learned-only cold 4 KiB 0.80x |
+| h-jar | 0 (no multi-unit entry) | 0.35-0.42x | 0.21-0.24x | 0.25x (CPU 0.22x) | optimize CPU 0.48x, verify 0.26x, RSS 0.5-0.8x |
+| h-tgz | 0 | 0.32-0.33x | 0.83-0.89x | 0.78-0.87x | 1 byte 0.29-0.33x, conc4 0.39-0.41x |
+| h-sdist | +0.74% | 0.32-0.35x | 0.76-0.87x | 0.69-0.76x | repeated 0.19-0.43x |
+| h-zst | 0 | control: the optimizer chose no representation (plain reads under 2 ms; drift both ways, whole cold 1.17x) |
+
+h-wheel optimize CPU 862 -> 481 s (bytes read 56 -> 22 GB); other families within single-build noise.
+Held-out Zstd replay is therefore not confirmed; dev d-zst is its only evidence.
 
 ## Measured negatives and limits
 
@@ -44,7 +61,9 @@ Exact gzip, ZIP and Zstd representations are now practical range sources. Native
   and with long-block headers the remaining range cost is one or two unit decodes (search over 128 KiB warm-up).
 * Optimize CPU per build: 1.04-1.11x of baseline in single builds (F34's identical-build spread is 1.27x).
 * Dev families: d-wheel (ruff 0.9.2-0.9.5), d-pywheel (Django 6.1.1-6.1.4), d-tgz (prettier 3.9.8-3.10.0), d-zst
-  (zstd 1.5.4-1.5.7 source .tar.zst; archive.archlinux.org reset every download). Held-out: see below.
+  (zstd 1.5.4-1.5.7 source .tar.zst; archive.archlinux.org reset every download). Dev rows of 1, 2 and 5 were measured on candidate 57dce3ec6
+  (before 3, 4 and 6); d-pywheel was re-measured on the final candidate, and the other dev stores are
+  byte-identical under it (raw/builds/*.b2.txt).
 
 ## Method
 
