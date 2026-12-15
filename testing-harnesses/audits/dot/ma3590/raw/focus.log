@@ -1,0 +1,366 @@
+=== RUN   TestMA3590SnapshotPricing
+=== RUN   TestMA3590SnapshotPricing/32
+=== RUN   TestMA3590SnapshotPricing/32/valid
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=0 mode=0 ns=86130 lock=82705 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=0 mode=1 ns=86040 lock=82621 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=0 mode=2 ns=83817 lock=80429 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=1 mode=2 ns=82805 lock=79387 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=1 mode=1 ns=82855 lock=79449 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=1 mode=0 ns=108925 lock=88896 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=2 mode=0 ns=84237 lock=80801 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=2 mode=1 ns=104137 lock=100703 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=2 mode=2 ns=83476 lock=80031 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=3 mode=2 ns=101343 lock=97860 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=3 mode=1 ns=83176 lock=79870 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=3 mode=0 ns=82735 lock=79332 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=4 mode=0 ns=101623 lock=98240 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=4 mode=1 ns=85810 lock=82455 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=valid r=4 mode=2 ns=82574 lock=79118 count=64
+=== RUN   TestMA3590SnapshotPricing/32/bad-first
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=0 mode=0 ns=21923 lock=18479 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=0 mode=1 ns=25949 lock=22515 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=0 mode=2 ns=23215 lock=19791 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=1 mode=2 ns=20401 lock=16963 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=1 mode=1 ns=25358 lock=21904 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=1 mode=0 ns=20051 lock=16608 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=2 mode=0 ns=23926 lock=20451 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=2 mode=1 ns=19880 lock=16444 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=2 mode=2 ns=27371 lock=23881 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=3 mode=2 ns=20040 lock=16643 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=3 mode=1 ns=22284 lock=18819 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=3 mode=0 ns=19720 lock=16283 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=4 mode=0 ns=24988 lock=21452 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=4 mode=1 ns=29615 lock=26109 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=bad-first r=4 mode=2 ns=23566 lock=20142 count=64
+=== RUN   TestMA3590SnapshotPricing/32/missing-last
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=0 mode=0 ns=93341 lock=89915 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=0 mode=1 ns=91398 lock=87944 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=0 mode=2 ns=91778 lock=88271 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=1 mode=2 ns=91087 lock=87583 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=1 mode=1 ns=91819 lock=88325 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=1 mode=0 ns=115034 lock=111538 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=2 mode=0 ns=88393 lock=84878 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=2 mode=1 ns=88483 lock=85047 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=2 mode=2 ns=88774 lock=85327 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=3 mode=2 ns=92339 lock=88864 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=3 mode=1 ns=90637 lock=87083 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=3 mode=0 ns=89085 lock=85582 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=4 mode=0 ns=88894 lock=85430 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=4 mode=1 ns=98769 lock=95314 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=missing-last r=4 mode=2 ns=91398 lock=87952 count=64
+=== RUN   TestMA3590SnapshotPricing/32/undersize-before-bad
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=0 mode=0 ns=105248 lock=101772 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=0 mode=1 ns=92740 lock=89221 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=0 mode=2 ns=91367 lock=87849 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=1 mode=2 ns=92229 lock=88624 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=1 mode=1 ns=89114 lock=85690 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=1 mode=0 ns=96826 lock=93362 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=2 mode=0 ns=89204 lock=85748 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=2 mode=1 ns=91358 lock=87904 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=2 mode=2 ns=88994 lock=85520 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=3 mode=2 ns=98839 lock=95356 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=3 mode=1 ns=118930 lock=115404 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=3 mode=0 ns=91428 lock=87964 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=4 mode=0 ns=88673 lock=85215 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=4 mode=1 ns=229246 lock=225623 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=32 shape=undersize-before-bad r=4 mode=2 ns=89184 lock=85758 count=64
+=== RUN   TestMA3590SnapshotPricing/511
+=== RUN   TestMA3590SnapshotPricing/511/valid
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=0 mode=0 ns=1662507 lock=1658461 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=0 mode=1 ns=1594345 lock=1590379 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=0 mode=2 ns=1298779 lock=1294941 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=1 mode=2 ns=2307921 lock=2301354 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=1 mode=1 ns=1341213 lock=1337273 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=1 mode=0 ns=1290217 lock=1286430 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=2 mode=0 ns=1489156 lock=1484920 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=2 mode=1 ns=1339991 lock=1335766 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=2 mode=2 ns=1333432 lock=1329666 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=3 mode=2 ns=1363476 lock=1359600 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=3 mode=1 ns=1299910 lock=1295927 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=3 mode=0 ns=1249705 lock=1246080 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=4 mode=0 ns=1824351 lock=1819675 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=4 mode=1 ns=1292420 lock=1288883 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=valid r=4 mode=2 ns=1353241 lock=1349505 count=64
+=== RUN   TestMA3590SnapshotPricing/511/bad-first
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=0 mode=0 ns=45359 lock=41806 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=0 mode=1 ns=48603 lock=45077 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=0 mode=2 ns=46841 lock=43407 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=1 mode=2 ns=56135 lock=52662 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=1 mode=1 ns=46220 lock=42754 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=1 mode=0 ns=41643 lock=38115 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=2 mode=0 ns=47241 lock=43727 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=2 mode=1 ns=335306 lock=331176 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=2 mode=2 ns=179411 lock=175759 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=3 mode=2 ns=80141 lock=76645 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=3 mode=1 ns=60462 lock=57036 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=3 mode=0 ns=75855 lock=72262 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=4 mode=0 ns=40742 lock=37339 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=4 mode=1 ns=44227 lock=40526 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=bad-first r=4 mode=2 ns=40571 lock=37125 count=64
+=== RUN   TestMA3590SnapshotPricing/511/missing-last
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=0 mode=0 ns=1298970 lock=1295372 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=0 mode=1 ns=1662697 lock=1657866 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=0 mode=2 ns=1246920 lock=1243148 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=1 mode=2 ns=1291838 lock=1288191 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=1 mode=1 ns=1497800 lock=1494046 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=1 mode=0 ns=1400433 lock=1396729 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=2 mode=0 ns=1432922 lock=1429157 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=2 mode=1 ns=1607785 lock=1593218 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=2 mode=2 ns=1274863 lock=1271127 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=3 mode=2 ns=1389356 lock=1385492 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=3 mode=1 ns=1656499 lock=1651743 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=3 mode=0 ns=1246590 lock=1242955 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=4 mode=0 ns=1235453 lock=1231908 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=4 mode=1 ns=1264688 lock=1261094 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=missing-last r=4 mode=2 ns=1249174 lock=1245650 count=64
+=== RUN   TestMA3590SnapshotPricing/511/undersize-before-bad
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=0 mode=0 ns=1532972 lock=1528990 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=0 mode=1 ns=1221252 lock=1217728 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=0 mode=2 ns=1233010 lock=1229385 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=1 mode=2 ns=1262304 lock=1258565 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=1 mode=1 ns=2022756 lock=2017670 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=1 mode=0 ns=1256515 lock=1252778 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=2 mode=0 ns=1219068 lock=1215535 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=2 mode=1 ns=1382525 lock=1378511 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=2 mode=2 ns=1253260 lock=1249644 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=3 mode=2 ns=1227852 lock=1224047 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=3 mode=1 ns=1225859 lock=1222171 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=3 mode=0 ns=1233360 lock=1229834 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=4 mode=0 ns=1251928 lock=1248333 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=4 mode=1 ns=1594190 lock=1589905 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=511 shape=undersize-before-bad r=4 mode=2 ns=1223506 lock=1219990 count=64
+=== RUN   TestMA3590SnapshotPricing/512
+=== RUN   TestMA3590SnapshotPricing/512/valid
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=0 mode=0 ns=1239149 lock=1235661 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=0 mode=1 ns=987520 lock=279722 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=0 mode=2 ns=1879505 lock=1875225 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=1 mode=2 ns=1656113 lock=1651228 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=1 mode=1 ns=982312 lock=272580 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=1 mode=0 ns=1472982 lock=1469135 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=2 mode=0 ns=1330927 lock=1316657 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=2 mode=1 ns=945015 lock=311072 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=2 mode=2 ns=1294051 lock=1290304 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=3 mode=2 ns=1290115 lock=1286479 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=3 mode=1 ns=997164 lock=327799 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=3 mode=0 ns=2060703 lock=2055526 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=4 mode=0 ns=1238337 lock=1234643 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=4 mode=1 ns=975070 lock=269384 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=valid r=4 mode=2 ns=1729348 lock=1725374 count=64
+=== RUN   TestMA3590SnapshotPricing/512/bad-first
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=0 mode=0 ns=44787 lock=41311 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=0 mode=1 ns=870393 lock=850803 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=0 mode=2 ns=84698 lock=81075 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=1 mode=2 ns=61913 lock=58465 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=1 mode=1 ns=701908 lock=319570 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=1 mode=0 ns=1059308 lock=1053698 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=2 mode=0 ns=34241 lock=30682 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=2 mode=1 ns=273433 lock=256560 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=2 mode=2 ns=37777 lock=34332 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=3 mode=2 ns=35173 lock=31689 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=3 mode=1 ns=265079 lock=250304 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=3 mode=0 ns=33551 lock=30106 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=4 mode=0 ns=31067 lock=27601 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=4 mode=1 ns=292150 lock=277242 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=bad-first r=4 mode=2 ns=33301 lock=29795 count=64
+=== RUN   TestMA3590SnapshotPricing/512/missing-last
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=0 mode=0 ns=2058254 lock=2053066 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=0 mode=1 ns=1362024 lock=463650 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=0 mode=2 ns=1244487 lock=1240862 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=1 mode=2 ns=1211488 lock=1208083 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=1 mode=1 ns=1090875 lock=304388 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=1 mode=0 ns=1210185 lock=1206490 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=2 mode=0 ns=1202673 lock=1199210 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=2 mode=1 ns=1006988 lock=264139 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=2 mode=2 ns=1230075 lock=1226546 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=3 mode=2 ns=1201683 lock=1198208 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=3 mode=1 ns=1377788 lock=503195 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=3 mode=0 ns=1315244 lock=1311567 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=4 mode=0 ns=1245568 lock=1242010 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=4 mode=1 ns=1233730 lock=344086 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=missing-last r=4 mode=2 ns=1700194 lock=1696151 count=64
+=== RUN   TestMA3590SnapshotPricing/512/undersize-before-bad
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=0 mode=0 ns=1272669 lock=1269044 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=0 mode=1 ns=1011836 lock=272235 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=0 mode=2 ns=1459021 lock=1455033 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=1 mode=2 ns=1318538 lock=1314732 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=1 mode=1 ns=1381884 lock=520878 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=1 mode=0 ns=1444028 lock=1439209 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=2 mode=0 ns=1468004 lock=1464156 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=2 mode=1 ns=1029002 lock=324708 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=2 mode=2 ns=1229204 lock=1225495 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=3 mode=2 ns=1233170 lock=1217207 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=3 mode=1 ns=1174281 lock=344445 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=3 mode=0 ns=1237016 lock=1233513 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=4 mode=0 ns=1233651 lock=1230144 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=4 mode=1 ns=965276 lock=268991 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=512 shape=undersize-before-bad r=4 mode=2 ns=1677320 lock=1673284 count=64
+=== RUN   TestMA3590SnapshotPricing/2048
+=== RUN   TestMA3590SnapshotPricing/2048/valid
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=0 mode=0 ns=8909618 lock=8904790 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=0 mode=1 ns=5129046 lock=1792675 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=0 mode=2 ns=6407319 lock=6400790 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=1 mode=2 ns=6190948 lock=6185076 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=1 mode=1 ns=4718032 lock=1491846 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=1 mode=0 ns=6703381 lock=6696853 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=2 mode=0 ns=6278199 lock=6272589 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=2 mode=1 ns=4858378 lock=1666764 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=2 mode=2 ns=6139030 lock=6133764 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=3 mode=2 ns=5768510 lock=5763883 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=3 mode=1 ns=5060282 lock=1603895 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=3 mode=0 ns=6387213 lock=6381490 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=4 mode=0 ns=5909273 lock=5904045 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=4 mode=1 ns=4306215 lock=1391437 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=valid r=4 mode=2 ns=5898687 lock=5893565 count=64
+=== RUN   TestMA3590SnapshotPricing/2048/bad-first
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=0 mode=0 ns=84787 lock=81310 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=0 mode=1 ns=1595456 lock=1556636 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=0 mode=2 ns=68944 lock=65408 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=1 mode=2 ns=648288 lock=644151 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=1 mode=1 ns=1149083 lock=1132567 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=1 mode=0 ns=459914 lock=455838 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=2 mode=0 ns=57697 lock=54231 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=2 mode=1 ns=1609367 lock=1558749 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=2 mode=2 ns=61303 lock=57821 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=3 mode=2 ns=1733124 lock=1728743 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=3 mode=1 ns=1479522 lock=1444646 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=3 mode=0 ns=490469 lock=485792 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=4 mode=0 ns=282516 lock=278819 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=4 mode=1 ns=1517940 lock=1495901 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=bad-first r=4 mode=2 ns=422047 lock=418080 count=64
+=== RUN   TestMA3590SnapshotPricing/2048/missing-last
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=0 mode=0 ns=5748219 lock=5743323 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=0 mode=1 ns=4752859 lock=1752884 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=0 mode=2 ns=5501438 lock=5497006 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=1 mode=2 ns=6462798 lock=6457920 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=1 mode=1 ns=4738156 lock=1761186 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=1 mode=0 ns=6042353 lock=6037307 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=2 mode=0 ns=6603701 lock=6596361 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=2 mode=1 ns=3871169 lock=1179777 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=2 mode=2 ns=6118638 lock=6113862 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=3 mode=2 ns=6206352 lock=6201326 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=3 mode=1 ns=5138350 lock=2268692 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=3 mode=0 ns=5453917 lock=5449724 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=4 mode=0 ns=5435158 lock=5431041 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=4 mode=1 ns=4790846 lock=1518414 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=missing-last r=4 mode=2 ns=5849272 lock=5844936 count=64
+=== RUN   TestMA3590SnapshotPricing/2048/undersize-before-bad
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=0 mode=0 ns=6397499 lock=6392565 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=0 mode=1 ns=3800182 lock=1200147 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=0 mode=2 ns=6164818 lock=6159509 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=1 mode=2 ns=5476931 lock=5472937 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=1 mode=1 ns=4024109 lock=1228646 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=1 mode=0 ns=6024948 lock=6020312 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=2 mode=0 ns=5450170 lock=5445903 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=2 mode=1 ns=4653610 lock=1684755 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=2 mode=2 ns=5512534 lock=5508211 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=3 mode=2 ns=6097697 lock=6092737 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=3 mode=1 ns=3864198 lock=1178766 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=3 mode=0 ns=5449179 lock=5445030 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=4 mode=0 ns=6037246 lock=6032562 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=4 mode=1 ns=3729014 lock=1175049 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=2048 shape=undersize-before-bad r=4 mode=2 ns=6171628 lock=6166527 count=64
+=== RUN   TestMA3590SnapshotPricing/10000
+=== RUN   TestMA3590SnapshotPricing/10000/valid
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=0 mode=0 ns=51869303 lock=51855116 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=0 mode=1 ns=22716844 lock=8195179 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=0 mode=2 ns=34951246 lock=34938291 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=1 mode=2 ns=34668840 lock=34655161 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=1 mode=1 ns=24353252 lock=8137310 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=1 mode=0 ns=35603640 lock=35587591 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=2 mode=0 ns=36751591 lock=36736200 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=2 mode=1 ns=25783108 lock=8679232 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=2 mode=2 ns=35079840 lock=35063742 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=3 mode=2 ns=34920490 lock=34890987 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=3 mode=1 ns=24091346 lock=7736117 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=3 mode=0 ns=35225269 lock=35212581 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=4 mode=0 ns=203515888 lock=202880640 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=4 mode=1 ns=318541675 lock=119165904 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=valid r=4 mode=2 ns=45590283 lock=45575131 count=64
+=== RUN   TestMA3590SnapshotPricing/10000/bad-first
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=0 mode=0 ns=2821055 lock=2814931 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=0 mode=1 ns=16517614 lock=16446455 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=0 mode=2 ns=1695653 lock=1690585 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=1 mode=2 ns=6850678 lock=6845241 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=1 mode=1 ns=7368664 lock=7243239 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=1 mode=0 ns=1480368 lock=1475783 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=2 mode=0 ns=901660 lock=897133 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=2 mode=1 ns=9025879 lock=8909863 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=2 mode=2 ns=1297401 lock=1292483 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=3 mode=2 ns=980348 lock=976151 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=3 mode=1 ns=8191089 lock=8100704 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=3 mode=0 ns=1248663 lock=1244106 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=4 mode=0 ns=1051081 lock=1046238 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=4 mode=1 ns=10097170 lock=10022559 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=bad-first r=4 mode=2 ns=2256188 lock=2251356 count=64
+=== RUN   TestMA3590SnapshotPricing/10000/missing-last
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=0 mode=0 ns=35606905 lock=35595578 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=0 mode=1 ns=25596136 lock=9889109 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=0 mode=2 ns=34124254 lock=34113874 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=1 mode=2 ns=33612156 lock=33603378 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=1 mode=1 ns=23391416 lock=7083985 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=1 mode=0 ns=32491005 lock=32481543 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=2 mode=0 ns=31921087 lock=31912340 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=2 mode=1 ns=22653377 lock=7597232 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=2 mode=2 ns=31676508 lock=31667511 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=3 mode=2 ns=32819571 lock=32810796 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=3 mode=1 ns=22945142 lock=7722277 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=3 mode=0 ns=31058845 lock=31050428 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=4 mode=0 ns=30385490 lock=30377679 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=4 mode=1 ns=22376650 lock=7119101 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=missing-last r=4 mode=2 ns=30773175 lock=30764550 count=64
+=== RUN   TestMA3590SnapshotPricing/10000/undersize-before-bad
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=0 mode=0 ns=32354971 lock=32347079 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=0 mode=1 ns=22953850 lock=8582515 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=0 mode=2 ns=31188061 lock=31180279 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=1 mode=2 ns=32973699 lock=32962840 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=1 mode=1 ns=22160134 lock=7192941 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=1 mode=0 ns=30649107 lock=30641090 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=2 mode=0 ns=31309744 lock=31300322 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=2 mode=1 ns=21358555 lock=7146571 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=2 mode=2 ns=33007320 lock=32997796 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=3 mode=2 ns=37864146 lock=37852794 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=3 mode=1 ns=22954897 lock=7528898 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=3 mode=0 ns=32077943 lock=32069485 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=4 mode=0 ns=33929115 lock=33919164 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=4 mode=1 ns=23955823 lock=7581000 count=64
+    audit_completion_snapshot_test.go:68: MA3590 price n=10000 shape=undersize-before-bad r=4 mode=2 ns=42530013 lock=42489391 count=64
+=== NAME  TestMA3590SnapshotPricing
+    audit_completion_snapshot_test.go:75: MA3590 exact: current method pointer snapshots and request/error precedence
+--- PASS: TestMA3590SnapshotPricing (2.45s)
+    --- PASS: TestMA3590SnapshotPricing/32 (0.01s)
+        --- PASS: TestMA3590SnapshotPricing/32/valid (0.00s)
+        --- PASS: TestMA3590SnapshotPricing/32/bad-first (0.00s)
+        --- PASS: TestMA3590SnapshotPricing/32/missing-last (0.00s)
+        --- PASS: TestMA3590SnapshotPricing/32/undersize-before-bad (0.00s)
+    --- PASS: TestMA3590SnapshotPricing/511 (0.07s)
+        --- PASS: TestMA3590SnapshotPricing/511/valid (0.02s)
+        --- PASS: TestMA3590SnapshotPricing/511/bad-first (0.00s)
+        --- PASS: TestMA3590SnapshotPricing/511/missing-last (0.02s)
+        --- PASS: TestMA3590SnapshotPricing/511/undersize-before-bad (0.02s)
+    --- PASS: TestMA3590SnapshotPricing/512 (0.07s)
+        --- PASS: TestMA3590SnapshotPricing/512/valid (0.02s)
+        --- PASS: TestMA3590SnapshotPricing/512/bad-first (0.00s)
+        --- PASS: TestMA3590SnapshotPricing/512/missing-last (0.02s)
+        --- PASS: TestMA3590SnapshotPricing/512/undersize-before-bad (0.02s)
+    --- PASS: TestMA3590SnapshotPricing/2048 (0.27s)
+        --- PASS: TestMA3590SnapshotPricing/2048/valid (0.10s)
+        --- PASS: TestMA3590SnapshotPricing/2048/bad-first (0.01s)
+        --- PASS: TestMA3590SnapshotPricing/2048/missing-last (0.08s)
+        --- PASS: TestMA3590SnapshotPricing/2048/undersize-before-bad (0.08s)
+    --- PASS: TestMA3590SnapshotPricing/10000 (2.03s)
+        --- PASS: TestMA3590SnapshotPricing/10000/valid (1.06s)
+        --- PASS: TestMA3590SnapshotPricing/10000/bad-first (0.07s)
+        --- PASS: TestMA3590SnapshotPricing/10000/missing-last (0.44s)
+        --- PASS: TestMA3590SnapshotPricing/10000/undersize-before-bad (0.45s)
+=== RUN   TestMA3590SignedDetachedShort
+=== RUN   TestMA3590SignedDetachedShort/sign-surface
+=== RUN   TestMA3590SignedDetachedShort/durable-replace
+=== RUN   TestMA3590SignedDetachedShort/racing-replacement
+=== NAME  TestMA3590SignedDetachedShort
+    audit_completion_snapshot_test.go:87: MA3590 exact: detached signed complete, replacement and concurrency controls
+--- PASS: TestMA3590SignedDetachedShort (0.37s)
+    --- PASS: TestMA3590SignedDetachedShort/sign-surface (0.23s)
+    --- PASS: TestMA3590SignedDetachedShort/durable-replace (0.08s)
+    --- PASS: TestMA3590SignedDetachedShort/racing-replacement (0.06s)
+PASS
+ok  	zeros3	2.832s

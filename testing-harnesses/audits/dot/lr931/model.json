@@ -1,0 +1,25 @@
+{
+  "cases": 160000,
+  "interleavedReplacementChecks": 640000,
+  "earlySizeNegativeControlMismatches": 27807,
+  "liveRereadCounterexamples": 218214,
+  "witness": {
+    "snapshot": [
+      {
+        "etag": "aa",
+        "size": 1
+      },
+      null,
+      null,
+      null
+    ],
+    "req": [
+      "aa",
+      "aa",
+      "aa",
+      "aa"
+    ],
+    "old": "missing:1",
+    "early": "size:0"
+  }
+}

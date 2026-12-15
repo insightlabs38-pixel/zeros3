@@ -4,7 +4,7 @@ membership without per-upload allocation, but kept in a
 response it aliases its entire long key. Clone only on
 emission, retaining as many small strings as emitted groups.
 Test-only pointer check established the difference directly.
-Each candidate matched 48 signed comparisons per lane
+Both variants accounted for 48 signed comparisons per lane
 including URL encoding, long Unicode keys and late markers.
 
 Emitted-only clone vs both stocks at 16,384 rows:
