@@ -1,0 +1,58 @@
+=== RUN   TestMA3784NestedRange
+=== RUN   TestMA3784NestedRange/car1
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=0 arm=0 ns=64287368 alloc=82999472 fetched=25228124 calls=1 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=0 arm=1 ns=1185409 alloc=1802232 fetched=498331 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=0 arm=2 ns=62449129 alloc=82993168 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=1 arm=2 ns=57066051 alloc=82993152 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=1 arm=1 ns=1586619 alloc=1772856 fetched=496090 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=1 arm=0 ns=59835755 alloc=82993376 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=2 arm=0 ns=55831935 alloc=82993488 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=2 arm=1 ns=1746690 alloc=1772856 fetched=496090 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=2 arm=2 ns=58439805 alloc=82993136 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=3 arm=2 ns=56420918 alloc=82993504 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=3 arm=1 ns=1603749 alloc=1772856 fetched=496090 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=3 arm=0 ns=62856109 alloc=82993248 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=4 arm=0 ns=60320647 alloc=82993136 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=4 arm=1 ns=1310417 alloc=1772856 fetched=496090 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=4 arm=2 ns=63697498 alloc=82993104 fetched=25227792 calls=0 materialized=12
+    audit_history_prune_typed_test.go:157: MA3784 exact: 2 explicitly proved and published structural base and signed delta
+=== RUN   TestMA3784NestedRange/car2
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=0 arm=0 ns=60907163 alloc=90874656 fetched=27557193 calls=1 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=0 arm=1 ns=1008982 alloc=1690736 fetched=457625 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=0 arm=2 ns=67163837 alloc=90868400 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=1 arm=2 ns=55501261 alloc=90868432 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=1 arm=1 ns=1167311 alloc=1643272 fetched=455384 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=1 arm=0 ns=57772487 alloc=90868384 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=2 arm=0 ns=61679868 alloc=90868432 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=2 arm=1 ns=951656 alloc=1643272 fetched=455384 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=2 arm=2 ns=66503987 alloc=90868480 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=3 arm=2 ns=74680380 alloc=90868416 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=3 arm=1 ns=1271328 alloc=1643272 fetched=455384 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=3 arm=0 ns=56534449 alloc=90868448 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=4 arm=0 ns=52892580 alloc=90868416 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=4 arm=1 ns=1302691 alloc=1643272 fetched=455384 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=4 arm=2 ns=106889696 alloc=90868400 fetched=27556860 calls=0 materialized=12
+    audit_history_prune_typed_test.go:157: MA3784 exact: 2 explicitly proved and published structural base and signed delta
+=== RUN   TestMA3784NestedRange/tar
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=0 arm=0 ns=149736499 alloc=98019808 fetched=46633297 calls=1 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=0 arm=1 ns=2518380 alloc=2762472 fetched=1360773 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=0 arm=2 ns=112557949 alloc=99581824 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=1 arm=2 ns=105720138 alloc=104325080 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=1 arm=1 ns=1482787 alloc=2762472 fetched=1360773 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=1 arm=0 ns=109222496 alloc=98000480 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=2 arm=0 ns=120727054 alloc=102744016 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=2 arm=1 ns=1862070 alloc=2762472 fetched=1360773 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=2 arm=2 ns=117453024 alloc=101162920 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=3 arm=2 ns=107582562 alloc=98000496 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=3 arm=1 ns=1700666 alloc=2762472 fetched=1360773 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=3 arm=0 ns=115034230 alloc=102744000 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=4 arm=0 ns=105045249 alloc=101162920 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=4 arm=1 ns=1573775 alloc=2762472 fetched=1360773 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=4 arm=2 ns=113491266 alloc=101162656 fetched=46632960 calls=0 materialized=12
+    audit_history_prune_typed_test.go:157: MA3784 exact: 1 explicitly proved and published structural base and signed delta
+--- PASS: TestMA3784NestedRange (3.27s)
+    --- PASS: TestMA3784NestedRange/car1 (0.72s)
+    --- PASS: TestMA3784NestedRange/car2 (1.18s)
+    --- PASS: TestMA3784NestedRange/tar (1.37s)
+PASS
+ok  	zeros3	3.283s

@@ -1,0 +1,22 @@
+=== RUN   TestMA3784NestedRange
+=== RUN   TestMA3784NestedRange/car1
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=0 arm=0 ns=122088523 alloc=36094464 fetched=8409596 calls=1 materialized=4
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=0 arm=1 ns=1230527 alloc=588296 fetched=162817 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car1 size=2102316 r=0 arm=2 ns=158087495 alloc=36088096 fetched=8409264 calls=0 materialized=4
+    audit_history_prune_typed_test.go:157: MA3784 exact: 2 explicitly proved and published structural base and signed delta
+=== RUN   TestMA3784NestedRange/car2
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=0 arm=0 ns=154307175 alloc=39512192 fetched=9185953 calls=1 materialized=4
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=0 arm=1 ns=1227503 alloc=606048 fetched=166489 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=car2 size=2296405 r=0 arm=2 ns=201695862 alloc=39505920 fetched=9185620 calls=0 materialized=4
+    audit_history_prune_typed_test.go:157: MA3784 exact: 2 explicitly proved and published structural base and signed delta
+=== RUN   TestMA3784NestedRange/tar
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=0 arm=0 ns=142802367 alloc=49839472 fetched=15544657 calls=1 materialized=4
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=0 arm=1 ns=4636719 alloc=842664 fetched=400803 calls=0 materialized=0
+    audit_history_prune_typed_test.go:138: MA3784 price family=tar size=3886080 r=0 arm=2 ns=297099725 alloc=51403256 fetched=15544320 calls=0 materialized=4
+    audit_history_prune_typed_test.go:157: MA3784 exact: 1 explicitly proved and published structural base and signed delta
+--- PASS: TestMA3784NestedRange (3.31s)
+    --- PASS: TestMA3784NestedRange/car1 (0.71s)
+    --- PASS: TestMA3784NestedRange/car2 (1.32s)
+    --- PASS: TestMA3784NestedRange/tar (1.28s)
+PASS
+ok  	zeros3	4.356s
