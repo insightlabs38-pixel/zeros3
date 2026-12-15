@@ -98,7 +98,7 @@ if opts.df103_only:
         'run-tools/resume-df103-current.sh','run-tools/bootstrap-df103-go.sh','ma2510/tmp/srcmap.py',
         'ma3335/owner-root.json','ma3335/hydrate.py','ma3335/run.sh',
     }
-    linked={'ma3321/generate.py','ma3322/generate.py','ma3328/generate.py','ma3328/run.exit','ma3329/run.exit','ma3331/generate.py','ma3331/run.exit','run-tools/register-current-publication.py','run-tools/ready-phase-receipts.py'}
+    linked={'ma3321/generate.py','ma3322/generate.py','ma3328/generate.py','ma3328/run.exit','ma3329/run.exit','ma3331/generate.py','ma3331/run.exit','ma3320/generate.py','lr900/skip.go','lr904/inputs.json','lr904/fill.py','lr904/verify.py','lr904/raw/input-receipt.jsonl','lr907/cold_test.go','lr908/generate.py','lr908/run.exit','run-tools/register-current-publication.py','run-tools/ready-phase-receipts.py'}
     def new_stage(path):
         stage=path.split('/')[0]
         m=re.fullmatch(r'(ma|lr)([0-9]+)',stage)

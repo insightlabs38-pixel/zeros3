@@ -1,0 +1,34 @@
+=== RUN   TestMA3365PointHoldout
+=== RUN   TestMA3365PointHoldout/32
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=protected round=0 arm=0 selected=0 ns=177789 allocated=11040
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=protected round=0 arm=1 selected=0 ns=126601 allocated=80
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=protected round=0 arm=2 selected=0 ns=70677 allocated=80
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=protected round=0 arm=3 selected=0 ns=157157 allocated=11040
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=one-selected round=0 arm=0 selected=1 ns=197898 allocated=11504
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=one-selected round=0 arm=1 selected=1 ns=304309 allocated=11552
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=one-selected round=0 arm=2 selected=1 ns=203106 allocated=11552
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=one-selected round=0 arm=3 selected=1 ns=142124 allocated=11504
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=absent round=0 arm=0 selected=0 ns=13099 allocated=16
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=absent round=0 arm=1 selected=0 ns=7881 allocated=16
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=absent round=0 arm=2 selected=0 ns=6781 allocated=16
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=32 mode=absent round=0 arm=3 selected=0 ns=8373 allocated=16
+=== RUN   TestMA3365PointHoldout/512
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=protected round=0 arm=0 selected=0 ns=2203192 allocated=176928
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=protected round=0 arm=1 selected=0 ns=1908979 allocated=80
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=protected round=0 arm=2 selected=0 ns=547716 allocated=80
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=protected round=0 arm=3 selected=0 ns=2242491 allocated=176928
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=one-selected round=0 arm=0 selected=1 ns=2315131 allocated=182000
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=one-selected round=0 arm=1 selected=1 ns=1785302 allocated=182048
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=one-selected round=0 arm=2 selected=1 ns=2106286 allocated=182048
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=one-selected round=0 arm=3 selected=1 ns=1519781 allocated=182000
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=absent round=0 arm=0 selected=0 ns=10446 allocated=16
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=absent round=0 arm=1 selected=0 ns=8543 allocated=16
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=absent round=0 arm=2 selected=0 ns=12969 allocated=16
+    audit_prefetch_scratch_test.go:51: MA3365 sample rows=512 mode=absent round=0 arm=3 selected=0 ns=58048 allocated=16
+=== NAME  TestMA3365PointHoldout
+    audit_prefetch_scratch_test.go:78: MA3365 exact point lookup plans, mixed selection, overlay precedence and tombstones
+--- PASS: TestMA3365PointHoldout (0.28s)
+    --- PASS: TestMA3365PointHoldout/32 (0.03s)
+    --- PASS: TestMA3365PointHoldout/512 (0.25s)
+PASS
+ok  	zeros3	1.320s
