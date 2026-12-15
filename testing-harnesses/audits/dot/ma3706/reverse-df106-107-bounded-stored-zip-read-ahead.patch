@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139,14 +139,14 @@
+ //   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
+ //   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118604    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119836    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120780    Verified decoded-window cache (B9)
+-//   123066    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124356    Windowed and estimated similarity deltas (extracted dcore)
+-//   126615    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134736    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141008    CLI dispatch, HTTP server/startup, and main
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114558,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dba78c0907f2c72d16c52a80d2b789c8364c375f4a49e1593384ba6dc1ab5904"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 
+@@ -118537,12 +118537,7 @@
+ 	var plain io.ReaderAt = body
+ 	if j > i {
+ 		last := &segs[j-1]
+-		plainEnd := last.plain + last.plainLen
+-		if last.kind == zipSegStored && end < last.out+last.outLen {
+-			// STORED is one-to-one, unlike decoded DEFLATE plaintext.
+-			plainEnd = last.plain + end - last.out
+-		}
+-		plain = &zipAhead{ra: body, size: plainEnd}
++		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
+ 	}
+ 	clip := func(c *repCall, k int, w io.Writer) error {
+ 		s := &segs[k]

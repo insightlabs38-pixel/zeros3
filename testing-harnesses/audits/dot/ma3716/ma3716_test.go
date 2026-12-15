@@ -90,6 +90,8 @@ func TestMA3716CachePhysical(t *testing.T){
 	s,e:=OpenStore(d);mustOK(t,e);defer s.Close()
 	g:=s.ns.gen
 	if g==nil{t.Fatal("no exact row generation")}
+	info,e:=g.f.Stat();mustOK(t,e)
+	t.Logf("MA3716 checkpoint descriptor file=%q bytes=%d private=%t",filepath.Base(g.f.Name()),info.Size(),g.private)
 	// The clone created fresh dirty file pages. Flush these first
 	// so the subsequent per-descriptor DONTNEED has a fair chance.
 	mustOK(t,g.f.Sync())

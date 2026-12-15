@@ -29,8 +29,8 @@ These are audit/dot artifacts, not upstream changes.
   [MA3698](ma3698/README.md) qualified the [standalone patch](ma3698/sealed-df106-107-bounded-stored-zip-copies.patch)
   with native large-entry and signed authority coverage.
   [MA3694](ma3694/README.md) separately measured a 4 KiB clip
-  previously reading into a 16 MiB window. MA3706 qualifies
-  its narrow exact bound.
+  previously reading into a 16 MiB window. [MA3706](ma3706/README.md) qualified
+  the [narrow bound](ma3706/sealed-df106-107-bounded-stored-zip-read-ahead.patch).
 - [MA3674](ma3674/README.md) and [MA3678](ma3678/README.md): exact
   Zstd chain work and separately bounded sparse head memory.
   Tests price source parity, not format changes.

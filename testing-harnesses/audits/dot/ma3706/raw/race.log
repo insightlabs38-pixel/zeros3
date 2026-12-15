@@ -1,0 +1,29 @@
+=== RUN   TestMA3706StoredWhole
+=== RUN   TestMA3706StoredWhole/false
+    audit_clean_current_test.go:105: MA3706 price big=false shape=0 r=0 arm=0 requested=23204 ns=721448 bytes=1707008 allocs=923 requestedPlain=18500
+    audit_clean_current_test.go:105: MA3706 price big=false shape=1 r=0 arm=0 requested=1700 ns=74943 bytes=135528 allocs=44 requestedPlain=1503
+    audit_clean_current_test.go:109: MA3706 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3706StoredWhole/true
+    audit_clean_current_test.go:105: MA3706 price big=true shape=0 r=0 arm=0 requested=24693306 ns=174225944 bytes=117158552 allocs=931 requestedPlain=41456818
+    audit_clean_current_test.go:105: MA3706 price big=true shape=1 r=0 arm=0 requested=1700 ns=147232 bytes=135528 allocs=44 requestedPlain=1503
+    audit_clean_current_test.go:105: MA3706 price big=true shape=2 r=0 arm=0 requested=24669802 ns=77752460 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_clean_current_test.go:105: MA3706 price big=true shape=3 r=0 arm=0 requested=4096 ns=99580 bytes=75776 allocs=24 requestedPlain=4532
+    audit_clean_current_test.go:105: MA3706 price big=true shape=4 r=0 arm=0 requested=4096 ns=63166 bytes=8344 allocs=5 requestedPlain=4096
+    audit_clean_current_test.go:105: MA3706 price big=true shape=5 r=0 arm=0 requested=8192 ns=20991589 bytes=17206504 allocs=234 requestedPlain=16785312
+    audit_clean_current_test.go:109: MA3706 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3706StoredWhole (2.23s)
+    --- PASS: TestMA3706StoredWhole/false (0.04s)
+    --- PASS: TestMA3706StoredWhole/true (2.19s)
+=== RUN   TestMA3706WriteFailure
+    audit_clean_current_test.go:126: MA3706 exact: no output from a short stored segment; same error class
+--- PASS: TestMA3706WriteFailure (0.01s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (10.44s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.97s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.77s)
+=== RUN   TestDF107ZipConcurrentFirstTouch
+--- PASS: TestDF107ZipConcurrentFirstTouch (9.48s)
+PASS
+ok  	zeros3	23.208s

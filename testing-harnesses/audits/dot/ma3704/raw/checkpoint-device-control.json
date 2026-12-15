@@ -1,4 +1,36 @@
-[
-  {"checkpoint_bytes":6266213,"before_resident":1530,"after_hint_resident":0,"after_read_resident":1530,"readBytes":6266880},
-  {"checkpoint_bytes":6266213,"before_resident":1530,"after_hint_resident":0,"after_read_resident":1530,"readBytes":6266880}
-]
+{
+  "bytes": 6266213,
+  "page_size": 4096,
+  "buffered": [
+    {
+      "before_resident": 1530,
+      "after_hint_resident": 0,
+      "after_read_resident": 1530,
+      "counters": {
+        "rchar": 6266330,
+        "syscr": 3,
+        "read_bytes": 6266880
+      }
+    },
+    {
+      "before_resident": 1530,
+      "after_hint_resident": 0,
+      "after_read_resident": 1530,
+      "counters": {
+        "rchar": 6266333,
+        "syscr": 3,
+        "read_bytes": 6266880
+      }
+    },
+    {
+      "before_resident": 1530,
+      "after_hint_resident": 0,
+      "after_read_resident": 1530,
+      "counters": {
+        "rchar": 6266334,
+        "syscr": 3,
+        "read_bytes": 6266880
+      }
+    }
+  ]
+}
