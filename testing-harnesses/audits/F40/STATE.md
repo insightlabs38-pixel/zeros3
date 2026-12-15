@@ -1,7 +1,7 @@
 # F40 state
 
 Status: active
-Lease: active, owner token be5e290ae6024811674a5928eb9f1d7b, renewed 2026-12-15T10:04:32Z, expires 2026-12-15T11:04:32Z
+Lease: active, owner token be5e290ae6024811674a5928eb9f1d7b, renewed 2026-12-15T10:44:36Z, expires 2026-12-15T11:44:36Z
 Branch: audit/f40-lifetime-aware-layout, directory testing-harnesses/audits/F40 only. Branch base 71678f1da (audit base used by F31-F39).
 Engine pin: research/next b82b981af56f90bbc8201e3eb055948b738b2ffa (DF104_COMPLETE DF105_COMPLETE; qualified tree 5dfb69ed5,
 validate.sh fast PASS and authority PASS strict once each, receipt DF105/raw/qualification.txt; b82b981af changes only docs over 5dfb69ed5).
