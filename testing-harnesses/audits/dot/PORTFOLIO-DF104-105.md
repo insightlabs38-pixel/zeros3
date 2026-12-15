@@ -70,3 +70,7 @@ identity, failure or performance result is implicitly transferred.
 bounded response allocation and unchanged lock scope. Use
 [MA3498](ma3498/README.md) for the measured allocation factorial,
 not as a substitute for the clean durability and XML gate.
+[MA3506](ma3506/README.md) seals the wide-only unchanged sort
+outside the lock with a 2,048-entry threshold. [MA3508](ma3508/PLAN.md)
+compares its combination with the direct XML patch; do not sum their
+independent measurements.
