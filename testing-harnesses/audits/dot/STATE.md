@@ -743,3 +743,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3786 stages independently priced DF109 Go function/exception table clipped restore: stop arithmetic updates after requested row while retaining every trailing geometry check and exact byte demand. Genuine ELF/PE and invalid unused-tail checks mandatory; no feature or format change.
 
 - MA3770 sealed the conservative rejected-table seeker detachment on the old DF106/107 stamp: 4 ordinary/3 race, both Linux builds and exact inverse, wheel bytes and ownership, first touch. MA3788 stages a fresh latest-owner root FIFO composition with quiet and pressure guards, not a stacked prior producer stamp.
+
+- MA3782 now binds the immutable eight-row Git fixture (67,727 bytes, exact owner API Git blob) before DF108 native qualification. Fresh recovery uses the verified pinned URL; no latent missing-file shortcut.
