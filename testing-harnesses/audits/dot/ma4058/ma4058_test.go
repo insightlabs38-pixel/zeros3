@@ -108,6 +108,12 @@ func TestMA4058ActiveModelWindowWidth(t *testing.T) {
 				t.Run(mode, func(t *testing.T) {
 					ma4058Window = width
 					l := newAuthLab(t)
+					var actual syscall.Statfs_t
+					mustOK(t, syscall.Statfs(l.dir, &actual))
+					if actual.Type != 0xef53 {
+						t.Fatalf("store was created on another filesystem: %#x", actual.Type)
+					}
+
 					a0, b0, c0 := ma4058Footprint(t, l.dir)
 					l.put(key, raw)
 					r := l.migrate(AuthPolicy{MinSaving: -100, MinRepGroup: 1, MaxDepth: 2, MaxBases: 2, AllowRep: true, NoZN7: true})

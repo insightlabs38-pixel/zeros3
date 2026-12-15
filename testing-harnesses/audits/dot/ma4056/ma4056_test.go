@@ -102,6 +102,12 @@ func TestMA4056ActiveModelExt4(t *testing.T) {
 			for _, mode := range []string{"cdc", "model"} {
 				t.Run(mode, func(t *testing.T) {
 					l := newAuthLab(t)
+					var actual syscall.Statfs_t
+					mustOK(t, syscall.Statfs(l.dir, &actual))
+					if actual.Type != 0xef53 {
+						t.Fatalf("store was created on another filesystem: %#x", actual.Type)
+					}
+
 					a0, b0, c0 := ma4056Footprint(t, l.dir)
 					l.put(key, raw)
 					if mode == "model" {
@@ -141,9 +147,13 @@ func TestMA4056ActiveModelExt4(t *testing.T) {
 							offsets = append(offsets, at)
 						}
 					}
-					var stored atomic.Int64
+					var stored, logical, chunks atomic.Int64
 					func() {
-						repSourceObserver = func(st repReadStats, _ repCodecTrace) { stored.Add(st.StoredBytes) }
+						repSourceObserver = func(st repReadStats, _ repCodecTrace) {
+							stored.Add(st.StoredBytes)
+							logical.Add(st.LogicalBytes)
+							chunks.Add(st.Chunks)
+						}
 						defer func() { repSourceObserver = nil }()
 						for _, at := range offsets {
 							_, _, got, e := l.s.GetObjectRange("b", key, byteRange{int64(at), int64(at + n - 1)})
@@ -166,7 +176,7 @@ func TestMA4056ActiveModelExt4(t *testing.T) {
 						}
 					}
 					wanted := n * len(offsets)
-					t.Logf("MA4056 baseline family=%s mode=%s input=%d regular=%d alloc=%d files=%d range_requested=%d codec_source_bytes=%d", family, mode, len(raw), a-a0, b-b0, c-c0, wanted, stored.Load())
+					t.Logf("MA4056 baseline family=%s mode=%s input=%d regular=%d alloc=%d files=%d range_requested=%d codec_source_bytes=%d source_logical_bytes=%d source_chunks=%d", family, mode, len(raw), a-a0, b-b0, c-c0, wanted, stored.Load(), logical.Load(), chunks.Load())
 				})
 			}
 			t.Logf("MA4056 exact: %s offsets=%v", family, parts)

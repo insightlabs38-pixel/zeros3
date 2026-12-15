@@ -1,0 +1,49 @@
+=== RUN   TestMA4046DEXWindowGeometry
+=== RUN   TestMA4046DEXWindowGeometry/4095
+    audit_history_prune_typed_test.go:63: MA4046 exact: 4095 bytes, same cold/near-end requests [{0 4095}]
+=== RUN   TestMA4046DEXWindowGeometry/14772
+    audit_history_prune_typed_test.go:63: MA4046 exact: 14772 bytes, same cold/near-end requests [{0 14772}]
+=== RUN   TestMA4046DEXWindowGeometry/1060921
+    audit_history_prune_typed_test.go:63: MA4046 exact: 1060921 bytes, same cold/near-end requests [{0 1048576} {1060762 159} {12 1048576}]
+--- PASS: TestMA4046DEXWindowGeometry (0.01s)
+    --- PASS: TestMA4046DEXWindowGeometry/4095 (0.00s)
+    --- PASS: TestMA4046DEXWindowGeometry/14772 (0.00s)
+    --- PASS: TestMA4046DEXWindowGeometry/1060921 (0.00s)
+=== RUN   TestMA4046DEXStreamReplay
+=== RUN   TestMA4046DEXStreamReplay/fixture-api24.dex
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=0 arm=0 count=10 ns=10892673 alloc=16094784 calls=16865
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=0 arm=1 count=10 ns=7624232 alloc=5772512 calls=16861
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=1 arm=1 count=10 ns=6948964 alloc=5772752 calls=16863
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=1 arm=0 count=10 ns=13346075 alloc=16094432 calls=16861
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=2 arm=0 count=10 ns=9464394 alloc=16094320 calls=16860
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=2 arm=1 count=10 ns=8030644 alloc=5772416 calls=16860
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=3 arm=1 count=10 ns=7314535 alloc=5772416 calls=16860
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=3 arm=0 count=10 ns=9593629 alloc=16094352 calls=16861
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=4 arm=0 count=10 ns=9670405 alloc=16099944 calls=16867
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=4 arm=1 count=10 ns=7909891 alloc=5772400 calls=16860
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=5 arm=1 count=10 ns=6758753 alloc=5772400 calls=16860
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=5 arm=0 count=10 ns=10168055 alloc=16094336 calls=16860
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=6 arm=0 count=10 ns=8548069 alloc=16094336 calls=16860
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api24.dex size=14932 groups=17 round=6 arm=1 count=10 ns=7207893 alloc=5772400 calls=16860
+    audit_history_prune_typed_test.go:120: MA4046 exact: fixture-api24.dex authentic MGS1 replay
+=== RUN   TestMA4046DEXStreamReplay/fixture-api28.dex
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=0 arm=0 count=10 ns=9138865 alloc=16087904 calls=16821
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=0 arm=1 count=10 ns=7449789 alloc=5765680 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=1 arm=1 count=10 ns=6695952 alloc=5765680 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=1 arm=0 count=10 ns=10026969 alloc=16087840 calls=16822
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=2 arm=0 count=10 ns=8188436 alloc=16087728 calls=16821
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=2 arm=1 count=10 ns=7298556 alloc=5765680 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=3 arm=1 count=10 ns=7219171 alloc=5765680 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=3 arm=0 count=10 ns=10531358 alloc=16087600 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=4 arm=0 count=10 ns=8545349 alloc=16087600 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=4 arm=1 count=10 ns=6849924 alloc=5765680 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=5 arm=1 count=10 ns=7044929 alloc=5765696 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=5 arm=0 count=10 ns=9660231 alloc=16087600 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=6 arm=0 count=10 ns=8271457 alloc=16087616 calls=16820
+    audit_history_prune_typed_test.go:117: MA4046 replay name=fixture-api28.dex size=14772 groups=17 round=6 arm=1 count=10 ns=7463999 alloc=5765712 calls=16820
+    audit_history_prune_typed_test.go:120: MA4046 exact: fixture-api28.dex authentic MGS1 replay
+--- PASS: TestMA4046DEXStreamReplay (0.25s)
+    --- PASS: TestMA4046DEXStreamReplay/fixture-api24.dex (0.13s)
+    --- PASS: TestMA4046DEXStreamReplay/fixture-api28.dex (0.12s)
+PASS
+ok  	zeros3	0.271s
