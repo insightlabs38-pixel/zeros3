@@ -8,3 +8,8 @@ Qualify clean against DF104/105 exactly, with applied/reopened
 signed reads for both policies, cache reuse/corruption refusal,
 known LZRC and producer identity. Delay selection until the
 position-balanced whole comparison knows where counting wins.
+
+The real migration piece ceiling is 32 KiB. Add direct raw,
+half-repeat and strongly repetitive controls at that boundary
+and one byte below it. Interpret MA3492's 64/256 KiB scalar
+controls as stress, not a production migration input distribution.
