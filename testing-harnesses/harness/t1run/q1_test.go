@@ -402,6 +402,26 @@ func TestRecordsAndCostsFailClosed(t *testing.T) {
 	if r := f.run(t, nil, "-run", "^TestOK$", "-costs", f.file(t, "costs-race.json", "{}"), "-update-costs"); r.code != 2 {
 		t.Fatalf("normal run allowed to write race costs: %d", r.code)
 	}
+	// -add-costs adds the measured entries a subset lacks and changes no existing one; a failing run adds nothing,
+	// and neither an authority run nor a race run adds to the normal database
+	c = f.file(t, "costs-normal.json", `{"TestOK": {"s": 7.5}}`)
+	if r := f.run(t, nil, "-run", "^(TestOK|TestOK2|TestFail)$", "-costs", c, "-add-costs"); !strings.Contains(r.out, "costs not added") || string(mustRead(c)) != `{"TestOK": {"s": 7.5}}` {
+		t.Fatalf("a failing run added costs:\n%s", r.out)
+	}
+	r = f.run(t, nil, "-run", "^(TestOK|TestOK2|TestSkip)$", "-costs", c, "-add-costs")
+	var m map[string]costEntry
+	if err := json.Unmarshal(mustRead(c), &m); err != nil || r.code != 0 || len(m) != 3 || m["TestOK"].Seconds != 7.5 || m["TestOK2"].RSSMiB == 0 {
+		t.Fatalf("add-costs: exit %d, database %+v (%v)\n%s", r.code, m, err, r.out)
+	}
+	var meta map[string]any
+	if err := json.Unmarshal(mustRead(strings.TrimSuffix(c, ".json")+".meta.json"), &meta); err != nil || len(meta["additions"].([]any)) != 1 {
+		t.Fatalf("add-costs sidecar: %v %v", meta, err)
+	}
+	for _, mode := range []string{"authority", "race"} {
+		if r := f.run(t, nil, "-mode", mode, "-run", "^TestOK$", "-costs", c, "-add-costs"); r.code != 2 {
+			t.Fatalf("%s run allowed to add normal costs: %d", mode, r.code)
+		}
+	}
 }
 
 func TestAmbientCloudCredentialsWithheld(t *testing.T) {

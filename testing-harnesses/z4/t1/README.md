@@ -34,8 +34,10 @@ an fsync and read back only as a complete pass of exactly this identity, written
 generation (`runs/<id>`: liveness lock, attempt journal); a second runner of the same identity waits and reuses, and
 processes left by a killed runner are swept by their run marker. Test binaries are reused only if their sha256 sidecar
 matches. Ambient AWS_* credentials are withheld from tests. `-fresh` ignores the cache; `-update-costs` rewrites
-`costs-*.json` atomically (refused for subsets and for the other mode's file); `-fast` refuses when more than
-`-max-unknown` of the selection has no recorded cost.
+`costs-*.json` atomically (refused for subsets and for the other mode's file); `-add-costs` adds a complete plain
+normal (or race) run's measurements for the tests the file lacks and changes no entry, listing each addition in the
+`.meta.json` sidecar (e.g. `-tests <names without a cost> -add-costs`); `-fast` refuses when more than `-max-unknown` of
+the selection has no recorded cost.
 
 ## Qualification
 

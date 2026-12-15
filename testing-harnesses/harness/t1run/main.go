@@ -151,6 +151,7 @@ var (
 	cacheDir    = flag.String("cache", "", "cache directory (default $VALIDATE_LOG_DIR/t1 or /tmp/zeros3-validate/t1)")
 	costsFile   = flag.String("costs", "", "measured per-test cost database (default z4/t1/costs-{normal,race}.json under testing-harnesses)")
 	updCosts    = flag.Bool("update-costs", false, "rewrite the cost database from this run (only a full, complete selection without failures)")
+	addCosts    = flag.Bool("add-costs", false, "add this run's measurements for selected tests the cost database lacks, never changing an entry (a complete normal or race run without failures or -env)")
 	evOut       = flag.String("evidence", "", "write machine-readable evidence JSON here (also kept in the run directory)")
 	testTO      = flag.Duration("test-timeout", 0, "per-process timeout (default 30m, 90m race)")
 	verbose     = flag.Bool("v", false, "print each result")
@@ -310,6 +311,9 @@ func main() {
 	if *updCosts && strings.Contains(filepath.Base(costsPath), "race") != race {
 		die("refusing to write " + costsPath + " from a " + *mode + " run: race and normal costs are never mixed")
 	}
+	if *addCosts && (*updCosts || *extraEnv != "" || strings.HasPrefix(*mode, "authority") || strings.Contains(filepath.Base(costsPath), "race") != race) {
+		die("refusing -add-costs into " + costsPath + " from a " + *mode + " run: only a plain normal (or race) run adds to the matching database, without -update-costs or -env")
+	}
 	costs, err := loadCosts(costsPath)
 	if err != nil {
 		die(err.Error())
@@ -413,6 +417,19 @@ func main() {
 			if ev.Exit == 0 {
 				ev.Exit = 1
 			}
+		}
+	}
+	if *addCosts {
+		if why := costRefreshRefusal(ev, "full"); why != "" {
+			ev.Notes = append(ev.Notes, "costs not added: "+why)
+			fmt.Fprintln(os.Stderr, "t1run: costs not added:", why)
+		} else if n, err := addCostEntries(costsPath, results, ev); err != nil {
+			ev.Notes = append(ev.Notes, "costs not added: "+err.Error())
+			if ev.Exit == 0 {
+				ev.Exit = 1
+			}
+		} else {
+			ev.Notes = append(ev.Notes, fmt.Sprintf("%d cost entries added to %s (existing entries unchanged)", n, costsPath))
 		}
 	}
 	b := mustJSON(ev)
@@ -748,11 +765,51 @@ func loadCosts(p string) (map[string]costEntry, error) {
 	return m, nil
 }
 
+func costOf(r *result) costEntry {
+	return costEntry{Seconds: float64(int(r.Seconds*100+0.5)) / 100, CPU: float64(int(r.CPU*100+0.5)) / 100, RSSMiB: r.MaxRSS / 1024, DiskMiB: r.DiskMiB}
+}
+
+// addCostEntries adds the measurements of tests the database lacks (tests added since the last full refresh) and
+// leaves every existing entry as it is; the sidecar lists each addition with the run and binary it came from.
+func addCostEntries(p string, res map[string]*result, ev *evidence) (int, error) {
+	m, err := loadCosts(p)
+	if err != nil {
+		return 0, err
+	}
+	var added []string
+	for t, r := range res {
+		if _, ok := m[t]; !ok {
+			m[t] = costOf(r)
+			added = append(added, t)
+		}
+	}
+	if len(added) == 0 {
+		return 0, nil
+	}
+	b, _ := json.MarshalIndent(m, "", " ")
+	if err := writeAtomic(p, append(b, '\n')); err != nil {
+		return 0, err
+	}
+	mp := strings.TrimSuffix(p, ".json") + ".meta.json"
+	meta := map[string]any{}
+	if mb, err := os.ReadFile(mp); err == nil {
+		if err := json.Unmarshal(mb, &meta); err != nil {
+			return 0, fmt.Errorf("cost sidecar %s is malformed: %v", mp, err)
+		}
+	}
+	adds, _ := meta["additions"].([]any)
+	meta["additions"] = append(adds, map[string]any{"entries": len(added), "run": ev.RunID, "test_binary_sha256": ev.BinHash,
+		"git_head": ev.GitHead, "go_version": ev.GoVer, "cpus": ev.CPUs, "jobs": ev.Jobs, "measured": ev.Started})
+	meta["entries"] = len(m)
+	mb, _ := json.MarshalIndent(meta, "", " ")
+	return len(added), writeAtomic(mp, append(mb, '\n'))
+}
+
 // saveCosts writes the database atomically, with a sidecar naming the run and binary it was measured from.
 func saveCosts(p string, res map[string]*result, ev *evidence) error {
 	m := map[string]costEntry{}
 	for t, r := range res {
-		m[t] = costEntry{Seconds: float64(int(r.Seconds*100+0.5)) / 100, CPU: float64(int(r.CPU*100+0.5)) / 100, RSSMiB: r.MaxRSS / 1024, DiskMiB: r.DiskMiB}
+		m[t] = costOf(r)
 	}
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
