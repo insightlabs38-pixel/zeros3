@@ -1,0 +1,41 @@
+File: profile.test
+Build ID: 8660eec1d4c0933d35dc55b6f17ee20767776b3c
+Type: cpu
+Time: 2026-12-15 05:53:27 EST
+Duration: 4.82s, Total samples = 5.62s (116.50%)
+Showing nodes accounting for 2.58s, 45.91% of 5.62s total
+Dropped 188 nodes (cum <= 0.03s)
+Showing top 32 nodes out of 174
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      3.89s 69.22%  testing.tRunner
+         0     0%     0%      3.89s 69.22%  zeros3.(*Store).AuthorityMigrate (inline)
+         0     0%     0%      3.89s 69.22%  zeros3.(*Store).AuthorityMigrateContext
+         0     0%     0%      3.89s 69.22%  zeros3.TestMA3464WholeDeltaProfile.func1
+         0     0%     0%      3.88s 69.04%  zeros3.(*authMigrator).process
+         0     0%     0%      3.78s 67.26%  zeros3.(*authMigrator).bestDelta
+         0     0%     0%      1.70s 30.25%  zeros3.AuthPolicy.xdPublish
+         0     0%     0%      1.70s 30.25%  zeros3.xdLZRCRecode
+         0     0%     0%      1.57s 27.94%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0%     0%      1.57s 27.94%  zeros3.xdLZRCPayload
+     0.03s  0.53%  0.53%      1.40s 24.91%  zeros3.xdEncodeFramed
+         0     0%  0.53%      1.40s 24.91%  zeros3.xdEncodeOpsPol
+     0.25s  4.45%  4.98%      1.34s 23.84%  zeros3.(*lzrcEncoder).parse
+         0     0%  4.98%      1.31s 23.31%  zeros3.(*authMigrator).bestDelta.func1
+         0     0%  4.98%      1.20s 21.35%  zeros3.xdFramePayload
+         0     0%  4.98%      1.14s 20.28%  compress/flate.(*Writer).Close (inline)
+         0     0%  4.98%      1.14s 20.28%  compress/flate.(*compressor).close
+         0     0%  4.98%      1.14s 20.28%  compress/flate.(*compressor).deflateFast
+         0     0%  4.98%      1.08s 19.22%  zeros3.(*dwDcoreIndex).Match (inline)
+     0.18s  3.20%  8.19%      1.08s 19.22%  zeros3.(*dwDcoreIndex).MatchLocal
+         0     0%  8.19%      0.91s 16.19%  zeros3.xdDeflate
+     0.80s 14.23% 22.42%      0.82s 14.59%  zeros3.(*dwDcoreIndex).bestNear
+     0.44s  7.83% 30.25%      0.72s 12.81%  zeros3.(*lzrcEncoder).find
+     0.37s  6.58% 36.83%      0.62s 11.03%  compress/flate.(*fastEncL6).encode
+         0     0% 36.83%      0.60s 10.68%  runtime.mallocgc
+     0.48s  8.54% 45.37%      0.48s  8.54%  runtime.memclrNoHeapPointers
+         0     0% 45.37%      0.39s  6.94%  runtime.growslice
+         0     0% 45.37%      0.38s  6.76%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+     0.02s  0.36% 45.73%      0.38s  6.76%  runtime.systemstack
+         0     0% 45.73%      0.36s  6.41%  runtime.mallocgcLarge
+         0     0% 45.73%      0.31s  5.52%  runtime.memclrNoHeapPointersChunked
+     0.01s  0.18% 45.91%      0.28s  4.98%  zeros3.(*authMigrator).deltaAddedBytes

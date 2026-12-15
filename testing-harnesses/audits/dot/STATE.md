@@ -528,3 +528,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3467](ma3467/README.md) freezes the canonical integrated test fixture and verifies all 725 active recovery input hashes without downloads or native reruns.
 
 - [MA3462](ma3462/README.md) seals portable owner redo bundle after all independent witnesses plus 11 exact import cuts per ordinary/race lane, both Linux builds. Alternative to its standalones; sparse option not included.
+
+- [MA3464](ma3464/README.md) profiles exact full plans: pack compressor constructors ~32–36% of allocations, LZRC recode ~30–41% of CPU samples inclusive. [MA3470](ma3470/PLAN.md) validates serial one-per-pass compressor pricing before broader changes.

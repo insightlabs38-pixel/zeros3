@@ -1,0 +1,40 @@
+File: profile.test
+Build ID: 8660eec1d4c0933d35dc55b6f17ee20767776b3c
+Type: alloc_space
+Time: 2026-12-15 05:53:27 EST
+Showing nodes accounting for 1992.28MB, 97.52% of 2043.02MB total
+Dropped 79 nodes (cum <= 10.22MB)
+Showing top 32 nodes out of 68
+      flat  flat%   sum%        cum   cum%
+  373.86MB 18.30% 18.30%   803.48MB 39.33%  zeros3.xdEncodeFramed
+  361.94MB 17.72% 36.02%   361.94MB 17.72%  compress/flate.newFastEnc (inline)
+  317.86MB 15.56% 51.57%   322.37MB 15.78%  zeros3.xdResidProgram
+  247.02MB 12.09% 63.66%   676.64MB 33.12%  compress/flate.NewWriter (inline)
+  131.79MB  6.45% 70.12%   131.79MB  6.45%  compress/flate.(*fastGen).reset
+  100.63MB  4.93% 75.04%   100.63MB  4.93%  zeros3.dwDcoreBuildIndexInto
+   58.98MB  2.89% 77.93%    58.98MB  2.89%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+   54.34MB  2.66% 80.59%    54.34MB  2.66%  bytes.growSlice
+   53.98MB  2.64% 83.23%    53.98MB  2.64%  zeros3.xdFromDw (inline)
+   52.66MB  2.58% 85.81%   429.63MB 21.03%  compress/flate.(*compressor).init
+   48.01MB  2.35% 88.16%   106.99MB  5.24%  zeros3.(*dwDcoreIndex).MatchLocal
+   32.84MB  1.61% 89.77%    35.84MB  1.75%  zeros3.authRefine
+   21.91MB  1.07% 90.84%    21.91MB  1.07%  zeros3.dwDcore_sampleLiterals
+   18.13MB  0.89% 91.73%    18.13MB  0.89%  zeros3.(*pdEncoder).Encode.func3 (inline)
+   16.63MB  0.81% 92.54%    16.63MB  0.81%  zeros3.xdDemote
+   15.77MB  0.77% 93.31%    15.77MB  0.77%  zeros3.newLZRCEncoder (inline)
+   14.94MB  0.73% 94.04%    15.44MB  0.76%  zeros3.(*Store).manifestBytes
+   14.13MB  0.69% 94.73%    14.13MB  0.69%  encoding/binary.AppendUvarint (inline)
+   12.52MB  0.61% 95.35%    12.52MB  0.61%  compress/flate.newHuffmanEncoder (inline)
+    8.66MB  0.42% 95.77%   180.34MB  8.83%  zeros3.(*packCompressor).encodeIndependentBelow
+    8.55MB  0.42% 96.19%    13.56MB  0.66%  zeros3.(*lzrcEncoder).encodeBlock
+    7.08MB  0.35% 96.54%    11.26MB  0.55%  zeros3.inflateBounded
+    6.51MB  0.32% 96.85%    11.53MB  0.56%  zeros3.pdHuffLens
+    3.01MB  0.15% 97.00%    48.15MB  2.36%  zeros3.xdLZRCRecode
+       3MB  0.15% 97.15%  1783.32MB 87.29%  zeros3.(*authMigrator).bestDelta
+    2.51MB  0.12% 97.27%    41.24MB  2.02%  zeros3.(*pdEncoder).Encode
+    2.50MB  0.12% 97.39%    15.02MB  0.74%  compress/flate.newHuffmanBitWriter
+    1.01MB 0.049% 97.44%    16.45MB  0.81%  zeros3.(*authWinCache).load
+       1MB 0.049% 97.49%   655.02MB 32.06%  zeros3.newPackCompressor
+    0.50MB 0.024% 97.52%  1805.77MB 88.39%  zeros3.(*authMigrator).process
+         0     0% 97.52%    54.34MB  2.66%  bytes.(*Buffer).Write
+         0     0% 97.52%    54.34MB  2.66%  bytes.(*Buffer).grow

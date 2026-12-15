@@ -1,0 +1,19 @@
+File: profile.test
+Build ID: 8660eec1d4c0933d35dc55b6f17ee20767776b3c
+Type: alloc_space
+Time: 2026-12-15 05:53:27 EST
+Showing nodes accounting for 2043.02MB, 100% of 2043.02MB total
+----------------------------------------------------------+-------------
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                          654.02MB 96.66% |   zeros3.newPackCompressor (inline)
+                                           20.77MB  3.07% |   zeros3.xdFlateGet (inline)
+                                            1.21MB  0.18% |   zeros3.init.func37 (inline)
+                                            0.64MB 0.095% |   compress/gzip.(*Writer).Write (inline)
+  247.02MB 12.09% 12.09%   676.64MB 33.12%                | compress/flate.NewWriter
+                                          429.63MB 63.49% |   compress/flate.(*compressor).init
+----------------------------------------------------------+-------------
+                                          655.02MB   100% |   zeros3.newCompressor
+       1MB 0.049% 12.14%   655.02MB 32.06%                | zeros3.newPackCompressor
+                                          654.02MB 99.85% |   compress/flate.NewWriter (inline)
+----------------------------------------------------------+-------------

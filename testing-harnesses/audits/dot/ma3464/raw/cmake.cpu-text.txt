@@ -1,0 +1,40 @@
+File: profile.test
+Build ID: 8660eec1d4c0933d35dc55b6f17ee20767776b3c
+Type: cpu
+Time: 2026-12-15 05:53:38 EST
+Duration: 1.15s, Total samples = 1.27s (110.12%)
+Showing nodes accounting for 0.44s, 34.65% of 1.27s total
+Showing top 32 nodes out of 204
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.86s 67.72%  testing.tRunner
+         0     0%     0%      0.86s 67.72%  zeros3.(*Store).AuthorityMigrate (inline)
+         0     0%     0%      0.86s 67.72%  zeros3.(*Store).AuthorityMigrateContext
+         0     0%     0%      0.86s 67.72%  zeros3.(*authMigrator).process
+         0     0%     0%      0.86s 67.72%  zeros3.TestMA3464WholeDeltaProfile.func1
+         0     0%     0%      0.82s 64.57%  zeros3.(*authMigrator).bestDelta
+         0     0%     0%      0.52s 40.94%  zeros3.AuthPolicy.xdPublish
+         0     0%     0%      0.52s 40.94%  zeros3.xdLZRCRecode
+         0     0%     0%      0.48s 37.80%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0%     0%      0.48s 37.80%  zeros3.xdLZRCPayload
+     0.15s 11.81% 11.81%      0.40s 31.50%  zeros3.(*lzrcEncoder).parse
+         0     0% 11.81%      0.31s 24.41%  zeros3.(*authMigrator).bestDelta.func1
+         0     0% 11.81%      0.20s 15.75%  zeros3.xdEncodeFramed
+         0     0% 11.81%      0.20s 15.75%  zeros3.xdEncodeOpsPol
+         0     0% 11.81%      0.20s 15.75%  zeros3.xdFramePayload
+         0     0% 11.81%      0.17s 13.39%  compress/flate.(*Writer).Close (inline)
+         0     0% 11.81%      0.17s 13.39%  compress/flate.(*compressor).close
+         0     0% 11.81%      0.17s 13.39%  compress/flate.(*compressor).deflateFast
+         0     0% 11.81%      0.16s 12.60%  zeros3.(*authIdxCache).get
+         0     0% 11.81%      0.15s 11.81%  sync.(*Once).Do (inline)
+         0     0% 11.81%      0.15s 11.81%  sync.(*Once).doSlow
+         0     0% 11.81%      0.15s 11.81%  zeros3.(*authIdxCache).get.func1
+         0     0% 11.81%      0.15s 11.81%  zeros3.(*dwDcoreIndex).Match (inline)
+     0.02s  1.57% 13.39%      0.15s 11.81%  zeros3.(*dwDcoreIndex).MatchLocal
+         0     0% 13.39%      0.15s 11.81%  zeros3.dwDcoreBuildIndex (inline)
+         0     0% 13.39%      0.15s 11.81%  zeros3.dwDcoreBuildIndexInto
+         0     0% 13.39%      0.15s 11.81%  zeros3.xdDeflate
+     0.10s  7.87% 21.26%      0.12s  9.45%  zeros3.(*dwDcoreIndex).bestNear
+     0.08s  6.30% 27.56%      0.12s  9.45%  zeros3.(*lzrcEncoder).find
+     0.08s  6.30% 33.86%      0.11s  8.66%  compress/flate.(*fastEncL6).encode
+     0.01s  0.79% 34.65%      0.11s  8.66%  zeros3.(*dwDcoreIndex).indexBase
+         0     0% 34.65%      0.10s  7.87%  runtime.systemstack

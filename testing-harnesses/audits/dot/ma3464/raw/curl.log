@@ -1,0 +1,8 @@
+=== RUN   TestMA3464WholeDeltaProfile
+=== RUN   TestMA3464WholeDeltaProfile/false
+    audit_profile_test.go:192: MA3464 profile family=curl objects=120 passes=8 ns=4824059800 cpuNS=5665968000 bytes=2107675416 queries=960 broad=408 finalHits=369 finalMisses=120 finalDecoded=2441735
+=== NAME  TestMA3464WholeDeltaProfile
+    audit_profile_test.go:207: MA3464 exact: unchanged whole native delta plans and signed objects in selected release family
+--- PASS: TestMA3464WholeDeltaProfile (6.35s)
+    --- PASS: TestMA3464WholeDeltaProfile/false (6.35s)
+PASS
