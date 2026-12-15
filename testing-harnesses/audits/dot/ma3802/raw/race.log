@@ -1,0 +1,51 @@
+=== RUN   TestMA3802RemoteLead
+=== RUN   TestMA3802RemoteLead/wide-0
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=wide arm=0 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=2097152 total_ns=28079685
+=== RUN   TestMA3802RemoteLead/wide-1
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=wide arm=1 early_gets=1 early_bytes=1048576 demand_gets=1 demand_bytes=1048576 total_ns=238129970
+=== RUN   TestMA3802RemoteLead/wide-2
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=wide arm=2 early_gets=1 early_bytes=262144 demand_gets=1 demand_bytes=1835008 total_ns=12426207
+=== RUN   TestMA3802RemoteLead/late-sparse-0
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=late-sparse arm=0 early_gets=0 early_bytes=0 demand_gets=2 demand_bytes=49152 total_ns=1873426
+=== RUN   TestMA3802RemoteLead/late-sparse-1
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=late-sparse arm=1 early_gets=1 early_bytes=1048576 demand_gets=2 demand_bytes=49152 total_ns=3155922
+=== RUN   TestMA3802RemoteLead/late-sparse-2
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=late-sparse arm=2 early_gets=3 early_bytes=311296 demand_gets=0 demand_bytes=0 total_ns=2483207
+=== RUN   TestMA3802RemoteLead/head-only-0
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=head-only arm=0 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=16384 total_ns=1196805
+=== RUN   TestMA3802RemoteLead/head-only-1
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=head-only arm=1 early_gets=1 early_bytes=1048576 demand_gets=0 demand_bytes=0 total_ns=3104594
+=== RUN   TestMA3802RemoteLead/head-only-2
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=head-only arm=2 early_gets=1 early_bytes=262144 demand_gets=0 demand_bytes=0 total_ns=22029662
+=== RUN   TestMA3802RemoteLead/ordinary-0
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=ordinary arm=0 early_gets=2 early_bytes=49152 demand_gets=0 demand_bytes=0 total_ns=1788091
+=== RUN   TestMA3802RemoteLead/ordinary-1
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=ordinary arm=1 early_gets=2 early_bytes=49152 demand_gets=0 demand_bytes=0 total_ns=1595629
+=== RUN   TestMA3802RemoteLead/ordinary-2
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=ordinary arm=2 early_gets=2 early_bytes=49152 demand_gets=0 demand_bytes=0 total_ns=1621178
+=== RUN   TestMA3802RemoteLead/late-sparse-warm-0
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=late-sparse-warm arm=0 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=16384 total_ns=607988
+=== RUN   TestMA3802RemoteLead/late-sparse-warm-1
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=late-sparse-warm arm=1 early_gets=1 early_bytes=1048576 demand_gets=1 demand_bytes=16384 total_ns=4702001
+=== RUN   TestMA3802RemoteLead/late-sparse-warm-2
+    audit_history_prune_typed_test.go:75: MA3802 wire shape=late-sparse-warm arm=2 early_gets=2 early_bytes=278528 demand_gets=0 demand_bytes=0 total_ns=1218681
+=== NAME  TestMA3802RemoteLead
+    audit_history_prune_typed_test.go:79: MA3802 exact: cached native client wire, all fifteen demand lanes and drain
+--- PASS: TestMA3802RemoteLead (5.58s)
+    --- PASS: TestMA3802RemoteLead/wide-0 (0.30s)
+    --- PASS: TestMA3802RemoteLead/wide-1 (0.95s)
+    --- PASS: TestMA3802RemoteLead/wide-2 (0.33s)
+    --- PASS: TestMA3802RemoteLead/late-sparse-0 (0.28s)
+    --- PASS: TestMA3802RemoteLead/late-sparse-1 (0.28s)
+    --- PASS: TestMA3802RemoteLead/late-sparse-2 (0.29s)
+    --- PASS: TestMA3802RemoteLead/head-only-0 (0.27s)
+    --- PASS: TestMA3802RemoteLead/head-only-1 (0.28s)
+    --- PASS: TestMA3802RemoteLead/head-only-2 (0.88s)
+    --- PASS: TestMA3802RemoteLead/ordinary-0 (0.32s)
+    --- PASS: TestMA3802RemoteLead/ordinary-1 (0.28s)
+    --- PASS: TestMA3802RemoteLead/ordinary-2 (0.28s)
+    --- PASS: TestMA3802RemoteLead/late-sparse-warm-0 (0.28s)
+    --- PASS: TestMA3802RemoteLead/late-sparse-warm-1 (0.28s)
+    --- PASS: TestMA3802RemoteLead/late-sparse-warm-2 (0.27s)
+PASS
+ok  	zeros3	6.630s
