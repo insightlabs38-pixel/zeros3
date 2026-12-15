@@ -172,7 +172,7 @@ func TestMA4008SpoolPackedRuns(t *testing.T) {
 	}
 }
 
-func ma4008FDs(t testing.TB, dir string) (count int) {
+func ma4008FDs(t *testing.T, dir string) (count int) {
 	fds, e := os.ReadDir("/proc/self/fd")
 	mustOK(t, e)
 	for _, f := range fds {

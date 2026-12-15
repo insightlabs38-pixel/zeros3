@@ -147,7 +147,7 @@ func TestMA4006SpoolFirstRun(t *testing.T) {
 	}
 }
 
-func ma4006IO(t testing.TB) (v [4]uint64) {
+func ma4006IO(t *testing.T) (v [4]uint64) {
 	raw, e := os.ReadFile("/proc/self/io")
 	mustOK(t, e)
 	for _, line := range strings.Split(string(raw), "\n") {

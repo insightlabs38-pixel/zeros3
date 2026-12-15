@@ -27,7 +27,7 @@ func lr964PlaneHeader(dst, gray []byte, compress bool, tail bool) []byte {
 	return append(dst, coded...)
 }
 
-func lr964Unplane(t testing.TB, b *[]byte, want int) []byte {
+func lr964Unplane(t *testing.T, b *[]byte, want int) []byte {
 	t.Helper()
 	if len(*b) < 4 {
 		t.Fatal("short plane header")
@@ -82,7 +82,7 @@ func lr964Split(b []byte, word, mode int) []byte {
 	return lr964PlaneHeader(code, tail, mode == 2, true)
 }
 
-func lr964Join(t testing.TB, b []byte, n, word, mode int) []byte {
+func lr964Join(t *testing.T, b []byte, n, word, mode int) []byte {
 	out := make([]byte, n)
 	if mode == 3 {
 		for j := range word {

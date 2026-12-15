@@ -17,7 +17,7 @@ import (
 
 var ma4012Cumulative bool
 
-func ma4012Build(t testing.TB, b []byte) (repKind, []byte, [][]byte, error) {
+func ma4012Build(t *testing.T, b []byte) (repKind, []byte, [][]byte, error) {
 	t.Helper()
 	ra := bytes.NewReader(b)
 	var comps [][]byte
