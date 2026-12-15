@@ -1,0 +1,57 @@
+=== RUN   TestMA3780Open
+    audit_clean_current_test.go:69: MA3780 fixture bytes=600499 sha=a9025763214e22bf1c09877f3660333a75fcca1c8c041d079555f6b32ae0d067 journal=5a2cc7be7c74ec8a69ee052be414ec3841901f2ba8e5fe475d41a05708d2d797
+=== RUN   TestMA3780Open/cap-0
+    audit_clean_current_test.go:112: MA3780 price cache=0 r=0 arm=0 ns=93466740 alloc=13560480 read=8642126 pageLimit=0
+    audit_clean_current_test.go:112: MA3780 price cache=0 r=0 arm=1 ns=318447469 alloc=13558264 read=8642092 pageLimit=0
+    audit_clean_current_test.go:112: MA3780 price cache=0 r=0 arm=2 ns=120830057 alloc=13541504 read=8642093 pageLimit=0
+=== RUN   TestMA3780Open/cap-16
+    audit_clean_current_test.go:112: MA3780 price cache=16 r=0 arm=0 ns=84013173 alloc=15115152 read=9240648 pageLimit=1048576
+    audit_clean_current_test.go:112: MA3780 price cache=16 r=0 arm=1 ns=89983787 alloc=15098496 read=9240648 pageLimit=1048576
+    audit_clean_current_test.go:112: MA3780 price cache=16 r=0 arm=2 ns=82870646 alloc=15119504 read=9240648 pageLimit=1048576
+=== RUN   TestMA3780Open/footer
+=== NAME  TestMA3780Open
+    audit_clean_current_test.go:132: MA3780 exact: actual checkpoint adopted, suffix scope exact, no journal or checkpoint changes
+--- PASS: TestMA3780Open (0.97s)
+    --- PASS: TestMA3780Open/cap-0 (0.62s)
+    --- PASS: TestMA3780Open/cap-16 (0.30s)
+    --- PASS: TestMA3780Open/footer (0.02s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.02s)
+=== RUN   TestNamespaceCheckpointCompactHistoryAndLegacyFallback
+--- PASS: TestNamespaceCheckpointCompactHistoryAndLegacyFallback (0.02s)
+=== RUN   TestNamespaceCheckpointRejectsInvalidFramesAndPrefix
+2026/12/15 12:42:00 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 930, frame seq 5, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+--- PASS: TestNamespaceCheckpointRejectsInvalidFramesAndPrefix (0.25s)
+=== RUN   TestDF100PruneCheckpoint
+=== RUN   TestDF100PruneCheckpoint/large
+=== RUN   TestDF100PruneCheckpoint/below_floor
+=== RUN   TestDF100PruneCheckpoint/checkpoints_off
+=== RUN   TestDF100PruneCheckpoint/concurrent_writes
+=== RUN   TestDF100PruneCheckpoint/damaged_checkpoint
+    zeros3_df100_test.go:286: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/15 12:42:01 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63361, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:284: damaged checkpoint: served the oracle
+--- PASS: TestDF100PruneCheckpoint (0.65s)
+    --- PASS: TestDF100PruneCheckpoint/large (0.12s)
+    --- PASS: TestDF100PruneCheckpoint/below_floor (0.12s)
+    --- PASS: TestDF100PruneCheckpoint/checkpoints_off (0.13s)
+    --- PASS: TestDF100PruneCheckpoint/concurrent_writes (0.13s)
+    --- PASS: TestDF100PruneCheckpoint/damaged_checkpoint (0.13s)
+=== RUN   TestDF100PruneCheckpointCuts
+=== RUN   TestDF100PruneCheckpointCuts/prune-before-checkpoint
+=== RUN   TestDF100PruneCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF100PruneCheckpointCuts/namespace-frozen
+=== RUN   TestDF100PruneCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF100PruneCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF100PruneCheckpointCuts/namespace-before-swap
+=== RUN   TestDF100PruneCheckpointCuts/namespace-swapped
+--- PASS: TestDF100PruneCheckpointCuts (1.60s)
+    --- PASS: TestDF100PruneCheckpointCuts/prune-before-checkpoint (0.15s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-before-freeze (0.15s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-frozen (0.14s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-checkpoint-synced (0.68s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-checkpoint-renamed (0.18s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-before-swap (0.15s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-swapped (0.14s)
+PASS
+ok  	zeros3	4.540s

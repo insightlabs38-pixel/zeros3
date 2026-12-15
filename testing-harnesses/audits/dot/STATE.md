@@ -757,3 +757,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3778 causal stock/composed traces exact: 180 original replies, equal recipe and every measured work counter for all 30 lanes. Middle 4 KiB has 204,800 B semantic plaintext and 3 units in both. Not physical I/O and no claim that residual signed timing must be noise.
 
 - MA3796 read-verified exact full recovery state and published the proof entirely through the hosted connector, without needing the active native runner for this step. Full overlay, latest owner manifest and launcher Git blobs matched the immutable tree.
+
+- MA3780 clean zero-app-cache one-read open sealed 7 ordinary/6 race, actual prior/current cache lanes, wrong digest, legacy fallback and checkpoint/replay cuts, both Linux builds and exact inverse. Hosted MA3796 checkpoint read/publish independently verified, then synchronized all five changed blobs to the live executor using exact Git blob hashes.

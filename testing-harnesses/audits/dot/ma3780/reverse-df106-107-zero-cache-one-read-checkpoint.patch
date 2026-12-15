@@ -1,0 +1,239 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103,50 +103,50 @@
+ //    19007    Visibility journal (append-only, checksummed)
+ //    21575    Store: format, namespace, and object CRUD
+ //    22439    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28932    Version history/restore, history pruning, ListObjectsV2
+-//    29605    SigV4 authentication (header and presigned-URL)
+-//    30846    Request payload checksums and S3-shaped XML error/response types
+-//    31571    HTTP routing and S3 operation handlers
+-//    32436    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33698    CopyObject
+-//    33984    Multipart upload
+-//    35905    Stats and reachability scanning
+-//    40042    Verify
+-//    40914    Store locking and safe offline GC
+-//    41246    Offline compaction (`zeros3 compact`)
+-//    42906    Pack reclamation and repacking (`zeros3 repack`)
+-//    45013    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45473    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49278    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49790    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50303    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51515    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55797    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58320    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59289    Delta sync client, credentials, and parallel transfer
+-//    62933    Bulk logical-chunk transport (v2)
+-//    63847    Recursive directory sync
+-//    64777    Remote replication (`zeros3 replicate`)
+-//    66147    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66849    Namespace (prefix/bucket) replication
+-//    69425    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69633    Snapshots and restore
+-//    71906    Structural diff and inspect (introspection)
+-//    74557    Portable snapshot bundles (`zeros3 bundle`)
+-//    76379    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77259    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96742    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108966    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116319    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117405    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118684    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119916    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120860    Verified decoded-window cache (B9)
+-//   123146    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124436    Windowed and estimated similarity deltas (extracted dcore)
+-//   126695    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134816    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141088    CLI dispatch, HTTP server/startup, and main
++//    28847    Version history/restore, history pruning, ListObjectsV2
++//    29520    SigV4 authentication (header and presigned-URL)
++//    30761    Request payload checksums and S3-shaped XML error/response types
++//    31486    HTTP routing and S3 operation handlers
++//    32351    Conditional operations (PUT/GET/HEAD preconditions)
++//    33613    CopyObject
++//    33899    Multipart upload
++//    35820    Stats and reachability scanning
++//    39957    Verify
++//    40829    Store locking and safe offline GC
++//    41161    Offline compaction (`zeros3 compact`)
++//    42821    Pack reclamation and repacking (`zeros3 repack`)
++//    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
++//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59204    Delta sync client, credentials, and parallel transfer
++//    62848    Bulk logical-chunk transport (v2)
++//    63762    Recursive directory sync
++//    64692    Remote replication (`zeros3 replicate`)
++//    66062    Peer-assisted corruption repair (`zeros3 repair`)
++//    66764    Namespace (prefix/bucket) replication
++//    69340    Copy-on-write namespace fork (`zeros3 fork`)
++//    69548    Snapshots and restore
++//    71821    Structural diff and inspect (introspection)
++//    74472    Portable snapshot bundles (`zeros3 bundle`)
++//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -22724,21 +22724,17 @@
+ 	if _, err := t.g.f.ReadAt(buf, int64(t.dir.Off[i])); err != nil {
+ 		return nil, fmt.Errorf("namespace generation: read page: %w", err)
+ 	}
+-	if err := t.checkPageBytes(i, buf); err != nil {
+-		return nil, err
+-	}
+-	return buf, nil
+-}
+-
+-func (t *nsTable) checkPageBytes(i int, buf []byte) error {
+ 	if len(buf) < 12 || crc32.Checksum(buf[:len(buf)-4], castagnoliTable) != binary.LittleEndian.Uint32(buf[len(buf)-4:]) {
+-		return errNSCorrupt
++		return nil, errNSCorrupt
+ 	}
+ 	var next []byte
+ 	if i+1 < t.pages() {
+ 		next = t.firstKey(i + 1)
+ 	}
+-	return nsValidatePage(buf, t.firstKey(i), next)
++	if err := nsValidatePage(buf, t.firstKey(i), next); err != nil {
++		return nil, err
++	}
++	return buf, nil
+ }
+ 
+ // check validates every page and row payload of the generation, in parallel.
+@@ -22810,11 +22806,7 @@
+ 			count[b] += n
+ 		}
+ 	}
+-	return g.checkPageTotals(total, count)
+-}
+-
+-func (g *nsGen) checkPageTotals(total [2]int, count map[string]int) error {
+-	if total[0] != g.meta.Obj.Rows || total[1] != g.meta.Hist.Rows {
++	if total[0] != obj.dir.Rows || total[1] != hist.dir.Rows {
+ 		return errors.New("namespace generation: row counts disagree with the pages")
+ 	}
+ 	for _, b := range g.meta.Buckets {
+@@ -26665,81 +26657,6 @@
+ 	return m, m.Offset, m.Sequence, fmt.Errorf("%w: %v", errCheckpointBody, cause)
+ }
+ 
+-func (g *nsGen) verifyAndCheckUncached() error {
+-	fi, e := g.f.Stat()
+-	if e != nil {
+-		return e
+-	}
+-	body := fi.Size() - sha256.Size
+-	if body < 0 {
+-		return errors.New("namespace generation: unable to read complete body")
+-	}
+-	h := sha256.New()
+-	buf := make([]byte, 0, 64<<10)
+-	var gap []byte
+-	var off int64
+-	readGap := func(end int64) bool {
+-		if end == off {
+-			return true
+-		}
+-		if end < off {
+-			return false
+-		}
+-		if gap == nil {
+-			gap = make([]byte, 32<<10)
+-		}
+-		n, e := io.CopyBuffer(h, io.NewSectionReader(g.f, off, end-off), gap)
+-		if e != nil || n != end-off {
+-			return false
+-		}
+-		off = end
+-		return true
+-	}
+-	obj, hist := g.tables()
+-	rows := [2]int{}
+-	count := map[string]int{}
+-	var content error
+-	var scratch []byte
+-	for _, t := range []*nsTable{obj, hist} {
+-		for i := range t.pages() {
+-			p := int64(t.dir.Off[i])
+-			n := int(t.dir.Len[i])
+-			if n < 0 || p > body-int64(n) || !readGap(p) {
+-				return errors.New("namespace generation: unable to read complete body")
+-			}
+-			if cap(buf) < n {
+-				buf = make([]byte, n)
+-			}
+-			buf = buf[:n]
+-			if got, e := g.f.ReadAt(buf, p); e != nil || got != n {
+-				return errors.New("namespace generation: unable to read complete body")
+-			}
+-			h.Write(buf)
+-			off = p + int64(n)
+-			if content != nil {
+-				continue
+-			}
+-			content = t.checkPageBytes(i, buf)
+-			if content == nil {
+-				seen, e := nsCheckRows(buf, t.hist, g.strs, &scratch, count)
+-				rows[btoi(t.hist)] += seen
+-				content = e
+-			}
+-		}
+-	}
+-	if !readGap(body) {
+-		return errors.New("namespace generation: unable to read complete body")
+-	}
+-	var want [sha256.Size]byte
+-	if _, e := g.f.ReadAt(want[:], body); e != nil || !bytes.Equal(want[:], h.Sum(nil)) {
+-		return errors.New("namespace generation: checksum mismatch")
+-	}
+-	if content != nil {
+-		return content
+-	}
+-	return g.checkPageTotals(rows, count)
+-}
+-
+ func (s *Store) nsAdopt(g *nsGen, journal journalReader, verify func() error) error {
+ 	m := &g.meta
+ 	if m.StoreID != s.format.StoreID {
+@@ -26752,9 +26669,7 @@
+ 	var fileErr error
+ 	var wg sync.WaitGroup
+ 	wg.Go(func() {
+-		if g.cache != nil && g.cache.limit == 0 {
+-			fileErr = g.verifyAndCheckUncached()
+-		} else if fileErr = verify(); fileErr == nil {
++		if fileErr = verify(); fileErr == nil {
+ 			fileErr = g.check()
+ 		}
+ 	})
+@@ -114643,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f66e86b69ab5378230e4d80249e82803ec66dfcea13bb0425563abf8bc46f5f1"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 

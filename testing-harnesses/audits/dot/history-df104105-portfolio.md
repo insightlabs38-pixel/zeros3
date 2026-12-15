@@ -116,3 +116,8 @@ isolated direction skipped the whole-file SHA or claimed device I/O.
 on the subsequent DF106/107 owner. The 6.26 MB logical saving transfers
 to full open with cache disabled, not the default 16 MiB route. [MA3780](ma3780/PLAN.md)
 qualifies the separate clean artifact and legacy/recovery behavior.
+
+[MA3780](ma3780/README.md) sealed the separate
+[clean cache-disabled open patch](ma3780/sealed-df106-107-zero-cache-one-read-checkpoint.patch)
+on DF106/107 after native no-change reopen, corruption and recovery
+tests. MA3726 stays pinned to its older history owner.
