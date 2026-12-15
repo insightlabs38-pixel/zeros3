@@ -9,3 +9,7 @@ measured streaming path. No new write to the live journal before
 quarantine publication. Compare actual repair on sparse, dense and
 forced-fallback files. This is experimental, not a portability,
 power-loss or general percent-savings claim.
+
+A direct descriptor test also pins the original offset, checks the
+exact misaligned copied range, and verifies no staged output when a
+filesystem refuses extent discovery.

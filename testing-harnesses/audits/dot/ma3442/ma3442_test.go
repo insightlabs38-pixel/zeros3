@@ -149,5 +149,41 @@ func TestMA3442SparseCopyReadFailure(t *testing.T) {
 	if len(files) != 0 {
 		t.Fatal("failed copy published or leaked temp data")
 	}
-	t.Log("MA3442 exact: short read failure does not publish the partial stage")
+	src, e := os.Create(filepath.Join(d, "source"))
+	mustOK(t, e)
+	defer src.Close()
+	const first, n = 71, 1 << 20
+	mustOK(t, src.Truncate(2<<20))
+	_, e = src.WriteAt([]byte("real extent"), 98307)
+	mustOK(t, e)
+	mustOK(t, src.Sync())
+	_, e = src.Seek(113, io.SeekStart)
+	mustOK(t, e)
+	ma3442NoSeek.Store(false)
+	defer ma3442NoSeek.Store(false)
+	handled, e := ma3442CopySparseTail(src, d, p, first, n)
+	mustOK(t, e)
+	if !handled || ma3442FileDigest(t, p) != ma3442Digest(t, io.NewSectionReader(src, first, n)) {
+		t.Fatal("independent sparse descriptor changed exact bounded bytes")
+	}
+	pos, e := src.Seek(0, io.SeekCurrent)
+	mustOK(t, e)
+	if pos != 113 {
+		t.Fatal("extent walk moved the original journal descriptor")
+	}
+	mustOK(t, os.Remove(p))
+	ma3442NoSeek.Store(true)
+	handled, e = ma3442CopySparseTail(src, d, p, first, n)
+	mustOK(t, e)
+	files, e = os.ReadDir(d)
+	mustOK(t, e)
+	if handled || len(files) != 1 || files[0].Name() != "source" {
+		t.Fatal("unsupported extent fallback leaked staged data")
+	}
+	pos, e = src.Seek(0, io.SeekCurrent)
+	mustOK(t, e)
+	if pos != 113 {
+		t.Fatal("forced fallback moved the original descriptor")
+	}
+	t.Log("MA3442 exact: corrupt read publishes nothing, sparse descriptor and fallback preserve original position")
 }
