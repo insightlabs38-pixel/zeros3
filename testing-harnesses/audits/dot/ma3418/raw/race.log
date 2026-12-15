@@ -1,0 +1,9 @@
+=== RUN   TestMA3418WholeSharedUnitMemory
+    audit_prefetch_scratch_test.go:88: MA3418 units=2112 round=0 mode=0 opens=3 ns=705391761 bytes=28663648 allocs=35331
+    audit_prefetch_scratch_test.go:88: MA3418 units=2112 round=0 mode=3 opens=3 ns=149753615 bytes=27981920 allocs=29002
+    audit_prefetch_scratch_test.go:88: MA3418 units=2112 round=1 mode=3 opens=3 ns=134546205 bytes=28486008 allocs=28991
+    audit_prefetch_scratch_test.go:88: MA3418 units=2112 round=1 mode=0 opens=3 ns=131184346 bytes=29729616 allocs=35347
+    audit_prefetch_scratch_test.go:91: MA3418 exact: signed warm shared reopen and unchanged published-prefix state
+--- PASS: TestMA3418WholeSharedUnitMemory (1.80s)
+PASS
+ok  	zeros3	2.839s

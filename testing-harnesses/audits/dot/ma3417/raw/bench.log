@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA3417GraphIdentity/stackfalse-2         	 1236750	        71.70 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA3417GraphIdentity/stackfalse-2         	 1354074	       328.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA3417GraphIdentity/stackfalse-2         	 1000000	        83.31 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA3417GraphIdentity/stackfalse-2         	 1261566	        77.85 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA3417GraphIdentity/stackfalse-2         	 1000000	        85.83 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA3417GraphIdentity/stackfalse-2         	 1000000	       109.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA3417GraphIdentity/stacktrue-2          	 2136286	        45.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3417GraphIdentity/stacktrue-2          	 2098666	        45.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3417GraphIdentity/stacktrue-2          	 2140592	        44.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3417GraphIdentity/stacktrue-2          	 2090604	        44.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3417GraphIdentity/stacktrue-2          	 2175517	        45.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3417GraphIdentity/stacktrue-2          	 2168277	        49.61 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	2.137s

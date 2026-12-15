@@ -12,7 +12,8 @@ is [separate](PORTFOLIO-DF103.md).
 | Multipart-only replay debt | [MA3392](ma3392/README.md) sealed at real 16 MiB floor; [MA3400](ma3400/README.md) matched stock: ~17.04 MB replay suffix vs 0.24–0.26 MB, exact normal/race |
 | Debt accrued while checkpoint busy | [MA3411](ma3411/README.md) sealed standalone; [MA3406](ma3406/README.md) production-floor replay 17.25 MB→0 at one additional generation |
 | Shared journal read tails | [MA3396](ma3396/README.md) sealed tail-only on DF104/105; six ordinary/race, both builds. [MA3389](ma3389/README.md) measures real logical read sizes; gap cutting held |
-| Authenticated unit retention | [MA3416](ma3416/README.md) sealed without removing any HMAC/read; [MA3412](ma3412/README.md) isolated allocation, [MA3418](ma3418/PLAN.md) whole-open holdout pending |
+| Authenticated unit retention | [MA3416](ma3416/README.md) sealed without removing any HMAC/read; [MA3412](ma3412/README.md) isolated allocation, [MA3418](ma3418/README.md) whole warm-open allocs 19% lower by count, 3.8% by bytes; no speed claim |
+| Canonical graph identity comparison | [MA3417](ma3417/README.md) exact native/race isolated proof; [MA3421](ma3421/PLAN.md) clean qualification queued |
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |
 | Binary descriptor validation | [MA3390](ma3390/QUALIFICATION.md) sealed; 4,096-row encoder 8,193→1 allocations, exact signed byte/validation controls |
 | Optional end-to-end negotiation bundle | [MA3413](ma3413/README.md) sealed client/server together; exact signed bytes, retry/accounting and both Linux builds. Alternative to standalone patches. |
