@@ -28,7 +28,18 @@ func TestMA3458ExactSignatureChain(t *testing.T) {
 		}
 		prev = want
 	}
-	t.Log("MA3458 exact: 2,048 chained signatures including zero-length framing")
+	// Public AWS documentation example, not a configured credential.
+	doc := ma3458NewChunkMAC(sigv4SigningKey("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "20130524", "us-east-1", "s3"), "20130524T000000Z", "20130524/us-east-1/s3/aws4_request")
+	prev = "4f232c4386841ef735655705268965c44a0e4690baa4adea153f7db9fa80a0a9"
+	for i, n := range []int{65536, 1024, 0} {
+		want := []string{"ad80c730a21e5b8d04586a2213dd63b9a0e99e0e2307b0ade35a65485a288648", "0055627c9e194cb4542bae2aa5492e3c1575bbb81b612b7d234b86a503ef5497", "b6c6ea8a5354eaf15b3cb7646744f4275b71ea724fed81ceb9323e279d449df9"}[i]
+		got := doc.sign(prev, bytes.Repeat([]byte{'a'}, n))
+		if got != want {
+			t.Fatalf("AWS published test vector %d differed", i)
+		}
+		prev = got
+	}
+	t.Log("MA3458 exact: 2,048 chained signatures and all three AWS published chunk vectors")
 }
 func TestMA3458SignedSenderPrice(t *testing.T) {
 	defer ma3458SenderMAC.Store(false)
