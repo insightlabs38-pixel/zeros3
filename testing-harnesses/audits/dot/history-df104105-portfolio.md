@@ -83,3 +83,11 @@ fixture; sparse allocation and physical writes did not change.
 [MA3686](ma3686/README.md) qualified the [standalone patch](ma3686/sealed-df104-105-projected-prune-capacity.patch),
 including disabled verified-page cache. Hold the
 full bundle as a default until broader I/O/latency controls.
+
+[MA3688](ma3688/README.md) extends reservation to 65,536
+actual histories: with the 16 MiB page cache, allocates
+18.48 vs 51.75 MB and keeps the same 256 page reads.
+Disabled and 1 MiB caches nearly doubled the page calls
+while still lowering elapsed on this host. No physical-I/O
+conclusion. [LR935](lr935/README.md) separately holds any
+general temporal page summary under overlay and date skew.

@@ -1,0 +1,57 @@
+=== RUN   TestMA3688CachePressure
+    audit_history_prune_typed_test.go:89: MA3688 fixture records=65536 pages=256 bytes=6220170
+=== RUN   TestMA3688CachePressure/cap-0
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=0 arm=0 ns=14174045 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=0 arm=1 ns=13058181 alloc=24690016 pageReads=510
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=0 arm=2 ns=17575821 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=1 arm=2 ns=19804715 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=1 arm=1 ns=16907332 alloc=24690016 pageReads=510
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=1 arm=0 ns=43590205 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=2 arm=0 ns=29088369 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=2 arm=1 ns=15167776 alloc=24690016 pageReads=510
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=2 arm=2 ns=19951808 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=3 arm=2 ns=18061244 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=3 arm=1 ns=14567189 alloc=24690016 pageReads=510
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=3 arm=0 ns=19461327 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=4 arm=0 ns=28963290 alloc=51706904 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=4 arm=1 ns=14923688 alloc=24690016 pageReads=510
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=4 arm=2 ns=22022318 alloc=51706904 pageReads=256
+=== RUN   TestMA3688CachePressure/cap-1
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=0 arm=0 ns=24365049 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=0 arm=1 ns=12245915 alloc=24718368 pageReads=509
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=0 arm=2 ns=39370540 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=1 arm=2 ns=16578376 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=1 arm=1 ns=13945681 alloc=24718368 pageReads=509
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=1 arm=0 ns=34620500 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=2 arm=0 ns=19491924 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=2 arm=1 ns=54442672 alloc=24718368 pageReads=509
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=2 arm=2 ns=36385254 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=3 arm=2 ns=19510552 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=3 arm=1 ns=18348678 alloc=24718368 pageReads=509
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=3 arm=0 ns=19923299 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=4 arm=0 ns=23634547 alloc=51735576 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=4 arm=1 ns=17442713 alloc=24718368 pageReads=509
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=4 arm=2 ns=18351768 alloc=51735576 pageReads=256
+=== RUN   TestMA3688CachePressure/cap-16
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=0 arm=0 ns=15278173 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=0 arm=1 ns=10114858 alloc=18482048 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=0 arm=2 ns=24471013 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=1 arm=2 ns=31558648 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=1 arm=1 ns=10790309 alloc=18482048 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=1 arm=0 ns=26658031 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=2 arm=0 ns=21889934 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=2 arm=1 ns=15358634 alloc=18482048 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=2 arm=2 ns=47569833 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=3 arm=2 ns=31382643 alloc=51749480 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=3 arm=1 ns=11003710 alloc=18482048 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=3 arm=0 ns=28759442 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=4 arm=0 ns=17584765 alloc=51749368 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=4 arm=1 ns=9416364 alloc=18482048 pageReads=256
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=4 arm=2 ns=34020084 alloc=51749368 pageReads=256
+=== NAME  TestMA3688CachePressure
+    audit_history_prune_typed_test.go:121: MA3688 exact: every cache pressure case returned the original ordered plan with zero journal changes
+--- PASS: TestMA3688CachePressure (3.42s)
+    --- PASS: TestMA3688CachePressure/cap-0 (0.91s)
+    --- PASS: TestMA3688CachePressure/cap-1 (1.12s)
+    --- PASS: TestMA3688CachePressure/cap-16 (0.99s)
+PASS

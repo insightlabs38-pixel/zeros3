@@ -1,0 +1,21 @@
+=== RUN   TestMA3688CachePressure
+    audit_history_prune_typed_test.go:89: MA3688 fixture records=6144 pages=32 bytes=584296
+=== RUN   TestMA3688CachePressure/cap-0
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=0 arm=0 ns=12413619 alloc=4032536 pageReads=32
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=0 arm=1 ns=10631477 alloc=2407776 pageReads=62
+    audit_history_prune_typed_test.go:113: MA3688 price cap=0 r=0 arm=2 ns=13207357 alloc=4032536 pageReads=32
+=== RUN   TestMA3688CachePressure/cap-1
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=0 arm=0 ns=34065753 alloc=4037144 pageReads=32
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=0 arm=1 ns=10486159 alloc=2322464 pageReads=57
+    audit_history_prune_typed_test.go:113: MA3688 price cap=1 r=0 arm=2 ns=16066884 alloc=4037144 pageReads=32
+=== RUN   TestMA3688CachePressure/cap-16
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=0 arm=0 ns=14211973 alloc=4037144 pageReads=32
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=0 arm=1 ns=10546079 alloc=1858464 pageReads=32
+    audit_history_prune_typed_test.go:113: MA3688 price cap=16 r=0 arm=2 ns=15206194 alloc=4037144 pageReads=32
+=== NAME  TestMA3688CachePressure
+    audit_history_prune_typed_test.go:121: MA3688 exact: every cache pressure case returned the original ordered plan with zero journal changes
+--- PASS: TestMA3688CachePressure (0.92s)
+    --- PASS: TestMA3688CachePressure/cap-0 (0.27s)
+    --- PASS: TestMA3688CachePressure/cap-1 (0.27s)
+    --- PASS: TestMA3688CachePressure/cap-16 (0.25s)
+PASS
