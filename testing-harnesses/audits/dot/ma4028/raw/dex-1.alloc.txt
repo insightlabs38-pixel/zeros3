@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: alloc_space
+Time: 2026-12-15 18:06:46 EST
+Showing nodes accounting for 102944322B, 95.67% of 107601498B total
+Dropped 70 nodes (cum <= 538007B)
+Showing top 26 nodes out of 28
+      flat  flat%   sum%        cum   cum%
+ 67108871B 62.37% 62.37%  67108871B 62.37%  zeros3.(*repDXrd).get
+  9036411B  8.40% 70.77%   9036411B  8.40%  zeros3.(*repDXwalkSource).span
+  7387596B  6.87% 77.63%  17148346B 15.94%  zeros3.repDXnewOffCoderAt
+  5307888B  4.93% 82.56% 102542525B 95.30%  zeros3.repDXDecodeFrom
+  5116801B  4.76% 87.32%   5116801B  4.76%  crypto/internal/fips140/sha256.New (inline)
+  2076782B  1.93% 89.25%   2677149B  2.49%  zeros3.repIXNewClassIndex
+  1966800B  1.83% 91.08%   1966800B  1.83%  io.NewSectionReader (inline)
+  1127751B  1.05% 92.13% 103801380B 96.47%  zeros3.repMCstreamDecode
+  1048576B  0.97% 93.10%   1048576B  0.97%  runtime/pprof.StartCPUProfile
+   962896B  0.89% 94.00%   2222068B  2.07%  zeros3.repDXidentStringsAt
+   933726B  0.87% 94.86%    933726B  0.87%  zeros3.repIXNewPrefixIndex
+   274777B  0.26% 95.12%    536605B   0.5%  compress/flate.NewWriter (inline)
+   262768B  0.24% 95.36%  67371639B 62.61%  zeros3.repDXParse
+   200667B  0.19% 95.55%   1089494B  1.01%  zeros3.repDXidentMethodsAt
+    66436B 0.062% 95.61%    955263B  0.89%  zeros3.repDXidentTypesAt
+    65576B 0.061% 95.67%   3553899B  3.30%  zeros3.repDXwalkAtVisit
+         0     0% 95.67%    536605B   0.5%  compress/gzip.(*Writer).Write
+         0     0% 95.67%   5116801B  4.76%  crypto/sha256.New (inline)
+         0     0% 95.67%    932163B  0.87%  runtime/pprof.(*profileBuilder).build
+         0     0% 95.67%    932163B  0.87%  runtime/pprof.profileWriter
+         0     0% 95.67% 104914432B 97.50%  testing.tRunner
+         0     0% 95.67%   2073931B  1.93%  zeros3.(*repDXwalker).fixed
+         0     0% 95.67%   2073931B  1.93%  zeros3.(*repDXwalker).idTable (inline)
+         0     0% 95.67% 105111064B 97.69%  zeros3.TestMA4028ManagedReplayProfile
+         0     0% 95.67%   2442865B  2.27%  zeros3.repDXWalkAtVisit (inline)
+         0     0% 95.67%   1407310B  1.31%  zeros3.repDXidentFieldsAt

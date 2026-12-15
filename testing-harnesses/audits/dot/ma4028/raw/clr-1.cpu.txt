@@ -1,0 +1,30 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: cpu
+Time: 2026-12-15 18:06:44 EST
+Duration: 926.95ms, Total samples = 950ms (102.49%)
+Showing nodes accounting for 790ms, 83.16% of 950ms total
+Showing top 22 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+     100ms 10.53% 10.53%      100ms 10.53%  runtime.memmove
+     100ms 10.53% 21.05%      140ms 14.74%  zeros3.repIXCompareID
+      80ms  8.42% 29.47%       80ms  8.42%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+      60ms  6.32% 35.79%      190ms 20.00%  runtime.mapaccess2_fast64
+      60ms  6.32% 42.11%      290ms 30.53%  slices.partitionCmpFunc[go.shape.uint32]
+      60ms  6.32% 48.42%       60ms  6.32%  zeros3.(*repIXPrefixIndex).Get
+      50ms  5.26% 53.68%       50ms  5.26%  encoding/binary.bigEndian.Uint64 (inline)
+      30ms  3.16% 56.84%       60ms  6.32%  internal/reflectlite.Swapper.func9
+      30ms  3.16% 60.00%       30ms  3.16%  internal/runtime/maps.memHash64AES
+      30ms  3.16% 63.16%       50ms  5.26%  zeros3.repIXNewClassIndex.func2
+      30ms  3.16% 66.32%       90ms  9.47%  zeros3.repIXNewPrefixIndex.func1
+      20ms  2.11% 68.42%       20ms  2.11%  cmp.Compare[go.shape.int] (inline)
+      20ms  2.11% 70.53%       20ms  2.11%  crypto/internal/fips140/sha256.blockSHANI
+      20ms  2.11% 72.63%       20ms  2.11%  internal/runtime/maps.probeSeq.next (inline)
+      20ms  2.11% 74.74%       20ms  2.11%  runtime.memclrNoHeapPointers
+      20ms  2.11% 76.84%      100ms 10.53%  zeros3.repIXNewClassIndex.func1
+      10ms  1.05% 77.89%       10ms  1.05%  cmp.Compare[go.shape.uint32]
+      10ms  1.05% 78.95%       30ms  3.16%  internal/reflectlite.typedmemmove
+      10ms  1.05% 80.00%       10ms  1.05%  internal/runtime/maps.(*Map).directoryAt (inline)
+      10ms  1.05% 81.05%       10ms  1.05%  internal/runtime/maps.(*groupsReference).group (inline)
+      10ms  1.05% 82.11%       10ms  1.05%  internal/runtime/syscall/linux.Syscall6
+      10ms  1.05% 83.16%       10ms  1.05%  runtime.acquirem

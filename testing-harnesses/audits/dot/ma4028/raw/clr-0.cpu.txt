@@ -1,0 +1,30 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: cpu
+Time: 2026-12-15 18:06:34 EST
+Duration: 958.96ms, Total samples = 970ms (101.15%)
+Showing nodes accounting for 800ms, 82.47% of 970ms total
+Showing top 22 nodes out of 115
+      flat  flat%   sum%        cum   cum%
+     160ms 16.49% 16.49%      210ms 21.65%  zeros3.repIXCompareID
+      90ms  9.28% 25.77%      140ms 14.43%  runtime.mapaccess2_fast64
+      80ms  8.25% 34.02%       80ms  8.25%  runtime.memmove
+      80ms  8.25% 42.27%       80ms  8.25%  zeros3.(*repIXPrefixIndex).Get
+      50ms  5.15% 47.42%       50ms  5.15%  encoding/binary.bigEndian.Uint64 (inline)
+      50ms  5.15% 52.58%      700ms 72.16%  zeros3.repCLDecodeFrom.func2
+      40ms  4.12% 56.70%       40ms  4.12%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+      40ms  4.12% 60.82%      130ms 13.40%  zeros3.repIXNewClassIndex.func1
+      40ms  4.12% 64.95%       50ms  5.15%  zeros3.repIXNewClassIndex.func2
+      30ms  3.09% 68.04%       40ms  4.12%  runtime.typedmemmove
+      20ms  2.06% 70.10%      160ms 16.49%  runtime.mapaccess1_fast64
+      20ms  2.06% 72.16%      240ms 24.74%  slices.partitionCmpFunc[go.shape.uint32]
+      10ms  1.03% 73.20%       10ms  1.03%  cmp.Compare[go.shape.int] (inline)
+      10ms  1.03% 74.23%       10ms  1.03%  crypto/internal/fips140.getIndicator
+      10ms  1.03% 75.26%       10ms  1.03%  crypto/internal/fips140/sha256.blockSHANI
+      10ms  1.03% 76.29%       10ms  1.03%  internal/abi.(*MapType).IndirectKey
+      10ms  1.03% 77.32%       60ms  6.19%  internal/reflectlite.Swapper.func9
+      10ms  1.03% 78.35%       50ms  5.15%  internal/reflectlite.typedmemmove
+      10ms  1.03% 79.38%       10ms  1.03%  internal/runtime/maps.(*groupsReference).group (inline)
+      10ms  1.03% 80.41%       10ms  1.03%  internal/runtime/maps.ctrlGroup.matchEmptyOrDeleted
+      10ms  1.03% 81.44%       10ms  1.03%  internal/runtime/maps.memHash64AES
+      10ms  1.03% 82.47%       10ms  1.03%  runtime.(*mcache).nextFree

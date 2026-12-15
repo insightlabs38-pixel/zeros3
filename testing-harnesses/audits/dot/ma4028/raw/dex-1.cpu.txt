@@ -1,0 +1,30 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: cpu
+Time: 2026-12-15 18:06:46 EST
+Duration: 55.89ms, Total samples = 70ms (125.25%)
+Showing nodes accounting for 70ms, 100% of 70ms total
+Showing top 22 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+      10ms 14.29% 14.29%       10ms 14.29%  encoding/binary.bigEndian.Uint64
+      10ms 14.29% 28.57%       10ms 14.29%  internal/runtime/syscall/linux.Syscall6
+      10ms 14.29% 42.86%       10ms 14.29%  io.copyBuffer
+      10ms 14.29% 57.14%       10ms 14.29%  runtime.nextFreeFast (inline)
+      10ms 14.29% 71.43%       20ms 28.57%  slices.partitionCmpFunc[go.shape.uint32]
+      10ms 14.29% 85.71%       10ms 14.29%  zeros3.repDXputSlot
+      10ms 14.29%   100%       10ms 14.29%  zeros3.repIXCompareID
+         0     0%   100%       10ms 14.29%  fmt.Fprintf
+         0     0%   100%       10ms 14.29%  internal/poll.(*FD).Write
+         0     0%   100%       10ms 14.29%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 14.29%  io.CopyBuffer
+         0     0%   100%       10ms 14.29%  os.(*File).Write
+         0     0%   100%       10ms 14.29%  os.(*File).write (inline)
+         0     0%   100%       10ms 14.29%  runtime.mallocgc
+         0     0%   100%       10ms 14.29%  runtime.mallocgcSmallScanNoHeader
+         0     0%   100%       10ms 14.29%  runtime.newobject
+         0     0%   100%       20ms 28.57%  slices.SortFunc[go.shape.[]uint32,go.shape.uint32]
+         0     0%   100%       20ms 28.57%  slices.pdqsortCmpFunc[go.shape.uint32]
+         0     0%   100%       10ms 14.29%  syscall.RawSyscall6
+         0     0%   100%       10ms 14.29%  syscall.Syscall
+         0     0%   100%       10ms 14.29%  syscall.Write (inline)
+         0     0%   100%       10ms 14.29%  syscall.write

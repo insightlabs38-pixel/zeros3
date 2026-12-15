@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: alloc_objects
+Time: 2026-12-15 18:06:45 EST
+Showing nodes accounting for 87863, 88.90% of 98829 total
+Dropped 72 nodes (cum <= 494)
+Showing top 26 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+     36900 37.34% 37.34%      36900 37.34%  crypto/internal/fips140/sha256.New (inline)
+     35511 35.93% 73.27%      35511 35.93%  io.NewSectionReader (inline)
+      5549  5.61% 78.88%       9112  9.22%  zeros3.repIXNewClassIndex
+      3733  3.78% 82.66%      85256 86.27%  zeros3.repDXnewOffCoderAt
+      2885  2.92% 85.58%       2885  2.92%  zeros3.repIXNewPrefixIndex
+      2048  2.07% 87.65%       2048  2.07%  internal/reflectlite.unsafe_New
+      1365  1.38% 89.03%       3413  3.45%  internal/reflectlite.Swapper
+     -1024  1.04% 88.00%      -1024  1.04%  encoding/json/v2.makeString
+       910  0.92% 88.92%        910  0.92%  zeros3.repIXSplitComp
+      -804  0.81% 88.10%      -2404  2.43%  zeros3.repDXEncodeAt
+      -683  0.69% 87.41%       -683  0.69%  runtime.mallocgc
+       585  0.59% 88.01%       2697  2.73%  zeros3.repDXParse
+       482  0.49% 88.49%        482  0.49%  zeros3.(*repDXwalkSource).span
+       362  0.37% 88.86%      92858 93.96%  zeros3.repDXDecodeFrom
+        44 0.045% 88.90%      92902 94.00%  zeros3.repMCstreamDecode
+         0     0% 88.90%      36900 37.34%  crypto/sha256.New (inline)
+         0     0% 88.90%       -942  0.95%  encoding/json.Unmarshal
+         0     0% 88.90%       -942  0.95%  encoding/json/v2.Unmarshal
+         0     0% 88.90%       -933  0.94%  encoding/json/v2.makeMapArshaler.func3
+         0     0% 88.90%       -942  0.95%  encoding/json/v2.makeSliceArshaler.func3
+         0     0% 88.90%      -1024  1.04%  encoding/json/v2.makeStringArshaler.func2
+         0     0% 88.90%       -942  0.95%  encoding/json/v2.makeStructArshaler.func3
+         0     0% 88.90%       -942  0.95%  encoding/json/v2.unmarshalDecode
+         0     0% 88.90%       -683  0.69%  runtime.(*scavengerState).init
+         0     0% 88.90%       -683  0.69%  runtime.bgscavenge
+         0     0% 88.90%       -683  0.69%  runtime.newobject

@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: alloc_space
+Time: 2026-12-15 18:06:45 EST
+Showing nodes accounting for 101414993B, 95.91% of 105737558B total
+Dropped 82 nodes (cum <= 528687B)
+Showing top 26 nodes out of 27
+      flat  flat%   sum%        cum   cum%
+ 67108871B 63.47% 63.47%  67108871B 63.47%  zeros3.(*repDXrd).get
+  7999441B  7.57% 71.03%   7999441B  7.57%  zeros3.(*repDXwalkSource).span
+  7006763B  6.63% 77.66%  16471271B 15.58%  zeros3.repDXnewOffCoderAt
+  4871992B  4.61% 82.27% 100305379B 94.86%  zeros3.repDXDecodeFrom
+  4723201B  4.47% 86.73%   4723201B  4.47%  crypto/internal/fips140/sha256.New (inline)
+  2375516B  2.25% 88.98%   3036747B  2.87%  zeros3.repIXNewClassIndex
+  1704560B  1.61% 90.59%   1704560B  1.61%  io.NewSectionReader (inline)
+  1333241B  1.26% 91.85%   2370205B  2.24%  zeros3.repDXidentStringsAt
+  1048576B  0.99% 92.85%   1048576B  0.99%  runtime/pprof.StartCPUProfile
+   994638B  0.94% 93.79%    994638B  0.94%  zeros3.repIXNewPrefixIndex
+   827017B  0.78% 94.57% 101132396B 95.64%  zeros3.repMCstreamDecode
+   823871B  0.78% 95.35%    823871B  0.78%  zeros3.(*repDXwalker).classData
+   267556B  0.25% 95.60%   1378590B  1.30%  zeros3.repDXidentMethodsAt
+   197136B  0.19% 95.79%  67371559B 63.72%  zeros3.repDXParse
+    66436B 0.063% 95.85%    881194B  0.83%  zeros3.repDXidentTypesAt
+    66178B 0.063% 95.91%   1843831B  1.74%  zeros3.repDXidentProtosAt
+         0     0% 95.91%   4723201B  4.47%  crypto/sha256.New (inline)
+         0     0% 95.91%    670471B  0.63%  runtime/pprof.(*profileBuilder).build
+         0     0% 95.91%    871982B  0.82%  runtime/pprof.profileWriter
+         0     0% 95.91% 102206688B 96.66%  testing.tRunner
+         0     0% 95.91%   2436770B  2.30%  zeros3.(*repDXwalker).fixed
+         0     0% 95.91%   2436770B  2.30%  zeros3.(*repDXwalker).idTable (inline)
+         0     0% 95.91% 102206688B 96.66%  zeros3.TestMA4028ManagedReplayProfile
+         0     0% 95.91%   2298075B  2.17%  zeros3.repDXWalkAtVisit (inline)
+         0     0% 95.91%    888827B  0.84%  zeros3.repDXidentFieldsAt
+         0     0% 95.91%   3922285B  3.71%  zeros3.repDXwalkAtVisit

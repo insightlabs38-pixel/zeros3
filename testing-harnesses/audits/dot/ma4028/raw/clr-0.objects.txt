@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: alloc_objects
+Time: 2026-12-15 18:06:32 EST
+Showing nodes accounting for 869748, 45.92% of 1894040 total
+Dropped 121 nodes (cum <= 9470)
+Showing top 26 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+    245800 12.98% 12.98%     245800 12.98%  zeros3.repCLSetTables
+    242455 12.80% 25.78%     242455 12.80%  zeros3.(*repCLsigp).typeRef
+    106323  5.61% 31.39%     106323  5.61%  zeros3.(*repCLBody).walkCode
+     86865  4.59% 35.98%     131034  6.92%  zeros3.(*repCLCtx).entryIdentity
+     82352  4.35% 40.33%     135606  7.16%  zeros3.repCLlp (inline)
+     63501  3.35% 43.68%      47640  2.52%  zeros3.(*repCLCtx).blobCol
+    -61455  3.24% 40.43%     -61455  3.24%  zeros3.(*repIXrunCursor).next
+     40965  2.16% 42.60%      40965  2.16%  encoding/binary.AppendUvarint (inline)
+     38795  2.05% 44.65%      39477  2.08%  zeros3.(*repIXSortedRefSpool).flushRun
+    -36868  1.95% 42.70%     -36868  1.95%  zeros3.(*repIXPrefixIndex).Put
+     30726  1.62% 44.32%      30726  1.62%  zeros3.(*repCLCtx).refKey
+     17030   0.9% 45.22%     -41902  2.21%  zeros3.repCLEncodeAt
+     11614  0.61% 45.83%      11614  0.61%  zeros3.repIXSplitComp
+      1024 0.054% 45.89%     107347  5.67%  zeros3.repCLParseBody
+       289 0.015% 45.90%      71033  3.75%  zeros3.(*repCLCtx).StrIndex
+       203 0.011% 45.91%      -7989  0.42%  zeros3.repIXPackComp
+       161 0.0085% 45.92%     915101 48.31%  zeros3.repCLDecodeFrom
+       114 0.006% 45.93%     147038  7.76%  zeros3.(*repCLCtx).BlobIndex
+       -94 0.005% 45.92%      10890  0.57%  zeros3.repCLcompactFindBodiesAt
+       -44 0.0023% 45.92%       5418  0.29%  zeros3.repCLvalidatePhysicalBodies
+        -9 0.00048% 45.92%      37418  1.98%  zeros3.(*repIXSortedRefSpool).Append
+         1 5.3e-05% 45.92%     915113 48.32%  zeros3.repMCstreamDecode
+         0     0% 45.92%     871836 46.03%  testing.tRunner
+         0     0% 45.92%     139143  7.35%  zeros3.(*repCLCtx).ComputeTable
+         0     0% 45.92%     468066 24.71%  zeros3.(*repCLCtx).Get
+         0     0% 45.92%     -55548  2.93%  zeros3.(*repCLCtx).Put

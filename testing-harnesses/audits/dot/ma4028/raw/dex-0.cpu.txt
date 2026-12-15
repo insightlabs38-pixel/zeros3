@@ -1,0 +1,30 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: cpu
+Time: 2026-12-15 18:06:45 EST
+Duration: 85.98ms, Total samples = 120ms (139.56%)
+Showing nodes accounting for 120ms, 100% of 120ms total
+Showing top 22 nodes out of 68
+      flat  flat%   sum%        cum   cum%
+      20ms 16.67% 16.67%       20ms 16.67%  runtime.memclrNoHeapPointers
+      10ms  8.33% 25.00%       10ms  8.33%  crypto/internal/fips140/sha256.(*Digest).checkSum
+      10ms  8.33% 33.33%       10ms  8.33%  internal/runtime/syscall/linux.Syscall6
+      10ms  8.33% 41.67%       20ms 16.67%  runtime.(*mheap).alloc
+      10ms  8.33% 50.00%       10ms  8.33%  runtime.findfunc
+      10ms  8.33% 58.33%       10ms  8.33%  runtime.newArenaMayUnlock
+      10ms  8.33% 66.67%       10ms  8.33%  runtime.pcvalue
+      10ms  8.33% 75.00%       10ms  8.33%  runtime.scanObject
+      10ms  8.33% 83.33%       10ms  8.33%  zeros3.(*repDXwalker).fixed
+      10ms  8.33% 91.67%       10ms  8.33%  zeros3.(*repIXPrefixIndex).Get
+      10ms  8.33%   100%       10ms  8.33%  zeros3.repIXCompareID
+         0     0%   100%       10ms  8.33%  crypto/internal/fips140/sha256.(*Digest).Sum
+         0     0%   100%       10ms  8.33%  internal/poll.(*FD).Pread
+         0     0%   100%       10ms  8.33%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0%   100%       10ms  8.33%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0%   100%       10ms  8.33%  os.(*File).ReadAt
+         0     0%   100%       10ms  8.33%  os.(*File).pread (inline)
+         0     0%   100%       10ms  8.33%  runtime.(*inlineUnwinder).resolveInternal
+         0     0%   100%       20ms 16.67%  runtime.(*mcache).nextFree
+         0     0%   100%       20ms 16.67%  runtime.(*mcache).refill
+         0     0%   100%       20ms 16.67%  runtime.(*mcentral).cacheSpan
+         0     0%   100%       20ms 16.67%  runtime.(*mcentral).grow

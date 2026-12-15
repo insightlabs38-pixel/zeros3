@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: alloc_space
+Time: 2026-12-15 18:06:32 EST
+Showing nodes accounting for 255964676B, 74.39% of 344091491B total
+Dropped 131 nodes (cum <= 1720457B)
+Showing top 26 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+ 87623305B 25.47% 25.47% 254623034B 74.00%  zeros3.repCLDecodeFrom
+ 38214516B 11.11% 36.57%  48207915B 14.01%  zeros3.repIXNewClassIndex
+ 29756317B  8.65% 45.22%  71758287B 20.85%  zeros3.(*repCLCtx).rowIndexEx
+ 16935293B  4.92% 50.14%  16935293B  4.92%  zeros3.(*repCLsigp).typeRef
+ 10856366B  3.16% 53.30%  10856366B  3.16%  zeros3.(*repCLBody).walkCode
+  9993399B  2.90% 56.20%   9993399B  2.90%  zeros3.repIXNewPrefixIndex
+  9647348B  2.80% 59.00%  13390357B  3.89%  zeros3.(*repCLCtx).entryIdentity
+  9422640B  2.74% 61.74%  11841688B  3.44%  zeros3.repCLnewCtxAt
+  9396224B  2.73% 64.47% 264087913B 76.75%  zeros3.repMCstreamDecode
+  8291641B  2.41% 66.88%  26105410B  7.59%  zeros3.(*repCLCtx).BlobIndex
+  7364079B  2.14% 69.02%  12067611B  3.51%  zeros3.(*repCLCtx).StrIndex
+  7052811B  2.05% 71.07%   7052811B  2.05%  zeros3.repCLcompactBodySlotCount
+  5505984B  1.60% 72.67%   5505984B  1.60%  zeros3.repCLSetTables
+  2556235B  0.74% 73.42%   5488388B  1.60%  zeros3.repCLcompactILSlotsAt
+  2491196B  0.72% 74.14%   3343268B  0.97%  zeros3.repCLlp (inline)
+  2280239B  0.66% 74.80%   2280239B  0.66%  zeros3.repCLlimitedHeapEntries
+ -1966560B  0.57% 74.23%  -1966560B  0.57%  zeros3.(*repIXrunCursor).next
+   478075B  0.14% 74.37%  -1542378B  0.45%  zeros3.repCLEncodeAt
+    65568B 0.019% 74.39%  10921934B  3.17%  zeros3.repCLParseBody
+         0     0% 74.39% 263611878B 76.61%  testing.tRunner
+         0     0% 74.39%   3561490B  1.04%  zeros3.(*repCLCtx).ComputeTable
+         0     0% 74.39% 116583974B 33.88%  zeros3.(*repCLCtx).Get
+         0     0% 74.39%  -1981822B  0.58%  zeros3.(*repCLCtx).Put
+         0     0% 74.39%  48207915B 14.01%  zeros3.(*repCLCtx).classIndex
+         0     0% 74.39%   3561490B  1.04%  zeros3.(*repCLCtx).id
+         0     0% 74.39%   3561490B  1.04%  zeros3.(*repCLCtx).key

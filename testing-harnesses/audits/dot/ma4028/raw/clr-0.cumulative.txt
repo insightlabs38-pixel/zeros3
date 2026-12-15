@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: f7c6a8debce6182638542f3b945e509932f5d19a
+Type: alloc_space
+Time: 2026-12-15 18:06:32 EST
+Showing nodes accounting for 250125491B, 72.69% of 344091491B total
+Dropped 131 nodes (cum <= 1720457B)
+Showing top 26 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+  9396224B  2.73%  2.73% 264087913B 76.75%  zeros3.repMCstreamDecode
+         0     0%  2.73% 263611878B 76.61%  testing.tRunner
+         0     0%  2.73% 263611878B 76.61%  zeros3.TestMA4028ManagedReplayProfile
+ 87623305B 25.47% 28.20% 254623034B 74.00%  zeros3.repCLDecodeFrom
+         0     0% 28.20% 116583974B 33.88%  zeros3.(*repCLCtx).Get
+         0     0% 28.20% 116583974B 33.88%  zeros3.repCLDecodeFrom.func2
+ 29756317B  8.65% 36.84%  71758287B 20.85%  zeros3.(*repCLCtx).rowIndexEx
+         0     0% 36.84%  48207915B 14.01%  zeros3.(*repCLCtx).classIndex
+ 38214516B 11.11% 47.95%  48207915B 14.01%  zeros3.repIXNewClassIndex
+  8291641B  2.41% 50.36%  26105410B  7.59%  zeros3.(*repCLCtx).BlobIndex
+         0     0% 50.36%  16935293B  4.92%  zeros3.(*repCLsigp).typ
+ 16935293B  4.92% 55.28%  16935293B  4.92%  zeros3.(*repCLsigp).typeRef
+         0     0% 55.28%  16935293B  4.92%  zeros3.repCLParseSig
+  9647348B  2.80% 58.08%  13390357B  3.89%  zeros3.(*repCLCtx).entryIdentity
+  7364079B  2.14% 60.22%  12067611B  3.51%  zeros3.(*repCLCtx).StrIndex
+  9422640B  2.74% 62.96%  11841688B  3.44%  zeros3.repCLnewCtxAt
+         0     0% 62.96%  11838578B  3.44%  zeros3.repCLnewCtxDecode
+    65568B 0.019% 62.98%  10921934B  3.17%  zeros3.repCLParseBody
+ 10856366B  3.16% 66.14%  10856366B  3.16%  zeros3.(*repCLBody).walkCode
+         0     0% 66.14%  10818258B  3.14%  zeros3.repCLparseBodyAt
+  9993399B  2.90% 69.04%   9993399B  2.90%  zeros3.repIXNewPrefixIndex
+         0     0% 69.04%   8348622B  2.43%  zeros3.repCLcountCompactSlots
+         0     0% 69.04%   7806860B  2.27%  zeros3.(*repCLsigp).method
+         0     0% 69.04%   7806848B  2.27%  zeros3.(*repCLsigp).param
+  7052811B  2.05% 71.09%   7052811B  2.05%  zeros3.repCLcompactBodySlotCount
+  5505984B  1.60% 72.69%   5505984B  1.60%  zeros3.repCLSetTables
