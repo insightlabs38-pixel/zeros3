@@ -1,0 +1,114 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "7b2f25d740ec51a54c2d65aea976243363d92efa79e64df45c7fb72cc539b59a"
+ 
+ // END rgProducerSource
+ 
+@@ -152868,13 +152868,16 @@
+ // SortedRefSpool uses bounded external runs. Its RAM does not scale with the
+ // number of references: one 4096-record sorting window, bounded merge cursors,
+ // and one record buffer replace the former whole-reference sorting index.
++type repIXsortRun struct{ off, n int64 }
++
+ type repIXSortedRefSpool struct {
+ 	dir                    string
+ 	mem                    []byte // DF111: records stay in memory (one in-memory sort) until repIXspoolMem
+ 	f                      *os.File
+ 	w                      *bufio.Writer
+ 	index                  []repIXsortRef
+-	runs                   []string
++	runFile                *os.File
++	runs                   []repIXsortRun
+ 	limit, size, chunkSize int64
+ 	max, count             int
+ 	sealed                 bool
+@@ -152917,8 +152920,14 @@
+ 	}
+ 	name := s.f.Name()
+ 	first := s.f.Close()
+-	for _, name := range append(s.runs, name) {
+-		if e := os.Remove(name); e != nil && first == nil {
++	if e := os.Remove(name); e != nil && first == nil {
++		first = e
++	}
++	if run := s.runFile; run != nil {
++		if e := run.Close(); e != nil && first == nil {
++			first = e
++		}
++		if e := os.Remove(run.Name()); e != nil && first == nil {
+ 			first = e
+ 		}
+ 	}
+@@ -152971,13 +152980,18 @@
+ 		a, b := s.index[i], s.index[j]
+ 		return a.pos < b.pos || a.pos == b.pos && (a.fileOff < b.fileOff || a.fileOff == b.fileOff && a.seq < b.seq)
+ 	})
+-	run, e := os.CreateTemp(filepath.Dir(s.f.Name()), "zeros3-ref-run-*")
++	var e error
++	if s.runFile == nil {
++		s.runFile, e = os.CreateTemp(filepath.Dir(s.f.Name()), "zeros3-ref-runs-*")
++		if e != nil {
++			return e
++		}
++	}
++	start, e := s.runFile.Seek(0, io.SeekCurrent)
+ 	if e != nil {
+ 		return e
+ 	}
+-	s.runs = append(s.runs, run.Name())
+-	defer run.Close()
+-	w := bufio.NewWriterSize(run, 64<<10)
++	w := bufio.NewWriterSize(s.runFile, 64<<10)
+ 	var buf []byte
+ 	for _, x := range s.index {
+ 		var h [30]byte
+@@ -153008,9 +153022,11 @@
+ 	if e = w.Flush(); e != nil {
+ 		return e
+ 	}
+-	if e = run.Close(); e != nil {
++	end, e := s.runFile.Seek(0, io.SeekCurrent)
++	if e != nil {
+ 		return e
+ 	}
++	s.runs = append(s.runs, repIXsortRun{start, end - start})
+ 	if e = s.f.Truncate(0); e != nil {
+ 		return e
+ 	}
+@@ -153025,7 +153041,6 @@
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ type repIXrunCursor struct {
+-	f   *os.File
+ 	r   *bufio.Reader
+ 	ref repIXsortRef
+ }
+@@ -153091,20 +153106,10 @@
+ 	if len(s.runs) > 512 {
+ 		return repIXbad("reference run count")
+ 	}
+-	var cursors []*repIXrunCursor
+-	defer func() {
+-		for _, c := range cursors {
+-			c.f.Close()
+-		}
+-	}()
+ 	var heads repIXrunHeap
+-	for _, name := range s.runs {
+-		f, e := os.Open(name)
+-		if e != nil {
+-			return e
+-		}
+-		c := &repIXrunCursor{f: f, r: bufio.NewReaderSize(f, 4096)}
+-		cursors = append(cursors, c)
++	for _, run := range s.runs {
++		c := &repIXrunCursor{r: bufio.NewReaderSize(io.NewSectionReader(s.runFile, run.off, run.n), 4096)}
++		var e error
+ 		if e = c.next(); e != nil {
+ 			return e
+ 		}
