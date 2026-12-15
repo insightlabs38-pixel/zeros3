@@ -27,7 +27,11 @@ targets='^Test(MA3832GitSinglePiece|MA3832ValidSplitGitPiece|RepGitRecipeBoundar
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA3832_RACE=1 go test -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA3832 exact' "../raw/$p.log")" = 10;done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 4
+# The original focus expression had a redundant Test prefix for producer;
+# retain the three successful replay receipts and verify the producer separately.
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 3
+run_phase producer ../raw/producer.log go test -v -run '^TestDF45ProducerIdentity$' -count=1 -timeout=220s
+test "$(grep -c '^--- PASS: TestDF45ProducerIdentity' ../raw/producer.log)" = 1
 test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 3
 for arch in amd64 arm64;do
  run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go

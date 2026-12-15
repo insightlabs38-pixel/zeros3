@@ -1,0 +1,48 @@
+=== RUN   TestMA3832GitSinglePiece
+=== RUN   TestMA3832GitSinglePiece/legacy-0
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-0 round=0 mode=1 ns=21303 alloc=7488 mallocs=105 bytes=1893 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-0 sha=b8268fc9f1209b0d925df2b725fb10e61ae5bd565ca3f67d5fb77a7543da2112 clean path
+=== RUN   TestMA3832GitSinglePiece/legacy-1
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-1 round=0 mode=1 ns=18569 alloc=7488 mallocs=105 bytes=1893 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-1 sha=0ee943d5627bd32ce43208f3f9ed20b750c2e6126179b949b1da12a20a64c399 clean path
+=== RUN   TestMA3832GitSinglePiece/legacy-2
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-2 round=0 mode=1 ns=20010 alloc=7488 mallocs=105 bytes=1893 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-2 sha=b8268fc9f1209b0d925df2b725fb10e61ae5bd565ca3f67d5fb77a7543da2112 clean path
+=== RUN   TestMA3832GitSinglePiece/legacy-3
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-3 round=0 mode=1 ns=15784 alloc=7632 mallocs=107 bytes=1929 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-3 sha=37f34b4ff03a7d9f124c7adc741035d0f8a3dbeaaeeba9bfcd45b7e7e080ab08 clean path
+=== RUN   TestMA3832GitSinglePiece/legacy-4
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-4 round=0 mode=1 ns=20882 alloc=7672 mallocs=105 bytes=2084 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-4 sha=0747085f71a44c9e3e431429e30e4ea9cecb435dafa58db87509cd61447862b3 clean path
+=== RUN   TestMA3832GitSinglePiece/legacy-5
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-5 round=0 mode=1 ns=36825 alloc=7672 mallocs=105 bytes=2084 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-5 sha=5fb24f7ef8b1eba32ddda6bddb6b99dda49b12392bc59164fcb93d5d324f9698 clean path
+=== RUN   TestMA3832GitSinglePiece/legacy-6
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-6 round=0 mode=1 ns=18799 alloc=7672 mallocs=105 bytes=2084 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-6 sha=0747085f71a44c9e3e431429e30e4ea9cecb435dafa58db87509cd61447862b3 clean path
+=== RUN   TestMA3832GitSinglePiece/legacy-7
+    audit_history_prune_typed_test.go:48: MA3832 price name=legacy-7 round=0 mode=1 ns=16935 alloc=8008 mallocs=107 bytes=2144 rows=12
+    audit_history_prune_typed_test.go:51: MA3832 exact: legacy-7 sha=a4970f7f8ff7b4080c7f16748995999addbe99f8b65714f6d32fd33513e377a6 clean path
+=== RUN   TestMA3832GitSinglePiece/default
+    audit_history_prune_typed_test.go:48: MA3832 price name=default round=0 mode=1 ns=4269363 alloc=3341144 mallocs=239 bytes=1614168 rows=13
+    audit_history_prune_typed_test.go:51: MA3832 exact: default sha=47a61ab639ed97de05cbb0e6df8f74c2e540ed192970113ba4129387953e294e clean path
+=== RUN   TestMA3832GitSinglePiece/full
+    audit_history_prune_typed_test.go:48: MA3832 price name=full round=0 mode=1 ns=12951015 alloc=9771304 mallocs=412 bytes=4728334 rows=13
+    audit_history_prune_typed_test.go:51: MA3832 exact: full sha=f10186bbc270095188bcaaf6ff6c6b4ec4f66d38ec12c3ca067b90f8c8a22498 clean path
+--- PASS: TestMA3832GitSinglePiece (0.38s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-0 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-1 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-2 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-3 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-4 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-5 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-6 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/legacy-7 (0.00s)
+    --- PASS: TestMA3832GitSinglePiece/default (0.01s)
+    --- PASS: TestMA3832GitSinglePiece/full (0.05s)
+=== RUN   TestMA3832ValidSplitGitPiece
+--- PASS: TestMA3832ValidSplitGitPiece (0.00s)
+=== RUN   TestRepGitRecipeBoundaries
+--- PASS: TestRepGitRecipeBoundaries (0.00s)
+PASS
+ok  	zeros3	0.393s
