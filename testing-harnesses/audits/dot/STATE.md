@@ -870,3 +870,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - LR947 modern lifetime/GC literature produced an exact bounded discrete cost reference and a separate synthetic shared-pin pack replay. Two predicted grouping streams beat three on epoch-22 survivor rewrite in all six holdouts, while three can hold less stale-space-time. No grouping/format change or native claim.
 
 - MA3870 stages exact shadow victim pricing on native packs and checks stock maintained/reopened survivors, separately from lifetime guesses. Renewed the same lease with both native locks active.
+
+- MA3872 stages independent reconstruction layout key and co-access scratch experiments, with actual pin/delta plan and window receipts plus both pin modes and wide exact rank controls. This selection is independent of the CAR path.
