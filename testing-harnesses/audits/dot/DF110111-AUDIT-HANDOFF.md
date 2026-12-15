@@ -15,8 +15,11 @@ are in the audit folder on audit/dot, not in the upstream engine.
 | Tensor directory offsets | [MA3996](ma3996/RESULTS.md), much lower index work on tiny windows, no robust timing | Hold offset table; do not change defaults |
 | Isolated entropy pricing | [MA3990](ma3990/RESULTS.md), random and near-threshold improved, BF16/text flat | [Whole planner](ma4004/RESULTS.md) unchanged, no reliable speed; profile its large allocations in MA4018 |
 | Exponent-only windows and shared tables | [LR960](lr960/RESULTS.md) exact generated BF16; [LR966](lr966/README.md) shared-table gains mostly erased by cold reads | [LR964](lr964/RESULTS.md) confirms 15.53% vs independent pack at 4 KiB; hold codec decision until actual kind-8 controls in MA4026 |
-
 | Managed table memory | [MA4012](ma4012/RESULTS.md), real Roslyn and five smaller CLR/DEX fixtures | 20.5 KB saved out of 266 MB Roslyn allocated; hold and profile real replay in MA4028 |
+
+| Small DEX reader window | [MA4046](ma4046/RESULTS.md), about 1.61 → 0.58 MB allocated on small DEX replay, same ReaderAt operations | [MA4060](ma4060/README.md) independently qualified clean patch; CLR unchanged |
+| Delta frame construction | [MA4054](ma4054/RESULTS.md), 1.010 → 0.904 GB allocated for one tensor dry run, mixed holdout flat | Keep only evidence-backed sizing after separate attribution; do not infer wall latency |
+| Actual checkpoint trajectories | [LR970](lr970/RESULTS.md), 27 public slices and exact coded bytes | Exponent grouping erased at 4 KiB; cold modeled anchors defeat the warm saving; [native control](ma4076/PLAN.md) pending |
 
 Each patch applies to its named pristine owner. Do not stack
 producer stamps. Read the paired controls, patch inverse and

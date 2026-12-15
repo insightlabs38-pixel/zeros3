@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "dd734412313b6825943a01f3705e40ee2e31c6175481235ca4cbb61088aa3908"
+ 
+ // END rgProducerSource
+ 
+@@ -153636,7 +153636,7 @@
+ 		w = x.size - off
+ 	}
+ 	if cap(x.buf) < int(w) {
+-		x.buf = make([]byte, repDXwinSize)
++		x.buf = make([]byte, min(int64(repDXwinSize), x.size))
+ 	}
+ 	x.buf = x.buf[:w]
+ 	if _, err := x.r.ReadAt(x.buf, off); err != nil && err != io.EOF {

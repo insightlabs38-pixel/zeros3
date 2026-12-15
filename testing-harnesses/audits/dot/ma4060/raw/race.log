@@ -1,0 +1,23 @@
+=== RUN   TestMA4060DEXWindowContract
+=== RUN   TestMA4060DEXWindowContract/4095
+    audit_history_prune_typed_test.go:49: MA4060 exact: 4095 bytes, same cold/near-end requests [{0 4095}]
+=== RUN   TestMA4060DEXWindowContract/14772
+    audit_history_prune_typed_test.go:49: MA4060 exact: 14772 bytes, same cold/near-end requests [{0 14772}]
+=== RUN   TestMA4060DEXWindowContract/1060921
+    audit_history_prune_typed_test.go:49: MA4060 exact: 1060921 bytes, same cold/near-end requests [{0 1048576} {1060762 159} {12 1048576}]
+--- PASS: TestMA4060DEXWindowContract (0.01s)
+    --- PASS: TestMA4060DEXWindowContract/4095 (0.00s)
+    --- PASS: TestMA4060DEXWindowContract/14772 (0.00s)
+    --- PASS: TestMA4060DEXWindowContract/1060921 (0.01s)
+=== RUN   TestMA4060DEXStreamReplay
+=== RUN   TestMA4060DEXStreamReplay/fixture-api24.dex
+    audit_history_prune_typed_test.go:85: MA4060 exact: fixture-api24.dex authentic MGS1 replay
+=== RUN   TestMA4060DEXStreamReplay/fixture-api28.dex
+    audit_history_prune_typed_test.go:85: MA4060 exact: fixture-api28.dex authentic MGS1 replay
+--- PASS: TestMA4060DEXStreamReplay (0.08s)
+    --- PASS: TestMA4060DEXStreamReplay/fixture-api24.dex (0.02s)
+    --- PASS: TestMA4060DEXStreamReplay/fixture-api28.dex (0.02s)
+=== RUN   TestDF111ManagedLifecycle
+--- PASS: TestDF111ManagedLifecycle (6.78s)
+PASS
+ok  	zeros3	7.922s
