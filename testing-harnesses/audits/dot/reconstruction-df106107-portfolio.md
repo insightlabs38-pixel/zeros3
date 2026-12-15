@@ -126,3 +126,8 @@ will independently qualify the exact alternative patch before recommending it.
 signed slowdown across balanced controls. The all-DEFLATE middle
 range still merits a work-counter audit; [MA3778](ma3778/PLAN.md) separates
 the codec/authority work from transport before attributing it.
+
+[MA3766](ma3766/README.md) independently verified concurrent identity
+on the clean root stamp. [MA3768](ma3768/README.md) prices a second
+lifetime issue: a detached FIFO suffix retains less actual heap
+after pressure from other cache entry kinds. It remains separate.

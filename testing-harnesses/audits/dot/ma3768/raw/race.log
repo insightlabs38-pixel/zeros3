@@ -1,0 +1,11 @@
+=== RUN   TestMA3768Pressure
+    audit_history_prune_typed_test.go:81: MA3768 price pressure=4 r=0 arm=0 live=516 capInitial=9216 capVisible=1536 debt=0 heapWide=1696128 heapFinal=1696640
+    audit_history_prune_typed_test.go:81: MA3768 price pressure=4 r=0 arm=1 live=516 capInitial=9216 capVisible=580 debt=0 heapWide=1696008 heapFinal=1213160
+    audit_history_prune_typed_test.go:81: MA3768 price pressure=4 r=0 arm=2 live=516 capInitial=9216 capVisible=1536 debt=0 heapWide=1696376 heapFinal=1696872
+    audit_history_prune_typed_test.go:81: MA3768 price pressure=1024 r=0 arm=0 live=1536 capInitial=9216 capVisible=1536 debt=0 heapWide=1696008 heapFinal=1827160
+    audit_history_prune_typed_test.go:81: MA3768 price pressure=1024 r=0 arm=1 live=1536 capInitial=9216 capVisible=1592 debt=64 heapWide=1696024 heapFinal=1409384
+    audit_history_prune_typed_test.go:81: MA3768 price pressure=1024 r=0 arm=2 live=1536 capInitial=9216 capVisible=1536 debt=0 heapWide=1696024 heapFinal=1827176
+    audit_history_prune_typed_test.go:86: MA3768 exact: surviving roots, derived entries and ordered tickets match
+--- PASS: TestMA3768Pressure (0.19s)
+PASS
+ok  	zeros3	1.218s

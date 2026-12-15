@@ -737,3 +737,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - Read-only DF108/109 close verified: 377 native root blobs, 372 reused exactly and five fetched by hash, no protected writes. MA3782 queues independent runtime/archive/executable and producer gate; old qualified patches and checks remain at their original owner.
 
 - MA3784 now stages a DF108/109-owned native TAR/CAR delta-base trial: independently prove and publish both representation and dependent fixture, match exact signed replies, compare existing whole-source reconstruction with verified native ranges. Forced legitimate shape, not a placement-default claim.
+
+- MA3766 exact ordinary/race verified 7,851/7,113 concurrent root hits and final ticket/charge identity. MA3768 independently verified giant and gradual pressure both preserve exact live order and reclaim about 4.04/3.76 MB of native post-GC retained heap under synthetic charges; no cache growth or disk claim.
