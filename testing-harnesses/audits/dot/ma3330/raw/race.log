@@ -1,0 +1,41 @@
+=== RUN   TestMA3330NativeNoHistorySelected
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=0 selected=0 ns=275495 allocation=45480
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=1 selected=0 ns=243648 allocation=39336
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=2 selected=0 ns=216096 allocation=39336
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=3 selected=0 ns=294915 allocation=45480
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=0 selected=0 ns=258169 allocation=45480
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=1 selected=0 ns=311009 allocation=39336
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=2 selected=0 ns=213903 allocation=39336
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=3 selected=0 ns=273633 allocation=45480
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=0 selected=0 ns=287383 allocation=45480
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=1 selected=0 ns=210067 allocation=39336
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=2 selected=0 ns=233432 allocation=39336
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=3 selected=0 ns=271679 allocation=45480
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=0 selected=0 ns=286642 allocation=45528
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=1 selected=0 ns=226722 allocation=39384
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=2 selected=0 ns=233272 allocation=39384
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=3 selected=0 ns=253261 allocation=45528
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=0 selected=0 ns=266031 allocation=45528
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=1 selected=0 ns=206922 allocation=39384
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=2 selected=0 ns=213461 allocation=39384
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=3 selected=0 ns=244909 allocation=45528
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=0 selected=0 ns=343708 allocation=45528
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=1 selected=0 ns=211479 allocation=39384
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=2 selected=0 ns=239031 allocation=39384
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=3 selected=0 ns=278430 allocation=45528
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=0 selected=384 ns=345160 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=1 selected=384 ns=318801 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=2 selected=384 ns=382116 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=3 selected=384 ns=347304 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=0 selected=384 ns=310177 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=1 selected=384 ns=588267 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=2 selected=384 ns=367424 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=3 selected=384 ns=471651 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=0 selected=384 ns=346462 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=1 selected=384 ns=437389 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=2 selected=384 ns=359381 allocation=102824
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=3 selected=384 ns=487996 allocation=102824
+    audit_protected_prune_test.go:85: MA3330 exact native protected plain and age plans plus selected control
+--- PASS: TestMA3330NativeNoHistorySelected (0.23s)
+PASS
+ok  	zeros3	1.248s

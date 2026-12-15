@@ -1,0 +1,188 @@
+=== RUN   TestMA3330NearSortedFallback
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=0 arm=0 ns=1752 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=0 arm=1 ns=1492 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=0 arm=2 ns=3455 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=0 arm=3 ns=1042 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=1 arm=0 ns=792 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=1 arm=1 ns=1292 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=1 arm=2 ns=972 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=1 arm=3 ns=1302 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=2 arm=0 ns=1091 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=2 arm=1 ns=1142 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=2 arm=2 ns=901 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="sorted" round=2 arm=3 ns=801 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=0 arm=0 ns=1803 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=0 arm=1 ns=1522 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=0 arm=2 ns=1332 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=0 arm=3 ns=1682 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=1 arm=0 ns=1192 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=1 arm=1 ns=1342 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=1 arm=2 ns=1181 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=1 arm=3 ns=1673 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=2 arm=0 ns=1232 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=2 arm=1 ns=1192 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=2 arm=2 ns=1042 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="first inversion" round=2 arm=3 ns=1823 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=0 arm=0 ns=982 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=0 arm=1 ns=1182 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=0 arm=2 ns=1041 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=0 arm=3 ns=1442 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=1 arm=0 ns=1332 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=1 arm=1 ns=1743 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=1 arm=2 ns=1041 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=1 arm=3 ns=1532 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=2 arm=0 ns=861 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=2 arm=1 ns=1062 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=2 arm=2 ns=1081 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="last inversion" round=2 arm=3 ns=1021 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=0 arm=0 ns=1392 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=0 arm=1 ns=110 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=0 arm=2 ns=120 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=0 arm=3 ns=992 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=1 arm=0 ns=951 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=1 arm=1 ns=80 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=1 arm=2 ns=150 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=1 arm=3 ns=1352 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=2 arm=0 ns=1072 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=2 arm=1 ns=100 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=2 arm=2 ns=151 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=8 shape="all protected" round=2 arm=3 ns=1032 allocation=64
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=0 arm=0 ns=2043 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=0 arm=1 ns=1763 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=0 arm=2 ns=461 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=0 arm=3 ns=1803 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=1 arm=0 ns=1332 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=1 arm=1 ns=1182 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=1 arm=2 ns=581 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=1 arm=3 ns=1202 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=2 arm=0 ns=1242 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=2 arm=1 ns=1672 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=2 arm=2 ns=400 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="sorted" round=2 arm=3 ns=1462 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=0 arm=0 ns=1883 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=0 arm=1 ns=2073 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=0 arm=2 ns=2884 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=0 arm=3 ns=2113 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=1 arm=0 ns=2204 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=1 arm=1 ns=2774 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=1 arm=2 ns=2163 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=1 arm=3 ns=2054 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=2 arm=0 ns=2093 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=2 arm=1 ns=2764 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=2 arm=2 ns=2164 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="first inversion" round=2 arm=3 ns=2324 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=0 arm=0 ns=2033 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=0 arm=1 ns=1863 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=0 arm=2 ns=2444 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=0 arm=3 ns=1762 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=1 arm=0 ns=2073 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=1 arm=1 ns=2063 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=1 arm=2 ns=2013 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=1 arm=3 ns=2154 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=2 arm=0 ns=2354 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=2 arm=1 ns=2084 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=2 arm=2 ns=2123 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="last inversion" round=2 arm=3 ns=1973 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=0 arm=0 ns=1202 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=0 arm=1 ns=100 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=0 arm=2 ns=80 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=0 arm=3 ns=1131 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=1 arm=0 ns=1493 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=1 arm=1 ns=90 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=1 arm=2 ns=361 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=1 arm=3 ns=931 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=2 arm=0 ns=1532 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=2 arm=1 ns=120 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=2 arm=2 ns=171 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=64 shape="all protected" round=2 arm=3 ns=1472 allocation=512
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=0 arm=0 ns=1948578 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=0 arm=1 ns=1452891 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=0 arm=2 ns=919286 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=0 arm=3 ns=1484499 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=1 arm=0 ns=1437067 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=1 arm=1 ns=1321582 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=1 arm=2 ns=1032367 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=1 arm=3 ns=1432490 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=2 arm=0 ns=1966165 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=2 arm=1 ns=1465520 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=2 arm=2 ns=1099187 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="sorted" round=2 arm=3 ns=1487483 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=0 arm=0 ns=2457535 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=0 arm=1 ns=2099155 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=0 arm=2 ns=2930048 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=0 arm=3 ns=2374510 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=1 arm=0 ns=3061846 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=1 arm=1 ns=2591858 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=1 arm=2 ns=3222188 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=1 arm=3 ns=2307058 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=2 arm=0 ns=2494651 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=2 arm=1 ns=2443996 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=2 arm=2 ns=3724506 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="first inversion" round=2 arm=3 ns=2447901 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=0 arm=0 ns=1818982 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=0 arm=1 ns=1629467 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=0 arm=2 ns=1659792 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=0 arm=3 ns=2069901 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=1 arm=0 ns=1835588 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=1 arm=1 ns=1867737 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=1 arm=2 ns=1722968 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=1 arm=3 ns=2084042 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=2 arm=0 ns=1803960 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=2 arm=1 ns=1795247 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=2 arm=2 ns=1703799 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="last inversion" round=2 arm=3 ns=1694195 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=0 arm=0 ns=1303495 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=0 arm=1 ns=221 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=0 arm=2 ns=270 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=0 arm=3 ns=1320982 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=1 arm=0 ns=1164786 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=1 arm=1 ns=240 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=1 arm=2 ns=160 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=1 arm=3 ns=1346450 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=2 arm=0 ns=1227682 allocation=1441792
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=2 arm=1 ns=190 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=2 arm=2 ns=181 allocation=0
+    audit_protected_prune_test.go:46: MA3330 sample n=180000 shape="all protected" round=2 arm=3 ns=1242003 allocation=1441792
+    audit_protected_prune_test.go:51: MA3330 exact near-sorted fallback, tiny and all-protected rows
+--- PASS: TestMA3330NearSortedFallback (0.37s)
+=== RUN   TestMA3330NativeNoHistorySelected
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=0 selected=0 ns=61793 allocation=43416
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=1 selected=0 ns=45529 allocation=37272
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=2 selected=0 ns=53510 allocation=37272
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=3 selected=0 ns=119280 allocation=43416
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=0 selected=0 ns=56185 allocation=43416
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=1 selected=0 ns=96856 allocation=37272
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=2 selected=0 ns=45288 allocation=37272
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=3 selected=0 ns=167763 allocation=43416
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=0 selected=0 ns=105720 allocation=43416
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=1 selected=0 ns=46991 allocation=37272
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=2 selected=0 ns=92390 allocation=37272
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=3 selected=0 ns=107081 allocation=43416
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=0 selected=0 ns=104157 allocation=43448
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=1 selected=0 ns=47221 allocation=37304
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=2 selected=0 ns=90937 allocation=37304
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=3 selected=0 ns=57747 allocation=43448
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=0 selected=0 ns=49975 allocation=43448
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=1 selected=0 ns=47692 allocation=37304
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=2 selected=0 ns=43165 allocation=37304
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=3 selected=0 ns=51778 allocation=43448
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=0 selected=0 ns=89124 allocation=43448
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=1 selected=0 ns=48072 allocation=37304
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=2 selected=0 ns=44657 allocation=37304
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=3 selected=0 ns=53140 allocation=43448
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=0 selected=384 ns=57927 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=1 selected=384 ns=56896 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=2 selected=384 ns=67592 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=0 arm=3 selected=384 ns=56175 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=0 selected=384 ns=61733 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=1 selected=384 ns=62535 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=2 selected=384 ns=59670 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=1 arm=3 selected=384 ns=73822 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=0 selected=384 ns=61593 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=1 selected=384 ns=65930 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=2 selected=384 ns=118218 allocation=100760
+    audit_protected_prune_test.go:81: MA3330 native round=2 arm=3 selected=384 ns=61232 allocation=100760
+    audit_protected_prune_test.go:85: MA3330 exact native protected plain and age plans plus selected control
+--- PASS: TestMA3330NativeNoHistorySelected (0.05s)
+PASS
+ok  	zeros3	0.426s
