@@ -1,0 +1,30 @@
+=== RUN   TestMA3576StraightLineScratch
+=== RUN   TestMA3576StraightLineScratch/loose
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=loose kind=reader r=0 mode=0 ns=24442610 alloc=7769520 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=loose kind=reader r=0 mode=1 ns=22733062 alloc=532128 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=loose kind=reader r=0 mode=2 ns=24997756 alloc=7769504 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=loose kind=prefix r=0 mode=0 ns=18565738 alloc=7764056 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=loose kind=prefix r=0 mode=1 ns=13757867 alloc=526680 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=loose kind=prefix r=0 mode=2 ns=20283606 alloc=7764056 refs=108
+=== RUN   TestMA3576StraightLineScratch/raw
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=raw kind=reader r=0 mode=0 ns=24618355 alloc=7769616 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=raw kind=reader r=0 mode=1 ns=21416255 alloc=532240 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=raw kind=reader r=0 mode=2 ns=27741134 alloc=7769616 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=raw kind=prefix r=0 mode=0 ns=18773250 alloc=7764168 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=raw kind=prefix r=0 mode=1 ns=13878759 alloc=526792 refs=108
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=raw kind=prefix r=0 mode=2 ns=19930786 alloc=7764168 refs=108
+=== RUN   TestMA3576StraightLineScratch/compressed
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=compressed kind=reader r=0 mode=0 ns=204586595 alloc=9887552 refs=49
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=compressed kind=reader r=0 mode=1 ns=228444113 alloc=1180472 refs=49
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=compressed kind=reader r=0 mode=2 ns=205629168 alloc=9953088 refs=49
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=compressed kind=prefix r=0 mode=0 ns=694875952 alloc=9913456 refs=49
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=compressed kind=prefix r=0 mode=1 ns=205575837 alloc=1108072 refs=49
+    audit_assembly_serial_scratch_test.go:112: MA3576 price shape=compressed kind=prefix r=0 mode=2 ns=242199067 alloc=10044528 refs=49
+=== NAME  TestMA3576StraightLineScratch
+    audit_assembly_serial_scratch_test.go:137: MA3576 exact: serial reader and complete prefix-state SHA across loose and packed records
+--- PASS: TestMA3576StraightLineScratch (5.57s)
+    --- PASS: TestMA3576StraightLineScratch/loose (0.72s)
+    --- PASS: TestMA3576StraightLineScratch/raw (0.75s)
+    --- PASS: TestMA3576StraightLineScratch/compressed (4.10s)
+PASS
+ok  	zeros3	6.616s
