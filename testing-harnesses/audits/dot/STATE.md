@@ -441,3 +441,6 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3415](ma3415/README.md) clean optional checkpoint bundle passed nine ordinary/eight runtime race with the original DF104 bound and existing faults/close/cuts unchanged; three exact scheduling/refusal witnesses, both Linux builds and inverse. Standalone MA3394 remains held; use this only as the combined alternative.
 - [MA3420](ma3420/PLAN.md) plans an exact stock scanner growth baseline across four real segment shapes, pricing a capped verified-prefix hint without changing engine behavior. MA3416's clean unit-storage candidate passed ordinary exact scratch-reuse and 384 independently authenticated frame comparisons; race/arches remain separate.
 - [MA3416](ma3416/README.md) sealed compact unit retention (384 independently authenticated unit comparisons, six ordinary/five runtime race, both Linux, inverse). Physical read policy, HMAC and shared-view refusal unchanged. Wait for MA3418 before a whole-open price claim.
+
+- [LR920](hosted/lr920-multipart-fast-forward.md) ties recent primary papers to validated multipart replay boundaries; 444,444 finite-prefix controls, naive cancellation rejected, no production change.
+- [MA3424](ma3424/PLAN.md) queues the independent shared-open tail/read-allocation combination, without adding isolated performance claims.
