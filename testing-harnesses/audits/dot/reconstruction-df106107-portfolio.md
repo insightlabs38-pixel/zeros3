@@ -69,3 +69,6 @@ jobs and re-parsing an already-checked skeleton during a cold clip.
 for the five narrow reconstruction changes. Use this over stacking
 standalone producer stamps. [MA3714](ma3714/PLAN.md) measures the combined
 cost independently before claiming an end-to-end improvement.
+
+[MA3718](ma3718/README.md) held raw ZIP scheduler bypass despite
+fewer jobs/allocations; whole authentic elapsed results did not transfer.

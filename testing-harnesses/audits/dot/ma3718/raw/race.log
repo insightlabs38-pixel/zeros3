@@ -1,0 +1,44 @@
+=== RUN   TestMA3718RawRoster
+=== RUN   TestMA3718RawRoster/pydantic-core
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=0 r=0 arm=0 nseg=23 raw=0 ns=7000313189 bytes=73650064 allocs=8061
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=0 r=0 arm=1 nseg=23 raw=12 ns=6669288759 bytes=75249512 allocs=8017
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=0 r=0 arm=2 nseg=23 raw=12 ns=6894993923 bytes=71233136 allocs=7983
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=0 r=0 arm=3 nseg=23 raw=0 ns=6207239100 bytes=71648216 allocs=8060
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=1 r=0 arm=0 nseg=23 raw=0 ns=6856686829 bytes=72235496 allocs=7545
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=1 r=0 arm=1 nseg=23 raw=5 ns=7370172662 bytes=73037328 allocs=7535
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=1 r=0 arm=2 nseg=23 raw=5 ns=6244773632 bytes=69825272 allocs=7514
+    audit_history_prune_typed_test.go:101: MA3718 price family=pydantic-core shape=1 r=0 arm=3 nseg=23 raw=0 ns=6689744449 bytes=68221240 allocs=7533
+    audit_history_prune_typed_test.go:119: MA3718 exact: complete and clipped views and ordered writer refusal
+=== RUN   TestMA3718RawRoster/sqlglot
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=0 r=0 arm=0 nseg=183 raw=0 ns=952391210 bytes=34602040 allocs=8521
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=0 r=0 arm=1 nseg=183 raw=92 ns=928467899 bytes=36169232 allocs=8232
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=0 r=0 arm=2 nseg=183 raw=92 ns=1009080082 bytes=36554088 allocs=8052
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=0 r=0 arm=3 nseg=183 raw=0 ns=1016301924 bytes=37011120 allocs=8532
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=1 r=0 arm=0 nseg=183 raw=0 ns=19915017 bytes=1395736 allocs=398
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=1 r=0 arm=1 nseg=183 raw=5 ns=14013826 bytes=992784 allocs=380
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=1 r=0 arm=2 nseg=183 raw=5 ns=12972385 bytes=590728 allocs=371
+    audit_history_prune_typed_test.go:101: MA3718 price family=sqlglot shape=1 r=0 arm=3 nseg=183 raw=0 ns=16895853 bytes=1395736 allocs=398
+    audit_history_prune_typed_test.go:119: MA3718 exact: complete and clipped views and ordered writer refusal
+=== RUN   TestMA3718RawRoster/dense
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=0 r=0 arm=0 nseg=257 raw=0 ns=73517336 bytes=16420608 allocs=5558
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=0 r=0 arm=1 nseg=257 raw=129 ns=107283495 bytes=22328536 allocs=5195
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=0 r=0 arm=2 nseg=257 raw=129 ns=121157606 bytes=22705456 allocs=4935
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=0 r=0 arm=3 nseg=257 raw=0 ns=113805622 bytes=20838648 allocs=5581
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=1 r=0 arm=0 nseg=257 raw=0 ns=1438901 bytes=372880 allocs=226
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=1 r=0 arm=1 nseg=257 raw=5 ns=1099473 bytes=371120 allocs=210
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=1 r=0 arm=2 nseg=257 raw=5 ns=3048678 bytes=771608 allocs=201
+    audit_history_prune_typed_test.go:101: MA3718 price family=dense shape=1 r=0 arm=3 nseg=257 raw=0 ns=4187421 bytes=774072 allocs=228
+    audit_history_prune_typed_test.go:119: MA3718 exact: complete and clipped views and ordered writer refusal
+=== RUN   TestMA3718RawRoster/serial
+    audit_history_prune_typed_test.go:101: MA3718 price family=serial shape=0 r=0 arm=0 nseg=3 raw=0 ns=390960 bytes=73424 allocs=37
+    audit_history_prune_typed_test.go:101: MA3718 price family=serial shape=0 r=0 arm=1 nseg=3 raw=0 ns=364790 bytes=73392 allocs=36
+    audit_history_prune_typed_test.go:101: MA3718 price family=serial shape=0 r=0 arm=2 nseg=3 raw=0 ns=353924 bytes=73392 allocs=36
+    audit_history_prune_typed_test.go:101: MA3718 price family=serial shape=0 r=0 arm=3 nseg=3 raw=0 ns=848690 bytes=474800 allocs=37
+    audit_history_prune_typed_test.go:119: MA3718 exact: complete and clipped views and ordered writer refusal
+--- PASS: TestMA3718RawRoster (102.71s)
+    --- PASS: TestMA3718RawRoster/pydantic-core (88.88s)
+    --- PASS: TestMA3718RawRoster/sqlglot (12.35s)
+    --- PASS: TestMA3718RawRoster/dense (1.44s)
+    --- PASS: TestMA3718RawRoster/serial (0.05s)
+PASS
+ok  	zeros3	103.749s

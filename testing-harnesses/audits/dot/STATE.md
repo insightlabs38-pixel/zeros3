@@ -667,3 +667,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3726 queues the clean zero namespace-cache guard for segmented history plans only. Default 16 MiB, cutoff and no-table paths keep the previous route; compare actual checkpoint/overlay and durable replay with the clean stamp.
 
 - MA3714 initial stock benchmark compilation rejected an unused benchmark-only import. Old attempt retained; append MA3728 for corrected paired price, not a rerun of already qualified MA3712. Independent native work continued while this was fixed.
+
+- MA3718 raw ZIP alias/bypass held after exact ordinary/race; real whole SQLGlot shed 462 allocation calls but only about 48 KB and timing was mixed. MA3730 standalone actual checkpoint verifies raw/posix/child eviction unless touched mapping held; no proof of a live engine mapping. MA3732 queues same-inode Go sensitivity.
