@@ -88730,7 +88730,7 @@ type repIRStreamConfig struct {
 	// ring is sized to hold it whole. A longer stream is not encoded exactly, and the caller, which compares the
 	// plaintext length with the declared one, keeps it raw.
 	PlainHint int64
-	WorkPrice       int64  // predictor work allowed per byte saved (zero keeps size-only profile selection)
+	WorkPrice int64 // predictor work allowed per byte saved (zero keeps size-only profile selection)
 	// Auto profile: units 0..ProbeFirst-1 and every ProbeEvery-th unit are
 	// encoded with every profile and the smallest wins until the next probe.
 	ProbeFirst, ProbeEvery int
