@@ -1,0 +1,59 @@
+=== RUN   TestMA3626Exact
+    audit_history_prune_reuse_test.go:73: MA3626 exact: schema bytes, order, grouping, and stop on writer failure
+--- PASS: TestMA3626Exact (0.21s)
+=== RUN   TestMA3626Pricing
+=== RUN   TestMA3626Pricing/4096-false
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=false r=0 mode=0 ns=5732095 alloc=1091792 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=false r=0 mode=1 ns=5904414 alloc=1091768 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=false r=0 mode=2 ns=5884625 alloc=568264 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=false r=0 mode=3 ns=5928581 alloc=568264 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=false r=0 mode=4 ns=5912596 alloc=1091792 frames=1
+=== RUN   TestMA3626Pricing/4096-true
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=true r=0 mode=0 ns=9394187 alloc=1368768 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=true r=0 mode=1 ns=9167285 alloc=1368744 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=true r=0 mode=2 ns=8550841 alloc=1565400 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=true r=0 mode=3 ns=8569433 alloc=1565400 frames=1
+    audit_history_prune_reuse_test.go:128: MA3626 price n=4096 spread=true r=0 mode=4 ns=7388711 alloc=460240 frames=1
+=== RUN   TestMA3626Pricing/65536-false
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=false r=0 mode=0 ns=100431202 alloc=7277120 frames=11
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=false r=0 mode=1 ns=103188672 alloc=9652856 frames=11
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=false r=0 mode=2 ns=207639405 alloc=9927160 frames=11
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=false r=0 mode=3 ns=433712638 alloc=3246392 frames=11
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=false r=0 mode=4 ns=98023647 alloc=8464224 frames=11
+=== RUN   TestMA3626Pricing/65536-true
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=true r=0 mode=0 ns=144061517 alloc=11801232 frames=14
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=true r=0 mode=1 ns=134358524 alloc=10613288 frames=14
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=true r=0 mode=2 ns=138951876 alloc=11462008 frames=14
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=true r=0 mode=3 ns=120852040 alloc=6758440 frames=14
+    audit_history_prune_reuse_test.go:128: MA3626 price n=65536 spread=true r=0 mode=4 ns=125043165 alloc=10614032 frames=14
+=== RUN   TestMA3626Pricing/240000-false
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=false r=0 mode=0 ns=351074807 alloc=28256608 frames=37
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=false r=0 mode=1 ns=355706889 alloc=30129464 frames=37
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=false r=0 mode=2 ns=353998684 alloc=29174824 frames=37
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=false r=0 mode=3 ns=344821117 alloc=11557608 frames=37
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=false r=0 mode=4 ns=791164883 alloc=34192128 frames=37
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=false mode=0 firstHeap=44932424 observedHeap=77937416 frames=37
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=false mode=1 firstHeap=44932792 observedHeap=77936320 frames=37
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=false mode=2 firstHeap=44654072 observedHeap=67393808 frames=37
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=false mode=3 firstHeap=44932920 observedHeap=54116288 frames=37
+=== RUN   TestMA3626Pricing/240000-true
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=true r=0 mode=0 ns=481530891 alloc=35575504 frames=48
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=true r=0 mode=1 ns=745331748 alloc=43603512 frames=48
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=true r=0 mode=2 ns=473811513 alloc=33551336 frames=48
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=true r=0 mode=3 ns=452917566 alloc=13570152 frames=48
+    audit_history_prune_reuse_test.go:128: MA3626 price n=240000 spread=true r=0 mode=4 ns=546233051 alloc=45072720 frames=48
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=true mode=0 firstHeap=50693016 observedHeap=90738696 frames=48
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=true mode=1 firstHeap=50693320 observedHeap=91922496 frames=48
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=true mode=2 firstHeap=50692712 observedHeap=75933952 frames=48
+    audit_history_prune_reuse_test.go:140: MA3626 emitted n=240000 spread=true mode=3 firstHeap=50414136 observedHeap=76134352 frames=48
+=== NAME  TestMA3626Pricing
+    audit_history_prune_reuse_test.go:146: MA3626 exact: ordered checksums across all timed and heap-sampled emission passes
+--- PASS: TestMA3626Pricing (14.24s)
+    --- PASS: TestMA3626Pricing/4096-false (0.05s)
+    --- PASS: TestMA3626Pricing/4096-true (0.08s)
+    --- PASS: TestMA3626Pricing/65536-false (1.24s)
+    --- PASS: TestMA3626Pricing/65536-true (1.03s)
+    --- PASS: TestMA3626Pricing/240000-false (4.86s)
+    --- PASS: TestMA3626Pricing/240000-true (6.98s)
+PASS
+ok  	zeros3	15.503s
