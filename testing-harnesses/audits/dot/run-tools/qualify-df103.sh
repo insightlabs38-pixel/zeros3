@@ -62,7 +62,7 @@ for p in focus race;do
  test "$(grep -ci -- "${AUDIT_RECEIPT_PATTERN:-$stage exact}" "../raw/$p.log")" = "$exact"
 done
 for arch in amd64 arm64;do
- run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
+ run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
  test -x "../tmp/build-$arch"
 done
 file ../tmp/build-{amd64,arm64} >../raw/build-artifacts.txt

@@ -33,3 +33,31 @@ run_phase() {
         return "$rc"
     fi
 }
+
+# Reuse a successful compiler phase only with its exact executable.
+# A cold recovery can have the phase receipt without the generated file.
+run_executable_phase() {
+    local name="${1:?phase name}" log="${2:?phase log}" out="${3:?phase artifact}"
+    shift 3
+    [[ "$name" =~ ^[A-Za-z0-9._-]+$ && -n "${AUDIT_INPUT_KEY:-}" && "$#" -gt 0 ]] || return 2
+    local phase="$log.$name.sha256" proof="$log.$name-artifact.sha256" sum evidence tmp
+    if [[ -f "$phase" ]];then
+        sum=
+        if [[ -f "$out" && -x "$out" && ! -L "$out" && -s "$proof" ]];then
+            sum="$(sha256sum -- "$out")" || return
+            sum="${sum%% *}"
+        fi
+        if [[ -z "$sum" || "$sum" != "$(<"$proof")" ]];then
+            evidence="$(sha256sum -- "$phase")" || return
+            evidence="${evidence%% *}"
+            cp -- "$phase" "$phase.no-matching-executable.$evidence" || return
+            rm -- "$phase" || return
+        fi
+    fi
+    run_phase "$name" "$log" "$@" || return
+    [[ -f "$out" && -x "$out" && ! -L "$out" ]] || return 1
+    sum="$(sha256sum -- "$out")" || return
+    tmp="$(mktemp -- "$proof.XXXXXX")" || return
+    printf '%s\n' "${sum%% *}" >"$tmp" || return
+    mv -- "$tmp" "$proof"
+}

@@ -468,3 +468,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3429](ma3429/README.md) actual owner redo preflight read count 4,096→4 dense or →180 periodic gaps, unchanged every-unit gaps, exact same 446,464 compared bytes. Recovery/corruption/race and one failed-prefetch fallback exact; [MA3433](ma3433/PLAN.md) clean qualification.
 
 - [MA3430](ma3430/README.md) sealed first owned unit roster, exact 512 units and 32 signed responses per lane across split/empty/duplicate segment recovery; both Linux builds. [MA3435](ma3435/PLAN.md) tests whole-open interaction before stacking experimental savings.
+
+- [MA3436](ma3436/README.md) removes a restart blocker for half-finished architecture builds: exact output hash or rebuild just that architecture, leaving earlier validated phases alone.
