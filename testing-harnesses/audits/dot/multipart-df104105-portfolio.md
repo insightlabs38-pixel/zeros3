@@ -37,3 +37,10 @@ MA3584. [MA3586's five arms](ma3586/README.md) show why their
 savings are not additive on real release archives.
 [MA3592 detached paging](ma3592/README.md) is the optional
 successor to (not an extra patch on top of) MA3558.
+
+[MA3612 snapshot XML](ma3612/README.md) and its
+[exact forward patch](ma3612/sealed-df104-105-bounded-page-snapshot-xml.patch)
+are a separately qualified MA3558-based paging alternative;
+[MA3600](ma3600/README.md) prices the signed wide-page savings.
+MA3612 and MA3592 both include MA3558; recompose only the
+wanted extra changes and restamp once if combining them.

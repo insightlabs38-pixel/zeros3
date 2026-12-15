@@ -21,7 +21,8 @@ func (s *Store) ma3618ForgetPlan(vs []historyPruneVersion, skipDisjoint bool) {
 		if cur==nil || len(vs)==0{return}
 		first:=0
 		if skipDisjoint {
-			first=slices.IndexFunc(vs,func(v historyPruneVersion)bool{return cur.m[v.manSHA]!=nil})
+			first=-1
+			for i:=range vs{if cur.m[vs[i].manSHA]!=nil {first=i;break}}
 			if first<0 {
 				if ma3618AfterMiss!=nil {ma3618AfterMiss()}
 				// Linearize a no-op only on the same stable generation.
@@ -31,10 +32,11 @@ func (s *Store) ma3618ForgetPlan(vs []historyPruneVersion, skipDisjoint bool) {
 		}
 		next:=&markMemo{m:make(map[[32]byte]*reachManifest,len(cur.m)),bytes:cur.bytes}
 		maps.Copy(next.m,cur.m)
-		for _,v:=range vs[first:]{
-			if m:=next.m[v.manSHA];m!=nil {
+		for i:=first;i<len(vs);i++ {
+			sha:=vs[i].manSHA
+			if m:=next.m[sha];m!=nil {
 				next.bytes-=markMemoCost(m)
-				delete(next.m,v.manSHA)
+				delete(next.m,sha)
 			}
 		}
 		if s.markMemo.CompareAndSwap(cur,next){return}
