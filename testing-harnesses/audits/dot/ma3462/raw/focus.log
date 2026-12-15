@@ -1,0 +1,120 @@
+=== RUN   TestMA3462RedoPreflightBoundary
+=== RUN   TestMA3462RedoPreflightBoundary/intact
+=== RUN   TestMA3462RedoPreflightBoundary/mismatch-precedes-read-error
+=== RUN   TestMA3462RedoPreflightBoundary/read-error-after-intact-start
+=== RUN   TestMA3462RedoPreflightBoundary/short-final-unit
+=== RUN   TestMA3462RedoPreflightBoundary/sealed-first
+=== RUN   TestMA3462RedoPreflightBoundary/crossed-seal
+=== NAME  TestMA3462RedoPreflightBoundary
+    audit_clean_current_test.go:71: MA3462 exact: first mismatch, no overread and one failed prefetch before original exact errors
+--- PASS: TestMA3462RedoPreflightBoundary (0.00s)
+    --- PASS: TestMA3462RedoPreflightBoundary/intact (0.00s)
+    --- PASS: TestMA3462RedoPreflightBoundary/mismatch-precedes-read-error (0.00s)
+    --- PASS: TestMA3462RedoPreflightBoundary/read-error-after-intact-start (0.00s)
+    --- PASS: TestMA3462RedoPreflightBoundary/short-final-unit (0.00s)
+    --- PASS: TestMA3462RedoPreflightBoundary/sealed-first (0.00s)
+    --- PASS: TestMA3462RedoPreflightBoundary/crossed-seal (0.00s)
+=== RUN   TestMA3462ReadFailure
+    audit_clean_current_test.go:90: MA3462 exact: partial stream is not published
+--- PASS: TestMA3462ReadFailure (0.00s)
+=== RUN   TestMA3462QuarantineBeforeWrite
+2026/12/15 05:46:08 zeros3: restored 76 publication unit(s) into the journal
+    audit_clean_current_test.go:161: MA3462 exact: live journal untouched at actual process cut, same diagnostic bytes and restored journal
+--- PASS: TestMA3462QuarantineBeforeWrite (0.09s)
+=== RUN   TestMA3462NativeSignedLostSuffix
+=== RUN   TestMA3462NativeSignedLostSuffix/128
+2026/12/15 05:46:08 zeros3: restored 128 publication unit(s) into the journal
+=== RUN   TestMA3462NativeSignedLostSuffix/1024
+2026/12/15 05:46:08 zeros3: restored 1024 publication unit(s) into the journal
+=== NAME  TestMA3462NativeSignedLostSuffix
+    audit_clean_current_test.go:213: MA3462 exact: native small and large missing suffixes retain original journal and signed bytes
+--- PASS: TestMA3462NativeSignedLostSuffix (0.05s)
+    --- PASS: TestMA3462NativeSignedLostSuffix/128 (0.01s)
+    --- PASS: TestMA3462NativeSignedLostSuffix/1024 (0.04s)
+=== RUN   TestDF104SharedUnits
+2026/12/15 05:46:08 zeros3: checking publication units: the journal at 18331 holds other frames than the unit an owner open restores there
+--- PASS: TestDF104SharedUnits (0.04s)
+=== RUN   TestDF105OrderedPublication
+--- PASS: TestDF105OrderedPublication (0.00s)
+=== RUN   TestDF105KillDuringImports
+=== RUN   TestDF105KillDuringImports/la=1/auth-import-chunks@3
+    zeros3_df105_test.go:397: 2 acknowledged, 3 attempted imports before the kill
+2026/12/15 05:46:09 zeros3: restored 3 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/auth-import-record@4
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 05:46:10 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/after-manifest-published@5
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 05:46:11 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-before-sync@9
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 05:46:13 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 05:46:13 zeros3: restored 5 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-after-sync@10
+    zeros3_df105_test.go:397: 4 acknowledged, 5 attempted imports before the kill
+2026/12/15 05:46:14 zeros3: restored 5 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-after-sync@13
+    zeros3_df105_test.go:397: 5 acknowledged, 6 attempted imports before the kill
+2026/12/15 05:46:15 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 05:46:16 zeros3: restored 7 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/after-apply-before-response@6
+    zeros3_df105_test.go:397: 4 acknowledged, 5 attempted imports before the kill
+2026/12/15 05:46:17 zeros3: restored 6 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/auth-import-chunks@4
+    zeros3_df105_test.go:397: 1 acknowledged, 4 attempted imports before the kill
+2026/12/15 05:46:18 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/seg-after-sync@7
+    zeros3_df105_test.go:397: 1 acknowledged, 3 attempted imports before the kill
+2026/12/15 05:46:19 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 05:46:19 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/after-manifest-published@4
+    zeros3_df105_test.go:397: 1 acknowledged, 3 attempted imports before the kill
+2026/12/15 05:46:20 zeros3: restored 3 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/after-apply-before-response@5
+    zeros3_df105_test.go:397: 1 acknowledged, 4 attempted imports before the kill
+2026/12/15 05:46:22 zeros3: restored 5 publication unit(s) into the journal
+--- PASS: TestDF105KillDuringImports (13.82s)
+    --- PASS: TestDF105KillDuringImports/la=1/auth-import-chunks@3 (1.01s)
+    --- PASS: TestDF105KillDuringImports/la=1/auth-import-record@4 (1.24s)
+    --- PASS: TestDF105KillDuringImports/la=1/after-manifest-published@5 (1.75s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-before-sync@9 (1.03s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-after-sync@10 (1.45s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-after-sync@13 (1.01s)
+    --- PASS: TestDF105KillDuringImports/la=1/after-apply-before-response@6 (1.41s)
+    --- PASS: TestDF105KillDuringImports/la=32/auth-import-chunks@4 (1.08s)
+    --- PASS: TestDF105KillDuringImports/la=32/seg-after-sync@7 (1.40s)
+    --- PASS: TestDF105KillDuringImports/la=32/after-manifest-published@4 (1.05s)
+    --- PASS: TestDF105KillDuringImports/la=32/after-apply-before-response@5 (1.38s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: N: 3625 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 564 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: L: 3612 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4158 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 563 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+    zeros3_df45_test.go:152: K: 3612 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+--- PASS: TestDF45ProducerIdentity (4.00s)
+=== RUN   TestDF56RedoLostJournal
+=== RUN   TestDF56RedoLostJournal/intact
+=== RUN   TestDF56RedoLostJournal/lost
+2026/12/15 05:46:26 zeros3: restored 103 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/torn
+2026/12/15 05:46:26 zeros3: restored 59 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/zeros
+2026/12/15 05:46:26 zeros3: restored 103 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/holes
+2026/12/15 05:46:26 zeros3: restored 103 publication unit(s) into the journal
+--- PASS: TestDF56RedoLostJournal (0.20s)
+    --- PASS: TestDF56RedoLostJournal/intact (0.04s)
+    --- PASS: TestDF56RedoLostJournal/lost (0.03s)
+    --- PASS: TestDF56RedoLostJournal/torn (0.03s)
+    --- PASS: TestDF56RedoLostJournal/zeros (0.04s)
+    --- PASS: TestDF56RedoLostJournal/holes (0.04s)
+=== RUN   TestDF56RedoRefusesGap
+--- PASS: TestDF56RedoRefusesGap (0.03s)
+PASS
+ok  	zeros3	18.229s

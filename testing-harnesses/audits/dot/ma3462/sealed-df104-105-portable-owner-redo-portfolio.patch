@@ -1,0 +1,301 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99,54 +99,54 @@
+ //    11544    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+ //    14794    Small-object segments (inline manifests, store level 11)
+ //    16504    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    17278    Manifests (immutable, JSON)
+-//    19007    Visibility journal (append-only, checksummed)
+-//    21575    Store: format, namespace, and object CRUD
+-//    22439    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28847    Version history/restore, history pruning, ListObjectsV2
+-//    29520    SigV4 authentication (header and presigned-URL)
+-//    30761    Request payload checksums and S3-shaped XML error/response types
+-//    31486    HTTP routing and S3 operation handlers
+-//    32351    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33613    CopyObject
+-//    33899    Multipart upload
+-//    35820    Stats and reachability scanning
+-//    39957    Verify
+-//    40829    Store locking and safe offline GC
+-//    41161    Offline compaction (`zeros3 compact`)
+-//    42821    Pack reclamation and repacking (`zeros3 repack`)
+-//    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59204    Delta sync client, credentials, and parallel transfer
+-//    62848    Bulk logical-chunk transport (v2)
+-//    63762    Recursive directory sync
+-//    64692    Remote replication (`zeros3 replicate`)
+-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66764    Namespace (prefix/bucket) replication
+-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69548    Snapshots and restore
+-//    71821    Structural diff and inspect (introspection)
+-//    74472    Portable snapshot bundles (`zeros3 bundle`)
+-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120331    Verified decoded-window cache (B9)
+-//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123907    Windowed and estimated similarity deltas (extracted dcore)
+-//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140559    CLI dispatch, HTTP server/startup, and main
++//    17369    Manifests (immutable, JSON)
++//    19098    Visibility journal (append-only, checksummed)
++//    21666    Store: format, namespace, and object CRUD
++//    22530    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28938    Version history/restore, history pruning, ListObjectsV2
++//    29611    SigV4 authentication (header and presigned-URL)
++//    30852    Request payload checksums and S3-shaped XML error/response types
++//    31577    HTTP routing and S3 operation handlers
++//    32442    Conditional operations (PUT/GET/HEAD preconditions)
++//    33704    CopyObject
++//    33990    Multipart upload
++//    35911    Stats and reachability scanning
++//    40048    Verify
++//    40920    Store locking and safe offline GC
++//    41252    Offline compaction (`zeros3 compact`)
++//    42912    Pack reclamation and repacking (`zeros3 repack`)
++//    45019    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45479    Online maintenance: epochs, pins, live GC and repack (B4)
++//    49284    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49796    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50309    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51521    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55803    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58326    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59295    Delta sync client, credentials, and parallel transfer
++//    62939    Bulk logical-chunk transport (v2)
++//    63853    Recursive directory sync
++//    64783    Remote replication (`zeros3 replicate`)
++//    66153    Peer-assisted corruption repair (`zeros3 repair`)
++//    66855    Namespace (prefix/bucket) replication
++//    69431    Copy-on-write namespace fork (`zeros3 fork`)
++//    69639    Snapshots and restore
++//    71912    Structural diff and inspect (introspection)
++//    74563    Portable snapshot bundles (`zeros3 bundle`)
++//    76385    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77265    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96638    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108673    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116026    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117112    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118246    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119478    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120422    Verified decoded-window cache (B9)
++//   122708    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123998    Windowed and estimated similarity deltas (extracted dcore)
++//   126257    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134378    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140650    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -16845,6 +16845,62 @@
+ 	return man.ManifestUUID, sum, recs, true, nil
+ }
+ 
++// txnRetainOldTail keeps an immutable byte prefix of what redo will
++// replace. Large old tails use a bounded copy but retain the same cap.
++func txnRetainOldTail(f *os.File, jdir string, off, n int64) error {
++	q := filepath.Join(jdir, "quarantine", fmt.Sprintf("txn-redo-%d-%d", off, time.Now().UnixNano()))
++	path := filepath.Join(q, "visibility.tail")
++	if n < 128<<10 {
++		old, err := readRange(f, off, n)
++		if err != nil {
++			return err
++		}
++		if err = os.MkdirAll(q, 0o755); err != nil {
++			return err
++		}
++		if err = writeFileDurable(q, path, old); err != nil {
++			return err
++		}
++	} else {
++		if err := os.MkdirAll(filepath.Dir(q), 0o755); err != nil {
++			return err
++		}
++		err := os.Mkdir(q, 0o755)
++		created := err == nil
++		if err != nil && !errors.Is(err, fs.ErrExist) {
++			return err
++		}
++		if err := txnWriteTailStream(q, path, io.NewSectionReader(f, off, min(n, 2*segHardMax()))); err != nil {
++			if created {
++				_ = os.Remove(q)
++			}
++			return err
++		}
++	}
++	return syncDir(filepath.Dir(q))
++}
++
++func txnWriteTailStream(dir, path string, r io.Reader) error {
++	tmp, err := os.CreateTemp(dir, "zs3-*.tmp")
++	if err != nil {
++		return err
++	}
++	name := tmp.Name()
++	defer os.Remove(name)
++	if _, err = io.Copy(tmp, r); err != nil {
++		tmp.Close()
++		return err
++	}
++	if err = tmp.Sync(); err != nil {
++		tmp.Close()
++		return err
++	}
++	if err = tmp.Close(); err != nil {
++		return err
++	}
++	return os.Rename(name, path)
++}
++
+ // txnRedo runs at an owner open of a txnpub store, before the journal is
+ // opened (section 4e). It returns the number of units whose frames it wrote.
+ func txnRedo(root string, format storeFormat, memo *segScanMemo) (int, error) {
+@@ -16872,26 +16928,9 @@
+ 		return 0, err
+ 	}
+ 	size, sealed := fi.Size(), st.end()
+-	k := -1
+-	for i := range units {
+-		u := &units[i]
+-		if u.end() <= sealed {
+-			continue
+-		}
+-		if u.off < sealed {
+-			return 0, fmt.Errorf("txn redo: unit at %d crosses the sealed journal end %d", u.off, sealed)
+-		}
+-		if u.end() <= size {
+-			got := make([]byte, len(u.frames))
+-			if _, err := f.ReadAt(got, u.off); err != nil {
+-				return 0, err
+-			}
+-			if bytes.Equal(got, u.frames) {
+-				continue
+-			}
+-		}
+-		k = i
+-		break
++	k, err := txnFirstMissingFrame(f, units, size, sealed)
++	if err != nil {
++		return 0, err
+ 	}
+ 	if k < 0 {
+ 		return 0, nil
+@@ -16918,22 +16957,18 @@
+ 		}
+ 	}
+ 	var chain []byte
++	// Adjacency was checked before reaching this point. Reserving
++	// the checked range does not change the single redo write.
++	if end := units[len(units)-1].end(); end > u.off {
++		if size := end - u.off; size >= 64<<10 && uint64(size) <= uint64(^uint(0)>>1) {
++			chain = make([]byte, 0, int(size))
++		}
++	}
+ 	for _, v := range units[k:] {
+ 		chain = append(chain, v.frames...)
+ 	}
+ 	if size > u.off {
+-		old, err := readRange(f, u.off, size-u.off)
+-		if err != nil {
+-			return 0, err
+-		}
+-		q := filepath.Join(jdir, "quarantine", fmt.Sprintf("txn-redo-%d-%d", u.off, time.Now().UnixNano()))
+-		if err := os.MkdirAll(q, 0o755); err != nil {
+-			return 0, err
+-		}
+-		if err := writeFileDurable(q, filepath.Join(q, "visibility.tail"), old); err != nil {
+-			return 0, err
+-		}
+-		if err := syncDir(filepath.Dir(q)); err != nil {
++		if err := txnRetainOldTail(f, jdir, u.off, size-u.off); err != nil {
+ 			return 0, err
+ 		}
+ 	}
+@@ -16951,6 +16986,62 @@
+ 	return len(units) - k, nil
+ }
+ 
++// txnFirstMissingFrame compares every present unsealed unit, returning the
++// first missing or contradictory one. Only contiguous complete units can
++// share a read window; a failed wide read never changes error precedence.
++func txnFirstMissingFrame(f io.ReaderAt, units []txnUnit, size, sealed int64) (int, error) {
++	var scratch, win []byte
++	winAt := int64(-1)
++	prefetch := true
++	const windowMax = 128 << 10
++	for i := range units {
++		u := &units[i]
++		if u.end() <= sealed {
++			continue
++		}
++		if u.off < sealed {
++			return -1, fmt.Errorf("txn redo: unit at %d crosses the sealed journal end %d", u.off, sealed)
++		}
++		if u.end() > size {
++			return i, nil
++		}
++		if prefetch && (winAt < 0 || u.off < winAt || u.end() > winAt+int64(len(win))) {
++			edge := u.end()
++			for j := i + 1; j < len(units); j++ {
++				next := &units[j]
++				end := next.end()
++				if next.off != edge || end <= edge || end > size || end-u.off > windowMax {
++					break
++				}
++				edge = end
++			}
++			winAt = -1
++			if edge > u.end() {
++				win = slices.Grow(win[:0], int(edge-u.off))[:edge-u.off]
++				if _, err := f.ReadAt(win, u.off); err == nil {
++					winAt = u.off
++				} else {
++					prefetch = false
++				}
++			}
++		}
++		var got []byte
++		if winAt >= 0 && u.off >= winAt && u.end() <= winAt+int64(len(win)) {
++			got = win[u.off-winAt : u.end()-winAt]
++		} else {
++			scratch = slices.Grow(scratch[:0], len(u.frames))[:len(u.frames)]
++			got = scratch
++			if _, err := f.ReadAt(got, u.off); err != nil {
++				return -1, err
++			}
++		}
++		if !bytes.Equal(got, u.frames) {
++			return i, nil
++		}
++	}
++	return -1, nil
++}
++
+ // txnSharedWaits paces a shared opener that waits for a unit's frames: a live
+ // owner writes them right after the unit's segment fsync, so a bounded wait
+ // (about 190 ms in all) sees them land. Only frames that never come use it up,
+@@ -114259,7 +114350,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
++const rgProducerSource = "e9b16de3229b04b94756ddd998fa7bc30f0224c00b1af9a13033504c19cd0095"
+ 
+ // END rgProducerSource
+ 
