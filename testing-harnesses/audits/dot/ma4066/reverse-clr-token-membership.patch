@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "acdd50024e75865611b5e7e810b616d9a6fadf958e4ba825d3b720f1212f27d7"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -159960,19 +159960,6 @@
+ // Port source: zeros3-z3/clrz3/slots.go
+ // RowOf resolves a stored number to (table, row). A zero number is the null reference
+ // (table -1, row 0, ok). ok is false when the number names no table of the set.
+-// The schema's sets never change. Row membership needs no allocation
+-// and no ordering; class construction still uses the original lists.
+-var repCLTokenTableMasks = func() (sets [256]uint64) {
+-	for s := range sets {
+-		for _, t := range repCLSetTables(uint8(s)) {
+-			if t >= 0 && t < 64 {
+-				sets[s] |= uint64(1) << uint(t)
+-			}
+-		}
+-	}
+-	return
+-}()
+-
+ func repCLRowOf(set uint8, v uint32) (table int, row uint32, ok bool) {
+ 	if v == 0 {
+ 		return -1, 0, true
+@@ -159998,12 +159985,6 @@
+ 	if r == 0 {
+ 		return -1, 0, false
+ 	}
+-	if repCLNumTables <= 64 {
+-		if repCLTokenTableMasks[set]&(uint64(1)<<uint(t)) != 0 {
+-			return t, r, true
+-		}
+-		return -1, 0, false
+-	}
+ 	for _, x := range repCLSetTables(set) {
+ 		if x == t {
+ 			return t, r, true
+@@ -160031,12 +160012,6 @@
+ 		}
+ 		return repCLEncodeCoded(fam, table, row)
+ 	}
+-	if repCLNumTables <= 64 {
+-		if table < 0 || row > 0xffffff || repCLTokenTableMasks[set]&(uint64(1)<<uint(table)) == 0 {
+-			return 0, false
+-		}
+-		return uint32(table)<<24 | row, true
+-	}
+ 	for _, x := range repCLSetTables(set) {
+ 		if x == table {
+ 			if row > 0xffffff {
