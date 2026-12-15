@@ -1,0 +1,42 @@
+=== RUN   TestMA3982ProjectionSuffix
+=== RUN   TestMA3982ProjectionSuffix/legacy
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="" rows=2645 round=0 arm=0 ns=13873623 alloc=1657400 calls=10977
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="" rows=2645 round=0 arm=1 ns=15183340 alloc=1657400 calls=10977
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="" rows=2645 round=0 arm=2 ns=13657787 alloc=1548416 calls=10961
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="" rows=2645 round=0 arm=3 ns=14124021 alloc=1548416 calls=10961
+    audit_history_prune_typed_test.go:78: MA3982 exact: legacy "" journal suffix selection
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="keep/deep/prefix/tree" rows=1621 round=0 arm=0 ns=13618989 alloc=1490840 calls=10967
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="keep/deep/prefix/tree" rows=1621 round=0 arm=1 ns=13796106 alloc=1490840 calls=10967
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="keep/deep/prefix/tree" rows=1621 round=0 arm=2 ns=13303213 alloc=1417312 calls=10952
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="keep/deep/prefix/tree" rows=1621 round=0 arm=3 ns=18241729 alloc=1417312 calls=10952
+    audit_history_prune_typed_test.go:78: MA3982 exact: legacy "keep/deep/prefix/tree" journal suffix selection
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="none/absent/path" rows=0 round=0 arm=0 ns=12194049 alloc=1281360 calls=10934
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="none/absent/path" rows=0 round=0 arm=1 ns=13535768 alloc=1281360 calls=10934
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="none/absent/path" rows=0 round=0 arm=2 ns=12339128 alloc=1281288 calls=10931
+    audit_history_prune_typed_test.go:75: MA3982 price format=legacy scope="none/absent/path" rows=0 round=0 arm=3 ns=13422492 alloc=1281288 calls=10931
+    audit_history_prune_typed_test.go:78: MA3982 exact: legacy "none/absent/path" journal suffix selection
+=== RUN   TestMA3982ProjectionSuffix/j2
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="" rows=2645 round=0 arm=0 ns=24594620 alloc=2217016 calls=14478
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="" rows=2645 round=0 arm=1 ns=23156114 alloc=2217016 calls=14478
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="" rows=2645 round=0 arm=2 ns=22491616 alloc=2108032 calls=14462
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="" rows=2645 round=0 arm=3 ns=21706291 alloc=2108032 calls=14462
+    audit_history_prune_typed_test.go:78: MA3982 exact: j2 "" journal suffix selection
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="keep/deep/prefix/tree" rows=1621 round=0 arm=0 ns=23528911 alloc=2050456 calls=14468
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="keep/deep/prefix/tree" rows=1621 round=0 arm=1 ns=23654496 alloc=2050456 calls=14468
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="keep/deep/prefix/tree" rows=1621 round=0 arm=2 ns=21453450 alloc=1976928 calls=14453
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="keep/deep/prefix/tree" rows=1621 round=0 arm=3 ns=21898451 alloc=1976928 calls=14453
+    audit_history_prune_typed_test.go:78: MA3982 exact: j2 "keep/deep/prefix/tree" journal suffix selection
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="none/absent/path" rows=0 round=0 arm=0 ns=20543898 alloc=1840976 calls=14435
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="none/absent/path" rows=0 round=0 arm=1 ns=21863518 alloc=1840976 calls=14435
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="none/absent/path" rows=0 round=0 arm=2 ns=20396686 alloc=1840904 calls=14432
+    audit_history_prune_typed_test.go:75: MA3982 price format=j2 scope="none/absent/path" rows=0 round=0 arm=3 ns=22680782 alloc=1840904 calls=14432
+    audit_history_prune_typed_test.go:78: MA3982 exact: j2 "none/absent/path" journal suffix selection
+--- PASS: TestMA3982ProjectionSuffix (1.10s)
+    --- PASS: TestMA3982ProjectionSuffix/legacy (0.55s)
+    --- PASS: TestMA3982ProjectionSuffix/j2 (0.55s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (1.30s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.11s)
+PASS
+ok  	zeros3	3.545s
