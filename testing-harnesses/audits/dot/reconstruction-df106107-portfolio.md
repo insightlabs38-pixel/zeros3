@@ -121,3 +121,8 @@ the clear quiet-churn bound in MA3722.
 [MA3744/MA3760](ma3744/README.md) held the first shrinking variant
 then qualified its corrected native in-place bound. [MA3776](ma3776/PLAN.md)
 will independently qualify the exact alternative patch before recommending it.
+
+[MA3746](ma3746/README.md) did not reproduce the first large short
+signed slowdown across balanced controls. The all-DEFLATE middle
+range still merits a work-counter audit; [MA3778](ma3778/PLAN.md) separates
+the codec/authority work from transport before attributing it.
