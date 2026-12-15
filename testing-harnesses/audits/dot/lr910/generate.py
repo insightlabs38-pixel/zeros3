@@ -25,7 +25,7 @@ s=s.replace(q,"""    if ma3344Mode.Load()==3{
             if j==i+1{
                 if !read(&jobs[i]){return}
             } else {
-                if lr910FailGroup.Load(){return}
+                if lr910FailGroup.Load(){lr910Declined.Add(1);return}
                 raw:=make([]byte,end-f.poff)
                 ma3344Reads.Add(1)
                 n,err:=d.blob.ReadAt(raw,f.poff)
@@ -41,5 +41,5 @@ s=s.replace(q,"""    if ma3344Mode.Load()==3{
     } else if lazy {
         for i:=range jobs{if !read(&jobs[i]){return}}
     }""")
-s+="\nconst lr910MaxGroup int64=64<<10\nvar lr910FailGroup atomic.Bool\n"
+s+="\nconst lr910MaxGroup int64=64<<10\nvar lr910FailGroup atomic.Bool\nvar lr910Declined atomic.Int64\n"
 b.write_text(s)

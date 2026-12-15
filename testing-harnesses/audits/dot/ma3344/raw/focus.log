@@ -1,0 +1,30 @@
+=== RUN   TestMA3344NativePrefetchScratch
+=== RUN   TestMA3344NativePrefetchScratch/false
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=false range=one-frame mode=0 payload_reads=0 end_searches=1
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=false range=one-frame mode=1 payload_reads=0 end_searches=0
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=false range=one-frame mode=2 payload_reads=0 end_searches=0
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=false range=whole mode=0 payload_reads=0 end_searches=9
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=false range=whole mode=1 payload_reads=0 end_searches=0
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=false range=whole mode=2 payload_reads=0 end_searches=0
+=== RUN   TestMA3344NativePrefetchScratch/true
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=true range=one-frame mode=0 payload_reads=1 end_searches=1
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=true range=one-frame mode=1 payload_reads=1 end_searches=1
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=true range=one-frame mode=2 payload_reads=0 end_searches=1
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=true range=whole mode=0 payload_reads=9 end_searches=2
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=true range=whole mode=1 payload_reads=9 end_searches=1
+    audit_prefetch_scratch_test.go:74: MA3344 sample lzrc=true range=whole mode=2 payload_reads=8 end_searches=1
+=== NAME  TestMA3344NativePrefetchScratch
+    audit_prefetch_scratch_test.go:79: MA3344 exact native cold range and complete authoritative bodies
+--- PASS: TestMA3344NativePrefetchScratch (1.25s)
+    --- PASS: TestMA3344NativePrefetchScratch/false (0.69s)
+    --- PASS: TestMA3344NativePrefetchScratch/true (0.56s)
+=== RUN   TestDF29LZRCFrameRoundTrip
+    zeros3_df29_test.go:69: json: 26793 -> 23114 bytes (9 LZRC frames)
+    zeros3_df29_test.go:69: reloc: 60607 -> 50850 bytes (5 LZRC frames)
+    zeros3_df29_test.go:69: random: 5105 -> 5105 bytes (0 LZRC frames)
+    zeros3_df29_test.go:69: unrelated: 307253 -> 307253 bytes (0 LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 30017 bytes (9 primed LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 31440 bytes (0 primed LZRC frames)
+--- PASS: TestDF29LZRCFrameRoundTrip (1.59s)
+PASS
+ok  	zeros3	2.855s
