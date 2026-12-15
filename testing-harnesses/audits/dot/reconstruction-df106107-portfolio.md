@@ -9,8 +9,9 @@ These are audit/dot artifacts, not upstream changes.
   builds. Initial missing gzip fixture restored exactly.
 - [MA3664 verified literal cursor](ma3664/README.md): warm
   repeated internal reads improved, no measured traffic or
-  heap reduction. [MA3680](ma3680/PLAN.md) separately checks
-  a narrow long-literal patch on signed serving.
+  heap reduction. [MA3680](ma3680/README.md) qualified
+  the [narrow patch](ma3680/sealed-df106-107-bounded-verified-literal-resume.patch)
+  on exact signed serving, race, and both builds.
 - [LR934 restart spacing](lr934/README.md): keep the dense
   index. A modeled 563-byte saving cost 39–52% timing on
   the scattered exact 4 KiB trace; no store format change.
