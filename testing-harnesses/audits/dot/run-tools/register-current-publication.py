@@ -6,5 +6,5 @@ d=json.loads(q.read_text())
 for name in paths:
     if name not in ("STATE.md",str(q)):
         d["inputs"][name]={"blob":subprocess.check_output(["git","hash-object",name],text=True).strip(),"source":name}
-q.write_text(json.dumps(d,indent=2,sort_keys=True)+"\n")
+q.write_text(json.dumps(d,separators=(",",":"),sort_keys=True)+"\n")
 f.write_text("\n".join(dict.fromkeys(["STATE.md",str(q),*paths]))+"\n")
