@@ -1,0 +1,40 @@
+=== RUN   TestMA3926FrontCodec
+=== RUN   TestMA3926FrontCodec/repo-root
+    audit_history_prune_typed_test.go:113: MA3926 price shape=repo-root rows=377 round=0 arm=0 rowns=8763702 treens=2447172 alloc=149424
+    audit_history_prune_typed_test.go:113: MA3926 price shape=repo-root rows=377 round=0 arm=1 rowns=8024616 treens=2181181 alloc=152960
+    audit_history_prune_typed_test.go:113: MA3926 price shape=repo-root rows=377 round=0 arm=2 rowns=9025696 treens=2278758 alloc=150672
+    audit_history_prune_typed_test.go:116: MA3926 exact: repo-root canonical rows, leaf pages, sparse edits, root
+=== RUN   TestMA3926FrontCodec/8
+    audit_history_prune_typed_test.go:113: MA3926 price shape=8 rows=4096 round=0 arm=0 rowns=511246419 treens=58352716 alloc=1260968
+    audit_history_prune_typed_test.go:113: MA3926 price shape=8 rows=4096 round=0 arm=1 rowns=196391790 treens=24229525 alloc=1251816
+    audit_history_prune_typed_test.go:113: MA3926 price shape=8 rows=4096 round=0 arm=2 rowns=103134789 treens=23917233 alloc=1263048
+    audit_history_prune_typed_test.go:116: MA3926 exact: 8 canonical rows, leaf pages, sparse edits, root
+=== RUN   TestMA3926FrontCodec/64
+    audit_history_prune_typed_test.go:113: MA3926 price shape=64 rows=4096 round=0 arm=0 rowns=288854322 treens=32747336 alloc=1286432
+    audit_history_prune_typed_test.go:113: MA3926 price shape=64 rows=4096 round=0 arm=1 rowns=199824133 treens=35577356 alloc=1275200
+    audit_history_prune_typed_test.go:113: MA3926 price shape=64 rows=4096 round=0 arm=2 rowns=216212157 treens=34522444 alloc=1270000
+    audit_history_prune_typed_test.go:116: MA3926 exact: 64 canonical rows, leaf pages, sparse edits, root
+=== RUN   TestMA3926FrontCodec/512
+    audit_history_prune_typed_test.go:113: MA3926 price shape=512 rows=4096 round=0 arm=0 rowns=1589042701 treens=93957823 alloc=1626208
+    audit_history_prune_typed_test.go:113: MA3926 price shape=512 rows=4096 round=0 arm=1 rowns=1717731213 treens=71255183 alloc=1618512
+    audit_history_prune_typed_test.go:113: MA3926 price shape=512 rows=4096 round=0 arm=2 rowns=1445841606 treens=89953672 alloc=1613936
+    audit_history_prune_typed_test.go:116: MA3926 exact: 512 canonical rows, leaf pages, sparse edits, root
+=== RUN   TestMA3926FrontCodec/3500
+    audit_history_prune_typed_test.go:113: MA3926 price shape=3500 rows=4096 round=0 arm=0 rowns=11410708035 treens=481593877 alloc=5891784
+    audit_history_prune_typed_test.go:113: MA3926 price shape=3500 rows=4096 round=0 arm=1 rowns=7591150841 treens=333749819 alloc=5897816
+    audit_history_prune_typed_test.go:113: MA3926 price shape=3500 rows=4096 round=0 arm=2 rowns=7070251240 treens=335908187 alloc=5900256
+    audit_history_prune_typed_test.go:116: MA3926 exact: 3500 canonical rows, leaf pages, sparse edits, root
+--- PASS: TestMA3926FrontCodec (39.22s)
+    --- PASS: TestMA3926FrontCodec/repo-root (0.05s)
+    --- PASS: TestMA3926FrontCodec/8 (1.09s)
+    --- PASS: TestMA3926FrontCodec/64 (1.03s)
+    --- PASS: TestMA3926FrontCodec/512 (6.16s)
+    --- PASS: TestMA3926FrontCodec/3500 (30.74s)
+=== RUN   TestFB09MetadataPagesMatchCheckpoint
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.03s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.41s)
+PASS
+ok  	zeros3	40.692s
