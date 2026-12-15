@@ -908,3 +908,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3864 clean stateless CAR geometry width substitution sealed normal/race with real signed public archives, producer, both Linux and inverse. No second stamp stacked. Same active lease renewed while MA3866 native trace is in flight.
 
 - MA3886 stages a no-runtime-change native physical pack read-count audit on MA3866 observations. Sparse same-pack merge opportunities were essentially absent in focus; dense adjacent records may already be batched, which the existing pack counters will distinguish.
+
+- MA3866/LR946 exact pinned native pack record trace: 1,026 ordinary/race rows identical, 385 singleton call/pack groups, only three small multi-record groups and zero legal widening under tested caps. Dense excluded groups already have 210 zero-gap pairs; pending actual run counts before layout advice.

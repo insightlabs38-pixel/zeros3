@@ -58,6 +58,12 @@ def main(path):
                 continue
             if not 2<=len(seq)<=10:
                 skip['singleton' if len(seq)==1 else 'large_group']+=1
+                if len(seq)>10:
+                    a['large_pack_groups']+=1
+                    feasible=[l1-h0 for (l0,h0,_),(l1,h1,_) in zip(seq,seq[1:])
+                              if h1-l0<=256*1024]
+                    for cap in (0,16*1024,64*1024):
+                        a['large_pair_gaps_%d'%cap]+=sum(g<=cap for g in feasible)
                 continue
             a['small_multi_record_groups']+=1
             plain=tuple((l,h) for l,h,_ in seq)
