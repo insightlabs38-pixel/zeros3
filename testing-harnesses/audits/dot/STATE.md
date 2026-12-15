@@ -767,3 +767,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - Corrected MA3782 ordinary gate executed all seven tests with zero skips; race/builds remain independent work. LR940 hosted model checked 63 capped remote prefetch combinations against capped-prefix and bounded-sparse controls and a separate small exact frontier. Native follow-up MA3802 prices true signed-origin-client wire and exact demand on individually oversize reservations without altering the reserve or fill lifecycle.
 
 - MA3804 stages native Git compressed replay allocation controls: single exact stream borrow, bounded header/OFS scratch, independent composition, each preserving original full digest/size; raw output comparison for strict Git-generated old/full assets and all eight prior Git recipe fixtures. No change to decoder validation or persistent bytes.
+
+- MA3806 CAR1/2 range geometry separates delayed derived-index build from amortized sparse fences and checked header-sizing geometry. Small input keeps old lookup; wide warm/metadata-cold compare whole, edges, tail, cross-index and index-only with exact native bytes, and engine cache charge includes new fences.
