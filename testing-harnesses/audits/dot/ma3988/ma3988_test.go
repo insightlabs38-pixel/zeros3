@@ -58,7 +58,7 @@ func TestMA3988SignedZN7Pieces(t *testing.T){
        var a,b runtime.MemStats
        runtime.ReadMemStats(&a);clock:=time.Now()
        active.Store(true)
-       got:=signed(key,q.at,q.at+q.n);active.Store(false)
+       got:=signed(key,q.at,q.n);active.Store(false)
        ns:=time.Since(clock).Nanoseconds();runtime.ReadMemStats(&b)
        if !bytes.Equal(got,want[q.at:q.at+q.n]){t.Fatal("different signed range bytes")}
        if l.s.auth.rangeReads.Load()-rr!=1||l.s.auth.fallbacks.Load()!=fallback{t.Fatal("range bypassed ZN7 authority")}
