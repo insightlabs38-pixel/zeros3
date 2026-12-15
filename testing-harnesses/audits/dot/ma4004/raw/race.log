@@ -1,0 +1,14 @@
+=== RUN   TestMA4004EntropyPlanner
+=== RUN   TestMA4004EntropyPlanner/tensor-history
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=0 arm=0 ns=18453318502 alloc=1715232896 calls=244032 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=0 arm=2 ns=17560235462 alloc=1745416688 calls=243705 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4004 exact: tensor-history
+=== RUN   TestMA4004EntropyPlanner/mixed-record-history
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=0 arm=0 ns=3812714899 alloc=232849528 calls=10928 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=0 arm=2 ns=3678003646 alloc=221388112 calls=10593 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:112: MA4004 exact: mixed-record-history
+--- PASS: TestMA4004EntropyPlanner (45.31s)
+    --- PASS: TestMA4004EntropyPlanner/tensor-history (36.80s)
+    --- PASS: TestMA4004EntropyPlanner/mixed-record-history (8.51s)
+PASS
+ok  	zeros3	46.351s

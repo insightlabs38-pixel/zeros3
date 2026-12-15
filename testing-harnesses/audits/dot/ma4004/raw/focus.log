@@ -1,0 +1,26 @@
+=== RUN   TestMA4004EntropyPlanner
+=== RUN   TestMA4004EntropyPlanner/tensor-history
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=0 arm=0 ns=1949700040 alloc=1023426848 calls=236326 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=0 arm=2 ns=1311240438 alloc=1009895008 calls=236335 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=1 arm=2 ns=1820959484 alloc=1012202952 calls=236384 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=1 arm=0 ns=1838789173 alloc=1015510872 calls=236796 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=2 arm=0 ns=1350479666 alloc=1018172328 calls=236636 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=2 arm=2 ns=1824867391 alloc=1017674224 calls=236454 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=3 arm=2 ns=1556777002 alloc=1021008824 calls=236039 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=tensor-history round=3 arm=0 ns=1234234905 alloc=1024312208 calls=236814 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4004 exact: tensor-history
+=== RUN   TestMA4004EntropyPlanner/mixed-record-history
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=0 arm=0 ns=815274274 alloc=147707048 calls=8305 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=0 arm=2 ns=363123337 alloc=139885872 calls=8023 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=1 arm=2 ns=324436930 alloc=148189616 calls=8092 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=1 arm=0 ns=357935830 alloc=144660256 calls=8256 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=2 arm=0 ns=326389416 alloc=141468192 calls=8230 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=2 arm=2 ns=317325277 alloc=146037920 calls=8066 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=3 arm=2 ns=732890745 alloc=144963552 calls=8067 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:109: MA4004 planner shape=mixed-record-history round=3 arm=0 ns=355944427 alloc=143887520 calls=8245 nodes=9 options=13 planned=6730768
+    audit_history_prune_typed_test.go:112: MA4004 exact: mixed-record-history
+--- PASS: TestMA4004EntropyPlanner (16.69s)
+    --- PASS: TestMA4004EntropyPlanner/tensor-history (12.99s)
+    --- PASS: TestMA4004EntropyPlanner/mixed-record-history (3.70s)
+PASS
+ok  	zeros3	16.705s
