@@ -1,0 +1,28 @@
+=== RUN   TestMA3786Columns
+=== RUN   TestMA3786Columns/linux
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=0 r=0 arm=0 ns=3896870 alloc=221184 read=196656 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=0 r=0 arm=1 ns=740928 alloc=221184 read=196656 tailRows=2328
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=0 r=0 arm=2 ns=3890209 alloc=221184 read=196656 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=1 r=0 arm=0 ns=3877219 alloc=221184 read=196656 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=1 r=0 arm=1 ns=4036770 alloc=221184 read=196656 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=1 r=0 arm=2 ns=3883579 alloc=221184 read=196656 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=2 r=0 arm=0 ns=7037316 alloc=319488 read=301788 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=2 r=0 arm=1 ns=9360577 alloc=319488 read=301788 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=linux pdata=false shape=2 r=0 arm=2 ns=6694369 alloc=319488 read=301788 tailRows=0
+    audit_history_prune_typed_test.go:135: MA3786 exact: executable columns, checked demand, and unused-tail rejection
+=== RUN   TestMA3786Columns/windows
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=0 r=0 arm=0 ns=3864660 alloc=196608 read=196512 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=0 r=0 arm=1 ns=818866 alloc=196608 read=196512 tailRows=2322
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=0 r=0 arm=2 ns=4369617 alloc=196608 read=196512 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=1 r=0 arm=0 ns=4122900 alloc=196608 read=196512 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=1 r=0 arm=1 ns=4007957 alloc=196608 read=196512 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=1 r=0 arm=2 ns=4514681 alloc=196608 read=196512 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=2 r=0 arm=0 ns=7056346 alloc=344064 read=327492 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=2 r=0 arm=1 ns=7621408 alloc=344064 read=327492 tailRows=0
+    audit_history_prune_typed_test.go:104: MA3786 price os=windows pdata=false shape=2 r=0 arm=2 ns=6848121 alloc=344064 read=327492 tailRows=0
+    audit_history_prune_typed_test.go:135: MA3786 exact: executable columns, checked demand, and unused-tail rejection
+--- PASS: TestMA3786Columns (0.83s)
+    --- PASS: TestMA3786Columns/linux (0.10s)
+    --- PASS: TestMA3786Columns/windows (0.13s)
+PASS
+ok  	zeros3	1.865s
