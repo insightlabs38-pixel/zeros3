@@ -954,3 +954,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3906 clean one-stamp four CAR memory bundle sealed: exact public signed, small/wide cold parser, memo ownership and varint widths; five ordinary/four race, both Linux and inverse. No structural base routing, output clip, optional index sort, or speculative remote composition.
 
 - MA3908 actual bounded exact victim subset improved three matched source budgets with identical reopened survivors: ~8.2 KB smaller pack files and 8.26 KB less output, five ties; ordinary/race rows identical. MA3918 stages scale, allocated blocks and selector-overhead holdout. No default.
+
+- MA3910 clean reconstruction-window planner sealed exact independent stock counts, existing B5 actual relayout and exact survivors normal/race, producer, both Linux and inverse. Independent MA3892 allocation result not whole-maintenance timing.

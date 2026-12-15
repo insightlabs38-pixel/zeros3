@@ -86,6 +86,10 @@ an independent focused gate, not a replay of the full upstream suite.
   public signed exact ranges/whole, both Linux builds and inverse.
   A reusable composition, not additive benchmark numbers.
 
+- [MA3910 reconstruction window scratch](ma3910/README.md):
+  preserve exact stock counts and actual B5 relayout, normal/race,
+  both builds; no persistent memo or layout change.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
