@@ -1,0 +1,13 @@
+=== RUN   TestMA3894ExactWideRank
+    audit_recon_rank_test.go:58: MA3894 exact: 64 rank matches both pin layouts
+    audit_recon_rank_test.go:58: MA3894 exact: 4095 rank matches both pin layouts
+    audit_recon_rank_test.go:58: MA3894 exact: 4096 rank matches both pin layouts
+    audit_recon_rank_test.go:58: MA3894 exact: 32768 rank matches both pin layouts
+--- PASS: TestMA3894ExactWideRank (1.22s)
+=== RUN   TestMA3894RealPlan
+    audit_recon_rank_test.go:74: MA3894 exact: real relocation family, surviving bytes and stable windows
+--- PASS: TestMA3894RealPlan (3.50s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (6.79s)
+PASS
+ok  	zeros3	12.545s

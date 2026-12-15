@@ -964,3 +964,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3916 exact public signed holdout reduces ~2.7% whole-read calls at equal physical bytes, but no reliable elapsed gains; hold dense physical sort for general use. MA3918 scale test had only a donor toggle-name compile error; repaired via MA3924. Renewed same active lease.
 
 - MA3926 stages metadata front-coded key prefix scan pricing across actual repository names and deep hierarchical controls while preserving the existing keyed cut, ordered page bytes and exact snapshot path. It is independent of the already-audited warm validation buffer.
+
+- MA3920 combined rank/relayout and producer ordinary/race passed. Filename _windows_test.go silently scoped the estimator to Windows; MA3928 adds only omitted portable normal/race checks, preserves initial receipts and requires both Linux builds/inverse. Candidate source unchanged.

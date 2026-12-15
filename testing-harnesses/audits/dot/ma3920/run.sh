@@ -19,6 +19,7 @@ python3 ma3920/compose.py ma3782/upstream/zeros3.go ma3920/tmp/unstamped.go
 python3 ma3894/prepare.py ma3872/ma3872_test.go ma3920/src/audit_recon_rank_test.go ma3782/upstream/zeros3.go
 python3 ma3910/prepare.py ma3892/ma3892_test.go ma3920/src/audit_recon_windows_test.go ma3782/upstream/zeros3.go
 cd ma3920/src
+rm -f audit_recon_price_test.go # generated portable overlay used only for the missing gate
 gofmt -w ../tmp/unstamped.go audit_recon_*_test.go
 . ../../run-tools/stamp-df108-clean.sh
 audit_df108_stamp ../tmp/unstamped.go zeros3.go
@@ -29,10 +30,20 @@ run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short 
 run_phase race ../raw/race.log env MA3920_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do
  test "$(grep -c 'MA3894 exact' "../raw/$p.log")" = 5
- test "$(grep -c 'MA3910 exact' "../raw/$p.log")" = 1
 done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 5
-test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 4
+# The original *_windows_test.go is GOOS-specific. Preserve the normal
+# rank/relayout/producer and race receipts, then run the missing estimator
+# from a portable generated name without repeating those native checks.
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 4
+test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 3
+cp audit_recon_windows_test.go audit_recon_price_test.go
+export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;portable=$(sha256sum audit_recon_price_test.go)"
+run_phase window-focus ../raw/window-focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run '^TestMA3910WindowPricing$' -count=1 -timeout=380s
+run_phase window-race ../raw/window-race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run '^TestMA3910WindowPricing$' -count=1 -timeout=460s
+for p in window-focus window-race;do
+ test "$(grep -c 'MA3910 exact' "../raw/$p.log")" = 1
+ test "$(grep -c '^--- PASS: TestMA3910WindowPricing' "../raw/$p.log")" = 1
+done
 
 for arch in amd64 arm64;do
  run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
