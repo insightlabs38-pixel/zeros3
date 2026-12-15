@@ -1,0 +1,13 @@
+=== RUN   TestMA3632WideSignedSnapshot
+    audit_clean_current_test.go:52: MA3632 exact: wide immutable snapshot and signed first/guard-edge/last validation
+--- PASS: TestMA3632WideSignedSnapshot (0.48s)
+=== RUN   TestDF78PrefixRaces
+--- PASS: TestDF78PrefixRaces (5.93s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (1.28s)
+=== RUN   TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete
+--- PASS: TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete (0.60s)
+=== RUN   TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree
+--- PASS: TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree (0.40s)
+PASS
+ok  	zeros3	9.780s

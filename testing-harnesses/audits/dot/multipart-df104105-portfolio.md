@@ -44,3 +44,10 @@ are a separately qualified MA3558-based paging alternative;
 [MA3600](ma3600/README.md) prices the signed wide-page savings.
 MA3612 and MA3592 both include MA3558; recompose only the
 wanted extra changes and restamp once if combining them.
+
+[MA3632 optional wide completion validation](ma3632/README.md)
+and [exact patch](ma3632/sealed-df104-105-bounded-wide-multipart-completion.patch)
+are independent of XML/paging/expiry/scratch. [MA3608](ma3608/README.md)
+measured foreground contention under a valid synthetic
+wide snapshot loop, not end-to-end giant multipart operation.
+The error immediately after preflight is still a tradeoff.
