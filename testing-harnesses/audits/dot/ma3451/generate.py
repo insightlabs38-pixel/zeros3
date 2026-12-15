@@ -11,6 +11,18 @@ helper=helper.replace('ma3442CopySparseTail','txnWriteSparseTail')
 helper=helper.replace('n<1<<20','n<8<<20')
 p='        if ma3442NoSeek.Load(){e=syscall.EINVAL}\n'
 assert helper.count(p)==1;helper=helper.replace(p,'')
+# Extent discovery is advisory. The original stream decides errors on
+# the bytes; if the source shortened during CopyN, let that stream
+# preserve the capsule's original EOF-prefix handling.
+pattern='if errors.Is(e,syscall.EINVAL)||errors.Is(e,syscall.ENOTSUP){return false,nil}\n        if e!=nil{return true,e}'
+assert helper.count(pattern)==2
+helper=helper.replace(pattern,'if e!=nil{return false,nil}')
+pattern='if _,e=io.CopyN(tmp,io.NewSectionReader(src,first,next-first),next-first);e!=nil{return true,e}'
+assert helper.count(pattern)==1
+helper=helper.replace(pattern,'''if _,e=io.CopyN(tmp,io.NewSectionReader(src,first,next-first),next-first);e!=nil{
+            if errors.Is(e,io.EOF)||errors.Is(e,io.ErrUnexpectedEOF){return false,nil}
+            return true,e
+        }''')
 assert 'ma3442' not in helper
 subprocess.run([sys.executable,str(r/'ma3443/generate.py'),str(a),str(b)],check=True)
 s=b.read_text();i=s.index('// txnRedo runs')

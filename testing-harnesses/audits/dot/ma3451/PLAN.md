@@ -8,3 +8,7 @@ Require real sparse process-crash and restarted journal bytes, exact
 quarantine SHA and block accounting, dense and small fallback, real
 recovery/refusal, race, both builds and inverse. Optional alternative
 to MA3443; not power-loss or general disk-use evidence.
+
+An extent-discovery error returns to the original stream; a short
+source during extent copying uses the original EOF-prefix behavior.
+The staged extent attempt never publishes its partial temporary file.
