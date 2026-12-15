@@ -1,0 +1,14 @@
+=== RUN   TestMA3722Queue
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=0 arm=0 ns=9884941 bytes=1996648 len=8194 cap=9216
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=0 arm=1 ns=8443367 bytes=1005352 len=219 cap=340
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=0 arm=2 ns=7700266 bytes=1994408 len=8194 cap=9216
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=0 arm=0 ns=10579541 bytes=1994408 len=8194 cap=9216
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=0 arm=1 ns=11598309 bytes=1005352 len=248 cap=340
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=0 arm=2 ns=11173026 bytes=1994408 len=8194 cap=9216
+    audit_history_prune_typed_test.go:89: MA3722 exact: newest root and quiet mixed-cache accounting
+--- PASS: TestMA3722Queue (0.12s)
+=== RUN   TestMA3722Signed
+    audit_history_prune_typed_test.go:165: MA3722 exact: 24 durable root replacements and signed authority reads
+--- PASS: TestMA3722Signed (42.26s)
+PASS
+ok  	zeros3	43.429s

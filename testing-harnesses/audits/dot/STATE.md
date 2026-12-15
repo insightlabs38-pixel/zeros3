@@ -691,3 +691,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3734 clean cold skeleton patch sealed: 4 ordinary/3 race, 3 exact receipts per lane including 6 signed authority ranges, both Linux builds and forward/inverse. Optional cold allocation only, not a signed time claim.
 
 - MA3750 launcher smoke separates resolved retry gates from outstanding and hard process failures. A recorded completion from an explicit appended retry clears only final unresolved status; no repeated stage or erased attempt. Existing running wrapper remains on its started code, recovery will use the new script.
+
+- MA3722/MA3736 exact native ordinary/race: quiet root FIFO 65,538 to 88/52 tickets, 20.20 to about 7.98 MB allocation, both churn modes 5/5 time pairs. Current-incarnation eviction and 24 actual durable/signed replacements passed in each lane. MA3748 input now also checks an isolated wrong footer digest with all page bytes intact.

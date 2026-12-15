@@ -220,6 +220,13 @@ func TestMA3748Once(t *testing.T) {
 	defer f.Close()
 	g, verify, e := openNSGen(f, nil)
 	mustOK(t, e)
+	var pageBytes uint64
+	for _, dir := range []nsDirectory{g.meta.Obj, g.meta.Hist} {
+		for _, n := range dir.Len {
+			pageBytes += uint64(n)
+		}
+	}
+	t.Logf("MA3748 budget bodyAndDigest=%d duplicatedPageBytes=%d", len(raw), pageBytes)
 	for r := 0; r < rounds; r++ {
 		arms := []int{0, 1, 2, 3}
 		if r%2 != 0 {
@@ -244,5 +251,25 @@ func TestMA3748Once(t *testing.T) {
 			t.Logf("MA3748 price name=%s r=%d arm=%d ns=%d alloc=%d read=%d", label, r, a, ns, y.TotalAlloc-x.TotalAlloc, ma3748Counter(t)-old)
 		}
 	}
+	t.Run("damaged-digest", func(t *testing.T) {
+		bad := bytes.Clone(raw)
+		bad[len(bad)-1] ^= 1 // leave all page bytes and metadata intact
+		p := filepath.Join(t.TempDir(), "altered-digest.zck")
+		mustOK(t, os.WriteFile(p, bad, 0600))
+		f, e := os.Open(p)
+		mustOK(t, e)
+		defer f.Close()
+		c, check, e := openNSGen(f, nil)
+		mustOK(t, e)
+		e = check()
+		if e == nil {
+			t.Fatal("stock accepted wrong file digest")
+		}
+		for _, workers := range []int{1, 2} {
+			if p := ma3748Once(c, int64(len(bad)), workers); p == nil || p.Error() != e.Error() {
+				t.Fatalf("full file digest handling changed: %v vs %v", p, e)
+			}
+		}
+	})
 	t.Log("MA3748 exact: native object/history pages, row counts, and full digest checked")
 }
