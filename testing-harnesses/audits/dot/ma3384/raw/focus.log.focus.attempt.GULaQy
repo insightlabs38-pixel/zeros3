@@ -1,0 +1,38 @@
+=== RUN   TestMA3384OwnedComponentPrice
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=0 owned=false ns=488527 bytes=563904
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=0 owned=true ns=332571 bytes=301152
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=1 owned=true ns=482667 bytes=301152
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=1 owned=false ns=416989 bytes=560960
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=2 owned=false ns=298811 bytes=560960
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=2 owned=true ns=298059 bytes=298816
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=3 owned=true ns=340023 bytes=298816
+    audit_prefetch_scratch_test.go:63: MA3384 length=32768 count=8 round=3 owned=false ns=419272 bytes=563296
+    audit_prefetch_scratch_test.go:45: segments: record of 1048576 bytes exceeds the pack record limit
+--- FAIL: TestMA3384OwnedComponentPrice (0.04s)
+=== RUN   TestMA3384SignedImport
+=== RUN   TestMA3384SignedImport/owned=false
+=== RUN   TestMA3384SignedImport/owned=false/txn=true/la=1
+=== RUN   TestMA3384SignedImport/owned=false/txn=true/la=32
+=== RUN   TestMA3384SignedImport/owned=false/txn=false/la=1
+=== RUN   TestMA3384SignedImport/owned=false/txn=false/la=32
+=== RUN   TestMA3384SignedImport/owned=true
+=== RUN   TestMA3384SignedImport/owned=true/txn=true/la=1
+=== RUN   TestMA3384SignedImport/owned=true/txn=true/la=32
+=== RUN   TestMA3384SignedImport/owned=true/txn=false/la=1
+=== RUN   TestMA3384SignedImport/owned=true/txn=false/la=32
+=== NAME  TestMA3384SignedImport
+    audit_prefetch_scratch_test.go:79: MA3384 exact signed imports: durability, native fault responses, and idempotent restart
+--- PASS: TestMA3384SignedImport (1.76s)
+    --- PASS: TestMA3384SignedImport/owned=false (0.62s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=true/la=1 (0.08s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=true/la=32 (0.07s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=false/la=1 (0.07s)
+        --- PASS: TestMA3384SignedImport/owned=false/txn=false/la=32 (0.08s)
+    --- PASS: TestMA3384SignedImport/owned=true (1.14s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=true/la=1 (0.09s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=true/la=32 (0.07s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=false/la=1 (0.21s)
+        --- PASS: TestMA3384SignedImport/owned=true/txn=false/la=32 (0.31s)
+FAIL
+exit status 1
+FAIL	zeros3	1.810s

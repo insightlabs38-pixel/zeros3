@@ -14,9 +14,10 @@ func TestMA3384OwnedComponentPrice(t *testing.T){
  df56Writer(t,true)
  // Inputs are created before each measurement so this measures only the
  // sink's avoidable copies. Signed import paths are qualified separately.
- for _,length:=range []int{1<<15,componentSegMax,componentSegMax+1}{
-   n:=16
-   if testing.Short(){n=8}
+ for _,lane:=range []struct{length int; loose bool}{{1<<15,false},{maxPackedChunkBytes,false},{maxPackedChunkBytes,true}}{
+   length:=lane.length
+   n:=8
+   if length==maxPackedChunkBytes&&!lane.loose{n=20} // crosses a segment component flush
    body:=make([][]byte,n)
    sums:=make([][32]byte,n)
    for i:=range body{body[i]=genRandomBytes(int64(338400+i),length);sums[i]=sha256.Sum256(body[i])}
@@ -27,6 +28,7 @@ func TestMA3384OwnedComponentPrice(t *testing.T){
        s,e:=OpenStore(d);mustOK(t,e)
        k:=s.newComponentSink()
        if k.seg==nil{t.Fatal("segment lane unavailable")}
+       if lane.loose{k.seg=nil} // the no-segment fallback
        runtime.GC()
        var before,after runtime.MemStats
        runtime.ReadMemStats(&before)
@@ -46,12 +48,12 @@ func TestMA3384OwnedComponentPrice(t *testing.T){
           if !bytes.Equal(got,want){t.Fatalf("readback length=%d component=%d",length,i)}
        }
        s.Close()
-       t.Logf("MA3384 length=%d count=%d round=%d owned=%t ns=%d bytes=%d",length,n,r,owned,elapsed.Nanoseconds(),after.TotalAlloc-before.TotalAlloc)
+       t.Logf("MA3384 length=%d count=%d round=%d owned=%t loose=%t ns=%d bytes=%d",length,n,r,owned,lane.loose,elapsed.Nanoseconds(),after.TotalAlloc-before.TotalAlloc)
      }
    }
  }
  ma3384Owned.Store(false)
- t.Log("MA3384 exact readbacks after close/reopen for segment, duplicate, and above-limit loose controls")
+ t.Log("MA3384 exact readbacks after close/reopen for segment, duplicate, multi-flush and valid no-segment loose controls")
 }
 func TestMA3384SignedImport(t *testing.T){
  for _,owned:=range []bool{false,true}{
