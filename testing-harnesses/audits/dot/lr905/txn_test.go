@@ -93,6 +93,31 @@ func TestLR905NativeDuplicateRecoveryBytes(t *testing.T){
             mustOK(t,e)
             logAfter,blocksAfter:=lr905Disk(t,dir)
             if len(sealed)!=0 || !bytes.Equal(vis,journalBytes(t,dir)){t.Fatal("seal lost visibility or left replay units",len(sealed))}
+            packDir,e:=s.ensurePackDir()
+            mustOK(t,e)
+            packs,e:=os.ReadDir(packDir)
+            mustOK(t,e)
+            witnesses:=map[int64]txnUnit{}
+            for _,p:=range packs{
+                if p.IsDir()||filepath.Ext(p.Name())!=packFileSuffix{continue}
+                path:=filepath.Join(packDir,p.Name())
+                _,index,e:=verifyPackFile(path)
+                mustOK(t,e)
+                physically,e:=readTxnUnits(path,index,s.txnKey,s.txnTag)
+                mustOK(t,e)
+                for _,u:=range physically{
+                    if _,ok:=witnesses[u.off];ok{t.Fatal("unexpected repeated physical unit",u.off)}
+                    witnesses[u.off]=u
+                }
+            }
+            if len(witnesses)!=len(units){t.Fatal("sealed physical evidence differs",len(witnesses),len(units))}
+            for _,u:=range units{
+                now,ok:=witnesses[u.off]
+                if !ok || now.first!=u.first || now.n!=u.n || !bytes.Equal(now.frames,u.frames)||!bytes.Equal(now.tail,u.tail){
+                    t.Fatal("sealed physical unit differs",u.off)
+                }
+            }
+            t.Logf("LR905 physical workers=%d sealed_authenticated_units=%d sealed_encoded_bytes=%d replay_candidates=%d",workers,len(witnesses),unitBytes,len(sealed))
             t.Logf("LR905 exact workers=%d roots=%d units=%d maxgroup=%d duplicate_frame_bytes=%d unit_encoded_bytes=%d logical_before=%d logical_after=%d physical_before=%d physical_after=%d",workers,n,len(units),maxN,dup,unitBytes,logBefore,logAfter,blocksBefore,blocksAfter)
         })
     }

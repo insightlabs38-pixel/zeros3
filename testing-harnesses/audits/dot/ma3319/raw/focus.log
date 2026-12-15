@@ -1,0 +1,15 @@
+=== RUN   TestMA3319SignedClassificationCompatibility
+    audit_authority_projection_test.go:112: MA3319 exact arm=0 objects=21 full=2 full_bytes=50573 projected=0 projected_bytes=0 observed_fallback=0
+    audit_authority_projection_test.go:112: MA3319 exact arm=1 objects=21 full=1 full_bytes=20831 projected=1 projected_bytes=3154 observed_fallback=0
+    audit_authority_projection_test.go:112: MA3319 exact arm=2 objects=21 full=2 full_bytes=50573 projected=0 projected_bytes=0 observed_fallback=0
+    audit_authority_projection_test.go:112: MA3319 exact arm=3 objects=21 full=2 full_bytes=50573 projected=1 projected_bytes=3154 observed_fallback=1
+--- PASS: TestMA3319SignedClassificationCompatibility (1.38s)
+=== RUN   TestMA3319ClassEchoValidation
+    audit_authority_projection_test.go:134: MA3319 exact echo/name/missing-bit verdicts
+--- PASS: TestMA3319ClassEchoValidation (0.00s)
+=== RUN   TestDF99AuthorityPartitionMixed
+--- PASS: TestDF99AuthorityPartitionMixed (0.51s)
+=== RUN   TestDF99AuthorityPartitionConflictAndFailure
+--- PASS: TestDF99AuthorityPartitionConflictAndFailure (0.13s)
+PASS
+ok  	zeros3	2.036s

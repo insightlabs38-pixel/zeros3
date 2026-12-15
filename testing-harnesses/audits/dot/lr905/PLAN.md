@@ -14,3 +14,7 @@ and no active recovery units after normal sealing. This is a torn-
 persistence model, not a power-loss claim and not a proposed layout.
 No performance claim from count alone; group size depends on observed
 writer schedule.
+
+After seal, independently enumerate pack indexes and authenticate
+every retained unit from the physical sealed data. Keep that count
+separate from the zero units eligible for active redo.
