@@ -1,0 +1,53 @@
+=== RUN   TestMA3375CutContinuation
+    audit_clean_current_test.go:46: MA3375 exact masks, hashes, constant prefixes and resumed CDC cut tuples
+--- PASS: TestMA3375CutContinuation (0.08s)
+=== RUN   TestMA3375SignedFreshChunks
+    audit_clean_current_test.go:104: MA3375 exact fresh signed repetitive/random bytes and incumbent chunk digests
+--- PASS: TestMA3375SignedFreshChunks (0.11s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: L: 3607 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4153 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: N: 3620 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: P: 564 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+    zeros3_df45_test.go:152: K: 3607 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 563 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (4.21s)
+=== RUN   TestP1A_CDCBoundaryMatchesReference
+    zeros3_p1a_test.go:89: random eof=false: 635 identical cuts
+    zeros3_p1a_test.go:89: random eof=true: 635 identical cuts
+    zeros3_p1a_test.go:89: zeros eof=false: 12 identical cuts
+    zeros3_p1a_test.go:89: zeros eof=true: 12 identical cuts
+    zeros3_p1a_test.go:89: ones eof=false: 12 identical cuts
+    zeros3_p1a_test.go:89: ones eof=true: 12 identical cuts
+    zeros3_p1a_test.go:89: periodic eof=false: 16 identical cuts
+    zeros3_p1a_test.go:89: periodic eof=true: 16 identical cuts
+    zeros3_p1a_test.go:89: text eof=false: 11 identical cuts
+    zeros3_p1a_test.go:89: text eof=true: 11 identical cuts
+    zeros3_p1a_test.go:89: lowentropy eof=false: 68 identical cuts
+    zeros3_p1a_test.go:89: lowentropy eof=true: 68 identical cuts
+--- PASS: TestP1A_CDCBoundaryMatchesReference (0.51s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.18s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (0.09s)
+=== RUN   TestCDC_V1GoldenBoundaries
+=== RUN   TestCDC_V1GoldenBoundaries/random8MiB/whole
+=== RUN   TestCDC_V1GoldenBoundaries/random8MiB/irregular
+=== RUN   TestCDC_V1GoldenBoundaries/repetitive4MiB/whole
+=== RUN   TestCDC_V1GoldenBoundaries/repetitive4MiB/irregular
+=== RUN   TestCDC_V1GoldenBoundaries/mixed3MiB/whole
+=== RUN   TestCDC_V1GoldenBoundaries/mixed3MiB/irregular
+--- PASS: TestCDC_V1GoldenBoundaries (0.08s)
+    --- PASS: TestCDC_V1GoldenBoundaries/random8MiB/whole (0.02s)
+    --- PASS: TestCDC_V1GoldenBoundaries/random8MiB/irregular (0.01s)
+    --- PASS: TestCDC_V1GoldenBoundaries/repetitive4MiB/whole (0.01s)
+    --- PASS: TestCDC_V1GoldenBoundaries/repetitive4MiB/irregular (0.01s)
+    --- PASS: TestCDC_V1GoldenBoundaries/mixed3MiB/whole (0.01s)
+    --- PASS: TestCDC_V1GoldenBoundaries/mixed3MiB/irregular (0.01s)
+PASS
+ok  	zeros3	6.291s
