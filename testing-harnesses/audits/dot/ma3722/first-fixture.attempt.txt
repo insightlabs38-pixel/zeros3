@@ -1,0 +1,39 @@
+=== RUN   TestMA3722Queue
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=0 arm=0 ns=20727381 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=0 arm=1 ns=9638103 bytes=7968552 len=88 cap=169
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=0 arm=2 ns=17488273 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=1 arm=2 ns=11707123 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=1 arm=1 ns=12790590 bytes=7968552 len=88 cap=169
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=1 arm=0 ns=18043367 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=2 arm=0 ns=10418116 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=2 arm=1 ns=12054929 bytes=7968664 len=88 cap=169
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=2 arm=2 ns=14426537 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=3 arm=2 ns=13879590 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=3 arm=1 ns=9495211 bytes=7968552 len=88 cap=169
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=3 arm=0 ns=13846635 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=4 arm=0 ns=15917138 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=4 arm=1 ns=9687026 bytes=7968664 len=88 cap=169
+    audit_history_prune_typed_test.go:85: MA3722 price retire=false r=4 arm=2 ns=18107784 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=0 arm=0 ns=15117571 bytes=20202040 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=0 arm=1 ns=13436412 bytes=7992488 len=52 cap=81
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=0 arm=2 ns=22146275 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=1 arm=2 ns=29715861 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=1 arm=1 ns=10674803 bytes=7992488 len=52 cap=81
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=1 arm=0 ns=15546323 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=2 arm=0 ns=14565742 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=2 arm=1 ns=13917382 bytes=7992488 len=52 cap=81
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=2 arm=2 ns=19789560 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=3 arm=2 ns=15414449 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=3 arm=1 ns=13244031 bytes=7992488 len=52 cap=81
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=3 arm=0 ns=18495494 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=4 arm=0 ns=19646884 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=4 arm=1 ns=12066832 bytes=7992488 len=52 cap=81
+    audit_history_prune_typed_test.go:85: MA3722 price retire=true r=4 arm=2 ns=19423357 bytes=20197032 len=65538 cap=76361
+    audit_history_prune_typed_test.go:89: MA3722 exact: newest root and quiet mixed-cache accounting
+--- PASS: TestMA3722Queue (0.77s)
+=== RUN   TestMA3722Signed
+    audit_history_prune_typed_test.go:112: ZIP fixture did not produce an authority root
+--- FAIL: TestMA3722Signed (4.06s)
+FAIL
+exit status 1
+FAIL	zeros3	4.844s

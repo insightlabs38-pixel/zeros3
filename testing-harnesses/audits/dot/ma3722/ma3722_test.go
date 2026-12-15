@@ -107,10 +107,25 @@ func TestMA3722Signed(t *testing.T) {
 	ts := httptest.NewServer(NewServer(l.s, creds, "us-east-1"))
 	defer ts.Close()
 	sign := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: "us-east-1"}
-	form := b8Forms(t, l)["rel/a.zip"]
-	if form == nil || form.Form != authFormRep || form.Root == nil {
-		t.Fatal("ZIP fixture did not produce an authority root")
+	forms := b8Forms(t, l)
+	var key string
+	var form *authRecord
+	for _, name := range []string{"rel/a.zip", "rel/b.zip"} {
+		f := forms[name]
+		if f == nil || f.Root == nil || f.Form != authFormRep {
+			continue
+		}
+		w, e := l.s.repRootReplay(f.Root)
+		mustOK(t, e)
+		if w.zipSeek {
+			key, form = name, f
+			break
+		}
 	}
+	if form == nil {
+		t.Fatal("fixture did not publish an authoritative indexed ZIP")
+	}
+	raw = l.want[key]
 	root := form.Root
 	beforeReads := l.s.auth.rangeReads.Load()
 	beforeFalls := l.s.auth.fallbacks.Load()
@@ -133,7 +148,7 @@ func TestMA3722Signed(t *testing.T) {
 		if cache.getRoot(root.ManifestUUID, sig) != read {
 			t.Fatal("current incarnation not cached")
 		}
-		h := mustSignedRequest(t, sign, http.MethodGet, ts.URL+"/b/rel/a.zip", nil)
+		h := mustSignedRequest(t, sign, http.MethodGet, ts.URL+"/b/"+key, nil)
 		h.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+4095))
 		resp, e := ts.Client().Do(h)
 		mustOK(t, e)

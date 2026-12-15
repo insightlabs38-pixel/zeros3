@@ -68,15 +68,25 @@ func TestMA3734Signed(t *testing.T) {
 	if b8Optimize(t, l, p).Failed != 0 {
 		t.Fatal("optimizer did not publish fixture")
 	}
-	z := b8Forms(t, l)["rel/a.zip"]
-	if z == nil || z.Root == nil || z.Form != authFormRep {
-		t.Fatal("missing authoritative replay")
+	forms := b8Forms(t, l)
+	var key string
+	var form *authRecord
+	for _, name := range []string{"rel/a.zip", "rel/b.zip"} {
+		f := forms[name]
+		if f == nil || f.Root == nil || f.Form != authFormRep {
+			continue
+		}
+		w, e := l.s.repRootReplay(f.Root)
+		mustOK(t, e)
+		if w.zipSeek {
+			key, form = name, f
+			break
+		}
 	}
-	scope, e := l.s.repRootReplay(z.Root)
-	mustOK(t, e)
-	if !scope.zipSeek {
-		t.Fatal("ZIP index not present")
+	if form == nil {
+		t.Fatal("fixture did not publish an authoritative indexed ZIP")
 	}
+	raw = l.want[key]
 	creds := Credentials{AccessKeyID: "AKIATESTACCESSKEY0001", SecretAccessKey: "TestSecretKeyForZeroS3UnitTests0123456789"}
 	ts := httptest.NewServer(NewServer(l.s, creds, "us-east-1"))
 	defer ts.Close()
@@ -88,7 +98,7 @@ func TestMA3734Signed(t *testing.T) {
 			t.Fatal("fixture range missing")
 		}
 		l.s.repCache().purge()
-		h := mustSignedRequest(t, sign, http.MethodGet, ts.URL+"/b/rel/a.zip", nil)
+		h := mustSignedRequest(t, sign, http.MethodGet, ts.URL+"/b/"+key, nil)
 		h.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", a, a+size-1))
 		res, e := ts.Client().Do(h)
 		mustOK(t, e)

@@ -673,3 +673,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - Recovery validation found one stale MA3710 test input blob: its final original wide control changed locally before native execution. The local test matches the exact formatted file used by ordinary/race. Republish that input only and recheck both shards without replay.
 
 - MA3720 exact ordinary/race: borrowed six verified cold skeletons per Pydantic and SQLGlot lane; Pydantic 18.986 to 17.665 MB allocations, warm/raw unchanged, elapsed mixed. Clean MA3734 now queued. The 16:30 standby observed a progressing native lane and did not start a duplicate.
+
+- MA3722 reproduced quiet root ticket buildup; first signed check selected the wrong named archive and failed rather than crediting fallback. Correct fixture route discovery in MA3722/MA3734, retain the original attempt and append MA3736 to resume the failed validation only.
