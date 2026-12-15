@@ -480,3 +480,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3435](ma3435/README.md) holds the combined shared-open bundle: mixed fixture faster 6/6 but uniform slower 6/6 despite 11.7–13.4% fewer allocated bytes. [MA3441](ma3441/PLAN.md) isolates CPU/GC response to explicit memory limits.
 
 - [LR922](lr922/README.md) matches exact range hashes in 12 ext4 controls and distinguishes logical tail bytes from physical hole preservation. [MA3438](ma3438/PLAN.md) counts real quarantine allocation before any new storage policy.
+
+- [MA3437](ma3437/README.md) passes all 11 actual import process cuts in both lanes against the exact sealed MA3433 redo engine, not a power-loss test.

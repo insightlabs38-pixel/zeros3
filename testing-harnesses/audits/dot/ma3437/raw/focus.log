@@ -1,0 +1,51 @@
+=== RUN   TestDF105KillDuringImports
+=== RUN   TestDF105KillDuringImports/la=1/auth-import-chunks@3
+    zeros3_df105_test.go:397: 2 acknowledged, 3 attempted imports before the kill
+2026/12/15 04:54:26 zeros3: restored 3 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/auth-import-record@4
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:54:27 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/after-manifest-published@5
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:54:28 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-before-sync@9
+    zeros3_df105_test.go:397: 3 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:54:29 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 04:54:29 zeros3: restored 5 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-after-sync@10
+    zeros3_df105_test.go:397: 4 acknowledged, 5 attempted imports before the kill
+2026/12/15 04:54:31 zeros3: restored 5 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/seg-after-sync@13
+    zeros3_df105_test.go:397: 5 acknowledged, 6 attempted imports before the kill
+2026/12/15 04:54:31 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 04:54:32 zeros3: restored 7 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=1/after-apply-before-response@6
+    zeros3_df105_test.go:397: 4 acknowledged, 5 attempted imports before the kill
+2026/12/15 04:54:33 zeros3: restored 6 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/auth-import-chunks@4
+    zeros3_df105_test.go:397: 1 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:54:34 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/seg-after-sync@7
+    zeros3_df105_test.go:397: 1 acknowledged, 3 attempted imports before the kill
+2026/12/15 04:54:35 zeros3: restored 1 publication unit(s) into the journal
+2026/12/15 04:54:35 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/after-manifest-published@4
+    zeros3_df105_test.go:397: 1 acknowledged, 3 attempted imports before the kill
+2026/12/15 04:54:37 zeros3: restored 3 publication unit(s) into the journal
+=== RUN   TestDF105KillDuringImports/la=32/after-apply-before-response@5
+    zeros3_df105_test.go:397: 1 acknowledged, 4 attempted imports before the kill
+2026/12/15 04:54:38 zeros3: restored 5 publication unit(s) into the journal
+--- PASS: TestDF105KillDuringImports (13.60s)
+    --- PASS: TestDF105KillDuringImports/la=1/auth-import-chunks@3 (1.37s)
+    --- PASS: TestDF105KillDuringImports/la=1/auth-import-record@4 (1.02s)
+    --- PASS: TestDF105KillDuringImports/la=1/after-manifest-published@5 (1.37s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-before-sync@9 (1.00s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-after-sync@10 (1.55s)
+    --- PASS: TestDF105KillDuringImports/la=1/seg-after-sync@13 (1.48s)
+    --- PASS: TestDF105KillDuringImports/la=1/after-apply-before-response@6 (1.00s)
+    --- PASS: TestDF105KillDuringImports/la=32/auth-import-chunks@4 (1.36s)
+    --- PASS: TestDF105KillDuringImports/la=32/seg-after-sync@7 (1.00s)
+    --- PASS: TestDF105KillDuringImports/la=32/after-manifest-published@4 (1.43s)
+    --- PASS: TestDF105KillDuringImports/la=32/after-apply-before-response@5 (1.01s)
+PASS
+ok  	zeros3	13.613s

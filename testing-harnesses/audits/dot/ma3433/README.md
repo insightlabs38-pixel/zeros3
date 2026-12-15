@@ -11,5 +11,5 @@ error/no-gap controls, real lost/torn journal, gap refusal, ordered
 publication and shared views. Both Linux architecture builds and
 exact forward/inverse passed. The independent [MA3429](../ma3429/README.md)
 holdout measured 4,096→4 or →180 reads in dense and periodic gaps,
-same bytes. [MA3437](../ma3437/PLAN.md) adds 11 actual process cuts
-per lane against this exact stamped source; pending.
+same bytes. [MA3437](../ma3437/README.md) adds 11 actual process cuts
+per lane against this exact stamped source, all passed.
