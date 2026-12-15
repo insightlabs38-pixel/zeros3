@@ -18,3 +18,6 @@ Test paired scans of actual native logs, suffix truncation,
 a controlled callback failure and full actual owner reopen
 against exact current and historical namespace dumps. Compare
 repeated scan CPU/alloc separately from full replay.
+
+Only QA shrinks the read buffer to 4 KiB to force a real
+frame crossing. Price the ordinary 1 MiB buffer unchanged.

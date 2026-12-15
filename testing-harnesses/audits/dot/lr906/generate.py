@@ -4,6 +4,11 @@ a,b=map(Path,sys.argv[1:])
 s=a.read_text()
 i=s.index("func scanJournalRange(");j=s.index("\nfunc journalKnownType",i)
 v=s[i:j]
+q='r := newSectionReader(f, start, end-start, journalReadBuffer)'
+assert v.count(q)==1
+v=v.replace(q,'''limit:=journalReadBuffer
+    if n:=lr906Limit.Load();n>0{limit=int(n)}
+    r := newSectionReader(f, start, end-start, limit)''')
 q='	offset, lastSeq := start, previous'
 assert v.count(q)==1
 v=v.replace(q,'''	enabled:=lr906Peek.Load()
@@ -45,5 +50,5 @@ assert v.count(q)==1
 v=v.replace(q,'''        if borrowed { _,_=r.Discard(need) }
 		n++
 		lastSeq = seq''')
-s=s[:i]+v+s[j:]+"\nvar lr906Peek atomic.Bool\nvar lr906Borrowed atomic.Int64\n"
+s=s[:i]+v+s[j:]+"\nvar lr906Peek atomic.Bool\nvar lr906Limit atomic.Int32\nvar lr906Borrowed atomic.Int64\n"
 b.write_text(s)

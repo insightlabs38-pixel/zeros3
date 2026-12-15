@@ -14,6 +14,7 @@ import (
 )
 func TestLR906NativeReplay(t *testing.T){
     defer lr906Peek.Store(false)
+    defer lr906Limit.Store(0)
     useProductionLayout(t)
     df56Writer(t,true)
     width,rounds,samples:=384,5,28
@@ -61,7 +62,17 @@ func TestLR906NativeReplay(t *testing.T){
             }
         }
     }
-    t.Log("LR906 exact 12 complete/truncated extents with owned/borrowed callbacks")
+    lr906Limit.Store(4096)
+    lr906Peek.Store(false)
+    before:=scan(data,false,false)
+    lr906Borrowed.Store(0)
+    lr906Peek.Store(true)
+    after:=scan(data,false,false)
+    if !reflect.DeepEqual(before,after)||lr906Borrowed.Load()<=0||lr906Borrowed.Load()>=int64(after.sc.Frames){
+        t.Fatal("did not preserve true buffer-crossing fallback",after.sc.Frames,lr906Borrowed.Load())
+    }
+    lr906Limit.Store(0)
+    t.Log("LR906 exact 12 complete/truncated extents and genuine 4 KiB buffer crossing")
     for round:=range rounds{
         for arm:=range 3{
             lr906Peek.Store(arm==1)

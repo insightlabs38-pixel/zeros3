@@ -1,0 +1,44 @@
+=== RUN   TestMA3326NativePreciseRetirement
+=== RUN   TestMA3326NativePreciseRetirement/bounded-direct/cache
+=== RUN   TestMA3326NativePreciseRetirement/bounded-direct/cache/precise
+=== RUN   TestMA3326NativePreciseRetirement/bounded-direct/cache/wholesale
+=== RUN   TestMA3326NativePreciseRetirement/bounded-direct/alias
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA3326NativePreciseRetirement/inverted-map/cache
+=== RUN   TestMA3326NativePreciseRetirement/inverted-map/cache/precise
+=== RUN   TestMA3326NativePreciseRetirement/inverted-map/cache/wholesale
+=== RUN   TestMA3326NativePreciseRetirement/inverted-map/alias
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:18:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== NAME  TestMA3326NativePreciseRetirement
+    audit_retire_witness_test.go:73: MA3326 exact native serving cache purge and restored roots
+--- PASS: TestMA3326NativePreciseRetirement (0.54s)
+    --- PASS: TestMA3326NativePreciseRetirement/bounded-direct/cache (0.20s)
+        --- PASS: TestMA3326NativePreciseRetirement/bounded-direct/cache/precise (0.10s)
+        --- PASS: TestMA3326NativePreciseRetirement/bounded-direct/cache/wholesale (0.10s)
+    --- PASS: TestMA3326NativePreciseRetirement/bounded-direct/alias (0.06s)
+    --- PASS: TestMA3326NativePreciseRetirement/inverted-map/cache (0.21s)
+        --- PASS: TestMA3326NativePreciseRetirement/inverted-map/cache/precise (0.11s)
+        --- PASS: TestMA3326NativePreciseRetirement/inverted-map/cache/wholesale (0.11s)
+    --- PASS: TestMA3326NativePreciseRetirement/inverted-map/alias (0.07s)
+PASS
+ok  	zeros3	1.571s

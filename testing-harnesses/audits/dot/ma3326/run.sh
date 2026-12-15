@@ -21,5 +21,5 @@ run_phase focus ../raw/focus.log go test -short -v -run '^TestMA3326(RetirementC
 run_phase race ../raw/race.log go test -short -race -v -run '^TestMA3326NativePreciseRetirement$' -count=1 -timeout=270s
 test "$(grep -c 'MA3326 exact' ../raw/focus.log)" = 2
 test "$(grep -c 'MA3326 exact' ../raw/race.log)" = 1
-test "$(grep -c 'MA3326 sample' ../raw/focus.log)" = 26
+test "$(grep -c 'MA3326 sample' ../raw/focus.log)" = 216
 printf '0\n' >../run.exit
