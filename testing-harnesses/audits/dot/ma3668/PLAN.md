@@ -11,3 +11,7 @@ before each stream and preserve every byte count, CRC and seek
 check. Measure feed-only, ring-only and both against two
 stocks on actual wheel layouts plus many-cold-entry and mixed
 native controls, with exact whole archives and raced slices.
+
+Keep the original internal zipWrite entry point as the
+scratch-free wrapper: the DF107 integrity suite calls it
+directly. Only real request traversal passes leased buffers.

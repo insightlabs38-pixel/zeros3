@@ -30,7 +30,10 @@ one('''	rd := &repIRplainFeed{r: plain, win: win}''','''	rd := &repIRplainFeed{r
 		if opt.entryScratch.feed==nil {opt.entryScratch.feed=make([]byte,32<<10)}
 		rd.buf=opt.entryScratch.feed
 	}''')
-one('''func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {''','''func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer, pool chan *ma3668EntryScratch) error {''')
+one('''func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {''','''func zipWrite(c *repCall,k int,s *zipSeg,plain io.ReaderAt,lo,hi int64,w io.Writer)error{
+	return ma3668ZipWrite(c,k,s,plain,lo,hi,w,nil)
+}
+func ma3668ZipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer, pool chan *ma3668EntryScratch) error {''')
 one('''	opt := repIRStreamDecodeOptions{Workers: 1}
 	if s.index != nil {''','''	opt := repIRStreamDecodeOptions{Workers:1}
 	if pool!=nil {
@@ -47,6 +50,6 @@ one('''	clip := func(c *repCall, k int, w io.Writer) error {
 	if ma3668Mode!=0 && j-i>=8 {pool=make(chan *ma3668EntryScratch,workers)}
 	clip:=func(c *repCall,k int,w io.Writer)error{
 		s:=&segs[k]
-		return zipWrite(c,k,s,plain,max(off,s.out)-s.out,min(end,s.out+s.outLen)-s.out,w,pool)
+		return ma3668ZipWrite(c,k,s,plain,max(off,s.out)-s.out,min(end,s.out+s.outLen)-s.out,w,pool)
 	}''')
 b.write_text(s)
