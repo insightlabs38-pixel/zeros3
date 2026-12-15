@@ -1,0 +1,161 @@
+{
+  "n": 160,
+  "counts": {
+    "exact": {
+      "better": 29,
+      "worse": 0,
+      "tie": 131,
+      "deadline": 0
+    },
+    "underestimate": {
+      "better": 12,
+      "worse": 12,
+      "tie": 136,
+      "deadline": 0
+    },
+    "overestimate": {
+      "better": 19,
+      "worse": 2,
+      "tie": 139,
+      "deadline": 0
+    },
+    "misplaced": {
+      "better": 19,
+      "worse": 21,
+      "tie": 120,
+      "deadline": 0
+    },
+    "noFloorExact": {
+      "better": 155,
+      "worse": 0,
+      "tie": 5,
+      "deadline": 0,
+      "firstCutMiss": 151
+    }
+  },
+  "samples": {
+    "misplacedworse": {
+      "old": [
+        4,
+        3,
+        9,
+        4,
+        3,
+        9,
+        5
+      ],
+      "l": [
+        1,
+        2,
+        5,
+        3,
+        2,
+        3,
+        4
+      ],
+      "final": [
+        0,
+        2,
+        0,
+        3,
+        2,
+        0,
+        0
+      ],
+      "floor": 114688,
+      "end": 212992,
+      "stock": 39,
+      "first": 45,
+      "base": {
+        "cost": 91180,
+        "space": 245760
+      },
+      "q": {
+        "cost": 99440,
+        "space": 245760
+      }
+    },
+    "underestimateworse": {
+      "old": [
+        4,
+        8,
+        7,
+        5,
+        10,
+        5,
+        5
+      ],
+      "l": [
+        3,
+        4,
+        5,
+        3,
+        7,
+        3,
+        2
+      ],
+      "final": [
+        3,
+        4,
+        5,
+        2,
+        3,
+        3,
+        1
+      ],
+      "floor": 90112,
+      "end": 151552,
+      "stock": 106,
+      "first": 78,
+      "base": {
+        "cost": 132640,
+        "space": 155648
+      },
+      "q": {
+        "cost": 149160,
+        "space": 155648
+      }
+    },
+    "overestimateworse": {
+      "old": [
+        10,
+        9,
+        10,
+        7,
+        3,
+        8,
+        5
+      ],
+      "l": [
+        5,
+        4,
+        1,
+        2,
+        2,
+        3,
+        4
+      ],
+      "final": [
+        2,
+        4,
+        1,
+        2,
+        2,
+        1,
+        3
+      ],
+      "floor": 155648,
+      "end": 233472,
+      "stock": 44,
+      "first": 14,
+      "base": {
+        "cost": 74740,
+        "space": 237568
+      },
+      "q": {
+        "cost": 83000,
+        "space": 278528
+      }
+    }
+  }
+}
