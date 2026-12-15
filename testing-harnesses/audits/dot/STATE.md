@@ -687,3 +687,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3748 takes exact generation verification in a different direction: single read with serial or bounded parallel validation, all SHA/CRC/key/row checks preserved, separate logical rchar and CPU price. This is a laboratory arm, not an adoption or I/O-policy patch.
 
 - LR939 literature/model separates ordered SHA from parallel page validation: two modeled slabs reduce ordinary dependency stalls, more only helps isolated oversized work at higher memory. MA3748 first prices actual checked bytes and bounded waves; no new format or pipeline default.
+
+- MA3734 clean cold skeleton patch sealed: 4 ordinary/3 race, 3 exact receipts per lane including 6 signed authority ranges, both Linux builds and forward/inverse. Optional cold allocation only, not a signed time claim.

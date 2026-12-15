@@ -1,0 +1,19 @@
+=== RUN   TestMA3734Corpus
+=== RUN   TestMA3734Corpus/pydantic-core
+    audit_clean_current_test.go:55: MA3734 exact: cold capture equals fresh parse, warm none, source clips unchanged
+=== RUN   TestMA3734Corpus/sqlglot
+    audit_clean_current_test.go:55: MA3734 exact: cold capture equals fresh parse, warm none, source clips unchanged
+--- PASS: TestMA3734Corpus (23.65s)
+    --- PASS: TestMA3734Corpus/pydantic-core (17.16s)
+    --- PASS: TestMA3734Corpus/sqlglot (6.48s)
+=== RUN   TestMA3734Signed
+    audit_clean_current_test.go:115: MA3734 exact: cold-cache signed indexed ZIP ranges
+--- PASS: TestMA3734Signed (40.96s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.52s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.50s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.26s)
+PASS
+ok  	zeros3	75.159s

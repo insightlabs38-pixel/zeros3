@@ -87,3 +87,7 @@ large STORED allocation/demand gains. It also found slower signed short
 medians on the separate optimized ZIP fixture, so no signed latency
 recommendation. [MA3746](ma3746/PLAN.md) tests fresh and warm metadata,
 rotated arm position, and loopback versus in-process signing.
+
+[MA3734](ma3734/README.md) sealed a separate [cold skeleton patch](ma3734/sealed-df106-107-cold-zip-skeleton-capture.patch)
+for the pinned owner. It is a narrow cold-allocation candidate, not an
+additional default on top of the stamped MA3712 bundle.

@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139,14 +139,14 @@
+ //   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
+ //   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118629    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119861    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120805    Verified decoded-window cache (B9)
+-//   123091    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124381    Windowed and estimated similarity deltas (extracted dcore)
+-//   126640    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134761    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141033    CLI dispatch, HTTP server/startup, and main
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114558,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d29800a562d6d76238ac5d704b393feb3274ad8b8cbc4c5b5c0f892797243ddf"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 
+@@ -118260,15 +118260,7 @@
+ }
+ 
+ // zipParse reads and checks a ZIP representation's table against the output and plaintext sizes.
+-type zipColdSelection struct {
+-	k  int
+-	sk *repIRSkeleton
+-}
+-
+ func zipParse(c *repCall) ([]zipSeg, error) {
+-	return zipParseCapture(c, 0, 0, nil)
+-}
+-func zipParseCapture(c *repCall, lo, hi int64, pick *zipColdSelection) ([]zipSeg, error) {
+ 	if c.env.Cache != nil {
+ 		if v, ok := c.env.Cache.getDerived(c.ID).([]zipSeg); ok {
+ 			return v, nil
+@@ -118331,10 +118323,6 @@
+ 			if err != nil || int64(sk.StreamLen) != cl {
+ 				return nil, bad("skeleton")
+ 			}
+-			if pick != nil && pick.sk == nil && sk.Codec == repIRPred && len(sk.Units) > 1 &&
+-				lo < out+cl && out < hi && (out < lo || hi < out+cl) {
+-				pick.k, pick.sk = len(segs), sk
+-			}
+ 			var sum int64
+ 			for _, u := range sk.Units {
+ 				sum += int64(u.PlainLen)
+@@ -118376,9 +118364,6 @@
+ 
+ // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
+ func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+-	return zipWriteWithSkeleton(c, k, s, plain, lo, hi, w, nil)
+-}
+-func zipWriteWithSkeleton(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer, sk *repIRSkeleton) error {
+ 	switch s.kind {
+ 	case zipSegRaw:
+ 		_, err := w.Write(s.raw[lo:hi])
+@@ -118394,7 +118379,7 @@
+ 	if (lo > 0 || hi < s.outLen) && len(s.units) > 1 {
+ 		// DF107: a part of an entry is regenerated from the nearest unit whose offset is stored or was learned,
+ 		// up to the range end; a whole entry is replayed serially below (F34: parallel pieces cost 1.6x)
+-		z, err := zipSeekFromSkeleton(c, k, s, sk)
++		z, err := zipSeekOf(c, k, s)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -118432,9 +118417,6 @@
+ // zipSeekOf returns the restart structure of DEFLATE segment k, shared through the read cache so
+ // learned unit offsets outlive the request; nil when the segment's units are not predictive.
+ func zipSeekOf(c *repCall, k int, s *zipSeg) (*dfSeek, error) {
+-	return zipSeekFromSkeleton(c, k, s, nil)
+-}
+-func zipSeekFromSkeleton(c *repCall, k int, s *zipSeg, sk *repIRSkeleton) (*dfSeek, error) {
+ 	var kb [37]byte
+ 	copy(kb[:], c.ID[:])
+ 	kb[32] = 'Z'
+@@ -118445,12 +118427,9 @@
+ 			return v, nil
+ 		}
+ 	}
+-	var err error
+-	if sk == nil {
+-		sk, err = repIRParseSkeleton(s.skel, int(max(s.plainLen, 1)))
+-		if err != nil {
+-			return nil, repCorrupt("zip entry skeleton: %v", err)
+-		}
++	sk, err := repIRParseSkeleton(s.skel, int(max(s.plainLen, 1)))
++	if err != nil {
++		return nil, repCorrupt("zip entry skeleton: %v", err)
+ 	}
+ 	if sk.Codec != repIRPred || len(sk.Units) != len(s.units) || int64(sk.StreamLen) != s.outLen {
+ 		return nil, nil
+@@ -118539,12 +118518,7 @@
+ // zipReadRange writes archive bytes [off, off+n): only the segments the range overlaps are produced (a DEFLATE
+ // entry is replayed from its start).
+ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
+-	var captured zipColdSelection
+-	var p *zipColdSelection
+-	if n > 0 && n <= 64<<10 {
+-		p = &captured
+-	}
+-	segs, err := zipParseCapture(c, off, off+n, p)
++	segs, err := zipParse(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -118567,11 +118541,7 @@
+ 	}
+ 	clip := func(c *repCall, k int, w io.Writer) error {
+ 		s := &segs[k]
+-		var sk *repIRSkeleton
+-		if captured.k == k {
+-			sk = captured.sk
+-		}
+-		return zipWriteWithSkeleton(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w, sk)
++		return zipWrite(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	if j-i < 8 || workers < 2 {
