@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    59204    Delta sync client, credentials, and parallel transfer
+-//    62858    Bulk logical-chunk transport (v2)
+-//    63772    Recursive directory sync
+-//    64702    Remote replication (`zeros3 replicate`)
+-//    66072    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66774    Namespace (prefix/bucket) replication
+-//    69354    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69562    Snapshots and restore
+-//    71835    Structural diff and inspect (introspection)
+-//    74486    Portable snapshot bundles (`zeros3 bundle`)
+-//    76308    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77188    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96561    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108596    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115949    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117035    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118169    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119401    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120345    Verified decoded-window cache (B9)
+-//   122631    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123921    Windowed and estimated similarity deltas (extracted dcore)
+-//   126180    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134301    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140573    CLI dispatch, HTTP server/startup, and main
++//    62848    Bulk logical-chunk transport (v2)
++//    63762    Recursive directory sync
++//    64692    Remote replication (`zeros3 replicate`)
++//    66062    Peer-assisted corruption repair (`zeros3 repair`)
++//    66764    Namespace (prefix/bucket) replication
++//    69340    Copy-on-write namespace fork (`zeros3 fork`)
++//    69548    Snapshots and restore
++//    71821    Structural diff and inspect (introspection)
++//    74472    Portable snapshot bundles (`zeros3 bundle`)
++//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120331    Verified decoded-window cache (B9)
++//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123907    Windowed and estimated similarity deltas (extracted dcore)
++//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140559    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -59862,29 +59862,19 @@
+ 		}
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidStream", err.Error())
+ 	}
+-	nScratch := 0
+-	for i := range records {
+-		nScratch = max(nScratch, int(records[i].wire))
+-	}
+-	scratch := make([]byte, nScratch)
++	scratch := make([]byte, maxSyncChunkBytes)
+ 	var logical int64
+-	var decoded []byte
+ 	for _, record := range records {
+ 		payload := scratch[:record.wire]
+ 		if _, err := io.ReadFull(r.Body, payload); err != nil {
+ 			fail(err)
+ 			return
+ 		}
+-		data, err := decodePackPayloadD(record.codec, payload, record.logical, record.sum, decoded, nil, false)
++		data, err := decodePackPayloadD(record.codec, payload, record.logical, record.sum, nil, nil, false)
+ 		if err != nil {
+ 			fail(err)
+ 			return
+ 		}
+-		// add stages bytes synchronously. Only a successful DEFLATE
+-		// result owns decoded scratch; raw data aliases the wire buffer.
+-		if record.codec == packCodecDeflate {
+-			decoded = data
+-		}
+ 		if _, err := batch.add(record.sum, data); err != nil {
+ 			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+ 			return
+@@ -68799,11 +68789,7 @@
+ 	produced := make(chan error, 1)
+ 	go func() {
+ 		var previous = seed
+-		maxChunk := max(len(head), len(end))
+-		for i := range records {
+-			maxChunk = max(maxChunk, int(records[i].wire))
+-		}
+-		buf := make([]byte, 0, maxChunk+128)
++		buf := make([]byte, 0, maxSyncChunkBytes+128)
+ 		write := func(data []byte) error {
+ 			sig := awsBodyChunkSignature(key, date, scope, previous, data)
+ 			buf = strconv.AppendInt(buf[:0], int64(len(data)), 16)
+@@ -114273,7 +114259,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0cebad421ca8c5267e414d6c25c45b65afb0c0b7cac1fc1f26b5783cb84104c7"
++const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
+ 
+ // END rgProducerSource
+ 
