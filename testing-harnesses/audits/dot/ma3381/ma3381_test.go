@@ -11,7 +11,7 @@ func TestMA3381NegotiationWire(t *testing.T){
  useLooseLayout(t,"fixture retains physical representation controls")
  fx:=newBulkTestFixture(t);node:=fx.node(t)
  present:=fx.all()
- for _,size:=range []int{0,1,17,4070}{
+ for _,size:=range []int{0,1,17,maxBulkRecords-len(present)-1}{
     missing:=make([]syncChunkDescriptor,size)
     for i:=range missing {
        missing[i]=bulkTestDesc(binary.BigEndian.AppendUint64([]byte("ma3381-absent"),uint64(i)))
