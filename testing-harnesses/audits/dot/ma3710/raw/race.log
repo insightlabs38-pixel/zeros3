@@ -1,0 +1,34 @@
+=== RUN   TestMA3710SeekAhead
+=== RUN   TestMA3710SeekAhead/pydantic-core
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-scatter r=0 arm=0 ns=2411083510 alloc=45217176 plaintext=5767168 calls=22 units=73
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-scatter r=0 arm=1 ns=2352361639 alloc=47128112 plaintext=4263573 calls=73 units=73
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-scatter r=0 arm=2 ns=2233534731 alloc=49144616 plaintext=4839411 calls=47 units=73
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-scatter r=0 arm=3 ns=2250226549 alloc=47529904 plaintext=5767168 calls=22 units=73
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-nearby r=0 arm=0 ns=3210260198 alloc=59522888 plaintext=7602176 calls=29 units=87
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-nearby r=0 arm=1 ns=3475761270 alloc=55098176 plaintext=4691142 calls=87 units=87
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-nearby r=0 arm=2 ns=2915459881 alloc=61538384 plaintext=5439542 calls=47 units=87
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=small-nearby r=0 arm=3 ns=2816977091 alloc=58317872 plaintext=7602176 calls=29 units=87
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=wide-control r=0 arm=0 ns=5340325290 alloc=91879584 plaintext=9437184 calls=36 units=177
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=wide-control r=0 arm=1 ns=5353632218 alloc=91878792 plaintext=9437184 calls=36 units=177
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=wide-control r=0 arm=2 ns=5499400633 alloc=95492792 plaintext=9437184 calls=36 units=177
+    audit_history_prune_typed_test.go:105: MA3710 price family=pydantic-core shape=wide-control r=0 arm=3 ns=5219566089 alloc=94689704 plaintext=9437184 calls=36 units=177
+    audit_history_prune_typed_test.go:109: MA3710 exact: original compressed bytes for every real wheel range and control
+=== RUN   TestMA3710SeekAhead/sqlglot
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-scatter r=0 arm=0 ns=876040736 alloc=18112376 plaintext=4573836 calls=18 units=39
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-scatter r=0 arm=1 ns=826796129 alloc=15400976 plaintext=2544827 calls=39 units=39
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-scatter r=0 arm=2 ns=875705516 alloc=19484568 plaintext=2952540 calls=31 units=39
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-scatter r=0 arm=3 ns=851143655 alloc=18501792 plaintext=4573836 calls=18 units=39
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-nearby r=0 arm=0 ns=585754339 alloc=14691120 plaintext=4617771 calls=18 units=30
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-nearby r=0 arm=1 ns=606351308 alloc=14551728 plaintext=2998586 calls=30 units=30
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-nearby r=0 arm=2 ns=555094050 alloc=15215408 plaintext=3286324 calls=26 units=30
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=small-nearby r=0 arm=3 ns=584722565 alloc=14691128 plaintext=4617771 calls=18 units=30
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=wide-control r=0 arm=0 ns=5210259591 alloc=71337232 plaintext=6124374 calls=36 units=306
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=wide-control r=0 arm=1 ns=5382097430 alloc=68926232 plaintext=6124374 calls=36 units=306
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=wide-control r=0 arm=2 ns=5629173238 alloc=73743920 plaintext=6124374 calls=36 units=306
+    audit_history_prune_typed_test.go:105: MA3710 price family=sqlglot shape=wide-control r=0 arm=3 ns=5347429928 alloc=80971376 plaintext=6124374 calls=36 units=306
+    audit_history_prune_typed_test.go:109: MA3710 exact: original compressed bytes for every real wheel range and control
+--- PASS: TestMA3710SeekAhead (91.22s)
+    --- PASS: TestMA3710SeekAhead/pydantic-core (58.59s)
+    --- PASS: TestMA3710SeekAhead/sqlglot (32.64s)
+PASS
+ok  	zeros3	92.260s

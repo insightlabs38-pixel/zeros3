@@ -57,3 +57,10 @@ resident table pool by default.
 [MA3708 shared predictor pool](ma3708/README.md) independently removed
 full clears but had no transferable time or allocation win. Keep current
 pool behavior; no persistent format or default change.
+
+[MA3710](ma3710/README.md) held narrower DEFLATE read-ahead: exact
+range bytes and fewer logical plaintext bytes, but more reader calls
+and no consistent time or memory win. [LR936](lr936/README.md) separately
+prices existing raw metadata ownership. [MA3718](ma3718/PLAN.md) and
+[MA3720](ma3720/PLAN.md) test two independent costs, scheduling copy-only
+jobs and re-parsing an already-checked skeleton during a cold clip.
