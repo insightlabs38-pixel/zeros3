@@ -1,0 +1,25 @@
+=== RUN   TestMA4026ActiveModelBaseline
+=== RUN   TestMA4026ActiveModelBaseline/qwen
+=== RUN   TestMA4026ActiveModelBaseline/qwen/model
+    audit_history_prune_typed_test.go:162: MA4026 baseline family=qwen mode=model input=1573096 regular=1579087 alloc=1593344 files=6 range_requested=49152 codec_source_bytes=1833193
+=== NAME  TestMA4026ActiveModelBaseline/qwen
+    audit_history_prune_typed_test.go:165: MA4026 exact: qwen offsets=[0 524288 1048576]
+=== RUN   TestMA4026ActiveModelBaseline/smol
+=== RUN   TestMA4026ActiveModelBaseline/smol/model
+    audit_history_prune_typed_test.go:162: MA4026 baseline family=smol mode=model input=1573096 regular=1579571 alloc=1593344 files=6 range_requested=49152 codec_source_bytes=1583172
+=== NAME  TestMA4026ActiveModelBaseline/smol
+    audit_history_prune_typed_test.go:165: MA4026 exact: smol offsets=[0 524288 1048576]
+=== RUN   TestMA4026ActiveModelBaseline/olmo
+=== RUN   TestMA4026ActiveModelBaseline/olmo/model
+    audit_history_prune_typed_test.go:162: MA4026 baseline family=olmo mode=model input=1573096 regular=1579293 alloc=1593344 files=6 range_requested=49152 codec_source_bytes=1979875
+=== NAME  TestMA4026ActiveModelBaseline/olmo
+    audit_history_prune_typed_test.go:165: MA4026 exact: olmo offsets=[0 524288 1048576]
+--- PASS: TestMA4026ActiveModelBaseline (0.32s)
+    --- PASS: TestMA4026ActiveModelBaseline/qwen (0.12s)
+        --- PASS: TestMA4026ActiveModelBaseline/qwen/model (0.11s)
+    --- PASS: TestMA4026ActiveModelBaseline/smol (0.10s)
+        --- PASS: TestMA4026ActiveModelBaseline/smol/model (0.10s)
+    --- PASS: TestMA4026ActiveModelBaseline/olmo (0.11s)
+        --- PASS: TestMA4026ActiveModelBaseline/olmo/model (0.10s)
+PASS
+ok  	zeros3	0.337s

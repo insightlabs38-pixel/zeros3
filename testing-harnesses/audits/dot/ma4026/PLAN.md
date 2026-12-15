@@ -10,3 +10,7 @@ and kind-8 codec source bytes separately; check whole and range
 signatures after reopen and actual representation identity.
 The samples aren't whole checkpoints, and no format change follows
 from comparing an experimental length estimate to a deployed path.
+
+After the run we verified that its storage directories inherited
+compiler TMPDIR (tmpfs). Treat the initial allocated block
+measurements accordingly; MA4056 explicitly locates them on ext4.
