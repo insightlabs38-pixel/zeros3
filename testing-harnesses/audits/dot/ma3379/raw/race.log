@@ -1,0 +1,8 @@
+=== RUN   TestMA3379Exact
+    audit_prefetch_scratch_test.go:75: MA3379 exact parser: 36 response and error shapes in three arms
+--- PASS: TestMA3379Exact (0.07s)
+=== RUN   TestMA3379Signed
+    audit_prefetch_scratch_test.go:119: MA3379 exact signed negotiation: cold, warm, mixed with exact request counts
+--- PASS: TestMA3379Signed (0.15s)
+PASS
+ok  	zeros3	1.250s
