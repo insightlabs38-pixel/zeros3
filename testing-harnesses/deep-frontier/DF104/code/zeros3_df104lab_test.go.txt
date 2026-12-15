@@ -398,3 +398,43 @@ func TestDF104LabShared(t *testing.T) {
 		})
 	}
 }
+
+// BenchmarkDF104ManifestDecode prices the text fields analyzeManifest's decode materializes for a compact
+// manifest of one inline chunk (text=true, as now) against a decode that materializes none (text=false).
+func BenchmarkDF104ManifestDecode(b *testing.B) {
+	dir := b.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer s.Close()
+	s.CreateBucket("b")
+	e, err := s.PutObject("b", "k", []byte("small body"), "text/plain", nil)
+	if err != nil {
+		b.Fatal(err)
+	}
+	data, _, err := s.loadManifestBytesV(e.manifestUUID, e.manifestSHA256, &packHandles{})
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.Logf("manifest %d bytes, compact=%v", len(data), bytes.HasPrefix(data, []byte(manifestCompactMagic)))
+	for _, text := range []bool{true, false} {
+		b.Run(fmt.Sprintf("text=%v", text), func(b *testing.B) {
+			b.ReportAllocs()
+			for range b.N {
+				if _, _, err := decodeBinaryManifestCore(data, false, text); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+	b.Run("analyze", func(b *testing.B) {
+		b.ReportAllocs()
+		h := &packHandles{}
+		for range b.N {
+			if m := s.analyzeManifest(e.manifestUUID, e.manifestSHA256, h); !m.ok {
+				b.Fatal("bad")
+			}
+		}
+	})
+}

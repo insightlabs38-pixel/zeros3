@@ -127,7 +127,7 @@ func TestDF71CompactDifferential(t *testing.T) {
 func df71CheckMutations(t *testing.T, b []byte) {
 	t.Helper()
 	for n := range len(b) {
-		if _, _, err := decodeCompactManifest(b[:n], true, true); err == nil {
+		if _, _, err := decodeCompactManifest(b[:n], true, true, nil); err == nil {
 			t.Fatalf("truncation to %d accepted", n)
 		}
 	}
