@@ -21,11 +21,29 @@ is [separate](PORTFOLIO-DF103.md).
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |
 | Binary descriptor validation | [MA3390](ma3390/QUALIFICATION.md) sealed; 4,096-row encoder 8,193→1 allocations, exact signed byte/validation controls |
 | Optional end-to-end negotiation bundle | [MA3413](ma3413/README.md) sealed client/server together; exact signed bytes, retry/accounting and both Linux builds. Alternative to standalone patches. |
-| Multipart reachability roster | [MA3391](ma3391/PLAN.md) pointer allocation trial, independent of MA3240 |
-| First retained-history append | [MA3393](ma3393/README.md) held: <0.5% whole-reopen allocation savings, timing mixed; [MA3401](ma3401/PLAN.md) profiles actual cost |
-| Unavailable journal checkpoint guard | [MA3394](ma3394/PLAN.md) defensive qualification pending |
+| Multipart reachability roster | [MA3391](ma3391/PLAN.md) blanket trial held: dense multi-part CPU regression despite fewer allocations |
+| First retained-history append | [MA3393](ma3393/README.md) held: <0.5% whole-reopen allocation savings, timing mixed; [MA3407](ma3407/README.md) matched physical geometry before interpreting CPU |
+| Unavailable journal checkpoint guard | [MA3394](ma3394/HOLD.md) standalone held; [MA3415](ma3415/README.md) separately passed the combined gate |
 | Optional combined checkpoint patch | [MA3415](ma3415/README.md) sealed on DF104/105: three controls, unchanged existing bound/failure/cuts, both Linux builds. Alternative, not additive. |
 | Optional durable follower notification | [MA3419](ma3419/README.md) sealed, all import cuts ordinary/race and both Linux builds; no default speed claim |
+
+## Integration guidance (no default changed)
+
+- Highest-confidence operational case: the quiet checkpoint debt
+  reversal with 4,096 live keys ([MA3426](ma3426/README.md)). Take the
+  qualified combined checkpoint patch OR its narrower standalones,
+  not both.
+- Shared/open memory: take the tail/authenticated scratch bundle OR
+  the relevant standalones; the three-way roster/scan/scratch speed
+  bundle is held on its uniform-layout counterexample
+  ([MA3435](ma3435/README.md)).
+- Owner redo call reduction ([MA3433](ma3433/README.md)) is separate
+  from both shared-open patches and the optional durable-follower
+  notification. The latter is a measured slow-flush option, not a
+  general p95 recommendation.
+- Candidate ranking ([MA3434](ma3434/README.md)) moved no digest
+  or candidate. It is not the CBF ranking policy from LR921, and
+  has no claimed whole-optimizer or storage gain yet.
 
 [MA3387](ma3387/README.md) attests identical unstamped edits for six
 DF103 candidates, not their gate on this owner. No old producer
