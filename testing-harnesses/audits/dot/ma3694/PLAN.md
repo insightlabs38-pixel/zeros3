@@ -10,3 +10,8 @@ exact bound, keeping the same locked reader and lower-level
 verification. Do not apply this shortcut to DEFLATE or RAW.
 Compare whole, small interior, raw-header boundary, and
 large clipped reads on native verified ZIP representations.
+
+Wrap the original canonical plaintext reader to count bytes
+requested by read-ahead. This observes logical reader
+traffic independently of allocation, not actual device or
+remote I/O. Exact payload and error witnesses are unchanged.

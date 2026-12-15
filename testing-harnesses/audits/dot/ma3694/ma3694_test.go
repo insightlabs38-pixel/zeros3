@@ -9,9 +9,16 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync/atomic"
 	"testing"
 	"time"
 )
+
+type ma3694CountingPlain struct { body io.ReaderAt; total *atomic.Int64 }
+func (r ma3694CountingPlain) ReadAt(p []byte,off int64)(int,error){
+	r.total.Add(int64(len(p)))
+	return r.body.ReadAt(p,off)
+}
 
 func TestMA3694StoredWhole(t *testing.T) {
 	defer func(){ma3694BoundStored=false}()
@@ -35,6 +42,13 @@ func TestMA3694StoredWhole(t *testing.T) {
 			l:=newAuthLab(t)
 			_,c,_,done:=f34ZipCall(t,l,"stored",data)
 			defer done()
+			var plainReads atomic.Int64
+			body:=c.env.Body
+			c.env.Body=func(id [32]byte,size int64)(io.ReaderAt,error){
+				b,e:=body(id,size)
+				if e!=nil{return nil,e}
+				return ma3694CountingPlain{b,&plainReads},nil
+			}
 			s,e:=zipParse(c);mustOK(t,e)
 			fat:=-1
 			for i,seg:=range s{if seg.kind==zipSegStored&&seg.outLen>=zipAheadBytes{fat=i}}
@@ -52,10 +66,11 @@ func TestMA3694StoredWhole(t *testing.T) {
 						var out bytes.Buffer;out.Grow(int(q[1]))
 						runtime.GC()
 						var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+						plain0:=plainReads.Load()
 						start:=time.Now();mustOK(t,zipReadRange(c,q[0],q[1],&out))
 						ns:=time.Since(start).Nanoseconds();runtime.ReadMemStats(&b)
 						if !bytes.Equal(out.Bytes(),data[q[0]:q[0]+q[1]]){t.Fatal("ZIP bytes changed")}
-						t.Logf("MA3694 price big=%t shape=%d r=%d arm=%d requested=%d ns=%d bytes=%d allocs=%d",big,j,r,m,q[1],ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs)
+						t.Logf("MA3694 price big=%t shape=%d r=%d arm=%d requested=%d ns=%d bytes=%d allocs=%d requestedPlain=%d",big,j,r,m,q[1],ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs,plainReads.Load()-plain0)
 					}
 				}
 			}
