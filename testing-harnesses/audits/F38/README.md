@@ -27,8 +27,8 @@ The common mechanism worth porting to DF112/113 is a store-wide long-range exact
   0.31x p50 for 4 KiB, 0.25x for metadata ranges, 0.30x across 4 KiB boundaries, 0.64x for 64 KiB, 0.95x whole;
   physical bytes and selections unchanged (raw/ab-dev.tsv). Parquet and splice paths unchanged (ratio 0.93-1.05).
   **Not tested on held-out**: the engine applied only splice representations there, which the patch does not touch
-  (h-pq-polars ratio 0.93-0.97, inside the A/A spread). The frozen digest gate proved run-specific (pin A/A differs)
-  and was replaced post-freeze by selection counts and physical bytes.
+  (h-sst and h-pq-polars ratios 0.92-0.97, about the size of the pin's A/A spread; raw/ab-held.tsv).
+  The frozen digest gate proved run-specific (pin A/A differs) and was replaced post-freeze by counts and bytes.
 - Real bug, measured: concurrent zstd SST replay races on the shared predefined FSE tables (lazy initInv in prev).
   TestF38PinZstdReplayRace reproduces it at the pin under -race; the patch publishes the tables complete at init.
 - Selection and lifecycle, measured: under the mixed profile SST representations are built but not chosen (dev

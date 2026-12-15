@@ -1,0 +1,15 @@
+# pin fd67455d9: go test -race -tags f38lab -run TestF38PinZstdReplayRace
+WARNING: DATA RACE
+  zeros3.(*repZSfseTable).prev()
+  zeros3.(*repZSfseTable).prev()
+WARNING: DATA RACE
+  zeros3.(*repZSfseTable).prev()
+  zeros3.(*repZSfseTable).initInv()
+  zeros3.(*repZSfseTable).prev()
+WARNING: DATA RACE
+  zeros3.(*repZSfseTable).prev()
+  zeros3.(*repZSfseTable).initInv()
+  zeros3.(*repZSfseTable).prev()
+--- FAIL: TestF38PinZstdReplayRace (3.57s)
+# candidate (patch applied): same test plus focused cache tests
+ok  	zeros3	12.823s
