@@ -512,3 +512,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3452](ma3452/README.md) repeats ~1.55 MB saved in all six large real lost-journal pairs; identical A/A software moved CPU/wall as often. Allocation only. [MA3457](ma3457/PLAN.md) clean checked-range guard.
 
 - [MA3459](ma3459/README.md) corrects inherited selectors on four lab stages and makes a no-tests ordinary/race exit ineligible for publishing a success receipt.
+
+- [MA3460](ma3460/README.md) lints literal native selectors against the actual checked-out test names before compilation; detects the exact previous typo without rerunning any test.
