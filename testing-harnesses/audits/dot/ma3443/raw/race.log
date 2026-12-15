@@ -1,0 +1,29 @@
+=== RUN   TestMA3443ReadFailure
+    audit_clean_current_test.go:33: MA3443 exact: partial stream is not published
+--- PASS: TestMA3443ReadFailure (0.00s)
+=== RUN   TestMA3443QuarantineBeforeWrite
+2026/12/15 05:12:30 zeros3: restored 63 publication unit(s) into the journal
+    audit_clean_current_test.go:104: MA3443 exact: live journal untouched at actual process cut, same diagnostic bytes and restored journal
+--- PASS: TestMA3443QuarantineBeforeWrite (0.39s)
+=== RUN   TestDF56RedoLostJournal
+=== RUN   TestDF56RedoLostJournal/intact
+=== RUN   TestDF56RedoLostJournal/lost
+2026/12/15 05:12:30 zeros3: restored 73 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/torn
+2026/12/15 05:12:30 zeros3: restored 39 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/zeros
+2026/12/15 05:12:31 zeros3: restored 73 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/holes
+2026/12/15 05:12:31 zeros3: restored 73 publication unit(s) into the journal
+--- PASS: TestDF56RedoLostJournal (1.46s)
+    --- PASS: TestDF56RedoLostJournal/intact (0.18s)
+    --- PASS: TestDF56RedoLostJournal/lost (0.21s)
+    --- PASS: TestDF56RedoLostJournal/torn (0.19s)
+    --- PASS: TestDF56RedoLostJournal/zeros (0.25s)
+    --- PASS: TestDF56RedoLostJournal/holes (0.34s)
+=== RUN   TestDF56RedoRefusesGap
+--- PASS: TestDF56RedoRefusesGap (0.40s)
+=== RUN   TestP1C_RecoveryDropsUnusedAndBadSegments
+--- PASS: TestP1C_RecoveryDropsUnusedAndBadSegments (0.01s)
+PASS
+ok  	zeros3	3.338s

@@ -16,6 +16,7 @@ is [separate](PORTFOLIO-DF103.md).
 | Optional shared reopen bundle | [MA3424](ma3424/README.md) combines tail and authentication-preserving scratch with exact signed, runtime race and both Linux builds |
 | Private journal-unit roster | [MA3430](ma3430/README.md) first-roster adoption passes exact two-segment, empty/duplicate and signed/race recovery |
 | Owner redo preflight | [MA3433](ma3433/README.md) sealed contiguous bounded reads, direct fallback and exact recovery; [MA3429](ma3429/README.md) measured regional call counts |
+| Large redo quarantine | [MA3443](ma3443/README.md) sealed streaming fallback with an actual process-cut witness; [MA3442](ma3442/README.md) sparse extent trial is separate, not default |
 | Canonical graph identity comparison | [MA3417](ma3417/README.md) exact native/race isolated proof; [MA3421](ma3421/README.md) sealed with runtime race and both Linux builds |
 | Low-budget optimizer candidate ranking | [MA3439](ma3439/README.md) sealed exact ordered shortlist; [MA3434](ma3434/README.md) real held-out ranking only |
 | Active segment duplicate confirmation | [MA3428](ma3428/README.md) sealed exact full-digest shortlist; [MA3422](ma3422/README.md) 19–30% lower warm scan allocation |
