@@ -1,0 +1,37 @@
+# DF106/107 reconstruction audit
+
+Read-only owner `4064266c79cff4e8998e370d24894d95fe975aaa`,
+engine `eef6ce19277b07e3c3f2ecfdd416d5a4ce0cad5d`.
+These are audit/dot artifacts, not upstream changes.
+
+- [MA3662 owner gate](ma3662/README.md): all 375 Go/module
+  inputs, 12 ordinary checks, 11 race checks and both Linux
+  builds. Initial missing gzip fixture restored exactly.
+- [MA3664 verified literal cursor](ma3664/README.md): warm
+  repeated internal reads improved, no measured traffic or
+  heap reduction. [MA3680](ma3680/PLAN.md) separately checks
+  a narrow long-literal patch on signed serving.
+- [LR934 restart spacing](lr934/README.md): keep the dense
+  index. A modeled 563-byte saving cost 39–52% timing on
+  the scattered exact 4 KiB trace; no store format change.
+- [MA3666 historical-point lookup](ma3666/README.md): the
+  prior projection transfers strongly for persisted chains
+  of eight versions or more; singleton regressed and warm
+  overlay timings did not uniformly improve. [MA3684](ma3684/PLAN.md)
+  qualifies a small-row guard without changing the format.
+- [MA3668 ZIP scratch](ma3668/README.md) and [MA3690](ma3690/PLAN.md):
+  independent ring/feed controls motivate a whole-only route;
+  the narrow clean gate is separate.
+- [MA3672](ma3672/PLAN.md): large STORED ZIP entries, retaining
+  whole per-segment read verification before producing bytes.
+- [MA3674](ma3674/PLAN.md) and [MA3678](ma3678/PLAN.md): exact
+  Zstd chain work and separately bounded sparse head memory.
+  Tests price source parity, not format changes.
+- [MA3676](ma3676/PLAN.md) and [MA3682](ma3682/PLAN.md): avoid
+  singleton frame prefetch and discard checked-but-unused ZIP
+  directory parse tables, respectively. Evidence pending.
+
+Standalone patch stamps should not be stacked blindly.
+Recompose source and attest once before recommending any
+cross-patch bundle. Be explicit when isolated measurements
+don't include signed serving or whole-command work.

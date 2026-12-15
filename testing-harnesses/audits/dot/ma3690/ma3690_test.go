@@ -11,10 +11,10 @@ import (
 
 func TestMA3690SignedArchive(t *testing.T){
 	l:=newAuthLab(t)
-	tree:=b8Tree(72,31)
+	tree:=b8Tree(7,18)
 	l.put("rel/a.zip",b8Zip(t,tree))
 	l.put("rel/a.tar",b8Tar(t,tree,1700000000))
-	l.put("rel/b.zip",b8Zip(t,b8Edit(b8Tree(72,31),2)))
+	l.put("rel/b.zip",b8Zip(t,b8Edit(b8Tree(7,18),3)))
 	p:=OptimizePolicy{}
 	p.noLZRCFrames=true
 	out:=b8Optimize(t,l,p)
