@@ -1,0 +1,72 @@
+F38NOVEL	d-pq-arrow	novel_raw=24202311	per_comp_deflate=11884803	solid_gzip6=10127084	solid_xz=4559268	solid_zstd19long=0
+F38NOVEL	d-pq-auth	novel_raw=4611058	per_comp_deflate=950868	solid_gzip6=874375	solid_xz=580248	solid_zstd19long=0
+F38NOVEL	d-pq-lay	novel_raw=21979055	per_comp_deflate=10885760	solid_gzip6=8592527	solid_xz=2098552	solid_zstd19long=0
+F38NOVEL	d-sq-auth	novel_raw=30229038	per_comp_deflate=8113179	solid_gzip6=6219706	solid_xz=2054112	solid_zstd19long=0
+F38NOVEL	d-sq-lay	novel_raw=65240188	per_comp_deflate=31619915	solid_gzip6=25119303	solid_xz=3420700	solid_zstd19long=0
+F38NOVEL	d-sq-upd	novel_raw=39270510	per_comp_deflate=13873936	solid_gzip6=11824857	solid_xz=2911148	solid_zstd19long=0
+F38NOVEL	d-sst-lay	novel_raw=15780891	per_comp_deflate=7860210	solid_gzip6=6108641	solid_xz=2077048	solid_zstd19long=0
+F38NOVEL	d-sst	novel_raw=15940593	per_comp_deflate=7962673	solid_gzip6=6193151	solid_xz=2119104	solid_zstd19long=0
+F38WIN	d-sq-lay	dict32KiB=23054912	dict1MiB=18036592	dict8MiB=9453812	dict64MiB=3463004	blk64KiB=24224176	blk256KiB=21456092	blk1MiB=19413360	blk4MiB=17268044
+F38WIN	d-sst	dict32KiB=5722244	dict1MiB=4428840	dict8MiB=2497812	dict64MiB=2119696	blk64KiB=6059304	blk256KiB=5296304	blk1MiB=4760836	blk4MiB=3953500
+F38WIN	d-pq-lay	dict32KiB=7937356	dict1MiB=6177676	dict8MiB=2933656	dict64MiB=2110324	blk64KiB=8367112	blk256KiB=7328284	blk1MiB=6608968	blk4MiB=5571992
+F38WIN	d-sq-auth	dict32KiB=4225560	dict1MiB=3857964	dict8MiB=2304436	dict64MiB=2092808	blk64KiB=4560640	blk256KiB=4208032	blk1MiB=4021588	blk4MiB=3864992
+# d-pq-arrow
+F38LONGBASE	comps=4540	raw=24202311	per_comp_deflate=11884803
+F38LONG	minMatch=64	depthCap=1	stored=8739776	vs_base=0.735	encoded_comps=1226	bases_per_encoded=1.38	trans_bases_per_encoded=1.38	max_depth=1	index_entries=862402	enc_ms=251	dec_ms=3
+F38LONG	minMatch=64	depthCap=4	stored=7802360	vs_base=0.656	encoded_comps=1410	bases_per_encoded=1.53	trans_bases_per_encoded=2.36	max_depth=4	index_entries=862402	enc_ms=196	dec_ms=3
+F38LONG	minMatch=32	depthCap=4	stored=7826317	vs_base=0.659	encoded_comps=1492	bases_per_encoded=1.54	trans_bases_per_encoded=2.47	max_depth=4	index_entries=862402	enc_ms=239	dec_ms=4
+F38LONG	minMatch=64	depthCap=16	stored=7698766	vs_base=0.648	encoded_comps=1444	bases_per_encoded=1.53	trans_bases_per_encoded=2.53	max_depth=8	index_entries=862402	enc_ms=203	dec_ms=3
+# d-pq-auth
+F38LONGBASE	comps=867	raw=4611058	per_comp_deflate=950868
+F38LONG	minMatch=64	depthCap=1	stored=900828	vs_base=0.947	encoded_comps=190	bases_per_encoded=1.98	trans_bases_per_encoded=1.98	max_depth=1	index_entries=106777	enc_ms=37	dec_ms=1
+F38LONG	minMatch=64	depthCap=4	stored=865744	vs_base=0.910	encoded_comps=272	bases_per_encoded=2.19	trans_bases_per_encoded=4.62	max_depth=4	index_entries=106777	enc_ms=33	dec_ms=1
+F38LONG	minMatch=32	depthCap=4	stored=868022	vs_base=0.913	encoded_comps=316	bases_per_encoded=3.06	trans_bases_per_encoded=7.97	max_depth=4	index_entries=106777	enc_ms=34	dec_ms=2
+F38LONG	minMatch=64	depthCap=16	stored=845204	vs_base=0.889	encoded_comps=297	bases_per_encoded=2.27	trans_bases_per_encoded=8.96	max_depth=16	index_entries=106777	enc_ms=35	dec_ms=1
+# d-pq-lay
+F38LONGBASE	comps=4514	raw=21979055	per_comp_deflate=10885760
+F38LONG	minMatch=64	depthCap=1	stored=8899449	vs_base=0.818	encoded_comps=2692	bases_per_encoded=1.53	trans_bases_per_encoded=1.53	max_depth=1	index_entries=441024	enc_ms=342	dec_ms=8
+F38LONG	minMatch=64	depthCap=4	stored=7055055	vs_base=0.648	encoded_comps=3380	bases_per_encoded=1.94	trans_bases_per_encoded=7.08	max_depth=4	index_entries=441024	enc_ms=266	dec_ms=8
+F38LONG	minMatch=32	depthCap=4	stored=8081268	vs_base=0.742	encoded_comps=3546	bases_per_encoded=2.70	trans_bases_per_encoded=11.40	max_depth=4	index_entries=441024	enc_ms=298	dec_ms=10
+F38LONG	minMatch=64	depthCap=16	stored=5903892	vs_base=0.542	encoded_comps=3560	bases_per_encoded=2.06	trans_bases_per_encoded=48.03	max_depth=16	index_entries=441024	enc_ms=217	dec_ms=9
+# d-sq-auth
+F38LONGBASE	comps=7450	raw=30229038	per_comp_deflate=8113179
+F38LONG	minMatch=64	depthCap=1	stored=6768731	vs_base=0.834	encoded_comps=4108	bases_per_encoded=1.57	trans_bases_per_encoded=1.57	max_depth=1	index_entries=1093640	enc_ms=509	dec_ms=10
+F38LONG	minMatch=64	depthCap=4	stored=5835815	vs_base=0.719	encoded_comps=5470	bases_per_encoded=1.96	trans_bases_per_encoded=5.50	max_depth=4	index_entries=1093640	enc_ms=464	dec_ms=15
+F38LONG	minMatch=32	depthCap=4	stored=5918043	vs_base=0.729	encoded_comps=5831	bases_per_encoded=2.61	trans_bases_per_encoded=7.98	max_depth=4	index_entries=1093640	enc_ms=423	dec_ms=20
+F38LONG	minMatch=64	depthCap=16	stored=5480490	vs_base=0.676	encoded_comps=5858	bases_per_encoded=2.13	trans_bases_per_encoded=17.50	max_depth=16	index_entries=1093640	enc_ms=448	dec_ms=16
+# d-sq-lay
+F38LONGBASE	comps=13169	raw=65240188	per_comp_deflate=31619915
+F38LONG	minMatch=64	depthCap=1	stored=23575020	vs_base=0.746	encoded_comps=10240	bases_per_encoded=3.65	trans_bases_per_encoded=3.65	max_depth=1	index_entries=618334	enc_ms=961	dec_ms=33
+F38LONG	minMatch=64	depthCap=4	stored=19703867	vs_base=0.623	encoded_comps=11741	bases_per_encoded=4.76	trans_bases_per_encoded=20.54	max_depth=4	index_entries=618334	enc_ms=861	dec_ms=42
+F38LONG	minMatch=32	depthCap=4	stored=21763952	vs_base=0.688	encoded_comps=12011	bases_per_encoded=4.37	trans_bases_per_encoded=21.97	max_depth=4	index_entries=618334	enc_ms=917	dec_ms=42
+F38LONG	minMatch=64	depthCap=16	stored=17123410	vs_base=0.542	encoded_comps=12054	bases_per_encoded=5.34	trans_bases_per_encoded=209.08	max_depth=16	index_entries=618334	enc_ms=752	dec_ms=44
+# d-sq-upd
+F38LONGBASE	comps=9839	raw=39270510	per_comp_deflate=13873936
+F38LONG	minMatch=64	depthCap=1	stored=7487839	vs_base=0.540	encoded_comps=6009	bases_per_encoded=1.94	trans_bases_per_encoded=1.94	max_depth=1	index_entries=481277	enc_ms=249	dec_ms=9
+F38LONG	minMatch=64	depthCap=4	stored=5384936	vs_base=0.388	encoded_comps=7264	bases_per_encoded=2.17	trans_bases_per_encoded=8.66	max_depth=4	index_entries=481277	enc_ms=189	dec_ms=12
+F38LONG	minMatch=32	depthCap=4	stored=5464789	vs_base=0.394	encoded_comps=7286	bases_per_encoded=2.17	trans_bases_per_encoded=8.54	max_depth=4	index_entries=481277	enc_ms=196	dec_ms=13
+F38LONG	minMatch=64	depthCap=16	stored=4919465	vs_base=0.355	encoded_comps=7401	bases_per_encoded=2.26	trans_bases_per_encoded=40.93	max_depth=16	index_entries=481277	enc_ms=184	dec_ms=13
+# d-sst-lay
+F38LONGBASE	comps=3003	raw=15780891	per_comp_deflate=7860210
+F38LONG	minMatch=64	depthCap=1	stored=6746649	vs_base=0.858	encoded_comps=1643	bases_per_encoded=1.75	trans_bases_per_encoded=1.75	max_depth=1	index_entries=440661	enc_ms=220	dec_ms=4
+F38LONG	minMatch=64	depthCap=4	stored=5758120	vs_base=0.733	encoded_comps=2047	bases_per_encoded=2.25	trans_bases_per_encoded=7.71	max_depth=4	index_entries=440661	enc_ms=176	dec_ms=5
+F38LONG	minMatch=32	depthCap=4	stored=6387889	vs_base=0.813	encoded_comps=2225	bases_per_encoded=2.96	trans_bases_per_encoded=12.30	max_depth=4	index_entries=440661	enc_ms=215	dec_ms=6
+F38LONG	minMatch=64	depthCap=16	stored=5189842	vs_base=0.660	encoded_comps=2170	bases_per_encoded=2.43	trans_bases_per_encoded=42.25	max_depth=16	index_entries=440661	enc_ms=167	dec_ms=6
+# d-sst
+F38LONGBASE	comps=3006	raw=15940593	per_comp_deflate=7962673
+F38LONG	minMatch=64	depthCap=1	stored=6884293	vs_base=0.865	encoded_comps=1645	bases_per_encoded=1.76	trans_bases_per_encoded=1.76	max_depth=1	index_entries=445876	enc_ms=219	dec_ms=4
+F38LONG	minMatch=64	depthCap=4	stored=5923717	vs_base=0.744	encoded_comps=2061	bases_per_encoded=2.25	trans_bases_per_encoded=7.96	max_depth=4	index_entries=445876	enc_ms=187	dec_ms=5
+F38LONG	minMatch=32	depthCap=4	stored=6531551	vs_base=0.820	encoded_comps=2220	bases_per_encoded=3.09	trans_bases_per_encoded=13.06	max_depth=4	index_entries=445876	enc_ms=211	dec_ms=6
+F38LONG	minMatch=64	depthCap=16	stored=5323952	vs_base=0.669	encoded_comps=2171	bases_per_encoded=2.41	trans_bases_per_encoded=41.90	max_depth=16	index_entries=445876	enc_ms=178	dec_ms=5
+F38PS	data.parquet	logical=60020008	components_stored=11884803	recipes=247740	
+F38PS	contents.parquet	logical=6660643	components_stored=950868	recipes=123240	
+F38PS	data.parquet	logical=35991342	components_stored=28065992	recipes=38892	
+F38PS	data.parquet	logical=30746214	components_stored=10885760	recipes=67102	
+F38PS	r0.bin	logical=4194304	components_stored=0	recipes=0	
+F38PS	r1.bin	logical=4194304	components_stored=0	recipes=0	
+F38PS	r2.bin	logical=4194304	components_stored=0	recipes=0	
+F38PS	proj.db	logical=37203968	components_stored=8113179	recipes=44	SQ	changed_pages=7307	changed_bytes=29928292	P0=7812710	P1=7444691	P2=5386139	depth1=3	depth2=3	p2_same=1058	p2_other=3698	p2_none=2551	cand_eval=4164	cell_bytes=26199851	cell_reused=6591574	cell_new=19608277	arms_ms=4751
+F38PS	data.sqlite	logical=97710080	components_stored=31619915	recipes=66	SQ	changed_pages=12856	changed_bytes=64585724	P0=30965451	P1=24249072	P2=16214165	depth1=4	depth2=4	p2_same=2854	p2_other=6151	p2_none=3851	cand_eval=6322	cell_bytes=59451759	cell_reused=41540184	cell_new=17911575	arms_ms=10868
+F38PS	data.sqlite	logical=159485952	components_stored=13873936	recipes=66	SQ	changed_pages=9312	changed_bytes=38128616	P0=12756445	P1=9563409	P2=9056536	depth1=4	depth2=4	p2_same=2299	p2_other=699	p2_none=6314	cand_eval=866	cell_bytes=18860813	cell_reused=6661351	cell_new=12199462	arms_ms=6527
+F38PS	table0.sst	logical=38077383	components_stored=7860210	recipes=645250	
+F38PS	table0.sst	logical=36950641	components_stored=7962673	recipes=683183	

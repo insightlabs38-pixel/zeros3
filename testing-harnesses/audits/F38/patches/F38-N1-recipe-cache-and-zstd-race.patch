@@ -121,14 +121,15 @@ index cb73ae265..7c68f188d 100644
  	return repSSLimits{MaxBlocks: 65536, MaxBlockBytes: 16 << 20, MaxDecoded: 16 << 20, MaxEntries: 262144, MaxMeta: 16 << 20, MaxTail: 16 << 20, MaxRecordBytes: 1 << 20, MaxRecipe: 16 << 20}
 diff --git a/zeros3_f38_structured_cache_test.go b/zeros3_f38_structured_cache_test.go
 new file mode 100644
-index 000000000..801d508f7
+index 000000000..433c24d51
 --- /dev/null
 +++ b/zeros3_f38_structured_cache_test.go
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,201 @@
 +package main
 +
 +import (
 +	"bytes"
++	"crypto/sha256"
 +	"encoding/json"
 +	"math/rand"
 +	"os"
@@ -280,4 +281,48 @@ index 000000000..801d508f7
 +			t.Fatalf("predefined table %d is not fully initialized", i)
 +		}
 +	}
++}
++
++// FuzzRepStructuredParsedRecipeCache: any recipe the parser accepts is cached once and served identically after;
++// any recipe it refuses leaves nothing cached (F38).
++func FuzzRepStructuredParsedRecipeCache(f *testing.F) {
++	raw, err := os.ReadFile("testing-harnesses/z4/testdata/a3-structured/lab-structured.json")
++	if err != nil {
++		f.Fatal(err)
++	}
++	var fs []repLabCodecFixture
++	if err = json.Unmarshal(raw, &fs); err != nil {
++		f.Fatal(err)
++	}
++	for _, v := range fs {
++		f.Add(v.Root)
++	}
++	f.Fuzz(func(t *testing.T, data []byte) {
++		if len(data) > 1<<20 {
++			return
++		}
++		r, err := unmarshalRep(data, repProdLimits)
++		if err != nil || (r.Kind != repKindSST && r.Kind != repKindParquet) {
++			return
++		}
++		c := &repCall{Rep: r, ID: sha256.Sum256(data), env: &repEnv{Limits: repProdLimits, Cache: newRepReadCache(64 << 20)}}
++		var a, b any
++		var ea, eb error
++		if r.Kind == repKindSST {
++			a, ea = repSCsstParsed(c)
++			b, eb = repSCsstParsed(c)
++		} else {
++			a, ea = repSCparquetParsed(c)
++			b, eb = repSCparquetParsed(c)
++		}
++		if (ea == nil) != (eb == nil) {
++			t.Fatalf("parse then cached parse disagree: %v / %v", ea, eb)
++		}
++		if ea != nil && c.env.Cache.getDerived(c.ID) != nil {
++			t.Fatalf("refused recipe was cached: %v", ea)
++		}
++		if ea == nil && a != b {
++			t.Fatalf("second parse not served from the cache")
++		}
++	})
 +}

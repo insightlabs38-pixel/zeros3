@@ -1,0 +1,66 @@
+# pq-arrow-read (pin, 4K range reads, go tool pprof -top -cum, first 25)
+File: f38lab.pin.test
+Build ID: ab21c4c477e08194556d8c81fd2b90eadc5b2213
+Type: cpu
+Time: 2026-12-15 06:52:58 UTC
+Duration: 1.61s, Total samples = 1.69s (105.27%)
+Showing nodes accounting for 1.69s, 100% of 1.69s total
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.54s 91.12%  zeros3.startRepStream.func1
+         0     0%     0%      1.53s 90.53%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%     0%      1.53s 90.53%  zeros3.repRangeReader.func3
+         0     0%     0%      1.53s 90.53%  zeros3.repSCParquetRangeTo
+         0     0%     0%      1.52s 89.94%  zeros3.(*repPQdecoder).page
+         0     0%     0%      1.52s 89.94%  zeros3.(*repPQdecoder).seg
+         0     0%     0%      1.52s 89.94%  zeros3.repPQDecodeRange
+         0     0%     0%      1.52s 89.94%  zeros3.repPQdecodeRange
+         0     0%     0%      1.01s 59.76%  zeros3.repPQpageFinish
+         0     0%     0%      0.97s 57.40%  zeros3.(*repPQCompressor).Replay
+         0     0%     0%      0.97s 57.40%  zeros3.repSNEncodeCPP15
+         0     0%     0%      0.97s 57.40%  zeros3.repSNEncodeFragments
+         0     0%     0%      0.97s 57.40%  zeros3.repSNencodeCPP (inline)
+     0.43s 25.44% 25.44%      0.97s 57.40%  zeros3.repSNencodeCPPHash
+         0     0% 25.44%      0.51s 30.18%  zeros3.(*repPQdecoder).pagePrep
+         0     0% 25.44%      0.31s 18.34%  zeros3.(*repPQdecoder).dictOf
+     0.01s  0.59% 26.04%      0.28s 16.57%  zeros3.(*repPQcursor).next
+         0     0% 26.04%      0.27s 15.98%  zeros3.(*repCall).structuredGet
+         0     0% 26.04%      0.27s 15.98%  zeros3.(*repPQcursor).fetch
+         0     0% 26.04%      0.27s 15.98%  zeros3.repSCParquetRangeTo.func1
+         0     0% 26.04%      0.26s 15.38%  zeros3.(*repCall).get
+         0     0% 26.04%      0.26s 15.38%  zeros3.(*repPQcursor).loadGroup
+         0     0% 26.04%      0.26s 15.38%  zeros3.repReadObject
+         0     0% 26.04%      0.23s 13.61%  zeros3.repReadFull
+         0     0% 26.04%      0.22s 13.02%  zeros3.(*storeRepSource).ReadAt
+# sst-lay-read (pin, 4K range reads, go tool pprof -top -cum, first 25)
+File: f38lab.pin.test
+Build ID: ab21c4c477e08194556d8c81fd2b90eadc5b2213
+Type: cpu
+Time: 2026-12-15 06:54:28 UTC
+Duration: 392ms, Total samples = 410ms (104.59%)
+Showing nodes accounting for 410ms, 100% of 410ms total
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      320ms 78.05%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%     0%      320ms 78.05%  zeros3.repRangeReader.func4
+         0     0%     0%      320ms 78.05%  zeros3.startRepStream.func1
+         0     0%     0%      310ms 75.61%  zeros3.repSCReadSSTRange
+      10ms  2.44%  2.44%      250ms 60.98%  zeros3.repSSParseRecipe
+         0     0%  2.44%      170ms 41.46%  zeros3.repSCsstRecipe
+      40ms  9.76% 12.20%      170ms 41.46%  zeros3.repSSreadTrailers
+         0     0% 12.20%      140ms 34.15%  zeros3.repSSDecodeRange
+      80ms 19.51% 31.71%      120ms 29.27%  zeros3.(*repSSrd).uv
+         0     0% 31.71%       90ms 21.95%  runtime.makeslice
+         0     0% 31.71%       90ms 21.95%  runtime.mallocgc
+      80ms 19.51% 51.22%       80ms 19.51%  runtime.memclrNoHeapPointers
+         0     0% 51.22%       70ms 17.07%  runtime.mallocgcLarge
+         0     0% 51.22%       60ms 14.63%  runtime.memclrNoHeapPointersChunked
+         0     0% 51.22%       30ms  7.32%  runtime.mcall
+      30ms  7.32% 58.54%       30ms  7.32%  runtime.memmove
+      20ms  4.88% 63.41%       20ms  4.88%  encoding/binary.PutUvarint (inline)
+      10ms  2.44% 65.85%       20ms  4.88%  encoding/binary.Uvarint (inline)
+      20ms  4.88% 70.73%       20ms  4.88%  runtime.asyncPreempt
+         0     0% 70.73%       20ms  4.88%  runtime.bgsweep
+         0     0% 70.73%       20ms  4.88%  runtime.mallocgcSmallNoscan
+         0     0% 70.73%       20ms  4.88%  runtime.park_m
+         0     0% 70.73%       20ms  4.88%  runtime.schedule
+         0     0% 70.73%       20ms  4.88%  runtime.systemstack
+         0     0% 70.73%       20ms  4.88%  testing.tRunner

@@ -41,7 +41,10 @@ def record(out, key, v, p):
 def sqlite_family(data, fam, rd, out, dsname, nrows, nver, seed, events, page_size=4096, without_rowid=False, autovac=0):
     rng = random.Random(seed)
     cols, rows = src(data, dsname)
-    rows = rows[:nrows]; pool = rows
+    rows = rows[:nrows]
+    # post-freeze generator fix (F38): nested values (SQuAD answers) are stored as JSON text
+    rows = [[json.dumps(x, sort_keys=True, default=str) if isinstance(x, (dict, list)) else x for x in r] for r in rows]
+    pool = rows
     ti = textcol(cols, rows)
     livep = os.path.join(rd, 'live.sqlite')
     for f in glob.glob(livep + '*'): os.remove(f)
