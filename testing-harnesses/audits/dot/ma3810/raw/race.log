@@ -1,0 +1,18 @@
+=== RUN   TestMA3810NestedRange
+=== RUN   TestMA3810NestedRange/car1
+    audit_history_prune_typed_test.go:132: MA3810 price family=car1 size=2102316 r=0 arm=1 ns=1052298 alloc=594792 fetched=163395 calls=1 materialized=0
+    audit_history_prune_typed_test.go:168: MA3810 exact: 2 explicitly proved and published structural base and signed delta
+=== RUN   TestMA3810NestedRange/car2
+    audit_history_prune_typed_test.go:132: MA3810 price family=car2 size=2296405 r=0 arm=1 ns=1276646 alloc=612320 fetched=167089 calls=1 materialized=0
+    audit_history_prune_typed_test.go:168: MA3810 exact: 2 explicitly proved and published structural base and signed delta
+=== RUN   TestMA3810NestedRange/tar
+    audit_history_prune_typed_test.go:132: MA3810 price family=tar size=3886080 r=0 arm=1 ns=2347312 alloc=861272 fetched=402740 calls=1 materialized=0
+    audit_history_prune_typed_test.go:168: MA3810 exact: 1 explicitly proved and published structural base and signed delta
+--- PASS: TestMA3810NestedRange (2.02s)
+    --- PASS: TestMA3810NestedRange/car1 (0.22s)
+    --- PASS: TestMA3810NestedRange/car2 (0.34s)
+    --- PASS: TestMA3810NestedRange/tar (1.46s)
+=== RUN   TestDF108GitInflaterReuse
+--- PASS: TestDF108GitInflaterReuse (0.29s)
+PASS
+ok  	zeros3	3.390s

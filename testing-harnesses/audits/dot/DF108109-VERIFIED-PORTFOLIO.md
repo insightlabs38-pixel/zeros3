@@ -1,0 +1,52 @@
+# ZeroS3 audited DF108/109 portfolio
+
+Owner close: `a3312015460ea99e451a681aafd875b38edab760` (read-only).
+[Baseline receipt](ma3782/README.md): 377 exact Go/module files, 7
+ordinary and 6 race groups without skips, both Linux builds. This is
+an independent focused gate, not a replay of the full upstream suite.
+
+## Reusable independently sealed patches
+
+- [MA3788 root FIFO](ma3788/README.md): retain current ticket identity,
+  contract live arrays, detach dead prefix under pressure. Exact 24
+  signed replays and visible contraction 38,473 to 348; no timing claim.
+- [MA3792 ZIP memory](ma3792/README.md): bounded small STORED clip and
+  detach only owned units on rejected parsed tables. Authenticated
+  ranges, real wheels, normal/race, both Linux. Not the earlier
+  broader ZIP throughput composition.
+- [MA3810 structural delta base routing](ma3810/README.md): selective
+  verified CAR and supported flat TAR reads, with whole/EOF and normal
+  producer checks. [MA3784 price](ma3784/README.md): in the controlled
+  CARv2 lane, 27.56 to 0.46 MB of logical component fetch per 12 reads.
+  This does not establish a universal dense/warm default.
+
+Choose a pinned patch separately; these independently regenerated
+source stamps are not prepared to stack. Follow-up patches may be
+applied with freshly regenerated single owner checks as a new test.
+
+## Verified experimental results
+
+- [MA3794 executable publication](ma3794/README.md): allocation avoided
+  35.33 MB on the compiler and 2.24 MB on PE, exact canonical body.
+- [MA3800 executable replay](ma3800/README.md): whole compiler allocated
+  28.36 to 4.28 MB with identical read/write work. Sparse allocs flat.
+- [MA3804 Git replay](ma3804/README.md): single verified zlib piece copy
+  removal cut allocation about 33% on both real Git packs. Header
+  scratch alone did not justify a patch.
+- [MA3806 CAR ranges](ma3806/README.md): large CARv2 header with parsed
+  table but cold index allocated 527,544 to 224 bytes with combined
+  deferral and geometry. [MA3808 public files](ma3808/README.md) verify
+  exact replay and narrower allocation savings on one content family
+  in three wrappers. Index-only latency did not improve reliably.
+
+## Holds and current controls
+
+- [MA3802 remote prefix clipping](ma3802/README.md): 64x or 16x
+  overfetch on head-only; neither variant recommended.
+- [MA3798 late exception lookup](ma3798/README.md): 18–26% fewer map
+  checks, no reliable elapsed improvement.
+- [MA3812 guarded table restore](ma3812/README.md): actual PE exception
+  and ELF/PE function clips exact; whole timing mixed.
+- Dense and primed base reads, verified Git leaf streaming, CAR index
+  ownership and simplest stateless width are priced separately before
+  default recommendations. See branch checkpoint for the active queue.
