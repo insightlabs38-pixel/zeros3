@@ -936,3 +936,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3888 append-only clean CAR output sealed on public direct/signed original-byte holdouts, ordinary/race, producer, both Linux and exact inverse. No index or memo change. Separate from small-clipped output trial.
 
 - MA3906 stages only four independently exact clean CAR memory patches under a single new producer stamp; signed original bytes, cold narrow/wide parse, memo ownership and varint width replayed. Excludes newer experimental routing, clips, index and remote policies.
+
+- MA3890 eight actual paired maintenance applications and reopened deep exact batches normal/race: one-for-one same-tier exchange tied every stock result and is held. MA3908 stages exact <=12 small same-tier subset under stock stage guard. No realized GC gain claimed.
