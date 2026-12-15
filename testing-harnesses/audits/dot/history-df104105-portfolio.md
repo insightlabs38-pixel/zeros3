@@ -97,3 +97,8 @@ page cache: 256 checked pages, 27.36 MB cumulative allocation versus
 51.71 MB stock. Two-pass remains better at 16 MiB where 256 checks fit.
 Measured live checkpoint residency showed every dense arm remained
 warm at the kernel level. Do not present checked pages as device I/O.
+
+[MA3732](ma3732/README.md) used the same checkpoint inode opened
+by the store, a second descriptor and a child hint. No cold arm
+was established, even for an integrity-checked direct read on that
+inode. The `read_bytes` and page-count results remain separate.

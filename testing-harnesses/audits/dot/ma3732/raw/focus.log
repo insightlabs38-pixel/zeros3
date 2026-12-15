@@ -1,0 +1,13 @@
+=== RUN   TestMA3732LiveHint
+    audit_history_prune_typed_test.go:160: MA3732 descriptor size=6266213 maps=0 matchingName=namespace-v4.zck
+    audit_history_prune_typed_test.go:214: MA3732 result probe=plan hint=warm before=1530 after=1530 device=0 checked=256
+    audit_history_prune_typed_test.go:214: MA3732 result probe=plan hint=live-fd before=1530 after=1530 device=0 checked=256
+    audit_history_prune_typed_test.go:214: MA3732 result probe=plan hint=independent-fd before=1530 after=1530 device=0 checked=256
+    audit_history_prune_typed_test.go:214: MA3732 result probe=plan hint=child before=1530 after=1530 device=0 checked=256
+    audit_history_prune_typed_test.go:214: MA3732 result probe=direct hint=warm before=1530 after=1530 device=0 checked=0
+    audit_history_prune_typed_test.go:214: MA3732 result probe=direct hint=live-fd before=1530 after=1530 device=0 checked=0
+    audit_history_prune_typed_test.go:214: MA3732 result probe=direct hint=independent-fd before=1530 after=1530 device=0 checked=0
+    audit_history_prune_typed_test.go:214: MA3732 result probe=direct hint=child before=1530 after=1530 device=0 checked=0
+    audit_history_prune_typed_test.go:220: MA3732 exact: same-inode descriptor probes, complete plan parity and untouched journal
+--- PASS: TestMA3732LiveHint (0.55s)
+PASS
