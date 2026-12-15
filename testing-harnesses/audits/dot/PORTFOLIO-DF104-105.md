@@ -10,7 +10,7 @@ is [separate](PORTFOLIO-DF103.md).
 |---|---|
 | Empty bulk negotiation reply | [MA3385](ma3385/README.md) sealed, current owner; same framing, no new wire behavior |
 | Multipart-only replay debt | [MA3392](ma3392/README.md) sealed at real 16 MiB floor; [MA3400](ma3400/README.md) matched stock: ~17.04 MB replay suffix vs 0.24–0.26 MB, exact normal/race |
-| Debt accrued while checkpoint busy | [MA3406](ma3406/README.md) verified production-floor quiet-tail: 17.25 MB→0 after one additional generation; [MA3411](ma3411/PLAN.md) standalone pending |
+| Debt accrued while checkpoint busy | [MA3411](ma3411/README.md) sealed standalone; [MA3406](ma3406/README.md) production-floor replay 17.25 MB→0 at one additional generation |
 | Shared journal read tails | [MA3396](ma3396/README.md) sealed tail-only on DF104/105; six ordinary/race, both builds. [MA3389](ma3389/README.md) measures real logical read sizes; gap cutting held |
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |
 | Binary descriptor validation | [MA3390](ma3390/QUALIFICATION.md) sealed; 4,096-row encoder 8,193→1 allocations, exact signed byte/validation controls |

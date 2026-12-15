@@ -1,0 +1,40 @@
+=== RUN   TestMA3411QuietAfterBusy
+=== RUN   TestMA3411QuietAfterBusy/recheck=true
+    audit_clean_current_test.go:73: MA3411 recheck=true checkpoint=127577 end=127577 suffix=0 file=1452
+=== NAME  TestMA3411QuietAfterBusy
+    audit_clean_current_test.go:88: MA3411 exact: covered prefix, quiet suffix, and independent full replay
+--- PASS: TestMA3411QuietAfterBusy (0.13s)
+    --- PASS: TestMA3411QuietAfterBusy/recheck=true (0.13s)
+=== RUN   TestNamespaceConsolidationFailureKeepsState
+--- PASS: TestNamespaceConsolidationFailureKeepsState (0.01s)
+=== RUN   TestNamespaceCloseDuringConsolidation
+2026/12/15 03:48:43 zeros3: namespace consolidation failed: store closed
+--- PASS: TestNamespaceCloseDuringConsolidation (0.04s)
+=== RUN   TestDF104DebtCheckpoint
+=== RUN   TestDF104DebtCheckpoint/bounded_suffix
+    zeros3_df104_test.go:81: 6 checkpoints published over 226228 journal bytes
+=== RUN   TestDF104DebtCheckpoint/large_checkpoint_waits
+    zeros3_df104_test.go:135: checkpoint bytes per journal byte 1.41 (431960 / 305554)
+=== RUN   TestDF104DebtCheckpoint/checkpoints_off
+=== RUN   TestDF104DebtCheckpoint/concurrent_writes
+--- PASS: TestDF104DebtCheckpoint (1.14s)
+    --- PASS: TestDF104DebtCheckpoint/bounded_suffix (0.33s)
+    --- PASS: TestDF104DebtCheckpoint/large_checkpoint_waits (0.52s)
+    --- PASS: TestDF104DebtCheckpoint/checkpoints_off (0.06s)
+    --- PASS: TestDF104DebtCheckpoint/concurrent_writes (0.22s)
+=== RUN   TestDF104DebtCheckpointCuts
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF104DebtCheckpointCuts/namespace-frozen
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-swap
+=== RUN   TestDF104DebtCheckpointCuts/namespace-swapped
+--- PASS: TestDF104DebtCheckpointCuts (0.85s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-freeze (0.03s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-frozen (0.03s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-synced (0.03s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed (0.04s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-swap (0.45s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-swapped (0.26s)
+PASS
+ok  	zeros3	3.190s
