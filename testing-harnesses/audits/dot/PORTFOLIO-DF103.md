@@ -4,6 +4,9 @@ Read-only owner `fd67455d9c279035b245be27afa2ca89ae38c463`;
 engine `cb73ae26516bdb211defa9fbf6a6aaee7f7b907b`.
 [Owner comparison](ma3336/README.md) found 15 exact declaration
 anchors, but an older stamp does not qualify a DF103 binary.
+For pruning, [MA3371](ma3371/README.md) is the combined tested
+choice; use [MA3368](ma3368/README.md) for the planner alone.
+[MA3359](ma3359/README.md) supersedes eager MA3348 prefetch.
 
 | Exact standalone candidate | Evidence |
 |---|---|
@@ -18,6 +21,7 @@ anchors, but an older stamp does not qualify a DF103 binary.
 | [MA3362 validated ordered planner](ma3362/README.md) | Preserves complete protected-row checks without per-version objects; exact mixed/reopen/concurrent control, nine normal/race and both builds. Standalone, not stacked with MA3358. |
 | [MA3366 combined planner and writer](ma3366/README.md) | One DF103 stamp for MA3362 + MA3358; published/reopened namespace, zero/eight frames, nine ordinary/race plus two builds. |
 | [MA3368 protected exact-key planning](ma3368/README.md) | Includes MA3362 broad planner, adding checked protected point counts. Nine normal/race, two builds and exact inverse. |
+| [MA3371 combined point/prefix/writer](ma3371/README.md) | Preferred combined prune artifact. Real published/reopened checkpoint, protected point and prefix, eight sparse frames, nine ordinary/race, both builds. |
 
 Do not stack producer stamps or treat audit/dot as integrated.
 
@@ -28,5 +32,5 @@ the compact prefetch span: small measured backing-byte wins,
 no eligible list in the migrated holdout.
 
 [DF103-only recovery](run-tools/DF103-RECOVERY.md) and its
-[empty-directory proof](ma3341/README.md) preserve the newer
+[empty-directory proof](ma3363/README.md) preserve the newer
 frontier without rebuilding the old test queue.
