@@ -524,3 +524,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3461](ma3461/README.md) matched complete curl/CMake dry plans and signed bytes normal/race. Curl whole median 466→455 ms (3/4); CMake 72→70 ms (2/4), no broad ranking cases there. [MA3464](ma3464/PLAN.md) profiles bigger downstream work.
 
 - [MA3455](ma3455/README.md) actual signed native sender/receiver cap cuts tiny stream allocations 583→52 KB and compressed 1.13→0.59 MB, unchanged maximum raw; [MA3465](ma3465/PLAN.md) caps plan-header/record/terminator exactly.
+
+- [MA3467](ma3467/README.md) freezes the canonical integrated test fixture and verifies all 725 active recovery input hashes without downloads or native reruns.
