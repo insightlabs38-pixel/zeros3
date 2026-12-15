@@ -16,3 +16,7 @@ Independent Python tar/SHA enumeration of the pinned files found
 402 common eligible source paths, 192 sampled paths, 559 unique base
 objects and 93 new unique targets. The native harness checks those
 numbers before interpreting candidate measurements.
+
+Outside the timed calls, also count saturated 64-entry posting updates.
+They are a separate clue about shifting index members on insert, not
+part of the candidate-ranking measurement.

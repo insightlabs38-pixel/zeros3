@@ -58,13 +58,19 @@ func TestMA3434ReleaseShortlist(t *testing.T){
     return i
   }
   seen:=map[[32]byte]bool{}
+  saturated,postings:=0,0
   for step:=0;step<len(corpus)-1;step++{
     at:=step;if rev{at=len(corpus)-2-step}
     for _,n:=range names{
        body:=corpus[at][n];digest:=sha256.Sum256(body)
        if !seen[digest]{
            seen[digest]=true
-           m.addBase(add(n,body))
+           i:=add(n,body)
+           for _,feature:=range m.sketch[i]{
+              postings++
+              if len(m.index[feature])==64{saturated++}
+           }
+           m.addBase(i)
        }
     }
   }
@@ -85,7 +91,7 @@ func TestMA3434ReleaseShortlist(t *testing.T){
     workload=append(workload,i);want=append(want,m.candidates(i,m.sketch[i],false))
   }
   if len(workload)!=93{t.Fatalf("independent census expects 93 distinct new targets, got %d",len(workload))}
-  t.Logf("MA3434 coverage reverse=%t names=%d new=%d guarded=%d totalScores=%d",rev,len(names),len(workload),wide,widths)
+  t.Logf("MA3434 coverage reverse=%t names=%d new=%d guarded=%d totalScores=%d postings=%d saturatedBeforeInsert=%d",rev,len(names),len(workload),wide,widths,postings,saturated)
   for r:=0;r<rounds;r++{
    for _,arm:=range []int{r%2,1-r%2}{
     ma3432SmallRank.Store(arm!=0);runtime.GC()
