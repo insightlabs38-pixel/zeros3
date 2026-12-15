@@ -65,7 +65,7 @@ if opts.overlay:
         'ma3305/run.exit','lr898/fixture.py','lr900/extract.py','lr900/skip.go',
         'lr900/cdc_test.go','lr901/adaptive.go','lr901/run.exit','ma2510/tmp/srcmap.py'
     }
-    selected_tools.update(('run-tools/resume-df99100-current.sh','run-tools/resume-df103-current.sh','run-tools/qualify-df103.sh','run-tools/run_phase.sh'))
+    selected_tools.update(('run-tools/resume-df99100-current.sh','run-tools/resume-df103-current.sh','run-tools/qualify-df103.sh','run-tools/run_phase.sh','run-tools/ready-phase-receipts.py'))
     def current_owner_stage(path):
         stage=path.split('/')[0]
         if not re.fullmatch(r'(ma|lr)[0-9]+',stage):
@@ -95,7 +95,7 @@ if opts.df103_only:
         'run-tools/resume-df103-current.sh','ma2510/tmp/srcmap.py',
         'ma3335/owner-root.json','ma3335/hydrate.py','ma3335/run.sh',
     }
-    linked={'ma3321/generate.py','ma3322/generate.py','ma3328/generate.py','ma3328/run.exit','ma3329/run.exit','run-tools/register-current-publication.py'}
+    linked={'ma3321/generate.py','ma3322/generate.py','ma3328/generate.py','ma3328/run.exit','ma3329/run.exit','run-tools/register-current-publication.py','run-tools/ready-phase-receipts.py'}
     def new_stage(path):
         stage=path.split('/')[0]
         m=re.fullmatch(r'ma([0-9]+)',stage)

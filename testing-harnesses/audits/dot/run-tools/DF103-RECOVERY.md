@@ -19,3 +19,8 @@ runs the remaining independent stages even when one test fails
 or exits without a valid completion marker. It returns nonzero
 at the end if anything is unfinished; do not bypass attested
 source acquisition if that shared prerequisite fails.
+
+Before a long native gate finishes, register intact test-phase
+pairs listed by `python3 run-tools/ready-phase-receipts.py maNNNN`.
+The runner reuses a restored log only when its digest and input
+fingerprint still match. A partial attempt never qualifies.
