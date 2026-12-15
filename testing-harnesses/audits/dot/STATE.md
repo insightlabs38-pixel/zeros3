@@ -956,3 +956,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3908 actual bounded exact victim subset improved three matched source budgets with identical reopened survivors: ~8.2 KB smaller pack files and 8.26 KB less output, five ties; ordinary/race rows identical. MA3918 stages scale, allocated blocks and selector-overhead holdout. No default.
 
 - MA3910 clean reconstruction-window planner sealed exact independent stock counts, existing B5 actual relayout and exact survivors normal/race, producer, both Linux and inverse. Independent MA3892 allocation result not whole-maintenance timing.
+
+- MA3894 clean wide reconstruction numeric rank sealed exact threshold/small/wide, real B5 relocation, normal/race, producer and both Linux/inverse. Retry reused original producer stamp after clearing test-only import. MA3920 separate one-stamp estimator/rank composition staged. Hosted scope/hash proof corroborated latest immutable checkpoint.

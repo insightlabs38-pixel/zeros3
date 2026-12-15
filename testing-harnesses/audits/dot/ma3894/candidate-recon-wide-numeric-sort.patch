@@ -1,0 +1,161 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116,37 +116,37 @@
+ //    41161    Offline compaction (`zeros3 compact`)
+ //    42821    Pack reclamation and repacking (`zeros3 repack`)
+ //    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59204    Delta sync client, credentials, and parallel transfer
+-//    62848    Bulk logical-chunk transport (v2)
+-//    63762    Recursive directory sync
+-//    64692    Remote replication (`zeros3 replicate`)
+-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66764    Namespace (prefix/bucket) replication
+-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69548    Snapshots and restore
+-//    71821    Structural diff and inspect (introspection)
+-//    74472    Portable snapshot bundles (`zeros3 bundle`)
+-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121305    Verified decoded-window cache (B9)
+-//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124881    Windowed and estimated similarity deltas (extracted dcore)
+-//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141533    CLI dispatch, HTTP server/startup, and main
++//    45461    Online maintenance: epochs, pins, live GC and repack (B4)
++//    49266    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49778    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50291    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51503    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55785    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58308    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59277    Delta sync client, credentials, and parallel transfer
++//    62921    Bulk logical-chunk transport (v2)
++//    63835    Recursive directory sync
++//    64765    Remote replication (`zeros3 replicate`)
++//    66135    Peer-assisted corruption repair (`zeros3 repair`)
++//    66837    Namespace (prefix/bucket) replication
++//    69413    Copy-on-write namespace fork (`zeros3 fork`)
++//    69621    Snapshots and restore
++//    71894    Structural diff and inspect (introspection)
++//    74545    Portable snapshot bundles (`zeros3 bundle`)
++//    76367    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77247    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108953    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116325    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117411    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118694    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119926    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121378    Verified decoded-window cache (B9)
++//   123664    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124954    Windowed and estimated similarity deltas (extracted dcore)
++//   127213    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135334    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141606    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -45226,7 +45226,80 @@
+ 	reconPinsApart
+ )
+ 
++func (f *reconFamily) layoutWideNumeric(mode int, cluster int64) ([][32]byte, bool) {
++	type key struct {
++		hdr     bool
++		cluster int64
++		depth   int
++		anchor  int64
++	}
++	id := make(map[[32]byte]int, len(f.order))
++	keys := make([]key, len(f.order))
++	seen := make([]bool, len(f.order))
++	ord := make([]int, len(f.order))
++	for i, sum := range f.order {
++		if _, ok := id[sum]; ok {
++			return nil, false
++		}
++		id[sum] = i
++		ord[i] = i
++	}
++	count := 0
++	for _, r := range f.recs {
++		last := int64(0)
++		for _, p := range r.Pieces {
++			i, ok := id[p.SHA]
++			if !ok {
++				return nil, false
++			}
++			if seen[i] {
++				continue
++			}
++			seen[i] = true
++			count++
++			rp := f.pieces[p.SHA]
++			a := rp.anchorOf()
++			if a < 0 {
++				a = last
++			}
++			last = a
++			c := a / cluster
++			if mode == reconPinsApart && rp.coord < 0 {
++				c += 1 << 40
++			}
++			keys[i] = key{f.isHeader(p.SHA), c, rp.depth, a}
++		}
++	}
++	if count != len(ord) {
++		return nil, false
++	}
++	slices.SortFunc(ord, func(i, j int) int {
++		a, b := keys[i], keys[j]
++		if a.hdr != b.hdr {
++			if a.hdr {
++				return -1
++			}
++			return 1
++		}
++		if a.hdr {
++			return cmp.Or(cmp.Compare(a.depth, b.depth), cmp.Compare(i, j))
++		}
++		return cmp.Or(cmp.Compare(a.cluster, b.cluster), cmp.Compare(a.depth, b.depth), cmp.Compare(a.anchor, b.anchor), cmp.Compare(i, j))
++	})
++	out := make([][32]byte, len(ord))
++	for i, j := range ord {
++		out[i] = f.order[j]
++	}
++	return out, true
++}
++
+ func (f *reconFamily) layoutAs(mode int, cluster int64) [][32]byte {
++	if len(f.order) >= 4096 {
++		if out, ok := f.layoutWideNumeric(mode, cluster); ok {
++			return out
++		}
++	}
++
+ 	type key struct {
+ 		hdr     bool
+ 		cluster int64
+@@ -114576,7 +114649,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
++const rgProducerSource = "0508bdce816a6067b818ff9992f39c811230e4d92e4e72a833134f02be6aa6a0"
+ 
+ // END rgProducerSource
+ 

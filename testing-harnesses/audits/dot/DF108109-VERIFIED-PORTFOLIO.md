@@ -90,6 +90,11 @@ an independent focused gate, not a replay of the full upstream suite.
   preserve exact stock counts and actual B5 relayout, normal/race,
   both builds; no persistent memo or layout change.
 
+- [MA3894 wide reconstruction numeric ranking](ma3894/README.md):
+  clean >=4,096 only; exact ranks at the threshold and native B5
+  relayout, normal/race, producer and both Linux builds. Separate
+  from MA3910 until the MA3920 one-stamp qualification finishes.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
