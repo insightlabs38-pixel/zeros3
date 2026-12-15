@@ -11,7 +11,7 @@ for a in arms:
             if not l.startswith("DF107READ\t"): continue
             p = l.rstrip("\n").split("\t"); cls, ps = p[1], p[2]
             kv = dict(x.split("=", 1) for x in p[3:] if "=" in x)
-            if kv.get("n", "0") == "0": continue
+            if kv.get("n", "0") == "0" or "p99_us" not in kv: continue
             data.setdefault((cls, ps), {}).setdefault(a, []).append(kv)
 def med(rows, k): return statistics.median(float(r[k]) for r in rows)
 print(f"{fam}\tclass\tpass\t" + "\t".join(f"{a}_p50ms" for a in arms) + "\t" + "\t".join(f"{a}/A" for a in arms[1:]) + "\tS\t" + "\t".join(f"{a}_p99/A" for a in arms[1:]) + "\t" + "\t".join(f"{a}_cpu/A" for a in arms[1:]) + "\t" + "\t".join(f"{a}_hwm/A" for a in arms[1:]))

@@ -1,0 +1,140 @@
+//go:build df107lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"os"
+	"runtime/pprof"
+	"testing"
+	"time"
+)
+
+// TestDF107Prof (DF107_FILE, DF107_N, DF107_PROF): canonical representation of one authentic file; timed 4 KiB ranges
+// in three passes: cold (new env and cache), fresh (new offsets, warm cache), and repeat.
+func TestDF107Prof(t *testing.T) {
+	path := os.Getenv("DF107_FILE")
+	if path == "" {
+		t.Skip()
+	}
+	data, err := os.ReadFile(path)
+	mustOK(t, err)
+	l := newAuthLab(t)
+	l.put("x", data)
+	t0 := time.Now()
+	root, c, err := l.s.repConstructCanon(l.man("x"), nil, 0, nil, false)
+	if os.Getenv("DF107_ZSTD_EXPLICIT") == "1" {
+		c = &repCanon{}
+		root, _, err = l.s.repConstructOpt(l.man("x"), nil, nil, 0, true, nil, c, true)
+	}
+	mustOK(t, err)
+	defer c.close()
+	fmt.Printf("DF107PROF build kind=%d secs=%.2f\n", 0, time.Since(t0).Seconds())
+	mk := func() (*repEnv, *repCall) {
+		env := &repEnv{Src: l.s.newRepSource(root.Descs, nil), Limits: repProdLimits, Cache: newRepReadCache(repReadCacheBytes),
+			Body: func(sha [32]byte, n int64) (io.ReaderAt, error) { return c.File, nil }}
+		call, err := env.open(root.Rep)
+		mustOK(t, err)
+		return env, call
+	}
+	_, call := mk()
+	fmt.Printf("DF107PROF kind=%d size=%d plain=%d %s\n", call.Rep.Kind, len(data), c.Size, df107RecipeBytes(t, call))
+	n := 64
+	if v := os.Getenv("DF107_N"); v != "" {
+		fmt.Sscan(v, &n)
+	}
+	r := rand.New(rand.NewPCG(107, 1))
+	offs := func() []int64 {
+		o := make([]int64, n)
+		for i := range o {
+			o[i] = r.Int64N(int64(len(data) - 4096))
+		}
+		return o
+	}
+	if pp := os.Getenv("DF107_PROF"); pp != "" {
+		f, _ := os.Create(pp)
+		pprof.StartCPUProfile(f)
+		defer pprof.StopCPUProfile()
+	}
+	run := func(name string, fresh bool, o []int64) {
+		var tot time.Duration
+		var tr repCodecTrace
+		_, call := mk()
+		for _, a := range o {
+			if fresh {
+				_, call = mk()
+			}
+			call.trace = &tr
+			rd, err := repRangeReader(call, a, 4096)
+			mustOK(t, err)
+			var out bytes.Buffer
+			t1 := time.Now()
+			if rd == nil {
+				t.Fatal("no range reader")
+			}
+			mustOK(t, rd(&out))
+			tot += time.Since(t1)
+			if !bytes.Equal(out.Bytes(), data[a:a+4096]) {
+				t.Fatal("inexact")
+			}
+		}
+		fmt.Printf("DF107PROF %s n=%d mean_ms=%.2f units=%.2f unit_b=%.0f plain_b=%.0f out_b=%.0f\n", name, len(o), float64(tot.Microseconds())/1000/float64(len(o)),
+			float64(tr.Units)/float64(len(o)), float64(tr.UnitBytes)/float64(len(o)), float64(tr.PlainBytes)/float64(len(o)), float64(tr.OutBytes)/float64(len(o)))
+	}
+	for range 3 {
+		env, _ := mk()
+		t1 := time.Now()
+		_, _, err := env.reconstruct(root.Rep, io.Discard)
+		mustOK(t, err)
+		fmt.Printf("DF107PROF whole ms=%.1f\n", float64(time.Since(t1).Microseconds())/1000)
+	}
+	o := offs()
+	run("cold", true, o)
+	run("warmenv", false, offs())
+}
+
+// df107RecipeBytes is the stored size of the representation's non-body members and recipes (tables, skeletons, units).
+func df107RecipeBytes(t *testing.T, call *repCall) string {
+	if call.Rep.Kind == repKindZstd {
+		sk, err := repSeekerOf(call)
+		mustOK(t, err)
+		z := sk.(*zsSeek)
+		var ub int64
+		for _, u := range z.units {
+			ub += u.size
+		}
+		nm := 0
+		for _, f := range z.s.Frames {
+			for _, b := range f.Blocks {
+				if b.Model {
+					nm++
+				}
+			}
+		}
+		return fmt.Sprintf("units=%d unit_b=%d model_blocks=%d reach=%v", len(z.units), ub, nm, z.reach != nil)
+	}
+	if call.Rep.Kind != repKindGzip {
+		return "-"
+	}
+	g, err := gzipRecipe(call.Rep)
+	mustOK(t, err)
+	skel, sk, units, err := gzipTable(call, g)
+	mustOK(t, err)
+	var ub int64
+	for _, u := range units {
+		ub += u.size
+	}
+	np, nb := 0, 0
+	for _, b := range sk.Blocks {
+		if b.Kind == repDFDynamic {
+			nb++
+			if b.Pred {
+				np++
+			}
+		}
+	}
+	return fmt.Sprintf("skel=%d units=%d unit_b=%d dyn_blocks=%d predicted=%d", len(skel), len(units), ub, nb, np)
+}
