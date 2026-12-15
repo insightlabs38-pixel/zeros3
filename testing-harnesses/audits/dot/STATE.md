@@ -942,3 +942,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3892 exact real packed family and repeated probe counts, 4160 at 33 pieces 2.126 MB to 8.5 KB allocated and 3.84 to 1.73 ms isolated. MA3910 stages clean estimator; MA3912 fixes only the unused MA3894 test import without changing the stamped source. Same lease renewed.
 
 - MA3896 clean wide-only typed CAR index sorting sealed with caller ownership, both codecs/ties, 24/4095/4096/65536 controls, three public and wide 4608-reference signed native CAR. Ordinary/race, producer/both Linux and exact inverse passed.
+
+- MA3898 exact ordinary/race: two context slots under shared 256 KiB match per-base 44,870 B fetch on two disjoint CAR streams vs 2.87 MB with one slot, but still churn against three disjoint bases. MA3914 stages proved signed descendant context to test actual request behavior. No policy default.

@@ -1,0 +1,35 @@
+=== RUN   TestMA3898SharedExtent
+=== RUN   TestMA3898SharedExtent/clustered
+    audit_history_prune_typed_test.go:103: MA3898 price shape=clustered arm=3 fetch=2875730 body-held=0 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=clustered arm=4 fetch=89740 body-held=89744 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=clustered arm=5 fetch=44870 body-held=0 context-held=14443
+    audit_history_prune_typed_test.go:103: MA3898 price shape=clustered arm=6 fetch=44870 body-held=0 context-held=44872
+    audit_history_prune_typed_test.go:111: MA3898 exact: clustered uses authenticated bytes with measured retention
+=== RUN   TestMA3898SharedExtent/alternating-shared
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-shared arm=3 fetch=3894784 body-held=0 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-shared arm=4 fetch=60856 body-held=60858 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-shared arm=5 fetch=30428 body-held=0 context-held=30429
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-shared arm=6 fetch=30428 body-held=0 context-held=30429
+    audit_history_prune_typed_test.go:111: MA3898 exact: alternating-shared uses authenticated bytes with measured retention
+=== RUN   TestMA3898SharedExtent/alternating-disjoint
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-disjoint arm=3 fetch=2871680 body-held=0 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-disjoint arm=4 fetch=44870 body-held=44872 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-disjoint arm=5 fetch=2871680 body-held=0 context-held=14443
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-disjoint arm=6 fetch=44870 body-held=0 context-held=44872
+    audit_history_prune_typed_test.go:111: MA3898 exact: alternating-disjoint uses authenticated bytes with measured retention
+=== RUN   TestMA3898SharedExtent/alternating-three
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-three arm=3 fetch=2609427 body-held=0 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-three arm=4 fetch=61037 body-held=61040 context-held=0
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-three arm=5 fetch=2608424 body-held=0 context-held=14443
+    audit_history_prune_typed_test.go:103: MA3898 price shape=alternating-three arm=6 fetch=2608424 body-held=0 context-held=44872
+    audit_history_prune_typed_test.go:111: MA3898 exact: alternating-three uses authenticated bytes with measured retention
+--- PASS: TestMA3898SharedExtent (0.48s)
+    --- PASS: TestMA3898SharedExtent/clustered (0.03s)
+    --- PASS: TestMA3898SharedExtent/alternating-shared (0.03s)
+    --- PASS: TestMA3898SharedExtent/alternating-disjoint (0.03s)
+    --- PASS: TestMA3898SharedExtent/alternating-three (0.04s)
+=== RUN   TestMA3898Bound
+    audit_history_prune_typed_test.go:132: MA3898 exact: capacity kept at the boundary without copying
+--- PASS: TestMA3898Bound (0.00s)
+PASS
+ok  	zeros3	1.521s
