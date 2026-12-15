@@ -19,6 +19,7 @@ case "${AUDIT_PINNED_OWNER:-df103}" in
     df103) base=ma3335; label=df103; engine=cb73ae26516bdb211defa9fbf6a6aaee7f7b907b;;
     df104-105) base=ma3382; label=df104-105; engine=379e2843c58b26c3a97af3799f458a923bb302ab;;
     df106-107) base=ma3662; label=df106-107; engine=eef6ce19277b07e3c3f2ecfdd416d5a4ce0cad5d;;
+    df108-109) base=ma3782; label=df108-109; engine=e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47;;
     *) echo "unsupported owner" >&2; exit 2;;
 esac
 test "$(cat "$base/run.exit")" = 0
