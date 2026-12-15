@@ -108941,6 +108941,7 @@ type OptimizePolicy struct {
 	noZip                bool  // ablation: no ZIP adapter
 	recordGroup          int64 // research (B8-G): price record files as grouped entries (exact bytes + this overhead)
 	canonNoDelta         bool  // ablation: canonical streams only as CDC
+	managedBias          int64 // DF111 test hook: managed canonical options priced this many bytes cheaper (small fixtures)
 	spliceNoRep          bool  // B10 ablation: deep streams decode no nested container
 	spliceNoPage         bool  // B10 ablation: deep streams decode no page or block
 	spliceNoDelta        bool  // B10 ablation: deep streams only as CDC
@@ -110705,6 +110706,12 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 				o.rfix, o.segs = g.s.spliceFixedOf(r.Root)
 			}
 			o.canon = o.replay != rgReplayNone && len(r.Bases) == 1
+			if o.replay == rgReplayManaged { // DF111: kept managed records decode whole for any read, as fresh ones
+				o.rfix = rgManagedDecodeUS * float64(nd.size)
+				if o.canon {
+					o.meta -= g.pol.managedBias
+				}
+			}
 			if o.canon {
 				o.units = nil
 				g.codecLayout(o, g.codecHead(r.Root, nil), nd.size)
@@ -117694,6 +117701,9 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 			o.meta = g.roundMeta(int64(len(b)))
 		}
 		o.write = o.meta
+		if o.replay == rgReplayManaged {
+			o.meta -= g.pol.managedBias
+		}
 		seen := map[int32]bool{}
 		for _, c := range chunks {
 			sum, _ := decodeHexSHA256(c.SHA256)
@@ -152006,6 +152016,18 @@ func repIXHash(tag byte, parts ...[]byte) repIXIdentity {
 	return out
 }
 
+// repIXCompareID orders identities as bytes.Compare does, deciding most pairs on the first 8 bytes (DF111).
+func repIXCompareID(a, b *repIXIdentity) int {
+	x, y := binary.BigEndian.Uint64(a[:8]), binary.BigEndian.Uint64(b[:8])
+	if x != y {
+		if x < y {
+			return -1
+		}
+		return 1
+	}
+	return bytes.Compare(a[8:], b[8:])
+}
+
 // Port source: zeros3-z3/idxref/idxref.go
 // CheckUnique rejects a table with two entries of one identity (ambiguous: nothing may be
 // normalized against it).
@@ -152014,7 +152036,7 @@ func repIXCheckUnique(what string, ids []repIXIdentity) error {
 	for i := range order {
 		order[i] = uint32(i)
 	}
-	sort.Slice(order, func(i, j int) bool { return bytes.Compare(ids[order[i]][:], ids[order[j]][:]) < 0 })
+	slices.SortFunc(order, func(a, b uint32) int { return repIXCompareID(&ids[a], &ids[b]) })
 	for i := 1; i < len(order); i++ {
 		if ids[order[i-1]] == ids[order[i]] {
 			return fmt.Errorf("duplicate %s identity (ambiguous)", what)
@@ -152031,6 +152053,7 @@ type repIXPrefixIndex struct {
 	k0         int
 	ids        []repIXIdentity
 	order      []uint32 // lexicographic identity order; no collision buckets or copied candidate lists
+	keys       []uint64 // DF111: the first 8 identity bytes (big-endian) in that order: Get narrows on them
 	widths     []uint8  // minimal unique prefix, 33 denotes an ambiguous full identity
 	collisions int
 }
@@ -152042,7 +152065,11 @@ func repIXNewPrefixIndex(ids []repIXIdentity, k0 int) *repIXPrefixIndex {
 	for i := range p.order {
 		p.order[i] = uint32(i)
 	}
-	slices.SortFunc(p.order, func(a, b uint32) int { return bytes.Compare(ids[a][:], ids[b][:]) })
+	slices.SortFunc(p.order, func(a, b uint32) int { return repIXCompareID(&ids[a], &ids[b]) })
+	p.keys = make([]uint64, len(ids))
+	for pos, i := range p.order {
+		p.keys[pos] = binary.BigEndian.Uint64(ids[i][:8])
+	}
 	common := func(a, b uint32) int {
 		n := 0
 		for n < 32 && ids[a][n] == ids[b][n] {
@@ -152101,6 +152128,38 @@ func (p *repIXPrefixIndex) Get(b []byte) (uint32, []byte, error) {
 	for n := p.k0; n <= 32; n++ {
 		if n > len(b) {
 			return 0, nil, repIXbad("reference stream truncated")
+		}
+		if n <= 8 { // DF111: the same narrowing on the 8-byte keys, compared on their first n bytes
+			var q [8]byte
+			copy(q[:], b[:n])
+			shift := uint(64 - 8*n)
+			want := binary.BigEndian.Uint64(q[:]) >> shift
+			l, h := lo, hi
+			for l < h {
+				m := int(uint(l+h) >> 1)
+				if p.keys[m]>>shift >= want {
+					h = m
+				} else {
+					l = m + 1
+				}
+			}
+			u, v := l, hi
+			for u < v {
+				m := int(uint(u+v) >> 1)
+				if p.keys[m]>>shift > want {
+					v = m
+				} else {
+					u = m + 1
+				}
+			}
+			lo, hi = l, u
+			if hi-lo == 1 {
+				return p.order[lo], b[n:], nil
+			}
+			if lo == hi {
+				break
+			}
+			continue
 		}
 		// the range [lo,hi) shares the first n-1 bytes with b: narrow it to the entries whose n-byte prefix equals b[:n]
 		l, h := lo, hi
@@ -152247,7 +152306,7 @@ func repIXNewClassIndex(handles []int, ids []repIXIdentity, k0 int) *repIXClassI
 		order[i] = uint32(i)
 	}
 	slices.SortFunc(order, func(a, b uint32) int {
-		if n := bytes.Compare(ids[a][:], ids[b][:]); n != 0 {
+		if n := repIXCompareID(&ids[a], &ids[b]); n != 0 {
 			return n
 		}
 		return cmp.Compare(a, b)
@@ -152279,7 +152338,7 @@ func repIXNewClassIndex(handles []int, ids []repIXIdentity, k0 int) *repIXClassI
 		}
 		// Repeated handles retain the general legacy last-class/first-occurrence rule.
 		slices.SortFunc(order, func(a, b uint32) int {
-			if n := bytes.Compare(ids[a][:], ids[b][:]); n != 0 {
+			if n := repIXCompareID(&ids[a], &ids[b]); n != 0 {
 				return n
 			}
 			return cmp.Compare(a, b)
@@ -152427,6 +152486,8 @@ type repIXsortRef struct {
 // number of references: one 4096-record sorting window, bounded merge cursors,
 // and one record buffer replace the former whole-reference sorting index.
 type repIXSortedRefSpool struct {
+	dir                    string
+	mem                    []byte // DF111: records stay in memory (one in-memory sort) until repIXspoolMem
 	f                      *os.File
 	w                      *bufio.Writer
 	index                  []repIXsortRef
@@ -152441,19 +152502,36 @@ func repIXNewSortedRefSpool(dir string, max int, limit int64) (*repIXSortedRefSp
 	if max < 0 || max > 2<<20 || limit < 0 {
 		return nil, repIXbad("sorted reference limits")
 	}
-	f, e := os.CreateTemp(dir, "zeros3-sorted-refs-*")
-	if e != nil {
-		return nil, e
-	}
 	capRecords := max
 	if capRecords > repIXsortRunRecords {
 		capRecords = repIXsortRunRecords
 	}
-	return &repIXSortedRefSpool{f: f, w: bufio.NewWriterSize(f, 64<<10), index: make([]repIXsortRef, 0, capRecords), max: max, limit: limit}, nil
+	return &repIXSortedRefSpool{dir: dir, index: make([]repIXsortRef, 0, capRecords), max: max, limit: limit}, nil
+}
+
+// memBytes is what the in-memory records and their index hold.
+func (s *repIXSortedRefSpool) memBytes() int { return len(s.mem) + 48*len(s.index) }
+
+// spill writes the in-memory records to the data file and continues with bounded external runs.
+func (s *repIXSortedRefSpool) spill() error {
+	f, e := os.CreateTemp(s.dir, "zeros3-sorted-refs-*")
+	if e != nil {
+		return e
+	}
+	s.f, s.w = f, bufio.NewWriterSize(f, 64<<10)
+	if _, e = s.w.Write(s.mem); e != nil {
+		return e
+	}
+	s.mem = nil
+	return s.flushRun() // the staged index (any length) becomes the first run
 }
 
 // Port source: zeros3-z3/idxref/sorted_spool.go
 func (s *repIXSortedRefSpool) Close() error {
+	s.mem = nil
+	if s.f == nil {
+		return nil
+	}
 	name := s.f.Name()
 	first := s.f.Close()
 	for _, name := range append(s.runs, name) {
@@ -152468,6 +152546,18 @@ func (s *repIXSortedRefSpool) Close() error {
 func (s *repIXSortedRefSpool) Append(pos, fileOff int64, stream, class uint8, b []byte) error {
 	if s.sealed || pos < 0 || fileOff < 0 || s.count >= s.max || len(b) > 16<<20 || s.size > s.limit || int64(len(b)) > s.limit-s.size {
 		return repIXbad("sorted reference limits")
+	}
+	if s.f == nil && s.memBytes()+len(b)+48 > repIXspoolMem {
+		if e := s.spill(); e != nil {
+			return e
+		}
+	}
+	if s.f == nil {
+		s.index = append(s.index, repIXsortRef{pos, fileOff, int64(len(s.mem)), int64(s.count), uint32(len(b)), stream, class})
+		s.mem = append(s.mem, b...)
+		s.size += int64(len(b))
+		s.count++
+		return nil
 	}
 	n, e := s.w.Write(b)
 	if e != nil {
@@ -152597,6 +152687,21 @@ func (s *repIXSortedRefSpool) CopySorted(dst *repIXRefSpool) error {
 		return repIXbad("reference spool already sealed")
 	}
 	s.sealed = true
+	if s.f == nil { // DF111: every record is in memory: one sort, no runs
+		slices.SortFunc(s.index, func(a, b repIXsortRef) int {
+			return cmp.Or(cmp.Compare(a.pos, b.pos), cmp.Compare(a.fileOff, b.fileOff), cmp.Compare(a.seq, b.seq))
+		})
+		for _, x := range s.index {
+			if e := dst.Append(x.pos, x.stream, x.class, s.mem[x.dataOff:x.dataOff+int64(x.n)]); e != nil {
+				return e
+			}
+		}
+		if len(s.index) != s.count {
+			return io.ErrUnexpectedEOF
+		}
+		s.index, s.mem = nil, nil
+		return nil
+	}
 	if e := s.flushRun(); e != nil {
 		return e
 	}
@@ -152679,7 +152784,7 @@ type repIXRefSpool struct {
 }
 
 // repIXspoolMem bounds the in-memory part of one reference spool (and of a sorted spool's records).
-const repIXspoolMem = 32 << 20
+var repIXspoolMem = 32 << 20 // a variable so tests exercise the spill path
 
 // Port source: zeros3-z3/idxref/spool.go
 type repIXSpoolRef struct {
