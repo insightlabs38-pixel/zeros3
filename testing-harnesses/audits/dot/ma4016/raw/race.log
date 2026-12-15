@@ -1,0 +1,39 @@
+=== RUN   TestMA4016SignedZN7Carry
+=== RUN   TestMA4016SignedZN7Carry/tiny
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=0 ns=18370232 alloc=1287064 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=1 ns=14778749 alloc=845936 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=2 ns=14423742 alloc=778624 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=3 ns=11368573 alloc=779144 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=4 ns=11912464 alloc=812416 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:124: MA4016 exact: tiny signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/cross-edge
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=0 ns=25747373 alloc=2992624 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=1 ns=26044221 alloc=2729088 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=2 ns=27416186 alloc=2318624 payload=35663 raw=262144 decoded=2 held=131072 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=3 ns=23751355 alloc=2353920 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=4 ns=23567744 alloc=2350656 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:124: MA4016 exact: cross-edge signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/piece-reuse
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=0 ns=166711632 alloc=15843264 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=1 ns=118457821 alloc=12640856 payload=160360 raw=1179648 decoded=9 held=1179648 within=1179648
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=2 ns=119063620 alloc=12157864 payload=160360 raw=1179648 decoded=9 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=3 ns=123562197 alloc=12190320 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=4 ns=117436379 alloc=12157528 payload=160360 raw=1179648 decoded=9 held=524288 within=786432
+    audit_history_prune_typed_test.go:124: MA4016 exact: piece-reuse signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/wide
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=0 ns=307894205 alloc=28831312 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=1 ns=266363363 alloc=24890168 payload=284622 raw=2097152 decoded=16 held=2097152 within=2097152
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=2 ns=217780320 alloc=22923432 payload=284622 raw=2097152 decoded=16 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=3 ns=509487927 alloc=22890608 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=4 ns=260007152 alloc=22893344 payload=284622 raw=2097152 decoded=16 held=524288 within=786432
+    audit_history_prune_typed_test.go:124: MA4016 exact: wide signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/concurrent
+    audit_history_prune_typed_test.go:153: MA4016 exact: four concurrent signed ranges per arm
+--- PASS: TestMA4016SignedZN7Carry (14.32s)
+    --- PASS: TestMA4016SignedZN7Carry/tiny (0.07s)
+    --- PASS: TestMA4016SignedZN7Carry/cross-edge (0.13s)
+    --- PASS: TestMA4016SignedZN7Carry/piece-reuse (0.65s)
+    --- PASS: TestMA4016SignedZN7Carry/wide (1.60s)
+    --- PASS: TestMA4016SignedZN7Carry/concurrent (0.90s)
+PASS
+ok  	zeros3	15.371s

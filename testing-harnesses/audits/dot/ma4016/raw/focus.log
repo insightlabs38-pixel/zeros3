@@ -1,0 +1,119 @@
+=== RUN   TestMA4016SignedZN7Carry
+=== RUN   TestMA4016SignedZN7Carry/tiny
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=0 ns=1925890 alloc=1242568 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=1 ns=1224167 alloc=800296 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=2 ns=1105953 alloc=769360 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=3 ns=2059662 alloc=767784 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=0 arm=4 ns=1375249 alloc=767536 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=1 arm=1 ns=1279200 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=1 arm=2 ns=1115328 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=1 arm=3 ns=1089458 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=1 arm=4 ns=1263571 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=1 arm=0 ns=1214247 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=2 arm=2 ns=1215709 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=2 arm=3 ns=1138032 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=2 arm=4 ns=1482292 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=2 arm=0 ns=1222739 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=2 arm=1 ns=1168258 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=3 arm=3 ns=1991314 alloc=767784 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=3 arm=4 ns=1131161 alloc=769648 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=3 arm=0 ns=1239776 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=3 arm=1 ns=1065863 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=3 arm=2 ns=1595391 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=4 arm=4 ns=1108046 alloc=767072 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=4 arm=0 ns=1268118 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=4 arm=1 ns=1085683 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=4 arm=2 ns=1175248 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:121: MA4016 price shape=tiny round=4 arm=3 ns=1082357 alloc=766960 payload=17794 raw=131072 decoded=1 held=131072 within=131072
+    audit_history_prune_typed_test.go:124: MA4016 exact: tiny signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/cross-edge
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=0 ns=3703842 alloc=2688640 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=1 ns=2565611 alloc=2394672 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=2 ns=2235553 alloc=2015168 payload=35663 raw=262144 decoded=2 held=131072 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=3 ns=2126498 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=0 arm=4 ns=2770760 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=1 arm=1 ns=2433912 alloc=2015992 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=1 arm=2 ns=2184305 alloc=2015744 payload=35663 raw=262144 decoded=2 held=131072 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=1 arm=3 ns=2133989 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=1 arm=4 ns=2103964 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=1 arm=0 ns=2837660 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=2 arm=2 ns=2338448 alloc=2016304 payload=35663 raw=262144 decoded=2 held=131072 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=2 arm=3 ns=2135552 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=2 arm=4 ns=2140950 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=2 arm=0 ns=2647955 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=2 arm=1 ns=2713093 alloc=2015992 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=3 arm=3 ns=2076353 alloc=2017856 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=3 arm=4 ns=2161891 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=3 arm=0 ns=20808436 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=3 arm=1 ns=2414248 alloc=2015168 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=3 arm=2 ns=2733554 alloc=2015992 payload=35663 raw=262144 decoded=2 held=131072 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=4 arm=4 ns=2227360 alloc=2015744 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=4 arm=0 ns=2764971 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=4 arm=1 ns=2207080 alloc=2017280 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=4 arm=2 ns=2308903 alloc=2015168 payload=35663 raw=262144 decoded=2 held=131072 within=262144
+    audit_history_prune_typed_test.go:121: MA4016 price shape=cross-edge round=4 arm=3 ns=2710759 alloc=2015992 payload=35663 raw=262144 decoded=2 held=262144 within=262144
+    audit_history_prune_typed_test.go:124: MA4016 exact: cross-edge signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/piece-reuse
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=0 ns=15607796 alloc=13585368 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=1 ns=10190854 alloc=10378000 payload=160360 raw=1179648 decoded=9 held=1179648 within=1179648
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=2 ns=9429866 alloc=9896872 payload=160360 raw=1179648 decoded=9 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=3 ns=10876499 alloc=9894672 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=0 arm=4 ns=10265035 alloc=9928632 payload=160360 raw=1179648 decoded=9 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=1 arm=1 ns=10428352 alloc=9896600 payload=160360 raw=1179648 decoded=9 held=1179648 within=1179648
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=1 arm=2 ns=10286298 alloc=9929568 payload=160360 raw=1179648 decoded=9 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=1 arm=3 ns=10049080 alloc=9895136 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=1 arm=4 ns=10279979 alloc=9927792 payload=160360 raw=1179648 decoded=9 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=1 arm=0 ns=12253625 alloc=12026496 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=2 arm=2 ns=10090372 alloc=9927792 payload=160360 raw=1179648 decoded=9 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=2 arm=3 ns=11742304 alloc=9927792 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=2 arm=4 ns=10788605 alloc=9896872 payload=160360 raw=1179648 decoded=9 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=2 arm=0 ns=12203509 alloc=11994936 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=2 arm=1 ns=9863715 alloc=9929240 payload=160360 raw=1179648 decoded=9 held=1179648 within=1179648
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=3 arm=3 ns=10534768 alloc=9929640 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=3 arm=4 ns=10090157 alloc=9927800 payload=160360 raw=1179648 decoded=9 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=3 arm=0 ns=12974353 alloc=12028880 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=3 arm=1 ns=10227099 alloc=9930704 payload=160360 raw=1179648 decoded=9 held=1179648 within=1179648
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=3 arm=2 ns=10143793 alloc=9928512 payload=160360 raw=1179648 decoded=9 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=4 arm=4 ns=10125535 alloc=9927864 payload=160360 raw=1179648 decoded=9 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=4 arm=0 ns=13242788 alloc=11995504 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=4 arm=1 ns=11209085 alloc=9929416 payload=160360 raw=1179648 decoded=9 held=1179648 within=1179648
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=4 arm=2 ns=9073278 alloc=9929184 payload=160360 raw=1179648 decoded=9 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=piece-reuse round=4 arm=3 ns=10050927 alloc=9928032 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4016 exact: piece-reuse signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/wide
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=0 ns=23995435 alloc=24154144 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=1 ns=17715916 alloc=20245912 payload=284622 raw=2097152 decoded=16 held=2097152 within=2097152
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=2 ns=56876233 alloc=18249768 payload=284622 raw=2097152 decoded=16 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=3 ns=322950128 alloc=18248944 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=0 arm=4 ns=39023841 alloc=18213280 payload=284622 raw=2097152 decoded=16 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=1 arm=1 ns=20267280 alloc=18252160 payload=284622 raw=2097152 decoded=16 held=2097152 within=2097152
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=1 arm=2 ns=20715982 alloc=18247120 payload=284622 raw=2097152 decoded=16 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=1 arm=3 ns=20058670 alloc=18246632 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=1 arm=4 ns=20571099 alloc=18248208 payload=284622 raw=2097152 decoded=16 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=1 arm=0 ns=26021386 alloc=23110808 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=2 arm=2 ns=19196099 alloc=18247440 payload=284622 raw=2097152 decoded=16 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=2 arm=3 ns=22152749 alloc=18246712 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=2 arm=4 ns=17481196 alloc=18249016 payload=284622 raw=2097152 decoded=16 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=2 arm=0 ns=26070966 alloc=23144728 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=2 arm=1 ns=19233615 alloc=18249856 payload=284622 raw=2097152 decoded=16 held=2097152 within=2097152
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=3 arm=3 ns=17255662 alloc=18246904 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=3 arm=4 ns=18394459 alloc=18213864 payload=284622 raw=2097152 decoded=16 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=3 arm=0 ns=27627859 alloc=23146104 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=3 arm=1 ns=18978731 alloc=18250312 payload=284622 raw=2097152 decoded=16 held=2097152 within=2097152
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=3 arm=2 ns=22132158 alloc=18247136 payload=284622 raw=2097152 decoded=16 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=4 arm=4 ns=24880264 alloc=18249016 payload=284622 raw=2097152 decoded=16 held=524288 within=786432
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=4 arm=0 ns=25415992 alloc=23144368 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=4 arm=1 ns=19019823 alloc=18250048 payload=284622 raw=2097152 decoded=16 held=2097152 within=2097152
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=4 arm=2 ns=20678776 alloc=18247168 payload=284622 raw=2097152 decoded=16 held=131072 within=393216
+    audit_history_prune_typed_test.go:121: MA4016 price shape=wide round=4 arm=3 ns=18474661 alloc=18213280 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4016 exact: wide signed ZN7 bytes without fallback
+=== RUN   TestMA4016SignedZN7Carry/concurrent
+    audit_history_prune_typed_test.go:153: MA4016 exact: four concurrent signed ranges per arm
+--- PASS: TestMA4016SignedZN7Carry (2.27s)
+    --- PASS: TestMA4016SignedZN7Carry/tiny (0.04s)
+    --- PASS: TestMA4016SignedZN7Carry/cross-edge (0.08s)
+    --- PASS: TestMA4016SignedZN7Carry/piece-reuse (0.28s)
+    --- PASS: TestMA4016SignedZN7Carry/wide (0.97s)
+    --- PASS: TestMA4016SignedZN7Carry/concurrent (0.06s)
+PASS
+ok  	zeros3	2.283s
