@@ -1,0 +1,46 @@
+=== RUN   TestMA3456ColdStagedDistinctData
+    audit_prefetch_scratch_test.go:91: MA3456 exact: 50 distinct compressed records staged cold through repeated flush boundaries in both modes
+--- PASS: TestMA3456ColdStagedDistinctData (0.20s)
+=== RUN   TestMA3456WarmCompressedPrice
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=0 mode=0 streams=3 ns=28234304 bytes=1899424 allocs=1315
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=0 mode=1 streams=3 ns=29254383 bytes=994816 allocs=1290
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=0 mode=2 streams=3 ns=30043202 bytes=666728 allocs=1273
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=1 mode=1 streams=3 ns=29303517 bytes=877864 allocs=1276
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=1 mode=2 streams=3 ns=31414601 bytes=647984 allocs=1273
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=1 mode=0 streams=3 ns=27038431 bytes=1826568 allocs=1315
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=2 mode=2 streams=3 ns=29546819 bytes=754784 allocs=1300
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=2 mode=0 streams=3 ns=29251068 bytes=1932872 allocs=1298
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=2 mode=1 streams=3 ns=49171489 bytes=1023256 allocs=1282
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=0 mode=0 streams=3 ns=263727913 bytes=13457328 allocs=4949
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=0 mode=1 streams=3 ns=255351799 bytes=2469416 allocs=4750
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=0 mode=2 streams=3 ns=275195434 bytes=2607520 allocs=4733
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=1 mode=1 streams=3 ns=243492588 bytes=2761592 allocs=4744
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=1 mode=2 streams=3 ns=255601782 bytes=2569096 allocs=4741
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=1 mode=0 streams=3 ns=265020276 bytes=13326992 allocs=4952
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=2 mode=2 streams=3 ns=802940079 bytes=2713448 allocs=4735
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=2 mode=0 streams=3 ns=281032477 bytes=13697488 allocs=4961
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=2 mode=1 streams=3 ns=260691801 bytes=2762536 allocs=4762
+=== RUN   TestMA3456WarmCompressedPrice/verified-prefix
+    zeros3_fb08_test.go:283: cut after one authenticated record, retained one durable record, retransmitted zero verified records
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/reorder
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/duplicate
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/drop
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/kind
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/extend
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/end
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/tamper
+=== NAME  TestMA3456WarmCompressedPrice
+    audit_prefetch_scratch_test.go:135: MA3456 exact: compressed warm bytes, signed refusal and verified prefix
+--- PASS: TestMA3456WarmCompressedPrice (4.13s)
+    --- PASS: TestMA3456WarmCompressedPrice/verified-prefix (0.01s)
+    --- PASS: TestMA3456WarmCompressedPrice/malformed-frames (0.02s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/reorder (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/duplicate (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/drop (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/kind (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/extend (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/end (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/tamper (0.00s)
+PASS
+ok  	zeros3	5.360s

@@ -530,3 +530,7 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3462](ma3462/README.md) seals portable owner redo bundle after all independent witnesses plus 11 exact import cuts per ordinary/race lane, both Linux builds. Alternative to its standalones; sparse option not included.
 
 - [MA3464](ma3464/README.md) profiles exact full plans: pack compressor constructors ~32–36% of allocations, LZRC recode ~30–41% of CPU samples inclusive. [MA3470](ma3470/PLAN.md) validates serial one-per-pass compressor pricing before broader changes.
+
+### DF104/105 follow-ups: decoded scratch and LZRC
+- MA3456 compressed receiver allocation experiment: 20.00 MB to 1.69 MB lazy / 1.32 MB reserved (five streams of 64 members); 50 distinct signed cold records each lane through real staging, normal/race verified prefix/refusal, no default change.
+- MA3472 checks read-price-constrained LZRC termination independently of MA3470: read-policy ties/adjacent floats, unchanged final verify, native primed/relocated/unrelated frames and historical decoder control.

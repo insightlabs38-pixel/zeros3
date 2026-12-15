@@ -1,0 +1,58 @@
+=== RUN   TestMA3456ColdStagedDistinctData
+    audit_prefetch_scratch_test.go:91: MA3456 exact: 50 distinct compressed records staged cold through repeated flush boundaries in both modes
+--- PASS: TestMA3456ColdStagedDistinctData (0.02s)
+=== RUN   TestMA3456WarmCompressedPrice
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=0 mode=0 streams=5 ns=4057251 bytes=2659392 allocs=2090
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=0 mode=1 streams=5 ns=3462514 bytes=858696 allocs=2021
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=0 mode=2 streams=5 ns=3525904 bytes=548232 allocs=2021
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=1 mode=1 streams=5 ns=3244615 bytes=833856 allocs=2019
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=1 mode=2 streams=5 ns=2869358 bytes=587920 allocs=2012
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=1 mode=0 streams=5 ns=3724835 bytes=2558336 allocs=2079
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=2 mode=2 streams=5 ns=3047602 bytes=617984 allocs=2032
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=2 mode=0 streams=5 ns=3794724 bytes=2566400 allocs=2076
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=2 mode=1 streams=5 ns=3439128 bytes=836240 allocs=2024
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=3 mode=0 streams=5 ns=3531859 bytes=2517136 allocs=2073
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=3 mode=1 streams=5 ns=3050216 bytes=826856 allocs=2025
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=3 mode=2 streams=5 ns=3294720 bytes=650968 allocs=2028
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=4 mode=1 streams=5 ns=3076586 bytes=792824 allocs=2015
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=4 mode=2 streams=5 ns=3088959 bytes=547448 allocs=2014
+    audit_prefetch_scratch_test.go:121: MA3456 price records=8 round=4 mode=0 streams=5 ns=4155764 bytes=2515584 allocs=2058
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=0 mode=0 streams=5 ns=21410569 bytes=20047952 allocs=8118
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=0 mode=1 streams=5 ns=21798544 bytes=1720200 allocs=7723
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=0 mode=2 streams=5 ns=19610533 bytes=1321752 allocs=7679
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=1 mode=1 streams=5 ns=18574841 bytes=1688216 allocs=7713
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=1 mode=2 streams=5 ns=18475807 bytes=1354696 allocs=7682
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=1 mode=0 streams=5 ns=21722880 bytes=19962488 allocs=8068
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=2 mode=2 streams=5 ns=18214989 bytes=1407792 allocs=7708
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=2 mode=0 streams=5 ns=22379405 bytes=19927784 allocs=8087
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=2 mode=1 streams=5 ns=18601607 bytes=1656440 allocs=7723
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=3 mode=0 streams=5 ns=22459436 bytes=20067048 allocs=8074
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=3 mode=1 streams=5 ns=20726868 bytes=1722640 allocs=7732
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=3 mode=2 streams=5 ns=20521668 bytes=1321928 allocs=7681
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=4 mode=1 streams=5 ns=24090141 bytes=1567848 allocs=7688
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=4 mode=2 streams=5 ns=23208942 bytes=1321752 allocs=7679
+    audit_prefetch_scratch_test.go:121: MA3456 price records=64 round=4 mode=0 streams=5 ns=25299685 bytes=20000112 allocs=8078
+=== RUN   TestMA3456WarmCompressedPrice/verified-prefix
+    zeros3_fb08_test.go:283: cut after one authenticated record, retained one durable record, retransmitted zero verified records
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/reorder
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/duplicate
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/drop
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/kind
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/extend
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/end
+=== RUN   TestMA3456WarmCompressedPrice/malformed-frames/tamper
+=== NAME  TestMA3456WarmCompressedPrice
+    audit_prefetch_scratch_test.go:135: MA3456 exact: compressed warm bytes, signed refusal and verified prefix
+--- PASS: TestMA3456WarmCompressedPrice (0.42s)
+    --- PASS: TestMA3456WarmCompressedPrice/verified-prefix (0.00s)
+    --- PASS: TestMA3456WarmCompressedPrice/malformed-frames (0.01s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/reorder (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/duplicate (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/drop (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/kind (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/extend (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/end (0.00s)
+        --- PASS: TestMA3456WarmCompressedPrice/malformed-frames/tamper (0.00s)
+PASS
+ok  	zeros3	0.458s
