@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 # Source from an audit run holding its existing serial execution lock.
+audit_missing_runtime_tests() {
+    local name="$1" log="$2"
+    [[ "$name" == focus || "$name" == race ]] &&
+        grep -qFx 'testing: warning: no tests to run' "$log"
+}
+
 # AUDIT_INPUT_KEY must bind the exact current source, fixtures, toolchain, and
 # relevant environment; use a different label when a phase command changes.
 run_phase() {
@@ -14,7 +20,7 @@ run_phase() {
     fingerprint="${fingerprint%% *}"
     if [[ -f "$marker" && -f "$log" ]]; then
         previous=$(sha256sum -- "$log") || return
-        if [[ $(<"$marker") == "$fingerprint ${previous%% *}" ]]; then
+        if [[ $(<"$marker") == "$fingerprint ${previous%% *}" ]] && ! audit_missing_runtime_tests "$name" "$log"; then
             printf 'reuse %s [%s]\n' "$name" "${fingerprint:0:12}" >&2
             return 0
         fi
@@ -22,6 +28,10 @@ run_phase() {
     # Each failed/interrupted attempt remains inspectable; only exit 0 is promoted.
     tmp=$(mktemp -- "$log.$name.attempt.XXXXXX") || return
     if "$@" >"$tmp" 2>&1; then
+        if audit_missing_runtime_tests "$name" "$tmp"; then
+            printf 'phase %s selected no tests; not a successful receipt: %s\n' "$name" "$tmp" >&2
+            return 3
+        fi
         mv -- "$tmp" "$log" || return
         previous=$(sha256sum -- "$log") || return
         tmp=$(mktemp -- "$marker.XXXXXX") || return

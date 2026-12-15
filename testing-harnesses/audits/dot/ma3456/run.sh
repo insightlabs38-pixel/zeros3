@@ -16,7 +16,7 @@ cp ma3456/ma3456_test.go ma3456/src/audit_prefetch_scratch_test.go
 cd ma3456/src
 gofmt -w zeros3.go audit_prefetch_scratch_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3382/owner-root.json zeros3.go audit_prefetch_scratch_test.go);$GOMAXPROCS"
-targets='^(TestMA3456(LostJournalReservePrice))$'
+targets='^(TestMA3456ColdStagedDistinctData|TestMA3456WarmCompressedPrice)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=230s
 run_phase race ../raw/race.log env MA3456_RACE=1 go test -short -race -v -run "$targets" -count=1 -timeout=280s
 for p in focus race;do test "$(grep -c 'MA3456 exact' "../raw/$p.log")" = 2;done

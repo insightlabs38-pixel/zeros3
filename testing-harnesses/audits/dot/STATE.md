@@ -510,3 +510,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3451](ma3451/README.md) seals optional large-sparse quarantine: actual process cut, exact logical old/recovered bytes, preserved physical holes and dense/small fallbacks, ordinary/race and both Linux builds. Alternative to MA3443.
 
 - [MA3452](ma3452/README.md) repeats ~1.55 MB saved in all six large real lost-journal pairs; identical A/A software moved CPU/wall as often. Allocation only. [MA3457](ma3457/PLAN.md) clean checked-range guard.
+
+- [MA3459](ma3459/README.md) corrects inherited selectors on four lab stages and makes a no-tests ordinary/race exit ineligible for publishing a success receipt.
