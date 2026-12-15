@@ -1,0 +1,54 @@
+=== RUN   TestMA3656ExactTyped
+    audit_history_prune_typed_test.go:57: MA3656 exact: valid, malformed ID and legacy UTF-8 acceptance match the stock parser
+--- PASS: TestMA3656ExactTyped (0.07s)
+=== RUN   TestMA3656ParsePricing
+=== RUN   TestMA3656ParsePricing/4096-one-key
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=one-key r=0 mode=0 ns=27695807 alloc=1923280 entries=1
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=one-key r=0 mode=1 ns=12210163 alloc=961512 entries=1
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=one-key r=0 mode=2 ns=33871531 alloc=2615872 entries=1
+=== RUN   TestMA3656ParsePricing/4096-wide
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=wide r=0 mode=0 ns=35886888 alloc=2924152 entries=373
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=wide r=0 mode=1 ns=14788752 alloc=1940984 entries=373
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=wide r=0 mode=2 ns=35622551 alloc=2923880 entries=373
+=== RUN   TestMA3656ParsePricing/4096-legacy-utf8
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=legacy-utf8 r=0 mode=0 ns=37547794 alloc=2922424 entries=433
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=legacy-utf8 r=0 mode=1 ns=38184264 alloc=2922424 entries=433
+    audit_history_prune_typed_test.go:121: MA3656 price n=4096 shape=legacy-utf8 r=0 mode=2 ns=35996014 alloc=2922424 entries=433
+=== RUN   TestMA3656ParsePricing/65536-one-key
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=one-key r=0 mode=0 ns=454883142 alloc=24980976 entries=11
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=one-key r=0 mode=1 ns=701011167 alloc=10724984 entries=11
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=one-key r=0 mode=2 ns=460408092 alloc=23796344 entries=11
+=== RUN   TestMA3656ParsePricing/65536-wide
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=wide r=0 mode=0 ns=1244109257 alloc=25328592 entries=5969
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=wide r=0 mode=1 ns=258330265 alloc=7290584 entries=5969
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=wide r=0 mode=2 ns=532705566 alloc=23878720 entries=5969
+=== RUN   TestMA3656ParsePricing/65536-legacy-utf8
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=legacy-utf8 r=0 mode=0 ns=1213065187 alloc=25459448 entries=6909
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=legacy-utf8 r=0 mode=1 ns=565778755 alloc=23074952 entries=6909
+    audit_history_prune_typed_test.go:121: MA3656 price n=65536 shape=legacy-utf8 r=0 mode=2 ns=599563873 alloc=25568264 entries=6909
+=== RUN   TestMA3656ParsePricing/240000-one-key
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=one-key r=0 mode=0 ns=1997683832 alloc=78300216 entries=37
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=one-key r=0 mode=1 ns=761621645 alloc=39346584 entries=37
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=one-key r=0 mode=2 ns=2135051084 alloc=81877400 entries=37
+=== RUN   TestMA3656ParsePricing/240000-wide
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=wide r=0 mode=0 ns=2309032876 alloc=86936384 entries=21862
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=wide r=0 mode=1 ns=1223564868 alloc=41168664 entries=21862
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=wide r=0 mode=2 ns=2662853320 alloc=87222368 entries=21862
+=== RUN   TestMA3656ParsePricing/240000-legacy-utf8
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=legacy-utf8 r=0 mode=0 ns=2313617028 alloc=97372592 entries=25298
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=legacy-utf8 r=0 mode=1 ns=2096694344 alloc=85501480 entries=25298
+    audit_history_prune_typed_test.go:121: MA3656 price n=240000 shape=legacy-utf8 r=0 mode=2 ns=2106480119 alloc=87880856 entries=25298
+=== NAME  TestMA3656ParsePricing
+    audit_history_prune_typed_test.go:127: MA3656 exact: all typed and duplicate parse arms consumed the same ordered records
+--- PASS: TestMA3656ParsePricing (36.93s)
+    --- PASS: TestMA3656ParsePricing/4096-one-key (0.12s)
+    --- PASS: TestMA3656ParsePricing/4096-wide (0.14s)
+    --- PASS: TestMA3656ParsePricing/4096-legacy-utf8 (0.17s)
+    --- PASS: TestMA3656ParsePricing/65536-one-key (2.21s)
+    --- PASS: TestMA3656ParsePricing/65536-wide (2.88s)
+    --- PASS: TestMA3656ParsePricing/65536-legacy-utf8 (3.18s)
+    --- PASS: TestMA3656ParsePricing/240000-one-key (8.38s)
+    --- PASS: TestMA3656ParsePricing/240000-wide (9.50s)
+    --- PASS: TestMA3656ParsePricing/240000-legacy-utf8 (10.34s)
+PASS
+ok  	zeros3	38.038s
