@@ -1,0 +1,45 @@
+=== RUN   TestMA3383CoverageWindows
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=0 mode=0 reads=1 bytes=1048576 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=0 mode=1 reads=1 bytes=160 scratchcap=160
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=0 mode=2 reads=1 bytes=160 scratchcap=160
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=32768 mode=0 reads=1 bytes=1048576 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=32768 mode=1 reads=1 bytes=160 scratchcap=160
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=32768 mode=2 reads=1 bytes=160 scratchcap=160
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=262144 mode=0 reads=1 bytes=1048576 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=262144 mode=1 reads=1 bytes=160 scratchcap=160
+    audit_prefetch_scratch_test.go:61: MA3383 case n=1 gap=262144 mode=2 reads=1 bytes=160 scratchcap=160
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=0 mode=0 reads=1 bytes=1048576 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=0 mode=1 reads=1 bytes=2680 scratchcap=2688
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=0 mode=2 reads=1 bytes=2680 scratchcap=2688
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=32768 mode=0 reads=1 bytes=1048576 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=32768 mode=1 reads=1 bytes=494200 scratchcap=499712
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=32768 mode=2 reads=1 bytes=494200 scratchcap=499712
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=262144 mode=0 reads=4 bytes=4194304 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=262144 mode=1 reads=4 bytes=3148408 scratchcap=794624
+    audit_prefetch_scratch_test.go:61: MA3383 case n=16 gap=262144 mode=2 reads=16 bytes=2680 scratchcap=320
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=0 mode=0 reads=1 bytes=1048576 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=0 mode=1 reads=1 bytes=42880 scratchcap=49152
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=0 mode=2 reads=1 bytes=42880 scratchcap=49152
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=32768 mode=0 reads=8 bytes=8388608 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=32768 mode=1 reads=8 bytes=8169344 scratchcap=1024000
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=32768 mode=2 reads=8 bytes=8169344 scratchcap=1024000
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=262144 mode=0 reads=64 bytes=67108864 scratchcap=1048576
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=262144 mode=1 reads=64 bytes=50374528 scratchcap=794624
+    audit_prefetch_scratch_test.go:61: MA3383 case n=256 gap=262144 mode=2 reads=256 bytes=42880 scratchcap=320
+    audit_prefetch_scratch_test.go:67: MA3383 exact: covered bytes and mismatch attribution across 54 read-window shapes
+--- PASS: TestMA3383CoverageWindows (0.37s)
+=== RUN   TestMA3383NativeShared
+=== RUN   TestMA3383NativeShared/mode0
+2026/12/15 02:47:42 zeros3: checking publication units: the journal at 18302 holds other frames than the unit an owner open restores there
+=== RUN   TestMA3383NativeShared/mode1
+2026/12/15 02:47:42 zeros3: checking publication units: the journal at 18302 holds other frames than the unit an owner open restores there
+=== RUN   TestMA3383NativeShared/mode2
+2026/12/15 02:47:42 zeros3: checking publication units: the journal at 18332 holds other frames than the unit an owner open restores there
+=== NAME  TestMA3383NativeShared
+    audit_prefetch_scratch_test.go:77: MA3383 exact: all arms retain real segment/shared-journal proof and contradiction behavior
+--- PASS: TestMA3383NativeShared (0.53s)
+    --- PASS: TestMA3383NativeShared/mode0 (0.18s)
+    --- PASS: TestMA3383NativeShared/mode1 (0.18s)
+    --- PASS: TestMA3383NativeShared/mode2 (0.18s)
+PASS
+ok  	zeros3	1.935s

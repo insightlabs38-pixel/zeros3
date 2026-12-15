@@ -386,3 +386,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [LR917](lr917/README.md) bounds potential quiet-suffix savings and the real extra generation cost of busy recheck; separate native MPU and busy witnesses pending.
 - [MA3389](ma3389/PLAN.md) follows MA3383 with real covered-read counters and signed GET on three mixed live journals, not just test geometry. DF104/105 native ordinary 11/11 and selected race 8/8 are now saved; the arm64 build is still independently checked.
 - [MA3382 final](ma3382/README.md): 11 normal, 8 selected race and both exact Linux builds passed on the unmodified DF104/105 owner; follow-up candidates proceed from that pin.
+- [MA3383](ma3383/README.md) passed ordinary/race. Tail trimming cut unused bytes without changing read count on the geometry controls; gap cutting raised sparse read count 64→256 and is held. Actual live MA3389 counters pending.
+- [MA3390](ma3390/PLAN.md) independently checks eliminating discarded digest hex during binary requests on DF104/105; original full validation and other callers remain intact.
