@@ -1,0 +1,11 @@
+class pass | store: mean p50 p95 p99 (ms, mean of rounds f1/f2)
+r4k   cold | ho.arc.b: 3.74 3.04 9.79 13.60 | ho.exearc.e: 5.35 2.27 19.22 56.36 | dev.arc.b: 3.20 2.48 7.49 16.73 | dev.exearc.e: 4.21 2.58 11.13 38.50
+r4k   warm | ho.arc.b: 2.24 2.13 5.40 7.96 | ho.exearc.e: 2.90 2.23 7.48 13.69 | dev.arc.b: 1.54 0.95 5.24 6.55 | dev.exearc.e: 2.37 1.51 4.74 28.61
+r64k  cold | ho.arc.b: 2.93 2.48 7.64 11.22 | ho.exearc.e: 7.29 3.66 28.23 30.88 | dev.arc.b: 3.84 2.33 16.61 22.28 | dev.exearc.e: 4.26 3.19 13.54 24.37
+r64k  warm | ho.arc.b: 1.98 1.77 5.98 8.74 | ho.exearc.e: 3.50 2.70 10.43 12.78 | dev.arc.b: 2.63 1.58 9.42 17.64 | dev.exearc.e: 2.74 1.84 7.99 14.62
+r1m   cold | ho.arc.b: 18.62 15.79 53.61 53.61 | ho.exearc.e: 28.85 28.52 66.18 66.18 | dev.arc.b: 20.60 22.36 46.08 46.08 | dev.exearc.e: 21.96 16.72 91.17 91.17
+r1m   warm | ho.arc.b: 13.14 16.48 32.57 32.57 | ho.exearc.e: 26.51 22.83 51.55 51.55 | dev.arc.b: 11.62 10.96 27.92 27.92 | dev.exearc.e: 20.51 12.34 72.31 72.31
+edge  cold | ho.arc.b: 1.10 0.97 2.50 4.27 | ho.exearc.e: 4.38 1.44 15.75 18.83 | dev.arc.b: 0.89 0.32 3.20 9.76 | dev.exearc.e: 1.05 0.73 3.03 5.80
+edge  warm | ho.arc.b: 0.54 0.23 1.63 3.04 | ho.exearc.e: 1.13 1.20 2.17 2.92 | dev.arc.b: 0.50 0.08 2.52 8.13 | dev.exearc.e: 0.63 0.21 2.55 3.24
+whole cold | ho.arc.b: 1538.74 1747.31 2764.59 2764.59 | ho.exearc.e: 1403.87 1415.89 2474.34 2474.34 | dev.arc.b: 184.39 139.14 523.78 681.85 | dev.exearc.e: 220.99 158.48 608.75 788.15
+whole warm | ho.arc.b: 1532.55 1695.62 2661.62 2661.62 | ho.exearc.e: 1250.56 1265.47 2139.53 2139.53 | dev.arc.b: 176.58 145.03 465.63 570.64 | dev.exearc.e: 201.56 125.15 617.40 1042.45

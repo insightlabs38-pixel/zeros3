@@ -1,9 +1,13 @@
 # DF109 state
 
-- Owner token: df109-27a6d8ea5c48 (DF109 odd integrator and sole publisher; DF108 even contributor).
+DF109_READY (odd integrator and sole publisher; DF108 even contributor, DF108_READY a0117097d).
+
+- Owner token: df109-27a6d8ea5c48 (held for integration).
 - Baseline: research/next 4064266c79cff4e8998e370d24894d95fe975aaa (DF106_COMPLETE DF107_COMPLETE DF106_DF107_INTEGRATED).
-- Lease: active, expires 2026-12-15T17:28:38Z (UTC).
-- Last checkpoint: kind-15 records serve ranged base reads (no materialization); interleaved reads with the fix running; old-reader refusal checked.
-- Remaining work: A native executable store/read cost map (Go ELF/PE histories, held-out); B unit discovery,
-  normalization and residual matching; C range/whole reconstruction cost; D format/validation/adoption;
-  integrate DF108_READY on research/df108-109-integration; gates fast+authority once; publish.
+- Candidate: engine 61830ea8c (research/df109; generated sections current). Commits after it change only DF109 report files.
+- Lease: active, expires 2026-12-15T17:44:55Z (UTC).
+- Interface changes: kind-15 table v2 and recipe version byte (store feature exepcln, transfer-negotiated);
+  private rgNode.exeNorm, rgGraph.exeNorm, rgCandSet.pairedWith; authRepBody.readSeek serves kind 15.
+  Generated: source map, rgProducerSource (regenerate after merging DF108). No overlap with DF108 interfaces.
+- Remaining work: merge DF108_READY on research/df108-109-integration; regenerate; interaction tests;
+  validate.sh fast and authority once; publish to research/next; close both.
