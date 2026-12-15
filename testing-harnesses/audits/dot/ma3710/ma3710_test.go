@@ -40,7 +40,7 @@ func TestMA3710SeekAhead(t *testing.T){
 					n:=int64(4096)
 					a:=prng.Int64N(seg.outLen)
 					if shape=="small-nearby"{a=min(seg.outLen-1,seg.outLen/2+int64(r*1021));if r%2==0{n=1}}
-					if shape=="wide-control"{n=64<<10}
+					if shape=="wide-control"{n=64<<10;if seg.outLen<n{t.Fatal("fixture too short for wide control")};a=prng.Int64N(seg.outLen-n+1)}
 					trace=append(trace,req{seg.out+a,min(n,seg.outLen-a)})
 				}
 				rounds:=5;if os.Getenv("MA3710_RACE")=="1"{rounds=1}

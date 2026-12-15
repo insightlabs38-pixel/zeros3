@@ -1,0 +1,19 @@
+=== RUN   TestMA3696ExactHeads
+    audit_history_prune_typed_test.go:63: MA3696 exact: fully matched hash state, walk ordering and overflow-to-dense
+--- PASS: TestMA3696ExactHeads (0.20s)
+=== RUN   TestMA3696RangePricing
+=== RUN   TestMA3696RangePricing/text
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=0 arm=0 ranges=10 ns=2551229634 bytes=367216808 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=0 arm=1 ranges=10 ns=2455548080 bytes=350438552 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=0 arm=2 ranges=10 ns=2613255341 bytes=366676136 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:116: MA3696 exact: native compressed ranges over text
+=== RUN   TestMA3696RangePricing/binary
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=0 arm=0 ranges=10 ns=4067476434 bytes=450840056 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=0 arm=1 ranges=10 ns=4032312808 bytes=433792504 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=0 arm=2 ranges=10 ns=3801861458 bytes=450298656 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:116: MA3696 exact: native compressed ranges over binary
+--- PASS: TestMA3696RangePricing (38.06s)
+    --- PASS: TestMA3696RangePricing/text (12.68s)
+    --- PASS: TestMA3696RangePricing/binary (25.38s)
+PASS
+ok  	zeros3	39.302s

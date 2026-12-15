@@ -33,7 +33,8 @@ These are audit/dot artifacts, not upstream changes.
   Zstd chain work and separately bounded sparse head memory.
   Tests price source parity, not format changes.
   MA3678 routed zero actual sampled ranges; MA3696 prices a
-  different size-based guard rather than claiming a win.
+  [MA3696 size-based guard](ma3696/README.md) exercised two of
+  ten ranges and saved allocation, but did not improve time.
 - [MA3676](ma3676/README.md) and [MA3682](ma3682/README.md): avoid
   singleton frame prefetch and discard validated-but-unused ZIP
   directory parse tables, respectively. MA3682 is a modest

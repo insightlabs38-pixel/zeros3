@@ -1,0 +1,37 @@
+=== RUN   TestMA3696ExactHeads
+    audit_history_prune_typed_test.go:63: MA3696 exact: fully matched hash state, walk ordering and overflow-to-dense
+--- PASS: TestMA3696ExactHeads (0.04s)
+=== RUN   TestMA3696RangePricing
+=== RUN   TestMA3696RangePricing/text
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=0 arm=0 ranges=10 ns=175058597 bytes=366086584 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=0 arm=1 ranges=10 ns=192278898 bytes=349580976 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=0 arm=2 ranges=10 ns=166359188 bytes=366087112 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=1 arm=2 ranges=10 ns=161923277 bytes=366087840 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=1 arm=1 ranges=10 ns=674253712 bytes=349310704 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=1 arm=0 ranges=10 ns=182602584 bytes=366357680 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=2 arm=0 ranges=10 ns=182061581 bytes=366086600 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=2 arm=1 ranges=10 ns=192878592 bytes=349309864 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=2 arm=2 ranges=10 ns=169359457 bytes=366087472 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=3 arm=2 ranges=10 ns=170759843 bytes=366087112 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=3 arm=1 ranges=10 ns=158201621 bytes=349580952 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=text r=3 arm=0 ranges=10 ns=171302197 bytes=366358424 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:116: MA3696 exact: native compressed ranges over text
+=== RUN   TestMA3696RangePricing/binary
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=0 arm=0 ranges=10 ns=316091020 bytes=449625896 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=0 arm=1 ranges=10 ns=309007695 bytes=432849440 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=0 arm=2 ranges=10 ns=327971898 bytes=449896992 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=1 arm=2 ranges=10 ns=349741206 bytes=449626672 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=1 arm=1 ranges=10 ns=384847929 bytes=433120304 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=1 arm=0 ranges=10 ns=853389036 bytes=449897256 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=2 arm=0 ranges=10 ns=329729614 bytes=449896992 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=2 arm=1 ranges=10 ns=318257607 bytes=433119776 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=2 arm=2 ranges=10 ns=328933373 bytes=449897520 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=3 arm=2 ranges=10 ns=341331041 bytes=449626672 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=3 arm=1 ranges=10 ns=801474963 bytes=432849208 actualRoutes=2 promotions=0
+    audit_history_prune_typed_test.go:113: MA3696 price family=binary r=3 arm=0 ranges=10 ns=373079514 bytes=449897008 actualRoutes=0 promotions=0
+    audit_history_prune_typed_test.go:116: MA3696 exact: native compressed ranges over binary
+--- PASS: TestMA3696RangePricing (9.13s)
+    --- PASS: TestMA3696RangePricing/text (2.89s)
+    --- PASS: TestMA3696RangePricing/binary (6.24s)
+PASS
+ok  	zeros3	9.177s
