@@ -26,8 +26,9 @@ func txnFirstMissingFrame(f io.ReaderAt, units []txnUnit, size,sealed int64)(int
             edge:=u.end()
             for j:=i+1;j<len(units);j++{
                 next:=&units[j]
-                if next.off!=edge||next.end()>size||next.end()-u.off>windowMax{break}
-                edge=next.end()
+                end:=next.end()
+                if next.off!=edge||end<=edge||end>size||end-u.off>windowMax{break}
+                edge=end
             }
             winAt=-1
             if edge>u.end(){
