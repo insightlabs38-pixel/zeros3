@@ -1,9 +1,15 @@
 # DF110 state
 
-- Owner token: df110-3d21c0a1be2b (DF110 even contributor; DF111 is integrator and sole publisher).
+DF110_READY (contributor; DF111 integrates and is the sole publisher).
+
+- Owner token: released (was df110-3d21c0a1be2b; DF110 even contributor).
 - Baseline: research/next a3312015460ea99e451a681aafd875b38edab760 (DF108_COMPLETE DF109_COMPLETE DF108_DF109_INTEGRATED).
-- Lease: active, expires 2026-12-15T22:05:27Z (UTC).
-- Last checkpoint: generated sections regenerated, fast PASS, authority lane running; report written.
-- Remaining work: A numerical/model cost maps on authentic checkpoints; B exact tensor/numerical frontier vs ZN7;
-  C range/streaming execution (F32 M2/M2c revalidation, measured crossover); D native realization, lifecycle,
-  held-out; DF111 interface agreement; DF110_READY.
+- Candidate: 7f0625f63b6a4cf07978603ec64db37f68d984c2 (research/df110). Commits after it change only DF110 state and
+  report files.
+- Lease: released at DF110_READY.
+- Receipts: validate.sh fast PASS, validate.sh authority PASS on the candidate, once each (raw/qualification.txt).
+- Interface changes (README "Interfaces and compatibility"): no persistent format change. packPriceLen and the pack
+  writer retry Huffman-only DEFLATE for every record kind (DEX/CLR included); OptimizeReport.ZN7; plan-cache kind Z;
+  rgReplayCost entry (read-tab key changes once); Store.authZN7InfoFor. New tests zeros3_df110_test.go.
+- Generated: Source map, rgProducerSource (regenerate after merging; README).
+- Remaining work: none. Future research: IDEAS.md.
