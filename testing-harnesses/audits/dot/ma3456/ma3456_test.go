@@ -54,9 +54,9 @@ func ma3456Send(t *testing.T, cfg syncClientConfig, wire [][]byte, recs []native
 func TestMA3456ColdStagedDistinctData(t *testing.T) {
 	useProductionLayout(t)
 	defer ma3455Buffers.Store(0)
-	defer ma3456DecodeScratch.Store(false)
+	defer ma3456DecodeMode.Store(0)
 	ma3455Buffers.Store(3)
-	ma3456DecodeScratch.Store(true)
+	ma3456DecodeMode.Store(2)
 	old := casBatchMaxBytes
 	casBatchMaxBytes = 256 << 10
 	defer func() { casBatchMaxBytes = old }()
@@ -64,32 +64,35 @@ func TestMA3456ColdStagedDistinctData(t *testing.T) {
 	ts := httptest.NewServer(srv)
 	defer ts.Close()
 	cfg := mustPeerConfig(ts, creds, region)
-	raw, wire, recs := ma3456Frame(t, 25, 1)
-	total := 0
-	for _, body := range raw {
-		total += len(body)
-	}
-	if total < 4*casBatchMaxBytes {
-		t.Fatal("needs several distinct flushes")
-	}
-	for _, x := range recs {
-		if _, e := srv.store.casStat(x.sum); !os.IsNotExist(e) {
-			t.Fatal("expected entirely new signed bodies")
+	for mode := 1; mode <= 2; mode++ {
+		ma3456DecodeMode.Store(int32(mode))
+		raw, wire, recs := ma3456Frame(t, 25, mode)
+		total := 0
+		for _, body := range raw {
+			total += len(body)
+		}
+		if total < 4*casBatchMaxBytes {
+			t.Fatal("needs several distinct flushes")
+		}
+		for _, x := range recs {
+			if _, e := srv.store.casStat(x.sum); !os.IsNotExist(e) {
+				t.Fatal("expected entirely new signed bodies")
+			}
+		}
+		ma3456Send(t, cfg, wire, recs)
+		for i, x := range recs {
+			got, e := srv.store.casRead(x.sum)
+			mustOK(t, e)
+			if !bytes.Equal(got, raw[i]) {
+				t.Fatalf("stage/flush reused caller bytes: %d", i)
+			}
 		}
 	}
-	ma3456Send(t, cfg, wire, recs)
-	for i, x := range recs {
-		got, e := srv.store.casRead(x.sum)
-		mustOK(t, e)
-		if !bytes.Equal(got, raw[i]) {
-			t.Fatalf("stage/flush reused caller bytes: %d", i)
-		}
-	}
-	t.Log("MA3456 exact: 25 distinct compressed records staged cold through repeated flush boundaries")
+	t.Log("MA3456 exact: 50 distinct compressed records staged cold through repeated flush boundaries in both modes")
 }
 func TestMA3456WarmCompressedPrice(t *testing.T) {
 	defer ma3455Buffers.Store(0)
-	defer ma3456DecodeScratch.Store(false)
+	defer ma3456DecodeMode.Store(0)
 	ma3455Buffers.Store(3)
 	_, srv, creds, region := newSyncTestServer(t)
 	ts := httptest.NewServer(srv)
@@ -103,8 +106,9 @@ func TestMA3456WarmCompressedPrice(t *testing.T) {
 		raw, wire, recs := ma3456Frame(t, n, n)
 		ma3456Send(t, cfg, wire, recs)
 		for r := 0; r < rounds; r++ {
-			for _, arm := range []int{r % 2, 1 - r%2} {
-				ma3456DecodeScratch.Store(arm != 0)
+			for offset := 0; offset < 3; offset++ {
+				arm := (r + offset) % 3
+				ma3456DecodeMode.Store(int32(arm))
 				runtime.GC()
 				var a, b runtime.MemStats
 				runtime.ReadMemStats(&a)
@@ -125,7 +129,7 @@ func TestMA3456WarmCompressedPrice(t *testing.T) {
 			}
 		}
 	}
-	ma3456DecodeScratch.Store(true)
+	ma3456DecodeMode.Store(2)
 	t.Run("verified-prefix", TestFB08NativeStreamKeepsVerifiedPrefix)
 	t.Run("malformed-frames", TestFB08NativeStreamRejectsMalformedFrames)
 	t.Log("MA3456 exact: compressed warm bytes, signed refusal and verified prefix")
