@@ -1,0 +1,233 @@
+=== RUN   TestMA3472IntegerPriceBound
+    audit_prefetch_scratch_test.go:30: MA3472 exact byte acceptance at ties, adjacent floats and nonfinite rates
+--- PASS: TestMA3472IntegerPriceBound (0.00s)
+=== RUN   TestMA3472NativeFramePrices
+=== RUN   TestMA3472NativeFramePrices/0/0/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0 sparse=0 r=0 mode=0 before=31440 after=30017 ns=12583257 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0 sparse=0 r=0 mode=1 before=31440 after=30017 ns=12840207 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0 sparse=0 r=1 mode=1 before=31440 after=30017 ns=12429695 alloc=3408856
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0 sparse=0 r=1 mode=0 before=31440 after=30017 ns=11904761 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0 sparse=0 r=2 mode=0 before=31440 after=30017 ns=11999375 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0 sparse=0 r=2 mode=1 before=31440 after=30017 ns=12212246 alloc=1065256
+=== RUN   TestMA3472NativeFramePrices/0/1/20
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1 sparse=20 r=0 mode=0 before=31440 after=31440 ns=10728993 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1 sparse=20 r=0 mode=1 before=31440 after=31440 ns=11261699 alloc=2878488
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1 sparse=20 r=1 mode=1 before=31440 after=31440 ns=10758127 alloc=535176
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1 sparse=20 r=1 mode=0 before=31440 after=31440 ns=10825248 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1 sparse=20 r=2 mode=0 before=31440 after=31440 ns=11364143 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1 sparse=20 r=2 mode=1 before=31440 after=31440 ns=11130309 alloc=535176
+=== RUN   TestMA3472NativeFramePrices/0/0.05/0.2
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.05 sparse=0.2 r=0 mode=0 before=31440 after=30017 ns=12430547 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.05 sparse=0.2 r=0 mode=1 before=31440 after=30017 ns=12461293 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.05 sparse=0.2 r=1 mode=1 before=31440 after=30017 ns=12716790 alloc=3441624
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.05 sparse=0.2 r=1 mode=0 before=31440 after=30017 ns=12402304 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.05 sparse=0.2 r=2 mode=0 before=31440 after=30017 ns=12481343 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.05 sparse=0.2 r=2 mode=1 before=31440 after=30017 ns=12756129 alloc=1065256
+=== RUN   TestMA3472NativeFramePrices/0/0.5/3
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.5 sparse=3 r=0 mode=0 before=31440 after=30017 ns=13124617 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.5 sparse=3 r=0 mode=1 before=31440 after=30017 ns=12375844 alloc=3441624
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.5 sparse=3 r=1 mode=1 before=31440 after=30017 ns=12666613 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.5 sparse=3 r=1 mode=0 before=31440 after=30017 ns=13586821 alloc=3441624
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.5 sparse=3 r=2 mode=0 before=31440 after=30017 ns=12307140 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=0.5 sparse=3 r=2 mode=1 before=31440 after=30017 ns=12047907 alloc=1065256
+=== RUN   TestMA3472NativeFramePrices/0/12/12
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=12 sparse=12 r=0 mode=0 before=31440 after=31440 ns=10611735 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=12 sparse=12 r=0 mode=1 before=31440 after=31440 ns=9448791 alloc=502944
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=12 sparse=12 r=1 mode=1 before=31440 after=31440 ns=8299076 alloc=502408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=12 sparse=12 r=1 mode=0 before=31440 after=31440 ns=10669562 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=12 sparse=12 r=2 mode=0 before=31440 after=31440 ns=10802063 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=12 sparse=12 r=2 mode=1 before=31440 after=31440 ns=8157732 alloc=502408
+=== RUN   TestMA3472NativeFramePrices/0/1e+09/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1e+09 sparse=0 r=0 mode=0 before=31440 after=31440 ns=62381930 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1e+09 sparse=0 r=0 mode=1 before=31440 after=31440 ns=6782291 alloc=429512
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1e+09 sparse=0 r=1 mode=1 before=31440 after=31440 ns=10372312 alloc=429512
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1e+09 sparse=0 r=1 mode=0 before=31440 after=31440 ns=267415450 alloc=2918464
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1e+09 sparse=0 r=2 mode=0 before=31440 after=31440 ns=31855680 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=1e+09 sparse=0 r=2 mode=1 before=31440 after=31440 ns=6077645 alloc=429512
+=== RUN   TestMA3472NativeFramePrices/0/NaN/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=NaN sparse=0 r=0 mode=0 before=31440 after=30017 ns=26041540 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=NaN sparse=0 r=0 mode=1 before=31440 after=30017 ns=13533145 alloc=1065816
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=NaN sparse=0 r=1 mode=1 before=31440 after=30017 ns=12804252 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=NaN sparse=0 r=1 mode=0 before=31440 after=30017 ns=14738989 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=NaN sparse=0 r=2 mode=0 before=31440 after=30017 ns=17646167 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=NaN sparse=0 r=2 mode=1 before=31440 after=30017 ns=16045206 alloc=1065256
+=== RUN   TestMA3472NativeFramePrices/0/+Inf/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=+Inf sparse=0 r=0 mode=0 before=31440 after=31440 ns=13171147 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=+Inf sparse=0 r=0 mode=1 before=31440 after=31440 ns=870136 alloc=429512
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=+Inf sparse=0 r=1 mode=1 before=31440 after=31440 ns=450131 alloc=429512
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=+Inf sparse=0 r=1 mode=0 before=31440 after=31440 ns=15164819 alloc=2943024
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=+Inf sparse=0 r=2 mode=0 before=31440 after=31440 ns=11304373 alloc=566408
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=+Inf sparse=0 r=2 mode=1 before=31440 after=31440 ns=203108 alloc=429512
+=== RUN   TestMA3472NativeFramePrices/0/-Inf/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=-Inf sparse=0 r=0 mode=0 before=31440 after=30017 ns=13082874 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=-Inf sparse=0 r=0 mode=1 before=31440 after=30017 ns=12699834 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=-Inf sparse=0 r=1 mode=1 before=31440 after=30017 ns=12632562 alloc=1065816
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=-Inf sparse=0 r=1 mode=0 before=31440 after=30017 ns=12914339 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=-Inf sparse=0 r=2 mode=0 before=31440 after=30017 ns=15848368 alloc=1065256
+    audit_prefetch_scratch_test.go:80: MA3472 price family=0 whole=-Inf sparse=0 r=2 mode=1 before=31440 after=30017 ns=12821388 alloc=1065256
+=== RUN   TestMA3472NativeFramePrices/1/0/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0 sparse=0 r=0 mode=0 before=60607 after=50850 ns=59209244 alloc=3085672
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0 sparse=0 r=0 mode=1 before=60607 after=50850 ns=58948720 alloc=3118448
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0 sparse=0 r=1 mode=1 before=60607 after=50850 ns=58551574 alloc=3118448
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0 sparse=0 r=1 mode=0 before=60607 after=50850 ns=57197345 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0 sparse=0 r=2 mode=0 before=60607 after=50850 ns=57475536 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0 sparse=0 r=2 mode=1 before=60607 after=50850 ns=58022804 alloc=930128
+=== RUN   TestMA3472NativeFramePrices/1/1/20
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1 sparse=20 r=0 mode=0 before=60607 after=60607 ns=60591401 alloc=579592
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1 sparse=20 r=0 mode=1 before=60607 after=60607 ns=38372724 alloc=2588416
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1 sparse=20 r=1 mode=1 before=60607 after=60607 ns=39644409 alloc=2588688
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1 sparse=20 r=1 mode=0 before=60607 after=60607 ns=56434121 alloc=546288
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1 sparse=20 r=2 mode=0 before=60607 after=60607 ns=58062574 alloc=546288
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1 sparse=20 r=2 mode=1 before=60607 after=60607 ns=37537221 alloc=433136
+=== RUN   TestMA3472NativeFramePrices/1/0.05/0.2
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.05 sparse=0.2 r=0 mode=0 before=60607 after=50850 ns=68370611 alloc=962896
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.05 sparse=0.2 r=0 mode=1 before=60607 after=50850 ns=60139351 alloc=3151216
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.05 sparse=0.2 r=1 mode=1 before=60607 after=50850 ns=59318956 alloc=3119000
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.05 sparse=0.2 r=1 mode=0 before=60607 after=50850 ns=58541950 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.05 sparse=0.2 r=2 mode=0 before=60607 after=50850 ns=57889112 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.05 sparse=0.2 r=2 mode=1 before=60607 after=50850 ns=58064036 alloc=930128
+=== RUN   TestMA3472NativeFramePrices/1/0.5/3
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.5 sparse=3 r=0 mode=0 before=60607 after=50850 ns=63433300 alloc=962896
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.5 sparse=3 r=0 mode=1 before=60607 after=50850 ns=56984694 alloc=3118448
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.5 sparse=3 r=1 mode=1 before=60607 after=50850 ns=57580655 alloc=3118448
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.5 sparse=3 r=1 mode=0 before=60607 after=50850 ns=61252566 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.5 sparse=3 r=2 mode=0 before=60607 after=50850 ns=143919854 alloc=963432
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=0.5 sparse=3 r=2 mode=1 before=60607 after=50850 ns=167918478 alloc=930128
+=== RUN   TestMA3472NativeFramePrices/1/12/12
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=12 sparse=12 r=0 mode=0 before=60607 after=60607 ns=63714385 alloc=546288
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=12 sparse=12 r=0 mode=1 before=60607 after=60607 ns=1527311 alloc=271920
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=12 sparse=12 r=1 mode=1 before=60607 after=60607 ns=1559089 alloc=2355616
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=12 sparse=12 r=1 mode=0 before=60607 after=60607 ns=54281554 alloc=595696
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=12 sparse=12 r=2 mode=0 before=60607 after=60607 ns=54212530 alloc=546288
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=12 sparse=12 r=2 mode=1 before=60607 after=60607 ns=1467160 alloc=271632
+=== RUN   TestMA3472NativeFramePrices/1/1e+09/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1e+09 sparse=0 r=0 mode=0 before=60607 after=60607 ns=54492252 alloc=546288
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1e+09 sparse=0 r=0 mode=1 before=60607 after=60607 ns=245982 alloc=271392
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1e+09 sparse=0 r=1 mode=1 before=60607 after=60607 ns=301937 alloc=271120
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1e+09 sparse=0 r=1 mode=0 before=60607 after=60607 ns=54168898 alloc=2734872
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1e+09 sparse=0 r=2 mode=0 before=60607 after=60607 ns=53788438 alloc=546288
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=1e+09 sparse=0 r=2 mode=1 before=60607 after=60607 ns=258801 alloc=271120
+=== RUN   TestMA3472NativeFramePrices/1/NaN/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=NaN sparse=0 r=0 mode=0 before=60607 after=50850 ns=56755236 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=NaN sparse=0 r=0 mode=1 before=60607 after=50850 ns=59127189 alloc=3151752
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=NaN sparse=0 r=1 mode=1 before=60607 after=50850 ns=56765151 alloc=3151768
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=NaN sparse=0 r=1 mode=0 before=60607 after=50850 ns=56207888 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=NaN sparse=0 r=2 mode=0 before=60607 after=50850 ns=56907327 alloc=3085120
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=NaN sparse=0 r=2 mode=1 before=60607 after=50850 ns=57518140 alloc=963072
+=== RUN   TestMA3472NativeFramePrices/1/+Inf/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=+Inf sparse=0 r=0 mode=0 before=60607 after=60607 ns=55118921 alloc=546824
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=+Inf sparse=0 r=0 mode=1 before=60607 after=60607 ns=237610 alloc=271120
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=+Inf sparse=0 r=1 mode=1 before=60607 after=60607 ns=247053 alloc=303888
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=+Inf sparse=0 r=1 mode=0 before=60607 after=60607 ns=52343733 alloc=2701568
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=+Inf sparse=0 r=2 mode=0 before=60607 after=60607 ns=57155341 alloc=546288
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=+Inf sparse=0 r=2 mode=1 before=60607 after=60607 ns=245882 alloc=271120
+=== RUN   TestMA3472NativeFramePrices/1/-Inf/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=-Inf sparse=0 r=0 mode=0 before=60607 after=50850 ns=57291036 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=-Inf sparse=0 r=0 mode=1 before=60607 after=50850 ns=61330248 alloc=3118448
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=-Inf sparse=0 r=1 mode=1 before=60607 after=50850 ns=57777448 alloc=963992
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=-Inf sparse=0 r=1 mode=0 before=60607 after=50850 ns=58186582 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=-Inf sparse=0 r=2 mode=0 before=60607 after=50850 ns=56005382 alloc=930128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=1 whole=-Inf sparse=0 r=2 mode=1 before=60607 after=50850 ns=59286486 alloc=930128
+=== RUN   TestMA3472NativeFramePrices/2/0/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0 sparse=0 r=0 mode=0 before=307253 after=307253 ns=63859053 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0 sparse=0 r=0 mode=1 before=307253 after=307253 ns=64213600 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0 sparse=0 r=1 mode=1 before=307253 after=307253 ns=68459295 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0 sparse=0 r=1 mode=0 before=307253 after=307253 ns=113504457 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0 sparse=0 r=2 mode=0 before=307253 after=307253 ns=332994601 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0 sparse=0 r=2 mode=1 before=307253 after=307253 ns=81916143 alloc=1538864
+=== RUN   TestMA3472NativeFramePrices/2/1/20
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1 sparse=20 r=0 mode=0 before=307253 after=307253 ns=66843304 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1 sparse=20 r=0 mode=1 before=307253 after=307253 ns=27941185 alloc=686896
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1 sparse=20 r=1 mode=1 before=307253 after=307253 ns=33186466 alloc=686896
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1 sparse=20 r=1 mode=0 before=307253 after=307253 ns=66875569 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1 sparse=20 r=2 mode=0 before=307253 after=307253 ns=65419023 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1 sparse=20 r=2 mode=1 before=307253 after=307253 ns=28517514 alloc=686896
+=== RUN   TestMA3472NativeFramePrices/2/0.05/0.2
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.05 sparse=0.2 r=0 mode=0 before=307253 after=307253 ns=62209803 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.05 sparse=0.2 r=0 mode=1 before=307253 after=307253 ns=65587356 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.05 sparse=0.2 r=1 mode=1 before=307253 after=307253 ns=63262541 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.05 sparse=0.2 r=1 mode=0 before=307253 after=307253 ns=61671436 alloc=1539128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.05 sparse=0.2 r=2 mode=0 before=307253 after=307253 ns=57619214 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.05 sparse=0.2 r=2 mode=1 before=307253 after=307253 ns=63807952 alloc=1538864
+=== RUN   TestMA3472NativeFramePrices/2/0.5/3
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.5 sparse=3 r=0 mode=0 before=307253 after=307253 ns=57219055 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.5 sparse=3 r=0 mode=1 before=307253 after=307253 ns=56352844 alloc=6134904
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.5 sparse=3 r=1 mode=1 before=307253 after=307253 ns=55785702 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.5 sparse=3 r=1 mode=0 before=307253 after=307253 ns=61007499 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.5 sparse=3 r=2 mode=0 before=307253 after=307253 ns=60015809 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=0.5 sparse=3 r=2 mode=1 before=307253 after=307253 ns=53058485 alloc=1538864
+=== RUN   TestMA3472NativeFramePrices/2/12/12
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=12 sparse=12 r=0 mode=0 before=307253 after=307253 ns=60555578 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=12 sparse=12 r=0 mode=1 before=307253 after=307253 ns=25642338 alloc=515128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=12 sparse=12 r=1 mode=1 before=307253 after=307253 ns=22799139 alloc=514864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=12 sparse=12 r=1 mode=0 before=307253 after=307253 ns=61027810 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=12 sparse=12 r=2 mode=0 before=307253 after=307253 ns=60630376 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=12 sparse=12 r=2 mode=1 before=307253 after=307253 ns=22001554 alloc=514864
+=== RUN   TestMA3472NativeFramePrices/2/1e+09/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1e+09 sparse=0 r=0 mode=0 before=307253 after=307253 ns=60237769 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1e+09 sparse=0 r=0 mode=1 before=307253 after=307253 ns=1702 alloc=48
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1e+09 sparse=0 r=1 mode=1 before=307253 after=307253 ns=421 alloc=48
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1e+09 sparse=0 r=1 mode=0 before=307253 after=307253 ns=66524115 alloc=1539128
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1e+09 sparse=0 r=2 mode=0 before=307253 after=307253 ns=60310287 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=1e+09 sparse=0 r=2 mode=1 before=307253 after=307253 ns=2754 alloc=48
+=== RUN   TestMA3472NativeFramePrices/2/NaN/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=NaN sparse=0 r=0 mode=0 before=307253 after=307253 ns=280912154 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=NaN sparse=0 r=0 mode=1 before=307253 after=307253 ns=221334061 alloc=6135016
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=NaN sparse=0 r=1 mode=1 before=307253 after=307253 ns=83420931 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=NaN sparse=0 r=1 mode=0 before=307253 after=307253 ns=72418897 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=NaN sparse=0 r=2 mode=0 before=307253 after=307253 ns=65446720 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=NaN sparse=0 r=2 mode=1 before=307253 after=307253 ns=63448948 alloc=1538864
+=== RUN   TestMA3472NativeFramePrices/2/+Inf/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=+Inf sparse=0 r=0 mode=0 before=307253 after=307253 ns=56807300 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=+Inf sparse=0 r=0 mode=1 before=307253 after=307253 ns=961 alloc=48
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=+Inf sparse=0 r=1 mode=1 before=307253 after=307253 ns=410 alloc=48
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=+Inf sparse=0 r=1 mode=0 before=307253 after=307253 ns=59665865 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=+Inf sparse=0 r=2 mode=0 before=307253 after=307253 ns=60547067 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=+Inf sparse=0 r=2 mode=1 before=307253 after=307253 ns=2524 alloc=48
+=== RUN   TestMA3472NativeFramePrices/2/-Inf/0
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=-Inf sparse=0 r=0 mode=0 before=307253 after=307253 ns=62244906 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=-Inf sparse=0 r=0 mode=1 before=307253 after=307253 ns=60952771 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=-Inf sparse=0 r=1 mode=1 before=307253 after=307253 ns=58387125 alloc=1539136
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=-Inf sparse=0 r=1 mode=0 before=307253 after=307253 ns=58059824 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=-Inf sparse=0 r=2 mode=0 before=307253 after=307253 ns=58530261 alloc=1538864
+    audit_prefetch_scratch_test.go:80: MA3472 price family=2 whole=-Inf sparse=0 r=2 mode=1 before=307253 after=307253 ns=61144322 alloc=1538864
+=== NAME  TestMA3472NativeFramePrices
+    audit_prefetch_scratch_test.go:86: MA3472 exact native recoding, published bytes and decoded contents
+--- PASS: TestMA3472NativeFramePrices (9.62s)
+    --- PASS: TestMA3472NativeFramePrices/0/0/0 (0.10s)
+    --- PASS: TestMA3472NativeFramePrices/0/1/20 (0.08s)
+    --- PASS: TestMA3472NativeFramePrices/0/0.05/0.2 (0.10s)
+    --- PASS: TestMA3472NativeFramePrices/0/0.5/3 (0.10s)
+    --- PASS: TestMA3472NativeFramePrices/0/12/12 (0.08s)
+    --- PASS: TestMA3472NativeFramePrices/0/1e+09/0 (0.65s)
+    --- PASS: TestMA3472NativeFramePrices/0/NaN/0 (0.20s)
+    --- PASS: TestMA3472NativeFramePrices/0/+Inf/0 (0.06s)
+    --- PASS: TestMA3472NativeFramePrices/0/-Inf/0 (0.10s)
+    --- PASS: TestMA3472NativeFramePrices/1/0/0 (0.42s)
+    --- PASS: TestMA3472NativeFramePrices/1/1/20 (0.36s)
+    --- PASS: TestMA3472NativeFramePrices/1/0.05/0.2 (0.43s)
+    --- PASS: TestMA3472NativeFramePrices/1/0.5/3 (0.64s)
+    --- PASS: TestMA3472NativeFramePrices/1/12/12 (0.34s)
+    --- PASS: TestMA3472NativeFramePrices/1/1e+09/0 (0.23s)
+    --- PASS: TestMA3472NativeFramePrices/1/NaN/0 (0.41s)
+    --- PASS: TestMA3472NativeFramePrices/1/+Inf/0 (0.23s)
+    --- PASS: TestMA3472NativeFramePrices/1/-Inf/0 (0.43s)
+    --- PASS: TestMA3472NativeFramePrices/2/0/0 (0.81s)
+    --- PASS: TestMA3472NativeFramePrices/2/1/20 (0.40s)
+    --- PASS: TestMA3472NativeFramePrices/2/0.05/0.2 (0.44s)
+    --- PASS: TestMA3472NativeFramePrices/2/0.5/3 (0.40s)
+    --- PASS: TestMA3472NativeFramePrices/2/12/12 (0.32s)
+    --- PASS: TestMA3472NativeFramePrices/2/1e+09/0 (0.25s)
+    --- PASS: TestMA3472NativeFramePrices/2/NaN/0 (0.91s)
+    --- PASS: TestMA3472NativeFramePrices/2/+Inf/0 (0.25s)
+    --- PASS: TestMA3472NativeFramePrices/2/-Inf/0 (0.42s)
+=== RUN   TestDF29LZRCFrameRoundTrip
+    zeros3_df29_test.go:69: json: 26793 -> 23114 bytes (9 LZRC frames)
+    zeros3_df29_test.go:69: reloc: 60607 -> 50850 bytes (5 LZRC frames)
+    zeros3_df29_test.go:69: random: 5105 -> 5105 bytes (0 LZRC frames)
+    zeros3_df29_test.go:69: unrelated: 307253 -> 307253 bytes (0 LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 30017 bytes (9 primed LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 31440 bytes (0 primed LZRC frames)
+--- PASS: TestDF29LZRCFrameRoundTrip (1.83s)
+PASS
+ok  	zeros3	11.473s
