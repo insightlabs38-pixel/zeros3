@@ -1,0 +1,24 @@
+=== RUN   TestMA3988SignedZN7Pieces
+=== RUN   TestMA3988SignedZN7Pieces/tiny
+    audit_history_prune_typed_test.go:110: MA3988 price shape=tiny round=0 arm=0 ns=32285418 alloc=1255672 payload=17794 raw=131072 decoded=1 held=0
+    audit_history_prune_typed_test.go:110: MA3988 price shape=tiny round=0 arm=1 ns=19162070 alloc=846824 payload=17794 raw=131072 decoded=1 held=131072
+    audit_history_prune_typed_test.go:113: MA3988 exact: tiny signed ZN7 bytes without fallback
+=== RUN   TestMA3988SignedZN7Pieces/cross-edge
+    audit_history_prune_typed_test.go:110: MA3988 price shape=cross-edge round=0 arm=0 ns=42207265 alloc=3026920 payload=35663 raw=262144 decoded=2 held=0
+    audit_history_prune_typed_test.go:110: MA3988 price shape=cross-edge round=0 arm=1 ns=36541677 alloc=2696208 payload=35663 raw=262144 decoded=2 held=262144
+    audit_history_prune_typed_test.go:113: MA3988 exact: cross-edge signed ZN7 bytes without fallback
+=== RUN   TestMA3988SignedZN7Pieces/piece-reuse
+    audit_history_prune_typed_test.go:110: MA3988 price shape=piece-reuse round=0 arm=0 ns=187459591 alloc=15814200 payload=213986 raw=1572864 decoded=12 held=0
+    audit_history_prune_typed_test.go:110: MA3988 price shape=piece-reuse round=0 arm=1 ns=128757535 alloc=12673696 payload=160360 raw=1179648 decoded=9 held=1179648
+    audit_history_prune_typed_test.go:113: MA3988 exact: piece-reuse signed ZN7 bytes without fallback
+=== RUN   TestMA3988SignedZN7Pieces/wide
+    audit_history_prune_typed_test.go:110: MA3988 price shape=wide round=0 arm=0 ns=319044606 alloc=28770464 payload=409143 raw=3014656 decoded=23 held=0
+    audit_history_prune_typed_test.go:110: MA3988 price shape=wide round=0 arm=1 ns=250956561 alloc=24889616 payload=284622 raw=2097152 decoded=16 held=2097152
+    audit_history_prune_typed_test.go:113: MA3988 exact: wide signed ZN7 bytes without fallback
+--- PASS: TestMA3988SignedZN7Pieces (14.88s)
+    --- PASS: TestMA3988SignedZN7Pieces/tiny (0.06s)
+    --- PASS: TestMA3988SignedZN7Pieces/cross-edge (0.08s)
+    --- PASS: TestMA3988SignedZN7Pieces/piece-reuse (0.32s)
+    --- PASS: TestMA3988SignedZN7Pieces/wide (0.57s)
+PASS
+ok  	zeros3	15.953s

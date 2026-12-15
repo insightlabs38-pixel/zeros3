@@ -1,0 +1,22 @@
+# DF110/111 independent audit portfolio
+
+Owner: aad58753eed8bee18da5e77d9fccb7a55d18a853, read-only.
+[Baseline](ma3984/README.md): all 379 root inputs authenticated;
+nine normal checks, eight race, both Linux builds. All changes here
+are in the audit folder on audit/dot, not in the upstream engine.
+
+| Area | Evidence | Decision |
+|---|---|---|
+| Sparse projection + short hints | [MA3992](ma3992/README.md), clean one-stamp retarget; six normal, five race, both Linux | Reusable patch; older performance numbers stay pinned to earlier source |
+| Typed journal suffix | [MA3994](ma3994/RESULTS.md), J2 full-scope allocated 2.61 → 1.92 MB; legacy unchanged | Qualify uninstrumented exact-generation patch in MA4010 |
+| Managed spool index retention | [MA4000](ma4000/README.md), 18,432 → 4,096 backing slots at real spill; same output | Reusable clean trim; no claim about RSS |
+| First spilled run and merge descriptors | [LR962](lr962/README.md) separates staging roundtrip from fan-in and metadata | MA4006 and MA4008 are independent native experiments |
+| Signed tensor window reuse | [MA4002](ma4002/RESULTS.md), 12 → 9 decodes at 1 MiB, 23 → 16 wide | Carry budget, concurrent control, and copy isolation before a clean candidate |
+| Tensor directory offsets | [MA3996](ma3996/RESULTS.md), much lower index work on tiny windows, no robust timing | Hold offset table; do not change defaults |
+| Isolated entropy pricing | [MA3990](ma3990/RESULTS.md), random and near-threshold improved, BF16/text flat | Whole cold planner in MA4004, not a default recommendation |
+| Exponent-only windows and shared tables | [LR960](lr960/RESULTS.md) exact generated BF16; [LR966](lr966/README.md) shared-table gains mostly erased by cold reads | Hold shared tables; LR964 tests verified external samples against actual pack output |
+
+Each patch applies to its named pristine owner. Do not stack
+producer stamps. Read the paired controls, patch inverse and
+receipt before porting. Other audit patches are not implicitly
+superseded by this portfolio.
