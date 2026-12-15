@@ -719,3 +719,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - Archived the immutable initial MA3746 executable hashes and test blob alongside its failed direct harness evidence. Do not reuse them for the corrected native paired trial.
 
 - MA3752 clean root lifecycle fix sealed: five ordinary/four race groups, 24 exact signed durable replacements per lane, B8 cross-format and DF107 integrity, Linux amd64/arm64 and forward/inverse. Stable No-churn MA3758 and concurrent MA3766 are separate follow-ups.
+
+- MA3754 real post-GC heap confirmed orphan backing effect: 64 independent pressure caches Pydantic 3.336 to .288 MB, SQLGlot 2.145 to .410 MB; all headroom arms exact heap parity. Ordinary/race confirmed exact bytes. MA3770 qualifies a narrower pre-proven rejection and sub-4 KiB copy bound, no charge or new policy default.

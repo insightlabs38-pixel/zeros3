@@ -107,3 +107,8 @@ qualified composition's adjacent native functional checks.
 on the exact owner, with broader cross-format/race checks. This fixes
 quiet stale tickets and newer root eviction, not every form of Go
 queue retention or admission pressure.
+
+[MA3754](ma3754/README.md) confirmed that the orphan's reachable
+backing affects retained Go heap even after full collection, with
+equal headroom control. [MA3770](ma3770/PLAN.md) isolates the narrower
+useful case without changing any admission or budget.

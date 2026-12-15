@@ -1,0 +1,46 @@
+=== RUN   TestMA3754Heap
+=== RUN   TestMA3754Heap/pydantic-core
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=0 arm=0 caches=64 retained=-1661496 allocated=44444568
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=0 arm=1 caches=64 retained=288120 allocated=46156480
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=0 arm=2 caches=64 retained=3335544 allocated=46050992
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=1 arm=2 caches=64 retained=3335544 allocated=44846504
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=1 arm=1 caches=64 retained=288120 allocated=45754824
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=1 arm=0 caches=64 retained=3335544 allocated=45649352
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=2 arm=0 caches=64 retained=3335544 allocated=45247912
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=2 arm=1 caches=64 retained=288120 allocated=45353680
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=2 arm=2 caches=64 retained=3335544 allocated=46051008
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=0 arm=0 caches=64 retained=4108152 allocated=45663920
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=0 arm=1 caches=64 retained=4108152 allocated=45262248
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=0 arm=2 caches=64 retained=4108200 allocated=46466800
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=1 arm=2 caches=64 retained=4108152 allocated=46065328
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=1 arm=1 caches=64 retained=4108152 allocated=44459432
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=1 arm=0 caches=64 retained=4108152 allocated=45262248
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=2 arm=0 caches=64 retained=4108152 allocated=46065048
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=2 arm=1 caches=64 retained=4108152 allocated=46868144
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=2 arm=2 caches=64 retained=4108152 allocated=46065312
+    audit_history_prune_typed_test.go:238: MA3754 exact: original bytes and confirmed actual retained seekers
+=== RUN   TestMA3754Heap/sqlglot
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=0 arm=0 caches=64 retained=1071544 allocated=62422320
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=0 arm=1 caches=64 retained=410088 allocated=62180320
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=0 arm=2 caches=64 retained=2144632 allocated=62823712
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=1 arm=2 caches=64 retained=2144632 allocated=61618976
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=1 arm=1 caches=64 retained=409976 allocated=63785840
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=1 arm=0 caches=64 retained=2144632 allocated=62020944
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=2 arm=0 caches=64 retained=2144632 allocated=62824040
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=2 arm=1 caches=64 retained=410088 allocated=61377656
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=2 arm=2 caches=64 retained=2144856 allocated=62824048
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=0 arm=0 caches=64 retained=4091768 allocated=62837304
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=0 arm=1 caches=64 retained=4091768 allocated=61632552
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=0 arm=2 caches=64 retained=4091768 allocated=62836760
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=1 arm=2 caches=64 retained=4091768 allocated=61633032
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=1 arm=1 caches=64 retained=4091880 allocated=61632928
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=1 arm=0 caches=64 retained=4091768 allocated=60830032
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=2 arm=0 caches=64 retained=4091768 allocated=62435776
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=2 arm=1 caches=64 retained=4091768 allocated=61632832
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=2 arm=2 caches=64 retained=4091880 allocated=62034584
+    audit_history_prune_typed_test.go:238: MA3754 exact: original bytes and confirmed actual retained seekers
+--- PASS: TestMA3754Heap (16.33s)
+    --- PASS: TestMA3754Heap/pydantic-core (5.69s)
+    --- PASS: TestMA3754Heap/sqlglot (10.64s)
+PASS
+ok  	zeros3	16.345s

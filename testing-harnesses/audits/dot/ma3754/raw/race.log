@@ -1,0 +1,22 @@
+=== RUN   TestMA3754Heap
+=== RUN   TestMA3754Heap/pydantic-core
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=0 arm=0 caches=6 retained=-359528 allocated=5220848
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=0 arm=1 caches=6 retained=26440 allocated=5632312
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=20808 r=0 arm=2 caches=6 retained=312184 allocated=6425336
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=0 arm=0 caches=6 retained=384568 allocated=6828088
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=0 arm=1 caches=6 retained=384616 allocated=6025008
+    audit_history_prune_typed_test.go:234: MA3754 price family=pydantic-core cap=33554432 r=0 arm=2 caches=6 retained=384616 allocated=6426680
+    audit_history_prune_typed_test.go:238: MA3754 exact: original bytes and confirmed actual retained seekers
+=== RUN   TestMA3754Heap/sqlglot
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=0 arm=0 caches=6 retained=-872584 allocated=7975296
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=0 arm=1 caches=6 retained=37912 allocated=10399056
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=25504 r=0 arm=2 caches=6 retained=200536 allocated=9581192
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=0 arm=0 caches=6 retained=383032 allocated=9181392
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=0 arm=1 caches=6 retained=383080 allocated=9583064
+    audit_history_prune_typed_test.go:234: MA3754 price family=sqlglot cap=33554432 r=0 arm=2 caches=6 retained=383032 allocated=9582800
+    audit_history_prune_typed_test.go:238: MA3754 exact: original bytes and confirmed actual retained seekers
+--- PASS: TestMA3754Heap (27.06s)
+    --- PASS: TestMA3754Heap/pydantic-core (18.14s)
+    --- PASS: TestMA3754Heap/sqlglot (8.91s)
+PASS
+ok  	zeros3	28.093s
