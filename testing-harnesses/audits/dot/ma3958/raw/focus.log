@@ -1,0 +1,134 @@
+=== RUN   TestMA3958VerifyMemory
+=== RUN   TestMA3958VerifyMemory/short-80
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=0 arm=0 firstreads=2 bytes=8195 ns=62405 alloc=113752 calls=497
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=0 arm=1 firstreads=2 bytes=8195 ns=58218 alloc=105560 calls=496
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=0 arm=2 firstreads=2 bytes=8195 ns=63806 alloc=113112 calls=418
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=0 arm=3 firstreads=2 bytes=8195 ns=52158 alloc=104920 calls=417
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=1 arm=1 firstreads=2 bytes=8195 ns=55043 alloc=105560 calls=496
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=1 arm=2 firstreads=2 bytes=8195 ns=68403 alloc=113112 calls=418
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=1 arm=3 firstreads=2 bytes=8195 ns=148093 alloc=104920 calls=417
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=1 arm=0 firstreads=2 bytes=8195 ns=74813 alloc=113800 calls=498
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=2 arm=2 firstreads=2 bytes=8195 ns=62775 alloc=113112 calls=418
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=2 arm=3 firstreads=2 bytes=8195 ns=155434 alloc=104920 calls=417
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=2 arm=0 firstreads=2 bytes=8195 ns=212931 alloc=113752 calls=497
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=2 arm=1 firstreads=2 bytes=8195 ns=216496 alloc=105560 calls=496
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=3 arm=3 firstreads=2 bytes=8195 ns=128705 alloc=104920 calls=417
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=3 arm=0 firstreads=2 bytes=8195 ns=93901 alloc=113752 calls=497
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=3 arm=1 firstreads=2 bytes=8195 ns=112469 alloc=105560 calls=496
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=3 arm=2 firstreads=2 bytes=8195 ns=51107 alloc=113112 calls=418
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=4 arm=0 firstreads=2 bytes=8195 ns=53611 alloc=113752 calls=497
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=4 arm=1 firstreads=2 bytes=8195 ns=53912 alloc=105560 calls=496
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=4 arm=2 firstreads=2 bytes=8195 ns=51458 alloc=113112 calls=418
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=4 arm=3 firstreads=2 bytes=8195 ns=49885 alloc=104920 calls=417
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=5 arm=1 firstreads=2 bytes=8195 ns=50116 alloc=105560 calls=496
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=5 arm=2 firstreads=2 bytes=8195 ns=76255 alloc=113112 calls=418
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=5 arm=3 firstreads=2 bytes=8195 ns=50686 alloc=104920 calls=417
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=5 arm=0 firstreads=2 bytes=8195 ns=62274 alloc=113752 calls=497
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=6 arm=2 firstreads=2 bytes=8195 ns=62525 alloc=113112 calls=418
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=6 arm=3 firstreads=2 bytes=8195 ns=56976 alloc=104920 calls=417
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=6 arm=0 firstreads=2 bytes=8195 ns=61273 alloc=113752 calls=497
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=80 pages=1 archive=8275 round=6 arm=1 firstreads=2 bytes=8195 ns=64597 alloc=105560 calls=496
+    audit_history_prune_typed_test.go:72: MA3958 exact: short 80 real checkpoint rows and authenticated archive
+=== RUN   TestMA3958VerifyMemory/short-1536
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=0 arm=0 firstreads=56 bytes=159167 ns=1220571 alloc=988728 calls=9376
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=0 arm=1 firstreads=56 bytes=159167 ns=2768767 alloc=817336 calls=9348
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=0 arm=2 firstreads=56 bytes=159167 ns=979517 alloc=976440 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=0 arm=3 firstreads=56 bytes=159167 ns=1291999 alloc=805272 calls=7815
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=1 arm=1 firstreads=56 bytes=159167 ns=965606 alloc=817336 calls=9348
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=1 arm=2 firstreads=56 bytes=159167 ns=1505421 alloc=976440 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=1 arm=3 firstreads=56 bytes=159167 ns=1024685 alloc=805048 calls=7813
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=1 arm=0 firstreads=56 bytes=159167 ns=1618031 alloc=988744 calls=9376
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=2 arm=2 firstreads=56 bytes=159167 ns=1099699 alloc=976440 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=2 arm=3 firstreads=56 bytes=159167 ns=1368033 alloc=805048 calls=7813
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=2 arm=0 firstreads=56 bytes=159167 ns=829992 alloc=988728 calls=9376
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=2 arm=1 firstreads=56 bytes=159167 ns=1566062 alloc=817336 calls=9348
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=3 arm=3 firstreads=56 bytes=159167 ns=743452 alloc=805048 calls=7813
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=3 arm=0 firstreads=56 bytes=159167 ns=1303216 alloc=988728 calls=9376
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=3 arm=1 firstreads=56 bytes=159167 ns=776331 alloc=817336 calls=9348
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=3 arm=2 firstreads=56 bytes=159167 ns=1237898 alloc=976440 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=4 arm=0 firstreads=56 bytes=159167 ns=796111 alloc=988728 calls=9376
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=4 arm=1 firstreads=56 bytes=159167 ns=1266170 alloc=817336 calls=9348
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=4 arm=2 firstreads=56 bytes=159167 ns=821419 alloc=976440 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=4 arm=3 firstreads=56 bytes=159167 ns=1009083 alloc=805048 calls=7813
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=5 arm=1 firstreads=56 bytes=159167 ns=1495657 alloc=817336 calls=9348
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=5 arm=2 firstreads=56 bytes=159167 ns=979448 alloc=976440 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=5 arm=3 firstreads=56 bytes=159167 ns=1421374 alloc=805048 calls=7813
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=5 arm=0 firstreads=56 bytes=159167 ns=877634 alloc=988728 calls=9376
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=6 arm=2 firstreads=56 bytes=159167 ns=1614355 alloc=976440 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=6 arm=3 firstreads=56 bytes=159167 ns=855671 alloc=805048 calls=7813
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=6 arm=0 firstreads=56 bytes=159167 ns=2697780 alloc=988728 calls=9376
+    audit_history_prune_typed_test.go:69: MA3958 price shape=short rows=1536 pages=28 archive=159247 round=6 arm=1 firstreads=56 bytes=159167 ns=872446 alloc=817336 calls=9348
+    audit_history_prune_typed_test.go:72: MA3958 exact: short 1536 real checkpoint rows and authenticated archive
+=== RUN   TestMA3958VerifyMemory/hierarchical-80
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=0 arm=0 firstreads=6 bytes=6011 ns=49134 alloc=113488 calls=505
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=0 arm=1 firstreads=6 bytes=6011 ns=44698 alloc=107088 calls=502
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=0 arm=2 firstreads=6 bytes=6011 ns=197288 alloc=110392 calls=426
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=0 arm=3 firstreads=6 bytes=6011 ns=274514 alloc=103992 calls=423
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=1 arm=1 firstreads=6 bytes=6011 ns=154577 alloc=107088 calls=502
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=1 arm=2 firstreads=6 bytes=6011 ns=267083 alloc=110392 calls=426
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=1 arm=3 firstreads=6 bytes=6011 ns=90316 alloc=103992 calls=423
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=1 arm=0 firstreads=6 bytes=6011 ns=139801 alloc=113488 calls=505
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=2 arm=2 firstreads=6 bytes=6011 ns=73300 alloc=110392 calls=426
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=2 arm=3 firstreads=6 bytes=6011 ns=50186 alloc=103992 calls=423
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=2 arm=0 firstreads=6 bytes=6011 ns=60371 alloc=113488 calls=505
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=2 arm=1 firstreads=6 bytes=6011 ns=64717 alloc=107088 calls=502
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=3 arm=3 firstreads=6 bytes=6011 ns=68343 alloc=103992 calls=423
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=3 arm=0 firstreads=6 bytes=6011 ns=50406 alloc=113488 calls=505
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=3 arm=1 firstreads=6 bytes=6011 ns=51588 alloc=107088 calls=502
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=3 arm=2 firstreads=6 bytes=6011 ns=76725 alloc=110392 calls=426
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=4 arm=0 firstreads=6 bytes=6011 ns=120141 alloc=113488 calls=505
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=4 arm=1 firstreads=6 bytes=6011 ns=52259 alloc=107088 calls=502
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=4 arm=2 firstreads=6 bytes=6011 ns=45839 alloc=110392 calls=426
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=4 arm=3 firstreads=6 bytes=6011 ns=51238 alloc=103992 calls=423
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=5 arm=1 firstreads=6 bytes=6011 ns=51337 alloc=107088 calls=502
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=5 arm=2 firstreads=6 bytes=6011 ns=58698 alloc=110392 calls=426
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=5 arm=3 firstreads=6 bytes=6011 ns=77607 alloc=103992 calls=423
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=5 arm=0 firstreads=6 bytes=6011 ns=64077 alloc=113488 calls=505
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=6 arm=2 firstreads=6 bytes=6011 ns=63005 alloc=110392 calls=426
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=6 arm=3 firstreads=6 bytes=6011 ns=55774 alloc=103992 calls=423
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=6 arm=0 firstreads=6 bytes=6011 ns=57697 alloc=113488 calls=505
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=80 pages=3 archive=6091 round=6 arm=1 firstreads=6 bytes=6011 ns=195265 alloc=107088 calls=502
+    audit_history_prune_typed_test.go:72: MA3958 exact: hierarchical 80 real checkpoint rows and authenticated archive
+=== RUN   TestMA3958VerifyMemory/hierarchical-1536
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=0 arm=0 firstreads=48 bytes=120784 ns=1734591 alloc=1038984 calls=7865
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=0 arm=1 firstreads=48 bytes=120784 ns=1040610 alloc=908792 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=0 arm=2 firstreads=48 bytes=120784 ns=1359151 alloc=1038616 calls=7821
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=0 arm=3 firstreads=48 bytes=120784 ns=816853 alloc=908440 calls=7797
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=1 arm=1 firstreads=48 bytes=120784 ns=1602918 alloc=908792 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=1 arm=2 firstreads=48 bytes=120784 ns=1115443 alloc=1038616 calls=7821
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=1 arm=3 firstreads=48 bytes=120784 ns=1274973 alloc=908440 calls=7797
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=1 arm=0 firstreads=48 bytes=120784 ns=772486 alloc=1038968 calls=7865
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=2 arm=2 firstreads=48 bytes=120784 ns=1105047 alloc=1038616 calls=7821
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=2 arm=3 firstreads=48 bytes=120784 ns=664472 alloc=908440 calls=7797
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=2 arm=0 firstreads=48 bytes=120784 ns=1217427 alloc=1039080 calls=7866
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=2 arm=1 firstreads=48 bytes=120784 ns=696841 alloc=908792 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=3 arm=3 firstreads=48 bytes=120784 ns=1122443 alloc=908552 calls=7798
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=3 arm=0 firstreads=48 bytes=120784 ns=736962 alloc=1038968 calls=7865
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=3 arm=1 firstreads=48 bytes=120784 ns=1113119 alloc=908920 calls=7842
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=3 arm=2 firstreads=48 bytes=120784 ns=707397 alloc=1038616 calls=7821
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=4 arm=0 firstreads=48 bytes=120784 ns=1115964 alloc=1039096 calls=7866
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=4 arm=1 firstreads=48 bytes=120784 ns=723051 alloc=908792 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=4 arm=2 firstreads=48 bytes=120784 ns=1112418 alloc=1038728 calls=7822
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=4 arm=3 firstreads=48 bytes=120784 ns=680076 alloc=908440 calls=7797
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=5 arm=1 firstreads=48 bytes=120784 ns=1471309 alloc=908808 calls=7841
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=5 arm=2 firstreads=48 bytes=120784 ns=720517 alloc=1038616 calls=7821
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=5 arm=3 firstreads=48 bytes=120784 ns=1110195 alloc=908552 calls=7798
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=5 arm=0 firstreads=48 bytes=120784 ns=740827 alloc=1038968 calls=7865
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=6 arm=2 firstreads=48 bytes=120784 ns=1357073 alloc=1038616 calls=7821
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=6 arm=3 firstreads=48 bytes=120784 ns=887098 alloc=908440 calls=7797
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=6 arm=0 firstreads=48 bytes=120784 ns=1669353 alloc=1038984 calls=7865
+    audit_history_prune_typed_test.go:69: MA3958 price shape=hierarchical rows=1536 pages=24 archive=120864 round=6 arm=1 firstreads=48 bytes=120784 ns=783071 alloc=908792 calls=7841
+    audit_history_prune_typed_test.go:72: MA3958 exact: hierarchical 1536 real checkpoint rows and authenticated archive
+--- PASS: TestMA3958VerifyMemory (0.15s)
+    --- PASS: TestMA3958VerifyMemory/short-80 (0.01s)
+    --- PASS: TestMA3958VerifyMemory/short-1536 (0.07s)
+    --- PASS: TestMA3958VerifyMemory/hierarchical-80 (0.01s)
+    --- PASS: TestMA3958VerifyMemory/hierarchical-1536 (0.06s)
+=== RUN   TestFB09MetadataPagesMatchCheckpoint
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.01s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.04s)
+PASS
+ok  	zeros3	0.214s
