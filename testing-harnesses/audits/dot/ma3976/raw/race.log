@@ -1,0 +1,18 @@
+=== RUN   TestMA3976VictimApply
+=== RUN   TestMA3976VictimApply/fixture-1-room-24576-arm-0
+2026/12/15 17:00:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 17:00:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 17:00:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:206: MA3976 price scale=1 fixture=1 budget=155648 arm=0 room=24576 deferred=2 actualsrc=74420 source=148920 stage=58256 estimated=90860 before=529360 after=446680 physical-write=16600 blocks=928 selector-median-ns=3275
+=== RUN   TestMA3976VictimApply/fixture-1-room-24576-arm-2
+2026/12/15 17:00:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 17:00:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 17:00:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:206: MA3976 price scale=1 fixture=1 budget=155648 arm=2 room=24576 deferred=2 actualsrc=74420 source=148920 stage=58256 estimated=90860 before=529360 after=446680 physical-write=16600 blocks=928 selector-median-ns=3085
+=== NAME  TestMA3976VictimApply
+    audit_history_prune_typed_test.go:214: MA3976 exact: real in-flight reservation after stock check, physical pack totals equal
+--- PASS: TestMA3976VictimApply (0.76s)
+    --- PASS: TestMA3976VictimApply/fixture-1-room-24576-arm-0 (0.15s)
+    --- PASS: TestMA3976VictimApply/fixture-1-room-24576-arm-2 (0.61s)
+PASS
+ok  	zeros3	1.791s
