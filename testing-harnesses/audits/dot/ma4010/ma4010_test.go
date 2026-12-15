@@ -83,8 +83,8 @@ func TestMA4010ProjectionReplayGenerations(t *testing.T) {
 					want   []string
 				}{
 					{"", slices.Sorted(maps.Keys(all))},
-					{"eligible/", slices.Sorted(maps.Keys(selected))},
-					{"absent/", nil},
+					{"eligible", slices.Sorted(maps.Keys(selected))},
+					{"absent", nil},
 				} {
 					got, e := projectionChangedKeys(l.s.journal.log, projectionScope{bucket: "b", prefix: q.prefix}, from, to)
 					mustOK(t, e)

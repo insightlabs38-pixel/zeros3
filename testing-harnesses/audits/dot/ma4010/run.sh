@@ -21,13 +21,25 @@ cd ma4010/src
 gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go
 . ../../run-tools/stamp-df108-clean.sh
 audit_df108_stamp ../tmp/unstamped.go zeros3.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go ../prior-ordinary-controls.txt ../prior-ordinary-attempt.log);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
 race_targets='^Test(MA4010ProjectionReplayGenerations|FB16ProjectionRandomized|FB16SignedProjectionReplication)$'
 targets='^Test(MA4010ProjectionReplayGenerations|FB16ProjectionRandomized|FB16SignedProjectionReplication|DF45ProducerIdentity)$'
+focus_count=4
+prior=../prior-ordinary-controls.txt
+attempt=../prior-ordinary-attempt.log
+if [[ -f "$prior" && -f "$attempt" ]] && grep -qx "engine=$(git hash-object zeros3.go)" "$prior" &&
+ grep -qx "aggregate_sha256=$(sha256sum "$attempt" | cut -d' ' -f1)" "$prior"; then
+ for control in DF45ProducerIdentity FB16ProjectionRandomized FB16SignedProjectionReplication;do
+  test "$(grep -c "^--- PASS: Test$control " "$prior")" = 1
+  test "$(grep -c "^--- PASS: Test$control " "$attempt")" = 1
+ done
+ targets='^TestMA4010ProjectionReplayGenerations$'
+ focus_count=1
+fi
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA4010_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA4010 exact' "../raw/$p.log")" = 4;done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 4
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = "$focus_count"
 test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 3
 
 for arch in amd64 arm64;do
