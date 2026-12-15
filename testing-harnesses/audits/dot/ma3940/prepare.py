@@ -36,7 +36,7 @@ x='mustOK(t,authReadFull(b,got,0))'
 assert s.count(x)==1
 s=s.replace(x,'''extentMu.Lock();clear(sizes);extentMu.Unlock()
       extentCapture.Store(true)
-      b.write_text(s)
+      mustOK(t,authReadFull(b,got,0))
       extentCapture.Store(false)
       extentMu.Lock()
       ceiling,total:=0,0
