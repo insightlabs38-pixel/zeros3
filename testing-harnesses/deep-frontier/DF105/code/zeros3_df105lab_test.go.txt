@@ -1,0 +1,150 @@
+//go:build df105lab
+
+package main
+
+// DF105 lab (build tag df105lab; mklab.sh copies it beside the seamed engine).
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand"
+	"os"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df105Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+func df105CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df105Print(tag string, v any) {
+	b, _ := json.Marshal(v)
+	fmt.Println(tag, string(b))
+}
+
+func df105Short(m map[string]int64) map[string]int64 {
+	out := map[string]int64{}
+	for k, v := range m {
+		if v == 0 {
+			continue
+		}
+		k = k[strings.LastIndex(k, "/")+1:]
+		k = strings.TrimPrefix(k, "main.")
+		out[k] += v
+	}
+	return out
+}
+
+func df105Pct(d []time.Duration, p float64) float64 {
+	if len(d) == 0 {
+		return 0
+	}
+	s := slices.Clone(d)
+	slices.Sort(s)
+	i := int(p * float64(len(s)-1))
+	return float64(s[i].Microseconds()) / 1000
+}
+
+// TestDF105LabImport: fsyncs per batched authority import item, by call site (DF99 IDEAS 1).
+func TestDF105LabImport(t *testing.T) {
+	df105Flush.S = time.Duration(df105Env("DF105_FLUSH_US", 0)) * time.Microsecond
+	src, cur, newDest := df99Chains(t, df105Env("DF105_CHAINS", 24))
+	for _, la := range []int{32, 1} {
+		dst := newDest(true)
+		df105SyncSites(true)
+		n0 := df105SyncN.Load()
+		c0, t0 := df105CPU(), time.Now()
+		res, batches, attempts := df99Replicate(t, src, dst, la, nil, nil)
+		wall, cpu := time.Since(t0), df105CPU()-c0
+		if !res.OK() {
+			t.Fatalf("%+v", res)
+		}
+		df105Print("DF105IMPORT", map[string]any{"flush_us": df105Flush.S.Microseconds(), "la": la, "objects": len(cur), "imports": len(attempts), "batches": batches,
+			"wall_ms": wall.Milliseconds(), "cpu_ms": cpu.Milliseconds(), "syncs": df105SyncN.Load() - n0, "sites": df105Short(df105SyncSites(true))})
+	}
+	_ = src
+}
+
+// TestDF105LabGroup: open-loop small PUTs through the store API; root group size, syncs per PUT and
+// latency from intended arrival, at DF105_RATE req/s for DF105_SECS.
+func TestDF105LabGroup(t *testing.T) {
+	df105Flush.S = time.Duration(df105Env("DF105_FLUSH_US", 0)) * time.Microsecond
+	l := newAuthLab(t)
+	for i := range 64 { // warm: first segment, format level, shard state
+		l.put(fmt.Sprintf("warm/%d", i), []byte(fmt.Sprintf("warm %d", i)))
+	}
+	rate, secs, size := df105Env("DF105_RATE", 500), df105Env("DF105_SECS", 5), df105Env("DF105_SIZE", 8192)
+	var gmu sync.Mutex
+	groups := map[int]int{}
+	var lead []time.Duration
+	df105PhaseFn = func(id int, d time.Duration) {
+		gmu.Lock()
+		if id == 6 {
+			groups[int(d)]++
+		} else if id == 7 {
+			lead = append(lead, d)
+		}
+		gmu.Unlock()
+	}
+	defer func() { df105PhaseFn = nil }()
+	rng := rand.New(rand.NewSource(1))
+	body := make([]byte, size)
+	n := rate * secs
+	lat := make([]time.Duration, n)
+	var wg sync.WaitGroup
+	df105SyncSites(true)
+	s0 := df105SyncN.Load()
+	c0, t0 := df105CPU(), time.Now()
+	at := t0
+	for i := range n {
+		at = at.Add(time.Duration(rng.ExpFloat64() * float64(time.Second) / float64(rate)))
+		time.Sleep(time.Until(at))
+		wg.Add(1)
+		go func(i int, at time.Time) {
+			defer wg.Done()
+			b := append([]byte(nil), body...)
+			copy(b, fmt.Sprintf("obj-%d-", i))
+			if _, err := l.s.PutObject("b", fmt.Sprintf("k/%06d", i), b, "application/octet-stream", nil); err != nil {
+				t.Error(err)
+			}
+			lat[i] = time.Since(at)
+		}(i, at)
+	}
+	wg.Wait()
+	wall, cpu := time.Since(t0), df105CPU()-c0
+	gmu.Lock()
+	tot, members := 0, 0
+	for k, v := range groups {
+		tot += v
+		members += k * v
+	}
+	keys := make([]int, 0, len(groups))
+	for k := range groups {
+		keys = append(keys, k)
+	}
+	sort.Ints(keys)
+	hist := map[string]int{}
+	for _, k := range keys {
+		hist[strconv.Itoa(k)] = groups[k]
+	}
+	df105Print("DF105GROUP", map[string]any{"flush_us": df105Flush.S.Microseconds(), "rate": rate, "size": size, "puts": n, "wall_ms": wall.Milliseconds(),
+		"cpu_ms": cpu.Milliseconds(), "syncs_per_put": float64(df105SyncN.Load()-s0) / float64(n), "groups": tot, "mean_group": float64(members) / float64(max(tot, 1)),
+		"hist": hist, "p50": df105Pct(lat, .5), "p99": df105Pct(lat, .99), "leader_p50": df105Pct(lead, .5), "leader_p99": df105Pct(lead, .99),
+		"sites": df105Short(df105SyncSites(true))})
+	gmu.Unlock()
+}

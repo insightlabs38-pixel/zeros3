@@ -28086,7 +28086,7 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 	var id string
 	var sum [32]byte
 	var err error
-	if !alreadyOrdered && i.upload == "" && s.txnOn() {
+	if i.upload == "" && s.txnOn() {
 		// Section 4e: the manifest and the request's pending records are written with the root
 		// commit's publication unit, behind one barrier.
 		var recs []segRecord
@@ -28098,7 +28098,15 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 		if ok {
 			fireTestHook(hookAfterManifestPublished)
 			r := &rootCommitReq{bucket: i.bucket, key: i.key, manUUID: id, manSHA: sum, man: i.man, check: i.check, seg: recs}
-			s.submitRootCommit(r)
+			if alreadyOrdered {
+				// DF105: an idempotent publication already holds its place in the commit queue (a serial
+				// slot, where commitMu is free). It commits there as a one-member root group, so its
+				// manifest and root frame share the unit's barrier instead of a segment fsync and a
+				// separate journal fsync; order, precondition and outcome are the queue's own.
+				s.runRootCommits([]*rootCommitReq{r})
+			} else {
+				s.submitRootCommit(r)
+			}
 			if r.err != nil {
 				return nil, r.err
 			}
@@ -28108,7 +28116,9 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 			if i.prepare != nil {
 				i.prepare()
 			}
-			fireTestHook(hookAfterApplyBeforeResponse)
+			if !alreadyOrdered { // publish fires it for an ordered publication
+				fireTestHook(hookAfterApplyBeforeResponse)
+			}
 			return r.entry, nil
 		}
 	}
@@ -105333,6 +105343,14 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 	b := s.newCASBatch()
 	defer b.Abort()
 	var pending int
+	// DF105: components small enough to be segment records are written as one segment commit (one
+	// grouped fsync, no loose file, shard directory or rename barrier, and nothing for maintenance to
+	// re-pack later); larger ones stay loose CAS. Both are durable before any record is published.
+	var seg *segSink
+	if repair == nil && s.segmentsEnabled() {
+		seg = s.newSegSink()
+		defer seg.Abort()
+	}
 	for i := uint64(0); i < nch; i++ {
 		var sum [32]byte
 		if _, err := io.ReadFull(tr, sum[:]); err != nil {
@@ -105356,6 +105374,17 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 				if err := s.casRepairPublish(sum, data); err != nil {
 					return err
 				}
+			}
+			continue
+		}
+		if seg != nil && len(data) <= closureSegRecordMax {
+			if seg.bytes+len(data) > segSinkMaxBytes {
+				if err := seg.Flush(); err != nil {
+					return err
+				}
+			}
+			if err := seg.Put(sum, data); err != nil {
+				return err
 			}
 			continue
 		}
@@ -105384,6 +105413,11 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 	}
 	if err := b.Flush(); err != nil {
 		return err
+	}
+	if seg != nil {
+		if err := seg.Flush(); err != nil {
+			return err
+		}
 	}
 	if needsDerived {
 		if err := derived.install(); err != nil {
@@ -105415,6 +105449,9 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 	}
 	return nil
 }
+
+// closureSegRecordMax is the largest imported closure component written as a segment record (DF105).
+const closureSegRecordMax = 1 << 20
 
 type countingByteReader struct{ r io.Reader }
 
