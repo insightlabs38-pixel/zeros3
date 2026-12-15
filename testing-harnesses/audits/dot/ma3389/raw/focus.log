@@ -1,0 +1,21 @@
+=== RUN   TestMA3389NativeMixedJournal
+=== RUN   TestMA3389NativeMixedJournal/dense
+    audit_prefetch_scratch_test.go:81: MA3389 shape=dense mode=0 units=24 reads=1 logical-cover-bytes=2438
+    audit_prefetch_scratch_test.go:81: MA3389 shape=dense mode=1 units=24 reads=1 logical-cover-bytes=2438
+    audit_prefetch_scratch_test.go:81: MA3389 shape=dense mode=2 units=24 reads=1 logical-cover-bytes=2438
+=== RUN   TestMA3389NativeMixedJournal/tail
+    audit_prefetch_scratch_test.go:81: MA3389 shape=tail mode=0 units=24 reads=1 logical-cover-bytes=171200
+    audit_prefetch_scratch_test.go:81: MA3389 shape=tail mode=1 units=24 reads=1 logical-cover-bytes=2438
+    audit_prefetch_scratch_test.go:81: MA3389 shape=tail mode=2 units=24 reads=1 logical-cover-bytes=2438
+=== RUN   TestMA3389NativeMixedJournal/gaps
+    audit_prefetch_scratch_test.go:81: MA3389 shape=gaps mode=0 units=24 reads=1 logical-cover-bytes=269639
+    audit_prefetch_scratch_test.go:81: MA3389 shape=gaps mode=1 units=24 reads=1 logical-cover-bytes=269639
+    audit_prefetch_scratch_test.go:81: MA3389 shape=gaps mode=2 units=24 reads=4 logical-cover-bytes=2438
+=== NAME  TestMA3389NativeMixedJournal
+    audit_prefetch_scratch_test.go:85: MA3389 exact: 216 signed reads from live shared opens
+--- PASS: TestMA3389NativeMixedJournal (0.05s)
+    --- PASS: TestMA3389NativeMixedJournal/dense (0.02s)
+    --- PASS: TestMA3389NativeMixedJournal/tail (0.02s)
+    --- PASS: TestMA3389NativeMixedJournal/gaps (0.02s)
+PASS
+ok  	zeros3	0.061s
