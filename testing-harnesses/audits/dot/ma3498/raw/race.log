@@ -1,0 +1,16 @@
+=== RUN   TestMA3498RosterXMLExact
+    audit_prefetch_scratch_test.go:35: MA3498 exact: stdlib XML, empty/escaping/unicode and extended-year timestamps
+--- PASS: TestMA3498RosterXMLExact (0.00s)
+=== RUN   TestMA3498SignedRosterPrice
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=64 r=0 mode=0 ns=3508501 bytes=344688 allocs=1081 replies=4
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=64 r=0 mode=1 ns=3008656 bytes=393808 allocs=825 replies=4
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=64 r=0 mode=3 ns=2652324 bytes=253776 allocs=775 replies=4
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=64 r=0 mode=2 ns=2607471 bytes=367224 allocs=1058 replies=4
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=4096 r=0 mode=0 ns=97296571 bytes=17395704 allocs=17429 replies=4
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=4096 r=0 mode=1 ns=78254291 bytes=16436888 allocs=1015 replies=4
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=4096 r=0 mode=3 ns=71440863 bytes=10019616 allocs=905 replies=4
+    audit_prefetch_scratch_test.go:86: MA3498 price buckets=4096 r=0 mode=2 ns=77952175 bytes=11042336 allocs=17332 replies=4
+    audit_prefetch_scratch_test.go:90: MA3498 exact: identical complete signed roster response bodies
+--- PASS: TestMA3498SignedRosterPrice (0.38s)
+PASS
+ok  	zeros3	1.409s

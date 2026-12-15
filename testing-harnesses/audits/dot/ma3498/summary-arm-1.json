@@ -1,0 +1,52 @@
+[
+  {
+    "buckets": "4096",
+    "pairs": 4,
+    "ns": {
+      "baseline_median": 40300457.5,
+      "candidate_median": 34535319.0,
+      "paired_median_delta": -5959705.0,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    },
+    "bytes": {
+      "baseline_median": 40640908.0,
+      "candidate_median": 37861080.0,
+      "paired_median_delta": -2794648.0,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    },
+    "allocs": {
+      "baseline_median": 51965.0,
+      "candidate_median": 2749.0,
+      "paired_median_delta": -49216.0,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    }
+  },
+  {
+    "buckets": "64",
+    "pairs": 4,
+    "ns": {
+      "baseline_median": 2114010.5,
+      "candidate_median": 1817736.0,
+      "paired_median_delta": -331978.5,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    },
+    "bytes": {
+      "baseline_median": 726456.0,
+      "candidate_median": 682244.0,
+      "paired_median_delta": -44212.0,
+      "candidate_lower": 3,
+      "exact_ties": 0
+    },
+    "allocs": {
+      "baseline_median": 2951.0,
+      "candidate_median": 2173.5,
+      "paired_median_delta": -779.5,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    }
+  }
+]

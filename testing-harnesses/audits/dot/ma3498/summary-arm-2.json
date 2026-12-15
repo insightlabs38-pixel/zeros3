@@ -1,0 +1,52 @@
+[
+  {
+    "buckets": "4096",
+    "pairs": 4,
+    "ns": {
+      "baseline_median": 40300457.5,
+      "candidate_median": 28225706.5,
+      "paired_median_delta": -10348327.5,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    },
+    "bytes": {
+      "baseline_median": 40640908.0,
+      "candidate_median": 21473440.0,
+      "paired_median_delta": -19164520.0,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    },
+    "allocs": {
+      "baseline_median": 51965.0,
+      "candidate_median": 51559.5,
+      "paired_median_delta": -394.5,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    }
+  },
+  {
+    "buckets": "64",
+    "pairs": 4,
+    "ns": {
+      "baseline_median": 2114010.5,
+      "candidate_median": 2040197.0,
+      "paired_median_delta": -73813.5,
+      "candidate_lower": 3,
+      "exact_ties": 0
+    },
+    "bytes": {
+      "baseline_median": 726456.0,
+      "candidate_median": 507264.0,
+      "paired_median_delta": -219216.0,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    },
+    "allocs": {
+      "baseline_median": 2951.0,
+      "candidate_median": 2865.5,
+      "paired_median_delta": -86.0,
+      "candidate_lower": 4,
+      "exact_ties": 0
+    }
+  }
+]
