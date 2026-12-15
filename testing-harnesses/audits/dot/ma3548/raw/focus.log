@@ -1,0 +1,70 @@
+=== RUN   TestMA3548NativeAgeStorageTradeoff
+=== RUN   TestMA3548NativeAgeStorageTradeoff/false
+=== RUN   TestMA3548NativeAgeStorageTradeoff/false/0/0
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=false r=0 mode=0 eligible=576 protected=72 oldest=15 logical=2781894 allocatedFreed=1044480
+=== RUN   TestMA3548NativeAgeStorageTradeoff/false/0/1
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=false r=0 mode=1 eligible=576 protected=72 oldest=72 logical=2882395 allocatedFreed=2895872
+=== RUN   TestMA3548NativeAgeStorageTradeoff/false/1/1
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=false r=1 mode=1 eligible=576 protected=72 oldest=72 logical=2927747 allocatedFreed=2973696
+=== RUN   TestMA3548NativeAgeStorageTradeoff/false/1/0
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=false r=1 mode=0 eligible=576 protected=72 oldest=14 logical=3157944 allocatedFreed=1392640
+=== RUN   TestMA3548NativeAgeStorageTradeoff/false/2/0
+2026/12/15 07:30:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=false r=2 mode=0 eligible=576 protected=72 oldest=19 logical=3191242 allocatedFreed=1470464
+=== RUN   TestMA3548NativeAgeStorageTradeoff/false/2/1
+2026/12/15 07:30:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=false r=2 mode=1 eligible=576 protected=72 oldest=72 logical=2936779 allocatedFreed=2953216
+=== RUN   TestMA3548NativeAgeStorageTradeoff/true
+=== RUN   TestMA3548NativeAgeStorageTradeoff/true/0/0
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=true r=0 mode=0 eligible=360 protected=72 oldest=29 logical=2503847 allocatedFreed=278528
+=== RUN   TestMA3548NativeAgeStorageTradeoff/true/0/1
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=true r=0 mode=1 eligible=360 protected=72 oldest=72 logical=2434495 allocatedFreed=909312
+=== RUN   TestMA3548NativeAgeStorageTradeoff/true/1/1
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=true r=1 mode=1 eligible=360 protected=72 oldest=72 logical=2808330 allocatedFreed=909312
+=== RUN   TestMA3548NativeAgeStorageTradeoff/true/1/0
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=true r=1 mode=0 eligible=360 protected=72 oldest=26 logical=2680700 allocatedFreed=188416
+=== RUN   TestMA3548NativeAgeStorageTradeoff/true/2/0
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=true r=2 mode=0 eligible=360 protected=72 oldest=23 logical=2289637 allocatedFreed=151552
+=== RUN   TestMA3548NativeAgeStorageTradeoff/true/2/1
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:30:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:227: MA3548 price cmake=true r=2 mode=1 eligible=360 protected=72 oldest=72 logical=2259260 allocatedFreed=909312
+=== NAME  TestMA3548NativeAgeStorageTradeoff
+    audit_prefetch_scratch_test.go:233: MA3548 exact: actual part lifecycle, full-CAS last references and physically reclaimed loose blocks
+--- PASS: TestMA3548NativeAgeStorageTradeoff (2.83s)
+    --- PASS: TestMA3548NativeAgeStorageTradeoff/false (1.60s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/false/0/0 (0.11s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/false/0/1 (0.09s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/false/1/1 (0.08s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/false/1/0 (0.59s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/false/2/0 (0.10s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/false/2/1 (0.09s)
+    --- PASS: TestMA3548NativeAgeStorageTradeoff/true (1.23s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/true/0/0 (0.05s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/true/0/1 (0.05s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/true/1/1 (0.05s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/true/1/0 (0.04s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/true/2/0 (0.04s)
+        --- PASS: TestMA3548NativeAgeStorageTradeoff/true/2/1 (0.04s)
+PASS
+ok  	zeros3	2.842s
