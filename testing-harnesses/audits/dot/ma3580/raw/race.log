@@ -1,0 +1,41 @@
+=== RUN   TestMA3580SignedReplacement
+=== RUN   TestMA3580SignedReplacement/loose
+=== RUN   TestMA3580SignedReplacement/raw
+=== RUN   TestMA3580SignedReplacement/compressed
+=== NAME  TestMA3580SignedReplacement
+    audit_clean_current_test.go:127: MA3580 exact: genuine signed replacement, prefix wire digests, whole and seam ranges after reopen
+--- PASS: TestMA3580SignedReplacement (4.38s)
+    --- PASS: TestMA3580SignedReplacement/loose (0.58s)
+    --- PASS: TestMA3580SignedReplacement/raw (1.04s)
+    --- PASS: TestMA3580SignedReplacement/compressed (2.75s)
+=== RUN   TestDF78AssemblyCanonical
+=== RUN   TestDF78AssemblyCanonical/workers
+=== RUN   TestDF78AssemblyCanonical/inline
+=== RUN   TestDF78AssemblyCanonical/noprefix
+--- PASS: TestDF78AssemblyCanonical (60.55s)
+    --- PASS: TestDF78AssemblyCanonical/workers (21.45s)
+    --- PASS: TestDF78AssemblyCanonical/inline (19.04s)
+    --- PASS: TestDF78AssemblyCanonical/noprefix (20.05s)
+=== RUN   TestDF78Prefix
+=== RUN   TestDF78Prefix/seams-only
+    zeros3_df78_test.go:284: prefix completion read 4 of 239 chunks
+=== RUN   TestDF78Prefix/replaced
+=== RUN   TestDF78Prefix/subset
+=== RUN   TestDF78Prefix/abort-and-close
+--- PASS: TestDF78Prefix (5.65s)
+    --- PASS: TestDF78Prefix/seams-only (1.18s)
+    --- PASS: TestDF78Prefix/replaced (1.14s)
+    --- PASS: TestDF78Prefix/subset (1.58s)
+    --- PASS: TestDF78Prefix/abort-and-close (1.54s)
+=== RUN   TestDF78PrefixRaces
+--- PASS: TestDF78PrefixRaces (5.46s)
+=== RUN   TestDF78ReopenPagedParts
+--- PASS: TestDF78ReopenPagedParts (1.22s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (0.72s)
+=== RUN   TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete
+--- PASS: TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete (0.82s)
+=== RUN   TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree
+--- PASS: TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree (0.37s)
+PASS
+ok  	zeros3	80.231s

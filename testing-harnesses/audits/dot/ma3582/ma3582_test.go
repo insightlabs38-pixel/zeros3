@@ -47,6 +47,10 @@ func TestMA3582WholeSignedPrefix(t *testing.T) {
 					bodies[c][j] = row
 				}
 			}
+			var expectETag [4]string
+			for c := 0; c < clients; c++ {
+				expectETag[c] = `"` + manualMultipartETag(bodies[c][:]) + `"`
+			}
 			const region = "us-east-1"
 			creds := Credentials{AccessKeyID: "audit", SecretAccessKey: "audit-secret"}
 			signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: region}
@@ -95,7 +99,7 @@ func TestMA3582WholeSignedPrefix(t *testing.T) {
 						}
 						s.mu.Unlock()
 						complete, status, detail := doCompleteMultipartUpload(t, ts.Client(), ts.URL, signer, "b", keys[c], ids[c], parts)
-						if status != http.StatusOK || complete.ETag != `"`+manualMultipartETag(bodies[c][:])+`"` {
+						if status != http.StatusOK || complete.ETag != expectETag[c] {
 							errCh <- fmt.Sprintf("signed complete %d: %s", status, detail)
 						}
 					}(c)
