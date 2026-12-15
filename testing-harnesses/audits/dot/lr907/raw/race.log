@@ -1,0 +1,60 @@
+=== RUN   TestLR907FreshSignedStore
+=== RUN   TestLR907FreshSignedStore/ext4.raw
+=== RUN   TestLR907FreshSignedStore/ext4.raw/0/0
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.raw bytes=126123520 round=0 arm=0 chunks=702 ns=1828355187 pipe=1 gated=0 physical=32509952
+=== RUN   TestLR907FreshSignedStore/ext4.raw/0/1
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.raw bytes=126123520 round=0 arm=1 chunks=702 ns=1315606846 pipe=1 gated=138 physical=32509952
+=== RUN   TestLR907FreshSignedStore/ext4.raw/0/2
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.raw bytes=126123520 round=0 arm=2 chunks=702 ns=1466163314 pipe=1 gated=127 physical=32509952
+=== RUN   TestLR907FreshSignedStore/ext4.raw/0/3
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.raw bytes=126123520 round=0 arm=3 chunks=702 ns=1670436408 pipe=1 gated=0 physical=32509952
+=== RUN   TestLR907FreshSignedStore/ext4.gz
+=== RUN   TestLR907FreshSignedStore/ext4.gz/0/0
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.gz bytes=13813344 round=0 arm=0 chunks=218 ns=238918308 pipe=1 gated=0 physical=13873152
+=== RUN   TestLR907FreshSignedStore/ext4.gz/0/1
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.gz bytes=13813344 round=0 arm=1 chunks=218 ns=251977727 pipe=1 gated=0 physical=13873152
+=== RUN   TestLR907FreshSignedStore/ext4.gz/0/2
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.gz bytes=13813344 round=0 arm=2 chunks=218 ns=267127801 pipe=1 gated=0 physical=13873152
+=== RUN   TestLR907FreshSignedStore/ext4.gz/0/3
+    audit_openwrt_cold_test.go:117: LR907 exact name=ext4.gz bytes=13813344 round=0 arm=3 chunks=218 ns=293669765 pipe=1 gated=0 physical=13873152
+=== RUN   TestLR907FreshSignedStore/squashfs.raw
+=== RUN   TestLR907FreshSignedStore/squashfs.raw/0/0
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.raw bytes=126123520 round=0 arm=0 chunks=625 ns=1566781490 pipe=1 gated=0 physical=13623296
+=== RUN   TestLR907FreshSignedStore/squashfs.raw/0/1
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.raw bytes=126123520 round=0 arm=1 chunks=625 ns=1298375960 pipe=1 gated=144 physical=13623296
+=== RUN   TestLR907FreshSignedStore/squashfs.raw/0/2
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.raw bytes=126123520 round=0 arm=2 chunks=625 ns=1290175526 pipe=1 gated=144 physical=13623296
+=== RUN   TestLR907FreshSignedStore/squashfs.raw/0/3
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.raw bytes=126123520 round=0 arm=3 chunks=625 ns=1597349722 pipe=1 gated=0 physical=13623296
+=== RUN   TestLR907FreshSignedStore/squashfs.gz
+=== RUN   TestLR907FreshSignedStore/squashfs.gz/0/0
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.gz bytes=12498825 round=0 arm=0 chunks=191 ns=233529317 pipe=1 gated=0 physical=12550144
+=== RUN   TestLR907FreshSignedStore/squashfs.gz/0/1
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.gz bytes=12498825 round=0 arm=1 chunks=191 ns=250418692 pipe=1 gated=1 physical=12550144
+=== RUN   TestLR907FreshSignedStore/squashfs.gz/0/2
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.gz bytes=12498825 round=0 arm=2 chunks=191 ns=242223545 pipe=1 gated=0 physical=12550144
+=== RUN   TestLR907FreshSignedStore/squashfs.gz/0/3
+    audit_openwrt_cold_test.go:117: LR907 exact name=squashfs.gz bytes=12498825 round=0 arm=3 chunks=191 ns=287783216 pipe=1 gated=0 physical=12550144
+--- PASS: TestLR907FreshSignedStore (25.26s)
+    --- PASS: TestLR907FreshSignedStore/ext4.raw (11.10s)
+        --- PASS: TestLR907FreshSignedStore/ext4.raw/0/0 (2.62s)
+        --- PASS: TestLR907FreshSignedStore/ext4.raw/0/1 (2.20s)
+        --- PASS: TestLR907FreshSignedStore/ext4.raw/0/2 (2.15s)
+        --- PASS: TestLR907FreshSignedStore/ext4.raw/0/3 (2.30s)
+    --- PASS: TestLR907FreshSignedStore/ext4.gz (1.85s)
+        --- PASS: TestLR907FreshSignedStore/ext4.gz/0/0 (0.39s)
+        --- PASS: TestLR907FreshSignedStore/ext4.gz/0/1 (0.39s)
+        --- PASS: TestLR907FreshSignedStore/ext4.gz/0/2 (0.41s)
+        --- PASS: TestLR907FreshSignedStore/ext4.gz/0/3 (0.44s)
+    --- PASS: TestLR907FreshSignedStore/squashfs.raw (10.51s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.raw/0/0 (2.26s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.raw/0/1 (2.06s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.raw/0/2 (1.86s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.raw/0/3 (2.31s)
+    --- PASS: TestLR907FreshSignedStore/squashfs.gz (1.80s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.gz/0/0 (0.38s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.gz/0/1 (0.39s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.gz/0/2 (0.37s)
+        --- PASS: TestLR907FreshSignedStore/squashfs.gz/0/3 (0.44s)
+PASS
+ok  	zeros3	26.582s
