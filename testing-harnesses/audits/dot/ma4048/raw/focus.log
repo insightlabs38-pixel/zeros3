@@ -1,0 +1,41 @@
+=== RUN   TestMA4048ClassIndexWire
+=== RUN   TestMA4048ClassIndexWire/distinct
+    audit_history_prune_typed_test.go:71: MA4048 exact: class distinct identities and ordinals
+=== RUN   TestMA4048ClassIndexWire/repeat-id
+    audit_history_prune_typed_test.go:71: MA4048 exact: class repeat-id identities and ordinals
+=== RUN   TestMA4048ClassIndexWire/repeat-handle
+    audit_history_prune_typed_test.go:71: MA4048 exact: class repeat-handle identities and ordinals
+=== RUN   TestMA4048ClassIndexWire/deep-prefix
+    audit_history_prune_typed_test.go:71: MA4048 exact: class deep-prefix identities and ordinals
+--- PASS: TestMA4048ClassIndexWire (0.29s)
+    --- PASS: TestMA4048ClassIndexWire/distinct (0.05s)
+    --- PASS: TestMA4048ClassIndexWire/repeat-id (0.08s)
+    --- PASS: TestMA4048ClassIndexWire/repeat-handle (0.08s)
+    --- PASS: TestMA4048ClassIndexWire/deep-prefix (0.08s)
+=== RUN   TestMA4048RoslynClassReplay
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=0 arm=0 groups=2472 ns=958072653 alloc=266132200 calls=1059940
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=0 arm=1 groups=2472 ns=1131079119 alloc=266131864 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=0 arm=2 groups=2472 ns=964034511 alloc=236388936 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=0 arm=3 groups=2472 ns=1123864951 alloc=236388936 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=1 arm=1 groups=2472 ns=852505218 alloc=266131880 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=1 arm=2 groups=2472 ns=895433642 alloc=236388952 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=1 arm=3 groups=2472 ns=1153477369 alloc=236388920 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=1 arm=0 groups=2472 ns=974526618 alloc=266131864 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=2 arm=2 groups=2472 ns=1368333473 alloc=236388936 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=2 arm=3 groups=2472 ns=754850380 alloc=236388952 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=2 arm=0 groups=2472 ns=1138582226 alloc=266131864 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=2 arm=1 groups=2472 ns=786011552 alloc=266131896 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=3 arm=3 groups=2472 ns=1080403009 alloc=236388920 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=3 arm=0 groups=2472 ns=1000624755 alloc=266131880 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=3 arm=1 groups=2472 ns=755963238 alloc=266131880 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=3 arm=2 groups=2472 ns=1075215429 alloc=236388936 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=4 arm=0 groups=2472 ns=976839287 alloc=266131896 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=4 arm=1 groups=2472 ns=1039440384 alloc=266131880 calls=1059939
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=4 arm=2 groups=2472 ns=939935765 alloc=236388920 calls=1059897
+    audit_history_prune_typed_test.go:137: MA4048 Roslyn round=4 arm=3 groups=2472 ns=918503881 alloc=236388936 calls=1059897
+    audit_history_prune_typed_test.go:140: MA4048 exact: all encoded CLR components and all native MGS1 replays
+--- PASS: TestMA4048RoslynClassReplay (26.69s)
+=== RUN   TestDF111PrefixIndexGet
+--- PASS: TestDF111PrefixIndexGet (0.02s)
+PASS
+ok  	zeros3	27.030s
