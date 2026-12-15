@@ -19,8 +19,8 @@ cd ma3481/src
 export MA3481_CMAKE="$r/ma3446/fixture" MA3481_CURL="$r/ma3434/fixture"
 gofmt -w zeros3.go audit_prefetch_scratch_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3382/owner-root.json ../../ma3434/SHA256SUMS ../../ma3446/SHA256SUMS zeros3.go audit_prefetch_scratch_test.go);$GOMAXPROCS"
-targets='^(TestMA3481(WholePricingReuse|PricingCodecState|RawPricingCost))$'
+targets='^(TestMA3481(WholePricingReuse|PricingCodecState))$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA3481_RACE=1 go test -short -race -v -run "$targets" -count=1 -timeout=420s
-for p in focus race;do test "$(grep -c 'MA3481 exact' "../raw/$p.log")" = 3;done
+for p in focus race;do test "$(grep -c 'MA3481 exact' "../raw/$p.log")" = 2;done
 printf '0\n' >../run.exit

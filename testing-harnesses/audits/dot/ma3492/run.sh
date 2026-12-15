@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
+exec 9>native-stage-0329.lock; flock -w 7200 9
+test "$(cat ma3454/run.exit)" = 0
+test "$(cat ma3481/run.exit)" = 0
+test ! -f ma3492/run.exit || exit 0
+python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2250000000 --age-hours .75 >&2
+bash ma3434/prepare.sh && bash ma3446/prepare.sh >ma3492/archive-setup.log 2>&1
+. ./run-tools/run_phase.sh
+mkdir -p ma3492/{src,tmp,raw}
+test "$(cat ma3382/run.exit)" = 0; cp ma3382/raw/owner.log ma3492/raw/owner.log
+tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
+export TMPDIR="$r/ma3492/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=100 GOFLAGS="-p=1 -buildvcs=false"
+for f in "$r"/ma3382/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3492/src/;done
+python3 ma3492/generate.py ma3382/upstream/zeros3.go ma3492/src/zeros3.go
+cp ma3492/ma3492_test.go ma3492/src/audit_prefetch_scratch_test.go
+cd ma3492/src
+export MA3470_CMAKE="$r/ma3446/fixture" MA3470_CURL="$r/ma3434/fixture"
+gofmt -w zeros3.go audit_prefetch_scratch_test.go
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3382/owner-root.json ../../ma3434/SHA256SUMS ../../ma3446/SHA256SUMS zeros3.go audit_prefetch_scratch_test.go);$GOMAXPROCS"
+targets='^(TestMA3492PricePathFourArms|TestMA3492RawPricingCost)$'
+run_phase focus ../raw/focus.log env GOMEMLIMIT=3000MiB go test -short -v -run "$targets" -count=1 -timeout=660s
+test "$(grep -c 'MA3492 exact' ../raw/focus.log)" = 2
+printf '0\n' >../run.exit
