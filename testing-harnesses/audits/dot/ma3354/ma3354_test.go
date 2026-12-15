@@ -71,6 +71,23 @@ func TestMA3354ConcurrentGeneration(t *testing.T){
  }
  release()
  if good==0{t.Fatal("no protected table row")}
+ const canonical="12345678-1234-4123-8123-123456789abc"
+ const version="ff345678-1234-4123-8123-123456789abc"
+ const hexETag="0123456789abcdef0123456789abcdef"
+ legacy:=time.Date(1902,4,4,1,2,3,456,time.FixedZone("old",-5*3600))
+ entries:=[]*historyVersionEntry{
+   {manifestUUID:canonical,versionID:canonical,etag:hexETag,archivedAt:time.Unix(-1060,4).UTC(),seq:1,reason:"overwrite",contentType:"text/plain"},
+   {manifestUUID:canonical,versionID:version,etag:"legacy",archivedAt:legacy,seq:2,size:3,reason:"delete",contentType:"text/plain"},
+   {manifestUUID:"legacy UUID that remains valid inline",versionID:"old document revision",etag:hexETag,archivedAt:legacy,seq:17,size:4,reason:"old",contentType:"legacy MIME"},
+ }
+ for _,dict:=range []*nsDict{newNSDict(nil),{strs:make([]string,nsDictMax),idx:map[string]uint64{}}}{
+   row,e:=dict.appendHistory(nil,entries);mustOK(t,e)
+   g:=&nsGen{strs:dict.strs}
+   expected,e:=g.decodeHistory(row);mustOK(t,e)
+   n,_,ok:=ma3355Protected(row,dict.strs,len(expected),nil)
+   if !ok||n!=len(expected){t.Fatal("legacy or inline protected count differs",n,len(expected))}
+   if _,_,ok=ma3355Protected(row,dict.strs,len(expected)-1,nil);ok{t.Fatal("count path cannot protect an eligible row")}
+ }
  t.Logf("MA3355 checked %d on-disk row mutations/truncations, %d valid",len(cases),good)
  started,signal:=make(chan struct{}),make(chan struct{})
   var once sync.Once
