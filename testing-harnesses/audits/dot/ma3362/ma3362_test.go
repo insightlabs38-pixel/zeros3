@@ -1,0 +1,70 @@
+package main
+
+import(
+ "fmt"
+ "reflect"
+ "testing"
+ "time"
+)
+
+func TestMA3362PublishedPlans(t *testing.T){
+ keys:=make([]string,128)
+ for i:=range keys{keys[i]=fmt.Sprintf("protected/%05d",i)}
+ dir,s:=pruneFixture(t,keys,5)
+ var before []HistoryPruneResult
+ options:=[]historyPruneOptions{
+   {Bucket:"b",Prefix:"protected/",KeepLast:pruneKeep(9)},
+   {Bucket:"b",Prefix:"protected/",KeepLast:pruneKeep(3)},
+   {Bucket:"b",Prefix:"protected/",KeepLast:pruneKeep(0),OlderThan:time.Hour,Now:time.Now().Add(2*time.Hour)},
+   {Bucket:"b",Key:keys[0],KeepLast:pruneKeep(9)},
+ }
+ for _,opt:=range options{before=append(before,mustPrunePlan(t,s,opt))}
+ if before[0].HistoricalExamined!=640||before[0].HistoricalSelected!=0||before[1].HistoricalSelected!=256||before[2].HistoricalSelected!=640{
+   t.Fatal("wrong protected/mixed/dense results")
+ }
+ mustOK(t,s.nsConsolidate(true));mustOK(t,s.Close())
+ s,e:=OpenStore(dir);mustOK(t,e);defer s.Close()
+ if s.ns.gen==nil||!s.ns.gen.meta.Published{t.Fatal("missing durable table")}
+ for i,opt:=range options{
+   got:=mustPrunePlan(t,s,opt)
+   if !reflect.DeepEqual(got,before[i]){t.Fatal("published count/selection differs",i)}
+ }
+ t.Log("MA3362 exact published protected, mixed, dense and single-key plans")
+}
+
+func TestMA3362PinnedCounts(t *testing.T){
+ _,s:=pruneFixture(t,[]string{"p/0","p/1","p/2"},5)
+ defer s.Close()
+ mustOK(t,s.nsConsolidate(true))
+ started,released,finished:=make(chan struct{}),make(chan struct{}),make(chan struct{})
+ defer func(){
+  select{case <-released:default:close(released)}
+  select{case <-finished:case <-time.After(10*time.Second):}
+ }()
+ type receipt struct{err error; count map[string]int; materialized bool}
+ complete:=make(chan receipt,1)
+ go func(){
+  defer close(finished)
+  r:=receipt{count:map[string]int{}}
+  r.err=s.walkHistoryPruneRows("b","p/","",new(8),func(key []byte,entries []*historyVersionEntry,n int){
+   if len(entries)!=0{r.materialized=true}
+   if len(r.count)==0{close(started);<-released}
+   r.count[string(key)]=n
+  })
+  complete<-r
+ }()
+ select{case <-started:case <-time.After(10*time.Second):t.Fatal("reader didn't pin published generation")}
+ mustPutObject(t,s,"b","p/2",[]byte("next real version"),"text/plain",nil)
+ mustOK(t,s.nsConsolidate(true))
+ close(released)
+ select{
+ case r:=<-complete:
+  mustOK(t,r.err)
+  if r.materialized||!reflect.DeepEqual(r.count,map[string]int{"p/0":5,"p/1":5,"p/2":5}){t.Fatal("old count changed on generation swap",r)}
+ case <-time.After(10*time.Second):
+  t.Fatal("pinned reader did not finish")
+ }
+ got:=mustPrunePlan(t,s,historyPruneOptions{Bucket:"b",Prefix:"p/",KeepLast:pruneKeep(8)})
+ if got.HistoricalExamined!=16||got.HistoricalSelected!=0{t.Fatal("active generation did not show new version")}
+ t.Log("MA3362 exact old count-only snapshot and live counts after concurrent generation swap")
+}

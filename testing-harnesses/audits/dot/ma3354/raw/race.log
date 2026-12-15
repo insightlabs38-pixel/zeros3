@@ -1,0 +1,6 @@
+=== RUN   TestMA3354ConcurrentGeneration
+    audit_prefetch_scratch_test.go:134: MA3355 checked 1885 on-disk row mutations/truncations, 1261 valid
+    audit_prefetch_scratch_test.go:179: MA3354 exact pinned history survived write and published generation swap
+--- PASS: TestMA3354ConcurrentGeneration (0.74s)
+PASS
+ok  	zeros3	1.766s

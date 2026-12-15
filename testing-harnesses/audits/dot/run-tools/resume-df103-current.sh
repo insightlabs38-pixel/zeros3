@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-stages=(ma3335 ma3337 ma3338 ma3339 ma3340 ma3342 ma3343 ma3344 ma3345 lr910 ma3347 ma3348 ma3349 ma3352 ma3354 ma3357 ma3358 ma3359 ma3360)
+stages=(ma3335 ma3337 ma3338 ma3339 ma3340 ma3342 ma3343 ma3344 ma3345 lr910 ma3347 ma3348 ma3349 ma3352 ma3354 ma3357 ma3358 ma3359 ma3360 ma3362)
 done_stage() { [[ -f "$1/run.exit" && "$(cat "$1/run.exit")" == 0 ]]; }
 case "${1:---run}" in
 --status)
@@ -17,6 +17,7 @@ case "${1:---run}" in
 esac
 exec 8>resume-df103-current.lock
 flock -n 8 || { echo "DF103 resume already running"; exit 0; }
+bash run-tools/bootstrap-df103-go.sh
 if [[ ! -f ma3335/upstream/zeros3.go || "$(git hash-object ma3335/upstream/zeros3.go)" != cb73ae26516bdb211defa9fbf6a6aaee7f7b907b ]];then
     python3 ma3335/hydrate.py
 fi

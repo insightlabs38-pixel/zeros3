@@ -24,3 +24,9 @@ Before a long native gate finishes, register intact test-phase
 pairs listed by `python3 run-tools/ready-phase-receipts.py maNNNN`.
 The runner reuses a restored log only when its digest and input
 fingerprint still match. A partial attempt never qualifies.
+
+The latest launcher also verifies the pinned Linux/amd64 Go
+1.27.0 compiler before running tests. If the audit's toolchain
+directory is empty, it downloads and verifies the official
+archive before installing atomically. A different existing
+compiler is not overwritten.

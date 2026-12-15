@@ -1,0 +1,105 @@
+=== RUN   TestMA3354CheckpointPrice
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=0 round=0 selected=0 ns=1872064 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=1 round=0 selected=0 ns=1270336 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=2 round=0 selected=0 ns=1040149 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=3 round=0 selected=0 ns=408626 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=4 round=0 selected=0 ns=1478931 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=5 round=0 selected=0 ns=950835 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=6 round=0 selected=0 ns=351120 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=7 round=0 selected=0 ns=1492612 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=0 round=1 selected=0 ns=1279440 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=1 round=1 selected=0 ns=1179509 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=2 round=1 selected=0 ns=1055191 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=3 round=1 selected=0 ns=532784 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=4 round=1 selected=0 ns=1433332 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=5 round=1 selected=0 ns=925726 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=6 round=1 selected=0 ns=318491 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=7 round=1 selected=0 ns=1593944 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=0 round=2 selected=0 ns=1427553 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=1 round=2 selected=0 ns=1169714 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=2 round=2 selected=0 ns=1125868 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=3 round=2 selected=0 ns=314164 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=4 round=2 selected=0 ns=1522026 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=5 round=2 selected=0 ns=934469 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=6 round=2 selected=0 ns=312351 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=7 round=2 selected=0 ns=1568726 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=0 round=3 selected=0 ns=1408194 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=1 round=3 selected=0 ns=1235574 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=2 round=3 selected=0 ns=972147 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=3 round=3 selected=0 ns=313373 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=1 slot=4 round=3 selected=0 ns=1469286 allocated=2080760
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=2 slot=5 round=3 selected=0 ns=938726 allocated=1769928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=3 slot=6 round=3 selected=0 ns=311099 allocated=504
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=fully-protected mode=0 slot=7 round=3 selected=0 ns=1794467 allocated=2129912
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=0 round=0 selected=2048 ns=1408414 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=1 round=0 selected=2048 ns=1395004 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=2 round=0 selected=2048 ns=1118978 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=3 round=0 selected=2048 ns=1049613 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=4 round=0 selected=2048 ns=1341182 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=5 round=0 selected=2048 ns=1458030 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=6 round=0 selected=2048 ns=1089343 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=7 round=0 selected=2048 ns=1313882 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=0 round=1 selected=2048 ns=1339160 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=1 round=1 selected=2048 ns=1323897 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=2 round=1 selected=2048 ns=1090966 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=3 round=1 selected=2048 ns=1386671 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=4 round=1 selected=2048 ns=1593303 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=5 round=1 selected=2048 ns=1061211 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=6 round=1 selected=2048 ns=1099398 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=7 round=1 selected=2048 ns=1405700 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=0 round=2 selected=2048 ns=1298358 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=1 round=2 selected=2048 ns=1395525 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=2 round=2 selected=2048 ns=1122433 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=3 round=2 selected=2048 ns=1176154 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=4 round=2 selected=2048 ns=1333311 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=5 round=2 selected=2048 ns=1214031 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=6 round=2 selected=2048 ns=1340832 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=7 round=2 selected=2048 ns=1373192 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=0 round=3 selected=2048 ns=1312019 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=1 round=3 selected=2048 ns=1297397 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=2 round=3 selected=2048 ns=1055392 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=3 round=3 selected=2048 ns=1081041 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=1 slot=4 round=3 selected=2048 ns=1357517 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=2 slot=5 round=3 selected=2048 ns=1384989 allocated=2220136
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=3 slot=6 round=3 selected=2048 ns=1134601 allocated=2220184
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=two-per-key mode=0 slot=7 round=3 selected=2048 ns=1300261 allocated=2408440
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=0 round=0 selected=5120 ns=1643279 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=1 round=0 selected=5120 ns=1603799 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=2 round=0 selected=5120 ns=1195063 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=3 round=0 selected=5120 ns=1180882 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=4 round=0 selected=5120 ns=1391879 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=5 round=0 selected=5120 ns=1150215 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=6 round=0 selected=5120 ns=1097906 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=7 round=0 selected=5120 ns=1461935 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=0 round=1 selected=5120 ns=1369176 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=1 round=1 selected=5120 ns=1384528 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=2 round=1 selected=5120 ns=1109964 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=3 round=1 selected=5120 ns=1103445 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=4 round=1 selected=5120 ns=1795188 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=5 round=1 selected=5120 ns=1127591 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=6 round=1 selected=5120 ns=1392771 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=7 round=1 selected=5120 ns=1361383 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=0 round=2 selected=5120 ns=2049471 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=1 round=2 selected=5120 ns=1478560 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=2 round=2 selected=5120 ns=1366030 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=3 round=2 selected=5120 ns=1110214 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=4 round=2 selected=5120 ns=1633454 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=5 round=2 selected=5120 ns=1297648 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=6 round=2 selected=5120 ns=1423157 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=7 round=2 selected=5120 ns=1528275 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=0 round=3 selected=5120 ns=1600003 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=1 round=3 selected=5120 ns=1352911 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=2 round=3 selected=5120 ns=1541424 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=3 round=3 selected=5120 ns=1226029 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=1 slot=4 round=3 selected=5120 ns=1401023 allocated=2826232
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=2 slot=5 round=3 selected=5120 ns=1185878 allocated=2637928
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=3 slot=6 round=3 selected=5120 ns=1218348 allocated=2637976
+    audit_prefetch_scratch_test.go:57: MA3354 sample shape=dense mode=0 slot=7 round=3 selected=5120 ns=1381974 allocated=2826232
+    audit_prefetch_scratch_test.go:61: MA3354 exact reopened durable-table plans across four modes
+--- PASS: TestMA3354CheckpointPrice (0.45s)
+=== RUN   TestMA3354ConcurrentGeneration
+    audit_prefetch_scratch_test.go:134: MA3355 checked 1885 on-disk row mutations/truncations, 1261 valid
+    audit_prefetch_scratch_test.go:179: MA3354 exact pinned history survived write and published generation swap
+--- PASS: TestMA3354ConcurrentGeneration (0.04s)
+PASS
+ok  	zeros3	0.500s
