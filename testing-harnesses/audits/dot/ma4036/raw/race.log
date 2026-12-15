@@ -1,0 +1,27 @@
+=== RUN   TestMA4036ManagedFirstRun
+=== RUN   TestMA4036ManagedFirstRun/tiny
+    audit_history_prune_typed_test.go:85: MA4036 exact: tiny, 96 stable records
+=== RUN   TestMA4036ManagedFirstRun/zero
+    audit_history_prune_typed_test.go:85: MA4036 exact: zero, 50000 stable records
+=== RUN   TestMA4036ManagedFirstRun/duplicate
+    audit_history_prune_typed_test.go:85: MA4036 exact: duplicate, 50000 stable records
+=== RUN   TestMA4036ManagedFirstRun/wide
+    audit_history_prune_typed_test.go:85: MA4036 exact: wide, 40 stable records
+--- PASS: TestMA4036ManagedFirstRun (1.21s)
+    --- PASS: TestMA4036ManagedFirstRun/tiny (0.00s)
+    --- PASS: TestMA4036ManagedFirstRun/zero (0.40s)
+    --- PASS: TestMA4036ManagedFirstRun/duplicate (0.67s)
+    --- PASS: TestMA4036ManagedFirstRun/wide (0.13s)
+=== RUN   TestMA4036ManagedLifecycleBothBudgets
+=== RUN   TestMA4036ManagedLifecycleBothBudgets/normal
+=== RUN   TestMA4036ManagedLifecycleBothBudgets/forced-spill
+--- PASS: TestMA4036ManagedLifecycleBothBudgets (9.83s)
+    --- PASS: TestMA4036ManagedLifecycleBothBudgets/normal (5.50s)
+    --- PASS: TestMA4036ManagedLifecycleBothBudgets/forced-spill (4.34s)
+=== RUN   TestMA4036RoslynSpillInvariant
+    audit_history_prune_typed_test.go:115: MA4036 exact: 2472 Roslyn components at both staging budgets
+--- PASS: TestMA4036RoslynSpillInvariant (33.37s)
+=== RUN   TestDF111SpoolSpill
+--- PASS: TestDF111SpoolSpill (0.15s)
+PASS
+ok  	zeros3	45.651s

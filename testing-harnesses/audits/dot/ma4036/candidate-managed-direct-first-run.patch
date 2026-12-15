@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "33a0107d10b44079bc856a7d58b83f015e03cd5472cb6ea3329c7324693b70c8"
+ 
+ // END rgProducerSource
+ 
+@@ -152902,11 +152902,11 @@
+ 		return e
+ 	}
+ 	s.f, s.w = f, bufio.NewWriterSize(f, 64<<10)
+-	if _, e = s.w.Write(s.mem); e != nil {
+-		return e
+-	}
++	// The first run's payload is already resident. Write it directly
++	// in sorted order; only later runs need the scratch data file.
++	e = s.flushRun(true)
+ 	s.mem = nil
+-	return s.flushRun() // the staged index (any length) becomes the first run
++	return e
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+@@ -152954,13 +152954,13 @@
+ 	s.chunkSize += int64(len(b))
+ 	s.count++
+ 	if len(s.index) == repIXsortRunRecords {
+-		return s.flushRun()
++		return s.flushRun(false)
+ 	}
+ 	return nil
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+-func (s *repIXSortedRefSpool) flushRun() error {
++func (s *repIXSortedRefSpool) flushRun(inMemory bool) error {
+ 	if len(s.index) == 0 {
+ 		return nil
+ 	}
+@@ -152989,6 +152989,12 @@
+ 		if _, e = w.Write(h[:]); e != nil {
+ 			return e
+ 		}
++		if inMemory {
++			if _, e = w.Write(s.mem[x.dataOff : x.dataOff+int64(x.n)]); e != nil {
++				return e
++			}
++			continue
++		}
+ 		if cap(buf) < int(x.n) {
+ 			buf = make([]byte, x.n)
+ 		} else {
+@@ -153011,13 +153017,15 @@
+ 	if e = run.Close(); e != nil {
+ 		return e
+ 	}
+-	if e = s.f.Truncate(0); e != nil {
+-		return e
+-	}
+-	if _, e = s.f.Seek(0, io.SeekStart); e != nil {
+-		return e
++	if !inMemory {
++		if e = s.f.Truncate(0); e != nil {
++			return e
++		}
++		if _, e = s.f.Seek(0, io.SeekStart); e != nil {
++			return e
++		}
++		s.w.Reset(s.f)
+ 	}
+-	s.w.Reset(s.f)
+ 	s.chunkSize = 0
+ 	s.index = s.index[:0]
+ 	return nil
+@@ -153085,7 +153093,7 @@
+ 		s.index, s.mem = nil, nil
+ 		return nil
+ 	}
+-	if e := s.flushRun(); e != nil {
++	if e := s.flushRun(false); e != nil {
+ 		return e
+ 	}
+ 	if len(s.runs) > 512 {

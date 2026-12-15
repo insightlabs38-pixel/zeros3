@@ -49,18 +49,30 @@ p=p.replace(x,'''        if lazy&&ops==nil{
             }
         }
 '''+x)
+
+x='var head, lits, res []byte'
+assert p.count(x)==1
+p=p.replace(x,'''var head, lits, res []byte
+    var resSize,litSize int
+    sized:=ma4054Mode&1!=0''')
+x='lits = append(lits, op.lit...)'
+assert p.count(x)==1
+p=p.replace(x,'if sized{litSize+=len(op.lit)}else{lits=append(lits,op.lit...)}')
+x='res = append(res, op.res...)'
+assert p.count(x)==1
+p=p.replace(x,'if sized{resSize+=len(op.res)}else{res=append(res,op.res...)}')
 x='''	p := binary.AppendUvarint(nil, uint64(len(res)))
 	p = append(p, res...)'''
 assert p.count(x)==1
-p=p.replace(x,'''    if ma4054Mode&1!=0{
+p=p.replace(x,'''    if sized{
       var rl,ll [binary.MaxVarintLen64]byte
-      rn,ln:=binary.PutUvarint(rl[:],uint64(len(res))),binary.PutUvarint(ll[:],uint64(len(lits)))
-      k:=make([]byte,0,rn+len(res)+ln+len(lits)+len(head))
+      rn,ln:=binary.PutUvarint(rl[:],uint64(resSize)),binary.PutUvarint(ll[:],uint64(litSize))
+      k:=make([]byte,0,rn+resSize+ln+litSize+len(head))
       k=append(k,rl[:rn]...)
-      k=append(k,res...)
+      for _,op:=range ops{if op.base>=0&&op.res!=nil{k=append(k,op.res...)}}
       k=append(k,ll[:ln]...)
-      k=append(k,lits...)
+      for _,op:=range ops{if op.base<0{k=append(k,op.lit...)}}
       return append(k,head...),ops
     }
-'''+x)
+''' +x)
 b.write_text(s[:i]+p+s[j:])
