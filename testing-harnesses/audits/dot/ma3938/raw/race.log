@@ -1,0 +1,24 @@
+=== RUN   TestMA3938VerifyPack
+=== RUN   TestMA3938VerifyPack/80
+    audit_history_prune_typed_test.go:73: MA3938 price rows=80 pages=3 archive=6091 round=0 arm=0 firstreads=6 bytes=6011 ns=519884 alloc=112880 calls=508
+    audit_history_prune_typed_test.go:73: MA3938 price rows=80 pages=3 archive=6091 round=0 arm=1 firstreads=6 bytes=6011 ns=504261 alloc=106800 calls=505
+    audit_history_prune_typed_test.go:73: MA3938 price rows=80 pages=3 archive=6091 round=0 arm=2 firstreads=1 bytes=6011 ns=776642 alloc=145792 calls=511
+    audit_history_prune_typed_test.go:73: MA3938 price rows=80 pages=3 archive=6091 round=0 arm=3 firstreads=1 bytes=6011 ns=538482 alloc=139712 calls=508
+    audit_history_prune_typed_test.go:76: MA3938 exact: 80 real checkpoint rows and authenticated archive
+=== RUN   TestMA3938VerifyPack/1536
+    audit_history_prune_typed_test.go:73: MA3938 price rows=1536 pages=25 archive=120835 round=0 arm=0 firstreads=50 bytes=120755 ns=8483970 alloc=1039128 calls=7871
+    audit_history_prune_typed_test.go:73: MA3938 price rows=1536 pages=25 archive=120835 round=0 arm=1 firstreads=50 bytes=120755 ns=9210355 alloc=909208 calls=7846
+    audit_history_prune_typed_test.go:73: MA3938 price rows=1536 pages=25 archive=120835 round=0 arm=2 firstreads=4 bytes=120755 ns=8804813 alloc=1072040 calls=7874
+    audit_history_prune_typed_test.go:73: MA3938 price rows=1536 pages=25 archive=120835 round=0 arm=3 firstreads=4 bytes=120755 ns=9719464 alloc=942120 calls=7849
+    audit_history_prune_typed_test.go:76: MA3938 exact: 1536 real checkpoint rows and authenticated archive
+--- PASS: TestMA3938VerifyPack (0.26s)
+    --- PASS: TestMA3938VerifyPack/80 (0.02s)
+    --- PASS: TestMA3938VerifyPack/1536 (0.25s)
+=== RUN   TestFB09MetadataPagesMatchCheckpoint
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.02s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.18s)
+PASS
+ok  	zeros3	1.500s
