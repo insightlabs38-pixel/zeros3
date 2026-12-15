@@ -878,3 +878,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3848 sealed clean no-delta Git memory fix on both pinned Go and zlib corpora, six native full/REF/OFS witnesses, eight historical SHA fixtures, normal/race, producer and both Linux builds. Both verification passes retained and exact patch inverse. REF/OFS restore unchanged.
 
 - MA3876 separately compares stable index sort, allocation-free generic comparison overhead and caller-owned record scratch. Comparators use all emitted fields and exact ties, with four public holdouts; no persistent layout or main path change.
+
+- MA3850 exact ordinary/race caps preserved short-read and warm gains but cold scattered TAR 1/16 cap still used 4.30 MB vs 3.89 MB stock, slower with more allocation. Retain negative/default hold and separately price request-local reuse. Hosted re-read independently verified the 1,015,753-byte checkpoint and 9,124 registered paths at an immutable ref.
