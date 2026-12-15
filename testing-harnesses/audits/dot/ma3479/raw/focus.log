@@ -1,0 +1,22 @@
+=== RUN   TestMA3479ReadPricedApply
+=== RUN   TestMA3479ReadPricedApply/archive
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=archive r=0 mode=0 ns=868409843 frames=19 tighter=0 actualWritten=74269 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=archive r=0 mode=1 ns=373075655 frames=19 tighter=0 actualWritten=74269 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=archive r=1 mode=1 ns=436150696 frames=19 tighter=0 actualWritten=74269 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=archive r=1 mode=0 ns=425965306 frames=19 tighter=0 actualWritten=74269 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=archive r=2 mode=0 ns=395734636 frames=19 tighter=0 actualWritten=74269 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=archive r=2 mode=1 ns=1009757686 frames=19 tighter=0 actualWritten=74269 deltas=3 applied=3
+=== RUN   TestMA3479ReadPricedApply/read-priced
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=read-priced r=0 mode=0 ns=763393846 frames=19 tighter=19 actualWritten=74372 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=read-priced r=0 mode=1 ns=980738122 frames=19 tighter=19 actualWritten=74372 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=read-priced r=1 mode=1 ns=792182958 frames=19 tighter=19 actualWritten=74372 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=read-priced r=1 mode=0 ns=693474894 frames=19 tighter=19 actualWritten=74372 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=read-priced r=2 mode=0 ns=1239093119 frames=19 tighter=19 actualWritten=74372 deltas=3 applied=3
+    audit_prefetch_scratch_test.go:89: MA3479 price profile=read-priced r=2 mode=1 ns=758210239 frames=19 tighter=19 actualWritten=74372 deltas=3 applied=3
+=== NAME  TestMA3479ReadPricedApply
+    audit_prefetch_scratch_test.go:101: MA3479 exact native applied optimizer and signed readback
+--- PASS: TestMA3479ReadPricedApply (9.88s)
+    --- PASS: TestMA3479ReadPricedApply/archive (3.95s)
+    --- PASS: TestMA3479ReadPricedApply/read-priced (5.73s)
+PASS
+ok  	zeros3	9.890s
