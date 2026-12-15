@@ -1,0 +1,144 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74472    Portable snapshot bundles (`zeros3 bundle`)
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96685    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108909    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116262    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117348    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118627    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119859    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120803    Verified decoded-window cache (B9)
+-//   123089    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124379    Windowed and estimated similarity deltas (extracted dcore)
+-//   126638    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134759    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141031    CLI dispatch, HTTP server/startup, and main
++//    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -77880,16 +77880,15 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu         sync.Mutex
+-	max        int64
+-	cost       int64
+-	reps       map[[32]byte]repCacheRep
+-	derived    map[[32]byte]repCacheDerived
+-	roots      map[string]repCacheRoot
+-	order      []repCacheKey // insertion order: oldest first
+-	rootTicket uint64
+-	hits       atomic.Int64
+-	misses     atomic.Int64
++	mu      sync.Mutex
++	max     int64
++	cost    int64
++	reps    map[[32]byte]repCacheRep
++	derived map[[32]byte]repCacheDerived
++	roots   map[string]repCacheRoot
++	order   []repCacheKey // insertion order: oldest first
++	hits    atomic.Int64
++	misses  atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+@@ -77909,10 +77908,9 @@
+ }
+ 
+ type repCacheRoot struct {
+-	root   *repRoot
+-	cost   int64
+-	sig    repFileSignature
+-	ticket uint64
++	root *repRoot
++	cost int64
++	sig  repFileSignature
+ }
+ 
+ const repReadCacheBytes = 96 << 20
+@@ -78012,15 +78010,10 @@
+ 		c.cost -= old.cost
+ 		delete(c.roots, r.ManifestUUID)
+ 	}
+-	c.rootTicket++
+-	ticket := c.rootTicket
+-	var id [32]byte
+-	binary.LittleEndian.PutUint64(id[:8], ticket)
+-	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, ticket}
++	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig}
+ 	c.cost += cost
+-	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, id: id})
++	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, id: [32]byte{1}})
+ 	c.evictLocked()
+-	c.compactRootTickets()
+ }
+ 
+ func (c *repReadCache) dropRoot(uuid string) {
+@@ -78029,42 +78022,21 @@
+ 	if e, ok := c.roots[uuid]; ok {
+ 		c.cost -= e.cost
+ 		delete(c.roots, uuid)
+-		c.compactRootTickets()
+-	}
+-}
+-
+-func (c *repReadCache) compactRootTickets() {
+-	live := len(c.roots) + len(c.reps) + len(c.derived)
+-	if len(c.order) <= 2*live+256 {
+-		return
+-	}
+-	q := make([]repCacheKey, 0, live+64)
+-	for _, k := range c.order {
+-		if k.uuid != "" {
+-			e, ok := c.roots[k.uuid]
+-			if !ok || e.ticket != binary.LittleEndian.Uint64(k.id[:8]) {
+-				continue
+-			}
+-		}
+-		q = append(q, k)
+ 	}
+-	c.order = q
+ }
+ 
+ func (c *repReadCache) purge() {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
+-	c.rootTicket = 0
+ }
+ 
+ func (c *repReadCache) evictLocked() {
+ 	for c.cost > c.max && len(c.order) > 0 {
+ 		k := c.order[0]
+-		c.order[0] = repCacheKey{}
+ 		c.order = c.order[1:]
+ 		if k.uuid != "" {
+-			if e, ok := c.roots[k.uuid]; ok && e.ticket == binary.LittleEndian.Uint64(k.id[:8]) {
++			if e, ok := c.roots[k.uuid]; ok {
+ 				c.cost -= e.cost
+ 				delete(c.roots, k.uuid)
+ 			}
+@@ -114586,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f56676e36514f3d87d99899b13a63d776238e5d32145b52d78a476370858bfdf"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 

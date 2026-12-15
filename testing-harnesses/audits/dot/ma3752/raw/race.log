@@ -1,0 +1,18 @@
+=== RUN   TestMA3752QuietAndPressure
+    audit_clean_current_test.go:58: MA3752 exact: current FIFO incarnation, quiet mixed-cache bound, and purge
+--- PASS: TestMA3752QuietAndPressure (0.09s)
+=== RUN   TestMA3752Signed
+    audit_clean_current_test.go:132: MA3752 exact: 24 durable root replacements and signed authority reads
+--- PASS: TestMA3752Signed (42.99s)
+=== RUN   TestB8CanonicalCrossFormat
+=== RUN   TestB8CanonicalCrossFormat/sequential_gzip
+--- PASS: TestB8CanonicalCrossFormat (171.30s)
+    --- PASS: TestB8CanonicalCrossFormat/sequential_gzip (2.77s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.26s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.43s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.17s)
+PASS
+ok  	zeros3	224.695s

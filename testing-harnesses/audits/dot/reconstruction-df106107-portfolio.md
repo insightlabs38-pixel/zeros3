@@ -102,3 +102,8 @@ its backing, so costs and correctness are not conflated.
 backing in two original wheels. [MA3754](ma3754/PLAN.md) measures
 actual retained heap; [MA3756](ma3756/PLAN.md) broadens the already
 qualified composition's adjacent native functional checks.
+
+[MA3752](ma3752/README.md) sealed the [clean ticket patch](ma3752/sealed-df106-107-bounded-root-cache-tickets.patch)
+on the exact owner, with broader cross-format/race checks. This fixes
+quiet stale tickets and newer root eviction, not every form of Go
+queue retention or admission pressure.
