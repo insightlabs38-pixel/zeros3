@@ -1,0 +1,157 @@
+--- a/zeros3.go	2026-12-15 01:38:33.687544748 +0000
++++ b/zeros3.go	2026-12-15 01:55:45.767581658 +0000
+@@ -47460,13 +47460,23 @@
+ 	var sel, raw, small []packUsage
+ 	st := s.packSnap()
+ 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
+-	for _, u := range s.maintPackUsages(st, live) {
++	us := s.maintPackUsages(st, live)
++	if f36RemotePolicy != nil {
++		f36Usages = us
++	}
++	for _, u := range us {
+ 		id := [2]string{u.Tier, u.ID}
+ 		if !ep.packs0[id] || st.packs[u.idx].open {
+ 			continue
+ 		}
+ 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
++		if f36RemotePolicy != nil && !u.fullyDead() && remoteBodyAt(st.packs[u.idx].path) != nil {
++			reclaim = false // F36: remote members are cleaned per object (f36RemoteCompactions)
++		}
+ 		probe := rawOn && !reclaim && u.rawCandidate()
++		if probe && f36RemotePolicy != nil && remoteBodyAt(st.packs[u.idx].path) != nil {
++			probe = false // F36: a remote rewrite is the object policy's decision alone
++		}
+ 		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow {
+ 			small = append(small, u)
+ 		}
+@@ -48549,6 +48559,9 @@
+ // offloads, retires the old object whole. A store without usable remote
+ // credentials compacts nothing, since carrying would have to read the object.
+ func (s *Store) remoteCompactions(st *packState, order []int32, maxLive int) map[int32]bool {
++	if f36RemotePolicy != nil {
++		return s.f36RemoteCompactions(st, order)
++	}
+ 	if maxLive <= 0 {
+ 		return nil
+ 	}
+@@ -53698,7 +53711,11 @@
+ 
+ // DefaultRemoteOffloadOptions are DF22's operating point.
+ func DefaultRemoteOffloadOptions() RemoteOffloadOptions {
+-	return RemoteOffloadOptions{BundleBelow: 1 << 20, BundleTarget: 8 << 20, BundleSpan: time.Hour}
++	o := RemoteOffloadOptions{BundleBelow: 1 << 20, BundleTarget: 8 << 20, BundleSpan: time.Hour}
++	if f36OffloadOverride != nil {
++		f36OffloadOverride(&o)
++	}
++	return o
+ }
+ 
+ // RemoteOffloadReport describes one offload.
+@@ -157360,3 +157377,106 @@
+ 	}
+ 	return c.get(id)
+ }
++
++// ---- F36 lab hooks (research only; nil f36RemotePolicy keeps the pin's behaviour) ----
++
++// f36RemoteObject is one remote object's record-level liveness, summed over
++// its member packs' stubs.
++type f36RemoteObject struct {
++	Key          string
++	Size         int64 // object bytes (members, dead members and trailer)
++	LivePhysical int64 // bytes a rewrite of its live records would keep
++	LiveRecords  int
++	Members      int
++	LiveMembers  int
++}
++
++var (
++	f36RemotePolicy func(o f36RemoteObject) bool
++	f36Usages       []packUsage
++	f36Selected     []f36RemoteObject // objects the last pass chose to clean
++)
++
++// f36RemoteObjects aggregates the usages of the last selection by remote key.
++func f36RemoteObjects(st *packState, us []packUsage) (map[string]*f36RemoteObject, map[string][]int32) {
++	objs, members := map[string]*f36RemoteObject{}, map[string][]int32{}
++	byIdx := map[int32]packUsage{}
++	for _, u := range us {
++		byIdx[u.idx] = u
++	}
++	for i, p := range st.packs {
++		b := remoteBodyAt(p.path)
++		if b == nil || st.isGone(uint32(i)) {
++			continue
++		}
++		o := objs[b.side.Key]
++		if o == nil {
++			o = &f36RemoteObject{Key: b.side.Key, Size: b.side.ObjectSize}
++			objs[b.side.Key] = o
++		}
++		o.Members++
++		members[b.side.Key] = append(members[b.side.Key], int32(i))
++		if u, ok := byIdx[int32(i)]; ok && u.ID == p.id {
++			if lp := u.livePhysical(); lp > 0 {
++				o.LiveMembers++
++				o.LivePhysical += lp
++				o.LiveRecords += u.LiveRecords
++			}
++		} else {
++			o.LiveMembers++ // unknown usage: count the member as wholly live (never cleaned blind)
++			o.LivePhysical += b.side.Size
++			o.LiveRecords++
++		}
++	}
++	return objs, members
++}
++
++// f36RemoteCompactions selects whole remote objects for cleaning: every live
++// member of an object the policy chooses joins the pass's rewrites, so the old
++// object retires whole; a member of an object kept is never carried alone.
++func (s *Store) f36RemoteCompactions(st *packState, order []int32) map[int32]bool {
++	if rs, err := remoteStoreFor(s.root); err != nil || rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
++		return nil
++	}
++	objs, members := f36RemoteObjects(st, f36Usages)
++	live := map[int32]bool{}
++	for _, u := range f36Usages {
++		if u.ID == st.packs[u.idx].id {
++			live[u.idx] = u.LiveRecords > 0
++		} else {
++			live[u.idx] = true
++		}
++	}
++	isLive := func(i int32) bool { v, ok := live[i]; return !ok || v } // unknown usage counts as live
++	inOrder := map[int32]bool{}
++	for _, idx := range order {
++		inOrder[idx] = true
++	}
++	out := map[int32]bool{}
++	f36Selected = nil
++	for _, k := range slices.Sorted(maps.Keys(objs)) {
++		o := objs[k]
++		if o.LiveMembers == 0 || !f36RemotePolicy(*o) {
++			continue
++		}
++		all := true
++		for _, idx := range members[k] {
++			if !inOrder[idx] && isLive(idx) {
++				all = false // a live member is held or already chosen elsewhere
++			}
++		}
++		if !all {
++			continue
++		}
++		for _, idx := range members[k] {
++			if isLive(idx) {
++				out[idx] = true
++			}
++		}
++		f36Selected = append(f36Selected, *o)
++	}
++	return out
++}
++
++// f36OffloadOverride lets the F36 lab vary bundle geometry.
++var f36OffloadOverride func(*RemoteOffloadOptions)
