@@ -1,0 +1,260 @@
+//go:build df101lab
+
+package main
+
+// DF101 lab (build tag df101lab; copy to the repository root as zeros3_df101lab_test.go).
+// Physical census by st_blocks and lifecycle traces for authority pieces, transaction units and placement.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df101Class struct {
+	Dirs, Files      int
+	Apparent, Alloc  int64
+}
+
+type df101Census struct {
+	Total df101Class
+	By    map[string]*df101Class
+}
+
+// df101Classify names the physical class of a store path (relative).
+func df101Classify(rel string, dir bool) string {
+	parts := strings.Split(rel, string(filepath.Separator))
+	top := parts[0]
+	switch top {
+	case "chunks", "manifests", "packs", "segments", "journal", "tiers", "tmp":
+		return top
+	}
+	if strings.HasPrefix(top, "auth") || strings.Contains(top, "record") {
+		return "authority:" + top
+	}
+	return "other:" + top
+}
+
+func df101Count(root string) df101Census {
+	c := df101Census{By: map[string]*df101Class{}}
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == root {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, p)
+		k := df101Classify(rel, d.IsDir())
+		v := c.By[k]
+		if v == nil {
+			v = &df101Class{}
+			c.By[k] = v
+		}
+		var st syscall.Stat_t
+		if syscall.Lstat(p, &st) != nil {
+			return nil
+		}
+		for _, x := range []*df101Class{v, &c.Total} {
+			if d.IsDir() {
+				x.Dirs++
+			} else {
+				x.Files++
+				x.Apparent += st.Size
+			}
+			x.Alloc += st.Blocks * 512
+		}
+		return nil
+	})
+	return c
+}
+
+func df101Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+func df101CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+// df101IO is /proc/self/io write_bytes and syscw.
+func df101IO() (wb, syscw int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			wb, _ = strconv.ParseInt(v, 10, 64)
+		}
+		if v, ok := strings.CutPrefix(l, "syscw: "); ok {
+			syscw, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	return
+}
+
+func df101Print(tag string, v any) {
+	b, _ := json.Marshal(v)
+	fmt.Println(tag, string(b))
+}
+
+type df101Obj struct {
+	g int
+	b []byte
+}
+
+// df101BodiesSeed gives each object a delta record against one of a few shared base pins (DF82/DF92 lab).
+func df101BodiesSeed(t *testing.T, s *Store, bodies []df101Obj, groups, seed int) {
+	bases := make([][]byte, groups)
+	bshas := make([][32]byte, groups)
+	for g := range groups {
+		bases[g] = b4Body(seed+g, 6000)
+		sha, err := g1Pin(s, bases[g])
+		mustOK(t, err)
+		bshas[g] = sha
+	}
+	for _, o := range bodies {
+		g, target := o.g, o.b
+		if cur, err := s.authLoad(sha256Sum(target)); err != nil || cur != nil {
+			continue
+		}
+		blob, refs, err := xdEncode([]xdSrc{{bshas[g], bases[g]}}, target, 0)
+		if err != nil || len(refs) == 0 {
+			t.Fatalf("encode: %v", err)
+		}
+		rec := &authRecord{SHA: sha256Sum(target), Size: int64(len(target)), Gen: 1, Form: authFormDelta, Depth: 1, Bases: refs}
+		if rec.Pieces, err = s.authWritePieces(context.Background(), blob); err != nil {
+			t.Fatal(err)
+		}
+		mustOK(t, s.authPublish(rec))
+	}
+}
+
+// TestDF101LabAuth: the DF82/DF92 authority trace (N objects, each a delta record against one of 64 shared base
+// pins) with a census by st_blocks and per-pass cost rows. DF101_FIXTURE=dir is built once and copied per run.
+func TestDF101LabAuth(t *testing.T) {
+	fix := os.Getenv("DF101_FIXTURE")
+	if fix == "" {
+		t.Skip("lab: set DF101_FIXTURE=dir")
+	}
+	n := df101Env("DF101_N", 20000)
+	seed := 900000
+	if _, err := os.Stat(fix); os.IsNotExist(err) {
+		s, err := openStoreWith(fix, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		var bodies []df101Obj
+		for i := range n {
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[i%5000] ^= byte(i)
+			b[(i*7)%5900+50] ^= byte(i>>8) | 1
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			bodies = append(bodies, df101Obj{g, b})
+		}
+		df101BodiesSeed(t, s, bodies, 64, seed)
+		_, err = s.maintainOnline(t.Context(), defaultMaintOptions())
+		mustOK(t, err)
+		mustOK(t, s.Close())
+	}
+	dir := t.TempDir()
+	mustOK(t, exec.Command("cp", "-a", fix+"/.", dir).Run())
+	df101Print("DF101CENSUS", df101Count(dir))
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	seq := 0
+	change := func(k int) {
+		for j := range k {
+			seq++
+			i := (seq * 7919) % n
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[(i+seq)%5000] ^= byte(seq) | 1
+			b[100] = byte(seq >> 8)
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			if j%2 == 0 {
+				df101BodiesSeed(t, s, []df101Obj{{g, b}}, 64, seed)
+			}
+		}
+	}
+	type row struct {
+		Epoch               string
+		CPU, Wall, AllocMiB float64
+		HeapMiB             uint64
+		Graph               string
+		Reclaimed, Written  int64
+		PacksWritten        int
+		WriteB, SysCW       int64
+		Inv                 string
+	}
+	pass := func(epoch string) {
+		opt := defaultMaintOptions()
+		opt.reuse = true
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		if pp := os.Getenv("DF101_PROF"); pp != "" && strings.HasPrefix(epoch, os.Getenv("DF101_PROF_EPOCH")) {
+			f, _ := os.Create(pp + "." + epoch)
+			pprof.StartCPUProfile(f)
+			defer func() { pprof.StopCPUProfile(); f.Close() }()
+		}
+		wb0, sc0 := df101IO()
+		c0, w0 := df101CPU(), time.Now()
+		rep, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+		cpu, w := df101CPU()-c0, time.Since(w0)
+		wb1, sc1 := df101IO()
+		runtime.ReadMemStats(&m1)
+		df101Print("DF101ROW", row{epoch, cpu.Seconds() * 1000, w.Seconds() * 1000, float64(m1.TotalAlloc-m0.TotalAlloc) / (1 << 20),
+			m1.HeapAlloc >> 20, rep.GraphMark, rep.BytesReclaimed, rep.BytesWritten, rep.PacksWritten, wb1 - wb0, sc1 - sc0, rep.InventoryMode})
+	}
+	pass("warm")
+	for e := range df101Env("DF101_QUIET", 4) {
+		pass(fmt.Sprintf("quiet%d", e))
+	}
+	for e := range 4 {
+		change(n / 200)
+		pass(fmt.Sprintf("low%d", e))
+	}
+	prune := func() {
+		one := 1
+		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &one})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+	}
+	for e := range 3 {
+		change(n / 200)
+		prune()
+		pass(fmt.Sprintf("reclaim%d", e))
+	}
+	pass("after-reclaim")
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	pass("restart")
+	pass("after-restart")
+	change(n / 5)
+	pass("churn20")
+	pass("after-churn")
+	t0 := time.Now()
+	vr, err := s.Verify(true)
+	df101Print("DF101VERIFY", map[string]any{"ms": time.Since(t0).Milliseconds(), "ok": err == nil && vr.OK(), "err": fmt.Sprint(err)})
+	mustOK(t, s.Close())
+	df101Print("DF101CENSUS-END", df101Count(dir))
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+}

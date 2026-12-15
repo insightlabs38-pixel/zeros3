@@ -46108,7 +46108,7 @@ func (r *MaintReport) foundNothing() bool {
 		r.PendingPacks == 0 && r.RecordsCopied == 0 && r.BytesWritten == 0 && r.BytesReclaimed == 0 &&
 		r.ChunksDeleted+r.ManifestsDeleted+r.RepRootsDeleted+r.AuthBodiesDeleted+r.TmpFilesDeleted == 0 &&
 		r.RetainedPinned == 0 && r.DeferredItems == 0 && r.LateRecords == 0 && r.RevivedRecords == 0 &&
-		r.HeldPacks == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
+		r.HeldPacks == 0 && r.LoosePacked+r.LooseDropped == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
 }
 
 // ---- the pass -------------------------------------------------------------
@@ -46117,6 +46117,8 @@ const (
 	hookMaintMarked           = "maint-marked"
 	hookMaintReconciled       = "maint-reconciled"
 	hookMaintCarried          = "maint-carried"
+	hookMaintLoosePacked      = "maint-loose-packed"
+	hookMaintBeforeLooseDrop  = "maint-before-loose-drop"
 	hookMaintCondemned        = "maint-condemned"
 	hookMaintFrozen           = "maint-frozen"
 	hookMaintSwapped          = "maint-swapped"
@@ -46290,6 +46292,13 @@ type MaintReport struct {
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
 	// its rent (DF85): the scheduled runner wakes for it then, idle or not.
 	RotateDue *time.Time `json:"rotate_due,omitempty"`
+	// LoosePacked counts live loose chunks this pass wrote into packs, LooseDropped the loose copies it removed
+	// once a pack held them (allocated bytes freed: LooseAllocFreed), LooseDue when the loose files still held
+	// back will have paid for a pack (DF101).
+	LoosePacked     int        `json:"loose_packed,omitempty"`
+	LooseDropped    int        `json:"loose_dropped,omitempty"`
+	LooseAllocFreed int64      `json:"loose_alloc_freed,omitempty"`
+	LooseDue        *time.Time `json:"loose_due,omitempty"`
 
 	ChunksDeleted     int `json:"chunks_deleted"`
 	ManifestsDeleted  int `json:"manifests_deleted"`
@@ -46815,6 +46824,16 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 			return rep, err
 		}
 	}
+	var packedLoose []looseRedundant
+	if opt.GC && opt.Repack && rr.OK() {
+		if packedLoose, err = s.maintPackLoose(ep, live, opt, checkpoint, &rep); err != nil {
+			if errors.Is(err, errMaintStageBudget) {
+				rep.Deferred = err.Error()
+				return rep, nil
+			}
+			return rep, err
+		}
+	}
 	doomed := s.maintSelectPacks(ep, live, held, opt, &rep)
 	var dest func([32]byte) tier
 	if tg != nil {
@@ -46943,6 +46962,9 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	}
 	defer lease.release()
 	if err := s.maintUnlinkFiles(ep, files, &rep); err != nil {
+		return rep, err
+	}
+	if err := s.maintDropRedundantLoose(packedLoose, opt, &rep); err != nil {
 		return rep, err
 	}
 	if rr.OK() { // with damage, a repair by hand may put a file back where it was: keep the directories
@@ -47883,6 +47905,218 @@ func (s *Store) maintCarryExtra(need []tieredChunk, carry *packCarry, opt MaintO
 		}
 	}
 	return n, nil
+}
+
+// DF101: live loose chunks join packs online (D82-I2, D92-I1). Authority
+// record pieces (authWritePieces) and other small chunks published through the
+// loose CAS stayed loose files for good on a serving store: only an offline
+// compact packed them. Each kept a filesystem block and a shard directory
+// (auth 20k: 154 MB allocated for 2.7 MB of pieces) and cost a stat in every
+// scheduled mark (checkChunk) and a share of the inventory listing: about 60%
+// of a quiet pass. A pack lookup answers the mark from memory instead.
+//
+// The step is priced as an unsealed segment is (DF85, segGain.dueAt): loose
+// files hold back their allocation less what the same records take in a pack
+// (stored bytes, record header, index entry) less one pack's fixed cost; they
+// are packed once that gain is at least archiveMinBenefit of their allocation
+// and gain x quiet time reaches the same rent. Files are taken oldest first and
+// written in that order (arrival order, as a segment would have kept them), so
+// young files, the ones most likely to die soon, stay loose longest, and a
+// trickle of new files does not hold back the old ones. A file that does not
+// fit a block's slack (large chunks) never pays.
+//
+// Safety is the compact protocol run inside the online pass. The pack is
+// staged from verified reads, verified whole and durably published (and
+// located) before any loose copy goes. Copies are removed only after the pass's
+// G2 drain (every operation that may hold a locator older than the new pack
+// has finished) and under the reader lease (no shared opener with an older
+// locator), each after its packed copy was found in the locator and read back
+// whole. Reads try hot packed copies before a loose file, so a request that
+// starts after the publication never needs the loose copy. A crash or a
+// deferred pass leaves a redundant loose copy (harmless); the inventory finds
+// it again as live and packed and a later pass removes it. Nothing is inferred
+// from absence: a candidate is a file the inventory lists and lstat confirms.
+// Only stores already in the packed format are touched (no format raise), and
+// only with an undamaged mark, GC (the inventory) and repack enabled.
+
+// maintPackLooseOn: false keeps every live loose chunk loose (the pre-DF101
+// behavior; a test and lab control).
+var maintPackLooseOn = true
+
+// looseRedundant is a loose file whose chunk the pass found or put in a pack.
+type looseRedundant struct {
+	sum      [32]byte
+	size     int64
+	verified bool // packed by this pass: the published pack was verified whole
+}
+
+// maintPackLoose packs the live loose chunks whose rent is paid and returns
+// the loose copies to remove once the pass may unlink.
+func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, checkpoint func() error, rep *MaintReport) ([]looseRedundant, error) {
+	v := &s.linv
+	if !maintPackLooseOn || !v.ok || s.formatSnapshot().StoreFormatVersion < storeFormatVersionPacked {
+		return nil, nil
+	}
+	type cand struct {
+		sum         [32]byte
+		size, alloc int64
+		mtime       time.Time
+	}
+	var cands []cand
+	var redundant []looseRedundant
+	st := s.packSnap()
+	recCost := packRecHdr(s.packFormatV2()) + packIndexEntrySize
+	for i := range v.files {
+		for sum := range v.files[i] {
+			if !live.has(sum) || s.chunkRetired(sum) {
+				continue
+			}
+			fi, err := os.Lstat(s.chunkPath(sum))
+			if err != nil || !fi.Mode().IsRegular() {
+				if os.IsNotExist(err) {
+					delete(v.files[i], sum)
+				}
+				continue
+			}
+			if !fi.ModTime().Before(ep.t0) {
+				continue // published after the mark: priced by a later pass
+			}
+			if _, packed := st.lookup(sum); packed {
+				redundant = append(redundant, looseRedundant{sum: sum, size: fi.Size()})
+				continue
+			}
+			if fi.Size() < 1 || fi.Size() > maxPackedChunkBytes || s.pub.inFlight(sum) != nil {
+				continue
+			}
+			alloc := fi.Size()
+			if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
+				alloc = sys.Blocks * 512
+			}
+			if alloc-fi.Size()-recCost <= 0 {
+				continue // no slack to win: a large chunk stays loose
+			}
+			cands = append(cands, cand{sum, fi.Size(), alloc, fi.ModTime()})
+		}
+	}
+	if len(cands) == 0 {
+		return redundant, nil
+	}
+	slices.SortFunc(cands, func(a, b cand) int {
+		return cmp.Or(a.mtime.Compare(b.mtime), bytes.Compare(a.sum[:], b.sum[:]))
+	})
+	target := max(opt.TargetBytes, 1<<20)
+	maxBytes := target * int64(max(opt.MaxSourcePacks, 1))
+	now := maintNow()
+	rent := archiveMinBenefit * float64(segMinSealBytes) * segRotateRentHours // byte-hours (DF85)
+	var alloc, packed, gain int64
+	take := 0
+	var due time.Time
+	for k, c := range cands {
+		if packed+c.size+recCost > maxBytes {
+			break
+		}
+		alloc += c.alloc
+		packed += c.size + recCost
+		gain = alloc - packed - segPackCost*(1+packed/target)
+		if gain <= 0 || float64(gain) < archiveMinBenefit*float64(alloc) {
+			continue
+		}
+		need := time.Duration(min(rent/float64(gain), 24*365*100) * float64(time.Hour))
+		if at := c.mtime.Add(need); !now.Before(at) {
+			take = k + 1
+		} else if k == len(cands)-1 || due.IsZero() || at.Before(due) {
+			due = at
+		}
+	}
+	if take < len(cands) && !due.IsZero() {
+		rep.LooseDue = &due
+		s.maintWakeAt(due)
+	}
+	if take == 0 {
+		return redundant, nil
+	}
+	batch := make([]compactCandidate, take)
+	for i, c := range cands[:take] {
+		batch[i] = compactCandidate{sum: c.sum, size: c.size}
+	}
+	comp := newBlockCompressor(opt.Compress, opt.BlockLog)
+	read := func(sum [32]byte) ([]byte, error) { return s.casRead(sum) }
+	bad := map[[32]byte]bool{}
+	skip := func(c compactCandidate, err error) error {
+		bad[c.sum] = true // stays loose; the mark reports it if it is damaged
+		return nil
+	}
+	stageBytes := int64(-1)
+	if opt.MaxStageBytes > 0 {
+		stageBytes = opt.MaxStageBytes
+	}
+	batches, _ := planPackBatches(batch, target, 0)
+	for _, b := range batches {
+		path, entries, err := s.stagePackWithin(tierHot, b, read, skip, comp, stageBytes, checkpoint, nil)
+		if err != nil {
+			return redundant, err
+		}
+		if path == "" {
+			continue
+		}
+		info, err := s.publishPack(tierHot, path, entries)
+		if err != nil {
+			return redundant, fmt.Errorf("maintenance: packing loose chunks: %w", err)
+		}
+		rep.PacksWritten++
+		rep.BytesWritten += info.size
+		for _, c := range b {
+			if bad[c.sum] {
+				continue
+			}
+			rep.LoosePacked++
+			redundant = append(redundant, looseRedundant{sum: c.sum, size: c.size, verified: true})
+		}
+	}
+	fireTestHook(hookMaintLoosePacked)
+	return redundant, nil
+}
+
+// maintDropRedundantLoose removes loose copies of chunks a pack holds. The
+// caller has drained older operations and holds the reader lease. A copy found
+// redundant by the inventory (not packed by this pass) is removed only after
+// its packed copy reads back whole.
+func (s *Store) maintDropRedundantLoose(files []looseRedundant, opt MaintOptions, rep *MaintReport) error {
+	st := s.packSnap()
+	for i, f := range files {
+		if opt.MaxDeletes > 0 && i >= opt.MaxDeletes {
+			break
+		}
+		loc, ok := st.lookup(f.sum)
+		if !ok {
+			continue // retired meanwhile: the loose copy is the copy
+		}
+		if !f.verified {
+			if _, err := s.readPacked(f.sum, loc); err != nil {
+				continue
+			}
+		}
+		fireTestHook(hookMaintBeforeLooseDrop)
+		path := s.chunkPath(f.sum)
+		var alloc int64
+		if fi, err := os.Lstat(path); err == nil {
+			if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
+				alloc = sys.Blocks * 512
+			}
+		}
+		if err := os.Remove(path); err != nil {
+			if os.IsNotExist(err) {
+				s.linv.forget(path, f.sum, true)
+				continue
+			}
+			return fmt.Errorf("maintenance: removing a packed loose chunk: %w", err)
+		}
+		s.linv.forget(path, f.sum, true)
+		rep.LooseDropped++
+		rep.BytesReclaimed += f.size
+		rep.LooseAllocFreed += alloc
+	}
+	return nil
 }
 
 // maintSwap takes the doomed packs out of the locator. Their condemned records
