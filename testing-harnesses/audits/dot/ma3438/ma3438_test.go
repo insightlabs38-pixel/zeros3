@@ -9,6 +9,7 @@ import(
  "path/filepath"
  "runtime"
  "testing"
+ "syscall"
  "time"
 )
 type ma3438BadTail struct{}
@@ -42,7 +43,10 @@ func TestMA3438OwnerQuarantinePrice(t *testing.T){
       mustOK(t,f.Truncate(durable+size))
       payload:=genRandomBytes(int64(343800+size),min(int(size),4096))
       _,e=f.WriteAt(payload,durable+size-int64(len(payload)));mustOK(t,e);mustOK(t,f.Sync())
-      digest:=ma3438Digest(t,io.NewSectionReader(f,durable,size));mustOK(t,f.Close())
+      digest:=ma3438Digest(t,io.NewSectionReader(f,durable,size))
+      input,e:=f.Stat();mustOK(t,e)
+      srcBlocks:=input.Sys().(*syscall.Stat_t).Blocks*512
+      mustOK(t,f.Close())
       ma3438Stream.Store(arm!=0)
       runtime.GC()
       var a,b runtime.MemStats;runtime.ReadMemStats(&a);begin:=time.Now()
@@ -61,7 +65,7 @@ func TestMA3438OwnerQuarantinePrice(t *testing.T){
         mustOK(t,e);if !bytes.Equal(got,body){t.Fatal("returned content differs")}
       }
       if v,e:=o.Verify(true);e!=nil||!v.OK(){t.Fatalf("deep verify: %v %v",e,v.Issues)}
-      t.Logf("MA3438 sample tail=%d round=%d mode=%d ns=%d bytes=%d allocs=%d",size,round,arm,ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs)
+      t.Logf("MA3438 sample tail=%d round=%d mode=%d ns=%d bytes=%d allocs=%d srcBlocks=%d quarantineBlocks=%d",size,round,arm,ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs,srcBlocks,st.Sys().(*syscall.Stat_t).Blocks*512)
     })
    }
   }
