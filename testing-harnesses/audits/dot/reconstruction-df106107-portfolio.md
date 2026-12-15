@@ -53,3 +53,7 @@ don't include signed serving or whole-command work.
 pool after actual route activation failed to pay. MA3708
 tests a shared-pool alternative rather than adding a second
 resident table pool by default.
+
+[MA3708 shared predictor pool](ma3708/README.md) independently removed
+full clears but had no transferable time or allocation win. Keep current
+pool behavior; no persistent format or default change.

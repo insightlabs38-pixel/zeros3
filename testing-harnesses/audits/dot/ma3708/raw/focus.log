@@ -1,0 +1,80 @@
+=== RUN   TestMA3708ZipScratch
+=== RUN   TestMA3708ZipScratch/pydantic-core
+    audit_history_prune_typed_test.go:40: MA3708 fixture family=pydantic-core small=9 large=2 compressed=2242782
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=0 arm=0 ns=1157359212 bytes=41930008 allocs=7028 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=0 arm=1 ns=582182866 bytes=41946640 allocs=7031 tiny=4 avoidedClear=4
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=0 arm=2 ns=569594467 bytes=42331760 allocs=7031 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=1 arm=2 ns=959137960 bytes=42331400 allocs=7028 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=1 arm=1 ns=588434092 bytes=42347608 allocs=7028 tiny=4 avoidedClear=3
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=1 arm=0 ns=559976497 bytes=42331224 allocs=7026 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=2 arm=0 ns=1008122331 bytes=42331240 allocs=7026 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=2 arm=1 ns=592609921 bytes=42347608 allocs=7028 tiny=4 avoidedClear=3
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=2 arm=2 ns=609792327 bytes=42331224 allocs=7026 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=3 arm=2 ns=831990794 bytes=42331224 allocs=7026 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=3 arm=1 ns=572906010 bytes=42749016 allocs=7029 tiny=4 avoidedClear=3
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=3 arm=0 ns=563239220 bytes=42331648 allocs=7030 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=4 arm=0 ns=544152569 bytes=42331664 allocs=7030 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=4 arm=1 ns=923016818 bytes=42348048 allocs=7032 tiny=4 avoidedClear=3
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=0 r=4 arm=2 ns=589054236 bytes=41930240 allocs=7029 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=0 arm=0 ns=222619792 bytes=19429072 allocs=2222 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=0 arm=1 ns=196241149 bytes=19341504 allocs=1991 tiny=1 avoidedClear=1
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=0 arm=2 ns=205835290 bytes=19333312 allocs=1990 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=1 arm=2 ns=215612402 bytes=19734720 allocs=1991 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=1 arm=1 ns=309077434 bytes=19341504 allocs=1991 tiny=1 avoidedClear=1
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=1 arm=0 ns=271160021 bytes=19333312 allocs=1990 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=2 arm=0 ns=212984568 bytes=19734720 allocs=1991 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=2 arm=1 ns=213375853 bytes=19341504 allocs=1991 tiny=1 avoidedClear=1
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=2 arm=2 ns=221646549 bytes=19333312 allocs=1990 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=3 arm=2 ns=220684327 bytes=19333312 allocs=1990 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=3 arm=1 ns=215750095 bytes=19341504 allocs=1991 tiny=1 avoidedClear=1
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=3 arm=0 ns=221444879 bytes=19333312 allocs=1990 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=4 arm=0 ns=228966269 bytes=19333312 allocs=1990 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=4 arm=1 ns=240817895 bytes=19742912 allocs=1992 tiny=1 avoidedClear=1
+    audit_history_prune_typed_test.go:70: MA3708 price family=pydantic-core shape=1 r=4 arm=2 ns=501981813 bytes=19734896 allocs=1993 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:74: MA3708 exact: source compressed bytes matched each whole and interior range
+=== RUN   TestMA3708ZipScratch/sqlglot
+    audit_history_prune_typed_test.go:40: MA3708 fixture family=sqlglot small=88 large=3 compressed=536127
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=0 arm=0 ns=84829262 bytes=21705984 allocs=7985 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=0 arm=1 ns=86491578 bytes=21320592 allocs=7981 tiny=28 avoidedClear=28
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=0 arm=2 ns=84761750 bytes=22107256 allocs=7983 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=1 arm=2 ns=85404959 bytes=22108072 allocs=7985 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=1 arm=1 ns=82202239 bytes=22139760 allocs=7985 tiny=28 avoidedClear=28
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=1 arm=0 ns=86262784 bytes=22107344 allocs=7985 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=2 arm=0 ns=99313579 bytes=22909824 allocs=7983 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=2 arm=1 ns=83843795 bytes=21730632 allocs=7987 tiny=28 avoidedClear=28
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=2 arm=2 ns=85979536 bytes=21304384 allocs=7981 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=3 arm=2 ns=90670793 bytes=21304384 allocs=7981 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=3 arm=1 ns=85187582 bytes=22132184 allocs=7990 tiny=28 avoidedClear=28
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=3 arm=0 ns=84307991 bytes=22107024 allocs=7981 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=4 arm=0 ns=80286004 bytes=21707176 allocs=7988 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=4 arm=1 ns=81115340 bytes=21730808 allocs=7989 tiny=28 avoidedClear=28
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=0 r=4 arm=2 ns=398077837 bytes=22107256 allocs=7984 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=0 arm=0 ns=82322270 bytes=6784280 allocs=1519 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=0 arm=1 ns=55490468 bytes=6788272 allocs=1472 tiny=4 avoidedClear=4
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=0 arm=2 ns=45141459 bytes=6771872 allocs=1470 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=1 arm=2 ns=46453503 bytes=6772064 allocs=1472 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=1 arm=1 ns=49035246 bytes=6370288 allocs=1467 tiny=4 avoidedClear=4
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=1 arm=0 ns=46483777 bytes=6771888 allocs=1470 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=2 arm=0 ns=53462790 bytes=6771984 allocs=1471 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=2 arm=1 ns=47553347 bytes=6378480 allocs=1468 tiny=4 avoidedClear=4
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=2 arm=2 ns=48464842 bytes=7173120 allocs=1469 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=3 arm=2 ns=48457009 bytes=6370304 allocs=1467 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=3 arm=1 ns=51676225 bytes=6378768 allocs=1471 tiny=4 avoidedClear=4
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=3 arm=0 ns=47172201 bytes=6370304 allocs=1467 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=4 arm=0 ns=51230964 bytes=7173344 allocs=1471 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=4 arm=1 ns=51877869 bytes=6386688 allocs=1469 tiny=4 avoidedClear=4
+    audit_history_prune_typed_test.go:70: MA3708 price family=sqlglot shape=1 r=4 arm=2 ns=51294685 bytes=6370304 allocs=1467 tiny=0 avoidedClear=0
+    audit_history_prune_typed_test.go:74: MA3708 exact: source compressed bytes matched each whole and interior range
+--- PASS: TestMA3708ZipScratch (18.76s)
+    --- PASS: TestMA3708ZipScratch/pydantic-core (15.84s)
+    --- PASS: TestMA3708ZipScratch/sqlglot (2.92s)
+=== RUN   TestMA3708Integrity
+=== RUN   TestMA3708Integrity/learned
+=== RUN   TestMA3708Integrity/stored
+=== NAME  TestMA3708Integrity
+    audit_history_prune_typed_test.go:104: MA3708 exact: original ZIP rejection, declared length and tiny pool isolation
+--- PASS: TestMA3708Integrity (0.87s)
+    --- PASS: TestMA3708Integrity/learned (0.27s)
+    --- PASS: TestMA3708Integrity/stored (0.23s)
+PASS
+ok  	zeros3	19.644s
