@@ -101,6 +101,10 @@ func TestMA3746Signed(t *testing.T) {
 						l.s.repCache().purge()
 					}
 					h := mustSignedRequest(t, sign, http.MethodGet, ts.URL+"/b/"+key, nil)
+					if transport != 0 {
+						// net/http normally fills the raw request target on ingress.
+						h.RequestURI = h.URL.RequestURI()
+					}
 					status := http.StatusOK
 					if q[1] != len(data) {
 						h.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", q[0], q[0]+q[1]-1))
@@ -130,7 +134,7 @@ func TestMA3746Signed(t *testing.T) {
 					dt := time.Since(start).Nanoseconds()
 					runtime.ReadMemStats(&m1)
 					if res != status || !bytes.Equal(actual, data[q[0]:q[0]+q[1]]) {
-						t.Fatal("signed authority replay changed")
+						t.Fatalf("signed replay transport=%d reset=%t shape=%d status=%d want=%d gotBytes=%d wantBytes=%d", transport, reset, shape, res, status, len(actual), q[1])
 					}
 					if beforeRepeat {
 						t.Logf("MA3746 price transport=%d reset=%t shape=%d size=%d ns=%d bytes=%d", transport, reset, shape, q[1], dt, m1.TotalAlloc-m0.TotalAlloc)

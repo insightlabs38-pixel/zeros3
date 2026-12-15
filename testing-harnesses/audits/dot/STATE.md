@@ -707,3 +707,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3758 follows the bounded ticket fix with the opposite no-churn regime: measured stable lookup, exact root and byte charge, retained heap and entry/layout cost at 128/16,384, with balanced stock positions. Runs only on the exact clean MA3752 owner stamp after qualification.
 
 - MA3744 first native in-place attempt saved quiet allocations but failed the wide-to-small backing bound. Fix the capacity trigger itself rather than weakening the assertion; keep original failed attempt and append gated MA3760 retry. No clean default from this experiment yet.
+
+- MA3746 first stock loopback confirmed four short shapes with zero STORED overlap. Direct control lacked net/http server-populated RequestURI and was rejected; correct harness ingress only and preserve the rejected attempt. MA3762 appends retry, no engine change or reported signed time result.
