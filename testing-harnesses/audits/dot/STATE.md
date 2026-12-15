@@ -1,11 +1,11 @@
 # Audit checkpoint
 
-## Active audit: DF104/105 native owner
+## Active audit: DF106/107 native owner; DF104/105 final holdouts
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T14:20:27+00:00; expires 2026-12-15T15:05:27+00:00.
-- Pinned integration owner (read-only): `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. Audit publication goes only to `audit/dot`.
-- Resume this owner with the exact-commit overlay and `--df104105-only` recovery, then the serial launcher with `--run --df104105`. MA3538 checked the actual over-cap profile at f80bbc67: two deterministic shards, 516 plus 515 exact blobs, no downloads or repeated tests. Plan against the latest immutable overlay, validate every shard, then launch.
-- Follow-ups: actual bytes near the bulk limit (MA3469), clean decoded reuse (MA3475), balanced planner allocations/timing (MA3476), LZRC matcher and weighted apply (MA3478/MA3479), count-only pricing (MA3481). Keep experiments separate from qualified production patches.
+- Pinned latest read-only owner: `4064266c79cff4e8998e370d24894d95fe975aaa`, engine `eef6ce19277b07e3c3f2ecfdd416d5a4ce0cad5d`. MA3662 verifies 375 exact source inputs; its independent native gate is queued. MA3664 checks verified piece and literal cursor behavior. Publish only to `audit/dot`.
+- Prior DF104/105 archive/multipart receipts stay pinned to `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. MA3650 directly verified combined sparse wins and dense plan regression, so that bundle is held; MA3658 and MA3660 are remaining native checks.
+- Recovery profile `--df104105-only` intentionally includes contiguous successors such as MA3662/3664. Verify every shard against the exact audit commit overlay, then run the serial launcher `--run --df104105`; completed phases should not be repeated. Latest confirmed restore before new stages: 1,443 files over two shards, both exact.
 
 ## Earlier owner anchors: DF103 and DF99/100 recovery
 

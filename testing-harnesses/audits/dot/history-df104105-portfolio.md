@@ -61,3 +61,10 @@ test routing separately.
 MA3614 in this shortlist. The [exact patch](ma3652/sealed-df104-105-bounded-history-direct-json.patch)
 keeps compiled 4,102-version outputs exact; MA3640 is the
 separate formatter-only allocation receipt.
+
+[MA3650 whole prune comparison](ma3650/README.md) confirms
+sparse planning and warm/cold application benefits on real
+clones but shows 46% more dense plan allocation. The
+unconditional combined route is held. MA3660's bounded
+selected-only fallback is a separate experiment, not yet a
+solution for dense persisted-row projection.
