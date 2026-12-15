@@ -82,5 +82,14 @@ cost 3 fsyncs each. Host noise: idle p999 7-11 ms, generator lag up to 6-9 ms.
 
 **Correctness receipts** (final DF105 tree, raw/focus3.re): native 536 pass, 57 skip, 0 fail (raw/focus3-native.txt.gz);
 ZEROS3_G1_RETIRE_ALL=1 outside the authority suite 431 pass, 46 skip (lab panels), 0 fail (raw/focus3-retire.txt.gz);
-targeted race over the DF105 tests and the idle/continuation tests, 10 pass (raw/race-df105.txt). Gates: below.
-Future research: IDEAS.md.
+targeted race over the DF105 tests and the idle/continuation tests, 10 pass (raw/race-df105.txt).
+
+**Integration and gates** (raw/qualification.txt). research/df104 352ead7c6 (DF104_READY) merged into DF105_READY
+cc37f3ea7; conflicts only in generated blocks (source map re-pointed, rgProducerSource regenerated, rgProducerSums
+identical). The merge alone failed fast on TestFB10PartPageReplayAndReconciliation, also failing on DF104's tip: DF104's
+journalRoots returns reachUpload, whose part list the test indexed as the old part-number map. The test now finds
+part 1 by number, with its assertion unchanged. On the frozen tree 5dfb69ed5, once each with T1_FRESH=1:
+- fast: PASS (116 s), 2296 selected, 2004 pass, 292 skip, 0 failing, both maps PASS.
+- authority: PASS (880 s). Retire-all lane: 2549 selected, 2267 pass, 282 skip, 0 unexpected skips, 0 failing. Native
+  lane: 120 selected, 109 pass, 11 skip.
+Not run: authority-race, broad race, root-qualify/full root, validate.sh qualify/all/normal. Future research: IDEAS.md.

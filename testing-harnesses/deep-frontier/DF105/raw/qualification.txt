@@ -1,0 +1,17 @@
+# DF104+DF105 integrated qualification. Frozen tree 5dfb69ed5c0cff51b2413b8e82ab2a0bdd9655d2 (research/df104-105-integration),
+# clean worktree; VALIDATE_LOG_DIR=<scratch>/v-int2 T1_FRESH=1; each stage once on this tree. Closure commits after it change docs only.
+# FAST_START 07:13:12Z .. FAST_EXIT 0 07:15:08Z   scripts/validate.sh fast
+fast.log: PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+fast.log: PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+fast.log: t1run: 9 of 2296 selected tests have no recorded cost in <worktree>/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+fast.log: t1run normal (subset, non-strict): 2296 selected of 2669, 2296 fresh, 0 reused: 2004 pass, 292 skip; 0 unexpected skips, 0 failing; build 2.6s wall 113.8s (test wall 394s, cpu 299s = 67% of 4 jobs, idle slots 0s, peak rss 1892 MiB, scratch 355 MiB) bin=03419cd28109 id=823202ae run=20261215T071314Z-069014f46798
+== fast: running (log <scratch>/v-int2/fast.log)
+== fast: PASS (116s)
+# AUTH_START 07:15:08Z .. AUTH_EXIT 0 07:29:49Z   scripts/validate.sh authority
+authority.log: t1run authority (subset, strict): 2549 selected of 2669, 2549 fresh, 0 reused: 2267 pass, 282 skip; 0 unexpected skips, 0 failing; build 1.7s wall 820.8s (test wall 7031s, cpu 2917s = 89% of 4 jobs, idle slots 0s, peak rss 2894 MiB, scratch 1272 MiB) bin=03419cd28109 id=a0ca6496 run=20261215T071508Z-1b8452b7ddf9
+authority.log: t1run normal (subset, strict): 120 selected of 2669, 120 fresh, 0 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 59.4s (test wall 447s, cpu 212s = 89% of 4 jobs, idle slots 0s, peak rss 1830 MiB, scratch 237 MiB) bin=03419cd28109 id=823202ae run=20261215T072849Z-10a3a50b07ad
+== authority: running (log <scratch>/v-int2/authority.log)
+== authority: PASS (880s)
+# Superseded attempt on effab6fa2 (the merge alone): fast FAIL, 1 failing: TestFB10PartPageReplayAndReconciliation
+# (panic: index out of range [1] with length 1; it also fails on research/df104 352ead7c6). The authority run on that
+# tree was stopped after 37 s, before any result. Fixed in 5dfb69ed5 (test indexes DF104's reachUpload part list by number).
