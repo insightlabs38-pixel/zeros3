@@ -1,0 +1,68 @@
+=== RUN   TestMA3628NativeForgetPlan
+    audit_clean_current_test.go:64: MA3628 exact: disjoint and duplicate memo accounting plus native prune retention and reopen
+--- PASS: TestMA3628NativeForgetPlan (0.02s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.29s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.11s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.03s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.03s)
+=== RUN   TestPrune_CrashBoundaries
+=== RUN   TestPrune_CrashBoundaries/before_format
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_format
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/before_first_frame
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_first_frame
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/between_frames
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_all_frames
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/frame_written,_outcome_unknown
+2026/12/15 09:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/torn_frame
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 2944), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 78 bytes past offset 2944 (incomplete-frame) to /tmp/zeros3-build.Vt7PBC/TestPrune_CrashBoundariestorn_frame3529606607/001/journal/quarantine/tail-20261215T140437.039634171Z
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_CrashBoundaries (0.14s)
+    --- PASS: TestPrune_CrashBoundaries/before_format (0.02s)
+    --- PASS: TestPrune_CrashBoundaries/after_format (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/before_first_frame (0.02s)
+    --- PASS: TestPrune_CrashBoundaries/after_first_frame (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/between_frames (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/after_all_frames (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/frame_written,_outcome_unknown (0.02s)
+    --- PASS: TestPrune_CrashBoundaries/torn_frame (0.03s)
+=== RUN   TestPrune_SnapshotSurvivesPruneThenGC
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.09s)
+PASS
+ok  	zeros3	3.749s
