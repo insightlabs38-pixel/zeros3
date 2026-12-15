@@ -1,0 +1,97 @@
+=== RUN   TestMA3323SelectionParity
+    audit_prune_select_test.go:39: MA3323 exact 12800 variant comparisons including equal seq, unsorted and cutoff
+--- PASS: TestMA3323SelectionParity (0.12s)
+=== RUN   TestMA3323SelectionPrice
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=0 arm=0 selected=359700 ns=4667246 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=0 arm=1 selected=359700 ns=2958721 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=0 arm=2 selected=359700 ns=2719170 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=0 arm=3 selected=359700 ns=3658896 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=1 arm=0 selected=359700 ns=3522861 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=1 arm=1 selected=359700 ns=2886992 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=1 arm=2 selected=359700 ns=2795694 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=1 arm=3 selected=359700 ns=3597523 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=2 arm=0 selected=359700 ns=3731205 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=2 arm=1 selected=359700 ns=2749886 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=2 arm=2 selected=359700 ns=2814844 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=keep-only round=2 arm=3 selected=359700 ns=4136346 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=0 arm=0 selected=180000 ns=7482560 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=0 arm=1 selected=180000 ns=7344984 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=0 arm=2 selected=180000 ns=7617916 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=0 arm=3 selected=180000 ns=7301328 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=1 arm=0 selected=180000 ns=6839601 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=1 arm=1 selected=180000 ns=7011631 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=1 arm=2 selected=180000 ns=7206545 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=1 arm=3 selected=180000 ns=6665319 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=2 arm=0 selected=180000 ns=7072302 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=2 arm=1 selected=180000 ns=6928675 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=2 arm=2 selected=180000 ns=7870426 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=prefix round=2 arm=3 selected=180000 ns=7457894 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=0 arm=0 selected=359700 ns=9625511 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=0 arm=1 selected=359700 ns=8622961 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=0 arm=2 selected=359700 ns=9110265 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=0 arm=3 selected=359700 ns=9209725 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=1 arm=0 selected=359700 ns=8942902 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=1 arm=1 selected=359700 ns=8603562 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=1 arm=2 selected=359700 ns=9194111 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=1 arm=3 selected=359700 ns=9047010 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=2 arm=0 selected=359700 ns=9009203 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=2 arm=1 selected=359700 ns=8172031 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=2 arm=2 selected=359700 ns=9468645 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=reversed round=2 arm=3 selected=359700 ns=9296215 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=0 arm=0 selected=89925 ns=6616034 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=0 arm=1 selected=89925 ns=7405234 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=0 arm=2 selected=89925 ns=9119599 bytes=3538032
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=0 arm=3 selected=89925 ns=7725358 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=1 arm=0 selected=89925 ns=6690166 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=1 arm=1 selected=89925 ns=7545916 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=1 arm=2 selected=89925 ns=8213563 bytes=3538032
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=1 arm=3 selected=89925 ns=7628871 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=2 arm=0 selected=89925 ns=6848814 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=2 arm=1 selected=89925 ns=7475189 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=2 arm=2 selected=89925 ns=7934453 bytes=3538032
+    audit_prune_select_test.go:77: MA3323 sample shape=scatter round=2 arm=3 selected=89925 ns=7172343 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=0 arm=0 selected=0 ns=7172593 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=0 arm=1 selected=0 ns=7660189 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=0 arm=2 selected=0 ns=7893050 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=0 arm=3 selected=0 ns=7709584 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=1 arm=0 selected=0 ns=7634570 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=1 arm=1 selected=0 ns=8066861 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=1 arm=2 selected=0 ns=7877737 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=1 arm=3 selected=0 ns=7019433 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=2 arm=0 selected=0 ns=7641951 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=2 arm=1 selected=0 ns=7621300 bytes=2883584
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=2 arm=2 selected=0 ns=8344180 bytes=0
+    audit_prune_select_test.go:77: MA3323 sample shape=no-hit round=2 arm=3 selected=0 ns=8581828 bytes=2883584
+--- PASS: TestMA3323SelectionPrice (1.17s)
+=== RUN   TestMA3323NativeHistoryPlan
+=== RUN   TestMA3323NativeHistoryPlan/snapshot
+2026/12/14 19:08:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:08:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:08:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:08:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:08:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:08:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/14 19:08:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA3323NativeHistoryPlan/native
+=== RUN   TestMA3323NativeHistoryPlan/native/large
+=== RUN   TestMA3323NativeHistoryPlan/native/below_floor
+=== RUN   TestMA3323NativeHistoryPlan/native/checkpoints_off
+=== RUN   TestMA3323NativeHistoryPlan/native/concurrent_writes
+=== RUN   TestMA3323NativeHistoryPlan/native/damaged_checkpoint
+    zeros3_df100_test.go:285: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/14 19:08:30 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63361, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:283: damaged checkpoint: served the oracle
+=== RUN   TestMA3323NativeHistoryPlan/plan
+=== NAME  TestMA3323NativeHistoryPlan
+    audit_prune_select_test.go:88: MA3323 exact native prune plan, checkpoint, snapshot and current-object replay
+--- PASS: TestMA3323NativeHistoryPlan (0.13s)
+    --- PASS: TestMA3323NativeHistoryPlan/snapshot (0.01s)
+    --- PASS: TestMA3323NativeHistoryPlan/native (0.11s)
+        --- PASS: TestMA3323NativeHistoryPlan/native/large (0.02s)
+        --- PASS: TestMA3323NativeHistoryPlan/native/below_floor (0.02s)
+        --- PASS: TestMA3323NativeHistoryPlan/native/checkpoints_off (0.03s)
+        --- PASS: TestMA3323NativeHistoryPlan/native/concurrent_writes (0.02s)
+        --- PASS: TestMA3323NativeHistoryPlan/native/damaged_checkpoint (0.02s)
+    --- PASS: TestMA3323NativeHistoryPlan/plan (0.00s)
+PASS
+ok  	zeros3	1.425s
