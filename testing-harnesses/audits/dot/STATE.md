@@ -675,3 +675,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3720 exact ordinary/race: borrowed six verified cold skeletons per Pydantic and SQLGlot lane; Pydantic 18.986 to 17.665 MB allocations, warm/raw unchanged, elapsed mixed. Clean MA3734 now queued. The 16:30 standby observed a progressing native lane and did not start a duplicate.
 
 - MA3722 reproduced quiet root ticket buildup; first signed check selected the wrong named archive and failed rather than crediting fallback. Correct fixture route discovery in MA3722/MA3734, retain the original attempt and append MA3736 to resume the failed validation only.
+
+- MA3738 hosted root FIFO oracle rechecks three compaction thresholds across 324,000 mixed transitions, showing retained tickets versus sweeps; no timing claim, native exact receipt remains separate.
