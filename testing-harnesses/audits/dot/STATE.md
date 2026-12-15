@@ -880,3 +880,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3876 separately compares stable index sort, allocation-free generic comparison overhead and caller-owned record scratch. Comparators use all emitted fields and exact ties, with four public holdouts; no persistent layout or main path change.
 
 - MA3850 exact ordinary/race caps preserved short-read and warm gains but cold scattered TAR 1/16 cap still used 4.30 MB vs 3.89 MB stock, slower with more allocation. Retain negative/default hold and separately price request-local reuse. Hosted re-read independently verified the 1,015,753-byte checkpoint and 9,124 registered paths at an immutable ref.
+
+- MA3878 stages aggregate retention control for verified extent reuse, comparing one context-wide slot against a slot per base on authentic shared/disjoint CAR bodies. Keeps nondefault status until measured and retains per-read digest/length semantics.
