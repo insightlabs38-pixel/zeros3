@@ -16,19 +16,21 @@ bash ma3790/build-fixture.sh >&2
 bash ma3818/ofs-fixture.sh >&2
 bash ma3820/zlib-fixture.sh >&2
 python3 ma3848/generate.py ma3782/upstream/zeros3.go ma3848/tmp/unstamped.go
+mkdir -p ma3848/src/testing-harnesses/testdata/i1c-git
+ln -sfn "$PWD/ma3782/upstream/testing-harnesses/testdata/i1c-git/lab-git.json" ma3848/src/testing-harnesses/testdata/i1c-git/lab-git.json
 cp ma3848/ma3848_test.go ma3848/src/audit_history_prune_typed_test.go
 cd ma3848/src
 gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go
 . ../../run-tools/stamp-df108-clean.sh
 audit_df108_stamp ../tmp/unstamped.go zeros3.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3782/owner-root.json zeros3.go audit_history_prune_typed_test.go "$MA3848_GO/receipt.sha256" "$MA3848_C/receipt.sha256" "$MA3848_GO_OFS" "$MA3848_C/ofs.sha256");$GOMAXPROCS"
-race_targets='^Test(MA3848GitFullRootStream)$'
-targets='^Test(MA3848GitFullRootStream|TestDF45ProducerIdentity)$'
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3782/owner-root.json zeros3.go audit_history_prune_typed_test.go "$MA3848_GO/receipt.sha256" "$MA3848_C/receipt.sha256" "$MA3848_GO_OFS" "$MA3848_C/ofs.sha256" testing-harnesses/testdata/i1c-git/lab-git.json);$GOMAXPROCS"
+race_targets='^Test(MA3848GitFullRootStream|RepGitLabWireAndReaderAt)$'
+targets='^Test(MA3848GitFullRootStream|RepGitLabWireAndReaderAt|DF45ProducerIdentity)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA3848_RACE=1 go test -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA3848 exact' "../raw/$p.log")" = 6;done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 2
-test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 1
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 3
+test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 2
 for arch in amd64 arm64;do
  run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
  test -x "../tmp/build-$arch"

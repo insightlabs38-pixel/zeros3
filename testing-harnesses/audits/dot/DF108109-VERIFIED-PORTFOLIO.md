@@ -37,6 +37,11 @@ applied with freshly regenerated single owner checks as a new test.
 - [MA3804 Git replay](ma3804/README.md): single verified zlib piece copy
   removal cut allocation about 33% on both real Git packs. Header
   scratch alone did not justify a patch.
+- [MA3818 no-delta Git streaming](ma3818/README.md) and
+  [MA3820 zlib holdout](ma3820/README.md): same IDs and verification
+  work, allocation 16.45 to 0.277 MB and 1.254 to 0.030 MB. Actual
+  delta-heavy variants barely benefited. Clean no-delta-only MA3848
+  retains the original OFS/REF loop.
 - [MA3806 CAR ranges](ma3806/README.md): large CARv2 header with parsed
   table but cold index allocated 527,544 to 224 bytes with combined
   deferral and geometry. [MA3808 public files](ma3808/README.md) verify
