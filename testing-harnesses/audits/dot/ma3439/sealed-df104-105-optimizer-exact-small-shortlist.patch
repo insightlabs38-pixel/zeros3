@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120331    Verified decoded-window cache (B9)
+-//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123907    Windowed and estimated similarity deltas (extracted dcore)
+-//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140559    CLI dispatch, HTTP server/startup, and main
++//   108618    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115971    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117057    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118191    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119423    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120367    Verified decoded-window cache (B9)
++//   122653    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123943    Windowed and estimated similarity deltas (extracted dcore)
++//   126202    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134323    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140595    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -103477,6 +103477,42 @@
+ 		score[j] += 1
+ 	}
+ 	type cs struct{ j, n int }
++	// For a small requested set, keep the same total ranking without
++	// allocating and sorting every eligible result.
++	if len(score) >= 16 && m.pol.Candidates > 0 && m.pol.Candidates <= 8 {
++		var arr [8]cs
++		top := arr[:0]
++		limit := m.pol.Candidates
++		for j, n := range score {
++			if !m.canUseDeltaBase(j, windowed) {
++				continue
++			}
++			at := len(top)
++			for at > 0 {
++				t := top[at-1]
++				if t.n > n || (t.n == n && t.j > j) {
++					break
++				}
++				at--
++			}
++			if at == limit {
++				continue
++			}
++			if len(top) < limit {
++				top = top[:len(top)+1]
++			}
++			copy(top[at+1:], top[at:])
++			top[at] = cs{j, n}
++		}
++		if len(top) == 0 {
++			return nil
++		}
++		out := make([]int, len(top))
++		for i, c := range top {
++			out[i] = c.j
++		}
++		return out
++	}
+ 	var all []cs
+ 	for j, n := range score {
+ 		if !m.canUseDeltaBase(j, windowed) {
+@@ -114259,7 +114295,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
++const rgProducerSource = "27af2eebf277b4fdedfa32825e886f27374ffd39bf596af344f82b876689a8a1"
+ 
+ // END rgProducerSource
+ 

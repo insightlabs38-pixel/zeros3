@@ -486,3 +486,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3431](ma3431/README.md) sealed exact bulk binary identity/scratch. Architecture retry reused stamp, normal and race receipts, then both Linux builds passed; [MA3427](ma3427/README.md) separate signed allocation evidence.
 
 - [MA3438](ma3438/README.md) real owner repair of a 32 MiB old tail fell from 36.08 to 2.54 MB allocations with exact quarantine and recovered bytes; physical output was still dense. [MA3442](ma3442/PLAN.md) sparse lab and [MA3443](ma3443/PLAN.md) exact standalone crash gate.
+
+- [MA3439](ma3439/README.md) seals bounded exact optimizer ranking: 2,304 same-order comparisons, real similarity/alias/older-base/cache/race and both Linux builds. [MA3434](ma3434/README.md) real-held-out performance, not whole optimizer.
