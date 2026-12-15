@@ -1,0 +1,109 @@
+diff --git a/zeros3.go b/zeros3.go
+index 379e2843c..9d30052c1 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79507,6 +79507,9 @@ func (s *Store) newRepSource(local map[[32]byte]*repDesc, base func([32]byte) *r
+ // repSourceObserver, when set (experiments), sees every source's read statistics as it closes.
+ var repSourceObserver func(st repReadStats, cw repCodecTrace)
+ 
++// f39Hook (F39 lab instrumentation only): named work counters on nested read paths.
++var f39Hook func(name string, n int64)
++
+ func (src *storeRepSource) close() {
+ 	src.mu.Lock()
+ 	defer src.mu.Unlock()
+@@ -94253,6 +94256,9 @@ func (p *repPlainWin) at(from, to int64) ([]byte, error) {
+ 		if !p.narrow {
+ 			end = min(p.size, max(to, hi+repPlainAhead))
+ 		}
++		if f39Hook != nil {
++			f39Hook("plainwin.fetch", end-hi)
++		}
+ 		if p.body != nil {
+ 			n := int(end - hi)
+ 			p.buf = slices.Grow(p.buf, n)
+@@ -99601,6 +99607,9 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error)
+ 	b.c.pmu.Lock()
+ 	b.c.fetched += src.stats.LogicalBytes
+ 	b.c.pmu.Unlock()
++	if f39Hook != nil {
++		f39Hook(fmt.Sprintf("rb.seek.k%d", call.Rep.Kind), want)
++	}
+ 	if int(want) < len(p) {
+ 		return int(want), true, io.EOF
+ 	}
+@@ -99608,6 +99617,9 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error)
+ }
+ 
+ func (b *authRepBody) ReadAt(p []byte, off int64) (int, error) {
++	if f39Hook != nil {
++		f39Hook("rb.readat", int64(len(p)))
++	}
+ 	if b.data == nil && b.c.ranged && !b.noSeek {
+ 		if n, ok, err := b.readSeek(p, off); ok {
+ 			return n, err
+@@ -99617,7 +99629,13 @@ func (b *authRepBody) ReadAt(p []byte, off int64) (int, error) {
+ 		key := "obj:" + hex.EncodeToString(b.rec.SHA[:])
+ 		if d := b.c.s.authCacheGet(key); d != nil {
+ 			b.data = d
++			if f39Hook != nil {
++				f39Hook("rb.objhit", b.rec.Size)
++			}
+ 		} else {
++			if f39Hook != nil {
++				f39Hook("rb.mat", b.rec.Size)
++			}
+ 			if b.rec.Size > repMaxInspect {
+ 				return 0, fmt.Errorf("%w: representation of %d bytes exceeds the materialization cap", errAuthLimit, b.rec.Size)
+ 			}
+@@ -118024,6 +118042,10 @@ func zipWrite(s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+ 		_, err := w.Write(buf)
+ 		return err
+ 	}
++	if f39Hook != nil {
++		f39Hook("zip.entry.replay", s.outLen)
++		f39Hook("zip.entry.want", hi-lo)
++	}
+ 	cw := &repClip{w: w, a: lo, b: hi}
+ 	units := func(i int) ([]byte, error) {
+ 		if i < 0 || i >= len(s.units) {
+@@ -118079,6 +118101,9 @@ func (repZipDecoder) Expand(c *repCall, emit func([32]byte)) error { return nil
+ // zipReadRange writes archive bytes [off, off+n): only the segments the range overlaps are produced (a DEFLATE
+ // entry is replayed from its start).
+ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
++	if f39Hook != nil {
++		f39Hook("zip.range", n)
++	}
+ 	segs, err := zipParse(c)
+ 	if err != nil {
+ 		return err
+@@ -122931,6 +122956,9 @@ func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) err
+ 		return nil
+ 	case splPage:
+ 		replay := func() ([]byte, error) {
++			if f39Hook != nil {
++				f39Hook("spl.page.replay", s.outLen)
++			}
+ 			plain, err := splReadD(d, s.plain, s.plainLen)
+ 			if err != nil {
+ 				return nil, err
+@@ -122955,6 +122983,9 @@ func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) err
+ 	if err != nil {
+ 		return err
+ 	}
++	if f39Hook != nil {
++		f39Hook(fmt.Sprintf("spl.rep.k%d", child.Kind), b-a)
++	}
+ 	if a == s.out && b == s.out+s.outLen {
+ 		h := sha256.New()
+ 		cw := &repBound{w: io.MultiWriter(w, h), max: m.Size}
+@@ -122976,6 +123007,9 @@ func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) err
+ 		produce = winRangeReader(wc, cc, a-s.out, b-a) // a child's windows are its own output: shared by every parent
+ 	}
+ 	if produce == nil { // no native range: the whole child, bounded by the page limit
++		if f39Hook != nil {
++			f39Hook("spl.rep.nilrange", m.Size)
++		}
+ 		if m.Size > splMaxPage*4 {
+ 			return fmt.Errorf("%w: child of %d bytes without a range reader", errRepLimit, m.Size)
+ 		}

@@ -1,0 +1,268 @@
+diff --git a/zeros3.go b/zeros3.go
+index 379e2843c..2879bb5fb 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82803,7 +82803,7 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
+ 	out.Recipe = append(out.Recipe, header...)
+ 	out.Recipe = append(out.Recipe, trailer[:]...)
+ 	out.Recipe = binary.AppendUvarint(out.Recipe, uint64(len(members)))
+-	if b.seek && b.depth == 1 {
++	if b.seek { // F39: nested containers too, so a range composed through a parent concat can seek here
+ 		deltas := make([]uint64, 0, stats.Units)
+ 		for ix := stats.RangeIndexData; len(ix) > 0; {
+ 			v, k := binary.Uvarint(ix)
+@@ -84823,6 +84823,92 @@ func concatReadRange(c *repCall, off, n int64, w io.Writer) error {
+ 	return nil
+ }
+ 
++// concatComposedRangeReader (F39) serves a range of a concat whose overlapped members include derived ones by
++// translating the range into each overlapped child and composing the child's own range reader (gzip or zstd seek,
++// splice, ZIP, a nested concat, ...). It returns nil, leaving the caller's whole reconstruction, when any overlapped
++// child has no range reader.
++func concatComposedRangeReader(c *repCall, off, n int64) (func(io.Writer) error, error) {
++	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
++		return nil, errRepMismatch
++	}
++	end := off + n
++	var steps []func(io.Writer) error
++	pos := int64(0)
++	for i := range c.Rep.Members {
++		m := &c.Rep.Members[i]
++		if pos >= end {
++			break
++		}
++		next := pos + m.Size
++		if next > off {
++			if err := c.decodeWork().step(1); err != nil {
++				return nil, err
++			}
++			lo, hi := max(off-pos, 0), min(end-pos, m.Size)
++			switch m.Role {
++			case repStored:
++				m, mpos := m, pos
++				steps = append(steps, func(w io.Writer) error {
++					if m.Size > repDirectMax {
++						return concatLargeRange(c, m, mpos, mpos+lo, mpos+hi, w)
++					}
++					b, err := c.getExact(m.SHA, m.Size)
++					if err != nil {
++						return err
++					}
++					_, err = w.Write(b[lo:hi])
++					return err
++				})
++			case repDerived:
++				child, err := c.env.load(m.Child, c.depth+1, c.path)
++				if err != nil {
++					return nil, err
++				}
++				pre := int64(len(m.Frame.Prefix))
++				if pre+child.Size+int64(m.Frame.Zeros) != m.Size {
++					return nil, errRepMismatch
++				}
++				if a, b := max(lo, 0), min(hi, pre); a < b {
++					p := m.Frame.Prefix[a:b]
++					steps = append(steps, func(w io.Writer) error { _, err := w.Write(p); return err })
++				}
++				if a, b := max(lo, pre)-pre, min(hi, pre+child.Size)-pre; a < b {
++					cc := c.env.call(m.Child, child, c.depth+1, c.path, nil)
++					cc.work = c.decodeWork()
++					produce, err := repRangeReader(cc, a, b-a)
++					if err != nil || produce == nil {
++						return nil, err
++					}
++					steps = append(steps, produce)
++				}
++				if a, b := max(lo, pre+child.Size), hi; a < b {
++					z := b - a
++					steps = append(steps, func(w io.Writer) error {
++						zero := make([]byte, min(z, 64<<10))
++						for left := z; left > 0; left -= int64(len(zero)) {
++							if _, err := w.Write(zero[:min(left, int64(len(zero)))]); err != nil {
++								return err
++							}
++						}
++						return nil
++					})
++				}
++			default:
++				return nil, nil
++			}
++		}
++		pos = next
++	}
++	return func(w io.Writer) error {
++		for _, f := range steps {
++			if err := f(w); err != nil {
++				return err
++			}
++		}
++		return nil
++	}, nil
++}
++
+ // concatTreeRangeReader plans only the overlapping branches of an authenticated
+ // unframed concat tree. Other derived members retain the ordinary fallback.
+ func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, error) {
+@@ -89225,7 +89311,19 @@ func repIRReconstructStream(w io.Writer, skel []byte, unit func(i int) ([]byte,
+ 	if workers == 0 {
+ 		workers = min(runtime.GOMAXPROCS(0), 4)
+ 	}
+-	win := repDFNewWindow(opt.MaxUnitPlain + 2*repIRwarmMax + 4096 + repIRdecodeAhead)
++	// F39: the ring never holds more than the stream's plaintext, so a small stream (a ZIP entry) gets a small ring
++	// instead of a fresh multi-MiB one per replay.
++	ring := int64(opt.MaxUnitPlain + 2*repIRwarmMax + 4096 + repIRdecodeAhead)
++	var total int64
++	for i := range sk.Units {
++		total += int64(sk.Units[i].PlainLen)
++	}
++	for i := range sk.Blocks {
++		if sk.Blocks[i].Kind == repDFStored {
++			total += int64(sk.Blocks[i].StoredLen)
++		}
++	}
++	win := repDFNewWindow(int(min(ring, total)))
+ 	var cc repIRcountCRC
+ 	sw := repDFNewStreamWriter(io.MultiWriter(&cc, w))
+ 	rd := &repIRplainFeed{r: plain, win: win}
+@@ -94087,6 +94185,7 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
+ 		if os.Getenv("ZEROS3_CONCAT_TREE_RANGES") == "1" {
+ 			return concatTreeRangeReader(c, off, n)
+ 		}
++		return concatComposedRangeReader(c, off, n)
+ 	case repKindGzip, repKindZstd:
+ 		sk, err := repSeekerOf(c)
+ 		if sk == nil || err != nil {
+@@ -99576,7 +99675,7 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error)
+ 		if err := sk.readRange(call, off, want, repAppendWriter{&buf}); err != nil {
+ 			return 0, true, err
+ 		}
+-	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate:
++	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindConcat:
+ 		if (call.Rep.Kind == repKindParquet || call.Rep.Kind == repKindSST) && !b.c.structuredRange {
+ 			b.noSeek = true
+ 			return 0, false, nil
+diff --git a/zeros3_f39_test.go b/zeros3_f39_test.go
+new file mode 100644
+index 000000000..c30a656e8
+--- /dev/null
++++ b/zeros3_f39_test.go
+@@ -0,0 +1,118 @@
++package main
++
++import (
++	"archive/tar"
++	"bytes"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// f39GemLike is a tar whose members are a small text file and a seekable gzip (a gem's data.tar.gz shape).
++func f39GemLike(t *testing.T) []byte {
++	gz, err := os.ReadFile(filepath.Join("testing-harnesses/testdata/b2-seek/text.l6.gz"))
++	mustOK(t, err)
++	return f39GemLikeFrom(t, gz)
++}
++
++func f39GemLikeFrom(t testing.TB, gz []byte) []byte {
++	var b bytes.Buffer
++	tw := tar.NewWriter(&b)
++	for _, m := range []struct {
++		name string
++		data []byte
++	}{{"metadata", bytes.Repeat([]byte("name: f39\nversion: 1\n"), 300)}, {"data.tar.gz", gz}, {"checksums", bytes.Repeat([]byte("sha256 0123456789abcdef\n"), 100)}} {
++		mustOKTB(t, tw.WriteHeader(&tar.Header{Name: m.name, Mode: 0o644, Size: int64(len(m.data))}))
++		_, err := tw.Write(m.data)
++		mustOKTB(t, err)
++	}
++	mustOKTB(t, tw.Close())
++	return b.Bytes()
++}
++
++// F39: a range of a concat whose overlapped member is a nested gzip is composed through the child's seek index
++// (a few units, not the whole stream), and every range is exact.
++func TestF39ConcatComposedRanges(t *testing.T) {
++	l := newAuthLab(t)
++	data := f39GemLike(t)
++	l.put("gem", data)
++	root, _, err := l.s.repConstructAt(l.man("gem"), nil, nil, 0, true)
++	mustOK(t, err)
++	src := l.s.newRepSource(root.Descs, nil)
++	call, err := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
++	mustOK(t, err)
++	derived := 0
++	for _, m := range call.Rep.Members {
++		if m.Role == repDerived {
++			derived++
++		}
++	}
++	src.close()
++	if call.Rep.Kind != repKindConcat || derived == 0 {
++		t.Fatalf("fixture built kind %d with %d derived members", call.Rep.Kind, derived)
++	}
++	size := int64(len(data))
++	var offs []int64
++	for o := int64(0); o < size; o += 3001 {
++		offs = append(offs, o)
++	}
++	offs = append(offs, 0, 511, 512, 513, size-1, size-4096)
++	for i, off := range offs {
++		n := min([]int64{1, 9, 4096, 70000, 300000}[i%5], size-off)
++		got, err := seekRead(t, l.s, root, off, n)
++		if err != nil || !bytes.Equal(got, data[off:off+n]) {
++			t.Fatalf("range %d+%d: %v (%d bytes)", off, n, err, len(got))
++		}
++	}
++	var tr repCodecTrace
++	repSourceObserver = func(_ repReadStats, cw repCodecTrace) { tr.Units += cw.Units; tr.PlainBytes += cw.PlainBytes }
++	_, err = seekRead(t, l.s, root, size/2, 4096)
++	repSourceObserver = nil
++	mustOK(t, err)
++	if tr.Units == 0 || tr.Units > 16 || tr.PlainBytes > 3<<20 {
++		t.Fatalf("a 4 KiB read decoded %d units and %d plaintext bytes", tr.Units, tr.PlainBytes)
++	}
++	// the whole object through the same reader
++	if got, err := seekRead(t, l.s, root, 0, size); err != nil || !bytes.Equal(got, data) {
++		t.Fatalf("whole: %v", err)
++	}
++}
++
++// F39: the reconstruction ring is sized to the stream, and small streams still replay exactly.
++func TestF39RingSizedToStream(t *testing.T) {
++	l := newAuthLab(t)
++	for name, data := range seekFixtures(t) {
++		if filepath.Ext(name) != ".gz" {
++			continue
++		}
++		l.put(name, data)
++		root, _, err := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
++		mustOK(t, err)
++		got, err := seekRead(t, l.s, root, 0, int64(len(data)))
++		if err != nil || !bytes.Equal(got, data) {
++			t.Fatalf("%s whole: %v", name, err)
++		}
++	}
++}
++
++// F39: composed concat ranges at arbitrary offsets and lengths equal the original bytes.
++func FuzzF39ConcatRange(f *testing.F) {
++	f.Add(uint32(0), uint32(4096))
++	f.Add(uint32(6000), uint32(70000))
++	l := newAuthLab(f)
++	gz, err := os.ReadFile(filepath.Join("testing-harnesses/testdata/b2-seek/text.l6.gz"))
++	mustOKTB(f, err)
++	data := f39GemLikeFrom(f, gz)
++	l.put("gem", data)
++	root, _, err := l.s.repConstructAt(l.man("gem"), nil, nil, 0, true)
++	mustOKTB(f, err)
++	f.Fuzz(func(t *testing.T, off, n uint32) {
++		size := int64(len(data))
++		o := int64(off) % size
++		k := 1 + int64(n)%min(size-o, 400000)
++		got, err := seekRead(t, l.s, root, o, k)
++		if err != nil || !bytes.Equal(got, data[o:o+k]) {
++			t.Fatalf("range %d+%d: %v", o, k, err)
++		}
++	})
++}
