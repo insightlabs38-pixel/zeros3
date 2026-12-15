@@ -55,3 +55,13 @@ is [separate](PORTFOLIO-DF103.md).
 [MA3387](ma3387/README.md) attests identical unstamped edits for six
 DF103 candidates, not their gate on this owner. No old producer
 identity, failure or performance result is implicitly transferred.
+
+## New scope: signed transfer, price computation, namespace listing
+
+| Scope | Integration guidance |
+|---|---|
+| Signed bulk scratch | [MA3463](ma3463/README.md) sealed; [MA3469](ma3469/raw/summary.log) independently passed actual configured 64 MiB boundary out of short mode (ordinary/race). |
+| Native signed transport | [MA3465](ma3465/README.md) wire scratch and [MA3475](ma3475/README.md) verified decoded scratch are sealed standalones. Qualify their exact composition ([MA3486](ma3486/PLAN.md)) before stacking. [MA3458](ma3458/README.md) sender reuse remains held. |
+| Whole optimizer pricing | [MA3476](ma3476/README.md) stock repeat exposes large timing variation; [MA3481](ma3481/README.md) scalar counting cuts allocations on both corpora. Select after direct comparison [MA3492](ma3492/PLAN.md); no default yet. |
+| LZRC recoding | [MA3472](ma3472/README.md) exact isolated weighted cutoff; [MA3479](ma3479/README.md) native whole apply no supported speed win. [MA3478](ma3478/README.md) matcher exact but too small and variable. Both held. |
+| Namespace listing | [MA3484](ma3484/PLAN.md) isolates lock/sort effect. [MA3494](ma3494/PLAN.md) equal-count signed holdout avoids comparing mismatched observation counts. [LR924](hosted/lr924-bucket-roster-generation.md) rules out same-count snapshot caching without a generation change. |
