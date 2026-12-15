@@ -1,0 +1,110 @@
+=== RUN   TestMA3960SparseProjection
+=== RUN   TestMA3960SparseProjection/0
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=0 arm=0 ns=2147723 alloc=2237232 calls=7
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=0 arm=1 ns=1663 alloc=272 calls=2
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=1 arm=1 ns=490 alloc=272 calls=2
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=1 arm=0 ns=1537111 alloc=2237344 calls=8
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=2 arm=0 ns=550521 alloc=2237232 calls=7
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=2 arm=1 ns=681 alloc=272 calls=2
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=3 arm=1 ns=410 alloc=272 calls=2
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=3 arm=0 ns=2427576 alloc=2237232 calls=7
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=4 arm=0 ns=553025 alloc=2237232 calls=7
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=4 arm=1 ns=851 alloc=272 calls=2
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=5 arm=1 ns=350 alloc=272 calls=2
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=5 arm=0 ns=946549 alloc=2237264 calls=8
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=6 arm=0 ns=546855 alloc=2237232 calls=7
+    audit_history_prune_typed_test.go:114: MA3960 price rows=0 round=6 arm=1 ns=571 alloc=272 calls=2
+    audit_history_prune_typed_test.go:117: MA3960 exact: 0 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3960SparseProjection/1
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=0 arm=0 ns=758615 alloc=2237984 calls=15
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=0 arm=1 ns=5538 alloc=3024 calls=20
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=1 arm=1 ns=5378 alloc=3024 calls=20
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=1 arm=0 ns=765436 alloc=2237984 calls=15
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=2 arm=0 ns=985959 alloc=2237984 calls=15
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=2 arm=1 ns=6380 alloc=3024 calls=20
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=3 arm=1 ns=4387 alloc=3024 calls=20
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=3 arm=0 ns=544672 alloc=2237984 calls=15
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=4 arm=0 ns=1129000 alloc=2237984 calls=15
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=4 arm=1 ns=7150 alloc=3024 calls=20
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=5 arm=1 ns=4357 alloc=3024 calls=20
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=5 arm=0 ns=533035 alloc=2237984 calls=15
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=6 arm=0 ns=2577071 alloc=2237984 calls=15
+    audit_history_prune_typed_test.go:114: MA3960 price rows=1 round=6 arm=1 ns=8122 alloc=3024 calls=20
+    audit_history_prune_typed_test.go:117: MA3960 exact: 1 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3960SparseProjection/32
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=0 arm=0 ns=850034 alloc=2256504 calls=239
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=0 arm=1 ns=165329 alloc=38440 calls=270
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=1 arm=1 ns=98339 alloc=38440 calls=270
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=1 arm=0 ns=593156 alloc=2256504 calls=239
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=2 arm=0 ns=1301385 alloc=2256520 calls=240
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=2 arm=1 ns=81793 alloc=38440 calls=270
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=3 arm=1 ns=76786 alloc=38440 calls=270
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=3 arm=0 ns=640478 alloc=2256552 calls=240
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=4 arm=0 ns=1132696 alloc=2256504 calls=239
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=4 arm=1 ns=209827 alloc=38440 calls=270
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=5 arm=1 ns=111038 alloc=38440 calls=270
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=5 arm=0 ns=564122 alloc=2256504 calls=239
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=6 arm=0 ns=778240 alloc=2256504 calls=239
+    audit_history_prune_typed_test.go:114: MA3960 price rows=32 round=6 arm=1 ns=81673 alloc=38440 calls=270
+    audit_history_prune_typed_test.go:117: MA3960 exact: 32 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3960SparseProjection/128
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=0 arm=0 ns=2047522 alloc=2315448 calls=915
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=0 arm=1 ns=268525 alloc=135432 calls=956
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=1 arm=1 ns=259291 alloc=135432 calls=956
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=1 arm=0 ns=988723 alloc=2315448 calls=915
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=2 arm=0 ns=1018328 alloc=2315448 calls=915
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=2 arm=1 ns=273022 alloc=135432 calls=956
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=3 arm=1 ns=494437 alloc=135544 calls=957
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=3 arm=0 ns=677964 alloc=2315448 calls=915
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=4 arm=0 ns=1584152 alloc=2315448 calls=915
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=4 arm=1 ns=263178 alloc=135432 calls=956
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=5 arm=1 ns=355587 alloc=135432 calls=956
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=5 arm=0 ns=1076386 alloc=2315448 calls=915
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=6 arm=0 ns=1958958 alloc=2315448 calls=915
+    audit_history_prune_typed_test.go:114: MA3960 price rows=128 round=6 arm=1 ns=283438 alloc=135432 calls=956
+    audit_history_prune_typed_test.go:117: MA3960 exact: 128 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3960SparseProjection/129
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=0 arm=0 ns=1078098 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=0 arm=1 ns=1133201 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=1 arm=1 ns=703623 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=1 arm=0 ns=870134 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=2 arm=0 ns=699577 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=2 arm=1 ns=3922143 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=3 arm=1 ns=732256 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=3 arm=0 ns=1324460 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=4 arm=0 ns=699116 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=4 arm=1 ns=969083 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=5 arm=1 ns=760188 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=5 arm=0 ns=897766 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=6 arm=0 ns=713197 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:114: MA3960 price rows=129 round=6 arm=1 ns=1261405 alloc=2315912 calls=922
+    audit_history_prune_typed_test.go:117: MA3960 exact: 129 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3960SparseProjection/4096
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=0 arm=0 ns=6014372 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=0 arm=1 ns=4264270 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=1 arm=1 ns=4865788 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=1 arm=0 ns=4641810 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=2 arm=0 ns=5242897 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=2 arm=1 ns=4243979 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=3 arm=1 ns=4811466 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=3 arm=0 ns=4155455 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=4 arm=0 ns=4184129 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=4 arm=1 ns=4162376 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=5 arm=1 ns=4274726 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=5 arm=0 ns=4256508 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=6 arm=0 ns=4092831 alloc=4780968 calls=28497
+    audit_history_prune_typed_test.go:114: MA3960 price rows=4096 round=6 arm=1 ns=4302127 alloc=4780856 calls=28496
+    audit_history_prune_typed_test.go:117: MA3960 exact: 4096 roots, branch responses, dry+commit promotion
+--- PASS: TestMA3960SparseProjection (0.16s)
+    --- PASS: TestMA3960SparseProjection/0 (0.02s)
+    --- PASS: TestMA3960SparseProjection/1 (0.01s)
+    --- PASS: TestMA3960SparseProjection/32 (0.01s)
+    --- PASS: TestMA3960SparseProjection/128 (0.02s)
+    --- PASS: TestMA3960SparseProjection/129 (0.02s)
+    --- PASS: TestMA3960SparseProjection/4096 (0.08s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.11s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.02s)
+PASS
+ok  	zeros3	0.294s
