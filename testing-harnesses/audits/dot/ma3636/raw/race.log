@@ -1,0 +1,147 @@
+=== RUN   TestMA3636RetirePricing
+=== RUN   TestMA3636RetirePricing/64-1-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=false r=0 mode=0 ns=41272 alloc=18064 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=false r=0 mode=1 ns=16605 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=false r=0 mode=2 ns=8593 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=false r=0 mode=3 ns=36665 alloc=18064 reps=2
+=== RUN   TestMA3636RetirePricing/64-1-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=true r=0 mode=0 ns=45989 alloc=18064 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=true r=0 mode=1 ns=1211988 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=true r=0 mode=2 ns=2574 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=1 overlap=true r=0 mode=3 ns=51688 alloc=18064 reps=2
+=== RUN   TestMA3636RetirePricing/64-4-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=false r=0 mode=0 ns=39209 alloc=18064 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=false r=0 mode=1 ns=19569 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=false r=0 mode=2 ns=17957 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=false r=0 mode=3 ns=32389 alloc=18064 reps=2
+=== RUN   TestMA3636RetirePricing/64-4-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=true r=0 mode=0 ns=30396 alloc=18064 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=true r=0 mode=1 ns=16095 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=true r=0 mode=2 ns=26270 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=4 overlap=true r=0 mode=3 ns=30907 alloc=18064 reps=2
+=== RUN   TestMA3636RetirePricing/64-16-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=false r=0 mode=0 ns=30576 alloc=18064 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=false r=0 mode=1 ns=24788 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=false r=0 mode=2 ns=26550 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=false r=0 mode=3 ns=36034 alloc=18064 reps=2
+=== RUN   TestMA3636RetirePricing/64-16-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=true r=0 mode=0 ns=32479 alloc=18064 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=true r=0 mode=1 ns=28873 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=true r=0 mode=2 ns=47912 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=64 width=16 overlap=true r=0 mode=3 ns=31006 alloc=18064 reps=2
+=== RUN   TestMA3636RetirePricing/65536-1-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=false r=0 mode=0 ns=40432006 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=false r=0 mode=1 ns=17000811 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=false r=0 mode=2 ns=13248171 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=false r=0 mode=3 ns=40685824 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-1-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=true r=0 mode=0 ns=33375779 alloc=20984352 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=true r=0 mode=1 ns=20758148 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=true r=0 mode=2 ns=3275 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=1 overlap=true r=0 mode=3 ns=40156916 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-4-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=false r=0 mode=0 ns=39180663 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=false r=0 mode=1 ns=18425470 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=false r=0 mode=2 ns=48255401 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=false r=0 mode=3 ns=58493181 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-4-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=true r=0 mode=0 ns=30814515 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=true r=0 mode=1 ns=17830954 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=true r=0 mode=2 ns=79930700 alloc=0 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=4 overlap=true r=0 mode=3 ns=55612171 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-16-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=false r=0 mode=0 ns=705294452 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=false r=0 mode=1 ns=47775246 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=false r=0 mode=2 ns=17004507 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=false r=0 mode=3 ns=46505602 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-16-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=true r=0 mode=0 ns=40065569 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=true r=0 mode=1 ns=17053571 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=true r=0 mode=2 ns=18821402 alloc=2384 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=16 overlap=true r=0 mode=3 ns=36842487 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-256-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=false r=0 mode=0 ns=31237053 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=false r=0 mode=1 ns=19799292 alloc=36944 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=false r=0 mode=2 ns=20138694 alloc=36944 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=false r=0 mode=3 ns=41615677 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-256-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=true r=0 mode=0 ns=36217932 alloc=20984352 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=true r=0 mode=1 ns=20997760 alloc=36944 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=true r=0 mode=2 ns=20511677 alloc=36944 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=256 overlap=true r=0 mode=3 ns=34967680 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-65536-false
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=false r=0 mode=0 ns=42761534 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=false r=0 mode=1 ns=40976612 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=false r=0 mode=2 ns=96962883 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=false r=0 mode=3 ns=72083649 alloc=20984240 reps=2
+=== RUN   TestMA3636RetirePricing/65536-65536-true
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=true r=0 mode=0 ns=56656822 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=true r=0 mode=1 ns=79775010 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=true r=0 mode=2 ns=62948922 alloc=20984240 reps=2
+    audit_prune_small_digest_side_test.go:76: MA3636 price n=65536 width=65536 overlap=true r=0 mode=3 ns=64230578 alloc=20984240 reps=2
+=== NAME  TestMA3636RetirePricing
+    audit_prune_small_digest_side_test.go:83: MA3636 exact: retained and current tags, duplicates, order and sentinel identical
+--- PASS: TestMA3636RetirePricing (7.63s)
+    --- PASS: TestMA3636RetirePricing/64-1-false (0.00s)
+    --- PASS: TestMA3636RetirePricing/64-1-true (0.00s)
+    --- PASS: TestMA3636RetirePricing/64-4-false (0.00s)
+    --- PASS: TestMA3636RetirePricing/64-4-true (0.01s)
+    --- PASS: TestMA3636RetirePricing/64-16-false (0.00s)
+    --- PASS: TestMA3636RetirePricing/64-16-true (0.00s)
+    --- PASS: TestMA3636RetirePricing/65536-1-false (0.18s)
+    --- PASS: TestMA3636RetirePricing/65536-1-true (0.14s)
+    --- PASS: TestMA3636RetirePricing/65536-4-false (0.20s)
+    --- PASS: TestMA3636RetirePricing/65536-4-true (0.23s)
+    --- PASS: TestMA3636RetirePricing/65536-16-false (0.91s)
+    --- PASS: TestMA3636RetirePricing/65536-16-true (0.16s)
+    --- PASS: TestMA3636RetirePricing/65536-256-false (0.16s)
+    --- PASS: TestMA3636RetirePricing/65536-256-true (0.18s)
+    --- PASS: TestMA3636RetirePricing/65536-65536-false (3.13s)
+    --- PASS: TestMA3636RetirePricing/65536-65536-true (2.33s)
+=== RUN   TestMA3636ActualRetire
+=== RUN   TestMA3636ActualRetire/precise
+=== RUN   TestMA3636ActualRetire/precise/precise
+=== RUN   TestMA3636ActualRetire/precise/wholesale
+=== RUN   TestMA3636ActualRetire/shared
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:18:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA3636ActualRetire/replay
+=== RUN   TestMA3636ActualRetire/replay/no_ids
+=== RUN   TestMA3636ActualRetire/replay/bad_id
+=== RUN   TestMA3636ActualRetire/replay/empty_bucket
+=== RUN   TestMA3636ActualRetire/replay/upper-case_id
+=== RUN   TestMA3636ActualRetire/replay/unknown_field
+=== RUN   TestMA3636ActualRetire/replay/not_json
+=== RUN   TestMA3636ActualRetire/replay/empty_key
+=== RUN   TestMA3636ActualRetire/replay/trailing_value
+=== RUN   TestMA3636ActualRetire/replay/no_entries
+=== RUN   TestMA3636ActualRetire/replay/absent_version_and_bucket_are_no-ops
+=== NAME  TestMA3636ActualRetire
+    audit_prune_small_digest_side_test.go:91: MA3636 exact: actual precise prune, shared roots and replay
+--- PASS: TestMA3636ActualRetire (0.32s)
+    --- PASS: TestMA3636ActualRetire/precise (0.23s)
+        --- PASS: TestMA3636ActualRetire/precise/precise (0.11s)
+        --- PASS: TestMA3636ActualRetire/precise/wholesale (0.11s)
+    --- PASS: TestMA3636ActualRetire/shared (0.06s)
+    --- PASS: TestMA3636ActualRetire/replay (0.03s)
+        --- PASS: TestMA3636ActualRetire/replay/no_ids (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/bad_id (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/empty_bucket (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/upper-case_id (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/unknown_field (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/not_json (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/empty_key (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/trailing_value (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/no_entries (0.00s)
+        --- PASS: TestMA3636ActualRetire/replay/absent_version_and_bucket_are_no-ops (0.00s)
+PASS
+ok  	zeros3	8.996s
