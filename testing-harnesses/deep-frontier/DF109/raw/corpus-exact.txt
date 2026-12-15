@@ -1,6 +1,6 @@
-    zeros3_df109_test.go:110: /tmp/df109c/data/elf/1.26.0/compile: function table 1992180 bytes, 20257 functions, 31 checkpoints, 0 exceptions total
-    zeros3_df109_test.go:110: /tmp/df109c/data/pe/1.25.0/go.exe: function table 1351820 bytes, 14457 functions, 21 checkpoints, 1 exceptions total
-    zeros3_df109_test.go:110: /tmp/df109c/data/tf-lin/1.9.0/terraform: function table 9453264 bytes, 99875 functions, 145 checkpoints, 13 exceptions total
-    zeros3_df109_test.go:110: /tmp/df109c/data/tf-win/1.10.0/terraform.exe: function table 9783816 bytes, 103531 functions, 150 checkpoints, 14 exceptions total
---- PASS: TestDF109PclnCorpus (9.23s)
-ok  	zeros3	9.268s
+    zeros3_df109_test.go:110: /tmp/df109c/data/elf/1.26.0/compile: function table 1992180 bytes, 20257 functions, 31 checkpoints, 15 exceptions total
+    zeros3_df109_test.go:110: /tmp/df109c/data/pe/1.25.0/go.exe: function table 1351820 bytes, 14457 functions, 21 checkpoints, 10 exceptions total
+    zeros3_df109_test.go:110: /tmp/df109c/data/tf-lin/1.9.0/terraform: function table 9453264 bytes, 99875 functions, 145 checkpoints, 244 exceptions total
+    zeros3_df109_test.go:110: /tmp/df109c/data/tf-win/1.10.0/terraform.exe: function table 9783816 bytes, 103531 functions, 150 checkpoints, 238 exceptions total
+--- PASS: TestDF109PclnCorpus (8.56s)
+ok  	zeros3	8.605s

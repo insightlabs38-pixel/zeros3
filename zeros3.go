@@ -136,17 +136,17 @@ import (
 //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   120775    Verified decoded-window cache (B9)
-//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   124351    Windowed and estimated similarity deltas (extracted dcore)
-//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141003    CLI dispatch, HTTP server/startup, and main
+//   108884    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116237    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   118602    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119834    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121135    Verified decoded-window cache (B9)
+//   123421    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   124711    Windowed and estimated similarity deltas (extracted dcore)
+//   126970    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135091    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141363    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -109186,6 +109186,7 @@ type rgNode struct {
 	cdcWhole float64
 	canon    *repCanon // B8: the planning copy of a canonical stream (synthetic manifest in obj)
 	deep     bool      // B10: a deep stream (never analyzed for units itself)
+	exeNorm  bool      // DF109: a normalized executable stream (pairs only with other such streams)
 }
 
 // rgModel is the calibrated read-cost model (µs): a cold record fetch and a decoded byte.
@@ -109206,6 +109207,7 @@ type rgGraph struct {
 	s           *Store
 	pol         OptimizePolicy
 	nodes       []*rgNode
+	exeNorm     bool // DF109: some node is a normalized executable stream
 	idx         map[[32]byte]int32
 	cid         map[[32]byte]int32
 	cphys       []int64
@@ -109443,6 +109445,20 @@ func (e *rgEval) closureKey(v int32) []byte {
 type rgCandSet struct {
 	singles []int32
 	multi   [][]int32
+}
+
+// pairedWith keeps the candidates that are normalized executable streams exactly when the target is one (DF109).
+// Without it a raw image's few windowed candidates went to streams (its own and its predecessor's look alike
+// to the sketches), and the raw image lost its raw-to-raw delta.
+func (cs rgCandSet) pairedWith(g *rgGraph, exeNorm bool) rgCandSet {
+	other := func(u int32) bool { return g.nodes[u].exeNorm != exeNorm }
+	out := rgCandSet{singles: slices.DeleteFunc(slices.Clone(cs.singles), other)}
+	for _, set := range cs.multi {
+		if !slices.ContainsFunc(set, other) {
+			out.multi = append(out.multi, set)
+		}
+	}
+	return out
 }
 
 func (g *rgGraph) comp(sha [32]byte, logical, phys int64) int32 {
@@ -111452,6 +111468,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
 				if pol.observeDiscovery != nil {
 					pol.observeDiscovery(g, v, cs)
 				}
+			}
+			if g.exeNorm { // DF109: a normalized stream and a raw image are poor bases for each other
+				cs = cs.pairedWith(g, nd.exeNorm)
 			}
 			if len(sparse) == 0 && len(cs.singles) == 0 && len(cs.multi) == 0 {
 				delete(g.vops, v)
@@ -114561,7 +114580,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+const rgProducerSource = "d9c67034782385e726c0ad9c8283eb45e93046f3a7a8940b5d24b1870729b7cc"
 
 // END rgProducerSource
 
@@ -117632,6 +117651,10 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 		if err != nil {
 			return added, err
 		}
+		if kind == repKindExe {
+			g.nodes[u].exeNorm = true
+			g.exeNorm = true
+		}
 		if fresh {
 			added = append(added, u)
 		} else {
@@ -119877,8 +119900,9 @@ const exeTag = uint64(0xFFFFFFFE) << 32
 // and name hash of every function or data symbol whose hash is unique).
 type exeImage struct {
 	regions []exeRegion
-	units   []exeUnit // address order
-	pcln    exeRegion // DF109: the function table's functab and _func records, when they are laid out contiguously
+	units   []exeUnit   // address order
+	pcln    exeRegion   // DF109: the function table's functab and _func records, when they are laid out contiguously
+	secs    []exeRegion // DF109: allocated non-code sections (va, size), the targets of section-relative slots
 }
 
 func (im *exeImage) code() []exeRegion {
@@ -119919,6 +119943,9 @@ func exeParse(b []byte) (*exeImage, error) {
 			h := b[int64(shoff)+i*64:]
 			typ, flags := binary.LittleEndian.Uint32(h[4:]), binary.LittleEndian.Uint64(h[8:])
 			addr, off, size := binary.LittleEndian.Uint64(h[16:]), binary.LittleEndian.Uint64(h[24:]), binary.LittleEndian.Uint64(h[32:])
+			if flags&2 != 0 && flags&4 == 0 && addr != 0 && size > 0 && addr+size > addr { // allocated data, NOBITS too
+				im.secs = append(im.secs, exeRegion{va: addr, size: int64(min(size, 1<<40))})
+			}
 			if (typ != 1 && typ != 2) || size == 0 { // PROGBITS or SYMTAB with bytes in the file
 				continue
 			}
@@ -119984,6 +120011,9 @@ func exeParse(b []byte) (*exeImage, error) {
 			h := b[st+i*40:]
 			vsize, rva := uint64(binary.LittleEndian.Uint32(h[8:])), uint64(binary.LittleEndian.Uint32(h[12:]))
 			rawSize, rawOff, ch := uint64(binary.LittleEndian.Uint32(h[16:])), uint64(binary.LittleEndian.Uint32(h[20:])), binary.LittleEndian.Uint32(h[36:])
+			if ch&0x20000000 == 0 && vsize > 0 {
+				im.secs = append(im.secs, exeRegion{va: base + rva, size: int64(vsize)})
+			}
 			size := min(vsize, rawSize)
 			if size == 0 {
 				continue
@@ -120061,6 +120091,11 @@ func exeParse(b []byte) (*exeImage, error) {
 	if len(im.regions) > exeMaxRegions {
 		return nil, fmt.Errorf("%w: %d regions", errExe, len(im.regions))
 	}
+	if exePclnOff {
+		im.secs = nil
+	}
+	slices.SortFunc(im.secs, func(x, y exeRegion) int { return cmp.Compare(x.va, y.va) })
+	im.secs = im.secs[:min(len(im.secs), exeMaxSecs)] // section codes carry the index in 4 bits
 	return &im, nil
 }
 
@@ -120240,6 +120275,42 @@ const (
 )
 
 var errExeShort = errors.New("executable: unit outside the buffer")
+
+// ---- DF109: section-relative data references -------------------------------------------------------------------
+//
+// A RIP-relative operand whose target is not a unit (a stripped binary names no data, and an operand may point
+// inside an object) changes whenever code between it and its target moved. If the target lies in an allocated
+// non-code section, the slot instead holds the section's index (top 4 bits) and the offset into it, which
+// stays equal while that section's content before the target does. Restoring needs only the section list.
+// The scan cannot tell a real operand from a byte pattern that looks like one, so a slot left raw whose value
+// reads as a unit hash or a section code is an exception, as is a section code that equals a unit hash (that
+// slot stays raw). Calls and jumps are left alone: their non-unit targets are mostly false candidates.
+
+const (
+	exeMaxSecs   = 15
+	exeSecOffMax = 1 << 28
+)
+
+// secCode returns the section code of target va.
+func (t *exeTables) secCode(va uint64) (uint32, bool) {
+	for i, sc := range t.secs {
+		if va >= sc.va && va-sc.va < uint64(sc.size) && va-sc.va < exeSecOffMax {
+			return uint32(i)<<28 | uint32(va-sc.va), true
+		}
+	}
+	return 0, false
+}
+
+// secTarget is secCode's inverse; ok is false for a value that is no section code.
+func (t *exeTables) secTarget(c uint32) (uint64, bool) {
+	i, off := int(c>>28), uint64(c&(exeSecOffMax-1))
+	if i >= len(t.secs) || off >= uint64(t.secs[i].size) {
+		return 0, false
+	}
+	return t.secs[i].va + off, true
+}
+
+func exeRIPByte(c byte) bool { return c&0xC7 == 0x05 } // the candidate is a ModRM operand (not a call or jump)
 
 // exePclnOff makes normalization write version-1 tables (tests: stores of builds before DF109).
 var exePclnOff bool
@@ -120512,6 +120583,7 @@ type exeTables struct {
 	regions  []exeRegion
 	restart  [][]uint16       // per region, per block: restart point minus the block start
 	pcp      [][]exePclnState // DF109: per pcln region, per block: its checkpoint
+	secs     []exeRegion      // DF109: section-relative targets (va, size)
 	except   map[int64]bool
 	units    map[uint32]uint64
 	hashes   []exeUnit // address order (the unit table of the canonical stream)
@@ -120521,7 +120593,7 @@ type exeTables struct {
 
 // exeNormalize rewrites b (the whole file) in place into the canonical payload and returns the tables.
 func exeNormalize(b []byte, im *exeImage) (*exeTables, error) {
-	t := &exeTables{regions: im.regions, except: map[int64]bool{}, units: make(map[uint32]uint64, len(im.units)), hashes: im.units, unitOff: int64(len(b))}
+	t := &exeTables{regions: im.regions, secs: im.secs, except: map[int64]bool{}, units: make(map[uint32]uint64, len(im.units)), hashes: im.units, unitOff: int64(len(b))}
 	byVA := make(map[uint64]uint32, len(im.units))
 	for _, u := range im.units {
 		t.units[u.hash] = u.va
@@ -120548,6 +120620,7 @@ func exeNormalize(b []byte, im *exeImage) (*exeTables, error) {
 		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
 		out := b[r.off : r.off+r.size]
 		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
+		var left []int64     // candidates left raw: slot, or -slot-1 for an operand
 		for i := int64(0); i < r.size; {
 			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
 			if !ok {
@@ -120562,14 +120635,41 @@ func exeNormalize(b []byte, im *exeImage) (*exeTables, error) {
 				i = slot + 4
 				continue
 			}
-			if _, clash := t.units[raw]; clash {
+			rip := exeRIPByte(reg[i])
+			if c, ok := t.secCode(target); ok && rip {
+				if _, clash := t.units[c]; !clash {
+					binary.LittleEndian.PutUint32(out[slot:], c)
+					spans = append(spans, [2]int64{i, slot + 4})
+					i = slot + 4
+					continue
+				}
+			}
+			left = append(left, slot)
+			if rip {
+				left[len(left)-1] = -slot - 1
+			}
+			i++
+		}
+		// A slot left raw is an exception if the decoder, which sees later rewritten slots it overlaps still
+		// canonical, would read it as a unit hash or (for an operand) a section code.
+		for _, slot := range left {
+			rip := slot < 0
+			if rip {
+				slot = -slot - 1
+			}
+			v := binary.LittleEndian.Uint32(out[slot:])
+			_, clash := t.units[v]
+			if !clash && rip {
+				_, clash = t.secTarget(v)
+			}
+			if clash {
 				if len(t.except) >= exeMaxExceptions {
 					return nil, fmt.Errorf("%w: too many exceptions", errExe)
 				}
 				t.except[r.off+slot] = true
 			}
-			i++
 		}
+		left = left[:0]
 		t.restart = append(t.restart, exeRestarts(spans, r.size))
 	}
 	return t, nil
@@ -120647,8 +120747,15 @@ func (t *exeTables) exeRestore(ri int, buf []byte, base, p, end int64) error {
 		}
 		s := buf[slot-base:]
 		v := binary.LittleEndian.Uint32(s)
-		va, unit := t.units[v]
-		if !unit || t.except[r.off+slot] {
+		if t.except[r.off+slot] {
+			i++
+			continue
+		}
+		va, ok := t.units[v]
+		if !ok && exeRIPByte(buf[i-base]) {
+			va, ok = t.secTarget(v)
+		}
+		if !ok {
 			i++
 			continue
 		}
@@ -120703,6 +120810,9 @@ func exeParseUnits(b []byte) ([]exeUnit, map[uint32]uint64, error) {
 // ---- representation (kind 15): table members, then the canonical stream as a BODY -------------------------
 
 func (t *exeTables) version() byte {
+	if len(t.secs) > 0 {
+		return exeFormatV2
+	}
 	for _, r := range t.regions {
 		if r.pcln > 0 {
 			return exeFormatV2
@@ -120749,6 +120859,13 @@ func (t *exeTables) marshal() []byte {
 		b = append(b, 1)
 		for _, d := range t.restart[i] {
 			b = binary.AppendUvarint(b, uint64(d))
+		}
+	}
+	if t.version() >= exeFormatV2 {
+		b = binary.AppendUvarint(b, uint64(len(t.secs)))
+		for _, sc := range t.secs {
+			b = binary.AppendUvarint(b, sc.va)
+			b = binary.AppendUvarint(b, uint64(sc.size))
 		}
 	}
 	ex := slices.Sorted(maps.Keys(t.except))
@@ -120845,6 +120962,20 @@ func exeParseTables(b []byte, size int64) (*exeTables, error) {
 		t.regions = append(t.regions, r)
 		t.restart = append(t.restart, rs)
 		t.pcp = append(t.pcp, cps)
+	}
+	if ver >= exeFormatV2 {
+		ns, ok := uv()
+		if !ok || ns > exeMaxSecs {
+			return nil, bad("sections")
+		}
+		for range ns {
+			va, ok1 := uv()
+			sz, ok2 := uv()
+			if !ok1 || !ok2 || sz == 0 || sz > 1<<40 || va+sz < va {
+				return nil, bad("section")
+			}
+			t.secs = append(t.secs, exeRegion{va: va, size: int64(sz)})
+		}
 	}
 	ne, ok := uv()
 	if !ok || ne > exeMaxExceptions {
