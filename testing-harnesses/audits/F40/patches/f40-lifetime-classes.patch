@@ -1,0 +1,213 @@
+diff --git a/zeros3.go b/zeros3.go
+index 379e2843c..4317b9f4a 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42866,6 +42866,11 @@ type packEncoding struct {
+ 	// isolate: a live record no copy of which reads back takes the packs holding
+ 	// it out of the carry (into the quarantine) instead of failing it.
+ 	isolate bool
++	// lifeClass, when set (F40, MaintOptions.Lifetime), names each carried record's predicted
++	// remaining-lifetime class; one tier's carry is split by class, and classes with fewer than
++	// lifeGuard logical bytes in that carry share one residual group (no tiny packs).
++	lifeClass func([32]byte) int
++	lifeGuard int64
+ 	// familyStored, when consolidation selects packs smaller than it, is the
+ 	// fewest stored bytes a cold dictionary family needs to stay a batch of its
+ 	// own, so consolidated packs are not split again (DF46).
+@@ -44368,6 +44373,9 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}
++		if enc.lifeClass != nil {
++			groups = splitLifeClasses(groups, enc.lifeClass, enc.lifeGuard)
++		}
+ 		if t == tierCold && cc != nil {
+ 			var fam [][]compactCandidate
+ 			for _, g := range groups {
+@@ -46355,6 +46363,9 @@ type MaintOptions struct {
+ 	// packs join the pass's rewrites, then local cold packs are offloaded and
+ 	// retired remote objects collected when the store has a remote.
+ 	Placement bool `json:"placement,omitempty"`
++	// Lifetime (F40) groups the records a pass carries by predicted remaining lifetime, so records
++	// expected to die together share packs. nil: arrival (source physical) order, the default.
++	Lifetime *lifetimeRule `json:"lifetime,omitempty"`
+ 	// reuse lets the mark take verified manifest closures from the previous mark (DF48). The runner sets it
+ 	// for scheduled passes; an explicit pass reads every manifest.
+ 	reuse bool
+@@ -46433,6 +46444,7 @@ type MaintReport struct {
+ 	// maintRotateQuiet has priced the active segment with it (DF85).
+ 	live           *liveSet
+ 	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
++	LifetimeMicros int64         `json:"lifetime_classify_us,omitempty"` // F40: lifetime classification (MaintOptions.Lifetime)
+ 	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
+ 	Pass           uint64        `json:"pass"`
+ 	Started        time.Time     `json:"started"`
+@@ -47066,6 +47078,13 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
+ 		enc.fanout = s.fg.optionalFanout(&narrowed)
+ 		defer func() { rep.OptionalNarrowed = narrowed }()
+ 	}
++	if opt.Lifetime != nil && len(doomed) > 0 {
++		// Only a pass that carries records classifies them: a read-only root walk of its own, so the
++		// pass's mark keeps the live graph's delta mark (an observer on the mark forces a full scan).
++		if lt, err := s.lifetimeTargetsFor(opt.Lifetime, time.Now(), &rep); err == nil {
++			enc.lifeClass, enc.lifeGuard = lt.class, opt.Lifetime.GuardBytes
++		}
++	}
+ 	var carry *packCarry
+ 	if len(doomed) > 0 {
+ 		for _, u := range doomed {
+@@ -48977,6 +48996,154 @@ func (s *Store) maintPlacementTargets(pr *PlacementReport) (*tierTargets, rootOb
+ 	return tg, tg.observer(pol.resolver())
+ }
+ 
++// ---- lifetime classes (F40) -------------------------------------------------
++//
++// A pass with MaintOptions.Lifetime groups the live records it carries by when they are predicted to
++// die, so a replacement pack's records tend to die together and the pack is later freed whole instead
++// of copied again (LFS/SepBIT-style segregation, driven by the store's own retention instead of
++// write-time heuristics). The prediction uses only what the store knows at the pass:
++//
++//   - keep-last K (the runner's retention): a key's j-th newest history row dies after K+1-j more
++//     versions of that key, its current version after K+1;
++//   - the key's version cadence, from its retained history rows' archive times: the mean interval,
++//     or the time since the last version if that is longer (a quiet key is assumed slower);
++//   - a key with no current version (deleted), a snapshot or an upload part is never retired by
++//     keep-last: such roots predict no death.
++//
++// A chunk is predicted to die with its longest-lived root. The prediction only orders records into
++// packs: liveness is still the mark's, so a wrong prediction costs layout quality, never data.
++
++// lifetimeRule configures MaintOptions.Lifetime.
++type lifetimeRule struct {
++	KeepLast   int       `json:"keep_last"`             // the retention the runner applies (keep-last N)
++	EdgesHours []float64 `json:"edges_hours,omitempty"` // class boundaries, hours of predicted remaining life; nil: {720}
++	GuardBytes int64     `json:"guard_bytes,omitempty"` // classes smaller than this in one carry share one group
++}
++
++var lifetimeDefaultEdges = []float64{720}
++
++type lifetimeTargets struct {
++	rule  *lifetimeRule
++	edges []float64
++	cad   map[string]float64   // bucket NUL key -> hours between versions (+Inf: unknown)
++	cur   map[string]bool      // keys whose current version the mark has observed
++	depth map[string]int       // history roots observed so far per key (they arrive newest first)
++	die   map[[32]byte]float64 // predicted hours to death, max over a chunk's roots
++}
++
++func (s *Store) lifetimeTargetsFor(rule *lifetimeRule, now time.Time, rep *MaintReport) (*lifetimeTargets, error) {
++	start := time.Now()
++	lt := s.newLifetimeTargets(rule, now)
++	_, err := s.reachabilityScan(false, lt.observe)
++	rep.LifetimeMicros += time.Since(start).Microseconds()
++	return lt, err
++}
++
++func (s *Store) newLifetimeTargets(rule *lifetimeRule, now time.Time) *lifetimeTargets {
++	lt := &lifetimeTargets{rule: rule, edges: rule.EdgesHours, cad: map[string]float64{}, cur: map[string]bool{},
++		depth: map[string]int{}, die: map[[32]byte]float64{}}
++	if len(lt.edges) == 0 {
++		lt.edges = lifetimeDefaultEdges
++	}
++	for _, b := range s.bucketNames() {
++		rows, err := s.historyRows(b, "", "")
++		if err != nil {
++			continue // no cadence: the key's roots predict no death
++		}
++		for key, es := range rows {
++			if len(es) == 0 {
++				continue
++			}
++			first, last := es[0].archivedAt, es[0].archivedAt
++			for _, e := range es[1:] {
++				if e.archivedAt.Before(first) {
++					first = e.archivedAt
++				}
++				if e.archivedAt.After(last) {
++					last = e.archivedAt
++				}
++			}
++			c := math.Inf(1)
++			if len(es) >= 2 {
++				c = last.Sub(first).Hours() / float64(len(es)-1)
++			}
++			lt.cad[b+"\x00"+key] = max(c, now.Sub(last).Hours())
++		}
++	}
++	return lt
++}
++
++// observe is a rootObserver. With an observer the scan enumerates a key's current root before its
++// history roots, and history newest first (reachabilityScan).
++func (lt *lifetimeTargets) observe(scope rootScope, bucket, key string, chunks []chunkRef) {
++	k := bucket + "\x00" + key
++	h := math.Inf(1)
++	cad, ok := lt.cad[k]
++	switch scope {
++	case scopeCurrent:
++		lt.cur[k] = true
++		if ok {
++			h = float64(lt.rule.KeepLast+1) * cad
++		}
++	case scopeHistory:
++		lt.depth[k]++
++		if ok && lt.cur[k] {
++			h = float64(max(0, lt.rule.KeepLast+1-lt.depth[k])) * cad
++		}
++	}
++	for _, c := range chunks {
++		d, err := decodeHexSHA256(c.SHA256)
++		if err != nil {
++			continue
++		}
++		if old, seen := lt.die[d]; !seen || h > old {
++			lt.die[d] = h
++		}
++	}
++}
++
++// class is the record's lifetime class: the first edge its predicted remaining life is below; a
++// record no root predicts (or predicts never to die) takes the last class.
++func (lt *lifetimeTargets) class(sum [32]byte) int {
++	h, ok := lt.die[sum]
++	if !ok {
++		return len(lt.edges)
++	}
++	for i, e := range lt.edges {
++		if h < e {
++			return i
++		}
++	}
++	return len(lt.edges)
++}
++
++// splitLifeClasses splits each carry group by class, in class order; classes below guard logical
++// bytes are merged into one trailing residual group.
++func splitLifeClasses(groups [][]compactCandidate, class func([32]byte) int, guard int64) [][]compactCandidate {
++	var out [][]compactCandidate
++	for _, g := range groups {
++		by := map[int][]compactCandidate{}
++		size := map[int]int64{}
++		for _, c := range g {
++			k := class(c.sum)
++			by[k] = append(by[k], c)
++			size[k] += c.size
++		}
++		var rest []compactCandidate
++		for _, k := range slices.Sorted(maps.Keys(by)) {
++			if size[k] < guard {
++				rest = append(rest, by[k]...)
++				continue
++			}
++			out = append(out, by[k])
++		}
++		if len(rest) > 0 {
++			out = append(out, rest)
++		}
++	}
++	return out
++}
++
+ // maintSelectPlacement appends the misplaced sealed packs of T0 to sel.
+ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[2]string]bool, sel []packUsage, opt MaintOptions, rep *MaintReport) ([]packUsage, error) {
+ 	pr := rep.Placement

@@ -8,4 +8,6 @@ validate.sh fast PASS and authority PASS strict once each, receipt DF105/raw/qua
 Latest published research/next at claim (same pin as F39). Planning pin fd67455d9 (DF103) is its ancestor.
 Predecessor: F39_COMPLETE close 249e6cab4, lease released 2026-12-15T09:22:02Z; verified 2026-12-15T09:24:30Z (STATE complete, identity on all
 commits, no trailers, only F39 dir changed vs base).
-Checkpoint: claim. Next: cost map of native layout, maintenance and compaction paths on the pin.
+Checkpoint: freeze (FROZEN.md committed before any held-out fetch). Dev runs done: raw/dev; candidate patches/f40-lifetime-classes.patch.
+Next: fetch held-out (FROZEN.md commands), run arms via code/queue.sh, interleaved A/B, then report.
+Resume: lab binaries from code/build.sh (pin tree; add "native" for the candidate); data under /home/user/f40/data is not committed.

@@ -1,0 +1,44 @@
+--- a/zeros3.go	2026-12-15 10:10:55.872323969 +0000
++++ b/zeros3.go	2026-12-15 10:10:55.970110154 +0000
+@@ -28283,7 +28283,7 @@
+ 		Size:           cur.size,
+ 		ETag:           cur.etag,
+ 		ContentType:    cur.contentType,
+-		ArchivedAt:     time.Now().UTC(),
++		ArchivedAt:     archiveClock().UTC(),
+ 		Reason:         reason,
+ 	}
+ }
+@@ -44376,6 +44376,9 @@
+ 		if enc.lifeClass != nil {
+ 			groups = splitLifeClasses(groups, enc.lifeClass, enc.lifeGuard)
+ 		}
++		if carryClassHook != nil { // F40 lab arms (lab-only hook)
++			groups = splitLifeClasses(groups, carryClassHook, carryClassGuard)
++		}
+ 		if t == tierCold && cc != nil {
+ 			var fam [][]compactCandidate
+ 			for _, g := range groups {
+@@ -47081,7 +47084,7 @@
+ 	if opt.Lifetime != nil && len(doomed) > 0 {
+ 		// Only a pass that carries records classifies them: a read-only root walk of its own, so the
+ 		// pass's mark keeps the live graph's delta mark (an observer on the mark forces a full scan).
+-		if lt, err := s.lifetimeTargetsFor(opt.Lifetime, time.Now(), &rep); err == nil {
++		if lt, err := s.lifetimeTargetsFor(opt.Lifetime, archiveClock(), &rep); err == nil {
+ 			enc.lifeClass, enc.lifeGuard = lt.class, opt.Lifetime.GuardBytes
+ 		}
+ 	}
+@@ -48170,6 +48173,13 @@
+ // behavior; a test and lab control).
+ var maintPackLooseOn = true
+ 
++// carryClassHook, carryClassGuard: F40 lab-only hook (lab arms).
++var carryClassHook func([32]byte) int
++var carryClassGuard int64
++
++// archiveClock: F40 lab-only clock for history archive times and lifetime prediction (simulated time).
++var archiveClock = time.Now
++
+ // looseRedundant is a loose file whose chunk the pass found or put in a pack.
+ type looseRedundant struct {
+ 	sum      [32]byte

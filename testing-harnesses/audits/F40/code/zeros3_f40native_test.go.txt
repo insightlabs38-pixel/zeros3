@@ -1,0 +1,30 @@
+//go:build f40lab && f40native
+
+package main
+
+import (
+	"os"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// F40_CLASS=native: the candidate engine patch (MaintOptions.Lifetime) instead of a lab hook; history
+// archive times and the prediction's "now" follow the lab clock.
+func init() {
+	f40NativeSetup = func(l *f40Lab) {
+		k, _ := strconv.Atoi(os.Getenv("F40_KEEP"))
+		r := &lifetimeRule{KeepLast: k}
+		if b := os.Getenv("F40_BUCKETS"); b != "" {
+			for _, f := range strings.Split(b, ",") {
+				v, _ := strconv.ParseFloat(f, 64)
+				r.EdgesHours = append(r.EdgesHours, v)
+			}
+		}
+		if v, err := strconv.ParseInt(os.Getenv("F40_GUARD_KIB"), 10, 64); err == nil {
+			r.GuardBytes = v << 10
+		}
+		l.opt.Lifetime = r
+		archiveClock = func() time.Time { return time.Unix(l.t0, 0).Add(l.clock) }
+	}
+}

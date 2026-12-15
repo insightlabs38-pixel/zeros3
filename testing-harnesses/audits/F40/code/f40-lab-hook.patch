@@ -1,0 +1,47 @@
+diff --git a/zeros3.go b/zeros3.go
+index 379e2843c..f5cf307aa 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44368,6 +44368,30 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}
++		if carryClassHook != nil { // F40 lab: lifetime classes of carried records get packs of their own
++			var split [][]compactCandidate
++			for _, g := range groups {
++				by := map[int][]compactCandidate{}
++				var bytesOf = map[int]int64{}
++				for _, c := range g {
++					k := carryClassHook(c.sum)
++					by[k] = append(by[k], c)
++					bytesOf[k] += c.size
++				}
++				var rest []compactCandidate // classes below the guard share one group (no tiny packs)
++				for _, k := range slices.Sorted(maps.Keys(by)) {
++					if bytesOf[k] < carryClassGuard {
++						rest = append(rest, by[k]...)
++						continue
++					}
++					split = append(split, by[k])
++				}
++				if len(rest) > 0 {
++					split = append(split, rest)
++				}
++			}
++			groups = split
++		}
+ 		if t == tierCold && cc != nil {
+ 			var fam [][]compactCandidate
+ 			for _, g := range groups {
+@@ -48151,6 +48175,11 @@ func (s *Store) maintCarryExtra(need []tieredChunk, carry *packCarry, opt MaintO
+ // behavior; a test and lab control).
+ var maintPackLooseOn = true
+ 
++// carryClassHook (F40 lab patch only) names a carried record's lifetime class; classes with fewer
++// than carryClassGuard logical bytes in one carry are merged into one residual group.
++var carryClassHook func([32]byte) int
++var carryClassGuard int64
++
+ // looseRedundant is a loose file whose chunk the pass found or put in a pack.
+ type looseRedundant struct {
+ 	sum      [32]byte
