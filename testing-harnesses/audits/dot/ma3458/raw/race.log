@@ -1,0 +1,30 @@
+=== RUN   TestMA3458ExactSignatureChain
+    audit_prefetch_scratch_test.go:42: MA3458 exact: 2,048 chained signatures and all three AWS published chunk vectors
+--- PASS: TestMA3458ExactSignatureChain (0.33s)
+=== RUN   TestMA3458SignedSenderPrice
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=128 size=97 round=0 mode=0 streams=3 ns=19827434 bytes=1262184 allocs=8536
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=128 size=97 round=0 mode=1 streams=3 ns=9457031 bytes=1006984 allocs=7398
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=128 size=97 round=1 mode=1 streams=3 ns=12951702 bytes=1089832 allocs=7384
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=128 size=97 round=1 mode=0 streams=3 ns=16134124 bytes=1141016 allocs=8524
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=128 size=97 round=2 mode=0 streams=3 ns=10375225 bytes=1252264 allocs=8540
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=128 size=97 round=2 mode=1 streams=3 ns=10509288 bytes=1005888 allocs=7385
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=32 size=4096 round=0 mode=0 streams=3 ns=7780758 bytes=658872 allocs=2748
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=32 size=4096 round=0 mode=1 streams=3 ns=6959636 bytes=514016 allocs=2473
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=32 size=4096 round=1 mode=1 streams=3 ns=6887501 bytes=555136 allocs=2479
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=32 size=4096 round=1 mode=0 streams=3 ns=6566792 bytes=560904 allocs=2750
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=32 size=4096 round=2 mode=0 streams=3 ns=8786014 bytes=538992 allocs=2759
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=32 size=4096 round=2 mode=1 streams=3 ns=6591541 bytes=544656 allocs=2474
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=8 size=65536 round=0 mode=0 streams=3 ns=20328048 bytes=2282152 allocs=1304
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=8 size=65536 round=0 mode=1 streams=3 ns=18616143 bytes=2307984 allocs=1251
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=8 size=65536 round=1 mode=1 streams=3 ns=17386843 bytes=2275480 allocs=1247
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=8 size=65536 round=1 mode=0 streams=3 ns=16906899 bytes=2322072 allocs=1327
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=8 size=65536 round=2 mode=0 streams=3 ns=16420463 bytes=2285168 allocs=1323
+    audit_prefetch_scratch_test.go:85: MA3458 price rows=8 size=65536 round=2 mode=1 streams=3 ns=15908374 bytes=2257848 allocs=1240
+=== RUN   TestMA3458SignedSenderPrice/verified-prefix
+    zeros3_fb08_test.go:283: cut after one authenticated record, retained one durable record, retransmitted zero verified records
+=== NAME  TestMA3458SignedSenderPrice
+    audit_prefetch_scratch_test.go:98: MA3458 exact: real signed streams and original receiver prefix rules
+--- PASS: TestMA3458SignedSenderPrice (0.32s)
+    --- PASS: TestMA3458SignedSenderPrice/verified-prefix (0.01s)
+PASS
+ok  	zeros3	1.689s
