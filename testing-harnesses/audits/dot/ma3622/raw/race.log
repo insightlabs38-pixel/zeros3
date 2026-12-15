@@ -1,0 +1,39 @@
+=== RUN   TestMA3622ManyKeyPlanning
+=== RUN   TestMA3622ManyKeyPlanning/512-all-protected
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=all-protected r=0 mode=0 ns=836021 alloc=32440 count=0
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=all-protected r=0 mode=1 ns=1760144 alloc=18872 count=0
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=all-protected r=0 mode=2 ns=348466 alloc=32440 count=0
+=== RUN   TestMA3622ManyKeyPlanning/512-some
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=some r=0 mode=0 ns=763181 alloc=245432 count=1536
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=some r=0 mode=1 ns=893307 alloc=231864 count=1536
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=some r=0 mode=2 ns=1289194 alloc=245432 count=1536
+=== RUN   TestMA3622ManyKeyPlanning/512-clock-step
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=clock-step r=0 mode=0 ns=980469 alloc=179896 count=1024
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=clock-step r=0 mode=1 ns=1431930 alloc=166328 count=1024
+    audit_history_prune_headers_test.go:67: MA3622 price n=512 shape=clock-step r=0 mode=2 ns=1053329 alloc=179896 count=1024
+=== RUN   TestMA3622ManyKeyPlanning/16384-all-protected
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=all-protected r=0 mode=0 ns=15813348 alloc=1583544 count=0
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=all-protected r=0 mode=1 ns=21940959 alloc=1190328 count=0
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=all-protected r=0 mode=2 ns=15773443 alloc=1583544 count=0
+=== RUN   TestMA3622ManyKeyPlanning/16384-some
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=some r=0 mode=0 ns=53230226 alloc=8268216 count=49152
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=some r=0 mode=1 ns=52664433 alloc=7875000 count=49152
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=some r=0 mode=2 ns=66308333 alloc=8268216 count=49152
+=== RUN   TestMA3622ManyKeyPlanning/16384-clock-step
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=clock-step r=0 mode=0 ns=57005573 alloc=6302136 count=32768
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=clock-step r=0 mode=1 ns=47397413 alloc=5908920 count=32768
+    audit_history_prune_headers_test.go:67: MA3622 price n=16384 shape=clock-step r=0 mode=2 ns=44390238 alloc=6302136 count=32768
+=== NAME  TestMA3622ManyKeyPlanning
+    audit_history_prune_headers_test.go:73: MA3622 exact: owned header replacement leaves ordered result and full counts unchanged
+--- PASS: TestMA3622ManyKeyPlanning (5.00s)
+    --- PASS: TestMA3622ManyKeyPlanning/512-all-protected (0.01s)
+    --- PASS: TestMA3622ManyKeyPlanning/512-some (0.06s)
+    --- PASS: TestMA3622ManyKeyPlanning/512-clock-step (0.05s)
+    --- PASS: TestMA3622ManyKeyPlanning/16384-all-protected (0.28s)
+    --- PASS: TestMA3622ManyKeyPlanning/16384-some (3.01s)
+    --- PASS: TestMA3622ManyKeyPlanning/16384-clock-step (1.59s)
+=== RUN   TestMA3622NativeArchive
+    audit_history_prune_headers_test.go:132: MA3622 exact: actual archived prefix scope, same plan and durable current/history
+--- PASS: TestMA3622NativeArchive (0.04s)
+PASS
+ok  	zeros3	6.092s
