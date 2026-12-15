@@ -12,7 +12,8 @@ for f in "$r"/ma3382/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3399/sr
 python3 ma3399/generate.py ma3382/upstream/zeros3.go ma3399/src/zeros3.go
 cp ma3399/ma3399_test.go ma3399/src/audit_prefetch_scratch_test.go
 cd ma3399/src
-gofmt -w zeros3.go audit_prefetch_scratch_test.go
+cmp zeros3.go ../../ma3382/upstream/zeros3.go
+gofmt -w audit_prefetch_scratch_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3382/owner-root.json zeros3.go audit_prefetch_scratch_test.go);$GOMAXPROCS"
 targets='^(TestMA3399FollowerWaitsForUnrelatedUnit)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=230s
