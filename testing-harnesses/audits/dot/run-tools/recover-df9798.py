@@ -42,9 +42,12 @@ args.add_argument('--overlay-ref',help='exact already-verified audit/dot commit 
 args.add_argument('--check-only',action='store_true',help='verify local files without downloads or writes')
 args.add_argument('--runtime-only',action='store_true',help='skip overlay-only reports and redacted archives; retain source, phase outputs and gates')
 args.add_argument('--latest-owner',action='store_true',help='restore the DF99/100 native frontier and contiguous future audit inputs only')
-args.add_argument('--df103-only',action='store_true',help='restore only the new owner queue and required cross-owner helpers')
+profiles=args.add_mutually_exclusive_group()
+profiles.add_argument('--df103-only',action='store_true',help='restore only the new owner queue and required cross-owner helpers')
+profiles.add_argument('--df99100-only',action='store_true',help='restore the older queue and its dependencies without current-owner stages')
+args.add_argument('--plan-only',action='store_true',help='count the exact selected manifest entries only, without fetching or writing')
 opts=args.parse_args()
-if opts.df103_only:
+if opts.df103_only or opts.df99100_only:
     opts.latest_owner=True
 if opts.latest_owner:
     opts.runtime_only=True
@@ -104,9 +107,22 @@ if opts.df103_only:
     missing=required-{x['to'] for x in items}
     if missing:raise SystemExit('DF103 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))
 
-if not items or len(items)>1024 or not 1<=opts.workers<=24:
-    raise SystemExit('Unexpected manifest length or worker count; consider --runtime-only for a large overlay')
+if opts.df99100_only:
+    def newer_stage(path):
+        p=path.split('/')[0]
+        m=re.fullmatch(r'(ma|lr)([0-9]+)',p)
+        return m is not None and int(m[2])>=(3335 if m[1]=='ma' else 909)
+    items=[x for x in items if not newer_stage(x['to'])]
+    required={'run-tools/resume-df99100-current.sh','ma3306/owner-root.json','ma3306/hydrate.py','lr908/run.sh'}
+    missing=required-{x['to'] for x in items}
+    if missing:raise SystemExit('DF99/100 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))
+
 assert len({x['to'] for x in items})==len(items)
+if opts.plan_only:
+    print(f'recovery profile: {len(items)} files; size cap 1024; ready={str(0<len(items)<=1024).lower()}')
+    raise SystemExit(0 if 0<len(items)<=1024 else 2)
+if not items or len(items)>1024 or not 1<=opts.workers<=24:
+    raise SystemExit('Unexpected manifest length/worker count; for large combined queues use --df99100-only or --df103-only')
 fails=[]
 with ThreadPoolExecutor(max_workers=opts.workers) as ex:
     futures={ex.submit(restore,x):x for x in items}

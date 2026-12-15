@@ -30,3 +30,10 @@ The latest launcher also verifies the pinned Linux/amd64 Go
 directory is empty, it downloads and verifies the official
 archive before installing atomically. A different existing
 compiler is not overwritten.
+
+If the combined profile reaches its manifest cap, recover the
+owners separately. Use `--df99100-only` with the same attested
+overlay for the historical work, then run
+`bash run-tools/resume-df99100-current.sh --run` if it is still
+needed. Use `--df103-only` for the live owner. `--plan-only`
+prints the rotated profile size without any downloads.

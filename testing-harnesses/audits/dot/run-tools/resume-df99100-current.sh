@@ -14,6 +14,7 @@ case "${1:---status}" in
 --run)
  exec 8>resume-df99100-current.lock
  flock -n 8 || { echo "DF99/100 resume already running";exit 0; }
+ bash run-tools/bootstrap-df103-go.sh
  if [[ ! -f ma3306/upstream/zeros3.go ||
        "$(git hash-object ma3306/upstream/zeros3.go)" != be277f7dbbd5c1720a7eabbebb97b1e6712ebdf9 ]];then
     python3 ma3306/hydrate.py

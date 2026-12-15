@@ -21,3 +21,9 @@ MA3345's simple shortcut: do not attribute the entire gain to
 the ordered walk. [MA3354](../ma3354/PLAN.md) isolates both
 against a genuine published table, checks a concurrent
 generation swap, and preserves the no-partial-result contract.
+
+This is the current-owner continuation of
+[MA3327](../ma3327/README.md) and [MA3332](../ma3332/README.md),
+which had already priced ordered traversal on DF99/100.
+The durable follow-up adds the existing-guard ablation and
+validating-count path; it does not claim the ordered idea is new.
