@@ -1,0 +1,97 @@
+=== RUN   TestMA3916PublicDenseCAR
+=== RUN   TestMA3916PublicDenseCAR/sample-v1.car
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=false round=0 ns=1977378 alloc=1513616 calls=4 bytes=79467 records=4
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=true round=0 ns=243758 alloc=316176 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=true round=1 ns=193087 alloc=282536 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=false round=1 ns=300829 alloc=587720 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=false round=2 ns=170697 alloc=282312 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=true round=2 ns=188360 alloc=282680 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=true round=3 ns=336297 alloc=283296 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=false round=3 ns=379257 alloc=283128 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=false round=4 ns=247388 alloc=282312 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=true round=4 ns=203297 alloc=282200 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=true round=5 ns=158444 alloc=282328 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=false round=5 ns=209521 alloc=282200 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=false round=6 ns=133371 alloc=282200 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=false physical-sort=true round=6 ns=218865 alloc=282216 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=false round=0 ns=4265365 alloc=2762616 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=true round=0 ns=6028420 alloc=2755000 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=true round=1 ns=7122586 alloc=3061264 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=false round=1 ns=3601965 alloc=3069392 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=false round=2 ns=2715166 alloc=2796496 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=true round=2 ns=3545704 alloc=2787976 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=true round=3 ns=3404467 alloc=3061312 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=false round=3 ns=2740375 alloc=2797008 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=false round=4 ns=2710700 alloc=2796752 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=true round=4 ns=2465810 alloc=2787976 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=true round=5 ns=2481754 alloc=2787976 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=false round=5 ns=2477769 alloc=2796392 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=false round=6 ns=2640589 alloc=2796392 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v1.car whole=true physical-sort=true round=6 ns=2420341 alloc=2787976 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:91: MA3916 exact: sample-v1.car native signed cold whole and clip
+=== RUN   TestMA3916PublicDenseCAR/sample-wrapped-v2.car
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=false round=0 ns=2915599 alloc=1839424 calls=3 bytes=80566 records=3
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=true round=0 ns=353123 alloc=294920 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=true round=1 ns=541371 alloc=567280 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=false round=1 ns=217784 alloc=327080 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=false round=2 ns=354284 alloc=295376 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=true round=2 ns=290159 alloc=294872 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=true round=3 ns=550204 alloc=294312 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=false round=3 ns=367374 alloc=294312 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=false round=4 ns=249432 alloc=294312 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=true round=4 ns=383268 alloc=294296 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=true round=5 ns=241368 alloc=294312 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=false round=5 ns=297389 alloc=294312 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=false round=6 ns=245400 alloc=294312 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=false physical-sort=true round=6 ns=312391 alloc=295392 calls=1 bytes=1270 records=1
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=false round=0 ns=3297751 alloc=2811848 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=true round=0 ns=3358547 alloc=3109696 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=true round=1 ns=3187148 alloc=3109336 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=false round=1 ns=3076251 alloc=2846640 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=false round=2 ns=3251121 alloc=3085088 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=true round=2 ns=2848027 alloc=2837784 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=true round=3 ns=2816369 alloc=2838072 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=false round=3 ns=2596577 alloc=2845944 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=false round=4 ns=2493982 alloc=2846128 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=true round=4 ns=2826629 alloc=2804256 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=true round=5 ns=2694776 alloc=2837816 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=false round=5 ns=2470653 alloc=2812384 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=false round=6 ns=2303315 alloc=2812928 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-wrapped-v2.car whole=true physical-sort=true round=6 ns=2882679 alloc=2804256 calls=1018 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:91: MA3916 exact: sample-wrapped-v2.car native signed cold whole and clip
+=== RUN   TestMA3916PublicDenseCAR/sample-v2-indexless.car
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=false round=0 ns=1522637 alloc=1517416 calls=4 bytes=79487 records=4
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=true round=0 ns=462227 alloc=598088 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=true round=1 ns=259512 alloc=290832 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=false round=1 ns=243998 alloc=290832 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=false round=2 ns=227913 alloc=290880 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=true round=2 ns=353634 alloc=324680 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=true round=3 ns=236427 alloc=291392 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=false round=3 ns=289046 alloc=290832 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=false round=4 ns=301836 alloc=290832 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=true round=4 ns=314754 alloc=290832 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=true round=5 ns=194504 alloc=290816 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=false round=5 ns=257328 alloc=290816 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=false round=6 ns=359563 alloc=290816 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=false physical-sort=true round=6 ns=937704 alloc=291912 calls=2 bytes=192 records=2
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=false round=0 ns=2965304 alloc=3041472 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=true round=0 ns=3328061 alloc=2763664 calls=1019 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=true round=1 ns=2805382 alloc=2763152 calls=1019 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=false round=1 ns=3484117 alloc=2805592 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=false round=2 ns=3344856 alloc=3077480 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=true round=2 ns=3082329 alloc=2796288 calls=1019 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=true round=3 ns=2633223 alloc=2796696 calls=1019 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=false round=3 ns=3328622 alloc=3044408 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=false round=4 ns=3270143 alloc=2806128 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=true round=4 ns=3385637 alloc=2796160 calls=1019 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=true round=5 ns=3203744 alloc=2797152 calls=1019 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=false round=5 ns=3123702 alloc=3078184 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=false round=6 ns=2917721 alloc=2771984 calls=1047 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:87: MA3916 price name=sample-v2-indexless.car whole=true physical-sort=true round=6 ns=3256123 alloc=2796696 calls=1019 bytes=454914 records=1049
+    audit_history_prune_typed_test.go:91: MA3916 exact: sample-v2-indexless.car native signed cold whole and clip
+--- PASS: TestMA3916PublicDenseCAR (0.45s)
+    --- PASS: TestMA3916PublicDenseCAR/sample-v1.car (0.17s)
+    --- PASS: TestMA3916PublicDenseCAR/sample-wrapped-v2.car (0.14s)
+    --- PASS: TestMA3916PublicDenseCAR/sample-v2-indexless.car (0.13s)
+PASS
+ok  	zeros3	0.459s

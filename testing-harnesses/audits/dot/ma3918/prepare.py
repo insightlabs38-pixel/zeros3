@@ -3,7 +3,7 @@ import subprocess,sys
 a,b=map(Path,sys.argv[1:])
 tmp=b.with_suffix('.3918.in')
 subprocess.run([sys.executable,'ma3908/prepare.py',str(a),str(tmp)],check=True)
-s=tmp.read_text().replace('MA3908','MA3918')
+s=tmp.read_text().replace('MA3908','MA3918').replace('ma3908Mode','ma3918Mode')
 tmp.unlink()
 s=s.replace('"testing"','"testing"\n "syscall"\n "time"')
 s=s.replace('type outcome struct{ source,stage,net,after int64 }','type outcome struct{ source,stage,net,after int64 }\n for _,scale:=range []int{1,8,32}{')
