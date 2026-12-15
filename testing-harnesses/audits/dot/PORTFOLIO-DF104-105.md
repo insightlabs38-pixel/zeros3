@@ -9,7 +9,7 @@ is [separate](PORTFOLIO-DF103.md).
 | Scope | Status |
 |---|---|
 | Empty bulk negotiation reply | [MA3385](ma3385/README.md) sealed, current owner; same framing, no new wire behavior |
-| Multipart-only replay debt | [MA3392](ma3392/README.md) sealed at the real 16 MiB floor; exact reopen/race/build; [MA3400](ma3400/PLAN.md) matched stock control pending |
+| Multipart-only replay debt | [MA3392](ma3392/README.md) sealed at real 16 MiB floor; [MA3400](ma3400/README.md) matched stock: ~17.04 MB replay suffix vs 0.24–0.26 MB, exact normal/race |
 | Debt accrued while checkpoint busy | [MA3388](ma3388/README.md) verified witness; not combined with MPU or promoted to default |
 | Shared journal read tails | [MA3396](ma3396/README.md) sealed tail-only on DF104/105; six ordinary/race, both builds. [MA3389](ma3389/README.md) measures real logical read sizes; gap cutting held |
 | Import component buffer ownership | [MA3398](ma3398/README.md) sealed; [MA3384](ma3384/README.md) measured 5.24 MB fewer staging allocations, signed/fault/cut checks and both builds |

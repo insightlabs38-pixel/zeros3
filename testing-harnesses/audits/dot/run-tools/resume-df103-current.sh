@@ -21,6 +21,7 @@ case "${1:---run}" in
 --status)
     for stage in "${stages[@]}";do
         if done_stage "$stage";then status=complete
+        elif [[ -f "$stage/HOLD.md" ]];then status=held-for-evidence
         elif compgen -G "$stage/raw/*.attempt.*" >/dev/null;then status=unfinished-with-attempt
         else status=pending;fi
         printf '%s %s\n' "$stage" "$status"
@@ -43,6 +44,10 @@ fi
 failures=0
 for stage in "${stages[@]}";do
     if done_stage "$stage";then continue;fi
+    if [[ -f "$stage/HOLD.md" ]];then
+        printf 'Held for evidence: %s\n' "$stage"
+        continue
+    fi
     printf 'Resume %s at %s\n' "$stage" "$(date -u +%FT%TZ)"
     if ! bash "$stage/run.sh" || ! done_stage "$stage"; then
         printf 'Unfinished: %s\n' "$stage" >&2
