@@ -1,0 +1,12 @@
+=== RUN   TestMA3342BothQuietDeadlines
+=== RUN   TestMA3342BothQuietDeadlines/2m0s
+    audit_dual_deadline_test.go:93: MA3342 exact temporary_first=false both_reported_and_saved
+=== RUN   TestMA3342BothQuietDeadlines/30m0s
+    audit_dual_deadline_test.go:93: MA3342 exact temporary_first=true both_reported_and_saved
+--- PASS: TestMA3342BothQuietDeadlines (0.02s)
+    --- PASS: TestMA3342BothQuietDeadlines/2m0s (0.01s)
+    --- PASS: TestMA3342BothQuietDeadlines/30m0s (0.01s)
+=== RUN   TestDF27SweepRemoteStaging
+--- PASS: TestDF27SweepRemoteStaging (0.00s)
+PASS
+ok  	zeros3	1.043s
