@@ -1,0 +1,16 @@
+DF108BUILD fam=d-gitpack pol=default stages=o arm=b.default bin=8047f4d0634f start=2026-12-15T15:31:38Z
+DF108STAGE	put	cpu=0.121	wall=0.056	rchar=14069021	wchar=14089085	write_bytes=14168064	keys=1	versions=4	logical=28583555
+DF108BYTES	put	allocated=14184448	apparent=14090732
+DF108STAGE	optimize	cpu=3.127	wall=2.412	rchar=177847665	wchar=814457	write_bytes=897024	applied=3	failed=0	written=5288	policy=default	heap_mib=72
+DF108OPT	{"Canon":null,"Planned":{"name":"global","read_weight":20,"bytes":7615298,"component_bytes":7610580,"meta_bytes":4718,"logical_component_bytes":7711622,"components":109,"cold_4k_us":907.4855375,"cold_64k_us":987.0272500000001,"sparse_us":947.25639375,"whole_us":71422.83559999999,"records_4k":1.78125,"decoded_4k":109252.78125,"max_depth":1,"mean_depth":0.75,"max_fanout":3,"deltas":3,"local_deltas":0,"reps":0,"pins":1,"cdc":0,"required_nodes":4,"write_bytes":6167,"objective":7977386.553900004,"survivor_bytes":7605313,"survivors":1,"survivor_pinned":0}}
+DF108CHANGE	522dda7528e8	jq.pack	cdc->delta	d1	done
+DF108CHANGE	3bf30a22d450	jq.pack	cdc->delta	d1	done
+DF108CHANGE	20f521a4903e	jq.pack	cdc->delta	d1	done
+DF108STATE	cdc=13822470/13822470	planned=7615298/7610580	reps=0	deltas=3	components=109	meta=4718	options=35
+DF108FORMS	map[delta:3]
+DF108BYTES	o	allocated=15081472	apparent=14903827
+DF108STAGE	verify	cpu=0.072	wall=0.023	rchar=40784979	wchar=0	write_bytes=0
+DF108CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=326280
+--- PASS: TestDF108Lab (2.56s)
+PASS
+DF108END 2026-12-15T15:31:41Z

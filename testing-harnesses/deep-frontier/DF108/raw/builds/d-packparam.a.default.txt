@@ -1,0 +1,19 @@
+DF108BUILD fam=d-packparam pol=default stages=ogk arm=a.default bin=efc07fb59a63 start=2026-12-15T15:36:44Z
+DF108STAGE	put	cpu=0.283	wall=0.194	rchar=52829121	wchar=52863671	write_bytes=52981760	keys=1	versions=4	logical=55664359
+DF108BYTES	put	allocated=52961280	apparent=52865318
+DF108STAGE	optimize	cpu=21.217	wall=16.666	rchar=3774924202	wchar=4221593	write_bytes=5304320	applied=2	failed=0	written=2861689	policy=default	heap_mib=397
+DF108OPT	{"Canon":null,"Planned":{"name":"global","read_weight":20,"bytes":47095176,"component_bytes":47066757,"meta_bytes":28419,"logical_component_bytes":48269253,"components":771,"cold_4k_us":1369.71639375,"cold_64k_us":2078.5618624999997,"sparse_us":1724.1391281249998,"whole_us":124874.4021,"records_4k":3.9375,"decoded_4k":204982.5,"max_depth":2,"mean_depth":0.75,"max_fanout":1,"deltas":2,"local_deltas":0,"reps":0,"pins":2,"cdc":0,"required_nodes":4,"write_bytes":2921114,"objective":48024716.13865,"survivor_bytes":7605313,"survivors":1,"survivor_pinned":0}}
+DF108CHANGE	54aafa3f2daa	jqp.pack	cdc->delta	d2	done
+DF108CHANGE	0355cf5bf625	jqp.pack	cdc->delta	d1	done
+DF108STATE	cdc=51279132/51279132	planned=47095176/47066757	reps=0	deltas=2	components=771	meta=28419	options=35
+DF108FORMS	map[delta:2]
+DF108BYTES	o	allocated=58150912	apparent=57085605
+DF108STAGE	maint	cpu=0.015	wall=0.027	rchar=809464	wchar=28646	write_bytes=36864
+DF108BYTES	g	allocated=50724864	apparent=49664801
+DF108STAGE	compact	cpu=0.003	wall=0.008	rchar=258324	wchar=480	write_bytes=8192
+DF108BYTES	k	allocated=50724864	apparent=49665281
+DF108STAGE	verify	cpu=0.245	wall=0.222	rchar=178972386	wchar=16	write_bytes=0
+DF108CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=988236
+--- PASS: TestDF108Lab (17.41s)
+PASS
+DF108END 2026-12-15T15:37:01Z
