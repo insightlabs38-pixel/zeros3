@@ -2,7 +2,7 @@
 # A fresh DF99/100 checkout need not rerun older complete audit batches.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-stages=(ma3306 ma3307 ma3308 lr902 ma3309 ma3310 ma3311 ma3312 ma3314 ma3315 ma3316 ma3317 ma3318 ma3319 ma3320 ma3321 ma3322 ma3323 ma3324 ma3325 ma3326 ma3327 lr904 lr905 ma3328 ma3329 ma3330 lr906 ma3331 ma3332)
+stages=(ma3306 ma3307 ma3308 lr902 ma3309 ma3310 ma3311 ma3312 ma3314 ma3315 ma3316 ma3317 ma3318 ma3319 ma3320 ma3321 ma3322 ma3323 ma3324 ma3325 ma3326 ma3327 lr904 lr905 ma3328 ma3329 ma3330 lr906 ma3331 ma3332 lr907)
 case "${1:---status}" in
 --status)
  for s in "${stages[@]}";do

@@ -1,0 +1,60 @@
+=== RUN   TestLR904SignedImageControls
+=== RUN   TestLR904SignedImageControls/ext4.raw
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=0 arm=0 chunks=702 ns=318718511 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=0 arm=1 chunks=702 ns=196960123 pipe=1 gated=138
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=0 arm=2 chunks=702 ns=206163965 pipe=1 gated=127
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=0 arm=3 chunks=702 ns=237065648 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=1 arm=0 chunks=702 ns=371804217 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=1 arm=1 chunks=702 ns=187212753 pipe=1 gated=138
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=1 arm=2 chunks=702 ns=472089929 pipe=1 gated=127
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=1 arm=3 chunks=702 ns=235464687 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=2 arm=0 chunks=702 ns=217569887 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=2 arm=1 chunks=702 ns=206156391 pipe=1 gated=138
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=2 arm=2 chunks=702 ns=188977102 pipe=1 gated=127
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.raw bytes=126123520 round=2 arm=3 chunks=702 ns=421354869 pipe=1 gated=0
+=== RUN   TestLR904SignedImageControls/ext4.gz
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=0 arm=0 chunks=218 ns=23394243 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=0 arm=1 chunks=218 ns=23015778 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=0 arm=2 chunks=218 ns=25302021 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=0 arm=3 chunks=218 ns=23863054 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=1 arm=0 chunks=218 ns=24996831 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=1 arm=1 chunks=218 ns=23054757 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=1 arm=2 chunks=218 ns=24567290 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=1 arm=3 chunks=218 ns=26845926 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=2 arm=0 chunks=218 ns=25378286 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=2 arm=1 chunks=218 ns=23792909 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=2 arm=2 chunks=218 ns=25247770 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=ext4.gz bytes=13813344 round=2 arm=3 chunks=218 ns=24547565 pipe=1 gated=0
+=== RUN   TestLR904SignedImageControls/squashfs.raw
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=0 arm=0 chunks=625 ns=217354219 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=0 arm=1 chunks=625 ns=391665576 pipe=1 gated=144
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=0 arm=2 chunks=625 ns=193946114 pipe=1 gated=144
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=0 arm=3 chunks=625 ns=222978018 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=1 arm=0 chunks=625 ns=226642202 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=1 arm=1 chunks=625 ns=187110285 pipe=1 gated=144
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=1 arm=2 chunks=625 ns=406702733 pipe=1 gated=144
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=1 arm=3 chunks=625 ns=231035724 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=2 arm=0 chunks=625 ns=221723563 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=2 arm=1 chunks=625 ns=180371250 pipe=1 gated=144
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=2 arm=2 chunks=625 ns=182041500 pipe=1 gated=144
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.raw bytes=126123520 round=2 arm=3 chunks=625 ns=247699844 pipe=1 gated=0
+=== RUN   TestLR904SignedImageControls/squashfs.gz
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=0 arm=0 chunks=191 ns=22305144 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=0 arm=1 chunks=191 ns=36971529 pipe=1 gated=1
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=0 arm=2 chunks=191 ns=25560968 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=0 arm=3 chunks=191 ns=24671388 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=1 arm=0 chunks=191 ns=26095105 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=1 arm=1 chunks=191 ns=23655101 pipe=1 gated=1
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=1 arm=2 chunks=191 ns=23724586 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=1 arm=3 chunks=191 ns=22951201 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=2 arm=0 chunks=191 ns=22637363 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=2 arm=1 chunks=191 ns=21534980 pipe=1 gated=1
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=2 arm=2 chunks=191 ns=27389516 pipe=1 gated=0
+    audit_openwrt_images_test.go:96: LR904 exact name=squashfs.gz bytes=12498825 round=2 arm=3 chunks=191 ns=23167363 pipe=1 gated=0
+--- PASS: TestLR904SignedImageControls (14.39s)
+    --- PASS: TestLR904SignedImageControls/ext4.raw (6.90s)
+    --- PASS: TestLR904SignedImageControls/ext4.gz (0.65s)
+    --- PASS: TestLR904SignedImageControls/squashfs.raw (6.15s)
+    --- PASS: TestLR904SignedImageControls/squashfs.gz (0.69s)
+PASS
+ok  	zeros3	14.399s
