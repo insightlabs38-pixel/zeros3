@@ -647,3 +647,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3648 clean singleton/smaller-side exact purge sealed 7 normal/6 race, both Linux builds and exact producer/inverse. Actual precise purge, shared/snapshot roots and replay pass. MA3650 whole prune portfolio measurement now queued after clean prerequisites, exact fixture hashes and semantic receipt comparability. The 14:31 one-time backup arrived at 14:34 while native work remained active and started no duplicate.
 
 - MA3708 shared predictor trial passed exact native ordinary/race. Avoided 28 SQLGlot whole clears but did not sustain elapsed wins; Pydantic allocation flat. Held.
+
+- MA3718 staged independently: compare stock, validated raw ZIP slices with the same scheduler, and skipping no-work raw jobs; preserve ordered writer errors and one-entry control.
