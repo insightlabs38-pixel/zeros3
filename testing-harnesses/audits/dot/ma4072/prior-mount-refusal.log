@@ -1,0 +1,35 @@
+=== RUN   TestMA4056ActiveModelExt4
+=== RUN   TestMA4056ActiveModelExt4/qwen
+=== RUN   TestMA4056ActiveModelExt4/qwen/cdc
+    audit_history_prune_typed_test.go:108: store was created on another filesystem: 0x1021994
+=== RUN   TestMA4056ActiveModelExt4/qwen/model
+    audit_history_prune_typed_test.go:108: store was created on another filesystem: 0x1021994
+=== NAME  TestMA4056ActiveModelExt4/qwen
+    audit_history_prune_typed_test.go:182: MA4056 exact: qwen offsets=[0 524288 1048576]
+=== RUN   TestMA4056ActiveModelExt4/smol
+=== RUN   TestMA4056ActiveModelExt4/smol/cdc
+    audit_history_prune_typed_test.go:108: store was created on another filesystem: 0x1021994
+=== RUN   TestMA4056ActiveModelExt4/smol/model
+    audit_history_prune_typed_test.go:108: store was created on another filesystem: 0x1021994
+=== NAME  TestMA4056ActiveModelExt4/smol
+    audit_history_prune_typed_test.go:182: MA4056 exact: smol offsets=[0 524288 1048576]
+=== RUN   TestMA4056ActiveModelExt4/olmo
+=== RUN   TestMA4056ActiveModelExt4/olmo/cdc
+    audit_history_prune_typed_test.go:108: store was created on another filesystem: 0x1021994
+=== RUN   TestMA4056ActiveModelExt4/olmo/model
+    audit_history_prune_typed_test.go:108: store was created on another filesystem: 0x1021994
+=== NAME  TestMA4056ActiveModelExt4/olmo
+    audit_history_prune_typed_test.go:182: MA4056 exact: olmo offsets=[0 524288 1048576]
+--- FAIL: TestMA4056ActiveModelExt4 (0.03s)
+    --- FAIL: TestMA4056ActiveModelExt4/qwen (0.02s)
+        --- FAIL: TestMA4056ActiveModelExt4/qwen/cdc (0.00s)
+        --- FAIL: TestMA4056ActiveModelExt4/qwen/model (0.00s)
+    --- FAIL: TestMA4056ActiveModelExt4/smol (0.01s)
+        --- FAIL: TestMA4056ActiveModelExt4/smol/cdc (0.00s)
+        --- FAIL: TestMA4056ActiveModelExt4/smol/model (0.00s)
+    --- FAIL: TestMA4056ActiveModelExt4/olmo (0.01s)
+        --- FAIL: TestMA4056ActiveModelExt4/olmo/cdc (0.00s)
+        --- FAIL: TestMA4056ActiveModelExt4/olmo/model (0.00s)
+FAIL
+exit status 1
+FAIL	zeros3	0.041s

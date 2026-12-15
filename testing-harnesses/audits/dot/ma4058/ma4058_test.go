@@ -54,7 +54,6 @@ func TestMA4058ActiveModelWindowWidth(t *testing.T) {
 	if fsInfo.Type != 0xef53 {
 		t.Fatalf("fixture backing must be ext-family, got %#x", fsInfo.Type)
 	}
-	t.Setenv("TMPDIR", storeTmp)
 
 	defer func() { ma4058Window = repModelWindow }()
 	dir := os.Getenv("ZEROS3_LR964_DIR")
@@ -107,7 +106,13 @@ func TestMA4058ActiveModelWindowWidth(t *testing.T) {
 				mode := fmt.Sprintf("model-%d", width)
 				t.Run(mode, func(t *testing.T) {
 					ma4058Window = width
-					l := newAuthLab(t)
+					dir, err := os.MkdirTemp(storeTmp, "store-")
+                    mustOK(t, err)
+                    t.Cleanup(func(){ if err:=os.RemoveAll(dir); err!=nil{t.Error(err)} })
+                    l := &authLab{t:t,dir:dir,want:map[string][]byte{}}
+                    l.open()
+                    t.Cleanup(l.close)
+                    mustOK(t,l.s.CreateBucket("b"))
 					var actual syscall.Statfs_t
 					mustOK(t, syscall.Statfs(l.dir, &actual))
 					if actual.Type != 0xef53 {
