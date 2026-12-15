@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    76099    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    76979    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    96352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108345    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115698    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   116784    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   117918    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119150    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120094    Verified decoded-window cache (B9)
+-//   122380    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123670    Windowed and estimated similarity deltas (extracted dcore)
+-//   125929    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134050    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140322    CLI dispatch, HTTP server/startup, and main
++//   108332    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115685    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   116771    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   117905    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119137    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120081    Verified decoded-window cache (B9)
++//   122367    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123657    Windowed and estimated similarity deltas (extracted dcore)
++//   125916    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134037    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140309    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -100108,34 +100108,24 @@
+ 		ops []xdOp
+ 		err error
+ 	}
+-	first := sort.SearchInts(d.pf, lo)
+-	if first+1 >= len(d.pf) || d.pf[first+1] > hi {
+-		return // fewer than two advertised candidates, even without cache hits
+-	}
+-	var ids [8]int
+-	n := 0
+-	for k := first; k < len(d.pf) && d.pf[k] <= hi && n < len(ids); k++ {
++	var jobs []job
++	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && len(jobs) < 8; k++ {
+ 		i := d.pf[k]
++		f := d.hdr.frames[i]
+ 		if _, ok := d.frames[i]; ok || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
+ 			continue
+ 		}
+ 		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
+ 			continue // deep verify (DF97): decoded (or being decoded) for the pass already
+ 		}
+-		ids[n] = i
+-		n++
+-	}
+-	if n < 2 {
+-		return // demand handles the last uncached frame without a throwaway read
+-	}
+-	jobs := make([]job, n)
+-	for k, i := range ids[:n] {
+-		f := d.hdr.frames[i]
+ 		buf := make([]byte, f.plen)
+ 		if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+ 			return
+ 		}
+-		jobs[k] = job{i: i, buf: buf}
++		jobs = append(jobs, job{i: i, buf: buf})
++	}
++	if len(jobs) < 2 {
++		return
+ 	}
+ 	var next atomic.Int32
+ 	work := func() {
+@@ -100191,17 +100181,14 @@
+ }
+ 
+ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
+-	n, last := 0, -1
++	n := 0
+ 	for n < len(p) && off < d.hdr.size {
+ 		fi := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos > off }) - 1
+ 		f := d.hdr.frames[fi]
+ 		q := p[n : n+int(min(int64(len(p)-n), f.tpos+f.span-off))]
+-		if _, ok := d.frames[fi]; len(d.pf) >= 2 && !ok && d.cprogs[fi] == nil {
+-			if last < 0 {
+-				// off advances by exactly the returned bytes added to n.
+-				end := off + int64(len(p)-n)
+-				last = sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
+-			}
++		if _, ok := d.frames[fi]; !ok && d.cprogs[fi] == nil {
++			end := off + int64(len(p)-n)
++			last := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
+ 			d.prefetchFrames(fi, last)
+ 		}
+ 		if d.c.pc != nil {
+@@ -114022,7 +114009,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e7b65d9b89b5ba8774a2b4c2e100aa49291929082592652af7b4df6f05579726"
++const rgProducerSource = "340613fcf5312fe6efe846e89fc069eb188b72a18c9bceaf1dbd1ad54eb19c05"
+ 
+ // END rgProducerSource
+ 

@@ -13,7 +13,7 @@
       "source": "DF9596-AUDIT-HANDOFF.md"
     },
     "PORTFOLIO-DF103.md": {
-      "blob": "c4d15ffdbc6b5f63ef1bfe223c1cf9d8e433bcac",
+      "blob": "fb4794fed50e8142105f1beba44c484b6a462cbe",
       "source": "PORTFOLIO-DF103.md"
     },
     "PORTFOLIO-DF95-96.md": {
@@ -21676,6 +21676,10 @@
       "blob": "8c3f2b7c22cfd6e73044b32d666920f4854a56dc",
       "source": "ma3348/PLAN.md"
     },
+    "ma3348/README.md": {
+      "blob": "1431bcb1f4b84f74a2c5265826743008a2da7062",
+      "source": "ma3348/README.md"
+    },
     "ma3348/generate.py": {
       "blob": "d659605aceccd512f4d225de423cde4096870842",
       "source": "ma3348/generate.py"
@@ -21683,6 +21687,14 @@
     "ma3348/ma3348_test.go": {
       "blob": "f5c21d2ea1693e3f9424d42f9c7a6deb7b2f3e67",
       "source": "ma3348/ma3348_test.go"
+    },
+    "ma3348/raw/build-artifacts.txt": {
+      "blob": "05b9d77737444fe2d3d0a2330c29ece7212ed44f",
+      "source": "ma3348/raw/build-artifacts.txt"
+    },
+    "ma3348/raw/engine.blob": {
+      "blob": "19cc185542ab0d97477a06631475730104ff60c3",
+      "source": "ma3348/raw/engine.blob"
     },
     "ma3348/raw/focus.log": {
       "blob": "7a4617ca218d9a03853ebf30ed163e262b893955",
@@ -21692,9 +21704,33 @@
       "blob": "4c72e757861483e4dc69651b1dae6827c5d60a56",
       "source": "ma3348/raw/focus.log.focus.sha256"
     },
+    "ma3348/raw/race.log": {
+      "blob": "d5da243a76a3ab82da4d62ff9cdcbbb961b96d9e",
+      "source": "ma3348/raw/race.log"
+    },
+    "ma3348/raw/reapply.log": {
+      "blob": "f2aa1a81c6c9e9045602fb7705c33ec0da68f2a3",
+      "source": "ma3348/raw/reapply.log"
+    },
+    "ma3348/raw/stamp.log": {
+      "blob": "0ba368f47167154a448dfba76b0d9e2ad4a011db",
+      "source": "ma3348/raw/stamp.log"
+    },
+    "ma3348/reverse-df103-bounded-prefetch-jobs.patch": {
+      "blob": "0076427824f62ce4fdf6a3e2d553006bbd638aa6",
+      "source": "ma3348/reverse-df103-bounded-prefetch-jobs.patch"
+    },
+    "ma3348/run.exit": {
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "source": "ma3348/run.exit"
+    },
     "ma3348/run.sh": {
       "blob": "d9a34c7b2ffe38ce3ed5f0aeb42734d1fb08bb14",
       "source": "ma3348/run.sh"
+    },
+    "ma3348/sealed-df103-bounded-prefetch-jobs.patch": {
+      "blob": "44082e8b82ecdbfbb3a0f7537ad26555feda2b03",
+      "source": "ma3348/sealed-df103-bounded-prefetch-jobs.patch"
     },
     "ma3349/PLAN.md": {
       "blob": "224081264a562674e34a395cdbf150ca625153b9",
@@ -21792,6 +21828,34 @@
       "blob": "117b5a1ec1a49f80050240b03d76233171d72b42",
       "source": "ma3355/PLAN.md"
     },
+    "ma3356/README.md": {
+      "blob": "de2aeae45ad379873db39dfa3d269fd9e22b6091",
+      "source": "ma3356/README.md"
+    },
+    "ma3356/results.json": {
+      "blob": "e23ea08c65124d9a3340dee422d04eb95998f329",
+      "source": "ma3356/results.json"
+    },
+    "ma3356/schedule.js": {
+      "blob": "96575fde8990fa774a5b7eef1e0406556fe749e0",
+      "source": "ma3356/schedule.js"
+    },
+    "ma3357/PLAN.md": {
+      "blob": "102b5156602b033b5e1b0226e211d8cdbf2e7343",
+      "source": "ma3357/PLAN.md"
+    },
+    "ma3357/generate.py": {
+      "blob": "218d1bfca42e5a8f99bc2ccab038b52f689fd15e",
+      "source": "ma3357/generate.py"
+    },
+    "ma3357/ma3357_test.go": {
+      "blob": "2371cca8dc66f09830fd84326b1d323d36317ae7",
+      "source": "ma3357/ma3357_test.go"
+    },
+    "ma3357/run.sh": {
+      "blob": "dff8481e8f9f0d636d8c0529b5aed4f3024270ce",
+      "source": "ma3357/run.sh"
+    },
     "recovery-pack-audit/README.md": {
       "blob": "dc06fa80d09aeaa49f75f684fb8afd98b9bbae5b",
       "source": "recovery-pack-audit/README.md"
@@ -21877,7 +21941,7 @@
       "source": "run-tools/cache-reclaim.py"
     },
     "run-tools/check-df103-resume.sh": {
-      "blob": "c3f69a33a1da63a0eabca7e2cec1617f0ceac2c6",
+      "blob": "de83ea290b4e3f0395ccc06716f18cf505a6cb5d",
       "source": "run-tools/check-df103-resume.sh"
     },
     "run-tools/check-stage-receipts-smoke.py": {
@@ -21925,7 +21989,7 @@
       "source": "run-tools/restore-detached-test-inputs.py"
     },
     "run-tools/resume-df103-current.sh": {
-      "blob": "8838f4b201f7d49d729e4e463fdf6a8d3b282b62",
+      "blob": "f985b1d2ad48f28677c06c7645e4bf32b470c1ea",
       "source": "run-tools/resume-df103-current.sh"
     },
     "run-tools/resume-df9596-multipart.sh": {

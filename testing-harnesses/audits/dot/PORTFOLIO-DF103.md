@@ -11,6 +11,7 @@ anchors, but an older stamp does not qualify a DF103 binary.
 | [MA3339 checked transaction hints](ma3339/README.md) | Discovery only, complete candidates still authenticated, cached ordinary scans use incumbent probes. Seven ordinary/race groups and both builds. |
 | [MA3343 streamed prune and idle memo](ma3343/README.md) | Byte/error parity, malformed later frame, ten groups including recovery cuts ordinary/race, exact inverse and both builds. Prior-owner timing is separate. |
 | [MA3345 protected prune selector](ma3345/README.md) | No copied sort when every row must be kept. Zero-frame apply/reopen, six ordinary/race groups and both builds. |
+| [MA3348 bounded prefetch](ma3348/README.md) | Exact normal/race/arch; **held** for eager selection under concurrent shared-cache publication. See MA3356/MA3357. |
 
 Do not stack producer stamps or treat audit/dot as integrated.
 

@@ -1,0 +1,43 @@
+{
+  "cases": 86016,
+  "fewer": 16080,
+  "equal": 49142,
+  "more": 20794,
+  "maxExtraAgainstStock": 7,
+  "maxExtraDuplicateReads": 7,
+  "maxReadReduction": 1,
+  "maxDuplicateReductionFromRecheck": 7,
+  "firstMaximum": {
+    "n": 16,
+    "present": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "stock": {
+      "reads": 1,
+      "duplicates": 0
+    },
+    "eager": {
+      "reads": 8,
+      "duplicates": 7
+    },
+    "recheck": {
+      "reads": 1,
+      "duplicates": 0
+    }
+  }
+}
