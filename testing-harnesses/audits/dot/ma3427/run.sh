@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/..";r="$PWD";d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock; flock -w 7200 9
 test ! -f ma3427/run.exit || exit 0
+python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2250000000 --age-hours .75 >&2
 . ./run-tools/run_phase.sh
 mkdir -p ma3427/{src,tmp,raw}
 test "$(cat ma3382/run.exit)" = 0; cp ma3382/raw/owner.log ma3427/raw/owner.log
