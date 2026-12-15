@@ -88,13 +88,17 @@ func TestMA4026ActiveModelBaseline(t *testing.T) {
 			raw = append(raw, data...)
 			key := "evidence/" + family + ".safetensors"
 			digest := sha256.Sum256(raw)
-			for _, mode := range []string{"cdc", "model"} {
+			modes := []string{"cdc", "model"}
+			if os.Getenv("MA4026_MODELS_ONLY") == "1" {
+				modes = modes[1:]
+			}
+			for _, mode := range modes {
 				t.Run(mode, func(t *testing.T) {
 					l := newAuthLab(t)
 					a0, b0, c0 := ma4026Footprint(t, l.dir)
 					l.put(key, raw)
 					if mode == "model" {
-						r := l.migrate(AuthPolicy{MinSaving: -100, MaxDepth: 2, MaxBases: 2, AllowRep: true, NoZN7: true})
+						r := l.migrate(AuthPolicy{MinSaving: -100, MinRepGroup: 1, MaxDepth: 2, MaxBases: 2, AllowRep: true, NoZN7: true})
 						if r.Admitted != 1 {
 							t.Fatalf("forced model proof failed: %+v", r)
 						}

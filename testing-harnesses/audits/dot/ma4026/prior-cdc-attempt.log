@@ -1,0 +1,35 @@
+=== RUN   TestMA4026ActiveModelBaseline
+=== RUN   TestMA4026ActiveModelBaseline/qwen
+=== RUN   TestMA4026ActiveModelBaseline/qwen/cdc
+    audit_history_prune_typed_test.go:158: MA4026 baseline family=qwen mode=cdc input=1573096 regular=1576071 alloc=1589248 files=5 range_requested=49152 codec_source_bytes=0
+=== RUN   TestMA4026ActiveModelBaseline/qwen/model
+    audit_history_prune_typed_test.go:99: forced model proof failed: {StorageCostModel:recompressed Objects:1 Admitted:0 Pinned:0 KeptCDC:1 CDCBytes:1237461 AddedBytes:0 Plans:[{SHA:e4ca55c121f558eef38c05e8f5e6f7f42f7d946de1f74457a2f2d3d83c8a39b2 Size:1573096 Form:cdc Bases:[] Depth:0 CDCBytes:1237461 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}] Seconds:0.014683086 PlanReuse:0 RepNotBuilt:0 CacheHits:0 CacheMisses:1 DecodedBytes:1573096 SimilarityQueries:0 SimilarityMatches:0 SimilarityFallback:false SimilarityLookupNanos:0 SimilarityOpenNanos:0}
+=== NAME  TestMA4026ActiveModelBaseline/qwen
+    audit_history_prune_typed_test.go:161: MA4026 exact: qwen offsets=[0 524288 1048576]
+=== RUN   TestMA4026ActiveModelBaseline/smol
+=== RUN   TestMA4026ActiveModelBaseline/smol/cdc
+    audit_history_prune_typed_test.go:158: MA4026 baseline family=smol mode=cdc input=1573096 regular=1576279 alloc=1589248 files=5 range_requested=49152 codec_source_bytes=0
+=== RUN   TestMA4026ActiveModelBaseline/smol/model
+    audit_history_prune_typed_test.go:99: forced model proof failed: {StorageCostModel:recompressed Objects:1 Admitted:0 Pinned:0 KeptCDC:1 CDCBytes:1243774 AddedBytes:0 Plans:[{SHA:9ad699d1a04c3a1d28ae46e2133480326ab9c6b3027160e32fd09067855e544c Size:1573096 Form:cdc Bases:[] Depth:0 CDCBytes:1243774 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}] Seconds:0.015613509 PlanReuse:0 RepNotBuilt:0 CacheHits:0 CacheMisses:1 DecodedBytes:1573096 SimilarityQueries:0 SimilarityMatches:0 SimilarityFallback:false SimilarityLookupNanos:0 SimilarityOpenNanos:0}
+=== NAME  TestMA4026ActiveModelBaseline/smol
+    audit_history_prune_typed_test.go:161: MA4026 exact: smol offsets=[0 524288 1048576]
+=== RUN   TestMA4026ActiveModelBaseline/olmo
+=== RUN   TestMA4026ActiveModelBaseline/olmo/cdc
+    audit_history_prune_typed_test.go:158: MA4026 baseline family=olmo mode=cdc input=1573096 regular=1576071 alloc=1589248 files=5 range_requested=49152 codec_source_bytes=0
+=== RUN   TestMA4026ActiveModelBaseline/olmo/model
+    audit_history_prune_typed_test.go:99: forced model proof failed: {StorageCostModel:recompressed Objects:1 Admitted:0 Pinned:0 KeptCDC:1 CDCBytes:1251253 AddedBytes:0 Plans:[{SHA:1dc1e71e879946d7f7c0c1d36ecb00e2817458e3e5e68c675b95e10e93764a32 Size:1573096 Form:cdc Bases:[] Depth:0 CDCBytes:1251253 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}] Seconds:0.017298381 PlanReuse:0 RepNotBuilt:0 CacheHits:0 CacheMisses:1 DecodedBytes:1573096 SimilarityQueries:0 SimilarityMatches:0 SimilarityFallback:false SimilarityLookupNanos:0 SimilarityOpenNanos:0}
+=== NAME  TestMA4026ActiveModelBaseline/olmo
+    audit_history_prune_typed_test.go:161: MA4026 exact: olmo offsets=[0 524288 1048576]
+--- FAIL: TestMA4026ActiveModelBaseline (0.14s)
+    --- FAIL: TestMA4026ActiveModelBaseline/qwen (0.05s)
+        --- PASS: TestMA4026ActiveModelBaseline/qwen/cdc (0.02s)
+        --- FAIL: TestMA4026ActiveModelBaseline/qwen/model (0.02s)
+    --- FAIL: TestMA4026ActiveModelBaseline/smol (0.05s)
+        --- PASS: TestMA4026ActiveModelBaseline/smol/cdc (0.02s)
+        --- FAIL: TestMA4026ActiveModelBaseline/smol/model (0.02s)
+    --- FAIL: TestMA4026ActiveModelBaseline/olmo (0.05s)
+        --- PASS: TestMA4026ActiveModelBaseline/olmo/cdc (0.02s)
+        --- FAIL: TestMA4026ActiveModelBaseline/olmo/model (0.02s)
+FAIL
+exit status 1
+FAIL	zeros3	0.156s

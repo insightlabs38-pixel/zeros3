@@ -23,7 +23,17 @@ cd ma4026/src
 gofmt -w zeros3.go audit_history_prune_typed_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json ../../lr964/manifest.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
 targets='^(TestMA4026ActiveModelBaseline)$'
-run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
+mode=0
+prior=../prior-cdc-attempt.log
+if [[ -f "$prior" ]] && grep -qx "source=f5d66b7ca7c1fbc9c8c08b4dd808d8e2d145e62e" ../prior-cdc-receipt.txt &&
+ grep -qx "aggregate_sha256=$(sha256sum "$prior" | cut -d' ' -f1)" ../prior-cdc-receipt.txt;then
+ for family in qwen smol olmo;do
+  test "$(grep -c "MA4026 baseline family=$family mode=cdc " "$prior")" = 1
+  test "$(grep -c -- "--- PASS: TestMA4026ActiveModelBaseline/$family/cdc " "$prior")" = 1
+ done
+ mode=1
+fi
+run_phase focus ../raw/focus.log env MA4026_MODELS_ONLY="$mode" bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env LR964_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA4026 exact' "../raw/$p.log")" = 3;done
 printf '0\n' >../run.exit
