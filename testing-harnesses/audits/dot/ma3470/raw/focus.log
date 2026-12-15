@@ -1,0 +1,35 @@
+=== RUN   TestMA3470WholePricingReuse
+=== RUN   TestMA3470WholePricingReuse/false
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=0 mode=0 ns=488855937 cpuNS=586043000 bytes=264157256 queries=120 broad=51 constructors=113
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=0 mode=1 ns=948622948 cpuNS=1171337000 bytes=153872376 queries=120 broad=51 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=1 mode=1 ns=537920298 cpuNS=615910000 bytes=152807576 queries=120 broad=51 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=1 mode=0 ns=499630423 cpuNS=604182000 bytes=279821176 queries=120 broad=51 constructors=113
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=2 mode=0 ns=481091173 cpuNS=575429000 bytes=275077392 queries=120 broad=51 constructors=113
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=2 mode=1 ns=923701919 cpuNS=1093647000 bytes=161989544 queries=120 broad=51 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=3 mode=1 ns=490320740 cpuNS=571446000 bytes=152211928 queries=120 broad=51 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=120 round=3 mode=0 ns=526026257 cpuNS=629956000 bytes=264886688 queries=120 broad=51 constructors=113
+=== RUN   TestMA3470WholePricingReuse/true
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=0 mode=0 ns=71554351 cpuNS=81815000 bytes=34878560 queries=33 broad=0 constructors=17
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=0 mode=1 ns=74837918 cpuNS=86482000 bytes=35960600 queries=33 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=1 mode=1 ns=75040873 cpuNS=86303000 bytes=22644544 queries=33 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=1 mode=0 ns=70216406 cpuNS=84682000 bytes=54488768 queries=33 broad=0 constructors=17
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=2 mode=0 ns=81546126 cpuNS=98166000 bytes=53376368 queries=33 broad=0 constructors=17
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=2 mode=1 ns=80181325 cpuNS=95889000 bytes=33326168 queries=33 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=3 mode=1 ns=80181987 cpuNS=93811000 bytes=26889464 queries=33 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=33 round=3 mode=0 ns=78066755 cpuNS=96480000 bytes=44772816 queries=33 broad=0 constructors=17
+=== NAME  TestMA3470WholePricingReuse
+    audit_prefetch_scratch_test.go:177: MA3470 exact: unchanged whole native delta plans and signed objects on curl and CMake
+--- PASS: TestMA3470WholePricingReuse (8.11s)
+    --- PASS: TestMA3470WholePricingReuse/false (5.99s)
+    --- PASS: TestMA3470WholePricingReuse/true (2.12s)
+=== RUN   TestMA3470PricingCodecState
+=== RUN   TestMA3470PricingCodecState/applied-and-replayed
+    zeros3_authority_test.go:2771: cdc=11248376 final=3872997 (0.344x) admitted=4/6 reuse=4 repNotBuilt=0 secs=0.10
+=== RUN   TestMA3470PricingCodecState/corruption-refused
+=== NAME  TestMA3470PricingCodecState
+    audit_prefetch_scratch_test.go:202: MA3470 exact: mixed fresh/reused codec bytes, allocation-only raw pricing and genuine cache/apply paths
+--- PASS: TestMA3470PricingCodecState (1.39s)
+    --- PASS: TestMA3470PricingCodecState/applied-and-replayed (0.72s)
+    --- PASS: TestMA3470PricingCodecState/corruption-refused (0.58s)
+PASS
+ok  	zeros3	9.518s

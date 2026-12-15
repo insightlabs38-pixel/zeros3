@@ -1,0 +1,27 @@
+=== RUN   TestMA3470WholePricingReuse
+=== RUN   TestMA3470WholePricingReuse/false
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=56 round=0 mode=0 ns=3703690074 cpuNS=3958680000 bytes=235535960 queries=56 broad=0 constructors=49
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=56 round=0 mode=1 ns=3349324111 cpuNS=3579507000 bytes=171918432 queries=56 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=56 round=1 mode=1 ns=3827225917 cpuNS=4143521000 bytes=194979656 queries=56 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=false objects=56 round=1 mode=0 ns=3506202406 cpuNS=3782754000 bytes=218226856 queries=56 broad=0 constructors=49
+=== RUN   TestMA3470WholePricingReuse/true
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=18 round=0 mode=0 ns=681004688 cpuNS=780589000 bytes=56828992 queries=18 broad=0 constructors=10
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=18 round=0 mode=1 ns=402738993 cpuNS=451345000 bytes=41141920 queries=18 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=18 round=1 mode=1 ns=425489730 cpuNS=491503000 bytes=40413472 queries=18 broad=0 constructors=1
+    audit_prefetch_scratch_test.go:161: MA3470 price cmake=true objects=18 round=1 mode=0 ns=435100794 cpuNS=492620000 bytes=50465272 queries=18 broad=0 constructors=10
+=== NAME  TestMA3470WholePricingReuse
+    audit_prefetch_scratch_test.go:177: MA3470 exact: unchanged whole native delta plans and signed objects on curl and CMake
+--- PASS: TestMA3470WholePricingReuse (41.65s)
+    --- PASS: TestMA3470WholePricingReuse/false (26.35s)
+    --- PASS: TestMA3470WholePricingReuse/true (15.30s)
+=== RUN   TestMA3470PricingCodecState
+=== RUN   TestMA3470PricingCodecState/applied-and-replayed
+    zeros3_authority_test.go:2771: cdc=11248376 final=3872997 (0.344x) admitted=4/6 reuse=4 repNotBuilt=0 secs=0.82
+=== RUN   TestMA3470PricingCodecState/corruption-refused
+=== NAME  TestMA3470PricingCodecState
+    audit_prefetch_scratch_test.go:202: MA3470 exact: mixed fresh/reused codec bytes, allocation-only raw pricing and genuine cache/apply paths
+--- PASS: TestMA3470PricingCodecState (8.02s)
+    --- PASS: TestMA3470PricingCodecState/applied-and-replayed (5.88s)
+    --- PASS: TestMA3470PricingCodecState/corruption-refused (1.17s)
+PASS
+ok  	zeros3	50.707s
