@@ -38,6 +38,10 @@ an independent focused gate, not a replay of the full upstream suite.
   memo goes to zero and mixed default-cap memo drops from 2.95 to
   0.74 MB, with the same admitted roots and approximate charge.
 
+- [MA3848 no-delta Git root streaming](ma3848/README.md): clean
+  full-root path only, real Go/zlib full/REF/OFS holdouts. Both
+  verification passes remain. Normal/race and both Linux builds.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.

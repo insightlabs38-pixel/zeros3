@@ -874,3 +874,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3872 stages independent reconstruction layout key and co-access scratch experiments, with actual pin/delta plan and window receipts plus both pin modes and wide exact rank controls. This selection is independent of the CAR path.
 
 - MA3846 MRU exact and native raw/blocked remote replay passed ordinary/race. Correcting a duplicate Test prefix on producer separately under MA3874, preserving both exact replay receipts and requiring both builds and inverse before seal. Reviewed later queue selectors for this exact typo.
+
+- MA3848 sealed clean no-delta Git memory fix on both pinned Go and zlib corpora, six native full/REF/OFS witnesses, eight historical SHA fixtures, normal/race, producer and both Linux builds. Both verification passes retained and exact patch inverse. REF/OFS restore unchanged.

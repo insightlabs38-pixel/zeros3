@@ -1,0 +1,40 @@
+=== RUN   TestMA3848GitFullRootStream
+=== RUN   TestMA3848GitFullRootStream/go-default
+    audit_history_prune_typed_test.go:73: MA3848 exact: corpus=go variant=default objects=13 refs=5 ofs=0 infl=5481641 alloc=21935720
+=== RUN   TestMA3848GitFullRootStream/go-ofs
+    audit_history_prune_typed_test.go:73: MA3848 exact: corpus=go variant=ofs objects=13 refs=0 ofs=5 infl=5481641 alloc=22089584
+=== RUN   TestMA3848GitFullRootStream/go-full
+    audit_history_prune_typed_test.go:73: MA3848 exact: corpus=go variant=full objects=13 refs=0 ofs=0 infl=16069631 alloc=433248
+=== RUN   TestMA3848GitFullRootStream/zlib-default
+    audit_history_prune_typed_test.go:73: MA3848 exact: corpus=zlib variant=default objects=29 refs=14 ofs=0 infl=420114 alloc=2638600
+=== RUN   TestMA3848GitFullRootStream/zlib-ofs
+    audit_history_prune_typed_test.go:73: MA3848 exact: corpus=zlib variant=ofs objects=29 refs=0 ofs=14 infl=420114 alloc=2013552
+=== RUN   TestMA3848GitFullRootStream/zlib-full
+    audit_history_prune_typed_test.go:73: MA3848 exact: corpus=zlib variant=full objects=29 refs=0 ofs=0 infl=1174350 alloc=420704
+--- PASS: TestMA3848GitFullRootStream (10.12s)
+    --- PASS: TestMA3848GitFullRootStream/go-default (3.02s)
+    --- PASS: TestMA3848GitFullRootStream/go-ofs (2.32s)
+    --- PASS: TestMA3848GitFullRootStream/go-full (3.90s)
+    --- PASS: TestMA3848GitFullRootStream/zlib-default (0.15s)
+    --- PASS: TestMA3848GitFullRootStream/zlib-ofs (0.47s)
+    --- PASS: TestMA3848GitFullRootStream/zlib-full (0.25s)
+=== RUN   TestRepGitLabWireAndReaderAt
+=== RUN   TestRepGitLabWireAndReaderAt/sha1-v1.pack
+=== RUN   TestRepGitLabWireAndReaderAt/sha1-pack-v3
+=== RUN   TestRepGitLabWireAndReaderAt/sha1-ofs.pack
+=== RUN   TestRepGitLabWireAndReaderAt/sha1-ref.pack
+=== RUN   TestRepGitLabWireAndReaderAt/sha256-v1.pack
+=== RUN   TestRepGitLabWireAndReaderAt/sha256-pack-v3
+=== RUN   TestRepGitLabWireAndReaderAt/sha256-ofs.pack
+=== RUN   TestRepGitLabWireAndReaderAt/sha256-ref.pack
+--- PASS: TestRepGitLabWireAndReaderAt (0.03s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha1-v1.pack (0.00s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha1-pack-v3 (0.00s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha1-ofs.pack (0.00s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha1-ref.pack (0.00s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha256-v1.pack (0.00s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha256-pack-v3 (0.00s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha256-ofs.pack (0.00s)
+    --- PASS: TestRepGitLabWireAndReaderAt/sha256-ref.pack (0.00s)
+PASS
+ok  	zeros3	11.183s
