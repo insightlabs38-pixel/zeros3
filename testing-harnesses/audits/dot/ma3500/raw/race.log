@@ -1,0 +1,24 @@
+=== RUN   TestMA3500FixedSignedNamespaceMix
+=== RUN   TestMA3500FixedSignedNamespaceMix/256
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=256 r=0 mode=0 wallNS=12995336 lockNS=1689939 listP95=5667286 headP95=7293447 putP95=5877873 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=256 r=0 mode=1 wallNS=16149243 lockNS=214003 listP95=3054116 headP95=11597509 putP95=11014539 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=256 r=0 mode=3 wallNS=9189177 lockNS=1052677 listP95=4127905 headP95=4653828 putP95=2897149 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=256 r=0 mode=2 wallNS=10573274 lockNS=261223 listP95=6094990 headP95=3275600 putP95=3483954 lists=4 heads=32 puts=4
+=== RUN   TestMA3500FixedSignedNamespaceMix/1024
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=1024 r=0 mode=0 wallNS=29252601 lockNS=8016488 listP95=15638873 headP95=12027667 putP95=8612258 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=1024 r=0 mode=1 wallNS=22769595 lockNS=1021921 listP95=11479760 headP95=10857633 putP95=5657151 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=1024 r=0 mode=3 wallNS=21309324 lockNS=6093519 listP95=9372573 headP95=10116856 putP95=6898372 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=1024 r=0 mode=2 wallNS=19107944 lockNS=725114 listP95=8432225 headP95=12720942 putP95=8720730 lists=4 heads=32 puts=4
+=== RUN   TestMA3500FixedSignedNamespaceMix/2048
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=2048 r=0 mode=0 wallNS=47028827 lockNS=24488007 listP95=22140186 headP95=15512813 putP95=11025666 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=2048 r=0 mode=1 wallNS=64110486 lockNS=4470303 listP95=35214657 headP95=26191576 putP95=10262395 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=2048 r=0 mode=3 wallNS=58672435 lockNS=20045234 listP95=31539630 headP95=28199404 putP95=22798884 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:124: MA3500 price buckets=2048 r=0 mode=2 wallNS=45980486 lockNS=7585107 listP95=24427405 headP95=23533828 putP95=20276767 lists=4 heads=32 puts=4
+=== NAME  TestMA3500FixedSignedNamespaceMix
+    audit_prefetch_scratch_test.go:129: MA3500 exact equal fixed signed LIST/HEAD/PUT mix, all full response hashes and durable readbacks
+--- PASS: TestMA3500FixedSignedNamespaceMix (0.49s)
+    --- PASS: TestMA3500FixedSignedNamespaceMix/256 (0.08s)
+    --- PASS: TestMA3500FixedSignedNamespaceMix/1024 (0.13s)
+    --- PASS: TestMA3500FixedSignedNamespaceMix/2048 (0.28s)
+PASS
+ok  	zeros3	1.528s
