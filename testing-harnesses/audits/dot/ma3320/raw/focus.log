@@ -1,0 +1,60 @@
+=== RUN   TestMA3320SignedCurrentIngest
+=== RUN   TestMA3320SignedCurrentIngest/amd64
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=0 arm=0 chunks=84 ns=13846826 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=0 arm=1 chunks=84 ns=17200387 pipe=1 gated=1
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=0 arm=2 chunks=84 ns=11657612 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=0 arm=3 chunks=84 ns=10667813 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=1 arm=0 chunks=84 ns=12970746 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=1 arm=1 chunks=84 ns=12883745 pipe=1 gated=1
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=1 arm=2 chunks=84 ns=12761008 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=1 arm=3 chunks=84 ns=12310060 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=2 arm=0 chunks=84 ns=11907535 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=2 arm=1 chunks=84 ns=12031564 pipe=1 gated=1
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=2 arm=2 chunks=84 ns=12354873 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=amd64 bytes=5832704 round=2 arm=3 chunks=84 ns=13072620 pipe=1 gated=0
+=== RUN   TestMA3320SignedCurrentIngest/i386
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=0 arm=0 chunks=62 ns=9465307 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=0 arm=1 chunks=62 ns=9673192 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=0 arm=2 chunks=62 ns=8984132 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=0 arm=3 chunks=62 ns=9311674 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=1 arm=0 chunks=62 ns=9306967 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=1 arm=1 chunks=62 ns=9268783 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=1 arm=2 chunks=62 ns=8728640 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=1 arm=3 chunks=62 ns=8804856 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=2 arm=0 chunks=62 ns=8566600 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=2 arm=1 chunks=62 ns=9470079 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=2 arm=2 chunks=62 ns=7723889 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=i386 bytes=4325376 round=2 arm=3 chunks=62 ns=9164997 pipe=1 gated=0
+=== RUN   TestMA3320SignedCurrentIngest/arm64
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=0 arm=0 chunks=348 ns=369129166 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=0 arm=1 chunks=348 ns=75492414 pipe=1 gated=33
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=0 arm=2 chunks=348 ns=73837348 pipe=1 gated=27
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=0 arm=3 chunks=348 ns=77887161 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=1 arm=0 chunks=348 ns=78776929 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=1 arm=1 chunks=348 ns=72361257 pipe=1 gated=33
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=1 arm=2 chunks=348 ns=77018777 pipe=1 gated=27
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=1 arm=3 chunks=348 ns=81009811 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=2 arm=0 chunks=348 ns=78058226 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=2 arm=1 chunks=348 ns=80500029 pipe=1 gated=33
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=2 arm=2 chunks=348 ns=71796150 pipe=1 gated=27
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=arm64 bytes=45088768 round=2 arm=3 chunks=348 ns=89112073 pipe=1 gated=0
+=== RUN   TestMA3320SignedCurrentIngest/curl
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=0 arm=0 chunks=47 ns=7814892 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=0 arm=1 chunks=47 ns=9490434 pipe=1 gated=1
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=0 arm=2 chunks=47 ns=7946897 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=0 arm=3 chunks=47 ns=7931153 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=1 arm=0 chunks=47 ns=8709332 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=1 arm=1 chunks=47 ns=7839785 pipe=1 gated=1
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=1 arm=2 chunks=47 ns=9601693 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=1 arm=3 chunks=47 ns=8326653 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=2 arm=0 chunks=47 ns=7838473 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=2 arm=1 chunks=47 ns=8500846 pipe=1 gated=1
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=2 arm=2 chunks=47 ns=8262375 pipe=1 gated=0
+    audit_signed_current_ingest_test.go:95: MA3320 exact name=curl bytes=4194304 round=2 arm=3 chunks=47 ns=7667713 pipe=1 gated=0
+--- PASS: TestMA3320SignedCurrentIngest (3.87s)
+    --- PASS: TestMA3320SignedCurrentIngest/amd64 (0.39s)
+    --- PASS: TestMA3320SignedCurrentIngest/i386 (0.27s)
+    --- PASS: TestMA3320SignedCurrentIngest/arm64 (2.95s)
+    --- PASS: TestMA3320SignedCurrentIngest/curl (0.25s)
+PASS
+ok  	zeros3	3.876s
