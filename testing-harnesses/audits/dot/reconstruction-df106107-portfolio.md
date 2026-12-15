@@ -21,9 +21,9 @@ These are audit/dot artifacts, not upstream changes.
   overlay timings did not uniformly improve. [MA3684](ma3684/README.md)
   qualifies the [small-row guard](ma3684/sealed-df106-107-guarded-retained-version-point-projection.patch)
   with exact signed descriptors, restores, race, and both builds.
-- [MA3668 ZIP scratch](ma3668/README.md) and [MA3690](ma3690/PLAN.md):
-  independent ring/feed controls motivate a whole-only route;
-  the narrow clean gate is separate.
+- [MA3668 ZIP scratch](ma3668/README.md) and [MA3690](ma3690/README.md):
+  the [qualified whole-only patch](ma3690/sealed-df106-107-bounded-whole-zip-replay-buffers.patch)
+  passed signed authority serving, race and both builds.
 - [MA3672](ma3672/README.md): large STORED ZIP entries, retaining
   whole per-segment read verification before producing bytes.
   [MA3694](ma3694/PLAN.md) separately prices a 4 KiB clip

@@ -71,6 +71,9 @@ func TestMA3704CachePhysical(t *testing.T){
 	s,e:=OpenStore(d);mustOK(t,e);defer s.Close()
 	g:=s.ns.gen
 	if g==nil{t.Fatal("no exact row generation")}
+	// The clone created fresh dirty file pages. Flush these first
+	// so the subsequent per-descriptor DONTNEED has a fair chance.
+	mustOK(t,g.f.Sync())
 	keep:=1
 	opt:=historyPruneOptions{Bucket:"b",Prefix:"archives/",KeepLast:&keep}
 	ma3688Reserve=false

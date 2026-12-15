@@ -1,0 +1,131 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74472    Portable snapshot bundles (`zeros3 bundle`)
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96683    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108907    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116260    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117346    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118640    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119872    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120816    Verified decoded-window cache (B9)
+-//   123102    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124392    Windowed and estimated similarity deltas (extracted dcore)
+-//   126651    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134772    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141044    CLI dispatch, HTTP server/startup, and main
++//    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -89178,9 +89178,7 @@
+ 
+ // Port source: zeros3-z3/ir/stream.go
+ // StreamDecodeOptions bound the streaming reconstruction.
+-type zipEntryReplayScratch struct{ ring, feed []byte }
+ type repIRStreamDecodeOptions struct {
+-	entryScratch *zipEntryReplayScratch
+ 	buckets      bool // opt-in archive reader acceleration
+ 	MaxUnitPlain int  // largest unit (plaintext bytes) accepted; default 1 MiB
+ 	// Workers is how many units are decoded ahead of the token writer (0: up to four, bounded by GOMAXPROCS; 1: on
+@@ -89260,34 +89258,10 @@
+ 	}
+ 	// DF107: a stream shorter than the ring is held whole (it never wraps), so a small ZIP entry no longer
+ 	// allocates and zeroes a 4 MiB ring (d-pywheel whole reads spent 48% of CPU there)
+-	capacity := int(min(int64(opt.MaxUnitPlain+2*repIRwarmMax+4096+repIRdecodeAhead), total+4096))
+-	var win *repDFWindow
+-	if opt.entryScratch != nil && capacity <= 128<<10 {
+-		sz := 1 << 15
+-		for sz < capacity {
+-			sz <<= 1
+-		}
+-		ring := opt.entryScratch.ring
+-		if cap(ring) < sz {
+-			ring = make([]byte, sz)
+-		}
+-		ring = ring[:sz]
+-		opt.entryScratch.ring = ring
+-		// Read checks requested offsets against n, initially zero.
+-		// All newly accessible offsets are filled by plainFeed.
+-		win = &repDFWindow{buf: ring, mask: int64(sz - 1)}
+-	} else {
+-		win = repDFNewWindow(capacity)
+-	}
++	win := repDFNewWindow(int(min(int64(opt.MaxUnitPlain+2*repIRwarmMax+4096+repIRdecodeAhead), total+4096)))
+ 	var cc repIRcountCRC
+ 	sw := repDFNewStreamWriter(io.MultiWriter(&cc, w))
+ 	rd := &repIRplainFeed{r: plain, win: win}
+-	if opt.entryScratch != nil && total > 0 {
+-		if opt.entryScratch.feed == nil {
+-			opt.entryScratch.feed = make([]byte, 32<<10)
+-		}
+-		rd.buf = opt.entryScratch.feed
+-	}
+ 	startPos := make([]int64, len(sk.Units))
+ 	tokStart := make([]int, len(sk.Units))
+ 	{
+@@ -114584,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e03044d97ff516fd5eb4a1b1214000ca54abc722e24937ee23b0a1c39b7c9b4c"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 
+@@ -118390,9 +118364,6 @@
+ 
+ // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
+ func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+-	return zipWriteWithScratch(c, k, s, plain, lo, hi, w, nil)
+-}
+-func zipWriteWithScratch(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer, pool chan *zipEntryReplayScratch) error {
+ 	switch s.kind {
+ 	case zipSegRaw:
+ 		_, err := w.Write(s.raw[lo:hi])
+@@ -118429,14 +118400,6 @@
+ 		return s.units[i], nil
+ 	}
+ 	opt := repIRStreamDecodeOptions{Workers: 1}
+-	if pool != nil {
+-		select {
+-		case opt.entryScratch = <-pool:
+-		default:
+-			opt.entryScratch = &zipEntryReplayScratch{}
+-		}
+-		defer func() { pool <- opt.entryScratch }()
+-	}
+ 	if s.index != nil { // a whole replay checks the stored index, so the store's proof establishes it
+ 		bits, err := zipIndexBits(s, len(s.units))
+ 		if err != nil {
+@@ -118576,15 +118539,11 @@
+ 		last := &segs[j-1]
+ 		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
+ 	}
+-	workers := min(runtime.GOMAXPROCS(0), 4)
+-	var pool chan *zipEntryReplayScratch
+-	if off == 0 && end == c.Rep.Size && j-i >= 8 {
+-		pool = make(chan *zipEntryReplayScratch, workers)
+-	}
+ 	clip := func(c *repCall, k int, w io.Writer) error {
+ 		s := &segs[k]
+-		return zipWriteWithScratch(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w, pool)
++		return zipWrite(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+ 	}
++	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	if j-i < 8 || workers < 2 {
+ 		for k := i; k < j; k++ {
+ 			if err := clip(c, k, w); err != nil {

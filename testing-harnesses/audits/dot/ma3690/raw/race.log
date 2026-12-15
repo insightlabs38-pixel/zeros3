@@ -1,0 +1,15 @@
+=== RUN   TestMA3690SignedArchive
+    audit_clean_current_test.go:69: MA3690 exact: 10 signed whole or interior responses over 1 actual ZIP representations
+--- PASS: TestMA3690SignedArchive (43.55s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.48s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.32s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.45s)
+=== RUN   TestDF107ZipConcurrentFirstTouch
+--- PASS: TestDF107ZipConcurrentFirstTouch (8.18s)
+=== RUN   TestDF107ZipDeclaredSizeHint
+--- PASS: TestDF107ZipDeclaredSizeHint (4.93s)
+PASS
+ok  	zeros3	67.178s

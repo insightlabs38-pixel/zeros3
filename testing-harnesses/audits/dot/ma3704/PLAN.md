@@ -10,3 +10,10 @@ namespace cache. An accepted hint is not evidence of
 eviction: require measured positive storage reads before
 calling the case cold. Compare exact plans and preserve the
 fixture and its original verified seed digest.
+
+Sync the just-copied checkpoint before the eviction hints.
+[Linux posix_fadvise(2)](https://man7.org/linux/man-pages/man2/posix_fadvise.2.html)
+notes dirty pages might otherwise remain resident. The
+[kernel proc documentation](https://docs.kernel.org/filesystems/proc.html)
+describes read_bytes as storage-layer accounting, not an
+assertion about SSD firmware, upstream host caches, or remote I/O.
