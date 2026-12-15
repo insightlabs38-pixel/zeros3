@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: alloc_space
+Time: 2026-12-15 18:13:45 EST
+Showing nodes accounting for 586772019B, 75.76% of 774478731B total
+Dropped 144 nodes (cum <= 3872393B)
+Showing top 26 nodes out of 94
+      flat  flat%   sum%        cum   cum%
+         0     0%     0% 634395174B 81.91%  zeros3.(*rgGraph).memOptsPar.func2
+         0     0%     0% 634395174B 81.91%  zeros3.rgParallel.func1
+233381839B 30.13% 30.13% 537781874B 69.44%  zeros3.xdEncodeFramed
+         0     0% 30.13% 537781874B 69.44%  zeros3.xdEncodeOpsPol
+         0     0% 30.13% 301054035B 38.87%  zeros3.xdFramePayload
+188186906B 24.30% 54.43% 209239572B 27.02%  zeros3.xdResidProgram
+         0     0% 54.43% 113480119B 14.65%  testing.tRunner
+         0     0% 54.43% 113480119B 14.65%  zeros3.TestMA4018PlannerProfile
+         0     0% 54.43% 107075273B 13.83%  zeros3.(*Store).AuthorityOptimize
+         0     0% 54.43%  95478403B 12.33%  zeros3.(*rgGraph).generate
+ 28945887B  3.74% 58.17%  75553305B  9.76%  zeros3.(*dwDcoreIndex).MatchLocal
+ 68589974B  8.86% 67.03%  68589974B  8.86%  zeros3.xdDemote
+ 46607418B  6.02% 73.04%  46607418B  6.02%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+         0     0% 73.04%  44057348B  5.69%  zeros3.(*authMigrator).planRepGroups
+         0     0% 73.04%  44057348B  5.69%  zeros3.(*rgGraph).repOpts
+         0     0% 73.04%  43386328B  5.60%  zeros3.(*authMigrator).planRepGroupsUnion
+         0     0% 73.04%  40228731B  5.19%  zeros3.(*Store).repConstructMem
+         0     0% 73.04%  40228731B  5.19%  zeros3.(*Store).repConstructOpt
+         0     0% 73.04%  37576684B  4.85%  zeros3.(*rgGraph).memOpts
+         0     0% 73.04%  37576684B  4.85%  zeros3.(*rgGraph).memOptsPar
+         0     0% 73.04%  28453457B  3.67%  zeros3.(*Store).repConstructOpt.func1
+         0     0% 73.04%  28453457B  3.67%  zeros3.(*repBuilder).encodeKind
+         0     0% 73.04%  28453457B  3.67%  zeros3.(*repBuilder).encodeModel
+         0     0% 73.04%  27099518B  3.50%  zeros3.(*repBuilder).putStream
+         0     0% 73.04%  23224489B  3.00%  zeros3.xdDeflate
+ 21059995B  2.72% 75.76%  21059995B  2.72%  zeros3.xdFromDw (inline)

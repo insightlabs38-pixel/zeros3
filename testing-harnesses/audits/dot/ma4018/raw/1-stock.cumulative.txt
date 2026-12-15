@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: alloc_space
+Time: 2026-12-15 18:13:50 EST
+Showing nodes accounting for 594654267B, 57.84% of 1028116380B total
+Dropped 187 nodes (cum <= 5140581B)
+Showing top 26 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+         0     0%     0% 631175836B 61.39%  zeros3.(*rgGraph).memOptsPar.func2
+         0     0%     0% 631175836B 61.39%  zeros3.rgParallel.func1
+243975590B 23.73% 23.73% 534603815B 52.00%  zeros3.xdEncodeFramed
+         0     0% 23.73% 534603815B 52.00%  zeros3.xdEncodeOpsPol
+         0     0% 23.73% 286105025B 27.83%  zeros3.xdFramePayload
+170198763B 16.55% 40.28% 194368379B 18.91%  zeros3.xdResidProgram
+         0     0% 40.28% 151762876B 14.76%  zeros3.(*Store).AuthorityOptimize
+         0     0% 40.28% 148238504B 14.42%  testing.tRunner
+         0     0% 40.28% 147185814B 14.32%  zeros3.TestMA4018PlannerProfile
+         0     0% 40.28% 141479623B 13.76%  zeros3.(*rgGraph).generate
+ 10073381B  0.98% 41.26% 104700082B 10.18%  zeros3.(*ncNumcore_encoder).codeWindow
+         0     0% 41.26% 104700082B 10.18%  zeros3.ncNumcoreEncode.func2
+ 29758605B  2.89% 44.16%  75435969B  7.34%  zeros3.(*dwDcoreIndex).MatchLocal
+ 68555576B  6.67% 50.83%  68555576B  6.67%  zeros3.xdDemote
+  7110621B  0.69% 51.52%  54878282B  5.34%  zeros3.ncNumcoreEncode.func3
+         0     0% 51.52%  53704212B  5.22%  zeros3.(*manifestReader).next
+         0     0% 51.52%  52131180B  5.07%  zeros3.(*manifestReader).chunk
+         0     0% 51.52%  52131180B  5.07%  zeros3.(*manifestReader).fetchRun
+         0     0% 51.52%  52131180B  5.07%  zeros3.(*packRunReader).read
+ 51606880B  5.02% 56.54%  51606880B  5.02%  zeros3.getRunBuf
+         0     0% 56.54%  48983429B  4.76%  zeros3.(*authObjAt).ReadAt
+         0     0% 56.54%  48983429B  4.76%  zeros3.(*manifestReaderAt).ReadAt
+         0     0% 56.54%  48983429B  4.76%  zeros3.ncNumcore_readFull
+         0     0% 56.54%  47767661B  4.65%  zeros3.(*ncNumcore_encoder).planFloat
+  1592015B  0.15% 56.69%  47767661B  4.65%  zeros3.(*ncNumcore_encoder).planFloat.func1
+ 11782836B  1.15% 57.84%  47739933B  4.64%  zeros3.ncNumcore_readRef

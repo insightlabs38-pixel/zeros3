@@ -1,0 +1,30 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: cpu
+Time: 2026-12-15 18:13:50 EST
+Duration: 917.92ms, Total samples = 1300ms (141.63%)
+Showing nodes accounting for 1040ms, 80.00% of 1300ms total
+Showing top 22 nodes out of 220
+      flat  flat%   sum%        cum   cum%
+     130ms 10.00% 10.00%      130ms 10.00%  zeros3.(*dwDcoreIndex).bestNear
+     120ms  9.23% 19.23%      160ms 12.31%  compress/flate.(*fastEncL6).encode
+     100ms  7.69% 26.92%      410ms 31.54%  zeros3.(*dwDcoreIndex).MatchLocal
+      90ms  6.92% 33.85%       90ms  6.92%  zeros3.dwDcore_commonPrefix (inline)
+      80ms  6.15% 40.00%       80ms  6.15%  runtime.memmove
+      70ms  5.38% 45.38%       70ms  5.38%  compress/flate.(*huffmanBitWriter).writeTokens
+      60ms  4.62% 50.00%       60ms  4.62%  crypto/internal/fips140/sha256.blockSHANI
+      40ms  3.08% 53.08%       80ms  6.15%  zeros3.zn7Versions
+      30ms  2.31% 55.38%       30ms  2.31%  runtime.memclrNoHeapPointers
+      30ms  2.31% 57.69%      120ms  9.23%  zeros3.(*dwDcoreIndex).near
+      30ms  2.31% 60.00%       30ms  2.31%  zeros3.(*dwDcoreIndex).sampled (inline)
+      30ms  2.31% 62.31%       30ms  2.31%  zeros3.dwDcore_rollNext (inline)
+      30ms  2.31% 64.62%       50ms  3.85%  zeros3.xdFromDw
+      30ms  2.31% 66.92%       70ms  5.38%  zeros3.xdResidProgram
+      30ms  2.31% 69.23%       30ms  2.31%  zeros3.xdResidReach
+      20ms  1.54% 70.77%       20ms  1.54%  compress/flate.histogramSplit
+      20ms  1.54% 72.31%       20ms  1.54%  internal/runtime/atomic.(*UnsafePointer).Load
+      20ms  1.54% 73.85%       20ms  1.54%  internal/runtime/syscall/linux.Syscall6
+      20ms  1.54% 75.38%       20ms  1.54%  math/rand/v2.(*Rand).NormFloat64
+      20ms  1.54% 76.92%       20ms  1.54%  runtime.procyieldAsm
+      20ms  1.54% 78.46%       20ms  1.54%  zeros3.(*dwDcoreIndex).insertM
+      20ms  1.54% 80.00%      380ms 29.23%  zeros3.xdEncodeFramed

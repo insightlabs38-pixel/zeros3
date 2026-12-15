@@ -1,0 +1,30 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: cpu
+Time: 2026-12-15 18:13:47 EST
+Duration: 923.68ms, Total samples = 1.33s (143.99%)
+Showing nodes accounting for 1.01s, 75.94% of 1.33s total
+Showing top 22 nodes out of 228
+      flat  flat%   sum%        cum   cum%
+     0.17s 12.78% 12.78%      0.18s 13.53%  zeros3.(*dwDcoreIndex).bestNear
+     0.12s  9.02% 21.80%      0.25s 18.80%  compress/flate.(*fastEncL6).encode
+     0.12s  9.02% 30.83%      0.12s  9.02%  runtime.memmove
+     0.09s  6.77% 37.59%      0.18s 13.53%  zeros3.(*dwDcoreIndex).near
+     0.09s  6.77% 44.36%      0.10s  7.52%  zeros3.dwDcore_commonPrefix (inline)
+     0.05s  3.76% 48.12%      0.06s  4.51%  compress/flate.matchLen
+     0.05s  3.76% 51.88%      0.05s  3.76%  crypto/internal/fips140/sha256.blockSHANI
+     0.04s  3.01% 54.89%      0.48s 36.09%  zeros3.(*dwDcoreIndex).MatchLocal
+     0.03s  2.26% 57.14%      0.04s  3.01%  math/rand/v2.(*Rand).NormFloat64
+     0.03s  2.26% 59.40%      0.04s  3.01%  runtime.typePointers.next
+     0.03s  2.26% 61.65%      0.03s  2.26%  runtime.typePointers.nextFast (inline)
+     0.03s  2.26% 63.91%      0.03s  2.26%  zeros3.(*dwDcoreIndex).sampled (inline)
+     0.02s  1.50% 65.41%      0.02s  1.50%  compress/flate.hashLen (inline)
+     0.02s  1.50% 66.92%      0.02s  1.50%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.02s  1.50% 68.42%      0.02s  1.50%  runtime.tgkill
+     0.02s  1.50% 69.92%      0.02s  1.50%  zeros3.dwDcore_rollNext (inline)
+     0.02s  1.50% 71.43%      0.39s 29.32%  zeros3.xdEncodeFramed
+     0.02s  1.50% 72.93%      0.03s  2.26%  zeros3.xdResidual (inline)
+     0.01s  0.75% 73.68%      0.01s  0.75%  cmp.Or[go.shape.int]
+     0.01s  0.75% 74.44%      0.01s  0.75%  compress/flate.(*fastGen).addBlock
+     0.01s  0.75% 75.19%      0.04s  3.01%  compress/flate.(*fastGen).matchLenLong (inline)
+     0.01s  0.75% 75.94%      0.03s  2.26%  compress/flate.(*huffmanBitWriter).writeTokens

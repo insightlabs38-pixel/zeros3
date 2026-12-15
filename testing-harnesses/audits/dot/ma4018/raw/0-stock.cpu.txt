@@ -1,0 +1,31 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: cpu
+Time: 2026-12-15 18:13:46 EST
+Duration: 1.79s, Total samples = 2.48s (138.30%)
+Showing nodes accounting for 1.79s, 72.18% of 2.48s total
+Dropped 172 nodes (cum <= 0.01s)
+Showing top 22 nodes out of 186
+      flat  flat%   sum%        cum   cum%
+     0.43s 17.34% 17.34%      0.43s 17.34%  crypto/internal/fips140/sha256.blockSHANI
+     0.19s  7.66% 25.00%      0.19s  7.66%  zeros3.(*dwDcoreIndex).bestNear
+     0.17s  6.85% 31.85%      0.17s  6.85%  runtime.memclrNoHeapPointers
+     0.16s  6.45% 38.31%      0.16s  6.45%  internal/runtime/syscall/linux.Syscall6
+     0.13s  5.24% 43.55%      0.13s  5.24%  runtime.memmove
+     0.11s  4.44% 47.98%      0.48s 19.35%  zeros3.(*dwDcoreIndex).MatchLocal
+     0.09s  3.63% 51.61%      0.21s  8.47%  compress/flate.(*fastEncL6).encode
+     0.06s  2.42% 54.03%      0.08s  3.23%  zeros3.ncNumcoreLE
+     0.05s  2.02% 56.05%      0.08s  3.23%  zeros3.ncNumcoreNRCDecode
+     0.04s  1.61% 57.66%      0.05s  2.02%  compress/flate.(*huffmanBitWriter).writeTokens
+     0.04s  1.61% 59.27%      0.08s  3.23%  zeros3.(*dwDcoreIndex).near
+     0.04s  1.61% 60.89%      0.04s  1.61%  zeros3.dwDcore_rollNext (inline)
+     0.04s  1.61% 62.50%      0.12s  4.84%  zeros3.xdResidProgram
+     0.03s  1.21% 63.71%      0.03s  1.21%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.03s  1.21% 64.92%      0.03s  1.21%  compress/flate.loadLE64[go.shape.int32] (inline)
+     0.03s  1.21% 66.13%      0.04s  1.61%  slices.partitionCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]
+     0.03s  1.21% 67.34%      0.04s  1.61%  zeros3.dwDcore_commonPrefix (inline)
+     0.03s  1.21% 68.55%      0.04s  1.61%  zeros3.xdFromDw
+     0.03s  1.21% 69.76%      0.03s  1.21%  zeros3.xdResidReach
+     0.02s  0.81% 70.56%      0.02s  0.81%  compress/flate.hashLen (inline)
+     0.02s  0.81% 71.37%      0.02s  0.81%  encoding/binary.littleEndian.PutUint16
+     0.02s  0.81% 72.18%      0.02s  0.81%  encoding/binary.littleEndian.Uint16 (inline)

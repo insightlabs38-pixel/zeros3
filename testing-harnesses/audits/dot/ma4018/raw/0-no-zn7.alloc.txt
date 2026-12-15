@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: alloc_space
+Time: 2026-12-15 18:13:45 EST
+Showing nodes accounting for 734893708B, 94.89% of 774478731B total
+Dropped 144 nodes (cum <= 3872393B)
+Showing top 26 nodes out of 94
+      flat  flat%   sum%        cum   cum%
+233381839B 30.13% 30.13% 537781874B 69.44%  zeros3.xdEncodeFramed
+188186906B 24.30% 54.43% 209239572B 27.02%  zeros3.xdResidProgram
+ 68589974B  8.86% 63.29%  68589974B  8.86%  zeros3.xdDemote
+ 46607418B  6.02% 69.31%  46607418B  6.02%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+ 28945887B  3.74% 73.04%  75553305B  9.76%  zeros3.(*dwDcoreIndex).MatchLocal
+ 21059995B  2.72% 75.76%  21059995B  2.72%  zeros3.xdFromDw
+ 17349135B  2.24% 78.00%  17349135B  2.24%  zeros3.xdResidual (inline)
+ 16777216B  2.17% 80.17%  16777216B  2.17%  zeros3.dwDcoreBuildIndexInto
+ 16176795B  2.09% 82.26%  16176795B  2.09%  zeros3.(*rgGraph).layoutDelta.func2
+ 14183647B  1.83% 84.09%  14183647B  1.83%  bytes.growSlice
+ 10659798B  1.38% 85.47%  10659798B  1.38%  zeros3.repMDapplyResidual
+  9993561B  1.29% 86.76%   9993561B  1.29%  zeros3.repMDPlaneChunks
+  9651047B  1.25% 88.00%   9651047B  1.25%  zeros3.(*packState).readPackedRecordP
+  8661086B  1.12% 89.12%  18654647B  2.41%  zeros3.(*repModelPlaneReader).Read
+  8444871B  1.09% 90.21%   8444871B  1.09%  bytes.Clone (inline)
+  7049531B  0.91% 91.12%   7049531B  0.91%  encoding/binary.AppendUvarint (inline)
+  6432011B  0.83% 91.95%  10627722B  1.37%  zeros3.(*Store).manifestBytes
+  5915221B  0.76% 92.72%   5915221B  0.76%  zeros3.zn7Versions
+  4866731B  0.63% 93.34%   4866731B  0.63%  zeros3.getRunBuf
+  4655491B   0.6% 93.95%   4655491B   0.6%  compress/flate.newFastEnc (inline)
+  4026122B  0.52% 94.47%  11436511B  1.48%  compress/flate.NewWriter (inline)
+  2754898B  0.36% 94.82%   7410389B  0.96%  compress/flate.(*compressor).init
+   524528B 0.068% 94.89%   8969399B  1.16%  zeros3.repMemSink.Put
+         0     0% 94.89%  14183647B  1.83%  bytes.(*Buffer).Write
+         0     0% 94.89%  14183647B  1.83%  bytes.(*Buffer).grow
+         0     0% 94.89%   5362451B  0.69%  compress/flate.(*Writer).Close (inline)

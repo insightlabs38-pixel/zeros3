@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: alloc_space
+Time: 2026-12-15 18:13:50 EST
+Showing nodes accounting for 767857152B, 95.05% of 807848177B total
+Dropped 118 nodes (cum <= 4039240B)
+Showing top 26 nodes out of 98
+      flat  flat%   sum%        cum   cum%
+249814931B 30.92% 30.92% 562251940B 69.60%  zeros3.xdEncodeFramed
+185715139B 22.99% 53.91% 203652208B 25.21%  zeros3.xdResidProgram
+ 73106046B  9.05% 62.96%  73106046B  9.05%  zeros3.xdDemote
+ 44912946B  5.56% 68.52%  44912946B  5.56%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+ 33935220B  4.20% 72.72%  78848166B  9.76%  zeros3.(*dwDcoreIndex).MatchLocal
+ 21136052B  2.62% 75.34%  21136052B  2.62%  zeros3.xdFromDw
+ 17254556B  2.14% 77.47%  17254556B  2.14%  bytes.growSlice
+ 16777216B  2.08% 79.55%  16777216B  2.08%  zeros3.dwDcoreBuildIndexInto
+ 16024978B  1.98% 81.53%  16024978B  1.98%  zeros3.(*rgGraph).layoutDelta.func2
+ 15819730B  1.96% 83.49%  15819730B  1.96%  zeros3.xdResidual (inline)
+ 14657223B  1.81% 85.31%  14657223B  1.81%  zeros3.repMDapplyResidual
+ 11612823B  1.44% 86.74%  11612823B  1.44%  zeros3.(*packState).readPackedRecordP
+ 11379714B  1.41% 88.15%  11379714B  1.41%  bytes.Clone
+ 10659798B  1.32% 89.47%  19987121B  2.47%  zeros3.(*repModelPlaneReader).Read
+ 10090527B  1.25% 90.72%  10090527B  1.25%  encoding/binary.AppendUvarint (inline)
+  9327323B  1.15% 91.88%   9327323B  1.15%  zeros3.repMDPlaneChunks
+  6432011B   0.8% 92.67%  10627722B  1.32%  zeros3.(*Store).manifestBytes
+  6156201B  0.76% 93.43%   6156201B  0.76%  compress/flate.newFastEnc (inline)
+  4935590B  0.61% 94.05%   4935590B  0.61%  compress/flate.(*fastGen).addBlock
+  4195711B  0.52% 94.57%   4195711B  0.52%  zeros3.getRunBuf
+  4118833B  0.51% 95.08%   4118833B  0.51%  zeros3.rgCompact
+ -3988078B  0.49% 94.58%  -3988078B  0.49%  zeros3.zn7Versions
+  2684082B  0.33% 94.91%   9413935B  1.17%  compress/flate.NewWriter (inline)
+  1098580B  0.14% 95.05%   6729853B  0.83%  compress/flate.(*compressor).init
+         0     0% 95.05%  17254556B  2.14%  bytes.(*Buffer).Write
+         0     0% 95.05%  17254556B  2.14%  bytes.(*Buffer).grow

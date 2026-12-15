@@ -1,0 +1,34 @@
+File: profile.test
+Build ID: 4481b9c82406f40cf2fd3985dfeacd4528435f74
+Type: alloc_space
+Time: 2026-12-15 18:13:50 EST
+Showing nodes accounting for 922300853B, 89.71% of 1028116380B total
+Dropped 187 nodes (cum <= 5140581B)
+Showing top 26 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+243975590B 23.73% 23.73% 534603815B 52.00%  zeros3.xdEncodeFramed
+170198763B 16.55% 40.28% 194368379B 18.91%  zeros3.xdResidProgram
+ 68555576B  6.67% 46.95%  68555576B  6.67%  zeros3.xdDemote
+ 51606880B  5.02% 51.97%  51606880B  5.02%  zeros3.getRunBuf
+ 45677364B  4.44% 56.42%  45677364B  4.44%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+ 33631075B  3.27% 59.69%  33631075B  3.27%  zeros3.ncDcoreBuildWIndex.func1
+ 33565692B  3.26% 62.95%  33565692B  3.26%  zeros3.ncDcoreWEncode.func1
+ 29758605B  2.89% 65.85%  75435969B  7.34%  zeros3.(*dwDcoreIndex).MatchLocal
+ 22590791B  2.20% 68.04%  22590791B  2.20%  zeros3.xdResidual (inline)
+ 22384586B  2.18% 70.22%  22384586B  2.18%  zeros3.(*rgGraph).layoutDelta.func2
+ 21136052B  2.06% 72.28%  21136052B  2.06%  zeros3.xdFromDw
+ 19554210B  1.90% 74.18%  19554210B  1.90%  zeros3.ncNumcore_predWindow
+ 16777216B  1.63% 75.81%  16777216B  1.63%  zeros3.dwDcoreBuildIndexInto
+ 16323285B  1.59% 77.40%  16323285B  1.59%  bytes.growSlice
+ 16196461B  1.58% 78.97%  17253250B  1.68%  zeros3.ncNumcoreNRCDecode
+ 12263499B  1.19% 80.17%  12263499B  1.19%  zeros3.ncNumcoreMakeResidual
+ 11782836B  1.15% 81.31%  47739933B  4.64%  zeros3.ncNumcore_readRef
+ 11654811B  1.13% 82.45%  17988171B  1.75%  zeros3.ncNumcore_nrcEncodeCfg
+ 10915809B  1.06% 83.51%  10915809B  1.06%  bytes.Clone
+ 10283253B  1.00% 84.51%  10283253B  1.00%  zeros3.(*packState).readPackedRecordP
+ 10073381B  0.98% 85.49% 104700082B 10.18%  zeros3.(*ncNumcore_encoder).codeWindow
+  9993561B  0.97% 86.46%  15989697B  1.56%  zeros3.(*repModelPlaneReader).Read
+  8888277B  0.86% 87.32%   8888277B  0.86%  zeros3.ncNumcoreApplyResidual
+  8661086B  0.84% 88.17%   8661086B  0.84%  zeros3.repMDapplyResidual
+  8576015B  0.83% 89.00%  16967438B  1.65%  zeros3.(*Store).manifestBytes
+  7276179B  0.71% 89.71%   7276179B  0.71%  zeros3.ncDcoreBuildWIndex.func2
