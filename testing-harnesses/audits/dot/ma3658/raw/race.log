@@ -1,0 +1,30 @@
+=== RUN   TestMA3658ProjectionOracle
+    audit_clean_current_test.go:59: MA3658 exact encoding and validation controls=7
+--- PASS: TestMA3658ProjectionOracle (0.00s)
+=== RUN   TestMA3658PersistedVersion
+=== RUN   TestMA3658PersistedVersion/8
+=== RUN   TestMA3658PersistedVersion/64
+=== RUN   TestMA3658PersistedVersion/512
+=== RUN   TestMA3658PersistedVersion/2048
+=== NAME  TestMA3658PersistedVersion
+    audit_clean_current_test.go:112: MA3658 exact persisted version lookups=320 and restored bodies=3
+--- PASS: TestMA3658PersistedVersion (1.23s)
+    --- PASS: TestMA3658PersistedVersion/8 (0.02s)
+    --- PASS: TestMA3658PersistedVersion/64 (0.04s)
+    --- PASS: TestMA3658PersistedVersion/512 (0.14s)
+    --- PASS: TestMA3658PersistedVersion/2048 (1.04s)
+=== RUN   TestMA3658SignedRetainedDescribe
+    audit_clean_current_test.go:151: MA3658 exact signed historical descriptors=5 missing=1
+--- PASS: TestMA3658SignedRetainedDescribe (0.04s)
+=== RUN   TestMA3658Precedence
+    audit_clean_current_test.go:215: MA3658 exact: disk, frozen, mutable, tombstone and bucket-miss precedence
+--- PASS: TestMA3658Precedence (0.01s)
+=== RUN   TestMA3658DecoderErrors
+    audit_clean_current_test.go:262: MA3658 exact: 673 benign synthetic encoding and truncation comparisons including legacy timestamps
+--- PASS: TestMA3658DecoderErrors (0.01s)
+=== RUN   TestVersions_FullLifecycleAcrossRestart
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.01s)
+=== RUN   TestCLI_VersionsRestoreGCDoctor_Smoke
+--- PASS: TestCLI_VersionsRestoreGCDoctor_Smoke (1.21s)
+PASS
+ok  	zeros3	3.548s
