@@ -1,0 +1,35 @@
+# DF103 runtime evidence. Host: KVM, 4 vCPU Intel Xeon @ 2.30GHz (1 thread/core, no cgroup v2 cpu.max/cpuset files), 15 GiB,
+# go1.27.0, GOMAXPROCS default 4 per test process; CPU = user+sys from wait4 (code/prun.py), one process at a time unless noted.
+## 1. Same-host A/B: base 5e63f63e (DF99/DF100 integrated) vs current DF101/DF102 tree, retire-all env, ABBA (raw/ab-panel-alone.tsv)
+all 11 panel tests (codec, crash/I-O, concurrency, maintenance): base and current equal within ~5% wall and CPU.
+## 2. Calibration (code/cal.go.txt, 1 MiB sha256 x400 per goroutine; rerun 04:18Z): 1/2/3/4 threads 0.225/0.226/0.299/0.229 s,
+##    8 threads 0.468 s: four full cores, no hidden quota.
+## 3. Authority lane history (t1run summaries in DF*/raw): 22 runs 2026-12-06..12-14: cpu 4359-6794 CPU-s, wall 1122-2373 s;
+##    DF99 4826 CPU-s / 1256.2 s; DF101 9737 CPU-s / 2503.0 s on identical runner files; utilization 96-97% in both.
+## 4. Retire-all outliers before (cur = tree 8f87269b^ test binary) / after (new = with the prefetchFrames fix), alone:
+test	before_wall	before_cpu	after_wall	after_cpu
+TestStreamingGet_Matrix	243.0	242.4	3.2	4.5
+TestDF19YieldExactConcurrent	247.6	655.1	9.3	22.0
+TestDF42PrimedAndResidualFrames	141.3	156.6	9.0	14.4
+TestDF16NativePrimedLifecycle	153.4	164.5	7.9	12.1
+TestP3_ReadOnlyToolsAgainstALiveWriterNeverLoseAcknowledgedFrames	87.2	116.8	71.1	127.4
+TestDF16TransferTierRepair	69.8	75.8	3.2	4.9
+TestDF40SealDamageRefuses	28.9	34.3	45.2	56.3
+TestDF29LZRCFrameLifecycle	36.8	42.9	2.7	4.3
+TestDF40SealWriteFault	21.6	31.8	33.4	51.3
+TestPackCompression_RepackMatrix	23.3	23.5	1.3	1.5
+TestP3_RepackPipelineWritesIdenticalPacks	14.8	20.7	22.9	33.7
+TestP2_RangeReadsMatchReferenceOnEveryLayout	81.3	106.8	120.7	158.7
+TestDF55DeepVerifyFaults	128.2	56.3	133.6	61.8
+TestP3_RealKillDuringMaintenance	23.8	28.7	25.6	33.6
+# sum CPU-s before 1756 after 586. Arms ran at different times; tests the fix does not touch were re-measured
+# ABBA on an idle host (raw/abba-unaffected.tsv): DF40SealWriteFault, P3_RepackPipeline, DF40SealDamageRefuses and P2 equal
+# within ~6%. The same binary measured DF40SealWriteFault at 51 and 33 CPU-s in two windows: host throughput varies over time.
+## 5. Oversubscription (4 concurrent processes x 8-test panel, retire-all; raw/gomaxprocs-panel.txt):
+GOMAXPROCS=default wall=21.3 cpu=66.8 (user 53.0 sys 13.8)
+GOMAXPROCS=1 wall=19.8 cpu=61.9 (user 48.7 sys 13.2)
+GOMAXPROCS=2 wall=19.6 cpu=62.9 (user 48.8 sys 14.1)
+GOMAXPROCS=default wall=20.6 cpu=66.4 (user 51.7 sys 14.7)
+# GOMAXPROCS 1-2 per process saves ~6-7% CPU: not the bottleneck; unchanged (it would change concurrency coverage).
+## 6. P2 retire-all profile after the fix (118 s samples): ~33% in authCtx.readPiece -> casRead (whole piece re-read and
+##    SHA-256 per frame decode); engine read-amplification design, not changed here (IDEAS).
