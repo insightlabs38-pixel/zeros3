@@ -1,0 +1,176 @@
+=== RUN   TestMA3806CarRangeGeometry
+=== RUN   TestMA3806CarRangeGeometry/n31-v2false
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=header n=31 v2=false round=0 ns=2893856 alloc=14760 mallocs=63
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=header n=31 v2=false round=0 ns=565904 alloc=14760 mallocs=63
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=header n=31 v2=false round=0 ns=691283 alloc=14760 mallocs=63
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=header n=31 v2=false round=0 ns=634918 alloc=14760 mallocs=63
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=header n=31 v2=false round=0 ns=4326 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=header n=31 v2=false round=0 ns=5939 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=header n=31 v2=false round=0 ns=4407 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=header n=31 v2=false round=0 ns=86751 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=early n=31 v2=false round=0 ns=909632 alloc=15848 mallocs=73
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=early n=31 v2=false round=0 ns=852066 alloc=15848 mallocs=73
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=early n=31 v2=false round=0 ns=329407 alloc=15848 mallocs=73
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=early n=31 v2=false round=0 ns=936683 alloc=15848 mallocs=73
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=early n=31 v2=false round=0 ns=14722 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=early n=31 v2=false round=0 ns=11778 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=early n=31 v2=false round=0 ns=9684 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=early n=31 v2=false round=0 ns=215405 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=late n=31 v2=false round=0 ns=995071 alloc=16968 mallocs=110
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=late n=31 v2=false round=0 ns=341866 alloc=16968 mallocs=110
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=late n=31 v2=false round=0 ns=362998 alloc=16968 mallocs=110
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=late n=31 v2=false round=0 ns=416999 alloc=16968 mallocs=110
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=late n=31 v2=false round=0 ns=97017 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=late n=31 v2=false round=0 ns=15644 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=late n=31 v2=false round=0 ns=15083 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=late n=31 v2=false round=0 ns=96065 alloc=2320 mallocs=51
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=whole n=31 v2=false round=0 ns=1899416 alloc=36976 mallocs=321
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=whole n=31 v2=false round=0 ns=1261373 alloc=32840 mallocs=314
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=whole n=31 v2=false round=0 ns=1940167 alloc=32840 mallocs=314
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=whole n=31 v2=false round=0 ns=1407333 alloc=32840 mallocs=314
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=whole n=31 v2=false round=0 ns=661918 alloc=18192 mallocs=255
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=whole n=31 v2=false round=0 ns=845696 alloc=18192 mallocs=255
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=whole n=31 v2=false round=0 ns=825775 alloc=18192 mallocs=255
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=whole n=31 v2=false round=0 ns=616090 alloc=18192 mallocs=255
+    audit_history_prune_typed_test.go:115: MA3806 exact: 31 refs v2=false all cache and boundary controls
+=== RUN   TestMA3806CarRangeGeometry/n31-v2true
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=header n=31 v2=true round=0 ns=1406011 alloc=23968 mallocs=207
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=header n=31 v2=true round=0 ns=437730 alloc=15432 mallocs=97
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=header n=31 v2=true round=0 ns=1973057 alloc=23968 mallocs=207
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=header n=31 v2=true round=0 ns=634577 alloc=15432 mallocs=97
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=header n=31 v2=true round=0 ns=414596 alloc=9288 mallocs=147
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=header n=31 v2=true round=0 ns=9514 alloc=752 mallocs=37
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=header n=31 v2=true round=0 ns=635770 alloc=9288 mallocs=147
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=header n=31 v2=true round=0 ns=7532 alloc=752 mallocs=37
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=early n=31 v2=true round=0 ns=685024 alloc=25056 mallocs=217
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=early n=31 v2=true round=0 ns=584321 alloc=16520 mallocs=107
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=early n=31 v2=true round=0 ns=575889 alloc=25056 mallocs=217
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=early n=31 v2=true round=0 ns=332581 alloc=16520 mallocs=107
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=early n=31 v2=true round=0 ns=316237 alloc=10376 mallocs=157
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=early n=31 v2=true round=0 ns=86060 alloc=1840 mallocs=47
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=early n=31 v2=true round=0 ns=146651 alloc=10376 mallocs=157
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=early n=31 v2=true round=0 ns=13561 alloc=1840 mallocs=47
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=late n=31 v2=true round=0 ns=795130 alloc=26176 mallocs=254
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=late n=31 v2=true round=0 ns=338892 alloc=17640 mallocs=144
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=late n=31 v2=true round=0 ns=614527 alloc=26176 mallocs=254
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=late n=31 v2=true round=0 ns=527085 alloc=17640 mallocs=144
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=late n=31 v2=true round=0 ns=182024 alloc=11496 mallocs=194
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=late n=31 v2=true round=0 ns=90777 alloc=2960 mallocs=84
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=late n=31 v2=true round=0 ns=304960 alloc=11496 mallocs=194
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=late n=31 v2=true round=0 ns=274744 alloc=2960 mallocs=84
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=whole n=31 v2=true round=0 ns=2648996 alloc=46184 mallocs=465
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=whole n=31 v2=true round=0 ns=1740155 alloc=42048 mallocs=458
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=whole n=31 v2=true round=0 ns=1315435 alloc=42048 mallocs=458
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=whole n=31 v2=true round=0 ns=1185699 alloc=42048 mallocs=458
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=whole n=31 v2=true round=0 ns=784283 alloc=27368 mallocs=398
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=whole n=31 v2=true round=0 ns=569339 alloc=27368 mallocs=398
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=whole n=31 v2=true round=0 ns=909202 alloc=27368 mallocs=398
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=whole n=31 v2=true round=0 ns=1060991 alloc=27368 mallocs=398
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=cross n=31 v2=true round=0 ns=762561 alloc=25440 mallocs=247
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=cross n=31 v2=true round=0 ns=415847 alloc=25440 mallocs=247
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=cross n=31 v2=true round=0 ns=267453 alloc=25440 mallocs=247
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=cross n=31 v2=true round=0 ns=426904 alloc=25440 mallocs=247
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=cross n=31 v2=true round=0 ns=446664 alloc=10760 mallocs=187
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=cross n=31 v2=true round=0 ns=171579 alloc=10760 mallocs=187
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=cross n=31 v2=true round=0 ns=80051 alloc=10760 mallocs=187
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=cross n=31 v2=true round=0 ns=165580 alloc=10760 mallocs=187
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=index n=31 v2=true round=0 ns=419953 alloc=24448 mallocs=237
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=index n=31 v2=true round=0 ns=307624 alloc=24448 mallocs=237
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=index n=31 v2=true round=0 ns=422298 alloc=24448 mallocs=237
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=index n=31 v2=true round=0 ns=715459 alloc=24448 mallocs=237
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=index n=31 v2=true round=0 ns=151148 alloc=9768 mallocs=177
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=index n=31 v2=true round=0 ns=151048 alloc=9768 mallocs=177
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=index n=31 v2=true round=0 ns=75174 alloc=9768 mallocs=177
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=index n=31 v2=true round=0 ns=288496 alloc=9768 mallocs=177
+    audit_history_prune_typed_test.go:115: MA3806 exact: 31 refs v2=true all cache and boundary controls
+=== RUN   TestMA3806CarRangeGeometry/n1537-v2false
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=header n=1537 v2=false round=0 ns=1209725 alloc=789736 mallocs=1581
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=header n=1537 v2=false round=0 ns=2278638 alloc=789736 mallocs=1581
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=header n=1537 v2=false round=0 ns=1465221 alloc=814552 mallocs=3120
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=header n=1537 v2=false round=0 ns=1340082 alloc=814552 mallocs=3120
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=header n=1537 v2=false round=0 ns=7151 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=header n=1537 v2=false round=0 ns=5859 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=header n=1537 v2=false round=0 ns=3575 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=header n=1537 v2=false round=0 ns=3976 alloc=112 mallocs=4
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=early n=1537 v2=false round=0 ns=1904959 alloc=790536 mallocs=1591
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=early n=1537 v2=false round=0 ns=964184 alloc=790536 mallocs=1591
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=early n=1537 v2=false round=0 ns=1005768 alloc=815352 mallocs=3130
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=early n=1537 v2=false round=0 ns=2184326 alloc=815352 mallocs=3130
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=early n=1537 v2=false round=0 ns=14693 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=early n=1537 v2=false round=0 ns=19770 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=early n=1537 v2=false round=0 ns=10887 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=early n=1537 v2=false round=0 ns=14452 alloc=912 mallocs=14
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=late n=1537 v2=false round=0 ns=1023544 alloc=816136 mallocs=3135
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=late n=1537 v2=false round=0 ns=981270 alloc=816136 mallocs=3135
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=late n=1537 v2=false round=0 ns=2761310 alloc=817400 mallocs=3202
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=late n=1537 v2=false round=0 ns=945766 alloc=817400 mallocs=3202
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=late n=1537 v2=false round=0 ns=312922 alloc=26544 mallocs=1559
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=late n=1537 v2=false round=0 ns=251209 alloc=26512 mallocs=1558
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=late n=1537 v2=false round=0 ns=21752 alloc=2960 mallocs=86
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=late n=1537 v2=false round=0 ns=24106 alloc=2960 mallocs=86
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=whole n=1537 v2=false round=0 ns=10214951 alloc=1733008 mallocs=13901
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=whole n=1537 v2=false round=0 ns=8596610 alloc=1572968 mallocs=13880
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=whole n=1537 v2=false round=0 ns=7608599 alloc=1597784 mallocs=15419
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=whole n=1537 v2=false round=0 ns=7554228 alloc=1597784 mallocs=15419
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=whole n=1537 v2=false round=0 ns=7288436 alloc=783344 mallocs=12303
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=whole n=1537 v2=false round=0 ns=7281521 alloc=783344 mallocs=12303
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=whole n=1537 v2=false round=0 ns=7300805 alloc=783344 mallocs=12303
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=whole n=1537 v2=false round=0 ns=6294026 alloc=783344 mallocs=12303
+    audit_history_prune_typed_test.go:115: MA3806 exact: 1537 refs v2=false all cache and boundary controls
+=== RUN   TestMA3806CarRangeGeometry/n1537-v2true
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=header n=1537 v2=true round=0 ns=11372989 alloc=1354144 mallocs=7762
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=header n=1537 v2=true round=0 ns=1100080 alloc=814504 mallocs=3121
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=header n=1537 v2=true round=0 ns=10642907 alloc=1354352 mallocs=7763
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=header n=1537 v2=true round=0 ns=3150268 alloc=814712 mallocs=3122
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=header n=1537 v2=true round=0 ns=9127090 alloc=564488 mallocs=6184
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=header n=1537 v2=true round=0 ns=261955 alloc=24848 mallocs=1543
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=header n=1537 v2=true round=0 ns=8025338 alloc=539880 mallocs=4646
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=header n=1537 v2=true round=0 ns=5989 alloc=240 mallocs=5
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=early n=1537 v2=true round=0 ns=9973938 alloc=1355056 mallocs=7773
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=early n=1537 v2=true round=0 ns=1066859 alloc=815304 mallocs=3131
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=early n=1537 v2=true round=0 ns=9374803 alloc=1355152 mallocs=7773
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=early n=1537 v2=true round=0 ns=2217886 alloc=815512 mallocs=3132
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=early n=1537 v2=true round=0 ns=8393203 alloc=565288 mallocs=6194
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=early n=1537 v2=true round=0 ns=240933 alloc=25648 mallocs=1553
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=early n=1537 v2=true round=0 ns=8096906 alloc=540680 mallocs=4656
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=early n=1537 v2=true round=0 ns=13621 alloc=1040 mallocs=15
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=late n=1537 v2=true round=0 ns=10033999 alloc=1380656 mallocs=9317
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=late n=1537 v2=true round=0 ns=1237457 alloc=840904 mallocs=4675
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=late n=1537 v2=true round=0 ns=9286762 alloc=1357200 mallocs=7845
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=late n=1537 v2=true round=0 ns=1883448 alloc=817560 mallocs=3204
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=late n=1537 v2=true round=0 ns=8961541 alloc=590888 mallocs=7738
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=late n=1537 v2=true round=0 ns=414145 alloc=51248 mallocs=3097
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=late n=1537 v2=true round=0 ns=8095974 alloc=542728 mallocs=4728
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=late n=1537 v2=true round=0 ns=25789 alloc=3088 mallocs=87
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=whole n=1537 v2=true round=0 ns=17036223 alloc=2297368 mallocs=20081
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=whole n=1537 v2=true round=0 ns=16406834 alloc=2137376 mallocs=20061
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=whole n=1537 v2=true round=0 ns=17375696 alloc=2137584 mallocs=20062
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=whole n=1537 v2=true round=0 ns=17064036 alloc=2137584 mallocs=20062
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=whole n=1537 v2=true round=0 ns=16063399 alloc=1347720 mallocs=18483
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=whole n=1537 v2=true round=0 ns=15158140 alloc=1347720 mallocs=18483
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=whole n=1537 v2=true round=0 ns=16252586 alloc=1323112 mallocs=16945
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=whole n=1537 v2=true round=0 ns=16242300 alloc=1323112 mallocs=16945
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=cross n=1537 v2=true round=0 ns=9392580 alloc=1379904 mallocs=9308
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=cross n=1537 v2=true round=0 ns=10796280 alloc=1379904 mallocs=9308
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=cross n=1537 v2=true round=0 ns=9522847 alloc=1355536 mallocs=7773
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=cross n=1537 v2=true round=0 ns=9410779 alloc=1355536 mallocs=7773
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=cross n=1537 v2=true round=0 ns=8992543 alloc=590248 mallocs=7730
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=cross n=1537 v2=true round=0 ns=8520215 alloc=590248 mallocs=7730
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=cross n=1537 v2=true round=0 ns=8848965 alloc=541064 mallocs=4656
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=cross n=1537 v2=true round=0 ns=8078999 alloc=541064 mallocs=4656
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=false shape=index n=1537 v2=true round=0 ns=9699244 alloc=1378720 mallocs=9298
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=false shape=index n=1537 v2=true round=0 ns=9476538 alloc=1378720 mallocs=9298
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=false shape=index n=1537 v2=true round=0 ns=9631496 alloc=1354352 mallocs=7763
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=false shape=index n=1537 v2=true round=0 ns=9205119 alloc=1354352 mallocs=7763
+    audit_history_prune_typed_test.go:110: MA3806 price mode=0 warm=true shape=index n=1537 v2=true round=0 ns=8592924 alloc=589064 mallocs=7720
+    audit_history_prune_typed_test.go:110: MA3806 price mode=1 warm=true shape=index n=1537 v2=true round=0 ns=8598793 alloc=589064 mallocs=7720
+    audit_history_prune_typed_test.go:110: MA3806 price mode=2 warm=true shape=index n=1537 v2=true round=0 ns=8391932 alloc=539880 mallocs=4646
+    audit_history_prune_typed_test.go:110: MA3806 price mode=3 warm=true shape=index n=1537 v2=true round=0 ns=8524531 alloc=539880 mallocs=4646
+    audit_history_prune_typed_test.go:115: MA3806 exact: 1537 refs v2=true all cache and boundary controls
+--- PASS: TestMA3806CarRangeGeometry (0.97s)
+    --- PASS: TestMA3806CarRangeGeometry/n31-v2false (0.08s)
+    --- PASS: TestMA3806CarRangeGeometry/n31-v2true (0.06s)
+    --- PASS: TestMA3806CarRangeGeometry/n1537-v2false (0.21s)
+    --- PASS: TestMA3806CarRangeGeometry/n1537-v2true (0.57s)
+PASS
+ok  	zeros3	2.420s
