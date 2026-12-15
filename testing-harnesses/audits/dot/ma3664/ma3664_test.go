@@ -28,9 +28,13 @@ func TestMA3664Pricing(t *testing.T) {
 	s:=newTestStore(t)
 	target:=genRandomBytes(3664,2<<20)
 	prog:=append(binary.AppendUvarint([]byte{0},uint64(len(target))),target...)
-	blob:=df106Envelope(int64(len(target)),sha256Sum(target),nil,[]int64{int64(len(target))},[][]byte{prog})
+	base:=[]byte("unused but authenticated delta base")
+	baseSHA,e:=g1Pin(s,base)
+	mustOK(t,e)
+	refs:=[]xdBaseRef{{baseSHA,int64(len(base))}}
+	blob:=df106Envelope(int64(len(target)),sha256Sum(target),refs,[]int64{int64(len(target))},[][]byte{prog})
 	setup:=func()(authBody,*authCtx){
-		c,r:=df106Delta(t,s,target,blob,nil,true)
+		c,r:=df106Delta(t,s,target,blob,refs,true)
 		b,_,e:=c.body(r.SHA,0,1);mustOK(t,e)
 		return b,c
 	}
@@ -48,7 +52,7 @@ func TestMA3664Pricing(t *testing.T) {
 					p:=make([]byte,4096)
 					n:=128
 					if shape=="single"{n=1}
-					func(off int64){mustOK(t,df106ReadAll(b,p,off))}(1000)
+					if shape!="single"{mustOK(t,df106ReadAll(b,p,1000))}
 					before:=c.st.pieceBytes.Load()
 					var a,z runtime.MemStats;runtime.ReadMemStats(&a)
 					start:=time.Now()
