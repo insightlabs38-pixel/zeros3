@@ -1,0 +1,97 @@
+=== RUN   TestMA3588PriceAndOwnership
+=== RUN   TestMA3588PriceAndOwnership/dense
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=0 ns=29711592 alloc=4829712 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=1 ns=33580168 alloc=2863600 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=2 ns=30725551 alloc=2864576 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=3 ns=43072428 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=1 mode=3 ns=51103313 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=1 mode=2 ns=25920714 alloc=2864560 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=1 mode=1 ns=27197560 alloc=2863600 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=1 mode=0 ns=29523588 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=2 mode=0 ns=29011256 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=2 mode=1 ns=624536033 alloc=2863600 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=2 mode=2 ns=30212868 alloc=2864560 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=2 mode=3 ns=35246401 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=3 mode=3 ns=28595569 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=3 mode=2 ns=27834550 alloc=2864560 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=3 mode=1 ns=25931925 alloc=2863600 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=3 mode=0 ns=26984188 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=4 mode=0 ns=27860249 alloc=4829680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=4 mode=1 ns=25189761 alloc=2863600 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=4 mode=2 ns=25996598 alloc=2864560 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=4 mode=3 ns=28252711 alloc=4829680 n=5
+=== RUN   TestMA3588PriceAndOwnership/unique
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=0 ns=20584003 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=1 ns=20492084 alloc=2873200 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=2 ns=25749995 alloc=2880880 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=3 ns=25361965 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=1 mode=3 ns=20428087 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=1 mode=2 ns=21358061 alloc=2880880 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=1 mode=1 ns=20524798 alloc=2873200 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=1 mode=0 ns=20106362 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=2 mode=0 ns=19488099 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=2 mode=1 ns=19464073 alloc=2873200 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=2 mode=2 ns=20073242 alloc=2880880 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=2 mode=3 ns=20011649 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=3 mode=3 ns=19972820 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=3 mode=2 ns=19873451 alloc=2880880 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=3 mode=1 ns=19104150 alloc=2873200 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=3 mode=0 ns=19408048 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=4 mode=0 ns=19858408 alloc=2881000 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=4 mode=1 ns=19348329 alloc=2873200 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=4 mode=2 ns=20092301 alloc=2880880 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=4 mode=3 ns=19799259 alloc=2881000 n=5
+=== RUN   TestMA3588PriceAndOwnership/flat
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=0 ns=22444760 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=1 ns=23450657 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=2 ns=22089944 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=3 ns=23136598 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=1 mode=3 ns=23456856 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=1 mode=2 ns=23523642 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=1 mode=1 ns=23971633 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=1 mode=0 ns=24059085 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=2 mode=0 ns=22571170 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=2 mode=1 ns=24303885 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=2 mode=2 ns=22483538 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=2 mode=3 ns=23415144 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=3 mode=3 ns=27154464 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=3 mode=2 ns=21734648 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=3 mode=1 ns=21366994 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=3 mode=0 ns=24204910 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=4 mode=0 ns=21330569 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=4 mode=1 ns=21115965 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=4 mode=2 ns=25507044 alloc=2867480 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=4 mode=3 ns=23519221 alloc=2867480 n=5
+=== RUN   TestMA3588PriceAndOwnership/late
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=0 ns=12827611 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=1 ns=12278323 alloc=773680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=2 ns=11926182 alloc=773920 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=3 ns=12868013 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=1 mode=3 ns=13823303 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=1 mode=2 ns=12345464 alloc=773920 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=1 mode=1 ns=12633619 alloc=773680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=1 mode=0 ns=13051178 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=2 mode=0 ns=12383652 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=2 mode=1 ns=10691740 alloc=773680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=2 mode=2 ns=11867934 alloc=773920 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=2 mode=3 ns=11642323 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=3 mode=3 ns=13242147 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=3 mode=2 ns=10518448 alloc=773920 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=3 mode=1 ns=10730568 alloc=773680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=3 mode=0 ns=12129798 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=4 mode=0 ns=12858158 alloc=1510960 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=4 mode=1 ns=11180797 alloc=773680 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=4 mode=2 ns=11766742 alloc=773920 n=5
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=4 mode=3 ns=14527045 alloc=1510960 n=5
+=== NAME  TestMA3588PriceAndOwnership
+    audit_delimiter_detach_test.go:99: MA3588 exact: detached emitted prefixes and alternate raw alias confirmed
+--- PASS: TestMA3588PriceAndOwnership (2.57s)
+    --- PASS: TestMA3588PriceAndOwnership/dense (1.30s)
+    --- PASS: TestMA3588PriceAndOwnership/unique (0.46s)
+    --- PASS: TestMA3588PriceAndOwnership/flat (0.52s)
+    --- PASS: TestMA3588PriceAndOwnership/late (0.29s)
+=== RUN   TestMA3588Signed
+    audit_delimiter_detach_test.go:149: MA3588 exact: 48 signed URL-encoding and grouped cursor comparisons
+--- PASS: TestMA3588Signed (0.07s)
+PASS
+ok  	zeros3	2.649s

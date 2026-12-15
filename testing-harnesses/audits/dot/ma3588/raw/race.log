@@ -1,0 +1,33 @@
+=== RUN   TestMA3588PriceAndOwnership
+=== RUN   TestMA3588PriceAndOwnership/dense
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=0 ns=42015662 alloc=1932000 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=1 ns=41283398 alloc=1145552 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=2 ns=39461059 alloc=1145936 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=dense r=0 mode=3 ns=39385275 alloc=1931984 n=2
+=== RUN   TestMA3588PriceAndOwnership/unique
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=0 ns=38485699 alloc=1152512 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=1 ns=38060568 alloc=1149392 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=2 ns=41518843 alloc=1152464 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=unique r=0 mode=3 ns=41438721 alloc=1152512 n=2
+=== RUN   TestMA3588PriceAndOwnership/flat
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=0 ns=44992400 alloc=1147104 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=1 ns=53213269 alloc=1147104 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=2 ns=546936448 alloc=1147104 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=flat r=0 mode=3 ns=56290465 alloc=1147104 n=2
+=== RUN   TestMA3588PriceAndOwnership/late
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=0 ns=23143001 alloc=604496 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=1 ns=21107281 alloc=309584 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=2 ns=20382988 alloc=309680 n=2
+    audit_delimiter_detach_test.go:94: MA3588 price shape=late r=0 mode=3 ns=21580264 alloc=604496 n=2
+=== NAME  TestMA3588PriceAndOwnership
+    audit_delimiter_detach_test.go:99: MA3588 exact: detached emitted prefixes and alternate raw alias confirmed
+--- PASS: TestMA3588PriceAndOwnership (1.78s)
+    --- PASS: TestMA3588PriceAndOwnership/dense (0.37s)
+    --- PASS: TestMA3588PriceAndOwnership/unique (0.30s)
+    --- PASS: TestMA3588PriceAndOwnership/flat (0.86s)
+    --- PASS: TestMA3588PriceAndOwnership/late (0.25s)
+=== RUN   TestMA3588Signed
+    audit_delimiter_detach_test.go:149: MA3588 exact: 48 signed URL-encoding and grouped cursor comparisons
+--- PASS: TestMA3588Signed (0.35s)
+PASS
+ok  	zeros3	3.156s
