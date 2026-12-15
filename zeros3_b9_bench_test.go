@@ -369,7 +369,7 @@ func TestB9ExeProbe(t *testing.T) {
 			// round trip
 			back := bytes.Clone(canon[:len(raw)])
 			for ri, r := range tb.regions {
-				if r.pcln > 0 {
+				if r.columns() {
 					tb.restorePcln(ri, back[r.off:r.off+r.size], exePclnState{}, r.size)
 				} else if r.code {
 					tb.exeRestore(ri, back[r.off:r.off+r.size], 0, 0, r.size)

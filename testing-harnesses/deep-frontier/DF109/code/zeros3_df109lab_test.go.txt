@@ -751,3 +751,30 @@ func df109PclnDelta(b []byte) {
 		}
 	}
 }
+
+// TestDF109Records (DF109_STORE): each authority record's form, size, depth, bases and stored piece bytes.
+func TestDF109Records(t *testing.T) {
+	dir := os.Getenv("DF109_STORE")
+	if dir == "" {
+		t.Skip("DF109_STORE")
+	}
+	s, err := openStoreWith(dir, true, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	files, _ := s.authFiles()
+	for _, f := range files {
+		r, err := s.authLoad(f)
+		mustOK(t, err)
+		var pb int64
+		for _, p := range r.Pieces {
+			pb += p.Len
+		}
+		kind := ""
+		if r.Form == authFormRep && r.Root != nil {
+			if obj, err := (&repEnv{Src: s.newRepSource(r.Root.Descs, nil), Limits: repProdLimits}).loadRep(r.Root.Rep); err == nil {
+				kind = repKindName(obj.Kind)
+			}
+		}
+		fmt.Printf("DF109REC\t%x\tsize=%d\tform=%d\tkind=%s\tdepth=%d\tbases=%d\tpieces=%d\tpiece_bytes=%d\n", f[:6], r.Size, r.Form, kind, r.Depth, len(r.Bases), len(r.Pieces), pb)
+	}
+}

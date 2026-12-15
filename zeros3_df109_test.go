@@ -82,14 +82,17 @@ func TestDF109PclnExact(t *testing.T) {
 	for goos, pair := range bins {
 		for v, raw := range pair {
 			tb := df109Exact(t, goos, raw, uint64(v))
-			n := 0
+			n, pd := 0, 0
 			for _, r := range tb.regions {
 				if r.pcln > 0 {
 					n++
 				}
+				if r.pdata {
+					pd++
+				}
 			}
-			if n != 1 || tb.version() != exeFormatV2 {
-				t.Fatalf("%s v%d: %d function-table regions, table version %d", goos, v, n, tb.version())
+			if want := map[bool]int{true: 1}[goos == "windows"]; n != 1 || pd != want || tb.version() != exeFormatV2 || len(tb.secs) == 0 {
+				t.Fatalf("%s v%d: %d function-table and %d exception-table regions (want 1, %d), %d sections, table version %d", goos, v, n, pd, want, len(tb.secs), tb.version())
 			}
 		}
 	}
@@ -106,8 +109,8 @@ func TestDF109PclnCorpus(t *testing.T) {
 		mustOK(t, err)
 		tb := df109Exact(t, f, raw, uint64(i))
 		for ri, r := range tb.regions {
-			if r.pcln > 0 {
-				t.Logf("%s: function table %d bytes, %d functions, %d checkpoints, %d exceptions total", f, r.size, r.pcln, len(tb.pcp[ri]), len(tb.except))
+			if r.columns() {
+				t.Logf("%s: column region %d bytes (functions %d, exception table %v), %d checkpoints, %d sections, %d exceptions total", f, r.size, r.pcln, r.pdata, len(tb.pcp[ri]), len(tb.secs), len(tb.except))
 			}
 		}
 	}
@@ -224,7 +227,21 @@ func TestDF109ExeLifecycle(t *testing.T) {
 // table and recipes with an unknown version are refused without panicking.
 func TestDF109ExeTableBounds(t *testing.T) {
 	bins := b9GoBinaries(t)
-	raw := bins["linux"][0]
+	for _, goos := range []string{"linux", "windows"} {
+		df109TableBounds(t, bins[goos][0])
+	}
+	for _, c := range []struct {
+		r  []byte
+		ok bool
+		v  byte
+	}{{[]byte{1}, true, exeFormatV1}, {[]byte{1, exeFormatV2}, true, exeFormatV2}, {[]byte{1, 3}, false, 0}, {[]byte{1, 2, 2}, false, 0}, {[]byte{0x80}, false, 0}, {nil, false, 0}} {
+		if _, v, ok := exeRecipe(c.r); ok != c.ok || v != c.v {
+			t.Fatalf("recipe %x: %v %d", c.r, ok, v)
+		}
+	}
+}
+
+func df109TableBounds(t *testing.T, raw []byte) {
 	im, err := exeParse(raw)
 	mustOK(t, err)
 	tb, err := exeNormalize(slices.Clone(raw), im)
@@ -257,19 +274,10 @@ func TestDF109ExeTableBounds(t *testing.T) {
 		if t3, err := exeParseTables(d, int64(len(raw))); err == nil {
 			for ri, r := range t3.regions { // whatever parses is bounded: decode its regions over zeros
 				buf := make([]byte, min(r.size, 1<<20))
-				if r.pcln > 0 && len(t3.pcp[ri]) > 0 {
+				if r.columns() && len(t3.pcp[ri]) > 0 {
 					_ = t3.restorePcln(ri, buf, t3.pcp[ri][0], int64(len(buf)))
 				}
 			}
-		}
-	}
-	for _, c := range []struct {
-		r  []byte
-		ok bool
-		v  byte
-	}{{[]byte{1}, true, exeFormatV1}, {[]byte{1, exeFormatV2}, true, exeFormatV2}, {[]byte{1, 3}, false, 0}, {[]byte{1, 2, 2}, false, 0}, {[]byte{0x80}, false, 0}, {nil, false, 0}} {
-		if _, v, ok := exeRecipe(c.r); ok != c.ok || v != c.v {
-			t.Fatalf("recipe %x: %v %d", c.r, ok, v)
 		}
 	}
 }

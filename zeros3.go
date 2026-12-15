@@ -119891,7 +119891,10 @@ type exeRegion struct {
 	va        uint64
 	code      bool  // x86 reference scan; otherwise aligned 64-bit pointer words
 	pcln      int64 // DF109: > 0 for the Go function table (functab and _func records of pcln functions)
+	pdata     bool  // DF109: the PE exception table (12-byte RUNTIME_FUNCTION entries), column coded
 }
+
+func (r exeRegion) columns() bool { return r.pcln > 0 || r.pdata }
 
 // exeTag marks a canonical pointer word: the low half is the target's name hash.
 const exeTag = uint64(0xFFFFFFFE) << 32
@@ -119902,6 +119905,7 @@ type exeImage struct {
 	regions []exeRegion
 	units   []exeUnit   // address order
 	pcln    exeRegion   // DF109: the function table's functab and _func records, when they are laid out contiguously
+	pdata   exeRegion   // DF109: the PE exception table
 	secs    []exeRegion // DF109: allocated non-code sections (va, size), the targets of section-relative slots
 }
 
@@ -119985,6 +119989,10 @@ func exeParse(b []byte) (*exeImage, error) {
 			return nil, fmt.Errorf("%w: PE32+ optional header", errExe)
 		}
 		base := binary.LittleEndian.Uint64(b[opt+24:])
+		var excRVA, excSize uint64 // data directory 3: the exception table
+		if optSize >= 112+4*8 && binary.LittleEndian.Uint32(b[opt+108:]) > 3 {
+			excRVA, excSize = uint64(binary.LittleEndian.Uint32(b[opt+112+24:])), uint64(binary.LittleEndian.Uint32(b[opt+112+28:]))
+		}
 		st := opt + optSize
 		if st+nsec*40 > int64(len(b)) {
 			return nil, fmt.Errorf("%w: PE section table", errExe)
@@ -120022,6 +120030,10 @@ func exeParse(b []byte) (*exeImage, error) {
 				return nil, fmt.Errorf("%w: PE section %d outside the file", errExe, i)
 			}
 			r := exeRegion{off: int64(rawOff), size: int64(size), va: base + rva}
+			if excSize >= 12 && ch&0x20000000 == 0 && excRVA >= rva && excRVA-rva < size && !exePclnOff {
+				n := min(excSize, size-(excRVA-rva)) / 12 * 12
+				im.pdata = exeRegion{off: int64(rawOff + excRVA - rva), size: int64(n), pdata: true}
+			}
 			if ch&0x20000000 != 0 {
 				r.code = true
 				im.regions = append(im.regions, r)
@@ -120064,11 +120076,14 @@ func exeParse(b []byte) (*exeImage, error) {
 		im.units = append(im.units, coff.units()...)
 	}
 	im.units = exeUniqueUnits(im.units)
-	if im.pcln.pcln > 0 { // DF109: the function table is column coded, not scanned for pointer words
-		im.regions = append(im.regions, im.pcln)
+	for _, c := range []exeRegion{im.pcln, im.pdata} { // DF109: column-coded tables are not scanned for pointer words
+		if !c.columns() || c.size == 0 {
+			continue
+		}
+		im.regions = append(im.regions, c)
 		var cut []exeRegion
 		for _, p := range ptrs {
-			if lo, hi := im.pcln.off, im.pcln.off+im.pcln.size; p.off < hi && lo < p.off+p.size {
+			if lo, hi := c.off, c.off+c.size; p.off < hi && lo < p.off+p.size {
 				cut = append(cut, exeRegion{off: p.off, size: lo - p.off, va: p.va}, exeRegion{off: hi, size: p.off + p.size - hi, va: p.va + uint64(hi-p.off)})
 				continue
 			}
@@ -120351,11 +120366,27 @@ func exePclnRegion(sec []byte, at, secOff int64) exeRegion {
 
 // step visits the cells of unit st.u (buf holds region bytes from index base) and returns its size; 0 once
 // every unit is done, errExeShort if the unit is not wholly in buf, errExe if it is malformed.
-func (st *exePclnState) step(buf []byte, base, nfunc, size int64, cell func(c []byte, pos int64, key int)) (int64, error) {
+func (st *exePclnState) step(buf []byte, base int64, r exeRegion, cell func(c []byte, pos int64, key int)) (int64, error) {
+	nfunc, size := r.pcln, r.size
+	o := st.off - base
+	if r.pdata {
+		if st.off >= size {
+			return 0, nil
+		}
+		if st.off+12 > size {
+			return 0, errExe
+		}
+		if o < 0 || o+12 > int64(len(buf)) {
+			return 0, errExeShort
+		}
+		for k := range int64(3) {
+			cell(buf[o+4*k:], st.off+4*k, int(k))
+		}
+		return 12, nil
+	}
 	if st.u > 2*nfunc {
 		return 0, nil
 	}
-	o := st.off - base
 	if st.u <= nfunc {
 		if st.off+8 > size {
 			return 0, errExe
@@ -120373,8 +120404,8 @@ func (st *exePclnState) step(buf []byte, base, nfunc, size int64, cell func(c []
 	if o < 0 || o+44 > int64(len(buf)) {
 		return 0, errExeShort
 	}
-	r := buf[o:]
-	npc, nfd := int64(binary.LittleEndian.Uint32(r[28:])), int64(r[43])
+	rec := buf[o:]
+	npc, nfd := int64(binary.LittleEndian.Uint32(rec[28:])), int64(rec[43])
 	n := 44 + 4*(npc+nfd)
 	if npc > exePclnData || nfd > exePclnData || st.off+n > size {
 		return 0, errExe
@@ -120386,14 +120417,14 @@ func (st *exePclnState) step(buf []byte, base, nfunc, size int64, cell func(c []
 		return 0, errExeShort
 	}
 	for i, c := range [6]int64{0, 4, 16, 20, 24, 32} {
-		cell(r[c:], st.off+c, 2+i)
+		cell(rec[c:], st.off+c, 2+i)
 	}
 	for k := int64(0); k < npc+nfd; k++ {
 		key := 8 + int(k)
 		if k >= npc {
 			key = 8 + exePclnData + int(k-npc)
 		}
-		cell(r[44+4*k:], st.off+44+4*k, key)
+		cell(rec[44+4*k:], st.off+44+4*k, key)
 	}
 	return n, nil
 }
@@ -120445,7 +120476,7 @@ func (t *exeTables) normPcln(reg []byte, r exeRegion) ([]exePclnState, error) {
 		for int64(len(cps))*exeBlock < r.size && int64(len(cps))*exeBlock <= st.off {
 			cps = append(cps, st)
 		}
-		n, err := st.step(reg, 0, r.pcln, r.size, enc)
+		n, err := st.step(reg, 0, r, enc)
 		if err != nil {
 			return nil, err
 		}
@@ -120471,7 +120502,7 @@ func (t *exeTables) restorePcln(ri int, buf []byte, st exePclnState, hi int64) e
 		st.note(key, v)
 	}
 	for st.off < hi {
-		n, err := st.step(buf, base, r.pcln, r.size, dec)
+		n, err := st.step(buf, base, r, dec)
 		if err != nil {
 			return repCorrupt("executable function table at %d: %v", r.off+st.off, err)
 		}
@@ -120601,7 +120632,7 @@ func exeNormalize(b []byte, im *exeImage) (*exeTables, error) {
 	}
 	t.pcp = make([][]exePclnState, len(im.regions))
 	for ri, r := range im.regions {
-		if r.pcln > 0 {
+		if r.columns() {
 			t.restart = append(t.restart, nil)
 			cps, err := t.normPcln(b[r.off:r.off+r.size], r)
 			if err != nil {
@@ -120814,7 +120845,7 @@ func (t *exeTables) version() byte {
 		return exeFormatV2
 	}
 	for _, r := range t.regions {
-		if r.pcln > 0 {
+		if r.columns() {
 			return exeFormatV2
 		}
 	}
@@ -120830,9 +120861,13 @@ func (t *exeTables) marshal() []byte {
 		b = binary.AppendUvarint(b, uint64(r.off))
 		b = binary.AppendUvarint(b, uint64(r.size))
 		b = binary.AppendUvarint(b, r.va)
-		if r.pcln > 0 {
-			b = append(b, 2)
-			b = binary.AppendUvarint(b, uint64(r.pcln))
+		if r.columns() {
+			if r.pdata {
+				b = append(b, 3)
+			} else {
+				b = append(b, 2)
+				b = binary.AppendUvarint(b, uint64(r.pcln))
+			}
 			for k, cp := range t.pcp[i] {
 				b = binary.AppendUvarint(b, uint64(cp.u))
 				b = binary.AppendUvarint(b, uint64(cp.off-int64(k)*exeBlock))
@@ -120916,15 +120951,23 @@ func exeParseTables(b []byte, size int64) (*exeTables, error) {
 		end = r.off + r.size
 		var rs []uint16
 		var cps []exePclnState
-		if kind > 2 || kind == 2 && ver < exeFormatV2 {
+		if kind > 3 || kind >= 2 && ver < exeFormatV2 {
 			return nil, bad("region kind")
 		}
-		if kind == 2 {
-			nf, ok := uv()
-			if !ok || nf == 0 || nf > exeMaxUnits || r.size < 8*int64(nf+1) {
-				return nil, bad("function table")
+		if kind >= 2 {
+			nf := uint64(r.size / 12) // the exception table's units, for the checkpoint bound
+			if kind == 3 {
+				if r.size%12 != 0 {
+					return nil, bad("exception table")
+				}
+				r.pdata = true
+			} else {
+				var ok bool
+				if nf, ok = uv(); !ok || nf == 0 || nf > exeMaxUnits || r.size < 8*int64(nf+1) {
+					return nil, bad("function table")
+				}
+				r.pcln = int64(nf)
 			}
-			r.pcln = int64(nf)
 			for blk := int64(0); blk < r.size; blk += exeBlock {
 				u, ok1 := uv()
 				d, ok2 := uv()
@@ -121165,7 +121208,7 @@ func exeReadRange(c *repCall, off, n int64, w io.Writer) error {
 // readRegion writes region indexes [lo, hi) of region ri.
 func (t *exeTables) readRegion(ri int, body io.ReaderAt, lo, hi int64, w io.Writer) error {
 	r := t.regions[ri]
-	if r.pcln > 0 {
+	if r.columns() {
 		return t.readPcln(ri, body, lo, hi, w)
 	}
 	if !r.code {
