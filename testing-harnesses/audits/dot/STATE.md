@@ -797,3 +797,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3794 exact canonical temp/component/original-replay measurements clean in normal/race; avoidable median allocation 35.33 MB on actual Go compiler and 2.24 MB on PE, all five pairs lower than both stock controls, timing mixed. MA3822 queues clean split writes with ordinary published lifecycle, real memory proof and focused race, exact patch/inverse and both Linux.
 
 - MA3798 late exception check holds: real compiler and PE normal/race exact with 18–26% fewer dictionary probes, preserved actual protected collisions, identical allocations and no consistent speed. MA3824 stages immutable sorted offsets and independent window exclusion/monotone-start cursor alternatives, avoiding an invalid assumption that operand slots themselves increase.
+
+- MA3826 stages CAR parsed table partial reservation and bounded metadata assembly pre-sizing separately and combined. Reservations are only hints within encoded minimum/512 KiB bounds, so no validation limit change. Exact cold recipes and replay for small/wide CAR1/2 and immutable public CAR2, independently of earlier sparse range fences.
