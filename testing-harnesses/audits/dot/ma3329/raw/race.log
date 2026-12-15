@@ -1,0 +1,16 @@
+=== RUN   TestMA3329WholePrune
+=== RUN   TestMA3329WholePrune/0/0
+    audit_prune_whole_test.go:117: MA3329 exact round=0 arm=0 selected=1792 frames=1 ns=21927326 allocated=4238984 gc=2 journal=ecf0772dc6f588b5e7d84ef67ce121e48f817a41d8f04c38c9c524ee562df816 namespace=25bc739fd00d8edcf6dc4ab4fe23368069485d14046b4c39d670f210c841c1ef
+=== RUN   TestMA3329WholePrune/0/1
+    audit_prune_whole_test.go:117: MA3329 exact round=0 arm=1 selected=1792 frames=1 ns=12547292 allocated=3760576 gc=1 journal=ecf0772dc6f588b5e7d84ef67ce121e48f817a41d8f04c38c9c524ee562df816 namespace=25bc739fd00d8edcf6dc4ab4fe23368069485d14046b4c39d670f210c841c1ef
+=== RUN   TestMA3329WholePrune/0/2
+    audit_prune_whole_test.go:117: MA3329 exact round=0 arm=2 selected=1792 frames=1 ns=17778456 allocated=3703216 gc=1 journal=ecf0772dc6f588b5e7d84ef67ce121e48f817a41d8f04c38c9c524ee562df816 namespace=25bc739fd00d8edcf6dc4ab4fe23368069485d14046b4c39d670f210c841c1ef
+=== RUN   TestMA3329WholePrune/0/3
+    audit_prune_whole_test.go:117: MA3329 exact round=0 arm=3 selected=1792 frames=1 ns=21290565 allocated=4196560 gc=2 journal=ecf0772dc6f588b5e7d84ef67ce121e48f817a41d8f04c38c9c524ee562df816 namespace=25bc739fd00d8edcf6dc4ab4fe23368069485d14046b4c39d670f210c841c1ef
+--- PASS: TestMA3329WholePrune (0.59s)
+    --- PASS: TestMA3329WholePrune/0/0 (0.11s)
+    --- PASS: TestMA3329WholePrune/0/1 (0.11s)
+    --- PASS: TestMA3329WholePrune/0/2 (0.11s)
+    --- PASS: TestMA3329WholePrune/0/3 (0.11s)
+PASS
+ok  	zeros3	1.616s
