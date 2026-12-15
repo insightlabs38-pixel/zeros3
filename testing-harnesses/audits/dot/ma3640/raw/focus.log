@@ -1,0 +1,141 @@
+=== RUN   TestMA3640Exact
+    audit_direct_history_json_test.go:27: MA3640 exact: Unicode, bad UTF-8, controls, escaped HTML, deletion and nil
+--- PASS: TestMA3640Exact (0.00s)
+=== RUN   TestMA3640Pricing
+=== RUN   TestMA3640Pricing/128-false
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=0 mode=0 ns=137517 alloc=134912
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=0 mode=1 ns=443258 alloc=100976
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=0 mode=2 ns=110617 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=0 mode=3 ns=446493 alloc=101472
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=1 mode=3 ns=330429 alloc=98928
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=1 mode=2 ns=51758 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=1 mode=1 ns=207553 alloc=101472
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=1 mode=0 ns=241194 alloc=359696
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=2 mode=0 ns=124077 alloc=134928
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=2 mode=1 ns=223036 alloc=100432
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=2 mode=2 ns=42454 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=2 mode=3 ns=209516 alloc=101472
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=3 mode=3 ns=176386 alloc=98880
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=3 mode=2 ns=41723 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=3 mode=1 ns=184849 alloc=101472
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=3 mode=0 ns=217508 alloc=360992
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=4 mode=0 ns=124588 alloc=134944
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=4 mode=1 ns=448797 alloc=100944
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=4 mode=2 ns=63205 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=false r=4 mode=3 ns=1013208 alloc=101472
+=== RUN   TestMA3640Pricing/128-true
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=0 mode=0 ns=159040 alloc=134928
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=0 mode=1 ns=445061 alloc=100976
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=0 mode=2 ns=103906 alloc=74016
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=0 mode=3 ns=370529 alloc=100208
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=1 mode=3 ns=282856 alloc=98912
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=1 mode=2 ns=115655 alloc=74016
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=1 mode=1 ns=383979 alloc=101504
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=1 mode=0 ns=321225 alloc=359696
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=2 mode=0 ns=200903 alloc=134928
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=2 mode=1 ns=333553 alloc=100448
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=2 mode=2 ns=100251 alloc=74016
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=2 mode=3 ns=244189 alloc=100208
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=3 mode=3 ns=383028 alloc=100208
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=3 mode=2 ns=110346 alloc=74016
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=3 mode=1 ns=252811 alloc=101504
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=3 mode=0 ns=372772 alloc=360992
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=4 mode=0 ns=217077 alloc=248592
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=4 mode=1 ns=337990 alloc=100976
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=4 mode=2 ns=129936 alloc=74016
+    audit_direct_history_json_test.go:73: MA3640 price n=128 escaping=true r=4 mode=3 ns=244719 alloc=101504
+=== RUN   TestMA3640Pricing/8192-false
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=0 mode=0 ns=13538760 alloc=17456448
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=0 mode=1 ns=19031013 alloc=2037264
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=0 mode=2 ns=2657067 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=0 mode=3 ns=12907657 alloc=2038744
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=1 mode=3 ns=12140361 alloc=2034856
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=1 mode=2 ns=2423666 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=1 mode=1 ns=12108943 alloc=2038744
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=1 mode=0 ns=28638865 alloc=25852224
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=2 mode=0 ns=10599081 alloc=17456416
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=2 mode=1 ns=14097552 alloc=2036304
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=2 mode=2 ns=3108078 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=2 mode=3 ns=13134405 alloc=2037272
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=3 mode=3 ns=12629468 alloc=2037448
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=3 mode=2 ns=3288930 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=3 mode=1 ns=13695136 alloc=2037272
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=3 mode=0 ns=22589045 alloc=25852224
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=4 mode=0 ns=9458195 alloc=17456448
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=4 mode=1 ns=12580224 alloc=2035792
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=4 mode=2 ns=2673782 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=false r=4 mode=3 ns=16419305 alloc=2037448
+=== RUN   TestMA3640Pricing/8192-true
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=0 mode=0 ns=10656974 alloc=17669408
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=0 mode=1 ns=13373081 alloc=2035088
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=0 mode=2 ns=4740850 alloc=583136
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=0 mode=3 ns=13673032 alloc=2035640
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=1 mode=3 ns=13966485 alloc=2035704
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=1 mode=2 ns=4417983 alloc=583136
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=1 mode=1 ns=14551467 alloc=2037000
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=1 mode=0 ns=36194476 alloc=28260672
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=2 mode=0 ns=10435915 alloc=17669440
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=2 mode=1 ns=13345779 alloc=2035856
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=2 mode=2 ns=4529131 alloc=583136
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=2 mode=3 ns=14415608 alloc=2037000
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=3 mode=3 ns=13570968 alloc=2035704
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=3 mode=2 ns=4335719 alloc=583136
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=3 mode=1 ns=13582396 alloc=2037000
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=3 mode=0 ns=23299831 alloc=28260672
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=4 mode=0 ns=11122445 alloc=17669408
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=4 mode=1 ns=13988043 alloc=2037328
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=4 mode=2 ns=3933943 alloc=583136
+    audit_direct_history_json_test.go:73: MA3640 price n=8192 escaping=true r=4 mode=3 ns=14696501 alloc=2038296
+=== RUN   TestMA3640Pricing/65536-false
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=0 mode=0 ns=753922297 alloc=142998848
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=0 mode=1 ns=107820199 alloc=15798864
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=0 mode=2 ns=22036677 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=0 mode=3 ns=117769504 alloc=15801304
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=1 mode=3 ns=109261462 alloc=15799832
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=1 mode=2 ns=20634251 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=1 mode=1 ns=102081303 alloc=15800008
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=1 mode=0 ns=187697574 alloc=224983360
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=2 mode=0 ns=89147967 alloc=142998848
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=2 mode=1 ns=96508413 alloc=15804104
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=2 mode=2 ns=22637988 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=2 mode=3 ns=107340240 alloc=15799832
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=3 mode=3 ns=101821862 alloc=15800184
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=3 mode=2 ns=22299984 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=3 mode=1 ns=101219403 alloc=15800184
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=3 mode=0 ns=156896157 alloc=224983360
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=4 mode=0 ns=72905779 alloc=142998848
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=4 mode=1 ns=98903841 alloc=15798352
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=4 mode=2 ns=20405426 alloc=66584
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=false r=4 mode=3 ns=101516923 alloc=15799832
+=== RUN   TestMA3640Pricing/65536-true
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=0 mode=0 ns=613257250 alloc=165461312
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=0 mode=1 ns=108612044 alloc=15798416
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=0 mode=2 ns=33533627 alloc=4253152
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=0 mode=3 ns=109850562 alloc=15798264
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=1 mode=3 ns=109868958 alloc=15796792
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=1 mode=2 ns=34098949 alloc=4253152
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=1 mode=1 ns=110150138 alloc=15799384
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=1 mode=0 ns=187419233 alloc=247445936
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=2 mode=0 ns=85058409 alloc=165461280
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=2 mode=1 ns=108218484 alloc=15797824
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=2 mode=2 ns=33627448 alloc=4253152
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=2 mode=3 ns=107753258 alloc=15798088
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=3 mode=3 ns=112094997 alloc=15796792
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=3 mode=2 ns=62271024 alloc=4253152
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=3 mode=1 ns=116597823 alloc=15798264
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=3 mode=0 ns=136863218 alloc=247445824
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=4 mode=0 ns=93585294 alloc=165461280
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=4 mode=1 ns=128076400 alloc=15797648
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=4 mode=2 ns=33597472 alloc=4253152
+    audit_direct_history_json_test.go:73: MA3640 price n=65536 escaping=true r=4 mode=3 ns=227262466 alloc=15799560
+=== NAME  TestMA3640Pricing
+    audit_direct_history_json_test.go:79: MA3640 exact: bounded and direct JSON checksums match the original full array
+--- PASS: TestMA3640Pricing (6.20s)
+    --- PASS: TestMA3640Pricing/128-false (0.02s)
+    --- PASS: TestMA3640Pricing/128-true (0.02s)
+    --- PASS: TestMA3640Pricing/8192-false (0.30s)
+    --- PASS: TestMA3640Pricing/8192-true (0.30s)
+    --- PASS: TestMA3640Pricing/65536-false (2.69s)
+    --- PASS: TestMA3640Pricing/65536-true (2.87s)
+PASS
+ok  	zeros3	6.254s
