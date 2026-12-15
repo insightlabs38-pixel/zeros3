@@ -1,0 +1,78 @@
+=== RUN   TestMA3860TailOverlap
+=== RUN   TestMA3860TailOverlap/slots1-correctfalse-round0-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=false round=0 arm=0 ns=12563815 bytes=16384 gets=1
+=== RUN   TestMA3860TailOverlap/slots1-correctfalse-round0-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=false round=0 arm=1 ns=30972404 bytes=65536 gets=3
+=== RUN   TestMA3860TailOverlap/slots1-correctfalse-round0-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=false round=0 arm=2 ns=20013459 bytes=32768 gets=2
+=== RUN   TestMA3860TailOverlap/slots1-correctfalse-round1-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=false round=1 arm=1 ns=31488208 bytes=65536 gets=3
+=== RUN   TestMA3860TailOverlap/slots1-correctfalse-round1-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=false round=1 arm=2 ns=27413717 bytes=32768 gets=2
+=== RUN   TestMA3860TailOverlap/slots1-correctfalse-round1-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=false round=1 arm=0 ns=11814095 bytes=16384 gets=1
+=== RUN   TestMA3860TailOverlap/slots1-correcttrue-round0-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=true round=0 arm=0 ns=22941470 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots1-correcttrue-round0-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=true round=0 arm=1 ns=19996644 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots1-correcttrue-round0-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=true round=0 arm=2 ns=19911351 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots1-correcttrue-round1-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=true round=1 arm=1 ns=20066379 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots1-correcttrue-round1-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=true round=1 arm=2 ns=22961119 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots1-correcttrue-round1-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=1 correct=true round=1 arm=0 ns=32265186 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correctfalse-round0-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=false round=0 arm=0 ns=11934653 bytes=16384 gets=1
+=== RUN   TestMA3860TailOverlap/slots4-correctfalse-round0-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=false round=0 arm=1 ns=11695738 bytes=65536 gets=3
+=== RUN   TestMA3860TailOverlap/slots4-correctfalse-round0-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=false round=0 arm=2 ns=10555317 bytes=32768 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correctfalse-round1-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=false round=1 arm=1 ns=10789190 bytes=65536 gets=3
+=== RUN   TestMA3860TailOverlap/slots4-correctfalse-round1-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=false round=1 arm=2 ns=11612056 bytes=32768 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correctfalse-round1-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=false round=1 arm=0 ns=31059125 bytes=16384 gets=1
+=== RUN   TestMA3860TailOverlap/slots4-correcttrue-round0-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=true round=0 arm=0 ns=24411829 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correcttrue-round0-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=true round=0 arm=1 ns=10001321 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correcttrue-round0-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=true round=0 arm=2 ns=11764181 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correcttrue-round1-arm1
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=true round=1 arm=1 ns=9447711 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correcttrue-round1-arm2
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=true round=1 arm=2 ns=11723884 bytes=49152 gets=2
+=== RUN   TestMA3860TailOverlap/slots4-correcttrue-round1-arm0
+    audit_history_prune_typed_test.go:134: MA3860 price slots=4 correct=true round=1 arm=0 ns=22813266 bytes=49152 gets=2
+=== NAME  TestMA3860TailOverlap
+    audit_history_prune_typed_test.go:140: MA3860 exact: all demanded bytes and drained origin accounting
+--- PASS: TestMA3860TailOverlap (8.42s)
+    --- PASS: TestMA3860TailOverlap/slots1-correctfalse-round0-arm0 (0.29s)
+    --- PASS: TestMA3860TailOverlap/slots1-correctfalse-round0-arm1 (0.34s)
+    --- PASS: TestMA3860TailOverlap/slots1-correctfalse-round0-arm2 (0.34s)
+    --- PASS: TestMA3860TailOverlap/slots1-correctfalse-round1-arm1 (0.33s)
+    --- PASS: TestMA3860TailOverlap/slots1-correctfalse-round1-arm2 (0.65s)
+    --- PASS: TestMA3860TailOverlap/slots1-correctfalse-round1-arm0 (0.31s)
+    --- PASS: TestMA3860TailOverlap/slots1-correcttrue-round0-arm0 (0.31s)
+    --- PASS: TestMA3860TailOverlap/slots1-correcttrue-round0-arm1 (0.30s)
+    --- PASS: TestMA3860TailOverlap/slots1-correcttrue-round0-arm2 (0.30s)
+    --- PASS: TestMA3860TailOverlap/slots1-correcttrue-round1-arm1 (0.31s)
+    --- PASS: TestMA3860TailOverlap/slots1-correcttrue-round1-arm2 (0.30s)
+    --- PASS: TestMA3860TailOverlap/slots1-correcttrue-round1-arm0 (0.66s)
+    --- PASS: TestMA3860TailOverlap/slots4-correctfalse-round0-arm0 (0.32s)
+    --- PASS: TestMA3860TailOverlap/slots4-correctfalse-round0-arm1 (0.31s)
+    --- PASS: TestMA3860TailOverlap/slots4-correctfalse-round0-arm2 (0.30s)
+    --- PASS: TestMA3860TailOverlap/slots4-correctfalse-round1-arm1 (0.29s)
+    --- PASS: TestMA3860TailOverlap/slots4-correctfalse-round1-arm2 (0.30s)
+    --- PASS: TestMA3860TailOverlap/slots4-correctfalse-round1-arm0 (0.58s)
+    --- PASS: TestMA3860TailOverlap/slots4-correcttrue-round0-arm0 (0.36s)
+    --- PASS: TestMA3860TailOverlap/slots4-correcttrue-round0-arm1 (0.32s)
+    --- PASS: TestMA3860TailOverlap/slots4-correcttrue-round0-arm2 (0.31s)
+    --- PASS: TestMA3860TailOverlap/slots4-correcttrue-round1-arm1 (0.29s)
+    --- PASS: TestMA3860TailOverlap/slots4-correcttrue-round1-arm2 (0.30s)
+    --- PASS: TestMA3860TailOverlap/slots4-correcttrue-round1-arm0 (0.30s)
+PASS
+ok  	zeros3	9.451s

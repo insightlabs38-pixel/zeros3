@@ -902,3 +902,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3858 normal/race exact: clustered CAR guard 4.728→0.037 MB logical fetch with one verified extent; TAR 0.655→0.005 MB. Scatter remains behind whole stock and CAR cluster allocation is still above stock. Hold default; compare context-wide retention and tiny output clip cost independently.
 
 - MA3884 extends the native speculative tail control with a shared paced response byte pipe, not merely independent slots. It keeps exact drained wire and foreground completion, with no policy enablement.
+
+- MA3860 actual controlled native tail overlap confirmed one-slot wrong bounded 10.80→19.11 ms and 16→32 KiB; four slots right bounded 21.28→10.96 ms at equal 48 KiB. Exact 84 normal/24 race and origin drain. Limited loopback setup only; no default; shared-egress holdout staged.
