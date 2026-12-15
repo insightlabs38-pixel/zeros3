@@ -1,0 +1,95 @@
+=== RUN   TestLR950FullMetadataWalk
+=== RUN   TestLR950FullMetadataWalk/repo-root
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=0 arm=0 ns=177919 bytes=102472 calls=1538
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=0 arm=1 ns=174083 bytes=95424 calls=1164
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=1 arm=1 ns=192781 bytes=95424 calls=1164
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=1 arm=0 ns=141193 bytes=102472 calls=1538
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=2 arm=0 ns=136506 bytes=102472 calls=1538
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=2 arm=1 ns=117227 bytes=95424 calls=1164
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=3 arm=1 ns=117688 bytes=95424 calls=1164
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=3 arm=0 ns=130998 bytes=102472 calls=1538
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=4 arm=0 ns=127713 bytes=102472 calls=1538
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=4 arm=1 ns=117548 bytes=95424 calls=1164
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=5 arm=1 ns=113411 bytes=95424 calls=1164
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=5 arm=0 ns=124858 bytes=102472 calls=1538
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=6 arm=0 ns=121503 bytes=102472 calls=1538
+    audit_history_prune_typed_test.go:107: LR950 price shape=repo-root pages=8 rows=377 round=6 arm=1 ns=119580 bytes=95424 calls=1164
+    audit_history_prune_typed_test.go:110: LR950 exact: repo-root all pages, row ownership, ordered authenticated walk
+=== RUN   TestLR950FullMetadataWalk/0
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=0 arm=0 ns=1453212 bytes=1095352 calls=16687
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=0 arm=1 ns=1950081 bytes=1062840 calls=12623
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=1 arm=1 ns=1218417 bytes=1062840 calls=12623
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=1 arm=0 ns=1296846 bytes=1095352 calls=16687
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=2 arm=0 ns=1402135 bytes=1095352 calls=16687
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=2 arm=1 ns=1214673 bytes=1062840 calls=12623
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=3 arm=1 ns=1296546 bytes=1062840 calls=12623
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=3 arm=0 ns=1288153 bytes=1095352 calls=16687
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=4 arm=0 ns=1302825 bytes=1095352 calls=16687
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=4 arm=1 ns=1209795 bytes=1062840 calls=12623
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=5 arm=1 ns=1237186 bytes=1062840 calls=12623
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=5 arm=0 ns=1381403 bytes=1095352 calls=16687
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=6 arm=0 ns=1318799 bytes=1095352 calls=16687
+    audit_history_prune_typed_test.go:107: LR950 price shape=0 pages=83 rows=4096 round=6 arm=1 ns=1253110 bytes=1062840 calls=12623
+    audit_history_prune_typed_test.go:110: LR950 exact: 0 all pages, row ownership, ordered authenticated walk
+=== RUN   TestLR950FullMetadataWalk/64
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=0 arm=0 ns=1528695 bytes=1259984 calls=12669
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=0 arm=1 ns=1740135 bytes=1259040 calls=12551
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=1 arm=1 ns=1433692 bytes=1259040 calls=12551
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=1 arm=0 ns=1442065 bytes=1259984 calls=12669
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=2 arm=0 ns=1507023 bytes=1259984 calls=12669
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=2 arm=1 ns=1369565 bytes=1259040 calls=12551
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=3 arm=1 ns=1411849 bytes=1259040 calls=12551
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=3 arm=0 ns=1391989 bytes=1259984 calls=12669
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=4 arm=0 ns=1524369 bytes=1259984 calls=12669
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=4 arm=1 ns=1506082 bytes=1259040 calls=12551
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=5 arm=1 ns=1409276 bytes=1259040 calls=12551
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=5 arm=0 ns=1383657 bytes=1259984 calls=12669
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=6 arm=0 ns=1378569 bytes=1259984 calls=12669
+    audit_history_prune_typed_test.go:107: LR950 price shape=64 pages=64 rows=4096 round=6 arm=1 ns=1360001 bytes=1259040 calls=12551
+    audit_history_prune_typed_test.go:110: LR950 exact: 64 all pages, row ownership, ordered authenticated walk
+=== RUN   TestLR950FullMetadataWalk/512
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=0 arm=0 ns=3015358 bytes=3328808 calls=12714
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=0 arm=1 ns=2777310 bytes=3327848 calls=12595
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=1 arm=1 ns=3232365 bytes=3327848 calls=12595
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=1 arm=0 ns=3099344 bytes=3328808 calls=12714
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=2 arm=0 ns=3054948 bytes=3328808 calls=12714
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=2 arm=1 ns=2906313 bytes=3327848 calls=12595
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=3 arm=1 ns=2794726 bytes=3327848 calls=12595
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=3 arm=0 ns=3494410 bytes=3328808 calls=12714
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=4 arm=0 ns=3100777 bytes=3328808 calls=12714
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=4 arm=1 ns=3146496 bytes=3327848 calls=12595
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=5 arm=1 ns=2865732 bytes=3327848 calls=12595
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=5 arm=0 ns=2777279 bytes=3328808 calls=12714
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=6 arm=0 ns=2765902 bytes=3328808 calls=12714
+    audit_history_prune_typed_test.go:107: LR950 price shape=512 pages=77 rows=4096 round=6 arm=1 ns=2863298 bytes=3327848 calls=12595
+    audit_history_prune_typed_test.go:110: LR950 exact: 512 all pages, row ownership, ordered authenticated walk
+=== RUN   TestLR950FullMetadataWalk/1024
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=0 arm=0 ns=5870284 bytes=5757272 calls=12775
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=0 arm=1 ns=4798328 bytes=5756296 calls=12653
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=1 arm=1 ns=4572857 bytes=5756296 calls=12653
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=1 arm=0 ns=4565406 bytes=5757272 calls=12775
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=2 arm=0 ns=4397633 bytes=5757272 calls=12775
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=2 arm=1 ns=4561380 bytes=5756296 calls=12653
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=3 arm=1 ns=4473748 bytes=5756296 calls=12653
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=3 arm=0 ns=4839799 bytes=5757272 calls=12775
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=4 arm=0 ns=7538741 bytes=5757272 calls=12775
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=4 arm=1 ns=4706689 bytes=5756296 calls=12653
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=5 arm=1 ns=4604354 bytes=5756296 calls=12653
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=5 arm=0 ns=5156197 bytes=5757272 calls=12775
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=6 arm=0 ns=4678216 bytes=5757272 calls=12775
+    audit_history_prune_typed_test.go:107: LR950 price shape=1024 pages=94 rows=4096 round=6 arm=1 ns=4610064 bytes=5756296 calls=12653
+    audit_history_prune_typed_test.go:110: LR950 exact: 1024 all pages, row ownership, ordered authenticated walk
+--- PASS: TestLR950FullMetadataWalk (0.28s)
+    --- PASS: TestLR950FullMetadataWalk/repo-root (0.02s)
+    --- PASS: TestLR950FullMetadataWalk/0 (0.04s)
+    --- PASS: TestLR950FullMetadataWalk/64 (0.04s)
+    --- PASS: TestLR950FullMetadataWalk/512 (0.07s)
+    --- PASS: TestLR950FullMetadataWalk/1024 (0.10s)
+=== RUN   TestFB09MetadataPagesMatchCheckpoint
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.01s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.04s)
+PASS
+ok  	zeros3	0.343s
