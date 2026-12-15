@@ -1,0 +1,70 @@
+=== RUN   TestMA3550AgeSelectedMaintenance
+=== RUN   TestMA3550AgeSelectedMaintenance/false
+=== RUN   TestMA3550AgeSelectedMaintenance/false/0/0
+2026/12/15 07:33:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=false r=0 mode=0 eligible=576 protected=72 oldest=17 logical=2660375 allocatedFreed=1196032 elapsed=3946384 lockNS=37818
+=== RUN   TestMA3550AgeSelectedMaintenance/false/0/1
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=false r=0 mode=1 eligible=576 protected=72 oldest=72 logical=2793668 allocatedFreed=2785280 elapsed=4247008 lockNS=59109
+=== RUN   TestMA3550AgeSelectedMaintenance/false/1/1
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=false r=1 mode=1 eligible=576 protected=72 oldest=72 logical=2793668 allocatedFreed=2785280 elapsed=4775187 lockNS=67432
+=== RUN   TestMA3550AgeSelectedMaintenance/false/1/0
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=false r=1 mode=0 eligible=576 protected=72 oldest=14 logical=2664246 allocatedFreed=1462272 elapsed=108346756 lockNS=3032874
+=== RUN   TestMA3550AgeSelectedMaintenance/false/2/0
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=false r=2 mode=0 eligible=576 protected=72 oldest=16 logical=2736675 allocatedFreed=1236992 elapsed=7203066 lockNS=26310
+=== RUN   TestMA3550AgeSelectedMaintenance/false/2/1
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=false r=2 mode=1 eligible=576 protected=72 oldest=72 logical=2793668 allocatedFreed=2785280 elapsed=4183683 lockNS=36565
+=== RUN   TestMA3550AgeSelectedMaintenance/true
+=== RUN   TestMA3550AgeSelectedMaintenance/true/0/0
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=true r=0 mode=0 eligible=360 protected=72 oldest=27 logical=2625769 allocatedFreed=315392 elapsed=1769965 lockNS=24827
+=== RUN   TestMA3550AgeSelectedMaintenance/true/0/1
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=true r=0 mode=1 eligible=360 protected=72 oldest=72 logical=2563155 allocatedFreed=909312 elapsed=1588000 lockNS=22564
+=== RUN   TestMA3550AgeSelectedMaintenance/true/1/1
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=true r=1 mode=1 eligible=360 protected=72 oldest=72 logical=2563155 allocatedFreed=909312 elapsed=1892260 lockNS=92120
+=== RUN   TestMA3550AgeSelectedMaintenance/true/1/0
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=true r=1 mode=0 eligible=360 protected=72 oldest=20 logical=2384646 allocatedFreed=208896 elapsed=1488790 lockNS=13089
+=== RUN   TestMA3550AgeSelectedMaintenance/true/2/0
+2026/12/15 07:33:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=true r=2 mode=0 eligible=360 protected=72 oldest=26 logical=2495764 allocatedFreed=208896 elapsed=1526176 lockNS=15994
+=== RUN   TestMA3550AgeSelectedMaintenance/true/2/1
+2026/12/15 07:33:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 07:33:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:239: MA3550 price cmake=true r=2 mode=1 eligible=360 protected=72 oldest=72 logical=2563155 allocatedFreed=909312 elapsed=1519026 lockNS=23816
+=== NAME  TestMA3550AgeSelectedMaintenance
+    audit_prefetch_scratch_test.go:255: MA3550 exact: actual triggered expiry, expiry guard and full-CAS last-reference checks
+--- PASS: TestMA3550AgeSelectedMaintenance (2.64s)
+    --- PASS: TestMA3550AgeSelectedMaintenance/false (1.51s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/false/0/0 (0.10s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/false/0/1 (0.08s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/false/1/1 (0.09s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/false/1/0 (0.45s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/false/2/0 (0.16s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/false/2/1 (0.10s)
+    --- PASS: TestMA3550AgeSelectedMaintenance/true (1.13s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/true/0/0 (0.04s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/true/0/1 (0.04s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/true/1/1 (0.04s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/true/1/0 (0.04s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/true/2/0 (0.04s)
+        --- PASS: TestMA3550AgeSelectedMaintenance/true/2/1 (0.04s)
+PASS
+ok  	zeros3	2.650s
