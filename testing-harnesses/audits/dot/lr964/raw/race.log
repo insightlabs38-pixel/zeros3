@@ -1,0 +1,101 @@
+=== RUN   TestLR964ExternalTensorWindows
+=== RUN   TestLR964ExternalTensorWindows/qwen-embedding.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-embedding.raw dtype=BF16 window=4096 stored=[422955 355074 355586 361036 355074] touched=[403218 338514 339002 344166 338514]
+=== RUN   TestLR964ExternalTensorWindows/qwen-embedding.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-embedding.raw dtype=BF16 window=32768 stored=[411795 347900 347964 353253 347900] touched=[1750069 1478579 1478851 1501314 1478579]
+=== RUN   TestLR964ExternalTensorWindows/qwen-embedding.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-embedding.raw dtype=BF16 window=262144 stored=[411085 347035 347043 352351 347035] touched=[12537881 10584476 10584720 10746698 10584476]
+=== RUN   TestLR964ExternalTensorWindows/qwen-attention.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-attention.raw dtype=BF16 window=4096 stored=[423536 356920 357432 361990 356920] touched=[403568 340176 340664 344943 340176]
+=== RUN   TestLR964ExternalTensorWindows/qwen-attention.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-attention.raw dtype=BF16 window=32768 stored=[412705 350158 350222 354457 350158] touched=[1753941 1488004 1488276 1506350 1488004]
+=== RUN   TestLR964ExternalTensorWindows/qwen-attention.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-attention.raw dtype=BF16 window=262144 stored=[412138 349394 349402 353565 349394] touched=[12570095 10656304 10656548 10783635 10656304]
+=== RUN   TestLR964ExternalTensorWindows/qwen-mlp.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-mlp.raw dtype=BF16 window=4096 stored=[423081 356566 357078 361566 356566] touched=[403245 339801 340289 344596 339801]
+=== RUN   TestLR964ExternalTensorWindows/qwen-mlp.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-mlp.raw dtype=BF16 window=32768 stored=[412484 350129 350193 354449 350129] touched=[1753114 1488004 1488276 1506518 1488004]
+=== RUN   TestLR964ExternalTensorWindows/qwen-mlp.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: qwen-mlp.raw dtype=BF16 window=262144 stored=[411877 349434 349442 353700 349434] touched=[12562253 10658568 10658812 10787859 10658568]
+=== RUN   TestLR964ExternalTensorWindows/smol-embedding.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-embedding.raw dtype=BF16 window=4096 stored=[423913 358320 358832 362648 358320] touched=[404023 341516 342004 345579 341516]
+=== RUN   TestLR964ExternalTensorWindows/smol-embedding.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-embedding.raw dtype=BF16 window=32768 stored=[412853 351180 351244 354800 351180] touched=[1754603 1492530 1492802 1507863 1492530]
+=== RUN   TestLR964ExternalTensorWindows/smol-embedding.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-embedding.raw dtype=BF16 window=262144 stored=[412275 350320 350328 353920 350320] touched=[12574500 10684763 10685007 10794644 10684763]
+=== RUN   TestLR964ExternalTensorWindows/smol-attention.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-attention.raw dtype=BF16 window=4096 stored=[429803 366017 366529 369041 366017] touched=[409381 348526 349014 351525 348526]
+=== RUN   TestLR964ExternalTensorWindows/smol-attention.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-attention.raw dtype=BF16 window=32768 stored=[419185 359536 359600 361605 359536] touched=[1781611 1528097 1528369 1536828 1528097]
+=== RUN   TestLR964ExternalTensorWindows/smol-attention.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-attention.raw dtype=BF16 window=262144 stored=[418547 358925 358933 360821 358925] touched=[12765922 10947412 10947656 11005174 10947412]
+=== RUN   TestLR964ExternalTensorWindows/smol-mlp.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-mlp.raw dtype=BF16 window=4096 stored=[420627 355973 356485 359314 355973] touched=[400893 339291 339779 342498 339291]
+=== RUN   TestLR964ExternalTensorWindows/smol-mlp.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-mlp.raw dtype=BF16 window=32768 stored=[409700 349006 349070 351754 349006] touched=[1741391 1483338 1483610 1495198 1483338]
+=== RUN   TestLR964ExternalTensorWindows/smol-mlp.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: smol-mlp.raw dtype=BF16 window=262144 stored=[409112 348188 348196 350847 348188] touched=[12477589 10619452 10619696 10700445 10619452]
+=== RUN   TestLR964ExternalTensorWindows/olmo-embedding.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-embedding.raw dtype=BF16 window=4096 stored=[420585 355507 356019 359127 355507] touched=[400867 338755 339243 342255 338755]
+=== RUN   TestLR964ExternalTensorWindows/olmo-embedding.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-embedding.raw dtype=BF16 window=32768 stored=[410524 349895 349959 352673 349895] touched=[1744688 1487014 1487286 1498807 1487014]
+=== RUN   TestLR964ExternalTensorWindows/olmo-embedding.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-embedding.raw dtype=BF16 window=262144 stored=[409925 349214 349222 351898 349214] touched=[12503452 10651993 10652237 10733807 10651993]
+=== RUN   TestLR964ExternalTensorWindows/olmo-attention.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-attention.raw dtype=BF16 window=4096 stored=[421492 355785 356297 360368 355785] touched=[401614 339053 339541 343296 339053]
+=== RUN   TestLR964ExternalTensorWindows/olmo-attention.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-attention.raw dtype=BF16 window=32768 stored=[429120 369785 369849 372994 369785] touched=[1822731 1570241 1570513 1584201 1570241]
+=== RUN   TestLR964ExternalTensorWindows/olmo-attention.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-attention.raw dtype=BF16 window=262144 stored=[428549 371913 371921 374459 371913] touched=[13071214 11344137 11344381 11421838 11344137]
+=== RUN   TestLR964ExternalTensorWindows/olmo-mlp.raw/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-mlp.raw dtype=BF16 window=4096 stored=[421422 356060 356572 359976 356060] touched=[401836 339420 339908 343158 339420]
+=== RUN   TestLR964ExternalTensorWindows/olmo-mlp.raw/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-mlp.raw dtype=BF16 window=32768 stored=[410236 349198 349262 352309 349198] touched=[1743375 1483950 1484222 1497207 1483950]
+=== RUN   TestLR964ExternalTensorWindows/olmo-mlp.raw/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: olmo-mlp.raw dtype=BF16 window=262144 stored=[409585 348630 348638 351612 348630] touched=[12491852 10632258 10632502 10723341 10632258]
+=== RUN   TestLR964ExternalTensorWindows/uniform-control/4096
+    audit_history_prune_typed_test.go:225: LR964 exact: uniform-control dtype=BF16 window=4096 stored=[529536 530944 531456 530560 529536] touched=[504714 506056 506544 505690 504714]
+=== RUN   TestLR964ExternalTensorWindows/uniform-control/32768
+    audit_history_prune_typed_test.go:225: LR964 exact: uniform-control dtype=BF16 window=32768 stored=[524944 525120 525184 525072 524944] touched=[2231012 2231760 2232032 2231556 2231012]
+=== RUN   TestLR964ExternalTensorWindows/uniform-control/262144
+    audit_history_prune_typed_test.go:225: LR964 exact: uniform-control dtype=BF16 window=262144 stored=[524370 524422 524430 524386 524370] touched=[15993285 15994871 15995115 15993773 15993285]
+--- PASS: TestLR964ExternalTensorWindows (54.77s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-embedding.raw/4096 (0.72s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-embedding.raw/32768 (1.23s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-embedding.raw/262144 (4.54s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-attention.raw/4096 (0.75s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-attention.raw/32768 (0.80s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-attention.raw/262144 (4.47s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-mlp.raw/4096 (1.08s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-mlp.raw/32768 (0.81s)
+    --- PASS: TestLR964ExternalTensorWindows/qwen-mlp.raw/262144 (4.52s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-embedding.raw/4096 (0.71s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-embedding.raw/32768 (1.02s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-embedding.raw/262144 (4.37s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-attention.raw/4096 (0.72s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-attention.raw/32768 (0.80s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-attention.raw/262144 (4.31s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-mlp.raw/4096 (1.08s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-mlp.raw/32768 (0.81s)
+    --- PASS: TestLR964ExternalTensorWindows/smol-mlp.raw/262144 (4.08s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-embedding.raw/4096 (0.75s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-embedding.raw/32768 (0.86s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-embedding.raw/262144 (3.78s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-attention.raw/4096 (0.67s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-attention.raw/32768 (0.80s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-attention.raw/262144 (3.86s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-mlp.raw/4096 (0.71s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-mlp.raw/32768 (0.82s)
+    --- PASS: TestLR964ExternalTensorWindows/olmo-mlp.raw/262144 (3.83s)
+    --- PASS: TestLR964ExternalTensorWindows/uniform-control/4096 (0.40s)
+    --- PASS: TestLR964ExternalTensorWindows/uniform-control/32768 (0.27s)
+    --- PASS: TestLR964ExternalTensorWindows/uniform-control/262144 (1.12s)
+=== RUN   TestDF110EntropyRecords
+    zeros3_df110_test.go:79: plane: 262144 -> 177086 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: bf16: 262144 -> 240555 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: small-plane: 300 -> 230 (level 6 alone: codec 1, 230)
+    zeros3_df110_test.go:79: random: 204800 -> 204800 (level 6 alone: codec 0, 204800)
+    zeros3_df110_test.go:79: text: 186000 -> 633 (level 6 alone: codec 1, 633)
+--- PASS: TestDF110EntropyRecords (0.30s)
+PASS
+ok  	zeros3	56.106s

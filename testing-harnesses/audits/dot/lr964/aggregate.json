@@ -1,0 +1,83 @@
+{
+  "4096": {
+    "range_touched": {
+      "byte_lanes": 3102016,
+      "exponent_and_tail": 3069444,
+      "exponent_only": 3065052,
+      "guarded": 3065052,
+      "independent_pack": 3628645
+    },
+    "stored": {
+      "byte_lanes": 3255066,
+      "exponent_and_tail": 3220830,
+      "exponent_only": 3216222,
+      "guarded": 3216222,
+      "independent_pack": 3807414
+    },
+    "tensor_storage_savings_pct": {
+      "olmo-attention.raw": 15.5891,
+      "olmo-embedding.raw": 15.4732,
+      "olmo-mlp.raw": 15.5099,
+      "qwen-attention.raw": 15.7285,
+      "qwen-embedding.raw": 16.0492,
+      "qwen-mlp.raw": 15.7216,
+      "smol-attention.raw": 14.8408,
+      "smol-embedding.raw": 15.4732,
+      "smol-mlp.raw": 15.3709
+    }
+  },
+  "32768": {
+    "range_touched": {
+      "byte_lanes": 13634286,
+      "exponent_and_tail": 13502205,
+      "exponent_only": 13499757,
+      "guarded": 13499757,
+      "independent_pack": 15845523
+    },
+    "stored": {
+      "byte_lanes": 3208294,
+      "exponent_and_tail": 3177363,
+      "exponent_only": 3176787,
+      "guarded": 3176787,
+      "independent_pack": 3728602
+    },
+    "tensor_storage_savings_pct": {
+      "olmo-attention.raw": 13.8271,
+      "olmo-embedding.raw": 14.7687,
+      "olmo-mlp.raw": 14.8788,
+      "qwen-attention.raw": 15.1554,
+      "qwen-embedding.raw": 15.5162,
+      "qwen-mlp.raw": 15.1169,
+      "smol-attention.raw": 14.2298,
+      "smol-embedding.raw": 14.9382,
+      "smol-mlp.raw": 14.8143
+    }
+  },
+  "262144": {
+    "range_touched": {
+      "byte_lanes": 97697441,
+      "exponent_and_tail": 96781559,
+      "exponent_only": 96779363,
+      "guarded": 96779363,
+      "independent_pack": 113554758
+    },
+    "stored": {
+      "byte_lanes": 3203173,
+      "exponent_and_tail": 3173125,
+      "exponent_only": 3173053,
+      "guarded": 3173053,
+      "independent_pack": 3723093
+    },
+    "tensor_storage_savings_pct": {
+      "olmo-attention.raw": 13.2158,
+      "olmo-embedding.raw": 14.8103,
+      "olmo-mlp.raw": 14.8821,
+      "qwen-attention.raw": 15.224,
+      "qwen-embedding.raw": 15.5807,
+      "qwen-mlp.raw": 15.1606,
+      "smol-attention.raw": 14.245,
+      "smol-embedding.raw": 15.0276,
+      "smol-mlp.raw": 14.8918
+    }
+  }
+}
