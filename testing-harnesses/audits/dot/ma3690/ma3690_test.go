@@ -22,6 +22,7 @@ func TestMA3690SignedArchive(t *testing.T){
 	creds:=Credentials{AccessKeyID:"AKIATESTACCESSKEY0001",SecretAccessKey:"TestSecretKeyForZeroS3UnitTests0123456789"}
 	ts:=httptest.NewServer(NewServer(l.s,creds,"us-east-1"));defer ts.Close()
 	sign:=testSigner{accessKey:creds.AccessKeyID,secretKey:creds.SecretAccessKey,region:"us-east-1"}
+	whole0,range0,fall0:=l.s.auth.reads.Load(),l.s.auth.rangeReads.Load(),l.s.auth.fallbacks.Load()
 	proved,signed:=0,0
 	for k,r:=range b8Forms(t,l){
 		if r.Form!=authFormRep||r.Root==nil{continue}
@@ -42,5 +43,10 @@ func TestMA3690SignedArchive(t *testing.T){
 		}
 	}
 	if proved<1{t.Fatal("fixture had no proved indexed ZIP representation")}
+	if l.s.auth.reads.Load()-whole0!=int64(2*proved) ||
+		l.s.auth.rangeReads.Load()-range0!=int64(8*proved) ||
+		l.s.auth.fallbacks.Load()!=fall0 {
+		t.Fatal("signed requests did not exercise the actual authority ZIP path")
+	}
 	t.Logf("MA3690 exact: %d signed whole or interior responses over %d actual ZIP representations",signed,proved)
 }
