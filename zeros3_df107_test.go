@@ -396,6 +396,35 @@ func TestDF107ZipSeekFeature(t *testing.T) {
 				}
 			}
 			ranges("applied")
+			// a delta over a ZIP representation reads its base by range: nothing is materialized whole
+			forms := b8Forms(t, l)
+			var overZip int
+			for key, r := range forms {
+				if r.Form != authFormDelta {
+					continue
+				}
+				for _, b := range r.Bases {
+					if br, err := l.s.authLoad(b.SHA); err == nil && br.Form == authFormRep && br.Root != nil {
+						if need, err := l.s.repRootReplay(br.Root); err == nil && need.canon && need.codec {
+							overZip++
+							before := l.s.auth.cacheMisses.Load()
+							want := l.want[key]
+							for _, a := range []int64{0, int64(len(want)) / 3, int64(len(want)) - 5000} {
+								_, _, got, err := l.s.GetObjectRange("b", key, byteRange{a, a + 4095})
+								if err != nil || !bytes.Equal(got, want[a:a+4096]) {
+									t.Fatalf("%s: nested range %d inexact: %v", key, a, err)
+								}
+							}
+							if m := l.s.auth.cacheMisses.Load() - before; m != 0 {
+								t.Fatalf("%s: ranged reads materialized the ZIP base (%d misses)", key, m)
+							}
+						}
+					}
+				}
+			}
+			if overZip == 0 {
+				t.Fatal("no delta over a ZIP representation")
+			}
 			l.offline(func() {})
 			ranges("reopened")
 			l.reclaim()

@@ -99686,7 +99686,9 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 		if err := sk.readRange(call, off, want, repAppendWriter{&buf}); err != nil {
 			return 0, true, err
 		}
-	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate:
+	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip:
+		// DF107: a ZIP base restarts inside its entries (stored or learned unit offsets), so a ranged read no longer
+		// materializes the whole archive (the decoded-object cache is off by default: every read paid it)
 		if (call.Rep.Kind == repKindParquet || call.Rep.Kind == repKindSST) && !b.c.structuredRange {
 			b.noSeek = true
 			return 0, false, nil
@@ -109090,7 +109092,7 @@ func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, *[16]byt
 		return rgReadCosts{}, nil, false
 	}
 	if g.rtab == nil {
-		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d", g.model, g.block)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d|%v", g.model, g.block, rgReplayCost)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
 		if b := g.pc.get('R', g.rtab.k); b != nil {
 			r := rgPR{b: b}
 			for range r.n(18) {
@@ -117212,11 +117214,13 @@ const (
 
 // rgReplayCost prices exact codec replay per read (µs): a restart (fixed: predictor warm-up, tables) plus
 // per output byte, and per output byte of a whole read; warm is the plaintext before a restart a sparse read
-// fetches. Fitted to B2/B8 production-reader measurements (testing-harnesses/next/b8).
+// fetches. Fitted to B2/B8 production-reader measurements (testing-harnesses/next/b8); DF107 refit gzip and ZIP:
+// long blocks keep exact headers (a gzip restart measured 0.40-0.50x), and a ZIP range restarts at a unit of its
+// entry (128 KiB warm-up) instead of replaying the entry from its start (testing-harnesses/deep-frontier/DF107).
 var rgReplayCost = [...]struct {
 	Fixed, Byte, Whole float64
 	Warm               int64
-}{{}, {15000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {3000, 0.11, 0.11, 0}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10}}
+}{{}, {7000, 0.11, 0.11, 128 << 10}, {45000, 0.17, 0.10, 2 << 20}, {5000, 0.11, 0.11, 128 << 10}, {1500, 0.004, 0.004, 0}, {0, 0.004, 0.02, 64 << 10}}
 
 func rgReplayOf(k repKind) byte {
 	switch k {
