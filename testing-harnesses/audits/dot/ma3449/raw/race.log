@@ -1,0 +1,21 @@
+=== RUN   TestMA3449ExactRank
+    audit_clean_current_test.go:57: MA3449 exact: stable top results match the incumbent total sort across 2,304 comparisons
+--- PASS: TestMA3449ExactRank (1.07s)
+=== RUN   TestAuthorityPlannerReusesPlansAndReverts
+    zeros3_authority_test.go:2771: cdc=11248376 final=3872997 (0.344x) admitted=4/6 reuse=4 repNotBuilt=0 secs=0.86
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (6.73s)
+=== RUN   TestAuthorityPlannerRepGroupsExact
+    zeros3_authority_test.go:2802: admitted 2/9, reuse=3 repNotBuilt=0
+--- PASS: TestAuthorityPlannerRepGroupsExact (13.11s)
+=== RUN   TestAuthorityPlanCacheNeverHidesPhysicalCorruption
+--- PASS: TestAuthorityPlanCacheNeverHidesPhysicalCorruption (1.19s)
+=== RUN   TestAuthoritySimilarityIndexedCandidatesScopeAndFallback
+--- PASS: TestAuthoritySimilarityIndexedCandidatesScopeAndFallback (0.06s)
+=== RUN   TestAuthoritySimilarityHotPostingsRetainOlderScopedBase
+--- PASS: TestAuthoritySimilarityHotPostingsRetainOlderScopedBase (1.25s)
+=== RUN   TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery
+--- PASS: TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery (0.47s)
+=== RUN   TestAuthoritySimilarityOneTargetUsesPriorGeneration
+--- PASS: TestAuthoritySimilarityOneTargetUsesPriorGeneration (1.84s)
+PASS
+ok  	zeros3	27.153s
