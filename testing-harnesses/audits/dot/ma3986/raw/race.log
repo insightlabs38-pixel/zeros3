@@ -1,0 +1,34 @@
+=== RUN   TestMA3986SpoolCapacity
+=== RUN   TestMA3986SpoolCapacity/0
+    audit_history_prune_typed_test.go:123: MA3986 price shape=0 rows=96 arm=0 round=0 prepeak=61952 postindex=0 spillAt=-1 staged=0 ns=646415 alloc=419936
+    audit_history_prune_typed_test.go:123: MA3986 price shape=0 rows=96 arm=1 round=0 prepeak=62804 postindex=0 spillAt=-1 staged=0 ns=862371 alloc=516576
+    audit_history_prune_typed_test.go:123: MA3986 price shape=0 rows=96 arm=2 round=0 prepeak=61952 postindex=0 spillAt=-1 staged=0 ns=601337 alloc=419936
+    audit_history_prune_typed_test.go:123: MA3986 price shape=0 rows=96 arm=3 round=0 prepeak=62804 postindex=0 spillAt=-1 staged=0 ns=1017525 alloc=516576
+    audit_history_prune_typed_test.go:126: MA3986 exact: 96 stable sorted records matched
+=== RUN   TestMA3986SpoolCapacity/1
+    audit_history_prune_typed_test.go:123: MA3986 price shape=1 rows=28 arm=0 round=0 prepeak=2368832 postindex=1344 spillAt=17 staged=3441480 ns=54540309 alloc=22278968
+    audit_history_prune_typed_test.go:123: MA3986 price shape=1 rows=28 arm=1 round=0 prepeak=2097152 postindex=1344 spillAt=17 staged=3441480 ns=65869694 alloc=22440160
+    audit_history_prune_typed_test.go:123: MA3986 price shape=1 rows=28 arm=2 round=0 prepeak=2368832 postindex=1344 spillAt=17 staged=3441480 ns=398173451 alloc=22278840
+    audit_history_prune_typed_test.go:123: MA3986 price shape=1 rows=28 arm=3 round=0 prepeak=2097152 postindex=1344 spillAt=17 staged=3441480 ns=98815569 alloc=22434472
+    audit_history_prune_typed_test.go:126: MA3986 exact: 28 stable sorted records matched
+=== RUN   TestMA3986SpoolCapacity/2
+    audit_history_prune_typed_test.go:123: MA3986 price shape=2 rows=50000 arm=0 round=0 prepeak=1251728 postindex=1120656 spillAt=19418 staged=1800000 ns=240904295 alloc=10519032
+    audit_history_prune_typed_test.go:123: MA3986 price shape=2 rows=50000 arm=1 round=0 prepeak=1048576 postindex=937488 spillAt=18514 staged=1800000 ns=264584136 alloc=10252008
+    audit_history_prune_typed_test.go:123: MA3986 price shape=2 rows=50000 arm=2 round=0 prepeak=1251728 postindex=196608 spillAt=19418 staged=1800000 ns=246552084 alloc=10682872
+    audit_history_prune_typed_test.go:123: MA3986 price shape=2 rows=50000 arm=3 round=0 prepeak=1048576 postindex=196608 spillAt=18514 staged=1800000 ns=238928204 alloc=10415848
+    audit_history_prune_typed_test.go:126: MA3986 exact: 50000 stable sorted records matched
+=== RUN   TestMA3986SpoolCapacity/3
+    audit_history_prune_typed_test.go:123: MA3986 price shape=3 rows=5000 arm=0 round=0 prepeak=2392064 postindex=196608 spillAt=2212 staged=4650000 ns=90184283 alloc=21773736
+    audit_history_prune_typed_test.go:123: MA3986 price shape=3 rows=5000 arm=1 round=0 prepeak=2097152 postindex=196608 spillAt=2111 staged=4650000 ns=96720823 alloc=22475560
+    audit_history_prune_typed_test.go:123: MA3986 price shape=3 rows=5000 arm=2 round=0 prepeak=2392064 postindex=196608 spillAt=2212 staged=4650000 ns=88246114 alloc=21773736
+    audit_history_prune_typed_test.go:123: MA3986 price shape=3 rows=5000 arm=3 round=0 prepeak=2097152 postindex=196608 spillAt=2111 staged=4650000 ns=92470357 alloc=22475560
+    audit_history_prune_typed_test.go:126: MA3986 exact: 5000 stable sorted records matched
+--- PASS: TestMA3986SpoolCapacity (2.56s)
+    --- PASS: TestMA3986SpoolCapacity/0 (0.01s)
+    --- PASS: TestMA3986SpoolCapacity/1 (0.66s)
+    --- PASS: TestMA3986SpoolCapacity/2 (1.42s)
+    --- PASS: TestMA3986SpoolCapacity/3 (0.47s)
+=== RUN   TestDF111SpoolSpill
+--- PASS: TestDF111SpoolSpill (0.61s)
+PASS
+ok  	zeros3	4.213s
