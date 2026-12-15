@@ -18,8 +18,9 @@ These are audit/dot artifacts, not upstream changes.
 - [MA3666 historical-point lookup](ma3666/README.md): the
   prior projection transfers strongly for persisted chains
   of eight versions or more; singleton regressed and warm
-  overlay timings did not uniformly improve. [MA3684](ma3684/PLAN.md)
-  qualifies a small-row guard without changing the format.
+  overlay timings did not uniformly improve. [MA3684](ma3684/README.md)
+  qualifies the [small-row guard](ma3684/sealed-df106-107-guarded-retained-version-point-projection.patch)
+  with exact signed descriptors, restores, race, and both builds.
 - [MA3668 ZIP scratch](ma3668/README.md) and [MA3690](ma3690/PLAN.md):
   independent ring/feed controls motivate a whole-only route;
   the narrow clean gate is separate.
