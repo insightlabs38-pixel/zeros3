@@ -1,0 +1,41 @@
+=== RUN   TestMA3412ReadAuthenticatedUnits
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=0 mode=0 ns=719196 allocB=184040 allocs=274
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=0 mode=1 ns=735422 allocB=167656 allocs=274
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=0 mode=2 ns=764986 allocB=175800 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=0 mode=3 ns=821701 allocB=159416 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=1 mode=1 ns=734771 allocB=167608 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=1 mode=2 ns=685316 allocB=175800 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=1 mode=3 ns=701781 allocB=159416 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=1 mode=0 ns=674018 allocB=183992 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=2 mode=2 ns=667919 allocB=175800 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=2 mode=3 ns=667028 allocB=159416 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=2 mode=0 ns=710022 allocB=183992 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=2 mode=1 ns=715381 allocB=167608 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=3 mode=3 ns=740058 allocB=159416 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=3 mode=0 ns=647599 allocB=183992 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=3 mode=1 ns=727639 allocB=167608 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=3 mode=2 ns=725366 allocB=175800 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=4 mode=0 ns=756514 allocB=183992 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=4 mode=1 ns=727679 allocB=167608 allocs=273
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=4 mode=2 ns=688320 allocB=175800 allocs=17
+    audit_prefetch_scratch_test.go:77: MA3412 units=256 round=4 mode=3 ns=712206 allocB=159416 allocs=17
+    audit_prefetch_scratch_test.go:80: MA3412 exact: authenticated units and returned frame lifetimes across windows
+--- PASS: TestMA3412ReadAuthenticatedUnits (0.11s)
+=== RUN   TestMA3412SharedControls
+=== RUN   TestMA3412SharedControls/0
+2026/12/15 03:51:27 zeros3: checking publication units: the journal at 18332 holds other frames than the unit an owner open restores there
+=== RUN   TestMA3412SharedControls/1
+2026/12/15 03:51:27 zeros3: checking publication units: the journal at 18302 holds other frames than the unit an owner open restores there
+=== RUN   TestMA3412SharedControls/2
+2026/12/15 03:51:27 zeros3: checking publication units: the journal at 18332 holds other frames than the unit an owner open restores there
+=== RUN   TestMA3412SharedControls/3
+2026/12/15 03:51:27 zeros3: checking publication units: the journal at 18332 holds other frames than the unit an owner open restores there
+=== NAME  TestMA3412SharedControls
+    audit_prefetch_scratch_test.go:91: MA3412 exact: original independent shared-open and contradiction controls
+--- PASS: TestMA3412SharedControls (0.70s)
+    --- PASS: TestMA3412SharedControls/0 (0.16s)
+    --- PASS: TestMA3412SharedControls/1 (0.19s)
+    --- PASS: TestMA3412SharedControls/2 (0.17s)
+    --- PASS: TestMA3412SharedControls/3 (0.18s)
+PASS
+ok  	zeros3	1.851s
