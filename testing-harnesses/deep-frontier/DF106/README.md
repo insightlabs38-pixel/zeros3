@@ -65,3 +65,12 @@ Lab: `code/zeros3_df106lab_test.go.txt` (tag `df106lab`, copied to the repositor
   is no cross-process publication generation to scope a negative result. Not cached (IDEAS).
 - The remaining decode cost is inflate (`infFast`) of coded frame programs: codec-specific, not a shared-execution
   problem.
+
+## Qualification and handoff (raw/qualification.txt)
+- Candidate 52f2bf7d on baseline b82b981a: `validate.sh fast` PASS and `validate.sh authority` PASS (strict, both
+  lanes), once each. Focused: TestDF106*, P2 (native and retire-all), DF16/DF25/DF29/DF42/DF81, TestAuthority*,
+  XDelta/Auth fuzz seeds.
+- No textual conflict with research/df107 at 6819a5fb. After merging, regenerate the Source map
+  (`python3 -I testing-harnesses/deep-frontier/DF106/code/tocshift.py b82b981af`) and `rgProducerSums`
+  (`ZEROS3_PRODUCER_UPDATE=1 go test -run '^TestDF45ProducerIdentity$' .`).
+
