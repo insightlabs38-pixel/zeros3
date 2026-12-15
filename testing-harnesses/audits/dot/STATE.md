@@ -522,3 +522,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3453](ma3453/README.md) actual signed 31 B fetch/upload cut allocs to 16/14 KB from 278/276 KB; max-sized control flat, normal/race unchanged framing/error semantics. [MA3463](ma3463/PLAN.md) clean qualification.
 
 - [MA3461](ma3461/README.md) matched complete curl/CMake dry plans and signed bytes normal/race. Curl whole median 466→455 ms (3/4); CMake 72→70 ms (2/4), no broad ranking cases there. [MA3464](ma3464/PLAN.md) profiles bigger downstream work.
+
+- [MA3455](ma3455/README.md) actual signed native sender/receiver cap cuts tiny stream allocations 583→52 KB and compressed 1.13→0.59 MB, unchanged maximum raw; [MA3465](ma3465/PLAN.md) caps plan-header/record/terminator exactly.

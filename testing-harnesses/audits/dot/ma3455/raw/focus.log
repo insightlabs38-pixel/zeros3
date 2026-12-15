@@ -1,0 +1,108 @@
+=== RUN   TestMA3455NativeStreamScratch
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=0 mode=0 streams=4 ns=1520664 bytes=2339360 allocs=1616
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=0 mode=1 streams=4 ns=977999 bytes=1287768 allocs=1614
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=0 mode=3 streams=4 ns=1068582 bytes=215336 allocs=1621
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=0 mode=2 streams=4 ns=973898 bytes=1257720 allocs=1618
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=1 mode=1 streams=4 ns=946127 bytes=1268872 allocs=1610
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=1 mode=2 streams=4 ns=936512 bytes=1221048 allocs=1604
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=1 mode=0 streams=4 ns=1046769 bytes=2333272 allocs=1607
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=1 mode=3 streams=4 ns=847298 bytes=181200 allocs=1606
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=2 mode=2 streams=4 ns=842270 bytes=1267528 allocs=1628
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=2 mode=3 streams=4 ns=704162 bytes=206568 allocs=1609
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=2 mode=1 streams=4 ns=783807 bytes=1286664 allocs=1610
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=2 mode=0 streams=4 ns=1478223 bytes=2333848 allocs=1612
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=3 mode=3 streams=4 ns=827773 bytes=173160 allocs=1606
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=3 mode=0 streams=4 ns=1374182 bytes=2333336 allocs=1607
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=3 mode=2 streams=4 ns=736190 bytes=1221208 allocs=1606
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=3 mode=1 streams=4 ns=826452 bytes=1252488 allocs=1607
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=4 mode=0 streams=4 ns=933338 bytes=2333096 allocs=1605
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=4 mode=1 streams=4 ns=740182 bytes=1285224 allocs=1607
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=4 mode=3 streams=4 ns=618938 bytes=206408 allocs=1608
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=tiny records=8 round=4 mode=2 streams=4 ns=704126 bytes=1234192 allocs=1637
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=0 mode=0 streams=4 ns=2945687 bytes=4642272 allocs=1687
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=0 mode=1 streams=4 ns=4006091 bytes=4059384 allocs=1676
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=0 mode=3 streams=4 ns=3801873 bytes=3485832 allocs=1675
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=0 mode=2 streams=4 ns=3535893 bytes=4025984 allocs=1667
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=1 mode=1 streams=4 ns=3170221 bytes=4073832 allocs=1681
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=1 mode=2 streams=4 ns=3651817 bytes=4033424 allocs=1673
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=1 mode=0 streams=4 ns=3790887 bytes=4609360 allocs=1686
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=1 mode=3 streams=4 ns=3781998 bytes=3559264 allocs=1686
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=2 mode=2 streams=4 ns=4091020 bytes=4056032 allocs=1701
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=2 mode=3 streams=4 ns=4307656 bytes=3551504 allocs=1697
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=2 mode=1 streams=4 ns=3485817 bytes=4010728 allocs=1674
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=2 mode=0 streams=4 ns=3657240 bytes=4639808 allocs=1724
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=3 mode=3 streams=4 ns=3170341 bytes=3555472 allocs=1694
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=3 mode=0 streams=4 ns=3769705 bytes=4568392 allocs=1701
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=3 mode=2 streams=4 ns=3204763 bytes=4086336 allocs=1697
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=3 mode=1 streams=4 ns=3225354 bytes=4041912 allocs=1686
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=4 mode=0 streams=4 ns=3982045 bytes=4558384 allocs=1677
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=4 mode=1 streams=4 ns=3929156 bytes=4086232 allocs=1696
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=4 mode=3 streams=4 ns=3096014 bytes=3561416 allocs=1698
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=mixed records=8 round=4 mode=2 streams=4 ns=3208253 bytes=3990616 allocs=1673
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=0 mode=0 streams=4 ns=5618934 bytes=6680032 allocs=1148
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=0 mode=1 streams=4 ns=6094932 bytes=6581256 allocs=1156
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=0 mode=3 streams=4 ns=6933020 bytes=6689936 allocs=1162
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=0 mode=2 streams=4 ns=5817938 bytes=6648600 allocs=1173
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=1 mode=1 streams=4 ns=7256067 bytes=6632184 allocs=1176
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=1 mode=2 streams=4 ns=5487671 bytes=6626464 allocs=1183
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=1 mode=0 streams=4 ns=5472152 bytes=6665360 allocs=1182
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=1 mode=3 streams=4 ns=5066150 bytes=6615008 allocs=1168
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=2 mode=2 streams=4 ns=5069004 bytes=6619264 allocs=1187
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=2 mode=3 streams=4 ns=5495478 bytes=6676384 allocs=1148
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=2 mode=1 streams=4 ns=5635493 bytes=6659208 allocs=1160
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=2 mode=0 streams=4 ns=6014500 bytes=6643032 allocs=1142
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=3 mode=3 streams=4 ns=4328648 bytes=6645184 allocs=1145
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=3 mode=0 streams=4 ns=4507077 bytes=6588640 allocs=1144
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=3 mode=2 streams=4 ns=4781401 bytes=6687960 allocs=1160
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=3 mode=1 streams=4 ns=4305483 bytes=6614344 allocs=1159
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=4 mode=0 streams=4 ns=4974131 bytes=6680008 allocs=1143
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=4 mode=1 streams=4 ns=4565074 bytes=6622560 allocs=1161
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=4 mode=3 streams=4 ns=4477161 bytes=6663088 allocs=1157
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=full records=1 round=4 mode=2 streams=4 ns=4143118 bytes=6614920 allocs=1162
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=0 mode=0 streams=4 ns=3896346 bytes=4563464 allocs=1717
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=0 mode=1 streams=4 ns=3397304 bytes=3487096 allocs=1705
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=0 mode=3 streams=4 ns=3180887 bytes=2276224 allocs=1654
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=0 mode=2 streams=4 ns=3041005 bytes=3401240 allocs=1671
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=1 mode=1 streams=4 ns=3150551 bytes=3510192 allocs=1689
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=1 mode=2 streams=4 ns=3357293 bytes=3374192 allocs=1665
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=1 mode=0 streams=4 ns=3192253 bytes=4522664 allocs=1679
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=1 mode=3 streams=4 ns=3026294 bytes=2426640 allocs=1673
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=2 mode=2 streams=4 ns=3513379 bytes=3415384 allocs=1694
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=2 mode=3 streams=4 ns=3135749 bytes=2358368 allocs=1662
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=2 mode=1 streams=4 ns=3301880 bytes=3447712 allocs=1699
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=2 mode=0 streams=4 ns=4063107 bytes=4482736 allocs=1688
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=3 mode=3 streams=4 ns=3532848 bytes=2431592 allocs=1697
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=3 mode=0 streams=4 ns=3454861 bytes=4458568 allocs=1686
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=3 mode=2 streams=4 ns=3291744 bytes=3433856 allocs=1669
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=3 mode=1 streams=4 ns=3239635 bytes=3462400 allocs=1698
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=4 mode=0 streams=4 ns=3545337 bytes=4532352 allocs=1690
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=4 mode=1 streams=4 ns=3177693 bytes=3473848 allocs=1672
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=4 mode=3 streams=4 ns=3016239 bytes=2322688 allocs=1674
+    audit_prefetch_scratch_test.go:104: MA3455 price shape=deflate records=8 round=4 mode=2 streams=4 ns=3275540 bytes=3445280 allocs=1688
+    audit_prefetch_scratch_test.go:108: MA3455 exact: genuine signed raw and compressed transport with byte-exact stored bodies
+--- PASS: TestMA3455NativeStreamScratch (0.33s)
+=== RUN   TestMA3455NativeStreamControls
+=== RUN   TestMA3455NativeStreamControls/verified-prefix
+    zeros3_fb08_test.go:283: cut after one authenticated record, retained one durable record, retransmitted zero verified records
+=== RUN   TestMA3455NativeStreamControls/malformed-frames
+=== RUN   TestMA3455NativeStreamControls/malformed-frames/reorder
+=== RUN   TestMA3455NativeStreamControls/malformed-frames/duplicate
+=== RUN   TestMA3455NativeStreamControls/malformed-frames/drop
+=== RUN   TestMA3455NativeStreamControls/malformed-frames/kind
+=== RUN   TestMA3455NativeStreamControls/malformed-frames/extend
+=== RUN   TestMA3455NativeStreamControls/malformed-frames/end
+=== RUN   TestMA3455NativeStreamControls/malformed-frames/tamper
+=== NAME  TestMA3455NativeStreamControls
+    audit_prefetch_scratch_test.go:115: MA3455 exact: signed frame refusal and preservation of previously verified prefix
+--- PASS: TestMA3455NativeStreamControls (0.01s)
+    --- PASS: TestMA3455NativeStreamControls/verified-prefix (0.00s)
+    --- PASS: TestMA3455NativeStreamControls/malformed-frames (0.01s)
+        --- PASS: TestMA3455NativeStreamControls/malformed-frames/reorder (0.00s)
+        --- PASS: TestMA3455NativeStreamControls/malformed-frames/duplicate (0.00s)
+        --- PASS: TestMA3455NativeStreamControls/malformed-frames/drop (0.00s)
+        --- PASS: TestMA3455NativeStreamControls/malformed-frames/kind (0.00s)
+        --- PASS: TestMA3455NativeStreamControls/malformed-frames/extend (0.00s)
+        --- PASS: TestMA3455NativeStreamControls/malformed-frames/end (0.00s)
+        --- PASS: TestMA3455NativeStreamControls/malformed-frames/tamper (0.00s)
+PASS
+ok  	zeros3	0.343s
