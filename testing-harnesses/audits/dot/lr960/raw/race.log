@@ -1,0 +1,47 @@
+=== RUN   TestLR960IndependentExponentWindows
+=== RUN   TestLR960IndependentExponentWindows/bf16-0-4096
+    audit_history_prune_typed_test.go:130: LR960 price shape=bf16-0 window=4096 stock=1683945 plane=1421601 best=1421601 stockread=266241 planeread=224855 bestread=224855
+    audit_history_prune_typed_test.go:131: LR960 exact: bf16-0 window=4096 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/bf16-0-32768
+    audit_history_prune_typed_test.go:130: LR960 price shape=bf16-0 window=32768 stock=1639072 plane=1392504 best=1392504 stockread=1126431 planeread=957275 bestread=957275
+    audit_history_prune_typed_test.go:131: LR960 exact: bf16-0 window=32768 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/bf16-0-262144
+    audit_history_prune_typed_test.go:130: LR960 price shape=bf16-0 window=262144 stock=1636260 plane=1389034 best=1389034 stockread=8385845 planeread=7118746 bestread=7118746
+    audit_history_prune_typed_test.go:131: LR960 exact: bf16-0 window=262144 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/bf16-1-4096
+    audit_history_prune_typed_test.go:130: LR960 price shape=bf16-1 window=4096 stock=1683817 plane=1421611 best=1421611 stockread=266263 planeread=224869 bestread=224869
+    audit_history_prune_typed_test.go:131: LR960 exact: bf16-1 window=4096 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/bf16-1-32768
+    audit_history_prune_typed_test.go:130: LR960 price shape=bf16-1 window=32768 stock=1639053 plane=1392501 best=1392501 stockread=1126475 planeread=957324 bestread=957324
+    audit_history_prune_typed_test.go:131: LR960 exact: bf16-1 window=32768 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/bf16-1-262144
+    audit_history_prune_typed_test.go:130: LR960 price shape=bf16-1 window=262144 stock=1636120 plane=1388972 best=1388972 stockread=8385011 planeread=7118429 bestread=7118429
+    audit_history_prune_typed_test.go:131: LR960 exact: bf16-1 window=262144 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/uniform-control-4096
+    audit_history_prune_typed_test.go:130: LR960 price shape=uniform-control window=4096 stock=2118144 plane=2123776 best=2118144 stockread=335097 planeread=335988 bestread=335097
+    audit_history_prune_typed_test.go:131: LR960 exact: uniform-control window=4096 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/uniform-control-32768
+    audit_history_prune_typed_test.go:130: LR960 price shape=uniform-control window=32768 stock=2099776 plane=2100480 best=2099776 stockread=1443596 planeread=1444080 bestread=1443596
+    audit_history_prune_typed_test.go:131: LR960 exact: uniform-control window=32768 immutable bytes and scattered reads
+=== RUN   TestLR960IndependentExponentWindows/uniform-control-262144
+    audit_history_prune_typed_test.go:130: LR960 price shape=uniform-control window=262144 stock=2097480 plane=2097688 best=2097480 stockread=10749585 planeread=10750651 bestread=10749585
+    audit_history_prune_typed_test.go:131: LR960 exact: uniform-control window=262144 immutable bytes and scattered reads
+--- PASS: TestLR960IndependentExponentWindows (11.65s)
+    --- PASS: TestLR960IndependentExponentWindows/bf16-0-4096 (1.62s)
+    --- PASS: TestLR960IndependentExponentWindows/bf16-0-32768 (0.76s)
+    --- PASS: TestLR960IndependentExponentWindows/bf16-0-262144 (2.30s)
+    --- PASS: TestLR960IndependentExponentWindows/bf16-1-4096 (1.64s)
+    --- PASS: TestLR960IndependentExponentWindows/bf16-1-32768 (0.74s)
+    --- PASS: TestLR960IndependentExponentWindows/bf16-1-262144 (2.39s)
+    --- PASS: TestLR960IndependentExponentWindows/uniform-control-4096 (1.08s)
+    --- PASS: TestLR960IndependentExponentWindows/uniform-control-32768 (0.25s)
+    --- PASS: TestLR960IndependentExponentWindows/uniform-control-262144 (0.49s)
+=== RUN   TestDF110EntropyRecords
+    zeros3_df110_test.go:79: plane: 262144 -> 177086 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: bf16: 262144 -> 240555 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: small-plane: 300 -> 230 (level 6 alone: codec 1, 230)
+    zeros3_df110_test.go:79: random: 204800 -> 204800 (level 6 alone: codec 0, 204800)
+    zeros3_df110_test.go:79: text: 186000 -> 633 (level 6 alone: codec 1, 633)
+--- PASS: TestDF110EntropyRecords (0.31s)
+PASS
+ok  	zeros3	12.997s
