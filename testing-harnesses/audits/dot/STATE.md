@@ -892,3 +892,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3854 qualified clean bounded exception-window hint on actual compiler and PE with present/absent hints, normal/race lifecycle, exact producer, both Linux and inverse. Sparse map work is priced separately in MA3824; no signed time claim.
 
 - MA3856 sealed standalone bounded cold CAR allocation patch across four exact native groups, public signed clips/whole, race, producer, both Linux, and inverse. At 19:36 a genuine runner detach interrupted ARM64 only; exact connector checkpoint was available, restored same workspace and reused completed receipts. New serial wrapper launched after exactly the missing ARM64 phase.
+
+- MA3832 sealed single checked Git replay piece: 10 exact ordinary/race archive digests, valid split zlib stream and output error boundaries. Separate read-only producer, both Linux and inverse passed after retry without replaying completed phases.

@@ -57,6 +57,10 @@ an independent focused gate, not a replay of the full upstream suite.
   signed public files, normal/race and both Linux builds. Prior paired
   public wrapped CARv2 allocation 8.25 to 3.50 MB per ten cold parses.
 
+- [MA3832 single checked Git replay piece](ma3832/README.md):
+  ordinary/race, real full/REF and eight earlier fixtures, plus valid
+  split stream fallback. Separate from Git root-ID memory qualification.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
