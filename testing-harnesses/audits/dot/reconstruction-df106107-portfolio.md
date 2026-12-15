@@ -135,3 +135,8 @@ after pressure from other cache entry kinds. It remains separate.
 [MA3770](ma3770/README.md) seals the [narrow orphan-seeker patch](ma3770/sealed-df106-107-bounded-orphan-zip-seek-units.patch)
 for this owner. No charge or admission change. [MA3772](ma3772/PLAN.md)
 checks default-budget reachability with controlled wide metadata.
+
+[MA3772](ma3772/README.md) additionally verified that the clean
+bounded ZIP seeker patch activates at the actual default 96 MiB
+budget on a controlled wide-metadata archive, not solely at an
+artificially small cache. It does not establish real-world prevalence.

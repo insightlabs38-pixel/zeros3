@@ -745,3 +745,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3770 sealed the conservative rejected-table seeker detachment on the old DF106/107 stamp: 4 ordinary/3 race, both Linux builds and exact inverse, wheel bytes and ownership, first touch. MA3788 stages a fresh latest-owner root FIFO composition with quiet and pressure guards, not a stacked prior producer stamp.
 
 - MA3782 now binds the immutable eight-row Git fixture (67,727 bytes, exact owner API Git blob) before DF108 native qualification. Fresh recovery uses the verified pinned URL; no latent missing-file shortcut.
+
+- MA3772 actual default 96 MiB cache test passed normal/race: legal 31.15 MB controlled archive kept exact bytes and 29.26 MB stock retention fell to about 3.7 KB, no prevalence claim. MA3790 stages reproducible native Git pack leaf-inflation headroom against independent exact Git object inventory; no skipped decode or default.

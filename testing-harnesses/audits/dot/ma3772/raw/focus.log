@@ -1,0 +1,9 @@
+=== RUN   TestMA3772DefaultPressure
+    audit_history_prune_typed_test.go:86: MA3772 fixture SHA=a8a7b677c7382d7c280c0aaa7bb4c064be41812a637569944cd72b95c01f4c1f archive=31154382 tableBacking=29253632 cap=100663296
+    audit_history_prune_typed_test.go:129: MA3772 price arm=0 retained=29255760 backing=29253632
+    audit_history_prune_typed_test.go:129: MA3772 price arm=1 retained=3704 backing=29253632
+    audit_history_prune_typed_test.go:129: MA3772 price arm=2 retained=29255800 backing=29253632
+    audit_history_prune_typed_test.go:134: MA3772 exact: default admission, owned units and authentic compressed source agree
+--- PASS: TestMA3772DefaultPressure (3.67s)
+PASS
+ok  	zeros3	3.694s
