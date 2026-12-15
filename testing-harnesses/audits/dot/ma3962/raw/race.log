@@ -1,0 +1,26 @@
+=== RUN   TestMA3962ProjectionHintDigest
+=== RUN   TestMA3962ProjectionHintDigest/48
+    audit_history_prune_typed_test.go:75: MA3962 price key=48 rows=1024 round=0 arm=0 ns=1627556 alloc=619936 calls=3091 wire=33785
+    audit_history_prune_typed_test.go:75: MA3962 price key=48 rows=1024 round=0 arm=1 ns=1070205 alloc=161184 calls=19 wire=33785
+    audit_history_prune_typed_test.go:75: MA3962 price key=48 rows=1024 round=0 arm=2 ns=2204176 alloc=390608 calls=3092 wire=33785
+    audit_history_prune_typed_test.go:78: MA3962 exact: canonical full and short hints for key width 48
+=== RUN   TestMA3962ProjectionHintDigest/512
+    audit_history_prune_typed_test.go:75: MA3962 price key=512 rows=1024 round=0 arm=0 ns=2052377 alloc=882080 calls=2067 wire=33781
+    audit_history_prune_typed_test.go:75: MA3962 price key=512 rows=1024 round=0 arm=1 ns=2217817 alloc=816544 calls=1043 wire=33781
+    audit_history_prune_typed_test.go:75: MA3962 price key=512 rows=1024 round=0 arm=2 ns=2644651 alloc=914896 calls=3092 wire=33781
+    audit_history_prune_typed_test.go:78: MA3962 exact: canonical full and short hints for key width 512
+=== RUN   TestMA3962ProjectionHintDigest/1024
+    audit_history_prune_typed_test.go:75: MA3962 price key=1024 rows=1024 round=0 arm=0 ns=3498259 alloc=1406368 calls=2067 wire=33786
+    audit_history_prune_typed_test.go:75: MA3962 price key=1024 rows=1024 round=0 arm=1 ns=2893197 alloc=1340832 calls=1043 wire=33786
+    audit_history_prune_typed_test.go:75: MA3962 price key=1024 rows=1024 round=0 arm=2 ns=2352961 alloc=1504672 calls=3091 wire=33786
+    audit_history_prune_typed_test.go:78: MA3962 exact: canonical full and short hints for key width 1024
+--- PASS: TestMA3962ProjectionHintDigest (0.10s)
+    --- PASS: TestMA3962ProjectionHintDigest/48 (0.03s)
+    --- PASS: TestMA3962ProjectionHintDigest/512 (0.03s)
+    --- PASS: TestMA3962ProjectionHintDigest/1024 (0.04s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.76s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.09s)
+PASS
+ok  	zeros3	2.001s
