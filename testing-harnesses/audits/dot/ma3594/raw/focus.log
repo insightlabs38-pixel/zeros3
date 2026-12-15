@@ -1,0 +1,508 @@
+=== RUN   TestMA3594SnapshotPricing
+=== RUN   TestMA3594SnapshotPricing/512
+=== RUN   TestMA3594SnapshotPricing/512/valid
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=0 mode=0 ns=1464291 lock=1460283 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=0 mode=1 ns=1200713 lock=429756 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=0 mode=2 ns=1185130 lock=467277 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=0 mode=3 ns=1439734 lock=555642 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=0 mode=4 ns=1657092 lock=1652830 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=1 mode=4 ns=1445203 lock=1441537 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=1 mode=3 ns=2045719 lock=1080771 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=1 mode=2 ns=1157809 lock=332392 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=1 mode=1 ns=943665 lock=272736 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=1 mode=0 ns=1348165 lock=1333600 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=2 mode=0 ns=1533295 lock=1529578 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=2 mode=1 ns=999499 lock=270808 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=2 mode=2 ns=1035624 lock=287758 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=2 mode=3 ns=1112500 lock=337597 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=2 mode=4 ns=2072810 lock=2031025 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=3 mode=4 ns=1473244 lock=1469417 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=3 mode=3 ns=1030476 lock=317402 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=3 mode=2 ns=997717 lock=274625 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=3 mode=1 ns=933510 lock=261076 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=3 mode=0 ns=1328927 lock=1325432 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=4 mode=0 ns=1420475 lock=1416880 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=4 mode=1 ns=1567667 lock=573988 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=4 mode=2 ns=1029715 lock=312686 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=4 mode=3 ns=1012810 lock=327616 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=valid r=4 mode=4 ns=1258460 lock=1254902 count=64
+=== RUN   TestMA3594SnapshotPricing/512/bad-first
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=0 mode=0 ns=57938 lock=54441 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=0 mode=1 ns=275316 lock=259127 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=0 mode=2 ns=39880 lock=36386 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=0 mode=3 ns=38568 lock=35135 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=0 mode=4 ns=41222 lock=37786 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=1 mode=4 ns=423655 lock=419757 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=1 mode=3 ns=45619 lock=41955 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=1 mode=2 ns=46931 lock=43466 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=1 mode=1 ns=268596 lock=253377 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=1 mode=0 ns=42955 lock=39461 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=2 mode=0 ns=40091 lock=36618 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=2 mode=1 ns=302476 lock=287597 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=2 mode=2 ns=36295 lock=32792 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=2 mode=3 ns=39510 lock=36114 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=2 mode=4 ns=359843 lock=356215 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=3 mode=4 ns=52990 lock=49544 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=3 mode=3 ns=150928 lock=147371 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=3 mode=2 ns=152320 lock=148847 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=3 mode=1 ns=856123 lock=825256 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=3 mode=0 ns=446715 lock=442799 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=4 mode=0 ns=188004 lock=184469 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=4 mode=1 ns=669881 lock=641909 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=4 mode=2 ns=149977 lock=146466 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=4 mode=3 ns=176947 lock=173351 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-first r=4 mode=4 ns=145950 lock=142431 count=64
+=== RUN   TestMA3594SnapshotPricing/512/bad-eighth
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=0 mode=0 ns=97878 lock=94375 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=0 mode=1 ns=368356 lock=339171 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=0 mode=2 ns=60161 lock=56817 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=0 mode=3 ns=58318 lock=54824 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=0 mode=4 ns=54863 lock=51377 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=1 mode=4 ns=59270 lock=55762 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=1 mode=3 ns=56996 lock=53469 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=1 mode=2 ns=57537 lock=54013 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=1 mode=1 ns=294265 lock=270257 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=1 mode=0 ns=989465 lock=985457 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=2 mode=0 ns=69776 lock=66191 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=2 mode=1 ns=304520 lock=280104 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=2 mode=2 ns=51058 lock=47601 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=2 mode=3 ns=55033 lock=51599 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=2 mode=4 ns=54983 lock=51536 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=3 mode=4 ns=50146 lock=46680 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=3 mode=3 ns=216337 lock=212865 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=3 mode=2 ns=191549 lock=187977 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=3 mode=1 ns=651303 lock=622679 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=3 mode=0 ns=50997 lock=47543 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=4 mode=0 ns=52659 lock=49147 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=4 mode=1 ns=294354 lock=270858 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=4 mode=2 ns=50146 lock=46629 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=4 mode=3 ns=60441 lock=56945 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-eighth r=4 mode=4 ns=331020 lock=327465 count=64
+=== RUN   TestMA3594SnapshotPricing/512/bad-thirtysecond
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=0 mode=0 ns=354926 lock=351099 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=0 mode=1 ns=529469 lock=407964 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=0 mode=2 ns=314475 lock=268201 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=0 mode=3 ns=114853 lock=111207 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=0 mode=4 ns=150507 lock=146733 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=1 mode=4 ns=112661 lock=109034 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=1 mode=3 ns=111448 lock=107999 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=1 mode=2 ns=592575 lock=490472 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=1 mode=1 ns=471682 lock=412324 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=1 mode=0 ns=110707 lock=107159 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=2 mode=0 ns=107162 lock=103646 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=2 mode=1 ns=305782 lock=250839 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=2 mode=2 ns=432073 lock=385240 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=2 mode=3 ns=108304 lock=104758 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=2 mode=4 ns=109605 lock=106123 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=3 mode=4 ns=472894 lock=468886 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=3 mode=3 ns=110807 lock=107253 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=3 mode=2 ns=369899 lock=323829 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=3 mode=1 ns=302747 lock=247788 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=3 mode=0 ns=103706 lock=100240 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=4 mode=0 ns=126101 lock=122550 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=4 mode=1 ns=311090 lock=256162 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=4 mode=2 ns=318982 lock=274024 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=4 mode=3 ns=572734 lock=568900 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=bad-thirtysecond r=4 mode=4 ns=103286 lock=99823 count=64
+=== RUN   TestMA3594SnapshotPricing/512/missing-last
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=0 mode=0 ns=1364510 lock=1360803 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=0 mode=1 ns=971497 lock=255608 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=0 mode=2 ns=963495 lock=284878 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=0 mode=3 ns=961151 lock=316861 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=0 mode=4 ns=2500281 lock=2494443 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=1 mode=4 ns=2675309 lock=2671325 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=1 mode=3 ns=1422177 lock=666734 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=1 mode=2 ns=1676992 lock=759540 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=1 mode=1 ns=1059660 lock=282498 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=1 mode=0 ns=1244740 lock=1240890 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=2 mode=0 ns=1392062 lock=1388146 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=2 mode=1 ns=952348 lock=280521 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=2 mode=2 ns=1127533 lock=331747 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=2 mode=3 ns=1161904 lock=388910 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=2 mode=4 ns=1248025 lock=1244469 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=3 mode=4 ns=2102245 lock=2096617 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=3 mode=3 ns=1226853 lock=442667 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=3 mode=2 ns=1006520 lock=273857 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=3 mode=1 ns=1005458 lock=278224 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=3 mode=0 ns=1262997 lock=1235566 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=4 mode=0 ns=1235205 lock=1231640 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=4 mode=1 ns=1129705 lock=316397 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=4 mode=2 ns=1031988 lock=350622 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=4 mode=3 ns=954752 lock=328077 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=missing-last r=4 mode=4 ns=1873559 lock=1868653 count=64
+=== RUN   TestMA3594SnapshotPricing/512/undersize-before-bad
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=0 mode=0 ns=1498002 lock=1494180 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=0 mode=1 ns=1090537 lock=263427 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=0 mode=2 ns=940811 lock=271973 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=0 mode=3 ns=1075314 lock=422170 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=0 mode=4 ns=1327805 lock=1323880 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=1 mode=4 ns=1272942 lock=1269397 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=1 mode=3 ns=1013611 lock=356254 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=1 mode=2 ns=1693167 lock=554885 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=1 mode=1 ns=968142 lock=310993 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=1 mode=0 ns=1280213 lock=1276618 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=2 mode=0 ns=1227053 lock=1223505 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=2 mode=1 ns=922443 lock=255123 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=2 mode=2 ns=1067832 lock=322564 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=2 mode=3 ns=1024217 lock=318534 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=2 mode=4 ns=1239201 lock=1235507 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=3 mode=4 ns=1228024 lock=1224510 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=3 mode=3 ns=1686306 lock=625107 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=3 mode=2 ns=954982 lock=271708 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=3 mode=1 ns=917115 lock=251111 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=3 mode=0 ns=1262727 lock=1258995 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=4 mode=0 ns=1272712 lock=1268995 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=4 mode=1 ns=932358 lock=254462 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=4 mode=2 ns=931387 lock=270830 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=4 mode=3 ns=1134474 lock=416857 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=512 shape=undersize-before-bad r=4 mode=4 ns=1263407 lock=1259662 count=64
+=== RUN   TestMA3594SnapshotPricing/2048
+=== RUN   TestMA3594SnapshotPricing/2048/valid
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=0 mode=0 ns=5927310 lock=5922404 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=0 mode=1 ns=4683161 lock=1668273 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=0 mode=2 ns=4057888 lock=1290397 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=0 mode=3 ns=4898888 lock=1537192 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=0 mode=4 ns=5936103 lock=5931130 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=1 mode=4 ns=5812487 lock=5803864 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=1 mode=3 ns=4677884 lock=1468045 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=1 mode=2 ns=4897916 lock=1464900 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=1 mode=1 ns=4949805 lock=1609702 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=1 mode=0 ns=6195405 lock=6189879 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=2 mode=0 ns=6285451 lock=6279172 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=2 mode=1 ns=4524072 lock=1442941 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=2 mode=2 ns=4753097 lock=1397225 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=2 mode=3 ns=5003315 lock=1630843 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=2 mode=4 ns=5716212 lock=5711362 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=3 mode=4 ns=5926800 lock=5921282 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=3 mode=3 ns=4608840 lock=1585888 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=3 mode=2 ns=4611273 lock=1401488 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=3 mode=1 ns=4649200 lock=1620387 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=3 mode=0 ns=6587377 lock=6581346 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=4 mode=0 ns=5799337 lock=5794197 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=4 mode=1 ns=4472764 lock=1426318 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=4 mode=2 ns=4460175 lock=1439703 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=4 mode=3 ns=6640647 lock=1290610 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=valid r=4 mode=4 ns=6214760 lock=6208383 count=64
+=== RUN   TestMA3594SnapshotPricing/2048/bad-first
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=0 mode=0 ns=126521 lock=122856 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=0 mode=1 ns=1719942 lock=1635648 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=0 mode=2 ns=66029 lock=62545 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=0 mode=3 ns=791174 lock=786748 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=0 mode=4 ns=62344 lock=58856 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=1 mode=4 ns=511682 lock=507829 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=1 mode=3 ns=133512 lock=129747 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=1 mode=2 ns=432388 lock=428324 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=1 mode=1 ns=1300473 lock=1273382 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=1 mode=0 ns=332096 lock=328253 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=2 mode=0 ns=198660 lock=195066 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=2 mode=1 ns=1659511 lock=1634341 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=2 mode=2 ns=407861 lock=394084 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=2 mode=3 ns=469008 lock=465302 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=2 mode=4 ns=230298 lock=226688 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=3 mode=4 ns=256742 lock=211421 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=3 mode=3 ns=242847 lock=239294 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=3 mode=2 ns=287474 lock=283487 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=3 mode=1 ns=1637217 lock=1606823 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=3 mode=0 ns=48323 lock=44813 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=4 mode=0 ns=625926 lock=621751 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=4 mode=1 ns=1756452 lock=1734909 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=4 mode=2 ns=483209 lock=479524 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=4 mode=3 ns=52329 lock=48840 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-first r=4 mode=4 ns=732386 lock=728661 count=64
+=== RUN   TestMA3594SnapshotPricing/2048/bad-eighth
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=0 mode=0 ns=264359 lock=260737 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=0 mode=1 ns=1913775 lock=1801977 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=0 mode=2 ns=249196 lock=245559 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=0 mode=3 ns=422963 lock=419066 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=0 mode=4 ns=260303 lock=256718 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=1 mode=4 ns=432643 lock=428978 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=1 mode=3 ns=247644 lock=244030 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=1 mode=2 ns=276532 lock=272837 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=1 mode=1 ns=1826693 lock=1733312 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=1 mode=0 ns=63926 lock=60370 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=2 mode=0 ns=432443 lock=428738 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=2 mode=1 ns=1595949 lock=1566563 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=2 mode=2 ns=461853 lock=458016 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=2 mode=3 ns=69445 lock=65928 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=2 mode=4 ns=457441 lock=453616 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=3 mode=4 ns=67843 lock=64368 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=3 mode=3 ns=413734 lock=410071 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=3 mode=2 ns=63295 lock=59828 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=3 mode=1 ns=1561423 lock=1501803 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=3 mode=0 ns=205470 lock=201946 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=4 mode=0 ns=304851 lock=281634 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=4 mode=1 ns=1329537 lock=1294381 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=4 mode=2 ns=331766 lock=327903 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=4 mode=3 ns=128714 lock=125158 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-eighth r=4 mode=4 ns=386308 lock=382533 count=64
+=== RUN   TestMA3594SnapshotPricing/2048/bad-thirtysecond
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=0 mode=0 ns=267644 lock=264028 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=0 mode=1 ns=1598824 lock=1518611 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=0 mode=2 ns=1693683 lock=1587449 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=0 mode=3 ns=137978 lock=134458 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=0 mode=4 ns=491722 lock=488079 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=1 mode=4 ns=258561 lock=254884 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=1 mode=3 ns=290964 lock=287186 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=1 mode=2 ns=1425783 lock=1372254 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=1 mode=1 ns=1666161 lock=1590406 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=1 mode=0 ns=132480 lock=129025 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=2 mode=0 ns=513620 lock=509831 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=2 mode=1 ns=1299192 lock=1238999 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=2 mode=2 ns=2049330 lock=1971506 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=2 mode=3 ns=131799 lock=128297 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=2 mode=4 ns=914645 lock=910759 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=3 mode=4 ns=173642 lock=170076 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=3 mode=3 ns=671069 lock=666934 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=3 mode=2 ns=1483541 lock=1423275 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=3 mode=1 ns=1568493 lock=1500040 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=3 mode=0 ns=316688 lock=313064 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=4 mode=0 ns=514603 lock=510638 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=4 mode=1 ns=1726642 lock=1649472 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=4 mode=2 ns=1279411 lock=1229799 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=4 mode=3 ns=354215 lock=350169 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=bad-thirtysecond r=4 mode=4 ns=423255 lock=419341 count=64
+=== RUN   TestMA3594SnapshotPricing/2048/missing-last
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=0 mode=0 ns=6440270 lock=6435233 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=0 mode=1 ns=4013290 lock=1279954 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=0 mode=2 ns=5045244 lock=1791139 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=0 mode=3 ns=4424882 lock=1464590 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=0 mode=4 ns=6376859 lock=6371800 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=1 mode=4 ns=5920961 lock=5916139 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=1 mode=3 ns=4911346 lock=1524451 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=1 mode=2 ns=5015838 lock=1573573 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=1 mode=1 ns=4170677 lock=1227804 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=1 mode=0 ns=5703722 lock=5699295 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=2 mode=0 ns=6707284 lock=6701876 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=2 mode=1 ns=4439744 lock=1368152 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=2 mode=2 ns=5136721 lock=1527954 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=2 mode=3 ns=4275827 lock=1394980 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=2 mode=4 ns=5686747 lock=5682305 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=3 mode=4 ns=6142144 lock=6136665 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=3 mode=3 ns=4120743 lock=1324113 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=3 mode=2 ns=4350309 lock=1439370 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=3 mode=1 ns=4070316 lock=1194245 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=3 mode=0 ns=6064452 lock=6042263 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=4 mode=0 ns=5928722 lock=5924414 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=4 mode=1 ns=4318151 lock=1285310 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=4 mode=2 ns=4592645 lock=1491852 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=4 mode=3 ns=4261955 lock=1398243 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=missing-last r=4 mode=4 ns=6208985 lock=6204532 count=64
+=== RUN   TestMA3594SnapshotPricing/2048/undersize-before-bad
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=0 mode=0 ns=8314906 lock=8310166 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=0 mode=1 ns=4384160 lock=1410261 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=0 mode=2 ns=4025188 lock=1214758 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=0 mode=3 ns=4395598 lock=1524792 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=0 mode=4 ns=6097217 lock=6092138 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=1 mode=4 ns=6180122 lock=6175545 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=1 mode=3 ns=4588218 lock=1496336 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=1 mode=2 ns=4055584 lock=1213541 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=1 mode=1 ns=4268255 lock=1465762 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=1 mode=0 ns=6065650 lock=6061187 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=2 mode=0 ns=6074923 lock=6070442 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=2 mode=1 ns=4597462 lock=1366593 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=2 mode=2 ns=4145540 lock=1252854 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=2 mode=3 ns=4673067 lock=1624219 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=2 mode=4 ns=6847630 lock=6842581 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=3 mode=4 ns=32706237 lock=32698270 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=3 mode=3 ns=4166392 lock=1310912 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=3 mode=2 ns=4295877 lock=1519724 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=3 mode=1 ns=4764214 lock=1579706 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=3 mode=0 ns=5957526 lock=5953102 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=4 mode=0 ns=6559360 lock=6554033 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=4 mode=1 ns=4503030 lock=1411601 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=4 mode=2 ns=3988393 lock=1213287 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=4 mode=3 ns=4745490 lock=1609993 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=2048 shape=undersize-before-bad r=4 mode=4 ns=6336899 lock=6331683 count=64
+=== RUN   TestMA3594SnapshotPricing/10000
+=== RUN   TestMA3594SnapshotPricing/10000/valid
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=0 mode=0 ns=37229107 lock=37213249 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=0 mode=1 ns=25457962 lock=9142661 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=0 mode=2 ns=26107953 lock=9079248 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=0 mode=3 ns=24347896 lock=8196012 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=0 mode=4 ns=33119607 lock=33105978 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=1 mode=4 ns=38431017 lock=38417753 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=1 mode=3 ns=26384791 lock=9039567 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=1 mode=2 ns=26358276 lock=9131307 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=1 mode=1 ns=25356890 lock=8059533 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=1 mode=0 ns=34308386 lock=34293766 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=2 mode=0 ns=33350239 lock=33337598 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=2 mode=1 ns=25100643 lock=8733624 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=2 mode=2 ns=25642851 lock=8847830 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=2 mode=3 ns=25966354 lock=8864510 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=2 mode=4 ns=33589932 lock=33578404 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=3 mode=4 ns=35453400 lock=35441171 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=3 mode=3 ns=25698741 lock=8463689 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=3 mode=2 ns=23497311 lock=7326325 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=3 mode=1 ns=23204088 lock=7170209 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=3 mode=0 ns=31884947 lock=31873407 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=4 mode=0 ns=32833820 lock=32821560 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=4 mode=1 ns=26029941 lock=8608502 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=4 mode=2 ns=25646201 lock=8175880 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=4 mode=3 ns=26389018 lock=9535756 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=valid r=4 mode=4 ns=35049696 lock=35014826 count=64
+=== RUN   TestMA3594SnapshotPricing/10000/bad-first
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=0 mode=0 ns=1843589 lock=1838684 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=0 mode=1 ns=7553716 lock=7501459 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=0 mode=2 ns=1280499 lock=1275492 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=0 mode=3 ns=943505 lock=938694 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=0 mode=4 ns=1196672 lock=1191767 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=1 mode=4 ns=1345822 lock=1340384 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=1 mode=3 ns=1180353 lock=1175103 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=1 mode=2 ns=1040651 lock=1035772 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=1 mode=1 ns=8988758 lock=8894056 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=1 mode=0 ns=1143627 lock=1138785 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=2 mode=0 ns=1047192 lock=1042262 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=2 mode=1 ns=8982704 lock=8700572 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=2 mode=2 ns=1206452 lock=1201724 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=2 mode=3 ns=1052799 lock=1047978 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=2 mode=4 ns=1445773 lock=1440598 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=3 mode=4 ns=1509890 lock=1504552 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=3 mode=3 ns=1199662 lock=1195195 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=3 mode=2 ns=798575 lock=794679 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=3 mode=1 ns=7886299 lock=7822971 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=3 mode=0 ns=884815 lock=880491 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=4 mode=0 ns=687528 lock=683677 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=4 mode=1 ns=7851336 lock=7786550 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=4 mode=2 ns=904556 lock=900329 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=4 mode=3 ns=937545 lock=933667 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-first r=4 mode=4 ns=1021433 lock=1017426 count=64
+=== RUN   TestMA3594SnapshotPricing/10000/bad-eighth
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=0 mode=0 ns=1043586 lock=1039532 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=0 mode=1 ns=7828201 lock=7718802 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=0 mode=2 ns=984627 lock=980184 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=0 mode=3 ns=968723 lock=964275 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=0 mode=4 ns=3200623 lock=3195117 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=1 mode=4 ns=1040491 lock=1036337 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=1 mode=3 ns=1548889 lock=1544222 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=1 mode=2 ns=867410 lock=863541 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=1 mode=1 ns=9073872 lock=8895670 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=1 mode=0 ns=1835041 lock=1829846 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=2 mode=0 ns=1312922 lock=1307444 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=2 mode=1 ns=9432784 lock=9319725 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=2 mode=2 ns=1321185 lock=1316397 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=2 mode=3 ns=1385442 lock=1380024 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=2 mode=4 ns=1827139 lock=1821743 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=3 mode=4 ns=1935683 lock=1930116 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=3 mode=3 ns=1144738 lock=1139469 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=3 mode=2 ns=1050527 lock=1045249 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=3 mode=1 ns=7997586 lock=7924185 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=3 mode=0 ns=1265371 lock=1260656 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=4 mode=0 ns=971607 lock=966840 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=4 mode=1 ns=11579905 lock=11429140 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=4 mode=2 ns=1636481 lock=1630833 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=4 mode=3 ns=2865778 lock=2857608 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-eighth r=4 mode=4 ns=2469298 lock=2463218 count=64
+=== RUN   TestMA3594SnapshotPricing/10000/bad-thirtysecond
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=0 mode=0 ns=2430750 lock=2424367 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=0 mode=1 ns=12675170 lock=11724756 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=0 mode=2 ns=19622069 lock=18004187 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=0 mode=3 ns=7690413 lock=7612306 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=0 mode=4 ns=2845687 lock=2840316 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=1 mode=4 ns=3986319 lock=3980194 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=1 mode=3 ns=5389613 lock=5383395 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=1 mode=2 ns=17551686 lock=16463882 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=1 mode=1 ns=91304412 lock=81571577 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=1 mode=0 ns=33740058 lock=33629064 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=2 mode=0 ns=70940416 lock=70744376 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=2 mode=1 ns=38084521 lock=35607041 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=2 mode=2 ns=27292617 lock=25625481 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=2 mode=3 ns=6280479 lock=6273508 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=2 mode=4 ns=3028426 lock=3022611 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=3 mode=4 ns=18728941 lock=18718412 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=3 mode=3 ns=4113204 lock=4105881 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=3 mode=2 ns=14795422 lock=14229694 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=3 mode=1 ns=19251304 lock=17601535 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=3 mode=0 ns=4905051 lock=4896399 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=4 mode=0 ns=4008545 lock=4002925 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=4 mode=1 ns=15391243 lock=14788121 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=4 mode=2 ns=13444501 lock=13021695 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=4 mode=3 ns=1437192 lock=1432307 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=bad-thirtysecond r=4 mode=4 ns=1539716 lock=1534929 count=64
+=== RUN   TestMA3594SnapshotPricing/10000/missing-last
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=0 mode=0 ns=35553573 lock=35543513 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=0 mode=1 ns=27618705 lock=8819037 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=0 mode=2 ns=24680987 lock=9128472 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=0 mode=3 ns=24320613 lock=7771647 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=0 mode=4 ns=33219837 lock=33212506 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=1 mode=4 ns=32363244 lock=32353311 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=1 mode=3 ns=22339781 lock=6744779 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=1 mode=2 ns=24680577 lock=8117497 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=1 mode=1 ns=25319612 lock=8287008 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=1 mode=0 ns=32834976 lock=32826363 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=2 mode=0 ns=31701133 lock=31692675 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=2 mode=1 ns=23077295 lock=7376285 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=2 mode=2 ns=23265138 lock=7447336 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=2 mode=3 ns=24381545 lock=8377826 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=2 mode=4 ns=35691532 lock=35679700 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=3 mode=4 ns=35486252 lock=35475235 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=3 mode=3 ns=25152249 lock=8113020 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=3 mode=2 ns=26779927 lock=8881089 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=3 mode=1 ns=25301164 lock=8442694 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=3 mode=0 ns=31337053 lock=31328369 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=4 mode=0 ns=31691018 lock=31682267 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=4 mode=1 ns=22905666 lock=7337569 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=4 mode=2 ns=23404178 lock=7641222 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=4 mode=3 ns=24210777 lock=7861156 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=missing-last r=4 mode=4 ns=30746080 lock=30738001 count=64
+=== RUN   TestMA3594SnapshotPricing/10000/undersize-before-bad
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=0 mode=0 ns=31935507 lock=31925757 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=0 mode=1 ns=25843123 lock=8727576 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=0 mode=2 ns=24128763 lock=7551246 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=0 mode=3 ns=23160761 lock=7281402 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=0 mode=4 ns=31147336 lock=31139535 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=1 mode=4 ns=32118945 lock=32109057 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=1 mode=3 ns=27565028 lock=9431000 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=1 mode=2 ns=25320778 lock=8206831 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=1 mode=1 ns=23105141 lock=7335186 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=1 mode=0 ns=30544340 lock=30536019 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=2 mode=0 ns=37450700 lock=37439618 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=2 mode=1 ns=23975190 lock=7073818 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=2 mode=2 ns=23726043 lock=7685867 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=2 mode=3 ns=22573287 lock=7188811 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=2 mode=4 ns=30790638 lock=30781813 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=3 mode=4 ns=32401857 lock=32392162 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=3 mode=3 ns=23191020 lock=7302368 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=3 mode=2 ns=23410922 lock=7333027 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=3 mode=1 ns=22362774 lock=6878303 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=3 mode=0 ns=31035553 lock=31026932 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=4 mode=0 ns=32943595 lock=32932265 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=4 mode=1 ns=22765477 lock=7095625 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=4 mode=2 ns=23895700 lock=7642794 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=4 mode=3 ns=24041916 lock=7430218 count=64
+    audit_completion_preflight_test.go:76: MA3594 price n=10000 shape=undersize-before-bad r=4 mode=4 ns=34633839 lock=34623429 count=64
+=== NAME  TestMA3594SnapshotPricing
+    audit_completion_preflight_test.go:83: MA3594 exact: current method pointer snapshots and request/error precedence
+--- PASS: TestMA3594SnapshotPricing (3.38s)
+    --- PASS: TestMA3594SnapshotPricing/512 (0.12s)
+        --- PASS: TestMA3594SnapshotPricing/512/valid (0.04s)
+        --- PASS: TestMA3594SnapshotPricing/512/bad-first (0.01s)
+        --- PASS: TestMA3594SnapshotPricing/512/bad-eighth (0.00s)
+        --- PASS: TestMA3594SnapshotPricing/512/bad-thirtysecond (0.01s)
+        --- PASS: TestMA3594SnapshotPricing/512/missing-last (0.03s)
+        --- PASS: TestMA3594SnapshotPricing/512/undersize-before-bad (0.03s)
+    --- PASS: TestMA3594SnapshotPricing/2048 (0.48s)
+        --- PASS: TestMA3594SnapshotPricing/2048/valid (0.14s)
+        --- PASS: TestMA3594SnapshotPricing/2048/bad-first (0.02s)
+        --- PASS: TestMA3594SnapshotPricing/2048/bad-eighth (0.01s)
+        --- PASS: TestMA3594SnapshotPricing/2048/bad-thirtysecond (0.02s)
+        --- PASS: TestMA3594SnapshotPricing/2048/missing-last (0.13s)
+        --- PASS: TestMA3594SnapshotPricing/2048/undersize-before-bad (0.16s)
+    --- PASS: TestMA3594SnapshotPricing/10000 (2.78s)
+        --- PASS: TestMA3594SnapshotPricing/10000/valid (0.78s)
+        --- PASS: TestMA3594SnapshotPricing/10000/bad-first (0.06s)
+        --- PASS: TestMA3594SnapshotPricing/10000/bad-eighth (0.08s)
+        --- PASS: TestMA3594SnapshotPricing/10000/bad-thirtysecond (0.46s)
+        --- PASS: TestMA3594SnapshotPricing/10000/missing-last (0.70s)
+        --- PASS: TestMA3594SnapshotPricing/10000/undersize-before-bad (0.69s)
+=== RUN   TestMA3594SignedDetachedShort
+=== RUN   TestMA3594SignedDetachedShort/sign-surface
+=== RUN   TestMA3594SignedDetachedShort/durable-replace
+=== RUN   TestMA3594SignedDetachedShort/racing-replacement
+=== NAME  TestMA3594SignedDetachedShort
+    audit_completion_preflight_test.go:96: MA3594 exact: detached signed complete, replacement and concurrency controls
+--- PASS: TestMA3594SignedDetachedShort (0.37s)
+    --- PASS: TestMA3594SignedDetachedShort/sign-surface (0.25s)
+    --- PASS: TestMA3594SignedDetachedShort/durable-replace (0.07s)
+    --- PASS: TestMA3594SignedDetachedShort/racing-replacement (0.05s)
+PASS
+ok  	zeros3	3.769s
