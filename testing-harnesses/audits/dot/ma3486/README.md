@@ -12,4 +12,4 @@ No protocol bytes, supported range, admission cap, persistence or
 signature validation changes. This qualifies the exact composition,
 not a new allocation benchmark. Use this or the relevant standalone
 native patches, not both. The additional compressed-prefix test
-is isolated in MA3487 on this exact stamp.
+[passed in MA3487](../ma3487/README.md) on this exact stamp.
