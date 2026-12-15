@@ -13,7 +13,11 @@ tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)"; trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=100 GOFLAGS="-p=1 -buildvcs=false"
 . ./run-tools/go-fixture-no-vcs.sh
 audit_go_fixture_novcs "$tmp/bin"
-for f in "$PWD"/ma3984/upstream/{go.mod,zeros3.go,zeros3*_test.go};do ln -sfn "$f" ma4028/src/;done
+for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma4028/src/;done
+# Root code is also an embed input; Go requires a regular file.
+if [[ -L ma4028/src/zeros3.go ]];then rm -- ma4028/src/zeros3.go;fi
+cp ma3984/upstream/zeros3.go ma4028/src/zeros3.go
+test "$(git hash-object ma4028/src/zeros3.go)" = f5d66b7ca7c1fbc9c8c08b4dd808d8e2d145e62e
 cp ma4028/ma4028_test.go ma4028/src/audit_history_prune_typed_test.go
 cp ma4012/ma4012_test.go ma4028/src/zeros3_ma4012_probe_test.go
 f=testing-harnesses/z4/testdata/a4-managed/lab-managed.json.gz
