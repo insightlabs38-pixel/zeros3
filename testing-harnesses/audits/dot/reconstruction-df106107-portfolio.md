@@ -145,3 +145,8 @@ artificially small cache. It does not establish real-world prevalence.
 on the exact MA3712 source after restoring immutable fixtures:
 26 ordinary groups and nine race, zero skips. It is not a
 full-suite or general signed-latency result.
+
+[MA3776](ma3776/README.md) sealed and tested the in-place
+alternative instead of stacking it on the copied clean patch.
+[MA3788](ma3788/PLAN.md) ports the selected root FIFO improvements
+to the actual newer owner under one fresh stamp.
