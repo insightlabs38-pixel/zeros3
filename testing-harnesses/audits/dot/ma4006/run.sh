@@ -24,8 +24,8 @@ ln -sfn "$PWD/ma3984/upstream/$f" "ma4006/src/$f"
 cd ma4006/src
 gofmt -w zeros3.go audit_history_prune_typed_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
-race_targets='^Test(MA4006SpoolFirstRun|DF111SpoolSpill|DF111ManagedLifecycle)$'
-targets='^Test(MA4006SpoolFirstRun|DF111SpoolSpill|DF111ManagedLifecycle)$'
+race_targets='^Test(MA4006SpoolFirstRun|DF111SpoolSpill|MA4006ManagedBoth)$'
+targets='^Test(MA4006SpoolFirstRun|DF111SpoolSpill|MA4006ManagedBoth)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA4006_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA4006 exact' "../raw/$p.log")" = 5;done

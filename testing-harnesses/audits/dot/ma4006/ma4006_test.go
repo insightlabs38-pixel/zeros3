@@ -173,3 +173,12 @@ func ma4006IO(t testing.TB) (v [4]uint64) {
 	}
 	return
 }
+
+func TestMA4006ManagedBoth(t *testing.T) {
+	old := repIXspoolMem
+	defer func() { repIXspoolMem = old; ma4006Direct = false }()
+	repIXspoolMem = 4096
+	t.Run("stock", TestDF111ManagedLifecycle)
+	ma4006Direct = true
+	t.Run("candidate", TestDF111ManagedLifecycle)
+}
