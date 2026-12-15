@@ -73,7 +73,7 @@ func TestMA3578ActualAssembly(t *testing.T) {
 				}
 			}
 			if packed {
-				p, _ := dpCounts(t, dir)
+				_, p := dpCounts(t, dir)
 				if p == 0 {
 					t.Fatal("missing packed fixture")
 				}

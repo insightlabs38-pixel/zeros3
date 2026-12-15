@@ -2,7 +2,7 @@
 
 ## Active audit: DF104/105 native owner
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T12:18:56+00:00; expires 2026-12-15T13:03:56+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T12:59:23+00:00; expires 2026-12-15T13:44:23+00:00.
 - Pinned integration owner (read-only): `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. Audit publication goes only to `audit/dot`.
 - Resume this owner with the exact-commit overlay and `--df104105-only` recovery, then the serial launcher with `--run --df104105`. MA3538 checked the actual over-cap profile at f80bbc67: two deterministic shards, 516 plus 515 exact blobs, no downloads or repeated tests. Plan against the latest immutable overlay, validate every shard, then launch.
 - Follow-ups: actual bytes near the bulk limit (MA3469), clean decoded reuse (MA3475), balanced planner allocations/timing (MA3476), LZRC matcher and weighted apply (MA3478/MA3479), count-only pricing (MA3481). Keep experiments separate from qualified production patches.
@@ -603,3 +603,4 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3570 digest-text reuse kept exact loose/packed canonical output and legacy normalization normal/race, but both-stock spread dwarfed the material gain; held. MA3572 staged witness strengthened to actually sign both completion and final GET with candidate enabled. MA3576 isolates the non-speculative reader and prefix worker scratch costs from read-ahead slot ownership.
 - MA3572 actual raw packed parallel assembly allocation 12.21 to 3.92 MB at 11 MiB, faster than both stock repeats in all five pairs. Compressed saves allocation but loses elapsed; default-labelled loose was not a layout witness. LR930 separately exhausts abstract slot ownership and vends no Go timing claim. MA3578 stages a raw-only guard and requires true loose/threshold controls.
 - MA3576 separate serial prefix/reader tests reduced raw prefix allocation 7.76 to 0.39 MB and compressed 9.59 to 0.68 MB, five of five versus both stocks, exact state and byte stream under normal/race. The default-placement lane is not evidence for loose objects. MA3580 prepares a clean threshold-guarded prefix-worker patch and signed replacement/actual placement/reopen controls.
+- MA3578 first focus had four passing layout arms; the small packed guard used the wrong result from dpCounts (loose count, not pack count). Fixed the witness to check the actual sealed pack count and retained independent per-ref layout tests. This was a fixture assertion, not an interrupted cloud runner or scratch mismatch. MA3580 signed prefix qualification continues on the serialized queue.
