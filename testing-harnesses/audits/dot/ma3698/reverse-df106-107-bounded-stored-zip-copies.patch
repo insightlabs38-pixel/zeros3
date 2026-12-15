@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139,14 +139,14 @@
+ //   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
+ //   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+ //   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118613    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119845    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120789    Verified decoded-window cache (B9)
+-//   123075    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124365    Windowed and estimated similarity deltas (extracted dcore)
+-//   126624    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134745    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141017    CLI dispatch, HTTP server/startup, and main
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114558,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "cb49c1fcafb39ff9a7ae0e3597d686d19c47128f41ae5b0f0d724e3e05a92db5"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 
+@@ -118370,13 +118370,7 @@
+ 		return err
+ 	case zipSegStored:
+ 		buf := make([]byte, hi-lo)
+-		src := plain
+-		if hi-lo >= zipAheadBytes {
+-			if ahead, ok := plain.(*zipAhead); ok {
+-				src = ahead.ra
+-			}
+-		}
+-		if k, _ := src.ReadAt(buf, s.plain+lo); int64(k) != hi-lo {
++		if k, _ := plain.ReadAt(buf, s.plain+lo); int64(k) != hi-lo {
+ 			return fmt.Errorf("%w: zip plaintext short at %d", errRepShort, s.plain+lo)
+ 		}
+ 		_, err := w.Write(buf)
+@@ -118565,14 +118559,6 @@
+ 			batch += segs[hi].plainLen
+ 			hi++
+ 		}
+-		if seg := &segs[lo]; hi-lo == 1 && seg.kind == zipSegStored &&
+-			min(end, seg.out+seg.outLen)-max(off, seg.out) >= zipAheadBytes {
+-			if err := clip(c, lo, w); err != nil {
+-				return err
+-			}
+-			lo = hi
+-			continue
+-		}
+ 		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {
+ 			var one [1]byte
+ 			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start

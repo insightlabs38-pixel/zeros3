@@ -1,0 +1,28 @@
+=== RUN   TestMA3698StoredWhole
+=== RUN   TestMA3698StoredWhole/false
+    audit_clean_current_test.go:86: MA3698 price big=false shape=0 r=0 arm=0 requested=23204 ns=1355677 bytes=1704584 allocs=917
+    audit_clean_current_test.go:86: MA3698 price big=false shape=1 r=0 arm=0 requested=1700 ns=72840 bytes=136016 allocs=43
+    audit_clean_current_test.go:90: MA3698 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3698StoredWhole/true
+    audit_clean_current_test.go:86: MA3698 price big=true shape=0 r=0 arm=0 requested=24693306 ns=71756495 bytes=43135056 allocs=918
+    audit_clean_current_test.go:86: MA3698 price big=true shape=1 r=0 arm=0 requested=1700 ns=114072 bytes=136016 allocs=43
+    audit_clean_current_test.go:86: MA3698 price big=true shape=2 r=0 arm=0 requested=24669802 ns=46308767 bytes=24674432 allocs=3
+    audit_clean_current_test.go:86: MA3698 price big=true shape=3 r=0 arm=0 requested=4096 ns=20758355 bytes=16848104 allocs=23
+    audit_clean_current_test.go:90: MA3698 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3698StoredWhole (1.31s)
+    --- PASS: TestMA3698StoredWhole/false (0.09s)
+    --- PASS: TestMA3698StoredWhole/true (1.16s)
+=== RUN   TestMA3698WriteFailure
+    audit_clean_current_test.go:107: MA3698 exact: no output from a short stored segment; same error class
+--- PASS: TestMA3698WriteFailure (0.00s)
+=== RUN   TestMA3698SignedArchive
+    audit_clean_current_test.go:167: MA3698 exact: 10 signed whole or interior responses over 1 actual ZIP representations
+--- PASS: TestMA3698SignedArchive (44.80s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.56s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.31s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.46s)
+PASS
+ok  	zeros3	57.111s
