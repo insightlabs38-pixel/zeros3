@@ -1,0 +1,34 @@
+=== RUN   TestMA3824ExceptionCursor
+=== RUN   TestMA3824ExceptionCursor/compiler
+    audit_history_prune_typed_test.go:82: MA3824 work name=compiler shape=sparse mode=0 map=69300 cmp=0 protected=2
+    audit_history_prune_typed_test.go:82: MA3824 work name=compiler shape=sparse mode=1 map=5404 cmp=0 protected=2
+    audit_history_prune_typed_test.go:82: MA3824 work name=compiler shape=sparse mode=2 map=0 cmp=5404 protected=2
+    audit_history_prune_typed_test.go:102: MA3824 price name=compiler shape=sparse r=0 arm=0 ns=47563145 alloc=2065536
+    audit_history_prune_typed_test.go:102: MA3824 price name=compiler shape=sparse r=0 arm=1 ns=47706992 alloc=2065536
+    audit_history_prune_typed_test.go:102: MA3824 price name=compiler shape=sparse r=0 arm=2 ns=47876819 alloc=2065536
+    audit_history_prune_typed_test.go:82: MA3824 work name=compiler shape=whole-region mode=0 map=532231 cmp=0 protected=6
+    audit_history_prune_typed_test.go:82: MA3824 work name=compiler shape=whole-region mode=1 map=219538 cmp=0 protected=6
+    audit_history_prune_typed_test.go:82: MA3824 work name=compiler shape=whole-region mode=2 map=0 cmp=204653 protected=6
+    audit_history_prune_typed_test.go:102: MA3824 price name=compiler shape=whole-region r=0 arm=0 ns=680201725 alloc=78118992
+    audit_history_prune_typed_test.go:102: MA3824 price name=compiler shape=whole-region r=0 arm=1 ns=448616567 alloc=78118960
+    audit_history_prune_typed_test.go:102: MA3824 price name=compiler shape=whole-region r=0 arm=2 ns=462969921 alloc=78118976
+    audit_history_prune_typed_test.go:106: MA3824 exact: compiler code bytes; 6 exceptions recorded
+=== RUN   TestMA3824ExceptionCursor/windows
+    audit_history_prune_typed_test.go:82: MA3824 work name=windows shape=sparse mode=0 map=69608 cmp=0 protected=6
+    audit_history_prune_typed_test.go:82: MA3824 work name=windows shape=sparse mode=1 map=15738 cmp=0 protected=6
+    audit_history_prune_typed_test.go:82: MA3824 work name=windows shape=sparse mode=2 map=0 cmp=10894 protected=6
+    audit_history_prune_typed_test.go:102: MA3824 price name=windows shape=sparse r=0 arm=0 ns=42354688 alloc=1938560
+    audit_history_prune_typed_test.go:102: MA3824 price name=windows shape=sparse r=0 arm=1 ns=42894803 alloc=1938560
+    audit_history_prune_typed_test.go:102: MA3824 price name=windows shape=sparse r=0 arm=2 ns=40156491 alloc=1938560
+    audit_history_prune_typed_test.go:82: MA3824 work name=windows shape=whole-region mode=0 map=30304 cmp=0 protected=3
+    audit_history_prune_typed_test.go:82: MA3824 work name=windows shape=whole-region mode=1 map=30304 cmp=0 protected=3
+    audit_history_prune_typed_test.go:82: MA3824 work name=windows shape=whole-region mode=2 map=0 cmp=21663 protected=3
+    audit_history_prune_typed_test.go:102: MA3824 price name=windows shape=whole-region r=0 arm=0 ns=20713749 alloc=2064432
+    audit_history_prune_typed_test.go:102: MA3824 price name=windows shape=whole-region r=0 arm=1 ns=20046794 alloc=2064432
+    audit_history_prune_typed_test.go:102: MA3824 price name=windows shape=whole-region r=0 arm=2 ns=19787422 alloc=2064432
+    audit_history_prune_typed_test.go:106: MA3824 exact: windows code bytes; 3 exceptions recorded
+--- PASS: TestMA3824ExceptionCursor (6.99s)
+    --- PASS: TestMA3824ExceptionCursor/compiler (5.41s)
+    --- PASS: TestMA3824ExceptionCursor/windows (0.42s)
+PASS
+ok  	zeros3	8.047s
