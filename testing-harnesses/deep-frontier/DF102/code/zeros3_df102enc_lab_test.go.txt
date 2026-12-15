@@ -12,8 +12,8 @@ import (
 // literal-run skipping and token-count block splits with a fixed / dynamic /
 // stored choice per block.
 const (
-	bdBits = 15
-	bdWays = 4
+	bdBits  = 15
+	bdWays  = 4
 	bdLBits = 15
 )
 
@@ -22,9 +22,9 @@ type bdParams struct {
 	skip                   uint // literal-run skip log (0: none)
 	long                   bool
 	blockToks              int
-	insertMax              int // insert every position of a match up to this length, else only its ends
-	tooFar                 int // 4-byte matches farther than this are ignored (0: none)
-	stride                 int // in-match insertion stride (0/1: every position)
+	insertMax              int  // insert every position of a match up to this length, else only its ends
+	tooFar                 int  // 4-byte matches farther than this are ignored (0: none)
+	stride                 int  // in-match insertion stride (0/1: every position)
 	mask                   bool // branch-free candidate filter (step2)
 }
 

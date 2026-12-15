@@ -1,0 +1,8 @@
+# Frozen before the held-out screen run (written 2026-12-15T00:20:07Z; held-out builds began 00:20:22Z). Dev families: gz, dictrep, rand, mixgz, mixrep, dictonly, bin, src.
+# Candidate S-MM: lzrcWorthTrying with the Miller-Madow bias term (K-1)/(2 n ln 2) added to the plug-in entropy (K = symbols seen).
+# Held-out families: held (png+zip+jar+bz2 interleaved with python3.11 .py), heldbin (pyc + .so slices), heldpng (png+zip+jar+bz2 only).
+# Adopt only if, on every held-out family:
+#  H1 oracle-shrinkable blocks rejected by S-MM but passed by the incumbent: total lost saving <= 0.01% of oracle saving (or 0 bytes);
+#  H2 S-MM avoids parse time on non-shrinking blocks (false-pass parse ms lower) on at least the compressed-member families;
+#  H3 end-to-end cold rebalance (engine A/B, interleaved): stored bytes within +0.01%, pass CPU not higher beyond A/A spread.
+# D76-S dictionary-seeded screen: adopt only if it adds net-positive saving blocks with false-pass parse cost below the parse work avoided; dev shows 0 new blocks, so it is not carried to held-out as a candidate.

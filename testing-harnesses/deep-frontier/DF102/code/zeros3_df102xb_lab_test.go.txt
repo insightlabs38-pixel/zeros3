@@ -1,0 +1,53 @@
+//go:build df102xb
+
+package main
+
+// DF102 cross-build reader: built into both the baseline and the candidate
+// tree. Opens ZEROS3_DF102_READ, runs verify -deep, reads every object of
+// bucket b whole and by a range, and prints a digest of all contents.
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestDF102CrossRead(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF102_READ")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF102_READ")
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if !res.OK() {
+		t.Fatalf("verify -deep: %+v", res)
+	}
+	h := sha256.New()
+	n, after := 0, ""
+	for {
+		page, err := s.ListObjectsV2("b", "", "", after, 1000)
+		mustOK(t, err)
+		for _, o := range page.contents {
+			_, b, err := s.GetObject("b", o.key)
+			mustOK(t, err)
+			if len(b) > 2 {
+				_, _, r, err := s.GetObjectRange("b", o.key, byteRange{1, int64(len(b) - 2)})
+				mustOK(t, err)
+				if string(r) != string(b[1:len(b)-1]) {
+					t.Fatalf("range %s", o.key)
+				}
+			}
+			fmt.Fprintf(h, "%s\x00%x\x00", o.key, sha256.Sum256(b))
+			n++
+			after = o.key
+		}
+		if !page.truncated {
+			break
+		}
+	}
+	fmt.Printf("DF102XB\t%s\tobjects=%d\tdigest=%x\tverify=ok\n", dir, n, h.Sum(nil))
+}

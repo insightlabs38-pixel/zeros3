@@ -376,6 +376,19 @@ func TestDF102BlockChoice(t *testing.T) {
 			}
 		}
 		tf, td := dec(fix, sel), dec(dyn, sel)
+		var ties []int
+		var tieBits int
+		for i := range recs {
+			if fix[i] != nil && dyn[i] != nil && len(fix[i]) == len(dyn[i]) && !bytes.Equal(fix[i], dyn[i]) {
+				ties = append(ties, i)
+			}
+		}
+		_ = tieBits
+		if len(ties) > 0 {
+			xf, xd := dec(fix, ties), dec(dyn, ties)
+			t.Logf(`{"store":%q,"byte_ties":%d,"tie_dec_fix_us":%.3f,"tie_dec_dyn_us":%.3f,"tie_saved_us_per_record":%.3f}`, st[0], len(ties),
+				xf*1e6/float64(len(ties)), xd*1e6/float64(len(ties)), (xd-xf)*1e6/float64(len(ties)))
+		}
 		keys := slices.Sorted(func(y func(int) bool) {
 			for k := range hist {
 				if !y(k) {
