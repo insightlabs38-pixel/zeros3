@@ -1,0 +1,115 @@
+=== RUN   TestMA3604VersionOutputExact
+    audit_history_version_writer_test.go:60: MA3604 exact: nil/current/newest-first/deleted/escaped text and JSON output
+--- PASS: TestMA3604VersionOutputExact (0.00s)
+=== RUN   TestMA3604Price
+=== RUN   TestMA3604Price/128-false
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=0 mode=0 ns=81634 alloc=46528 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=0 mode=1 ns=79681 alloc=79456 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=0 mode=2 ns=64677 alloc=45888 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=1 mode=2 ns=106841 alloc=45888 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=1 mode=1 ns=61844 alloc=80096 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=1 mode=0 ns=61713 alloc=45888 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=2 mode=0 ns=60511 alloc=46528 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=2 mode=1 ns=80592 alloc=79456 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=2 mode=2 ns=107452 alloc=46528 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=3 mode=2 ns=69315 alloc=45888 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=3 mode=1 ns=73571 alloc=80096 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=3 mode=0 ns=62033 alloc=45888 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=4 mode=0 ns=70897 alloc=46528 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=4 mode=1 ns=57446 alloc=79456 bytes=16439
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=false r=4 mode=2 ns=61773 alloc=46528 bytes=16439
+=== RUN   TestMA3604Price/128-true
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=0 mode=0 ns=125008 alloc=134944 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=0 mode=1 ns=395517 alloc=101024 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=0 mode=2 ns=318040 alloc=359680 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=1 mode=2 ns=340694 alloc=248592 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=1 mode=1 ns=289517 alloc=100976 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=1 mode=0 ns=205910 alloc=359680 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=2 mode=0 ns=113271 alloc=134928 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=2 mode=1 ns=192840 alloc=100448 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=2 mode=2 ns=187222 alloc=359680 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=3 mode=2 ns=237358 alloc=134912 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=3 mode=1 ns=269076 alloc=100976 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=3 mode=0 ns=194623 alloc=359680 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=4 mode=0 ns=151569 alloc=248592 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=4 mode=1 ns=196486 alloc=100976 bytes=32633
+    audit_history_version_writer_test.go:96: MA3604 price n=128 json=true r=4 mode=2 ns=182646 alloc=360992 bytes=32633
+=== RUN   TestMA3604Price/8192-false
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=0 mode=0 ns=5162327 alloc=4089464 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=0 mode=1 ns=5109507 alloc=936344 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=0 mode=2 ns=6239862 alloc=4089688 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=1 mode=2 ns=4898729 alloc=4089464 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=1 mode=1 ns=3321991 alloc=935704 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=1 mode=0 ns=8115090 alloc=4089464 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=2 mode=0 ns=4766358 alloc=4089480 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=2 mode=1 ns=4051320 alloc=935704 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=2 mode=2 ns=7774016 alloc=4089464 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=3 mode=2 ns=4911017 alloc=4089976 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=3 mode=1 ns=3663415 alloc=935704 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=3 mode=0 ns=4886410 alloc=4089464 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=4 mode=0 ns=4565055 alloc=4089464 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=4 mode=1 ns=3214419 alloc=936344 bytes=1045698
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=false r=4 mode=2 ns=6324099 alloc=4089464 bytes=1045698
+=== RUN   TestMA3604Price/8192-true
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=0 mode=0 ns=8199127 alloc=17587520 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=0 mode=1 ns=13165974 alloc=2036336 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=0 mode=2 ns=37002036 alloc=28178752 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=1 mode=2 ns=15401300 alloc=17587520 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=1 mode=1 ns=26432475 alloc=2037296 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=1 mode=0 ns=582236528 alloc=28178752 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=2 mode=0 ns=29958838 alloc=17587520 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=2 mode=1 ns=13169574 alloc=2036336 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=2 mode=2 ns=26864152 alloc=28178752 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=3 mode=2 ns=10768322 alloc=17587520 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=3 mode=1 ns=12348706 alloc=2036336 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=3 mode=0 ns=44378407 alloc=28178752 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=4 mode=0 ns=12364912 alloc=17587520 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=4 mode=1 ns=13445660 alloc=2036336 bytes=2102602
+    audit_history_version_writer_test.go:96: MA3604 price n=8192 json=true r=4 mode=2 ns=35582215 alloc=28178752 bytes=2102602
+=== RUN   TestMA3604Price/65536-false
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=0 mode=0 ns=44431988 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=0 mode=1 ns=31285430 alloc=7024592 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=0 mode=2 ns=58338714 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=1 mode=2 ns=52083290 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=1 mode=1 ns=28823906 alloc=7025232 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=1 mode=0 ns=50595985 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=2 mode=0 ns=42326628 alloc=38719544 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=2 mode=1 ns=27941626 alloc=7025232 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=2 mode=2 ns=55747877 alloc=38719296 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=3 mode=2 ns=39282883 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=3 mode=1 ns=35434187 alloc=7025232 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=3 mode=0 ns=41335258 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=4 mode=0 ns=39913824 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=4 mode=1 ns=28546398 alloc=7025232 bytes=8364877
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=false r=4 mode=2 ns=43229235 alloc=38719280 bytes=8364877
+    audit_history_version_writer_test.go:109: MA3604 writes n=65536 json=false mode=0 firstHeap=16730472 emittedHeap=41208712
+    audit_history_version_writer_test.go:109: MA3604 writes n=65536 json=false mode=1 firstHeap=16736880 emittedHeap=23762016
+=== RUN   TestMA3604Price/65536-true
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=0 mode=0 ns=76427670 alloc=164691264 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=0 mode=1 ns=98248063 alloc=15798384 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=0 mode=2 ns=128555388 alloc=246675776 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=1 mode=2 ns=89974579 alloc=164691264 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=1 mode=1 ns=107693930 alloc=15798384 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=1 mode=0 ns=95637751 alloc=246675888 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=2 mode=0 ns=71568714 alloc=164691232 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=2 mode=1 ns=107460139 alloc=15800368 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=2 mode=2 ns=663146717 alloc=246675776 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=3 mode=2 ns=101596183 alloc=164691264 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=3 mode=1 ns=105009923 alloc=15798560 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=3 mode=0 ns=167160863 alloc=246675776 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=4 mode=0 ns=90245532 alloc=164691232 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=4 mode=1 ns=98558902 alloc=15798384 bytes=16884194
+    audit_history_version_writer_test.go:96: MA3604 price n=65536 json=true r=4 mode=2 ns=169247886 alloc=246675776 bytes=16884194
+    audit_history_version_writer_test.go:109: MA3604 writes n=65536 json=true mode=0 firstHeap=53904728 emittedHeap=115958568
+    audit_history_version_writer_test.go:109: MA3604 writes n=65536 json=true mode=1 firstHeap=58041560 emittedHeap=73841416
+=== NAME  TestMA3604Price
+    audit_history_version_writer_test.go:115: MA3604 exact: all timed output hashes and counts equal the stock
+--- PASS: TestMA3604Price (6.72s)
+    --- PASS: TestMA3604Price/128-false (0.01s)
+    --- PASS: TestMA3604Price/128-true (0.01s)
+    --- PASS: TestMA3604Price/8192-false (0.10s)
+    --- PASS: TestMA3604Price/8192-true (0.93s)
+    --- PASS: TestMA3604Price/65536-false (2.88s)
+    --- PASS: TestMA3604Price/65536-true (2.79s)
+PASS
+ok  	zeros3	6.741s

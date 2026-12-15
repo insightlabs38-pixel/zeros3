@@ -1,0 +1,200 @@
+[
+  {
+    "rows": 1024,
+    "shape": "prefix",
+    "selected": 256,
+    "runs": 1,
+    "copyWholePtrBytes": 8192,
+    "copySelectedPtrBytes": 2048,
+    "runBytes": 8,
+    "bitmapBytes": 128,
+    "borrowablePrefix": true
+  },
+  {
+    "rows": 1024,
+    "shape": "rollback-two-runs",
+    "selected": 410,
+    "runs": 2,
+    "copyWholePtrBytes": 8192,
+    "copySelectedPtrBytes": 3280,
+    "runBytes": 16,
+    "bitmapBytes": 128,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 1024,
+    "shape": "sparse",
+    "selected": 9,
+    "runs": 9,
+    "copyWholePtrBytes": 8192,
+    "copySelectedPtrBytes": 72,
+    "runBytes": 72,
+    "bitmapBytes": 128,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 1024,
+    "shape": "alternating",
+    "selected": 512,
+    "runs": 512,
+    "copyWholePtrBytes": 8192,
+    "copySelectedPtrBytes": 4096,
+    "runBytes": 4096,
+    "bitmapBytes": 128,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 1024,
+    "shape": "mostly-selected",
+    "selected": 996,
+    "runs": 28,
+    "copyWholePtrBytes": 8192,
+    "copySelectedPtrBytes": 7968,
+    "runBytes": 224,
+    "bitmapBytes": 128,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 1024,
+    "shape": "empty",
+    "selected": 0,
+    "runs": 0,
+    "copyWholePtrBytes": 8192,
+    "copySelectedPtrBytes": 0,
+    "runBytes": 0,
+    "bitmapBytes": 128,
+    "borrowablePrefix": true
+  },
+  {
+    "rows": 65536,
+    "shape": "prefix",
+    "selected": 16384,
+    "runs": 1,
+    "copyWholePtrBytes": 524288,
+    "copySelectedPtrBytes": 131072,
+    "runBytes": 8,
+    "bitmapBytes": 8192,
+    "borrowablePrefix": true
+  },
+  {
+    "rows": 65536,
+    "shape": "rollback-two-runs",
+    "selected": 26216,
+    "runs": 2,
+    "copyWholePtrBytes": 524288,
+    "copySelectedPtrBytes": 209728,
+    "runBytes": 16,
+    "bitmapBytes": 8192,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 65536,
+    "shape": "sparse",
+    "selected": 517,
+    "runs": 517,
+    "copyWholePtrBytes": 524288,
+    "copySelectedPtrBytes": 4136,
+    "runBytes": 4136,
+    "bitmapBytes": 8192,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 65536,
+    "shape": "alternating",
+    "selected": 32768,
+    "runs": 32768,
+    "copyWholePtrBytes": 524288,
+    "copySelectedPtrBytes": 262144,
+    "runBytes": 262144,
+    "bitmapBytes": 8192,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 65536,
+    "shape": "mostly-selected",
+    "selected": 63764,
+    "runs": 1772,
+    "copyWholePtrBytes": 524288,
+    "copySelectedPtrBytes": 510112,
+    "runBytes": 14176,
+    "bitmapBytes": 8192,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 65536,
+    "shape": "empty",
+    "selected": 0,
+    "runs": 0,
+    "copyWholePtrBytes": 524288,
+    "copySelectedPtrBytes": 0,
+    "runBytes": 0,
+    "bitmapBytes": 8192,
+    "borrowablePrefix": true
+  },
+  {
+    "rows": 400000,
+    "shape": "prefix",
+    "selected": 100000,
+    "runs": 1,
+    "copyWholePtrBytes": 3200000,
+    "copySelectedPtrBytes": 800000,
+    "runBytes": 8,
+    "bitmapBytes": 50000,
+    "borrowablePrefix": true
+  },
+  {
+    "rows": 400000,
+    "shape": "rollback-two-runs",
+    "selected": 160000,
+    "runs": 2,
+    "copyWholePtrBytes": 3200000,
+    "copySelectedPtrBytes": 1280000,
+    "runBytes": 16,
+    "bitmapBytes": 50000,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 400000,
+    "shape": "sparse",
+    "selected": 3150,
+    "runs": 3150,
+    "copyWholePtrBytes": 3200000,
+    "copySelectedPtrBytes": 25200,
+    "runBytes": 25200,
+    "bitmapBytes": 50000,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 400000,
+    "shape": "alternating",
+    "selected": 200000,
+    "runs": 200000,
+    "copyWholePtrBytes": 3200000,
+    "copySelectedPtrBytes": 1600000,
+    "runBytes": 1600000,
+    "bitmapBytes": 50000,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 400000,
+    "shape": "mostly-selected",
+    "selected": 389189,
+    "runs": 10811,
+    "copyWholePtrBytes": 3200000,
+    "copySelectedPtrBytes": 3113512,
+    "runBytes": 86488,
+    "bitmapBytes": 50000,
+    "borrowablePrefix": false
+  },
+  {
+    "rows": 400000,
+    "shape": "empty",
+    "selected": 0,
+    "runs": 0,
+    "copyWholePtrBytes": 3200000,
+    "copySelectedPtrBytes": 0,
+    "runBytes": 0,
+    "bitmapBytes": 50000,
+    "borrowablePrefix": true
+  }
+]
