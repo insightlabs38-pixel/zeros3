@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/..";d="$(dirname "$PWD")"
 exec 9>native-stage-0329.lock; flock -w 7200 9
-test "$(cat ma3662/run.exit)" = 0
+test "$(git hash-object ma3662/upstream/zeros3.go)" = eef6ce19277b07e3c3f2ecfdd416d5a4ce0cad5d
 test ! -f ma3664/run.exit || exit 0
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2200000000 --age-hours .75 >&2
 . ./run-tools/run_phase.sh
