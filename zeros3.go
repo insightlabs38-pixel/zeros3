@@ -16004,6 +16004,9 @@ type segScan struct {
 	packID  string
 	badHdr  bool
 	v2      bool // pack format 2 header (seghdr2)
+	// units are the entries of an unsealed segment whose validated payload has a publication unit's
+	// magic and fixed size (DF104): readTxnUnits reads only these.
+	units []int32
 }
 
 // scanSegmentFile validates a segment from the start. Every length is checked
@@ -16101,6 +16104,9 @@ func scanSegmentFile(path string) (segScan, error) {
 			break // a reserved byte or (format 2) the digest anchor disagrees
 		}
 		e.off = uint64(sc.valid) + uint64(rh)
+		if p := buf[lo+int(rh) : lo+int(rh)+int(e.stored)]; len(p) >= txnFixedBytes && string(p[:4]) == txnMagic {
+			sc.units = append(sc.units, int32(len(sc.entries)))
+		}
 		sc.entries = append(sc.entries, e)
 		sc.valid += rh + int64(e.stored)
 		lo += int(rh) + int(e.stored)
@@ -16117,6 +16123,9 @@ func scanSegmentFile(path string) (segScan, error) {
 		for i, e := range sc.entries {
 			if _, dup := seen[e.sha]; dup {
 				sc.entries, sc.valid = sc.entries[:i], int64(e.off)-rh
+				for len(sc.units) > 0 && int(sc.units[len(sc.units)-1]) >= i {
+					sc.units = sc.units[:len(sc.units)-1]
+				}
 				break
 			}
 			seen[e.sha] = struct{}{}
@@ -16651,14 +16660,20 @@ func encodeTxnUnit(key []byte, store [16]byte, t txnUnit) []byte {
 // decodeTxnUnit returns the unit b encodes, or false when b is not a unit of
 // this store under key (ordinary content, or another store's unit).
 func decodeTxnUnit(key []byte, store [16]byte, b []byte) (txnUnit, bool) {
+	return decodeTxnUnitMAC(hmac.New(sha256.New, key), store, b)
+}
+
+// decodeTxnUnitMAC is decodeTxnUnit with an HMAC-SHA256 of the store's unit key that it resets and reuses.
+func decodeTxnUnitMAC(mac hash.Hash, store [16]byte, b []byte) (txnUnit, bool) {
 	var t txnUnit
 	if len(b) < txnFixedBytes || string(b[:4]) != txnMagic {
 		return t, false
 	}
 	body, sum := b[:len(b)-sha256.Size], b[len(b)-sha256.Size:]
-	mac := hmac.New(sha256.New, key)
+	mac.Reset()
 	mac.Write(body)
-	if !hmac.Equal(mac.Sum(nil), sum) {
+	var got [sha256.Size]byte
+	if !hmac.Equal(mac.Sum(got[:0]), sum) {
 		return t, false
 	}
 	if binary.BigEndian.Uint16(body[4:6]) != txnVersion || binary.BigEndian.Uint16(body[6:8]) != 0 || !bytes.Equal(body[8:24], store[:]) {
@@ -16975,6 +16990,25 @@ func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int,
 		}
 		return bytes.Equal(got, u.frames), nil
 	}
+	// Units the view covers are compared with journal bytes read in windows of up to txnReadWindow (DF104):
+	// the same comparison as matches, without one read per unit.
+	var win []byte
+	winAt := int64(-1)
+	covered := func(u *txnUnit) (bool, error) {
+		if winAt < 0 || u.off < winAt || u.end() > winAt+int64(len(win)) {
+			n := max(int64(len(u.frames)), min(txnReadWindow, v-u.off))
+			win = slices.Grow(win[:0], int(n))[:n]
+			if _, err := jl.ReadAt(win, u.off); err != nil {
+				winAt = -1
+				if errors.Is(err, io.EOF) {
+					return false, nil
+				}
+				return false, err
+			}
+			winAt = u.off
+		}
+		return bytes.Equal(win[u.off-winAt:u.end()-winAt], u.frames), nil
+	}
 	for i := range units {
 		u := &units[i]
 		switch {
@@ -16982,7 +17016,7 @@ func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int,
 		case u.off < sealed:
 			return 0, fmt.Errorf("unit at %d crosses the sealed journal end %d", u.off, sealed)
 		case u.end() <= v:
-			if ok, err := matches(u); err != nil || !ok {
+			if ok, err := covered(u); err != nil || !ok {
 				return 0, cmp.Or(err, fmt.Errorf("the journal at %d holds other frames than the unit an owner open restores there", u.off))
 			}
 		default:
@@ -17159,7 +17193,7 @@ func txnUnitsOf(root string, format storeFormat, live bool, memo *segScanMemo) (
 		sc, err := memo.scan(path)
 		if err == nil && !sc.sealed && !sc.badHdr {
 			var us []txnUnit
-			us, err = readTxnUnits(path, sc.entries, key, tag)
+			us, err = readTxnUnits(path, sc.entries, sc.units, key, tag)
 			units = append(units, us...)
 		}
 		if err != nil {
@@ -17187,35 +17221,58 @@ func txnUnitsOf(root string, format storeFormat, live bool, memo *segScanMemo) (
 	return uniq, nil
 }
 
-// readTxnUnits returns the authenticated units among a segment's valid records.
-func readTxnUnits(path string, entries []packEntry, key []byte, tag [16]byte) ([]txnUnit, error) {
+// readTxnUnits returns the authenticated units among a segment's valid records: those at the entries the
+// scan found with a unit's magic (DF104: no read of every record's first bytes). Units are read in windows
+// that span short gaps into one buffer per segment, and each is authenticated with one reused HMAC.
+func readTxnUnits(path string, entries []packEntry, units []int32, key []byte, tag [16]byte) ([]txnUnit, error) {
+	if len(units) == 0 {
+		return nil, nil
+	}
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	var out []txnUnit
-	var magic [4]byte
-	for _, e := range entries {
-		if e.stored < txnFixedBytes {
-			continue
+	total := 0
+	for _, i := range units {
+		total += int(entries[i].stored)
+	}
+	arena := make([]byte, 0, total) // the units' bytes, which the decoded units keep
+	out := make([]txnUnit, 0, len(units))
+	mac := hmac.New(sha256.New, key)
+	var win []byte
+	for k := 0; k < len(units); {
+		// A window: consecutive unit records with gaps of at most txnReadGap, up to txnReadWindow bytes.
+		first := entries[units[k]]
+		lo, hi := int64(first.off), int64(first.off)+int64(first.stored)
+		end := k + 1
+		for end < len(units) {
+			e := entries[units[end]]
+			if int64(e.off)-hi > txnReadGap || int64(e.off)+int64(e.stored)-lo > txnReadWindow {
+				break
+			}
+			hi = int64(e.off) + int64(e.stored)
+			end++
 		}
-		if _, err := f.ReadAt(magic[:], int64(e.off)); err != nil {
+		win = slices.Grow(win[:0], int(hi-lo))[:hi-lo]
+		if _, err := f.ReadAt(win, lo); err != nil {
 			return nil, err
 		}
-		if string(magic[:]) != txnMagic {
-			continue
-		}
-		data := make([]byte, e.stored)
-		if _, err := f.ReadAt(data, int64(e.off)); err != nil {
-			return nil, err
-		}
-		if u, ok := decodeTxnUnit(key, tag, data); ok {
-			out = append(out, u)
+		for ; k < end; k++ {
+			e := entries[units[k]]
+			at := len(arena)
+			arena = append(arena, win[int64(e.off)-lo:int64(e.off)-lo+int64(e.stored)]...)
+			if u, ok := decodeTxnUnitMAC(mac, tag, arena[at:]); ok {
+				out = append(out, u)
+			}
 		}
 	}
 	return out, nil
 }
+
+// txnReadGap and txnReadWindow bound the coalesced unit reads: a gap of other records up to txnReadGap is
+// read through rather than costing another read, and no window exceeds txnReadWindow.
+const txnReadGap, txnReadWindow = 64 << 10, 1 << 20
 
 // =============================================================================
 // 5. Manifests (v1, immutable JSON)

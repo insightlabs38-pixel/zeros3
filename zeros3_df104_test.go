@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"os"
@@ -391,5 +392,137 @@ func TestDF104ScanSnapshotTables(t *testing.T) {
 			s.snapMemoMu.Unlock()
 			same("no table budget")
 		})
+	}
+}
+
+// df104UnitsReference is txnUnitsOf as it was before DF104: every valid record of every unsealed segment
+// is read at its own offset and decoded if its first bytes are a unit's magic.
+func df104UnitsReference(t *testing.T, root string, format storeFormat) []txnUnit {
+	t.Helper()
+	key, err := loadTxnKey(root)
+	mustOK(t, err)
+	tag := txnStoreTag(format.StoreID)
+	ents, err := os.ReadDir(filepath.Join(root, segDirName))
+	mustOK(t, err)
+	var units []txnUnit
+	for _, de := range ents {
+		if _, _, ok := parseSegName(de.Name()); !ok {
+			continue
+		}
+		path := filepath.Join(root, segDirName, de.Name())
+		sc, err := scanSegmentFile(path)
+		mustOK(t, err)
+		if sc.sealed || sc.badHdr {
+			continue
+		}
+		data, err := os.ReadFile(path)
+		mustOK(t, err)
+		for _, e := range sc.entries {
+			if e.stored < txnFixedBytes || string(data[e.off:e.off+4]) != txnMagic {
+				continue
+			}
+			if u, ok := decodeTxnUnit(key, tag, slices.Clone(data[e.off:e.off+uint64(e.stored)])); ok {
+				units = append(units, u)
+			}
+		}
+	}
+	slices.SortStableFunc(units, func(a, b txnUnit) int { return int(a.off - b.off) })
+	return units
+}
+
+// TestDF104SharedUnits: the units a shared open reads (scan-indexed, coalesced reads, one HMAC) equal the
+// incumbent's read of every record, intact and after damage to a unit record; and a forged unit that names
+// a covered journal offset with other frames still makes the shared view refuse itself.
+func TestDF104SharedUnits(t *testing.T) {
+	useProductionLayout(t)
+	df56Writer(t, true)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	for i := range 300 {
+		body := []byte(fmt.Sprintf("body-%d", i))
+		if i%50 == 0 {
+			body = genRandomBytes(int64(i), 300_000) // chunk records between units
+		}
+		_, err := s.PutObject("b", fmt.Sprintf("k/%d", i%120), body, "text/plain", nil)
+		mustOK(t, err)
+	}
+	if !s.txnFenced {
+		t.Skip("the store does not publish with units")
+	}
+	format := s.formatSnapshot()
+	same := func(label string) []txnUnit {
+		t.Helper()
+		got, err := txnUnitsOf(dir, format, true, nil)
+		mustOK(t, err)
+		want := df104UnitsReference(t, dir, format)
+		if len(got) == 0 || len(got) != len(want) {
+			t.Fatalf("%s: %d units, reference %d", label, len(got), len(want))
+		}
+		for i := range got {
+			g, w := got[i], want[i]
+			if g.off != w.off || g.first != w.first || g.n != w.n || !slices.Equal(g.tail, w.tail) || !slices.Equal(g.frames, w.frames) {
+				t.Fatalf("%s: unit %d differs", label, i)
+			}
+		}
+		return got
+	}
+	units := same("intact")
+	r, err := OpenStoreShared(dir)
+	mustOK(t, err)
+	r.Close()
+
+	// Damage the record of a unit in the middle: the segment's valid prefix ends there for both.
+	ents, err := os.ReadDir(filepath.Join(dir, segDirName))
+	mustOK(t, err)
+	var path string
+	var sc segScan
+	for _, de := range ents {
+		p := filepath.Join(dir, segDirName, de.Name())
+		if c, err := scanSegmentFile(p); err == nil && !c.sealed && len(c.units) > 10 {
+			path, sc = p, c
+		}
+	}
+	if path == "" {
+		t.Fatal("no unsealed segment holds units")
+	}
+	victim := sc.entries[sc.units[len(sc.units)/2]]
+	f, err := os.OpenFile(path, os.O_RDWR, 0)
+	mustOK(t, err)
+	var b [1]byte
+	_, err = f.ReadAt(b[:], int64(victim.off)+40)
+	mustOK(t, err)
+	b[0] ^= 0x10
+	_, err = f.WriteAt(b[:], int64(victim.off)+40)
+	mustOK(t, err)
+	f.Close()
+	damaged := same("damaged")
+	if len(damaged) >= len(units) {
+		t.Fatal("the damaged record did not end the valid prefix")
+	}
+	// The first unit lost to the damage, forged with its frames altered but authentic: a covered offset
+	// whose journal bytes differ from the unit an owner open would restore there.
+	lost := units[len(damaged)]
+	forged := lost
+	forged.frames = slices.Clone(lost.frames)
+	forged.frames[len(forged.frames)/2] ^= 1
+	key, err := loadTxnKey(dir)
+	mustOK(t, err)
+	payload := encodeTxnUnit(key, txnStoreTag(format.StoreID), forged)
+	e := packEntry{sha: sha256.Sum256(payload), logical: uint32(len(payload)), stored: uint32(len(payload))}
+	rec := make([]byte, packRecordHeaderSize)
+	putPackRecordHeader(rec, e)
+	seg := slices.Concat(canonicalPackHeader[:], rec, payload)
+	mustOK(t, os.WriteFile(segPath(dir, 1<<40, false), seg, 0o644))
+	if u := same("forged"); len(u) != len(damaged)+1 {
+		t.Fatalf("forged unit not read: %d units", len(u))
+	}
+	r, err = OpenStoreSharedPrefix(dir)
+	mustOK(t, err)
+	defer r.Close()
+	if r.txnPending != -1 {
+		t.Fatalf("a covered offset with other frames was accepted (pending %d)", r.txnPending)
 	}
 }
