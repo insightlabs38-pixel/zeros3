@@ -1,0 +1,17 @@
+== d-express
+native-b6g1024   bh 0.858x  dev_w 1.027x  vs_frontier 0.909x  dead 0.0465  cpu 1.87x  amp 1.10x  runs_bw 1.00x  cold_p50 0.95x  check ok
+oracle           bh 0.823x  dev_w 1.894x  vs_frontier 0.984x  dead 0.0088  cpu 2.27x  amp 1.00x  runs_bw 1.00x  cold_p50 0.92x  check ok
+pf-oracle-g1024  bh 0.878x  dev_w 1.025x  vs_frontier 0.929x  dead 0.0599  cpu 1.10x  amp 0.99x  runs_bw 1.00x  cold_p50 0.71x  check ok
+pf-native-m60    bh 0.850x  dev_w 1.046x  vs_frontier 0.909x  dead 0.0366  cpu 1.47x  amp 1.08x  runs_bw 1.00x  cold_p50 0.83x  check ok
+pf-native-m75    bh 0.837x  dev_w 1.072x  vs_frontier 0.907x  dead 0.0249  cpu 1.53x  amp 1.17x  runs_bw 1.00x  cold_p50 0.81x  check ok
+arrival-m60      bh 0.957x  dev_w 0.999x  vs_frontier 1.000x  dead 0.1434  cpu 1.13x  amp 1.05x  runs_bw 1.00x  cold_p50 1.29x  check ok
+arrival-m75      bh 0.926x  dev_w 1.064x  vs_frontier 1.000x  dead 0.111  cpu 1.15x  amp 1.16x  runs_bw 1.00x  cold_p50 0.77x  check ok
+arrival-m90      bh 0.837x  dev_w 1.323x  vs_frontier 1.000x  dead 0.0285  cpu 1.57x  amp 1.12x  runs_bw 1.00x  cold_p50 0.84x  check ok
+oracle-gap closed by native: 0.80
+== d-zipf
+oracle           bh 0.809x  dev_w 2.217x  vs_frontier 1.008x  dead 0.0365  cpu 2.41x  amp 1.00x  runs_bw 1.00x  cold_p50 0.93x  check ok
+arrival-m60      bh 0.929x  dev_w 1.014x  vs_frontier 1.000x  dead 0.1943  cpu 1.03x  amp 1.01x  runs_bw 1.00x  cold_p50 1.02x  check ok
+arrival-m75      bh 0.861x  dev_w 1.084x  vs_frontier 1.000x  dead 0.1025  cpu 1.06x  amp 1.04x  runs_bw 1.00x  cold_p50 1.00x  check ok
+arrival-m90      bh 0.802x  dev_w 1.466x  vs_frontier 1.000x  dead 0.0418  cpu 1.37x  amp 0.93x  runs_bw 1.00x  cold_p50 0.77x  check ok
+== d-nyt
+oracle           bh 0.902x  dev_w 1.476x  vs_frontier 0.902x  dead 0.0238  cpu 1.50x  amp 0.96x  runs_bw 0.82x  cold_p50 0.86x  check ok

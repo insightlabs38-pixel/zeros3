@@ -1,0 +1,49 @@
+File: native.test
+Build ID: 02c1421cc5d9df52767184a706a4e0f0ece454cb
+Type: cpu
+Time: 2026-12-15 10:09:00 UTC
+Duration: 47.93s, Total samples = 52.03s (108.55%)
+Showing nodes accounting for 10.16s, 19.53% of 52.03s total
+Dropped 1076 nodes (cum <= 0.26s)
+Showing top 40 nodes out of 317
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     38.36s 73.73%  testing.tRunner
+         0     0%     0%     38.36s 73.73%  zeros3.TestF40Lab
+     0.02s 0.038% 0.038%     38.18s 73.38%  zeros3.(*f40Lab).run
+         0     0% 0.038%     19.76s 37.98%  zeros3.(*f40Lab).pass
+     0.01s 0.019% 0.058%     19.65s 37.77%  zeros3.(*Store).maintainOnline
+         0     0% 0.058%     18.15s 34.88%  zeros3.(*Store).maintainPass
+     0.34s  0.65%  0.71%     14.67s 28.20%  zeros3.(*Store).reachabilityScanOpts
+         0     0%  0.71%     10.81s 20.78%  zeros3.(*Store).markLive
+     0.21s   0.4%  1.11%      9.30s 17.87%  zeros3.scanJournalRange
+     0.03s 0.058%  1.17%      8.69s 16.70%  zeros3.parallelForState[go.shape.*uint8].func1
+     1.77s  3.40%  4.57%      7.79s 14.97%  zeros3.(*f40Lab).track
+     1.34s  2.58%  7.15%      6.50s 12.49%  zeros3.(*Store).reachabilityScanOpts.func6
+         0     0%  7.15%      6.16s 11.84%  zeros3.(*f40Lab).cold
+         0     0%  7.15%      6.08s 11.69%  zeros3.openStoreLocked
+         0     0%  7.15%      6.08s 11.69%  zeros3.openStoreWith
+         0     0%  7.15%      6.08s 11.69%  zeros3.openStoreWithFeatures
+         0     0%  7.15%      6.08s 11.69%  zeros3.openStoreWithLocator (inline)
+         0     0%  7.15%      5.74s 11.03%  zeros3.openJournalOpts
+     0.25s  0.48%  7.63%      5.55s 10.67%  zeros3.(*Store).reachabilityScanOpts.func4.func3
+     0.26s   0.5%  8.13%      5.44s 10.46%  runtime.mallocgc
+     0.05s 0.096%  8.23%      5.38s 10.34%  zeros3.(*Store).applyRecord
+     0.22s  0.42%  8.65%      5.30s 10.19%  zeros3.(*Store).analyzeManifest
+     4.91s  9.44% 18.09%      4.91s  9.44%  internal/runtime/syscall/linux.Syscall6
+     0.02s 0.038% 18.12%      4.90s  9.42%  syscall.RawSyscall6
+     0.04s 0.077% 18.20%      4.87s  9.36%  zeros3.(*Store).casReadH
+     0.02s 0.038% 18.24%      4.72s  9.07%  runtime.systemstack
+         0     0% 18.24%      4.35s  8.36%  zeros3.(*packState).readPackedRecord (inline)
+     0.11s  0.21% 18.45%      4.35s  8.36%  zeros3.(*packState).readPackedRecordP
+         0     0% 18.45%      4.35s  8.36%  zeros3.(*packState).readPackedT (inline)
+         0     0% 18.45%      4.19s  8.05%  zeros3.(*Store).loadManifestBytesV
+         0     0% 18.45%      3.62s  6.96%  zeros3.replayJournalRange
+         0     0% 18.45%      3.52s  6.77%  zeros3.(*Store).carryLivePacks
+         0     0% 18.45%      3.52s  6.77%  zeros3.(*Store).carryLivePacksOnce
+     0.03s 0.058% 18.51%      3.50s  6.73%  syscall.Syscall6
+         0     0% 18.51%      3.30s  6.34%  zeros3.(*packCompressor).encode
+         0     0% 18.51%      3.29s  6.32%  zeros3.(*packCompressor).encodeIndependent
+         0     0% 18.51%      3.29s  6.32%  zeros3.(*packCompressor).encodeIndependentBelow
+     0.50s  0.96% 19.47%      2.87s  5.52%  zeros3.(*Store).reachabilityScanOpts.func5
+     0.03s 0.058% 19.53%      2.85s  5.48%  zeros3.decodePackPayloadD
+         0     0% 19.53%      2.79s  5.36%  runtime.gcBgMarkWorker

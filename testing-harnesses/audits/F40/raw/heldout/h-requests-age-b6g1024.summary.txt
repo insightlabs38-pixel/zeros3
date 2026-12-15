@@ -1,0 +1,5 @@
+F40STEP	3304	frag:end	cpu=0.0014	wall=0.0014	write_bytes=0	app=8789622	alloc=8839168	packs=7	segs=1	clock_h=138768.0	frag=end	objs=130	files_mean=0.992	files_p90=1	runs_mean=1.000	files_bw=1.039	runs_bw=1.059
+F40STEP	3305	dissect:end	cpu=0.0084	wall=0.0060	write_bytes=0	app=8789622	alloc=8839168	packs=7	segs=1	clock_h=138768.0	dissect=end	pk_live=5846095	pk_dead=1097951	sg_live=13332	sg_dead=0	units=28668
+F40STEP	3306	cold:200:end	cpu=4.8681	wall=5.3710	write_bytes=4096	app=8789622	alloc=8839168	packs=7	segs=1	clock_h=138768.0	cold=end	n=200	read_bytes=2031616	logical=2098165	amp=0.968	cold_p50_us=277	cold_p90_us=1091
+F40STEP	3307	reopen	cpu=0.0251	wall=0.0202	write_bytes=0	app=8789622	alloc=8839168	packs=7	segs=1	clock_h=138768.0	open_ms=19.80
+F40CHECK	reads=1020	verify_deep=ok	byte_steps=19498635264	byte_hours=826070138880	write_bytes=202727424	heap_sys=74448896	tracked=10222

@@ -1,0 +1,202 @@
+09:37:35 d-express arrival arrival 
+--- PASS: TestF40Lab (34.84s)
+09:38:10 d-express oracle oracle 
+--- PASS: TestF40Lab (48.23s)
+09:38:59 d-express retain retain 
+--- PASS: TestF40Lab (53.08s)
+09:39:52 d-express age age 
+--- PASS: TestF40Lab (41.01s)
+09:40:33 d-express curhist curhist 
+--- PASS: TestF40Lab (43.22s)
+09:41:16 d-nyt arrival arrival 
+--- PASS: TestF40Lab (13.83s)
+09:41:30 d-zipf arrival arrival 
+--- PASS: TestF40Lab (55.32s)
+09:42:26 d-nyt oracle oracle 
+--- PASS: TestF40Lab (16.39s)
+09:42:42 d-zipf oracle oracle 
+--- PASS: TestF40Lab (88.29s)
+09:44:10 queue done
+09:44:39 d-express retain retain-g256 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (38.81s)
+09:45:18 d-express retain retain-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (36.32s)
+09:45:54 d-express retain retain-g4096 F40_GUARD_KIB=4096
+--- PASS: TestF40Lab (36.57s)
+09:46:30 d-express retain retain-b2 F40_BUCKETS=720
+--- PASS: TestF40Lab (39.95s)
+09:47:10 d-express retain retain-b2g1024 F40_BUCKETS=720 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (40.16s)
+09:47:51 d-express arrival arrival-m75 F40_MAXLIVE=75
+--- PASS: TestF40Lab (36.68s)
+09:48:27 d-express arrival arrival-m90 F40_MAXLIVE=90
+--- PASS: TestF40Lab (42.13s)
+09:49:10 d-express age age-b2g1024 F40_BUCKETS=720 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (42.34s)
+09:49:52 d-zipf retain retain 
+--- PASS: TestF40Lab (90.64s)
+09:51:23 d-zipf retain retain-b2g1024 F40_BUCKETS=720 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (48.84s)
+09:52:12 d-zipf arrival arrival-m75 F40_MAXLIVE=75
+--- PASS: TestF40Lab (51.66s)
+09:53:03 d-zipf arrival arrival-m90 F40_MAXLIVE=90
+--- PASS: TestF40Lab (50.33s)
+09:53:54 d-zipf age age 
+--- PASS: TestF40Lab (53.35s)
+09:54:47 d-zipf curhist curhist 
+--- PASS: TestF40Lab (56.90s)
+09:55:44 d-nyt retain retain 
+--- PASS: TestF40Lab (12.34s)
+09:55:57 d-nyt retain retain-b2g1024 F40_BUCKETS=720 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (11.74s)
+09:56:08 c-express-on arrival arrival 
+--- PASS: TestF40Lab (46.81s)
+09:56:55 c-express-off arrival arrival 
+--- PASS: TestF40Lab (47.56s)
+09:57:43 c-zipf-on arrival arrival 
+--- PASS: TestF40Lab (64.80s)
+09:58:48 c-zipf-off arrival arrival 
+--- PASS: TestF40Lab (68.71s)
+09:59:57 queue done
+09:59:59 d-express native native-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (46.19s)
+10:00:45 d-express native native-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (47.72s)
+10:01:33 d-express native native-g256 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (49.50s)
+10:02:23 d-express retain retain-g1024b F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (40.66s)
+10:03:03 d-zipf native native-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (64.77s)
+10:04:08 d-zipf retain retain-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (68.13s)
+10:05:16 d-nyt native native-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (13.69s)
+10:05:30 d-nyt retain retain-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (13.62s)
+10:05:44 d-zipf arrival arrival-m60 F40_MAXLIVE=60
+--- PASS: TestF40Lab (58.97s)
+10:06:43 d-express arrival arrival-m60 F40_MAXLIVE=60
+--- PASS: TestF40Lab (37.79s)
+10:07:21 queue done
+10:11:45 d-express native nat2-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (39.49s)
+10:12:24 d-zipf native nat2-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (70.35s)
+10:13:35 d-nyt native nat2-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (13.80s)
+10:13:49 d-express native nat2-b6g256 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (39.37s)
+10:14:28 d-nyt native nat2-b6g256 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (12.36s)
+10:14:40 d-zipf native nat2-b6g256 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (69.90s)
+10:15:50 d-express native nat2-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (39.11s)
+10:16:30 queue done
+=== held-out queue 10:18:33
+10:18:33 h-requests arrival arrival 
+--- PASS: TestF40Lab (28.55s)
+10:19:02 h-requests native native-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (32.14s)
+10:19:34 h-requests oracle oracle 
+--- PASS: TestF40Lab (48.75s)
+10:20:23 h-requests arrival arrival-m60 F40_MAXLIVE=60
+--- PASS: TestF40Lab (33.32s)
+10:20:56 h-requests arrival arrival-m75 F40_MAXLIVE=75
+--- PASS: TestF40Lab (31.85s)
+10:21:28 h-requests arrival arrival-m90 F40_MAXLIVE=90
+--- PASS: TestF40Lab (34.33s)
+10:22:03 h-requests retain retain-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (30.09s)
+10:22:33 h-requests native native-b6g256 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (33.38s)
+10:23:06 h-requests age age-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (31.20s)
+10:23:38 h-requests curhist curhist-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (29.05s)
+10:24:07 h-flask arrival arrival 
+--- PASS: TestF40Lab (32.74s)
+10:24:40 h-flask native native-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (35.86s)
+10:25:15 h-flask oracle oracle 
+--- PASS: TestF40Lab (49.36s)
+10:26:05 h-flask arrival arrival-m60 F40_MAXLIVE=60
+--- PASS: TestF40Lab (32.76s)
+10:26:38 h-flask arrival arrival-m75 F40_MAXLIVE=75
+--- PASS: TestF40Lab (32.57s)
+10:27:10 h-flask arrival arrival-m90 F40_MAXLIVE=90
+--- PASS: TestF40Lab (36.20s)
+10:27:47 h-flask retain retain-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (36.44s)
+10:28:23 h-flask native native-b6g256 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (40.61s)
+10:29:04 h-flask age age-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (37.38s)
+10:29:41 h-flask curhist curhist-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (36.07s)
+10:30:17 h-zipf arrival arrival 
+--- PASS: TestF40Lab (62.27s)
+10:31:20 h-zipf native native-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (72.10s)
+10:32:32 h-zipf oracle oracle 
+--- PASS: TestF40Lab (90.61s)
+10:34:03 h-zipf arrival arrival-m60 F40_MAXLIVE=60
+--- PASS: TestF40Lab (62.88s)
+10:35:06 h-zipf arrival arrival-m75 F40_MAXLIVE=75
+--- PASS: TestF40Lab (62.94s)
+10:36:09 h-zipf arrival arrival-m90 F40_MAXLIVE=90
+--- PASS: TestF40Lab (68.23s)
+10:37:17 h-zipf retain retain-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (69.56s)
+10:38:27 h-zipf native native-b6g256 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (76.87s)
+10:39:44 h-zipf age age-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (62.71s)
+10:40:47 h-zipf curhist curhist-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (62.95s)
+10:41:50 c-requests-on arrival arrival 
+--- PASS: TestF40Lab (40.72s)
+10:42:31 c-requests-off arrival arrival 
+--- PASS: TestF40Lab (41.37s)
+10:43:12 queue done
+10:43:21 h-co2 arrival arrival 
+--- PASS: TestF40Lab (19.51s)
+10:43:41 h-co2 native native-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (19.75s)
+10:44:01 h-co2 oracle oracle 
+--- PASS: TestF40Lab (19.25s)
+10:44:20 h-co2 arrival arrival-m60 F40_MAXLIVE=60
+--- PASS: TestF40Lab (19.70s)
+10:44:40 h-co2 arrival arrival-m75 F40_MAXLIVE=75
+--- PASS: TestF40Lab (19.58s)
+10:45:00 h-co2 arrival arrival-m90 F40_MAXLIVE=90
+--- PASS: TestF40Lab (19.19s)
+10:45:19 h-co2 retain retain-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (19.11s)
+10:45:38 h-co2 native native-b6g256 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=256
+--- PASS: TestF40Lab (18.81s)
+10:45:57 h-co2 age age-b6g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (18.55s)
+10:46:15 h-co2 curhist curhist-g1024 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (19.51s)
+10:46:35 queue done
+10:46:45 h-requests native pf-native-m75 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024 F40_MAXLIVE=75
+--- PASS: TestF40Lab (32.04s)
+10:47:17 h-requests native pf-native-m60 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024 F40_MAXLIVE=60
+--- PASS: TestF40Lab (31.60s)
+10:47:49 h-requests oracle pf-oracle-g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (28.43s)
+10:48:17 h-flask native pf-native-m75 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024 F40_MAXLIVE=75
+--- PASS: TestF40Lab (35.49s)
+10:48:53 h-flask native pf-native-m60 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024 F40_MAXLIVE=60
+--- PASS: TestF40Lab (35.02s)
+10:49:28 h-flask oracle pf-oracle-g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (32.97s)
+10:50:01 d-express native pf-native-m75 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024 F40_MAXLIVE=75
+--- PASS: TestF40Lab (39.89s)
+10:50:41 d-express native pf-native-m60 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024 F40_MAXLIVE=60
+--- PASS: TestF40Lab (38.68s)
+10:51:19 d-express oracle pf-oracle-g1024 F40_BUCKETS=24,168,720,4320,17520 F40_GUARD_KIB=1024
+--- PASS: TestF40Lab (33.73s)
+10:51:53 queue done

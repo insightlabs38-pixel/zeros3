@@ -1,0 +1,49 @@
+File: native.test
+Build ID: 02c1421cc5d9df52767184a706a4e0f0ece454cb
+Type: cpu
+Time: 2026-12-15 10:08:22 UTC
+Duration: 37.51s, Total samples = 40.96s (109.21%)
+Showing nodes accounting for 8.68s, 21.19% of 40.96s total
+Dropped 1035 nodes (cum <= 0.20s)
+Showing top 40 nodes out of 337
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     28.87s 70.48%  testing.tRunner
+     0.01s 0.024% 0.024%     28.87s 70.48%  zeros3.TestF40Lab
+     0.02s 0.049% 0.073%     28.69s 70.04%  zeros3.(*f40Lab).run
+         0     0% 0.073%      9.79s 23.90%  zeros3.(*f40Lab).pass
+     0.01s 0.024% 0.098%      9.74s 23.78%  zeros3.(*Store).maintainOnline
+     0.25s  0.61%  0.71%      9.09s 22.19%  zeros3.scanJournalRange
+     0.02s 0.049%  0.76%      8.06s 19.68%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0%  0.76%      8.05s 19.65%  zeros3.(*Store).maintainPass
+     1.60s  3.91%  4.66%      8.05s 19.65%  zeros3.(*f40Lab).track
+         0     0%  4.66%      6.05s 14.77%  zeros3.(*f40Lab).cold
+         0     0%  4.66%      5.95s 14.53%  zeros3.openStoreWith
+         0     0%  4.66%      5.95s 14.53%  zeros3.openStoreWithFeatures
+         0     0%  4.66%      5.95s 14.53%  zeros3.openStoreWithLocator (inline)
+         0     0%  4.66%      5.94s 14.50%  zeros3.openStoreLocked
+     0.03s 0.073%  4.74%      5.53s 13.50%  syscall.RawSyscall6
+         0     0%  4.74%      5.53s 13.50%  zeros3.openJournalOpts
+     5.52s 13.48% 18.21%      5.52s 13.48%  internal/runtime/syscall/linux.Syscall6
+     0.30s  0.73% 18.95%      5.34s 13.04%  zeros3.(*Store).analyzeManifest
+     0.03s 0.073% 19.02%      5.05s 12.33%  zeros3.(*Store).applyRecord
+     0.07s  0.17% 19.19%      5.03s 12.28%  zeros3.(*Store).casReadH
+         0     0% 19.19%      4.56s 11.13%  zeros3.(*packState).readPackedRecord (inline)
+     0.12s  0.29% 19.48%      4.56s 11.13%  zeros3.(*packState).readPackedRecordP
+         0     0% 19.48%      4.56s 11.13%  zeros3.(*packState).readPackedT (inline)
+     0.02s 0.049% 19.53%      4.38s 10.69%  zeros3.(*Store).loadManifestBytesV
+     0.26s  0.63% 20.17%      4.25s 10.38%  zeros3.(*Store).reachabilityScanOpts.func4.func3
+         0     0% 20.17%      4.11s 10.03%  syscall.Syscall6
+     0.21s  0.51% 20.68%      4.09s  9.99%  runtime.mallocgc
+     0.15s  0.37% 21.04%      3.97s  9.69%  zeros3.(*Store).reachabilityScanOpts
+     0.03s 0.073% 21.12%      3.81s  9.30%  runtime.systemstack
+         0     0% 21.12%      3.60s  8.79%  zeros3.replayJournalRange
+         0     0% 21.12%      3.40s  8.30%  zeros3.(*packCompressor).encode
+         0     0% 21.12%      3.30s  8.06%  zeros3.(*packCompressor).encodeIndependent
+     0.01s 0.024% 21.14%      3.30s  8.06%  zeros3.(*packCompressor).encodeIndependentBelow
+     0.01s 0.024% 21.17%      3.17s  7.74%  os.(*File).ReadAt
+     0.01s 0.024% 21.19%      3.16s  7.71%  os.(*File).pread (inline)
+         0     0% 21.19%      3.15s  7.69%  internal/poll.(*FD).Pread
+         0     0% 21.19%      3.06s  7.47%  zeros3.(*Store).carryLivePacks
+         0     0% 21.19%      3.06s  7.47%  zeros3.(*Store).carryLivePacksOnce
+         0     0% 21.19%      2.98s  7.28%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 21.19%      2.98s  7.28%  internal/poll.ignoringEINTR2[go.shape.int] (inline)

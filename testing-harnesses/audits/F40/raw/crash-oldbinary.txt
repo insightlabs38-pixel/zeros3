@@ -1,0 +1,11 @@
+kill after 6s: steps=695
+ pin    verify -deep: result           OK
+ native verify -deep: result           OK
+kill after 13s: steps=1311
+ pin    verify -deep: result           OK
+ native verify -deep: result           OK
+kill after 21s: steps=2361
+ pin    verify -deep: result           OK
+ native verify -deep: result           OK
+full run: F40CHECK	reads=1020	verify_deep=ok	byte_steps=18340118528	byte_hours=77756399616 --- PASS: TestF40Lab (32.05s) 
+ pin    verify -deep after full native run: result           OK

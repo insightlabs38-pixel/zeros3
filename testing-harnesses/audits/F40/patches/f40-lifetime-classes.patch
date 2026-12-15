@@ -211,3 +211,156 @@ index 379e2843c..4317b9f4a 100644
  // maintSelectPlacement appends the misplaced sealed packs of T0 to sel.
  func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[2]string]bool, sel []packUsage, opt MaintOptions, rep *MaintReport) ([]packUsage, error) {
  	pr := rep.Placement
+diff --git a/zeros3_f40lifetime_test.go b/zeros3_f40lifetime_test.go
+new file mode 100644
+index 000000000..600e52a62
+--- /dev/null
++++ b/zeros3_f40lifetime_test.go
+@@ -0,0 +1,147 @@
++package main
++
++// F40: MaintOptions.Lifetime groups carried records by predicted remaining lifetime.
++
++import (
++	"crypto/sha256"
++	"fmt"
++	"math"
++	"testing"
++	"time"
++)
++
++func TestF40SplitLifeClasses(t *testing.T) {
++	c := func(b byte, size int64) compactCandidate { return compactCandidate{sum: [32]byte{b}, size: size} }
++	class := func(s [32]byte) int { return int(s[0]) % 3 }
++	g := [][]compactCandidate{{c(0, 10), c(1, 1), c(2, 50), c(3, 10), c(4, 1)}}
++	out := splitLifeClasses(g, class, 5)
++	// class 0: 20 bytes, class 1: 2 bytes (below the guard: residual), class 2: 50 bytes.
++	if len(out) != 3 || len(out[0]) != 2 || out[0][0].sum[0] != 0 || out[0][1].sum[0] != 3 || len(out[1]) != 1 || out[1][0].sum[0] != 2 ||
++		len(out[2]) != 2 {
++		t.Fatalf("split = %+v", out)
++	}
++	if out := splitLifeClasses(g, class, 0); len(out) != 3 || len(out[1]) != 2 {
++		t.Fatalf("no guard: %+v", out)
++	}
++	n := 0
++	for _, x := range splitLifeClasses(g, class, 1<<40) {
++		n += len(x)
++	}
++	if n != 5 {
++		t.Fatalf("records lost: %d", n)
++	}
++}
++
++func TestF40LifetimeObserve(t *testing.T) {
++	lt := &lifetimeTargets{rule: &lifetimeRule{KeepLast: 2}, edges: []float64{24, 720}, cad: map[string]float64{"b\x00hot": 4, "b\x00cold": 1000},
++		cur: map[string]bool{}, depth: map[string]int{}, die: map[[32]byte]float64{}}
++	ref := func(b byte) []chunkRef {
++		s := [32]byte{b}
++		return []chunkRef{{SHA256: fmt.Sprintf("%x", s[:]), Length: 1}}
++	}
++	lt.observe(scopeCurrent, "b", "hot", ref(1))  // (2+1) x 4 = 12 h
++	lt.observe(scopeHistory, "b", "hot", ref(2))  // depth 1: 2 x 4 = 8 h
++	lt.observe(scopeHistory, "b", "hot", ref(3))  // depth 2: 1 x 4 = 4 h
++	lt.observe(scopeHistory, "b", "hot", ref(4))  // depth 3: due at the next prune
++	lt.observe(scopeCurrent, "b", "cold", ref(5)) // 3000 h
++	lt.observe(scopeHistory, "b", "gone", ref(6)) // no current: never retired by keep-last
++	lt.observe(scopeSnapshot, "b", "hot", ref(7))
++	lt.observe(scopeHistory, "b", "hot", ref(5)) // shared with cold's current: the longest root wins
++	want := map[byte]float64{1: 12, 2: 8, 3: 4, 4: 0, 5: 3000, 6: math.Inf(1), 7: math.Inf(1)}
++	for b, h := range want {
++		if got := lt.die[[32]byte{b}]; got != h {
++			t.Errorf("chunk %d: %v h, want %v", b, got, h)
++		}
++	}
++	for b, k := range map[byte]int{1: 0, 4: 0, 5: 2, 6: 2, 9: 2} {
++		if got := lt.class([32]byte{b}); got != k {
++			t.Errorf("chunk %d: class %d, want %d", b, got, k)
++		}
++	}
++}
++
++// TestF40LifetimePass: passes with lifetime classes over a store with history, deletes and a snapshot keep
++// every current and retained historical version exact, through a reopen and deep verify.
++func TestF40LifetimePass(t *testing.T) {
++	dir := t.TempDir()
++	s := b4OpenMaint(t, dir)
++	mustOK(t, s.CreateBucket("b"))
++	opt := b4Opts()
++	opt.Lifetime = &lifetimeRule{KeepLast: 2, EdgesHours: []float64{24, 720}}
++	keep := 2
++	hist := map[string][][]byte{}
++	put := func(k string, b []byte) {
++		_, err := s.PutObject("b", k, b, "text/plain", nil)
++		mustOK(t, err)
++		hist[k] = append(hist[k], b)
++	}
++	classified := false
++	for round := range 8 {
++		for i := range 40 {
++			if i%4 == 0 && round > 0 || i == 1 && round > 5 {
++				continue // single-version keys: no cadence, last class
++			}
++			put(fmt.Sprintf("k%03d", i), df72Text(round*100+i, 3000+(i*131)%9000))
++		}
++		if round == 3 {
++			entries, err := s.captureSnapshotEntries("b", "")
++			mustOK(t, err)
++			mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(),
++				CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
++		}
++		if round == 5 {
++			mustOK(t, s.DeleteObject("b", "k001"))
++		}
++		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
++		mustOK(t, err)
++		if len(res.Versions) > 0 {
++			mustOK(t, s.ApplyHistoryPrune(&res))
++		}
++		s.sealSegments()
++		for range 2 {
++			rep := df85Pass(t, s, opt)
++			classified = classified || rep.LifetimeMicros > 0
++		}
++	}
++	if !classified {
++		t.Fatal("no pass carried records with lifetime classes")
++	}
++	check := func(s *Store) {
++		for k, vs := range hist {
++			if k != "k001" {
++				_, got, err := s.GetObject("b", k)
++				mustOK(t, err)
++				if sha256.Sum256(got) != sha256.Sum256(vs[len(vs)-1]) {
++					t.Fatalf("%s: current differs", k)
++				}
++				vs = vs[:len(vs)-1]
++			} else if _, _, err := s.GetObject("b", k); err == nil {
++				t.Fatalf("%s: deleted key readable", k)
++			}
++			old, _, err := s.ListVersions("b", k)
++			mustOK(t, err)
++			if len(old) != min(len(vs), keep) {
++				t.Fatalf("%s: %d historical versions, want %d", k, len(old), min(len(vs), keep))
++			}
++			for i, v := range old {
++				man, err := s.readVerifiedManifest(v.manifestUUID, v.manifestSHA256)
++				mustOK(t, err)
++				b, err := s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
++				mustOK(t, err)
++				if want := vs[len(vs)-len(old)+i]; sha256.Sum256(b) != sha256.Sum256(want) {
++					t.Fatalf("%s: historical version %d differs", k, i)
++				}
++			}
++		}
++	}
++	check(s)
++	mustOK(t, s.Close())
++	s = b4OpenMaint(t, dir)
++	defer s.Close()
++	check(s)
++	vr, err := s.Verify(true)
++	mustOK(t, err)
++	if !vr.OK() {
++		t.Fatalf("deep verify: %+v", vr.Issues)
++	}
++}

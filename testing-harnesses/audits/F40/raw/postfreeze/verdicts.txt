@@ -1,0 +1,23 @@
+== h-requests
+native-b6g1024   bh 0.905x  dev_w 1.194x  vs_frontier 1.024x  dead 0.0824  cpu 1.35x  amp 1.10x  runs_bw 0.98x  cold_p50 0.75x  check ok
+pf-oracle-g1024  bh 0.893x  dev_w 1.086x  vs_frontier 0.971x  dead 0.0721  cpu 1.08x  amp 0.92x  runs_bw 0.96x  cold_p50 0.84x  check ok
+pf-native-m60    bh 0.881x  dev_w 1.182x  vs_frontier 0.994x  dead 0.0764  cpu 1.36x  amp 1.00x  runs_bw 0.98x  cold_p50 0.92x  check ok
+pf-native-m75    bh 0.867x  dev_w 1.159x  vs_frontier 0.974x  dead 0.0453  cpu 1.40x  amp 0.96x  runs_bw 0.98x  cold_p50 0.93x  check ok
+arrival-m60      bh 0.973x  dev_w 1.032x  vs_frontier 1.000x  dead 0.1709  cpu 1.01x  amp 0.94x  runs_bw 1.00x  cold_p50 0.89x  check ok
+arrival-m75      bh 0.902x  dev_w 1.105x  vs_frontier 1.000x  dead 0.0802  cpu 1.07x  amp 0.94x  runs_bw 0.96x  cold_p50 0.85x  check ok
+arrival-m90      bh 0.841x  dev_w 1.408x  vs_frontier 1.000x  dead 0.0401  cpu 1.40x  amp 0.90x  runs_bw 0.98x  cold_p50 0.76x  check ok
+== h-flask
+native-b6g1024   bh 0.885x  dev_w 1.124x  vs_frontier 1.072x  dead 0.1366  cpu 1.30x  amp 1.11x  runs_bw 0.89x  cold_p50 1.06x  check ok
+pf-oracle-g1024  bh 0.823x  dev_w 1.135x  vs_frontier 0.999x  dead 0.0688  cpu 1.11x  amp 0.99x  runs_bw 1.02x  cold_p50 0.85x  check ok
+pf-native-m60    bh 0.868x  dev_w 1.148x  vs_frontier 1.055x  dead 0.1179  cpu 1.33x  amp 1.11x  runs_bw 1.01x  cold_p50 0.91x  check ok
+pf-native-m75    bh 0.819x  dev_w 1.188x  vs_frontier 1.001x  dead 0.07  cpu 1.37x  amp 1.14x  runs_bw 1.01x  cold_p50 0.81x  check ok
+arrival-m60      bh 0.929x  dev_w 1.034x  vs_frontier 1.000x  dead 0.1801  cpu 1.04x  amp 1.07x  runs_bw 1.02x  cold_p50 0.97x  check ok
+arrival-m75      bh 0.826x  dev_w 1.121x  vs_frontier 1.000x  dead 0.0846  cpu 1.14x  amp 1.03x  runs_bw 1.02x  cold_p50 0.83x  check ok
+arrival-m90      bh 0.779x  dev_w 1.519x  vs_frontier 1.000x  dead 0.0339  cpu 1.57x  amp 1.04x  runs_bw 1.01x  cold_p50 0.96x  check ok
+== d-express
+pf-oracle-g1024  bh 0.878x  dev_w 1.025x  vs_frontier 0.929x  dead 0.0599  cpu 1.10x  amp 0.99x  runs_bw 1.00x  cold_p50 0.71x  check ok
+pf-native-m60    bh 0.850x  dev_w 1.046x  vs_frontier 0.909x  dead 0.0366  cpu 1.47x  amp 1.08x  runs_bw 1.00x  cold_p50 0.83x  check ok
+pf-native-m75    bh 0.837x  dev_w 1.072x  vs_frontier 0.907x  dead 0.0249  cpu 1.53x  amp 1.17x  runs_bw 1.00x  cold_p50 0.81x  check ok
+arrival-m60      bh 0.957x  dev_w 0.999x  vs_frontier 1.000x  dead 0.1434  cpu 1.13x  amp 1.05x  runs_bw 1.00x  cold_p50 1.29x  check ok
+arrival-m75      bh 0.926x  dev_w 1.064x  vs_frontier 1.000x  dead 0.111  cpu 1.15x  amp 1.16x  runs_bw 1.00x  cold_p50 0.77x  check ok
+arrival-m90      bh 0.837x  dev_w 1.323x  vs_frontier 1.000x  dead 0.0285  cpu 1.57x  amp 1.12x  runs_bw 1.00x  cold_p50 0.84x  check ok

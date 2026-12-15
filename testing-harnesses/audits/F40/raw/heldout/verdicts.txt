@@ -1,0 +1,33 @@
+== h-requests
+native-b6g1024   bh 0.905x  dev_w 1.194x  vs_frontier 1.024x  dead 0.0824  cpu 1.35x  amp 1.10x  runs_bw 0.98x  cold_p50 0.75x  check ok
+native-b6g256    bh 0.926x  dev_w 1.301x  vs_frontier 1.073x  dead 0.1007  cpu 1.39x  amp 0.96x  runs_bw 0.96x  cold_p50 0.81x  check ok
+retain-b6g1024   bh 0.880x  dev_w 1.151x  vs_frontier 0.986x  dead 0.0585  cpu 1.18x  amp 0.96x  runs_bw 0.96x  cold_p50 0.64x  check ok
+age-b6g1024      bh 0.938x  dev_w 1.226x  vs_frontier 1.068x  dead 0.1157  cpu 1.26x  amp 0.90x  runs_bw 1.00x  cold_p50 0.71x  check ok
+curhist-g1024    bh 0.943x  dev_w 1.158x  vs_frontier 1.058x  dead 0.1245  cpu 1.17x  amp 1.23x  runs_bw 0.98x  cold_p50 0.76x  check ok
+oracle           bh 0.875x  dev_w 2.296x  vs_frontier 1.040x  dead 0.0484  cpu 2.09x  amp 0.92x  runs_bw 0.98x  cold_p50 0.71x  check ok
+arrival-m60      bh 0.973x  dev_w 1.032x  vs_frontier 1.000x  dead 0.1709  cpu 1.01x  amp 0.94x  runs_bw 1.00x  cold_p50 0.89x  check ok
+arrival-m75      bh 0.902x  dev_w 1.105x  vs_frontier 1.000x  dead 0.0802  cpu 1.07x  amp 0.94x  runs_bw 0.96x  cold_p50 0.85x  check ok
+arrival-m90      bh 0.841x  dev_w 1.408x  vs_frontier 1.000x  dead 0.0401  cpu 1.40x  amp 0.90x  runs_bw 0.98x  cold_p50 0.76x  check ok
+oracle-gap closed by native: 0.77
+== h-flask
+native-b6g1024   bh 0.885x  dev_w 1.124x  vs_frontier 1.072x  dead 0.1366  cpu 1.30x  amp 1.11x  runs_bw 0.89x  cold_p50 1.06x  check ok
+native-b6g256    bh 0.861x  dev_w 1.335x  vs_frontier 1.075x  dead 0.1076  cpu 1.52x  amp 1.14x  runs_bw 1.01x  cold_p50 1.05x  check ok
+retain-b6g1024   bh 0.856x  dev_w 1.157x  vs_frontier 1.042x  dead 0.1081  cpu 1.30x  amp 0.95x  runs_bw 1.00x  cold_p50 0.88x  check ok
+age-b6g1024      bh 0.877x  dev_w 1.214x  vs_frontier 1.076x  dead 0.1284  cpu 1.28x  amp 1.01x  runs_bw 1.02x  cold_p50 0.96x  check ok
+curhist-g1024    bh 0.988x  dev_w 1.135x  vs_frontier 1.198x  dead 0.2301  cpu 1.12x  amp 1.43x  runs_bw 1.01x  cold_p50 1.05x  check ok
+oracle           bh 0.811x  dev_w 2.079x  vs_frontier 1.041x  dead 0.0538  cpu 2.16x  amp 1.11x  runs_bw 1.02x  cold_p50 1.17x  check ok
+arrival-m60      bh 0.929x  dev_w 1.034x  vs_frontier 1.000x  dead 0.1801  cpu 1.04x  amp 1.07x  runs_bw 1.02x  cold_p50 0.97x  check ok
+arrival-m75      bh 0.826x  dev_w 1.121x  vs_frontier 1.000x  dead 0.0846  cpu 1.14x  amp 1.03x  runs_bw 1.02x  cold_p50 0.83x  check ok
+arrival-m90      bh 0.779x  dev_w 1.519x  vs_frontier 1.000x  dead 0.0339  cpu 1.57x  amp 1.04x  runs_bw 1.01x  cold_p50 0.96x  check ok
+oracle-gap closed by native: 0.64
+== h-co2
+native-b6g1024   bh 1.000x  dev_w 0.999x  vs_frontier 1.000x  dead 0.0305  cpu 1.02x  amp 1.00x  runs_bw 1.00x  cold_p50 1.01x  check ok
+native-b6g256    bh 1.000x  dev_w 0.999x  vs_frontier 1.000x  dead 0.0305  cpu 1.00x  amp 1.00x  runs_bw 1.00x  cold_p50 0.97x  check ok
+retain-b6g1024   bh 1.000x  dev_w 0.999x  vs_frontier 1.000x  dead 0.0305  cpu 1.05x  amp 1.00x  runs_bw 1.00x  cold_p50 0.97x  check ok
+age-b6g1024      bh 1.000x  dev_w 0.999x  vs_frontier 1.000x  dead 0.0305  cpu 0.95x  amp 1.00x  runs_bw 1.00x  cold_p50 0.98x  check ok
+curhist-g1024    bh 0.973x  dev_w 0.996x  vs_frontier 0.973x  dead 0.0033  cpu 1.02x  amp 1.00x  runs_bw 1.00x  cold_p50 1.01x  check ok
+oracle           bh 1.000x  dev_w 0.993x  vs_frontier 1.000x  dead 0.0305  cpu 0.99x  amp 1.00x  runs_bw 1.00x  cold_p50 1.01x  check ok
+arrival-m60      bh 0.973x  dev_w 1.017x  vs_frontier 1.000x  dead 0.0033  cpu 1.06x  amp 1.00x  runs_bw 1.00x  cold_p50 0.98x  check ok
+arrival-m75      bh 0.973x  dev_w 1.016x  vs_frontier 1.000x  dead 0.0033  cpu 1.00x  amp 1.00x  runs_bw 1.00x  cold_p50 1.02x  check ok
+arrival-m90      bh 0.973x  dev_w 1.019x  vs_frontier 1.000x  dead 0.0032  cpu 1.02x  amp 1.00x  runs_bw 1.00x  cold_p50 1.01x  check ok
+oracle-gap: none
