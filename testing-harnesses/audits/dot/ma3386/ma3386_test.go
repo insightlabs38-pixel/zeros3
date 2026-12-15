@@ -44,7 +44,7 @@ func TestMA3386MultipartOnlyDebt(t *testing.T){
     } else if end!=start||suffix<6*nsDebtFloor { t.Fatal("multipart-only witness did not isolate the absent trigger") }
     want:=nsDump(t,s)
     mustOK(t,s.Close())
-    fresh:=checkpointTestOpen(t,d,false)
+    fresh,e:=openStore(d,false,false);mustOK(t,e)
     if got:=nsDump(t,fresh);got!=want{t.Fatal("full replay differs")}
     mustOK(t,fresh.Close())
     reopened,e:=OpenStore(d);mustOK(t,e);defer reopened.Close()
