@@ -14,7 +14,7 @@ dense journal read 2,438 B in one covered read in all arms. A
 trailing multipart burst used 171,200→2,438 B with tail trimming,
 still one read. Multipart activity between unit clusters was the
 counterexample: tail trim was flat at ~270 KB and one read,
-whereas cutting gaps read 2,438 B but required four reads. These
-count signed shared-open proof requests, not device bytes or
+whereas cutting gaps read 2,438 B but required four reads. These are logical comparison
+bytes and read calls during shared open, not disk bytes or
 end-to-end wall time. Keep gap cutting experimental; advance
 only tail trimming in MA3396.
