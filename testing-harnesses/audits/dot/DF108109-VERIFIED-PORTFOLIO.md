@@ -61,6 +61,11 @@ an independent focused gate, not a replay of the full upstream suite.
   ordinary/race, real full/REF and eight earlier fixtures, plus valid
   split stream fallback. Separate from Git root-ID memory qualification.
 
+- [MA3864 CAR width](ma3864/README.md): clean allocation-free
+  varint-size computation; exact generated/public signed archives,
+  ordinary/race, producer, both Linux builds and exact inverse.
+  No trailer or retained state change.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
@@ -87,7 +92,7 @@ applied with freshly regenerated single owner checks as a new test.
 
 - [MA3836 stateless CAR width](ma3836/README.md) removes heap
   work from range geometry even when the v2 index is already hot;
-  the clean public signed qualification is staged separately.
+  the clean public signed qualification is MA3864.
 - [MA3842 flat Concat guard](ma3842/README.md) stops at the right edge
   only after checked member geometry. This is measured guard work,
   not a latency result for the entire signed request.

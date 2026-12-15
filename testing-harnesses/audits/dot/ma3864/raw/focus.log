@@ -1,0 +1,99 @@
+=== RUN   TestMA3864WidthBoundaries
+--- PASS: TestMA3864WidthBoundaries (0.00s)
+=== RUN   TestMA3864CarRangeWidth
+=== RUN   TestMA3864CarRangeWidth/n31-v2false
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=header n=31 v2=false round=0 ns=46240 alloc=14680 mallocs=62
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=header n=31 v2=false round=0 ns=811 alloc=80 mallocs=3
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=header n=31 v2=false round=0 ns=491 alloc=80 mallocs=3
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=early n=31 v2=false round=0 ns=15653 alloc=15752 mallocs=72
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=early n=31 v2=false round=0 ns=1713 alloc=1152 mallocs=13
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=early n=31 v2=false round=0 ns=1662 alloc=1152 mallocs=13
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=late n=31 v2=false round=0 ns=16585 alloc=16376 mallocs=79
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=late n=31 v2=false round=0 ns=2584 alloc=1792 mallocs=20
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=late n=31 v2=false round=0 ns=3225 alloc=1792 mallocs=20
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=whole n=31 v2=false round=0 ns=78789 alloc=36160 mallocs=290
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=whole n=31 v2=false round=0 ns=26259 alloc=17424 mallocs=224
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=whole n=31 v2=false round=0 ns=28273 alloc=17424 mallocs=224
+    audit_history_prune_typed_test.go:129: MA3864 exact: 31 refs v2=false all cache and boundary controls
+=== RUN   TestMA3864CarRangeWidth/n31-v2true
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=header n=31 v2=true round=0 ns=31017 alloc=22608 mallocs=142
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=header n=31 v2=true round=0 ns=17045 alloc=7992 mallocs=82
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=header n=31 v2=true round=0 ns=871 alloc=224 mallocs=4
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=early n=31 v2=true round=0 ns=28923 alloc=23680 mallocs=152
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=early n=31 v2=true round=0 ns=21012 alloc=9064 mallocs=92
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=early n=31 v2=true round=0 ns=2033 alloc=1296 mallocs=14
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=late n=31 v2=true round=0 ns=36716 alloc=24320 mallocs=159
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=late n=31 v2=true round=0 ns=18688 alloc=9688 mallocs=99
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=late n=31 v2=true round=0 ns=3075 alloc=1920 mallocs=21
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=whole n=31 v2=true round=0 ns=87082 alloc=44088 mallocs=370
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=whole n=31 v2=true round=0 ns=45448 alloc=25336 mallocs=303
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=whole n=31 v2=true round=0 ns=52829 alloc=17568 mallocs=225
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=cross n=31 v2=true round=0 ns=40181 alloc=23584 mallocs=152
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=cross n=31 v2=true round=0 ns=18368 alloc=8968 mallocs=92
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=cross n=31 v2=true round=0 ns=7331 alloc=1200 mallocs=14
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=index n=31 v2=true round=0 ns=30676 alloc=22608 mallocs=142
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=index n=31 v2=true round=0 ns=18198 alloc=7992 mallocs=82
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=index n=31 v2=true round=0 ns=1082 alloc=224 mallocs=4
+    audit_history_prune_typed_test.go:129: MA3864 exact: 31 refs v2=true all cache and boundary controls
+=== RUN   TestMA3864CarRangeWidth/n1537-v2false
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=header n=1537 v2=false round=0 ns=183587 alloc=789656 mallocs=1580
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=header n=1537 v2=false round=0 ns=1963 alloc=80 mallocs=3
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=header n=1537 v2=false round=0 ns=1663 alloc=80 mallocs=3
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=early n=1537 v2=false round=0 ns=182765 alloc=790440 mallocs=1590
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=early n=1537 v2=false round=0 ns=3054 alloc=864 mallocs=13
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=early n=1537 v2=false round=0 ns=5919 alloc=864 mallocs=13
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=late n=1537 v2=false round=0 ns=399913 alloc=791464 mallocs=1598
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=late n=1537 v2=false round=0 ns=6219 alloc=1888 mallocs=21
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=late n=1537 v2=false round=0 ns=9834 alloc=1888 mallocs=21
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=whole n=1537 v2=false round=0 ns=1606213 alloc=1696048 mallocs=12364
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=whole n=1537 v2=false round=0 ns=1296306 alloc=746432 mallocs=10766
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=whole n=1537 v2=false round=0 ns=1430719 alloc=746448 mallocs=10766
+    audit_history_prune_typed_test.go:129: MA3864 exact: 1537 refs v2=false all cache and boundary controls
+=== RUN   TestMA3864CarRangeWidth/n1537-v2true
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=header n=1537 v2=true round=0 ns=1414003 alloc=1292544 mallocs=4685
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=header n=1537 v2=true round=0 ns=1148573 alloc=502952 mallocs=3107
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=header n=1537 v2=true round=0 ns=4807 alloc=224 mallocs=4
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=early n=1537 v2=true round=0 ns=1403192 alloc=1293344 mallocs=4695
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=early n=1537 v2=true round=0 ns=1027160 alloc=503736 mallocs=3117
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=early n=1537 v2=true round=0 ns=8663 alloc=1008 mallocs=14
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=late n=1537 v2=true round=0 ns=1215133 alloc=1294352 mallocs=4703
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=late n=1537 v2=true round=0 ns=1185989 alloc=504744 mallocs=3125
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=late n=1537 v2=true round=0 ns=14662 alloc=2016 mallocs=22
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=whole n=1537 v2=true round=0 ns=2558654 alloc=2198888 mallocs=15468
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=whole n=1537 v2=true round=0 ns=2195021 alloc=1249416 mallocs=13871
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=whole n=1537 v2=true round=0 ns=1251368 alloc=746576 mallocs=10767
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=cross n=1537 v2=true round=0 ns=1377738 alloc=1293728 mallocs=4695
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=cross n=1537 v2=true round=0 ns=1060730 alloc=504120 mallocs=3117
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=cross n=1537 v2=true round=0 ns=13060 alloc=1392 mallocs=14
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=cold shape=index n=1537 v2=true round=0 ns=1230727 alloc=1292576 mallocs=4686
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=parsed shape=index n=1537 v2=true round=0 ns=1175703 alloc=502952 mallocs=3107
+    audit_history_prune_typed_test.go:124: MA3864 price mode=2 state=indexed shape=index n=1537 v2=true round=0 ns=8613 alloc=224 mallocs=4
+    audit_history_prune_typed_test.go:129: MA3864 exact: 1537 refs v2=true all cache and boundary controls
+--- PASS: TestMA3864CarRangeWidth (0.06s)
+    --- PASS: TestMA3864CarRangeWidth/n31-v2false (0.00s)
+    --- PASS: TestMA3864CarRangeWidth/n31-v2true (0.00s)
+    --- PASS: TestMA3864CarRangeWidth/n1537-v2false (0.01s)
+    --- PASS: TestMA3864CarRangeWidth/n1537-v2true (0.04s)
+=== RUN   TestMA3864SignedPublicCAR
+=== RUN   TestMA3864SignedPublicCAR/sample-v1.car
+=== RUN   TestMA3864SignedPublicCAR/sample-wrapped-v2.car
+=== RUN   TestMA3864SignedPublicCAR/sample-v2-indexless.car
+--- PASS: TestMA3864SignedPublicCAR (0.22s)
+    --- PASS: TestMA3864SignedPublicCAR/sample-v1.car (0.08s)
+    --- PASS: TestMA3864SignedPublicCAR/sample-wrapped-v2.car (0.07s)
+    --- PASS: TestMA3864SignedPublicCAR/sample-v2-indexless.car (0.07s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: S: 156 declarations, digest 4474da7583ac99f7, escapes []
+    zeros3_df45_test.go:152: R: 67 declarations, digest 85d33682b47dac16, escapes []
+    zeros3_df45_test.go:152: L: 3640 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+    zeros3_df45_test.go:152: K: 3640 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 564 declarations, digest 84edb508e1b1c9c6, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3652 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4187 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 565 declarations, digest 84edb508e1b1c9c6, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (4.35s)
+PASS
+ok  	zeros3	4.657s
