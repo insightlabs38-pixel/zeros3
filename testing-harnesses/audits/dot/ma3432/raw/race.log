@@ -1,0 +1,106 @@
+=== RUN   TestMA3432CandidateRanking
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=1 round=0 mode=0 reps=8 ns=77928 bytes=2752 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=1 round=0 mode=1 reps=8 ns=89855 bytes=2752 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=1 round=1 mode=1 reps=8 ns=69906 bytes=2752 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=1 round=1 mode=0 reps=8 ns=54943 bytes=2752 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=1 round=2 mode=0 reps=8 ns=62615 bytes=2752 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=1 round=2 mode=1 reps=8 ns=50897 bytes=2752 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=4 round=0 mode=0 reps=8 ns=56445 bytes=3136 allocs=80
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=4 round=0 mode=1 reps=8 ns=55564 bytes=3136 allocs=80
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=4 round=1 mode=1 reps=8 ns=63295 bytes=3136 allocs=80
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=4 round=1 mode=0 reps=8 ns=61804 bytes=3136 allocs=80
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=4 round=2 mode=0 reps=8 ns=59650 bytes=3136 allocs=80
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=4 round=2 mode=1 reps=8 ns=54151 bytes=3136 allocs=80
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=8 round=0 mode=0 reps=8 ns=63246 bytes=3648 allocs=88
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=8 round=0 mode=1 reps=8 ns=74813 bytes=3648 allocs=88
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=8 round=1 mode=1 reps=8 ns=64557 bytes=3648 allocs=88
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=8 round=1 mode=0 reps=8 ns=65549 bytes=3648 allocs=88
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=8 round=2 mode=0 reps=8 ns=60922 bytes=3648 allocs=88
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8 k=8 round=2 mode=1 reps=8 ns=60432 bytes=3648 allocs=88
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=1 round=0 mode=0 reps=8 ns=264990 bytes=25856 allocs=136
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=1 round=0 mode=1 reps=8 ns=95744 bytes=17088 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=1 round=1 mode=1 reps=8 ns=67061 bytes=17088 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=1 round=1 mode=0 reps=8 ns=253763 bytes=25856 allocs=136
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=1 round=2 mode=0 reps=8 ns=257699 bytes=25856 allocs=136
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=1 round=2 mode=1 reps=8 ns=68474 bytes=17088 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=4 round=0 mode=0 reps=8 ns=253333 bytes=26240 allocs=152
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=4 round=0 mode=1 reps=8 ns=79089 bytes=17216 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=4 round=1 mode=1 reps=8 ns=88524 bytes=17216 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=4 round=1 mode=0 reps=8 ns=316658 bytes=26240 allocs=152
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=4 round=2 mode=0 reps=8 ns=460515 bytes=26240 allocs=152
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=4 round=2 mode=1 reps=8 ns=159561 bytes=17216 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=8 round=0 mode=0 reps=8 ns=287564 bytes=26752 allocs=160
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=8 round=0 mode=1 reps=8 ns=87873 bytes=17472 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=8 round=1 mode=1 reps=8 ns=117758 bytes=17472 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=8 round=1 mode=0 reps=8 ns=256307 bytes=26752 allocs=160
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=8 round=2 mode=0 reps=8 ns=299742 bytes=26752 allocs=160
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=32 k=8 round=2 mode=1 reps=8 ns=80251 bytes=17472 allocs=64
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=1 round=0 mode=0 reps=8 ns=1096856 bytes=108288 allocs=184
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=1 round=0 mode=1 reps=8 ns=940870 bytes=74944 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=1 round=1 mode=1 reps=8 ns=239021 bytes=74944 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=1 round=1 mode=0 reps=8 ns=1139510 bytes=108288 allocs=184
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=1 round=2 mode=0 reps=8 ns=1146280 bytes=108288 allocs=184
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=1 round=2 mode=1 reps=8 ns=283357 bytes=74944 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=4 round=0 mode=0 reps=8 ns=1195905 bytes=108672 allocs=200
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=4 round=0 mode=1 reps=8 ns=258290 bytes=75072 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=4 round=1 mode=1 reps=8 ns=272662 bytes=75072 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=4 round=1 mode=0 reps=8 ns=1049974 bytes=108672 allocs=200
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=4 round=2 mode=0 reps=8 ns=1092950 bytes=108672 allocs=200
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=4 round=2 mode=1 reps=8 ns=232391 bytes=75072 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=8 round=0 mode=0 reps=8 ns=1137367 bytes=109184 allocs=208
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=8 round=0 mode=1 reps=8 ns=285581 bytes=75328 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=8 round=1 mode=1 reps=8 ns=257148 bytes=75328 allocs=96
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=8 round=1 mode=0 reps=8 ns=1202676 bytes=109184 allocs=208
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=8 round=2 mode=0 reps=8 ns=1452432 bytes=109184 allocs=208
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=128 k=8 round=2 mode=1 reps=8 ns=340023 bytes=80904 allocs=103
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=1 round=0 mode=0 reps=8 ns=11371253 bytes=998272 allocs=288
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=1 round=0 mode=1 reps=8 ns=1812636 bytes=594240 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=1 round=1 mode=1 reps=8 ns=1765605 bytes=594240 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=1 round=1 mode=0 reps=8 ns=10823846 bytes=998272 allocs=288
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=1 round=2 mode=0 reps=8 ns=10839240 bytes=998272 allocs=288
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=1 round=2 mode=1 reps=8 ns=1659876 bytes=594240 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=4 round=0 mode=0 reps=8 ns=11296241 bytes=998656 allocs=304
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=4 round=0 mode=1 reps=8 ns=1683411 bytes=594368 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=4 round=1 mode=1 reps=8 ns=1682699 bytes=594368 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=4 round=1 mode=0 reps=8 ns=10472867 bytes=998656 allocs=304
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=4 round=2 mode=0 reps=8 ns=10812030 bytes=998656 allocs=304
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=4 round=2 mode=1 reps=8 ns=1679855 bytes=594368 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=8 round=0 mode=0 reps=8 ns=12514610 bytes=999168 allocs=312
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=8 round=0 mode=1 reps=8 ns=1820338 bytes=594624 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=8 round=1 mode=1 reps=8 ns=1692885 bytes=594624 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=8 round=1 mode=0 reps=8 ns=11058621 bytes=999168 allocs=312
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=8 round=2 mode=0 reps=8 ns=10679208 bytes=999168 allocs=312
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=1024 k=8 round=2 mode=1 reps=8 ns=1692495 bytes=594624 allocs=168
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=1 round=0 mode=0 reps=8 ns=138918385 bytes=8773248 allocs=808
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=1 round=0 mode=1 reps=8 ns=33820867 bytes=4731968 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=1 round=1 mode=1 reps=8 ns=24209579 bytes=4731968 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=1 round=1 mode=0 reps=8 ns=120880979 bytes=8773248 allocs=808
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=1 round=2 mode=0 reps=8 ns=124941498 bytes=8773248 allocs=808
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=1 round=2 mode=1 reps=8 ns=22248731 bytes=4731968 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=4 round=0 mode=0 reps=8 ns=123883107 bytes=8773632 allocs=824
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=4 round=0 mode=1 reps=8 ns=17546599 bytes=4732096 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=4 round=1 mode=1 reps=8 ns=16753811 bytes=4732096 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=4 round=1 mode=0 reps=8 ns=149247640 bytes=8773632 allocs=824
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=4 round=2 mode=0 reps=8 ns=119555725 bytes=8773632 allocs=824
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=4 round=2 mode=1 reps=8 ns=22676827 bytes=4732096 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=8 round=0 mode=0 reps=8 ns=124388533 bytes=8774144 allocs=832
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=8 round=0 mode=1 reps=8 ns=505373767 bytes=4732352 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=8 round=1 mode=1 reps=8 ns=42537292 bytes=4732352 allocs=640
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=8 round=1 mode=0 reps=8 ns=136384284 bytes=8774144 allocs=832
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=8 round=2 mode=0 reps=8 ns=118781779 bytes=8774144 allocs=832
+    audit_prefetch_scratch_test.go:81: MA3432 sample n=8192 k=8 round=2 mode=1 reps=8 ns=22276499 bytes=4732352 allocs=640
+    audit_prefetch_scratch_test.go:86: MA3432 exact: stable total order across sparse, broad, depth-filtered, windowed and tie-heavy cases
+--- PASS: TestMA3432CandidateRanking (6.27s)
+=== RUN   TestMA3432RealPlanner
+=== RUN   TestMA3432RealPlanner/scope-fallback
+=== RUN   TestMA3432RealPlanner/older-base
+=== RUN   TestMA3432RealPlanner/analysis-cache
+    zeros3_authority_test.go:2771: cdc=11248376 final=3872997 (0.344x) admitted=4/6 reuse=4 repNotBuilt=0 secs=0.84
+=== NAME  TestMA3432RealPlanner
+    audit_prefetch_scratch_test.go:94: MA3432 exact: real similarity scope, older base and optimizer plan cache
+--- PASS: TestMA3432RealPlanner (7.43s)
+    --- PASS: TestMA3432RealPlanner/scope-fallback (0.08s)
+    --- PASS: TestMA3432RealPlanner/older-base (0.86s)
+    --- PASS: TestMA3432RealPlanner/analysis-cache (6.49s)
+PASS
+ok  	zeros3	14.758s

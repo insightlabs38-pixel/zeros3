@@ -470,3 +470,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3430](ma3430/README.md) sealed first owned unit roster, exact 512 units and 32 signed responses per lane across split/empty/duplicate segment recovery; both Linux builds. [MA3435](ma3435/PLAN.md) tests whole-open interaction before stacking experimental savings.
 
 - [MA3436](ma3436/README.md) removes a restart blocker for half-finished architecture builds: exact output hash or rebuild just that architecture, leaving earlier validated phases alone.
+
+- [MA3432](ma3432/README.md) exact default-4 shortlist: 1,024-key ranking 236→90 µs, 8,192-key 2.34→0.77 ms with 1.10→0.59 MB allocation; existing native real plan/race tests exact. [MA3434](ma3434/PLAN.md) checks real release coverage.
