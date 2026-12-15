@@ -1,0 +1,49 @@
+=== RUN   TestMA3415DefaultMultipartDebt
+    audit_clean_current_test.go:85: MA3415 exact: default floor, cycles=9252 journal=17041132 suffix=261545 checkpoint=1492
+--- PASS: TestMA3415DefaultMultipartDebt (2.58s)
+=== RUN   TestMA3415QuietAfterBusy
+=== RUN   TestMA3415QuietAfterBusy/recheck=true
+    audit_clean_current_test.go:151: MA3415 recheck=true checkpoint=126202 end=126202 suffix=0 file=1451
+=== NAME  TestMA3415QuietAfterBusy
+    audit_clean_current_test.go:166: MA3415 exact: covered prefix, quiet suffix, and independent full replay
+--- PASS: TestMA3415QuietAfterBusy (0.17s)
+    --- PASS: TestMA3415QuietAfterBusy/recheck=true (0.17s)
+=== RUN   TestMA3415UnavailableCheckpointSource
+    audit_clean_current_test.go:220: MA3415 exact: prior checkpoint remains byte-identical until safe reopen
+--- PASS: TestMA3415UnavailableCheckpointSource (0.01s)
+=== RUN   TestNamespaceConsolidationFailureKeepsState
+--- PASS: TestNamespaceConsolidationFailureKeepsState (0.01s)
+=== RUN   TestNamespaceCloseDuringConsolidation
+2026/12/15 03:59:19 zeros3: namespace consolidation failed: store closed
+--- PASS: TestNamespaceCloseDuringConsolidation (0.04s)
+=== RUN   TestDF104DebtCheckpoint
+=== RUN   TestDF104DebtCheckpoint/bounded_suffix
+    zeros3_df104_test.go:81: 6 checkpoints published over 226974 journal bytes
+=== RUN   TestDF104DebtCheckpoint/large_checkpoint_waits
+    zeros3_df104_test.go:135: checkpoint bytes per journal byte 1.10 (333665 / 304417)
+=== RUN   TestDF104DebtCheckpoint/checkpoints_off
+=== RUN   TestDF104DebtCheckpoint/concurrent_writes
+--- PASS: TestDF104DebtCheckpoint (1.62s)
+    --- PASS: TestDF104DebtCheckpoint/bounded_suffix (0.32s)
+    --- PASS: TestDF104DebtCheckpoint/large_checkpoint_waits (1.01s)
+    --- PASS: TestDF104DebtCheckpoint/checkpoints_off (0.07s)
+    --- PASS: TestDF104DebtCheckpoint/concurrent_writes (0.21s)
+=== RUN   TestDF104DebtCheckpointCuts
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF104DebtCheckpointCuts/namespace-frozen
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-swap
+=== RUN   TestDF104DebtCheckpointCuts/namespace-swapped
+--- PASS: TestDF104DebtCheckpointCuts (0.22s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-freeze (0.04s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-frozen (0.03s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-synced (0.03s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed (0.04s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-swap (0.04s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-swapped (0.04s)
+=== RUN   TestFB10PartPageReplayAndReconciliation
+    zeros3_fb10_pages_test.go:123: native UploadPart verified 265 references in checkpoint and exact maintenance closure, then completed 16777216 bytes
+--- PASS: TestFB10PartPageReplayAndReconciliation (1.32s)
+PASS
+ok  	zeros3	7.014s
