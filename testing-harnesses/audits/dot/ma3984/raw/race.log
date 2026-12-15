@@ -1,0 +1,28 @@
+=== RUN   TestDF110EntropyRecords
+    zeros3_df110_test.go:79: plane: 262144 -> 177086 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: bf16: 262144 -> 240555 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: small-plane: 300 -> 230 (level 6 alone: codec 1, 230)
+    zeros3_df110_test.go:79: random: 204800 -> 204800 (level 6 alone: codec 0, 204800)
+    zeros3_df110_test.go:79: text: 186000 -> 633 (level 6 alone: codec 1, 633)
+--- PASS: TestDF110EntropyRecords (0.64s)
+=== RUN   TestDF110ZN7GlobalOption
+    zeros3_df110_test.go:105: containers 2, stats {Options:5 CacheHits:0 Failed:0 InBytes:10487485 OutBytes:1802998 EncSeconds:4.430729137}
+--- PASS: TestDF110ZN7GlobalOption (97.80s)
+=== RUN   TestAuthorityDF110ModelRanges
+    zeros3_df110_test.go:271: 4 model representations; 16 ranges of 4 KiB read 2821847 stored bytes (whole reconstructions: 33559952)
+2026/12/15 17:17:09 zeros3: authoritative body of manifest 01a27bc7-c2cc-7159-919b-60ab74e05038 unreadable, trying its CDC chunk list: representation: object does not match its recipe: f04b47bdcca8: pack: chunk f04b47bdcca83d2aa93ff0b288cd4bb50fdfd187630ae2d9e63a753347f56158 is corrupt (content hash mismatch)
+2026/12/15 17:17:09 zeros3: authoritative body of manifest 01a27bc7-c2fe-7adf-8f66-e86cc9095c09 unreadable, trying its CDC chunk list: representation: object does not match its recipe: 81a48a81adb4: pack: chunk 81a48a81adb4723dad4f36d76f7af3bd666e90ad9f77c4bcd788c80f3db3d0bd is corrupt (content hash mismatch)
+2026/12/15 17:17:09 zeros3: authoritative body of manifest 01a27bc7-c359-74f6-92df-786c23cae6d8 unreadable, trying its CDC chunk list: representation: object does not match its recipe: 5ccb5705ecea: pack: chunk 5ccb5705ecea656b8588ef42f1fd15d8c788361694b80d0be16443124acce898 is corrupt (content hash mismatch)
+--- PASS: TestAuthorityDF110ModelRanges (11.21s)
+=== RUN   TestDF111SpoolSpill
+--- PASS: TestDF111SpoolSpill (0.16s)
+=== RUN   TestDF111PrefixIndexGet
+--- PASS: TestDF111PrefixIndexGet (0.20s)
+=== RUN   TestDF111CLRSniff
+--- PASS: TestDF111CLRSniff (0.03s)
+=== RUN   TestDF111ManagedLifecycle
+--- PASS: TestDF111ManagedLifecycle (4.08s)
+=== RUN   TestDF111StreamBounds
+--- PASS: TestDF111StreamBounds (0.11s)
+PASS
+ok  	zeros3	115.280s
