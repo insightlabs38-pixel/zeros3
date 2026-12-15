@@ -1,0 +1,127 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121722    Verified decoded-window cache (B9)
+-//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125300    Windowed and estimated similarity deltas (extracted dcore)
+-//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141958    CLI dispatch, HTTP server/startup, and main
++//   108985    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116641    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117727    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119039    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120271    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121723    Verified decoded-window cache (B9)
++//   124009    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125301    Windowed and estimated similarity deltas (extracted dcore)
++//   127560    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135724    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141996    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -101672,6 +101672,7 @@
+ 	// decoded windows are cached); the aligned 4 MiB spans remain for whole reads, which stream in order.
+ 	if zn, ok := body.(*authZN7Body); ok && !whole {
+ 		zn.directRange = true
++		zn.retainRangeWindows = rng.end-rng.start+1 > authReadPiece
+ 	}
+ 	if wb, ok := body.(*authWinBody); ok {
+ 		wb.reqEnd = rng.end + 1 // frames the request covers whole are reconstructed and digest-checked
+@@ -114961,7 +114962,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "37776c7a29f4486224f011b949b720d0d9e862160b07ea845d86029c06e53b0b"
+ 
+ // END rgProducerSource
+ 
+@@ -130499,11 +130500,17 @@
+ 
+ // ReadRange returns file bytes [off, off+n) decoding only the covering windows (each verified).
+ func (o *ncNumcoreObject) ReadRange(ctx context.Context, off, n int64, rv ncNumcoreResolver, opt ncNumcoreDecOpts) ([]byte, ncNumcoreDecStats, error) {
+-	s := ncNumcore_newSession(rv, opt.CacheBytes)
++	return o.readRangeSession(ctx, off, n, ncNumcore_newSession(rv, opt.CacheBytes), opt, nil)
++}
++func (o *ncNumcoreObject) readRangeSession(ctx context.Context, off, n int64, s *ncNumcore_session, opt ncNumcoreDecOpts, out []byte) ([]byte, ncNumcoreDecStats, error) {
+ 	if off < 0 || n < 0 || n > o.FileLen-off {
+ 		return nil, s.stats(o), ncNumcoreErrRange7
+ 	}
+-	out := make([]byte, n)
++	if out == nil {
++		out = make([]byte, n)
++	} else if int64(len(out)) != n {
++		return nil, s.stats(o), ncNumcoreErrRange7
++	}
+ 	end := off + n
+ 	var gaps []byte
+ 	gp, prev := int64(0), int64(0)
+@@ -133679,6 +133686,21 @@
+ 	}
+ }
+ 
++// authZN7CarryBytes bounds authenticated decode data kept between HTTP pieces.
++const authZN7CarryBytes int64 = 256 << 10
++
++func (c *ncNumcoreWinCache) trimDecoded(max int64) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	for c.used > max {
++		tail := c.ll.Back()
++		e := tail.Value.(*ncNumcore_winEnt)
++		c.ll.Remove(tail)
++		delete(c.m, e.key)
++		c.used -= int64(len(e.data))
++	}
++}
++
+ // session is one decode context: resolver, bounded window cache, opened dependencies.
+ type ncNumcore_session struct {
+ 	rv    ncNumcoreResolver
+@@ -135084,6 +135106,9 @@
+ 
+ // authZN7Body serves a ZN7 record: windows are decoded on demand from the container and the bases.
+ type authZN7Body struct {
++	retainRangeWindows bool
++	rangeWindows       *ncNumcoreWinCache
++
+ 	c           *authCtx
+ 	rec         *authRecord
+ 	obj         *ncNumcoreObject
+@@ -135152,11 +135177,24 @@
+ 	// Sequential reads retain the larger prefetch to amortize reconstruction.
+ 	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {
+ 		n := min(int64(len(p)), b.rec.Size-off)
+-		data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
++		var data []byte
++		var err error
++		if b.retainRangeWindows {
++			q := ncNumcore_newSession(b.res, b.opt.CacheBytes)
++			if b.rangeWindows == nil {
++				b.rangeWindows = q.cache
++			} else {
++				q.cache = b.rangeWindows
++			}
++			data, _, err = b.obj.readRangeSession(context.Background(), off, n, q, b.opt, p[:n])
++			q.cache.trimDecoded(authZN7CarryBytes)
++		} else {
++			data, _, err = b.obj.readRangeSession(context.Background(), off, n, ncNumcore_newSession(b.res, b.opt.CacheBytes), b.opt, p[:n])
++		}
+ 		if err != nil {
+ 			return 0, fmt.Errorf("%w: %v", errAuthMismatch, err)
+ 		}
+-		copied := copy(p, data)
++		copied := len(data)
+ 		if copied < len(p) {
+ 			return copied, io.EOF
+ 		}
