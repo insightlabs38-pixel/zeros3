@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132,21 +132,21 @@
+ //    69340    Copy-on-write namespace fork (`zeros3 fork`)
+ //    69548    Snapshots and restore
+ //    71821    Structural diff and inspect (introspection)
+-//    74562    Portable snapshot bundles (`zeros3 bundle`)
+-//    76384    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96637    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108672    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116025    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117111    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118245    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119477    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120421    Verified decoded-window cache (B9)
+-//   122707    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123997    Windowed and estimated similarity deltas (extracted dcore)
+-//   126256    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134377    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140649    CLI dispatch, HTTP server/startup, and main
++//    74472    Portable snapshot bundles (`zeros3 bundle`)
++//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120331    Verified decoded-window cache (B9)
++//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123907    Windowed and estimated similarity deltas (extracted dcore)
++//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140559    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -74102,89 +74102,6 @@
+ 	Deleted     bool   `json:"deleted,omitempty"`
+ }
+ 
+-func writeVersionsBounded(out io.Writer, entries []*historyVersionEntry, cur *objectEntry, asJSON bool) error {
+-	n := len(entries)
+-	if cur != nil {
+-		n++
+-	}
+-	rowAt := func(i int) versionRow {
+-		if cur != nil {
+-			if i == 0 {
+-				return versionRow{VersionID: cur.manifestUUID, Size: cur.size, ETag: cur.etag, ContentType: cur.contentType, Status: "current"}
+-			}
+-			i--
+-		}
+-		e := entries[len(entries)-1-i]
+-		return versionRow{VersionID: e.versionID, Size: e.size, ETag: e.etag, ContentType: e.contentType, Timestamp: e.archivedAt.UTC().Format(time.RFC3339Nano), Status: "historical", Deleted: e.reason == historyReasonDeleted}
+-	}
+-	dst := bufio.NewWriterSize(out, 64<<10)
+-	flush := dst.Flush
+-	write := func(s string) error { _, e := io.WriteString(dst, s); return e }
+-	if asJSON {
+-		if n == 0 {
+-			if e := write("null\n"); e != nil {
+-				return e
+-			}
+-			return flush()
+-		}
+-		if e := write("[\n"); e != nil {
+-			return e
+-		}
+-		var buf bytes.Buffer
+-		enc := json.NewEncoder(&buf)
+-		enc.SetIndent("  ", "  ")
+-		for i := 0; i < n; i++ {
+-			buf.Reset()
+-			if e := enc.Encode(rowAt(i)); e != nil {
+-				return e
+-			}
+-			if e := write("  "); e != nil {
+-				return e
+-			}
+-			p := bytes.TrimSuffix(buf.Bytes(), []byte{10})
+-			if _, e := dst.Write(p); e != nil {
+-				return e
+-			}
+-			if i+1 < n {
+-				if e := write(","); e != nil {
+-					return e
+-				}
+-			}
+-			if e := write("\n"); e != nil {
+-				return e
+-			}
+-		}
+-		if e := write("]\n"); e != nil {
+-			return e
+-		}
+-		return flush()
+-	}
+-	if n == 0 {
+-		if e := write("zeros3: no current or historical versions for this key\n"); e != nil {
+-			return e
+-		}
+-		return flush()
+-	}
+-	if _, e := fmt.Fprintf(dst, "%-38s %-12s %10s %-30s %s\n", "VERSION-ID", "STATUS", "SIZE", "TIMESTAMP", "ETAG"); e != nil {
+-		return e
+-	}
+-	for i := 0; i < n; i++ {
+-		r := rowAt(i)
+-		ts := r.Timestamp
+-		if ts == "" {
+-			ts = "-"
+-		}
+-		status := r.Status
+-		if r.Deleted {
+-			status += "(deleted)"
+-		}
+-		if _, e := fmt.Fprintf(dst, "%-38s %-12s %10d %-30s %s\n", r.VersionID, status, r.Size, ts, r.ETag); e != nil {
+-			return e
+-		}
+-	}
+-	return flush()
+-}
+-
+ // runVersions implements "zeros3 versions -bucket B -key K [-store DIR]
+ // [-json]": the current root (if any) is listed first, followed by every
+ // retained historical version oldest-first. Output is deterministic across
+@@ -74220,13 +74137,6 @@
+ 		os.Exit(1)
+ 	}
+ 
+-	if len(entries) >= 4096 {
+-		if err := writeVersionsBounded(os.Stdout, entries, cur, *asJSON); err != nil {
+-			log.Fatalf("zeros3: %v", err)
+-		}
+-		return
+-	}
+-
+ 	var rows []versionRow
+ 	if cur != nil {
+ 		rows = append(rows, versionRow{
+@@ -114349,7 +114259,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5c3e357e9228dd4a1f6499a3ffd9ad9cf8ce769ae4a90056ab06e25473d432bf"
++const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
+ 
+ // END rgProducerSource
+ 
