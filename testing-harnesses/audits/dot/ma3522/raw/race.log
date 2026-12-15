@@ -1,0 +1,16 @@
+=== RUN   TestMA3522SignedNoIndexCrossover
+=== RUN   TestMA3522SignedNoIndexCrossover/16384
+    audit_prefetch_scratch_test.go:101: MA3522 price uploads=16384 r=0 mode=0 ns=21078869 headP95=10442498 deleteP95=4430955 heads=16 deletes=4
+    audit_prefetch_scratch_test.go:101: MA3522 price uploads=16384 r=0 mode=1 ns=21196041 headP95=5379256 deleteP95=5582447 heads=16 deletes=4
+    audit_prefetch_scratch_test.go:101: MA3522 price uploads=16384 r=0 mode=2 ns=23826854 headP95=6967691 deleteP95=6712846 heads=16 deletes=4
+=== RUN   TestMA3522SignedNoIndexCrossover/32768
+    audit_prefetch_scratch_test.go:101: MA3522 price uploads=32768 r=0 mode=0 ns=34162587 headP95=10306092 deleteP95=8369221 heads=16 deletes=4
+    audit_prefetch_scratch_test.go:101: MA3522 price uploads=32768 r=0 mode=1 ns=40470669 headP95=3813043 deleteP95=11009329 heads=16 deletes=4
+    audit_prefetch_scratch_test.go:101: MA3522 price uploads=32768 r=0 mode=2 ns=39785684 headP95=11753732 deleteP95=10030282 heads=16 deletes=4
+=== NAME  TestMA3522SignedNoIndexCrossover
+    audit_prefetch_scratch_test.go:106: MA3522 exact: signed same-work point reads and durable empty deletes
+--- PASS: TestMA3522SignedNoIndexCrossover (0.40s)
+    --- PASS: TestMA3522SignedNoIndexCrossover/16384 (0.14s)
+    --- PASS: TestMA3522SignedNoIndexCrossover/32768 (0.25s)
+PASS
+ok  	zeros3	1.449s
