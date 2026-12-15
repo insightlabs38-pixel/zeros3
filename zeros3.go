@@ -19562,6 +19562,9 @@ type Journal struct {
 	mu          sync.Mutex
 	writeOffset int64
 	nextSeq     uint64
+	// end mirrors writeOffset for readers that may not take mu (DF104: the namespace's byte-debt
+	// trigger runs under Store.mu, and a split append holds mu across its fsync).
+	end atomic.Int64
 
 	// poisoned holds the first write/sync failure this Journal ever hit,
 	// if any. Once set (under mu), every future appendFrame call fails
@@ -20000,6 +20003,7 @@ func openGroupedJournal(f *os.File, path string, o journalOpenOpts) (*Journal, e
 	}
 	j := &Journal{f: f, log: &journalLog{f: f, dir: filepath.Dir(path)}, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, group: &pos,
 		checkpointFallback: damagedCheckpoint, lastFrameOff: -1}
+	j.end.Store(sc.ValidEnd)
 	if d := sc.Damage; d != nil {
 		if !d.ambiguousTail() {
 			return fail(&journalRefusal{Damage: d, Proof: "the grouped log has evidence beyond the interrupted final transaction model"})
@@ -20084,6 +20088,7 @@ func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64
 	j.tailAt = j.writeOffset + int64(len(frames))
 	j.lastFrameOff = j.writeOffset + int64(lastStart)
 	j.writeOffset += int64(len(frames))
+	j.end.Store(j.writeOffset)
 	j.nextSeq = first + uint64(len(recs))
 	j.lastCRC = lastCRC
 	if j.group != nil {
@@ -20194,6 +20199,7 @@ func (j *Journal) appendFramesWith(recs []journalFrameIn, commit txnCommitFunc) 
 	// bytes, or the next append would overwrite them).
 	j.lastFrameOff = j.writeOffset + int64(lastStart)
 	j.writeOffset += int64(len(frames))
+	j.end.Store(j.writeOffset)
 	j.nextSeq = first + uint64(len(recs))
 	j.lastCRC = lastCRC
 	if j.group != nil {
@@ -21440,6 +21446,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	fireTestHook(hookJournalReplayed)
 	j = &Journal{f: f, log: jl, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, tail: tail, checkpointFallback: bodyDamaged,
 		verdict: verdict, recovered: recovered}
+	j.end.Store(sc.ValidEnd)
 	if o.readOnly {
 		j.tailProven = tail != nil && verdict.Discard
 		j.poisoned = errJournalReadOnly
@@ -24540,7 +24547,10 @@ type nsState struct {
 	noSpill    bool
 	retryAfter time.Time
 	limit      int // overlay entries that trigger a consolidation
-	wg         sync.WaitGroup
+	// pubEnd and pubBytes are the journal offset the published checkpoint covers and its file size
+	// (0 and 0 when none was adopted or published by this open): the byte-debt trigger (DF104).
+	pubEnd, pubBytes int64
+	wg               sync.WaitGroup
 	// DF49: the keys set since the last online mark began (the live graph's root delta). track turns it on;
 	// beyond graphLogCap keys only dirtyOver is kept, which makes the next mark rebuild the graph.
 	track               bool
@@ -24707,7 +24717,7 @@ func (s *Store) nsConsolidateAt(limit int) {
 		}
 		return
 	}
-	if ns.overlayLen() < limit {
+	if ns.overlayLen() < limit && !s.nsDebtDue() {
 		return
 	}
 	if !ns.auto || ns.busy || ns.closing || time.Now().Before(ns.retryAfter) {
@@ -24727,6 +24737,36 @@ func (s *Store) nsConsolidateAt(limit int) {
 		}
 		s.mu.Unlock()
 	}()
+}
+
+// nsDebtDue reports that the journal written since the published checkpoint
+// is worth folding into a new one (DF104). Rows overwritten in place, deleted
+// or pruned leave the overlay small while every frame is still replayed at the
+// next open, so the row limit alone lets replay debt grow without bound. Like
+// Sprite LFS's checkpoint interval, this bounds the replayed suffix by bytes:
+// a checkpoint is published once the suffix reaches nsDebtFloor and the size of
+// the checkpoint it would replace. Replay then costs at most about what loading
+// a checkpoint of that size does, and checkpoint bytes written stay about one
+// per journal byte (each publication rewrites the table, which grew by less
+// than the suffix that triggered it). Held: mu.
+func (s *Store) nsDebtDue() bool {
+	ns := &s.ns
+	if !ns.publish || s.journal == nil {
+		return false
+	}
+	return s.journal.end.Load()-ns.pubEnd >= max(nsDebtFloor, ns.pubBytes)
+}
+
+// nsDebtFloor is the smallest journal suffix, in bytes, the byte-debt trigger
+// folds (DF104): replaying it costs about a tenth of a second.
+var nsDebtFloor int64 = 16 << 20
+
+// nsNotePublished records the checkpoint an open adopted or a build published. Held: mu, or the open.
+func (ns *nsState) nsNotePublished(off int64, f *os.File) {
+	ns.pubEnd, ns.pubBytes = off, 0
+	if fi, err := f.Stat(); err == nil {
+		ns.pubBytes = fi.Size()
+	}
 }
 
 // nsKick runs at server start. An owner that publishes checkpoints folds a
@@ -24915,6 +24955,9 @@ func (s *Store) nsSwap(snap *nsSnapshot, gen *nsGen, err error) error {
 	ns.objFrozen, ns.histFrozen = nil, nil
 	if old != nil {
 		old.release()
+	}
+	if snap.publish {
+		ns.nsNotePublished(snap.bind.Offset, gen.f)
 	}
 	return nil
 }
@@ -26608,6 +26651,7 @@ func (s *Store) nsAdopt(g *nsGen, journal journalReader, verify func() error) er
 	s.buckets, s.uploads = buckets, uploads
 	s.ns.gen = g
 	s.ns.obj, s.ns.hist = g.tables()
+	s.ns.nsNotePublished(m.Offset, g.f)
 	return nil
 }
 
