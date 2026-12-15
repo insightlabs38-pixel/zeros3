@@ -28,6 +28,8 @@ for stage in sorted(set(opts.stages)):
             continue
         with log.open("rb") as f:
             content_sha = hashlib.file_digest(f, "sha256").hexdigest()
-        if content_sha == m[2]:
+            f.seek(0)
+            missing_tests = any(line.rstrip(b"\r\n") == b"testing: warning: no tests to run" for line in f)
+        if content_sha == m[2] and not missing_tests:
             print(log)
             print(marker)
