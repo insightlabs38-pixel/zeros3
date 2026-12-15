@@ -1,0 +1,58 @@
+=== RUN   TestMA3377OrdinaryDecodePrice
+=== RUN   TestMA3377OrdinaryDecodePrice/short
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=0 arm=legacy repeats=256 ns=1522126 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=1 arm=shared repeats=256 ns=2003783 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=2 arm=shared repeats=256 ns=1428205 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=3 arm=legacy repeats=256 ns=1520484 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=1 slot=0 arm=shared repeats=256 ns=1497519 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=1 slot=1 arm=legacy repeats=256 ns=1390388 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=1 slot=2 arm=legacy repeats=256 ns=1467353 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=1 slot=3 arm=shared repeats=256 ns=1403046 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=2 slot=0 arm=legacy repeats=256 ns=1428795 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=2 slot=1 arm=shared repeats=256 ns=1379942 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=2 slot=2 arm=shared repeats=256 ns=1515066 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=2 slot=3 arm=legacy repeats=256 ns=1468395 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=3 slot=0 arm=shared repeats=256 ns=1406782 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=3 slot=1 arm=legacy repeats=256 ns=1374414 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=3 slot=2 arm=legacy repeats=256 ns=1382286 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=3 slot=3 arm=shared repeats=256 ns=1394814 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=4 slot=0 arm=legacy repeats=256 ns=1414975 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=4 slot=1 arm=shared repeats=256 ns=1548246 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=4 slot=2 arm=shared repeats=256 ns=1421034 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=4 slot=3 arm=legacy repeats=256 ns=1451119 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=5 slot=0 arm=shared repeats=256 ns=1659202 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=5 slot=1 arm=legacy repeats=256 ns=1415585 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=5 slot=2 arm=legacy repeats=256 ns=1401094 allocated=2818048
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=5 slot=3 arm=shared repeats=256 ns=1419772 allocated=2818048
+=== RUN   TestMA3377OrdinaryDecodePrice/wide
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=0 slot=0 arm=legacy repeats=8 ns=7295696 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=0 slot=1 arm=shared repeats=8 ns=7884204 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=0 slot=2 arm=shared repeats=8 ns=7566760 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=0 slot=3 arm=legacy repeats=8 ns=7432056 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=1 slot=0 arm=shared repeats=8 ns=7231419 allocated=11272416
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=1 slot=1 arm=legacy repeats=8 ns=7390459 allocated=11272416
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=1 slot=2 arm=legacy repeats=8 ns=7259332 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=1 slot=3 arm=shared repeats=8 ns=8066683 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=2 slot=0 arm=legacy repeats=8 ns=7459123 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=2 slot=1 arm=shared repeats=8 ns=7236756 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=2 slot=2 arm=shared repeats=8 ns=8989672 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=2 slot=3 arm=legacy repeats=8 ns=8739013 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=3 slot=0 arm=shared repeats=8 ns=7619125 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=3 slot=1 arm=legacy repeats=8 ns=8502126 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=3 slot=2 arm=legacy repeats=8 ns=7508858 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=3 slot=3 arm=shared repeats=8 ns=7880738 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=4 slot=0 arm=legacy repeats=8 ns=7764944 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=4 slot=1 arm=shared repeats=8 ns=7940599 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=4 slot=2 arm=shared repeats=8 ns=7092140 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=4 slot=3 arm=legacy repeats=8 ns=7370259 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=5 slot=0 arm=shared repeats=8 ns=7072760 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=5 slot=1 arm=legacy repeats=8 ns=7000911 allocated=11272192
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=5 slot=2 arm=legacy repeats=8 ns=7197219 allocated=11272304
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=4096 around=5 slot=3 arm=shared repeats=8 ns=7636891 allocated=11272192
+=== NAME  TestMA3377OrdinaryDecodePrice
+    audit_prefetch_scratch_test.go:87: MA3377 exact old and shared decoders of genuine published point payloads
+--- PASS: TestMA3377OrdinaryDecodePrice (0.46s)
+    --- PASS: TestMA3377OrdinaryDecodePrice/short (0.05s)
+    --- PASS: TestMA3377OrdinaryDecodePrice/wide (0.29s)
+PASS
+ok  	zeros3	0.471s

@@ -1,0 +1,18 @@
+=== RUN   TestMA3377OrdinaryDecodePrice
+=== RUN   TestMA3377OrdinaryDecodePrice/short
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=0 arm=legacy repeats=2 ns=375727 allocated=22016
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=1 arm=shared repeats=2 ns=216506 allocated=22032
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=2 arm=shared repeats=2 ns=189216 allocated=22016
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=short versions=32 around=0 slot=3 arm=legacy repeats=2 ns=202766 allocated=22016
+=== RUN   TestMA3377OrdinaryDecodePrice/wide
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=512 around=0 slot=0 arm=legacy repeats=2 ns=2759561 allocated=353792
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=512 around=0 slot=1 arm=shared repeats=2 ns=2783728 allocated=353792
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=512 around=0 slot=2 arm=shared repeats=2 ns=3048637 allocated=353792
+    audit_prefetch_scratch_test.go:82: MA3377 sample key=wide versions=512 around=0 slot=3 arm=legacy repeats=2 ns=2987155 allocated=353792
+=== NAME  TestMA3377OrdinaryDecodePrice
+    audit_prefetch_scratch_test.go:87: MA3377 exact old and shared decoders of genuine published point payloads
+--- PASS: TestMA3377OrdinaryDecodePrice (0.16s)
+    --- PASS: TestMA3377OrdinaryDecodePrice/short (0.01s)
+    --- PASS: TestMA3377OrdinaryDecodePrice/wide (0.05s)
+PASS
+ok  	zeros3	1.180s
