@@ -781,3 +781,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3786 exact native function-table trims normal/race: early clipped work 0.318x ELF and 0.215x PE elapsed, 5/5 each, same materialized bytes and unused-tail error behavior. Wide PE 1.193x with zero trimmed rows, so broad prototype held; no .pdata performance claim.
 
 - MA3812 follows the MA3786 hold with untouched wide restore and row walkers, one small-short-tail guard, and separate no-op checked trailing rows. Actual PE exception and function controls include single checkpoints; no patch committed before native ordinary/race results.
+
+- MA3814 stages a structural-base break-even check independent of the small signed proof: first-small, near-whole, complete sequential small reads, and repeated roaming in a single base context with decoded cache disabled or genuinely warmed by stock materialization. This prices any tradeoff without swapping the published selector.
