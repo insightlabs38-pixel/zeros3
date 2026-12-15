@@ -12,6 +12,7 @@ anchors, but an older stamp does not qualify a DF103 binary.
 | [MA3343 streamed prune and idle memo](ma3343/README.md) | Byte/error parity, malformed later frame, ten groups including recovery cuts ordinary/race, exact inverse and both builds. Prior-owner timing is separate. |
 | [MA3345 protected prune selector](ma3345/README.md) | No copied sort when every row must be kept. Zero-frame apply/reopen, six ordinary/race groups and both builds. |
 | [MA3348 bounded prefetch](ma3348/README.md) | Exact normal/race/arch; **held** for eager selection under concurrent shared-cache publication. See MA3356/MA3357. |
+| [MA3359 shared-aware prefetch](ma3359/README.md) | Preferred over MA3348. Preserves shared cache acquisition order, avoids local singleton work, six normal/race and both builds. |
 | [MA3352 pure journal scan](ma3352/README.md) | CRC/sequence scans only, no callback aliasing. Four native extents, six ordinary/race groups, exact inverse and both builds. |
 | [MA3358 composed prune](ma3358/README.md) | Standalone composition of MA3343, MA3345 and the sparse purge witness. No ordered/count-only plan; nine normal/race and both Linux builds. |
 | [MA3362 validated ordered planner](ma3362/README.md) | Preserves complete protected-row checks without per-version objects; exact mixed/reopen/concurrent control, nine normal/race and both builds. Standalone, not stacked with MA3358. |
