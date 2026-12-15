@@ -1,0 +1,9 @@
+=== RUN   TestLR912RotatedCDC
+=== RUN   TestLR912RotatedCDC/sqlite-sparse.raw
+=== RUN   TestLR912RotatedCDC/sqlite-sparse.raw/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=sqlite-sparse.raw bytes=10027008 round=0 arm=0 chunks=53 ns=34035855 pipe=1 gated=10 physical=4296704
+--- PASS: TestLR912RotatedCDC (0.10s)
+    --- PASS: TestLR912RotatedCDC/sqlite-sparse.raw (0.10s)
+        --- PASS: TestLR912RotatedCDC/sqlite-sparse.raw/0/0 (0.08s)
+PASS
+LR914 usage real=0.112 user=0.092 sys=0.036

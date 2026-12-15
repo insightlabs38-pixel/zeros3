@@ -1,0 +1,9 @@
+=== RUN   TestLR912RotatedCDC
+=== RUN   TestLR912RotatedCDC/ext4.raw
+=== RUN   TestLR912RotatedCDC/ext4.raw/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=ext4.raw bytes=126123520 round=0 arm=0 chunks=702 ns=264018234 pipe=1 gated=127 physical=32509952
+--- PASS: TestLR912RotatedCDC (1.13s)
+    --- PASS: TestLR912RotatedCDC/ext4.raw (1.12s)
+        --- PASS: TestLR912RotatedCDC/ext4.raw/0/0 (0.78s)
+PASS
+LR914 usage real=1.141 user=1.058 sys=0.512

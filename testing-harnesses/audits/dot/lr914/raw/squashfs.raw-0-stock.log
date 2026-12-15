@@ -1,0 +1,9 @@
+=== RUN   TestLR912RotatedCDC
+=== RUN   TestLR912RotatedCDC/squashfs.raw
+=== RUN   TestLR912RotatedCDC/squashfs.raw/0/0
+    audit_rotated_gate_test.go:124: LR912 exact name=squashfs.raw bytes=126123520 round=0 arm=0 chunks=625 ns=289262055 pipe=1 gated=0 physical=13623296
+--- PASS: TestLR912RotatedCDC (1.18s)
+    --- PASS: TestLR912RotatedCDC/squashfs.raw (1.18s)
+        --- PASS: TestLR912RotatedCDC/squashfs.raw/0/0 (0.84s)
+PASS
+LR914 usage real=1.198 user=1.104 sys=0.491
