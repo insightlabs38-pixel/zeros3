@@ -1,0 +1,197 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74472    Portable snapshot bundles (`zeros3 bundle`)
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121305    Verified decoded-window cache (B9)
+-//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124881    Windowed and estimated similarity deltas (extracted dcore)
+-//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141533    CLI dispatch, HTTP server/startup, and main
++//    96708    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108936    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116308    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117394    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118677    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119909    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121361    Verified decoded-window cache (B9)
++//   123647    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124937    Windowed and estimated similarity deltas (extracted dcore)
++//   127196    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135317    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141589    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -77880,15 +77880,17 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu      sync.Mutex
+-	max     int64
+-	cost    int64
+-	reps    map[[32]byte]repCacheRep
+-	derived map[[32]byte]repCacheDerived
+-	roots   map[string]repCacheRoot
+-	order   []repCacheKey // insertion order: oldest first
+-	hits    atomic.Int64
+-	misses  atomic.Int64
++	mu         sync.Mutex
++	max        int64
++	cost       int64
++	reps       map[[32]byte]repCacheRep
++	derived    map[[32]byte]repCacheDerived
++	roots      map[string]repCacheRoot
++	order      []repCacheKey // insertion order: oldest first
++	rootTicket uint64
++	frontDebt  int
++	hits       atomic.Int64
++	misses     atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+@@ -77908,9 +77910,10 @@
+ }
+ 
+ type repCacheRoot struct {
+-	root *repRoot
+-	cost int64
+-	sig  repFileSignature
++	root   *repRoot
++	cost   int64
++	sig    repFileSignature
++	ticket uint64
+ }
+ 
+ const repReadCacheBytes = 96 << 20
+@@ -77942,7 +77945,7 @@
+ 	}
+ 	c.reps[id] = repCacheRep{rep, cost}
+ 	c.cost += cost
+-	c.order = append(c.order, repCacheKey{id: id})
++	c.appendOrder(repCacheKey{id: id})
+ 	c.evictLocked()
+ }
+ 
+@@ -77969,7 +77972,7 @@
+ 	}
+ 	c.derived[id] = repCacheDerived{v, cost}
+ 	c.cost += cost
+-	c.order = append(c.order, repCacheKey{id: id, derived: true})
++	c.appendOrder(repCacheKey{id: id, derived: true})
+ 	c.evictLocked()
+ }
+ 
+@@ -78010,10 +78013,15 @@
+ 		c.cost -= old.cost
+ 		delete(c.roots, r.ManifestUUID)
+ 	}
+-	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig}
++	c.rootTicket++
++	ticket := c.rootTicket
++	var id [32]byte
++	binary.LittleEndian.PutUint64(id[:8], ticket)
++	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, ticket}
+ 	c.cost += cost
+-	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, id: [32]byte{1}})
++	c.appendOrder(repCacheKey{uuid: r.ManifestUUID, id: id})
+ 	c.evictLocked()
++	c.compactRootTickets()
+ }
+ 
+ func (c *repReadCache) dropRoot(uuid string) {
+@@ -78022,21 +78030,53 @@
+ 	if e, ok := c.roots[uuid]; ok {
+ 		c.cost -= e.cost
+ 		delete(c.roots, uuid)
++		c.compactRootTickets()
+ 	}
+ }
+ 
++func (c *repReadCache) compactRootTickets() {
++	live := len(c.roots) + len(c.reps) + len(c.derived)
++	shrink := cap(c.order) > 4*live+1024
++	if len(c.order) <= 2*live+256 && !shrink {
++		return
++	}
++	q := c.order[:0]
++	if shrink {
++		q = make([]repCacheKey, 0, live+64)
++	}
++	for _, k := range c.order {
++		if k.uuid != "" {
++			e, ok := c.roots[k.uuid]
++			if !ok || e.ticket != binary.LittleEndian.Uint64(k.id[:8]) {
++				continue
++			}
++		}
++		q = append(q, k)
++	}
++	if !shrink {
++		clear(c.order[len(q):])
++	} else {
++		c.frontDebt = 0
++	}
++	c.order = q
++}
++
+ func (c *repReadCache) purge() {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
++	c.rootTicket = 0
++	c.frontDebt = 0
+ }
+ 
+ func (c *repReadCache) evictLocked() {
+ 	for c.cost > c.max && len(c.order) > 0 {
+ 		k := c.order[0]
++		c.order[0] = repCacheKey{}
+ 		c.order = c.order[1:]
++		c.frontDebt++
+ 		if k.uuid != "" {
+-			if e, ok := c.roots[k.uuid]; ok {
++			if e, ok := c.roots[k.uuid]; ok && e.ticket == binary.LittleEndian.Uint64(k.id[:8]) {
+ 				c.cost -= e.cost
+ 				delete(c.roots, k.uuid)
+ 			}
+@@ -78050,6 +78090,22 @@
+ 			delete(c.reps, k.id)
+ 		}
+ 	}
++	if c.frontDebt >= 512 && c.frontDebt > cap(c.order) {
++		if len(c.order) == 0 {
++			c.order = nil
++		} else {
++			next := make([]repCacheKey, 0, len(c.order)+min(len(c.order), 64))
++			c.order = append(next, c.order...)
++		}
++		c.frontDebt = 0
++	}
++}
++
++func (c *repReadCache) appendOrder(k repCacheKey) {
++	if len(c.order) == cap(c.order) {
++		c.frontDebt = 0
++	}
++	c.order = append(c.order, k)
+ }
+ 
+ // repCache returns the store's read cache, creating it on first use.
+@@ -114576,7 +114632,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
++const rgProducerSource = "c0a89f7fda40ae96c87a20b34d3270a54161c4644c9c458e9ea5ebdc941217de"
+ 
+ // END rgProducerSource
+ 

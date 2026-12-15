@@ -783,3 +783,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3812 follows the MA3786 hold with untouched wide restore and row walkers, one small-short-tail guard, and separate no-op checked trailing rows. Actual PE exception and function controls include single checkpoints; no patch committed before native ordinary/race results.
 
 - MA3814 stages a structural-base break-even check independent of the small signed proof: first-small, near-whole, complete sequential small reads, and repeated roaming in a single base context with decoded cache disabled or genuinely warmed by stock materialization. This prices any tradeoff without swapping the published selector.
+
+- MA3788 clean current-owner root FIFO qualified in all seven ordinary and six race groups, exact patch/inverse and both Linux builds, each with 24 signed replays. Concurrent hits exact, large bound 38,473 to 348, other-entry hidden-prefix control clean. Fixture receipt smoke reused the first exact pass after replacing its temp launcher, without running the simulated compiler twice.

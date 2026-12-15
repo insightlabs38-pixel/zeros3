@@ -1,0 +1,23 @@
+=== RUN   TestMA3788QuietAndPressure
+    audit_clean_current_test.go:62: MA3788 exact: current FIFO incarnation, quiet mixed-cache bound, and purge
+--- PASS: TestMA3788QuietAndPressure (0.08s)
+=== RUN   TestMA3788Signed
+    audit_clean_current_test.go:136: MA3788 exact: 24 durable root replacements and signed authority reads
+--- PASS: TestMA3788Signed (40.31s)
+=== RUN   TestMA3788Concurrent
+    audit_clean_current_test.go:269: MA3788 exact: 2566 concurrent exact hits, 192 live roots, 419 retained tickets
+--- PASS: TestMA3788Concurrent (0.03s)
+=== RUN   TestMA3788Contract
+    audit_clean_current_test.go:292: MA3788 exact: wide visible backing contracted from 38473 to 348
+--- PASS: TestMA3788Contract (0.24s)
+=== RUN   TestMA3788OtherKindPrefix
+    audit_clean_current_test.go:337: MA3788 exact: other-class pressure keeps live FIFO and clears hidden prefix
+--- PASS: TestMA3788OtherKindPrefix (0.29s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.21s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.45s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.01s)
+PASS
+ok  	zeros3	51.197s
