@@ -1,0 +1,32 @@
+=== RUN   TestMA3970ProjectionParity
+=== RUN   TestMA3970ProjectionParity/0
+    audit_history_prune_typed_test.go:111: MA3970 exact: 0 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3970ProjectionParity/1
+    audit_history_prune_typed_test.go:111: MA3970 exact: 1 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3970ProjectionParity/32
+    audit_history_prune_typed_test.go:111: MA3970 exact: 32 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3970ProjectionParity/128
+    audit_history_prune_typed_test.go:111: MA3970 exact: 128 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3970ProjectionParity/129
+    audit_history_prune_typed_test.go:111: MA3970 exact: 129 roots, branch responses, dry+commit promotion
+=== RUN   TestMA3970ProjectionParity/4096
+    audit_history_prune_typed_test.go:111: MA3970 exact: 4096 roots, branch responses, dry+commit promotion
+--- PASS: TestMA3970ProjectionParity (0.18s)
+    --- PASS: TestMA3970ProjectionParity/0 (0.02s)
+    --- PASS: TestMA3970ProjectionParity/1 (0.02s)
+    --- PASS: TestMA3970ProjectionParity/32 (0.02s)
+    --- PASS: TestMA3970ProjectionParity/128 (0.02s)
+    --- PASS: TestMA3970ProjectionParity/129 (0.03s)
+    --- PASS: TestMA3970ProjectionParity/4096 (0.07s)
+=== RUN   TestMA3974ProjectionPreimage
+    audit_projection_digest_test.go:56: MA3974 exact: preimage bytes and both native hint widths
+--- PASS: TestMA3974ProjectionPreimage (0.05s)
+=== RUN   TestMA3980SignedProjectionScopes
+    audit_projection_scopes_test.go:76: MA3980 exact: cold/warm signed plans, warm sparse growth, fixed-cache eviction
+--- PASS: TestMA3980SignedProjectionScopes (0.13s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (1.38s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.06s)
+PASS
+ok  	zeros3	2.834s
