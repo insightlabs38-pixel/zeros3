@@ -920,3 +920,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3870 native victim shadow exact 44 budget rows ordinary/race, stock maintained/reopened survivors. Source-only oracle improves 13/44; equal-stage only 3/44, best 33,040→41,300 B predicted reclaim with lower stage. No native gain claim yet; MA3890 tests actual apply.
 
 - MA3892 stages reconstruction-window price lookup elimination and bounded per-probe scratch independently, with same snapshot/counting formulas and actual packed family checked. No output and placement changes in this experiment.
+
+- MA3872 exact ordinary/race planner rank and actual relocation. Wide pins-apart 32,768 sorted numeric key arm 38.35→14.42 ms and 12.17→6.18 MB in isolated pricing; minimum 4,096 chosen for clean MA3894 trial. Cross-cluster scratch is distinct with no wide timing selection.

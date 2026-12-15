@@ -1,0 +1,42 @@
+=== RUN   TestMA3872ReconScratch
+=== RUN   TestMA3872ReconScratch/64
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=0 round=0 pinmode=0 ns=1921519 alloc=157128 mallocs=1887
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=1 round=0 pinmode=0 ns=2002491 alloc=146728 mallocs=1884
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=2 round=0 pinmode=0 ns=1630250 alloc=21960 mallocs=56
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=3 round=0 pinmode=0 ns=1666434 alloc=11560 mallocs=53
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=0 round=0 pinmode=1 ns=1920107 alloc=157128 mallocs=1887
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=1 round=0 pinmode=1 ns=2130594 alloc=146728 mallocs=1884
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=2 round=0 pinmode=1 ns=1709444 alloc=21960 mallocs=56
+    audit_history_prune_typed_test.go:77: MA3872 price n=64 arm=3 round=0 pinmode=1 ns=1690170 alloc=11560 mallocs=53
+    audit_history_prune_typed_test.go:81: MA3872 exact: wide synthetic family 64 for both layout modes
+=== RUN   TestMA3872ReconScratch/4096
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=0 round=0 pinmode=0 ns=17042013 alloc=1634392 mallocs=4506
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=1 round=0 pinmode=0 ns=10210321 alloc=887936 mallocs=4480
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=2 round=0 pinmode=0 ns=16303598 alloc=1502776 mallocs=2689
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=3 round=0 pinmode=0 ns=8446344 alloc=756320 mallocs=2663
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=0 round=0 pinmode=1 ns=16627047 alloc=1634392 mallocs=4506
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=1 round=0 pinmode=1 ns=10119322 alloc=887936 mallocs=4480
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=2 round=0 pinmode=1 ns=16104944 alloc=1502776 mallocs=2689
+    audit_history_prune_typed_test.go:77: MA3872 price n=4096 arm=3 round=0 pinmode=1 ns=8993689 alloc=756320 mallocs=2663
+    audit_history_prune_typed_test.go:81: MA3872 exact: wide synthetic family 4096 for both layout modes
+=== RUN   TestMA3872ReconScratch/32768
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=0 round=0 pinmode=0 ns=185255188 alloc=12174296 mallocs=23189
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=1 round=0 pinmode=0 ns=93007447 alloc=6178624 mallocs=23048
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=2 round=0 pinmode=0 ns=176880362 alloc=12042744 mallocs=21372
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=3 round=0 pinmode=0 ns=583666946 alloc=6047072 mallocs=21231
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=0 round=0 pinmode=1 ns=224055254 alloc=12174296 mallocs=23189
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=1 round=0 pinmode=1 ns=96432179 alloc=6178624 mallocs=23048
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=2 round=0 pinmode=1 ns=212782085 alloc=12042776 mallocs=21373
+    audit_history_prune_typed_test.go:77: MA3872 price n=32768 arm=3 round=0 pinmode=1 ns=87584735 alloc=6047072 mallocs=21231
+    audit_history_prune_typed_test.go:81: MA3872 exact: wide synthetic family 32768 for both layout modes
+--- PASS: TestMA3872ReconScratch (2.35s)
+    --- PASS: TestMA3872ReconScratch/64 (0.02s)
+    --- PASS: TestMA3872ReconScratch/4096 (0.15s)
+    --- PASS: TestMA3872ReconScratch/32768 (2.18s)
+=== RUN   TestMA3872RealPlan
+    audit_history_prune_typed_test.go:106: MA3872 exact: actual pin/delta layout window estimate and replay
+--- PASS: TestMA3872RealPlan (4.16s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (6.44s)
+PASS
+ok  	zeros3	13.986s
