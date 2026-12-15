@@ -1,0 +1,7 @@
+First external fixture generation correctly produced 29 objects, but
+strict Git indexing stored the previously built REF pack in the same
+fixture repository. Git reused those deltas despite --window=0. The
+purported full and default packs were identical (14 REF deltas);
+OFS separately had 14 OFS deltas. These invalid cohorts were not timed.
+Rebuild all using --no-reuse-object --no-reuse-delta, then independently
+check raw entry kinds before native resolver timing.

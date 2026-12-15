@@ -2,7 +2,7 @@
 
 ## Active audit: DF106/107 native owner; DF104/105 final holdouts
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T17:37:11+00:00; expires 2026-12-15T18:22:11+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T18:14:46+00:00; expires 2026-12-15T18:59:46+00:00.
 - New read-only upstream owner: `a3312015460ea99e451a681aafd875b38edab760` (DF108/109), tested parent `c6240416f7f059e6feb3982709a5650ada9e9d8d`, engine `e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47`. MA3782 verified 377 root blobs and queues an independent native gate. Earlier DF106/107 patches remain pinned separately to `4064266c79cff4e8998e370d24894d95fe975aaa`; no older receipt changes owner. Publish only to `audit/dot`.
 - Prior DF104/105 archive/multipart receipts stay pinned to `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. MA3650 directly verified combined sparse wins and dense plan regression, so that bundle is held; MA3658 archive point lookup and MA3660 bounded selected-key routing have separate receipts. MA3670 confirmed exact dense allocation reduction; MA3686/3688 check the pinned-view reservation and page-cache pressure.
 - Recovery profile `--df104105-only` intentionally includes contiguous successors such as MA3662/3664. Verify every shard against the exact audit commit overlay, then run the serial launcher `--run --df104105`; completed phases should not be repeated. Last exact rehearsal 7a73db8618ffec89aa2e5d17898465a323b48147: 1,660 files, shards 830 and 830, no repeated tests.
@@ -791,3 +791,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3790 authentic machine-verified Git pack roster matched all 13 object IDs normal/race. Delta pack's four full leaves were only 135,149 of 5,477,356 full bytes; no-delta pack covers all 16,069,631 leaves. This is opportunity attribution only; MA3818 retains both verified inflates while testing allocation.
 
 - MA3792 current-owner ZIP memory-only patch sealed, independent bounds for STORED clip and rejected table units. Seven ordinary/six race incl exact raw and short-error, real two-wheel pressure, verified native signed and concurrent first touch, both Linux and exact inverse. No prior latency composition or producer stamp carried.
+
+- MA3820 verified and staged on 27 independently pinned public zlib files across three tags; strict Git plus independent extent parser confirm 29 objects for each pack, 14 REF, 14 OFS or zero deltas. First no-delta fixture was rejected because native Git reused an earlier REF representation despite window zero; preserve rejected SHA, disable both kinds of reuse. No fixture bodies published. Run exact same resolver differential as MA3818.
