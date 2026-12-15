@@ -476,3 +476,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3433](ma3433/README.md) sealed clean contiguous owner preflight with no sparse overread, first error and one failed-window fallback, seven ordinary/six runtime race groups and both Linux artifact hashes. [MA3437](ma3437/PLAN.md) adds actual abrupt-process cuts.
 
 - [MA3434](ma3434/README.md) real six-release ranking: 93 new held-out source objects, 88 hit guard in both orders; 18.03–18.72→7.66–7.82 µs, 44–46% less allocation and exact order ordinary/race; [MA3439](ma3439/PLAN.md) clean qualification queued.
+
+- [MA3435](ma3435/README.md) holds the combined shared-open bundle: mixed fixture faster 6/6 but uniform slower 6/6 despite 11.7–13.4% fewer allocated bytes. [MA3441](ma3441/PLAN.md) isolates CPU/GC response to explicit memory limits.

@@ -1,0 +1,26 @@
+=== RUN   TestMA3435WholeSharedPortfolio
+=== RUN   TestMA3435WholeSharedPortfolio/uniform
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=0 mode=0 opens=3 ns=127474016 bytes=29197656 allocs=35347
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=0 mode=1 opens=3 ns=133429650 bytes=28569680 allocs=29019
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=0 mode=3 opens=3 ns=128607931 bytes=27124344 allocs=28964
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=0 mode=2 opens=3 ns=802795491 bytes=28299696 allocs=35323
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=1 mode=1 opens=3 ns=136200792 bytes=28025504 allocs=28984
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=1 mode=2 opens=3 ns=139266772 bytes=27745328 allocs=35271
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=1 mode=0 opens=3 ns=126179074 bytes=29201656 allocs=35324
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=2112 round=1 mode=3 opens=3 ns=129703392 bytes=27122464 allocs=28949
+=== RUN   TestMA3435WholeSharedPortfolio/mixed
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=0 mode=0 opens=3 ns=1072568758 bytes=29741696 allocs=35339
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=0 mode=1 opens=3 ns=204282264 bytes=28084368 allocs=29021
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=0 mode=3 opens=3 ns=179386083 bytes=28209736 allocs=28971
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=0 mode=2 opens=3 ns=174509786 bytes=28830016 allocs=35291
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=1 mode=1 opens=3 ns=205298065 bytes=29115664 allocs=29024
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=1 mode=2 opens=3 ns=157476210 bytes=28282776 allocs=35304
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=1 mode=0 opens=3 ns=140150691 bytes=29258648 allocs=35371
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=2112 round=1 mode=3 opens=3 ns=144250396 bytes=27135440 allocs=28954
+=== NAME  TestMA3435WholeSharedPortfolio
+    audit_prefetch_scratch_test.go:137: MA3435 exact: signed warm shared reopen and unchanged published-prefix state
+--- PASS: TestMA3435WholeSharedPortfolio (6.11s)
+    --- PASS: TestMA3435WholeSharedPortfolio/uniform (2.66s)
+    --- PASS: TestMA3435WholeSharedPortfolio/mixed (3.45s)
+PASS
+ok  	zeros3	7.164s

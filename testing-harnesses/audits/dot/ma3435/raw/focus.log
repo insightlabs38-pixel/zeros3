@@ -1,0 +1,58 @@
+=== RUN   TestMA3435WholeSharedPortfolio
+=== RUN   TestMA3435WholeSharedPortfolio/uniform
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=0 mode=0 opens=6 ns=114832508 bytes=140803896 allocs=265831
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=0 mode=1 opens=6 ns=122949174 bytes=130873608 allocs=215134
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=0 mode=3 opens=6 ns=118707422 bytes=124549824 allocs=214756
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=0 mode=2 opens=6 ns=116696499 bytes=133938064 allocs=265452
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=1 mode=1 opens=6 ns=119470889 bytes=130896728 allocs=215184
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=1 mode=2 opens=6 ns=123982056 bytes=133940600 allocs=265436
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=1 mode=0 opens=6 ns=122896220 bytes=141326024 allocs=265839
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=1 mode=3 opens=6 ns=141714669 bytes=124026848 allocs=214777
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=2 mode=2 opens=6 ns=422112861 bytes=133945632 allocs=265448
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=2 mode=3 opens=6 ns=130277461 bytes=124547976 allocs=214738
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=2 mode=1 opens=6 ns=138699283 bytes=130333456 allocs=215129
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=2 mode=0 opens=6 ns=123067661 bytes=140797760 allocs=265839
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=3 mode=3 opens=6 ns=125963915 bytes=124537320 allocs=214784
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=3 mode=0 opens=6 ns=114397873 bytes=140784840 allocs=265841
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=3 mode=2 opens=6 ns=122995489 bytes=133422760 allocs=265451
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=3 mode=1 opens=6 ns=125503061 bytes=132474224 allocs=215149
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=4 mode=0 opens=6 ns=121855383 bytes=141326168 allocs=265840
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=4 mode=1 opens=6 ns=129306726 bytes=131405600 allocs=215141
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=4 mode=3 opens=6 ns=124605697 bytes=124005856 allocs=214753
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=4 mode=2 opens=6 ns=118524476 bytes=133400184 allocs=265463
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=5 mode=1 opens=6 ns=118823386 bytes=133012640 allocs=215168
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=5 mode=2 opens=6 ns=116461170 bytes=133422928 allocs=265462
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=5 mode=0 opens=6 ns=114816113 bytes=141331368 allocs=265857
+    audit_prefetch_scratch_test.go:132: MA3435 shape=uniform units=8448 round=5 mode=3 opens=6 ns=434051131 bytes=124548920 allocs=214752
+=== RUN   TestMA3435WholeSharedPortfolio/mixed
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=0 mode=0 opens=6 ns=91854895 bytes=105228128 allocs=179194
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=0 mode=1 opens=6 ns=91265657 bytes=96808240 allocs=145374
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=0 mode=3 opens=6 ns=88663042 bytes=88666440 allocs=145021
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=0 mode=2 opens=6 ns=90546327 bytes=96029024 allocs=178824
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=1 mode=1 opens=6 ns=89110012 bytes=97372536 allocs=145415
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=1 mode=2 opens=6 ns=85467994 bytes=96540344 allocs=178820
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=1 mode=0 opens=6 ns=96052445 bytes=104150832 allocs=179148
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=1 mode=3 opens=6 ns=92767057 bytes=90247696 allocs=145002
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=2 mode=2 opens=6 ns=95417023 bytes=94961744 allocs=178788
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=2 mode=3 opens=6 ns=95778603 bytes=89188280 allocs=144998
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=2 mode=1 opens=6 ns=91920064 bytes=96851864 allocs=145399
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=2 mode=0 opens=6 ns=97251775 bytes=104160920 allocs=179156
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=3 mode=3 opens=6 ns=88843385 bytes=90787480 allocs=145039
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=3 mode=0 opens=6 ns=93991077 bytes=104169600 allocs=179173
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=3 mode=2 opens=6 ns=94985668 bytes=96038400 allocs=178832
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=3 mode=1 opens=6 ns=96693298 bytes=97367904 allocs=145395
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=4 mode=0 opens=6 ns=520618281 bytes=103094768 allocs=179150
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=4 mode=1 opens=6 ns=102212576 bytes=98411096 allocs=145387
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=4 mode=3 opens=6 ns=85175377 bytes=90258152 allocs=145029
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=4 mode=2 opens=6 ns=92528366 bytes=96047432 allocs=178846
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=5 mode=1 opens=6 ns=90024421 bytes=96835824 allocs=145399
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=5 mode=2 opens=6 ns=88980511 bytes=96563216 allocs=178834
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=5 mode=0 opens=6 ns=94847419 bytes=104708808 allocs=179210
+    audit_prefetch_scratch_test.go:132: MA3435 shape=mixed units=5632 round=5 mode=3 opens=6 ns=88075416 bytes=91318280 allocs=145022
+=== NAME  TestMA3435WholeSharedPortfolio
+    audit_prefetch_scratch_test.go:137: MA3435 exact: signed warm shared reopen and unchanged published-prefix state
+--- PASS: TestMA3435WholeSharedPortfolio (7.12s)
+    --- PASS: TestMA3435WholeSharedPortfolio/uniform (4.09s)
+    --- PASS: TestMA3435WholeSharedPortfolio/mixed (3.03s)
+PASS
+ok  	zeros3	7.135s
