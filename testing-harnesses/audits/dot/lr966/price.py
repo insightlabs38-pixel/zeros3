@@ -75,12 +75,26 @@ for name,(family,x) in samples.items():
         totals=[local]
         forced=[local]
         wins=[]
+        use=[False]
+        headers=[0,128,128,24]
         for arm,header in ((1,128),(2,128),(3,24)):
             v=header+sum(min(r[arm],r[0]) for r in rows)
             forced.append(header+sum(r[arm] for r in rows))
             totals.append(min(v,local))
+            use.append(v<local)
             wins.append(sum(r[arm]<r[0] for r in rows))
+        cold=[0]*4
+        warm_read=[0]*4
+        logical_window=width
+        logical_n=2*(len(x)-warm)
+        for k in range(61):
+            lo=(k*83971+733)%(logical_n-4096)
+            covered=rows[lo//logical_window:(lo+4095)//logical_window+1]
+            for arm in range(4):
+                cost=sum(min(r[0],r[arm]) if use[arm] else r[0] for r in covered)
+                warm_read[arm]+=cost
+                cold[arm]+=cost+headers[arm]*int(use[arm] and any(r[arm]<r[0] for r in covered))
         all_rows.append(dict(sample=name,window=width,n=len(rows),scored_data=2*(len(x)-warm),
-               totals=totals,forced=forced,wins=wins,raw_palette_rows=sum(r[4] for r in rows),
+               totals=totals,forced=forced,wins=wins,cold_read=cold,warm_read=warm_read,raw_palette_rows=sum(r[4] for r in rows),
                palette_rows=sum(r[5] for r in rows)))
 print(json.dumps(all_rows,indent=2))

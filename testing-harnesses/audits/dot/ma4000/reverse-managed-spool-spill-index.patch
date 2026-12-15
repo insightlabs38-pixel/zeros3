@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "96a4f3a64687b1292799659254f42ed38622269ea524900ec39479ee999618df"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -152906,15 +152906,7 @@
+ 		return e
+ 	}
+ 	s.mem = nil
+-	if err := s.flushRun(); err != nil {
+-		return err
+-	}
+-	if cap(s.index) > repIXsortRunRecords {
+-		// Later file-backed runs never need the much larger memory
+-		// index that was permitted before the first spill.
+-		s.index = make([]repIXsortRef, 0, min(s.max, repIXsortRunRecords))
+-	}
+-	return nil
++	return s.flushRun() // the staged index (any length) becomes the first run
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go

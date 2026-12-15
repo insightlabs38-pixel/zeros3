@@ -1,0 +1,9 @@
+=== RUN   TestMA4000SpillIndexLifetime
+    audit_history_prune_typed_test.go:71: MA4000 exact: 50000 real records; index capacity 18432 -> 4096 at spill
+--- PASS: TestMA4000SpillIndexLifetime (0.65s)
+=== RUN   TestDF111SpoolSpill
+--- PASS: TestDF111SpoolSpill (0.16s)
+=== RUN   TestDF111ManagedLifecycle
+--- PASS: TestDF111ManagedLifecycle (5.57s)
+PASS
+ok  	zeros3	7.663s

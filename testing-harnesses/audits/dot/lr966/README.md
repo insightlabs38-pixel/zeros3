@@ -36,3 +36,11 @@ the small-window win does not justify a new dependency per range.
 This does not reject NeuralZip's per-block table assignment or
 its packing method, and does not compare inference throughput.
 Run: `python3 lr966/price.py lr964` after acquiring LR964 inputs.
+
+Independent scattered 4 KiB reads: 61 per sample, same per-window
+charges, plus the table once per cold read that needs it. The
+4 KiB trained table flips from 0.283% less warm traffic to
+1.362% more cold; the palette flips from 0.266% less to
+0.054% more. At 2 KiB, only the small palette retains any cold
+win (0.237%). These are encoded bytes, not physical traffic,
+and reinforce the no-format decision.
