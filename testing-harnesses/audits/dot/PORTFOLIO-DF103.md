@@ -13,6 +13,7 @@ anchors, but an older stamp does not qualify a DF103 binary.
 | [MA3345 protected prune selector](ma3345/README.md) | No copied sort when every row must be kept. Zero-frame apply/reopen, six ordinary/race groups and both builds. |
 | [MA3348 bounded prefetch](ma3348/README.md) | Exact normal/race/arch; **held** for eager selection under concurrent shared-cache publication. See MA3356/MA3357. |
 | [MA3352 pure journal scan](ma3352/README.md) | CRC/sequence scans only, no callback aliasing. Four native extents, six ordinary/race groups, exact inverse and both builds. |
+| [MA3358 composed prune](ma3358/README.md) | Standalone composition of MA3343, MA3345 and the sparse purge witness. No ordered/count-only plan; nine normal/race and both Linux builds. |
 
 Do not stack producer stamps or treat audit/dot as integrated.
 

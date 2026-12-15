@@ -11,15 +11,22 @@ func TestMA3362PublishedPlans(t *testing.T){
  keys:=make([]string,128)
  for i:=range keys{keys[i]=fmt.Sprintf("protected/%05d",i)}
  dir,s:=pruneFixture(t,keys,5)
+ // A mixed keep window must validate shallow protected rows
+ // and decode deeper rows that actually contribute retirements.
+ for i:=0;i<len(keys);i+=4{
+   mustPutObject(t,s,"b",keys[i],[]byte("deeper/6"),"text/plain",nil)
+   mustPutObject(t,s,"b",keys[i],[]byte("deeper/7"),"text/plain",nil)
+ }
  var before []HistoryPruneResult
  options:=[]historyPruneOptions{
    {Bucket:"b",Prefix:"protected/",KeepLast:pruneKeep(9)},
    {Bucket:"b",Prefix:"protected/",KeepLast:pruneKeep(3)},
    {Bucket:"b",Prefix:"protected/",KeepLast:pruneKeep(0),OlderThan:time.Hour,Now:time.Now().Add(2*time.Hour)},
    {Bucket:"b",Key:keys[0],KeepLast:pruneKeep(9)},
+   {Bucket:"b",Prefix:"protected/",KeepLast:pruneKeep(6)},
  }
  for _,opt:=range options{before=append(before,mustPrunePlan(t,s,opt))}
- if before[0].HistoricalExamined!=640||before[0].HistoricalSelected!=0||before[1].HistoricalSelected!=256||before[2].HistoricalSelected!=640{
+ if before[0].HistoricalExamined!=704||before[0].HistoricalSelected!=0||before[1].HistoricalSelected!=320||before[2].HistoricalSelected!=704||before[4].HistoricalSelected!=32{
    t.Fatal("wrong protected/mixed/dense results")
  }
  mustOK(t,s.nsConsolidate(true));mustOK(t,s.Close())
