@@ -64,3 +64,8 @@ and no consistent time or memory win. [LR936](lr936/README.md) separately
 prices existing raw metadata ownership. [MA3718](ma3718/PLAN.md) and
 [MA3720](ma3720/PLAN.md) test two independent costs, scheduling copy-only
 jobs and re-parsing an already-checked skeleton during a cold clip.
+
+[MA3712](ma3712/README.md) qualifies a [single composed patch](ma3712/sealed-df106-107-qualified-reconstruction-composition.patch)
+for the five narrow reconstruction changes. Use this over stacking
+standalone producer stamps. [MA3714](ma3714/PLAN.md) measures the combined
+cost independently before claiming an end-to-end improvement.

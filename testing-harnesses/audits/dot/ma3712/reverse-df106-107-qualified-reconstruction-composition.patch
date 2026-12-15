@@ -1,0 +1,275 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74472    Portable snapshot bundles (`zeros3 bundle`)
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96683    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108937    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116290    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117376    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118689    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119921    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120865    Verified decoded-window cache (B9)
+-//   123151    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124441    Windowed and estimated similarity deltas (extracted dcore)
+-//   126700    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134821    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141093    CLI dispatch, HTTP server/startup, and main
++//    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108881    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116234    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117320    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118599    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119831    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120775    Verified decoded-window cache (B9)
++//   123061    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124351    Windowed and estimated similarity deltas (extracted dcore)
++//   126610    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134731    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141003    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -89178,9 +89178,7 @@
+ 
+ // Port source: zeros3-z3/ir/stream.go
+ // StreamDecodeOptions bound the streaming reconstruction.
+-type zipEntryReplayScratch struct{ ring, feed []byte }
+ type repIRStreamDecodeOptions struct {
+-	entryScratch *zipEntryReplayScratch
+ 	buckets      bool // opt-in archive reader acceleration
+ 	MaxUnitPlain int  // largest unit (plaintext bytes) accepted; default 1 MiB
+ 	// Workers is how many units are decoded ahead of the token writer (0: up to four, bounded by GOMAXPROCS; 1: on
+@@ -89260,34 +89258,10 @@
+ 	}
+ 	// DF107: a stream shorter than the ring is held whole (it never wraps), so a small ZIP entry no longer
+ 	// allocates and zeroes a 4 MiB ring (d-pywheel whole reads spent 48% of CPU there)
+-	capacity := int(min(int64(opt.MaxUnitPlain+2*repIRwarmMax+4096+repIRdecodeAhead), total+4096))
+-	var win *repDFWindow
+-	if opt.entryScratch != nil && capacity <= 128<<10 {
+-		sz := 1 << 15
+-		for sz < capacity {
+-			sz <<= 1
+-		}
+-		ring := opt.entryScratch.ring
+-		if cap(ring) < sz {
+-			ring = make([]byte, sz)
+-		}
+-		ring = ring[:sz]
+-		opt.entryScratch.ring = ring
+-		// Read checks requested offsets against n, initially zero.
+-		// All newly accessible offsets are filled by plainFeed.
+-		win = &repDFWindow{buf: ring, mask: int64(sz - 1)}
+-	} else {
+-		win = repDFNewWindow(capacity)
+-	}
++	win := repDFNewWindow(int(min(int64(opt.MaxUnitPlain+2*repIRwarmMax+4096+repIRdecodeAhead), total+4096)))
+ 	var cc repIRcountCRC
+ 	sw := repDFNewStreamWriter(io.MultiWriter(&cc, w))
+ 	rd := &repIRplainFeed{r: plain, win: win}
+-	if opt.entryScratch != nil && total > 0 {
+-		if opt.entryScratch.feed == nil {
+-			opt.entryScratch.feed = make([]byte, 32<<10)
+-		}
+-		rd.buf = opt.entryScratch.feed
+-	}
+ 	startPos := make([]int64, len(sk.Units))
+ 	tokStart := make([]int, len(sk.Units))
+ 	{
+@@ -99845,10 +99819,9 @@
+ 	// raw is where execRaw stopped: an operation of frame raw.fi at envelope offset raw.pos and target
+ 	// offset raw.tpos (raw.ok), from which a later read at or past raw.tpos continues the walk.
+ 	raw struct {
+-		ok                                   bool
+-		fi                                   int
+-		pos, tpos                            int64
+-		literalData, literalEnd, literalNext int64
++		ok        bool
++		fi        int
++		pos, tpos int64
+ 	}
+ 	rawOps []xdOp // execRaw's run of copies (no literal bytes)
+ }
+@@ -100491,30 +100464,23 @@
+ 		err error
+ 	}
+ 	var jobs []job
+-	var picked [8]int
+-	n := 0
+-	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && n < len(picked); k++ {
++	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && len(jobs) < 8; k++ {
+ 		i := d.pf[k]
++		f := d.hdr.frames[i]
+ 		if _, ok := d.frames[i]; ok || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
+ 			continue
+ 		}
+ 		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
+-			continue
++			continue // deep verify (DF97): decoded (or being decoded) for the pass already
+ 		}
+-		picked[n] = i
+-		n++
+-	}
+-	if n < 2 {
+-		return
+-	}
+-	jobs = make([]job, n)
+-	for k, i := range picked[:n] {
+-		f := d.hdr.frames[i]
+ 		buf := make([]byte, f.plen)
+ 		if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+ 			return
+ 		}
+-		jobs[k] = job{i: i, buf: buf}
++		jobs = append(jobs, job{i: i, buf: buf})
++	}
++	if len(jobs) < 2 {
++		return
+ 	}
+ 	var next atomic.Int32
+ 	work := func() {
+@@ -100634,26 +100600,8 @@
+ func (d *authDeltaBody) execRaw(fi int, q []byte, off int64) (int, error) {
+ 	f := d.hdr.frames[fi]
+ 	pos, tpos, end, fend := f.poff, f.tpos, f.poff+f.plen, f.tpos+f.span
+-	n := 0
+ 	if r := &d.raw; r.ok && r.fi == fi && r.tpos <= off {
+ 		pos, tpos = r.pos, r.tpos
+-		if r.literalEnd != 0 {
+-			if off < r.literalEnd {
+-				n = int(min(int64(len(q)), r.literalEnd-off))
+-				if err := d.blobFull(q[:n], r.literalData+off-r.tpos); err != nil {
+-					return 0, err
+-				}
+-				off += int64(n)
+-				if off < r.literalEnd {
+-					return n, nil
+-				}
+-			}
+-			pos, tpos = r.literalNext, r.literalEnd
+-			r.pos, r.tpos, r.literalEnd = pos, tpos, 0
+-			if n == len(q) {
+-				return n, nil
+-			}
+-		}
+ 	}
+ 	ops := d.rawOps[:0]
+ 	defer func() {
+@@ -100674,6 +100622,7 @@
+ 		return err
+ 	}
+ 	var hb [1 + 3*binary.MaxVarintLen64]byte
++	n := 0
+ 	for n < len(q) {
+ 		if pos >= end {
+ 			return n, errDelta
+@@ -100720,7 +100669,6 @@
+ 			return n, errDelta // the operations end before the frame does, or more follow its last byte
+ 		}
+ 		if tpos <= off {
+-			d.raw.literalEnd = 0
+ 			d.raw.ok, d.raw.fi, d.raw.pos, d.raw.tpos = true, fi, pos, tpos // wholly before the read
+ 			continue
+ 		}
+@@ -100742,11 +100690,7 @@
+ 		}
+ 		n += take
+ 		off += int64(take)
+-		d.raw.literalEnd = 0
+ 		if tpos > off {
+-			if h[0] == 0 && ln >= xdPieceSize {
+-				d.raw.literalData, d.raw.literalEnd, d.raw.literalNext = opPos+int64(hl), tpos, pos
+-			}
+ 			d.raw.ok, d.raw.fi, d.raw.pos, d.raw.tpos = true, fi, opPos, opT // q ends inside this operation
+ 		} else {
+ 			d.raw.ok, d.raw.fi, d.raw.pos, d.raw.tpos = true, fi, pos, tpos
+@@ -114614,7 +114558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "19a188948c2077644ffa6dbf0c266514f444a5549979e48449c985de91b87868"
++const rgProducerSource = "74f300c3eb8f85efbc1c399d96991fad24304b67b8b40be616ee320f1f025eb5"
+ 
+ // END rgProducerSource
+ 
+@@ -118420,22 +118364,13 @@
+ 
+ // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
+ func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+-	return zipWriteWithScratch(c, k, s, plain, lo, hi, w, nil)
+-}
+-func zipWriteWithScratch(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer, pool chan *zipEntryReplayScratch) error {
+ 	switch s.kind {
+ 	case zipSegRaw:
+ 		_, err := w.Write(s.raw[lo:hi])
+ 		return err
+ 	case zipSegStored:
+ 		buf := make([]byte, hi-lo)
+-		src := plain
+-		if hi-lo >= zipAheadBytes {
+-			if ahead, ok := plain.(*zipAhead); ok {
+-				src = ahead.ra
+-			}
+-		}
+-		if k, _ := src.ReadAt(buf, s.plain+lo); int64(k) != hi-lo {
++		if k, _ := plain.ReadAt(buf, s.plain+lo); int64(k) != hi-lo {
+ 			return fmt.Errorf("%w: zip plaintext short at %d", errRepShort, s.plain+lo)
+ 		}
+ 		_, err := w.Write(buf)
+@@ -118465,14 +118400,6 @@
+ 		return s.units[i], nil
+ 	}
+ 	opt := repIRStreamDecodeOptions{Workers: 1}
+-	if pool != nil {
+-		select {
+-		case opt.entryScratch = <-pool:
+-		default:
+-			opt.entryScratch = &zipEntryReplayScratch{}
+-		}
+-		defer func() { pool <- opt.entryScratch }()
+-	}
+ 	if s.index != nil { // a whole replay checks the stored index, so the store's proof establishes it
+ 		bits, err := zipIndexBits(s, len(s.units))
+ 		if err != nil {
+@@ -118610,22 +118537,13 @@
+ 	var plain io.ReaderAt = body
+ 	if j > i {
+ 		last := &segs[j-1]
+-		plainEnd := last.plain + last.plainLen
+-		if last.kind == zipSegStored && end < last.out+last.outLen {
+-			// STORED is one-to-one, unlike decoded DEFLATE plaintext.
+-			plainEnd = last.plain + end - last.out
+-		}
+-		plain = &zipAhead{ra: body, size: plainEnd}
+-	}
+-	workers := min(runtime.GOMAXPROCS(0), 4)
+-	var pool chan *zipEntryReplayScratch
+-	if off == 0 && end == c.Rep.Size && j-i >= 8 {
+-		pool = make(chan *zipEntryReplayScratch, workers)
++		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
+ 	}
+ 	clip := func(c *repCall, k int, w io.Writer) error {
+ 		s := &segs[k]
+-		return zipWriteWithScratch(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w, pool)
++		return zipWrite(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+ 	}
++	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	if j-i < 8 || workers < 2 {
+ 		for k := i; k < j; k++ {
+ 			if err := clip(c, k, w); err != nil {
+@@ -118641,14 +118559,6 @@
+ 			batch += segs[hi].plainLen
+ 			hi++
+ 		}
+-		if seg := &segs[lo]; hi-lo == 1 && seg.kind == zipSegStored &&
+-			min(end, seg.out+seg.outLen)-max(off, seg.out) >= zipAheadBytes {
+-			if err := clip(c, lo, w); err != nil {
+-				return err
+-			}
+-			lo = hi
+-			continue
+-		}
+ 		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {
+ 			var one [1]byte
+ 			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start

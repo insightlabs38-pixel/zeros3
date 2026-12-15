@@ -1,0 +1,50 @@
+=== RUN   TestMA3680SignedRawArchive
+    audit_clean_current_test.go:64: MA3680 exact: 21 signed range and whole responses from a verified published authority record
+--- PASS: TestMA3680SignedRawArchive (0.33s)
+=== RUN   TestMA3702ActualFrames
+=== RUN   TestMA3702ActualFrames/none
+=== RUN   TestMA3702ActualFrames/one
+=== RUN   TestMA3702ActualFrames/two
+=== RUN   TestMA3702ActualFrames/one-warm
+=== NAME  TestMA3702ActualFrames
+    audit_clean_current_test.go:150: MA3702 exact: zero, one, two and cached frame cases
+--- PASS: TestMA3702ActualFrames (2.16s)
+    --- PASS: TestMA3702ActualFrames/none (0.02s)
+    --- PASS: TestMA3702ActualFrames/one (0.36s)
+    --- PASS: TestMA3702ActualFrames/two (0.64s)
+    --- PASS: TestMA3702ActualFrames/one-warm (1.13s)
+=== RUN   TestMA3702SignedArchive
+    audit_clean_current_test.go:187: MA3702 exact: signed authority whole and ranged body paths
+--- PASS: TestMA3702SignedArchive (0.92s)
+=== RUN   TestMA3690SignedArchive
+    audit_clean_current_test.go:247: MA3690 exact: 10 signed whole or interior responses over 1 actual ZIP representations
+--- PASS: TestMA3690SignedArchive (44.36s)
+=== RUN   TestMA3706StoredWhole
+=== RUN   TestMA3706StoredWhole/false
+    audit_clean_current_test.go:338: MA3706 price big=false shape=0 r=0 arm=0 requested=23204 ns=560145 bytes=263056 allocs=878 requestedPlain=18500
+    audit_clean_current_test.go:338: MA3706 price big=false shape=1 r=0 arm=0 requested=1700 ns=134663 bytes=135544 allocs=44 requestedPlain=1503
+    audit_clean_current_test.go:342: MA3706 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3706StoredWhole/true
+    audit_clean_current_test.go:338: MA3706 price big=true shape=0 r=0 arm=0 requested=24693306 ns=84071666 bytes=41693528 allocs=879 requestedPlain=41456818
+    audit_clean_current_test.go:338: MA3706 price big=true shape=1 r=0 arm=0 requested=1700 ns=152189 bytes=135544 allocs=44 requestedPlain=1503
+    audit_clean_current_test.go:338: MA3706 price big=true shape=2 r=0 arm=0 requested=24669802 ns=42843371 bytes=24674472 allocs=4 requestedPlain=24669802
+    audit_clean_current_test.go:338: MA3706 price big=true shape=3 r=0 arm=0 requested=4096 ns=108754 bytes=75792 allocs=24 requestedPlain=4532
+    audit_clean_current_test.go:338: MA3706 price big=true shape=4 r=0 arm=0 requested=4096 ns=46179 bytes=8360 allocs=5 requestedPlain=4096
+    audit_clean_current_test.go:338: MA3706 price big=true shape=5 r=0 arm=0 requested=8192 ns=21886582 bytes=17206520 allocs=234 requestedPlain=16785312
+    audit_clean_current_test.go:342: MA3706 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3706StoredWhole (2.21s)
+    --- PASS: TestMA3706StoredWhole/false (0.04s)
+    --- PASS: TestMA3706StoredWhole/true (2.17s)
+=== RUN   TestMA3706WriteFailure
+    audit_clean_current_test.go:359: MA3706 exact: no output from a short stored segment; same error class
+--- PASS: TestMA3706WriteFailure (0.00s)
+=== RUN   TestDF106RawFramesExecutedInPlace
+--- PASS: TestDF106RawFramesExecutedInPlace (0.25s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (10.25s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (5.00s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.39s)
+PASS
+ok  	zeros3	61.572s

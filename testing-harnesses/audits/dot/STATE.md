@@ -655,3 +655,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3710 exact wheel ordinary/race held narrower DEFLATE read-ahead: demand fell 16–44% but calls rose and each trial won only 4/20 small elapsed pairs. MA3720 now stages independent request-local cold skeleton borrowing, no additional persistent table cache.
 
 - MA3722 audits the uncharged ticket backlog in the quiet root cache, distinct from the old stale-incarnation eviction finding. Stock-vs-candidate mixed-cache price, exact durable replacement and signed authority route are staged.
+
+- MA3712 sealed five reconstructed paths as one DF106/107 stamp: 9 normal, 8 race, 7 exact receipt witnesses per lane, both Linux builds, forward/inverse. MA3714 retains independent composed price; no additive claim.
