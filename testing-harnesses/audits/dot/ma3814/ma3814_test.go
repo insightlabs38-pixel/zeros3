@@ -90,6 +90,9 @@ func TestMA3814StructuralBreakEven(t *testing.T) {
 			for _, warm := range []bool{false, true} {
 				l.s.auth.cacheMu.Lock()
 				l.s.auth.cacheBudget = 0
+				l.s.auth.cache = nil
+				l.s.auth.cacheOrder = nil
+				l.s.auth.cacheBytes = 0
 				if warm {
 					l.s.auth.cacheBudget = 32 << 20
 				}

@@ -18,7 +18,7 @@ x='''		if err := emit(idx); err != nil {
 		}'''
 assert p.count(x)==1
 p=p.replace(x,'''        if ma3836Mode&1==0 || pos<end {
-          if ma3836Mode&1!=0 {idx=rep.indexBytesOrRebuilt()}
+          if ma3836Mode&1!=0 && rep.v2 {idx=rep.indexBytesOrRebuilt()}
           if err:=emit(idx);err!=nil{return err}
         }''')
 b.write_text(s[:lo]+p+s[hi:])

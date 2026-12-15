@@ -1,0 +1,48 @@
+=== RUN   TestMA3808CarPublicHoldout
+=== RUN   TestMA3808CarPublicHoldout/sample-v1.car
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=21264277 alloc=54856976 warm=false mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=19709314 alloc=54839392 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=20212414 alloc=55197344 warm=false mode=2 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=20018095 alloc=55197008 warm=false mode=3 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=1291661 alloc=1251480 warm=true mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=829843 alloc=1251464 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=681489 alloc=1037288 warm=true mode=2 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v1.car ns=600376 alloc=1037288 warm=true mode=3 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:80: MA3808 exact: sample-v1.car public archive ranges and complete replay
+=== RUN   TestMA3808CarPublicHoldout/sample-wrapped-v2.car
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=76960816 alloc=78253176 warm=false mode=0 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=27662805 alloc=58811384 warm=false mode=1 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=70102811 alloc=77982032 warm=false mode=2 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=27111623 alloc=58549864 warm=false mode=3 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=4108515 alloc=2190512 warm=true mode=0 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=3933400 alloc=2190512 warm=true mode=1 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=1738855 alloc=1348640 warm=true mode=2 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-wrapped-v2.car ns=1036465 alloc=1348640 warm=true mode=3 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:80: MA3808 exact: sample-wrapped-v2.car public archive ranges and complete replay
+=== RUN   TestMA3808CarPublicHoldout/sample-v2-indexless.car
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=21511486 alloc=55429976 warm=false mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=21940153 alloc=55420688 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=24151061 alloc=55208304 warm=false mode=2 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=24473228 alloc=55208288 warm=false mode=3 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=2683352 alloc=1829704 warm=true mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=2546386 alloc=1829720 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=496700 alloc=1045384 warm=true mode=2 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-v2-indexless.car ns=682431 alloc=1045384 warm=true mode=3 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:80: MA3808 exact: sample-v2-indexless.car public archive ranges and complete replay
+=== RUN   TestMA3808CarPublicHoldout/sample-rw-bs-v2.car
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=526265 alloc=1038688 warm=false mode=0 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=649400 alloc=968856 warm=false mode=1 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=801921 alloc=1038400 warm=false mode=2 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=393544 alloc=968856 warm=false mode=3 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=127352 alloc=327920 warm=true mode=0 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=109666 alloc=327920 warm=true mode=1 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=371691 alloc=327920 warm=true mode=2 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:77: MA3808 holdout name=sample-rw-bs-v2.car ns=425984 alloc=327936 warm=true mode=3 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:80: MA3808 exact: sample-rw-bs-v2.car public archive ranges and complete replay
+--- PASS: TestMA3808CarPublicHoldout (0.46s)
+    --- PASS: TestMA3808CarPublicHoldout/sample-v1.car (0.10s)
+    --- PASS: TestMA3808CarPublicHoldout/sample-wrapped-v2.car (0.24s)
+    --- PASS: TestMA3808CarPublicHoldout/sample-v2-indexless.car (0.12s)
+    --- PASS: TestMA3808CarPublicHoldout/sample-rw-bs-v2.car (0.00s)
+PASS
+ok  	zeros3	0.474s
