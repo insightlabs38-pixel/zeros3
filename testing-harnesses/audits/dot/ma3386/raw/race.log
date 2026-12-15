@@ -1,0 +1,12 @@
+=== RUN   TestMA3386MultipartOnlyDebt
+=== RUN   TestMA3386MultipartOnlyDebt/trigger=false
+    audit_prefetch_scratch_test.go:55: MA3386 trigger=false publications-at-least=0 initial=188 latest=188 suffix=121653 checkpoint=1230
+=== RUN   TestMA3386MultipartOnlyDebt/trigger=true
+    audit_prefetch_scratch_test.go:55: MA3386 trigger=true publications-at-least=6 initial=189 latest=120607 suffix=1222 checkpoint=5309
+=== NAME  TestMA3386MultipartOnlyDebt
+    audit_prefetch_scratch_test.go:94: MA3386 exact: multipart-only churn, live parts, and checkpoint/full replay
+--- PASS: TestMA3386MultipartOnlyDebt (0.15s)
+    --- PASS: TestMA3386MultipartOnlyDebt/trigger=false (0.08s)
+    --- PASS: TestMA3386MultipartOnlyDebt/trigger=true (0.07s)
+PASS
+ok  	zeros3	1.180s
