@@ -671,3 +671,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3718 raw ZIP alias/bypass held after exact ordinary/race; real whole SQLGlot shed 462 allocation calls but only about 48 KB and timing was mixed. MA3730 standalone actual checkpoint verifies raw/posix/child eviction unless touched mapping held; no proof of a live engine mapping. MA3732 queues same-inode Go sensitivity.
 
 - Recovery validation found one stale MA3710 test input blob: its final original wide control changed locally before native execution. The local test matches the exact formatted file used by ordinary/race. Republish that input only and recheck both shards without replay.
+
+- MA3720 exact ordinary/race: borrowed six verified cold skeletons per Pydantic and SQLGlot lane; Pydantic 18.986 to 17.665 MB allocations, warm/raw unchanged, elapsed mixed. Clean MA3734 now queued. The 16:30 standby observed a progressing native lane and did not start a duplicate.

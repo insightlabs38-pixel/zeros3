@@ -72,3 +72,7 @@ cost independently before claiming an end-to-end improvement.
 
 [MA3718](ma3718/README.md) held raw ZIP scheduler bypass despite
 fewer jobs/allocations; whole authentic elapsed results did not transfer.
+
+[MA3720](ma3720/README.md) removed the repeated skeleton parse on actual
+cold clips; warm/raw stayed on their original routes. [MA3734](ma3734/PLAN.md)
+qualifies the narrow allocation-only patch, without new persistent cache.
