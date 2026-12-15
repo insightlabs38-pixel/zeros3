@@ -1,0 +1,58 @@
+=== RUN   TestMA3818GitRootStream
+=== RUN   TestMA3818GitRootStream/default
+    audit_history_prune_typed_test.go:94: MA3818 causal name=default ofs=0 ref=14 leaves=2 streamed=638 verified_input=121152 reads=52
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=0 arm=0 ns=2819770 alloc=1255912 mallocs=517
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=0 arm=1 ns=3268528 alloc=1255600 mallocs=517
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=1 arm=1 ns=2708763 alloc=1255224 mallocs=514
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=1 arm=0 ns=3344543 alloc=1256288 mallocs=520
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=2 arm=0 ns=2730295 alloc=1255912 mallocs=517
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=2 arm=1 ns=3219875 alloc=1255600 mallocs=517
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=3 arm=1 ns=2737566 alloc=1255176 mallocs=513
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=3 arm=0 ns=3185813 alloc=1256288 mallocs=520
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=4 arm=0 ns=2736595 alloc=1255912 mallocs=517
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=4 arm=1 ns=3211753 alloc=1255552 mallocs=516
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=5 arm=1 ns=2710886 alloc=1255176 mallocs=513
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=5 arm=0 ns=3199534 alloc=1256288 mallocs=520
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=6 arm=0 ns=2704977 alloc=1255912 mallocs=517
+    audit_history_prune_typed_test.go:112: MA3818 price name=default r=6 arm=1 ns=3166894 alloc=1255552 mallocs=516
+    audit_history_prune_typed_test.go:115: MA3818 exact: default stats, decoded object IDs and verified read geometry unchanged
+=== RUN   TestMA3818GitRootStream/full
+    audit_history_prune_typed_test.go:94: MA3818 causal name=full ofs=0 ref=0 leaves=29 streamed=1174350 verified_input=328574 reads=97
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=0 arm=0 ns=6506341 alloc=1254048 mallocs=560
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=0 arm=1 ns=6255862 alloc=29600 mallocs=502
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=1 arm=1 ns=6302392 alloc=29616 mallocs=502
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=1 arm=0 ns=6335802 alloc=1254328 mallocs=562
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=2 arm=0 ns=6279838 alloc=1254048 mallocs=560
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=2 arm=1 ns=6000206 alloc=29648 mallocs=503
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=3 arm=1 ns=6540196 alloc=29976 mallocs=505
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=3 arm=0 ns=6102129 alloc=1254048 mallocs=560
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=4 arm=0 ns=6412969 alloc=1254048 mallocs=560
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=4 arm=1 ns=6170353 alloc=29600 mallocs=502
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=5 arm=1 ns=6001708 alloc=29600 mallocs=502
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=5 arm=0 ns=6080917 alloc=1254048 mallocs=560
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=6 arm=0 ns=6156101 alloc=1254048 mallocs=560
+    audit_history_prune_typed_test.go:112: MA3818 price name=full r=6 arm=1 ns=6664610 alloc=29880 mallocs=504
+    audit_history_prune_typed_test.go:115: MA3818 exact: full stats, decoded object IDs and verified read geometry unchanged
+=== RUN   TestMA3818GitRootStream/ofs
+    audit_history_prune_typed_test.go:94: MA3818 causal name=ofs ofs=14 ref=0 leaves=7 streamed=2666 verified_input=121152 reads=52
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=0 arm=0 ns=3258523 alloc=1255712 mallocs=505
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=0 arm=1 ns=2697735 alloc=1252408 mallocs=489
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=1 arm=1 ns=3267351 alloc=1252672 mallocs=491
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=1 arm=0 ns=2748282 alloc=1255448 mallocs=503
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=2 arm=0 ns=3489892 alloc=1255712 mallocs=505
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=2 arm=1 ns=3061365 alloc=1252408 mallocs=489
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=3 arm=1 ns=3282124 alloc=1252672 mallocs=491
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=3 arm=0 ns=2777576 alloc=1255448 mallocs=503
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=4 arm=0 ns=3343201 alloc=1255728 mallocs=506
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=4 arm=1 ns=2767151 alloc=1252408 mallocs=489
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=5 arm=1 ns=3328884 alloc=1252672 mallocs=491
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=5 arm=0 ns=2691537 alloc=1255448 mallocs=503
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=6 arm=0 ns=3003738 alloc=1255712 mallocs=505
+    audit_history_prune_typed_test.go:112: MA3818 price name=ofs r=6 arm=1 ns=2713630 alloc=1252408 mallocs=489
+    audit_history_prune_typed_test.go:115: MA3818 exact: ofs stats, decoded object IDs and verified read geometry unchanged
+--- PASS: TestMA3818GitRootStream (0.38s)
+    --- PASS: TestMA3818GitRootStream/default (0.09s)
+    --- PASS: TestMA3818GitRootStream/full (0.20s)
+    --- PASS: TestMA3818GitRootStream/ofs (0.09s)
+PASS
+ok  	zeros3	0.390s
