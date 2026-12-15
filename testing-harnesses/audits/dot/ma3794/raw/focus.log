@@ -1,0 +1,42 @@
+=== RUN   TestMA3794ExePublishMemory
+=== RUN   TestMA3794ExePublishMemory/native-compiler
+    audit_history_prune_typed_test.go:37: MA3794 fixture name=native-compiler size=28238898 sha=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=0 arm=0 ns=812396270 alloc=160858856 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=0 arm=1 ns=237489703 alloc=125532608 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=0 arm=2 ns=230544710 alloc=160942688 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=1 arm=2 ns=238028586 alloc=160831904 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=1 arm=1 ns=242403786 alloc=125606432 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=1 arm=0 ns=452214075 alloc=160831904 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=2 arm=0 ns=253736034 alloc=160942688 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=2 arm=1 ns=241413244 alloc=125532576 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=2 arm=2 ns=243032765 alloc=160905760 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=3 arm=2 ns=237398290 alloc=160905760 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=3 arm=1 ns=231234175 alloc=125532576 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=3 arm=0 ns=581369927 alloc=160868832 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=4 arm=0 ns=240361883 alloc=160794976 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=4 arm=1 ns=239879684 alloc=125569488 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3794 price family=native-compiler r=4 arm=2 ns=242911597 alloc=160905760 objects=2 body=28402876
+    audit_history_prune_typed_test.go:113: MA3794 exact: canonical body and components unchanged, original full digest verified
+=== RUN   TestMA3794ExePublishMemory/windows-go
+    audit_history_prune_typed_test.go:37: MA3794 fixture name=windows-go size=1792000 sha=4c2f43d0a8b23a3a538ff3a47547e4e8592bf545713a00b392e1a45c535c9201
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=0 arm=0 ns=15287776 alloc=10438840 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=0 arm=1 ns=14202085 alloc=7663280 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=0 arm=2 ns=14815752 alloc=10432200 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=1 arm=2 ns=15072079 alloc=10432200 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=1 arm=1 ns=14787099 alloc=8187592 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=1 arm=0 ns=14383829 alloc=10432200 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=2 arm=0 ns=14613982 alloc=9907888 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=2 arm=1 ns=14318821 alloc=7663280 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=2 arm=2 ns=13954772 alloc=10432200 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=3 arm=2 ns=13966318 alloc=9907888 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=3 arm=1 ns=14410910 alloc=7663280 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=3 arm=0 ns=14914693 alloc=9907888 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=4 arm=0 ns=14589911 alloc=9907888 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=4 arm=1 ns=15439144 alloc=8187592 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3794 price family=windows-go r=4 arm=2 ns=15124570 alloc=10432200 objects=2 body=1806632
+    audit_history_prune_typed_test.go:113: MA3794 exact: canonical body and components unchanged, original full digest verified
+--- PASS: TestMA3794ExePublishMemory (7.53s)
+    --- PASS: TestMA3794ExePublishMemory/native-compiler (6.52s)
+    --- PASS: TestMA3794ExePublishMemory/windows-go (0.34s)
+PASS
+ok  	zeros3	7.545s

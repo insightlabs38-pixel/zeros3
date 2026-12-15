@@ -1,0 +1,62 @@
+[
+  {
+    "family": "native-compiler",
+    "pairs": 5,
+    "alloc": {
+      "baseline_median": 160858856.0,
+      "candidate_median": 125532608.0,
+      "paired_median_delta": -35326248.0,
+      "candidate_lower": 5,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 160905760.0,
+        "candidate_lower_than_both": 5,
+        "baseline_over_repeat_min": 0.9993114976120183,
+        "baseline_over_repeat_max": 1.0002295007959938
+      }
+    },
+    "ns": {
+      "baseline_median": 452214075.0,
+      "candidate_median": 239879684.0,
+      "paired_median_delta": -209810289.0,
+      "candidate_lower": 5,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 238028586.0,
+        "candidate_lower_than_both": 3,
+        "baseline_over_repeat_min": 0.989503531196166,
+        "baseline_over_repeat_max": 3.5238122358131747
+      }
+    }
+  },
+  {
+    "family": "windows-go",
+    "pairs": 5,
+    "alloc": {
+      "baseline_median": 9907888.0,
+      "candidate_median": 7663280.0,
+      "paired_median_delta": -2244608.0,
+      "candidate_lower": 5,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 10432200.0,
+        "candidate_lower_than_both": 5,
+        "baseline_over_repeat_min": 0.9497409942294052,
+        "baseline_over_repeat_max": 1.0006364908648224
+      }
+    },
+    "ns": {
+      "baseline_median": 14613982.0,
+      "candidate_median": 14410910.0,
+      "paired_median_delta": -295161.0,
+      "candidate_lower": 3,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 14815752.0,
+        "candidate_lower_than_both": 1,
+        "baseline_over_repeat_min": 0.9543360939124589,
+        "baseline_over_repeat_max": 1.0679044398101203
+      }
+    }
+  }
+]
