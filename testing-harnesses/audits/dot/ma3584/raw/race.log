@@ -1,0 +1,47 @@
+=== RUN   TestMA3584SignedAssembly
+=== RUN   TestMA3584SignedAssembly/loose
+=== RUN   TestMA3584SignedAssembly/raw-serial
+    audit_clean_current_test.go:103: actual raw pack refs=164 non-raw=0
+=== RUN   TestMA3584SignedAssembly/raw-pipe
+    audit_clean_current_test.go:103: actual raw pack refs=164 non-raw=0
+=== RUN   TestMA3584SignedAssembly/compressed-pipe
+    audit_clean_current_test.go:103: actual raw pack refs=0 non-raw=70
+=== RUN   TestMA3584SignedAssembly/small-raw
+    audit_clean_current_test.go:103: actual raw pack refs=58 non-raw=0
+=== NAME  TestMA3584SignedAssembly
+    audit_clean_current_test.go:144: MA3584 exact: signed complete and readback across exact raw, compressed, true loose and below-guard fixtures
+--- PASS: TestMA3584SignedAssembly (7.06s)
+    --- PASS: TestMA3584SignedAssembly/loose (1.26s)
+    --- PASS: TestMA3584SignedAssembly/raw-serial (0.70s)
+    --- PASS: TestMA3584SignedAssembly/raw-pipe (1.42s)
+    --- PASS: TestMA3584SignedAssembly/compressed-pipe (3.35s)
+    --- PASS: TestMA3584SignedAssembly/small-raw (0.34s)
+=== RUN   TestDF78AssemblyCanonical
+=== RUN   TestDF78AssemblyCanonical/workers
+=== RUN   TestDF78AssemblyCanonical/inline
+=== RUN   TestDF78AssemblyCanonical/noprefix
+--- PASS: TestDF78AssemblyCanonical (61.14s)
+    --- PASS: TestDF78AssemblyCanonical/workers (21.44s)
+    --- PASS: TestDF78AssemblyCanonical/inline (20.91s)
+    --- PASS: TestDF78AssemblyCanonical/noprefix (18.79s)
+=== RUN   TestDF78Prefix
+=== RUN   TestDF78Prefix/seams-only
+    zeros3_df78_test.go:284: prefix completion read 4 of 239 chunks
+=== RUN   TestDF78Prefix/replaced
+=== RUN   TestDF78Prefix/subset
+=== RUN   TestDF78Prefix/abort-and-close
+--- PASS: TestDF78Prefix (5.40s)
+    --- PASS: TestDF78Prefix/seams-only (0.99s)
+    --- PASS: TestDF78Prefix/replaced (1.33s)
+    --- PASS: TestDF78Prefix/subset (1.66s)
+    --- PASS: TestDF78Prefix/abort-and-close (1.22s)
+=== RUN   TestDF78PrefixRaces
+--- PASS: TestDF78PrefixRaces (5.46s)
+=== RUN   TestDF78ReopenPagedParts
+--- PASS: TestDF78ReopenPagedParts (1.02s)
+=== RUN   TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree
+--- PASS: TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree (0.59s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (1.19s)
+PASS
+ok  	zeros3	82.950s

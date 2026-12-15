@@ -25,8 +25,7 @@ Audit artifacts only. No production branch changed.
 Held: MA3566 grouped preaggregation is sensitive to group
 density. MA3570 digest-text reuse is lost in repeated-stock
 spread. MA3572 all-codec pipelined scratch slows compressed
-ranges; use only MA3578's raw-scoped line of work, pending
-clean MA3584 and real-release composition MA3586. The
+ranges; the separate [MA3584 raw-only patch](ma3584/sealed-df104-105-bounded-raw-assembly-slot-scratch.patch) passed ordinary/race and both architectures as an independent alternative. Real-release composition MA3586 remains pending. The
 stamped independent patches are each against the same
 original engine; compose source changes and reattest
 producer once rather than stacking the generated stamps.
