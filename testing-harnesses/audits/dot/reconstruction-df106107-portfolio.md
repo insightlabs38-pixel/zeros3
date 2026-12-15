@@ -32,9 +32,10 @@ These are audit/dot artifacts, not upstream changes.
   Tests price source parity, not format changes.
   MA3678 routed zero actual sampled ranges; MA3696 prices a
   different size-based guard rather than claiming a win.
-- [MA3676](ma3676/PLAN.md) and [MA3682](ma3682/PLAN.md): avoid
-  singleton frame prefetch and discard checked-but-unused ZIP
-  directory parse tables, respectively. Evidence pending.
+- [MA3676](ma3676/PLAN.md) and [MA3682](ma3682/README.md): avoid
+  singleton frame prefetch and discard validated-but-unused ZIP
+  directory parse tables, respectively. MA3682 is a modest
+  cold-only result; MA3676 remains pending.
 
 Standalone patch stamps should not be stacked blindly.
 Recompose source and attest once before recommending any

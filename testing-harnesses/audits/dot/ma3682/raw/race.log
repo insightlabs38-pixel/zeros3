@@ -1,0 +1,29 @@
+=== RUN   TestMA3682Directory
+=== RUN   TestMA3682Directory/pydantic-core
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=false r=0 arm=0 segments=23 ns=21873554 bytes=2620800 allocs=3840
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=false r=0 arm=1 segments=23 ns=26653157 bytes=2436864 allocs=3588
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=false r=0 arm=2 segments=23 ns=16985670 bytes=2490528 allocs=3744
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=false r=0 arm=3 segments=23 ns=18298370 bytes=2306592 allocs=3492
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=false r=0 arm=4 segments=23 ns=18183657 bytes=2620800 allocs=3840
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=true r=0 arm=0 segments=23 ns=21442 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=true r=0 arm=1 segments=23 ns=13310 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=true r=0 arm=2 segments=23 ns=16725 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=true r=0 arm=3 segments=23 ns=16515 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=pydantic-core warm=true r=0 arm=4 segments=23 ns=15223 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:99: MA3682 exact: pydantic-core has 33 direct summary comparisons and byte-identical cold ranges
+=== RUN   TestMA3682Directory/sqlglot
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=false r=0 arm=0 segments=183 ns=10227567 bytes=1806336 allocs=6612
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=false r=0 arm=1 segments=183 ns=9674324 bytes=1689024 allocs=4440
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=false r=0 arm=2 segments=183 ns=10433498 bytes=1791648 allocs=6552
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=false r=0 arm=3 segments=183 ns=9848056 bytes=1674336 allocs=4380
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=false r=0 arm=4 segments=183 ns=11447879 bytes=1806336 allocs=6612
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=true r=0 arm=0 segments=183 ns=19790 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=true r=0 arm=1 segments=183 ns=18168 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=true r=0 arm=2 segments=183 ns=17577 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=true r=0 arm=3 segments=183 ns=17406 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:85: MA3682 price family=sqlglot warm=true r=0 arm=4 segments=183 ns=14662 bytes=0 allocs=0
+    audit_history_prune_typed_test.go:99: MA3682 exact: sqlglot has 273 direct summary comparisons and byte-identical cold ranges
+--- PASS: TestMA3682Directory (24.66s)
+    --- PASS: TestMA3682Directory/pydantic-core (17.35s)
+    --- PASS: TestMA3682Directory/sqlglot (7.30s)
+PASS
