@@ -27,6 +27,9 @@ func TestMA3324TailEquivalence(t *testing.T){
             if !bytes.Equal(got,want){t.Fatal("borrowed mutable input",p,n)}
         }
     }
+    if txnNextTail(nil,nil)!=nil || txnNextTail(make([]byte,0),nil)==nil{
+        t.Fatal("empty suffix presence changed")
+    }
     t.Log("MA3324 exact 9409 boundary combinations; returned bytes independent")
 }
 var ma3324TailSink []byte

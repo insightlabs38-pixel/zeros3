@@ -12,6 +12,7 @@ s=s[:i]+'''
 // Never retain the new frame buffer, which can be much larger.
 func txnNextTail(prev,frames []byte)[]byte {
     if len(frames)>=txnTailBytes{return slices.Clone(frames[len(frames)-txnTailBytes:])}
+    if prev==nil && len(frames)==0 {return nil}
     prev=prev[max(0,len(prev)-(txnTailBytes-len(frames))):]
     tail:=make([]byte,len(prev)+len(frames))
     copy(tail,prev)
