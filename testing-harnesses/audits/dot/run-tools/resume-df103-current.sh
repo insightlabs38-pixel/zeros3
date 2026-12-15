@@ -2,6 +2,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 stages=(ma3335 ma3337 ma3338 ma3339 ma3340 ma3342 ma3343 ma3344 ma3345 lr910 ma3347 ma3348 ma3349 ma3352 ma3354 ma3357 ma3358 ma3359 ma3360 ma3362 ma3365 ma3366 ma3367 lr912 ma3368 ma3369 ma3370 ma3371 lr914 ma3372 lr915 ma3373 ma3374 ma3375 ma3376 ma3377 ma3378 ma3379 ma3380 ma3381 ma3382 ma3383 ma3384 ma3385 ma3386 ma3388 ma3389 ma3390 ma3391 ma3392 ma3393 ma3394 ma3396 ma3397 ma3398 ma3399 ma3400 ma3401 ma3402 ma3403)
+scope="${2:---all}"
+case "$scope" in
+--all) ;;
+--df104105)
+    selected=()
+    for stage in "${stages[@]}"; do
+        if [[ "$stage" =~ ^ma[0-9]+$ ]] && (( ${stage#ma} >= 3382 ));then
+            selected+=("$stage")
+        fi
+    done
+    stages=("${selected[@]}")
+    ;;
+*) echo "Use --status or --run with optional --df104105" >&2;exit 2;;
+esac
 done_stage() { [[ -f "$1/run.exit" && "$(cat "$1/run.exit")" == 0 ]] && { [[ "$1" != ma3390 ]] || [[ -f "$1/pricing.exit" && "$(cat "$1/pricing.exit")" == 0 ]]; }; }
 case "${1:---run}" in
 --status)
@@ -18,8 +32,13 @@ esac
 exec 8>resume-df103-current.lock
 flock -n 8 || { echo "DF103 resume already running"; exit 0; }
 bash run-tools/bootstrap-df103-go.sh
-if [[ ! -f ma3335/upstream/zeros3.go || "$(git hash-object ma3335/upstream/zeros3.go)" != cb73ae26516bdb211defa9fbf6a6aaee7f7b907b ]];then
+if [[ "$scope" == --all ]] && [[ ! -f ma3335/upstream/zeros3.go || "$(git hash-object ma3335/upstream/zeros3.go)" != cb73ae26516bdb211defa9fbf6a6aaee7f7b907b ]];then
     python3 ma3335/hydrate.py
+fi
+# A successful native marker doesn't mean its derived checkout was persisted.
+# Restore the owner source without rerunning the successful qualification.
+if [[ ! -f ma3382/upstream/zeros3.go || "$(git hash-object ma3382/upstream/zeros3.go)" != 379e2843c58b26c3a97af3799f458a923bb302ab ]];then
+    python3 ma3382/hydrate.py
 fi
 failures=0
 for stage in "${stages[@]}";do

@@ -44,10 +44,11 @@ args.add_argument('--runtime-only',action='store_true',help='skip overlay-only r
 args.add_argument('--latest-owner',action='store_true',help='restore the DF99/100 native frontier and contiguous future audit inputs only')
 profiles=args.add_mutually_exclusive_group()
 profiles.add_argument('--df103-only',action='store_true',help='restore only the new owner queue and required cross-owner helpers')
+profiles.add_argument('--df104105-only',action='store_true',help='restore only the pinned DF104/105 runtime queue and shared verifier tools')
 profiles.add_argument('--df99100-only',action='store_true',help='restore the older queue and its dependencies without current-owner stages')
 args.add_argument('--plan-only',action='store_true',help='count the exact selected manifest entries only, without fetching or writing')
 opts=args.parse_args()
-if opts.df103_only or opts.df99100_only:
+if opts.df103_only or opts.df99100_only or opts.df104105_only:
     opts.latest_owner=True
 if opts.latest_owner:
     opts.runtime_only=True
@@ -107,6 +108,22 @@ if opts.df103_only:
     missing=required-{x['to'] for x in items}
     if missing:raise SystemExit('DF103 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))
 
+if opts.df104105_only:
+    required={
+        'run-tools/run_phase.sh','run-tools/run-stamp-guard.sh',
+        'run-tools/cache-reclaim.py','run-tools/qualify-df103.sh',
+        'run-tools/resume-df103-current.sh','run-tools/bootstrap-df103-go.sh',
+        'run-tools/ready-phase-receipts.py','run-tools/register-current-publication.py',
+        'ma2510/tmp/srcmap.py',
+        'ma3382/owner-root.json','ma3382/hydrate.py','ma3382/run.sh',
+    }
+    def integrated_stage(path):
+        m=re.fullmatch(r'(ma|lr)([0-9]+)',path.split('/')[0])
+        return m is not None and int(m[2]) >= (3382 if m[1]=='ma' else 917)
+    items=[x for x in items if x['to'] in required or integrated_stage(x['to'])]
+    missing=required-{x['to'] for x in items}
+    if missing:raise SystemExit('DF104/105 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))
+
 if opts.df99100_only:
     def newer_stage(path):
         p=path.split('/')[0]
@@ -122,7 +139,7 @@ if opts.plan_only:
     print(f'recovery profile: {len(items)} files; size cap 1024; ready={str(0<len(items)<=1024).lower()}')
     raise SystemExit(0 if 0<len(items)<=1024 else 2)
 if not items or len(items)>1024 or not 1<=opts.workers<=24:
-    raise SystemExit('Unexpected manifest length/worker count; for large combined queues use --df99100-only or --df103-only')
+    raise SystemExit('Unexpected manifest length/worker count; for large combined queues use --df99100-only, --df103-only or --df104105-only')
 fails=[]
 with ThreadPoolExecutor(max_workers=opts.workers) as ex:
     futures={ex.submit(restore,x):x for x in items}

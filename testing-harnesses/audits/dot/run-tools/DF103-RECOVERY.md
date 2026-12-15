@@ -58,3 +58,13 @@ that group in ordinary and the existing exact stamp guard.
 Keep all runtime/signed/recovery tests in race. Report the actual
 counts; do not weaken or relabel a historical gate. MA3392's
 static check alone took 24.76 s under race in its receipt.
+
+For the live DF104/105 audit, use `--df104105-only` at the same
+pinned recovery overlay, followed by
+`bash run-tools/resume-df103-current.sh --status --df104105` or
+`--run --df104105`. This keeps only the integrated owner runtime
+queue and exact shared helpers. The status action never hydrates
+or runs tests. The run action rehydrates the exact derived owner
+source when missing even if its earlier native qualification
+marker already passed. Historical investigation still uses the
+older profiles explicitly.
