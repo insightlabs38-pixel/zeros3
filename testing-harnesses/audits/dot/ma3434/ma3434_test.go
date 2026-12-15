@@ -40,7 +40,7 @@ func TestMA3434ReleaseShortlist(t *testing.T){
    if ok{common=append(common,n)}
  }
  slices.Sort(common)
- if len(common)<128{t.Fatal("need common unchanged member paths across all releases")}
+ if len(common)!=402{t.Fatalf("common source roster differs: %d",len(common))}
  // Spread deterministic samples across the lexical roster.
  stride:=max(1,len(common)/160)
  var names []string
@@ -68,6 +68,7 @@ func TestMA3434ReleaseShortlist(t *testing.T){
        }
     }
   }
+  if len(names)!=192||len(m.done)!=559{t.Fatalf("independent corpus census differs: sampled %d, bases %d",len(names),len(m.done))}
   var workload []int
   var want [][]int
   widths:=0;wide:=0
@@ -83,7 +84,7 @@ func TestMA3434ReleaseShortlist(t *testing.T){
     widths+=len(targets);if len(targets)>=16{wide++}
     workload=append(workload,i);want=append(want,m.candidates(i,m.sketch[i],false))
   }
-  if len(workload)<16{t.Fatalf("not enough distinct new holdout source objects: %d",len(workload))}
+  if len(workload)!=93{t.Fatalf("independent census expects 93 distinct new targets, got %d",len(workload))}
   t.Logf("MA3434 coverage reverse=%t names=%d new=%d guarded=%d totalScores=%d",rev,len(names),len(workload),wide,widths)
   for r:=0;r<rounds;r++{
    for _,arm:=range []int{r%2,1-r%2}{

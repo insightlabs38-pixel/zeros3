@@ -11,3 +11,8 @@ Optimize claim; treat poor guard coverage or inconclusive time as a hold.
 The holdout removes byte-identical base and target members as the
 optimizer inventory does before candidate admission. Report the new
 target count, not just the common-member roster size.
+
+Independent Python tar/SHA enumeration of the pinned files found
+402 common eligible source paths, 192 sampled paths, 559 unique base
+objects and 93 new unique targets. The native harness checks those
+numbers before interpreting candidate measurements.
