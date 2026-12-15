@@ -52,6 +52,14 @@ func TestMA3429OwnerRedoPreflightPrice(t *testing.T){
      t.Logf("MA3429 price gap=%d units=%d round=%d mode=%d reps=%d ns=%d bytes=%d allocs=%d reads=%d readB=%d",gap,len(units),round,mode,reps,ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs,ma3429Count.N.Load(),ma3429Count.B.Load())
     }
    }
+   if gap==0 && units[len(units)-1].end()-units[0].off>=32<<10{
+      ma3429RedoMode.Store(2);ma3429Count.Faults.Store(0)
+      ma3429FailWide.Store(true)
+      n,e:=txnRedo(d,format,nil)
+      ma3429FailWide.Store(false)
+      mustOK(t,e)
+      if n!=0||ma3429Count.Faults.Load()!=1{t.Fatal("must abandon prefetch after one wide read failure")}
+   }
    after,e:=os.ReadFile(p);mustOK(t,e)
    if !bytes.Equal(before,after){t.Fatal("preflight changed journal")}
    ma3429RedoMode.Store(2)

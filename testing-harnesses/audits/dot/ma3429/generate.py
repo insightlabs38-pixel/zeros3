@@ -11,17 +11,22 @@ y='''got := make([]byte, len(u.frames))
 assert v.count(x)==v.count(y)==1
 v=v.replace(x,'''k := -1
     mode:=ma3429RedoMode.Load()
+    prefetchAllowed:=mode==2
     var scratch,win []byte
     winAt:=int64(-1)
     read:=func(dst []byte,off int64)(int,error){
         if ma3429Count.Reads.Load(){
             ma3429Count.N.Add(1);ma3429Count.B.Add(int64(len(dst)))
         }
+        if ma3429FailWide.Load() && len(dst)>=32<<10{
+            ma3429Count.Faults.Add(1)
+            return 0,io.ErrUnexpectedEOF
+        }
         return f.ReadAt(dst,off)
     }
     for i := range units {''')
 v=v.replace(y,'''var got []byte
-            if mode==2 && (winAt<0||u.off<winAt||u.end()>winAt+int64(len(win))){
+            if prefetchAllowed && (winAt<0||u.off<winAt||u.end()>winAt+int64(len(win))){
                 edge:=u.end()
                 for j:=i+1;j<len(units);j++{
                     next:=&units[j]
@@ -31,7 +36,7 @@ v=v.replace(y,'''var got []byte
                 winAt=-1
                 if edge>u.end(){
                     win=slices.Grow(win[:0],int(edge-u.off))[:edge-u.off]
-                    if _,err:=read(win,u.off);err==nil{winAt=u.off}
+                    if _,err:=read(win,u.off);err==nil{winAt=u.off}else{prefetchAllowed=false}
                 }
             }
             if winAt>=0&&u.off>=winAt&&u.end()<=winAt+int64(len(win)){
@@ -44,9 +49,10 @@ v=v.replace(y,'''var got []byte
                if _,err:=read(got,u.off);err!=nil{return 0,err}
             }''')
 tag='''var ma3429RedoMode atomic.Int32
+var ma3429FailWide atomic.Bool
 var ma3429Count struct{
     Reads atomic.Bool
-    N,B atomic.Int64
+    N,B,Faults atomic.Int64
 }
 '''
 # Keep the original txnRedo documentation attached to txnRedo.
