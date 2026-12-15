@@ -1,0 +1,79 @@
+{
+ "run": "H2_C2_h1",
+ "wall": 20.27478528022766,
+ "completed": 8896,
+ "completed_per_s": 444.8,
+ "drops": 0,
+ "errors": 0,
+ "payload_bytes": 5069203854,
+ "put_small": {
+  "n": 7082,
+  "p50": 32.6309999999994,
+  "p95": 127.64300000000003,
+  "p99": 193.91799999999967
+ },
+ "put_med": {
+  "n": 1814,
+  "p50": 53.70400000000063,
+  "p95": 146.3760000000002,
+  "p99": 215.01199999999972
+ },
+ "LS": {
+  "n": 7082,
+  "p50": 32.6309999999994,
+  "p95": 127.64300000000003,
+  "p99": 193.91799999999967
+ },
+ "cpu_s": 35.244513,
+ "cpu_cores": 1.7383421088247522,
+ "cpu_s_per_gib": 7.465374990739464,
+ "dev_bytes": 5107302400,
+ "dev_flushes": 2478,
+ "dev_per_payload": 1.0075156863084007,
+ "io_util": 0.37070676192707896,
+ "fsync_per_put": 0.2785521582733813,
+ "dirsync_exec": 140,
+ "seg": {
+  "batches": 1638,
+  "bytes": 5076345282,
+  "fails": 0,
+  "members": 1638,
+  "records": 98310,
+  "rolls": 140,
+  "rotations": 0,
+  "seals": 140
+ },
+ "sched_gt1ms": 0.04792,
+ "phases": {
+  "journal_lock_wait": 0.00021367032967032967,
+  "root_commit": 42.0502827778777,
+  "root_group_size": 5.431013431013431,
+  "root_leader_cycle": 11.512696764957264,
+  "seg_publish": 0.1112652271062271,
+  "seg_write": 1.062979821123321,
+  "segcommit": 11.412040759462759
+ },
+ "client_lag_p99": 6.98075,
+ "store_bytes_end": 8176754244,
+ "oracle": {
+  "acked_puts": 8896,
+  "bad_etag": 0,
+  "content_mismatch": 0,
+  "examples": null,
+  "failed_puts": 0,
+  "get_errors": 0,
+  "keys": 2147,
+  "pass": true
+ },
+ "oracle_pass": true,
+ "maint": {
+  "passes": 0,
+  "bytes_written": 0,
+  "bytes_reclaimed": 0,
+  "records_copied": 0,
+  "writer_wait_ms": 0,
+  "reader_wait_ms": 0
+ },
+ "maint_progress": 0,
+ "srv_errors": []
+}

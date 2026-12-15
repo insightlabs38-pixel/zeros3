@@ -2,7 +2,7 @@
 # F35 single run: fresh copy of fixture FIX, server (BIN) in f35srv (cpus 0-2), open-loop f35load on cpu 3.
 # Env: NAME FIX BIN BG(none|maint) RATE DUR MIX SEED WARM LGX(extra load flags) SRVENV EXTRA(serve flags) STOREDIR(parent dir for the store copy)
 set -u
-W=/home/user/f35/work; RUN=$W/runs/$NAME; SD=${STOREDIR:-/home/user/f35/scratch}
+W=/home/user/f35/work; RUN=${RUNROOT:-$W/runs}/$NAME; SD=${STOREDIR:-/home/user/f35/scratch}
 rm -rf $RUN; mkdir -p $RUN $SD
 rm -rf $SD/store; cp -a $FIX $SD/store
 sync; echo 3 > /proc/sys/vm/drop_caches
@@ -23,6 +23,11 @@ curl -s 127.0.0.1:19501/status > $RUN/status_end.json
 [ -n "$KP" ] && kill $KP 2>/dev/null
 kill -TERM $SPID 2>/dev/null; wait $SPID 2>/dev/null
 pkill -f "serve -addr 127.0.0.1:19500" 2>/dev/null
+# post-freeze fix 1: wait until the server process has really exited (its deferred
+# store close and segment seal run after "shutdown complete"), so nothing below
+# (du, offline verify, deleting the copy) races a live process.
+for i in $(seq 1 600); do pgrep -f "serve -addr 127.0.0.1:19500" >/dev/null || break; sleep 0.1; done
+pgrep -f "serve -addr 127.0.0.1:19500" >/dev/null && { echo "server still running after 60 s" >> $RUN/srv.log; pkill -9 -f "serve -addr 127.0.0.1:19500"; sleep 1; }
 du -sb $SD/store | cut -f1 > $RUN/store_bytes_end
 if [ -n "${VERIFY_STORE:-}" ]; then $BIN verify -deep -store $SD/store > $RUN/store_verify.txt 2>&1; echo "store_verify_exit=$?" >> $RUN/store_verify.txt; fi
 [ -n "${KEEP:-}" ] && mv $SD/store $RUN/store || rm -rf $SD/store

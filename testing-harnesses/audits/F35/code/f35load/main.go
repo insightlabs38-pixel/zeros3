@@ -8,10 +8,10 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"crypto/hmac"
 	"crypto/md5"
-	"bufio"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -61,12 +61,18 @@ var (
 	ingestMB = flag.Int("ingest-mib", 48, "mean ingest object MiB")
 	putLog   = flag.String("putlog", "", "run: append one line per PUT (key, sha256, start_ms, end_ms, ok, etag_ok); verify: the log to check")
 	vConc    = flag.Int("vconc", 8, "verify: concurrent GETs")
+	inflight = flag.Bool("inflight", false, "verify after a server kill: an unacknowledged PUT may also be the stored version; a key with only unacknowledged PUTs may be absent (post-freeze, kill test)")
+	rndBody  = flag.Bool("rndbody", false, "run: PUT bodies are uniform random bytes (F35 footprint check, post-freeze)")
 )
 
 var hc = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 1024, MaxIdleConns: 1024, DisableCompression: true,
 	DialContext: (&net.Dialer{Timeout: 5 * time.Second}).DialContext, IdleConnTimeout: 90 * time.Second}, Timeout: 10 * time.Minute}
 
-func hmacSHA(key []byte, s string) []byte { m := hmac.New(sha256.New, key); m.Write([]byte(s)); return m.Sum(nil) }
+func hmacSHA(key []byte, s string) []byte {
+	m := hmac.New(sha256.New, key)
+	m.Write([]byte(s))
+	return m.Sum(nil)
+}
 
 func uriEnc(s string, slash bool) string {
 	var b strings.Builder
@@ -208,6 +214,15 @@ func initPool() {
 
 func body(r *rand.Rand, n int) []byte {
 	b := make([]byte, n)
+	if *rndBody {
+		for i := 0; i < n; i += 8 {
+			v := r.Uint64()
+			for j := 0; j < 8 && i+j < n; j++ {
+				b[i+j] = byte(v >> (8 * j))
+			}
+		}
+		return b
+	}
 	for off := 0; off < n; off += 4096 {
 		src := r.IntN(len(pool) - 4096)
 		copy(b[off:min(off+4096, n)], pool[src:])
@@ -593,6 +608,7 @@ func verify() {
 		log.Fatal(err)
 	}
 	byKey := map[string][]put{}
+	unacked := map[string][]put{}
 	sc := bufio.NewScanner(f)
 	badEtag, acked, failed := 0, 0, 0
 	for sc.Scan() {
@@ -610,6 +626,9 @@ func verify() {
 		p := put{hex.EncodeToString(sum[:]), st, en, fs[5] == "true", fs[6] == hex.EncodeToString(m5[:])}
 		if !p.ok {
 			failed++
+			if *inflight {
+				unacked[fs[0]] = append(unacked[fs[0]], p)
+			}
 			continue
 		}
 		acked++
@@ -622,6 +641,11 @@ func verify() {
 	keys := make([]string, 0, len(byKey))
 	for k := range byKey {
 		keys = append(keys, k)
+	}
+	for k := range unacked {
+		if _, ok := byKey[k]; !ok {
+			keys = append(keys, k)
+		}
 	}
 	sort.Strings(keys)
 	var bad, gerr atomic.Int64
@@ -645,8 +669,14 @@ func verify() {
 						ok[p.sum] = true
 					}
 				}
+				for _, p := range unacked[k] {
+					ok[p.sum] = true
+				}
 				h := sha256.New()
 				code, _, _, err := doH("GET", k, nil, nil, "", h)
+				if err == nil && code == 404 && len(ps) == 0 {
+					continue
+				}
 				if err != nil || code != 200 {
 					gerr.Add(1)
 					mu.Lock()

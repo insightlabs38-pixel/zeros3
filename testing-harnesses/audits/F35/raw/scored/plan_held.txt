@@ -1,0 +1,24 @@
+# after environment restart 23:56Z (barrier remounted, cgroups recreated): finish exploratory P2 pairs 2-3
+S4 P2 c2
+S4 B cP22
+S4 B cP23
+S4 P2 c3
+# held-out (FROZEN 9): composite = C2 (the only confirmed arm), 3 interleaved pairs per cell
+H1 B h1
+H1 C2 h1
+H1 C2 h2
+H1 B h2
+H1 B h3
+H1 C2 h3
+H2 C2 h1
+H2 B h1
+H2 B h2
+H2 C2 h2
+H2 C2 h3
+H2 B h3
+H3 B h1
+H3 C2 h1
+H3 C2 h2
+H3 B h2
+H3 B h3
+H3 C2 h3

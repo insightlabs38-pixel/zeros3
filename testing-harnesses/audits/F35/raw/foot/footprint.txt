@@ -1,0 +1,16 @@
+# F35 footprint (FROZEN section 8). Pin binary 619728c81 (zeros3.pin). Fresh empty store per mode, uniform-random bodies
+# (f35load -rndbody), conc 4, then offline repack -apply; gc -apply + repack -apply; verify -deep. code/foot.sh, code/footc2.sh.
+# per_payload = gc+repack bytes / acked payload bytes.
+split seed=41 mix=put_tiny:1 (1-4 KiB) acked=1159 payload=2919751 put=3204946 repack=3325546 gc+repack=3325546 per_payload=1.139 verify OK oracle pass
+txn   seed=41 mix=put_tiny:1 (1-4 KiB) acked=1187 payload=2987335 put=3578514 repack=3762554 gc+repack=3762554 per_payload=1.259 verify OK oracle pass
+split seed=42 mix=put_tiny:1 acked=1170 payload=3018277 put=3305430 repack=3427174 gc+repack=3427174 per_payload=1.135 verify OK oracle pass
+txn   seed=42 mix=put_tiny:1 acked=1162 payload=2974390 put=3552466 repack=3732970 gc+repack=3732970 per_payload=1.255 verify OK oracle pass
+split seed=43 mix=put_tiny:1 acked=1172 payload=3029928 put=3318925 repack=3440877 gc+repack=3440877 per_payload=1.136 verify OK oracle pass
+txn   seed=43 mix=put_tiny:1 acked=1203 payload=3111404 put=3711965 repack=3898501 gc+repack=3898501 per_payload=1.253 verify OK oracle pass
+split seed=41 mix=put_small:1 (16-64 KiB) acked=610 payload=24882452 put=25125774 repack=25125774 gc+repack=25125774 per_payload=1.010 verify OK oracle pass
+txn   seed=41 mix=put_small:1 acked=621 payload=25383663 put=25821109 repack=25821109 gc+repack=25821109 per_payload=1.017 verify OK oracle pass
+# txn seed=44 put_tiny, after gc+repack (zeros3 stats): 2439 records for 1234 versions; 1205 dead records (290395 B, ~241 B each,
+# one per PUT = the publication units) | pack 90% live | 0 bytes reclaimable. The single pack stays below repack's 25% benefit rule.
+# C2 (ZEROS3_SEGMENT_MAX_KIB=4097) vs B, S1 mix (put_small:8,put_med:2) lab bodies, 100/s for 10 s, conc 32, pin binary:
+B  seed=51 payload=545880454 put=547458901 repack=486531035 gc+repack=486531035 per_payload=0.891 packs=104 verify OK
+C2 seed=51 payload=545880454 put=547441213 repack=479072806 gc+repack=479072806 per_payload=0.878 packs=13 verify OK

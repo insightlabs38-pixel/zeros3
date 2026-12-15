@@ -1,0 +1,17 @@
+== H2 bands: 
+  C2: LS.p99 +71% LOSS [+71%, +29%, +140%] (band 10%, B 109.4 -> 193.9); put_small.p99 +71% LOSS [+71%, +29%, +140%] (band 10%, B 109.4 -> 193.9)
+      mech: sched_gt1ms -79%, fsync_per_put -55%, cpu_s_per_gib +4%, root_commit +152%, root_group_size +46%, completed_per_s +0%, dev_per_payload -1%, store_bytes_end -0%
+      GUARD: ['cpu/GiB +6.8%', 'put_med.p99 +40% (>2x band 10%)']
+      => not confirmed
+== H3 bands: 
+  C2: LS.p99 +2% [+4%, -44%, +2%] (band 10%, B 112.3 -> 113.2); put_small.p99 +2% [+4%, -44%, +2%] (band 10%, B 112.3 -> 113.2)
+      mech: sched_gt1ms -78%, fsync_per_put -52%, cpu_s_per_gib +3%, root_commit +106%, root_group_size +56%, completed_per_s +0%, dev_per_payload -1%, store_bytes_end -0%
+      => not confirmed
+== S1 bands: LS.p99 54%, put_small.p99 54%
+== S2 bands: LS.p99 14%, put_small.p99 35%
+== S3 bands: 
+== S4 bands: LS.p99 11%, put_small.p99 10%
+== S5 bands: put_med.p50 6%, put_med.p99 70%
+== S6 bands: put_small.p99 61%, fsync_per_put 6%
+== S7 bands: LS.p99 54%, put_small.p99 54%
+== S8 bands: put_med.p50 5%, put_med.p99 11%

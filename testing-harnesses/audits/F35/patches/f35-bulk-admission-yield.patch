@@ -1,0 +1,539 @@
+diff --git a/zeros3.go b/zeros3.go
+index bcdd97365..c4aa6edd4 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -2489,6 +2489,8 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
+ 			sink.Abort()
+ 		}
+ 	}()
++	var yield bulkYielder
++	segPath := s.segFor(opt)
+ 	for {
+ 		chunk, err := c.nextView()
+ 		if err == io.EOF {
+@@ -2528,6 +2530,9 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
+ 		if etagSum != nil {
+ 			etagSum.Write(chunk)
+ 		}
++		if !segPath {
++			yield.add(len(chunk))
++		}
+ 	}
+ 	if objSum != nil {
+ 		objSum.Sum(res.objSHA256[:0])
+@@ -2782,13 +2787,16 @@ func (p *ingestPipe) guard(f func()) {
+ 
+ func (p *ingestPipe) streamWorker(h hash.Hash) {
+ 	defer p.streamWG.Done()
++	var yield bulkYielder
+ 	for b := range p.streamCh {
+ 		p.guard(func() {
+ 			if !p.stopped.Load() {
+ 				h.Write(b.buf[:b.end])
+ 			}
+ 		})
++		n := b.end
+ 		p.release(b)
++		yield.add(n)
+ 	}
+ }
+ 
+@@ -2798,6 +2806,7 @@ func (p *ingestPipe) streamWorker(h hash.Hash) {
+ func (p *ingestPipe) sumWorker(obj hash.Hash) {
+ 	defer p.wg.Done()
+ 	first := true
++	var yield bulkYielder
+ 	for b := range p.sumCh {
+ 		p.guard(func() {
+ 			if p.stopped.Load() {
+@@ -2824,7 +2833,12 @@ func (p *ingestPipe) sumWorker(obj hash.Hash) {
+ 				first = false
+ 			}
+ 		})
++		n := len(b.buf)
++		if len(b.cuts) > 0 {
++			n = b.cuts[len(b.cuts)-1]
++		}
+ 		b.ready <- struct{}{}
++		yield.add(n)
+ 	}
+ }
+ 
+@@ -4186,6 +4200,7 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode p
+ 		bp := getClassBuf(longest)
+ 		defer putClassBuf(bp)
+ 		buf := *bp
++		var yield bulkYielder
+ 		for !failed.Load() {
+ 			ri := int(next.Add(1)) - 1
+ 			if ri >= len(runs) {
+@@ -4212,6 +4227,7 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode p
+ 					return
+ 				}
+ 			}
++			yield.add(len(data))
+ 		}
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4, len(runs))
+@@ -21714,6 +21730,7 @@ type Store struct {
+ 	fg              fgGate                   // requests in flight; deferred construction yields to them
+ 	space           spaceGate                // DF26: payload admission above a free-space floor
+ 	ingestSlots     slotGate                 // DF26: concurrent payload ingests
++	bulkBytes       bulkByteGate             // F35: bytes in flight of pack-path ingests (opt-in)
+ 	backgroundYield string                   // optional startup policy for online maintenance and import proofs
+ 
+ 	// mcache holds verified, immutable served manifests for the read path
+@@ -31516,6 +31533,15 @@ func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, che
+ 	if r.ContentLength > maxStreamedBodySize {
+ 		return ingestResult{}, &http.MaxBytesError{Limit: maxStreamedBodySize}
+ 	}
++	if srv.store.bulkGateFor(r.ContentLength) {
++		// F35 P1: a bulk body waits for byte credit before it takes an ingest
++		// slot, so waiting bulk bodies never hold the slots small bodies need.
++		bulkRelease, err := srv.store.bulkBytes.acquire(r.Context(), r.ContentLength)
++		if err != nil {
++			return ingestResult{}, err
++		}
++		defer bulkRelease()
++	}
+ 	release, err := srv.store.ingestSlots.acquire(r.Context())
+ 	if err != nil {
+ 		return ingestResult{}, err
+@@ -31617,6 +31643,166 @@ func (g *slotGate) acquire(ctx context.Context) (func(), error) {
+ 	return nil, errSlowDown
+ }
+ 
++// F35 write-cost-aware admission (opt-in: ZEROS3_BULK_ADMISSION=on).
++//
++// bulkByteGate bounds the payload bytes of pack-path ingests (bodies that do
++// not take the small-object segment path: 1 MiB or more, or of unknown size)
++// that are being read, hashed and written at once. Their cost is almost all
++// CPU (SHA-256 for the chunks, the object and the pack, MD5 for the ETag) and
++// write bandwidth, both proportional to bytes, so the budget is in bytes:
++// (GOMAXPROCS-1) x bulkGateUnit, which leaves a processor's worth of headroom
++// for latency-sensitive requests (small PUTs, GETs, commits) that bypass the
++// gate. A body costs min(size, budget); a body of unknown size costs the whole
++// budget. Waiters are served strictly in arrival order (no overtaking, so a
++// large body is never starved by smaller ones), give up with the same 503
++// SlowDown as the ingest-slot gate after the same wait, and leave the queue
++// when the client goes away. The credit is held while the body is ingested and
++// returned before the root commit's wait for durability.
++type bulkByteGate struct {
++	once   sync.Once
++	on     bool
++	budget int64
++	wait   time.Duration
++	mu     sync.Mutex
++	used   int64
++	queue  []*bulkWaiter
++	waits  atomic.Int64
++	shed   atomic.Int64
++}
++
++type bulkWaiter struct {
++	cost  int64
++	ready chan struct{}
++	done  bool // granted (under mu)
++}
++
++const bulkGateUnit = 4 << 20
++
++// F35 P2 (opt-in: ZEROS3_BULK_YIELD=on): the bulk ingest loops yield the
++// processor after every bulkYieldBytes of payload they hash, so a goroutine
++// serving a small request or a commit waits behind at most that much bulk
++// hashing (about a millisecond) instead of up to a scheduler time slice.
++var bulkYield = func() bool {
++	switch strings.ToLower(strings.TrimSpace(os.Getenv("ZEROS3_BULK_YIELD"))) {
++	case "on", "1", "true":
++		return true
++	}
++	return false
++}()
++
++const bulkYieldBytes = 1 << 20
++
++// bulkYielder counts payload bytes and yields after each bulkYieldBytes.
++type bulkYielder struct{ n int }
++
++func (y *bulkYielder) add(n int) {
++	if !bulkYield {
++		return
++	}
++	y.n += n
++	if y.n >= bulkYieldBytes {
++		y.n = 0
++		runtime.Gosched()
++	}
++}
++
++var bulkAdmission = func() bool {
++	switch strings.ToLower(strings.TrimSpace(os.Getenv("ZEROS3_BULK_ADMISSION"))) {
++	case "on", "1", "true":
++		return true
++	}
++	return false
++}()
++
++// bulkGateFor reports whether a body of this declared length is a bulk
++// (pack-path) ingest under an enabled gate.
++func (s *Store) bulkGateFor(size int64) bool {
++	if !bulkAdmission {
++		return false
++	}
++	if size >= 0 && (size < 1<<20 || s.segFor(ingestOptions{size: size})) {
++		return false
++	}
++	return true
++}
++
++func (g *bulkByteGate) init() {
++	g.once.Do(func() {
++		g.on = true
++		if g.budget == 0 {
++			g.budget = int64(max(1, runtime.GOMAXPROCS(0)-1)) * bulkGateUnit
++		}
++		if g.wait == 0 {
++			g.wait = 30 * time.Second
++		}
++	})
++}
++
++func (g *bulkByteGate) acquire(ctx context.Context, size int64) (func(), error) {
++	g.init()
++	cost := g.budget
++	if size >= 0 && size < cost {
++		cost = size
++	}
++	g.mu.Lock()
++	if len(g.queue) == 0 && g.used+cost <= g.budget {
++		g.used += cost
++		g.mu.Unlock()
++		return g.releaser(cost), nil
++	}
++	w := &bulkWaiter{cost: cost, ready: make(chan struct{})}
++	g.queue = append(g.queue, w)
++	g.mu.Unlock()
++	g.waits.Add(1)
++	t := time.NewTimer(g.wait)
++	defer t.Stop()
++	select {
++	case <-w.ready:
++		return g.releaser(cost), nil
++	case <-t.C:
++	case <-ctx.Done():
++	}
++	g.mu.Lock()
++	if w.done { // granted while timing out: keep the grant's accounting exact
++		g.mu.Unlock()
++		g.releaser(cost)()
++	} else {
++		for i, x := range g.queue {
++			if x == w {
++				g.queue = append(g.queue[:i], g.queue[i+1:]...)
++				break
++			}
++		}
++		g.grantLocked() // the head may have changed
++		g.mu.Unlock()
++	}
++	g.shed.Add(1)
++	return nil, errSlowDown
++}
++
++func (g *bulkByteGate) releaser(cost int64) func() {
++	var once sync.Once
++	return func() {
++		once.Do(func() {
++			g.mu.Lock()
++			g.used -= cost
++			g.grantLocked()
++			g.mu.Unlock()
++		})
++	}
++}
++
++// grantLocked admits waiters from the head of the queue while they fit.
++func (g *bulkByteGate) grantLocked() {
++	for len(g.queue) > 0 && g.used+g.queue[0].cost <= g.budget {
++		w := g.queue[0]
++		g.queue = g.queue[1:]
++		g.used += w.cost
++		w.done = true
++		close(w.ready)
++	}
++}
++
+ // writeInternalError renders a store failure: out of space is 507
+ // InsufficientStorage (SDKs do not resend the body; a delete or collection
+ // must free space first), anything else 500 InternalError.
+@@ -41466,9 +41652,12 @@ func newPackWriter(f *os.File) *packWriter {
+ 	}()
+ 	go func() {
+ 		defer w.wg.Done()
++		var yield bulkYielder
+ 		for b := range w.hch {
+ 			w.body.Write(b.b[:b.n])
++			n := b.n
+ 			w.release(b)
++			yield.add(n)
+ 		}
+ 	}()
+ 	return w
+diff --git a/zeros3_f35_test.go b/zeros3_f35_test.go
+new file mode 100644
+index 000000000..d1b57e9a9
+--- /dev/null
++++ b/zeros3_f35_test.go
+@@ -0,0 +1,252 @@
++package main
++
++// F35 focused tests for the opt-in bulk admission gate (P1) and the bulk
++// ingest yield (P2).
++
++import (
++	"bytes"
++	"context"
++	"crypto/md5"
++	"encoding/hex"
++	"fmt"
++	"io"
++	"math/rand/v2"
++	"net/http"
++	"net/http/httptest"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++func TestF35BulkGateAccountingFIFO(t *testing.T) {
++	g := &bulkByteGate{budget: 8, wait: time.Minute}
++	ctx := context.Background()
++	r1, err := g.acquire(ctx, 5)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// 4 does not fit beside 5; then 5 queues behind it (4+5 > 8 after the
++	// release, so 1 must be admitted first and 2 only when 1 releases).
++	got := make(chan int, 4)
++	var wg sync.WaitGroup
++	start := func(id int, size int64) {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			rel, err := g.acquire(ctx, size)
++			if err != nil {
++				t.Error(err)
++				return
++			}
++			got <- id
++			time.Sleep(10 * time.Millisecond)
++			rel()
++		}()
++	}
++	start(1, 4)
++	waitQueued(t, g, 1)
++	start(2, 5)
++	waitQueued(t, g, 2)
++	// A small request that would fit now may not overtake the queue.
++	over := make(chan struct{})
++	go func() {
++		rel, err := g.acquire(ctx, 1)
++		if err == nil {
++			rel()
++		}
++		close(over)
++	}()
++	waitQueued(t, g, 3)
++	select {
++	case id := <-got:
++		t.Fatalf("request %d admitted past the budget or out of order", id)
++	case <-time.After(20 * time.Millisecond):
++	}
++	r1()
++	if id := <-got; id != 1 {
++		t.Fatalf("first admitted after release = %d, want 1 (FIFO)", id)
++	}
++	if id := <-got; id != 2 {
++		t.Fatalf("second admitted = %d, want 2", id)
++	}
++	wg.Wait()
++	<-over
++	if g.used != 0 || len(g.queue) != 0 {
++		t.Fatalf("after all releases used=%d queue=%d", g.used, len(g.queue))
++	}
++	// Release is idempotent.
++	r, _ := g.acquire(ctx, 3)
++	r()
++	r()
++	if g.used != 0 {
++		t.Fatalf("double release changed accounting: used=%d", g.used)
++	}
++}
++
++func waitQueued(t *testing.T, g *bulkByteGate, n int) {
++	t.Helper()
++	for i := 0; i < 1000; i++ {
++		g.mu.Lock()
++		q := len(g.queue)
++		g.mu.Unlock()
++		if q >= n {
++			return
++		}
++		time.Sleep(time.Millisecond)
++	}
++	t.Fatalf("queue never reached %d", n)
++}
++
++func TestF35BulkGateOversizeUnknownAndCancel(t *testing.T) {
++	g := &bulkByteGate{budget: 8, wait: time.Minute}
++	ctx := context.Background()
++	// A body larger than the budget (or of unknown size) costs the whole budget.
++	rBig, err := g.acquire(ctx, 1<<40)
++	if err != nil || g.used != 8 {
++		t.Fatalf("oversize acquire: err=%v used=%d", err, g.used)
++	}
++	cctx, cancel := context.WithCancel(ctx)
++	done := make(chan error, 1)
++	go func() { _, err := g.acquire(cctx, -1); done <- err }()
++	waitQueued(t, g, 1)
++	cancel()
++	if err := <-done; err != errSlowDown {
++		t.Fatalf("cancelled waiter: err=%v, want errSlowDown", err)
++	}
++	if len(g.queue) != 0 {
++		t.Fatalf("cancelled waiter left in queue")
++	}
++	rBig()
++	if g.used != 0 {
++		t.Fatalf("used=%d after release", g.used)
++	}
++	// Timeout: the waiter is shed and the gate stays consistent.
++	g2 := &bulkByteGate{budget: 4, wait: 20 * time.Millisecond}
++	hold, _ := g2.acquire(ctx, 4)
++	if _, err := g2.acquire(ctx, 1); err != errSlowDown {
++		t.Fatalf("timed-out waiter: err=%v", err)
++	}
++	hold()
++	if g2.used != 0 || len(g2.queue) != 0 || g2.shed.Load() != 1 {
++		t.Fatalf("after timeout used=%d queue=%d shed=%d", g2.used, len(g2.queue), g2.shed.Load())
++	}
++}
++
++func TestF35BulkGateRemovingHeadAdmitsNext(t *testing.T) {
++	g := &bulkByteGate{budget: 8, wait: time.Minute}
++	ctx := context.Background()
++	hold, _ := g.acquire(ctx, 6)
++	cctx, cancel := context.WithCancel(ctx)
++	headErr := make(chan error, 1)
++	go func() { _, err := g.acquire(cctx, 8); headErr <- err }() // head: does not fit
++	waitQueued(t, g, 1)
++	second := make(chan func(), 1)
++	go func() {
++		rel, err := g.acquire(ctx, 2) // fits now, but must wait behind the head
++		if err != nil {
++			t.Error(err)
++		}
++		second <- rel
++	}()
++	waitQueued(t, g, 2)
++	cancel() // the head leaves: the second fits beside the 6 held and must be admitted
++	<-headErr
++	select {
++	case rel := <-second:
++		rel()
++	case <-time.After(2 * time.Second):
++		t.Fatal("removing the queue head did not admit the next waiter")
++	}
++	hold()
++	if g.used != 0 {
++		t.Fatalf("used=%d", g.used)
++	}
++}
++
++func TestF35BulkGateFor(t *testing.T) {
++	s := newTestStore(t)
++	old := bulkAdmission
++	t.Cleanup(func() { bulkAdmission = old })
++	bulkAdmission = false
++	if s.bulkGateFor(64 << 20) {
++		t.Fatal("gate applied while disabled")
++	}
++	bulkAdmission = true
++	for _, c := range []struct {
++		size int64
++		want bool
++	}{{0, false}, {64 << 10, false}, {(1 << 20) - 1, false}, {1 << 20, true}, {4 << 20, true}, {64 << 20, true}, {-1, true}} {
++		if got := s.bulkGateFor(c.size); got != c.want {
++			t.Errorf("bulkGateFor(%d) = %v, want %v", c.size, got, c.want)
++		}
++	}
++}
++
++// TestF35BulkPathsEndToEnd PUTs a mix of small and bulk objects concurrently
++// through the HTTP server with the gate and the yield on, then reads each back
++// and checks bytes and ETags: the opt-in paths change scheduling only.
++func TestF35BulkPathsEndToEnd(t *testing.T) {
++	oldA, oldY := bulkAdmission, bulkYield
++	t.Cleanup(func() { bulkAdmission, bulkYield = oldA, oldY })
++	bulkAdmission, bulkYield = true, true
++	srv, signer := newTestServerAndSigner(t)
++	srv.store.bulkBytes = bulkByteGate{budget: 6 << 20}
++	ts := httptest.NewServer(srv)
++	defer ts.Close()
++	client := ts.Client()
++	resp := doSignedRequest(t, client, ts.URL, signer, http.MethodPut, "/f35", nil, nil)
++	resp.Body.Close()
++	if resp.StatusCode != 200 {
++		t.Fatalf("create bucket: %d", resp.StatusCode)
++	}
++	sizes := []int{3 << 10, 40 << 10, 900 << 10, 1 << 20, (2 << 20) + 17, 3 << 20, 5 << 20, 9 << 20}
++	type obj struct {
++		key  string
++		body []byte
++	}
++	var objs []obj
++	r := rand.New(rand.NewPCG(35, 35))
++	for i := 0; i < 24; i++ {
++		n := sizes[i%len(sizes)]
++		b := make([]byte, n)
++		for j := range b {
++			b[j] = byte(r.Uint32())
++		}
++		objs = append(objs, obj{fmt.Sprintf("k%02d", i), b})
++	}
++	var wg sync.WaitGroup
++	var failures atomic.Int64
++	for _, o := range objs {
++		wg.Add(1)
++		go func(o obj) {
++			defer wg.Done()
++			resp := doSignedRequest(t, client, ts.URL, signer, http.MethodPut, "/f35/"+o.key, o.body, nil)
++			io.Copy(io.Discard, resp.Body)
++			resp.Body.Close()
++			sum := md5.Sum(o.body)
++			if resp.StatusCode != 200 || resp.Header.Get("ETag") != `"`+hex.EncodeToString(sum[:])+`"` {
++				failures.Add(1)
++				t.Errorf("PUT %s: %d etag %s", o.key, resp.StatusCode, resp.Header.Get("ETag"))
++			}
++		}(o)
++	}
++	wg.Wait()
++	if failures.Load() > 0 {
++		t.FailNow()
++	}
++	for _, o := range objs {
++		resp := doSignedRequest(t, client, ts.URL, signer, http.MethodGet, "/f35/"+o.key, nil, nil)
++		got, _ := io.ReadAll(resp.Body)
++		resp.Body.Close()
++		if resp.StatusCode != 200 || !bytes.Equal(got, o.body) {
++			t.Fatalf("GET %s: %d, %d bytes, equal=%v", o.key, resp.StatusCode, len(got), bytes.Equal(got, o.body))
++		}
++	}
++	g := &srv.store.bulkBytes
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	if g.used != 0 || len(g.queue) != 0 {
++		t.Fatalf("gate not drained: used=%d queue=%d", g.used, len(g.queue))
++	}
++}

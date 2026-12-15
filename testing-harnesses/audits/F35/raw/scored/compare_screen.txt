@@ -1,0 +1,106 @@
+== H2 bands: 
+== H3 bands: 
+== S1 bands: LS.p99 54%, put_small.p99 54%
+  C1: LS.p99 -23% [-23%] (band 54%, B 103.5 -> 80.0); put_small.p99 -23% [-23%] (band 54%, B 103.5 -> 80.0)
+      mech: sched_gt1ms -2%, fsync_per_put +3%, cpu_s_per_gib -3%, root_commit -13%, root_group_size -5%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      => no
+  C2: LS.p99 -40% [-40%] (band 54%, B 136.8 -> 82.1); put_small.p99 -40% [-40%] (band 54%, B 136.8 -> 82.1)
+      mech: sched_gt1ms -81%, fsync_per_put -51%, cpu_s_per_gib +3%, root_commit +84%, root_group_size +52%, completed_per_s +0%, dev_per_payload -1%, store_bytes_end -0%
+      => no
+  P1: LS.p99 -37% [-37%] (band 54%, B 146.9 -> 92.3); put_small.p99 -37% [-37%] (band 54%, B 146.9 -> 92.3)
+      mech: sched_gt1ms -6%, fsync_per_put +12%, cpu_s_per_gib -1%, root_commit -55%, root_group_size -15%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      GUARD: ['put_med.p99 +106% (>2x band 46%)']
+      => no
+  P2: LS.p99 -38% [-38%] (band 54%, B 198.5 -> 122.9); put_small.p99 -38% [-38%] (band 54%, B 198.5 -> 122.9)
+      mech: sched_gt1ms -5%, fsync_per_put +11%, cpu_s_per_gib -7%, root_commit -40%, root_group_size -15%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      => no
+== S2 bands: LS.p99 14%, put_small.p99 35%
+  C1: LS.p99 +6% [+6%] (band 14%, B 70.8 -> 75.3); put_small.p99 +18% [+18%] (band 35%, B 96.8 -> 114.2)
+      mech: sched_gt1ms +8%, fsync_per_put -3%, cpu_s_per_gib +4%, root_commit +23%, root_group_size +5%, completed_per_s +0%, dev_per_payload -0%, store_bytes_end -0%
+      pareto: ['list.p99 +19%', 'put_med.p99 +22%', 'ingest.p99 +16%']
+      => no
+  C2: LS.p99 +6% [+6%] (band 14%, B 61.7 -> 65.3); put_small.p99 +24% [+24%] (band 35%, B 82.3 -> 102.2)
+      mech: sched_gt1ms -31%, fsync_per_put -35%, cpu_s_per_gib -4%, root_commit +74%, root_group_size +12%, completed_per_s +0%, dev_per_payload -0%, store_bytes_end -0%
+      => no
+  P1: LS.p99 -46% WIN [-46%] (band 14%, B 57.3 -> 30.8); put_small.p99 -50% WIN [-50%] (band 35%, B 87.8 -> 43.9)
+      mech: sched_gt1ms -22%, fsync_per_put +6%, cpu_s_per_gib +4%, root_commit -29%, root_group_size -7%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      GUARD: ['put_med.p99 +80% (>2x band 18%)']
+      => no
+  P2: LS.p99 -29% WIN [-29%] (band 14%, B 66.1 -> 46.7); put_small.p99 -29% [-29%] (band 35%, B 85.6 -> 61.0)
+      mech: sched_gt1ms +12%, fsync_per_put +2%, cpu_s_per_gib +4%, root_commit -14%, root_group_size -3%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      GUARD: ['ingest.p99 +46% (>2x band 10%)']
+      => no
+== S3 bands: 
+== S4 bands: LS.p99 11%, put_small.p99 10%
+  C1: LS.p99 -13% WIN [-13%] (band 11%, B 128.7 -> 111.5); put_small.p99 -11% WIN [-11%] (band 10%, B 171.0 -> 151.8)
+      mech: sched_gt1ms +19%, fsync_per_put +7%, cpu_s_per_gib -4%, root_commit -25%, root_group_size -12%, completed_per_s +0%, dev_per_payload +2%, store_bytes_end +0%, maint_progress +34%
+      => PROMOTE
+  C2: LS.p99 +85% LOSS [+85%] (band 11%, B 102.2 -> 189.4); put_small.p99 +94% LOSS [+94%] (band 10%, B 139.1 -> 269.1)
+      mech: sched_gt1ms -20%, fsync_per_put -44%, cpu_s_per_gib +5%, root_commit +179%, root_group_size +33%, completed_per_s +0%, dev_per_payload -1%, store_bytes_end +1%, maint_progress +0%
+      GUARD: ['ingest.p99 +42% (>2x band 10%)']
+      pareto: ['put_med.p99 +21%']
+      => no
+  P1: LS.p99 -67% WIN [-67%] (band 11%, B 124.5 -> 41.2); put_small.p99 -68% WIN [-68%] (band 10%, B 165.8 -> 52.8)
+      mech: sched_gt1ms -22%, fsync_per_put +14%, cpu_s_per_gib +2%, root_commit -57%, root_group_size -18%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end -0%, maint_progress +0%
+      GUARD: ['put_med.p99 +223% (>2x band 13%)', 'ingest.p99 +135% (>2x band 10%)']
+      => no
+  P2: LS.p99 -40% WIN [-40%] (band 11%, B 97.7 -> 58.9); put_small.p99 -46% WIN [-46%] (band 10%, B 141.6 -> 77.1)
+      mech: sched_gt1ms +19%, fsync_per_put +5%, cpu_s_per_gib +2%, root_commit -28%, root_group_size -7%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end -1%, maint_progress +7%
+      GUARD: ['ingest.p99 +27% (>2x band 10%)']
+      => no
+== S5 bands: put_med.p50 6%, put_med.p99 70%
+  C1: put_med.p50 +18% LOSS [+18%] (band 6%, B 17.1 -> 20.3); put_med.p99 +11% [+11%] (band 70%, B 52.1 -> 58.1)
+      mech: sched_gt1ms -3%, fsync_per_put +0%, cpu_s_per_gib +1%, root_commit -20%, root_group_size -0%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      => no
+  C2: put_med.p50 +10% LOSS [+10%] (band 6%, B 17.2 -> 19.0); put_med.p99 -25% [-25%] (band 70%, B 61.5 -> 46.3)
+      mech: sched_gt1ms -86%, fsync_per_put -53%, cpu_s_per_gib +2%, root_commit +721%, root_group_size +5%, completed_per_s +0%, dev_per_payload -1%, store_bytes_end +0%
+      => no
+  P1: put_med.p50 +5% [+5%] (band 6%, B 17.1 -> 17.9); put_med.p99 +11% [+11%] (band 70%, B 56.6 -> 62.6)
+      mech: sched_gt1ms -4%, fsync_per_put +1%, cpu_s_per_gib +1%, root_commit -15%, root_group_size -2%, completed_per_s +0%, dev_per_payload -0%, store_bytes_end +0%
+      => no
+  P2: put_med.p50 -1% [-1%] (band 6%, B 17.3 -> 17.2); put_med.p99 +4% [+4%] (band 70%, B 55.2 -> 57.6)
+      mech: sched_gt1ms -21%, fsync_per_put +0%, cpu_s_per_gib +1%, root_commit +7%, root_group_size -0%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end -0%
+      => no
+== S6 bands: put_small.p99 61%, fsync_per_put 6%
+  C1: put_small.p99 +36% [+36%] (band 61%, B 8.0 -> 10.8); fsync_per_put +4% [+4%] (band 6%, B 0.6 -> 0.6)
+      mech: sched_gt1ms -8%, fsync_per_put +4%, cpu_s_per_gib -5%, root_commit +27%, root_group_size -4%, completed_per_s -0%, dev_per_payload -0%, store_bytes_end +0%
+      GUARD: ['drops']
+      => no
+  C2: put_small.p99 +12% [+12%] (band 61%, B 12.0 -> 13.4); fsync_per_put +3% [+3%] (band 6%, B 0.6 -> 0.6)
+      mech: sched_gt1ms -23%, fsync_per_put +3%, cpu_s_per_gib -4%, root_commit +1%, root_group_size -3%, completed_per_s -0%, dev_per_payload +1%, store_bytes_end -0%
+      => no
+  P1: put_small.p99 +172% LOSS [+172%] (band 61%, B 10.7 -> 29.0); fsync_per_put -2% [-2%] (band 6%, B 0.6 -> 0.5)
+      mech: sched_gt1ms -11%, fsync_per_put -2%, cpu_s_per_gib +3%, root_commit +9%, root_group_size +2%, completed_per_s -0%, dev_per_payload +1%, store_bytes_end -0%
+      => no
+  P2: put_small.p99 -4% [-4%] (band 61%, B 11.3 -> 10.8); fsync_per_put -4% [-4%] (band 6%, B 0.6 -> 0.5)
+      mech: sched_gt1ms +32%, fsync_per_put -4%, cpu_s_per_gib +3%, root_commit +10%, root_group_size +4%, completed_per_s -0%, dev_per_payload -1%, store_bytes_end -0%
+      GUARD: ['drops']
+      => no
+== S7 bands: LS.p99 54%, put_small.p99 54%
+  C1: LS.p99 -7% [-7%] (band 54%, B 96.2 -> 89.2); put_small.p99 -7% [-7%] (band 54%, B 96.2 -> 89.2)
+      mech: sched_gt1ms +10%, fsync_per_put -3%, cpu_s_per_gib +7%, root_commit +7%, root_group_size +4%, completed_per_s +0%, dev_per_payload -0%, store_bytes_end -0%
+      GUARD: ['cpu/GiB +6.8%']
+      => no
+  C2: LS.p99 +36% [+36%] (band 54%, B 96.4 -> 131.0); put_small.p99 +36% [+36%] (band 54%, B 96.4 -> 131.0)
+      mech: sched_gt1ms -81%, fsync_per_put -55%, cpu_s_per_gib +1%, root_commit +135%, root_group_size +45%, completed_per_s +0%, dev_per_payload -1%, store_bytes_end -0%
+      => no
+  P1: LS.p99 -66% WIN [-66%] (band 54%, B 121.2 -> 41.3); put_small.p99 -66% WIN [-66%] (band 54%, B 121.2 -> 41.3)
+      mech: sched_gt1ms -36%, fsync_per_put +16%, cpu_s_per_gib -1%, root_commit -34%, root_group_size -15%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      GUARD: ['put_med.p99 +437% (>2x band 46%)']
+      => no
+  P2: LS.p99 -14% [-14%] (band 54%, B 95.0 -> 81.6); put_small.p99 -14% [-14%] (band 54%, B 95.0 -> 81.6)
+      mech: sched_gt1ms -2%, fsync_per_put +7%, cpu_s_per_gib -3%, root_commit -19%, root_group_size -10%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      => no
+== S8 bands: put_med.p50 5%, put_med.p99 11%
+  C1: put_med.p50 +8% LOSS [+8%] (band 5%, B 27.5 -> 29.6); put_med.p99 +10% [+10%] (band 11%, B 65.4 -> 72.2)
+      mech: sched_gt1ms +1%, fsync_per_put -1%, cpu_s_per_gib -0%, root_commit -0%, root_group_size +1%, completed_per_s +0%, dev_per_payload -0%, store_bytes_end -0%
+      => no
+  C2: put_med.p50 -20% WIN [-20%] (band 5%, B 28.4 -> 22.9); put_med.p99 -5% [-5%] (band 11%, B 73.0 -> 69.4)
+      mech: sched_gt1ms -95%, fsync_per_put -54%, cpu_s_per_gib -2%, root_commit +159%, root_group_size +6%, completed_per_s +0%, dev_per_payload -1%, store_bytes_end +0%
+      => PROMOTE
+  P1: put_med.p50 +2% [+2%] (band 5%, B 28.0 -> 28.4); put_med.p99 +21% LOSS [+21%] (band 11%, B 66.1 -> 79.7)
+      mech: sched_gt1ms -11%, fsync_per_put +4%, cpu_s_per_gib +2%, root_commit +0%, root_group_size -5%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      => no
+  P2: put_med.p50 -3% [-3%] (band 5%, B 28.6 -> 27.7); put_med.p99 +5% [+5%] (band 11%, B 77.0 -> 80.9)
+      mech: sched_gt1ms -9%, fsync_per_put +1%, cpu_s_per_gib -4%, root_commit -4%, root_group_size -1%, completed_per_s +0%, dev_per_payload +0%, store_bytes_end +0%
+      => no

@@ -1,0 +1,73 @@
+{
+ "run": "S8_B_sC2",
+ "wall": 20.20035147666931,
+ "completed": 1208,
+ "completed_per_s": 60.4,
+ "drops": 0,
+ "errors": 0,
+ "payload_bytes": 3170916305,
+ "put_med": {
+  "n": 1208,
+  "p50": 28.433000000000902,
+  "p95": 52.9970000000003,
+  "p99": 73.0099999999984
+ },
+ "LS": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "p99": null
+ },
+ "cpu_s": 17.683609,
+ "cpu_cores": 0.8754109561125182,
+ "cpu_s_per_gib": 5.988057947988891,
+ "dev_bytes": 3213967360,
+ "dev_flushes": 3438,
+ "dev_per_payload": 1.013576849988792,
+ "io_util": 0.23722359512083685,
+ "fsync_per_put": 2.8543046357615895,
+ "dirsync_exec": 1117,
+ "seg": {
+  "batches": 1123,
+  "bytes": 2354226,
+  "fails": 0,
+  "members": 1123,
+  "records": 2331,
+  "rolls": 0,
+  "rotations": 0,
+  "seals": 0
+ },
+ "sched_gt1ms": 0.10189539689325923,
+ "phases": {
+  "journal_lock_wait": 0.000281059661620659,
+  "root_commit": 4.8720040372516555,
+  "root_group_size": 1.0756901157613534,
+  "root_leader_cycle": 4.238379866429208,
+  "seg_publish": 0.027050904719501338,
+  "seg_write": 0.015138174532502225,
+  "segcommit": 4.1974087346393585
+ },
+ "client_lag_p99": 6.613714,
+ "store_bytes_end": 5734383698,
+ "oracle": {
+  "acked_puts": 1208,
+  "bad_etag": 0,
+  "content_mismatch": 0,
+  "examples": null,
+  "failed_puts": 0,
+  "get_errors": 0,
+  "keys": 200,
+  "pass": true
+ },
+ "oracle_pass": true,
+ "maint": {
+  "passes": 0,
+  "bytes_written": 0,
+  "bytes_reclaimed": 0,
+  "records_copied": 0,
+  "writer_wait_ms": 0,
+  "reader_wait_ms": 0
+ },
+ "maint_progress": 0,
+ "srv_errors": []
+}
