@@ -1,0 +1,21 @@
+=== RUN   TestMA3582WholeSignedPrefix
+=== RUN   TestMA3582WholeSignedPrefix/raw-immediate
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=raw-immediate r=0 mode=0 ns=252329911 alloc=22288136 clients=1 ready=1
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=raw-immediate r=0 mode=1 ns=222700320 alloc=14446528 clients=1 ready=1
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=raw-immediate r=0 mode=2 ns=216393570 alloc=22808464 clients=1 ready=1
+=== RUN   TestMA3582WholeSignedPrefix/compressed-settled
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=compressed-settled r=0 mode=0 ns=2316433327 alloc=34884856 clients=1 ready=2
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=compressed-settled r=0 mode=1 ns=2068151590 alloc=20638600 clients=1 ready=2
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=compressed-settled r=0 mode=2 ns=1981525002 alloc=33461520 clients=1 ready=2
+=== RUN   TestMA3582WholeSignedPrefix/raw-four
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=raw-four r=0 mode=0 ns=1337143056 alloc=80065992 clients=4 ready=2
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=raw-four r=0 mode=1 ns=1419408077 alloc=57082936 clients=4 ready=4
+    audit_prefix_whole_signed_test.go:149: MA3582 price shape=raw-four r=0 mode=2 ns=1265752298 alloc=79436736 clients=4 ready=2
+=== NAME  TestMA3582WholeSignedPrefix
+    audit_prefix_whole_signed_test.go:154: MA3582 exact: allocation pricing with signed staged upload, complete and final reads
+--- PASS: TestMA3582WholeSignedPrefix (18.62s)
+    --- PASS: TestMA3582WholeSignedPrefix/raw-immediate (2.45s)
+    --- PASS: TestMA3582WholeSignedPrefix/compressed-settled (8.86s)
+    --- PASS: TestMA3582WholeSignedPrefix/raw-four (7.30s)
+PASS
+ok  	zeros3	19.674s
