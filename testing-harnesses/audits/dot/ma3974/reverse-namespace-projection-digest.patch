@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    64692    Remote replication (`zeros3 replicate`)
+ //    66062    Peer-assisted corruption repair (`zeros3 repair`)
+ //    66764    Namespace (prefix/bucket) replication
+-//    69351    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69559    Snapshots and restore
+-//    71832    Structural diff and inspect (introspection)
+-//    74483    Portable snapshot bundles (`zeros3 bundle`)
+-//    76305    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77185    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96663    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108891    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116263    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117349    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118632    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119864    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121316    Verified decoded-window cache (B9)
+-//   123602    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124892    Windowed and estimated similarity deltas (extracted dcore)
+-//   127151    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135272    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141544    CLI dispatch, HTTP server/startup, and main
++//    69340    Copy-on-write namespace fork (`zeros3 fork`)
++//    69548    Snapshots and restore
++//    71821    Structural diff and inspect (introspection)
++//    74472    Portable snapshot bundles (`zeros3 bundle`)
++//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121305    Verified decoded-window cache (B9)
++//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124881    Windowed and estimated similarity deltas (extracted dcore)
++//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141533    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -67033,18 +67033,7 @@
+ }
+ 
+ func projectionEntryDigest(boundary [32]byte, key string, sum [32]byte) [32]byte {
+-	const domain = "zeros3/projection/entry/v1\x00"
+-	var buf []byte
+-	// Avoid heap preimages only where the fixed scratch holds the
+-	// entire preimage; leave the existing long-key strategy intact.
+-	if len(key) <= 256-len(domain)-len(boundary)-len(sum)-binary.MaxVarintLen64 {
+-		var small [256]byte
+-		buf = append(small[:0], domain...)
+-		buf = append(buf, boundary[:]...)
+-		buf = appendManifestString(buf, key)
+-		return sha256.Sum256(append(buf, sum[:]...))
+-	}
+-	buf = append([]byte(domain), boundary[:]...)
++	buf := append([]byte("zeros3/projection/entry/v1\x00"), boundary[:]...)
+ 	buf = appendManifestString(buf, key)
+ 	return sha256.Sum256(append(buf, sum[:]...))
+ }
+@@ -114587,7 +114576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "73f97f882956e7fe65a32d264621847ba137bd633ba200227494d1b11c789e40"
++const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
+ 
+ // END rgProducerSource
+ 
