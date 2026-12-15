@@ -1,0 +1,5 @@
+# Local trial merge (not pushed): candidate b497aaa6 + origin/research/df105 3dfa939db, detached worktree.
+git merge --no-commit origin/research/df105: automatic, no conflicts (zeros3.go auto-merged).
+go vet .: clean.
+go test -count=1 -run 'TestDF104|TestDF105|TestDF75|TestDF93|TestDF71|TestDF37|TestFB02Fault' .: ok zeros3 47.591s
+Not regenerated in the trial: source map and rgProducerSource (integration regenerates them from the combined source).
