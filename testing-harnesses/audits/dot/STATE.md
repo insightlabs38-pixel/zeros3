@@ -657,3 +657,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3722 audits the uncharged ticket backlog in the quiet root cache, distinct from the old stale-incarnation eviction finding. Stock-vs-candidate mixed-cache price, exact durable replacement and signed authority route are staged.
 
 - MA3712 sealed five reconstructed paths as one DF106/107 stamp: 9 normal, 8 race, 7 exact receipt witnesses per lane, both Linux builds, forward/inverse. MA3714 retains independent composed price; no additive claim.
+
+- MA3724 stages actual ZIP cache-charge and retained-capacity measurements on two wheels. Compare existing estimate, exact backing plus headers, and compact unit arrays across true admission boundaries; no new default until serving cost is known.
