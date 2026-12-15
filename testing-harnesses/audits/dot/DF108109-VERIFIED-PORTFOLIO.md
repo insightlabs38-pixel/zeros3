@@ -18,7 +18,9 @@ an independent focused gate, not a replay of the full upstream suite.
   verified CAR and supported flat TAR reads, with whole/EOF and normal
   producer checks. [MA3784 price](ma3784/README.md): in the controlled
   CARv2 lane, 27.56 to 0.46 MB of logical component fetch per 12 reads.
-  This does not establish a universal dense/warm default.
+  [MA3814](ma3814/README.md) found 2.73x logical fetch on dense
+  chunked TAR and needless re-reads of already decoded warm bases. Hold
+  default integration pending the MA3844 narrowed selection controls.
 
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be

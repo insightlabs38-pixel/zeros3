@@ -13,3 +13,7 @@ identity passed. The first unstamped run is retained as a rejected
 gate, not a successful qualification. [MA3784](../ma3784/README.md)
 contains the measured selective-case price; MA3814 separately checks
 near-whole and existing decoded-residency tradeoffs.
+
+**Selection hold:** [MA3814](../ma3814/README.md) proved that unguarded
+dense TAR and already decoded bases can be worse. Keep this standalone
+possibility out of default integration pending MA3844's narrower controls.
