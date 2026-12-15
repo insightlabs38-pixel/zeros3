@@ -1,8 +1,10 @@
 package main
 
 import (
+	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
@@ -485,5 +487,82 @@ func TestDF107ZipConcurrentFirstTouch(t *testing.T) {
 	mustOK(t, ref.deflate(call, 0, s.outLen, io.Discard, pw))
 	if ref.known != len(ref.bits) || z.known < len(z.bits)/2 || !slices.Equal(z.bits[:z.known], ref.bits[:z.known]) {
 		t.Fatalf("learned %d of %d offsets, reference %d; prefixes differ", z.known, len(z.bits), ref.known)
+	}
+}
+
+// TestDF107ZipDeclaredSizeHint: the encoder's ring is sized from an entry's declared size; an entry whose headers
+// understate its plaintext is kept raw (never replayed from a wrapped ring) and the archive stays exact.
+func TestDF107ZipDeclaredSizeHint(t *testing.T) {
+	var big bytes.Buffer
+	r := rand.New(rand.NewPCG(107, 9))
+	for big.Len() < 600<<10 {
+		fmt.Fprintf(&big, "line %d %x\n", r.IntN(5000), r.Uint64()%4096)
+	}
+	var zb bytes.Buffer
+	zw := zip.NewWriter(&zb)
+	for _, name := range []string{"small.txt", "big.txt"} {
+		w, err := zw.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Deflate})
+		mustOK(t, err)
+		if name == "small.txt" {
+			w.Write([]byte("hello hello hello hello\n"))
+		} else {
+			w.Write(big.Bytes())
+		}
+	}
+	mustOK(t, zw.Close())
+	honest := zb.Bytes()
+	// understate big.txt's uncompressed size in its local header and its central directory entry
+	lying := slices.Clone(honest)
+	real := uint32(big.Len())
+	var patched int
+	for i := 0; i+30 <= len(lying); i++ {
+		sig := binary.LittleEndian.Uint32(lying[i:])
+		var at int
+		switch sig {
+		case 0x04034b50:
+			at = i + 22
+		case 0x02014b50:
+			at = i + 24
+		default:
+			continue
+		}
+		if binary.LittleEndian.Uint32(lying[at:]) == real {
+			binary.LittleEndian.PutUint32(lying[at:], real-70000)
+			patched++
+		}
+	}
+	if patched == 0 {
+		t.Fatal("no size field patched")
+	}
+	for name, data := range map[string][]byte{"honest": honest, "lying": lying} {
+		l := newAuthLab(t)
+		l.put(name, data)
+		root, c, err := l.s.repConstructCanon(l.man(name), nil, 0, nil, false)
+		if err != nil {
+			if name == "lying" && errors.Is(err, errRepUnsupported) {
+				continue
+			}
+			t.Fatalf("%s: %v", name, err)
+		}
+		env := &repEnv{Src: l.s.newRepSource(root.Descs, nil), Limits: repProdLimits,
+			Body: func(sha [32]byte, n int64) (io.ReaderAt, error) { return c.File, nil }}
+		var out bytes.Buffer
+		if n, sum, err := env.reconstruct(root.Rep, &out); err != nil || n != int64(len(data)) || sum != sha256.Sum256(data) {
+			t.Fatalf("%s: not exact: %v", name, err)
+		}
+		call, err := env.open(root.Rep)
+		mustOK(t, err)
+		segs, err := zipParse(call)
+		mustOK(t, err)
+		var deflated int
+		for _, s := range segs {
+			if s.kind == zipSegDeflate {
+				deflated++
+			}
+		}
+		if want := map[string]int{"honest": 2, "lying": 1}[name]; deflated != want {
+			t.Fatalf("%s: %d replayed entries, want %d", name, deflated, want)
+		}
+		c.close()
 	}
 }

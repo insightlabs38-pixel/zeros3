@@ -1,0 +1,14 @@
+DF107BUILD fam=d-pywheel pol=strong stages=ogk arm=a bin=3d7385feae3f start=2026-12-15T10:55:09Z
+DF107STAGE	put	cpu=0.168	wall=0.087	rchar=33443743	wchar=33468013	write_bytes=33517568	keys=1	versions=4	logical=33705568
+DF107BYTES	put	allocated=33558528	apparent=33469660
+DF107STAGE	optimize	cpu=158.642	wall=48.146	rchar=9332918336	wchar=193548384	write_bytes=197070848	applied=6	failed=0	written=277322	policy=strong	heap_mib=144
+DF107BYTES	o	allocated=62488576	apparent=60414112
+DF107STAGE	maint	cpu=0.082	wall=0.099	rchar=5944135	wchar=1121372	write_bytes=1159168
+DF107BYTES	g	allocated=28409856	apparent=26343776
+DF107STAGE	compact	cpu=0.338	wall=0.217	rchar=30085203	wchar=5882204	write_bytes=7507968
+DF107BYTES	k	allocated=8368128	apparent=8175594
+DF107STAGE	verify	cpu=24.165	wall=6.276	rchar=28146434	wchar=0	write_bytes=0
+DF107CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=646820
+--- PASS: TestDF107Lab (61.65s)
+PASS
+DF107END 2026-12-15T10:56:11Z

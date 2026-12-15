@@ -88726,6 +88726,10 @@ type repIRStreamConfig struct {
 	// header instead of a predicted one, so a range restart inside it decodes only from its restart unit, not
 	// every unit of the block (prettier.tgz 4 KiB ranges 0.40x for +0.21% bytes; ruff sdist 0.50x, +0.03%)
 	RestartHeaders bool
+	// PlainHint, when positive, is the plaintext length the caller expects (a ZIP entry's declared size): the
+	// ring is sized to hold it whole. A longer stream is not encoded exactly, and the caller, which compares the
+	// plaintext length with the declared one, keeps it raw.
+	PlainHint int64
 	WorkPrice       int64  // predictor work allowed per byte saved (zero keeps size-only profile selection)
 	// Auto profile: units 0..ProbeFirst-1 and every ProbeEvery-th unit are
 	// encoded with every profile and the smallest wins until the next probe.
@@ -88862,7 +88866,11 @@ func repIREncodeStream(r io.Reader, cfg repIRStreamConfig, sink repIRStreamSink)
 	}
 	target := max(cfg.Target, 64)
 	e := &repIRstreamEnc{cfg: cfg, sink: sink, lo: target / 4, hi: target * 4, mask: uint64(repIRpow2floor(target)) - 1}
-	e.win = repDFNewWindow(repIRringFor(e.hi))
+	ring := repIRringFor(e.hi)
+	if cfg.PlainHint > 0 { // DF107: a stream declared shorter than the ring is held whole
+		ring = int(min(int64(ring), max(cfg.PlainHint+4096, 1<<16)))
+	}
+	e.win = repDFNewWindow(ring)
 	e.w = repDFNewStreamWriter(&e.cc)
 	e.workers = cfg.Workers
 	if e.workers == 0 {
@@ -89233,21 +89241,27 @@ func repIRReconstructStream(w io.Writer, skel []byte, unit func(i int) ([]byte, 
 	if workers == 0 {
 		workers = min(runtime.GOMAXPROCS(0), 4)
 	}
-	win := repDFNewWindow(opt.MaxUnitPlain + 2*repIRwarmMax + 4096 + repIRdecodeAhead)
-	var cc repIRcountCRC
-	sw := repDFNewStreamWriter(io.MultiWriter(&cc, w))
-	rd := &repIRplainFeed{r: plain, win: win}
-
 	// plaintext placement of units around stored blocks (as in Decode)
 	type stored struct{ atTok, n int }
 	var sts []stored
 	tok := 0
+	var total int64 // the stream's plaintext: the ring never needs more (DF107)
 	for i := range sk.Blocks {
 		if sk.Blocks[i].Kind == repDFStored {
 			sts = append(sts, stored{tok, sk.Blocks[i].StoredLen})
+			total += int64(sk.Blocks[i].StoredLen)
 		}
 		tok += sk.Blocks[i].NTokens
 	}
+	for _, u := range sk.Units {
+		total += int64(u.PlainLen)
+	}
+	// DF107: a stream shorter than the ring is held whole (it never wraps), so a small ZIP entry no longer
+	// allocates and zeroes a 4 MiB ring (d-pywheel whole reads spent 48% of CPU there)
+	win := repDFNewWindow(int(min(int64(opt.MaxUnitPlain+2*repIRwarmMax+4096+repIRdecodeAhead), total+4096)))
+	var cc repIRcountCRC
+	sw := repDFNewStreamWriter(io.MultiWriter(&cc, w))
+	rd := &repIRplainFeed{r: plain, win: win}
 	startPos := make([]int64, len(sk.Units))
 	tokStart := make([]int, len(sk.Units))
 	{
@@ -117959,7 +117973,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 			go func(j *job, buf []byte) {
 				defer func() { <-sem; wg.Done() }()
 				sink := &zipPlainSink{}
-				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed}, sink)
+				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed, PlainHint: j.z.usize}, sink)
 				if errors.Is(err, syscall.ENOSPC) {
 					emu.Lock()
 					rerr = err
