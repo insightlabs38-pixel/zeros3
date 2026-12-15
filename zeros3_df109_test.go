@@ -4,9 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"math/rand/v2"
-	"os"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -94,24 +92,6 @@ func TestDF109PclnExact(t *testing.T) {
 			}
 			if want := map[bool]int{true: 1}[goos == "windows"]; n != 1 || pd != want || tb.version() != exeFormatV2 || len(tb.secs) == 0 {
 				t.Fatalf("%s v%d: %d function-table and %d exception-table regions (want 1, %d), %d sections, table version %d", goos, v, n, pd, want, len(tb.secs), tb.version())
-			}
-		}
-	}
-}
-
-// TestDF109PclnCorpus (DF109_EXE_FILES, comma-separated paths): the same exactness on release binaries.
-func TestDF109PclnCorpus(t *testing.T) {
-	files := os.Getenv("DF109_EXE_FILES")
-	if files == "" {
-		t.Skip("DF109_EXE_FILES")
-	}
-	for i, f := range strings.Split(files, ",") {
-		raw, err := os.ReadFile(f)
-		mustOK(t, err)
-		tb := df109Exact(t, f, raw, uint64(i))
-		for ri, r := range tb.regions {
-			if r.columns() {
-				t.Logf("%s: column region %d bytes (functions %d, exception table %v), %d checkpoints, %d sections, %d exceptions total", f, r.size, r.pcln, r.pdata, len(tb.pcp[ri]), len(tb.secs), len(tb.except))
 			}
 		}
 	}

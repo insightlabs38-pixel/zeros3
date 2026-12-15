@@ -778,3 +778,22 @@ func TestDF109Records(t *testing.T) {
 		fmt.Printf("DF109REC\t%x\tsize=%d\tform=%d\tkind=%s\tdepth=%d\tbases=%d\tpieces=%d\tpiece_bytes=%d\n", f[:6], r.Size, r.Form, kind, r.Depth, len(r.Bases), len(r.Pieces), pb)
 	}
 }
+
+// TestDF109PclnCorpus (DF109_EXE_FILES, comma-separated paths): zeros3_df109_test.go's exactness check on
+// release binaries (lab only: needs the corpus).
+func TestDF109PclnCorpus(t *testing.T) {
+	files := os.Getenv("DF109_EXE_FILES")
+	if files == "" {
+		t.Skip("DF109_EXE_FILES")
+	}
+	for i, f := range strings.Split(files, ",") {
+		raw, err := os.ReadFile(f)
+		mustOK(t, err)
+		tb := df109Exact(t, f, raw, uint64(i))
+		for ri, r := range tb.regions {
+			if r.columns() {
+				t.Logf("%s: column region %d bytes (functions %d, exception table %v), %d checkpoints, %d sections, %d exceptions total", f, r.size, r.pcln, r.pdata, len(tb.pcp[ri]), len(tb.secs), len(tb.except))
+			}
+		}
+	}
+}

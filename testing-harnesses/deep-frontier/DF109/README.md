@@ -48,7 +48,8 @@ function-table checkpoint decode and slot restore are 14–18% each.
 - Non-Go ELF/PE (C, Rust) are refused before normalization (no Go function table) and take the generic path.
 - Pointer-word normalization alone is ±1% ([probe-variants](raw/probe-variants.txt)); kept, minus the function table.
 - Self-built variant histories (changed build metadata) were not run: that step was blocked in this session.
-- Solid xz -9 reference: [raw/solid-xz.txt](raw/solid-xz.txt) (not an online-equivalent baseline).
+- Solid xz -9 reference ([raw/solid-xz.txt](raw/solid-xz.txt), not an online-equivalent baseline): dev 44.75 MB
+  (DF109 packs 50.48), held-out 107.93 MB (DF109 47.17; xz cannot reach across 90 MB images).
 
 Tests: `zeros3_df109_test.go` (exactness on built ELF/PE, coding bijection, table bounds and fuzzed tables,
 lifecycle with legacy v1 + v2 stores, reclaim/reopen/verify/delete/convergence, transfer negotiation, ranged
