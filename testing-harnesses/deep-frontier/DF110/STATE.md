@@ -1,6 +1,7 @@
 # DF110 state
 
-DF110_READY (contributor; DF111 integrates and is the sole publisher).
+DF110_COMPLETE DF111_COMPLETE DF110_DF111_INTEGRATED (DF110_READY e5b271ab4; integrated and published by DF111, tested
+ee9a1a71b: fast and authority PASS, testing-harnesses/deep-frontier/DF111/raw/qualification.txt).
 
 - Owner token: released (was df110-3d21c0a1be2b; DF110 even contributor).
 - Baseline: research/next a3312015460ea99e451a681aafd875b38edab760 (DF108_COMPLETE DF109_COMPLETE DF108_DF109_INTEGRATED).

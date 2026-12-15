@@ -2,7 +2,9 @@
 
 **Verdict: DF111_EFFECTIVE.** Default: the optimizer no longer builds stored-group DEX/CLR candidates (never selected,
 8 stores); opt-in (`-executables`, archive): a managed canonical stream that deltas across versions (DEX held-out −16%
-store). Baseline research/next `a3312015`. Corpus ([fetch](code/fetch.sh), [fetch2](code/fetch2.sh), [sha256](raw/corpus.sha256),
+store). Baseline research/next `a3312015`; integrated with DF110 and published (tested `ee9a1a71b`: fast and authority
+PASS, [qualification](raw/qualification.txt); combined-build remeasure: [interaction](raw/interaction-df110.txt), DF110's
+Huffman-only pack fallback leaves managed streams unchanged and the dev-dex gain at −14.8%). Corpus ([fetch](code/fetch.sh), [fetch2](code/fetch2.sh), [sha256](raw/corpus.sha256),
 [2](raw/corpus2.sha256)): F-Droid APK `classes*.dex` (DEX 035/037) and NuGet `lib/*/*.dll`; dev = fdroid, k9, netguard
 + Newtonsoft, Serilog, Extensions.Primitives (3 versions); held-out = connectbot, kdeconnect, markor, antennapod +
 Dapper, NodaTime (3 versions); ho2 = ffupdater, kdeconnect, markor (8–10 versions) + Dapper, NodaTime (10).
