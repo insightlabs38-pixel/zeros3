@@ -1,0 +1,223 @@
+{
+  "profiles": {
+    "oneLead": [
+      [
+        1,
+        [
+          "lead"
+        ]
+      ]
+    ],
+    "homogeneous": [
+      [
+        1,
+        [
+          "lead",
+          "put-A",
+          "put-B",
+          "put-C"
+        ]
+      ]
+    ],
+    "mixed": [
+      [
+        1,
+        [
+          "lead",
+          "put-A",
+          "batch-B"
+        ]
+      ],
+      [
+        4,
+        [
+          "batch-B"
+        ]
+      ],
+      [
+        1,
+        [
+          "batch-B",
+          "put-C"
+        ]
+      ],
+      [
+        5,
+        [
+          "import-D"
+        ]
+      ],
+      [
+        1,
+        [
+          "put-E"
+        ]
+      ]
+    ],
+    "serialBurst": [
+      [
+        1,
+        [
+          "lead"
+        ]
+      ],
+      [
+        3,
+        [
+          "import-A"
+        ]
+      ],
+      [
+        3,
+        [
+          "import-B"
+        ]
+      ],
+      [
+        3,
+        [
+          "import-C"
+        ]
+      ],
+      [
+        3,
+        [
+          "import-D"
+        ]
+      ]
+    ],
+    "slowLead": [
+      [
+        9,
+        [
+          "lead"
+        ]
+      ],
+      [
+        1,
+        [
+          "put-A",
+          "put-B"
+        ]
+      ],
+      [
+        1,
+        [
+          "import-C"
+        ]
+      ]
+    ]
+  },
+  "rows": {
+    "oneLead": [
+      {
+        "submission": "lead",
+        "conservative": 1,
+        "releaseBySubmission": 1
+      }
+    ],
+    "homogeneous": [
+      {
+        "submission": "lead",
+        "conservative": 1,
+        "releaseBySubmission": 1
+      },
+      {
+        "submission": "put-A",
+        "conservative": 1,
+        "releaseBySubmission": 1
+      },
+      {
+        "submission": "put-B",
+        "conservative": 1,
+        "releaseBySubmission": 1
+      },
+      {
+        "submission": "put-C",
+        "conservative": 1,
+        "releaseBySubmission": 1
+      }
+    ],
+    "mixed": [
+      {
+        "submission": "lead",
+        "conservative": 12,
+        "releaseBySubmission": 12
+      },
+      {
+        "submission": "put-A",
+        "conservative": 12,
+        "releaseBySubmission": 1
+      },
+      {
+        "submission": "batch-B",
+        "conservative": 12,
+        "releaseBySubmission": 6
+      },
+      {
+        "submission": "put-C",
+        "conservative": 12,
+        "releaseBySubmission": 6
+      },
+      {
+        "submission": "import-D",
+        "conservative": 12,
+        "releaseBySubmission": 11
+      },
+      {
+        "submission": "put-E",
+        "conservative": 12,
+        "releaseBySubmission": 12
+      }
+    ],
+    "serialBurst": [
+      {
+        "submission": "lead",
+        "conservative": 13,
+        "releaseBySubmission": 13
+      },
+      {
+        "submission": "import-A",
+        "conservative": 13,
+        "releaseBySubmission": 4
+      },
+      {
+        "submission": "import-B",
+        "conservative": 13,
+        "releaseBySubmission": 7
+      },
+      {
+        "submission": "import-C",
+        "conservative": 13,
+        "releaseBySubmission": 10
+      },
+      {
+        "submission": "import-D",
+        "conservative": 13,
+        "releaseBySubmission": 13
+      }
+    ],
+    "slowLead": [
+      {
+        "submission": "lead",
+        "conservative": 11,
+        "releaseBySubmission": 11
+      },
+      {
+        "submission": "put-A",
+        "conservative": 11,
+        "releaseBySubmission": 10
+      },
+      {
+        "submission": "put-B",
+        "conservative": 11,
+        "releaseBySubmission": 10
+      },
+      {
+        "submission": "import-C",
+        "conservative": 11,
+        "releaseBySubmission": 11
+      }
+    ]
+  }
+}
