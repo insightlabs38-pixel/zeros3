@@ -1,0 +1,10 @@
+=== RUN   TestMA3812ColumnsGuard
+=== RUN   TestMA3812ColumnsGuard/linux
+    audit_history_prune_typed_test.go:135: MA3812 exact: linux real ELF/PE controls functions=3 pdata=0
+=== RUN   TestMA3812ColumnsGuard/windows
+    audit_history_prune_typed_test.go:135: MA3812 exact: windows real ELF/PE controls functions=3 pdata=3
+--- PASS: TestMA3812ColumnsGuard (1.07s)
+    --- PASS: TestMA3812ColumnsGuard/linux (0.21s)
+    --- PASS: TestMA3812ColumnsGuard/windows (0.22s)
+PASS
+ok  	zeros3	2.109s
