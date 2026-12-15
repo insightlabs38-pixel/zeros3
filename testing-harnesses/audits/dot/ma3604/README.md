@@ -1,7 +1,7 @@
 # MA3604: bounded output for large version listings
 Exact text and JSON bytes for nil/current/deleted/escaped
 controls, including error propagation. All timed output
-lengths and SHA-256 hashes match. Seven figures below
+lengths and SHA-256 hashes match. Figures below
 describe formatting/receiver measurements, not history
 decode or total process RSS. The hash sink retains no body.
 

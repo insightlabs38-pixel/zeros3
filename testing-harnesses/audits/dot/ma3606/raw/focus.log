@@ -1,0 +1,589 @@
+=== RUN   TestMA3606SnapshotPricing
+=== RUN   TestMA3606SnapshotPricing/512
+=== RUN   TestMA3606SnapshotPricing/512/valid
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=0 mode=0 ns=1616868 lock=1611145 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=0 mode=1 ns=1003493 lock=335528 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=0 mode=2 ns=1871533 lock=914496 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=0 mode=3 ns=1103314 lock=314485 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=0 mode=4 ns=1245958 lock=1241882 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=1 mode=4 ns=1228382 lock=1223433 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=1 mode=3 ns=1100230 lock=336341 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=1 mode=2 ns=986087 lock=309132 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=1 mode=1 ns=970313 lock=301421 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=1 mode=0 ns=1274762 lock=1269753 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=2 mode=0 ns=1285469 lock=1280581 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=2 mode=1 ns=1244186 lock=437409 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=2 mode=2 ns=1069112 lock=333863 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=2 mode=3 ns=1091446 lock=316798 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=2 mode=4 ns=1220691 lock=1216935 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=3 mode=4 ns=1815078 lock=1807967 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=3 mode=3 ns=1228172 lock=488868 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=3 mode=2 ns=1761476 lock=579263 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=3 mode=1 ns=987059 lock=344641 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=3 mode=0 ns=1352079 lock=1346780 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=4 mode=0 ns=1219079 lock=1215242 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=4 mode=1 ns=1006718 lock=300863 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=4 mode=2 ns=1036783 lock=307745 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=4 mode=3 ns=962041 lock=299933 count=64 alloc=311296
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=valid r=4 mode=4 ns=1277617 lock=1272587 count=64 alloc=311296
+=== RUN   TestMA3606SnapshotPricing/512/bad-first
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=0 mode=0 ns=38748 lock=35004 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=0 mode=1 ns=43215 lock=39460 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=0 mode=2 ns=31248 lock=26282 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=0 mode=3 ns=21974 lock=18268 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=0 mode=4 ns=86230 lock=81346 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=1 mode=4 ns=54342 lock=49570 count=64 alloc=317800
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=1 mode=3 ns=21703 lock=16855 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=1 mode=2 ns=21933 lock=18238 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=1 mode=1 ns=91818 lock=88253 count=64 alloc=317752
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=1 mode=0 ns=71858 lock=68223 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=2 mode=0 ns=34853 lock=31297 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=2 mode=1 ns=32199 lock=28751 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=2 mode=2 ns=23015 lock=18196 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=2 mode=3 ns=19450 lock=14662 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=2 mode=4 ns=78799 lock=73912 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=3 mode=4 ns=49314 lock=45581 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=3 mode=3 ns=19320 lock=15793 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=3 mode=2 ns=17045 lock=13478 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=3 mode=1 ns=70146 lock=66617 count=64 alloc=317768
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=3 mode=0 ns=43396 lock=39839 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=4 mode=0 ns=28743 lock=25128 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=4 mode=1 ns=102595 lock=98748 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=4 mode=2 ns=35754 lock=30726 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=4 mode=3 ns=18888 lock=13950 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-first r=4 mode=4 ns=84628 lock=80857 count=64 alloc=318008
+=== RUN   TestMA3606SnapshotPricing/512/bad-eighth
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=0 mode=0 ns=96535 lock=91640 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=0 mode=1 ns=49535 lock=44804 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=0 mode=2 ns=33801 lock=29077 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=0 mode=3 ns=34562 lock=29795 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=0 mode=4 ns=86441 lock=81792 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=1 mode=4 ns=60131 lock=55396 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=1 mode=3 ns=32669 lock=27940 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=1 mode=2 ns=33500 lock=28775 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=1 mode=1 ns=128073 lock=124188 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=1 mode=0 ns=65218 lock=60285 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=2 mode=0 ns=75794 lock=72151 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=2 mode=1 ns=48473 lock=43663 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=2 mode=2 ns=33611 lock=28865 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=2 mode=3 ns=35403 lock=31877 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=2 mode=4 ns=85349 lock=80599 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=3 mode=4 ns=61993 lock=58246 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=3 mode=3 ns=32549 lock=28891 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=3 mode=2 ns=35434 lock=31709 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=3 mode=1 ns=149135 lock=145330 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=3 mode=0 ns=64026 lock=59168 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=4 mode=0 ns=53601 lock=48829 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=4 mode=1 ns=85830 lock=82082 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=4 mode=2 ns=38188 lock=33310 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=4 mode=3 ns=36816 lock=33199 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-eighth r=4 mode=4 ns=100251 lock=96495 count=64 alloc=317704
+=== RUN   TestMA3606SnapshotPricing/512/bad-thirtysecond
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=0 mode=0 ns=117988 lock=114426 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=0 mode=1 ns=113651 lock=110164 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=0 mode=2 ns=85438 lock=81774 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=0 mode=3 ns=115615 lock=111770 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=0 mode=4 ns=149405 lock=144539 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=1 mode=4 ns=115444 lock=111674 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=1 mode=3 ns=85439 lock=81963 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=1 mode=2 ns=84257 lock=80782 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=1 mode=1 ns=157818 lock=154031 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=1 mode=0 ns=180623 lock=176910 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=2 mode=0 ns=122374 lock=117409 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=2 mode=1 ns=149365 lock=144478 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=2 mode=2 ns=86951 lock=82346 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=2 mode=3 ns=85478 lock=80861 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=2 mode=4 ns=162515 lock=157776 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=3 mode=4 ns=173011 lock=168181 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=3 mode=3 ns=228725 lock=224186 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=3 mode=2 ns=86521 lock=82805 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=3 mode=1 ns=151849 lock=146973 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=3 mode=0 ns=121043 lock=116217 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=4 mode=0 ns=102725 lock=97886 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=4 mode=1 ns=106751 lock=102878 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=4 mode=2 ns=84167 lock=80701 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=4 mode=3 ns=120081 lock=115135 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtysecond r=4 mode=4 ns=155765 lock=151090 count=64 alloc=317704
+=== RUN   TestMA3606SnapshotPricing/512/bad-thirtythird
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=0 mode=0 ns=120852 lock=116042 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=0 mode=1 ns=321965 lock=304066 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=0 mode=2 ns=320304 lock=300446 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=0 mode=3 ns=383839 lock=330239 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=0 mode=4 ns=109525 lock=104749 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=1 mode=4 ns=106331 lock=102642 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=1 mode=3 ns=351350 lock=332875 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=1 mode=2 ns=367795 lock=345282 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=1 mode=1 ns=317619 lock=297925 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=1 mode=0 ns=173592 lock=169775 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=2 mode=0 ns=108434 lock=103517 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=2 mode=1 ns=323418 lock=304483 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=2 mode=2 ns=333113 lock=316231 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=2 mode=3 ns=397059 lock=372368 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=2 mode=4 ns=163677 lock=159871 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=3 mode=4 ns=121754 lock=118031 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=3 mode=3 ns=443328 lock=419197 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=3 mode=2 ns=314394 lock=296682 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=3 mode=1 ns=411410 lock=392775 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=3 mode=0 ns=111458 lock=106512 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=4 mode=0 ns=108494 lock=104800 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=4 mode=1 ns=372843 lock=355198 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=4 mode=2 ns=333893 lock=314114 count=64 alloc=318008
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=4 mode=3 ns=313262 lock=296610 count=64 alloc=317704
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=bad-thirtythird r=4 mode=4 ns=124478 lock=119579 count=64 alloc=317704
+=== RUN   TestMA3606SnapshotPricing/512/missing-last
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=0 mode=0 ns=1690790 lock=1685718 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=0 mode=1 ns=1000700 lock=329488 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=0 mode=2 ns=1016574 lock=307245 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=0 mode=3 ns=947259 lock=305212 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=0 mode=4 ns=1327653 lock=1322194 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=1 mode=4 ns=1239439 lock=1234224 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=1 mode=3 ns=1077716 lock=344736 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=1 mode=2 ns=1023834 lock=319480 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=1 mode=1 ns=1035472 lock=335546 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=1 mode=0 ns=1360693 lock=1355397 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=2 mode=0 ns=1315094 lock=1310844 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=2 mode=1 ns=1090705 lock=357977 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=2 mode=2 ns=1364448 lock=403176 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=2 mode=3 ns=1209194 lock=354664 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=2 mode=4 ns=1350387 lock=1345349 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=3 mode=4 ns=1645461 lock=1639575 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=3 mode=3 ns=1416927 lock=387479 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=3 mode=2 ns=1281342 lock=545119 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=3 mode=1 ns=983303 lock=340373 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=3 mode=0 ns=1545550 lock=1541454 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=4 mode=0 ns=1305569 lock=1300565 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=4 mode=1 ns=984514 lock=327113 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=4 mode=2 ns=1201001 lock=386071 count=64 alloc=317496
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=4 mode=3 ns=1169343 lock=336921 count=64 alloc=317192
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=missing-last r=4 mode=4 ns=1618701 lock=1613633 count=64 alloc=317496
+=== RUN   TestMA3606SnapshotPricing/512/undersize-before-bad
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=0 mode=0 ns=1687605 lock=1682177 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=0 mode=1 ns=1199779 lock=444029 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=0 mode=2 ns=1231517 lock=370308 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=0 mode=3 ns=1296315 lock=634685 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=0 mode=4 ns=1245328 lock=1240284 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=1 mode=4 ns=1758753 lock=1754217 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=1 mode=3 ns=1525931 lock=386486 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=1 mode=2 ns=1133700 lock=322503 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=1 mode=1 ns=1005546 lock=303706 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=1 mode=0 ns=1309755 lock=1305209 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=2 mode=0 ns=1447232 lock=1442898 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=2 mode=1 ns=1028191 lock=336698 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=2 mode=2 ns=1024105 lock=342286 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=2 mode=3 ns=1004415 lock=315564 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=2 mode=4 ns=1316886 lock=1311980 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=3 mode=4 ns=2181130 lock=2176202 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=3 mode=3 ns=1040920 lock=316989 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=3 mode=2 ns=1131126 lock=363944 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=3 mode=1 ns=1003153 lock=301657 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=3 mode=0 ns=1377978 lock=1372973 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=4 mode=0 ns=1225098 lock=1220072 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=4 mode=1 ns=1003393 lock=300343 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=4 mode=2 ns=1247482 lock=423003 count=64 alloc=318216
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=4 mode=3 ns=1090675 lock=422770 count=64 alloc=318520
+    audit_completion_prealloc_test.go:86: MA3606 price n=512 shape=undersize-before-bad r=4 mode=4 ns=1353141 lock=1348199 count=64 alloc=318216
+=== RUN   TestMA3606SnapshotPricing/2048
+=== RUN   TestMA3606SnapshotPricing/2048/valid
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=0 mode=0 ns=6921969 lock=6914762 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=0 mode=1 ns=5092621 lock=1642117 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=0 mode=2 ns=4302239 lock=1406011 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=0 mode=3 ns=4404073 lock=1384132 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=0 mode=4 ns=7995829 lock=7988574 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=1 mode=4 ns=5559975 lock=5554296 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=1 mode=3 ns=5131719 lock=1407739 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=1 mode=2 ns=4500518 lock=1376535 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=1 mode=1 ns=4296429 lock=1292265 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=1 mode=0 ns=5686786 lock=5680299 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=2 mode=0 ns=7266038 lock=7259412 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=2 mode=1 ns=4168276 lock=1273182 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=2 mode=2 ns=3956617 lock=1228833 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=2 mode=3 ns=3903898 lock=1237957 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=2 mode=4 ns=5500456 lock=5495751 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=3 mode=4 ns=5705114 lock=5699735 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=3 mode=3 ns=4000434 lock=1273741 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=3 mode=2 ns=4265764 lock=1390397 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=3 mode=1 ns=4138431 lock=1235724 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=3 mode=0 ns=6702058 lock=6695619 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=4 mode=0 ns=5826397 lock=5820090 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=4 mode=1 ns=4058200 lock=1289679 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=4 mode=2 ns=4517123 lock=1512562 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=4 mode=3 ns=5321325 lock=1458385 count=64 alloc=1179648
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=valid r=4 mode=4 ns=5923214 lock=5917615 count=64 alloc=1179648
+=== RUN   TestMA3606SnapshotPricing/2048/bad-first
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=0 mode=0 ns=86711 lock=81700 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=0 mode=1 ns=72369 lock=67502 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=0 mode=2 ns=45429 lock=17728 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=0 mode=3 ns=17677 lock=12911 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=0 mode=4 ns=141344 lock=136693 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=1 mode=4 ns=280172 lock=276328 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=1 mode=3 ns=42034 lock=38378 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=1 mode=2 ns=18799 lock=15156 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=1 mode=1 ns=108033 lock=103187 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=1 mode=0 ns=309938 lock=306041 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=2 mode=0 ns=110407 lock=105839 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=2 mode=1 ns=89765 lock=85312 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=2 mode=2 ns=29114 lock=24955 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=2 mode=3 ns=31478 lock=27052 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=2 mode=4 ns=139600 lock=134898 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=3 mode=4 ns=281945 lock=277159 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=3 mode=3 ns=30756 lock=26518 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=3 mode=2 ns=31608 lock=27050 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=3 mode=1 ns=161814 lock=156968 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=3 mode=0 ns=809601 lock=804801 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=4 mode=0 ns=115304 lock=110689 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=4 mode=1 ns=122114 lock=117598 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=4 mode=2 ns=50085 lock=45519 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=4 mode=3 ns=29804 lock=25015 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-first r=4 mode=4 ns=143897 lock=139371 count=64 alloc=1186056
+=== RUN   TestMA3606SnapshotPricing/2048/bad-eighth
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=0 mode=0 ns=305070 lock=300742 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=0 mode=1 ns=125189 lock=120679 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=0 mode=2 ns=54742 lock=50195 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=0 mode=3 ns=52700 lock=48034 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=0 mode=4 ns=161514 lock=156855 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=1 mode=4 ns=496098 lock=491348 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=1 mode=3 ns=53400 lock=48885 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=1 mode=2 ns=54572 lock=50256 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=1 mode=1 ns=158850 lock=154253 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=1 mode=0 ns=312060 lock=307382 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=2 mode=0 ns=126061 lock=121441 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=2 mode=1 ns=122555 lock=117946 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=2 mode=2 ns=54352 lock=49854 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=2 mode=3 ns=52869 lock=48432 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=2 mode=4 ns=177799 lock=173188 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=3 mode=4 ns=925446 lock=920788 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=3 mode=3 ns=69495 lock=65310 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=3 mode=2 ns=54362 lock=49786 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=3 mode=1 ns=309617 lock=304846 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=3 mode=0 ns=336918 lock=332561 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=4 mode=0 ns=118989 lock=114472 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=4 mode=1 ns=111559 lock=106790 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=4 mode=2 ns=71588 lock=67130 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=4 mode=3 ns=52198 lock=47834 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-eighth r=4 mode=4 ns=159902 lock=155449 count=64 alloc=1186360
+=== RUN   TestMA3606SnapshotPricing/2048/bad-thirtysecond
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=0 mode=0 ns=368756 lock=364453 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=0 mode=1 ns=287404 lock=183150 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=0 mode=2 ns=116646 lock=112559 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=0 mode=3 ns=134193 lock=129337 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=0 mode=4 ns=279451 lock=274996 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=1 mode=4 ns=439142 lock=434842 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=1 mode=3 ns=155504 lock=150758 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=1 mode=2 ns=132981 lock=128465 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=1 mode=1 ns=245610 lock=240945 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=1 mode=0 ns=382316 lock=377807 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=2 mode=0 ns=186250 lock=182093 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=2 mode=1 ns=222716 lock=218059 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=2 mode=2 ns=129816 lock=125037 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=2 mode=3 ns=130046 lock=125649 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=2 mode=4 ns=250527 lock=246021 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=3 mode=4 ns=386413 lock=381653 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=3 mode=3 ns=133321 lock=128663 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=3 mode=2 ns=151990 lock=147206 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=3 mode=1 ns=243858 lock=239371 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=3 mode=0 ns=335706 lock=331387 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=4 mode=0 ns=193161 lock=188455 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=4 mode=1 ns=192991 lock=188378 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=4 mode=2 ns=132780 lock=128300 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=4 mode=3 ns=132790 lock=128310 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtysecond r=4 mode=4 ns=238359 lock=233921 count=64 alloc=1186360
+=== RUN   TestMA3606SnapshotPricing/2048/bad-thirtythird
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=0 mode=0 ns=334104 lock=330078 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=0 mode=1 ns=1287322 lock=1264931 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=0 mode=2 ns=1352640 lock=1283119 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=0 mode=3 ns=1216154 lock=1195548 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=0 mode=4 ns=193832 lock=189131 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=1 mode=4 ns=190808 lock=186321 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=1 mode=3 ns=1297727 lock=1275956 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=1 mode=2 ns=1242895 lock=1222292 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=1 mode=1 ns=1458530 lock=1430180 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=1 mode=0 ns=195725 lock=191068 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=2 mode=0 ns=211980 lock=207394 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=2 mode=1 ns=1388714 lock=1362994 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=2 mode=2 ns=1304898 lock=1282374 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=2 mode=3 ns=1277547 lock=1255460 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=2 mode=4 ns=160552 lock=156468 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=3 mode=4 ns=213312 lock=208586 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=3 mode=3 ns=1291328 lock=1267925 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=3 mode=2 ns=1290226 lock=1269754 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=3 mode=1 ns=1299761 lock=1276821 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=3 mode=0 ns=208174 lock=203875 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=4 mode=0 ns=192210 lock=187611 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=4 mode=1 ns=1292459 lock=1267798 count=64 alloc=1186360
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=4 mode=2 ns=1327833 lock=1305927 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=4 mode=3 ns=2599981 lock=2573842 count=64 alloc=1186056
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=bad-thirtythird r=4 mode=4 ns=149906 lock=145048 count=64 alloc=1186056
+=== RUN   TestMA3606SnapshotPricing/2048/missing-last
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=0 mode=0 ns=5988186 lock=5982001 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=0 mode=1 ns=4490983 lock=1560543 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=0 mode=2 ns=5260363 lock=1777832 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=0 mode=3 ns=4268387 lock=1363596 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=0 mode=4 ns=6430919 lock=6425096 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=1 mode=4 ns=6362356 lock=6356949 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=1 mode=3 ns=4200486 lock=1390000 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=1 mode=2 ns=4177280 lock=1307601 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=1 mode=1 ns=4022597 lock=1266190 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=1 mode=0 ns=5907098 lock=5899747 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=2 mode=0 ns=5751695 lock=5746136 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=2 mode=1 ns=4268598 lock=1451921 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=2 mode=2 ns=4125422 lock=1455311 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=2 mode=3 ns=3933312 lock=1254715 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=2 mode=4 ns=5834009 lock=5827869 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=3 mode=4 ns=5950645 lock=5944588 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=3 mode=3 ns=4734030 lock=1516203 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=3 mode=2 ns=4036698 lock=1334466 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=3 mode=1 ns=4254327 lock=1398813 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=3 mode=0 ns=5983924 lock=5978606 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=4 mode=0 ns=5487947 lock=5483400 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=4 mode=1 ns=3940373 lock=1243357 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=4 mode=2 ns=4816239 lock=1469304 count=64 alloc=1185848
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=4 mode=3 ns=4077690 lock=1297384 count=64 alloc=1185544
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=missing-last r=4 mode=4 ns=5654458 lock=5648703 count=64 alloc=1185544
+=== RUN   TestMA3606SnapshotPricing/2048/undersize-before-bad
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=0 mode=0 ns=5512904 lock=5507809 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=0 mode=1 ns=4142818 lock=1298831 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=0 mode=2 ns=4425224 lock=1523008 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=0 mode=3 ns=4090669 lock=1243508 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=0 mode=4 ns=5621949 lock=5617182 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=1 mode=4 ns=5660658 lock=5655972 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=1 mode=3 ns=4071992 lock=1237545 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=1 mode=2 ns=4125462 lock=1270889 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=1 mode=1 ns=4159974 lock=1391467 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=1 mode=0 ns=5726917 lock=5721821 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=2 mode=0 ns=5681539 lock=5676302 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=2 mode=1 ns=4044430 lock=1242073 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=2 mode=2 ns=4104099 lock=1251449 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=2 mode=3 ns=4071060 lock=1244765 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=2 mode=4 ns=5601207 lock=5596519 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=3 mode=4 ns=5629932 lock=5624541 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=3 mode=3 ns=4170610 lock=1247389 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=3 mode=2 ns=4134235 lock=1292938 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=3 mode=1 ns=4045782 lock=1266709 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=3 mode=0 ns=5780949 lock=5775268 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=4 mode=0 ns=6111918 lock=6105308 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=4 mode=1 ns=3951289 lock=1239277 count=64 alloc=1186568
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=4 mode=2 ns=3952060 lock=1247420 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=4 mode=3 ns=5083727 lock=2201756 count=64 alloc=1186872
+    audit_completion_prealloc_test.go:86: MA3606 price n=2048 shape=undersize-before-bad r=4 mode=4 ns=5570492 lock=5565721 count=64 alloc=1186872
+=== RUN   TestMA3606SnapshotPricing/10000
+=== RUN   TestMA3606SnapshotPricing/10000/valid
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=0 mode=0 ns=36941039 lock=36922173 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=0 mode=1 ns=37288463 lock=14344412 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=0 mode=2 ns=28254383 lock=9392864 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=0 mode=3 ns=30772377 lock=10848970 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=0 mode=4 ns=55076896 lock=55017247 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=1 mode=4 ns=38984857 lock=38966671 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=1 mode=3 ns=26398093 lock=8812703 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=1 mode=2 ns=32784441 lock=11450741 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=1 mode=1 ns=28812419 lock=9799852 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=1 mode=0 ns=38224084 lock=38207845 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=2 mode=0 ns=47007868 lock=46989589 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=2 mode=1 ns=29641626 lock=10636651 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=2 mode=2 ns=25993032 lock=8726821 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=2 mode=3 ns=25145484 lock=8043359 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=2 mode=4 ns=38156768 lock=38141371 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=3 mode=4 ns=33684594 lock=33665669 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=3 mode=3 ns=32446445 lock=9001668 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=3 mode=2 ns=27164339 lock=8704624 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=3 mode=1 ns=25446879 lock=8311215 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=3 mode=0 ns=35064946 lock=35052221 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=4 mode=0 ns=53328049 lock=53310231 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=4 mode=1 ns=111611633 lock=47662878 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=4 mode=2 ns=250444540 lock=87747157 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=4 mode=3 ns=33774509 lock=17196696 count=64 alloc=5242880
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=valid r=4 mode=4 ns=33375418 lock=33360457 count=64 alloc=5242880
+=== RUN   TestMA3606SnapshotPricing/10000/bad-first
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=0 mode=0 ns=1205569 lock=1201319 count=64 alloc=5249872
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=0 mode=1 ns=955922 lock=951685 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=0 mode=2 ns=21483 lock=17688 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=0 mode=3 ns=18398 lock=14805 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=0 mode=4 ns=935601 lock=931569 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=1 mode=4 ns=2175541 lock=2171174 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=1 mode=3 ns=18207 lock=14685 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=1 mode=2 ns=22263 lock=18559 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=1 mode=1 ns=818550 lock=814513 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=1 mode=0 ns=1788667 lock=1783932 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=2 mode=0 ns=1364683 lock=1360157 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=2 mode=1 ns=1265844 lock=1261518 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=2 mode=2 ns=19549 lock=15866 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=2 mode=3 ns=21011 lock=17364 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=2 mode=4 ns=1214481 lock=1209495 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=3 mode=4 ns=2357796 lock=2353126 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=3 mode=3 ns=21342 lock=17717 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=3 mode=2 ns=19529 lock=15875 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=3 mode=1 ns=993213 lock=988708 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=3 mode=0 ns=1837000 lock=1832511 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=4 mode=0 ns=1094681 lock=1090262 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=4 mode=1 ns=1029953 lock=1025698 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=4 mode=2 ns=22103 lock=18421 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=4 mode=3 ns=17707 lock=14089 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-first r=4 mode=4 ns=931815 lock=927526 count=64 alloc=5249856
+=== RUN   TestMA3606SnapshotPricing/10000/bad-eighth
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=0 mode=0 ns=1291507 lock=1286814 count=64 alloc=5249664
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=0 mode=1 ns=1027560 lock=1022792 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=0 mode=2 ns=35754 lock=32061 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=0 mode=3 ns=38067 lock=34550 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=0 mode=4 ns=978516 lock=974020 count=64 alloc=5249968
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=1 mode=4 ns=1864017 lock=1859431 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=1 mode=3 ns=35413 lock=31788 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=1 mode=2 ns=35223 lock=31720 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=1 mode=1 ns=1210846 lock=1206015 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=1 mode=0 ns=1149273 lock=1145076 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=2 mode=0 ns=1218919 lock=1213972 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=2 mode=1 ns=884644 lock=880048 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=2 mode=2 ns=34592 lock=30918 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=2 mode=3 ns=35864 lock=32299 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=2 mode=4 ns=1091977 lock=1087520 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=3 mode=4 ns=1169193 lock=1164819 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=3 mode=3 ns=34852 lock=31274 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=3 mode=2 ns=34502 lock=30919 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=3 mode=1 ns=15356916 lock=15298831 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=3 mode=0 ns=1132007 lock=1127443 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=4 mode=0 ns=1210320 lock=1205753 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=4 mode=1 ns=1018145 lock=1013638 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=4 mode=2 ns=34592 lock=31059 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=4 mode=3 ns=53792 lock=50196 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-eighth r=4 mode=4 ns=971509 lock=966724 count=64 alloc=5249856
+=== RUN   TestMA3606SnapshotPricing/10000/bad-thirtysecond
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=0 mode=0 ns=2962062 lock=2957149 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=0 mode=1 ns=1379620 lock=1374555 count=64 alloc=5250032
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=0 mode=2 ns=96977 lock=93389 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=0 mode=3 ns=100311 lock=96564 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=0 mode=4 ns=4254827 lock=4249326 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=1 mode=4 ns=6940037 lock=6934720 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=1 mode=3 ns=101564 lock=97868 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=1 mode=2 ns=196547 lock=192702 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=1 mode=1 ns=1172188 lock=1167518 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=1 mode=0 ns=3033305 lock=3028320 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=2 mode=0 ns=1832374 lock=1826708 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=2 mode=1 ns=1487744 lock=1482077 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=2 mode=2 ns=155064 lock=150580 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=2 mode=3 ns=134683 lock=129367 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=2 mode=4 ns=1655341 lock=1649273 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=3 mode=4 ns=1648576 lock=1643370 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=3 mode=3 ns=131278 lock=126909 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=3 mode=2 ns=151398 lock=146969 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=3 mode=1 ns=1466352 lock=1461148 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=3 mode=0 ns=1653398 lock=1648028 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=4 mode=0 ns=1512751 lock=1507022 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=4 mode=1 ns=1450562 lock=1444435 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=4 mode=2 ns=134242 lock=129755 count=64 alloc=6408
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=4 mode=3 ns=135945 lock=131475 count=64 alloc=6712
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtysecond r=4 mode=4 ns=1884467 lock=1878530 count=64 alloc=5249856
+=== RUN   TestMA3606SnapshotPricing/10000/bad-thirtythird
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=0 mode=0 ns=1903601 lock=1897751 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=0 mode=1 ns=14262486 lock=14186441 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=0 mode=2 ns=7625355 lock=7565440 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=0 mode=3 ns=7321522 lock=7264217 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=0 mode=4 ns=1383606 lock=1377976 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=1 mode=4 ns=1665296 lock=1659368 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=1 mode=3 ns=7933515 lock=7872742 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=1 mode=2 ns=8131089 lock=8047492 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=1 mode=1 ns=8173302 lock=8086815 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=1 mode=0 ns=1297497 lock=1291921 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=2 mode=0 ns=1761131 lock=1755621 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=2 mode=1 ns=7490356 lock=7418378 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=2 mode=2 ns=7166338 lock=7114668 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=2 mode=3 ns=8487162 lock=8422810 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=2 mode=4 ns=1401068 lock=1375289 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=3 mode=4 ns=2289007 lock=2283789 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=3 mode=3 ns=8456544 lock=8378699 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=3 mode=2 ns=7407481 lock=7352517 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=3 mode=1 ns=8390945 lock=8326728 count=64 alloc=5250448
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=3 mode=0 ns=867138 lock=862543 count=64 alloc=5249552
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=4 mode=0 ns=1221612 lock=1217266 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=4 mode=1 ns=7104114 lock=7045498 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=4 mode=2 ns=6909783 lock=6853457 count=64 alloc=5249856
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=4 mode=3 ns=7333701 lock=7274469 count=64 alloc=5250160
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=bad-thirtythird r=4 mode=4 ns=1256775 lock=1251277 count=64 alloc=5249552
+=== RUN   TestMA3606SnapshotPricing/10000/missing-last
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=0 mode=0 ns=57115657 lock=57097342 count=64 alloc=5249040
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=0 mode=1 ns=24195801 lock=8336023 count=64 alloc=5249056
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=0 mode=2 ns=38479947 lock=14363352 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=0 mode=3 ns=31824412 lock=9941722 count=64 alloc=5249056
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=0 mode=4 ns=33731084 lock=33720077 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=1 mode=4 ns=32451804 lock=32441068 count=64 alloc=5249632
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=1 mode=3 ns=31498595 lock=12769566 count=64 alloc=5249040
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=1 mode=2 ns=25234369 lock=8206134 count=64 alloc=5249056
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=1 mode=1 ns=24528645 lock=8464342 count=64 alloc=5249632
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=1 mode=0 ns=40611279 lock=40597428 count=64 alloc=5249040
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=2 mode=0 ns=33666896 lock=33655628 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=2 mode=1 ns=27186634 lock=9449779 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=2 mode=2 ns=32389269 lock=10208386 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=2 mode=3 ns=50045239 lock=14672307 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=2 mode=4 ns=44698394 lock=44684929 count=64 alloc=5249648
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=3 mode=4 ns=34266230 lock=34254085 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=3 mode=3 ns=31052784 lock=10701497 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=3 mode=2 ns=28331500 lock=9645557 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=3 mode=1 ns=26059624 lock=8981555 count=64 alloc=5249360
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=3 mode=0 ns=36184143 lock=36169410 count=64 alloc=5249952
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=4 mode=0 ns=40676498 lock=40659351 count=64 alloc=5249056
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=4 mode=1 ns=30793854 lock=11009737 count=64 alloc=5249056
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=4 mode=2 ns=37630062 lock=15638706 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=4 mode=3 ns=33937075 lock=15625690 count=64 alloc=5249344
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=missing-last r=4 mode=4 ns=39299441 lock=39282052 count=64 alloc=5249648
+=== RUN   TestMA3606SnapshotPricing/10000/undersize-before-bad
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=0 mode=0 ns=43485304 lock=43468661 count=64 alloc=5250672
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=0 mode=1 ns=25530626 lock=8738830 count=64 alloc=5250064
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=0 mode=2 ns=31927206 lock=12344504 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=0 mode=3 ns=39512523 lock=10847028 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=0 mode=4 ns=49881311 lock=49859624 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=1 mode=4 ns=46351446 lock=46330328 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=1 mode=3 ns=31782864 lock=12381580 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=1 mode=2 ns=37547034 lock=11947818 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=1 mode=1 ns=31020390 lock=11279587 count=64 alloc=5250672
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=1 mode=0 ns=43118726 lock=43101442 count=64 alloc=5250080
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=2 mode=0 ns=46414503 lock=46392870 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=2 mode=1 ns=33559860 lock=10781319 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=2 mode=2 ns=52732251 lock=24048606 count=64 alloc=5250080
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=2 mode=3 ns=43384833 lock=17504465 count=64 alloc=5250656
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=2 mode=4 ns=63194765 lock=63166931 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=3 mode=4 ns=88834362 lock=88800455 count=64 alloc=5250080
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=3 mode=3 ns=878081701 lock=317728351 count=64 alloc=5250080
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=3 mode=2 ns=54138102 lock=22355156 count=64 alloc=5250080
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=3 mode=1 ns=70233663 lock=36670489 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=3 mode=0 ns=78229115 lock=78206596 count=64 alloc=5250976
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=4 mode=0 ns=62077214 lock=61995384 count=64 alloc=5250064
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=4 mode=1 ns=38301727 lock=16471251 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=4 mode=2 ns=49794685 lock=27735215 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=4 mode=3 ns=35276272 lock=12567258 count=64 alloc=5250368
+    audit_completion_prealloc_test.go:86: MA3606 price n=10000 shape=undersize-before-bad r=4 mode=4 ns=45770401 lock=45752579 count=64 alloc=5250672
+=== NAME  TestMA3606SnapshotPricing
+    audit_completion_prealloc_test.go:93: MA3606 exact: current method pointer snapshots and request/error precedence
+--- PASS: TestMA3606SnapshotPricing (5.46s)
+    --- PASS: TestMA3606SnapshotPricing/512 (0.19s)
+        --- PASS: TestMA3606SnapshotPricing/512/valid (0.05s)
+        --- PASS: TestMA3606SnapshotPricing/512/bad-first (0.01s)
+        --- PASS: TestMA3606SnapshotPricing/512/bad-eighth (0.01s)
+        --- PASS: TestMA3606SnapshotPricing/512/bad-thirtysecond (0.01s)
+        --- PASS: TestMA3606SnapshotPricing/512/bad-thirtythird (0.02s)
+        --- PASS: TestMA3606SnapshotPricing/512/missing-last (0.04s)
+        --- PASS: TestMA3606SnapshotPricing/512/undersize-before-bad (0.04s)
+    --- PASS: TestMA3606SnapshotPricing/2048 (0.52s)
+        --- PASS: TestMA3606SnapshotPricing/2048/valid (0.15s)
+        --- PASS: TestMA3606SnapshotPricing/2048/bad-first (0.02s)
+        --- PASS: TestMA3606SnapshotPricing/2048/bad-eighth (0.02s)
+        --- PASS: TestMA3606SnapshotPricing/2048/bad-thirtysecond (0.02s)
+        --- PASS: TestMA3606SnapshotPricing/2048/bad-thirtythird (0.04s)
+        --- PASS: TestMA3606SnapshotPricing/2048/missing-last (0.14s)
+        --- PASS: TestMA3606SnapshotPricing/2048/undersize-before-bad (0.13s)
+    --- PASS: TestMA3606SnapshotPricing/10000 (4.75s)
+        --- PASS: TestMA3606SnapshotPricing/10000/valid (1.28s)
+        --- PASS: TestMA3606SnapshotPricing/10000/bad-first (0.04s)
+        --- PASS: TestMA3606SnapshotPricing/10000/bad-eighth (0.05s)
+        --- PASS: TestMA3606SnapshotPricing/10000/bad-thirtysecond (0.06s)
+        --- PASS: TestMA3606SnapshotPricing/10000/bad-thirtythird (0.16s)
+        --- PASS: TestMA3606SnapshotPricing/10000/missing-last (0.90s)
+        --- PASS: TestMA3606SnapshotPricing/10000/undersize-before-bad (2.25s)
+=== RUN   TestMA3606SignedDetachedShort
+=== RUN   TestMA3606SignedDetachedShort/sign-surface
+=== RUN   TestMA3606SignedDetachedShort/durable-replace
+=== RUN   TestMA3606SignedDetachedShort/racing-replacement
+=== NAME  TestMA3606SignedDetachedShort
+    audit_completion_prealloc_test.go:112: MA3606 exact: detached signed complete, replacement and concurrency controls
+--- PASS: TestMA3606SignedDetachedShort (0.40s)
+    --- PASS: TestMA3606SignedDetachedShort/sign-surface (0.27s)
+    --- PASS: TestMA3606SignedDetachedShort/durable-replace (0.08s)
+    --- PASS: TestMA3606SignedDetachedShort/racing-replacement (0.05s)
+PASS
+ok  	zeros3	5.882s
