@@ -649,3 +649,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3708 shared predictor trial passed exact native ordinary/race. Avoided 28 SQLGlot whole clears but did not sustain elapsed wins; Pydantic allocation flat. Held.
 
 - MA3718 staged independently: compare stock, validated raw ZIP slices with the same scheduler, and skipping no-work raw jobs; preserve ordered writer errors and one-entry control.
+
+- LR936 read the recent bounded ordered reassembly study and prices immutable raw ownership separately from another output cap; 125 exact modeled prefixes. Actual ZIP coverage belongs to MA3718; no default cap or disk spill.
