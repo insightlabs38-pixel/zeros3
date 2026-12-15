@@ -1,0 +1,23 @@
+=== RUN   TestLR908DirectControl
+=== RUN   TestLR908DirectControl/ext4.raw
+=== RUN   TestLR908DirectControl/ext4.raw/0/0
+    audit_direct_gate_test.go:117: LR908 exact name=ext4.raw bytes=126123520 round=0 arm=0 chunks=702 ns=279546511 pipe=1 gated=0 physical=32509952
+=== RUN   TestLR908DirectControl/ext4.gz
+=== RUN   TestLR908DirectControl/ext4.gz/0/0
+    audit_direct_gate_test.go:117: LR908 exact name=ext4.gz bytes=13813344 round=0 arm=0 chunks=218 ns=44306220 pipe=1 gated=0 physical=13873152
+=== RUN   TestLR908DirectControl/squashfs.raw
+=== RUN   TestLR908DirectControl/squashfs.raw/0/0
+    audit_direct_gate_test.go:117: LR908 exact name=squashfs.raw bytes=126123520 round=0 arm=0 chunks=625 ns=255451756 pipe=1 gated=0 physical=13623296
+=== RUN   TestLR908DirectControl/squashfs.gz
+=== RUN   TestLR908DirectControl/squashfs.gz/0/0
+    audit_direct_gate_test.go:117: LR908 exact name=squashfs.gz bytes=12498825 round=0 arm=0 chunks=191 ns=39697561 pipe=1 gated=0 physical=12550144
+--- PASS: TestLR908DirectControl (2.44s)
+    --- PASS: TestLR908DirectControl/ext4.raw (1.23s)
+        --- PASS: TestLR908DirectControl/ext4.raw/0/0 (0.58s)
+    --- PASS: TestLR908DirectControl/ext4.gz (0.13s)
+        --- PASS: TestLR908DirectControl/ext4.gz/0/0 (0.09s)
+    --- PASS: TestLR908DirectControl/squashfs.raw (0.95s)
+        --- PASS: TestLR908DirectControl/squashfs.raw/0/0 (0.53s)
+    --- PASS: TestLR908DirectControl/squashfs.gz (0.14s)
+        --- PASS: TestLR908DirectControl/squashfs.gz/0/0 (0.11s)
+PASS
