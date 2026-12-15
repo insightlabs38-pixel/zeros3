@@ -1,0 +1,14 @@
+=== RUN   TestMA4040SignedProjectionGrowth
+=== RUN   TestMA4040SignedProjectionGrowth/j2
+    audit_history_prune_typed_test.go:99: MA4040 exact: signed j2 overwrite/delete/growth, cursor 98 to 101 to 165
+=== RUN   TestMA4040SignedProjectionGrowth/compact2
+    audit_history_prune_typed_test.go:99: MA4040 exact: signed compact2 overwrite/delete/growth, cursor 98 to 101 to 165
+--- PASS: TestMA4040SignedProjectionGrowth (0.13s)
+    --- PASS: TestMA4040SignedProjectionGrowth/j2 (0.07s)
+    --- PASS: TestMA4040SignedProjectionGrowth/compact2 (0.06s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.84s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.05s)
+PASS
+ok  	zeros3	2.076s
