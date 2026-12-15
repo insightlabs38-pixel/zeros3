@@ -1,0 +1,38 @@
+=== RUN   TestMA3414OfferedLoadSignedFollower
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=250/delay=2ms/round=0/early=false
+    audit_prefetch_scratch_test.go:140: MA3414 rate=250 delay=2000000 early=false lane=0 count=12 units=24 elapsed_ns=95093877 p50_ns=3847177 p95_ns=4460602 dispatch_p95_ns=1024347
+    audit_prefetch_scratch_test.go:140: MA3414 rate=250 delay=2000000 early=false lane=1 count=12 units=24 elapsed_ns=95093877 p50_ns=3366538 p95_ns=3771413 dispatch_p95_ns=1024347
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=250/delay=2ms/round=0/early=true
+    audit_prefetch_scratch_test.go:140: MA3414 rate=250 delay=2000000 early=true lane=0 count=12 units=24 elapsed_ns=95524257 p50_ns=3710389 p95_ns=6453061 dispatch_p95_ns=792837
+    audit_prefetch_scratch_test.go:140: MA3414 rate=250 delay=2000000 early=true lane=1 count=12 units=24 elapsed_ns=95524257 p50_ns=3595467 p95_ns=7705586 dispatch_p95_ns=792837
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=700/delay=2ms/round=0/early=false
+    audit_prefetch_scratch_test.go:140: MA3414 rate=700 delay=2000000 early=false lane=0 count=12 units=24 elapsed_ns=61848081 p50_ns=25689755 p95_ns=38647481 dispatch_p95_ns=872178
+    audit_prefetch_scratch_test.go:140: MA3414 rate=700 delay=2000000 early=false lane=1 count=12 units=24 elapsed_ns=61848081 p50_ns=27066559 p95_ns=39861994 dispatch_p95_ns=872178
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=700/delay=2ms/round=0/early=true
+    audit_prefetch_scratch_test.go:140: MA3414 rate=700 delay=2000000 early=true lane=0 count=12 units=24 elapsed_ns=64488560 p50_ns=22009778 p95_ns=41627762 dispatch_p95_ns=717963
+    audit_prefetch_scratch_test.go:140: MA3414 rate=700 delay=2000000 early=true lane=1 count=12 units=24 elapsed_ns=64488560 p50_ns=20921623 p95_ns=31623751 dispatch_p95_ns=717963
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=1400/delay=2ms/round=0/early=false
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=2000000 early=false lane=0 count=12 units=19 elapsed_ns=456365772 p50_ns=444435845 p95_ns=453864168 dispatch_p95_ns=32713700
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=2000000 early=false lane=1 count=12 units=19 elapsed_ns=456365772 p50_ns=437658183 p95_ns=444583842 dispatch_p95_ns=32713700
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=1400/delay=2ms/round=0/early=true
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=2000000 early=true lane=0 count=12 units=23 elapsed_ns=63836506 p50_ns=32250292 p95_ns=49855318 dispatch_p95_ns=873049
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=2000000 early=true lane=1 count=12 units=23 elapsed_ns=63836506 p50_ns=30286217 p95_ns=47367700 dispatch_p95_ns=873049
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=1400/delay=0s/round=0/early=false
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=0 early=false lane=0 count=12 units=24 elapsed_ns=17791242 p50_ns=1287715 p95_ns=4339442 dispatch_p95_ns=497542
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=0 early=false lane=1 count=12 units=24 elapsed_ns=17791242 p50_ns=1223153 p95_ns=4239470 dispatch_p95_ns=497542
+=== RUN   TestMA3414OfferedLoadSignedFollower/rate=1400/delay=0s/round=0/early=true
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=0 early=true lane=0 count=12 units=24 elapsed_ns=17600834 p50_ns=1247368 p95_ns=3265461 dispatch_p95_ns=989906
+    audit_prefetch_scratch_test.go:140: MA3414 rate=1400 delay=0 early=true lane=1 count=12 units=24 elapsed_ns=17600834 p50_ns=856736 p95_ns=2658341 dispatch_p95_ns=989906
+=== NAME  TestMA3414OfferedLoadSignedFollower
+    audit_prefetch_scratch_test.go:146: MA3414 exact: signed mixed commits, reads and unchanged-version controls
+--- PASS: TestMA3414OfferedLoadSignedFollower (1.42s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=250/delay=2ms/round=0/early=false (0.15s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=250/delay=2ms/round=0/early=true (0.15s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=700/delay=2ms/round=0/early=false (0.12s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=700/delay=2ms/round=0/early=true (0.13s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=1400/delay=2ms/round=0/early=false (0.59s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=1400/delay=2ms/round=0/early=true (0.13s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=1400/delay=0s/round=0/early=false (0.07s)
+    --- PASS: TestMA3414OfferedLoadSignedFollower/rate=1400/delay=0s/round=0/early=true (0.08s)
+PASS
+ok  	zeros3	2.451s
