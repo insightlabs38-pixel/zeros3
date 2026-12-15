@@ -37,3 +37,9 @@ overlay for the historical work, then run
 `bash run-tools/resume-df99100-current.sh --run` if it is still
 needed. Use `--df103-only` for the live owner. `--plan-only`
 prints the rotated profile size without any downloads.
+
+The tracked DF99/100 coordinator has now exited successfully:
+all 33 stage markers match the durable inputs (see
+`recovery-pack-audit/df99100-closed.json`). Do not resume it
+during ordinary DF103 recovery. Its split profile remains
+available for independent historical reproduction.
