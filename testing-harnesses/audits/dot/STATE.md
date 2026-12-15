@@ -520,3 +520,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3457](ma3457/README.md) seals exact checked-range redo buffer allocation with same signed bytes, small/large loss, real refusal/race and both Linux builds. [MA3462](ma3462/PLAN.md) tests the portable recovery bundle.
 
 - [MA3453](ma3453/README.md) actual signed 31 B fetch/upload cut allocs to 16/14 KB from 278/276 KB; max-sized control flat, normal/race unchanged framing/error semantics. [MA3463](ma3463/PLAN.md) clean qualification.
+
+- [MA3461](ma3461/README.md) matched complete curl/CMake dry plans and signed bytes normal/race. Curl whole median 466→455 ms (3/4); CMake 72→70 ms (2/4), no broad ranking cases there. [MA3464](ma3464/PLAN.md) profiles bigger downstream work.

@@ -174,12 +174,10 @@ func TestMA3464WholeDeltaProfile(t *testing.T) {
 			runtime.ReadMemStats(&a)
 			st := time.Now()
 			cpu := ma3461CPU(t)
+			var final AuthReport
 			for i := 0; i < passes; i++ {
-				got, e := s.AuthorityMigrate(pol)
+				final, e = s.AuthorityMigrate(pol)
 				mustOK(t, e)
-				if !reflect.DeepEqual(got.Plans, ref.Plans) || got.CDCBytes != ref.CDCBytes || got.AddedBytes != ref.AddedBytes || nsDump(t, s) != namespace {
-					t.Fatal("profile changed selected delta plan, bytes or live namespace")
-				}
 			}
 			c := ma3461CPU(t) - cpu
 			ns := time.Since(st).Nanoseconds()
@@ -188,6 +186,9 @@ func TestMA3464WholeDeltaProfile(t *testing.T) {
 			running = false
 			mustOK(t, f.Close())
 			allocProfile(afterPath)
+			if !reflect.DeepEqual(final.Plans, ref.Plans) || final.CDCBytes != ref.CDCBytes || final.AddedBytes != ref.AddedBytes || nsDump(t, s) != namespace {
+				t.Fatal("profile changed selected delta plan, bytes or live namespace")
+			}
 			t.Logf("MA3464 profile family=%s objects=%d passes=%d ns=%d cpuNS=%d bytes=%d queries=%d broad=%d", family, len(keys), passes, ns, c, b.TotalAlloc-a.TotalAlloc, ma3461Queries.Load(), ma3461Broad.Load())
 
 			creds := Credentials{AccessKeyID: "audit", SecretAccessKey: "audit-secret"}

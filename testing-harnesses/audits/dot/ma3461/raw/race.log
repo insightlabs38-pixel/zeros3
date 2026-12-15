@@ -1,0 +1,18 @@
+=== RUN   TestMA3461WholeDeltaPlan
+=== RUN   TestMA3461WholeDeltaPlan/false
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=false objects=56 round=0 mode=0 ns=3721346992 cpuNS=4036364000 bytes=242745112 queries=56 broad=0
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=false objects=56 round=0 mode=1 ns=3219645599 cpuNS=3561799000 bytes=242013320 queries=56 broad=0
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=false objects=56 round=1 mode=1 ns=3734180095 cpuNS=4082736000 bytes=229907952 queries=56 broad=0
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=false objects=56 round=1 mode=0 ns=3731297902 cpuNS=4006476000 bytes=243404912 queries=56 broad=0
+=== RUN   TestMA3461WholeDeltaPlan/true
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=true objects=18 round=0 mode=0 ns=447367786 cpuNS=507877000 bytes=47183824 queries=18 broad=0
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=true objects=18 round=0 mode=1 ns=517260380 cpuNS=585371000 bytes=54615544 queries=18 broad=0
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=true objects=18 round=1 mode=1 ns=546651834 cpuNS=630360000 bytes=47320808 queries=18 broad=0
+    audit_prefetch_scratch_test.go:158: MA3461 price cmake=true objects=18 round=1 mode=0 ns=410871168 cpuNS=459612000 bytes=48585272 queries=18 broad=0
+=== NAME  TestMA3461WholeDeltaPlan
+    audit_prefetch_scratch_test.go:174: MA3461 exact: unchanged whole native delta plans and signed objects on curl and CMake
+--- PASS: TestMA3461WholeDeltaPlan (41.57s)
+    --- PASS: TestMA3461WholeDeltaPlan/false (26.67s)
+    --- PASS: TestMA3461WholeDeltaPlan/true (14.90s)
+PASS
+ok  	zeros3	42.595s
