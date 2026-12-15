@@ -1,0 +1,10 @@
+=== RUN   TestMA3401ProfileReplay
+=== RUN   TestMA3401ProfileReplay/dense
+    audit_prefetch_scratch_test.go:77: MA3401 exact lane=dense keys=1536 opens=119 prefix=3525204 suffix=305214 ns=2608429344 allocB=1882913216
+=== RUN   TestMA3401ProfileReplay/sparse
+    audit_prefetch_scratch_test.go:77: MA3401 exact lane=sparse keys=1536 opens=48 prefix=3525204 suffix=38208 ns=2641033543 allocB=1918897024
+--- PASS: TestMA3401ProfileReplay (7.16s)
+    --- PASS: TestMA3401ProfileReplay/dense (3.23s)
+    --- PASS: TestMA3401ProfileReplay/sparse (3.92s)
+PASS
+ok  	zeros3	7.170s

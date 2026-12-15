@@ -1,0 +1,34 @@
+File: zeros3.test
+Build ID: 442b6ffcf9919d5d3f41d0eb707a9d02b1d0a40b
+Type: cpu
+Time: 2026-12-15 03:29:58 EST
+Duration: 2.61s, Total samples = 3.16s (121.08%)
+Showing nodes accounting for 2.44s, 77.22% of 3.16s total
+Dropped 140 nodes (cum <= 0.02s)
+Showing top 25 nodes out of 189
+      flat  flat%   sum%        cum   cum%
+     0.46s 14.56% 14.56%      0.46s 14.56%  crypto/internal/fips140/sha256.blockSHANI
+     0.33s 10.44% 25.00%      0.33s 10.44%  internal/runtime/syscall/linux.Syscall6
+     0.24s  7.59% 32.59%      0.24s  7.59%  encoding/hex.Encode (inline)
+     0.21s  6.65% 39.24%      0.21s  6.65%  runtime.memclrNoHeapPointers
+     0.20s  6.33% 45.57%      0.26s  8.23%  zeros3.bucketLocRecs
+     0.12s  3.80% 49.37%      0.12s  3.80%  runtime.memmove
+     0.10s  3.16% 52.53%      0.36s 11.39%  zeros3.scanPackLayout
+     0.08s  2.53% 55.06%      0.08s  2.53%  encoding/binary.Uvarint (inline)
+     0.07s  2.22% 57.28%      0.08s  2.53%  runtime.tryDeferToSpanScan
+     0.07s  2.22% 59.49%      0.07s  2.22%  zeros3.(*packDigestSet).add (inline)
+     0.06s  1.90% 61.39%      0.06s  1.90%  zeros3.(*locFilter).add
+     0.05s  1.58% 62.97%      0.10s  3.16%  zeros3.(*nsReader).uv
+     0.05s  1.58% 64.56%      0.05s  1.58%  zeros3.(*packDigestSet).slot
+     0.04s  1.27% 65.82%      0.04s  1.27%  encoding/binary.bigEndian.Uint64 (inline)
+     0.04s  1.27% 67.09%      0.17s  5.38%  runtime.mallocgcSmallScanNoHeader
+     0.04s  1.27% 68.35%      0.04s  1.27%  zeros3.(*nsReader).take
+     0.04s  1.27% 69.62%      0.08s  2.53%  zeros3.nsPage.find
+     0.04s  1.27% 70.89%      0.13s  4.11%  zeros3.sortLocGroup
+     0.03s  0.95% 71.84%      0.03s  0.95%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.03s  0.95% 72.78%      0.03s  0.95%  internal/runtime/maps.memHashAES
+     0.03s  0.95% 73.73%      0.03s  0.95%  memeqbody
+     0.03s  0.95% 74.68%      0.47s 14.87%  runtime.mallocgc
+     0.03s  0.95% 75.63%      0.06s  1.90%  runtime.scanObject
+     0.03s  0.95% 76.58%      0.65s 20.57%  zeros3.(*Store).histPrepareCK
+     0.02s  0.63% 77.22%      0.03s  0.95%  internal/bytealg.MakeNoZero

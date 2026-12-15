@@ -1,0 +1,34 @@
+File: zeros3.test
+Build ID: 442b6ffcf9919d5d3f41d0eb707a9d02b1d0a40b
+Type: cpu
+Time: 2026-12-15 03:29:58 EST
+Duration: 2.61s, Total samples = 3.16s (121.08%)
+Showing nodes accounting for 0.03s, 0.95% of 3.16s total
+Dropped 140 nodes (cum <= 0.02s)
+Showing top 25 nodes out of 189
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%         2s 63.29%  testing.tRunner
+         0     0%     0%         2s 63.29%  zeros3.TestMA3401ProfileReplay.func1
+         0     0%     0%      1.96s 62.03%  zeros3.OpenStoreShared
+         0     0%     0%      1.96s 62.03%  zeros3.OpenStoreSharedPrefix
+         0     0%     0%      1.96s 62.03%  zeros3.openStore (inline)
+         0     0%     0%      1.96s 62.03%  zeros3.openStoreLocked
+         0     0%     0%      1.96s 62.03%  zeros3.openStoreWith
+         0     0%     0%      1.96s 62.03%  zeros3.openStoreWithFeatures
+         0     0%     0%      1.96s 62.03%  zeros3.openStoreWithLocator (inline)
+         0     0%     0%      0.97s 30.70%  zeros3.(*Store).loadPackStateRuns
+         0     0%     0%      0.97s 30.70%  zeros3.(*Store).loadSegmentsReadOnly
+         0     0%     0%      0.97s 30.70%  zeros3.(*locRunSet).loadState
+         0     0%     0%      0.97s 30.70%  zeros3.loadPackInventoryAfter
+         0     0%     0%      0.96s 30.38%  sync.(*WaitGroup).Go.func1
+         0     0%     0%      0.88s 27.85%  zeros3.openJournalOpts
+         0     0%     0%      0.85s 26.90%  zeros3.scanJournalRange
+         0     0%     0%      0.84s 26.58%  zeros3.(*Store).applyRecord
+     0.03s  0.95%  0.95%      0.65s 20.57%  zeros3.(*Store).histPrepareCK
+         0     0%  0.95%      0.63s 19.94%  io.CopyBuffer
+         0     0%  0.95%      0.63s 19.94%  io.copyBuffer
+         0     0%  0.95%      0.58s 18.35%  zeros3.(*Store).histFindCK
+         0     0%  0.95%      0.50s 15.82%  zeros3.(*nsGen).decodeHistory
+         0     0%  0.95%      0.49s 15.51%  zeros3.(*packIndexWorker).load
+         0     0%  0.95%      0.49s 15.51%  zeros3.loadPackInventoryAfter.func3
+         0     0%  0.95%      0.49s 15.51%  zeros3.parallelForState[go.shape.*uint8]
