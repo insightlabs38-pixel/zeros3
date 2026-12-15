@@ -1,0 +1,74 @@
+=== RUN   TestMA3676VerifiedRoster
+=== RUN   TestMA3676VerifiedRoster/no-candidate
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=0 arm=0 frameBytes=0 ns=751 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=0 arm=1 frameBytes=0 ns=711 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=0 arm=2 frameBytes=0 ns=370 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=1 arm=2 frameBytes=0 ns=110 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=1 arm=1 frameBytes=0 ns=160 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=1 arm=0 frameBytes=0 ns=190 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=2 arm=0 frameBytes=0 ns=120 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=2 arm=1 frameBytes=0 ns=190 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=2 arm=2 frameBytes=0 ns=170 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=3 arm=2 frameBytes=0 ns=230 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=3 arm=1 frameBytes=0 ns=100 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=3 arm=0 frameBytes=0 ns=131 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=4 arm=0 frameBytes=0 ns=90 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=4 arm=1 frameBytes=0 ns=180 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=4 arm=2 frameBytes=0 ns=80 alloc=0 decodes=0
+=== RUN   TestMA3676VerifiedRoster/one-candidate
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=0 arm=0 frameBytes=114315 ns=113200 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=0 arm=1 frameBytes=0 ns=440 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=0 arm=2 frameBytes=114315 ns=113221 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=1 arm=2 frameBytes=114315 ns=109866 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=1 arm=1 frameBytes=0 ns=220 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=1 arm=0 frameBytes=114315 ns=110617 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=2 arm=0 frameBytes=114315 ns=156035 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=2 arm=1 frameBytes=0 ns=501 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=2 arm=2 frameBytes=114315 ns=122575 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=3 arm=2 frameBytes=114315 ns=110076 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=3 arm=1 frameBytes=0 ns=321 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=3 arm=0 frameBytes=114315 ns=106040 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=4 arm=0 frameBytes=114315 ns=348105 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=4 arm=1 frameBytes=0 ns=280 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=4 arm=2 frameBytes=114315 ns=154583 alloc=257072 decodes=0
+=== RUN   TestMA3676VerifiedRoster/two-candidates
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=0 arm=0 frameBytes=228646 ns=3852636 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=0 arm=1 frameBytes=228646 ns=3680927 alloc=909752 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=0 arm=2 frameBytes=228646 ns=3422959 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=1 arm=2 frameBytes=228646 ns=3607666 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=1 arm=1 frameBytes=228646 ns=4277728 alloc=909736 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=1 arm=0 frameBytes=228646 ns=3941085 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=2 arm=0 frameBytes=228646 ns=3524947 alloc=909816 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=2 arm=1 frameBytes=228646 ns=4027806 alloc=909752 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=2 arm=2 frameBytes=228646 ns=3557210 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=3 arm=2 frameBytes=228646 ns=3371961 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=3 arm=1 frameBytes=228646 ns=3638293 alloc=909752 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=3 arm=0 frameBytes=228646 ns=4121296 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=4 arm=0 frameBytes=228646 ns=4153626 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=4 arm=1 frameBytes=228646 ns=3654292 alloc=909752 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=4 arm=2 frameBytes=228646 ns=3781123 alloc=909816 decodes=2
+=== RUN   TestMA3676VerifiedRoster/one-cached
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=0 arm=0 frameBytes=114331 ns=148164 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=0 arm=1 frameBytes=0 ns=631 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=0 arm=2 frameBytes=114331 ns=191759 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=1 arm=2 frameBytes=114331 ns=132400 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=1 arm=1 frameBytes=0 ns=691 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=1 arm=0 frameBytes=114331 ns=231890 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=2 arm=0 frameBytes=114331 ns=139560 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=2 arm=1 frameBytes=0 ns=671 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=2 arm=2 frameBytes=114331 ns=306813 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=3 arm=2 frameBytes=114331 ns=143937 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=3 arm=1 frameBytes=0 ns=611 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=3 arm=0 frameBytes=114331 ns=216046 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=4 arm=0 frameBytes=114331 ns=110506 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=4 arm=1 frameBytes=0 ns=531 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=4 arm=2 frameBytes=114331 ns=238490 alloc=258880 decodes=0
+=== NAME  TestMA3676VerifiedRoster
+    audit_history_prune_typed_test.go:119: MA3676 exact: all selected body results on real verified envelope pieces
+--- PASS: TestMA3676VerifiedRoster (0.38s)
+    --- PASS: TestMA3676VerifiedRoster/no-candidate (0.02s)
+    --- PASS: TestMA3676VerifiedRoster/one-candidate (0.09s)
+    --- PASS: TestMA3676VerifiedRoster/two-candidates (0.11s)
+    --- PASS: TestMA3676VerifiedRoster/one-cached (0.16s)
+PASS
+ok  	zeros3	0.387s

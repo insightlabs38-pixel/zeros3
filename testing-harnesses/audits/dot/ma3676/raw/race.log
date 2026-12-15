@@ -1,0 +1,26 @@
+=== RUN   TestMA3676VerifiedRoster
+=== RUN   TestMA3676VerifiedRoster/no-candidate
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=0 arm=0 frameBytes=0 ns=1082 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=0 arm=1 frameBytes=0 ns=791 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=no-candidate r=0 arm=2 frameBytes=0 ns=520 alloc=0 decodes=0
+=== RUN   TestMA3676VerifiedRoster/one-candidate
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=0 arm=0 frameBytes=114315 ns=438161 alloc=257072 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=0 arm=1 frameBytes=0 ns=2063 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-candidate r=0 arm=2 frameBytes=114315 ns=1441885 alloc=257072 decodes=0
+=== RUN   TestMA3676VerifiedRoster/two-candidates
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=0 arm=0 frameBytes=228646 ns=45725853 alloc=909832 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=0 arm=1 frameBytes=228646 ns=42363582 alloc=909752 decodes=2
+    audit_history_prune_typed_test.go:113: MA3676 price shape=two-candidates r=0 arm=2 frameBytes=228646 ns=39640054 alloc=909832 decodes=2
+=== RUN   TestMA3676VerifiedRoster/one-cached
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=0 arm=0 frameBytes=114331 ns=538312 alloc=258880 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=0 arm=1 frameBytes=0 ns=2774 alloc=0 decodes=0
+    audit_history_prune_typed_test.go:113: MA3676 price shape=one-cached r=0 arm=2 frameBytes=114331 ns=815480 alloc=258880 decodes=0
+=== NAME  TestMA3676VerifiedRoster
+    audit_history_prune_typed_test.go:119: MA3676 exact: all selected body results on real verified envelope pieces
+--- PASS: TestMA3676VerifiedRoster (2.24s)
+    --- PASS: TestMA3676VerifiedRoster/no-candidate (0.02s)
+    --- PASS: TestMA3676VerifiedRoster/one-candidate (0.38s)
+    --- PASS: TestMA3676VerifiedRoster/two-candidates (1.05s)
+    --- PASS: TestMA3676VerifiedRoster/one-cached (0.78s)
+PASS
+ok  	zeros3	3.266s
