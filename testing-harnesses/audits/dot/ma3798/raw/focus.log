@@ -1,0 +1,78 @@
+=== RUN   TestMA3798Restore
+=== RUN   TestMA3798Restore/compiler
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=sparse delayed=false candidates=69300 map=69300 protected=2
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=sparse delayed=true candidates=69300 map=52479 protected=2
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=0 arm=0 ns=7945917 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=0 arm=1 ns=7227253 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=0 arm=2 ns=7107912 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=1 arm=2 ns=7271128 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=1 arm=1 ns=7256497 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=1 arm=0 ns=7764083 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=2 arm=0 ns=6836092 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=2 arm=1 ns=6702721 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=2 arm=2 ns=10242356 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=3 arm=2 ns=7327884 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=3 arm=1 ns=7591252 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=3 arm=0 ns=11701327 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=4 arm=0 ns=9380193 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=4 arm=1 ns=7623580 alloc=1967232
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=4 arm=2 ns=7437139 alloc=1967232
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=whole-region delayed=false candidates=532231 map=532231 protected=6
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=whole-region delayed=true candidates=532231 map=395389 protected=6
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=0 arm=0 ns=61733952 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=0 arm=1 ns=89723562 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=0 arm=2 ns=55860834 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=1 arm=2 ns=96363898 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=1 arm=1 ns=56370773 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=1 arm=0 ns=58575362 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=2 arm=0 ns=56669435 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=2 arm=1 ns=57169349 alloc=45613216
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=2 arm=2 ns=56821114 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=3 arm=2 ns=58514028 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=3 arm=1 ns=57999714 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=3 arm=0 ns=62287066 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=4 arm=0 ns=58684167 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=4 arm=1 ns=60090990 alloc=45613104
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=4 arm=2 ns=56307028 alloc=45613104
+    audit_history_prune_typed_test.go:101: MA3798 exact: compiler code bytes; 6 exceptions recorded
+=== RUN   TestMA3798Restore/windows
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=sparse delayed=false candidates=69608 map=69608 protected=6
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=sparse delayed=true candidates=69608 map=56910 protected=6
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=0 arm=0 ns=6217057 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=0 arm=1 ns=6326612 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=0 arm=2 ns=7806026 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=1 arm=2 ns=6727377 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=1 arm=1 ns=6302536 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=1 arm=0 ns=6168093 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=2 arm=0 ns=6397569 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=2 arm=1 ns=6150697 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=2 arm=2 ns=6145259 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=3 arm=2 ns=6374845 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=3 arm=1 ns=6167483 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=3 arm=0 ns=6230318 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=4 arm=0 ns=6238881 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=4 arm=1 ns=6435707 alloc=1840256
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=4 arm=2 ns=6646385 alloc=1840272
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=whole-region delayed=false candidates=30304 map=30304 protected=3
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=whole-region delayed=true candidates=30304 map=24904 protected=3
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=0 arm=0 ns=2746988 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=0 arm=1 ns=2681900 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=0 arm=2 ns=2940359 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=1 arm=2 ns=2795171 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=1 arm=1 ns=2715491 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=1 arm=0 ns=2679957 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=2 arm=0 ns=2979659 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=2 arm=1 ns=3085398 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=2 arm=2 ns=2731955 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=3 arm=2 ns=2660006 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=3 arm=1 ns=2692836 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=3 arm=0 ns=2706667 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=4 arm=0 ns=2676772 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=4 arm=1 ns=2789982 alloc=1376304
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=4 arm=2 ns=2746487 alloc=1376304
+    audit_history_prune_typed_test.go:101: MA3798 exact: windows code bytes; 3 exceptions recorded
+--- PASS: TestMA3798Restore (2.62s)
+    --- PASS: TestMA3798Restore/compiler (1.41s)
+    --- PASS: TestMA3798Restore/windows (0.17s)
+PASS
+ok  	zeros3	2.637s

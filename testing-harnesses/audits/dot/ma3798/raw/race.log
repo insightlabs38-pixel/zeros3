@@ -1,0 +1,30 @@
+=== RUN   TestMA3798Restore
+=== RUN   TestMA3798Restore/compiler
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=sparse delayed=false candidates=69300 map=69300 protected=2
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=sparse delayed=true candidates=69300 map=52479 protected=2
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=0 arm=0 ns=61590034 alloc=2065536
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=0 arm=1 ns=57360195 alloc=2065536
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=sparse r=0 arm=2 ns=56033429 alloc=2065536
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=whole-region delayed=false candidates=532231 map=532231 protected=6
+    audit_history_prune_typed_test.go:77: MA3798 work name=compiler shape=whole-region delayed=true candidates=532231 map=395389 protected=6
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=0 arm=0 ns=452272917 alloc=78118960
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=0 arm=1 ns=702156711 alloc=78119072
+    audit_history_prune_typed_test.go:97: MA3798 price name=compiler shape=whole-region r=0 arm=2 ns=462545790 alloc=78118960
+    audit_history_prune_typed_test.go:101: MA3798 exact: compiler code bytes; 6 exceptions recorded
+=== RUN   TestMA3798Restore/windows
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=sparse delayed=false candidates=69608 map=69608 protected=6
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=sparse delayed=true candidates=69608 map=56910 protected=6
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=0 arm=0 ns=45845259 alloc=1938560
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=0 arm=1 ns=48109497 alloc=1938560
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=sparse r=0 arm=2 ns=43803828 alloc=1938560
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=whole-region delayed=false candidates=30304 map=30304 protected=3
+    audit_history_prune_typed_test.go:77: MA3798 work name=windows shape=whole-region delayed=true candidates=30304 map=24904 protected=3
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=0 arm=0 ns=20772679 alloc=2064432
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=0 arm=1 ns=20914783 alloc=2064432
+    audit_history_prune_typed_test.go:97: MA3798 price name=windows shape=whole-region r=0 arm=2 ns=21000423 alloc=2064432
+    audit_history_prune_typed_test.go:101: MA3798 exact: windows code bytes; 3 exceptions recorded
+--- PASS: TestMA3798Restore (6.68s)
+    --- PASS: TestMA3798Restore/compiler (5.60s)
+    --- PASS: TestMA3798Restore/windows (0.39s)
+PASS
+ok  	zeros3	7.728s
