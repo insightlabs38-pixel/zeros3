@@ -80,5 +80,7 @@ written, 82 MB of allocation freed), then later passes remove ~2078 empty shard 
 Drop, rmdir and continuation passes are at idle. Small PUTs show no rate-dependent p50 to 2400/s. Imports with bases
 cost 3 fsyncs each. Host noise: idle p999 7-11 ms, generator lag up to 6-9 ms.
 
-**Correctness receipts**: raw/focus2-*.txt (native and ZEROS3_G1_RETIRE_ALL=1 focused runs on the final tree),
-raw/race-df105.txt. Future research: IDEAS.md.
+**Correctness receipts** (final DF105 tree, raw/focus3.re): native 536 pass, 57 skip, 0 fail (raw/focus3-native.txt.gz);
+ZEROS3_G1_RETIRE_ALL=1 outside the authority suite 431 pass, 46 skip (lab panels), 0 fail (raw/focus3-retire.txt.gz);
+targeted race over the DF105 tests and the idle/continuation tests, 10 pass (raw/race-df105.txt). Gates: below.
+Future research: IDEAS.md.
