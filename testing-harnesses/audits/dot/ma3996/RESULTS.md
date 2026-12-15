@@ -10,7 +10,8 @@ matched in all arms. Both ordinary and race passed, including
 native DF110 optimizer/serve controls.
 
 Elapsed results mixed: the 256-element combined arm beat stock
-in only three of five rotated rounds, arithmetic-only in four
-with one near tie, and ordinary-window timing was not reliable.
+in three of five rotated rounds; arithmetic-only also won three
+and anchors-only won four. At ordinary windows, the combined and
+arithmetic-only arms each won one of five. No serving gain follows.
 Do not enable offsets by default or claim a serving speedup.
 The real signed repeated-window cache experiment is independent.
