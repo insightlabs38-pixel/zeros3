@@ -48,7 +48,7 @@ func TestMA3694StoredWhole(t *testing.T) {
 					arms:=[]int{0,1,2}
 					if r%2==1{arms=[]int{2,1,0}}
 					for _,m:=range arms{
-						ma3694BoundStored=m==1%4
+						ma3694BoundStored=m==1
 						var out bytes.Buffer;out.Grow(int(q[1]))
 						runtime.GC()
 						var a,b runtime.MemStats;runtime.ReadMemStats(&a)

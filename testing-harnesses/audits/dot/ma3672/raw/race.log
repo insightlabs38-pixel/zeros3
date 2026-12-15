@@ -1,0 +1,43 @@
+=== RUN   TestMA3672StoredWhole
+=== RUN   TestMA3672StoredWhole/false
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=0 r=0 arm=0 requested=23204 ns=1098741 bytes=1704584 allocs=917
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=0 r=0 arm=1 requested=23204 ns=593620 bytes=1705512 allocs=918
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=0 r=0 arm=2 requested=23204 ns=560540 bytes=1705992 allocs=919
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=0 r=0 arm=3 requested=23204 ns=582569 bytes=1704552 allocs=916
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=0 r=0 arm=4 requested=23204 ns=615888 bytes=1704552 allocs=916
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=1 r=0 arm=0 requested=1700 ns=57576 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=1 r=0 arm=1 requested=1700 ns=63556 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=1 r=0 arm=2 requested=1700 ns=97226 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=1 r=0 arm=3 requested=1700 ns=69154 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=false shape=1 r=0 arm=4 requested=1700 ns=59319 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:90: MA3672 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3672StoredWhole/true
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=0 r=0 arm=0 requested=24693306 ns=162225342 bytes=117161920 allocs=937
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=0 r=0 arm=1 requested=24693306 ns=97594055 bytes=67809344 allocs=919
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=0 r=0 arm=2 requested=24693306 ns=130373956 bytes=92484192 allocs=928
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=0 r=0 arm=3 requested=24693306 ns=66740824 bytes=43135024 allocs=917
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=0 r=0 arm=4 requested=24693306 ns=180078721 bytes=117158496 allocs=929
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=1 r=0 arm=0 requested=1700 ns=122665 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=1 r=0 arm=1 requested=1700 ns=120562 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=1 r=0 arm=2 requested=1700 ns=236797 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=1 r=0 arm=3 requested=1700 ns=139660 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=1 r=0 arm=4 requested=1700 ns=134333 bytes=136016 allocs=43
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=2 r=0 arm=0 requested=24669802 ns=82940475 bytes=49348736 allocs=4
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=2 r=0 arm=1 requested=24669802 ns=329877286 bytes=49348736 allocs=4
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=2 r=0 arm=2 requested=24669802 ns=46559778 bytes=24674432 allocs=3
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=2 r=0 arm=3 requested=24669802 ns=46134988 bytes=24674432 allocs=3
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=2 r=0 arm=4 requested=24669802 ns=77292036 bytes=49348736 allocs=4
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=3 r=0 arm=0 requested=4096 ns=22328935 bytes=16848104 allocs=23
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=3 r=0 arm=1 requested=4096 ns=22395014 bytes=16848104 allocs=23
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=3 r=0 arm=2 requested=4096 ns=20941312 bytes=16848104 allocs=23
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=3 r=0 arm=3 requested=4096 ns=21474436 bytes=16848104 allocs=23
+    audit_history_prune_typed_test.go:86: MA3672 price big=true shape=3 r=0 arm=4 requested=4096 ns=21276999 bytes=16848104 allocs=23
+    audit_history_prune_typed_test.go:90: MA3672 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3672StoredWhole (3.64s)
+    --- PASS: TestMA3672StoredWhole/false (0.05s)
+    --- PASS: TestMA3672StoredWhole/true (3.59s)
+=== RUN   TestMA3672WriteFailure
+    audit_history_prune_typed_test.go:109: MA3672 exact: no output from a short stored segment; same error class
+--- PASS: TestMA3672WriteFailure (0.02s)
+PASS
+ok  	zeros3	4.704s

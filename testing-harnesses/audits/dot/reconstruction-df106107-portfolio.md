@@ -22,8 +22,10 @@ These are audit/dot artifacts, not upstream changes.
 - [MA3668 ZIP scratch](ma3668/README.md) and [MA3690](ma3690/PLAN.md):
   independent ring/feed controls motivate a whole-only route;
   the narrow clean gate is separate.
-- [MA3672](ma3672/PLAN.md): large STORED ZIP entries, retaining
+- [MA3672](ma3672/README.md): large STORED ZIP entries, retaining
   whole per-segment read verification before producing bytes.
+  [MA3694](ma3694/PLAN.md) separately prices a 4 KiB clip
+  that currently reads into a 16 MiB window.
 - [MA3674](ma3674/PLAN.md) and [MA3678](ma3678/PLAN.md): exact
   Zstd chain work and separately bounded sparse head memory.
   Tests price source parity, not format changes.
