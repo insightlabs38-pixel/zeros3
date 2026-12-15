@@ -136,17 +136,17 @@ import (
 //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121305    Verified decoded-window cache (B9)
-//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   124881    Windowed and estimated similarity deltas (extracted dcore)
-//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141533    CLI dispatch, HTTP server/startup, and main
+//   108884    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116268    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117354    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   118662    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119894    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121346    Verified decoded-window cache (B9)
+//   123632    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   124923    Windowed and estimated similarity deltas (extracted dcore)
+//   127182    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135303    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141575    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -114573,17 +114573,17 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "9712333a659eed8b615b5c38b8261e0cc2ddcbb1fd127c88dbaaacd3e73863de",
-	'D': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
-	'E': "d03d759bbeca94791b128d9bad88e79ddbf43baf2378ccd6fe5f05a5c17d1b40",
+	'C': "26dbb66fe83689145b2782f9910a101645ccc6fab535eebe4a513a824066157e",
+	'D': "3f70385bbf30b65ce81068d9a5a2e8d848b6f6179af87e2b74068c975350b7ea",
+	'E': "3f70385bbf30b65ce81068d9a5a2e8d848b6f6179af87e2b74068c975350b7ea",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "84edb508e1b1c9c6bedc496a5d3f58b651b2aa557b2b71b366efd34273b7793e",
-	'P': "84edb508e1b1c9c6bedc496a5d3f58b651b2aa557b2b71b366efd34273b7793e",
-	'R': "85d33682b47dac16dd38b7dab894fbba02e6b883cdee2d7fac862ef50fb3952a",
-	'S': "4474da7583ac99f762b076c2abc9cb36c32879c777e4fa456044bf0353ea8643",
+	'O': "5436a2f9c45f710bfbcb98733b9410c6459417f700408ca5195d12af9adb6493",
+	'P': "5436a2f9c45f710bfbcb98733b9410c6459417f700408ca5195d12af9adb6493",
+	'R': "5c65fc56e29c3a47b4e459409f4ff0e654679551377acc2e5ff78b5090ca8a5c",
+	'S': "5a7bf39f7cf7832bf11beb78b6039500b09a80e77d9f6ac7e17af894ba1105cf",
 }
 
 // END rgProducerSums
@@ -114592,7 +114592,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
+const rgProducerSource = "704c2dbc2d00630ea55cb3f8a8db696bf72b994c8dc4d6bd8bb8198e0844b386"
 
 // END rgProducerSource
 
