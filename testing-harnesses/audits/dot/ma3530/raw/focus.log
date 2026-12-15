@@ -1,0 +1,86 @@
+=== RUN   TestMA3530CancelBetweenCommittedGroups
+=== RUN   TestMA3530CancelBetweenCommittedGroups/#00
+=== RUN   TestMA3530CancelBetweenCommittedGroups/j2
+=== NAME  TestMA3530CancelBetweenCommittedGroups
+    audit_prefetch_scratch_test.go:105: MA3530 exact: cancellation between durable groups and exact retry
+--- PASS: TestMA3530CancelBetweenCommittedGroups (0.00s)
+    --- PASS: TestMA3530CancelBetweenCommittedGroups/#00 (0.00s)
+    --- PASS: TestMA3530CancelBetweenCommittedGroups/j2 (0.00s)
+=== RUN   TestMA3530SignedForegroundDuringExpiry
+=== RUN   TestMA3530SignedForegroundDuringExpiry/-0s
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=0 mode=1 expiryNS=410489 headP95=14230592 putP95=14214417 overlap=2 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=0 mode=8 expiryNS=155154 headP95=3003420 putP95=2696797 overlap=1 syncs=16
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=0 mode=32 expiryNS=585844 headP95=2943239 putP95=3085503 overlap=1 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=0 mode=16 expiryNS=81343 headP95=1875129 putP95=2417315 overlap=1 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=1 mode=8 expiryNS=82084 headP95=2386930 putP95=2212246 overlap=1 syncs=16
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=1 mode=16 expiryNS=460845 headP95=2508523 putP95=2180183 overlap=1 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=1 mode=1 expiryNS=299572 headP95=3006344 putP95=3305114 overlap=2 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=1 mode=32 expiryNS=102614 headP95=3038793 putP95=3053094 overlap=1 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=2 mode=16 expiryNS=153792 headP95=2467542 putP95=2776958 overlap=1 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=2 mode=32 expiryNS=68253 headP95=2036071 putP95=2181370 overlap=0 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=2 mode=8 expiryNS=397334 headP95=1431303 putP95=1429831 overlap=4 syncs=16
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=2 mode=1 expiryNS=281975 headP95=2074359 putP95=1929861 overlap=2 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=3 mode=32 expiryNS=58288 headP95=1532587 putP95=1983837 overlap=1 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=3 mode=1 expiryNS=291870 headP95=922291 putP95=878645 overlap=1 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=3 mode=16 expiryNS=251384 headP95=1443572 putP95=1314913 overlap=1 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=0 r=3 mode=8 expiryNS=279031 headP95=984069 putP95=942297 overlap=1 syncs=16
+=== RUN   TestMA3530SignedForegroundDuringExpiry/-200µs
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=0 mode=1 expiryNS=138762226 headP95=2221451 putP95=4064991 overlap=32 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=0 mode=8 expiryNS=15402710 headP95=2548414 putP95=3278524 overlap=32 syncs=16
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=0 mode=32 expiryNS=1201982 headP95=1814141 putP95=2115165 overlap=25 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=0 mode=16 expiryNS=7423942 headP95=1741486 putP95=3187542 overlap=32 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=1 mode=8 expiryNS=12371509 headP95=1612332 putP95=3014721 overlap=32 syncs=16
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=1 mode=16 expiryNS=9049208 headP95=2627332 putP95=4491333 overlap=32 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=1 mode=1 expiryNS=133527916 headP95=1340972 putP95=2987231 overlap=32 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=1 mode=32 expiryNS=3708850 headP95=2387606 putP95=3721663 overlap=32 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=2 mode=16 expiryNS=5017683 headP95=2907324 putP95=4210717 overlap=32 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=2 mode=32 expiryNS=2464838 headP95=2562439 putP95=2924421 overlap=32 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=2 mode=8 expiryNS=15463251 headP95=4097831 putP95=4521418 overlap=32 syncs=16
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=2 mode=1 expiryNS=218636182 headP95=19055438 putP95=11403470 overlap=32 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=3 mode=32 expiryNS=2603757 headP95=7808085 putP95=8356813 overlap=28 syncs=4
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=3 mode=1 expiryNS=137597709 headP95=4151782 putP95=5384711 overlap=32 syncs=128
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=3 mode=16 expiryNS=5661368 headP95=4021434 putP95=4935193 overlap=32 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=false delayUS=200 r=3 mode=8 expiryNS=13007001 headP95=2515239 putP95=3421350 overlap=32 syncs=16
+=== RUN   TestMA3530SignedForegroundDuringExpiry/j2-0s
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=0 mode=1 expiryNS=348415 headP95=3823547 putP95=3462653 overlap=1 syncs=144
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=0 mode=8 expiryNS=270498 headP95=2517632 putP95=2728385 overlap=3 syncs=32
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=0 mode=32 expiryNS=160672 headP95=2076131 putP95=1850165 overlap=2 syncs=20
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=0 mode=16 expiryNS=111398 headP95=2275031 putP95=1950348 overlap=1 syncs=24
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=1 mode=8 expiryNS=94702 headP95=2009456 putP95=1744315 overlap=1 syncs=30
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=1 mode=16 expiryNS=245951 headP95=1820696 putP95=1691622 overlap=1 syncs=24
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=1 mode=1 expiryNS=210367 headP95=3385315 putP95=3360608 overlap=2 syncs=144
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=1 mode=32 expiryNS=81043 headP95=3892059 putP95=3995415 overlap=0 syncs=20
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=2 mode=16 expiryNS=192320 headP95=3569804 putP95=3902670 overlap=4 syncs=18
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=2 mode=32 expiryNS=116155 headP95=1597890 putP95=1688537 overlap=1 syncs=20
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=2 mode=8 expiryNS=138619 headP95=2861445 putP95=2755135 overlap=1 syncs=32
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=2 mode=1 expiryNS=513885 headP95=2104154 putP95=2163994 overlap=2 syncs=144
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=3 mode=32 expiryNS=69965 headP95=2886573 putP95=2391571 overlap=1 syncs=20
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=3 mode=1 expiryNS=3368742 headP95=4112462 putP95=4125106 overlap=15 syncs=144
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=3 mode=16 expiryNS=144828 headP95=2634414 putP95=3115598 overlap=1 syncs=24
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=0 r=3 mode=8 expiryNS=129395 headP95=2213513 putP95=2554954 overlap=1 syncs=32
+=== RUN   TestMA3530SignedForegroundDuringExpiry/j2-200µs
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=0 mode=1 expiryNS=138846602 headP95=2735431 putP95=4409825 overlap=32 syncs=132
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=0 mode=8 expiryNS=13718420 headP95=3020615 putP95=5539885 overlap=32 syncs=21
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=0 mode=32 expiryNS=3204272 headP95=2181995 putP95=3251043 overlap=32 syncs=8
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=0 mode=16 expiryNS=9490563 headP95=2057329 putP95=5175199 overlap=32 syncs=11
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=1 mode=8 expiryNS=17551811 headP95=1728287 putP95=5810889 overlap=32 syncs=20
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=1 mode=16 expiryNS=7541626 headP95=1847296 putP95=4614335 overlap=32 syncs=11
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=1 mode=1 expiryNS=139763193 headP95=1261613 putP95=2961467 overlap=32 syncs=130
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=1 mode=32 expiryNS=1956491 headP95=1143610 putP95=3597867 overlap=32 syncs=7
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=2 mode=16 expiryNS=7100932 headP95=1030475 putP95=4986387 overlap=32 syncs=11
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=2 mode=32 expiryNS=1911864 headP95=2405629 putP95=4642704 overlap=21 syncs=10
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=2 mode=8 expiryNS=18881799 headP95=2070769 putP95=5846854 overlap=32 syncs=20
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=2 mode=1 expiryNS=138469371 headP95=2422345 putP95=5195643 overlap=32 syncs=131
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=3 mode=32 expiryNS=2938637 headP95=2970470 putP95=3958732 overlap=32 syncs=7
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=3 mode=1 expiryNS=138010784 headP95=2855958 putP95=4964960 overlap=32 syncs=132
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=3 mode=16 expiryNS=2706578 headP95=1873782 putP95=3069591 overlap=32 syncs=11
+    audit_prefetch_scratch_test.go:238: MA3530 price j2=true delayUS=200 r=3 mode=8 expiryNS=12683183 headP95=2415353 putP95=3152606 overlap=32 syncs=22
+=== NAME  TestMA3530SignedForegroundDuringExpiry
+    audit_prefetch_scratch_test.go:245: MA3530 exact: signed foreground effects, committed expiry scope and reopen
+--- PASS: TestMA3530SignedForegroundDuringExpiry (2.09s)
+    --- PASS: TestMA3530SignedForegroundDuringExpiry/-0s (0.15s)
+    --- PASS: TestMA3530SignedForegroundDuringExpiry/-200µs (1.03s)
+    --- PASS: TestMA3530SignedForegroundDuringExpiry/j2-0s (0.16s)
+    --- PASS: TestMA3530SignedForegroundDuringExpiry/j2-200µs (0.76s)
+PASS
+ok  	zeros3	2.109s
