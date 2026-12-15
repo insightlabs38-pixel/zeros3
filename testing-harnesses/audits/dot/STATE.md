@@ -906,3 +906,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3860 actual controlled native tail overlap confirmed one-slot wrong bounded 10.80→19.11 ms and 16→32 KiB; four slots right bounded 21.28→10.96 ms at equal 48 KiB. Exact 84 normal/24 race and origin drain. Limited loopback setup only; no default; shared-egress holdout staged.
 
 - MA3864 clean stateless CAR geometry width substitution sealed normal/race with real signed public archives, producer, both Linux and inverse. No second stamp stacked. Same active lease renewed while MA3866 native trace is in flight.
+
+- MA3886 stages a no-runtime-change native physical pack read-count audit on MA3866 observations. Sparse same-pack merge opportunities were essentially absent in focus; dense adjacent records may already be batched, which the existing pack counters will distinguish.
