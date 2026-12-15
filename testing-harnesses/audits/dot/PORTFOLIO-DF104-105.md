@@ -10,7 +10,7 @@ is [separate](PORTFOLIO-DF103.md).
 |---|---|
 | Empty bulk negotiation reply | [MA3385](ma3385/README.md) sealed, current owner; same framing, no new wire behavior |
 | Multipart-only replay debt | [MA3392](ma3392/README.md) sealed at real 16 MiB floor; [MA3400](ma3400/README.md) matched stock: ~17.04 MB replay suffix vs 0.24–0.26 MB, exact normal/race |
-| Debt accrued while checkpoint busy | [MA3411](ma3411/README.md) sealed standalone; [MA3406](ma3406/README.md) production-floor replay 17.25 MB→0 at one additional generation |
+| Debt accrued while checkpoint busy | [MA3411](ma3411/README.md) sealed standalone; [MA3406](ma3406/README.md) production-floor replay 17.25 MB→0 at one additional generation; [MA3426](ma3426/README.md) populated holdout: 35.32→12.80 MB per warm open |
 | Shared journal read tails | [MA3396](ma3396/README.md) sealed tail-only on DF104/105; six ordinary/race, both builds. [MA3389](ma3389/README.md) measures real logical read sizes; gap cutting held |
 | Authenticated unit retention | [MA3416](ma3416/README.md) sealed without removing any HMAC/read; [MA3412](ma3412/README.md) isolated allocation, [MA3418](ma3418/README.md) whole warm-open allocs 19% lower by count, 3.8% by bytes; no speed claim |
 | Optional shared reopen bundle | [MA3424](ma3424/README.md) combines tail and authentication-preserving scratch with exact signed, runtime race and both Linux builds |

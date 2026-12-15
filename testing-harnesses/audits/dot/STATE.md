@@ -458,3 +458,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [LR921](hosted/lr921-historical-base-candidate-survival.md) models in-budget historical shortlist reserve vs repricing survivor bases; no default.
 
 - [MA3425](ma3425/README.md) held extra footer probe: fourteen physical forms and live seal controls passed ordinary/race, but active scans slowed in V2 despite one fewer descriptor open.
+
+- [MA3426](ma3426/README.md) populated quiet-recheck holdout: 4,096 live keys, 18,574 valid cycles, ~305 KB extra checkpoint, 17.26–17.30 MB uncovered→0; whole shared-open allocation median 35.32→12.80 MB, timing mixed; signed/owner/deep verification and separate race matched.
