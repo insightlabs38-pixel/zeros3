@@ -910,3 +910,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3886 stages a no-runtime-change native physical pack read-count audit on MA3866 observations. Sparse same-pack merge opportunities were essentially absent in focus; dense adjacent records may already be batched, which the existing pack counters will distinguish.
 
 - MA3866/LR946 exact pinned native pack record trace: 1,026 ordinary/race rows identical, 385 singleton call/pack groups, only three small multi-record groups and zero legal widening under tested caps. Dense excluded groups already have 210 zero-gap pairs; pending actual run counts before layout advice.
+
+- MA3888 stages append-only clean CAR output selection from MA3868: skip the derived CID temporary allocation in existing section scratch, leave index digest borrowing out. Native public signed, producer, race, both builds and inverse remain required.
