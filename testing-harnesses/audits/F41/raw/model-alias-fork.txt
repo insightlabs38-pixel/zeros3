@@ -1,0 +1,14 @@
+measured: materialized fork metadata 472 B/key, fork delete+prune 515 B/key, lookup 0.30 us (upper of base/fork)
+modelled break-even: overlay lookups per undiverged key before alias costs more than materializing it
+  cand rtt=  0ms fork wall 0.317 ms/key cpu 0.662 ms/key -> wall break-even 1,055 lookups, cpu break-even 2,202 lookups
+  cand rtt=  5ms fork wall 0.429 ms/key cpu 0.664 ms/key -> wall break-even 1,429 lookups, cpu break-even 2,210 lookups
+  cand rtt= 20ms fork wall 1.145 ms/key cpu 0.803 ms/key -> wall break-even 3,810 lookups, cpu break-even 2,672 lookups
+  pin  rtt=  0ms fork wall 1.121 ms/key cpu 1.358 ms/key -> wall break-even 3,730 lookups, cpu break-even 4,519 lookups
+  pin  rtt=  5ms fork wall 22.619 ms/key cpu 2.244 ms/key -> wall break-even 75,272 lookups, cpu break-even 7,469 lookups
+  pin  rtt= 20ms fork wall 83.534 ms/key cpu 3.395 ms/key -> wall break-even 277,983 lookups, cpu break-even 11,296 lookups
+modelled metadata: alias fork of N keys with diverged fraction d stores ~C0 + d*N*472 B (C0 ~ one journal alias record + origin pin, est. 300 B)
+  d=0.01 saving vs materialized: 99% of fork metadata and of fork-delete work (510 B/key not journaled)
+  d=0.1  saving vs materialized: 90% of fork metadata and of fork-delete work (464 B/key not journaled)
+  d=0.5  saving vs materialized: 50% of fork metadata and of fork-delete work (258 B/key not journaled)
+  d=0.9  saving vs materialized: 10% of fork metadata and of fork-delete work (52 B/key not journaled)
+modelled retention cost: the origin pin keeps each source version overwritten or deleted during the fork lifetime (~472 B metadata/key + its chunks); materialized forks already pin the chunks they reference.

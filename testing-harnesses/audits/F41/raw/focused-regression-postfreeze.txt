@@ -1,0 +1,7 @@
+# post-freeze: frozen candidate (lookahead 128), 2026-12-15T11:59:29Z
+# go test -count=1 -run 'Restore|Fork|Snapshot|SyncCommit|Witness|Replicat|DF89|DF100|FB02|NativeBatch|Sync|M8G|A4' .
+ok  	zeros3	95.213s
+EXIT 0
+# go test -race -tags f41lab -count=1 -run 'TestF41Eq|TestF41Incumbent' .
+ok  	zeros3	29.819s
+EXIT 0
