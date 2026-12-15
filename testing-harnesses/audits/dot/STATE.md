@@ -2,7 +2,7 @@
 
 ## Active audit: DF108/109 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T18:52:53+00:00; expires 2026-12-15T19:37:53+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T19:04:31+00:00; expires 2026-12-15T19:49:31+00:00.
 - New read-only upstream owner: `a3312015460ea99e451a681aafd875b38edab760` (DF108/109), tested parent `c6240416f7f059e6feb3982709a5650ada9e9d8d`, engine `e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47`. MA3782 verified 377 root blobs and passed the independent seven normal/six race/native builds.  Earlier DF106/107 patches remain pinned separately to `4064266c79cff4e8998e370d24894d95fe975aaa`; no older receipt changes owner. Publish only to `audit/dot`.
 - Prior DF104/105 archive/multipart receipts stay pinned to `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. MA3650 directly verified combined sparse wins and dense plan regression, so that bundle is held; MA3658 archive point lookup and MA3660 bounded selected-key routing have separate receipts. MA3670 confirmed exact dense allocation reduction; MA3686/3688 check the pinned-view reservation and page-cache pressure.
 - Recovery profile `--df104105-only` intentionally includes contiguous successors such as MA3662/3664. Verify every shard against the exact audit commit overlay, then run the serial launcher `--run --df104105`; completed phases should not be repeated. Last exact rehearsal 7a73db8618ffec89aa2e5d17898465a323b48147: 1,660 files, shards 830 and 830, no repeated tests.
@@ -842,3 +842,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3858 separately tests the smallest existing verified source-local reuse mechanism across reconstructed readers: carry one bounded content-addressed last chunk, never a locator or an open descriptor, and keep the declared-length check. It compares clustered and scattered workload controls against the narrow guard rather than assuming reuse or early full materialization dominates.
 
 - MA3828 resumed at its interrupted focus after reattachment; reused the exact producer stamp and finished three ordinary/two race groups, both Linux builds, exact forward/inverse. Sparse allocations exactly tied with near-equal elapsed; selected allocation benefit isolated to wide request-owned scratch. No extra decoded cache or format change.
+
+- MA3830 exact normal/race remote local fixture: skip an oversized prefix rather than clipping, which holds wide/ordinary/head-only wire costs, but wrong tail hints still spent 64 KiB unrestricted or 32 KiB bounded vs stock 16 KiB. No latency selection. LR944 links a primary cache episode study and 360-cell overlap model: with the same bytes a tail hint may help at four slots but harm at one. Renewed active exact lease without restarting the runner.

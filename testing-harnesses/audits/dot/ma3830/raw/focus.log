@@ -1,0 +1,60 @@
+=== RUN   TestMA3830RemoteTailOnly
+=== RUN   TestMA3830RemoteTailOnly/wide-0
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=wide arm=0 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=2097152 total_ns=213073005
+=== RUN   TestMA3830RemoteTailOnly/wide-1
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=wide arm=1 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=2097152 total_ns=158170033
+=== RUN   TestMA3830RemoteTailOnly/wide-2
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=wide arm=2 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=2097152 total_ns=5496282
+=== RUN   TestMA3830RemoteTailOnly/late-sparse-0
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=late-sparse arm=0 early_gets=0 early_bytes=0 demand_gets=2 demand_bytes=49152 total_ns=1923953
+=== RUN   TestMA3830RemoteTailOnly/late-sparse-1
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=late-sparse arm=1 early_gets=2 early_bytes=49152 demand_gets=0 demand_bytes=0 total_ns=2649707
+=== RUN   TestMA3830RemoteTailOnly/late-sparse-2
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=late-sparse arm=2 early_gets=1 early_bytes=16384 demand_gets=1 demand_bytes=32768 total_ns=1104687
+=== RUN   TestMA3830RemoteTailOnly/head-only-0
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=head-only arm=0 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=16384 total_ns=393343
+=== RUN   TestMA3830RemoteTailOnly/head-only-1
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=head-only arm=1 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=16384 total_ns=457109
+=== RUN   TestMA3830RemoteTailOnly/head-only-2
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=head-only arm=2 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=16384 total_ns=446363
+=== RUN   TestMA3830RemoteTailOnly/incorrect-tail-prediction-0
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=incorrect-tail-prediction arm=0 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=16384 total_ns=740207
+=== RUN   TestMA3830RemoteTailOnly/incorrect-tail-prediction-1
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=incorrect-tail-prediction arm=1 early_gets=2 early_bytes=49152 demand_gets=1 demand_bytes=16384 total_ns=1040300
+=== RUN   TestMA3830RemoteTailOnly/incorrect-tail-prediction-2
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=incorrect-tail-prediction arm=2 early_gets=1 early_bytes=16384 demand_gets=1 demand_bytes=16384 total_ns=670682
+=== RUN   TestMA3830RemoteTailOnly/ordinary-0
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=ordinary arm=0 early_gets=2 early_bytes=49152 demand_gets=0 demand_bytes=0 total_ns=698594
+=== RUN   TestMA3830RemoteTailOnly/ordinary-1
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=ordinary arm=1 early_gets=2 early_bytes=49152 demand_gets=0 demand_bytes=0 total_ns=524011
+=== RUN   TestMA3830RemoteTailOnly/ordinary-2
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=ordinary arm=2 early_gets=2 early_bytes=49152 demand_gets=0 demand_bytes=0 total_ns=435948
+=== RUN   TestMA3830RemoteTailOnly/late-sparse-warm-0
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=late-sparse-warm arm=0 early_gets=0 early_bytes=0 demand_gets=1 demand_bytes=16384 total_ns=211859
+=== RUN   TestMA3830RemoteTailOnly/late-sparse-warm-1
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=late-sparse-warm arm=1 early_gets=1 early_bytes=16384 demand_gets=0 demand_bytes=0 total_ns=334134
+=== RUN   TestMA3830RemoteTailOnly/late-sparse-warm-2
+    audit_history_prune_typed_test.go:76: MA3830 wire shape=late-sparse-warm arm=2 early_gets=1 early_bytes=16384 demand_gets=0 demand_bytes=0 total_ns=560085
+=== NAME  TestMA3830RemoteTailOnly
+    audit_history_prune_typed_test.go:80: MA3830 exact: cached native client wire, all eighteen demand lanes and drain
+--- PASS: TestMA3830RemoteTailOnly (1.07s)
+    --- PASS: TestMA3830RemoteTailOnly/wide-0 (0.28s)
+    --- PASS: TestMA3830RemoteTailOnly/wide-1 (0.30s)
+    --- PASS: TestMA3830RemoteTailOnly/wide-2 (0.07s)
+    --- PASS: TestMA3830RemoteTailOnly/late-sparse-0 (0.03s)
+    --- PASS: TestMA3830RemoteTailOnly/late-sparse-1 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/late-sparse-2 (0.03s)
+    --- PASS: TestMA3830RemoteTailOnly/head-only-0 (0.03s)
+    --- PASS: TestMA3830RemoteTailOnly/head-only-1 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/head-only-2 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/incorrect-tail-prediction-0 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/incorrect-tail-prediction-1 (0.04s)
+    --- PASS: TestMA3830RemoteTailOnly/incorrect-tail-prediction-2 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/ordinary-0 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/ordinary-1 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/ordinary-2 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/late-sparse-warm-0 (0.03s)
+    --- PASS: TestMA3830RemoteTailOnly/late-sparse-warm-1 (0.02s)
+    --- PASS: TestMA3830RemoteTailOnly/late-sparse-warm-2 (0.04s)
+PASS
+ok  	zeros3	1.089s
