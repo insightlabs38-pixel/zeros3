@@ -94287,17 +94287,16 @@ func (w repAppendWriter) Write(p []byte) (int, error) { *w.b = append(*w.b, p...
 
 // gzSeek is the parsed restart structure of a gzip representation with a seek index.
 type gzSeek struct {
-	g     *gzRecipe
-	sk    *repIRSkeleton
-	units []gzUnit
-	bits  []int64 // bit offset of each unit's first token in the DEFLATE stream
-	upos  []int64 // plaintext offset of each unit
-	utok  []int   // global index of each unit's first token
-	btok  []int   // global index of each block's first token; len(Blocks)+1 entries
-	bpos  []int64 // plaintext offset of each stored block
-	plain int64
-	cost  int64
-	rs    []int64 // the byte after each unit's first bit: a range starting there restarts at that unit
+	g  *gzRecipe
+	df *dfSeek
+	// the restart structure's layout (shared with df, read-only)
+	sk               *repIRSkeleton
+	units            []gzUnit
+	bits, upos, bpos []int64
+	utok, btok       []int
+	plain            int64
+	cost             int64
+	rs               []int64 // the byte after each unit's first bit: a range starting there restarts at that unit
 }
 
 func (z *gzSeek) restarts() ([]int64, int64) { return z.rs, 256 << 10 }
@@ -94310,19 +94309,88 @@ func newGzSeek(c *repCall, g *gzRecipe) (*gzSeek, error) {
 	if sk.Codec != repIRPred {
 		return nil, nil
 	}
-	nb, nu := len(sk.Blocks), len(sk.Units)
-	z := &gzSeek{g: g, sk: sk, units: units, bits: repSeekSums(g.seek), btok: make([]int, nb+1), bpos: make([]int64, nb),
-		upos: make([]int64, nu), utok: make([]int, nu), plain: c.Rep.Members[g.nTable].Size}
-	if len(z.bits) != nu || int64(len(g.header))+int64(sk.StreamLen)+8 != c.Rep.Size {
+	bits := repSeekSums(g.seek)
+	if len(bits) != len(sk.Units) || int64(len(g.header))+int64(sk.StreamLen)+8 != c.Rep.Size {
 		return nil, repCorrupt("gzip seek index does not match the skeleton")
 	}
+	plain := c.Rep.Members[g.nTable].Size
+	df, err := newDFSeek(sk, plain, bits, len(bits))
+	if err != nil {
+		return nil, err
+	}
+	df.unit = func(c *repCall, k int) ([]byte, error) { return units[k].bytes(c) }
+	df.plainWin = func(c *repCall, tr *repCodecTrace) (*repPlainWin, error) { return c.plainWin(g.nTable, plain, tr) }
+	df.key = c.ID
+	z := &gzSeek{g: g, df: df, sk: sk, units: units, bits: df.bits, upos: df.upos, bpos: df.bpos, utok: df.utok, btok: df.btok, plain: plain}
+	z.rs = make([]int64, len(bits))
+	for k, b := range bits {
+		z.rs[k] = int64(len(g.header)) + b/8 + 1
+	}
+	z.cost = int64(len(skel)) + 64*int64(len(sk.Blocks)) + 72*int64(len(sk.Units)) + 4096
+	return z, nil
+}
+
+func (z *gzSeek) readRange(c *repCall, off, n int64, w io.Writer) error {
+	hl, sl := int64(len(z.g.header)), int64(z.df.sk.StreamLen)
+	end := off + n
+	if off < 0 || n < 0 || end > hl+sl+8 {
+		return repCorrupt("range %d+%d of a %d byte gzip member", off, n, hl+sl+8)
+	}
+	if off < hl {
+		if _, err := w.Write(z.g.header[off:min(end, hl)]); err != nil {
+			return err
+		}
+	}
+	if a, b := max(off, hl)-hl, min(end, hl+sl)-hl; a < b {
+		if err := z.df.deflate(c, a, b, w, nil); err != nil {
+			return err
+		}
+	}
+	if end > hl+sl {
+		_, err := w.Write(z.g.trailer[max(off-hl-sl, 0) : end-hl-sl])
+		return err
+	}
+	return nil
+}
+
+// dfSeek (DF107, from F34) is the restart structure of one DEFLATE stream encoded as repIR predictive units, shared
+// by gzip and ZIP members: it regenerates stream bytes [a, b) from the last known unit whose first token begins
+// before a. The bit offset of each unit's first token comes from a stored seek index (known = every unit, proved
+// by every whole replay, which checks it) or is learned by replays: a replay records the offsets of the units it
+// passes, from a deterministic regeneration of authenticated inputs, and publishes them only when it reached its
+// range end without error, so a later range restarts at the nearest unit already seen. Once known, a learned
+// offset is checked like a stored one: a replay that reaches a unit at another bit is corrupt.
+type dfSeek struct {
+	sk       *repIRSkeleton
+	unit     func(c *repCall, k int) ([]byte, error)
+	plainWin func(c *repCall, tr *repCodecTrace) (*repPlainWin, error)
+	key      [32]byte // identity of the stream (the representation digest; ZIP adds the segment)
+	upos     []int64  // plaintext offset of each unit
+	utok     []int    // global index of each unit's first token
+	btok     []int    // global index of each block's first token; len(Blocks)+1 entries
+	bpos     []int64  // plaintext offset of each stored block
+	plain    int64
+
+	mu    sync.Mutex
+	bits  []int64 // bit offset of each unit's first token; entries below known are valid and never change
+	known int
+}
+
+// newDFSeek lays out the units and blocks of sk; bits holds the first known offsets (len(sk.Units) entries).
+func newDFSeek(sk *repIRSkeleton, plain int64, bits []int64, known int) (*dfSeek, error) {
+	nb, nu := len(sk.Blocks), len(sk.Units)
+	if len(bits) != nu || known < 0 || known > nu {
+		return nil, repCorrupt("seek index has %d entries for %d units", len(bits), nu)
+	}
+	z := &dfSeek{sk: sk, bits: bits, known: known, btok: make([]int, nb+1), bpos: make([]int64, nb),
+		upos: make([]int64, nu), utok: make([]int, nu), plain: plain}
 	var stored []int
 	for bi := range sk.Blocks {
 		m := &sk.Blocks[bi]
 		if m.Kind == repDFStored {
 			stored = append(stored, bi)
 		} else if m.Pred && m.NTokens > repIRmaxPredictTokens {
-			return nil, repCorrupt("gzip block %d predicts its header from %d tokens", bi, m.NTokens)
+			return nil, repCorrupt("deflate block %d predicts its header from %d tokens", bi, m.NTokens)
 		}
 		z.btok[bi+1] = z.btok[bi] + m.NTokens
 	}
@@ -94334,10 +94402,10 @@ func newGzSeek(c *repCall, g *gzRecipe) (*gzSeek, error) {
 			acc += int64(sk.Blocks[stored[si]].StoredLen)
 		}
 		if si < len(stored) && z.btok[stored[si]] < ti+u.NTokens || u.NTokens < 1 || u.PlainLen > 1<<20 {
-			return nil, repCorrupt("gzip unit %d layout", k)
+			return nil, repCorrupt("deflate unit %d layout", k)
 		}
-		if k > 0 && z.bits[k] < z.bits[k-1] || z.bits[k] > 8*int64(sk.StreamLen) {
-			return nil, repCorrupt("gzip seek index entry %d", k)
+		if k < known && (k > 0 && bits[k] < bits[k-1] || bits[k] > 8*int64(sk.StreamLen)) {
+			return nil, repCorrupt("seek index entry %d", k)
 		}
 		z.upos[k], z.utok[k] = acc, ti
 		acc += int64(u.PlainLen)
@@ -94347,63 +94415,58 @@ func newGzSeek(c *repCall, g *gzRecipe) (*gzSeek, error) {
 		z.bpos[stored[si]] = acc
 		acc += int64(sk.Blocks[stored[si]].StoredLen)
 	}
-	if ti != z.btok[nb] || acc != z.plain {
-		return nil, repCorrupt("gzip units cover %d tokens and %d plaintext bytes, the stream %d and %d", ti, acc, z.btok[nb], z.plain)
+	if ti != z.btok[nb] || acc != plain {
+		return nil, repCorrupt("deflate units cover %d tokens and %d plaintext bytes, the stream %d and %d", ti, acc, z.btok[nb], plain)
 	}
-	z.rs = make([]int64, nu)
-	for k, b := range z.bits {
-		z.rs[k] = int64(len(g.header)) + b/8 + 1
-	}
-	z.cost = int64(len(skel)) + 64*int64(nb) + 72*int64(nu) + 4096
 	return z, nil
 }
 
-func (z *gzSeek) readRange(c *repCall, off, n int64, w io.Writer) error {
-	hl, sl := int64(len(z.g.header)), int64(z.sk.StreamLen)
-	end := off + n
-	if off < 0 || n < 0 || end > hl+sl+8 {
-		return repCorrupt("range %d+%d of a %d byte gzip member", off, n, hl+sl+8)
+// restartFor returns the last known unit whose first token begins in a byte before a (-1: the stream start) and
+// how many units are known.
+func (z *dfSeek) restartFor(a int64) (int, int64, int) {
+	z.mu.Lock()
+	known := z.known
+	z.mu.Unlock()
+	u0 := sort.Search(known, func(i int) bool { return z.bits[i]/8 >= a }) - 1
+	if a <= 0 || u0 < 0 {
+		return -1, 0, known
 	}
-	if off < hl {
-		if _, err := w.Write(z.g.header[off:min(end, hl)]); err != nil {
-			return err
-		}
-	}
-	if a, b := max(off, hl)-hl, min(end, hl+sl)-hl; a < b {
-		if err := z.deflate(c, a, b, w); err != nil {
-			return err
-		}
-	}
-	if end > hl+sl {
-		_, err := w.Write(z.g.trailer[max(off-hl-sl, 0) : end-hl-sl])
-		return err
-	}
-	return nil
+	return u0, z.bits[u0], known
 }
 
-// deflate writes bytes [a, b) of the DEFLATE stream, starting at the last unit whose first token begins in a byte
-// before a.
-func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
+// learn publishes offsets a replay observed for units [from, from+len(got)).
+func (z *dfSeek) learn(from int, got []int64) {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	for k := z.known; k < from+len(got) && k >= from; k++ {
+		z.bits[k] = got[k-from]
+		z.known = k + 1
+	}
+}
+
+// deflate writes bytes [a, b) of the DEFLATE stream, starting at the last known unit whose first token begins
+// in a byte before a.
+func (z *dfSeek) deflate(c *repCall, a, b int64, w io.Writer, pw *repPlainWin) error {
 	tr := c.codecTrace()
-	pw, err := c.plainWin(z.g.nTable, z.plain, tr)
-	if err != nil {
-		return err
+	var err error
+	if pw == nil {
+		if pw, err = z.plainWin(c, tr); err != nil {
+			return err
+		}
 	}
 	buckets := repIRBucketReplay()
 	pw.narrow = buckets && b-a <= 64<<10
 	tk := &gzTokens{z: z, c: c, pw: pw, tr: tr, buckets: buckets}
-	u0 := sort.Search(len(z.bits), func(i int) bool { return z.bits[i]/8 >= a }) - 1
-	var startBit int64
+	u0, startBit, known := z.restartFor(a)
 	first, bi := 0, 0
-	if a > 0 && u0 >= 0 {
-		startBit, first = z.bits[u0], z.utok[u0]
+	if u0 >= 0 {
+		first = z.utok[u0]
 		bi = sort.Search(len(z.sk.Blocks), func(i int) bool { return z.btok[i+1] > first })
-	} else {
-		u0 = -1
 	}
 	clip := &repClip{w: w, pos: startBit / 8, a: a, b: b}
 	sw := repDFNewStreamWriterAt(clip, startBit)
-	next := u0 + 1 // the next unit whose starting bit is compared with the index
+	next := u0 + 1 // the next unit whose starting bit is compared with the index or recorded
+	var learned []int64
 	done := func() bool { return sw.BitPos() >= 8*b }
 	resume := u0 >= 0
 	var buf []repDFToken
@@ -94438,14 +94501,14 @@ func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
 			}
 			kind, pm, ok := repIRzlibBlock(buf, plainLen)
 			if !ok || kind != repDFDynamic {
-				return repCorrupt("gzip block %d: predicted header is not dynamic", bi)
+				return repCorrupt("deflate block %d: predicted header is not dynamic", bi)
 			}
 			hdr = &pm
 		}
 		if m.Kind == repDFDynamic {
 			blk.HLIT, blk.HDIST, blk.HCLEN, blk.CLLens, blk.CLSyms = hdr.HLIT, hdr.HDIST, hdr.HCLEN, hdr.CLLens, hdr.CLSyms
 			if blk.LitLens, blk.DistLens = repIRExpandLengths(hdr); blk.LitLens == nil {
-				return repCorrupt("gzip block %d code lengths", bi)
+				return repCorrupt("deflate block %d code lengths", bi)
 			}
 		}
 		t := z.btok[bi]
@@ -94460,8 +94523,12 @@ func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
 		}
 		for ; t < z.btok[bi+1] && !done(); t++ {
 			if next < len(z.utok) && z.utok[next] == t {
-				if sw.BitPos() != z.bits[next] {
-					return repCorrupt("gzip unit %d starts at bit %d, the seek index says %d", next, sw.BitPos(), z.bits[next])
+				if next < known {
+					if sw.BitPos() != z.bits[next] {
+						return repCorrupt("deflate unit %d starts at bit %d, the seek index says %d", next, sw.BitPos(), z.bits[next])
+					}
+				} else if next == known+len(learned) {
+					learned = append(learned, sw.BitPos())
 				}
 				next++
 			}
@@ -94494,7 +94561,12 @@ func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
 		return err
 	}
 	if clip.pos < b || b == int64(z.sk.StreamLen) && clip.pos != b {
-		return repCorrupt("gzip replay ends at %d, the range at %d", clip.pos, b)
+		return repCorrupt("deflate replay ends at %d, the range at %d", clip.pos, b)
+	}
+	if len(learned) > 0 {
+		// only offsets of a replay that ran to its range without error are kept; the unit just before the range
+		// end may be cut mid-token, but its first token was written whole, so its offset is final
+		z.learn(known, learned)
 	}
 	tr.Restarts++
 	tr.OutBytes += clip.pos - startBit/8
@@ -94503,7 +94575,7 @@ func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
 
 // gzTokens decodes units on demand, keeping the last few (a predicted header revisits its block's units).
 type gzTokens struct {
-	z       *gzSeek
+	z       *dfSeek
 	c       *repCall
 	pw      *repPlainWin
 	tr      *repCodecTrace
@@ -94521,7 +94593,7 @@ func (g *gzTokens) at(t int) (repDFToken, error) {
 	}
 	u := sort.Search(len(g.z.utok), func(i int) bool { return g.z.utok[i] > t }) - 1
 	if u < 0 {
-		return 0, repCorrupt("gzip token %d has no unit", t)
+		return 0, repCorrupt("deflate token %d has no unit", t)
 	}
 	for i := 0; i < g.n; i++ {
 		if g.keys[i] == u {
@@ -94550,19 +94622,19 @@ func (g *gzTokens) decode(k int, toks []repDFToken) ([]repDFToken, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, err := g.z.units[k].bytes(g.c)
+	data, err := g.z.unit(g.c, k)
 	if err != nil {
 		return nil, err
 	}
 	rel := int(start - wbase)
 	runs, err := repIRnewPredictor(pl, 0).decodeUnitMode(data, rel, u.PlainLen, g.buckets)
 	if err != nil {
-		return nil, fmt.Errorf("%w: gzip unit %d: %v", errRepCorrupt, k, err)
+		return nil, fmt.Errorf("%w: deflate unit %d: %v", errRepCorrupt, k, err)
 	}
 	pos := rel
 	for _, r := range runs {
 		if int(r.Lits) > len(pl)-pos {
-			return nil, repCorrupt("gzip unit %d overruns its plaintext", k)
+			return nil, repCorrupt("deflate unit %d overruns its plaintext", k)
 		}
 		for _, b := range pl[pos : pos+int(r.Lits)] {
 			toks = append(toks, repDFLiteral(b))
@@ -94570,14 +94642,14 @@ func (g *gzTokens) decode(k int, toks []repDFToken) ([]repDFToken, error) {
 		pos += int(r.Lits)
 		if r.M != 0 {
 			if int64(r.M.Distance()) > start+int64(pos-rel) {
-				return nil, repCorrupt("gzip unit %d match distance", k)
+				return nil, repCorrupt("deflate unit %d match distance", k)
 			}
 			toks = append(toks, r.M)
 			pos += r.M.Length()
 		}
 	}
 	if len(toks) != u.NTokens || pos-rel != u.PlainLen {
-		return nil, repCorrupt("gzip unit %d decodes to %d tokens / %d bytes, the skeleton says %d / %d", k, len(toks), pos-rel, u.NTokens, u.PlainLen)
+		return nil, repCorrupt("deflate unit %d decodes to %d tokens / %d bytes, the skeleton says %d / %d", k, len(toks), pos-rel, u.NTokens, u.PlainLen)
 	}
 	g.tr.Units++
 	g.tr.UnitBytes += int64(len(data))
@@ -105160,7 +105232,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature},
 	}
 }
 
@@ -105351,6 +105423,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			}
 			if need.translateRelative {
 				addFeature(deflateTranslateRelativeFeature)
+			}
+			if need.zipSeek {
+				addFeature(zipSeekFeature)
 			}
 		}
 	}
@@ -117675,9 +117750,18 @@ const (
 	zipSegRaw     = 1
 	zipSegStored  = 2
 	zipSegDeflate = 3
-	zipMaxEntries = 1 << 20
-	zipMaxTable   = 256 << 20
+	// DF107: a DEFLATE segment followed by its seek index, the delta-varint bit offset of each unit's first token
+	// (the encoder's range index). Only a recipe flagged zipRecipeIndexed holds one, and a store holding such a
+	// recipe carries zipSeekFeature: builds without DF107 refuse it.
+	zipSegDeflateIdx = 4
+	zipRecipeIndexed = 1         // recipe flag after the member count: segments may carry a seek index
+	zipSeekFeature   = "zipseek" // DF107: store feature of ZIP recipes with seek indexes
+	zipMaxEntries    = 1 << 20
+	zipMaxTable      = 256 << 20
 )
+
+// zipWriteIndex is false only in tests that build legacy (index-less) ZIP recipes.
+var zipWriteIndex = true
 
 type zipSeg struct {
 	kind            byte
@@ -117686,6 +117770,7 @@ type zipSeg struct {
 	raw             []byte
 	skel            []byte
 	units           [][]byte
+	index           []byte // DF107: zipSegDeflateIdx seek index (nil: none)
 }
 
 type zipEntry struct{ lh, csize, usize, method, flags int64 }
@@ -117778,6 +117863,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 	var table []byte
 	var segs int64
 	var cur, plain int64
+	indexed, anyIndex := b.seek && zipWriteIndex, false
 	raw := func(to int64) error {
 		if to <= cur {
 			return nil
@@ -117798,6 +117884,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 		plain      []byte
 		skel       []byte
 		units      [][]byte
+		index      []byte // DF107: seek index (nil: none)
 		ok, stored bool
 	}
 	var hdr [30]byte
@@ -117858,6 +117945,9 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 					return // not exactly replayable: RAW
 				}
 				j.plain, j.skel, j.units, j.ok = sink.plain, st.Skeleton, sink.units, true
+				if indexed && len(sink.units) > 1 {
+					j.index = st.RangeIndexData // DF107: restart points for ranges inside the entry
+				}
 			}(j, buf)
 		}
 		wg.Wait()
@@ -117877,18 +117967,25 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 			if j.stored {
 				table = binary.AppendUvarint(append(table, zipSegStored), uint64(j.z.csize))
 			} else {
-				table = binary.AppendUvarint(append(table, zipSegDeflate), uint64(j.z.usize))
+				kind := byte(zipSegDeflate)
+				if j.index != nil {
+					kind, anyIndex = zipSegDeflateIdx, true
+				}
+				table = binary.AppendUvarint(append(table, kind), uint64(j.z.usize))
 				table = binary.AppendUvarint(table, uint64(j.z.csize))
 				table = append(binary.AppendUvarint(table, uint64(len(j.skel))), j.skel...)
 				table = binary.AppendUvarint(table, uint64(len(j.units)))
 				for _, u := range j.units {
 					table = append(binary.AppendUvarint(table, uint64(len(u))), u...)
 				}
+				if j.index != nil {
+					table = append(binary.AppendUvarint(table, uint64(len(j.index))), j.index...)
+				}
 			}
 			segs++
 			plain += j.z.usize
 			cur = j.data + j.z.csize
-			j.plain, j.units = nil, nil
+			j.plain, j.units, j.index = nil, nil, nil
 			if len(table) > zipMaxTable {
 				return nil, fmt.Errorf("%w: zip table", errRepLimit)
 			}
@@ -117913,8 +118010,27 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 		return nil, fmt.Errorf("%w: zip plaintext", errRepUnsupported)
 	}
 	keep = true
-	out := &repObject{Kind: repKindZip, Size: size, Members: append(members, body), Recipe: binary.AppendUvarint(nil, uint64(len(members)))}
+	recipe := binary.AppendUvarint(nil, uint64(len(members)))
+	if anyIndex {
+		recipe = append(recipe, zipRecipeIndexed)
+	}
+	out := &repObject{Kind: repKindZip, Size: size, Members: append(members, body), Recipe: recipe}
 	return out, nil
+}
+
+// zipRecipeOf parses a ZIP recipe: the table member count and whether segments may carry a seek index.
+func zipRecipeOf(o *repObject) (nt uint64, indexed, ok bool) {
+	r := o.Recipe
+	nt, k := binary.Uvarint(r)
+	switch {
+	case k <= 0:
+		return 0, false, false
+	case k == len(r):
+		return nt, false, true
+	case k+1 == len(r) && r[k] == zipRecipeIndexed:
+		return nt, true, true
+	}
+	return 0, false, false
 }
 
 // zipParse reads and checks a ZIP representation's table against the output and plaintext sizes.
@@ -117924,9 +118040,8 @@ func zipParse(c *repCall) ([]zipSeg, error) {
 			return v, nil
 		}
 	}
-	r := c.Rep.Recipe
-	nt, k := binary.Uvarint(r)
-	if k != len(r) || nt < 1 || nt+1 != uint64(len(c.Rep.Members)) || c.Rep.Members[nt].Role != repBody {
+	nt, indexed, ok := zipRecipeOf(c.Rep)
+	if !ok || nt < 1 || nt+1 != uint64(len(c.Rep.Members)) || c.Rep.Members[nt].Role != repBody {
 		return nil, repCorrupt("zip recipe members")
 	}
 	t, err := readTable(c, int(nt), zipMaxTable+16)
@@ -117967,7 +118082,10 @@ func zipParse(c *repCall) ([]zipSeg, error) {
 				return nil, bad("stored")
 			}
 			s.outLen, s.plainLen = l, l
-		case zipSegDeflate:
+		case zipSegDeflate, zipSegDeflateIdx:
+			if s.kind == zipSegDeflateIdx && !indexed {
+				return nil, bad("seek index in an unflagged recipe")
+			}
 			pl, ok1 := uv()
 			cl, ok2 := uv()
 			sl, ok3 := uv()
@@ -117994,6 +118112,14 @@ func zipParse(c *repCall) ([]zipSeg, error) {
 				}
 				s.units, t = append(s.units, t[:l]), t[l:]
 			}
+			if s.kind == zipSegDeflateIdx {
+				l, ok := uv()
+				if !ok || l > int64(len(t)) {
+					return nil, bad("seek index")
+				}
+				s.index, t = t[:l], t[l:]
+				s.kind = zipSegDeflate
+			}
 		default:
 			return nil, bad("segment type")
 		}
@@ -118011,7 +118137,7 @@ func zipParse(c *repCall) ([]zipSeg, error) {
 }
 
 // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
-func zipWrite(s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
 	switch s.kind {
 	case zipSegRaw:
 		_, err := w.Write(s.raw[lo:hi])
@@ -118024,6 +118150,22 @@ func zipWrite(s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
 		_, err := w.Write(buf)
 		return err
 	}
+	if (lo > 0 || hi < s.outLen) && len(s.units) > 1 {
+		// DF107: a part of an entry is regenerated from the nearest unit whose offset is stored or was learned,
+		// up to the range end; a whole entry is replayed serially below (F34: parallel pieces cost 1.6x)
+		z, err := zipSeekOf(c, k, s)
+		if err != nil {
+			return err
+		}
+		if z != nil {
+			src := plain
+			if za, ok := plain.(*zipAhead); ok { // the read-ahead window serves whole entries, not a few units
+				src = za.ra
+			}
+			pw := &repPlainWin{body: io.NewSectionReader(src, s.plain, s.plainLen), size: s.plainLen, tr: c.codecTrace()}
+			return z.deflate(c, lo, hi, w, pw)
+		}
+	}
 	cw := &repClip{w: w, a: lo, b: hi}
 	units := func(i int) ([]byte, error) {
 		if i < 0 || i >= len(s.units) {
@@ -118031,11 +118173,82 @@ func zipWrite(s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
 		}
 		return s.units[i], nil
 	}
-	err := repIRReconstructStream(cw, s.skel, units, io.NewSectionReader(plain, s.plain, s.plainLen), repIRStreamDecodeOptions{Workers: 1})
+	opt := repIRStreamDecodeOptions{Workers: 1}
+	if s.index != nil { // a whole replay checks the stored index, so the store's proof establishes it
+		bits, err := zipIndexBits(s, len(s.units))
+		if err != nil {
+			return err
+		}
+		opt.UnitBits = bits
+	}
+	err := repIRReconstructStream(cw, s.skel, units, io.NewSectionReader(plain, s.plain, s.plainLen), opt)
 	if err == nil && cw.pos != s.outLen {
 		err = repCorrupt("zip entry replayed %d of %d bytes", cw.pos, s.outLen)
 	}
 	return err
+}
+
+// zipSeekOf returns the restart structure of DEFLATE segment k, shared through the read cache so
+// learned unit offsets outlive the request; nil when the segment's units are not predictive.
+func zipSeekOf(c *repCall, k int, s *zipSeg) (*dfSeek, error) {
+	var kb [37]byte
+	copy(kb[:], c.ID[:])
+	kb[32] = 'Z'
+	binary.LittleEndian.PutUint32(kb[33:], uint32(k))
+	key := sha256.Sum256(kb[:])
+	if c.env.Cache != nil {
+		if v, ok := c.env.Cache.getDerived(key).(*dfSeek); ok {
+			return v, nil
+		}
+	}
+	sk, err := repIRParseSkeleton(s.skel, int(max(s.plainLen, 1)))
+	if err != nil {
+		return nil, repCorrupt("zip entry skeleton: %v", err)
+	}
+	if sk.Codec != repIRPred || len(sk.Units) != len(s.units) || int64(sk.StreamLen) != s.outLen {
+		return nil, nil
+	}
+	bits, known := make([]int64, len(sk.Units)), 0
+	if s.index != nil {
+		if bits, err = zipIndexBits(s, len(sk.Units)); err != nil {
+			return nil, err
+		}
+		known = len(bits)
+	}
+	z, err := newDFSeek(sk, s.plainLen, bits, known)
+	if err != nil {
+		return nil, err
+	}
+	units := s.units
+	z.unit = func(_ *repCall, i int) ([]byte, error) {
+		if i < 0 || i >= len(units) {
+			return nil, repCorrupt("zip unit %d of %d", i, len(units))
+		}
+		return units[i], nil
+	}
+	z.key = key
+	if c.env.Cache != nil {
+		c.env.Cache.putDerived(key, z, int64(len(s.skel))+224*int64(len(sk.Blocks))+80*int64(len(sk.Units))+4096)
+	}
+	return z, nil
+}
+
+// zipIndexBits decodes segment s's stored seek index into the bit offset of each of its nu units.
+func zipIndexBits(s *zipSeg, nu int) ([]int64, error) {
+	bits := make([]int64, 0, nu)
+	var acc int64
+	for ix := s.index; len(ix) > 0; {
+		v, n := binary.Uvarint(ix)
+		if n <= 0 || v > 8*uint64(s.outLen) || len(bits) == nu {
+			return nil, repCorrupt("zip seek index entry %d", len(bits))
+		}
+		acc += int64(v)
+		bits, ix = append(bits, acc), ix[n:]
+	}
+	if len(bits) != nu {
+		return nil, repCorrupt("zip seek index has %d entries for %d units", len(bits), nu)
+	}
+	return bits, nil
 }
 
 // zipAhead serves a ZIP's plaintext slices from a read-ahead window over the body (safe for concurrent entries).
@@ -118100,14 +118313,14 @@ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
 		last := &segs[j-1]
 		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
 	}
-	clip := func(k int, w io.Writer) error {
+	clip := func(c *repCall, k int, w io.Writer) error {
 		s := &segs[k]
-		return zipWrite(s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+		return zipWrite(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
 	}
 	workers := min(runtime.GOMAXPROCS(0), 4)
 	if j-i < 8 || workers < 2 {
 		for k := i; k < j; k++ {
-			if err := clip(k, w); err != nil {
+			if err := clip(c, k, w); err != nil {
 				return err
 			}
 		}
@@ -118124,7 +118337,7 @@ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
 			var one [1]byte
 			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start
 		}
-		outs, errs := make([][]byte, hi-lo), make([]error, hi-lo)
+		outs, errs, trs := make([][]byte, hi-lo), make([]error, hi-lo), make([]repCodecTrace, hi-lo)
 		var wg sync.WaitGroup
 		sem := make(chan struct{}, workers)
 		for k := lo; k < hi; k++ {
@@ -118133,11 +118346,16 @@ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
 			go func(k int) {
 				defer func() { <-sem; wg.Done() }()
 				var b bytes.Buffer
-				errs[k-lo] = clip(k, &b)
+				cc := *c // a trace per worker (the shared seeker records into it)
+				cc.work, cc.declared, cc.scratch, cc.trace = nil, nil, nil, &trs[k-lo]
+				errs[k-lo] = clip(&cc, k, &b)
 				outs[k-lo] = b.Bytes()
 			}(k)
 		}
 		wg.Wait()
+		for i := range trs {
+			c.codecTrace().add(trs[i])
+		}
 		for k := range outs {
 			if errs[k] != nil {
 				return errs[k]
@@ -134102,7 +134320,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -134156,7 +134374,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -142696,6 +142914,7 @@ type repReplayNeeds struct {
 	bitPatch          bool // GF2: exact compressed output frames
 	translate         bool // GF7: exact translated DEFLATE blocks
 	translateRelative bool // DF2: sparse arithmetic distance corrections
+	zipSeek           bool // DF107: ZIP DEFLATE entries carry seek indexes
 }
 
 func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
@@ -142728,6 +142947,10 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
 		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
+		if obj.Kind == repKindZip {
+			_, ix, _ := zipRecipeOf(obj)
+			need.zipSeek = need.zipSeek || ix
+		}
 		need.hard = need.hard || obj.Kind == repKindSplice && splNeedsHard(env, id, obj)
 		switch obj.Kind {
 		case repKindGzip:
