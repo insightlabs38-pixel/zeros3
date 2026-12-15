@@ -916,3 +916,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3868 exact ordinary/race: append-only saves ~86 KB and 3,074 allocation events on wide index-hot whole CAR1/CAR2; late small clips save 112 B. Index digest borrow saves 49 KB but sorted codec regresses in paired timing; hold it. MA3888 clean append-only staged.
 
 - MA3890 stages a narrow same-tier, stage-cost-nonincreasing single victim exchange on <=16 native candidates, replaying source/stage budgets and stock vs experimental actual maintenance with reopen. It follows MA3870 measured crossover, not global lifetime grouping.
+
+- MA3870 native victim shadow exact 44 budget rows ordinary/race, stock maintained/reopened survivors. Source-only oracle improves 13/44; equal-stage only 3/44, best 33,040→41,300 B predicted reclaim with lower stage. No native gain claim yet; MA3890 tests actual apply.
