@@ -42,7 +42,10 @@ args.add_argument('--overlay-ref',help='exact already-verified audit/dot commit 
 args.add_argument('--check-only',action='store_true',help='verify local files without downloads or writes')
 args.add_argument('--runtime-only',action='store_true',help='skip overlay-only reports and redacted archives; retain source, phase outputs and gates')
 args.add_argument('--latest-owner',action='store_true',help='restore the DF99/100 native frontier and contiguous future audit inputs only')
+args.add_argument('--df103-only',action='store_true',help='restore only the new owner queue and required cross-owner helpers')
 opts=args.parse_args()
+if opts.df103_only:
+    opts.latest_owner=True
 if opts.latest_owner:
     opts.runtime_only=True
     if not opts.overlay:args.error('--latest-owner requires a pinned overlay')
@@ -60,9 +63,9 @@ if opts.overlay:
     latest_dependencies={
         'ma3299/generate.py','ma3301/generate.py','ma3301/ma3301_test.go','ma3301/run.exit',
         'ma3305/run.exit','lr898/fixture.py','lr900/extract.py','lr900/skip.go',
-        'lr900/cdc_test.go','lr901/adaptive.go','lr901/run.exit'
+        'lr900/cdc_test.go','lr901/adaptive.go','lr901/run.exit','ma2510/tmp/srcmap.py'
     }
-    selected_tools.update(('run-tools/resume-df99100-current.sh','run-tools/resume-df103-current.sh','run-tools/qualify-df103.sh'))
+    selected_tools.update(('run-tools/resume-df99100-current.sh','run-tools/resume-df103-current.sh','run-tools/qualify-df103.sh','run-tools/run_phase.sh'))
     def current_owner_stage(path):
         stage=path.split('/')[0]
         if not re.fullmatch(r'(ma|lr)[0-9]+',stage):
@@ -84,6 +87,21 @@ if opts.overlay:
             continue  # original queue has derived data aliases; don't follow them
         basepaths[path]={'ref':opts.overlay_ref,'from':'testing-harnesses/audits/dot/'+path,'to':path,'sha':row['blob']}
     items=list(basepaths.values())
+
+if opts.df103_only:
+    required={
+        'run-tools/run_phase.sh','run-tools/run-stamp-guard.sh',
+        'run-tools/cache-reclaim.py','run-tools/qualify-df103.sh',
+        'run-tools/resume-df103-current.sh','ma2510/tmp/srcmap.py',
+        'ma3335/owner-root.json','ma3335/hydrate.py','ma3335/run.sh',
+    }
+    linked={'ma3328/generate.py','ma3328/run.exit','run-tools/register-current-publication.py'}
+    def new_stage(path):
+        m=re.fullmatch(r'ma([0-9]+)',path.split('/')[0])
+        return m is not None and int(m[1])>=3335
+    items=[x for x in items if x['to'] in required or x['to'] in linked or new_stage(x['to'])]
+    missing=required-{x['to'] for x in items}
+    if missing:raise SystemExit('DF103 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))
 
 if not items or len(items)>1024 or not 1<=opts.workers<=24:
     raise SystemExit('Unexpected manifest length or worker count; consider --runtime-only for a large overlay')
