@@ -1,0 +1,283 @@
+diff --git a/zeros3.go b/zeros3.go
+index cb73ae265..7c68f188d 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90830,8 +90830,11 @@ func init() {
+ 			panic("zstdz3: predefined table: " + err.Error())
+ 		}
+ 		// Predefined tables are shared across concurrent parser/replay calls.
+-		// Publish their encoding indexes fully initialized.
++		// Publish their encoding indexes fully initialized, the dense inverse
++		// included: prev builds it lazily (a counter, then initInv), which on a
++		// shared table was a data race between concurrent replays (F38).
+ 		t.initEnc()
++		t.initInv()
+ 		repZSpredTables[i] = t
+ 	}
+ }
+@@ -142874,12 +142877,19 @@ func repSSDecode(w io.Writer, recipe []byte, get repSSGetter, lim repSSLimits) e
+ // the data blocks overlapping the range are rebuilt, and only the groups holding their
+ // records are fetched; the tail component is fetched only if the range reaches it.
+ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
+-	var st repSSRangeStats
+ 	lim = lim.norm()
+ 	rec, err := repSSParseRecipe(recipe, lim)
+ 	if err != nil {
+-		return st, err
++		return repSSRangeStats{}, err
+ 	}
++	return repSSdecodeRangeParsed(w, rec, get, off, n, lim)
++}
++
++// repSSdecodeRangeParsed is DecodeRange over a recipe already parsed (and validated) with lim; it only reads rec,
++// so one parsed recipe may serve concurrent reads (F38: the read cache keeps it by representation digest).
++func repSSdecodeRangeParsed(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++	var st repSSRangeStats
++	lim = lim.norm()
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -150399,11 +150409,36 @@ func repSCParquetRangeTo(c *repCall, w io.Writer, off, n int64) (repPQRangeStats
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetRecipe(c)
++	rec, err := repSCparquetParsed(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	if off < 0 || n < 0 || off > rec.Size || n > rec.Size-off {
++		return repPQRangeStats{}, repPQrecipeErr("range [%d,+%d) outside the %d byte file", off, n, rec.Size)
++	}
++	return repPQdecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++}
++
++// repSCparquetParsed is repSCsstParsed for Parquet: the parsed recipe, kept in the read cache by digest (F38).
++func repSCparquetParsed(c *repCall) (*repPQRecipe, error) {
++	cache := c.env.Cache
++	if cache != nil {
++		if v, ok := cache.getDerived(c.ID).(*repPQRecipe); ok {
++			return v, nil
++		}
++	}
++	raw, err := repSCparquetRecipe(c)
++	if err != nil {
++		return nil, err
++	}
++	rec, err := repPQParseRecipe(raw, repStructuredParquetLimits())
++	if err != nil {
++		return nil, err
++	}
++	if cache != nil {
++		cache.putDerived(c.ID, rec, 3*int64(len(raw))+int64(len(rec.Segs))*96+1024)
++	}
++	return rec, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -150457,15 +150492,40 @@ func repSCReadSSTRange(c *repCall, off, n int64) ([]byte, repSSRangeStats, error
+ 	if c.Rep.Kind != repKindSST {
+ 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
+ 	}
+-	rec, err := repSCsstRecipe(c)
++	rec, err := repSCsstParsed(c)
+ 	if err != nil {
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSdecodeRangeParsed(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+ 	return out.Bytes(), st, err
+ }
+ 
++// repSCsstParsed returns the representation's parsed recipe, kept in the read cache by the representation's
++// digest: the recipe is immutable once published, so a range read no longer re-parses (and re-validates) the
++// whole recipe, about 1 ms per 4 KiB read of a 6 MB table (F38). A miss validates exactly as before.
++func repSCsstParsed(c *repCall) (*repSSRecipe, error) {
++	cache := c.env.Cache
++	if cache != nil {
++		if v, ok := cache.getDerived(c.ID).(*repSSRecipe); ok {
++			return v, nil
++		}
++	}
++	raw, err := repSCsstRecipe(c)
++	if err != nil {
++		return nil, err
++	}
++	lim := repStructuredSSTLimits().norm()
++	rec, err := repSSParseRecipe(raw, lim)
++	if err != nil {
++		return nil, err
++	}
++	if cache != nil {
++		cache.putDerived(c.ID, rec, 2*int64(len(raw))+int64(len(rec.Blocks))*64+int64(len(rec.Groups))*4+1024)
++	}
++	return rec, nil
++}
++
+ // Structured policy bounds stored components, metadata and per-page scratch.
+ func repStructuredSSTLimits() repSSLimits {
+ 	return repSSLimits{MaxBlocks: 65536, MaxBlockBytes: 16 << 20, MaxDecoded: 16 << 20, MaxEntries: 262144, MaxMeta: 16 << 20, MaxTail: 16 << 20, MaxRecordBytes: 1 << 20, MaxRecipe: 16 << 20}
+diff --git a/zeros3_f38_structured_cache_test.go b/zeros3_f38_structured_cache_test.go
+new file mode 100644
+index 000000000..801d508f7
+--- /dev/null
++++ b/zeros3_f38_structured_cache_test.go
+@@ -0,0 +1,156 @@
++package main
++
++import (
++	"bytes"
++	"encoding/json"
++	"math/rand"
++	"os"
++	"sync"
++	"testing"
++)
++
++// F38: a structured range read takes its parsed recipe from the read cache, keyed by the representation's
++// digest. Ranges read through a cold and a warm cache, concurrently and after eviction must equal the source
++// bytes; a cache hit must return the identical parsed recipe; a damaged recipe must still fail on a miss.
++func TestRepStructuredParsedRecipeCache(t *testing.T) {
++	raw, err := os.ReadFile("testing-harnesses/z4/testdata/a3-structured/lab-structured.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fs []repLabCodecFixture
++	if err = json.Unmarshal(raw, &fs); err != nil {
++		t.Fatal(err)
++	}
++	l := newRepLab(t, repModePrefer)
++	defer l.close()
++	kinds := map[repKind]int{}
++	for _, f := range fs {
++		l.put(f.Name, f.Input)
++		entry, _ := l.manifest(f.Name)
++		root, err := l.s.loadRepRoot(entry.manifestUUID)
++		if err != nil || root == nil {
++			t.Fatalf("%s: missing structured root: %v", f.Name, err)
++		}
++		cache := newRepReadCache(repReadCacheBytes)
++		env := &repEnv{Src: l.s.newRepSource(root.Descs, nil), Limits: repProdLimits, Cache: cache}
++		call, err := env.open(root.Rep)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if call.Rep.Kind != repKindSST && call.Rep.Kind != repKindParquet {
++			continue
++		}
++		kinds[call.Rep.Kind]++
++		size := int64(len(f.Input))
++		read := func(c *repCall, off, n int64) []byte {
++			fn, err := repRangeReader(c, off, n)
++			if err != nil || fn == nil {
++				t.Fatalf("%s: no range reader: %v", f.Name, err)
++			}
++			var out bytes.Buffer
++			if err := fn(&out); err != nil {
++				t.Fatalf("%s [%d,+%d): %v", f.Name, off, n, err)
++			}
++			return out.Bytes()
++		}
++		r := rand.New(rand.NewSource(38))
++		ranges := [][2]int64{{0, min(size, 100)}, {size - min(size, 64), min(size, 64)}, {0, size}}
++		for i := 0; i < 24; i++ {
++			off := r.Int63n(size)
++			ranges = append(ranges, [2]int64{off, min(size-off, 1+r.Int63n(9000))})
++		}
++		for pass := 0; pass < 2; pass++ { // a miss, then hits
++			for _, q := range ranges {
++				if got := read(call, q[0], q[1]); !bytes.Equal(got, f.Input[q[0]:q[0]+q[1]]) {
++					t.Fatalf("%s pass %d [%d,+%d): bytes differ", f.Name, pass, q[0], q[1])
++				}
++			}
++		}
++		first := cache.getDerived(call.ID)
++		if first == nil {
++			t.Fatalf("%s: parsed recipe not cached", f.Name)
++		}
++		switch call.Rep.Kind {
++		case repKindSST:
++			if p, err := repSCsstParsed(call); err != nil || p != first {
++				t.Fatalf("%s: SST hit did not return the cached recipe: %v", f.Name, err)
++			}
++		case repKindParquet:
++			if p, err := repSCparquetParsed(call); err != nil || p != first {
++				t.Fatalf("%s: Parquet hit did not return the cached recipe: %v", f.Name, err)
++			}
++		}
++		// concurrent readers share one parsed recipe (run under -race)
++		var wg sync.WaitGroup
++		for g := 0; g < 4; g++ {
++			wg.Add(1)
++			go func(seed int64) {
++				defer wg.Done()
++				rr := rand.New(rand.NewSource(seed))
++				c, err := env.open(root.Rep)
++				if err != nil {
++					t.Error(err)
++					return
++				}
++				for i := 0; i < 16; i++ {
++					off := rr.Int63n(size)
++					n := min(size-off, 1+rr.Int63n(5000))
++					fn, err := repRangeReader(c, off, n)
++					if err != nil || fn == nil {
++						t.Errorf("%s: no range reader: %v", f.Name, err)
++						return
++					}
++					var out bytes.Buffer
++					if err := fn(&out); err != nil || !bytes.Equal(out.Bytes(), f.Input[off:off+n]) {
++						t.Errorf("%s concurrent [%d,+%d): %v", f.Name, off, n, err)
++						return
++					}
++				}
++			}(int64(g))
++		}
++		wg.Wait()
++		// a cache too small to keep the recipe still reads exactly (every read misses)
++		tiny := &repEnv{Src: l.s.newRepSource(root.Descs, nil), Limits: repProdLimits, Cache: newRepReadCache(1024)}
++		tc, err := tiny.open(root.Rep)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, q := range ranges[:6] {
++			if got := read(tc, q[0], q[1]); !bytes.Equal(got, f.Input[q[0]:q[0]+q[1]]) {
++				t.Fatalf("%s tiny cache [%d,+%d): bytes differ", f.Name, q[0], q[1])
++			}
++		}
++		// a damaged recipe is refused on a miss, exactly as before the cache
++		bad := *call.Rep
++		bad.Recipe = append([]byte(nil), call.Rep.Recipe...)
++		bad.Recipe[0] ^= 0xff
++		bc := &repCall{Rep: &bad, ID: [32]byte{0xf3, 0x38}, env: &repEnv{Src: env.Src, Limits: repProdLimits, Cache: newRepReadCache(repReadCacheBytes)}}
++		switch bad.Kind {
++		case repKindSST:
++			if _, err := repSCsstParsed(bc); err == nil {
++				t.Fatalf("%s: damaged SST recipe accepted", f.Name)
++			}
++		case repKindParquet:
++			if _, err := repSCparquetParsed(bc); err == nil {
++				t.Fatalf("%s: damaged Parquet recipe accepted", f.Name)
++			}
++		}
++		if bc.env.Cache.getDerived(bc.ID) != nil {
++			t.Fatalf("%s: a refused recipe was cached", f.Name)
++		}
++	}
++	if kinds[repKindSST] == 0 || kinds[repKindParquet] == 0 {
++		t.Fatalf("fixtures cover SST %d and Parquet %d representations", kinds[repKindSST], kinds[repKindParquet])
++	}
++}
++
++// F38: the predefined FSE tables are shared by every concurrent zstd replay, so they must be published with
++// every lazily built index already present; prev otherwise built the dense inverse on a shared table (a data
++// race under concurrent structured reads, seen with -race at the pin).
++func TestRepZstdPredefinedTablesPublishedComplete(t *testing.T) {
++	for i, tb := range repZSpredTables {
++		if tb == nil || tb.symList == nil || tb.inv == nil {
++			t.Fatalf("predefined table %d is not fully initialized", i)
++		}
++	}
++}
