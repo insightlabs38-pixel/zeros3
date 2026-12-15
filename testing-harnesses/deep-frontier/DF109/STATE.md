@@ -1,13 +1,14 @@
 # DF109 state
 
-DF109_READY (odd integrator and sole publisher; DF108 even contributor, DF108_READY a0117097d).
+DF108_COMPLETE DF109_COMPLETE DF108_DF109_INTEGRATED
 
-- Owner token: df109-27a6d8ea5c48 (held for integration).
+- Owner token: released (was df109-27a6d8ea5c48; DF109 odd integrator and sole publisher; DF108 even contributor).
 - Baseline: research/next 4064266c79cff4e8998e370d24894d95fe975aaa (DF106_COMPLETE DF107_COMPLETE DF106_DF107_INTEGRATED).
-- Candidate: engine 61830ea8c (research/df109; generated sections current). Commits after it change only DF109 report files.
-- Lease: active, expires 2026-12-15T17:44:55Z (UTC).
-- Interface changes: kind-15 table v2 and recipe version byte (store feature exepcln, transfer-negotiated);
-  private rgNode.exeNorm, rgGraph.exeNorm, rgCandSet.pairedWith; authRepBody.readSeek serves kind 15.
-  Generated: source map, rgProducerSource (regenerate after merging DF108). No overlap with DF108 interfaces.
-- Remaining work: merge DF108_READY on research/df108-109-integration; regenerate; interaction tests;
-  validate.sh fast and authority once; publish to research/next; close both.
+- Candidates: DF109_READY ffefcaee5 (engine 61830ea8c), DF108_READY 312a51a1f (engine a0117097d).
+- Tested SHA: c6240416f7f059e6feb3982709a5650ada9e9d8d (research/df108-109-integration). Commits after it change only
+  DF108/DF109 state and report files.
+- Lanes on the tested SHA, once each: validate.sh fast PASS; validate.sh authority PASS (retire-all and native lanes,
+  strict, 0 unexpected skips, 0 failing). raw/qualification.txt (also the first, failed authority attempt).
+- Lease: released at closure (both).
+- Published: research/next fast-forwarded (non-forced) to the closure commit.
+- Remaining work: none. Future research: IDEAS.md.

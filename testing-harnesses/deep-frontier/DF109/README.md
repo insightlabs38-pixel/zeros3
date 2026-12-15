@@ -1,7 +1,7 @@
 # DF109 · Reversible native executable normalization
 
 **Verdict: DF109_EFFECTIVE on the opt-in `-executables` path (kind 15); not a default.** Baseline research/next
-`4064266c`. Corpus ([raw/corpus.sha256](raw/corpus.sha256), [fetch](code/fetch.sh)): dev = Go 1.25.0/1.25.4/1.26.0
+`4064266c`; integrated with DF108 and published (tested `c6240416f`: fast and authority PASS, [qualification](raw/qualification.txt)). Corpus ([raw/corpus.sha256](raw/corpus.sha256), [fetch](code/fetch.sh)): dev = Go 1.25.0/1.25.4/1.26.0
 `compile, link, vet, go` for linux and windows amd64 (unstripped, 24 objects, 322 MB); held-out = terraform
 1.9.0/1.9.1/1.10.0 linux and windows (stripped, 6 objects, 546 MB). Stores: archive profile, optimize + online
 maintenance + compact, every version read back exactly and `verify -deep` ([code/build.sh](code/build.sh)).

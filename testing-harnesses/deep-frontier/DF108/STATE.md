@@ -1,6 +1,9 @@
 # DF108 state
 
-DF108_READY (contributor; DF109 integrates and is the sole publisher).
+DF108_COMPLETE DF109_COMPLETE DF108_DF109_INTEGRATED (integrated by DF109; tested SHA c6240416f, validate.sh fast PASS,
+validate.sh authority PASS: testing-harnesses/deep-frontier/DF109/raw/qualification.txt). Lease released.
+
+At DF108_READY:
 
 - Owner token: released (was df108-766cecfb7fcc; DF108 even contributor).
 - Baseline: research/next 4064266c79cff4e8998e370d24894d95fe975aaa (DF106_COMPLETE DF107_COMPLETE DF106_DF107_INTEGRATED).
