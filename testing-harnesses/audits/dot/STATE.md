@@ -894,3 +894,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3856 sealed standalone bounded cold CAR allocation patch across four exact native groups, public signed clips/whole, race, producer, both Linux, and inverse. At 19:36 a genuine runner detach interrupted ARM64 only; exact connector checkpoint was available, restored same workspace and reused completed receipts. New serial wrapper launched after exactly the missing ARM64 phase.
 
 - MA3832 sealed single checked Git replay piece: 10 exact ordinary/race archive digests, valid split zlib stream and output error boundaries. Separate read-only producer, both Linux and inverse passed after retry without replaying completed phases.
+
+- MA3846 clean verified read-index MRU no-op sealed after exact raw/blocked native replay, concurrency/race, isolated producer check and both Linux/inverse. The prior ordinary/race receipts were reused; broad reverse scan remains rejected.
