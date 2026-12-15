@@ -1,0 +1,38 @@
+=== RUN   TestMA3900CarPublicHoldout
+=== RUN   TestMA3900CarPublicHoldout/sample-v1.car
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-v1.car ns=104548734 alloc=55049904 warm=false mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-v1.car ns=4368290 alloc=1453712 warm=true mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:78: MA3900 exact: sample-v1.car public archive ranges and complete replay
+=== RUN   TestMA3900CarPublicHoldout/sample-wrapped-v2.car
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-wrapped-v2.car ns=488076653 alloc=79668256 warm=false mode=0 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-wrapped-v2.car ns=16751939 alloc=3035208 warm=true mode=0 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:78: MA3900 exact: sample-wrapped-v2.car public archive ranges and complete replay
+=== RUN   TestMA3900CarPublicHoldout/sample-v2-indexless.car
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-v2-indexless.car ns=108696881 alloc=56204232 warm=false mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-v2-indexless.car ns=11307436 alloc=2604760 warm=true mode=0 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:78: MA3900 exact: sample-v2-indexless.car public archive ranges and complete replay
+=== RUN   TestMA3900CarPublicHoldout/sample-rw-bs-v2.car
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-rw-bs-v2.car ns=3228369 alloc=1066592 warm=false mode=0 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:75: MA3900 holdout name=sample-rw-bs-v2.car ns=674287 alloc=351472 warm=true mode=0 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:78: MA3900 exact: sample-rw-bs-v2.car public archive ranges and complete replay
+--- PASS: TestMA3900CarPublicHoldout (0.91s)
+    --- PASS: TestMA3900CarPublicHoldout/sample-v1.car (0.17s)
+    --- PASS: TestMA3900CarPublicHoldout/sample-wrapped-v2.car (0.56s)
+    --- PASS: TestMA3900CarPublicHoldout/sample-v2-indexless.car (0.18s)
+    --- PASS: TestMA3900CarPublicHoldout/sample-rw-bs-v2.car (0.00s)
+=== RUN   TestMA3900SignedPublicCAR
+=== RUN   TestMA3900SignedPublicCAR/sample-v1.car
+=== RUN   TestMA3900SignedPublicCAR/sample-wrapped-v2.car
+=== RUN   TestMA3900SignedPublicCAR/sample-v2-indexless.car
+--- PASS: TestMA3900SignedPublicCAR (1.39s)
+    --- PASS: TestMA3900SignedPublicCAR/sample-v1.car (0.27s)
+    --- PASS: TestMA3900SignedPublicCAR/sample-wrapped-v2.car (0.28s)
+    --- PASS: TestMA3900SignedPublicCAR/sample-v2-indexless.car (0.84s)
+=== RUN   TestMA3900ClipComponentBoundaries
+    audit_history_prune_typed_test.go:150: MA3900 exact: CID and payload intersections across canonical widths
+--- PASS: TestMA3900ClipComponentBoundaries (0.00s)
+=== RUN   TestMA3900Writer
+    audit_history_prune_typed_test.go:197: MA3900 exact: clipped authenticated section writes once and preserves writer error
+--- PASS: TestMA3900Writer (0.00s)
+PASS
+ok  	zeros3	3.360s

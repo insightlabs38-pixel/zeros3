@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74472    Portable snapshot bundles (`zeros3 bundle`)
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96689    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108917    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116289    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117375    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118658    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119890    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121342    Verified decoded-window cache (B9)
+-//   123628    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124918    Windowed and estimated similarity deltas (extracted dcore)
+-//   127177    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135298    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141570    CLI dispatch, HTTP server/startup, and main
++//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121305    Verified decoded-window cache (B9)
++//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124881    Windowed and estimated similarity deltas (extracted dcore)
++//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141533    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -81437,28 +81437,6 @@
+ // carReadRange writes bytes [off, off+n) of the archive. It never touches
+ // blocks whose section lies outside the range (the CARv2 wrapper, header and
+ // index bytes are served from the recipe itself).
+-func (rep *carRep) appendSectionClip(buf []byte, r *carRef, d []byte, from, to int64) []byte {
+-	var wire [10]byte
+-	size := binary.PutUvarint(wire[:], uint64(rep.cidLen(r))+uint64(len(d)))
+-	start := int64(0)
+-	emit := func(b []byte) {
+-		stop := start + int64(len(b))
+-		if from < stop && to > start {
+-			buf = append(buf, b[max(from, start)-start:min(to, stop)-start]...)
+-		}
+-		start = stop
+-	}
+-	emit(wire[:size])
+-	if r.derived {
+-		emit(rep.prefixes[r.prefix])
+-		emit(r.sum[:])
+-	} else {
+-		emit(r.cid)
+-	}
+-	emit(d)
+-	return buf
+-}
+-
+ func carReadRange(c *repCall, off, n int64, w io.Writer) error {
+ 	rep, err := carOf(c)
+ 	if err != nil {
+@@ -81502,21 +81480,6 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		from, to := max(0, off-pos), min(secLen, end-pos)
+-		if to > from && to-from <= 4096 && to-from < secLen {
+-			buf = rep.appendSectionClip(buf[:0], r, d, from, to)
+-			if len(buf) != int(to-from) {
+-				return repCorrupt("CAR clip length")
+-			}
+-			if _, err := w.Write(buf); err != nil {
+-				return err
+-			}
+-			pos += secLen
+-			if pos >= end {
+-				break
+-			}
+-			continue
+-		}
+ 		cid := rep.cidOf(r)
+ 		buf = binary.AppendUvarint(buf[:0], uint64(len(cid))+uint64(len(d)))
+ 		buf = append(append(buf, cid...), d...)
+@@ -114613,7 +114576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5a689e5fe595a5e00d1b38bc8f653d9a29ad17b8aeb3a68d9d4723336e55b51a"
++const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
+ 
+ // END rgProducerSource
+ 

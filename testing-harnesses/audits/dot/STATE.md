@@ -944,3 +944,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3896 clean wide-only typed CAR index sorting sealed with caller ownership, both codecs/ties, 24/4095/4096/65536 controls, three public and wide 4608-reference signed native CAR. Ordinary/race, producer/both Linux and exact inverse passed.
 
 - MA3898 exact ordinary/race: two context slots under shared 256 KiB match per-base 44,870 B fetch on two disjoint CAR streams vs 2.87 MB with one slot, but still churn against three disjoint bases. MA3914 stages proved signed descendant context to test actual request behavior. No policy default.
+
+- MA3900 clean CAR partial <=4 KiB clip-only output qualified: exact public signed/index/source bytes and writer call/error witness, ordinary/race producer both Linux and inverse. No structural base route, cross-call cache or format change.

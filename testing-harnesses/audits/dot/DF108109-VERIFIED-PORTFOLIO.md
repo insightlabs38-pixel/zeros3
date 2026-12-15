@@ -75,6 +75,11 @@ an independent focused gate, not a replay of the full upstream suite.
   actual public + 4,608-row signed native archive and both Linux.
   Smaller indexes and format unchanged.
 
+- [MA3900 CAR small clip assembly](ma3900/README.md): preserve
+  whole-block authentication and one section writer call; only
+  partial <=4 KiB output is assembled narrowly. Public signed,
+  writer error, ordinary/race and both Linux builds passed.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
