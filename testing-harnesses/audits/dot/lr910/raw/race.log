@@ -1,0 +1,50 @@
+=== RUN   TestLR910FrameReadGeometry
+=== RUN   TestLR910FrameReadGeometry/json
+    audit_prefetch_scratch_test.go:36: LR910 source family=json envelope_bytes=23114 frames=9 pieces=3
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=whole arm=2 envelope_prefetch_reads=8 CAS_piece_fetches=53 CAS_fetched_bytes=1060771 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=whole arm=3 envelope_prefetch_reads=1 CAS_piece_fetches=53 CAS_fetched_bytes=1060771 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=whole arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=53 CAS_fetched_bytes=1060771 stopped_groups=8
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=ranged arm=2 envelope_prefetch_reads=4 CAS_piece_fetches=27 CAS_fetched_bytes=550967 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=ranged arm=3 envelope_prefetch_reads=1 CAS_piece_fetches=27 CAS_fetched_bytes=550967 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=ranged arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=27 CAS_fetched_bytes=550967 stopped_groups=3
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=isolated arm=2 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=17083 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=isolated arm=3 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=17083 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=json mode=isolated arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=17083 stopped_groups=0
+=== RUN   TestLR910FrameReadGeometry/reloc
+    audit_prefetch_scratch_test.go:36: LR910 source family=reloc envelope_bytes=50850 frames=5 pieces=5
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=whole arm=2 envelope_prefetch_reads=5 CAS_piece_fetches=11 CAS_fetched_bytes=654167 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=whole arm=3 envelope_prefetch_reads=1 CAS_piece_fetches=11 CAS_fetched_bytes=654167 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=whole arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=11 CAS_fetched_bytes=654167 stopped_groups=4
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=ranged arm=2 envelope_prefetch_reads=4 CAS_piece_fetches=9 CAS_fetched_bytes=636688 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=ranged arm=3 envelope_prefetch_reads=1 CAS_piece_fetches=9 CAS_fetched_bytes=636688 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=ranged arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=9 CAS_fetched_bytes=636688 stopped_groups=3
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=isolated arm=2 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=262144 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=isolated arm=3 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=262144 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=reloc mode=isolated arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=262144 stopped_groups=0
+=== RUN   TestLR910FrameReadGeometry/no-lzrc
+    audit_prefetch_scratch_test.go:36: LR910 source family=no-lzrc envelope_bytes=26793 frames=9 pieces=3
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=whole arm=2 envelope_prefetch_reads=0 CAS_piece_fetches=53 CAS_fetched_bytes=1066146 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=whole arm=3 envelope_prefetch_reads=0 CAS_piece_fetches=53 CAS_fetched_bytes=1066146 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=whole arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=53 CAS_fetched_bytes=1066146 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=ranged arm=2 envelope_prefetch_reads=0 CAS_piece_fetches=28 CAS_fetched_bytes=560967 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=ranged arm=3 envelope_prefetch_reads=0 CAS_piece_fetches=28 CAS_fetched_bytes=560967 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=ranged arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=28 CAS_fetched_bytes=560967 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=isolated arm=2 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=17083 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=isolated arm=3 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=17083 stopped_groups=0
+    audit_prefetch_scratch_test.go:82: LR910 sample family=no-lzrc mode=isolated arm=4 envelope_prefetch_reads=0 CAS_piece_fetches=1 CAS_fetched_bytes=17083 stopped_groups=0
+=== NAME  TestLR910FrameReadGeometry
+    audit_prefetch_scratch_test.go:87: LR910 exact native complete, range and advisory-group fallback bytes
+--- PASS: TestLR910FrameReadGeometry (37.46s)
+    --- PASS: TestLR910FrameReadGeometry/json (14.45s)
+    --- PASS: TestLR910FrameReadGeometry/reloc (13.96s)
+    --- PASS: TestLR910FrameReadGeometry/no-lzrc (9.02s)
+=== RUN   TestDF29LZRCFrameRoundTrip
+    zeros3_df29_test.go:69: json: 26793 -> 23114 bytes (9 LZRC frames)
+    zeros3_df29_test.go:69: reloc: 60607 -> 50850 bytes (5 LZRC frames)
+    zeros3_df29_test.go:69: random: 5105 -> 5105 bytes (0 LZRC frames)
+    zeros3_df29_test.go:69: unrelated: 307253 -> 307253 bytes (0 LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 30017 bytes (9 primed LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 31440 bytes (0 primed LZRC frames)
+--- PASS: TestDF29LZRCFrameRoundTrip (19.44s)
+PASS
+ok  	zeros3	57.928s
