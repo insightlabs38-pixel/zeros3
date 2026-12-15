@@ -1,0 +1,46 @@
+=== RUN   TestMA3876IndexSort
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=400 arm=0 round=0 ns=53081 alloc=4584 mallocs=16
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=400 arm=1 round=0 ns=46941 alloc=4464 mallocs=13
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=400 arm=2 round=0 ns=52188 alloc=3560 mallocs=15
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=400 arm=3 round=0 ns=20361 alloc=3440 mallocs=12
+    audit_history_prune_typed_test.go:69: MA3876 exact: codec 400 and 24 index records preserved
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=401 arm=0 round=0 ns=46610 alloc=4920 mallocs=27
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=401 arm=1 round=0 ns=24416 alloc=4800 mallocs=24
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=401 arm=2 round=0 ns=46380 alloc=3896 mallocs=26
+    audit_history_prune_typed_test.go:66: MA3876 sort n=24 codec=401 arm=3 round=0 ns=25769 alloc=3776 mallocs=23
+    audit_history_prune_typed_test.go:69: MA3876 exact: codec 401 and 24 index records preserved
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=400 arm=0 round=0 ns=26822194 alloc=850920 mallocs=32
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=400 arm=1 round=0 ns=8516553 alloc=852928 mallocs=36
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=400 arm=2 round=0 ns=28711294 alloc=687080 mallocs=31
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=400 arm=3 round=0 ns=4090612 alloc=686960 mallocs=28
+    audit_history_prune_typed_test.go:69: MA3876 exact: codec 400 and 4096 index records preserved
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=401 arm=0 round=0 ns=25469894 alloc=851384 mallocs=47
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=401 arm=1 round=0 ns=5570863 alloc=851376 mallocs=45
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=401 arm=2 round=0 ns=28739662 alloc=687544 mallocs=46
+    audit_history_prune_typed_test.go:66: MA3876 sort n=4096 codec=401 arm=3 round=0 ns=4180737 alloc=687424 mallocs=43
+    audit_history_prune_typed_test.go:69: MA3876 exact: codec 401 and 4096 index records preserved
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=400 arm=0 round=0 ns=1112643420 alloc=15965160 mallocs=44
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=400 arm=1 round=0 ns=108636676 alloc=15965056 mallocs=42
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=400 arm=2 round=0 ns=727181161 alloc=13343752 mallocs=44
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=400 arm=3 round=0 ns=122256078 alloc=13343600 mallocs=40
+    audit_history_prune_typed_test.go:69: MA3876 exact: codec 400 and 65536 index records preserved
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=401 arm=0 round=0 ns=742643076 alloc=15965624 mallocs=59
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=401 arm=1 round=0 ns=110630123 alloc=15965504 mallocs=56
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=401 arm=2 round=0 ns=717997216 alloc=13344184 mallocs=58
+    audit_history_prune_typed_test.go:66: MA3876 sort n=65536 codec=401 arm=3 round=0 ns=103968935 alloc=13344064 mallocs=55
+    audit_history_prune_typed_test.go:69: MA3876 exact: codec 401 and 65536 index records preserved
+--- PASS: TestMA3876IndexSort (6.12s)
+=== RUN   TestMA3876PublicIndex
+=== RUN   TestMA3876PublicIndex/sample-v1.car
+=== RUN   TestMA3876PublicIndex/sample-wrapped-v2.car
+=== RUN   TestMA3876PublicIndex/sample-v2-indexless.car
+=== RUN   TestMA3876PublicIndex/sample-rw-bs-v2.car
+=== NAME  TestMA3876PublicIndex
+    audit_history_prune_typed_test.go:96: MA3876 exact: four public CAR analyses and index outputs
+--- PASS: TestMA3876PublicIndex (0.42s)
+    --- PASS: TestMA3876PublicIndex/sample-v1.car (0.02s)
+    --- PASS: TestMA3876PublicIndex/sample-wrapped-v2.car (0.11s)
+    --- PASS: TestMA3876PublicIndex/sample-v2-indexless.car (0.28s)
+    --- PASS: TestMA3876PublicIndex/sample-rw-bs-v2.car (0.01s)
+PASS
+ok  	zeros3	7.589s
