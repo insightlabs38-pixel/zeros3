@@ -385,3 +385,4 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3381 first focused attempt failed an over-cap test fixture, before the near-cap request was sent; all other groups passed. Corrected fixture derives the maximum from the real mixed fixture. Keep the failed receipt and repeat the gate; do not classify the patch as qualified.
 - [LR917](lr917/README.md) bounds potential quiet-suffix savings and the real extra generation cost of busy recheck; separate native MPU and busy witnesses pending.
 - [MA3389](ma3389/PLAN.md) follows MA3383 with real covered-read counters and signed GET on three mixed live journals, not just test geometry. DF104/105 native ordinary 11/11 and selected race 8/8 are now saved; the arm64 build is still independently checked.
+- [MA3382 final](ma3382/README.md): 11 normal, 8 selected race and both exact Linux builds passed on the unmodified DF104/105 owner; follow-up candidates proceed from that pin.

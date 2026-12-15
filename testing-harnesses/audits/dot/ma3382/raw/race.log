@@ -1,0 +1,45 @@
+=== RUN   TestDF104DebtCheckpoint
+=== RUN   TestDF104DebtCheckpoint/bounded_suffix
+    zeros3_df104_test.go:81: 6 checkpoints published over 226236 journal bytes
+=== RUN   TestDF104DebtCheckpoint/large_checkpoint_waits
+    zeros3_df104_test.go:135: checkpoint bytes per journal byte 1.44 (440707 / 305507)
+=== RUN   TestDF104DebtCheckpoint/checkpoints_off
+=== RUN   TestDF104DebtCheckpoint/concurrent_writes
+--- PASS: TestDF104DebtCheckpoint (1.65s)
+    --- PASS: TestDF104DebtCheckpoint/bounded_suffix (0.39s)
+    --- PASS: TestDF104DebtCheckpoint/large_checkpoint_waits (0.99s)
+    --- PASS: TestDF104DebtCheckpoint/checkpoints_off (0.06s)
+    --- PASS: TestDF104DebtCheckpoint/concurrent_writes (0.21s)
+=== RUN   TestDF104ScanSnapshotTables
+=== RUN   TestDF104ScanSnapshotTables/paged=false
+=== RUN   TestDF104ScanSnapshotTables/paged=true
+--- PASS: TestDF104ScanSnapshotTables (0.60s)
+    --- PASS: TestDF104ScanSnapshotTables/paged=false (0.26s)
+    --- PASS: TestDF104ScanSnapshotTables/paged=true (0.34s)
+=== RUN   TestDF104SharedUnits
+2026/12/15 02:44:54 zeros3: checking publication units: the journal at 18302 holds other frames than the unit an owner open restores there
+--- PASS: TestDF104SharedUnits (0.19s)
+=== RUN   TestDF105ImportOneBarrier
+=== RUN   TestDF105ImportOneBarrier/txn=true/la=1
+=== RUN   TestDF105ImportOneBarrier/txn=true/la=32
+=== RUN   TestDF105ImportOneBarrier/txn=false/la=1
+=== RUN   TestDF105ImportOneBarrier/txn=false/la=32
+--- PASS: TestDF105ImportOneBarrier (3.91s)
+    --- PASS: TestDF105ImportOneBarrier/txn=true/la=1 (0.31s)
+    --- PASS: TestDF105ImportOneBarrier/txn=true/la=32 (0.27s)
+    --- PASS: TestDF105ImportOneBarrier/txn=false/la=1 (0.69s)
+    --- PASS: TestDF105ImportOneBarrier/txn=false/la=32 (0.30s)
+=== RUN   TestDF105OrderedPublication
+--- PASS: TestDF105OrderedPublication (0.00s)
+=== RUN   TestDF105ImportFaults
+--- PASS: TestDF105ImportFaults (0.89s)
+=== RUN   TestDF105ShardDirBacklogDrains
+2026/12/15 02:44:59 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-15T07:44:59.416260599Z","finished":"2026-12-15T07:44:59.503415605Z","mark_seq":2,"reconciled_seq":2,"journal_roots":0,"live_set_ok":true,"mark_us":48,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"audit","graph_bytes":128,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"full","inventory_dirs_listed":4210,"shard_dirs_removed":2103,"shard_dirs_pending":2048,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/15 02:44:59 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-15T07:44:59.590858714Z","finished":"2026-12-15T07:44:59.637761418Z","mark_seq":2,"reconciled_seq":2,"journal_roots":0,"live_set_ok":true,"mark_us":74,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"delta","graph_bytes":128,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"delta","inventory_dirs_listed":268,"shard_dirs_removed":2105,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+    zeros3_df105_test.go:609: 6144 directories: 4096 left after one slice, drained in 2 passes (1 continuations)
+--- PASS: TestDF105ShardDirBacklogDrains (0.44s)
+=== RUN   TestFB10PartPageReplayAndReconciliation
+    zeros3_fb10_pages_test.go:123: native UploadPart verified 265 references in checkpoint and exact maintenance closure, then completed 16777216 bytes
+--- PASS: TestFB10PartPageReplayAndReconciliation (1.64s)
+PASS
+ok  	zeros3	10.400s
