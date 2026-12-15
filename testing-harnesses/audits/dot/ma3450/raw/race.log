@@ -1,0 +1,36 @@
+=== RUN   TestMA3450CurlReleaseShortlist
+    audit_prefetch_scratch_test.go:156: MA3450 Curl coverage reverse=false names=192 new=93 guarded=88 totalScores=8252 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=false round=0 mode=0 queries=372 ns=11261413 bytes=1340672 allocs=2029
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=false round=0 mode=1 queries=372 ns=10113642 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=false round=1 mode=1 queries=372 ns=9586778 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=false round=1 mode=0 queries=372 ns=9086814 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=false round=2 mode=0 queries=372 ns=8659069 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=false round=2 mode=1 queries=372 ns=8655083 bytes=1340640 allocs=2028
+    audit_prefetch_scratch_test.go:156: MA3450 Curl coverage reverse=true names=192 new=93 guarded=88 totalScores=7898 postings=8944 saturatedBeforeInsert=1291
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=true round=0 mode=0 queries=372 ns=10125300 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=true round=0 mode=1 queries=372 ns=8612208 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=true round=1 mode=1 queries=372 ns=8314419 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=true round=1 mode=0 queries=372 ns=9256199 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=true round=2 mode=0 queries=372 ns=8841945 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:174: MA3450 Curl price reverse=true round=2 mode=1 queries=372 ns=8212625 bytes=1321056 allocs=2020
+    audit_prefetch_scratch_test.go:178: MA3450 exact: Curl, held-out official release candidate identities, both base orders
+--- PASS: TestMA3450CurlReleaseShortlist (10.14s)
+=== RUN   TestMA3450CMakeBackfill
+    audit_prefetch_scratch_test.go:319: MA3450 CMake coverage reverse=false names=210 new=61 guarded=9 totalScores=733 postings=3360 saturatedBeforeInsert=0
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=false round=0 mode=0 queries=244 ns=2261128 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=false round=0 mode=2 queries=244 ns=2027516 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=false round=1 mode=2 queries=244 ns=2482872 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=false round=1 mode=0 queries=244 ns=2035498 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=false round=2 mode=0 queries=244 ns=2054186 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=false round=2 mode=2 queries=244 ns=1982178 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:319: MA3450 CMake coverage reverse=true names=210 new=61 guarded=9 totalScores=733 postings=3360 saturatedBeforeInsert=0
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=true round=0 mode=0 queries=244 ns=2327388 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=true round=0 mode=2 queries=244 ns=2830286 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=true round=1 mode=2 queries=244 ns=3361387 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=true round=1 mode=0 queries=244 ns=9358717 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=true round=2 mode=0 queries=244 ns=9333820 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:337: MA3450 CMake price reverse=true round=2 mode=2 queries=244 ns=3739787 bytes=186304 allocs=2496
+    audit_prefetch_scratch_test.go:341: MA3450 exact: CMake, held-out official release candidate identities, both base-member orders
+--- PASS: TestMA3450CMakeBackfill (14.40s)
+PASS
+ok  	zeros3	25.603s

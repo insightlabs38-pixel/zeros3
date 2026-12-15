@@ -504,3 +504,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3448](ma3448/README.md) whole normal/race lost-journal recovery exact; 4,096-unit reserve saved ~1.55 MB/owner open in all three pairs. Small path elapsed control was noisy despite ineligible reserve; [MA3452](ma3452/PLAN.md) verifies A/A and actual CPU.
 
 - [MA3449](ma3449/README.md) seals exact shortlist and bounded score reserve; nine ordinary/eight runtime race, both Linux builds, actual optimizer apply/revert and cache-corruption control. [MA3454](ma3454/PLAN.md) stages measured local posting-header reuse.
+
+- [MA3450](ma3450/README.md) reuse of local posting slice headers retained exact curl/CMake rank, 23/28 paired ranking timings improved, allocation effectively unchanged; [MA3454](ma3454/PLAN.md) clean gate.
