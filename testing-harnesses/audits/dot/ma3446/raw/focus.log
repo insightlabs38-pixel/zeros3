@@ -1,0 +1,80 @@
+=== RUN   TestMA3446CMakeBackfill
+    audit_prefetch_scratch_test.go:155: MA3446 coverage reverse=false names=210 new=61 guarded=9 totalScores=733 postings=3360 saturatedBeforeInsert=0
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=0 mode=0 queries=732 ns=1593373 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=0 mode=2 queries=732 ns=1299110 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=1 mode=2 queries=732 ns=1380924 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=1 mode=0 queries=732 ns=1369346 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=2 mode=0 queries=732 ns=1545221 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=2 mode=2 queries=732 ns=1253301 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=3 mode=2 queries=732 ns=1224788 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=3 mode=0 queries=732 ns=1309436 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=4 mode=0 queries=732 ns=1208143 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=4 mode=2 queries=732 ns=1256135 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=5 mode=2 queries=732 ns=1521385 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=5 mode=0 queries=732 ns=1270918 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=6 mode=0 queries=732 ns=1378951 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=false round=6 mode=2 queries=732 ns=1257867 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:155: MA3446 coverage reverse=true names=210 new=61 guarded=9 totalScores=733 postings=3360 saturatedBeforeInsert=0
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=0 mode=0 queries=732 ns=1331659 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=0 mode=2 queries=732 ns=1307672 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=1 mode=2 queries=732 ns=1220532 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=1 mode=0 queries=732 ns=1228364 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=2 mode=0 queries=732 ns=1228493 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=2 mode=2 queries=732 ns=1251077 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=3 mode=2 queries=732 ns=1249044 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=3 mode=0 queries=732 ns=1209074 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=4 mode=0 queries=732 ns=1284769 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=4 mode=2 queries=732 ns=1244308 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=5 mode=2 queries=732 ns=1242204 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=5 mode=0 queries=732 ns=1225229 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=6 mode=0 queries=732 ns=1241253 bytes=608160 allocs=6744
+    audit_prefetch_scratch_test.go:173: MA3446 price reverse=true round=6 mode=2 queries=732 ns=1285840 bytes=540960 allocs=6432
+    audit_prefetch_scratch_test.go:177: MA3446 exact: held-out official release candidate identities, both base-member orders
+--- PASS: TestMA3446CMakeBackfill (1.00s)
+=== RUN   TestMA3446SmallScore
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=0 mode=0 queries=800 ns=628488 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=0 mode=2 queries=800 ns=692244 bytes=288032
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=1 mode=2 queries=800 ns=748880 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=1 mode=0 queries=800 ns=798474 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=2 mode=0 queries=800 ns=802481 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=2 mode=2 queries=800 ns=812916 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=3 mode=2 queries=800 ns=787979 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=3 mode=0 queries=800 ns=808590 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=4 mode=0 queries=800 ns=801529 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=4 mode=2 queries=800 ns=773386 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=5 mode=2 queries=800 ns=743131 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=5 mode=0 queries=800 ns=778906 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=6 mode=0 queries=800 ns=743191 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=8 round=6 mode=2 queries=800 ns=607317 bytes=288000
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=0 mode=0 queries=800 ns=2257566 bytes=1721600
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=0 mode=2 queries=800 ns=881570 bytes=979200
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=1 mode=2 queries=800 ns=1031587 bytes=979200
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=1 mode=0 queries=800 ns=1935991 bytes=1721600
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=2 mode=0 queries=800 ns=1810481 bytes=1721600
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=2 mode=2 queries=800 ns=895871 bytes=979200
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=3 mode=2 queries=800 ns=946819 bytes=979200
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=3 mode=0 queries=800 ns=2006117 bytes=1721600
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=4 mode=0 queries=800 ns=1965445 bytes=1721600
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=4 mode=2 queries=800 ns=1008131 bytes=979200
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=5 mode=2 queries=800 ns=879347 bytes=979200
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=5 mode=0 queries=800 ns=1938123 bytes=1721600
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=6 mode=0 queries=800 ns=1812555 bytes=1721600
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=32 round=6 mode=2 queries=800 ns=880258 bytes=979200
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=0 mode=0 queries=800 ns=4582764 bytes=3590512
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=0 mode=2 queries=800 ns=1755138 bytes=1900800
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=1 mode=2 queries=800 ns=1682669 bytes=1900800
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=1 mode=0 queries=800 ns=4522934 bytes=3590512
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=2 mode=0 queries=800 ns=3802867 bytes=3590400
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=2 mode=2 queries=800 ns=1664231 bytes=1900800
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=3 mode=2 queries=800 ns=1714667 bytes=1900800
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=3 mode=0 queries=800 ns=4198459 bytes=3590400
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=4 mode=0 queries=800 ns=4124061 bytes=3590400
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=4 mode=2 queries=800 ns=1594716 bytes=1900800
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=5 mode=2 queries=800 ns=1689750 bytes=1900800
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=5 mode=0 queries=800 ns=4148348 bytes=3590512
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=6 mode=0 queries=800 ns=4793041 bytes=3590400
+    audit_prefetch_scratch_test.go:210: MA3446 small scores=64 round=6 mode=2 queries=800 ns=1677351 bytes=1900800
+    audit_prefetch_scratch_test.go:214: MA3446 exact: small-score ties and bounded reserve
+--- PASS: TestMA3446SmallScore (0.09s)
+PASS
+ok  	zeros3	1.098s

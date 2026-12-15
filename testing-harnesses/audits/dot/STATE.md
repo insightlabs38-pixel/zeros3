@@ -496,3 +496,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3442](ma3442/README.md) actual sparse owner-quarantine 32 MiB→12 KiB on ext4, byte-exact normal/race, dense/fallback stayed dense; 1 MiB sparse latency mixed, so no blanket default.
 
 - [MA3443](ma3443/README.md) seals bounded old-tail streaming: actual child dies after exact diagnostic publication and before live journal write, normal/race restart bit-exact, both Linux builds. Sparse extent trial remains separate.
+
+- [MA3446](ma3446/README.md) independent real CMake backfill: 61 older targets, exact ordinary/race, 831→739 B per query; elapsed split 7/14. [MA3449](ma3449/PLAN.md) qualifies the allocation-forward alternative, not a universal latency claim.
