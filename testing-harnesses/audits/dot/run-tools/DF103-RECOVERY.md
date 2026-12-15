@@ -13,3 +13,9 @@ Then run `bash run-tools/resume-df103-current.sh`. The native
 stage lock and successful phase fingerprints still apply.
 Do not use this mode to recover the old DF99/100 measurement queue.
 For that, use `--latest-owner` and its separate launcher.
+
+Use `--status` on the launcher after reattaching. The launcher
+runs the remaining independent stages even when one test fails
+or exits without a valid completion marker. It returns nonzero
+at the end if anything is unfinished; do not bypass attested
+source acquisition if that shared prerequisite fails.

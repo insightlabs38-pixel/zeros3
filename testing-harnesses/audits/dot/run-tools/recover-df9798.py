@@ -97,8 +97,9 @@ if opts.df103_only:
     }
     linked={'ma3321/generate.py','ma3322/generate.py','ma3328/generate.py','ma3328/run.exit','ma3329/run.exit','run-tools/register-current-publication.py'}
     def new_stage(path):
-        m=re.fullmatch(r'ma([0-9]+)',path.split('/')[0])
-        return m is not None and int(m[1])>=3335
+        stage=path.split('/')[0]
+        m=re.fullmatch(r'ma([0-9]+)',stage)
+        return stage=='lr910' or (m is not None and int(m[1])>=3335)
     items=[x for x in items if x['to'] in required or x['to'] in linked or new_stage(x['to'])]
     missing=required-{x['to'] for x in items}
     if missing:raise SystemExit('DF103 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))
