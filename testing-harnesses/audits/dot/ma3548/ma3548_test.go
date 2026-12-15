@@ -13,7 +13,6 @@ import (
 	"strings"
 	"syscall"
 	"testing"
-	"time"
 )
 
 func ma3548Members(t *testing.T, archive string, cmake bool) map[string][]byte {
