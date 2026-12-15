@@ -47,6 +47,7 @@ profiles.add_argument('--df103-only',action='store_true',help='restore only the 
 profiles.add_argument('--df104105-only',action='store_true',help='restore only the pinned DF104/105 runtime queue and shared verifier tools')
 profiles.add_argument('--df99100-only',action='store_true',help='restore the older queue and its dependencies without current-owner stages')
 args.add_argument('--plan-only',action='store_true',help='count the exact selected manifest entries only, without fetching or writing')
+args.add_argument('--shard',help='recover only one deterministic I/N subset of the exact pinned profile (2<=N<=16)')
 opts=args.parse_args()
 if opts.df103_only or opts.df99100_only or opts.df104105_only:
     opts.latest_owner=True
@@ -138,11 +139,23 @@ if opts.df99100_only:
     if missing:raise SystemExit('DF99/100 checkpoint missing bootstrap entries: '+', '.join(sorted(missing)))
 
 assert len({x['to'] for x in items})==len(items)
+full_count=len(items)
+shard_suffix=''
+if opts.shard:
+    m=re.fullmatch(r'([1-9][0-9]?)/([1-9][0-9]?)',opts.shard)
+    if not m or not opts.overlay_ref:
+        args.error('--shard needs a pinned overlay and a literal I/N')
+    part,total=map(int,m.groups())
+    if not 2<=total<=16 or not 1<=part<=total:
+        args.error('--shard indices are one-based, with 2 to 16 total')
+    items=sorted(items,key=lambda x:x['to'])[part-1::total]
+    shard_suffix=f' shard {part}/{total} of {full_count} selected files'
 if opts.plan_only:
-    print(f'recovery profile: {len(items)} files; size cap 1024; ready={str(0<len(items)<=1024).lower()}')
+    print(f'recovery profile{shard_suffix}: {len(items)} files; size cap 1024; ready={str(0<len(items)<=1024).lower()}')
     raise SystemExit(0 if 0<len(items)<=1024 else 2)
 if not items or len(items)>1024 or not 1<=opts.workers<=24:
-    raise SystemExit('Unexpected manifest length/worker count; for large combined queues use --df99100-only, --df103-only or --df104105-only')
+    raise SystemExit('Unexpected manifest length/worker count; use an exact owner profile or explicit --shard I/N with an immutable overlay')
+
 fails=[]
 with ThreadPoolExecutor(max_workers=opts.workers) as ex:
     futures={ex.submit(restore,x):x for x in items}
@@ -152,4 +165,4 @@ with ThreadPoolExecutor(max_workers=opts.workers) as ex:
         if i%50==0: print(f'verified {i-len(fails)}/{i} files',flush=True)
 for fail in fails: print(fail,file=sys.stderr)
 if fails:sys.exit(1)
-print(f'exact Git-blob recovery: {len(items)} files')
+print(f'exact Git-blob recovery{shard_suffix}: {len(items)} files')
