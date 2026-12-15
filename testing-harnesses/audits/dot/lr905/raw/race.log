@@ -1,0 +1,14 @@
+=== RUN   TestLR905NativeDuplicateRecoveryBytes
+=== RUN   TestLR905NativeDuplicateRecoveryBytes/1
+2026/12/14 19:30:57 zeros3: restored 160 publication unit(s) into the journal
+    audit_unit_cost_test.go:158: LR905 physical workers=1 sealed_authenticated_units=160 sealed_encoded_bytes=34880 record_index_bytes=10880 replay_candidates=0
+    audit_unit_cost_test.go:159: LR905 exact workers=1 roots=160 units=160 maxgroup=1 duplicate_frame_bytes=16800 unit_encoded_bytes=34880 logical_before=457474 logical_after=482498 physical_before=483328 physical_after=507904
+=== RUN   TestLR905NativeDuplicateRecoveryBytes/8
+2026/12/14 19:30:57 zeros3: restored 35 publication unit(s) into the journal
+    audit_unit_cost_test.go:158: LR905 physical workers=8 sealed_authenticated_units=35 sealed_encoded_bytes=20755 record_index_bytes=2380 replay_candidates=0
+    audit_unit_cost_test.go:159: LR905 exact workers=8 roots=160 units=35 maxgroup=8 duplicate_frame_bytes=16800 unit_encoded_bytes=20755 logical_before=441348 logical_after=459872 physical_before=466944 physical_after=483328
+--- PASS: TestLR905NativeDuplicateRecoveryBytes (0.11s)
+    --- PASS: TestLR905NativeDuplicateRecoveryBytes/1 (0.07s)
+    --- PASS: TestLR905NativeDuplicateRecoveryBytes/8 (0.05s)
+PASS
+ok  	zeros3	1.138s

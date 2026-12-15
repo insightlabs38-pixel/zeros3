@@ -17,7 +17,8 @@ else:
     s=s.replace(q,"special:=false")
     assert s.count("cut=ma3320Cut")==1
     s=s.replace("cut=ma3320Cut","special=true")
-    q="n, scan, hash = cut(d, scan, hash)"
+    q="if n, scan, hash = cut(d, scan, hash); n == 0 {"
     assert s.count(q)==1
-    s=s.replace(q,"""if special { n,scan,hash=ma3320Cut(d,scan,hash) } else { n,scan,hash=cdcCut(d,scan,hash) }""")
+    s=s.replace(q,"""if special { n,scan,hash=ma3320Cut(d,scan,hash) } else { n,scan,hash=cdcCut(d,scan,hash) }
+            if n==0 {""")
 b.write_text(s)
