@@ -1,0 +1,72 @@
+=== RUN   TestMA3822ExePublishMemory
+=== RUN   TestMA3822ExePublishMemory/native-compiler
+    audit_history_prune_typed_test.go:34: MA3822 fixture name=native-compiler size=28238898 sha=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b
+    audit_history_prune_typed_test.go:107: MA3822 price family=native-compiler r=0 arm=0 ns=1826044355 alloc=125781464 objects=2 body=28402876
+    audit_history_prune_typed_test.go:107: MA3822 price family=native-compiler r=0 arm=1 ns=1747325953 alloc=125496048 objects=2 body=28402876
+    audit_history_prune_typed_test.go:110: MA3822 exact: canonical body and components unchanged, original full digest verified
+=== RUN   TestMA3822ExePublishMemory/windows-go
+    audit_history_prune_typed_test.go:34: MA3822 fixture name=windows-go size=1792000 sha=4c2f43d0a8b23a3a538ff3a47547e4e8592bf545713a00b392e1a45c535c9201
+    audit_history_prune_typed_test.go:107: MA3822 price family=windows-go r=0 arm=0 ns=83825120 alloc=8194544 objects=2 body=1806632
+    audit_history_prune_typed_test.go:107: MA3822 price family=windows-go r=0 arm=1 ns=180287466 alloc=7663592 objects=2 body=1806632
+    audit_history_prune_typed_test.go:110: MA3822 exact: canonical body and components unchanged, original full digest verified
+--- PASS: TestMA3822ExePublishMemory (6.29s)
+    --- PASS: TestMA3822ExePublishMemory/native-compiler (5.13s)
+    --- PASS: TestMA3822ExePublishMemory/windows-go (0.46s)
+=== RUN   TestMA3788QuietAndPressure
+    audit_root_replacement_test.go:62: MA3788 exact: current FIFO incarnation, quiet mixed-cache bound, and purge
+--- PASS: TestMA3788QuietAndPressure (0.08s)
+=== RUN   TestMA3788Signed
+    audit_root_replacement_test.go:136: MA3788 exact: 24 durable root replacements and signed authority reads
+--- PASS: TestMA3788Signed (40.65s)
+=== RUN   TestMA3788Concurrent
+    audit_root_replacement_test.go:269: MA3788 exact: 4694 concurrent exact hits, 192 live roots, 347 retained tickets
+--- PASS: TestMA3788Concurrent (0.03s)
+=== RUN   TestMA3788Contract
+    audit_root_replacement_test.go:292: MA3788 exact: wide visible backing contracted from 38473 to 348
+--- PASS: TestMA3788Contract (0.17s)
+=== RUN   TestMA3788OtherKindPrefix
+    audit_root_replacement_test.go:337: MA3788 exact: other-class pressure keeps live FIFO and clears hidden prefix
+--- PASS: TestMA3788OtherKindPrefix (0.53s)
+=== RUN   TestMA3852MixedCache
+    audit_shared_cache_test.go:71: MA3852 exact: real ZIP and PE ranged through one changing metadata cache
+--- PASS: TestMA3852MixedCache (15.44s)
+=== RUN   TestMA3792StoredWhole
+=== RUN   TestMA3792StoredWhole/false
+    audit_zip_memory_test.go:108: MA3792 price big=false shape=0 r=0 arm=0 requested=23204 ns=877102 bytes=1704640 allocs=919 requestedPlain=18500
+    audit_zip_memory_test.go:108: MA3792 price big=false shape=1 r=0 arm=0 requested=1700 ns=80701 bytes=135560 allocs=45 requestedPlain=1503
+    audit_zip_memory_test.go:112: MA3792 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3792StoredWhole/true
+    audit_zip_memory_test.go:108: MA3792 price big=true shape=0 r=0 arm=0 requested=24693306 ns=180845550 bytes=117158584 allocs=932 requestedPlain=41456818
+    audit_zip_memory_test.go:108: MA3792 price big=true shape=1 r=0 arm=0 requested=1700 ns=117427 bytes=135560 allocs=45 requestedPlain=1503
+    audit_zip_memory_test.go:108: MA3792 price big=true shape=2 r=0 arm=0 requested=24669802 ns=76191203 bytes=49348792 allocs=6 requestedPlain=24669802
+    audit_zip_memory_test.go:108: MA3792 price big=true shape=3 r=0 arm=0 requested=4096 ns=133211 bytes=75808 allocs=25 requestedPlain=4532
+    audit_zip_memory_test.go:108: MA3792 price big=true shape=4 r=0 arm=0 requested=4096 ns=25979 bytes=8376 allocs=6 requestedPlain=4096
+    audit_zip_memory_test.go:108: MA3792 price big=true shape=5 r=0 arm=0 requested=8192 ns=21436627 bytes=17206536 allocs=235 requestedPlain=16785312
+    audit_zip_memory_test.go:112: MA3792 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3792StoredWhole (2.84s)
+    --- PASS: TestMA3792StoredWhole/false (0.04s)
+    --- PASS: TestMA3792StoredWhole/true (2.80s)
+=== RUN   TestMA3792WriteFailure
+    audit_zip_memory_test.go:129: MA3792 exact: no output from a short stored segment; same error class
+--- PASS: TestMA3792WriteFailure (0.01s)
+=== RUN   TestMA3792PressureWheels
+=== RUN   TestMA3792PressureWheels/pydantic-core
+    audit_zip_memory_test.go:204: MA3792 exact: authentic clips and unit bytes; rejected detached, admitted shared
+=== RUN   TestMA3792PressureWheels/sqlglot
+    audit_zip_memory_test.go:204: MA3792 exact: authentic clips and unit bytes; rejected detached, admitted shared
+--- PASS: TestMA3792PressureWheels (20.84s)
+    --- PASS: TestMA3792PressureWheels/pydantic-core (14.85s)
+    --- PASS: TestMA3792PressureWheels/sqlglot (5.98s)
+=== RUN   TestMA3792Signed
+    audit_zip_memory_test.go:270: MA3792 exact: cold-cache signed indexed ZIP ranges
+--- PASS: TestMA3792Signed (36.95s)
+=== RUN   TestDF107ZipSeekIntegrity
+=== RUN   TestDF107ZipSeekIntegrity/learned
+=== RUN   TestDF107ZipSeekIntegrity/stored
+--- PASS: TestDF107ZipSeekIntegrity (9.43s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (4.56s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (4.14s)
+=== RUN   TestDF107ZipConcurrentFirstTouch
+--- PASS: TestDF107ZipConcurrentFirstTouch (8.43s)
+PASS
+ok  	zeros3	142.757s

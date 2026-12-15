@@ -884,3 +884,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3878 stages aggregate retention control for verified extent reuse, comparing one context-wide slot against a slot per base on authentic shared/disjoint CAR bodies. Keeps nondefault status until measured and retains per-read digest/length semantics.
 
 - LR948 used independent strict Git index/verify-pack to price potentially streamable roots in existing mixed OFS packs: 135,149/5,477,356 B Go and 2,666/410,121 B zlib. Too small to pursue a mixed-path patch on these fixtures; do not extend the no-delta recommendation.
+
+- MA3852 one-stamp clean composition sealed: root FIFO + ZIP memory + executable canonical writes, with 15 ordinary and 13 race checks, exact shared real ZIP/PE cache, both Linux builds, exact forward/inverse. Held policies excluded.

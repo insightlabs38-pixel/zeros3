@@ -42,6 +42,12 @@ an independent focused gate, not a replay of the full upstream suite.
   full-root path only, real Go/zlib full/REF/OFS holdouts. Both
   verification passes remain. Normal/race and both Linux builds.
 
+- [MA3852 one-stamp memory bundle](ma3852/README.md) combines only
+  root FIFO, ZIP retained/range scratch, and executable canonical writes.
+  Exact mixed real ZIP/PE cache and 15 ordinary/13 race checks plus
+  both Linux builds. This is the qualified composition for those three;
+  do not stack their individually stamped patches.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.

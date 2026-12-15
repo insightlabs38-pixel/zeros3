@@ -1,0 +1,357 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74472    Portable snapshot bundles (`zeros3 bundle`)
+ //    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96708    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108936    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116308    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117394    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118735    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119967    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121422    Verified decoded-window cache (B9)
+-//   123708    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   124998    Windowed and estimated similarity deltas (extracted dcore)
+-//   127257    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135378    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141650    CLI dispatch, HTTP server/startup, and main
++//    96652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108880    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116252    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117338    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121305    Verified decoded-window cache (B9)
++//   123591    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124881    Windowed and estimated similarity deltas (extracted dcore)
++//   127140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135261    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141533    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -77880,17 +77880,15 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu         sync.Mutex
+-	max        int64
+-	cost       int64
+-	reps       map[[32]byte]repCacheRep
+-	derived    map[[32]byte]repCacheDerived
+-	roots      map[string]repCacheRoot
+-	order      []repCacheKey // insertion order: oldest first
+-	rootTicket uint64
+-	frontDebt  int
+-	hits       atomic.Int64
+-	misses     atomic.Int64
++	mu      sync.Mutex
++	max     int64
++	cost    int64
++	reps    map[[32]byte]repCacheRep
++	derived map[[32]byte]repCacheDerived
++	roots   map[string]repCacheRoot
++	order   []repCacheKey // insertion order: oldest first
++	hits    atomic.Int64
++	misses  atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+@@ -77910,10 +77908,9 @@
+ }
+ 
+ type repCacheRoot struct {
+-	root   *repRoot
+-	cost   int64
+-	sig    repFileSignature
+-	ticket uint64
++	root *repRoot
++	cost int64
++	sig  repFileSignature
+ }
+ 
+ const repReadCacheBytes = 96 << 20
+@@ -77945,7 +77942,7 @@
+ 	}
+ 	c.reps[id] = repCacheRep{rep, cost}
+ 	c.cost += cost
+-	c.appendOrder(repCacheKey{id: id})
++	c.order = append(c.order, repCacheKey{id: id})
+ 	c.evictLocked()
+ }
+ 
+@@ -77972,7 +77969,7 @@
+ 	}
+ 	c.derived[id] = repCacheDerived{v, cost}
+ 	c.cost += cost
+-	c.appendOrder(repCacheKey{id: id, derived: true})
++	c.order = append(c.order, repCacheKey{id: id, derived: true})
+ 	c.evictLocked()
+ }
+ 
+@@ -78013,15 +78010,10 @@
+ 		c.cost -= old.cost
+ 		delete(c.roots, r.ManifestUUID)
+ 	}
+-	c.rootTicket++
+-	ticket := c.rootTicket
+-	var id [32]byte
+-	binary.LittleEndian.PutUint64(id[:8], ticket)
+-	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, ticket}
++	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig}
+ 	c.cost += cost
+-	c.appendOrder(repCacheKey{uuid: r.ManifestUUID, id: id})
++	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, id: [32]byte{1}})
+ 	c.evictLocked()
+-	c.compactRootTickets()
+ }
+ 
+ func (c *repReadCache) dropRoot(uuid string) {
+@@ -78030,53 +78022,21 @@
+ 	if e, ok := c.roots[uuid]; ok {
+ 		c.cost -= e.cost
+ 		delete(c.roots, uuid)
+-		c.compactRootTickets()
+ 	}
+ }
+ 
+-func (c *repReadCache) compactRootTickets() {
+-	live := len(c.roots) + len(c.reps) + len(c.derived)
+-	shrink := cap(c.order) > 4*live+1024
+-	if len(c.order) <= 2*live+256 && !shrink {
+-		return
+-	}
+-	q := c.order[:0]
+-	if shrink {
+-		q = make([]repCacheKey, 0, live+64)
+-	}
+-	for _, k := range c.order {
+-		if k.uuid != "" {
+-			e, ok := c.roots[k.uuid]
+-			if !ok || e.ticket != binary.LittleEndian.Uint64(k.id[:8]) {
+-				continue
+-			}
+-		}
+-		q = append(q, k)
+-	}
+-	if !shrink {
+-		clear(c.order[len(q):])
+-	} else {
+-		c.frontDebt = 0
+-	}
+-	c.order = q
+-}
+-
+ func (c *repReadCache) purge() {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
+-	c.rootTicket = 0
+-	c.frontDebt = 0
+ }
+ 
+ func (c *repReadCache) evictLocked() {
+ 	for c.cost > c.max && len(c.order) > 0 {
+ 		k := c.order[0]
+-		c.order[0] = repCacheKey{}
+ 		c.order = c.order[1:]
+-		c.frontDebt++
+ 		if k.uuid != "" {
+-			if e, ok := c.roots[k.uuid]; ok && e.ticket == binary.LittleEndian.Uint64(k.id[:8]) {
++			if e, ok := c.roots[k.uuid]; ok {
+ 				c.cost -= e.cost
+ 				delete(c.roots, k.uuid)
+ 			}
+@@ -78090,22 +78050,6 @@
+ 			delete(c.reps, k.id)
+ 		}
+ 	}
+-	if c.frontDebt >= 512 && c.frontDebt > cap(c.order) {
+-		if len(c.order) == 0 {
+-			c.order = nil
+-		} else {
+-			next := make([]repCacheKey, 0, len(c.order)+min(len(c.order), 64))
+-			c.order = append(next, c.order...)
+-		}
+-		c.frontDebt = 0
+-	}
+-}
+-
+-func (c *repReadCache) appendOrder(k repCacheKey) {
+-	if len(c.order) == cap(c.order) {
+-		c.frontDebt = 0
+-	}
+-	c.order = append(c.order, k)
+ }
+ 
+ // repCache returns the store's read cache, creating it on first use.
+@@ -114632,7 +114576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fc24495ab3dd30e93f0fb185b719b3dc037b4e878f304f98e78f15b8ddd52d80"
++const rgProducerSource = "1fe5f964daaa9c273bf1b7e8549ae613dc510a97c18348a71e6c7941c21b87fa"
+ 
+ // END rgProducerSource
+ 
+@@ -118339,13 +118283,6 @@
+ 
+ // zipParse reads and checks a ZIP representation's table against the output and plaintext sizes.
+ func zipParse(c *repCall) ([]zipSeg, error) {
+-	return zipParseRejectedBacking(c, nil)
+-}
+-
+-func zipParseRejectedBacking(c *repCall, rejected *int) ([]zipSeg, error) {
+-	if rejected != nil {
+-		*rejected = 0
+-	}
+ 	if c.env.Cache != nil {
+ 		if v, ok := c.env.Cache.getDerived(c.ID).([]zipSeg); ok {
+ 			return v, nil
+@@ -118359,7 +118296,6 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	backing := cap(t)
+ 	bad := func(what string) error { return repCorrupt("zip table %s", what) }
+ 	uv := func() (int64, bool) {
+ 		v, k := binary.Uvarint(t)
+@@ -118443,20 +118379,13 @@
+ 		return nil, bad("totals")
+ 	}
+ 	if c.env.Cache != nil {
+-		charge := cost + int64(cap(segs))*120
+-		if rejected != nil && charge > c.env.Cache.max/4 {
+-			*rejected = backing
+-		}
+-		c.env.Cache.putDerived(c.ID, segs, charge)
++		c.env.Cache.putDerived(c.ID, segs, cost+int64(cap(segs))*120)
+ 	}
+ 	return segs, nil
+ }
+ 
+ // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
+ func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+-	return zipWriteWithRejectedBacking(c, k, s, plain, lo, hi, w, 0)
+-}
+-func zipWriteWithRejectedBacking(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer, rejected int) error {
+ 	switch s.kind {
+ 	case zipSegRaw:
+ 		_, err := w.Write(s.raw[lo:hi])
+@@ -118472,7 +118401,7 @@
+ 	if (lo > 0 || hi < s.outLen) && len(s.units) > 1 {
+ 		// DF107: a part of an entry is regenerated from the nearest unit whose offset is stored or was learned,
+ 		// up to the range end; a whole entry is replayed serially below (F34: parallel pieces cost 1.6x)
+-		z, err := zipSeekRejectedBacking(c, k, s, rejected)
++		z, err := zipSeekOf(c, k, s)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -118510,9 +118439,6 @@
+ // zipSeekOf returns the restart structure of DEFLATE segment k, shared through the read cache so
+ // learned unit offsets outlive the request; nil when the segment's units are not predictive.
+ func zipSeekOf(c *repCall, k int, s *zipSeg) (*dfSeek, error) {
+-	return zipSeekRejectedBacking(c, k, s, 0)
+-}
+-func zipSeekRejectedBacking(c *repCall, k int, s *zipSeg, rejected int) (*dfSeek, error) {
+ 	var kb [37]byte
+ 	copy(kb[:], c.ID[:])
+ 	kb[32] = 'Z'
+@@ -118542,10 +118468,6 @@
+ 		return nil, err
+ 	}
+ 	units := s.units
+-	charge := int64(len(s.skel)) + 224*int64(len(sk.Blocks)) + 80*int64(len(sk.Units)) + 4096
+-	if rejected > 0 && c.env.Cache != nil && charge <= c.env.Cache.max/4 {
+-		units = zipDetachedSeekUnits(units, rejected)
+-	}
+ 	z.unit = func(_ *repCall, i int) ([]byte, error) {
+ 		if i < 0 || i >= len(units) {
+ 			return nil, repCorrupt("zip unit %d of %d", i, len(units))
+@@ -118554,41 +118476,11 @@
+ 	}
+ 	z.key = key
+ 	if c.env.Cache != nil {
+-		c.env.Cache.putDerived(key, z, charge)
++		c.env.Cache.putDerived(key, z, int64(len(s.skel))+224*int64(len(sk.Blocks))+80*int64(len(sk.Units))+4096)
+ 	}
+ 	return z, nil
+ }
+ 
+-// A rejected table would otherwise remain live through a small cached
+-// seeker's units. Bound added ownership without changing admission.
+-func zipDetachedSeekUnits(units [][]byte, backing int) [][]byte {
+-	const header = 3 * strconv.IntSize / 8
+-	budget := 4096 - len(units)*header
+-	if budget <= 0 {
+-		return units
+-	}
+-	total := 0
+-	for _, u := range units {
+-		if len(u) > budget-total {
+-			return units
+-		}
+-		total += len(u)
+-	}
+-	if total == 0 || total > backing/4 {
+-		return units
+-	}
+-	slab := make([]byte, total)
+-	out := make([][]byte, len(units))
+-	at := 0
+-	for i, u := range units {
+-		copy(slab[at:], u)
+-		end := at + len(u)
+-		out[i] = slab[at:end:end]
+-		at = end
+-	}
+-	return out
+-}
+-
+ // zipIndexBits decodes segment s's stored seek index into the bit offset of each of its nu units.
+ func zipIndexBits(s *zipSeg, nu int) ([]int64, error) {
+ 	bits := make([]int64, 0, nu)
+@@ -118648,8 +118540,7 @@
+ // zipReadRange writes archive bytes [off, off+n): only the segments the range overlaps are produced (a DEFLATE
+ // entry is replayed from its start).
+ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
+-	var rejected int
+-	segs, err := zipParseRejectedBacking(c, &rejected)
++	segs, err := zipParse(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -118668,16 +118559,11 @@
+ 	var plain io.ReaderAt = body
+ 	if j > i {
+ 		last := &segs[j-1]
+-		plainEnd := last.plain + last.plainLen
+-		if last.kind == zipSegStored && end < last.out+last.outLen {
+-			// STORED is one-to-one, unlike decoded DEFLATE plaintext.
+-			plainEnd = last.plain + end - last.out
+-		}
+-		plain = &zipAhead{ra: body, size: plainEnd}
++		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
+ 	}
+ 	clip := func(c *repCall, k int, w io.Writer) error {
+ 		s := &segs[k]
+-		return zipWriteWithRejectedBacking(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w, rejected)
++		return zipWrite(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	if j-i < 8 || workers < 2 {
+@@ -121185,11 +121071,8 @@
+ 		}
+ 	}()
+ 	digest := sha256.New()
+-	w := io.MultiWriter(f, digest)
+-	for _, part := range [][]byte{data, ut} {
+-		if _, err := w.Write(part); err != nil {
+-			return nil, err
+-		}
++	if _, err := io.MultiWriter(f, digest).Write(append(data, ut...)); err != nil {
++		return nil, err
+ 	}
+ 	members, err := b.codecTable(t.marshal())
+ 	if err != nil {
