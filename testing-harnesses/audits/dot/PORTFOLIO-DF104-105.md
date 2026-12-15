@@ -65,3 +65,8 @@ identity, failure or performance result is implicitly transferred.
 | Whole optimizer pricing | [MA3476](ma3476/README.md) stock repeat exposes large timing variation; [MA3481](ma3481/README.md) scalar counting cuts allocations on both corpora. [MA3492](ma3492/README.md) compares both routes and [MA3496](ma3496/README.md) seals the clean count-only alternative; do not stack competing trials. |
 | LZRC recoding | [MA3472](ma3472/README.md) exact isolated weighted cutoff; [MA3479](ma3479/README.md) native whole apply no supported speed win. [MA3478](ma3478/README.md) matcher exact but too small and variable. Both held. |
 | Namespace listing | [MA3484](ma3484/README.md) isolates lock/sort effect. [MA3494](ma3494/README.md) signed holdout improves wide HEAD/PUT fairness without consistent whole-batch gains. [MA3500](ma3500/PLAN.md) prices the roster size crossover. [LR924](hosted/lr924-bucket-roster-generation.md) rules out same-count snapshot caching without a generation change. |
+
+[MA3502](ma3502/README.md) independently seals direct bucket XML with
+bounded response allocation and unchanged lock scope. Use
+[MA3498](ma3498/README.md) for the measured allocation factorial,
+not as a substitute for the clean durability and XML gate.

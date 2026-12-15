@@ -1,0 +1,15 @@
+=== RUN   TestMA3502ExactRosterXML
+--- PASS: TestMA3502ExactRosterXML (0.00s)
+=== RUN   TestMA3502SignedRosterReopens
+    audit_clean_current_test.go:77: MA3502 exact: empty, populated and reopened signed roster type and entire XML body
+--- PASS: TestMA3502SignedRosterReopens (0.02s)
+=== RUN   TestDF68ISO8601
+--- PASS: TestDF68ISO8601 (0.05s)
+=== RUN   TestDF68ResponseTypesMatchEncodingXML
+--- PASS: TestDF68ResponseTypesMatchEncodingXML (0.98s)
+=== RUN   TestListBuckets_EmptyNonEmptyOrder
+--- PASS: TestListBuckets_EmptyNonEmptyOrder (0.01s)
+=== RUN   TestVHost_ListBucketsStillWorksOnBareHost
+--- PASS: TestVHost_ListBucketsStillWorksOnBareHost (0.00s)
+PASS
+ok  	zeros3	2.093s
