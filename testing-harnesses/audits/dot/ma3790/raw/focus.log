@@ -1,0 +1,22 @@
+=== RUN   TestMA3790LeafInflation
+=== RUN   TestMA3790LeafInflation/default
+    audit_history_prune_typed_test.go:28: MA3790 fixture name=default pack=1614168 sha=47a61ab639ed97de05cbb0e6df8f74c2e540ed192970113ba4129387953e294e ids=13
+    audit_history_prune_typed_test.go:91: MA3790 price name=default r=0 parseNs=26694574 parseBytes=219888 resolveNs=49100595 resolveBytes=16284856 full=8 delta=5 ofs=0 ref=5 leaf=4 leafPlain=135149 leafCompressed=37230 plain=5477356 resolveInflated=5481641
+    audit_history_prune_typed_test.go:91: MA3790 price name=default r=1 parseNs=27171513 parseBytes=133296 resolveNs=48185854 resolveBytes=16203944 full=8 delta=5 ofs=0 ref=5 leaf=4 leafPlain=135149 leafCompressed=37230 plain=5477356 resolveInflated=5481641
+    audit_history_prune_typed_test.go:91: MA3790 price name=default r=2 parseNs=26192136 parseBytes=133296 resolveNs=46743204 resolveBytes=16282616 full=8 delta=5 ofs=0 ref=5 leaf=4 leafPlain=135149 leafCompressed=37230 plain=5477356 resolveInflated=5481641
+    audit_history_prune_typed_test.go:91: MA3790 price name=default r=3 parseNs=27119396 parseBytes=133296 resolveNs=36828400 resolveBytes=16203960 full=8 delta=5 ofs=0 ref=5 leaf=4 leafPlain=135149 leafCompressed=37230 plain=5477356 resolveInflated=5481641
+    audit_history_prune_typed_test.go:91: MA3790 price name=default r=4 parseNs=26605080 parseBytes=133296 resolveNs=37680026 resolveBytes=16282648 full=8 delta=5 ofs=0 ref=5 leaf=4 leafPlain=135149 leafCompressed=37230 plain=5477356 resolveInflated=5481641
+    audit_history_prune_typed_test.go:93: MA3790 exact: resolved IDs and object counts match the independent native Git roster
+=== RUN   TestMA3790LeafInflation/full
+    audit_history_prune_typed_test.go:28: MA3790 fixture name=full pack=4728334 sha=f10186bbc270095188bcaaf6ff6c6b4ec4f66d38ec12c3ca067b90f8c8a22498 ids=13
+    audit_history_prune_typed_test.go:91: MA3790 price name=full r=0 parseNs=85378802 parseBytes=309992 resolveNs=90959055 resolveBytes=16454184 full=13 delta=0 ofs=0 ref=0 leaf=13 leafPlain=16069631 leafCompressed=4728267 plain=16069631 resolveInflated=16069631
+    audit_history_prune_typed_test.go:91: MA3790 price name=full r=1 parseNs=180859148 parseBytes=309992 resolveNs=280331945 resolveBytes=16376232 full=13 delta=0 ofs=0 ref=0 leaf=13 leafPlain=16069631 leafCompressed=4728267 plain=16069631 resolveInflated=16069631
+    audit_history_prune_typed_test.go:91: MA3790 price name=full r=2 parseNs=82181991 parseBytes=309992 resolveNs=128687879 resolveBytes=16454480 full=13 delta=0 ofs=0 ref=0 leaf=13 leafPlain=16069631 leafCompressed=4728267 plain=16069631 resolveInflated=16069631
+    audit_history_prune_typed_test.go:91: MA3790 price name=full r=3 parseNs=81947416 parseBytes=309992 resolveNs=147386007 resolveBytes=16454248 full=13 delta=0 ofs=0 ref=0 leaf=13 leafPlain=16069631 leafCompressed=4728267 plain=16069631 resolveInflated=16069631
+    audit_history_prune_typed_test.go:91: MA3790 price name=full r=4 parseNs=80280242 parseBytes=309992 resolveNs=107718008 resolveBytes=16454464 full=13 delta=0 ofs=0 ref=0 leaf=13 leafPlain=16069631 leafCompressed=4728267 plain=16069631 resolveInflated=16069631
+    audit_history_prune_typed_test.go:93: MA3790 exact: resolved IDs and object counts match the independent native Git roster
+--- PASS: TestMA3790LeafInflation (1.63s)
+    --- PASS: TestMA3790LeafInflation/default (0.35s)
+    --- PASS: TestMA3790LeafInflation/full (1.28s)
+PASS
+ok  	zeros3	1.647s
