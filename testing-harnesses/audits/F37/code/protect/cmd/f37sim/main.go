@@ -4,6 +4,10 @@
 //	f37sim fail   -inv DIR -seed S -trials N [-classes ...]  failure classes per arm
 //	f37sim mc     -inv DIR -seed S -years N -risk mid         modelled annual loss per arm
 //	f37sim life   -inv DIR                                    lifecycle IO per policy
+//	f37sim phys   -inv DIR -src STORE -work STORE -arm A -budget B -lose N
+//	              encodes parity from the real packs of STORE, deletes N packs
+//	              from the disposable copy WORK, rebuilds them from parity and
+//	              compares every rebuilt pack with the original byte for byte
 //
 // Output is JSON lines on stdout. Every row names its inputs.
 package main
@@ -35,6 +39,11 @@ var (
 	years   = flag.Int("years", 2000, "simulated years")
 	risk    = flag.String("risk", "mid", "risk parameter set")
 	label   = flag.String("label", "", "free label copied to every row")
+	srcDir  = flag.String("src", "", "phys: original store directory (read only)")
+	workDir = flag.String("work", "", "phys: disposable copy of the store to damage and rebuild")
+	physArm = flag.String("arm", "stream-rs2", "phys: arm")
+	physB   = flag.Float64("budget", 0.25, "phys: budget")
+	lose    = flag.Int("lose", 1, "phys: packs to delete")
 )
 
 func main() {
@@ -155,6 +164,8 @@ func main() {
 				}
 			}
 		}
+	case "phys":
+		runPhys(enc)
 	case "life":
 		invs := allInv()
 		pols := []protect.LifePolicy{

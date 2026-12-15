@@ -221,6 +221,8 @@ type f37Phase struct {
 	DetectMs, FetchMs, VerifyMs float64
 	Bad, Repaired, Rounds       int
 	Fetched                     int64
+	BulkErrs                    int
+	BulkErr                     string
 }
 
 // f37ScopedRepair is the F37 prototype. Detection is a presence/length
@@ -249,37 +251,63 @@ func f37ScopedRepair(t testing.TB, s *Store, peer syncClientConfig, hint []strin
 		if err != nil {
 			return ph, err
 		}
+		// missing or unusable manifests (needs patch 01): fetch them by
+		// their recorded digest first, then rescan so their closures are known
+		if len(rr.unreadManifests) > 0 {
+			ph.DetectMs += time.Since(t0).Seconds() * 1000
+			tm := time.Now()
+			fixed, mfails := s.repairManifestsFromPeer(repairConfig{Peer: peer, Workers: workers}, rr.unreadManifests)
+			ph.Bad += len(rr.unreadManifests)
+			ph.Repaired += fixed
+			ph.FetchMs += time.Since(tm).Seconds() * 1000
+			if len(mfails) > 0 {
+				return ph, fmt.Errorf("manifests unresolved: %d", len(mfails))
+			}
+			s.purgeReadCaches()
+			t0 = time.Now()
+			if rr, err = s.computeReachability(false); err != nil {
+				return ph, err
+			}
+		}
 		var bad []syncChunkDescriptor
 		for sha := range rr.ReferencedChunks {
 			if !rr.ValidChunks[sha] {
 				bad = append(bad, syncChunkDescriptor{SHA256: sha, Length: rr.ChunkLength[sha]})
 			}
 		}
-		// missing manifests: their closures are unknown until fetched
-		var manBad []string
-		for _, sum := range rr.ManifestSHA {
-			if _, err := s.casStat(sum); err != nil {
-				manBad = append(manBad, hex.EncodeToString(sum[:]))
-			}
-		}
 		if round == 0 {
 			for _, p := range hint {
-				_, _, _ = verifyPackFileReport(p, nil, func(_ string, _ int, e packEntry, _ error) {
-					bad = append(bad, syncChunkDescriptor{SHA256: hex.EncodeToString(e.sha[:]), Length: int64(e.logical)})
+				recs, layout := 0, false
+				_, _, _ = verifyPackFileReport(p, nil, func(kind string, i int, e packEntry, _ error) {
+					if i < 0 { // pack-level finding: no record named
+						layout = layout || kind == "pack-layout" || kind == "pack-read"
+						return
+					}
+					recs++
+					h := hex.EncodeToString(e.sha[:])
+					if !rr.ReferencedChunks[h] {
+						return // a dead record: nothing references it, nothing to repair
+					}
+					bad = append(bad, syncChunkDescriptor{SHA256: h, Length: int64(e.logical)})
 				})
+				if layout && recs == 0 {
+					// the pack's own index is unusable: the prototype does not
+					// handle this case; the incumbent's deep scan does
+					return ph, fmt.Errorf("pack-level damage in %s: out of the prototype's scope", filepath.Base(p))
+				}
 			}
 		}
 		slices.SortFunc(bad, func(a, b syncChunkDescriptor) int { return strings.Compare(a.SHA256, b.SHA256) })
 		bad = slices.CompactFunc(bad, func(a, b syncChunkDescriptor) bool { return a.SHA256 == b.SHA256 })
 		ph.DetectMs += time.Since(t0).Seconds() * 1000
-		if len(bad) == 0 && len(manBad) == 0 {
+		if len(bad) == 0 {
 			break
 		}
 		if priority {
 			order := f37DemandOrder(s, bad)
 			slices.SortStableFunc(bad, func(a, b syncChunkDescriptor) int { return order[a.SHA256] - order[b.SHA256] })
 		}
-		ph.Bad += len(bad) + len(manBad)
+		ph.Bad += len(bad)
 		t1 := time.Now()
 		var mu sync.Mutex
 		var staged []casStaged
@@ -344,12 +372,20 @@ func f37ScopedRepair(t testing.TB, s *Store, peer syncClientConfig, hint []strin
 			for _, batch := range planBulkBatches(bad, bulkPolicyFor(caps)) {
 				items = append(items, transferWork{SHA256: batch[0].SHA256, Length: bulkDescriptorBytes(batch), Do: func(ctx context.Context) error {
 					done := make([]bool, len(batch))
-					_ = fetchBulkChunks(ctx, peer, batch, func(i int, data []byte) error {
+					berr := fetchBulkChunks(ctx, peer, batch, func(i int, data []byte) error {
 						if err := accept(batch[i], data); err == nil {
 							done[i] = true
 						}
 						return nil
 					}, nil)
+					if berr != nil {
+						failMu.Lock()
+						ph.BulkErrs++
+						if ph.BulkErr == "" {
+							ph.BulkErr = berr.Error()
+						}
+						failMu.Unlock()
+					}
 					for i := range batch {
 						if !done[i] {
 							one(ctx, batch[i])
@@ -363,9 +399,6 @@ func f37ScopedRepair(t testing.TB, s *Store, peer syncClientConfig, hint []strin
 				items = append(items, transferWork{SHA256: d.SHA256, Length: d.Length, Do: func(ctx context.Context) error { one(ctx, d); return nil }})
 			}
 		}
-		for _, m := range manBad {
-			items = append(items, transferWork{SHA256: m, Do: func(ctx context.Context) error { one(ctx, syncChunkDescriptor{SHA256: m}); return nil }})
-		}
 		w := workers
 		if bulk {
 			w = bulkWorkers(w)
@@ -376,7 +409,7 @@ func f37ScopedRepair(t testing.TB, s *Store, peer syncClientConfig, hint []strin
 		}
 		ph.FetchMs += time.Since(t1).Seconds() * 1000
 		ph.Fetched += fetched.Load()
-		ph.Repaired += len(bad) + len(manBad) - len(fails)
+		ph.Repaired += len(bad) - len(fails)
 		for _, d := range bad {
 			allBad[d.SHA256] = true
 		}
@@ -615,11 +648,7 @@ func TestF37Repair(t *testing.T) {
 				"rep": rep, "arm": arm, "rtt_ms": c.RTTms, "workers": c.Workers, "reader": c.Reader,
 				"lost_packs": len(dmg.LostPacks), "corrupt_recs": dmg.CorruptRecs}
 			var st *Store
-			if arm == "incumbent" {
-				st, err = OpenStoreShared(vdir)
-			} else {
-				st, err = OpenStoreShared(vdir)
-			}
+			st, err = OpenStoreShared(vdir)
 			f37Must(t, err)
 			// affected key for TTFR: the first current key that does not read back
 			var affected string
@@ -650,20 +679,33 @@ func TestF37Repair(t *testing.T) {
 			}
 			var repErr error
 			switch arm {
-			case "incumbent":
+			case "incumbent", "incumbent-aa": // the A/A pair: same arm twice
 				stats, err := st.repairFromPeer(repairConfig{Peer: peer, Workers: c.Workers})
 				repErr = err
 				row["bad"] = stats.BadChunks
+				row["bad_manifests"] = stats.BadManifests
 				row["repaired"] = stats.Repaired
 				row["unresolved"] = stats.Unresolved
 				row["fetched_payload"] = stats.PayloadFetched
 				row["post_ok"] = stats.PostRepairOK
-			case "scoped", "scoped-demand":
+			case "scoped", "scoped-demand", "scoped-full":
 				ph, err := f37ScopedRepair(t, st, peer, dmg.CorruptPacks, c.Workers, arm == "scoped-demand")
 				repErr = err
+				if arm == "scoped-full" && err == nil {
+					// matched guarantee: the incumbent's full deep verify,
+					// inside the timed section
+					tv := time.Now()
+					st.purgeReadCaches()
+					vr, verr := st.Verify(true)
+					row["verify_full_ms"] = time.Since(tv).Seconds() * 1000
+					if verr != nil || !vr.OK() {
+						repErr = fmt.Errorf("full verify after scoped repair failed: %v", verr)
+					}
+				}
 				row["bad"] = ph.Bad
 				row["repaired"] = ph.Repaired
 				row["fetched_payload"] = ph.Fetched
+				row["bulk_errs"], row["bulk_err"] = ph.BulkErrs, ph.BulkErr
 				row["detect_ms"], row["fetch_ms"], row["verify_ms"], row["rounds"] = ph.DetectMs, ph.FetchMs, ph.VerifyMs, ph.Rounds
 			case "probe":
 				// attribution of the incumbent's fixed costs on the damaged store

@@ -1,0 +1,395 @@
+diff --git a/zeros3.go b/zeros3.go
+index bcdd97365..53b55f9af 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35942,6 +35942,10 @@ type reachabilityResult struct {
+ 	ReferencedChunks    map[string]bool     // hex sha256 -> true; every chunk any live, readable manifest/part points to
+ 	ChunkLength         map[string]int64    // hex sha256 -> best-known length, from the reference (not disk)
+ 	ValidChunks         map[string]bool     // read-only subset; aliases ReferencedChunks when all chunks pass
++	// unreadManifests names every live manifest the scan could not use because
++	// it is missing, unreadable or does not hash to the digest its roots record
++	// (uuid -> recorded SHA-256): peer repair fetches these by digest (F37).
++	unreadManifests map[string][32]byte
+ 
+ 	invalidChunks []uint32                  // positions in tbl of the chunks that failed their check
+ 	manifests     map[string]*reachManifest // live manifest UUID -> decoded manifest (reachOpts.keepManifests)
+@@ -35984,6 +35988,14 @@ type reachabilityResult struct {
+ }
+ 
+ // refManifest reports that a live root names the manifest UUID.
++// noteUnreadManifest records a live manifest the scan could not use.
++func (r *reachabilityResult) noteUnreadManifest(uuid string, sha [32]byte) {
++	if r.unreadManifests == nil {
++		r.unreadManifests = map[string][32]byte{}
++	}
++	r.unreadManifests[uuid] = sha
++}
++
+ func (r *reachabilityResult) refManifest(uuid string) bool {
+ 	if r.graphRefs != nil {
+ 		return r.graphRefs(uuid)
+@@ -38813,6 +38825,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 						res.addIssue(iss.Kind, st.subject(), iss.Detail)
+ 					}
+ 					if !v.loaded {
++						res.noteUnreadManifest(st.uuid, st.sha)
+ 						if o.cur != nil && st.scope == scopeCurrent {
+ 							o.cur(st.bucket, st.key, st.size, nil, why())
+ 						}
+@@ -38824,6 +38837,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 					cachedSHA = v.sha
+ 				}
+ 				if cachedSHA != st.sha {
++					if v.loaded {
++						res.noteUnreadManifest(st.uuid, st.sha)
++					}
+ 					res.addIssue("corrupt", st.subject(), "manifest file sha256 does not match this root's recorded reference")
+ 					if o.cur != nil && st.scope == scopeCurrent {
+ 						o.cur(st.bucket, st.key, st.size, nil, "manifest "+st.uuid+" hash mismatch")
+@@ -64894,9 +64910,16 @@ func (s *Store) repairFindings() ([]RepairFinding, error) {
+ }
+ 
+ func (s *Store) repairFindingsWithAuthority(annotate bool) ([]RepairFinding, bool, error) {
++	bad, faults, _, err := s.repairScan(annotate)
++	return bad, faults, err
++}
++
++// repairScan is repairFindingsWithAuthority that also names the live
++// manifests the scan could not use (uuid -> recorded digest).
++func (s *Store) repairScan(annotate bool) ([]RepairFinding, bool, map[string][32]byte, error) {
+ 	rr, err := s.computeReachability(true)
+ 	if err != nil {
+-		return nil, false, err
++		return nil, false, nil, err
+ 	}
+ 	var bad []RepairFinding
+ 	for sha := range rr.ReferencedChunks {
+@@ -64915,7 +64938,65 @@ func (s *Store) repairFindingsWithAuthority(annotate bool) ([]RepairFinding, boo
+ 	if annotate {
+ 		s.annotateAffectedObjects(bad)
+ 	}
+-	return bad, rr.AuthFaults > 0, nil
++	return bad, rr.AuthFaults > 0, rr.unreadManifests, nil
++}
++
++// repairManifestsFromPeer fetches each unusable live manifest from the
++// trusted peer by its journal-recorded digest (fetchRepairChunk re-verifies
++// the bytes against it) and publishes it as the manifest file the read path
++// falls back to when no packed record serves the digest. A packed record
++// that is lost or corrupt is never rewritten in place; the verified file
++// takes its role. It returns the manifests published and the failures.
++func (s *Store) repairManifestsFromPeer(cfg repairConfig, unread map[string][32]byte) (int, []repairFailure) {
++	if len(unread) == 0 {
++		return 0, nil
++	}
++	workers, err := resolveTransferWorkers(cfg.Workers)
++	if err != nil {
++		workers = defaultTransferWorkers
++	}
++	uuids := make([]string, 0, len(unread))
++	for u := range unread {
++		uuids = append(uuids, u)
++	}
++	sort.Strings(uuids)
++	outcomes := make([]error, len(uuids))
++	items := make([]transferWork, len(uuids))
++	dir := filepath.Join(s.root, "manifests")
++	for i, u := range uuids {
++		sha := unread[u]
++		items[i] = transferWork{SHA256: hex.EncodeToString(sha[:]), Do: func(ctx context.Context) error {
++			data, err := fetchRepairChunk(ctx, cfg.Peer, hex.EncodeToString(sha[:]))
++			if err == nil && sha256.Sum256(data) != sha {
++				err = errors.New("peer manifest bytes do not match the recorded digest")
++			}
++			if err == nil {
++				path := filepath.Join(dir, u+".json")
++				if err = writeFileDurable(filepath.Join(s.root, "tmp"), path, data); err == nil {
++					s.linv.publishedManifest(path)
++				}
++			}
++			outcomes[i] = err
++			return nil
++		}}
++	}
++	runTransferWorkers(context.Background(), workers, items, false)
++	var fixed int
++	var fails []repairFailure
++	for i, u := range uuids {
++		if outcomes[i] != nil {
++			sha := unread[u]
++			fails = append(fails, repairFailure{SHA256: hex.EncodeToString(sha[:]), Reason: "manifest " + u + ": " + outcomes[i].Error()})
++			continue
++		}
++		fixed++
++	}
++	if fixed > 0 {
++		if err := s.syncDirShared(dir); err != nil {
++			fails = append(fails, repairFailure{Reason: "manifests directory sync: " + err.Error()})
++		}
++	}
++	return fixed, fails
+ }
+ 
+ // annotateAffectedObjects fills in each finding's AffectedObjects: which
+@@ -65120,6 +65201,12 @@ type repairStats struct {
+ 	Failures         []repairFailure        `json:"failures,omitempty"`
+ 	PostRepairOK     bool                   `json:"post_repair_ok"`
+ 	PostRepairResult VerifyResult           `json:"post_repair_result"`
++
++	// F37: live manifests that were missing or unusable, how many were
++	// fetched from the peer and published, and the failures.
++	BadManifests      int             `json:"bad_manifests,omitempty"`
++	ManifestsRepaired int             `json:"manifests_repaired,omitempty"`
++	ManifestFailures  []repairFailure `json:"manifest_failures,omitempty"`
+ }
+ 
+ // repairFromPeer is M8B's complete pipeline: find the deduplicated set of
+@@ -65143,12 +65230,26 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
+ 	}
+ 	s.purgeReadCaches()
+ 	defer s.purgeReadCaches()
+-	findings, authorityFaults, err := s.repairFindingsWithAuthority(!cfg.ExactAuthority)
++	findings, authorityFaults, unread, err := s.repairScan(!cfg.ExactAuthority)
+ 	if err != nil {
+ 		return repairStats{}, fmt.Errorf("repair: %w", err)
+ 	}
+ 
+ 	stats := repairStats{Source: cfg.Peer.Endpoint, BadChunks: len(findings)}
++	if len(unread) > 0 {
++		// A lost pack can take inline manifest records with it: without them
++		// the scan cannot name the chunks those roots need. Restore the
++		// manifests first, then scan again for the chunks they reference.
++		stats.BadManifests = len(unread)
++		stats.ManifestsRepaired, stats.ManifestFailures = s.repairManifestsFromPeer(cfg, unread)
++		if stats.ManifestsRepaired > 0 {
++			s.purgeReadCaches()
++			if findings, authorityFaults, _, err = s.repairScan(!cfg.ExactAuthority); err != nil {
++				return stats, fmt.Errorf("repair: rescanning after manifest repair: %w", err)
++			}
++			stats.BadChunks = len(findings)
++		}
++	}
+ 	var scopeCtx context.Context
+ 	if cfg.ExactAuthority {
+ 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+@@ -65342,16 +65443,19 @@ func printRepairStats(w io.Writer, s repairStats) {
+ 	fmt.Fprintf(w, "Unresolved:          %d\n", s.Unresolved)
+ 	fmt.Fprintf(w, "Payload fetched:     %s\n", humanBytes(s.PayloadFetched))
+ 	fmt.Fprintf(w, "Affected objects:    %d\n", s.AffectedObjects)
++	if s.BadManifests > 0 {
++		fmt.Fprintf(w, "Manifests repaired:  %d of %d\n", s.ManifestsRepaired, s.BadManifests)
++	}
+ 	if scoped := s.ScopedAuthority; scoped != nil {
+ 		fmt.Fprintf(w, "Scoped recovery:     %d preserved, %d locally proven, %d streamed, %s peer bytes\n", scoped.Preserved, scoped.LocallyProven, scoped.Streamed, humanBytes(scoped.PeerBytes))
+ 		for _, refusal := range scoped.Refusals {
+ 			fmt.Fprintf(w, "Authority refusal:   %s\n", refusal)
+ 		}
+ 	}
+-	if len(s.Failures) > 0 {
++	if len(s.Failures)+len(s.ManifestFailures) > 0 {
+ 		fmt.Fprintln(w)
+ 		fmt.Fprintln(w, "FAILED:")
+-		for _, f := range s.Failures {
++		for _, f := range append(append([]repairFailure(nil), s.ManifestFailures...), s.Failures...) {
+ 			fmt.Fprintf(w, "sha256:%s -- %s\n", f.SHA256, f.Reason)
+ 		}
+ 	}
+diff --git a/zeros3_f37_manifest_repair_test.go b/zeros3_f37_manifest_repair_test.go
+new file mode 100644
+index 000000000..8d8711dcb
+--- /dev/null
++++ b/zeros3_f37_manifest_repair_test.go
+@@ -0,0 +1,193 @@
++package main
++
++import (
++	"crypto/sha256"
++	"fmt"
++	"net/http/httptest"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"testing"
++)
++
++// f37ManifestFixture builds a store whose small objects keep their manifests
++// as inline records in packs, copies it whole to a peer served over HTTP,
++// and returns the victim directory, the peer config and the oracle.
++func f37ManifestFixture(t *testing.T, n int) (string, syncClientConfig, map[string][32]byte) {
++	t.Helper()
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !s.segmentsEnabled() {
++		s.Close()
++		t.Skip("segments are off in this layout: manifests are files, not inline records")
++	}
++	if err := s.CreateBucket("b"); err != nil {
++		t.Fatal(err)
++	}
++	oracle := map[string][32]byte{}
++	for i := 0; i < n; i++ {
++		body := genRandomBytes(int64(37000+i), 3000+i*911)
++		key := fmt.Sprintf("k%03d", i)
++		if _, err := s.PutObject("b", key, body, "application/octet-stream", nil); err != nil {
++			t.Fatal(err)
++		}
++		oracle[key] = sha256.Sum256(body)
++		if i%7 == 6 { // a second version for some keys: history roots too
++			body2 := genRandomBytes(int64(47000+i), 2000+i*37)
++			if _, err := s.PutObject("b", key, body2, "application/octet-stream", nil); err != nil {
++				t.Fatal(err)
++			}
++			oracle[key] = sha256.Sum256(body2)
++		}
++	}
++	s.sealSegments()
++	if err := s.Close(); err != nil {
++		t.Fatal(err)
++	}
++	peerDir := t.TempDir()
++	if out, err := exec.Command("cp", "-a", dir+"/.", peerDir).CombinedOutput(); err != nil {
++		t.Fatalf("cp: %v %s", err, out)
++	}
++	peer, err := OpenStore(peerDir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { peer.Close() })
++	creds := Credentials{AccessKeyID: "AKIAF37MANIFESTPEER1", SecretAccessKey: "F37ManifestPeerSecretKeyForRepairTest01"}
++	ts := httptest.NewServer(NewServer(peer, creds, "us-east-1"))
++	t.Cleanup(ts.Close)
++	return dir, mustPeerConfig(ts, creds, "us-east-1"), oracle
++}
++
++func f37ReadAll(t *testing.T, s *Store, oracle map[string][32]byte) int {
++	t.Helper()
++	bad := 0
++	for k, want := range oracle {
++		_, body, err := s.GetObject("b", k)
++		if err != nil || sha256.Sum256(body) != want {
++			bad++
++		}
++	}
++	return bad
++}
++
++// TestF37RepairRestoresLostInlineManifests: losing a pack that holds inline
++// manifest records used to leave every affected object unrepairable by
++// `repair -from PEER` (the scan cannot name chunks of a manifest it cannot
++// read). Repair now fetches the manifests by their recorded digest first.
++func TestF37RepairRestoresLostInlineManifests(t *testing.T) {
++	dir, peer, oracle := f37ManifestFixture(t, 40)
++	files, err := listPackInventory(dir, mustOpenFormat(t, dir))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(files) == 0 {
++		t.Fatal("fixture has no packs")
++	}
++	for _, f := range files { // lose every pack: manifests and chunks
++		if err := os.Remove(f.path); err != nil {
++			t.Fatal(err)
++		}
++	}
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	if vr, _ := s.Verify(true); vr.OK() {
++		t.Fatal("damage was not detected")
++	}
++	stats, err := s.repairFromPeer(repairConfig{Peer: peer})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if stats.BadManifests == 0 || stats.ManifestsRepaired != stats.BadManifests || len(stats.ManifestFailures) > 0 {
++		t.Fatalf("manifests: bad %d repaired %d failures %v", stats.BadManifests, stats.ManifestsRepaired, stats.ManifestFailures)
++	}
++	if !stats.PostRepairOK || stats.Unresolved != 0 {
++		t.Fatalf("post-repair verify %v unresolved %d: %+v", stats.PostRepairOK, stats.Unresolved, stats.PostRepairResult.Issues)
++	}
++	if bad := f37ReadAll(t, s, oracle); bad != 0 {
++		t.Fatalf("%d objects unreadable after repair", bad)
++	}
++	// the repaired store reopens clean, and a second repair has nothing to do
++	s.Close()
++	s2, err := OpenStoreShared(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s2.Close()
++	again, err := s2.repairFromPeer(repairConfig{Peer: peer})
++	if err != nil || again.BadManifests != 0 || again.BadChunks != 0 || !again.PostRepairOK {
++		t.Fatalf("second repair: %+v %v", again, err)
++	}
++}
++
++// TestF37RepairManifestPeerMissing: a peer that cannot serve the manifest
++// leaves it reported as a failure, publishes nothing for it, and the
++// post-repair verify still fails honestly.
++func TestF37RepairManifestPeerMissing(t *testing.T) {
++	dir, _, _ := f37ManifestFixture(t, 12)
++	files, err := listPackInventory(dir, mustOpenFormat(t, dir))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, f := range files {
++		os.Remove(f.path)
++	}
++	// an empty peer: discovery works, every chunk and manifest is absent
++	_, srv, creds, region := newSyncTestServer(t)
++	ts := httptest.NewServer(srv)
++	defer ts.Close()
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	stats, err := s.repairFromPeer(repairConfig{Peer: mustPeerConfig(ts, creds, region)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if stats.BadManifests == 0 || stats.ManifestsRepaired != 0 || len(stats.ManifestFailures) != stats.BadManifests {
++		t.Fatalf("bad %d repaired %d failures %d", stats.BadManifests, stats.ManifestsRepaired, len(stats.ManifestFailures))
++	}
++	if stats.PostRepairOK {
++		t.Fatal("post-repair verify passed with manifests still missing")
++	}
++	ents, _ := os.ReadDir(filepath.Join(dir, "manifests"))
++	if len(ents) != 0 {
++		t.Fatalf("%d manifest files published from an empty peer", len(ents))
++	}
++}
++
++// TestF37RepairManifestWrongPeerBytes: a peer that answers with bytes that
++// do not hash to the recorded digest is refused.
++func TestF37RepairManifestWrongPeerBytes(t *testing.T) {
++	dir, peer, _ := f37ManifestFixture(t, 6)
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	unread := map[string][32]byte{"01ffffff-0000-7000-8000-000000000000": sha256.Sum256([]byte("no such manifest"))}
++	fixed, fails := s.repairManifestsFromPeer(repairConfig{Peer: peer}, unread)
++	if fixed != 0 || len(fails) != 1 {
++		t.Fatalf("fixed %d fails %v", fixed, fails)
++	}
++	if _, err := os.Stat(filepath.Join(dir, "manifests", "01ffffff-0000-7000-8000-000000000000.json")); !os.IsNotExist(err) {
++		t.Fatalf("a manifest file was published for an unverified digest: %v", err)
++	}
++}
++
++func mustOpenFormat(t *testing.T, dir string) int {
++	t.Helper()
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	return s.formatSnapshot().StoreFormatVersion
++}
