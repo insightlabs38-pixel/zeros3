@@ -1,0 +1,760 @@
+{
+  "schedules": [
+    {
+      "total": 8,
+      "depth": 1,
+      "workers": 1,
+      "owner": "slot",
+      "explored": 25,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 1,
+      "workers": 1,
+      "owner": "worker",
+      "explored": 25,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 1,
+      "workers": 2,
+      "owner": "slot",
+      "explored": 33,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 1,
+      "workers": 2,
+      "owner": "worker",
+      "explored": 259,
+      "finals": 16,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 2,
+      "workers": 1,
+      "owner": "slot",
+      "explored": 39,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 2,
+      "workers": 1,
+      "owner": "worker",
+      "explored": 39,
+      "finals": 1,
+      "error": {
+        "expected": 0,
+        "actual": 1,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            0
+          ],
+          [
+            "finish",
+            1,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "total": 8,
+      "depth": 2,
+      "workers": 2,
+      "owner": "slot",
+      "explored": 82,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 2,
+      "workers": 2,
+      "owner": "worker",
+      "explored": 583,
+      "finals": 16,
+      "error": {
+        "expected": 2,
+        "actual": 3,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            1
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "finish",
+            1,
+            1,
+            1
+          ],
+          [
+            "consume",
+            0,
+            0
+          ],
+          [
+            "issue",
+            2,
+            0
+          ],
+          [
+            "finish",
+            2,
+            0,
+            0
+          ],
+          [
+            "consume",
+            1,
+            1
+          ],
+          [
+            "issue",
+            3,
+            0
+          ],
+          [
+            "finish",
+            3,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "total": 8,
+      "depth": 3,
+      "workers": 1,
+      "owner": "slot",
+      "explored": 51,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 3,
+      "workers": 1,
+      "owner": "worker",
+      "explored": 51,
+      "finals": 1,
+      "error": {
+        "expected": 0,
+        "actual": 2,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            0
+          ],
+          [
+            "finish",
+            1,
+            0,
+            0
+          ],
+          [
+            "issue",
+            2,
+            0
+          ],
+          [
+            "finish",
+            2,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "total": 8,
+      "depth": 3,
+      "workers": 2,
+      "owner": "slot",
+      "explored": 148,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 3,
+      "workers": 2,
+      "owner": "worker",
+      "explored": 991,
+      "finals": 16,
+      "error": {
+        "expected": 0,
+        "actual": 2,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            1
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "issue",
+            2,
+            0
+          ],
+          [
+            "finish",
+            2,
+            0,
+            0
+          ],
+          [
+            "finish",
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "total": 8,
+      "depth": 4,
+      "workers": 1,
+      "owner": "slot",
+      "explored": 61,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 4,
+      "workers": 1,
+      "owner": "worker",
+      "explored": 61,
+      "finals": 1,
+      "error": {
+        "expected": 0,
+        "actual": 3,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            0
+          ],
+          [
+            "finish",
+            1,
+            0,
+            0
+          ],
+          [
+            "issue",
+            2,
+            0
+          ],
+          [
+            "finish",
+            2,
+            0,
+            0
+          ],
+          [
+            "issue",
+            3,
+            0
+          ],
+          [
+            "finish",
+            3,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "total": 8,
+      "depth": 4,
+      "workers": 2,
+      "owner": "slot",
+      "explored": 223,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 4,
+      "workers": 2,
+      "owner": "worker",
+      "explored": 1491,
+      "finals": 16,
+      "error": {
+        "expected": 0,
+        "actual": 3,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            1
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "issue",
+            2,
+            0
+          ],
+          [
+            "finish",
+            2,
+            0,
+            0
+          ],
+          [
+            "issue",
+            3,
+            0
+          ],
+          [
+            "finish",
+            3,
+            0,
+            0
+          ],
+          [
+            "finish",
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "total": 8,
+      "depth": 8,
+      "workers": 1,
+      "owner": "slot",
+      "explored": 81,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 8,
+      "workers": 1,
+      "owner": "worker",
+      "explored": 81,
+      "finals": 1,
+      "error": {
+        "expected": 0,
+        "actual": 7,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            0
+          ],
+          [
+            "finish",
+            1,
+            0,
+            0
+          ],
+          [
+            "issue",
+            2,
+            0
+          ],
+          [
+            "finish",
+            2,
+            0,
+            0
+          ],
+          [
+            "issue",
+            3,
+            0
+          ],
+          [
+            "finish",
+            3,
+            0,
+            0
+          ],
+          [
+            "issue",
+            4,
+            0
+          ],
+          [
+            "finish",
+            4,
+            0,
+            0
+          ],
+          [
+            "issue",
+            5,
+            0
+          ],
+          [
+            "finish",
+            5,
+            0,
+            0
+          ],
+          [
+            "issue",
+            6,
+            0
+          ],
+          [
+            "finish",
+            6,
+            0,
+            0
+          ],
+          [
+            "issue",
+            7,
+            0
+          ],
+          [
+            "finish",
+            7,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "total": 8,
+      "depth": 8,
+      "workers": 2,
+      "owner": "slot",
+      "explored": 453,
+      "finals": 1,
+      "error": null
+    },
+    {
+      "total": 8,
+      "depth": 8,
+      "workers": 2,
+      "owner": "worker",
+      "explored": 5039,
+      "finals": 16,
+      "error": {
+        "expected": 0,
+        "actual": 7,
+        "trace": [
+          [
+            "issue",
+            0,
+            0
+          ],
+          [
+            "issue",
+            1,
+            1
+          ],
+          [
+            "finish",
+            0,
+            0,
+            0
+          ],
+          [
+            "issue",
+            2,
+            0
+          ],
+          [
+            "finish",
+            2,
+            0,
+            0
+          ],
+          [
+            "issue",
+            3,
+            0
+          ],
+          [
+            "finish",
+            3,
+            0,
+            0
+          ],
+          [
+            "issue",
+            4,
+            0
+          ],
+          [
+            "finish",
+            4,
+            0,
+            0
+          ],
+          [
+            "issue",
+            5,
+            0
+          ],
+          [
+            "finish",
+            5,
+            0,
+            0
+          ],
+          [
+            "issue",
+            6,
+            0
+          ],
+          [
+            "finish",
+            6,
+            0,
+            0
+          ],
+          [
+            "issue",
+            7,
+            0
+          ],
+          [
+            "finish",
+            7,
+            0,
+            0
+          ],
+          [
+            "finish",
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "pricing": [
+    {
+      "shape": "uniform-raw",
+      "records": 4,
+      "depth": 8,
+      "nominalFreshBytes": 262400,
+      "reusePower2Bytes": 524288,
+      "maxRetainedBytes": 524288
+    },
+    {
+      "shape": "mixed-raw",
+      "records": 4,
+      "depth": 8,
+      "nominalFreshBytes": 94462,
+      "reusePower2Bytes": 131072,
+      "maxRetainedBytes": 131072
+    },
+    {
+      "shape": "compressed",
+      "records": 4,
+      "depth": 8,
+      "nominalFreshBytes": 126492,
+      "reusePower2Bytes": 163840,
+      "maxRetainedBytes": 163840
+    },
+    {
+      "shape": "spiky",
+      "records": 4,
+      "depth": 8,
+      "nominalFreshBytes": 330897,
+      "reusePower2Bytes": 360448,
+      "maxRetainedBytes": 360448
+    },
+    {
+      "shape": "uniform-raw",
+      "records": 16,
+      "depth": 8,
+      "nominalFreshBytes": 1049600,
+      "reusePower2Bytes": 1048576,
+      "maxRetainedBytes": 1048576
+    },
+    {
+      "shape": "mixed-raw",
+      "records": 16,
+      "depth": 8,
+      "nominalFreshBytes": 376984,
+      "reusePower2Bytes": 262144,
+      "maxRetainedBytes": 262144
+    },
+    {
+      "shape": "compressed",
+      "records": 16,
+      "depth": 8,
+      "nominalFreshBytes": 504811,
+      "reusePower2Bytes": 327680,
+      "maxRetainedBytes": 327680
+    },
+    {
+      "shape": "spiky",
+      "records": 16,
+      "depth": 8,
+      "nominalFreshBytes": 1086478,
+      "reusePower2Bytes": 983040,
+      "maxRetainedBytes": 950272
+    },
+    {
+      "shape": "uniform-raw",
+      "records": 64,
+      "depth": 8,
+      "nominalFreshBytes": 4198400,
+      "reusePower2Bytes": 1048576,
+      "maxRetainedBytes": 1048576
+    },
+    {
+      "shape": "mixed-raw",
+      "records": 64,
+      "depth": 8,
+      "nominalFreshBytes": 1494112,
+      "reusePower2Bytes": 262144,
+      "maxRetainedBytes": 262144
+    },
+    {
+      "shape": "compressed",
+      "records": 64,
+      "depth": 8,
+      "nominalFreshBytes": 2000719,
+      "reusePower2Bytes": 327680,
+      "maxRetainedBytes": 327680
+    },
+    {
+      "shape": "spiky",
+      "records": 64,
+      "depth": 8,
+      "nominalFreshBytes": 3861297,
+      "reusePower2Bytes": 2293760,
+      "maxRetainedBytes": 2097152
+    },
+    {
+      "shape": "uniform-raw",
+      "records": 256,
+      "depth": 8,
+      "nominalFreshBytes": 16793600,
+      "reusePower2Bytes": 1048576,
+      "maxRetainedBytes": 1048576
+    },
+    {
+      "shape": "mixed-raw",
+      "records": 256,
+      "depth": 8,
+      "nominalFreshBytes": 5755264,
+      "reusePower2Bytes": 262144,
+      "maxRetainedBytes": 262144
+    },
+    {
+      "shape": "compressed",
+      "records": 256,
+      "depth": 8,
+      "nominalFreshBytes": 7706486,
+      "reusePower2Bytes": 327680,
+      "maxRetainedBytes": 327680
+    },
+    {
+      "shape": "spiky",
+      "records": 256,
+      "depth": 8,
+      "nominalFreshBytes": 14545317,
+      "reusePower2Bytes": 2293760,
+      "maxRetainedBytes": 2097152
+    }
+  ]
+}
