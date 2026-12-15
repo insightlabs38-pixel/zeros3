@@ -1,0 +1,350 @@
+{
+  "units": "abstract journal units and ticks",
+  "rows": [
+    {
+      "name": "quietDuringBuild",
+      "service": 4,
+      "threshold": 16,
+      "stock": {
+        "commits": 2,
+        "end": 41,
+        "published": 36,
+        "suffix": 5,
+        "peak": 31,
+        "busyTicks": 8,
+        "ticks": 99
+      },
+      "retry": {
+        "commits": 2,
+        "end": 41,
+        "published": 36,
+        "suffix": 5,
+        "peak": 31,
+        "busyTicks": 8,
+        "ticks": 99
+      }
+    },
+    {
+      "name": "quietDuringBuild",
+      "service": 12,
+      "threshold": 16,
+      "stock": {
+        "commits": 1,
+        "end": 41,
+        "published": 16,
+        "suffix": 25,
+        "peak": 41,
+        "busyTicks": 12,
+        "ticks": 99
+      },
+      "retry": {
+        "commits": 2,
+        "end": 41,
+        "published": 41,
+        "suffix": 0,
+        "peak": 41,
+        "busyTicks": 24,
+        "ticks": 99
+      }
+    },
+    {
+      "name": "quietDuringBuild",
+      "service": 32,
+      "threshold": 16,
+      "stock": {
+        "commits": 1,
+        "end": 41,
+        "published": 16,
+        "suffix": 25,
+        "peak": 41,
+        "busyTicks": 32,
+        "ticks": 99
+      },
+      "retry": {
+        "commits": 2,
+        "end": 41,
+        "published": 41,
+        "suffix": 0,
+        "peak": 41,
+        "busyTicks": 64,
+        "ticks": 99
+      }
+    },
+    {
+      "name": "quietBeforeThreshold",
+      "service": 4,
+      "threshold": 16,
+      "stock": {
+        "commits": 0,
+        "end": 12,
+        "published": 0,
+        "suffix": 12,
+        "peak": 12,
+        "busyTicks": 0,
+        "ticks": 93
+      },
+      "retry": {
+        "commits": 0,
+        "end": 12,
+        "published": 0,
+        "suffix": 12,
+        "peak": 12,
+        "busyTicks": 0,
+        "ticks": 93
+      }
+    },
+    {
+      "name": "quietBeforeThreshold",
+      "service": 12,
+      "threshold": 16,
+      "stock": {
+        "commits": 0,
+        "end": 12,
+        "published": 0,
+        "suffix": 12,
+        "peak": 12,
+        "busyTicks": 0,
+        "ticks": 93
+      },
+      "retry": {
+        "commits": 0,
+        "end": 12,
+        "published": 0,
+        "suffix": 12,
+        "peak": 12,
+        "busyTicks": 0,
+        "ticks": 93
+      }
+    },
+    {
+      "name": "quietBeforeThreshold",
+      "service": 32,
+      "threshold": 16,
+      "stock": {
+        "commits": 0,
+        "end": 12,
+        "published": 0,
+        "suffix": 12,
+        "peak": 12,
+        "busyTicks": 0,
+        "ticks": 93
+      },
+      "retry": {
+        "commits": 0,
+        "end": 12,
+        "published": 0,
+        "suffix": 12,
+        "peak": 12,
+        "busyTicks": 0,
+        "ticks": 93
+      }
+    },
+    {
+      "name": "gradual",
+      "service": 4,
+      "threshold": 16,
+      "stock": {
+        "commits": 7,
+        "end": 125,
+        "published": 112,
+        "suffix": 13,
+        "peak": 19,
+        "busyTicks": 28,
+        "ticks": 215
+      },
+      "retry": {
+        "commits": 7,
+        "end": 125,
+        "published": 112,
+        "suffix": 13,
+        "peak": 19,
+        "busyTicks": 28,
+        "ticks": 215
+      }
+    },
+    {
+      "name": "gradual",
+      "service": 12,
+      "threshold": 16,
+      "stock": {
+        "commits": 7,
+        "end": 125,
+        "published": 112,
+        "suffix": 13,
+        "peak": 27,
+        "busyTicks": 84,
+        "ticks": 215
+      },
+      "retry": {
+        "commits": 7,
+        "end": 125,
+        "published": 112,
+        "suffix": 13,
+        "peak": 27,
+        "busyTicks": 84,
+        "ticks": 215
+      }
+    },
+    {
+      "name": "gradual",
+      "service": 32,
+      "threshold": 16,
+      "stock": {
+        "commits": 4,
+        "end": 125,
+        "published": 112,
+        "suffix": 13,
+        "peak": 63,
+        "busyTicks": 128,
+        "ticks": 215
+      },
+      "retry": {
+        "commits": 4,
+        "end": 125,
+        "published": 112,
+        "suffix": 13,
+        "peak": 63,
+        "busyTicks": 128,
+        "ticks": 215
+      }
+    },
+    {
+      "name": "heavy",
+      "service": 4,
+      "threshold": 16,
+      "stock": {
+        "commits": 11,
+        "end": 315,
+        "published": 301,
+        "suffix": 14,
+        "peak": 49,
+        "busyTicks": 44,
+        "ticks": 135
+      },
+      "retry": {
+        "commits": 11,
+        "end": 315,
+        "published": 301,
+        "suffix": 14,
+        "peak": 49,
+        "busyTicks": 44,
+        "ticks": 135
+      }
+    },
+    {
+      "name": "heavy",
+      "service": 12,
+      "threshold": 16,
+      "stock": {
+        "commits": 4,
+        "end": 315,
+        "published": 273,
+        "suffix": 42,
+        "peak": 161,
+        "busyTicks": 48,
+        "ticks": 135
+      },
+      "retry": {
+        "commits": 5,
+        "end": 315,
+        "published": 315,
+        "suffix": 0,
+        "peak": 161,
+        "busyTicks": 60,
+        "ticks": 135
+      }
+    },
+    {
+      "name": "heavy",
+      "service": 32,
+      "threshold": 16,
+      "stock": {
+        "commits": 2,
+        "end": 315,
+        "published": 245,
+        "suffix": 70,
+        "peak": 294,
+        "busyTicks": 64,
+        "ticks": 135
+      },
+      "retry": {
+        "commits": 3,
+        "end": 315,
+        "published": 315,
+        "suffix": 0,
+        "peak": 294,
+        "busyTicks": 96,
+        "ticks": 135
+      }
+    },
+    {
+      "name": "densePauses",
+      "service": 4,
+      "threshold": 16,
+      "stock": {
+        "commits": 4,
+        "end": 112,
+        "published": 98,
+        "suffix": 14,
+        "peak": 42,
+        "busyTicks": 16,
+        "ticks": 117
+      },
+      "retry": {
+        "commits": 4,
+        "end": 112,
+        "published": 98,
+        "suffix": 14,
+        "peak": 42,
+        "busyTicks": 16,
+        "ticks": 117
+      }
+    },
+    {
+      "name": "densePauses",
+      "service": 12,
+      "threshold": 16,
+      "stock": {
+        "commits": 2,
+        "end": 112,
+        "published": 63,
+        "suffix": 49,
+        "peak": 91,
+        "busyTicks": 24,
+        "ticks": 117
+      },
+      "retry": {
+        "commits": 3,
+        "end": 112,
+        "published": 112,
+        "suffix": 0,
+        "peak": 84,
+        "busyTicks": 36,
+        "ticks": 117
+      }
+    },
+    {
+      "name": "densePauses",
+      "service": 32,
+      "threshold": 16,
+      "stock": {
+        "commits": 1,
+        "end": 112,
+        "published": 21,
+        "suffix": 91,
+        "peak": 112,
+        "busyTicks": 32,
+        "ticks": 117
+      },
+      "retry": {
+        "commits": 2,
+        "end": 112,
+        "published": 112,
+        "suffix": 0,
+        "peak": 112,
+        "busyTicks": 64,
+        "ticks": 117
+      }
+    }
+  ]
+}

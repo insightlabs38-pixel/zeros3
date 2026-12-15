@@ -383,3 +383,4 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3387](ma3387/README.md) confirms unchanged unstamped edit hunks for six transfer candidates across both exact owners; this is source portability, not inherited native validation.
 - [MA3380](ma3380/README.md) sealed the DF103 age-only candidate; identical ordinary decoder, nine normal/race groups, both Linux builds, exact inverse. [MA3388](ma3388/PLAN.md) independently tests byte debt during a busy checkpoint on DF104/105.
 - MA3381 first focused attempt failed an over-cap test fixture, before the near-cap request was sent; all other groups passed. Corrected fixture derives the maximum from the real mixed fixture. Keep the failed receipt and repeat the gate; do not classify the patch as qualified.
+- [LR917](lr917/README.md) bounds potential quiet-suffix savings and the real extra generation cost of busy recheck; separate native MPU and busy witnesses pending.
