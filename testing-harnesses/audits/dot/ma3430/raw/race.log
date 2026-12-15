@@ -1,0 +1,34 @@
+=== RUN   TestMA3430TwoSegmentRoster
+    audit_clean_current_test.go:99: MA3430 exact: 512 independent units, two nonempty rosters, empty and duplicate controls, 32 signed bytes
+--- PASS: TestMA3430TwoSegmentRoster (0.16s)
+=== RUN   TestDF104SharedUnits
+2026/12/15 04:40:03 zeros3: checking publication units: the journal at 18332 holds other frames than the unit an owner open restores there
+--- PASS: TestDF104SharedUnits (0.23s)
+=== RUN   TestDF56RedoLostJournal
+=== RUN   TestDF56RedoLostJournal/lost
+2026/12/15 04:40:03 zeros3: restored 74 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/torn
+2026/12/15 04:40:03 zeros3: restored 37 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/zeros
+2026/12/15 04:40:04 zeros3: restored 74 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/holes
+2026/12/15 04:40:04 zeros3: restored 74 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/intact
+--- PASS: TestDF56RedoLostJournal (1.67s)
+    --- PASS: TestDF56RedoLostJournal/lost (0.26s)
+    --- PASS: TestDF56RedoLostJournal/torn (0.21s)
+    --- PASS: TestDF56RedoLostJournal/zeros (0.21s)
+    --- PASS: TestDF56RedoLostJournal/holes (0.20s)
+    --- PASS: TestDF56RedoLostJournal/intact (0.19s)
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/same-boot
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/unproven
+--- PASS: TestDF75SharedOpenConfirmsInflightUnit (0.01s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/same-boot (0.00s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/unproven (0.01s)
+=== RUN   TestDF75SharedOpenUnconfirmedUnitDegraded
+--- PASS: TestDF75SharedOpenUnconfirmedUnitDegraded (0.20s)
+=== RUN   TestDF75SharedViewPartialGroup
+--- PASS: TestDF75SharedViewPartialGroup (0.20s)
+PASS
+ok  	zeros3	3.509s
