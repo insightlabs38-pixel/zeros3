@@ -14,3 +14,11 @@ SQLite workload built from pinned real source files, labeling
 dense and reclaimed-page layouts as constructed holdouts.
 Require exact signed bytes, chunk IDs, physical footprint
 and no gate selection where the data is unsuitable.
+
+The pinned sparse SQLite gzip is 556,440 B, below the engine's
+2 MiB signed ingest pipeline threshold. Treat this as a
+separate no-pipeline/no-gate control, not a seventh pipelined
+case. The initial ordinary run correctly returned 200 with
+no pipeline; its erroneous pipeline assertion is retained as
+a harness failure, not an engine result. Other inputs still
+must exercise the pipeline.
