@@ -1,0 +1,46 @@
+=== RUN   TestMA3393FirstTouchReplay
+=== RUN   TestMA3393FirstTouchReplay/keys64/versions3
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=0 reserved=false suffix=12800 ns=7699221 bytes=3343968 allocs=2298
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=0 reserved=true suffix=12800 ns=7102681 bytes=3335248 allocs=2221
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=1 reserved=true suffix=12800 ns=8735552 bytes=3344096 allocs=2227
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=1 reserved=false suffix=12800 ns=6358171 bytes=3336520 allocs=2287
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=2 reserved=false suffix=12800 ns=6987411 bytes=3336456 allocs=2287
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=2 reserved=true suffix=12800 ns=6738380 bytes=3343680 allocs=2226
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=3 reserved=true suffix=12800 ns=6665320 bytes=3334656 allocs=2219
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=3 round=3 reserved=false suffix=12800 ns=7974688 bytes=3339360 allocs=2283
+=== RUN   TestMA3393FirstTouchReplay/keys64/versions12
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=0 reserved=false suffix=12800 ns=17587720 bytes=5576224 allocs=5198
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=0 reserved=true suffix=12800 ns=20864717 bytes=5559432 allocs=5131
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=1 reserved=true suffix=12800 ns=18398496 bytes=5551104 allocs=5128
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=1 reserved=false suffix=12800 ns=28989837 bytes=5586800 allocs=5195
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=2 reserved=false suffix=12800 ns=23589999 bytes=5581112 allocs=5204
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=2 reserved=true suffix=12800 ns=22759981 bytes=5564584 allocs=5135
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=3 reserved=true suffix=12800 ns=17923428 bytes=5575536 allocs=5131
+    audit_prefetch_scratch_test.go:58: MA3393 keys=64 prefixVersions=12 round=3 reserved=false suffix=12800 ns=18902647 bytes=5570584 allocs=5194
+=== RUN   TestMA3393FirstTouchReplay/keys384/versions3
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=0 reserved=false suffix=76800 ns=53209226 bytes=8037544 allocs=9068
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=0 reserved=true suffix=76800 ns=38393363 bytes=8033800 allocs=8690
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=1 reserved=true suffix=76800 ns=33898983 bytes=8050936 allocs=8697
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=1 reserved=false suffix=76800 ns=34658851 bytes=8058272 allocs=9073
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=2 reserved=false suffix=76800 ns=34112827 bytes=8050272 allocs=9074
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=2 reserved=true suffix=76800 ns=39138338 bytes=8027360 allocs=8680
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=3 reserved=true suffix=76800 ns=41665281 bytes=8032632 allocs=8687
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=3 round=3 reserved=false suffix=76800 ns=35648346 bytes=8041840 allocs=9069
+=== RUN   TestMA3393FirstTouchReplay/keys384/versions12
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=0 reserved=false suffix=76716 ns=636887803 bytes=17530984 allocs=26537
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=0 reserved=true suffix=76716 ns=125595521 bytes=17449200 allocs=26141
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=1 reserved=true suffix=76716 ns=140941185 bytes=17471408 allocs=26154
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=1 reserved=false suffix=76716 ns=161168036 bytes=17530472 allocs=26533
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=2 reserved=false suffix=76716 ns=163055594 bytes=17522048 allocs=26530
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=2 reserved=true suffix=76716 ns=155765734 bytes=17462680 allocs=26148
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=3 reserved=true suffix=76716 ns=172425573 bytes=17462680 allocs=26148
+    audit_prefetch_scratch_test.go:58: MA3393 keys=384 prefixVersions=12 round=3 reserved=false suffix=76716 ns=757817819 bytes=17525208 allocs=26528
+=== NAME  TestMA3393FirstTouchReplay
+    audit_prefetch_scratch_test.go:64: MA3393 exact: published checkpoint, full appended history and four replay geometries
+--- PASS: TestMA3393FirstTouchReplay (6.19s)
+    --- PASS: TestMA3393FirstTouchReplay/keys64/versions3 (0.17s)
+    --- PASS: TestMA3393FirstTouchReplay/keys64/versions12 (0.48s)
+    --- PASS: TestMA3393FirstTouchReplay/keys384/versions3 (1.24s)
+    --- PASS: TestMA3393FirstTouchReplay/keys384/versions12 (4.30s)
+PASS
+ok  	zeros3	7.229s
