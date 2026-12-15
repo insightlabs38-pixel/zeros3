@@ -1,0 +1,21 @@
+=== RUN   TestMA3702ActualFrames
+=== RUN   TestMA3702ActualFrames/none
+=== RUN   TestMA3702ActualFrames/one
+=== RUN   TestMA3702ActualFrames/two
+=== RUN   TestMA3702ActualFrames/one-warm
+=== NAME  TestMA3702ActualFrames
+    audit_clean_current_test.go:95: MA3702 exact: zero, one, two and cached frame cases
+--- PASS: TestMA3702ActualFrames (1.94s)
+    --- PASS: TestMA3702ActualFrames/none (0.02s)
+    --- PASS: TestMA3702ActualFrames/one (0.33s)
+    --- PASS: TestMA3702ActualFrames/two (0.56s)
+    --- PASS: TestMA3702ActualFrames/one-warm (1.01s)
+=== RUN   TestMA3702SignedArchive
+    audit_clean_current_test.go:132: MA3702 exact: signed authority whole and ranged body paths
+--- PASS: TestMA3702SignedArchive (0.94s)
+=== RUN   TestDF106FrameOpsSizedExactly
+--- PASS: TestDF106FrameOpsSizedExactly (16.01s)
+=== RUN   TestDF106RawFramesExecutedInPlace
+--- PASS: TestDF106RawFramesExecutedInPlace (0.23s)
+PASS
+ok  	zeros3	20.157s

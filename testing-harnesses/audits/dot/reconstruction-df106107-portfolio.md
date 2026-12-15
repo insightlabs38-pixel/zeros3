@@ -41,7 +41,8 @@ These are audit/dot artifacts, not upstream changes.
   singleton frame prefetch and discard validated-but-unused ZIP
   directory parse tables, respectively. MA3682 is a modest
   cold-only result. MA3676 removed the observed singleton
-  work; [MA3702](ma3702/PLAN.md) qualifies the clean route.
+  work; [MA3702](ma3702/README.md) qualified the
+  [clean signed route](ma3702/sealed-df106-107-prefetch-verified-frame-roster.patch).
 
 Standalone patch stamps should not be stacked blindly.
 Recompose source and attest once before recommending any
