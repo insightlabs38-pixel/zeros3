@@ -35323,7 +35323,19 @@ func TestBulkReplicate_ThroughStandardReverseProxy(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		px := httptest.NewServer(httputil.NewSingleHostReverseProxy(u))
+		// DF103: the proxy's inbound requests are full duplex. Without that, net/http closes the inbound request
+		// body as the proxy writes its first response bytes, racing the transport's final read of that body
+		// (its check for bytes past Content-Length); a lost race closes the backend connection mid-response
+		// ("ReverseProxy read error during body copy: use of closed network connection", then a truncated
+		// frame). The race is the standard library proxy's, reproduced deterministically by forcing that order
+		// (DF103/code), and it is independent of what the backend sends.
+		rp := httputil.NewSingleHostReverseProxy(u)
+		px := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if err := http.NewResponseController(w).EnableFullDuplex(); err != nil {
+				t.Error(err)
+			}
+			rp.ServeHTTP(w, r)
+		}))
 		t.Cleanup(px.Close)
 		n.cfg.Endpoint = px.URL
 	}

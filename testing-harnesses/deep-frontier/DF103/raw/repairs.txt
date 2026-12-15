@@ -1,0 +1,51 @@
+# DF103 test repairs: mechanism, old-premise proof, sensitivity. Host: 4 vCPU KVM (Xeon @ 2.30GHz, 1 thread/core), go1.27.0.
+# base = research/next 5e63f63e test binary (pre-DF101); fix = DF103 working tree. "load" = 4 concurrent test processes + 8 CPU-bound threads (code/burn.sh).
+
+## TestDF92LooseInventoryConcurrentPublish  (lane signature: "no loose chunk reclaimed by the scheduled passes")
+mechanism: 12 scheduled passes of 2-7 ms each ran back-to-back, unsynchronized with 3 writer goroutines; whole test ~50 ms.
+  Instrumented run (unloaded): pass 0 saw puts 0 cas 0; dead casWrite chunks reclaimed 0-3 per later pass.
+  On a loaded host the passes can all finish before the writers publish a dead chunk older than any T0.
+load, 4 procs x count 5 per arm:  base 5/20 FAIL (all at 0.01-0.04 s)   fix 0/20 FAIL (0.33-0.71 s)
+fix: before each scheduled pass, wait (progress channel, no sleep) for >=1 unreferenced chunk published since the previous pass and
+  still present; require the walk to list it at the pass's live set/T0 and require it gone after the pass. Inside each pass a hook at
+  hookMaintMarked waits for a writer publication that completes after the mark (12/12 asserted). Writers stop (OnceFunc) on every
+  exit path before the store closes; final read-back of every key's last acknowledged body added.
+  First fixture attempt required every chunk published after the snapshot to be listed: wrong, an earlier pass legitimately reclaims
+  chunks that completed before its own mark; the premise is now "present before the pass".
+mutation (looseInv.published drops every record): fix FAILS 3/3 "eligible dead chunk ... survived (offered false ...)".
+race (-race, count 2): PASS.
+
+## TestDF100PagedPublishWriters  (lane signature: "publication over a damaged shared page: <nil>")
+mechanism: target = first name in Go map order over all page files. 2 of 45-46 files belong only to the first tree; the third
+  publication (same entries as the second tree) never reads them. Expected 4.4% failure; DF101 measured 11/240 base, 5/240 int.
+probe (damage a first-tree-only page): publication succeeds 3/3 ("a failed publication left a descriptor: <nil>").
+fix: per-tree page sets from decodeStoredSnapshot; target = first name (sorted) in tree1 AND tree2; premises asserted (shared set
+  non-empty and a strict subset of both trees; target is a stored page of the second tree). putSnapshotPage compares every page of
+  the published tree with the stored file, so any second-tree page is checked. Identity and inventory checks unchanged.
+TestDF100PagedPublishCut: child hook counter n++ ran on up to 8 concurrent page-writer goroutines; now atomic. A race binary with
+  the old counter passed 3/3: the child's os.Exit(93) discards any detector report, so this is fixed on inspection, not on a failure.
+  Premise kept: the 9th hook call needs a free writer slot, so at least one earlier page write finished.
+race (-race, count 2) Writers, Cut, RestoreCommitWitness: PASS.
+
+## TestBulkReplicate_ThroughStandardReverseProxy  (DF73, DF99 9-10/460 both arms; proxy log "ReverseProxy read error during body
+## copy: read tcp ...: use of closed network connection", client "bulk: malformed frame: truncated ...")
+mechanism (go1.27 net/http): on the proxy's first response write, server.go:1447-1466 closes the unread inbound request body
+  (discard path); the transport writeLoop's final read of that body (transfer.go:385, the check for bytes past Content-Length)
+  then gets ErrBodyReadAfterClose -> requestBodyReadError -> pc.close (transport.go:2814) -> backend connection closed mid-response.
+deterministic reproduction (code/zz_df103bulk_test.go.txt; inbound body withholds its post-length read until the proxy's first
+  response write returns): plain ReverseProxy -> "replicate: fetching 87 chunks from source: bulk fetch response: bulk: malformed
+  frame: truncated payload: unexpected EOF" with the lane's proxy log line; full-duplex inbound -> <nil>.
+fix: the test's proxy enables full duplex on its inbound request (http.ResponseController.EnableFullDuplex) before ReverseProxy.
+  Same assertions (bulk used, no v1 chunk requests, destination bytes exact).
+
+## TestFB10JournalCursorAndBenignX14  (DF99 1/240 base, 0/120 int; "at cut=341 stale=true lost acknowledged state ...")
+mechanism: the stale tail was a constant 0xa5 fill. At cut = width-1 it rewrote only the group's last byte; when that byte was
+  0xa5 (1 run in 256) the "torn" journal was byte-identical to the intact one and the store rightly showed the overwrite.
+bounded search (code/zz_df103fb10_test.go.txt, fresh journals x 22 cuts, in-process): old fill failed in iteration 17
+  ("cut=342 width=343 ... body overwrite") and again in a second run ("cut=803 width=804; broken equals the intact journal: true
+  (original tail a5)"). Fixed fill (byte ^ 0xa5, premise asserted): 200 journals x 22 cuts PASS (13.2 s).
+
+## Not reopened (already corrected; no lane failure since)
+TestFB03_ConcurrentSinksLinearizable ("not readable outside the retired packs", DF53-DF77): engine + retire-all seam repaired in
+  DF79 (baseline 17/40 -> 0/40, TestDF79ReviveIntoIdenticalPack). TestB4InFlightPutAcrossPass: harness read putDone before
+  PutObject returned, fixed in DF79 (30/30 race + hook). Neither appears in a DF80-DF102 lane failure list.

@@ -1,0 +1,81 @@
+//go:build df103bulkproxy
+
+// DF103 reproduction: copy to the repository root as zz_df103bulk_test.go and run
+// go test -tags df103bulkproxy -run TestZZDF103BulkProxyForcedOrder -v .
+
+package main
+
+import (
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
+	"sync"
+	"testing"
+)
+
+// df103LateEOF withholds the read after the declared length (the transport's check for extra request bytes) until
+// the proxy's first response write has returned: the order the lane hits by chance under load.
+type df103LateEOF struct {
+	r    io.ReadCloser
+	left int64
+	gate chan struct{}
+}
+
+func (b *df103LateEOF) Read(p []byte) (int, error) {
+	if b.left == 0 {
+		<-b.gate
+	}
+	n, err := b.r.Read(p)
+	b.left -= int64(n)
+	return n, err
+}
+func (b *df103LateEOF) Close() error { return b.r.Close() }
+
+type df103FirstWrite struct {
+	http.ResponseWriter
+	once sync.Once
+	gate chan struct{}
+}
+
+func (w *df103FirstWrite) Write(p []byte) (int, error) {
+	n, err := w.ResponseWriter.Write(p)
+	w.once.Do(func() { close(w.gate) })
+	return n, err
+}
+
+func df103BulkForced(t *testing.T, fullDuplex bool) error {
+	body := genRandomBytes(7310, 6_000_000)
+	src, dst := newBulkTestPair(t, true, true, body, nil)
+	via := func(n *bulkTestNode) {
+		u, err := url.Parse(n.ts.URL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rp := httputil.NewSingleHostReverseProxy(u)
+		px := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if fullDuplex {
+				if err := http.NewResponseController(w).EnableFullDuplex(); err != nil {
+					t.Error(err)
+				}
+			}
+			gate := make(chan struct{})
+			if r.ContentLength > 0 {
+				r.Body = &df103LateEOF{r: r.Body, left: r.ContentLength, gate: gate}
+			}
+			rp.ServeHTTP(&df103FirstWrite{ResponseWriter: w, gate: gate}, r)
+		}))
+		t.Cleanup(px.Close)
+		n.cfg.Endpoint = px.URL
+	}
+	via(src)
+	via(dst)
+	_, err := bulkTestReplicate(src, dst, 8)
+	return err
+}
+
+func TestZZDF103BulkProxyForcedOrder(t *testing.T) {
+	t.Logf("plain ReverseProxy: %v", df103BulkForced(t, false))
+	t.Logf("full duplex inbound: %v", df103BulkForced(t, true))
+}

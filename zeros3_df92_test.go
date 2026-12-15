@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"fmt"
@@ -324,12 +325,79 @@ func TestDF92LooseInventoryMatchesWalk(t *testing.T) {
 
 // Writers publish loose chunks (and make garbage) while scheduled passes run: no pass offers a file the walk
 // would not, and a final explicit pass finds nothing the inventory lacked (no publication went unrecorded).
+//
+// DF103: the passes are synchronized with the writers instead of racing them. Before each scheduled pass at least
+// one new unreferenced loose chunk has been published (an eligible dead chunk, checked independently by the walk
+// at the pass's own live set and T0, and then required gone); inside each pass a writer publication completes
+// between the mark and the inventory drain (the window the inventory's records must cover). Before, the twelve
+// passes (a few milliseconds each) could all finish before the writer goroutines ran on a loaded host, leaving no
+// dead chunk older than any T0: "no loose chunk reclaimed by the scheduled passes".
 func TestDF92LooseInventoryConcurrentPublish(t *testing.T) {
 	smallObjectSegments = false
 	defer func() { smallObjectSegments = true }()
 	passes := df92Audit(t)
 	s, _ := df48Store(t)
 	defer s.Close()
+
+	var (
+		mu       sync.Mutex
+		dead     []string              // unreferenced loose chunk files the writers published, in completion order
+		pubs     int                   // publications completed
+		bodies   = map[string][]byte{} // last acknowledged body per key
+		progress = make(chan struct{}, 1)
+		quit     = make(chan struct{})
+		exited   = make(chan struct{}) // closed when every writer has returned
+	)
+	signal := func() {
+		select {
+		case progress <- struct{}{}:
+		default:
+		}
+	}
+	// waitFor blocks until cond holds; writers that all stopped, or none progressing for a minute, fail the test.
+	waitFor := func(what string, cond func() bool) bool {
+		guard := time.NewTimer(time.Minute)
+		defer guard.Stop()
+		for {
+			mu.Lock()
+			ok := cond()
+			mu.Unlock()
+			if ok {
+				return true
+			}
+			select {
+			case <-progress:
+			case <-exited:
+				mu.Lock()
+				ok = cond()
+				mu.Unlock()
+				if !ok {
+					t.Errorf("writers stopped before %s", what)
+				}
+				return ok
+			case <-quit:
+				return false
+			case <-guard.C:
+				t.Errorf("no writer progress for a minute waiting for %s", what)
+				return false
+			}
+		}
+	}
+	// Inside a scheduled pass, after its mark: wait for a publication that completes after the mark.
+	var inPass atomic.Bool
+	var markWaits atomic.Int64
+	withTestHook(t, func(point string) {
+		if point != hookMaintMarked || !inPass.Load() {
+			return
+		}
+		mu.Lock()
+		at := pubs
+		mu.Unlock()
+		if waitFor("a publication inside a pass", func() bool { return pubs > at }) {
+			markWaits.Add(1)
+		}
+	})
+
 	var stop atomic.Bool
 	var wg sync.WaitGroup
 	for w := range 3 {
@@ -338,29 +406,82 @@ func TestDF92LooseInventoryConcurrentPublish(t *testing.T) {
 			defer wg.Done()
 			for i := 0; !stop.Load(); i++ {
 				k := fmt.Sprintf("w%d-%03d", w, i%40)
-				if _, err := s.PutObject("b", k, b4Body(w*100000+i, 2000+i%1500), "application/octet-stream", nil); err != nil {
+				body := b4Body(w*100000+i, 2000+i%1500)
+				if _, err := s.PutObject("b", k, body, "application/octet-stream", nil); err != nil {
 					t.Error(err)
 					return
 				}
+				mu.Lock()
+				pubs++
+				bodies[k] = body
+				mu.Unlock()
+				signal()
 				if i%7 == 0 {
-					if _, err := s.casWrite(b4Body(w*100000+i+50000, 700)); err != nil {
+					sum, err := s.casWrite(b4Body(w*100000+i+50000, 700))
+					if err != nil {
 						t.Error(err)
 						return
 					}
+					mu.Lock()
+					pubs++
+					dead = append(dead, s.chunkPath(sum))
+					mu.Unlock()
+					signal()
 				}
 			}
 		}()
 	}
-	deleted := 0
+	go func() { wg.Wait(); close(exited) }()
+	shutdown := sync.OnceFunc(func() {
+		stop.Store(true)
+		close(quit)
+		wg.Wait()
+	})
+	defer shutdown() // every failure path stops the writers before the store closes
+
+	deleted, seen := 0, 0
 	for n := range 12 {
 		if n%3 == 2 {
 			df92Prune(t, s, "b")
 		}
+		// The fixture: unreferenced chunk files published since the previous pass and still present (an earlier
+		// pass reclaims those that completed before its own mark). They complete before this pass's mark.
+		var fresh []string
+		for len(fresh) == 0 {
+			if !waitFor("a dead loose chunk before a pass", func() bool { return len(dead) > seen }) {
+				t.FailNow()
+			}
+			mu.Lock()
+			for _, path := range dead[seen:] {
+				if fileExists(path) {
+					fresh = append(fresh, path)
+				}
+			}
+			seen = len(dead)
+			mu.Unlock()
+		}
+		inPass.Store(true)
 		rep := df92Pass1(t, s, true)
+		inPass.Store(false)
+		if t.Failed() {
+			t.FailNow()
+		}
+		ps := passes()
+		p := ps[len(ps)-1]
+		for _, path := range fresh {
+			if !p.want[path] {
+				t.Fatalf("pass %d: dead chunk %s published before the mark is not a walk candidate", n, path)
+			}
+			if fileExists(path) {
+				t.Fatalf("pass %d: eligible dead chunk %s survived (offered %v, deleted %d)", n, path, p.got[path], rep.ChunksDeleted)
+			}
+		}
 		deleted += rep.ChunksDeleted
 	}
-	stop.Store(true)
-	wg.Wait()
+	shutdown()
+	if got := markWaits.Load(); got != 12 {
+		t.Fatalf("%d of 12 scheduled passes saw a publication after their mark", got)
+	}
 	for _, p := range passes() {
 		for path := range p.got {
 			if !p.want[path] {
@@ -376,6 +497,14 @@ func TestDF92LooseInventoryConcurrentPublish(t *testing.T) {
 	}
 	if deleted == 0 {
 		t.Fatal("no loose chunk reclaimed by the scheduled passes")
+	}
+	// Nothing reachable was reclaimed: every key reads back its last acknowledged body.
+	for k, want := range bodies {
+		_, got, err := s.GetObject("b", k)
+		mustOK(t, err)
+		if !bytes.Equal(got, want) {
+			t.Fatalf("%s: read back %d bytes, not its last acknowledged body", k, len(got))
+		}
 	}
 }
 

@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -351,7 +352,9 @@ func TestDF100PagedPublishWriters(t *testing.T) {
 	df89Put(t, s, 40, "b") // a clustered change: most pages are shared
 	ids = append(ids, df89Snap(t, s, "b", "p"))
 	live := map[string]bool{}
-	for _, id := range ids {
+	trees := make([]map[string]bool, len(ids)) // pages each tree references
+	for i, id := range ids {
+		trees[i] = map[string]bool{}
 		d, frame, err := s.readSnapshotFrame(id)
 		mustOK(t, err)
 		want, err := encodeSnapshotDescriptor(d)
@@ -361,7 +364,10 @@ func TestDF100PagedPublishWriters(t *testing.T) {
 		}
 		raw, err := os.ReadFile(s.snapshotPath(id))
 		mustOK(t, err)
-		_, _, err = s.decodeStoredSnapshot(raw, func(sum [32]byte) { live[fmt.Sprintf("%x", sum)] = true })
+		_, _, err = s.decodeStoredSnapshot(raw, func(sum [32]byte) {
+			live[fmt.Sprintf("%x", sum)] = true
+			trees[i][fmt.Sprintf("%x", sum)] = true
+		})
 		mustOK(t, err)
 	}
 	files := df100PageFiles(t, dir)
@@ -373,11 +379,26 @@ func TestDF100PagedPublishWriters(t *testing.T) {
 			t.Fatalf("page %s is in no tree", name)
 		}
 	}
-	// Damage one shared page; an identical third snapshot must refuse to reuse it.
-	for name := range files {
-		mustOK(t, os.WriteFile(filepath.Join(dir, snapshotPagesDir, name), []byte("damaged"), 0o600))
-		break
+	// Damage one shared page; an identical third snapshot must refuse to reuse it. The third tree is the
+	// second's, and publication checks every page of its tree against the stored file, so the target must be
+	// a page the second tree references (DF103: a page only the first tree held, picked by map order, was
+	// never looked at and the publication succeeded). The first such page shared by both trees, in name order.
+	var shared []string
+	for name := range trees[1] {
+		if trees[0][name] {
+			shared = append(shared, name)
+		}
 	}
+	if len(shared) == 0 || len(shared) == len(trees[1]) || len(trees[0]) == len(shared) {
+		t.Fatalf("premise: %d pages shared of %d and %d (the clustered change must share most pages, not all)",
+			len(shared), len(trees[0]), len(trees[1]))
+	}
+	slices.Sort(shared)
+	target := shared[0]
+	if !trees[1][target] || !files[target] {
+		t.Fatalf("premise: target page %s is not a stored page of the second tree", target)
+	}
+	mustOK(t, os.WriteFile(filepath.Join(dir, snapshotPagesDir, target), []byte("damaged"), 0o600))
 	entries, err := s.captureSnapshotEntries("b", "p")
 	mustOK(t, err)
 	id := newUUIDv7()
@@ -399,10 +420,10 @@ func TestDF100PagedPublishCut(t *testing.T) {
 		mustOK(t, err)
 		mustOK(t, s.enableSnapshotPages())
 		df89Put(t, s, 3000, "c") // every leaf changes
-		n := 0
+		var n atomic.Int32       // page writers run the hook concurrently
 		testHook = func(point string) {
 			if point == hookSnapshotPageWrite {
-				if n++; n == 9 {
+				if n.Add(1) == 9 {
 					os.Exit(93)
 				}
 			}
