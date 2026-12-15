@@ -269,3 +269,108 @@ func TestDF106Prof(t *testing.T) {
 	}
 	fmt.Printf("DF106PROF\treads=%d\tus/read=%.1f\n", n, float64(time.Since(t0).Microseconds())/float64(n))
 }
+
+// TestDF106Insert: two versions of one object, the second with an incompressible 1 MiB block inserted (an
+// embedded asset) and, with DF106_EDIT=n, a one-byte edit every n bytes elsewhere into authentic text (DF106_MANIFEST's files concatenated to 3 MiB). AuthorityOptimize selects
+// the representation; then 4 KiB reads inside the insert, cold (caches purged), second and third sighting,
+// and cold whole reads, are timed. DF106_REPS repeats the read set.
+func TestDF106Insert(t *testing.T) {
+	mf := os.Getenv("DF106_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF106_MANIFEST")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var text []byte
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		b, err := os.ReadFile(f[5])
+		mustOK(t, err)
+		if text = append(text, b...); len(text) >= 3<<20 {
+			break
+		}
+	}
+	text = text[:3<<20]
+	ins := genRandomBytes(106, 1<<20)
+	v2 := append(append(append([]byte{}, text[:3<<19]...), ins...), text[3<<19:]...)
+	if e, _ := strconv.Atoi(os.Getenv("DF106_EDIT")); e > 0 {
+		for i := 100; i < len(v2); i += e { // scattered one-byte edits (a rebuilt binary): CDC shares nothing
+			if i < 3<<19 || i >= 3<<19+1<<20 {
+				v2[i] ^= 0x20
+			}
+		}
+	}
+	// The newest version is served from a pin and an older one from a delta against it: with DF106_REMOVED=1 the
+	// block exists only in the older version (removed later), whose delta then holds it as a literal.
+	order := [][]byte{text, v2}
+	if os.Getenv("DF106_REMOVED") != "" {
+		order = [][]byte{v2, text}
+	}
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	for _, b := range order {
+		_, err = s.PutObject("b", "k", b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	_, err = s.AuthorityOptimize(t.Context(), defaultServeOptimizePolicy())
+	mustOK(t, err)
+	var sel []string
+	for _, b := range [][]byte{text, v2} {
+		sha := sha256.Sum256(b)
+		rec, _ := s.authLoad(sha)
+		if rec == nil {
+			sel = append(sel, "cdc")
+			continue
+		}
+		desc := map[byte]string{authFormPin: "pin", authFormRep: "rep", authFormDelta: "delta"}[rec.Form]
+		c := s.newAuthScanCtx()
+		if body, _, err := c.body(sha, 0, 1); err == nil {
+			if d, ok := body.(*authDeltaBody); ok {
+				for _, f := range d.hdr.frames {
+					if f.plen >= 64<<10 {
+						desc += fmt.Sprintf(" frame[span=%d mode=%d plen=%d]", f.span, f.mode, f.plen)
+					}
+				}
+			}
+		}
+		c.close()
+		sel = append(sel, desc)
+	}
+	fmt.Printf("DF106SEL\tv1=%s\tv2=%s\n", sel[0], sel[1])
+	sha := sha256.Sum256(v2)
+	man := manifestV1{ObjectSHA256: fmt.Sprintf("%x", sha), TotalLength: int64(len(v2))}
+	reps, _ := strconv.Atoi(os.Getenv("DF106_REPS"))
+	reps = max(reps, 1)
+	rng := rand.New(rand.NewPCG(106, 4))
+	var offs []int64
+	for range 100 {
+		offs = append(offs, 3<<19+rng.Int64N(1<<20-4096))
+	}
+	var wall [4]time.Duration
+	var pb [4]int64
+	for range reps {
+		for _, off := range offs {
+			for pass := 0; pass < 3; pass++ {
+				if pass == 0 {
+					s.ccache.purge()
+					s.xdprogs.purge()
+				}
+				r := df106Read(t, s, man, off, 4096, v2[off:off+4096])
+				wall[pass] += r.wall
+				pb[pass] += r.pieceBytes
+			}
+		}
+		for range 5 {
+			s.ccache.purge()
+			s.xdprogs.purge()
+			r := df106Read(t, s, man, 0, int64(len(v2)), v2)
+			wall[3] += r.wall
+			pb[3] += r.pieceBytes
+		}
+	}
+	n := int64(reps * len(offs))
+	fmt.Printf("DF106INS\tcold_us=%d\tsecond_us=%d\tthird_us=%d\twhole_ms=%.2f\tcold_pieceB=%d\tsecond_pieceB=%d\twhole_pieceB=%d\n",
+		wall[0].Microseconds()/n, wall[1].Microseconds()/n, wall[2].Microseconds()/n, float64(wall[3].Microseconds())/float64(5*reps)/1000, pb[0]/n, pb[1]/n, pb[3]/int64(5*reps))
+}
