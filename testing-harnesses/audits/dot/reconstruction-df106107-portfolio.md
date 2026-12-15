@@ -140,3 +140,8 @@ checks default-budget reachability with controlled wide metadata.
 bounded ZIP seeker patch activates at the actual default 96 MiB
 budget on a controlled wide-metadata archive, not solely at an
 artificially small cache. It does not establish real-world prevalence.
+
+[MA3756](ma3756/README.md) passed the expanded affected-path gate
+on the exact MA3712 source after restoring immutable fixtures:
+26 ordinary groups and nine race, zero skips. It is not a
+full-suite or general signed-latency result.
