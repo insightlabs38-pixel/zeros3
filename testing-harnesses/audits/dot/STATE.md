@@ -723,3 +723,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3754 real post-GC heap confirmed orphan backing effect: 64 independent pressure caches Pydantic 3.336 to .288 MB, SQLGlot 2.145 to .410 MB; all headroom arms exact heap parity. Ordinary/race confirmed exact bytes. MA3770 qualifies a narrower pre-proven rejection and sub-4 KiB copy bound, no charge or new policy default.
 
 - MA3772 stages a distinct default-budget reachability holdout: official compressed wheel entries in a legal wide-metadata stress archive above 24 MiB table admission, exact compressed output and post-GC root ownership; gated on the clean MA3770 patch, no prevalence claim.
+
+- MA3756 first broad gate passed nine recon tests, one gzip file absent from the test worktree. MA3774 binds the exact pinned 187,525-byte gzip and available 2,854,573-byte structured JSON vector, reuses build receipts, and retries without changing engine or weakening the test set.
