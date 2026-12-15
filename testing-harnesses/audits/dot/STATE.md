@@ -534,3 +534,6 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 ### DF104/105 follow-ups: decoded scratch and LZRC
 - MA3456 compressed receiver allocation experiment: 20.00 MB to 1.69 MB lazy / 1.32 MB reserved (five streams of 64 members); 50 distinct signed cold records each lane through real staging, normal/race verified prefix/refusal, no default change.
 - MA3472 checks read-price-constrained LZRC termination independently of MA3470: read-policy ties/adjacent floats, unchanged final verify, native primed/relocated/unrelated frames and historical decoder control.
+
+- MA3465 sealed exact standalone signed wire sizing, 7 ordinary / 6 runtime race, both Linux builds. MA3475 is an independent clean decoded scratch qualification. No wire change; qualify mixed maximum records and cold staging before combining.
+- LR923 hosted model enumerated every range start and matched exact intersection formulas. At 64 KiB uniform ranges the frame touch ratio can be 2.13 times the span heuristic. Model only; capture native signed read widths before changing policy.
