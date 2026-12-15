@@ -1,0 +1,140 @@
+[
+  {
+    "buckets": "4096",
+    "pairs": 4,
+    "lockNS": {
+      "baseline_median": 31447486.5,
+      "candidate_median": 4463955.5,
+      "paired_median_delta": -26681305.5,
+      "candidate_lower": 4,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 29154501.0,
+        "candidate_lower_than_both": 4,
+        "baseline_over_repeat_min": 0.8951747018727854,
+        "baseline_over_repeat_max": 1.1902311987957883
+      }
+    },
+    "listP95": {
+      "baseline_median": 7967411.0,
+      "candidate_median": 7572135.0,
+      "paired_median_delta": -218617.5,
+      "candidate_lower": 3,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 5900419.0,
+        "candidate_lower_than_both": 1,
+        "baseline_over_repeat_min": 0.7818889655128807,
+        "baseline_over_repeat_max": 1.8775618961021678
+      }
+    },
+    "headP95": {
+      "baseline_median": 8207531.0,
+      "candidate_median": 3977095.5,
+      "paired_median_delta": -4689414.5,
+      "candidate_lower": 4,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 5746564.5,
+        "candidate_lower_than_both": 4,
+        "baseline_over_repeat_min": 0.843083727956365,
+        "baseline_over_repeat_max": 2.895129405532913
+      }
+    },
+    "putP95": {
+      "baseline_median": 13615039.0,
+      "candidate_median": 5045264.0,
+      "paired_median_delta": -8282264.0,
+      "candidate_lower": 4,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 8758041.0,
+        "candidate_lower_than_both": 3,
+        "baseline_over_repeat_min": 0.7440898755092024,
+        "baseline_over_repeat_max": 3.8643718539145335
+      }
+    },
+    "wallNS": {
+      "baseline_median": 52605038.0,
+      "candidate_median": 44312794.0,
+      "paired_median_delta": -5621918.5,
+      "candidate_lower": 3,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 39582034.0,
+        "candidate_lower_than_both": 1,
+        "baseline_over_repeat_min": 0.9265492266767544,
+        "baseline_over_repeat_max": 1.5131667608780186
+      }
+    }
+  },
+  {
+    "buckets": "64",
+    "pairs": 4,
+    "lockNS": {
+      "baseline_median": 200761.0,
+      "candidate_median": 63640.0,
+      "paired_median_delta": -156188.0,
+      "candidate_lower": 4,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 183128.0,
+        "candidate_lower_than_both": 4,
+        "baseline_over_repeat_min": 0.8047254858302739,
+        "baseline_over_repeat_max": 1.437926073808755
+      }
+    },
+    "listP95": {
+      "baseline_median": 1573328.0,
+      "candidate_median": 1797498.5,
+      "paired_median_delta": 348005.0,
+      "candidate_lower": 1,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 1347768.0,
+        "candidate_lower_than_both": 0,
+        "baseline_over_repeat_min": 0.9027192657863649,
+        "baseline_over_repeat_max": 1.5789116859373218
+      }
+    },
+    "headP95": {
+      "baseline_median": 1454425.5,
+      "candidate_median": 1455184.5,
+      "paired_median_delta": 109290.5,
+      "candidate_lower": 1,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 1275263.5,
+        "candidate_lower_than_both": 1,
+        "baseline_over_repeat_min": 0.6529437857748663,
+        "baseline_over_repeat_max": 1.35556817007171
+      }
+    },
+    "putP95": {
+      "baseline_median": 1625158.5,
+      "candidate_median": 1792726.0,
+      "paired_median_delta": 169779.0,
+      "candidate_lower": 0,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 1416727.0,
+        "candidate_lower_than_both": 0,
+        "baseline_over_repeat_min": 0.5011775364218412,
+        "baseline_over_repeat_max": 1.6263035955652978
+      }
+    },
+    "wallNS": {
+      "baseline_median": 8221952.5,
+      "candidate_median": 7414344.5,
+      "paired_median_delta": -788.5,
+      "candidate_lower": 2,
+      "exact_ties": 0,
+      "repeat_baseline": {
+        "median": 7018950.5,
+        "candidate_lower_than_both": 1,
+        "baseline_over_repeat_min": 0.6859628352563792,
+        "baseline_over_repeat_max": 1.5552985246725495
+      }
+    }
+  }
+]

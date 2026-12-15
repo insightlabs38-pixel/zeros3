@@ -1,0 +1,42 @@
+=== RUN   TestMA3494FixedSignedNamespaceMix
+=== RUN   TestMA3494FixedSignedNamespaceMix/64
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=0 mode=0 wallNS=7750609 lockNS=665060 listP95=1824782 headP95=1604269 putP95=1873345 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=0 mode=1 wallNS=7691991 lockNS=74241 listP95=2226243 headP95=1696414 putP95=1974889 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=0 mode=3 wallNS=8435492 lockNS=772134 listP95=2021428 headP95=1729098 putP95=1806495 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=0 mode=2 wallNS=7942009 lockNS=75506 listP95=1000830 headP95=1254447 putP95=986608 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=1 mode=1 wallNS=6459963 lockNS=148401 listP95=1249925 headP95=1084751 putP95=1879169 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=1 mode=2 wallNS=8226597 lockNS=65461 listP95=2003101 headP95=1642377 putP95=2047178 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=1 mode=0 wallNS=9314598 lockNS=156636 listP95=1965584 headP95=1361413 putP95=1641155 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=1 mode=3 wallNS=6048232 lockNS=173133 listP95=1244898 headP95=1122588 putP95=1009132 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=2 mode=2 wallNS=5754168 lockNS=37757 listP95=1186039 headP95=1156794 putP95=1951132 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=2 mode=3 wallNS=7989669 lockNS=193123 listP95=1450638 headP95=1408985 putP95=1907372 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=2 mode=1 wallNS=7136698 lockNS=34882 listP95=1616423 headP95=1236495 putP95=1600448 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=2 mode=0 wallNS=5480616 lockNS=155411 listP95=1321874 headP95=919988 putP95=955932 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=3 mode=3 wallNS=5589471 lockNS=170305 listP95=903633 headP95=1141542 putP95=1026959 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=3 mode=0 wallNS=8693296 lockNS=244886 listP95=933133 headP95=1547438 putP95=1609162 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=3 mode=2 wallNS=7010940 lockNS=49664 listP95=1553989 headP95=1715618 putP95=1928979 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=64 r=3 mode=1 wallNS=8750337 lockNS=53039 listP95=1978574 headP95=1673874 putP95=1706283 lists=16 heads=128 puts=16
+=== RUN   TestMA3494FixedSignedNamespaceMix/4096
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=0 mode=0 wallNS=60661253 lockNS=33481160 listP95=9762875 headP95=15194305 putP95=15334697 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=0 mode=1 wallNS=44903102 lockNS=1529488 listP95=6563429 headP95=4957552 putP95=4889093 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=0 mode=3 wallNS=40088941 lockNS=30002933 listP95=5199762 headP95=5248230 putP95=3968225 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=0 mode=2 wallNS=47504185 lockNS=4208469 listP95=8170553 headP95=4467037 putP95=4694860 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=1 mode=1 wallNS=43722486 lockNS=3495546 listP95=7624124 headP95=4082321 putP95=5776457 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=1 mode=2 wallNS=46469604 lockNS=4491811 listP95=7048175 headP95=4823154 putP95=5819201 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=1 mode=0 wallNS=42188538 lockNS=29631736 listP95=6155223 headP95=6829901 putP95=11895381 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=1 mode=3 wallNS=39075127 lockNS=28306069 listP95=5646115 headP95=6033124 putP95=8954259 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=2 mode=2 wallNS=43176142 lockNS=4437150 listP95=6987759 headP95=5045665 putP95=1971844 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=2 mode=3 wallNS=38713307 lockNS=27439027 listP95=6154723 headP95=5460005 putP95=8561823 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=2 mode=1 wallNS=50904889 lockNS=5432365 listP95=7977441 headP95=3164363 putP95=1403046 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=2 mode=0 wallNS=54989694 lockNS=32658786 listP95=8144458 headP95=8564757 putP95=18251642 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=3 mode=3 wallNS=54201526 lockNS=33776856 listP95=9963517 headP95=9311418 putP95=9832534 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=3 mode=0 wallNS=50220382 lockNS=30236187 listP95=7790364 headP95=7850305 putP95=7316289 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=3 mode=2 wallNS=49378747 lockNS=3221249 listP95=8475282 headP95=4818978 putP95=5283468 lists=16 heads=128 puts=16
+    audit_prefetch_scratch_test.go:124: MA3494 price buckets=4096 r=3 mode=1 wallNS=43061350 lockNS=5579045 listP95=7520146 headP95=3871870 putP95=5201435 lists=16 heads=128 puts=16
+=== NAME  TestMA3494FixedSignedNamespaceMix
+    audit_prefetch_scratch_test.go:129: MA3494 exact equal fixed signed LIST/HEAD/PUT mix, all full response hashes and durable readbacks
+--- PASS: TestMA3494FixedSignedNamespaceMix (1.02s)
+    --- PASS: TestMA3494FixedSignedNamespaceMix/64 (0.19s)
+    --- PASS: TestMA3494FixedSignedNamespaceMix/4096 (0.83s)
+PASS
+ok  	zeros3	1.032s
