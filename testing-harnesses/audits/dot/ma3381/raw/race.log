@@ -1,0 +1,190 @@
+=== RUN   TestMA3381NegotiationWire
+2026/12/15 02:58:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_clean_current_test.go:34: MA3381 exact signed reply: empty, one, sparse, and near max request
+--- PASS: TestMA3381NegotiationWire (0.37s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: P: 564 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 563 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: N: 3620 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3607 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: K: 3607 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4153 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+--- PASS: TestDF45ProducerIdentity (25.73s)
+=== RUN   TestFB02_BulkRequiresSignedPayload
+--- PASS: TestFB02_BulkRequiresSignedPayload (0.03s)
+=== RUN   TestBulkFraming_RejectsMalformedFrames
+=== RUN   TestBulkFraming_RejectsMalformedFrames/wrong_magic
+=== RUN   TestBulkFraming_RejectsMalformedFrames/unsupported_version
+=== RUN   TestBulkFraming_RejectsMalformedFrames/unsupported_message_type
+=== RUN   TestBulkFraming_RejectsMalformedFrames/wrong_message_type_for_the_endpoint
+=== RUN   TestBulkFraming_RejectsMalformedFrames/nonzero_reserved
+=== RUN   TestBulkFraming_RejectsMalformedFrames/zero_count
+=== RUN   TestBulkFraming_RejectsMalformedFrames/empty_frame
+=== RUN   TestBulkFraming_RejectsMalformedFrames/oversized_count
+=== RUN   TestBulkFraming_RejectsMalformedFrames/huge_count_is_refused_before_allocation
+=== RUN   TestBulkFraming_RejectsMalformedFrames/count_larger_than_body
+=== RUN   TestBulkFraming_RejectsMalformedFrames/count_smaller_than_body
+=== RUN   TestBulkFraming_RejectsMalformedFrames/zero_chunk_length
+=== RUN   TestBulkFraming_RejectsMalformedFrames/length_above_the_CDC_maximum
+=== RUN   TestBulkFraming_RejectsMalformedFrames/cumulative_bytes_above_the_batch_maximum
+=== RUN   TestBulkFraming_RejectsMalformedFrames/total_below_the_record_count
+=== RUN   TestBulkFraming_RejectsMalformedFrames/total_above_what_the_records_can_hold
+=== RUN   TestBulkFraming_RejectsMalformedFrames/declared_total_smaller_than_the_records
+=== RUN   TestBulkFraming_RejectsMalformedFrames/declared_total_larger_than_the_records
+=== RUN   TestBulkFraming_RejectsMalformedFrames/truncated_header
+=== RUN   TestBulkFraming_RejectsMalformedFrames/truncated_descriptor
+=== RUN   TestBulkFraming_RejectsMalformedFrames/truncated_payload
+=== RUN   TestBulkFraming_RejectsMalformedFrames/payload_longer_than_declared
+=== RUN   TestBulkFraming_RejectsMalformedFrames/payload_shorter_than_declared
+=== RUN   TestBulkFraming_RejectsMalformedFrames/trailing_garbage
+=== RUN   TestBulkFraming_RejectsMalformedFrames/payload_does_not_match_its_digest
+=== RUN   TestBulkFraming_RejectsMalformedFrames/duplicate_descriptors
+=== RUN   TestBulkFraming_RejectsMalformedFrames/same_digest_with_contradictory_lengths
+--- PASS: TestBulkFraming_RejectsMalformedFrames (0.01s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/wrong_magic (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/unsupported_version (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/unsupported_message_type (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/wrong_message_type_for_the_endpoint (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/nonzero_reserved (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/zero_count (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/empty_frame (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/oversized_count (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/huge_count_is_refused_before_allocation (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/count_larger_than_body (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/count_smaller_than_body (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/zero_chunk_length (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/length_above_the_CDC_maximum (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/cumulative_bytes_above_the_batch_maximum (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/total_below_the_record_count (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/total_above_what_the_records_can_hold (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/declared_total_smaller_than_the_records (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/declared_total_larger_than_the_records (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/truncated_header (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/truncated_descriptor (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/truncated_payload (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/payload_longer_than_declared (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/payload_shorter_than_declared (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/trailing_garbage (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/payload_does_not_match_its_digest (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/duplicate_descriptors (0.00s)
+    --- PASS: TestBulkFraming_RejectsMalformedFrames/same_digest_with_contradictory_lengths (0.00s)
+=== RUN   TestBulkFraming_BoundaryBatchesParse
+--- PASS: TestBulkFraming_BoundaryBatchesParse (2.56s)
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState
+2026/12/15 02:58:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/mixed
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/duplicates
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_raw
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_deflate
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/loose
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_present
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_missing
+--- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState (0.58s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/mixed (0.01s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/duplicates (0.01s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_raw (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_deflate (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/loose (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_present (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_missing (0.00s)
+=== RUN   TestBulkNegotiate_SplitsLargeSetsAndStaysReadOnly
+2026/12/15 02:58:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBulkNegotiate_SplitsLargeSetsAndStaysReadOnly (0.58s)
+=== RUN   TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation (0.42s)
+=== RUN   TestBulkFetch_ServerSideFailures
+=== RUN   TestBulkFetch_ServerSideFailures/missing_chunk
+2026/12/15 02:58:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBulkFetch_ServerSideFailures/wrong_declared_length
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBulkFetch_ServerSideFailures/corrupt_first_chunk_is_refused_before_the_status_line
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBulkFetch_ServerSideFailures/corrupt_loose_chunk_after_valid_frames
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: bulk fetch aborted mid-stream at chunk 5ff2475fd59f2129084fe9f1b63a4d9fb8473645d037389029d5130550fdee19: cas: chunk 5ff2475fd59f2129084fe9f1b63a4d9fb8473645d037389029d5130550fdee19 is corrupt (content hash mismatch)
+=== RUN   TestBulkFetch_ServerSideFailures/corrupt_packed_chunk_after_valid_frames
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: bulk fetch aborted mid-stream at chunk 236f12ba4e32d1435047b6b0817a76f467af31fd567d0c55aafa74ef1eefa5f7: pack: chunk 236f12ba4e32d1435047b6b0817a76f467af31fd567d0c55aafa74ef1eefa5f7 is corrupt (content hash mismatch)
+=== RUN   TestBulkFetch_ServerSideFailures/a_valid_alternate_copy_is_served
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBulkFetch_ServerSideFailures/duplicate_request_is_refused
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBulkFetch_ServerSideFailures (2.70s)
+    --- PASS: TestBulkFetch_ServerSideFailures/missing_chunk (0.39s)
+    --- PASS: TestBulkFetch_ServerSideFailures/wrong_declared_length (0.39s)
+    --- PASS: TestBulkFetch_ServerSideFailures/corrupt_first_chunk_is_refused_before_the_status_line (0.38s)
+    --- PASS: TestBulkFetch_ServerSideFailures/corrupt_loose_chunk_after_valid_frames (0.37s)
+    --- PASS: TestBulkFetch_ServerSideFailures/corrupt_packed_chunk_after_valid_frames (0.38s)
+    --- PASS: TestBulkFetch_ServerSideFailures/a_valid_alternate_copy_is_served (0.36s)
+    --- PASS: TestBulkFetch_ServerSideFailures/duplicate_request_is_refused (0.44s)
+=== RUN   TestBulkFetch_ClientRejectsDishonestResponses
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 02:58:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBulkFetch_ClientRejectsDishonestResponses/records_reordered
+=== RUN   TestBulkFetch_ClientRejectsDishonestResponses/truncated_frame
+=== RUN   TestBulkFetch_ClientRejectsDishonestResponses/payload_altered
+=== RUN   TestBulkFetch_ClientRejectsDishonestResponses/bytes_after_the_frame
+=== RUN   TestBulkFetch_ClientRejectsDishonestResponses/fewer_chunks_than_requested
+=== RUN   TestBulkFetch_ClientRejectsDishonestResponses/no_body
+--- PASS: TestBulkFetch_ClientRejectsDishonestResponses (0.42s)
+    --- PASS: TestBulkFetch_ClientRejectsDishonestResponses/records_reordered (0.00s)
+    --- PASS: TestBulkFetch_ClientRejectsDishonestResponses/truncated_frame (0.00s)
+    --- PASS: TestBulkFetch_ClientRejectsDishonestResponses/payload_altered (0.00s)
+    --- PASS: TestBulkFetch_ClientRejectsDishonestResponses/bytes_after_the_frame (0.00s)
+    --- PASS: TestBulkFetch_ClientRejectsDishonestResponses/fewer_chunks_than_requested (0.00s)
+    --- PASS: TestBulkFetch_ClientRejectsDishonestResponses/no_body (0.00s)
+PASS
+ok  	zeros3	34.501s
