@@ -1,0 +1,160 @@
+=== RUN   TestMA3882StructuralBreakEven
+=== RUN   TestMA3882StructuralBreakEven/car1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=small round=0 arm=0 ns=19929435 alloc=9194112 fetch=2147913 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=small round=0 arm=3 ns=318982 alloc=157072 fetch=35384 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=small round=0 arm=4 ns=242876 alloc=127616 fetch=33143 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=small round=0 arm=5 ns=129465 alloc=90624 fetch=33143 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=near-whole round=0 arm=0 ns=20695947 alloc=9196528 fetch=2147913 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=near-whole round=0 arm=3 ns=20354212 alloc=9190936 fetch=2147913 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=near-whole round=0 arm=4 ns=61491772 alloc=9190936 fetch=2147913 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=near-whole round=0 arm=5 ns=21882182 alloc=9190936 fetch=2147913 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=full-64KiB round=0 arm=0 ns=59637504 alloc=9190936 fetch=2147913 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=full-64KiB round=0 arm=3 ns=65632810 alloc=9190936 fetch=2147913 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=full-64KiB round=0 arm=4 ns=21997746 alloc=9190936 fetch=2147913 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=full-64KiB round=0 arm=5 ns=21473004 alloc=9190936 fetch=2147913 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=roaming round=0 arm=0 ns=60365764 alloc=9190936 fetch=2147913 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=roaming round=0 arm=3 ns=391384446 alloc=9190936 fetch=2147913 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=roaming round=0 arm=4 ns=84778507 alloc=9190936 fetch=2147913 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=roaming round=0 arm=5 ns=24945249 alloc=9190936 fetch=2147913 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=spray-16KiB round=0 arm=0 ns=57987079 alloc=9190936 fetch=2147913 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=spray-16KiB round=0 arm=3 ns=21227904 alloc=15153456 fetch=4546677 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=spray-16KiB round=0 arm=4 ns=18310503 alloc=15153456 fetch=4546677 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=spray-16KiB round=0 arm=5 ns=14874234 alloc=10215120 fetch=4546677 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=clustered-16KiB round=0 arm=0 ns=19377377 alloc=9190936 fetch=2147913 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=clustered-16KiB round=0 arm=3 ns=15911859 alloc=16007360 fetch=4727680 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=clustered-16KiB round=0 arm=4 ns=7970286 alloc=10662184 fetch=36935 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=false shape=clustered-16KiB round=0 arm=5 ns=4445107 alloc=5419304 fetch=36935 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=small round=0 arm=0 ns=149556 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=small round=0 arm=3 ns=37577 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=small round=0 arm=4 ns=30015 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=small round=0 arm=5 ns=38408 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=near-whole round=0 arm=0 ns=7686959 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=near-whole round=0 arm=3 ns=5513599 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=near-whole round=0 arm=4 ns=4847985 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=near-whole round=0 arm=5 ns=4945622 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=full-64KiB round=0 arm=0 ns=4956229 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=full-64KiB round=0 arm=3 ns=4475844 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=full-64KiB round=0 arm=4 ns=4626410 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=full-64KiB round=0 arm=5 ns=4503525 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=roaming round=0 arm=0 ns=716431 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=roaming round=0 arm=3 ns=611753 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=roaming round=0 arm=4 ns=645434 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=roaming round=0 arm=5 ns=629820 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=spray-16KiB round=0 arm=0 ns=158559 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=spray-16KiB round=0 arm=3 ns=129024 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=spray-16KiB round=0 arm=4 ns=129195 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=spray-16KiB round=0 arm=5 ns=127482 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=clustered-16KiB round=0 arm=0 ns=121934 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=clustered-16KiB round=0 arm=3 ns=116465 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=clustered-16KiB round=0 arm=4 ns=117677 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car1 warm=true shape=clustered-16KiB round=0 arm=5 ns=119770 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:143: MA3882 exact: car1 validated cold and primed structural-base reads
+=== RUN   TestMA3882StructuralBreakEven/car2
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=small round=0 arm=0 ns=16952191 alloc=9214392 fetch=2150554 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=small round=0 arm=3 ns=671483 alloc=177384 fetch=35384 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=small round=0 arm=4 ns=201564 alloc=128784 fetch=33143 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=small round=0 arm=5 ns=166511 alloc=91792 fetch=33143 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=near-whole round=0 arm=0 ns=21223761 alloc=9211216 fetch=2150554 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=near-whole round=0 arm=3 ns=80196995 alloc=9211216 fetch=2150554 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=near-whole round=0 arm=4 ns=20109039 alloc=9211216 fetch=2150554 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=near-whole round=0 arm=5 ns=20322125 alloc=9211216 fetch=2150554 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=full-64KiB round=0 arm=0 ns=20773066 alloc=9211216 fetch=2150554 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=full-64KiB round=0 arm=3 ns=63883253 alloc=9211216 fetch=2150554 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=full-64KiB round=0 arm=4 ns=81108399 alloc=9211216 fetch=2150554 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=full-64KiB round=0 arm=5 ns=76969866 alloc=9211216 fetch=2150554 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=roaming round=0 arm=0 ns=67950383 alloc=9211216 fetch=2150554 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=roaming round=0 arm=3 ns=73564528 alloc=9211216 fetch=2150554 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=roaming round=0 arm=4 ns=67868435 alloc=9211216 fetch=2150554 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=roaming round=0 arm=5 ns=17418114 alloc=9211216 fetch=2150554 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=spray-16KiB round=0 arm=0 ns=16847082 alloc=9211216 fetch=2150554 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=spray-16KiB round=0 arm=3 ns=28014627 alloc=15493288 fetch=4593226 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=spray-16KiB round=0 arm=4 ns=21095361 alloc=15493288 fetch=4593226 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=spray-16KiB round=0 arm=5 ns=18193755 alloc=10492112 fetch=4593226 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=clustered-16KiB round=0 arm=0 ns=18002175 alloc=9211216 fetch=2150554 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=clustered-16KiB round=0 arm=3 ns=22432053 alloc=16156864 fetch=4727680 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=clustered-16KiB round=0 arm=4 ns=12024687 alloc=10811688 fetch=36935 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=false shape=clustered-16KiB round=0 arm=5 ns=7055109 alloc=5568808 fetch=36935 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=small round=0 arm=0 ns=75744 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=small round=0 arm=3 ns=52039 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=small round=0 arm=4 ns=33230 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=small round=0 arm=5 ns=28613 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=near-whole round=0 arm=0 ns=5776876 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=near-whole round=0 arm=3 ns=5158333 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=near-whole round=0 arm=4 ns=4806451 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=near-whole round=0 arm=5 ns=5034616 alloc=3080 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=full-64KiB round=0 arm=0 ns=4924480 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=full-64KiB round=0 arm=3 ns=5177562 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=full-64KiB round=0 arm=4 ns=4689155 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=full-64KiB round=0 arm=5 ns=4765050 alloc=3080 fetch=0 calls=33
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=roaming round=0 arm=0 ns=639335 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=roaming round=0 arm=3 ns=625754 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=roaming round=0 arm=4 ns=622509 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=roaming round=0 arm=5 ns=600827 alloc=3080 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=spray-16KiB round=0 arm=0 ns=148915 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=spray-16KiB round=0 arm=3 ns=126020 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=spray-16KiB round=0 arm=4 ns=122915 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=spray-16KiB round=0 arm=5 ns=121293 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=clustered-16KiB round=0 arm=0 ns=120722 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=clustered-16KiB round=0 arm=3 ns=135594 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=clustered-16KiB round=0 arm=4 ns=118459 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=car2 warm=true shape=clustered-16KiB round=0 arm=5 ns=123396 alloc=3080 fetch=0 calls=128
+    audit_history_prune_typed_test.go:143: MA3882 exact: car2 validated cold and primed structural-base reads
+=== RUN   TestMA3882StructuralBreakEven/tar
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=small round=0 arm=0 ns=306830244 alloc=12070560 fetch=3886080 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=small round=0 arm=3 ns=1356867 alloc=107448 fetch=30403 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=small round=0 arm=4 ns=354866 alloc=107448 fetch=30403 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=small round=0 arm=5 ns=145550 alloc=107448 fetch=30403 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=near-whole round=0 arm=0 ns=61067182 alloc=12054656 fetch=3886080 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=near-whole round=0 arm=3 ns=44487734 alloc=12054656 fetch=3886080 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=near-whole round=0 arm=4 ns=41536616 alloc=12054392 fetch=3886080 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=near-whole round=0 arm=5 ns=45252809 alloc=13635736 fetch=3886080 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=full-64KiB round=0 arm=0 ns=51220853 alloc=13635736 fetch=3886080 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=full-64KiB round=0 arm=3 ns=44487534 alloc=13635736 fetch=3886080 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=full-64KiB round=0 arm=4 ns=42528427 alloc=13635736 fetch=3886080 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=full-64KiB round=0 arm=5 ns=40884262 alloc=12054656 fetch=3886080 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=roaming round=0 arm=0 ns=40615222 alloc=13635736 fetch=3886080 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=roaming round=0 arm=3 ns=38043122 alloc=12054392 fetch=3886080 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=roaming round=0 arm=4 ns=42781029 alloc=13636008 fetch=3886080 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=roaming round=0 arm=5 ns=36176299 alloc=12054392 fetch=3886080 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=spray-16KiB round=0 arm=0 ns=38624689 alloc=13635736 fetch=3886080 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=spray-16KiB round=0 arm=3 ns=68645376 alloc=32635568 fetch=14535327 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=spray-16KiB round=0 arm=4 ns=51354028 alloc=28479848 fetch=10271813 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=spray-16KiB round=0 arm=5 ns=49440611 alloc=26857296 fetch=10271813 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=clustered-16KiB round=0 arm=0 ns=36431742 alloc=13635736 fetch=3886080 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=clustered-16KiB round=0 arm=3 ns=5981054 alloc=1985104 fetch=655360 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=clustered-16KiB round=0 arm=4 ns=2729108 alloc=1159096 fetch=5120 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=false shape=clustered-16KiB round=0 arm=5 ns=3652381 alloc=1159096 fetch=5120 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=small round=0 arm=0 ns=135664 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=small round=0 arm=3 ns=84117 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=small round=0 arm=4 ns=79230 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=small round=0 arm=5 ns=72950 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=near-whole round=0 arm=0 ns=10193130 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=near-whole round=0 arm=3 ns=9320532 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=near-whole round=0 arm=4 ns=8649469 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=near-whole round=0 arm=5 ns=8558403 alloc=8600 fetch=0 calls=1
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=full-64KiB round=0 arm=0 ns=9374253 alloc=8600 fetch=0 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=full-64KiB round=0 arm=3 ns=9175563 alloc=8600 fetch=0 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=full-64KiB round=0 arm=4 ns=10604229 alloc=8600 fetch=0 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=full-64KiB round=0 arm=5 ns=9147821 alloc=8600 fetch=0 calls=60
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=roaming round=0 arm=0 ns=1127551 alloc=8600 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=roaming round=0 arm=3 ns=804654 alloc=8600 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=roaming round=0 arm=4 ns=722360 alloc=8600 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=roaming round=0 arm=5 ns=708573 alloc=8600 fetch=0 calls=64
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=spray-16KiB round=0 arm=0 ns=297228 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=spray-16KiB round=0 arm=3 ns=177187 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=spray-16KiB round=0 arm=4 ns=188525 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=spray-16KiB round=0 arm=5 ns=190838 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=clustered-16KiB round=0 arm=0 ns=164168 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=clustered-16KiB round=0 arm=3 ns=176416 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=clustered-16KiB round=0 arm=4 ns=210117 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:138: MA3882 price name=tar warm=true shape=clustered-16KiB round=0 arm=5 ns=190347 alloc=8600 fetch=0 calls=128
+    audit_history_prune_typed_test.go:143: MA3882 exact: tar validated cold and primed structural-base reads
+--- PASS: TestMA3882StructuralBreakEven (4.51s)
+    --- PASS: TestMA3882StructuralBreakEven/car1 (1.34s)
+    --- PASS: TestMA3882StructuralBreakEven/car2 (1.00s)
+    --- PASS: TestMA3882StructuralBreakEven/tar (2.16s)
+=== RUN   TestMA3882ClipComponentBoundaries
+    audit_history_prune_typed_test.go:171: MA3882 exact: CID and payload intersections across canonical widths
+--- PASS: TestMA3882ClipComponentBoundaries (0.00s)
+PASS
+ok  	zeros3	5.575s
