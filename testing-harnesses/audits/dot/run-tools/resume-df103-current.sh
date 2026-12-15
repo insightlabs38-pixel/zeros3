@@ -62,17 +62,22 @@ fi
 # merely because an independent one was appended.
 refresh_appended_stages() {
     local line stage i
-    local -a updated
+    local -a updated=()
+    local -A seen=()
     stages=()
     line=$(sed -n 's/^stages=(\(.*\))$/\1/p' "$self")
+    if [[ -z "$line" ]];then return;fi
     read -ra updated <<< "$line"
     if (( ${#updated[@]} <= ${#declared_stages[@]} )); then return; fi
     for ((i=0;i<${#declared_stages[@]};i++));do
         if [[ "${updated[i]}" != "${declared_stages[i]}" ]];then return;fi
+        seen["${declared_stages[i]}"]=1
     done
     for ((i=${#declared_stages[@]};i<${#updated[@]};i++));do
         stage=${updated[i]}
         if [[ ! "$stage" =~ ^(ma|lr)[1-9][0-9]*$ ]];then stages=();return;fi
+        if [[ -v seen[$stage] ]];then continue;fi
+        seen["$stage"]=1
         case "$scope" in
           --all) stages+=("$stage");;
           --df104105)

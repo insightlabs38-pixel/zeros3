@@ -27,3 +27,18 @@ INNER
 (cd "$d"; bash run-tools/resume-df103-current.sh --run --df104105)
 test "$(cat "$d/witness")" = $'first\nappended'
 echo 'Exact: finished first, picked up one in-scope append, never replayed or ran the out-of-scope stage.'
+
+rm -- "$d/ma7001/run.exit" "$d/ma7002/run.exit" "$d/witness"
+sed 's/^stages=.*/stages=(ma7001)/' run-tools/resume-df103-current.sh >"$d/run-tools/resume-df103-current.sh"
+cat >"$d/ma7001/run.sh" <<'INNER'
+#!/bin/bash
+printf 'failed-once\n' >> witness
+sed -i 's/^stages=.*/stages=(ma7001 ma7001 ma7002)/' run-tools/resume-df103-current.sh
+exit 1
+INNER
+if (cd "$d"; bash run-tools/resume-df103-current.sh --run --df104105);then
+ echo "retained no failure status" >&2
+ exit 1
+fi
+test "$(cat "$d/witness")" = $'failed-once\nappended'
+echo 'Exact: failure stayed recorded, its duplicate did not rerun, and the independent append still ran.'
