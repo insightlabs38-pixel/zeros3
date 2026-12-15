@@ -8,10 +8,13 @@ package main
 // loose drops, rmdir slice, record groups), other (rest of the pass), idle.
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime/pprof"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -42,9 +45,10 @@ func TestDF105LabLoose(t *testing.T) {
 		}
 	}
 	defer func() { testHook = nil }()
+	var passNo atomic.Int32
 	type sample struct {
-		ph  int32
-		lat time.Duration
+		ph, pass int32
+		lat      time.Duration
 	}
 	var mu sync.Mutex
 	var samples []sample
@@ -65,42 +69,125 @@ func TestDF105LabLoose(t *testing.T) {
 			if l := time.Since(at); int64(l) > lagMax.Load() {
 				lagMax.Store(int64(l))
 			}
-			ph := phase.Load()
+			ph, pn := phase.Load(), passNo.Load()
 			k := fmt.Sprintf("k%07d", r.Intn(n))
 			wg.Add(1)
 			go func(at time.Time) {
 				defer wg.Done()
-				if _, _, err := s.GetObject("b", k); err != nil {
+				s.fg.enter() // as the HTTP handler does
+				_, _, err := s.GetObject("b", k)
+				s.fg.exit()
+				if err != nil {
 					t.Error(err)
 				}
 				d := time.Since(at)
 				mu.Lock()
-				samples = append(samples, sample{ph, d})
+				samples = append(samples, sample{ph, pn, d})
 				mu.Unlock()
 			}(at)
 		}
 	}()
 	time.Sleep(time.Second)
+	if every := df105Env("DF105_RUNNER", 0); every > 0 {
+		// The runner with its interval compressed to DF105_RUNNER seconds (the default is an hour), from one
+		// trigger, for DF105_RUN_S seconds: pass 0 migrates (a full listing, before the unlinks empty the
+		// directories); the next tick's listing sees the emptied directories. Samples are tagged by the pass
+		// running at their arrival, or the gap between passes.
+		testHook = func(p string) {
+			switch p {
+			case hookMaintMarked:
+				phase.Store(1)
+				passNo.Add(1)
+			case hookMaintLoosePacked:
+				phase.Store(3)
+			case hookMaintDrained:
+				phase.Store(2)
+			}
+		}
+		passNo.Store(-1)
+		count := func() int { m, _ := filepath.Glob(filepath.Join(dir, "chunks", "*", "*")); return len(m) }
+		d0, w0, c0 := count(), time.Now(), df105CPU()
+		mustOK(t, s.startMaintenance(defaultMaintOptions(), time.Duration(every)*time.Second, -1))
+		s.triggerMaintenance()
+		var st MaintStatus
+		last := uint64(0)
+		for end := time.Now().Add(time.Duration(df105Env("DF105_RUN_S", 40)) * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+			st = s.maintenanceStatus()
+			if !st.Running {
+				phase.Store(0)
+			}
+			if st.Passes != last && st.Last != nil {
+				last = st.Passes
+				l := st.Last
+				df105Print("DF105RPASS", map[string]any{"pass": st.Passes, "t_ms": time.Since(w0).Milliseconds(), "wall_ms": l.Finished.Sub(l.Started).Milliseconds(),
+					"packed": l.LoosePacked, "rmdirs": l.ShardDirsRemoved, "pending": df105Field(l, "shard_dirs_pending"), "continued": st.Continued, "skipped": st.Skipped, "dirs": count()})
+			}
+		}
+		cpu := df105CPU() - c0
+		s.stopMaintenance()
+		close(stop)
+		wg.Wait()
+		df105Print("DF105RUNNER", map[string]any{"passes": st.Passes, "continued": st.Continued, "skipped": st.Skipped, "cpu_ms": cpu.Milliseconds(), "dirs0": d0, "dirs_left": count()})
+		by := map[string][]time.Duration{}
+		for _, x := range samples {
+			k := "gap"
+			if x.pass < 0 {
+				k = "before"
+			} else if x.ph != 0 {
+				k = fmt.Sprintf("p%d:pass", min(x.pass, 1))
+			}
+			by[k] = append(by[k], x.lat)
+		}
+		for k, l := range by {
+			df105Print("DF105LOOSEFG", map[string]any{"phase": k, "n": len(l), "p50": df105Pct(l, .5), "p99": df105Pct(l, .99), "p999": df105Pct(l, .999), "max": df105Pct(l, 1)})
+		}
+		df105Print("DF105LAG", map[string]any{"max_ms": float64(lagMax.Load()) / 1e6})
+		return
+	}
 	for p := range passes {
 		opt := defaultMaintOptions()
 		opt.reuse = true
 		c0, w0 := df105CPU(), time.Now()
+		passNo.Store(int32(p))
 		phase.Store(1)
+		if pp := os.Getenv("DF105_PROF"); pp != "" && p == 0 {
+			f, _ := os.Create(pp)
+			pprof.StartCPUProfile(f)
+		}
 		rep, err := s.maintainOnline(t.Context(), opt)
+		if os.Getenv("DF105_PROF") != "" && p == 0 {
+			pprof.StopCPUProfile()
+		}
 		phase.Store(0)
 		mustOK(t, err)
 		df105Print("DF105PASS", map[string]any{"pass": p, "wall_ms": time.Since(w0).Milliseconds(), "cpu_ms": (df105CPU() - c0).Milliseconds(),
-			"packed": rep.LoosePacked, "dropped": rep.LooseDropped, "rmdirs": rep.ShardDirsRemoved, "written": rep.BytesWritten, "alloc_freed": rep.LooseAllocFreed})
+			"packed": rep.LoosePacked, "narrowed": rep.OptionalNarrowed, "dropped": rep.LooseDropped, "rmdirs": rep.ShardDirsRemoved, "written": rep.BytesWritten, "alloc_freed": rep.LooseAllocFreed})
 		time.Sleep(500 * time.Millisecond)
 	}
 	close(stop)
 	wg.Wait()
-	by := map[int32][]time.Duration{}
+	by := map[string][]time.Duration{}
 	for _, x := range samples {
-		by[x.ph] = append(by[x.ph], x.lat)
+		k := names[x.ph]
+		if x.ph != 0 {
+			k = fmt.Sprintf("p%d:%s", min(x.pass, 1), k) // pass 0 migrates; later passes are the rmdir tail
+		}
+		by[k] = append(by[k], x.lat)
+		by["all"] = append(by["all"], x.lat)
 	}
-	for ph, l := range by {
-		df105Print("DF105LOOSEFG", map[string]any{"phase": names[ph], "n": len(l), "p50": df105Pct(l, .5), "p99": df105Pct(l, .99), "p999": df105Pct(l, .999), "max": df105Pct(l, 1)})
+	for k, l := range by {
+		df105Print("DF105LOOSEFG", map[string]any{"phase": k, "n": len(l), "p50": df105Pct(l, .5), "p99": df105Pct(l, .99), "p999": df105Pct(l, .999), "max": df105Pct(l, 1)})
 	}
 	df105Print("DF105LAG", map[string]any{"max_ms": float64(lagMax.Load()) / 1e6})
+}
+
+// df105Field reads a report field by its JSON name (absent from the base build: 0).
+func df105Field(v any, name string) any {
+	b, _ := json.Marshal(v)
+	var m map[string]any
+	json.Unmarshal(b, &m)
+	if x, ok := m[name]; ok {
+		return x
+	}
+	return 0
 }

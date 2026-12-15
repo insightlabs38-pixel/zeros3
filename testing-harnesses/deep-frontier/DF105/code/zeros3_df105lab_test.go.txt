@@ -5,6 +5,8 @@ package main
 // DF105 lab (build tag df105lab; mklab.sh copies it beside the seamed engine).
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"math/rand"
@@ -60,24 +62,74 @@ func df105Pct(d []time.Duration, p float64) float64 {
 	return float64(s[i].Microseconds()) / 1000
 }
 
-// TestDF105LabImport: fsyncs per batched authority import item, by call site (DF99 IDEAS 1).
+// df105Namespace is df88AuthNamespace with the chain seed base, chain count and object size as parameters.
+func df105Namespace(t *testing.T, seed uint64, chains, size int) (src *authLab, cur map[string][]byte, newDest func(base bool) *authLab) {
+	src = newAuthLab(t)
+	cur = map[string][]byte{}
+	for c := range chains {
+		h := authHistory(seed+uint64(c), 3, size)
+		for i, v := range h[:len(h)-1] {
+			src.put(fmt.Sprintf("hist/c%03d/v%d", c, i), v)
+		}
+		cur[fmt.Sprintf("cur/c%03d", c)] = h[len(h)-1]
+	}
+	for key, v := range cur {
+		src.put(key, v)
+	}
+	src.migrate(AuthPolicy{MinSaving: 0.05})
+	newDest = func(base bool) *authLab {
+		dst := newAuthLab(t)
+		for key, v := range cur {
+			target, err := src.s.authLoad(sha256.Sum256(v))
+			if err != nil || target == nil || !base || len(target.Bases) == 0 {
+				continue
+			}
+			for _, b := range src.want {
+				if sha256.Sum256(b) == target.Bases[0].SHA {
+					var frame bytes.Buffer
+					mustOK(t, src.s.ExportAuthorityClosure(target.Bases[0].SHA, &frame))
+					mustOK(t, dst.s.ImportAuthorityClosure(&frame))
+					dst.put(key, b)
+					break
+				}
+			}
+		}
+		return dst
+	}
+	return src, cur, newDest
+}
+
+// TestDF105LabImport: replication of an authority namespace into a destination, per object (la 1) and
+// batched (la 32): wall, CPU and syncs by call site. DF105_NS dev (DF99's chains: seed 700, 200 KB) or
+// held (seed 9100, DF105_SIZE, default 48 KB); DF105_BASE 1/0; DF105_FLUSH_US modelled flush.
 func TestDF105LabImport(t *testing.T) {
 	df105Flush.S = time.Duration(df105Env("DF105_FLUSH_US", 0)) * time.Microsecond
-	src, cur, newDest := df99Chains(t, df105Env("DF105_CHAINS", 24))
+	chains := df105Env("DF105_CHAINS", 24)
+	seed, size := uint64(700), 200_000
+	if os.Getenv("DF105_NS") == "held" {
+		seed, size = 9100, df105Env("DF105_SIZE", 48_000)
+	}
+	src, cur, newDest := df105Namespace(t, seed, chains, size)
 	for _, la := range []int{32, 1} {
-		dst := newDest(true)
+		dst := newDest(os.Getenv("DF105_BASE") != "0")
+		mustOK2(dst.s.PutObject("b", "warm", []byte("segment"), "", nil))
 		df105SyncSites(true)
 		n0 := df105SyncN.Load()
 		c0, t0 := df105CPU(), time.Now()
 		res, batches, attempts := df99Replicate(t, src, dst, la, nil, nil)
 		wall, cpu := time.Since(t0), df105CPU()-c0
-		if !res.OK() {
+		if !res.OK() || res.Replicated != len(cur) {
 			t.Fatalf("%+v", res)
 		}
-		df105Print("DF105IMPORT", map[string]any{"flush_us": df105Flush.S.Microseconds(), "la": la, "objects": len(cur), "imports": len(attempts), "batches": batches,
-			"wall_ms": wall.Milliseconds(), "cpu_ms": cpu.Milliseconds(), "syncs": df105SyncN.Load() - n0, "sites": df105Short(df105SyncSites(true))})
+		for k, v := range cur {
+			if _, got, err := dst.s.GetObject("b", k); err != nil || !bytes.Equal(got, v) {
+				t.Fatalf("%s differs: %v", k, err)
+			}
+		}
+		df105Print("DF105IMPORT", map[string]any{"ns": os.Getenv("DF105_NS"), "base": os.Getenv("DF105_BASE") != "0", "flush_us": df105Flush.S.Microseconds(), "la": la,
+			"objects": len(cur), "imports": len(attempts), "batches": batches, "wall_ms": wall.Seconds() * 1000, "cpu_ms": cpu.Seconds() * 1000,
+			"syncs": df105SyncN.Load() - n0, "sites": df105Short(df105SyncSites(true))})
 	}
-	_ = src
 }
 
 // TestDF105LabGroup: open-loop small PUTs through the store API; root group size, syncs per PUT and

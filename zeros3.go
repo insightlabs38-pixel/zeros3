@@ -46131,7 +46131,7 @@ func (r *MaintReport) foundNothing() bool {
 		r.PendingPacks == 0 && r.RecordsCopied == 0 && r.BytesWritten == 0 && r.BytesReclaimed == 0 &&
 		r.ChunksDeleted+r.ManifestsDeleted+r.RepRootsDeleted+r.AuthBodiesDeleted+r.TmpFilesDeleted == 0 &&
 		r.RetainedPinned == 0 && r.DeferredItems == 0 && r.LateRecords == 0 && r.RevivedRecords == 0 &&
-		r.HeldPacks == 0 && r.LoosePacked+r.LooseDropped == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
+		r.HeldPacks == 0 && r.LoosePacked+r.LooseDropped+r.ShardDirsRemoved+r.ShardDirsPending == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
 }
 
 // ---- the pass -------------------------------------------------------------
@@ -46338,6 +46338,7 @@ type MaintReport struct {
 	InventoryDirs      int    `json:"inventory_dirs_listed,omitempty"`
 	InventoryUntracked int    `json:"inventory_untracked,omitempty"`
 	ShardDirsRemoved   int    `json:"shard_dirs_removed,omitempty"` // empty chunks/ shard directories removed
+	ShardDirsPending   int    `json:"shard_dirs_pending,omitempty"` // empty ones seen and left to later passes (looseRmdirPass)
 
 	BytesReclaimed      int64            `json:"bytes_reclaimed"`     // unlinked
 	NetBytesReclaimed   int64            `json:"net_bytes_reclaimed"` // unlinked minus written
@@ -47408,17 +47409,18 @@ func looseShardName(name string) bool {
 // a store's chunks/ otherwise only grows towards all 65,792 of them.
 func (s *Store) looseRemoveDirs(rep *MaintReport) {
 	dirs := s.linv.rmdirs
+	slices.Sort(dirs)
+	dirs = slices.Compact(dirs)     // a later listing notes again a directory still waiting
 	if len(dirs) > looseRmdirPass { // spread a backlog (an aged tree's first listing) over passes
 		dirs, s.linv.rmdirs = dirs[:looseRmdirPass], slices.Clone(dirs[looseRmdirPass:])
 	} else {
 		s.linv.rmdirs = nil
 	}
+	rep.ShardDirsPending = len(s.linv.rmdirs) // not idle, and continued (DF105): an idle store skipped ticks for a day per slice
 	if len(dirs) == 0 {
 		return
 	}
 	root := filepath.Join(s.root, "chunks")
-	slices.Sort(dirs)
-	dirs = slices.Compact(dirs)
 	var leaves, tops []string
 	for _, d := range dirs {
 		if !looseShardName(filepath.Base(d)) {
@@ -48487,10 +48489,10 @@ func (rep *MaintReport) continuation() bool {
 	if p != nil && p.rotateRecheck {
 		return true // once per segment: is the writer quiet now?
 	}
-	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || rep.RotatedBytes > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
+	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || rep.RotatedBytes > 0 || rep.ShardDirsRemoved > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
 	// A rotated segment is placed by the next pass; rotation is rate-limited
 	// by its own thresholds (maintRotate), so this cannot keep sealing.
-	pending := rep.PacksDeferred > 0 || rep.RotatedBytes > 0 || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
+	pending := rep.PacksDeferred > 0 || rep.RotatedBytes > 0 || rep.ShardDirsPending > 0 || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
 	return progress && pending
 }
 

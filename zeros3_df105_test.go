@@ -524,3 +524,74 @@ func df105Child(t *testing.T, dir string) {
 	df99Replicate(t, src, dst, la, func(k string) error { fmt.Fprintf(acks, "I %s\n", k); return nil }, front)
 	t.Fatal("the armed cut never fired")
 }
+
+// TestDF105ShardDirBacklogDrains: a backlog of empty shard directories larger than one pass's slice
+// (looseRmdirPass) is not idle and is continued, a slice per continuation, instead of a pass then
+// idle-skipped ticks (one slice a day on an idle store); the drained store settles idle again.
+func TestDF105ShardDirBacklogDrains(t *testing.T) {
+	old := maintContinueMinGap
+	maintContinueMinGap = 10 * time.Millisecond
+	t.Cleanup(func() { maintContinueMinGap = old })
+	s, dir := df48Store(t)
+	defer s.Close()
+	const want = 3 * looseRmdirPass
+	n := 0
+	for a := 0; a < 256 && n < want; a++ {
+		for b := 0; b < 256 && n < want; b += 7 {
+			mustOK(t, os.MkdirAll(filepath.Join(dir, "chunks", fmt.Sprintf("%02x", a), fmt.Sprintf("%02x", b)), 0o755))
+			n++
+		}
+	}
+	dirs := func() int {
+		m, err := filepath.Glob(filepath.Join(dir, "chunks", "*", "*"))
+		mustOK(t, err)
+		return len(m)
+	}
+	// One pass takes one slice and leaves the rest pending: not idle, continued.
+	rep := df92Pass1(t, s, true)
+	if rep.ShardDirsRemoved == 0 || rep.ShardDirsPending == 0 || rep.foundNothing() || !rep.continuation() || s.maintIdle() {
+		t.Fatalf("first slice: removed %d pending %d nothing %v cont %v idle %v", rep.ShardDirsRemoved, rep.ShardDirsPending, rep.foundNothing(), rep.continuation(), s.maintIdle())
+	}
+	left := dirs()
+	if left == 0 || left > want-looseRmdirPass {
+		t.Fatalf("after one slice %d of %d directories left", left, want)
+	}
+	// The runner (an hour's interval) drains the rest by continuations.
+	opt := defaultMaintOptions()
+	mustOK(t, s.startMaintenance(opt, time.Hour, -1))
+	defer s.stopMaintenance()
+	s.triggerMaintenance()
+	deadline := time.Now().Add(60 * time.Second)
+	var st MaintStatus
+	for {
+		st = s.maintenanceStatus()
+		if l := st.Last; l != nil && !st.Running && st.ContinueAt == nil && l.ShardDirsPending == 0 && st.Passes > 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("backlog not drained: %+v", st)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	s.stopMaintenance()
+	if d := dirs(); d != 0 || st.Continued == 0 {
+		t.Fatalf("%d directories left after %d passes, %d continuations", d, st.Passes, st.Continued)
+	}
+	t.Logf("%d directories: %d left after one slice, drained in %d passes (%d continuations)", want, left, st.Passes, st.Continued)
+	// Nothing left: the next pass finds nothing and the store is idle.
+	if rep := df92Pass1(t, s, true); !rep.foundNothing() || rep.continuation() || !s.maintIdle() {
+		t.Fatalf("drained store: nothing %v cont %v idle %v %+v", rep.foundNothing(), rep.continuation(), s.maintIdle(), rep)
+	}
+	// A body published into a removed directory's place still lands and reads back.
+	body := b4Body(105, 1900)
+	_, err := s.PutObject("b", "after", body, "application/octet-stream", nil)
+	mustOK(t, err)
+	_, got, err := s.GetObject("b", "after")
+	mustOK(t, err)
+	if !bytes.Equal(got, body) {
+		t.Fatal("object written after the drain does not read back")
+	}
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("deep verify: %v %+v", err, res.Issues)
+	}
+}

@@ -454,6 +454,9 @@ func TestDF37ContinuationRule(t *testing.T) {
 		{"placement backlog", MaintReport{Placement: &PlacementReport{Packs: 1, PendingPacks: 4}}, true},
 		{"rotated", MaintReport{Placement: &PlacementReport{RotatedBytes: 1 << 20}}, true},
 		{"offload backlog", MaintReport{Placement: &PlacementReport{Offload: &RemoteOffloadReport{Objects: 1, PendingPacks: 2}}}, true},
+		{"shard directory backlog", MaintReport{ShardDirsRemoved: 2048, ShardDirsPending: 900}, true}, // DF105
+		{"shard directories done", MaintReport{ShardDirsRemoved: 300}, false},
+		{"shard directories not removable", MaintReport{ShardDirsPending: 900}, false},
 		{"no progress", MaintReport{PacksDeferred: 3, Placement: &PlacementReport{PendingPacks: 4, SpaceDeferred: 4}}, false},
 		{"deferred", MaintReport{PacksRetired: 8, PacksDeferred: 3, Deferred: "a shared opener holds the reader lease"}, false},
 		{"failed", MaintReport{PacksRetired: 8, PacksDeferred: 3, Error: "x"}, false},
