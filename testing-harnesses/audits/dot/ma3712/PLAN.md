@@ -17,3 +17,8 @@ architectures. The newly shared ZIP paths must maintain
 original failure ordering before output; preserve a measured
 whole and range replay control. Hold on missing prerequisites
 rather than treating an experiment as a qualified component.
+
+The clean gate is correctness and producer identity, not
+a performance baseline. Whole/range speed or allocation
+must be priced separately against contemporaneous stock
+controls before claiming additive gains.
