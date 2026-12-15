@@ -1,0 +1,99 @@
+=== RUN   TestMA4050SignedZN7Factorial
+=== RUN   TestMA4050SignedZN7Factorial/tiny
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=0 arm=0 ns=1701863 alloc=1242400 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=0 arm=1 ns=1111381 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=0 arm=2 ns=1114507 alloc=798032 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=0 arm=3 ns=1173385 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=1 arm=1 ns=1160346 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=1 arm=2 ns=1093364 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=1 arm=3 ns=1100155 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=1 arm=0 ns=1100004 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=2 arm=2 ns=1119254 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=2 arm=3 ns=1091631 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=2 arm=0 ns=1351399 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=2 arm=1 ns=1139164 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=3 arm=3 ns=1133756 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=3 arm=0 ns=1115849 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=3 arm=1 ns=1190100 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=3 arm=2 ns=1184167 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=4 arm=0 ns=1174667 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=4 arm=1 ns=1134797 alloc=766960 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=4 arm=2 ns=1259460 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=tiny round=4 arm=3 ns=1148758 alloc=762864 payload=17794 raw=131072 decoded=1 held=0 within=0
+    audit_history_prune_typed_test.go:127: MA4050 exact: tiny signed ZN7 bytes without fallback
+=== RUN   TestMA4050SignedZN7Factorial/cross-edge
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=0 arm=0 ns=2948403 alloc=2687656 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=0 arm=1 ns=3310249 alloc=2395168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=0 arm=2 ns=2119397 alloc=1884096 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=0 arm=3 ns=2036603 alloc=1884096 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=1 arm=1 ns=2062787 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=1 arm=2 ns=2367581 alloc=1884096 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=1 arm=3 ns=2075296 alloc=1884144 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=1 arm=0 ns=2358964 alloc=2015992 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=2 arm=2 ns=1995936 alloc=1884672 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=2 arm=3 ns=2050573 alloc=1884096 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=2 arm=0 ns=2482615 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=2 arm=1 ns=2133424 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=3 arm=3 ns=2903115 alloc=1884920 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=3 arm=0 ns=2010268 alloc=2015744 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=3 arm=1 ns=2565666 alloc=2017280 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=3 arm=2 ns=2061905 alloc=1884096 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=4 arm=0 ns=2113008 alloc=2015168 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=4 arm=1 ns=2888347 alloc=2016040 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=4 arm=2 ns=2527177 alloc=1884672 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=cross-edge round=4 arm=3 ns=2048185 alloc=1886208 payload=35663 raw=262144 decoded=2 held=0 within=0
+    audit_history_prune_typed_test.go:127: MA4050 exact: cross-edge signed ZN7 bytes without fallback
+=== RUN   TestMA4050SignedZN7Factorial/piece-reuse
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=0 arm=0 ns=13632933 alloc=13582680 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=0 arm=1 ns=10700799 alloc=10376936 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=0 arm=2 ns=11826702 alloc=10945656 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=0 arm=3 ns=9148072 alloc=8879216 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=1 arm=1 ns=9877021 alloc=9894712 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=1 arm=2 ns=12149630 alloc=10947536 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=1 arm=3 ns=8920253 alloc=8846688 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=1 arm=0 ns=11916294 alloc=12028304 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=2 arm=2 ns=13509346 alloc=10979000 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=2 arm=3 ns=9695807 alloc=8848808 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=2 arm=0 ns=14478213 alloc=12026144 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=2 arm=1 ns=9132588 alloc=9928872 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=3 arm=3 ns=9425676 alloc=8882152 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=3 arm=0 ns=14001533 alloc=11995536 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=3 arm=1 ns=11815521 alloc=9930736 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=3 arm=2 ns=11877764 alloc=10948808 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=4 arm=0 ns=12554356 alloc=12026880 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=4 arm=1 ns=8830072 alloc=9927480 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=4 arm=2 ns=12502431 alloc=10981416 payload=213986 raw=1572864 decoded=12 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=piece-reuse round=4 arm=3 ns=8743325 alloc=8879352 payload=160360 raw=1179648 decoded=9 held=262144 within=524288
+    audit_history_prune_typed_test.go:127: MA4050 exact: piece-reuse signed ZN7 bytes without fallback
+=== RUN   TestMA4050SignedZN7Factorial/wide
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=0 arm=0 ns=24742748 alloc=24123192 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=0 arm=1 ns=17657685 alloc=20243568 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=0 arm=2 ns=23479658 alloc=21104336 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=0 arm=3 ns=16371735 alloc=16207360 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=1 arm=1 ns=15598238 alloc=18246336 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=1 arm=2 ns=22688048 alloc=21105328 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=1 arm=3 ns=15482658 alloc=16207360 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=1 arm=0 ns=24747872 alloc=23143312 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=2 arm=2 ns=22234179 alloc=21104336 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=2 arm=3 ns=17425710 alloc=16208888 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=2 arm=0 ns=24656049 alloc=23144144 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=2 arm=1 ns=16316673 alloc=18247488 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=3 arm=3 ns=17650346 alloc=16206912 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=3 arm=0 ns=24190778 alloc=23110256 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=3 arm=1 ns=16009645 alloc=18249760 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=3 arm=2 ns=24030268 alloc=21071224 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=4 arm=0 ns=24126296 alloc=23146472 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=4 arm=1 ns=17316462 alloc=18247168 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=4 arm=2 ns=22370091 alloc=21103504 payload=409143 raw=3014656 decoded=23 held=0 within=0
+    audit_history_prune_typed_test.go:124: MA4050 price shape=wide round=4 arm=3 ns=17475191 alloc=16207360 payload=284622 raw=2097152 decoded=16 held=262144 within=524288
+    audit_history_prune_typed_test.go:127: MA4050 exact: wide signed ZN7 bytes without fallback
+=== RUN   TestMA4050SignedZN7Factorial/concurrent
+    audit_history_prune_typed_test.go:156: MA4050 exact: four concurrent signed ranges per arm
+--- PASS: TestMA4050SignedZN7Factorial (1.68s)
+    --- PASS: TestMA4050SignedZN7Factorial/tiny (0.03s)
+    --- PASS: TestMA4050SignedZN7Factorial/cross-edge (0.05s)
+    --- PASS: TestMA4050SignedZN7Factorial/piece-reuse (0.23s)
+    --- PASS: TestMA4050SignedZN7Factorial/wide (0.41s)
+    --- PASS: TestMA4050SignedZN7Factorial/concurrent (0.07s)
+PASS
+ok  	zeros3	1.695s
