@@ -3,7 +3,6 @@ package main
 import(
  "bytes"
  "encoding/binary"
- "fmt"
  "net/http"
  "runtime"
  "testing"

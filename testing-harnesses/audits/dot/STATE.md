@@ -412,3 +412,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3396](ma3396/README.md) sealed shared-journal tail-only on exact DF104/105; second live case 74,701→1,520 logical bytes, exact reads, six normal/race plus both Linux builds and inverse. No counters or gap splitting.
 - Optional qualification helper separates an explicitly declared runtime-only race selection from normal full selected tests/static producer stamp for future stages. Existing gates are unchanged; default, missing-count refusal and explicit-count path checked.
 - [MA3390 price](ma3390/QUALIFICATION.md) verified six-run encoder scope: 4,096 descriptors 527→188 µs and 8,193→1 allocations, exact frames from separate signed/race gate. No network-latency claim.
+- [MA3403](ma3403/PLAN.md) composes the two individually qualified client negotiation changes on DF104/105, with the original ordinary/static checks and seven full runtime race groups. No format or server-policy change.
+- MA3397 initial build stopped on an unused test-only fmt import; removed it and queued exactly the same signed pricing shapes. No product behavior result from that compile attempt.
