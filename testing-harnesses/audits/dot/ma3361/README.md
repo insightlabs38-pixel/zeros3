@@ -11,3 +11,7 @@ The real existing compiler was accepted without downloads;
 an isolated mismatched compiler was rejected and remained
 byte-for-byte intact. Those controls passed the updated
 launcher test. The no-install path was used this run.
+
+The official archive was also streamed and its full SHA-256
+matched the pin without keeping a second installation. No
+current build was stopped or replaced.
