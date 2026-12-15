@@ -1,0 +1,34 @@
+=== RUN   TestMA3420SegmentReservationPrice
+=== RUN   TestMA3420SegmentReservationPrice/tiny
+    audit_prefetch_scratch_test.go:95: MA3420 scan shape=tiny rows=576 bytes=92560 medianAlloc=211752
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny bound=0 rows=576 cap=585 allocs=10 allocB=64976
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny bound=1024 rows=576 cap=585 allocs=9 allocB=69072
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny bound=4096 rows=576 cap=585 allocs=9 allocB=69072
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny bound=16384 rows=576 cap=585 allocs=9 allocB=69072
+=== RUN   TestMA3420SegmentReservationPrice/alternating
+    audit_prefetch_scratch_test.go:95: MA3420 scan shape=alternating rows=576 bytes=324508 medianAlloc=113456
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=alternating bound=0 rows=576 cap=585 allocs=10 allocB=64976
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=alternating bound=1024 rows=576 cap=877 allocs=10 allocB=101840
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=alternating bound=4096 rows=576 cap=877 allocs=10 allocB=101840
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=alternating bound=16384 rows=576 cap=877 allocs=10 allocB=101840
+=== RUN   TestMA3420SegmentReservationPrice/tiny-first
+    audit_prefetch_scratch_test.go:95: MA3420 scan shape=tiny-first rows=577 bytes=1020436 medianAlloc=637768
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny-first bound=0 rows=577 cap=585 allocs=10 allocB=64976
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny-first bound=1024 rows=577 cap=1024 allocs=9 allocB=122320
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny-first bound=4096 rows=577 cap=4096 allocs=9 allocB=466384
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=tiny-first bound=16384 rows=577 cap=6436 allocs=9 allocB=720336
+=== RUN   TestMA3420SegmentReservationPrice/wide-first
+    audit_prefetch_scratch_test.go:95: MA3420 scan shape=wide-first rows=577 bytes=1020436 medianAlloc=113456
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=wide-first bound=0 rows=577 cap=585 allocs=10 allocB=64976
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=wide-first bound=1024 rows=577 cap=731 allocs=11 allocB=82000
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=wide-first bound=4096 rows=577 cap=731 allocs=11 allocB=82000
+    audit_prefetch_scratch_test.go:111: MA3420 model shape=wide-first bound=16384 rows=577 cap=731 allocs=11 allocB=82000
+=== NAME  TestMA3420SegmentReservationPrice
+    audit_prefetch_scratch_test.go:115: MA3420 exact: native segment prefixes and growth forecasts across four physical shapes
+--- PASS: TestMA3420SegmentReservationPrice (0.48s)
+    --- PASS: TestMA3420SegmentReservationPrice/tiny (0.10s)
+    --- PASS: TestMA3420SegmentReservationPrice/alternating (0.10s)
+    --- PASS: TestMA3420SegmentReservationPrice/tiny-first (0.14s)
+    --- PASS: TestMA3420SegmentReservationPrice/wide-first (0.13s)
+PASS
+ok  	zeros3	1.502s

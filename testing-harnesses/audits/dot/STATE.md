@@ -447,3 +447,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 
 - [MA3419](ma3419/README.md) sealed the non-default durable follower path: exact submission/failure/panic bounds, all 11 import cuts in ordinary and race, both Linux builds, exact inverse. Slower-flush latency evidence stays separate.
 - [MA3418](ma3418/README.md) full warm open allocated 3.8% fewer bytes and 19% fewer objects; no repeatable timing win. [MA3417](ma3417/README.md) isolated canonical identity comparisons used zero heap, with exact normal/race graph checks.
+
+- [MA3420](ma3420/README.md) held size-driven scan reserve after opposite size-skew controls; all native scans matched. [MA3425](ma3425/PLAN.md) prices a separate footer-only negative proof prefilter with full existing verification on every plausible seal.

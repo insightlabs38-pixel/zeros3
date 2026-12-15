@@ -48,13 +48,16 @@ func TestMA3422SegmentDigestShortlist(t *testing.T){
           runtime.GC()
           var a,b runtime.MemStats
           runtime.ReadMemStats(&a)
+          var last segScan
           st:=time.Now()
           for k:=0;k<6;k++{
              x,e:=scanSegmentFile(p);mustOK(t,e)
-             if !reflect.DeepEqual(x,live){t.Fatal("different valid full scan")}
+             if x.valid!=live.valid||len(x.entries)!=len(live.entries)||len(x.units)!=len(live.units){t.Fatal("different valid bounds or size")}
+             last=x
           }
           ns:=time.Since(st).Nanoseconds()
           runtime.ReadMemStats(&b)
+          if !reflect.DeepEqual(last,live){t.Fatal("different valid full scan")}
           t.Logf("MA3422 sample shape=%s rows=%d size=%d round=%d narrow=%d scans=6 ns=%d bytes=%d allocs=%d",shape,len(live.entries),full,round,m,ns,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs)
        }
      }
