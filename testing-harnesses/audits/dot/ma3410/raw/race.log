@@ -1,0 +1,22 @@
+=== RUN   TestMA3410MixedSignedFollower
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=0/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=0 count=12 units=20 elapsed_ns=14420369 p50_ns=9043198 p95_ns=14380654
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=1 count=12 units=20 elapsed_ns=14420369 p50_ns=9569671 p95_ns=11907992
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=0/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=0 count=12 units=19 elapsed_ns=13538741 p50_ns=11704440 p95_ns=12891709
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=1 count=12 units=19 elapsed_ns=13538741 p50_ns=10862586 p95_ns=11788091
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=0/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=0 count=12 units=18 elapsed_ns=46090352 p50_ns=43372355 p95_ns=46082040
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=1 count=12 units=18 elapsed_ns=46090352 p50_ns=43440999 p95_ns=45295614
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=0/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=0 count=12 units=21 elapsed_ns=60276945 p50_ns=35434404 p95_ns=56938342
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=1 count=12 units=21 elapsed_ns=60276945 p50_ns=41602957 p95_ns=59407394
+=== NAME  TestMA3410MixedSignedFollower
+    audit_prefetch_scratch_test.go:136: MA3410 exact: signed mixed commits, reads and unchanged-version controls
+--- PASS: TestMA3410MixedSignedFollower (0.22s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=0/early=false (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=0/early=true (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=0/early=false (0.07s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=0/early=true (0.08s)
+PASS
+ok  	zeros3	1.240s

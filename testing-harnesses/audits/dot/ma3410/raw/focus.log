@@ -1,0 +1,70 @@
+=== RUN   TestMA3410MixedSignedFollower
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=0/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=0 count=48 units=91 elapsed_ns=44780266 p50_ns=26238319 p95_ns=40536398
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=1 count=48 units=91 elapsed_ns=44780266 p50_ns=26094703 p95_ns=40322925
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=0/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=0 count=48 units=80 elapsed_ns=13889246 p50_ns=11842454 p95_ns=13364355
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=1 count=48 units=80 elapsed_ns=13889246 p50_ns=11756644 p95_ns=13442683
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=1/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=0 count=48 units=91 elapsed_ns=11267999 p50_ns=9277578 p95_ns=10121981
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=1 count=48 units=91 elapsed_ns=11267999 p50_ns=8775361 p95_ns=10107670
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=1/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=0 count=48 units=81 elapsed_ns=11570155 p50_ns=8549480 p95_ns=11141498
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=1 count=48 units=81 elapsed_ns=11570155 p50_ns=8632876 p95_ns=10638270
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=2/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=0 count=48 units=89 elapsed_ns=13853527 p50_ns=10138666 p95_ns=11213466
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=1 count=48 units=89 elapsed_ns=13853527 p50_ns=9893667 p95_ns=11241789
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=2/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=0 count=48 units=83 elapsed_ns=12314667 p50_ns=8238752 p95_ns=10553722
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=1 count=48 units=83 elapsed_ns=12314667 p50_ns=7828703 p95_ns=10369865
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=3/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=0 count=48 units=86 elapsed_ns=15726416 p50_ns=9399282 p95_ns=14433015
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=true lane=1 count=48 units=86 elapsed_ns=15726416 p50_ns=9132525 p95_ns=13801058
+=== RUN   TestMA3410MixedSignedFollower/delay=0s/round=3/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=0 count=48 units=82 elapsed_ns=14710415 p50_ns=10040954 p95_ns=11781408
+    audit_prefetch_scratch_test.go:130: MA3410 delay=0 early=false lane=1 count=48 units=82 elapsed_ns=14710415 p50_ns=9797297 p95_ns=11806737
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=0/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=0 count=48 units=81 elapsed_ns=190090267 p50_ns=183567092 p95_ns=187670619
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=1 count=48 units=81 elapsed_ns=190090267 p50_ns=183540271 p95_ns=187697700
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=0/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=0 count=48 units=78 elapsed_ns=182466613 p50_ns=91522490 p95_ns=172707614
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=1 count=48 units=78 elapsed_ns=182466613 p50_ns=87672351 p95_ns=168370330
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=1/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=0 count=48 units=79 elapsed_ns=184672548 p50_ns=96994080 p95_ns=171895585
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=1 count=48 units=79 elapsed_ns=184672548 p50_ns=93610168 p95_ns=168209712
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=1/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=0 count=48 units=85 elapsed_ns=197700558 p50_ns=193261875 p95_ns=195268500
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=1 count=48 units=85 elapsed_ns=197700558 p50_ns=193240863 p95_ns=195323544
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=2/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=0 count=48 units=78 elapsed_ns=180501044 p50_ns=176682317 p95_ns=179062886
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=1 count=48 units=78 elapsed_ns=180501044 p50_ns=177001679 p95_ns=179127853
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=2/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=0 count=48 units=79 elapsed_ns=215957163 p50_ns=102026688 p95_ns=204178555
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=1 count=48 units=79 elapsed_ns=215957163 p50_ns=104309749 p95_ns=194079226
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=3/early=true
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=0 count=48 units=80 elapsed_ns=342849115 p50_ns=256806517 p95_ns=313835951
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=true lane=1 count=48 units=80 elapsed_ns=342849115 p50_ns=242451363 p95_ns=311583456
+=== RUN   TestMA3410MixedSignedFollower/delay=2ms/round=3/early=false
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=0 count=48 units=76 elapsed_ns=185903780 p50_ns=180592968 p95_ns=182072222
+    audit_prefetch_scratch_test.go:130: MA3410 delay=2000000 early=false lane=1 count=48 units=76 elapsed_ns=185903780 p50_ns=180497804 p95_ns=181786898
+=== NAME  TestMA3410MixedSignedFollower
+    audit_prefetch_scratch_test.go:136: MA3410 exact: signed mixed commits, reads and unchanged-version controls
+--- PASS: TestMA3410MixedSignedFollower (2.37s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=0/early=false (0.06s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=0/early=true (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=1/early=true (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=1/early=false (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=2/early=false (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=2/early=true (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=3/early=true (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=0s/round=3/early=false (0.03s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=0/early=false (0.21s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=0/early=true (0.20s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=1/early=true (0.20s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=1/early=false (0.21s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=2/early=false (0.20s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=2/early=true (0.48s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=3/early=true (0.40s)
+    --- PASS: TestMA3410MixedSignedFollower/delay=2ms/round=3/early=false (0.21s)
+PASS
+ok  	zeros3	2.386s
