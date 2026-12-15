@@ -1,0 +1,56 @@
+=== RUN   TestMA3842ConcatGate
+=== RUN   TestMA3842ConcatGate/32-mixfalse
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=early r=0 arm=0 ns=11027 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=early r=0 arm=1 ns=2865 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=late r=0 arm=0 ns=13140 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=late r=0 arm=1 ns=13310 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=whole r=0 arm=0 ns=15513 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=whole r=0 arm=1 ns=15543 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=middle r=0 arm=0 ns=11387 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=middle r=0 arm=1 ns=7451 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=zero r=0 arm=0 ns=10947 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=false shape=zero r=0 arm=1 ns=6900 reps=20 found=20
+    audit_history_prune_typed_test.go:94: MA3842 exact: typed native Concat and preserved eligibility n=32 mixed=false
+=== RUN   TestMA3842ConcatGate/32-mixtrue
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=early r=0 arm=0 ns=10996 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=early r=0 arm=1 ns=4056 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=late r=0 arm=0 ns=13460 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=late r=0 arm=1 ns=13661 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=whole r=0 arm=0 ns=8453 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=whole r=0 arm=1 ns=8763 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=middle r=0 arm=0 ns=7191 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=middle r=0 arm=1 ns=7451 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=zero r=0 arm=0 ns=11307 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32 mixed=true shape=zero r=0 arm=1 ns=7041 reps=20 found=20
+    audit_history_prune_typed_test.go:94: MA3842 exact: typed native Concat and preserved eligibility n=32 mixed=true
+=== RUN   TestMA3842ConcatGate/32768-mixfalse
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=early r=0 arm=0 ns=12492746 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=early r=0 arm=1 ns=3405 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=late r=0 arm=0 ns=16894829 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=late r=0 arm=1 ns=14201232 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=whole r=0 arm=0 ns=16815124 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=whole r=0 arm=1 ns=16782394 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=middle r=0 arm=0 ns=12994000 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=middle r=0 arm=1 ns=7225298 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=zero r=0 arm=0 ns=12666246 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=false shape=zero r=0 arm=1 ns=7138368 reps=20 found=20
+    audit_history_prune_typed_test.go:94: MA3842 exact: typed native Concat and preserved eligibility n=32768 mixed=false
+=== RUN   TestMA3842ConcatGate/32768-mixtrue
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=early r=0 arm=0 ns=12517681 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=early r=0 arm=1 ns=3705 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=late r=0 arm=0 ns=16367248 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=late r=0 arm=1 ns=17201897 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=whole r=0 arm=0 ns=9561222 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=whole r=0 arm=1 ns=10029218 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=middle r=0 arm=0 ns=8291607 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=middle r=0 arm=1 ns=8185377 reps=20 found=0
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=zero r=0 arm=0 ns=13378880 reps=20 found=20
+    audit_history_prune_typed_test.go:90: MA3842 price n=32768 mixed=true shape=zero r=0 arm=1 ns=6895862 reps=20 found=20
+    audit_history_prune_typed_test.go:94: MA3842 exact: typed native Concat and preserved eligibility n=32768 mixed=true
+--- PASS: TestMA3842ConcatGate (0.78s)
+    --- PASS: TestMA3842ConcatGate/32-mixfalse (0.00s)
+    --- PASS: TestMA3842ConcatGate/32-mixtrue (0.00s)
+    --- PASS: TestMA3842ConcatGate/32768-mixfalse (0.54s)
+    --- PASS: TestMA3842ConcatGate/32768-mixtrue (0.24s)
+PASS
+ok  	zeros3	1.822s

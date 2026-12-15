@@ -864,3 +864,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3868 independently prices two CAR CID staging copies: append into section scratch, and borrow a digest only for an exact prefix accepted by the existing parser. Whole reconstruction, range clips, mixed index codecs and a prefix-cap fallback are in the native queue; no default claim.
 
 - MA3838 sealed clean deferred CARv2 index: all four pinned public archives replay exactly normal/race; three fixtures also pass 12 native signed clips and three whole reads per lane. Producer stamp, both Linux builds and exact inverse verified. No width or fence change.
+
+- MA3842 preserved exact native early/late/whole/mixed/zero Concat controls ordinary/race. Wide early eligibility alone stopped at the edge; 41.6 μs to 6.3 ns in the tight microbenchmark, whole flat. No signed claim. Portfolio includes MA3838 clean deferred CARv2 and separates unrelated width ownership.

@@ -32,6 +32,12 @@ an independent focused gate, not a replay of the full upstream suite.
   buffer for wide reads only; exact read/write geometry and unchanged
   sparse allocations. No retained-cache or throughput claim.
 
+- [MA3838 deferred CARv2 trailer](ma3838/README.md): exact replay
+  on four public archives, signed clips/whole on three, ordinary/race,
+  both Linux builds. [MA3834](ma3834/README.md) shows header-only index
+  memo goes to zero and mixed default-cap memo drops from 2.95 to
+  0.74 MB, with the same admitted roots and approximate charge.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
@@ -55,6 +61,13 @@ applied with freshly regenerated single owner checks as a new test.
   deferral and geometry. [MA3808 public files](ma3808/README.md) verify
   exact replay and narrower allocation savings on one content family
   in three wrappers. Index-only latency did not improve reliably.
+
+- [MA3836 stateless CAR width](ma3836/README.md) removes heap
+  work from range geometry even when the v2 index is already hot;
+  the clean public signed qualification is staged separately.
+- [MA3842 flat Concat guard](ma3842/README.md) stops at the right edge
+  only after checked member geometry. This is measured guard work,
+  not a latency result for the entire signed request.
 
 ## Holds and current controls
 
