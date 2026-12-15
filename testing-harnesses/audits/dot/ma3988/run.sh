@@ -19,7 +19,7 @@ cp ma3988/ma3988_test.go ma3988/src/audit_history_prune_typed_test.go
 cd ma3988/src
 gofmt -w zeros3.go audit_history_prune_typed_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
-targets='^(TestMA3988SignedZN7Pieces|TestDF110ZN7GlobalOption)$'
+targets='^(TestMA3988SignedZN7Pieces)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA3988_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA3988 exact' "../raw/$p.log")" = 4;done

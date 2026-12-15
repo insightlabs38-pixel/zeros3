@@ -1,0 +1,86 @@
+=== RUN   TestMA3990EntropyPricing
+=== RUN   TestMA3990EntropyPricing/255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=255 round=0 arm=0 inner=1 ns=184609 alloc=0 calls=0 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=255 round=0 arm=1 inner=1 ns=152600 alloc=0 calls=0 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=255 round=0 arm=2 inner=1 ns=177067 alloc=0 calls=0 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=255 round=0 arm=0 inner=1 ns=159591 alloc=0 calls=0 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=255 round=0 arm=1 inner=1 ns=159290 alloc=0 calls=0 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=255 round=0 arm=2 inner=1 ns=170246 alloc=38464 calls=35 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=255 round=0 arm=0 inner=1 ns=127062 alloc=32320 calls=33 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=255 round=0 arm=1 inner=1 ns=113461 alloc=0 calls=0 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=255 round=0 arm=2 inner=1 ns=113311 alloc=0 calls=0 price=255
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=255 round=0 arm=0 inner=1 ns=100201 alloc=0 calls=0 price=49
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=255 round=0 arm=1 inner=1 ns=75835 alloc=0 calls=0 price=49
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=255 round=0 arm=2 inner=1 ns=75304 alloc=0 calls=0 price=49
+    audit_history_prune_typed_test.go:73: MA3990 exact: 255-byte bounded price, writer and decode
+=== RUN   TestMA3990EntropyPricing/256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=256 round=0 arm=0 inner=1 ns=198129 alloc=0 calls=0 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=256 round=0 arm=1 inner=1 ns=187914 alloc=38464 calls=35 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=256 round=0 arm=2 inner=1 ns=158079 alloc=0 calls=0 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=256 round=0 arm=0 inner=1 ns=165119 alloc=0 calls=0 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=256 round=0 arm=1 inner=1 ns=200072 alloc=38464 calls=35 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=256 round=0 arm=2 inner=1 ns=144488 alloc=0 calls=0 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=256 round=0 arm=0 inner=1 ns=134823 alloc=0 calls=0 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=256 round=0 arm=1 inner=1 ns=122585 alloc=0 calls=0 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=256 round=0 arm=2 inner=1 ns=123527 alloc=0 calls=0 price=256
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=256 round=0 arm=0 inner=1 ns=194043 alloc=384 calls=3 price=49
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=256 round=0 arm=1 inner=1 ns=84007 alloc=0 calls=0 price=49
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=256 round=0 arm=2 inner=1 ns=109134 alloc=0 calls=0 price=49
+    audit_history_prune_typed_test.go:73: MA3990 exact: 256-byte bounded price, writer and decode
+=== RUN   TestMA3990EntropyPricing/4096
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=4096 round=0 arm=0 inner=1 ns=981550 alloc=0 calls=0 price=4096
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=4096 round=0 arm=1 inner=1 ns=903844 alloc=133504 calls=43 price=4096
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=4096 round=0 arm=2 inner=1 ns=922902 alloc=0 calls=0 price=4096
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=4096 round=0 arm=0 inner=1 ns=881690 alloc=133504 calls=43 price=4096
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=4096 round=0 arm=1 inner=1 ns=920238 alloc=0 calls=0 price=4096
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=4096 round=0 arm=2 inner=1 ns=925196 alloc=0 calls=0 price=4096
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=4096 round=0 arm=0 inner=1 ns=1336566 alloc=146048 calls=55 price=3257
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=4096 round=0 arm=1 inner=1 ns=1388355 alloc=0 calls=0 price=3257
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=4096 round=0 arm=2 inner=1 ns=1308904 alloc=0 calls=0 price=3257
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=4096 round=0 arm=0 inner=1 ns=401566 alloc=0 calls=0 price=72
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=4096 round=0 arm=1 inner=1 ns=365582 alloc=0 calls=0 price=72
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=4096 round=0 arm=2 inner=1 ns=375807 alloc=0 calls=0 price=72
+    audit_history_prune_typed_test.go:73: MA3990 exact: 4096-byte bounded price, writer and decode
+=== RUN   TestMA3990EntropyPricing/65536
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=65536 round=0 arm=0 inner=1 ns=2321693 alloc=314552 calls=17 price=65536
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=65536 round=0 arm=1 inner=1 ns=2226259 alloc=16 calls=1 price=65536
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=65536 round=0 arm=2 inner=1 ns=2266820 alloc=272 calls=2 price=65536
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=65536 round=0 arm=0 inner=1 ns=9387683 alloc=1389856 calls=26 price=65536
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=65536 round=0 arm=1 inner=1 ns=9099618 alloc=1075856 calls=14 price=65536
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=65536 round=0 arm=2 inner=1 ns=14095775 alloc=1390648 calls=30 price=65536
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=65536 round=0 arm=0 inner=1 ns=5405145 alloc=32 calls=2 price=51110
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=65536 round=0 arm=1 inner=1 ns=6652656 alloc=1389840 calls=25 price=51110
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=65536 round=0 arm=2 inner=1 ns=5685057 alloc=313984 calls=11 price=51110
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=65536 round=0 arm=0 inner=1 ns=3790168 alloc=288 calls=3 price=259
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=65536 round=0 arm=1 inner=1 ns=3696676 alloc=16 calls=1 price=259
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=65536 round=0 arm=2 inner=1 ns=3649837 alloc=256 calls=1 price=259
+    audit_history_prune_typed_test.go:73: MA3990 exact: 65536-byte bounded price, writer and decode
+=== RUN   TestMA3990EntropyPricing/1048576
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=1048576 round=0 arm=0 inner=1 ns=31621759 alloc=314552 calls=17 price=1048576
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=1048576 round=0 arm=1 inner=1 ns=33189131 alloc=1075856 calls=14 price=1048576
+    audit_history_prune_typed_test.go:69: MA3990 price shape=random width=1048576 round=0 arm=2 inner=1 ns=29590424 alloc=314240 calls=12 price=1048576
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=1048576 round=0 arm=0 inner=1 ns=37096697 alloc=1076408 calls=19 price=1048576
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=1048576 round=0 arm=1 inner=1 ns=31041463 alloc=314000 calls=12 price=1048576
+    audit_history_prune_typed_test.go:69: MA3990 price shape=threshold width=1048576 round=0 arm=2 inner=1 ns=31054382 alloc=314256 calls=13 price=1048576
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=1048576 round=0 arm=0 inner=1 ns=95366821 alloc=1076432 calls=19 price=817797
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=1048576 round=0 arm=1 inner=1 ns=96753342 alloc=1075856 calls=14 price=817797
+    audit_history_prune_typed_test.go:69: MA3990 price shape=bf16 width=1048576 round=0 arm=2 inner=1 ns=93044479 alloc=320 calls=2 price=817797
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=1048576 round=0 arm=0 inner=1 ns=56959087 alloc=1076128 calls=16 price=3221
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=1048576 round=0 arm=1 inner=1 ns=112477450 alloc=16 calls=1 price=3221
+    audit_history_prune_typed_test.go:69: MA3990 price shape=text width=1048576 round=0 arm=2 inner=1 ns=107000349 alloc=256 calls=1 price=3221
+    audit_history_prune_typed_test.go:73: MA3990 exact: 1048576-byte bounded price, writer and decode
+--- PASS: TestMA3990EntropyPricing (1.83s)
+    --- PASS: TestMA3990EntropyPricing/255 (0.01s)
+    --- PASS: TestMA3990EntropyPricing/256 (0.01s)
+    --- PASS: TestMA3990EntropyPricing/4096 (0.02s)
+    --- PASS: TestMA3990EntropyPricing/65536 (0.13s)
+    --- PASS: TestMA3990EntropyPricing/1048576 (1.38s)
+=== RUN   TestDF110EntropyRecords
+    zeros3_df110_test.go:79: plane: 262144 -> 177086 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: bf16: 262144 -> 240555 (level 6 alone: codec 0, 262144)
+    zeros3_df110_test.go:79: small-plane: 300 -> 230 (level 6 alone: codec 1, 230)
+    zeros3_df110_test.go:79: random: 204800 -> 204800 (level 6 alone: codec 0, 204800)
+    zeros3_df110_test.go:79: text: 186000 -> 633 (level 6 alone: codec 1, 633)
+--- PASS: TestDF110EntropyRecords (0.35s)
+PASS
+ok  	zeros3	3.209s

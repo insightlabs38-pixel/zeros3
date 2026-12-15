@@ -2,7 +2,6 @@ package main
 
 import (
  "bytes"
- "context"
  "fmt"
  "runtime"
  "sync/atomic"
@@ -17,8 +16,10 @@ func TestMA3988SignedZN7Pieces(t *testing.T){
  defer ma3988Mode.Store(0)
  l:=zn7Lab(t,4)
  l.reclaim()
- r,e:=l.s.AuthorityOptimize(context.Background(),df110ZN7Policy(false));mustOK(t,e)
- if r.Failed!=0{t.Fatal("ZN7 preparation failed")}
+ // The sibling-object fixture uses the legacy group migrator to
+ // guarantee a real ZN7 record. Keep this reader test independent
+ // of the global optimizer's key-family choices.
+ l.migrate(AuthPolicy{MinSaving:0.05,MaxDepth:2,MaxBases:2,MaxReadAmp:-1,AllowDelta:true})
  l.reclaim()
  var key string
  for i:=range 4{
