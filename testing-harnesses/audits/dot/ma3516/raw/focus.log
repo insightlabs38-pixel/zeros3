@@ -1,0 +1,29 @@
+=== RUN   TestMA3516LiveAndRecoveryCounts
+    audit_prefetch_scratch_test.go:104: MA3516 exact: live create/complete/abort, V4 recovery and shrinking derived counts
+--- PASS: TestMA3516LiveAndRecoveryCounts (0.00s)
+=== RUN   TestMA3516SignedIndexedDeletePrice
+    audit_prefetch_scratch_test.go:146: MA3516 cold ns=15286582 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=0 mode=0 ns=4487006 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=0 mode=1 ns=243633 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=1 mode=1 ns=159226 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=1 mode=0 ns=4088989 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=2 mode=0 ns=2526266 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=2 mode=1 ns=155399 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=3 mode=1 ns=165180 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=3 mode=0 ns=2747781 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=4 mode=0 ns=5156353 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=4 mode=1 ns=161334 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=5 mode=1 ns=155966 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=5 mode=0 ns=2582820 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=6 mode=0 ns=2742983 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=6 mode=1 ns=165405 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=7 mode=1 ns=96246 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=7 mode=0 ns=2975850 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=8 mode=0 ns=3547204 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=8 mode=1 ns=228536 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=9 mode=1 ns=146516 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=9 mode=0 ns=3629033 visits=65536
+    audit_prefetch_scratch_test.go:162: MA3516 exact: cold indexed once, true foreign roster retained, warm signed responses matched
+--- PASS: TestMA3516SignedIndexedDeletePrice (0.11s)
+PASS
+ok  	zeros3	0.123s

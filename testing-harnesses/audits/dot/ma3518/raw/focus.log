@@ -1,0 +1,34 @@
+=== RUN   TestMA3518PointReadAndCommitLock
+=== RUN   TestMA3518PointReadAndCommitLock/false
+=== RUN   TestMA3518PointReadAndCommitLock/true
+=== NAME  TestMA3518PointReadAndCommitLock
+    audit_prefetch_scratch_test.go:88: MA3518 exact: point read passed only detached scan while mutation order stayed protected
+--- PASS: TestMA3518PointReadAndCommitLock (0.06s)
+    --- PASS: TestMA3518PointReadAndCommitLock/false (0.04s)
+    --- PASS: TestMA3518PointReadAndCommitLock/true (0.02s)
+=== RUN   TestMA3518SignedWideDeleteMix
+=== RUN   TestMA3518SignedWideDeleteMix/4096
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=0 mode=0 ns=2105699 headP95=659583 deleteP95=278366 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=0 mode=1 ns=4945443 headP95=1977050 deleteP95=716083 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=1 mode=1 ns=3165341 headP95=833861 deleteP95=762187 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=1 mode=0 ns=1778700 headP95=420526 deleteP95=382854 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=2 mode=0 ns=2166972 headP95=469585 deleteP95=307971 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=2 mode=1 ns=3003081 headP95=1056863 deleteP95=524493 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=3 mode=1 ns=1388429 headP95=333354 deleteP95=169956 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=3 mode=0 ns=2465828 headP95=858238 deleteP95=203678 heads=64 deletes=8
+=== RUN   TestMA3518SignedWideDeleteMix/65536
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=0 mode=0 ns=12766064 headP95=2817120 deleteP95=1941095 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=0 mode=1 ns=10007563 headP95=438113 deleteP95=1482381 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=1 mode=1 ns=10114660 headP95=927703 deleteP95=1266780 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=1 mode=0 ns=12849981 headP95=2105323 deleteP95=1984091 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=2 mode=0 ns=15302559 headP95=5714231 deleteP95=1563684 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=2 mode=1 ns=9511142 headP95=512611 deleteP95=1245448 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=3 mode=1 ns=9346312 headP95=327005 deleteP95=1313736 heads=64 deletes=8
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=3 mode=0 ns=12256638 headP95=2180512 deleteP95=1996358 heads=64 deletes=8
+=== NAME  TestMA3518SignedWideDeleteMix
+    audit_prefetch_scratch_test.go:169: MA3518 exact: signed same-work point reads and durable empty deletes
+--- PASS: TestMA3518SignedWideDeleteMix (0.15s)
+    --- PASS: TestMA3518SignedWideDeleteMix/4096 (0.03s)
+    --- PASS: TestMA3518SignedWideDeleteMix/65536 (0.12s)
+PASS
+ok  	zeros3	0.220s

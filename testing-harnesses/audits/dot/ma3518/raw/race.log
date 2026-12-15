@@ -1,0 +1,22 @@
+=== RUN   TestMA3518PointReadAndCommitLock
+=== RUN   TestMA3518PointReadAndCommitLock/false
+=== RUN   TestMA3518PointReadAndCommitLock/true
+=== NAME  TestMA3518PointReadAndCommitLock
+    audit_prefetch_scratch_test.go:88: MA3518 exact: point read passed only detached scan while mutation order stayed protected
+--- PASS: TestMA3518PointReadAndCommitLock (0.11s)
+    --- PASS: TestMA3518PointReadAndCommitLock/false (0.06s)
+    --- PASS: TestMA3518PointReadAndCommitLock/true (0.05s)
+=== RUN   TestMA3518SignedWideDeleteMix
+=== RUN   TestMA3518SignedWideDeleteMix/4096
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=0 mode=0 ns=5985322 headP95=4391871 deleteP95=1038208 heads=16 deletes=4
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=4096 r=0 mode=1 ns=5969664 headP95=3062374 deleteP95=1271385 heads=16 deletes=4
+=== RUN   TestMA3518SignedWideDeleteMix/65536
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=0 mode=0 ns=58897823 headP95=16080266 deleteP95=15901705 heads=16 deletes=4
+    audit_prefetch_scratch_test.go:164: MA3518 price uploads=65536 r=0 mode=1 ns=59421052 headP95=3880871 deleteP95=15217367 heads=16 deletes=4
+=== NAME  TestMA3518SignedWideDeleteMix
+    audit_prefetch_scratch_test.go:169: MA3518 exact: signed same-work point reads and durable empty deletes
+--- PASS: TestMA3518SignedWideDeleteMix (0.27s)
+    --- PASS: TestMA3518SignedWideDeleteMix/4096 (0.03s)
+    --- PASS: TestMA3518SignedWideDeleteMix/65536 (0.25s)
+PASS
+ok  	zeros3	1.444s

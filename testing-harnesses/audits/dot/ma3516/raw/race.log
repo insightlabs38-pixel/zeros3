@@ -1,0 +1,15 @@
+=== RUN   TestMA3516LiveAndRecoveryCounts
+    audit_prefetch_scratch_test.go:104: MA3516 exact: live create/complete/abort, V4 recovery and shrinking derived counts
+--- PASS: TestMA3516LiveAndRecoveryCounts (0.01s)
+=== RUN   TestMA3516SignedIndexedDeletePrice
+    audit_prefetch_scratch_test.go:146: MA3516 cold ns=44790202 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=0 mode=0 ns=16746408 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=0 mode=1 ns=681088 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=1 mode=1 ns=589489 visits=0
+    audit_prefetch_scratch_test.go:158: MA3516 price r=1 mode=0 ns=15612166 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=2 mode=0 ns=15536964 visits=65536
+    audit_prefetch_scratch_test.go:158: MA3516 price r=2 mode=1 ns=525633 visits=0
+    audit_prefetch_scratch_test.go:162: MA3516 exact: cold indexed once, true foreign roster retained, warm signed responses matched
+--- PASS: TestMA3516SignedIndexedDeletePrice (0.33s)
+PASS
+ok  	zeros3	1.366s
