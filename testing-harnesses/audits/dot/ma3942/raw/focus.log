@@ -1,0 +1,228 @@
+=== RUN   TestMA3942VictimApply
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-81920-arm-0
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=81920 arm=0 cand=27 partial=8 source=74500 stage=41600 estimated=33040 before=1588080 after=471380 physical-write=41380 blocks=968 selector-median-ns=6059
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-81920-arm-1
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=81920 arm=1 cand=27 partial=8 source=74420 stage=33232 estimated=41300 before=1588080 after=463200 physical-write=33120 blocks=960 selector-median-ns=5538
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 81920 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-90112-arm-0
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=90112 arm=0 cand=27 partial=8 source=74500 stage=41600 estimated=33040 before=1588080 after=471380 physical-write=41380 blocks=968 selector-median-ns=6069
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-90112-arm-1
+2026/12/15 16:18:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=90112 arm=1 cand=27 partial=8 source=74420 stage=33232 estimated=41300 before=1588080 after=463200 physical-write=33120 blocks=960 selector-median-ns=5598
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 90112 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-114688-arm-0
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=114688 arm=0 cand=27 partial=8 source=107540 stage=58176 estimated=49560 before=1588080 after=454860 physical-write=57900 blocks=936 selector-median-ns=5198
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-114688-arm-1
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=114688 arm=1 cand=27 partial=8 source=107540 stage=58176 estimated=49560 before=1588080 after=454860 physical-write=57900 blocks=936 selector-median-ns=5809
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 114688 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-155648-arm-0
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=155648 arm=0 cand=27 partial=8 source=148920 stage=74832 estimated=74340 before=1588080 after=430000 physical-write=74420 blocks=880 selector-median-ns=5278
+=== RUN   TestMA3942VictimApply/scale1-fixture-0-budget-155648-arm-1
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=0 budget=155648 arm=1 cand=27 partial=8 source=148920 stage=74832 estimated=74340 before=1588080 after=430000 physical-write=74420 blocks=880 selector-median-ns=6059
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 155648 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-81920-arm-0
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=81920 arm=0 cand=27 partial=8 source=74420 stage=16656 estimated=57820 before=1588080 after=446680 physical-write=16600 blocks=928 selector-median-ns=5519
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-81920-arm-1
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=81920 arm=1 cand=27 partial=8 source=74420 stage=16656 estimated=57820 before=1588080 after=446680 physical-write=16600 blocks=928 selector-median-ns=5738
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 81920 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-90112-arm-0
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=90112 arm=0 cand=27 partial=8 source=74420 stage=16656 estimated=57820 before=1588080 after=446680 physical-write=16600 blocks=928 selector-median-ns=5448
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-90112-arm-1
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=90112 arm=1 cand=27 partial=8 source=74420 stage=16656 estimated=57820 before=1588080 after=446680 physical-write=16600 blocks=928 selector-median-ns=5939
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 90112 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-114688-arm-0
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=114688 arm=0 cand=27 partial=8 source=107540 stage=25024 estimated=82600 before=1588080 after=421820 physical-write=24860 blocks=872 selector-median-ns=5438
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-114688-arm-1
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=114688 arm=1 cand=27 partial=8 source=107540 stage=25024 estimated=82600 before=1588080 after=421820 physical-write=24860 blocks=872 selector-median-ns=5909
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 114688 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-155648-arm-0
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=155648 arm=0 cand=27 partial=8 source=148920 stage=58256 estimated=90860 before=1588080 after=413480 physical-write=57900 blocks=848 selector-median-ns=5498
+=== RUN   TestMA3942VictimApply/scale1-fixture-1-budget-155648-arm-1
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=1 fixture=1 budget=155648 arm=1 cand=27 partial=8 source=148920 stage=49968 estimated=99120 before=1588080 after=405220 physical-write=49640 blocks=832 selector-median-ns=6389
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 155648 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-81920-arm-0
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=81920 arm=0 cand=27 partial=26 source=74420 stage=8368 estimated=66080 before=1588080 after=1497140 physical-write=8340 blocks=3104 selector-median-ns=4828
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-81920-arm-1
+2026/12/15 16:18:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=81920 arm=1 cand=27 partial=26 source=74420 stage=8368 estimated=66080 before=1588080 after=1497140 physical-write=8340 blocks=3104 selector-median-ns=4016
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 81920 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-90112-arm-0
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=90112 arm=0 cand=27 partial=26 source=74420 stage=8368 estimated=66080 before=1588080 after=1497140 physical-write=8340 blocks=3104 selector-median-ns=4106
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-90112-arm-1
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=90112 arm=1 cand=27 partial=26 source=74420 stage=8368 estimated=66080 before=1588080 after=1497140 physical-write=8340 blocks=3104 selector-median-ns=3866
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 90112 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-114688-arm-0
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=114688 arm=0 cand=27 partial=26 source=99280 stage=16736 estimated=82600 before=1588080 after=1480540 physical-write=16600 blocks=3064 selector-median-ns=3956
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-114688-arm-1
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=114688 arm=1 cand=27 partial=26 source=99280 stage=16736 estimated=82600 before=1588080 after=1480540 physical-write=16600 blocks=3064 selector-median-ns=4096
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 114688 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-155648-arm-0
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=155648 arm=0 cand=27 partial=26 source=148920 stage=33392 estimated=115640 before=1588080 after=1447420 physical-write=33120 blocks=2992 selector-median-ns=3805
+=== RUN   TestMA3942VictimApply/scale2-fixture-0-budget-155648-arm-1
+2026/12/15 16:18:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=0 budget=155648 arm=1 cand=27 partial=26 source=148920 stage=33392 estimated=115640 before=1588080 after=1447420 physical-write=33120 blocks=2992 selector-median-ns=3915
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 0 budget 155648 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-81920-arm-0
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=81920 arm=0 cand=27 partial=26 source=57900 stage=8368 estimated=49560 before=1588080 after=1513660 physical-write=8340 blocks=3136 selector-median-ns=3886
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-81920-arm-1
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=81920 arm=1 cand=27 partial=26 source=57900 stage=8368 estimated=49560 before=1588080 after=1513660 physical-write=8340 blocks=3136 selector-median-ns=4036
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 81920 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-90112-arm-0
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=90112 arm=0 cand=27 partial=26 source=82760 stage=16736 estimated=66080 before=1588080 after=1497060 physical-write=16600 blocks=3096 selector-median-ns=3956
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-90112-arm-1
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=90112 arm=1 cand=27 partial=26 source=82760 stage=16736 estimated=66080 before=1588080 after=1497060 physical-write=16600 blocks=3096 selector-median-ns=4167
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 90112 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-114688-arm-0
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=114688 arm=0 cand=27 partial=26 source=99200 stage=8368 estimated=90860 before=1588080 after=1472360 physical-write=8340 blocks=3056 selector-median-ns=4176
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-114688-arm-1
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=114688 arm=1 cand=27 partial=26 source=99200 stage=8368 estimated=90860 before=1588080 after=1472360 physical-write=8340 blocks=3056 selector-median-ns=4006
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 114688 both reopened survivor sets
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-155648-arm-0
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=155648 arm=0 cand=27 partial=26 source=140580 stage=16736 estimated=123900 before=1588080 after=1439240 physical-write=16600 blocks=2984 selector-median-ns=11467
+=== RUN   TestMA3942VictimApply/scale2-fixture-1-budget-155648-arm-1
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 16:18:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_history_prune_typed_test.go:175: MA3942 price scale=2 fixture=1 budget=155648 arm=1 cand=27 partial=26 source=140580 stage=16736 estimated=123900 before=1588080 after=1439240 physical-write=16600 blocks=2984 selector-median-ns=3966
+=== NAME  TestMA3942VictimApply
+    audit_history_prune_typed_test.go:186: MA3942 exact: fixture 1 budget 155648 both reopened survivor sets
+--- PASS: TestMA3942VictimApply (3.10s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-81920-arm-0 (0.09s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-81920-arm-1 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-90112-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-90112-arm-1 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-114688-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-114688-arm-1 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-155648-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-0-budget-155648-arm-1 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-81920-arm-0 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-81920-arm-1 (0.11s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-90112-arm-0 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-90112-arm-1 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-114688-arm-0 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-114688-arm-1 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-155648-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale1-fixture-1-budget-155648-arm-1 (0.06s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-81920-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-81920-arm-1 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-90112-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-90112-arm-1 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-114688-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-114688-arm-1 (0.07s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-155648-arm-0 (0.60s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-0-budget-155648-arm-1 (0.11s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-81920-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-81920-arm-1 (0.09s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-90112-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-90112-arm-1 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-114688-arm-0 (0.08s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-114688-arm-1 (0.09s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-155648-arm-0 (0.09s)
+    --- PASS: TestMA3942VictimApply/scale2-fixture-1-budget-155648-arm-1 (0.08s)
+PASS
+ok  	zeros3	3.121s
