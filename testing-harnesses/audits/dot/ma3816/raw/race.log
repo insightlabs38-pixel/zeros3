@@ -1,0 +1,45 @@
+=== RUN   TestMA3816RemoteIndexLRU
+=== RUN   TestMA3816RemoteIndexLRU/32
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=0 round=0 ops=512 ns=767217
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=1 round=0 ops=512 ns=428776
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=2 round=0 ops=512 ns=436609
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=0 round=0 ops=512 ns=731724
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=1 round=0 ops=512 ns=763291
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=2 round=0 ops=512 ns=520756
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=0 round=0 ops=512 ns=740337
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=1 round=0 ops=512 ns=804523
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=2 round=0 ops=512 ns=869712
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=0 round=0 ops=512 ns=669300
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=1 round=0 ops=512 ns=512894
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=2 round=0 ops=512 ns=476409
+    audit_history_prune_typed_test.go:143: MA3816 exact: 32 verified stubs, ordered profiles and concurrent immutable hits
+=== RUN   TestMA3816RemoteIndexLRU/1024
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=0 round=0 ops=512 ns=4193997
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=1 round=0 ops=512 ns=431151
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=2 round=0 ops=512 ns=453704
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=0 round=0 ops=512 ns=4188479
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=1 round=0 ops=512 ns=4256491
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=2 round=0 ops=512 ns=552023
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=0 round=0 ops=512 ns=8176776
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=1 round=0 ops=512 ns=8109323
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=2 round=0 ops=512 ns=14143998
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=0 round=0 ops=512 ns=12689283
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=1 round=0 ops=512 ns=864634
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=2 round=0 ops=512 ns=1002432
+    audit_history_prune_typed_test.go:143: MA3816 exact: 1024 verified stubs, ordered profiles and concurrent immutable hits
+--- PASS: TestMA3816RemoteIndexLRU (0.13s)
+    --- PASS: TestMA3816RemoteIndexLRU/32 (0.01s)
+    --- PASS: TestMA3816RemoteIndexLRU/1024 (0.11s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.39s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/15 13:40:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:40:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:40:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:40:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:40:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.95s)
+PASS
+ok  	zeros3	9.506s

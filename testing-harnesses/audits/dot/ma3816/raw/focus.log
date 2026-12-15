@@ -1,0 +1,141 @@
+=== RUN   TestMA3816RemoteIndexLRU
+=== RUN   TestMA3816RemoteIndexLRU/32
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=0 round=0 ops=4096 ns=585092
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=1 round=0 ops=4096 ns=171830
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=2 round=0 ops=4096 ns=171198
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=1 round=1 ops=4096 ns=170397
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=2 round=1 ops=4096 ns=171418
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=0 round=1 ops=4096 ns=594497
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=2 round=2 ops=4096 ns=173471
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=0 round=2 ops=4096 ns=560927
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=1 round=2 ops=4096 ns=171779
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=0 round=3 ops=4096 ns=542098
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=1 round=3 ops=4096 ns=171729
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=2 round=3 ops=4096 ns=172410
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=1 round=4 ops=4096 ns=174303
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=2 round=4 ops=4096 ns=171389
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=mru mode=0 round=4 ops=4096 ns=591542
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=0 round=0 ops=4096 ns=540455
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=1 round=0 ops=4096 ns=554386
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=2 round=0 ops=4096 ns=224909
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=1 round=1 ops=4096 ns=547375
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=2 round=1 ops=4096 ns=209987
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=0 round=1 ops=4096 ns=529228
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=2 round=2 ops=4096 ns=210408
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=0 round=2 ops=4096 ns=539413
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=1 round=2 ops=4096 ns=540916
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=0 round=3 ops=4096 ns=628528
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=1 round=3 ops=4096 ns=540815
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=2 round=3 ops=4096 ns=248906
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=1 round=4 ops=4096 ns=542028
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=2 round=4 ops=4096 ns=209887
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=alternating-tail mode=0 round=4 ops=4096 ns=563620
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=0 round=0 ops=4096 ns=635399
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=1 round=0 ops=4096 ns=658403
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=2 round=0 ops=4096 ns=717002
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=1 round=1 ops=4096 ns=648267
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=2 round=1 ops=4096 ns=705414
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=0 round=1 ops=4096 ns=632775
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=2 round=2 ops=4096 ns=688298
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=0 round=2 ops=4096 ns=649209
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=1 round=2 ops=4096 ns=804163
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=0 round=3 ops=4096 ns=815851
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=1 round=3 ops=4096 ns=632834
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=2 round=3 ops=4096 ns=706906
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=1 round=4 ops=4096 ns=650191
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=2 round=4 ops=4096 ns=701698
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=uniform mode=0 round=4 ops=4096 ns=635869
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=0 round=0 ops=4096 ns=524862
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=1 round=0 ops=4096 ns=188815
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=2 round=0 ops=4096 ns=219461
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=1 round=1 ops=4096 ns=199360
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=2 round=1 ops=4096 ns=200292
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=0 round=1 ops=4096 ns=513074
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=2 round=2 ops=4096 ns=211930
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=0 round=2 ops=4096 ns=582239
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=1 round=2 ops=4096 ns=188484
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=0 round=3 ops=4096 ns=538412
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=1 round=3 ops=4096 ns=188575
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=2 round=3 ops=4096 ns=199781
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=1 round=4 ops=4096 ns=204769
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=2 round=4 ops=4096 ns=198730
+    audit_history_prune_typed_test.go:125: MA3816 price n=32 shape=bursts mode=0 round=4 ops=4096 ns=516700
+    audit_history_prune_typed_test.go:143: MA3816 exact: 32 verified stubs, ordered profiles and concurrent immutable hits
+=== RUN   TestMA3816RemoteIndexLRU/1024
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=0 round=0 ops=4096 ns=2970962
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=1 round=0 ops=4096 ns=188845
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=2 round=0 ops=4096 ns=186381
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=1 round=1 ops=4096 ns=199110
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=2 round=1 ops=4096 ns=186791
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=0 round=1 ops=4096 ns=2961187
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=2 round=2 ops=4096 ns=186732
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=0 round=2 ops=4096 ns=3149431
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=1 round=2 ops=4096 ns=186261
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=0 round=3 ops=4096 ns=2968308
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=1 round=3 ops=4096 ns=203066
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=2 round=3 ops=4096 ns=185440
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=1 round=4 ops=4096 ns=185780
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=2 round=4 ops=4096 ns=185860
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=mru mode=0 round=4 ops=4096 ns=2968028
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=0 round=0 ops=4096 ns=2953095
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=1 round=0 ops=4096 ns=2977131
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=2 round=0 ops=4096 ns=234534
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=1 round=1 ops=4096 ns=3002799
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=2 round=1 ops=4096 ns=220984
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=0 round=1 ops=4096 ns=2966585
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=2 round=2 ops=4096 ns=237399
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=0 round=2 ops=4096 ns=3015028
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=1 round=2 ops=4096 ns=3057222
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=0 round=3 ops=4096 ns=2961748
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=1 round=3 ops=4096 ns=2979165
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=2 round=3 ops=4096 ns=219341
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=1 round=4 ops=4096 ns=3213989
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=2 round=4 ops=4096 ns=246292
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=alternating-tail mode=0 round=4 ops=4096 ns=3300610
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=0 round=0 ops=4096 ns=9354802
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=1 round=0 ops=4096 ns=9160560
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=2 round=0 ops=4096 ns=10090471
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=1 round=1 ops=4096 ns=9137414
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=2 round=1 ops=4096 ns=9674485
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=0 round=1 ops=4096 ns=8712393
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=2 round=2 ops=4096 ns=9309804
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=0 round=2 ops=4096 ns=9083995
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=1 round=2 ops=4096 ns=9054378
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=0 round=3 ops=4096 ns=9007208
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=1 round=3 ops=4096 ns=8617009
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=2 round=3 ops=4096 ns=9381212
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=1 round=4 ops=4096 ns=8616138
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=2 round=4 ops=4096 ns=9484667
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=uniform mode=0 round=4 ops=4096 ns=8973547
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=0 round=0 ops=4096 ns=15801347
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=1 round=0 ops=4096 ns=633475
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=2 round=0 ops=4096 ns=670492
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=1 round=1 ops=4096 ns=516740
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=2 round=1 ops=4096 ns=562728
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=0 round=1 ops=4096 ns=16318697
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=2 round=2 ops=4096 ns=480655
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=0 round=2 ops=4096 ns=16733855
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=1 round=2 ops=4096 ns=817223
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=0 round=3 ops=4096 ns=15942189
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=1 round=3 ops=4096 ns=446093
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=2 round=3 ops=4096 ns=543530
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=1 round=4 ops=4096 ns=439743
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=2 round=4 ops=4096 ns=498101
+    audit_history_prune_typed_test.go:125: MA3816 price n=1024 shape=bursts mode=0 round=4 ops=4096 ns=15136073
+    audit_history_prune_typed_test.go:143: MA3816 exact: 1024 verified stubs, ordered profiles and concurrent immutable hits
+--- PASS: TestMA3816RemoteIndexLRU (0.35s)
+    --- PASS: TestMA3816RemoteIndexLRU/32 (0.03s)
+    --- PASS: TestMA3816RemoteIndexLRU/1024 (0.32s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.18s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/15 13:38:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:38:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:38:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:38:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 13:38:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.34s)
+PASS
+ok  	zeros3	0.901s

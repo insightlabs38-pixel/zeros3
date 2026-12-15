@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/..";d="$(dirname "$PWD")"
+# Native warm/dense range evidence raised this guard ahead of the lower
+# priority corpus holdout. The outer launcher is still the only runner.
+if [[ -f ma3814/run.exit && ! -f ma3844/run.exit ]]; then
+    bash ma3844/run.sh || printf '%s\n' 'MA3844 incomplete; continue the independent corpus holdout.' >&2
+fi
 exec 9>native-stage-0329.lock; flock -w 7200 9
 test "$(git hash-object ma3782/upstream/zeros3.go)" = e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47
 test "$(cat ma3782/run.exit)" = 0
