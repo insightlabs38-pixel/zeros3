@@ -288,7 +288,11 @@ func df75UnitRecords(t *testing.T, dir string) int {
 	for _, f := range files {
 		_, entries, err := loadPackFile(f.path)
 		mustOK(t, err)
-		units, err := readTxnUnits(f.path, entries, key, tag)
+		every := make([]int32, len(entries)) // every record: decoding rejects all but units
+		for i := range every {
+			every[i] = int32(i)
+		}
+		units, err := readTxnUnits(f.path, entries, every, key, tag)
 		mustOK(t, err)
 		n += len(units)
 	}

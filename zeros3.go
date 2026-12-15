@@ -98,55 +98,55 @@ import (
 //     3003    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    11544    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
 //    14794    Small-object segments (inline manifests, store level 11)
-//    16495    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17221    Manifests (immutable, JSON)
-//    18937    Visibility journal (append-only, checksummed)
-//    21498    Store: format, namespace, and object CRUD
-//    22362    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28733    Version history/restore, history pruning, ListObjectsV2
-//    29406    SigV4 authentication (header and presigned-URL)
-//    30647    Request payload checksums and S3-shaped XML error/response types
-//    31372    HTTP routing and S3 operation handlers
-//    32237    Conditional operations (PUT/GET/HEAD preconditions)
-//    33499    CopyObject
-//    33785    Multipart upload
-//    35706    Stats and reachability scanning
-//    39774    Verify
-//    40646    Store locking and safe offline GC
-//    40978    Offline compaction (`zeros3 compact`)
-//    42638    Pack reclamation and repacking (`zeros3 repack`)
-//    44745    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    45205    Online maintenance: epochs, pins, live GC and repack (B4)
-//    49010    Optimization scheduling: dirty families, bounded slices (DF27)
-//    49522    Physical tiers: status and pack movement (`zeros3 tier`)
-//    50035    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    51247    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55529    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    58052    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    59021    Delta sync client, credentials, and parallel transfer
-//    62665    Bulk logical-chunk transport (v2)
-//    63579    Recursive directory sync
-//    64509    Remote replication (`zeros3 replicate`)
-//    65879    Peer-assisted corruption repair (`zeros3 repair`)
-//    66581    Namespace (prefix/bucket) replication
-//    69157    Copy-on-write namespace fork (`zeros3 fork`)
-//    69365    Snapshots and restore
-//    71638    Structural diff and inspect (introspection)
-//    74289    Portable snapshot bundles (`zeros3 bundle`)
-//    76111    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    76991    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    96364    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108395    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   115748    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   116834    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   117968    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119200    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   120144    Verified decoded-window cache (B9)
-//   122430    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   123720    Windowed and estimated similarity deltas (extracted dcore)
-//   125979    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   134100    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   140372    CLI dispatch, HTTP server/startup, and main
+//    16504    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17278    Manifests (immutable, JSON)
+//    19007    Visibility journal (append-only, checksummed)
+//    21575    Store: format, namespace, and object CRUD
+//    22439    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28847    Version history/restore, history pruning, ListObjectsV2
+//    29520    SigV4 authentication (header and presigned-URL)
+//    30761    Request payload checksums and S3-shaped XML error/response types
+//    31486    HTTP routing and S3 operation handlers
+//    32351    Conditional operations (PUT/GET/HEAD preconditions)
+//    33613    CopyObject
+//    33899    Multipart upload
+//    35820    Stats and reachability scanning
+//    39957    Verify
+//    40829    Store locking and safe offline GC
+//    41161    Offline compaction (`zeros3 compact`)
+//    42821    Pack reclamation and repacking (`zeros3 repack`)
+//    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
+//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
+//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    59204    Delta sync client, credentials, and parallel transfer
+//    62848    Bulk logical-chunk transport (v2)
+//    63762    Recursive directory sync
+//    64692    Remote replication (`zeros3 replicate`)
+//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+//    66764    Namespace (prefix/bucket) replication
+//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+//    69548    Snapshots and restore
+//    71821    Structural diff and inspect (introspection)
+//    74472    Portable snapshot bundles (`zeros3 bundle`)
+//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   120331    Verified decoded-window cache (B9)
+//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   123907    Windowed and estimated similarity deltas (extracted dcore)
+//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   140559    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -16004,6 +16004,9 @@ type segScan struct {
 	packID  string
 	badHdr  bool
 	v2      bool // pack format 2 header (seghdr2)
+	// units are the entries of an unsealed segment whose validated payload has a publication unit's
+	// magic and fixed size (DF104): readTxnUnits reads only these.
+	units []int32
 }
 
 // scanSegmentFile validates a segment from the start. Every length is checked
@@ -16101,6 +16104,9 @@ func scanSegmentFile(path string) (segScan, error) {
 			break // a reserved byte or (format 2) the digest anchor disagrees
 		}
 		e.off = uint64(sc.valid) + uint64(rh)
+		if p := buf[lo+int(rh) : lo+int(rh)+int(e.stored)]; len(p) >= txnFixedBytes && string(p[:4]) == txnMagic {
+			sc.units = append(sc.units, int32(len(sc.entries)))
+		}
 		sc.entries = append(sc.entries, e)
 		sc.valid += rh + int64(e.stored)
 		lo += int(rh) + int(e.stored)
@@ -16117,6 +16123,9 @@ func scanSegmentFile(path string) (segScan, error) {
 		for i, e := range sc.entries {
 			if _, dup := seen[e.sha]; dup {
 				sc.entries, sc.valid = sc.entries[:i], int64(e.off)-rh
+				for len(sc.units) > 0 && int(sc.units[len(sc.units)-1]) >= i {
+					sc.units = sc.units[:len(sc.units)-1]
+				}
 				break
 			}
 			seen[e.sha] = struct{}{}
@@ -16651,14 +16660,20 @@ func encodeTxnUnit(key []byte, store [16]byte, t txnUnit) []byte {
 // decodeTxnUnit returns the unit b encodes, or false when b is not a unit of
 // this store under key (ordinary content, or another store's unit).
 func decodeTxnUnit(key []byte, store [16]byte, b []byte) (txnUnit, bool) {
+	return decodeTxnUnitMAC(hmac.New(sha256.New, key), store, b)
+}
+
+// decodeTxnUnitMAC is decodeTxnUnit with an HMAC-SHA256 of the store's unit key that it resets and reuses.
+func decodeTxnUnitMAC(mac hash.Hash, store [16]byte, b []byte) (txnUnit, bool) {
 	var t txnUnit
 	if len(b) < txnFixedBytes || string(b[:4]) != txnMagic {
 		return t, false
 	}
 	body, sum := b[:len(b)-sha256.Size], b[len(b)-sha256.Size:]
-	mac := hmac.New(sha256.New, key)
+	mac.Reset()
 	mac.Write(body)
-	if !hmac.Equal(mac.Sum(nil), sum) {
+	var got [sha256.Size]byte
+	if !hmac.Equal(mac.Sum(got[:0]), sum) {
 		return t, false
 	}
 	if binary.BigEndian.Uint16(body[4:6]) != txnVersion || binary.BigEndian.Uint16(body[6:8]) != 0 || !bytes.Equal(body[8:24], store[:]) {
@@ -16975,6 +16990,25 @@ func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int,
 		}
 		return bytes.Equal(got, u.frames), nil
 	}
+	// Units the view covers are compared with journal bytes read in windows of up to txnReadWindow (DF104):
+	// the same comparison as matches, without one read per unit.
+	var win []byte
+	winAt := int64(-1)
+	covered := func(u *txnUnit) (bool, error) {
+		if winAt < 0 || u.off < winAt || u.end() > winAt+int64(len(win)) {
+			n := max(int64(len(u.frames)), min(txnReadWindow, v-u.off))
+			win = slices.Grow(win[:0], int(n))[:n]
+			if _, err := jl.ReadAt(win, u.off); err != nil {
+				winAt = -1
+				if errors.Is(err, io.EOF) {
+					return false, nil
+				}
+				return false, err
+			}
+			winAt = u.off
+		}
+		return bytes.Equal(win[u.off-winAt:u.end()-winAt], u.frames), nil
+	}
 	for i := range units {
 		u := &units[i]
 		switch {
@@ -16982,7 +17016,7 @@ func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int,
 		case u.off < sealed:
 			return 0, fmt.Errorf("unit at %d crosses the sealed journal end %d", u.off, sealed)
 		case u.end() <= v:
-			if ok, err := matches(u); err != nil || !ok {
+			if ok, err := covered(u); err != nil || !ok {
 				return 0, cmp.Or(err, fmt.Errorf("the journal at %d holds other frames than the unit an owner open restores there", u.off))
 			}
 		default:
@@ -17159,7 +17193,7 @@ func txnUnitsOf(root string, format storeFormat, live bool, memo *segScanMemo) (
 		sc, err := memo.scan(path)
 		if err == nil && !sc.sealed && !sc.badHdr {
 			var us []txnUnit
-			us, err = readTxnUnits(path, sc.entries, key, tag)
+			us, err = readTxnUnits(path, sc.entries, sc.units, key, tag)
 			units = append(units, us...)
 		}
 		if err != nil {
@@ -17187,35 +17221,58 @@ func txnUnitsOf(root string, format storeFormat, live bool, memo *segScanMemo) (
 	return uniq, nil
 }
 
-// readTxnUnits returns the authenticated units among a segment's valid records.
-func readTxnUnits(path string, entries []packEntry, key []byte, tag [16]byte) ([]txnUnit, error) {
+// readTxnUnits returns the authenticated units among a segment's valid records: those at the entries the
+// scan found with a unit's magic (DF104: no read of every record's first bytes). Units are read in windows
+// that span short gaps into one buffer per segment, and each is authenticated with one reused HMAC.
+func readTxnUnits(path string, entries []packEntry, units []int32, key []byte, tag [16]byte) ([]txnUnit, error) {
+	if len(units) == 0 {
+		return nil, nil
+	}
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	var out []txnUnit
-	var magic [4]byte
-	for _, e := range entries {
-		if e.stored < txnFixedBytes {
-			continue
+	total := 0
+	for _, i := range units {
+		total += int(entries[i].stored)
+	}
+	arena := make([]byte, 0, total) // the units' bytes, which the decoded units keep
+	out := make([]txnUnit, 0, len(units))
+	mac := hmac.New(sha256.New, key)
+	var win []byte
+	for k := 0; k < len(units); {
+		// A window: consecutive unit records with gaps of at most txnReadGap, up to txnReadWindow bytes.
+		first := entries[units[k]]
+		lo, hi := int64(first.off), int64(first.off)+int64(first.stored)
+		end := k + 1
+		for end < len(units) {
+			e := entries[units[end]]
+			if int64(e.off)-hi > txnReadGap || int64(e.off)+int64(e.stored)-lo > txnReadWindow {
+				break
+			}
+			hi = int64(e.off) + int64(e.stored)
+			end++
 		}
-		if _, err := f.ReadAt(magic[:], int64(e.off)); err != nil {
+		win = slices.Grow(win[:0], int(hi-lo))[:hi-lo]
+		if _, err := f.ReadAt(win, lo); err != nil {
 			return nil, err
 		}
-		if string(magic[:]) != txnMagic {
-			continue
-		}
-		data := make([]byte, e.stored)
-		if _, err := f.ReadAt(data, int64(e.off)); err != nil {
-			return nil, err
-		}
-		if u, ok := decodeTxnUnit(key, tag, data); ok {
-			out = append(out, u)
+		for ; k < end; k++ {
+			e := entries[units[k]]
+			at := len(arena)
+			arena = append(arena, win[int64(e.off)-lo:int64(e.off)-lo+int64(e.stored)]...)
+			if u, ok := decodeTxnUnitMAC(mac, tag, arena[at:]); ok {
+				out = append(out, u)
+			}
 		}
 	}
 	return out, nil
 }
+
+// txnReadGap and txnReadWindow bound the coalesced unit reads: a gap of other records up to txnReadGap is
+// read through rather than costing another read, and no window exceeds txnReadWindow.
+const txnReadGap, txnReadWindow = 64 << 10, 1 << 20
 
 // =============================================================================
 // 5. Manifests (v1, immutable JSON)
@@ -17421,8 +17478,15 @@ func decodeBinaryManifestRows(data []byte, refs bool) (manifestV1, []byte, error
 // materialises no string field, metadata or chunk reference: only the
 // numeric fields, the creation time and the validated rows are returned.
 func decodeBinaryManifestCore(data []byte, refs, text bool) (manifestV1, []byte, error) {
+	return decodeBinaryManifestObj(data, refs, text, nil)
+}
+
+// decodeBinaryManifestObj is decodeBinaryManifestCore that also returns, through obj when not nil, the
+// object digest the manifest declares (a slice of data; nil when it declares none) once data validated:
+// the value text would put in ObjectSHA256 as hex (DF104: the reachability scan needs no other text).
+func decodeBinaryManifestObj(data []byte, refs, text bool, obj *[]byte) (manifestV1, []byte, error) {
 	if bytes.HasPrefix(data, []byte(manifestCompactMagic)) {
-		return decodeCompactManifest(data, refs, text)
+		return decodeCompactManifest(data, refs, text, obj)
 	}
 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
@@ -17521,6 +17585,9 @@ func decodeBinaryManifestCore(data []byte, refs, text bool) (manifestV1, []byte,
 	}
 	if total != m.TotalLength {
 		return m, nil, errors.New("manifest binary: chunk lengths disagree with total")
+	}
+	if obj != nil {
+		*obj = objectSum
 	}
 	return m, rows, nil
 }
@@ -17747,7 +17814,7 @@ func encodeCompactManifest(m manifestV1) ([]byte, error) {
 
 // decodeCompactManifest is decodeBinaryManifestCore for ZMF4: the same
 // results and modes (refs, text), and it accepts only canonical encodings.
-func decodeCompactManifest(data []byte, refs, text bool) (manifestV1, []byte, error) {
+func decodeCompactManifest(data []byte, refs, text bool, obj *[]byte) (manifestV1, []byte, error) {
 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
 	if len(data) < manifestCompactHeader || len(data) > maxManifestBin || string(data[:4]) != manifestCompactMagic {
 		return m, nil, errors.New("manifest compact: invalid header")
@@ -17860,10 +17927,13 @@ func decodeCompactManifest(data []byte, refs, text bool) (manifestV1, []byte, er
 		total += length
 	}
 	m.TotalLength = total
+	if flags&zmf4SumIsChunk != 0 {
+		objectSum = rows[:sha256.Size]
+	}
+	if obj != nil {
+		*obj = objectSum
+	}
 	if text {
-		if flags&zmf4SumIsChunk != 0 {
-			objectSum = rows[:sha256.Size]
-		}
 		m.materializeCompact(flags, uuidRaw, uuidText, versionRaw, versionText, ctype, ctypeText, etagRaw, etagText, parts,
 			objectSum, kvs)
 	}
@@ -19562,6 +19632,9 @@ type Journal struct {
 	mu          sync.Mutex
 	writeOffset int64
 	nextSeq     uint64
+	// end mirrors writeOffset for readers that may not take mu (DF104: the namespace's byte-debt
+	// trigger runs under Store.mu, and a split append holds mu across its fsync).
+	end atomic.Int64
 
 	// poisoned holds the first write/sync failure this Journal ever hit,
 	// if any. Once set (under mu), every future appendFrame call fails
@@ -20000,6 +20073,7 @@ func openGroupedJournal(f *os.File, path string, o journalOpenOpts) (*Journal, e
 	}
 	j := &Journal{f: f, log: &journalLog{f: f, dir: filepath.Dir(path)}, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, group: &pos,
 		checkpointFallback: damagedCheckpoint, lastFrameOff: -1}
+	j.end.Store(sc.ValidEnd)
 	if d := sc.Damage; d != nil {
 		if !d.ambiguousTail() {
 			return fail(&journalRefusal{Damage: d, Proof: "the grouped log has evidence beyond the interrupted final transaction model"})
@@ -20084,6 +20158,7 @@ func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64
 	j.tailAt = j.writeOffset + int64(len(frames))
 	j.lastFrameOff = j.writeOffset + int64(lastStart)
 	j.writeOffset += int64(len(frames))
+	j.end.Store(j.writeOffset)
 	j.nextSeq = first + uint64(len(recs))
 	j.lastCRC = lastCRC
 	if j.group != nil {
@@ -20194,6 +20269,7 @@ func (j *Journal) appendFramesWith(recs []journalFrameIn, commit txnCommitFunc) 
 	// bytes, or the next append would overwrite them).
 	j.lastFrameOff = j.writeOffset + int64(lastStart)
 	j.writeOffset += int64(len(frames))
+	j.end.Store(j.writeOffset)
 	j.nextSeq = first + uint64(len(recs))
 	j.lastCRC = lastCRC
 	if j.group != nil {
@@ -21440,6 +21516,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	fireTestHook(hookJournalReplayed)
 	j = &Journal{f: f, log: jl, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, tail: tail, checkpointFallback: bodyDamaged,
 		verdict: verdict, recovered: recovered}
+	j.end.Store(sc.ValidEnd)
 	if o.readOnly {
 		j.tailProven = tail != nil && verdict.Discard
 		j.poisoned = errJournalReadOnly
@@ -24540,7 +24617,10 @@ type nsState struct {
 	noSpill    bool
 	retryAfter time.Time
 	limit      int // overlay entries that trigger a consolidation
-	wg         sync.WaitGroup
+	// pubEnd and pubBytes are the journal offset the published checkpoint covers and its file size
+	// (0 and 0 when none was adopted or published by this open): the byte-debt trigger (DF104).
+	pubEnd, pubBytes int64
+	wg               sync.WaitGroup
 	// DF49: the keys set since the last online mark began (the live graph's root delta). track turns it on;
 	// beyond graphLogCap keys only dirtyOver is kept, which makes the next mark rebuild the graph.
 	track               bool
@@ -24698,7 +24778,7 @@ func (ns *nsState) nsLimit() int {
 func (s *Store) nsMaybeConsolidate() { s.nsConsolidateAt(s.ns.nsLimit()) }
 
 // nsConsolidateAt starts a background consolidation once the overlay holds
-// limit rows. Held: mu.
+// limit rows or the journal owes a checkpoint its byte debt (nsDebtDue). Held: mu.
 func (s *Store) nsConsolidateAt(limit int) {
 	ns := &s.ns
 	if ns.replaying {
@@ -24707,7 +24787,7 @@ func (s *Store) nsConsolidateAt(limit int) {
 		}
 		return
 	}
-	if ns.overlayLen() < limit {
+	if ns.overlayLen() < limit && !s.nsDebtDue() {
 		return
 	}
 	if !ns.auto || ns.busy || ns.closing || time.Now().Before(ns.retryAfter) {
@@ -24727,6 +24807,36 @@ func (s *Store) nsConsolidateAt(limit int) {
 		}
 		s.mu.Unlock()
 	}()
+}
+
+// nsDebtDue reports that the journal written since the published checkpoint
+// is worth folding into a new one (DF104). Rows overwritten in place, deleted
+// or pruned leave the overlay small while every frame is still replayed at the
+// next open, so the row limit alone lets replay debt grow without bound. Like
+// Sprite LFS's checkpoint interval, this bounds the replayed suffix by bytes:
+// a checkpoint is published once the suffix reaches nsDebtFloor and the size of
+// the checkpoint it would replace. Replay then costs at most about what loading
+// a checkpoint of that size does, and checkpoint bytes written stay about one
+// per journal byte (each publication rewrites the table, which grew by less
+// than the suffix that triggered it). Held: mu.
+func (s *Store) nsDebtDue() bool {
+	ns := &s.ns
+	if !ns.publish || s.journal == nil {
+		return false
+	}
+	return s.journal.end.Load()-ns.pubEnd >= max(nsDebtFloor, ns.pubBytes)
+}
+
+// nsDebtFloor is the smallest journal suffix, in bytes, the byte-debt trigger
+// folds (DF104): replaying it costs about a tenth of a second.
+var nsDebtFloor int64 = 16 << 20
+
+// nsNotePublished records the checkpoint an open adopted or a build published. Held: mu, or the open.
+func (ns *nsState) nsNotePublished(off int64, f *os.File) {
+	ns.pubEnd, ns.pubBytes = off, 0
+	if fi, err := f.Stat(); err == nil {
+		ns.pubBytes = fi.Size()
+	}
 }
 
 // nsKick runs at server start. An owner that publishes checkpoints folds a
@@ -24915,6 +25025,9 @@ func (s *Store) nsSwap(snap *nsSnapshot, gen *nsGen, err error) error {
 	ns.objFrozen, ns.histFrozen = nil, nil
 	if old != nil {
 		old.release()
+	}
+	if snap.publish {
+		ns.nsNotePublished(snap.bind.Offset, gen.f)
 	}
 	return nil
 }
@@ -26608,6 +26721,7 @@ func (s *Store) nsAdopt(g *nsGen, journal journalReader, verify func() error) er
 	s.buckets, s.uploads = buckets, uploads
 	s.ns.gen = g
 	s.ns.obj, s.ns.hist = g.tables()
+	s.ns.nsNotePublished(m.Offset, g.f)
 	return nil
 }
 
@@ -35808,6 +35922,36 @@ func (s *Store) snapshotUploads() []*multipartUpload {
 	return s.snapshotUploadsLocked()
 }
 
+// reachUpload is a multipart session as reachability roots (DF104): its identity and its parts (immutable
+// values), in part-number order once the scan sorted them.
+type reachUpload struct {
+	bucket, key, uploadID string
+	parts                 []*multipartPart
+}
+
+// reachUploadsLocked captures the sessions that hold parts, without copying a session or its part map: an
+// empty session roots nothing, and the scan sorts each session's parts outside the lock. Held: mu.
+func (s *Store) reachUploadsLocked() []reachUpload {
+	n := 0
+	for _, up := range s.uploads {
+		if len(up.parts) > 0 {
+			n++
+		}
+	}
+	out := make([]reachUpload, 0, n)
+	for _, up := range s.uploads {
+		if len(up.parts) == 0 {
+			continue
+		}
+		parts := make([]*multipartPart, 0, len(up.parts))
+		for _, p := range up.parts {
+			parts = append(parts, p)
+		}
+		out = append(out, reachUpload{up.bucket, up.key, up.uploadID, parts})
+	}
+	return out
+}
+
 // snapshotUploadsLocked copies each upload with its part map: commitPart adds
 // parts to the live map in place. Held: mu.
 func (s *Store) snapshotUploadsLocked() []*multipartUpload {
@@ -36879,6 +37023,30 @@ func newGraphSnap(sn *snapshotDescriptorV1, used int) graphSnap {
 		}
 	}
 	gs.kept, gs.roots = true, roots
+	return gs
+}
+
+// newGraphSnapRoots is newGraphSnap for a snapshot given as its fingerprint and validated root table
+// (DF104): the same roots, in entry order, as newGraphSnap builds from the descriptor itself.
+func newGraphSnapRoots(fp [32]byte, roots []snapshotRoot, used int) graphSnap {
+	gs := graphSnap{fp: fp}
+	if used+len(roots) > graphSnapRootCap {
+		return gs
+	}
+	out := make([]graphSnapRoot, len(roots))
+	for i := range roots {
+		r := &roots[i]
+		out[i].sha = r.sha
+		if u, ok := nsParseUUID(r.uuid); ok && string(nsAppendUUID(nil, u[:])) == r.uuid {
+			out[i].uuid = u
+		} else {
+			out[i].odd = strings.Clone(r.uuid)
+			if out[i].odd == "" {
+				return gs
+			}
+		}
+	}
+	gs.kept, gs.roots = true, out
 	return gs
 }
 
@@ -38418,11 +38586,17 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
 	var man manifestV1
 	fast := false
 	if isBinaryManifest(data) {
-		// DF48: the binary rules of decodeBinaryManifest, reading the validated rows directly.
-		bm, rows, err := decodeBinaryManifestRows(data, false)
+		// DF48: the binary rules of decodeBinaryManifest, reading the validated rows directly. DF104: no text
+		// field is materialized; the object digest is the only one the scan keeps.
+		var obj []byte
+		bm, rows, err := decodeBinaryManifestObj(data, false, false, &obj)
 		if err != nil {
 			bad("manifest binary does not parse: " + err.Error())
 			return m
+		}
+		if obj != nil {
+			var h [2 * sha256.Size]byte
+			bm.ObjectSHA256 = string(hex.AppendEncode(h[:0], obj))
 		}
 		n := len(rows) / manifestBinChunk
 		m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
@@ -38506,7 +38680,7 @@ type reachStep struct {
 	kind  uint8 // stepManifest, stepMultipart or stepIssue
 	scope rootScope
 	jr    bool  // a root of a reconciled journal frame (online maintenance)
-	aux   int32 // manifest roots: position among the distinct manifests; others: index into the side lists
+	aux   int32 // manifest roots: position among the distinct manifests; issue steps: index into the issues
 	uuid  string
 	sha   [32]byte
 	size  int64 // current roots: the size the namespace records
@@ -38559,15 +38733,16 @@ type reachOpts struct {
 	memo *markMemoUse
 	// graph (DF49) collects the live graph of the persistent roots.
 	graph *graphBuilder
-	// snapRoots (DF93) takes snapshot roots from validated root tables (scanSnapshotRoots); ignored with graph.
-	snapRoots bool
+	// fullSnapshots decodes every snapshot in full for its roots instead of taking them from the validated
+	// root tables of scanSnapshotRoots (DF93, DF104): the independent oracle of the tests.
+	fullSnapshots bool
 }
 
 // maintMark is the root set of an online pass (section 13d2).
 type maintMark struct {
 	ep    *maintEpoch
 	mans  []journalRoot
-	parts []*multipartUpload
+	parts []reachUpload
 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
 }
 
@@ -38602,8 +38777,8 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// is deterministic when an observer is attached; GC and verify only take
 	// the union, so order is otherwise moot.
 	var steps []reachStep
-	var ups []*multipartUpload // multipart steps point here
-	var issues []VerifyIssue   // so do issue steps
+	var ups []reachUpload    // the multipart step's sessions
+	var issues []VerifyIssue // so do issue steps
 	var curObjs []namespaceObject
 	if o.mark != nil {
 		curObjs, err = s.collectObjects(o.mark.ep.objs)
@@ -38618,12 +38793,16 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
 		})
 	}
-	steps = make([]reachStep, 0, len(curObjs))
+	nRoots := len(curObjs) + 1 // and the multipart run
+	if o.mark != nil {
+		nRoots += len(o.mark.mans)
+	}
+	steps = make([]reachStep, 0, nRoots)
 	for _, o := range curObjs {
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: o.bucket, key: o.key, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256, size: o.entry.size})
 	}
 	curObjs = nil
-	var uploads []*multipartUpload
+	var uploads []reachUpload
 	if o.mark != nil {
 		for _, r := range o.mark.mans {
 			sha, herr := decodeHexSHA256(r.ManifestSHA256)
@@ -38635,56 +38814,74 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		}
 		uploads = append(slices.Clip(o.mark.ep.uploads), o.mark.parts...)
 	} else {
-		uploads = s.snapshotUploads()
+		s.mu.Lock()
+		uploads = s.reachUploadsLocked()
+		s.mu.Unlock()
 	}
 	if obs != nil {
-		sort.Slice(uploads, func(i, j int) bool {
-			a, b := uploads[i], uploads[j]
-			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID)) < 0
+		slices.SortFunc(uploads, func(a, b reachUpload) int {
+			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID))
 		})
 	}
-	for _, up := range uploads {
-		ups = append(ups, up)
-		steps = append(steps, reachStep{kind: stepMultipart, scope: scopeMultipart, aux: int32(len(ups) - 1)})
+	if len(uploads) > 0 {
+		// One step for every session (MA3268): in enumeration order multipart is one consecutive run.
+		ups = uploads
+		steps = append(steps, reachStep{kind: stepMultipart, scope: scopeMultipart})
 	}
 	// Root category 4 (section 15h): durable namespace snapshots, read fresh off
 	// disk (never cached -- see Store.snapshotMu's doc comment). A corrupt or
 	// malformed snapshot flips OK() to false exactly like a corrupt manifest,
 	// which is what makes destructive GC's fail-closed gate refuse to sweep.
-	if o.snapRoots && o.graph == nil {
-		// DF93: each valid snapshot as roots, from a root table its re-hashed bytes match (a valid
-		// descriptor has no malformed manifest digest), with exactly the full scan's issues.
-		sets, snapIssues := s.scanSnapshotRoots()
-		for _, iss := range snapIssues {
-			issues = append(issues, iss)
-			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
-		}
-		n := 0
-		for _, sn := range sets {
-			n += len(sn.roots)
-		}
-		steps = slices.Grow(steps, n)
-		for _, sn := range sets {
-			for _, se := range sn.roots {
-				res.SnapshotRootCount++
-				steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
-			}
-		}
-	}
+	// DF104: every scan (stats, verify, gc, marks and graph builds) takes each valid snapshot as roots from a
+	// root table its re-hashed bytes and pages match (DF93; a valid descriptor has no malformed manifest
+	// digest), with exactly the full scan's issues; a snapshot without one is decoded in full and gets one.
+	var snapSets []snapshotRootSet
 	var validSnaps []snapshotDescriptorV1
-	if !o.snapRoots || o.graph != nil {
-		var snapIssues []VerifyIssue
+	var snapIssues []VerifyIssue
+	if o.fullSnapshots {
 		validSnaps, snapIssues = s.scanSnapshots()
-		for _, iss := range snapIssues {
-			issues = append(issues, iss)
-			steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
-		}
+	} else {
+		snapSets, snapIssues = s.scanSnapshotRoots()
 	}
-	n := 0
+	var histObjs []historyNamespaceObject
+	if o.mark != nil {
+		histObjs, err = s.collectHistory(o.mark.ep.hist)
+	} else {
+		histObjs, err = s.snapshotHistory()
+	}
+	if err != nil {
+		return reachabilityResult{}, err
+	}
+	if obs != nil { // newest retained version first
+		sort.Slice(histObjs, func(i, j int) bool {
+			a, b := histObjs[i], histObjs[j]
+			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+		})
+	}
+	n := len(snapIssues) + len(histObjs)
+	for i := range snapSets {
+		n += len(snapSets[i].roots)
+	}
 	for i := range validSnaps {
 		n += len(validSnaps[i].Entries)
 	}
 	steps = slices.Grow(steps, n)
+	for _, iss := range snapIssues {
+		issues = append(issues, iss)
+		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+	}
+	for _, sn := range snapSets {
+		if o.graph != nil {
+			gs := newGraphSnapRoots(sn.fp, sn.roots, o.graph.g.sroots)
+			o.graph.g.snaps[sn.id] = gs
+			o.graph.g.sroots += len(gs.roots)
+		}
+		for _, se := range sn.roots {
+			res.SnapshotRootCount++
+			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
+		}
+	}
+	snapSets = nil
 	for _, snap := range validSnaps {
 		if o.graph != nil {
 			gs := newGraphSnap(&snap, o.graph.g.sroots)
@@ -38703,22 +38900,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: snap.SourceBucket, key: se.Key, key2: snap.SnapshotID, uuid: se.ManifestUUID, sha: sum})
 		}
 	}
-	var histObjs []historyNamespaceObject
-	if o.mark != nil {
-		histObjs, err = s.collectHistory(o.mark.ep.hist)
-	} else {
-		histObjs, err = s.snapshotHistory()
-	}
-	if err != nil {
-		return reachabilityResult{}, err
-	}
-	if obs != nil { // newest retained version first
-		sort.Slice(histObjs, func(i, j int) bool {
-			a, b := histObjs[i], histObjs[j]
-			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
-		})
-	}
-	steps = slices.Grow(steps, len(histObjs))
+	validSnaps = nil
 	for _, o := range histObjs {
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
 	}
@@ -38839,20 +39021,21 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				iss := issues[st.aux]
 				res.addIssue(iss.Kind, iss.Subject, iss.Detail)
 			case stepMultipart:
-				up := ups[st.aux]
-				for _, pn := range slices.Sorted(maps.Keys(up.parts)) {
-					p := up.parts[pn]
-					res.MultipartRootCount++
-					subject := fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
-					valid := p.chunks[:0:0]
-					for i, c := range p.chunks {
-						if _, herr := decodeHexSHA256(c.SHA256); herr != nil {
-							res.addIssue("invalid", subject, fmt.Sprintf("part chunk %d has a malformed sha256: %s", i, c.SHA256))
-							continue
+				for _, up := range ups {
+					slices.SortFunc(up.parts, func(a, b *multipartPart) int { return cmp.Compare(a.partNumber, b.partNumber) })
+					for _, p := range up.parts {
+						res.MultipartRootCount++
+						subject := fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
+						valid := p.chunks[:0:0]
+						for i, c := range p.chunks {
+							if _, herr := decodeHexSHA256(c.SHA256); herr != nil {
+								res.addIssue("invalid", subject, fmt.Sprintf("part chunk %d has a malformed sha256: %s", i, c.SHA256))
+								continue
+							}
+							valid = append(valid, c)
 						}
-						valid = append(valid, c)
+						want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 					}
-					want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 				}
 			case stepManifest:
 				switch {
@@ -39605,7 +39788,7 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	obsTbl := newDigestTable(1024)
 	var obsFlags []scopeFlags
 	var scanErr error
-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, snapRoots: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
 		if m == nil {
 			if scanErr == nil {
 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
@@ -45468,7 +45651,7 @@ type maintEpoch struct {
 	objs     *nsView[*objectEntry]
 	hist     *nsView[[]*historyVersionEntry]
 	release  func()
-	uploads  []*multipartUpload
+	uploads  []reachUpload // sessions holding parts
 	jOff     int64
 	jSeq     uint64 // last sequence covered by the mark
 	packs0   map[[2]string]bool
@@ -45633,7 +45816,7 @@ func (s *Store) maintBegin() (ep *maintEpoch, err error) {
 	}
 	ep.objs, ep.hist, ep.release = objs, hist, func() { relObjs(); relHist() }
 	ep.cap = s.nsCaptureLocked(objs, hist)
-	ep.uploads = s.snapshotUploadsLocked()
+	ep.uploads = s.reachUploadsLocked()
 	ep.jOff, ep.jSeq = s.journal.writeOffset, s.journal.nextSeq-1
 	ep.agMark = s.agEnd()
 	st := s.packSnap()
@@ -45688,7 +45871,7 @@ type journalRoot struct {
 
 // journalRoots decodes the roots the frames in [start, end) introduce: object
 // and multipart-completion roots, and uploaded parts.
-func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot, parts []*multipartUpload, err error) {
+func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot, parts []reachUpload, err error) {
 	if end <= start {
 		return nil, nil, nil
 	}
@@ -45715,7 +45898,7 @@ func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot,
 			if err != nil {
 				return fmt.Errorf("journal frame %d: %w", rec.seq, err)
 			}
-			parts = append(parts, &multipartUpload{uploadID: r.UploadID, parts: map[int]*multipartPart{r.PartNumber: {partNumber: r.PartNumber, chunks: refs}}})
+			parts = append(parts, reachUpload{uploadID: r.UploadID, parts: []*multipartPart{{partNumber: r.PartNumber, chunks: refs}}})
 		} else {
 			mans = append(mans, r)
 		}
@@ -70441,16 +70624,15 @@ func (s *Store) snapMemoDropLocked(id string) {
 
 // snapMemoAttachRoots gives the memo m of snapshot id, if it is still the current one, the root table of
 // the descriptor whose full decode created m. The memo is replaced, never changed in place.
-func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescriptorV1) {
-	roots := make([]snapshotRoot, len(d.Entries))
+// roots is the table the caller built from that descriptor's entries (snapshotRootsOf): it is shared, never
+// changed. entries is the descriptor's entry count; a table that left an entry out is not attached.
+func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, roots []snapshotRoot, entries int) {
+	if len(roots) != entries { // a valid descriptor has no malformed digest
+		return
+	}
 	cost := int64(len(roots)) * 64 // two string headers and the digest
-	for i, e := range d.Entries {
-		sum, err := decodeHexSHA256(e.ManifestSHA256)
-		if err != nil { // a valid descriptor has none
-			return
-		}
-		roots[i] = snapshotRoot{key: e.Key, uuid: e.ManifestUUID, sha: sum}
-		cost += int64(len(e.Key) + len(e.ManifestUUID))
+	for i := range roots {
+		cost += int64(len(roots[i].key) + len(roots[i].uuid))
 	}
 	s.snapMemoMu.Lock()
 	defer s.snapMemoMu.Unlock()
@@ -70466,6 +70648,7 @@ func (s *Store) snapMemoAttachRoots(id string, m *snapshotMemo, d *snapshotDescr
 // snapshotRootSet is one valid snapshot as roots: its ID, source bucket and entries.
 type snapshotRootSet struct {
 	id, bucket string
+	fp         [32]byte // graphSnapPrint of the descriptor
 	roots      []snapshotRoot
 }
 
@@ -70484,7 +70667,7 @@ func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
 			valid, issues := s.scanSnapshots()
 			out := make([]snapshotRootSet, len(valid))
 			for i := range valid {
-				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, snapshotRootsOf(&valid[i])}
+				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, graphSnapPrint(&valid[i]), snapshotRootsOf(&valid[i])}
 			}
 			return out, issues
 		}
@@ -70492,10 +70675,10 @@ func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
 	out := make([]snapshotRootSet, len(entries))
 	for i, e := range entries {
 		if e.desc != nil {
-			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, snapshotRootsOf(e.desc)}
-			s.snapMemoAttachRoots(e.id, e.memo, e.desc)
+			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, snapshotRootsOf(e.desc)}
+			s.snapMemoAttachRoots(e.id, e.memo, out[i].roots, len(e.desc.Entries))
 		} else {
-			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.roots}
+			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.fp, e.memo.roots}
 		}
 	}
 	return out, issues
@@ -101346,22 +101529,23 @@ func (a *authReachCtx) finish() {
 func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	n := len(rr.AuthLive)
 	type job struct {
-		sha  [32]byte
-		rec  *authRecord
-		base [32]byte // first base, the visiting key
+		sha [32]byte
+		rec *authRecord
 	}
 	jobs := make([]job, n)
-	order := make([]int, n)
+	hasBases := false
 	for i, hx := range rr.AuthLive {
 		jobs[i].sha, _ = decodeHexSHA256(hx)
 		if rec, err := s.authLoad(jobs[i].sha); err == nil && rec != nil {
 			jobs[i].rec = rec
-			if len(rec.Bases) > 0 {
-				jobs[i].base = rec.Bases[0].SHA
-			}
+			hasBases = hasBases || len(rec.Bases) > 0
 		}
 	}
-	order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
+	// With no loaded record naming a base, dependency order is list order (MA3276): no graph is built.
+	var order []int
+	if hasBases {
+		order = bodyProofOrder(jobs, func(j job) ([32]byte, *authRecord) { return j.sha, j.rec })
+	}
 	// The pass pool, not each context, keeps verified pieces: one copy serves
 	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
 	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
@@ -101389,7 +101573,10 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	errs := make([]error, n)
 	var decoded atomic.Int64 // delta frames the pass decoded (tests)
 	forEachBounded(n, workers, func(k int) error {
-		i := order[k]
+		i := k
+		if order != nil {
+			i = order[k]
+		}
 		ctx := s.newAuthScanCtx()
 		defer ctx.close()
 		ctx.vp, ctx.fp = pool, pool
@@ -114072,7 +114259,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b27610e8f063af1905d81be3e53a63bafe4743fe3cd1f430fb24c59b9839fcf0"
+const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
 
 // END rgProducerSource
 

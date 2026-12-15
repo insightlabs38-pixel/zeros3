@@ -1,0 +1,19 @@
+# text-free manifest decode in analyzeManifest; s20k store (20k cur, hist 2, 4 snapshots, 858 MPU parts), modes stats,verify,gc,deep, 2 interleaved rounds
+# cand = 1c4ee9ecc tree, cand2 = + decodeBinaryManifestObj(text=false) and one 64-byte hex string per manifest
+# BenchmarkDF104ManifestDecode (compact): text=true 340 ns/192 B/1 alloc, text=false 55 ns/0 B; analyzeManifest 1396 ns/728 B/7 allocs before
+arm=cand wall_ms=351.50 cpu_ms=509.73 alloc_mb=115.86 mallocs=641703 read_kb=29035
+arm=cand wall_ms=229.05 cpu_ms=323.57 alloc_mb=61.53 mallocs=241527 read_kb=29035
+arm=cand wall_ms=203.47 cpu_ms=289.72 alloc_mb=61.42 mallocs=241505 read_kb=29035
+arm=cand wall_ms=204.87 cpu_ms=331.51 alloc_mb=69.40 mallocs=276818 read_kb=35669
+arm=cand2 wall_ms=351.37 cpu_ms=530.93 alloc_mb=112.31 mallocs=641694 read_kb=29035
+arm=cand2 wall_ms=218.92 cpu_ms=308.37 alloc_mb=57.76 mallocs=241521 read_kb=29035
+arm=cand2 wall_ms=210.41 cpu_ms=305.10 alloc_mb=57.71 mallocs=241508 read_kb=29035
+arm=cand2 wall_ms=229.02 cpu_ms=347.39 alloc_mb=65.63 mallocs=276812 read_kb=35669
+arm=cand wall_ms=337.76 cpu_ms=486.88 alloc_mb=115.82 mallocs=641696 read_kb=29035
+arm=cand wall_ms=291.02 cpu_ms=376.61 alloc_mb=61.48 mallocs=241521 read_kb=29035
+arm=cand wall_ms=236.57 cpu_ms=338.81 alloc_mb=61.42 mallocs=241506 read_kb=29035
+arm=cand wall_ms=262.92 cpu_ms=387.24 alloc_mb=69.19 mallocs=276803 read_kb=35669
+arm=cand2 wall_ms=359.15 cpu_ms=500.20 alloc_mb=112.30 mallocs=641705 read_kb=29035
+arm=cand2 wall_ms=230.26 cpu_ms=344.58 alloc_mb=57.87 mallocs=241523 read_kb=29035
+arm=cand2 wall_ms=187.89 cpu_ms=274.19 alloc_mb=57.81 mallocs=241517 read_kb=29035
+arm=cand2 wall_ms=238.53 cpu_ms=358.37 alloc_mb=65.68 mallocs=276808 read_kb=35669

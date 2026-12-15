@@ -433,7 +433,7 @@ func TestDF93StatsSnapshotRoots(t *testing.T) {
 				df93Populate(t, s)
 				scan := func(tables bool) reachabilityResult {
 					t.Helper()
-					rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, snapRoots: tables})
+					rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, fullSnapshots: !tables})
 					mustOK(t, err)
 					return rr
 				}
