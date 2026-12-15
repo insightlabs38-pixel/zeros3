@@ -498,3 +498,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3443](ma3443/README.md) seals bounded old-tail streaming: actual child dies after exact diagnostic publication and before live journal write, normal/race restart bit-exact, both Linux builds. Sparse extent trial remains separate.
 
 - [MA3446](ma3446/README.md) independent real CMake backfill: 61 older targets, exact ordinary/race, 831→739 B per query; elapsed split 7/14. [MA3449](ma3449/PLAN.md) qualifies the allocation-forward alternative, not a universal latency claim.
+
+- [MA3447](ma3447/README.md) rejects the fixed 64-extent budget: fragmented 8/32 MiB copies conserved blocks and improved all three warm pairs without it. [MA3451](ma3451/PLAN.md) gates the optional 8 MiB+ sparse-only branch.
