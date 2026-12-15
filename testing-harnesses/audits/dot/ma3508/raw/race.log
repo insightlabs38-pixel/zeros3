@@ -1,0 +1,27 @@
+=== RUN   TestMA3508SignedNamespaceComposition
+=== RUN   TestMA3508SignedNamespaceComposition/64
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=64 r=0 mode=0 wallNS=13272609 bytes=1908752 allocs=4921 listP95=5223249 headP95=8470406 putP95=7795237 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=64 r=0 mode=1 wallNS=9382822 bytes=1652112 allocs=4485 listP95=3180397 headP95=4793740 putP95=4100745 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=64 r=0 mode=4 wallNS=7912914 bytes=1803232 allocs=4272 listP95=3900252 headP95=4177691 putP95=3655583 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=64 r=0 mode=2 wallNS=7148702 bytes=1225600 allocs=4088 listP95=3612558 headP95=3446768 putP95=1699573 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=64 r=0 mode=3 wallNS=7725899 bytes=1357408 allocs=3932 listP95=3182771 headP95=3559319 putP95=3348260 lists=4 heads=32 puts=4
+=== RUN   TestMA3508SignedNamespaceComposition/2048
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=2048 r=0 mode=0 wallNS=61921518 bytes=9752960 allocs=12954 listP95=29063685 headP95=25610001 putP95=22138800 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=2048 r=0 mode=1 wallNS=55766093 bytes=9826456 allocs=12705 listP95=26605979 headP95=29045397 putP95=25718590 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=2048 r=0 mode=4 wallNS=56804539 bytes=9611496 allocs=12624 listP95=27064511 headP95=23066896 putP95=20538933 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=2048 r=0 mode=2 wallNS=40392958 bytes=6226136 allocs=4236 listP95=20288586 headP95=18018486 putP95=11631267 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=2048 r=0 mode=3 wallNS=40802815 bytes=6291776 allocs=4343 listP95=18741592 headP95=24627089 putP95=15128923 lists=4 heads=32 puts=4
+=== RUN   TestMA3508SignedNamespaceComposition/4096
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=4096 r=0 mode=0 wallNS=141308947 bytes=18906648 allocs=21107 listP95=69357117 headP95=41735097 putP95=33686362 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=4096 r=0 mode=1 wallNS=116965967 bytes=18514968 allocs=21008 listP95=60862175 headP95=43809069 putP95=26909460 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=4096 r=0 mode=4 wallNS=122595513 bytes=18784168 allocs=20788 listP95=56980961 headP95=36003130 putP95=25695645 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=4096 r=0 mode=2 wallNS=82299818 bytes=11886768 allocs=4631 listP95=41118045 headP95=37828620 putP95=31186175 lists=4 heads=32 puts=4
+    audit_prefetch_scratch_test.go:133: MA3508 price buckets=4096 r=0 mode=3 wallNS=74784788 bytes=11256336 allocs=4149 listP95=40779716 headP95=20571908 putP95=8885055 lists=4 heads=32 puts=4
+=== NAME  TestMA3508SignedNamespaceComposition
+    audit_prefetch_scratch_test.go:138: MA3508 exact equal fixed signed LIST/HEAD/PUT mix, all full response hashes and durable readbacks
+--- PASS: TestMA3508SignedNamespaceComposition (1.07s)
+    --- PASS: TestMA3508SignedNamespaceComposition/64 (0.09s)
+    --- PASS: TestMA3508SignedNamespaceComposition/2048 (0.33s)
+    --- PASS: TestMA3508SignedNamespaceComposition/4096 (0.65s)
+PASS
+ok  	zeros3	2.108s
