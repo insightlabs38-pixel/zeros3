@@ -26,8 +26,9 @@ These are audit/dot artifacts, not upstream changes.
   passed signed authority serving, race and both builds.
 - [MA3672](ma3672/README.md): large STORED ZIP entries, retaining
   whole per-segment read verification before producing bytes.
-  [MA3694](ma3694/PLAN.md) separately prices a 4 KiB clip
-  that currently reads into a 16 MiB window.
+  [MA3694](ma3694/README.md) separately measured a 4 KiB clip
+  previously reading into a 16 MiB window. MA3706 qualifies
+  its narrow exact bound.
 - [MA3674](ma3674/README.md) and [MA3678](ma3678/README.md): exact
   Zstd chain work and separately bounded sparse head memory.
   Tests price source parity, not format changes.

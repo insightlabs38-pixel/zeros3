@@ -1,0 +1,133 @@
+=== RUN   TestMA3694StoredWhole
+=== RUN   TestMA3694StoredWhole/false
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=0 arm=0 requested=23204 ns=558733 bytes=1682592 allocs=856 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=0 arm=1 requested=23204 ns=493074 bytes=1688616 allocs=863 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=0 arm=2 requested=23204 ns=321355 bytes=1682544 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=1 arm=2 requested=23204 ns=394510 bytes=1682560 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=1 arm=1 requested=23204 ns=179882 bytes=1683504 allocs=857 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=1 arm=0 requested=23204 ns=204659 bytes=1682544 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=2 arm=0 requested=23204 ns=199932 bytes=1682544 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=2 arm=1 requested=23204 ns=196231 bytes=1682560 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=2 arm=2 requested=23204 ns=172110 bytes=1682544 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=3 arm=2 requested=23204 ns=177348 bytes=1682656 allocs=856 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=3 arm=1 requested=23204 ns=161614 bytes=1682544 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=3 arm=0 requested=23204 ns=157593 bytes=1682560 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=4 arm=0 requested=23204 ns=169360 bytes=1682560 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=4 arm=1 requested=23204 ns=161688 bytes=1682560 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=0 r=4 arm=2 requested=23204 ns=196236 bytes=1682544 allocs=855 requestedPlain=18500
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=0 arm=0 requested=1700 ns=15653 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=0 arm=1 requested=1700 ns=16935 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=0 arm=2 requested=1700 ns=19760 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=1 arm=2 requested=1700 ns=19339 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=1 arm=1 requested=1700 ns=15283 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=1 arm=0 requested=1700 ns=15864 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=2 arm=0 requested=1700 ns=10787 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=2 arm=1 requested=1700 ns=10856 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=2 arm=2 requested=1700 ns=9464 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=3 arm=2 requested=1700 ns=10846 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=3 arm=1 requested=1700 ns=27051 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=3 arm=0 requested=1700 ns=11497 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=4 arm=0 requested=1700 ns=11547 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=4 arm=1 requested=1700 ns=19660 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=false shape=1 r=4 arm=2 requested=1700 ns=11648 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:111: MA3694 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3694StoredWhole/true
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=0 arm=0 requested=24693306 ns=24772596 bytes=92462728 allocs=869 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=0 arm=1 requested=24693306 ns=20158139 bytes=92463176 allocs=869 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=0 arm=2 requested=24693306 ns=16766598 bytes=92462712 allocs=868 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=1 arm=2 requested=24693306 ns=16967261 bytes=92462696 allocs=868 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=1 arm=1 requested=24693306 ns=18855504 bytes=92463160 allocs=869 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=1 arm=0 requested=24693306 ns=19195162 bytes=92463192 allocs=869 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=2 arm=0 requested=24693306 ns=17991130 bytes=92462696 allocs=868 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=2 arm=1 requested=24693306 ns=17558132 bytes=92462808 allocs=869 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=2 arm=2 requested=24693306 ns=17408877 bytes=92462808 allocs=869 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=3 arm=2 requested=24693306 ns=16210945 bytes=92462712 allocs=868 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=3 arm=1 requested=24693306 ns=20381217 bytes=92464136 allocs=871 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=3 arm=0 requested=24693306 ns=18144122 bytes=92463160 allocs=869 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=4 arm=0 requested=24693306 ns=16198656 bytes=92462680 allocs=868 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=4 arm=1 requested=24693306 ns=16698601 bytes=92462712 allocs=868 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=0 r=4 arm=2 requested=24693306 ns=20055344 bytes=92462712 allocs=868 requestedPlain=41456818
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=0 arm=0 requested=1700 ns=38659 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=0 arm=1 requested=1700 ns=34593 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=0 arm=2 requested=1700 ns=18107 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=1 arm=2 requested=1700 ns=34091 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=1 arm=1 requested=1700 ns=16675 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=1 arm=0 requested=1700 ns=39810 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=2 arm=0 requested=1700 ns=16775 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=2 arm=1 requested=1700 ns=20551 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=2 arm=2 requested=1700 ns=35895 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=3 arm=2 requested=1700 ns=15143 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=3 arm=1 requested=1700 ns=33500 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=3 arm=0 requested=1700 ns=14933 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=4 arm=0 requested=1700 ns=41333 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=4 arm=1 requested=1700 ns=20210 bytes=135464 allocs=42 requestedPlain=1503
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=1 r=4 arm=2 requested=1700 ns=34882 bytes=135976 allocs=42 requestedPlain=1915
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=0 arm=0 requested=24669802 ns=10206527 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=0 arm=1 requested=24669802 ns=10788414 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=0 arm=2 requested=24669802 ns=11444735 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=1 arm=2 requested=24669802 ns=12098361 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=1 arm=1 requested=24669802 ns=10797057 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=1 arm=0 requested=24669802 ns=10874385 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=2 arm=0 requested=24669802 ns=10719050 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=2 arm=1 requested=24669802 ns=10473529 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=2 arm=2 requested=24669802 ns=11295831 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=3 arm=2 requested=24669802 ns=10880063 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=3 arm=1 requested=24669802 ns=481043448 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=3 arm=0 requested=24669802 ns=11601662 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=4 arm=0 requested=24669802 ns=10786382 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=4 arm=1 requested=24669802 ns=10649145 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=2 r=4 arm=2 requested=24669802 ns=10821645 bytes=49348760 allocs=5 requestedPlain=24669802
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=0 arm=0 requested=4096 ns=3657528 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=0 arm=1 requested=4096 ns=45289 bytes=75744 allocs=23 requestedPlain=4532
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=0 arm=2 requested=4096 ns=3799352 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=1 arm=2 requested=4096 ns=3370415 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=1 arm=1 requested=4096 ns=32089 bytes=75744 allocs=23 requestedPlain=4532
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=1 arm=0 requested=4096 ns=3806372 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=2 arm=0 requested=4096 ns=3249802 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=2 arm=1 requested=4096 ns=32549 bytes=75744 allocs=23 requestedPlain=4532
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=2 arm=2 requested=4096 ns=3124553 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=3 arm=2 requested=4096 ns=3112515 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=3 arm=1 requested=4096 ns=33661 bytes=75744 allocs=23 requestedPlain=4532
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=3 arm=0 requested=4096 ns=3260499 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=4 arm=0 requested=4096 ns=3072315 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=4 arm=1 requested=4096 ns=34262 bytes=75744 allocs=23 requestedPlain=4532
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=3 r=4 arm=2 requested=4096 ns=3088299 bytes=16848096 allocs=23 requestedPlain=16777216
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=0 arm=0 requested=4096 ns=2469815 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=0 arm=1 requested=4096 ns=19059 bytes=8344 allocs=5 requestedPlain=4096
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=0 arm=2 requested=4096 ns=2270676 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=1 arm=2 requested=4096 ns=2185006 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=1 arm=1 requested=4096 ns=19910 bytes=8344 allocs=5 requestedPlain=4096
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=1 arm=0 requested=4096 ns=2230184 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=2 arm=0 requested=4096 ns=5501930 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=2 arm=1 requested=4096 ns=14331 bytes=8344 allocs=5 requestedPlain=4096
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=2 arm=2 requested=4096 ns=2426350 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=3 arm=2 requested=4096 ns=1941569 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=3 arm=1 requested=4096 ns=8783 bytes=8344 allocs=5 requestedPlain=4096
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=3 arm=0 requested=4096 ns=2542135 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=4 arm=0 requested=4096 ns=1772524 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=4 arm=1 requested=4096 ns=82154 bytes=8344 allocs=5 requestedPlain=4096
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=4 r=4 arm=2 requested=4096 ns=1962380 bytes=12341400 allocs=5 requestedPlain=12335301
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=0 arm=0 requested=8192 ns=4704477 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=0 arm=1 requested=8192 ns=8720485 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=0 arm=2 requested=8192 ns=5047414 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=1 arm=2 requested=8192 ns=3092826 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=1 arm=1 requested=8192 ns=3319628 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=1 arm=0 requested=8192 ns=3540261 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=2 arm=0 requested=8192 ns=5734405 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=2 arm=1 requested=8192 ns=5851587 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=2 arm=2 requested=8192 ns=4309366 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=3 arm=2 requested=8192 ns=4030424 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=3 arm=1 requested=8192 ns=3386288 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=3 arm=0 requested=8192 ns=3290494 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=4 arm=0 requested=8192 ns=3575434 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=4 arm=1 requested=8192 ns=3144804 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:107: MA3694 price big=true shape=5 r=4 arm=2 requested=8192 ns=3106897 bytes=17198488 allocs=219 requestedPlain=16785312
+    audit_history_prune_typed_test.go:111: MA3694 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3694StoredWhole (1.64s)
+    --- PASS: TestMA3694StoredWhole/false (0.02s)
+    --- PASS: TestMA3694StoredWhole/true (1.61s)
+=== RUN   TestMA3694WriteFailure
+    audit_history_prune_typed_test.go:130: MA3694 exact: no output from a short stored segment; same error class
+--- PASS: TestMA3694WriteFailure (0.02s)
+PASS
+ok  	zeros3	1.668s
