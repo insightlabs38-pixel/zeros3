@@ -703,3 +703,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3746 now verifies exact STORED/DEFLATE/raw geometry across all signed-benchmark arms before timing, so the implicated codec path can be separated from transport or scheduling. No actual paired result yet.
 
 - MA3726/MA3742 clean zero-app-cache segmented planner sealed 10 ordinary/9 race, 24 checked pages for 3,902 selected versions per lane, real 279 checkpoint/62 overlay scope and replay, both Linux builds and exact inverse. Default/nonzero caches still use the prior path.
+
+- MA3758 follows the bounded ticket fix with the opposite no-churn regime: measured stable lookup, exact root and byte charge, retained heap and entry/layout cost at 128/16,384, with balanced stock positions. Runs only on the exact clean MA3752 owner stamp after qualification.
