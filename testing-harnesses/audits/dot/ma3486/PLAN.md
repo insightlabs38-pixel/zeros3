@@ -9,3 +9,8 @@ stored values and the existing signed prefix, resume, invalid-frame
 and producer identity witnesses in ordinary/race and both builds.
 No sender-auth checks or persistence rules change. The independent
 bulk scratch patch MA3463 is not part of this combination.
+
+MA3487 separately requires a signed stream whose second body has a valid compressed
+encoding of wrong equal-length content. Reused output must still pass
+expected SHA-256, keep only the first verified body, and permit an
+exact valid retry. Existing failure rules and signer are not modified.

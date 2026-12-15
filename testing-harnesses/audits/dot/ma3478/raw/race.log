@@ -1,0 +1,22 @@
+=== RUN   TestMA3478FinderReuse
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=0 mode=0 ns=162924766 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=0 mode=1 ns=165946053 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=1 mode=1 ns=162924215 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=1 mode=0 ns=699951683 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=0 mode=0 ns=835842827 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=0 mode=1 ns=680447242 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=1 mode=1 ns=646189865 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=1 mode=0 ns=1018904384 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=0 mode=0 ns=1798305450 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=0 mode=1 ns=1852490715 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=1 mode=1 ns=1670330832 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=1 mode=0 ns=1478197882 before=524341 after=524341
+=== RUN   TestMA3478FinderReuse/encoder-goldens
+=== RUN   TestMA3478FinderReuse/upstream-xz-golden
+=== NAME  TestMA3478FinderReuse
+    audit_prefetch_scratch_test.go:80: MA3478 exact unchanged native encoded bytes, decoder outputs, dictionary generations and historical goldens
+--- PASS: TestMA3478FinderReuse (27.10s)
+    --- PASS: TestMA3478FinderReuse/encoder-goldens (2.89s)
+    --- PASS: TestMA3478FinderReuse/upstream-xz-golden (0.01s)
+PASS
+ok  	zeros3	28.143s

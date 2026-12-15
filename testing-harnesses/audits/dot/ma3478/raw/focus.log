@@ -1,0 +1,58 @@
+=== RUN   TestMA3478FinderReuse
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=0 mode=0 ns=10171239 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=0 mode=1 ns=10473435 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=1 mode=1 ns=10401376 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=1 mode=0 ns=10212121 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=2 mode=0 ns=9800961 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=2 mode=1 ns=9841723 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=3 mode=1 ns=10238000 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=3 mode=0 ns=10080092 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=4 mode=0 ns=10438262 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=4 mode=1 ns=11180972 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=5 mode=1 ns=9707901 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=5 mode=0 ns=9935934 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=6 mode=0 ns=10603452 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=6 mode=1 ns=10064378 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=7 mode=1 ns=9855313 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=primed r=7 mode=0 ns=10494086 before=26218 after=24987
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=0 mode=0 ns=46830597 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=0 mode=1 ns=48063466 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=1 mode=1 ns=48560109 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=1 mode=0 ns=50225025 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=2 mode=0 ns=49190394 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=2 mode=1 ns=46725037 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=3 mode=1 ns=47410190 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=3 mode=0 ns=48211950 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=4 mode=0 ns=46998570 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=4 mode=1 ns=47101104 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=5 mode=1 ns=46283411 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=5 mode=0 ns=48144538 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=6 mode=0 ns=46971419 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=6 mode=1 ns=47084259 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=7 mode=1 ns=47168956 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=relocation r=7 mode=0 ns=47516981 before=50636 after=42629
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=0 mode=0 ns=155017656 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=0 mode=1 ns=131497895 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=1 mode=1 ns=138950865 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=1 mode=0 ns=130259767 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=2 mode=0 ns=129068620 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=2 mode=1 ns=129391587 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=3 mode=1 ns=124521653 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=3 mode=0 ns=123235284 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=4 mode=0 ns=118992225 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=4 mode=1 ns=117524141 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=5 mode=1 ns=121194235 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=5 mode=0 ns=121768136 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=6 mode=0 ns=120950287 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=6 mode=1 ns=116366695 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=7 mode=1 ns=118765799 before=524341 after=524341
+    audit_prefetch_scratch_test.go:54: MA3478 price shape=unrelated r=7 mode=0 ns=262297741 before=524341 after=524341
+=== RUN   TestMA3478FinderReuse/encoder-goldens
+=== RUN   TestMA3478FinderReuse/upstream-xz-golden
+=== NAME  TestMA3478FinderReuse
+    audit_prefetch_scratch_test.go:80: MA3478 exact unchanged native encoded bytes, decoder outputs, dictionary generations and historical goldens
+--- PASS: TestMA3478FinderReuse (4.80s)
+    --- PASS: TestMA3478FinderReuse/encoder-goldens (0.22s)
+    --- PASS: TestMA3478FinderReuse/upstream-xz-golden (0.00s)
+PASS
+ok  	zeros3	4.813s
