@@ -16,6 +16,7 @@ anchors, but an older stamp does not qualify a DF103 binary.
 | [MA3352 pure journal scan](ma3352/README.md) | CRC/sequence scans only, no callback aliasing. Four native extents, six ordinary/race groups, exact inverse and both builds. |
 | [MA3358 composed prune](ma3358/README.md) | Standalone composition of MA3343, MA3345 and the sparse purge witness. No ordered/count-only plan; nine normal/race and both Linux builds. |
 | [MA3362 validated ordered planner](ma3362/README.md) | Preserves complete protected-row checks without per-version objects; exact mixed/reopen/concurrent control, nine normal/race and both builds. Standalone, not stacked with MA3358. |
+| [MA3366 combined planner and writer](ma3366/README.md) | One DF103 stamp for MA3362 + MA3358; published/reopened namespace, zero/eight frames, nine ordinary/race plus two builds. |
 
 Do not stack producer stamps or treat audit/dot as integrated.
 
