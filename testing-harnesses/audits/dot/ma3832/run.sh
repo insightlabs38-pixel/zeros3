@@ -13,20 +13,24 @@ export TMPDIR="$PWD/ma3832/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/ca
 export MA3832_ASSETS="$PWD/ma3790/tmp"
 for f in "$PWD"/ma3782/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3832/src/;done
 bash ma3790/build-fixture.sh >&2
-python3 ma3832/generate.py ma3782/upstream/zeros3.go ma3832/src/zeros3.go
+python3 ma3832/generate.py ma3782/upstream/zeros3.go ma3832/tmp/unstamped.go
 mkdir -p ma3832/src/testing-harnesses/testdata/i1c-git
 ln -sfn "$PWD/ma3782/upstream/testing-harnesses/testdata/i1c-git/lab-git.json" ma3832/src/testing-harnesses/testdata/i1c-git/lab-git.json
 python3 ma3832/prepare-test.py ma3804/ma3804_test.go ma3832/src/audit_history_prune_typed_test.go ma3832/multipart-body.inc
 cd ma3832/src
-gofmt -w zeros3.go audit_history_prune_typed_test.go
+gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go
+. ../../run-tools/stamp-df108-clean.sh
+audit_df108_stamp ../tmp/unstamped.go zeros3.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3782/owner-root.json zeros3.go audit_history_prune_typed_test.go "$MA3832_ASSETS/receipt.sha256" testing-harnesses/testdata/i1c-git/lab-git.json);$GOMAXPROCS"
-targets='^Test(MA3832GitSinglePiece|MA3832ValidSplitGitPiece|RepGitRecipeBoundaries)$'
+race_targets='^Test(MA3832GitSinglePiece|MA3832ValidSplitGitPiece|RepGitRecipeBoundaries)$'
+targets='^Test(MA3832GitSinglePiece|MA3832ValidSplitGitPiece|RepGitRecipeBoundaries|TestDF45ProducerIdentity)$'
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=380s
-run_phase race ../raw/race.log env MA3832_RACE=1 go test -short -race -v -run "$targets" -count=1 -timeout=460s
+run_phase race ../raw/race.log env MA3832_RACE=1 go test -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA3832 exact' "../raw/$p.log")" = 10;done
-for p in focus race;do test "$(grep -c '^--- PASS: Test' "../raw/$p.log")" = 3;done
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 4
+test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 3
 for arch in amd64 arm64;do
- run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
+ run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
  test -x "../tmp/build-$arch"
 done
 src=../../ma3782/upstream/zeros3.go

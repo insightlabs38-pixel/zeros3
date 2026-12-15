@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/..";d="$(dirname "$PWD")"
+if [[ ! -f ma3810/run.exit && -s ma3810/first-unstamped-focus.txt ]];then
+    bash ma3810/run.sh || printf '%s\n' 'Clean MA3810 still unfinished; continue independent break-even.' >&2
+fi
 exec 9>native-stage-0329.lock; flock -w 7200 9
 test "$(git hash-object ma3782/upstream/zeros3.go)" = e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47
 test "$(cat ma3782/run.exit)" = 0

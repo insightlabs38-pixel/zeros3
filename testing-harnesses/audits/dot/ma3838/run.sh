@@ -16,19 +16,23 @@ audit_go_fixture_novcs "$tmp/bin"
 for f in "$PWD"/ma3782/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma3838/src/;done
 bash lr941/fetch.sh
 export MA3838_ASSETS="$PWD/lr941/tmp"
-python3 ma3838/generate.py ma3782/upstream/zeros3.go ma3838/src/zeros3.go
+python3 ma3838/generate.py ma3782/upstream/zeros3.go ma3838/tmp/unstamped.go
 python3 ma3838/prepare-test.py ma3808/ma3808_test.go ma3838/src/audit_history_prune_typed_test.go ma3838/signed-body.inc
 cd ma3838/src
-gofmt -w zeros3.go audit_history_prune_typed_test.go
+gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go
+. ../../run-tools/stamp-df108-clean.sh
+audit_df108_stamp ../tmp/unstamped.go zeros3.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3782/owner-root.json zeros3.go audit_history_prune_typed_test.go ../../lr941/manifest.txt);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
-targets='^TestMA3838(CarPublicHoldout|SignedPublicCAR)$'
+race_targets='^TestMA3838(CarPublicHoldout|SignedPublicCAR)$'
+targets='^(TestMA3838(CarPublicHoldout|SignedPublicCAR)|TestDF45ProducerIdentity)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
-run_phase race ../raw/race.log env MA3838_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=460s
+run_phase race ../raw/race.log env MA3838_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA3838 exact' "../raw/$p.log")" = 4;done
-for p in focus race;do test "$(grep -c "^--- PASS: Test" "../raw/$p.log")" = 2;done
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 3
+test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 2
 
 for arch in amd64 arm64;do
- run_phase "linux-$arch" "../raw/linux-$arch.log" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
+ run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
  test -x "../tmp/build-$arch"
 done
 src=../../ma3782/upstream/zeros3.go
