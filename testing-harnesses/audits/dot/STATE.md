@@ -860,3 +860,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3866 stages native pack-interval capture for LR945, using existing verified-fetch and representation-close observations with exact accounting. It preserves per-call boundaries and does not price hypothetical across-call grouping as immediately issuable.
 
 - LR946 provides a separate trace-pricing script with only within-call same-pack legal groupings. Its current smoke input is synthetic; there are no new throughput or integration claims.
+
+- MA3868 independently prices two CAR CID staging copies: append into section scratch, and borrow a digest only for an exact prefix accepted by the existing parser. Whole reconstruction, range clips, mixed index codecs and a prefix-cap fallback are in the native queue; no default claim.
