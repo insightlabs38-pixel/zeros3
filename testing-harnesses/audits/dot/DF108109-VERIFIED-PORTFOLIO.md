@@ -66,6 +66,10 @@ an independent focused gate, not a replay of the full upstream suite.
   ordinary/race, producer, both Linux builds and exact inverse.
   No trailer or retained state change.
 
+- [MA3888 append CAR CID directly](ma3888/README.md): small clean
+  whole/range output allocation change, index untouched, native
+  public signed holdouts and normal/race/both Linux builds.
+
 Choose a pinned patch separately; these independently regenerated
 source stamps are not prepared to stack. Follow-up patches may be
 applied with freshly regenerated single owner checks as a new test.
