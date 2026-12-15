@@ -14,3 +14,8 @@ a representation-cache-purged arm (not cold storage), and direct
 target status, authority route and original bytes as clean gates.
 No benchmarking patch modifies the tested engine. Local replay
 numbers and signed request results stay separate.
+
+Before timing, also record each signed range's exact intersection with
+STORED payload, DEFLATE payload and raw metadata using the Go ZIP reader.
+Require geometry to agree in every executable/run. A STORED optimization
+cannot explain a range consisting exclusively of metadata and DEFLATE.

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"archive/zip"
 	"bytes"
 	"crypto/sha256"
 	"fmt"
@@ -57,6 +58,30 @@ func TestMA3746Signed(t *testing.T) {
 	beforeWhole, beforeRange, beforeFall := l.s.auth.reads.Load(), l.s.auth.rangeReads.Load(), l.s.auth.fallbacks.Load()
 	var allWhole, allRange int64
 	ranges := [][2]int{{0, len(data)}, {0, 4096}, {53, 100}, {len(data) / 2, 4096}, {len(data) - 4096, 4096}}
+	z, e := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	mustOK(t, e)
+	for shape, q := range ranges {
+		var stored, deflated, other int64
+		lo, hi := int64(q[0]), int64(q[0]+q[1])
+		for _, f := range z.File {
+			start, e := f.DataOffset()
+			mustOK(t, e)
+			n := max(0, min(hi, start+int64(f.CompressedSize64))-max(lo, start))
+			switch f.Method {
+			case zip.Store:
+				stored += n
+			case zip.Deflate:
+				deflated += n
+			default:
+				other += n
+			}
+		}
+		meta := int64(q[1]) - stored - deflated - other
+		if meta < 0 {
+			t.Fatal("invalid overlap geometry in signed fixture")
+		}
+		t.Logf("MA3746 geometry shape=%d stored=%d deflated=%d other=%d metadata=%d", shape, stored, deflated, other, meta)
+	}
 	// Alternate dependency order deterministically across rounds; all arms
 	// for the same round see the same ordering and exact source bytes.
 	for tm := 0; tm < 2; tm++ {
