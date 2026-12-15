@@ -1,0 +1,90 @@
+=== RUN   TestMA3397SignedServerPrice
+2026/12/15 03:31:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:31:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:31:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:31:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:31:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=0 mode=0 ns=33308559 B=16191384 allocs=66548
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=0 mode=1 ns=32964289 B=13334928 allocs=66377
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=0 mode=2 ns=33525745 B=16114952 allocs=66416
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=0 mode=3 ns=32582424 B=13259368 allocs=66356
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=1 mode=1 ns=34697703 B=13300832 allocs=66379
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=1 mode=2 ns=37618036 B=16120432 allocs=66429
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=1 mode=3 ns=31859724 B=13330592 allocs=66371
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=1 mode=0 ns=38071411 B=16119544 allocs=66420
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=2 mode=2 ns=41278998 B=16119808 allocs=66422
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=2 mode=3 ns=34508665 B=13332544 allocs=66377
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=2 mode=0 ns=35404254 B=16117032 allocs=66416
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=2 mode=1 ns=471105094 B=13292256 allocs=66376
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=3 mode=3 ns=78999285 B=13333648 allocs=66384
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=3 mode=0 ns=55240182 B=16119672 allocs=66441
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=3 mode=1 ns=49037417 B=13260072 allocs=66376
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=3 mode=2 ns=43515741 B=16129504 allocs=66431
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=4 mode=0 ns=52906232 B=16158248 allocs=66439
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=4 mode=1 ns=41298708 B=13333656 allocs=66380
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=4 mode=2 ns=54764083 B=16160680 allocs=66445
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=0 round=4 mode=3 ns=40485822 B=13259072 allocs=66366
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=0 mode=0 ns=45547415 B=16122080 allocs=66456
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=0 mode=1 ns=37146131 B=13331000 allocs=66378
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=0 mode=2 ns=46658280 B=16091016 allocs=66429
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=0 mode=3 ns=41325003 B=13332760 allocs=66394
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=1 mode=1 ns=39426919 B=13299136 allocs=66380
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=1 mode=2 ns=54947344 B=16126648 allocs=66446
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=1 mode=3 ns=39556169 B=13293424 allocs=66392
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=1 mode=0 ns=42408196 B=16125544 allocs=66441
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=2 mode=2 ns=36340956 B=16120048 allocs=66449
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=2 mode=3 ns=34222583 B=13334176 allocs=66391
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=2 mode=0 ns=42223367 B=16158752 allocs=66445
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=2 mode=1 ns=39410789 B=13299488 allocs=66389
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=3 mode=3 ns=34425104 B=13292144 allocs=66377
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=3 mode=0 ns=41923443 B=16116896 allocs=66435
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=3 mode=1 ns=36604840 B=13290008 allocs=66371
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=3 mode=2 ns=42900436 B=16120464 allocs=66453
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=4 mode=0 ns=33957598 B=16125472 allocs=66438
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=4 mode=1 ns=34172958 B=13290368 allocs=66378
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=4 mode=2 ns=36804232 B=16117192 allocs=66439
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=1 round=4 mode=3 ns=34346020 B=13331384 allocs=66382
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=0 mode=0 ns=38145024 B=16718160 allocs=68544
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=0 mode=1 ns=35743929 B=13953344 allocs=68474
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=0 mode=2 ns=39727132 B=16666496 allocs=68541
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=0 mode=3 ns=35832508 B=13811088 allocs=68505
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=1 mode=1 ns=39230306 B=13910064 allocs=68471
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=1 mode=2 ns=44483064 B=16632360 allocs=68547
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=1 mode=3 ns=36416736 B=13798008 allocs=68474
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=1 mode=0 ns=40597704 B=16747024 allocs=68525
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=2 mode=2 ns=47604359 B=16669912 allocs=68559
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=2 mode=3 ns=39734588 B=13844656 allocs=68497
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=2 mode=0 ns=40594048 B=16740504 allocs=68523
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=2 mode=1 ns=41289074 B=13910944 allocs=68477
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=3 mode=3 ns=41991381 B=13846856 allocs=68499
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=3 mode=0 ns=50120540 B=16778208 allocs=68536
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=3 mode=1 ns=40824927 B=13906808 allocs=68456
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=3 mode=2 ns=46296342 B=16641824 allocs=68562
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=4 mode=0 ns=76755508 B=16781792 allocs=68532
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=4 mode=1 ns=442850338 B=13952960 allocs=68490
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=4 mode=2 ns=79102839 B=16640784 allocs=68551
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=512 round=4 mode=3 ns=38051203 B=13804792 allocs=68486
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=0 mode=0 ns=53820644 B=22196600 allocs=82895
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=0 mode=1 ns=39579039 B=19366712 allocs=82828
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=0 mode=2 ns=42802663 B=20312200 allocs=82918
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=0 mode=3 ns=38555576 B=17489384 allocs=82858
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=1 mode=1 ns=38401362 B=19371232 allocs=82834
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=1 mode=2 ns=36595081 B=20311808 allocs=82914
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=1 mode=3 ns=37842857 B=17487552 allocs=82857
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=1 mode=0 ns=38597198 B=22194736 allocs=82896
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=2 mode=2 ns=39202313 B=20313896 allocs=82914
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=2 mode=3 ns=31841718 B=17484472 allocs=82849
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=2 mode=0 ns=32273276 B=22193592 allocs=82885
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=2 mode=1 ns=32221341 B=19366336 allocs=82823
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=3 mode=3 ns=31842744 B=17489552 allocs=82860
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=3 mode=0 ns=34473512 B=22197752 allocs=82886
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=3 mode=1 ns=31468192 B=19368872 allocs=82830
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=3 mode=2 ns=36725293 B=20309256 allocs=82906
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=4 mode=0 ns=31164498 B=22196576 allocs=82894
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=4 mode=1 ns=30550660 B=19368856 allocs=82830
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=4 mode=2 ns=31579911 B=20311744 allocs=82913
+    audit_prefetch_scratch_test.go:53: MA3397 n=4096 miss=4096 round=4 mode=3 ns=30778340 B=17489168 allocs=82857
+    audit_prefetch_scratch_test.go:58: MA3397 exact: real signed response bytes under all miss densities and encoder/decoder combinations
+--- PASS: TestMA3397SignedServerPrice (4.34s)
+PASS
+ok  	zeros3	4.356s
