@@ -30,20 +30,21 @@ func TestLR956NativeProjectionCosts(t *testing.T){
       if count!=0 {target=fb16ProjectionMap(t,vv)}
       d,dWire:=fb16ProjectionPeer(stock,projectionScope{bucket:"to",prefix:"root"},nil)
       s,sWire:=fb16ProjectionPeer(target,projectionScope{bucket:"from",prefix:"prefix"},nil)
-      var discovery int64
-      track:=func(p *projectionPeer,w *fb16ProjectionWire){
+      var destDiscovery, sourceDiscovery int64
+      track:=func(p *projectionPeer,w *fb16ProjectionWire, own *int64){
         orig:=p.exchange
         p.exchange=func(op byte, token [16]byte,data []byte)([]byte,error){
            before:=w.bytes
            out,e:=orig(op,token,data)
-           if op==projectionBranchesRequest||op==projectionHintsRequest{discovery+=w.bytes-before}
+           if op==projectionBranchesRequest||op==projectionHintsRequest{*own+=w.bytes-before}
            return out,e
         }
       }
-      track(&d,dWire);track(&s,sWire)
+      track(&d,dWire,&destDiscovery);track(&s,sWire,&sourceDiscovery)
       plan,e:=projectionCompare(&d,&s,false);mustOK(t,e)
       fb16CheckProjectionPlan(t,plan,fb16ExactDiff(v,vv))
       if len(plan.edits)!=count{t.Fatal("unexpected exact edit count")}
+      discovery:=destDiscovery+sourceDiscovery
       if count==0&&(plan.rounds!=1||discovery!=0){t.Fatal("cached equal roots should bypass discovery")}
       // Pricing reference only, not a protocol or a proven decoder threshold.
       // A modified entity contributes remove+insert fingerprints.
