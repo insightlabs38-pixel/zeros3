@@ -1,0 +1,28 @@
+=== RUN   TestMA3914SignedMultiBase
+=== RUN   TestMA3914SignedMultiBase/[0_1]
+    audit_history_prune_typed_test.go:111: MA3914 price shape=0 mode=0 fetch=1284160 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=0 mode=3 fetch=72962 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=0 mode=4 fetch=71288 held-per=71290 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=0 mode=5 fetch=35644 held-per=0 held-total=35645
+    audit_history_prune_typed_test.go:111: MA3914 price shape=0 mode=6 fetch=35644 held-per=0 held-total=35645
+    audit_history_prune_typed_test.go:124: MA3914 exact: proved signed descendant scope 0
+=== RUN   TestMA3914SignedMultiBase/[0_2]
+    audit_history_prune_typed_test.go:111: MA3914 price shape=1 mode=0 fetch=1270827 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=1 mode=3 fetch=55917 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=1 mode=4 fetch=55077 held-per=55079 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=1 mode=5 fetch=55077 held-per=0 held-total=19434
+    audit_history_prune_typed_test.go:111: MA3914 price shape=1 mode=6 fetch=55077 held-per=0 held-total=55079
+    audit_history_prune_typed_test.go:124: MA3914 exact: proved signed descendant scope 1
+=== RUN   TestMA3914SignedMultiBase/[0_2_4]
+    audit_history_prune_typed_test.go:111: MA3914 price shape=2 mode=0 fetch=1880334 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=2 mode=3 fetch=91747 held-per=0 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=2 mode=4 fetch=90912 held-per=90915 held-total=0
+    audit_history_prune_typed_test.go:111: MA3914 price shape=2 mode=5 fetch=90912 held-per=0 held-total=35836
+    audit_history_prune_typed_test.go:111: MA3914 price shape=2 mode=6 fetch=90912 held-per=0 held-total=55270
+    audit_history_prune_typed_test.go:124: MA3914 exact: proved signed descendant scope 2
+--- PASS: TestMA3914SignedMultiBase (0.18s)
+    --- PASS: TestMA3914SignedMultiBase/[0_1] (0.03s)
+    --- PASS: TestMA3914SignedMultiBase/[0_2] (0.03s)
+    --- PASS: TestMA3914SignedMultiBase/[0_2_4] (0.05s)
+PASS
+ok  	zeros3	0.190s

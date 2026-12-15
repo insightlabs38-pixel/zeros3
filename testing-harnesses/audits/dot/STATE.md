@@ -958,3 +958,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3910 clean reconstruction-window planner sealed exact independent stock counts, existing B5 actual relayout and exact survivors normal/race, producer, both Linux and inverse. Independent MA3892 allocation result not whole-maintenance timing.
 
 - MA3894 clean wide reconstruction numeric rank sealed exact threshold/small/wide, real B5 relocation, normal/race, producer and both Linux/inverse. Retry reused original producer stamp after clearing test-only import. MA3920 separate one-stamp estimator/rank composition staged. Hosted scope/hash proof corroborated latest immutable checkpoint.
+
+- MA3914 proves exact real signed descendants normal/race across two shared/two and three disjoint CAR bases. Actual descendant direct contexts make one/two slots equal on disjoint shapes, unlike direct-base stress. Shared digest case benefits one slot; no two-slot promotion. MA3922 traces one/four frame geometry.
