@@ -1,0 +1,12 @@
+=== RUN   TestMA3406DefaultDebtWhileBusy
+=== RUN   TestMA3406DefaultDebtWhileBusy/follow=false
+    audit_prefetch_scratch_test.go:90: MA3406 follow=false cycles=18574 checkpoints=1 checkpointBytes=1490 journal=34081118 suffix=17297434
+=== RUN   TestMA3406DefaultDebtWhileBusy/follow=true
+    audit_prefetch_scratch_test.go:90: MA3406 follow=true cycles=18574 checkpoints=2 checkpointBytes=1535 journal=34081267 suffix=0
+=== NAME  TestMA3406DefaultDebtWhileBusy
+    audit_prefetch_scratch_test.go:110: MA3406 exact: production-floor busy debt, existing checkpoint, retained part and deep verify
+--- PASS: TestMA3406DefaultDebtWhileBusy (5.17s)
+    --- PASS: TestMA3406DefaultDebtWhileBusy/follow=false (3.19s)
+    --- PASS: TestMA3406DefaultDebtWhileBusy/follow=true (1.99s)
+PASS
+ok  	zeros3	6.207s
