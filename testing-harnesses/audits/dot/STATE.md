@@ -663,3 +663,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - LR937 tested admission versus backing accounting from recent SCION, size-aware cache and FAST storage literature. Controlled sweep, reuse and shifting traces reverse rankings under different parse weights; no promotion, selector or budget default. MA3724 owns native evidence.
 
 - MA3716 actual 65,536 rows: exact segmented one-pass keeps 256 checked pages, 51.71 to 27.36 MB allocation at zero namespace cache; two-pass 24.69 MB at 510 calls. At 16 MiB two-pass still better, 256 calls/18.48 MB. Live descriptor had all 1,530 pages resident, even with FADV, so not cold-device evidence.
+
+- MA3726 queues the clean zero namespace-cache guard for segmented history plans only. Default 16 MiB, cutoff and no-table paths keep the previous route; compare actual checkpoint/overlay and durable replay with the clean stamp.
