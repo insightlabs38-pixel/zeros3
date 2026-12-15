@@ -314,3 +314,22 @@ func TestDF109PclnCoding(t *testing.T) {
 		}
 	}
 }
+
+// TestDF109ExeCandidates: discovery pairs normalized streams only with streams, raw images only with raw
+// objects; multi-base sets mixing the two are dropped; the input list is not modified.
+func TestDF109ExeCandidates(t *testing.T) {
+	g := &rgGraph{}
+	mk := func(key string, norm bool) int32 {
+		g.nodes = append(g.nodes, &rgNode{obj: &authObj{key: key}, exeNorm: norm})
+		return int32(len(g.nodes) - 1)
+	}
+	_, a1, a2, a3, b1, r1 := mk("a#canon", true), mk("a#canon", true), mk("a#canon", true), mk("a#canon", true), mk("b#canon", true), mk("a", false)
+	cs := rgCandSet{singles: []int32{a1, r1, a2, a3, b1}, multi: [][]int32{{a1, r1}, {a1, a2}}}
+	got := cs.pairedWith(g, true)
+	if !slices.Equal(got.singles, []int32{a1, a2, a3, b1}) || len(got.multi) != 1 || !slices.Equal(cs.singles, []int32{a1, r1, a2, a3, b1}) {
+		t.Fatalf("stream target: %v %v (input %v)", got.singles, got.multi, cs.singles)
+	}
+	if raw := cs.pairedWith(g, false); !slices.Equal(raw.singles, []int32{r1}) || len(raw.multi) != 0 {
+		t.Fatalf("raw target: %v %v", raw.singles, raw.multi)
+	}
+}

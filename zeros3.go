@@ -137,16 +137,16 @@ import (
 //    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   108884    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116237    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   118602    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   119834    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121135    Verified decoded-window cache (B9)
-//   123421    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   124711    Windowed and estimated similarity deltas (extracted dcore)
-//   126970    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135091    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141363    CLI dispatch, HTTP server/startup, and main
+//   116256    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117342    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   118625    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   119857    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121309    Verified decoded-window cache (B9)
+//   123595    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   124885    Windowed and estimated similarity deltas (extracted dcore)
+//   127144    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135265    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141537    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -114580,7 +114580,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d9c67034782385e726c0ad9c8283eb45e93046f3a7a8940b5d24b1870729b7cc"
+const rgProducerSource = "766858ec29eea185dc45b794be9348593a6d8ed0dd68aae98d6fce34d4504e80"
 
 // END rgProducerSource
 
