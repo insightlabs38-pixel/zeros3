@@ -1,0 +1,288 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103,50 +103,50 @@
+ //    19007    Visibility journal (append-only, checksummed)
+ //    21575    Store: format, namespace, and object CRUD
+ //    22439    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28847    Version history/restore, history pruning, ListObjectsV2
+-//    29520    SigV4 authentication (header and presigned-URL)
+-//    30761    Request payload checksums and S3-shaped XML error/response types
+-//    31486    HTTP routing and S3 operation handlers
+-//    32351    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33613    CopyObject
+-//    33899    Multipart upload
+-//    35820    Stats and reachability scanning
+-//    39957    Verify
+-//    40829    Store locking and safe offline GC
+-//    41161    Offline compaction (`zeros3 compact`)
+-//    42821    Pack reclamation and repacking (`zeros3 repack`)
+-//    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45388    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59204    Delta sync client, credentials, and parallel transfer
+-//    62848    Bulk logical-chunk transport (v2)
+-//    63762    Recursive directory sync
+-//    64692    Remote replication (`zeros3 replicate`)
+-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66764    Namespace (prefix/bucket) replication
+-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69548    Snapshots and restore
+-//    71821    Structural diff and inspect (introspection)
+-//    74472    Portable snapshot bundles (`zeros3 bundle`)
+-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120331    Verified decoded-window cache (B9)
+-//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123907    Windowed and estimated similarity deltas (extracted dcore)
+-//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140559    CLI dispatch, HTTP server/startup, and main
++//    28959    Version history/restore, history pruning, ListObjectsV2
++//    29681    SigV4 authentication (header and presigned-URL)
++//    30922    Request payload checksums and S3-shaped XML error/response types
++//    31647    HTTP routing and S3 operation handlers
++//    32512    Conditional operations (PUT/GET/HEAD preconditions)
++//    33774    CopyObject
++//    34060    Multipart upload
++//    35981    Stats and reachability scanning
++//    40118    Verify
++//    40990    Store locking and safe offline GC
++//    41322    Offline compaction (`zeros3 compact`)
++//    42982    Pack reclamation and repacking (`zeros3 repack`)
++//    45089    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45549    Online maintenance: epochs, pins, live GC and repack (B4)
++//    49354    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49866    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50379    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51591    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55873    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58396    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59365    Delta sync client, credentials, and parallel transfer
++//    63009    Bulk logical-chunk transport (v2)
++//    63923    Recursive directory sync
++//    64853    Remote replication (`zeros3 replicate`)
++//    66223    Peer-assisted corruption repair (`zeros3 repair`)
++//    66925    Namespace (prefix/bucket) replication
++//    69501    Copy-on-write namespace fork (`zeros3 fork`)
++//    69709    Snapshots and restore
++//    71982    Structural diff and inspect (introspection)
++//    74633    Portable snapshot bundles (`zeros3 bundle`)
++//    76455    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77335    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96708    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108743    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116096    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117182    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118316    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119548    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120492    Verified decoded-window cache (B9)
++//   122778    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   124068    Windowed and estimated similarity deltas (extracted dcore)
++//   126327    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134448    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140720    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -23517,6 +23517,118 @@
+ 	return out, nil
+ }
+ 
++func projectPruneHistoryInto(out []historyPruneVersion, g *nsGen, payload []byte, bucket, key string, keep *int, cutoff *time.Time) ([]historyPruneVersion, int, error) {
++	r := nsReader{b: payload, strs: g.strs}
++	n := r.uv()
++	if r.err != nil || n == 0 || n > uint64(len(payload)) {
++		return nil, 0, errNSCorrupt
++	}
++	limit := int(n)
++	if keep != nil {
++		limit = max(0, limit-*keep)
++	}
++	initial := len(out)
++	var seq uint64
++	unordered := false
++	for i := range int(n) {
++		fl := r.take(1)
++		if r.err != nil {
++			return nil, 0, r.err
++		}
++		flags := fl[0]
++		prior := seq
++		seq += r.uv()
++		if seq < prior {
++			unordered = true
++		}
++		var at time.Time
++		if flags&nsFlagUTC != 0 {
++			sec, b := binary.Varint(r.b)
++			if b < 1 {
++				return nil, 0, errNSCorrupt
++			}
++			r.b = r.b[b:]
++			at = time.Unix(sec, int64(r.uv())).UTC()
++		} else if e := at.UnmarshalBinary(r.lenBytes()); e != nil {
++			return nil, 0, e
++		}
++		selected := i < limit && (cutoff == nil || at.Before(*cutoff))
++		var reason string
++		if selected {
++			reason = r.ref()
++		} else {
++			r.skipRef()
++		}
++		r.skipRef() // content type does not enter a prune receipt
++		rawSum := r.take(sha256.Size)
++		size := int64(r.uv())
++		var name string
++		if selected && flags&nsFlagVersionID == 0 {
++			var scratch [36]byte
++			name = string(r.identityUUID(flags, scratch[:0]))
++		} else {
++			if flags&nsFlagUUID != 0 {
++				r.take(16)
++			} else {
++				r.lenBytes()
++			}
++			if flags&nsFlagETag != 0 {
++				r.take(16)
++			} else {
++				r.lenBytes()
++			}
++		}
++		if flags&nsFlagVersionID != 0 {
++			if flags&nsFlagIDUUID != 0 {
++				u := r.take(16)
++				if selected && r.err == nil {
++					var scratch [36]byte
++					name = string(nsAppendUUID(scratch[:0], u))
++				}
++			} else {
++				v := r.lenBytes()
++				if selected {
++					name = string(v)
++				}
++			}
++		}
++		if r.err != nil || size < 0 {
++			return nil, 0, errNSCorrupt
++		}
++		if selected {
++			var sha [32]byte
++			copy(sha[:], rawSum)
++			out = append(out, historyPruneVersion{Bucket: bucket, Key: key, VersionID: name, Size: size, ArchivedAt: at.UTC(), Reason: reason, seq: seq, manSHA: sha})
++		}
++	}
++	if len(r.b) != 0 {
++		return nil, 0, errNSCorrupt
++	}
++	if unordered {
++		got, count, err := projectUnorderedPruneHistory(g, payload, bucket, key, keep, cutoff)
++		if err != nil {
++			return nil, 0, err
++		}
++		return append(out[:initial], got...), count, nil
++	}
++	return out, int(n), nil
++}
++func projectUnorderedPruneHistory(g *nsGen, payload []byte, bucket, key string, keep *int, cutoff *time.Time) ([]historyPruneVersion, int, error) {
++	rows, e := g.decodeHistory(payload)
++	if e != nil {
++		return nil, 0, e
++	}
++	var out []historyPruneVersion
++	vs := selectPruneVersions(rows, keep, cutoff)
++	if len(vs) > 0 {
++		out = make([]historyPruneVersion, 0, len(vs))
++	}
++	for _, v := range vs {
++		out = append(out, historyPruneVersion{Bucket: bucket, Key: key, VersionID: v.versionID, Size: v.size, ArchivedAt: v.archivedAt.UTC(), Reason: v.reason, seq: v.seq, manSHA: v.manifestSHA256})
++	}
++	return out, len(rows), nil
++}
++
+ // skipRef skips a dictionary reference or an inline string.
+ func (r *nsReader) skipRef() {
+ 	if i := r.uv(); i == 0 {
+@@ -29168,6 +29280,9 @@
+ 		res.Cutoff = c.Format(time.RFC3339Nano)
+ 	}
+ 
++	if opt.Key == "" {
++		return s.planPruneHistoryView(res, cutoff)
++	}
+ 	snap, err := s.historyRows(opt.Bucket, opt.Prefix, opt.Key)
+ 	if err != nil {
+ 		return res, err
+@@ -29199,6 +29314,52 @@
+ 	return res, nil
+ }
+ 
++func (s *Store) planPruneHistoryView(res HistoryPruneResult, cutoff *time.Time) (HistoryPruneResult, error) {
++	base := res
++	lo := nsKey(res.Bucket, res.Prefix)
++	s.mu.Lock()
++	v, release, err := s.nsHistoryView(lo)
++	var gen *nsGen
++	if s.ns.hist != nil {
++		gen = s.ns.hist.g
++	}
++	s.mu.Unlock()
++	if err != nil {
++		return base, err
++	}
++	defer release()
++	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
++		key := string(v.key[len(res.Bucket)+1:])
++		var examined int
++		if v.from < 0 && gen != nil {
++			res.Versions, examined, err = projectPruneHistoryInto(res.Versions, gen, v.payload, res.Bucket, key, res.KeepLast, cutoff)
++			if err != nil {
++				return base, s.nsFailed(err)
++			}
++		} else {
++			rows, e := v.value()
++			if e != nil {
++				return base, s.nsFailed(e)
++			}
++			examined = len(rows)
++			for _, row := range selectPruneVersions(rows, res.KeepLast, cutoff) {
++				res.Versions = append(res.Versions, historyPruneVersion{Bucket: res.Bucket, Key: key, VersionID: row.versionID, Size: row.size, ArchivedAt: row.archivedAt.UTC(), Reason: row.reason, seq: row.seq, manSHA: row.manifestSHA256})
++			}
++		}
++		res.KeysMatched++
++		res.HistoricalExamined += examined
++	}
++	if err = s.nsFailed(v.err); err != nil {
++		return base, err
++	}
++	res.HistoricalSelected = len(res.Versions)
++	res.HistoricalRetained = res.HistoricalExamined - res.HistoricalSelected
++	for _, row := range res.Versions {
++		res.SelectedLogicalBytes += row.Size
++	}
++	return res, nil
++}
++
+ // buildPruneFrames groups an ordered removal set into journal payloads of
+ // roughly target bytes each.
+ func buildPruneFrames(vs []historyPruneVersion, target int) ([][]byte, error) {
+@@ -114259,7 +114420,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
++const rgProducerSource = "05fefc00510137957ecdf8670932e25c4a5eb50345b237a80aa07ef174a00c1f"
+ 
+ // END rgProducerSource
+ 

@@ -28,3 +28,9 @@ All outputs below are audit/dot artifacts, not upstream edits.
 As with multipart, independent patches carry their own
 producer stamp against the same baseline. Compose desired
 source changes and reattest once, don't stack stamps blindly.
+
+[MA3644 checkpointed PlanHistoryPrune projection](ma3644/README.md)
+and its [exact patch](ma3644/sealed-df104-105-projected-prune-history-view.patch)
+now pass the larger real archive, race and both builds.
+See [MA3630](ma3630/README.md) for the real whole-plan
+protected/dense tradeoff; single-key lookup is unchanged.
