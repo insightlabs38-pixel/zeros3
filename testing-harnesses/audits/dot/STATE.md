@@ -771,3 +771,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3806 CAR1/2 range geometry separates delayed derived-index build from amortized sparse fences and checked header-sizing geometry. Small input keeps old lookup; wide warm/metadata-cold compare whole, edges, tail, cross-index and index-only with exact native bytes, and engine cache charge includes new fences.
 
 - Future fixture stages use a stable test command path and hash the generated compiler/test launchers, rather than hashing a freshly allocated temporary pathname. Successful focus or race receipts remain reusable after interruption. MA3782's corrected receipts have seven ordinary and six race passes, no skips; executable lifecycle completed under race without changing the tagged source.
+
+- MA3782 independent unmodified DF108/109 owner gate sealed: all 377 root files and eight-row Git fixture exact, 7 ordinary and 6 race passes with zero skips, plus separately hashed native Linux amd64/arm64 binaries. Rejected setup receipts remain visible; ordinary and race were never waived.
