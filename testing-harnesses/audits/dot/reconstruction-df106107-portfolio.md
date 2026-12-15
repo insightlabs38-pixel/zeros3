@@ -91,3 +91,9 @@ rotated arm position, and loopback versus in-process signing.
 [MA3734](ma3734/README.md) sealed a separate [cold skeleton patch](ma3734/sealed-df106-107-cold-zip-skeleton-capture.patch)
 for the pinned owner. It is a narrow cold-allocation candidate, not an
 additional default on top of the stamped MA3712 bundle.
+
+[MA3722](ma3722/README.md) verifies a distinct representation-cache
+lifecycle fix: bounded quiet FIFO tickets while preserving signed
+root replacement. [MA3752](ma3752/PLAN.md) will produce the exact clean
+copy-compaction patch; [MA3744](ma3744/PLAN.md) separately prices recycling
+its backing, so costs and correctness are not conflated.
