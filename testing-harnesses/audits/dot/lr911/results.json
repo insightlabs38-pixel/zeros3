@@ -1,0 +1,47 @@
+{
+  "scan": {
+    "cap": 2097152,
+    "initialPiece": -1,
+    "initialOutsideCache": false,
+    "copiedWithBorrowing": 4800,
+    "scratchAvoided": 4800,
+    "additionalRetainedBacking": 0,
+    "netAdditionalReachable": -4800
+  },
+  "tight": {
+    "cap": 32768,
+    "initialPiece": -1,
+    "initialOutsideCache": false,
+    "copiedWithBorrowing": 4800,
+    "scratchAvoided": 4800,
+    "additionalRetainedBacking": 98304,
+    "netAdditionalReachable": 93504
+  },
+  "tightTwo": {
+    "cap": 65536,
+    "initialPiece": -1,
+    "initialOutsideCache": false,
+    "copiedWithBorrowing": 4800,
+    "scratchAvoided": 4800,
+    "additionalRetainedBacking": 65536,
+    "netAdditionalReachable": 60736
+  },
+  "residentStart": {
+    "cap": 2097152,
+    "initialPiece": 0,
+    "initialOutsideCache": false,
+    "copiedWithBorrowing": 3600,
+    "scratchAvoided": 6000,
+    "additionalRetainedBacking": 0,
+    "netAdditionalReachable": -6000
+  },
+  "evictedStart": {
+    "cap": 2097152,
+    "initialPiece": 0,
+    "initialOutsideCache": true,
+    "copiedWithBorrowing": 3600,
+    "scratchAvoided": 6000,
+    "additionalRetainedBacking": 32768,
+    "netAdditionalReachable": 26768
+  }
+}

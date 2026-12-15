@@ -1,0 +1,24 @@
+=== RUN   TestMA3360VerifiedWholePayloads
+=== RUN   TestMA3360VerifiedWholePayloads/json
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=json sparse=false mode=2 copied_reads=8 borrowed=0 scratch_bytes_avoided=0 received_bytes=1060771 piece_fetches=53
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=json sparse=false mode=5 copied_reads=1 borrowed=7 scratch_bytes_avoided=18852 received_bytes=1060771 piece_fetches=53
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=json sparse=true mode=2 copied_reads=8 borrowed=0 scratch_bytes_avoided=0 received_bytes=1060771 piece_fetches=53
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=json sparse=true mode=5 copied_reads=8 borrowed=0 scratch_bytes_avoided=0 received_bytes=1060771 piece_fetches=53
+=== RUN   TestMA3360VerifiedWholePayloads/reloc
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=reloc sparse=false mode=2 copied_reads=5 borrowed=0 scratch_bytes_avoided=0 received_bytes=654167 piece_fetches=11
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=reloc sparse=false mode=5 copied_reads=4 borrowed=1 scratch_bytes_avoided=10991 received_bytes=654167 piece_fetches=11
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=reloc sparse=true mode=2 copied_reads=5 borrowed=0 scratch_bytes_avoided=0 received_bytes=654167 piece_fetches=11
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=reloc sparse=true mode=5 copied_reads=5 borrowed=0 scratch_bytes_avoided=0 received_bytes=654167 piece_fetches=11
+=== RUN   TestMA3360VerifiedWholePayloads/no-lzrc
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=no-lzrc sparse=false mode=2 copied_reads=0 borrowed=0 scratch_bytes_avoided=0 received_bytes=1066146 piece_fetches=53
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=no-lzrc sparse=false mode=5 copied_reads=0 borrowed=0 scratch_bytes_avoided=0 received_bytes=1066146 piece_fetches=53
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=no-lzrc sparse=true mode=2 copied_reads=0 borrowed=0 scratch_bytes_avoided=0 received_bytes=1066146 piece_fetches=53
+    audit_prefetch_scratch_test.go:64: MA3360 sample family=no-lzrc sparse=true mode=5 copied_reads=0 borrowed=0 scratch_bytes_avoided=0 received_bytes=1066146 piece_fetches=53
+=== NAME  TestMA3360VerifiedWholePayloads
+    audit_prefetch_scratch_test.go:72: MA3360 exact checks on borrowed native program payloads and scoped fallback
+--- PASS: TestMA3360VerifiedWholePayloads (39.09s)
+    --- PASS: TestMA3360VerifiedWholePayloads/json (14.31s)
+    --- PASS: TestMA3360VerifiedWholePayloads/reloc (14.71s)
+    --- PASS: TestMA3360VerifiedWholePayloads/no-lzrc (10.06s)
+PASS
+ok  	zeros3	40.115s
