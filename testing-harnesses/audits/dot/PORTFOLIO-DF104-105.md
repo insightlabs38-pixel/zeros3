@@ -80,3 +80,7 @@ interaction results. This is an alternative to the two standalones,
 not an additional overlay. [MA3510](ma3510/README.md) separately
 prices empty bucket deletion under foreign multipart work; the lazy
 count trial [MA3516](ma3516/PLAN.md) has no default recommendation.
+
+[MA3524](ma3524/README.md) seals the no-index multipart delete
+fairness option at 32,768 active uploads. [MA3520](ma3520/README.md)
+holds automatic count construction (cold cost and mutation overhead).

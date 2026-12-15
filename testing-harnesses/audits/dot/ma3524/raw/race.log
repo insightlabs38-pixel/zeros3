@@ -1,0 +1,19 @@
+=== RUN   TestMA3524WideBucketDeleteDurable
+    audit_clean_current_test.go:104: MA3524 exact: signed below/at wide guard, concurrent create ordering and durable unrelated uploads
+--- PASS: TestMA3524WideBucketDeleteDurable (0.11s)
+=== RUN   TestDeleteBucket_EmptySucceeds
+--- PASS: TestDeleteBucket_EmptySucceeds (0.00s)
+=== RUN   TestDeleteBucket_MissingIsNoSuchBucket
+--- PASS: TestDeleteBucket_MissingIsNoSuchBucket (0.00s)
+=== RUN   TestDeleteBucket_NonEmptyFails
+--- PASS: TestDeleteBucket_NonEmptyFails (0.00s)
+=== RUN   TestDeleteBucket_SurvivesRestartAndRecreate
+--- PASS: TestDeleteBucket_SurvivesRestartAndRecreate (0.00s)
+=== RUN   TestJournal_DeleteBucketReplay
+--- PASS: TestJournal_DeleteBucketReplay (0.00s)
+=== RUN   TestConcurrency_DeleteBucketVsPutObjectResolvesCoherently
+--- PASS: TestConcurrency_DeleteBucketVsPutObjectResolvesCoherently (0.09s)
+=== RUN   TestMultipart_DeleteBucketRefusedWithActiveUpload
+--- PASS: TestMultipart_DeleteBucketRefusedWithActiveUpload (0.00s)
+PASS
+ok  	zeros3	1.256s
