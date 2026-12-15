@@ -1,0 +1,33 @@
+=== RUN   TestMA3438OwnerQuarantinePrice
+=== RUN   TestMA3438OwnerQuarantinePrice/4096/0/0
+2026/12/15 05:00:19 zeros3: restored 54 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3438 sample tail=4096 round=0 mode=0 ns=11818752 bytes=3414624 allocs=1840 srcBlocks=8192 quarantineBlocks=4096
+=== RUN   TestMA3438OwnerQuarantinePrice/4096/0/1
+2026/12/15 05:00:20 zeros3: restored 54 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3438 sample tail=4096 round=0 mode=1 ns=11791400 bytes=3401952 allocs=1827 srcBlocks=8192 quarantineBlocks=4096
+=== RUN   TestMA3438OwnerQuarantinePrice/1048576/0/0
+2026/12/15 05:00:20 zeros3: restored 54 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3438 sample tail=1048576 round=0 mode=0 ns=11952734 bytes=4430568 allocs=1825 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3438OwnerQuarantinePrice/1048576/0/1
+2026/12/15 05:00:20 zeros3: restored 54 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3438 sample tail=1048576 round=0 mode=1 ns=11456114 bytes=3420240 allocs=1832 srcBlocks=12288 quarantineBlocks=1048576
+=== RUN   TestMA3438OwnerQuarantinePrice/4194304/0/0
+2026/12/15 05:00:20 zeros3: restored 54 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3438 sample tail=4194304 round=0 mode=0 ns=18425921 bytes=7606320 allocs=1839 srcBlocks=12288 quarantineBlocks=4194304
+=== RUN   TestMA3438OwnerQuarantinePrice/4194304/0/1
+2026/12/15 05:00:20 zeros3: restored 54 publication unit(s) into the journal
+    audit_prefetch_scratch_test.go:107: MA3438 sample tail=4194304 round=0 mode=1 ns=14780295 bytes=3445104 allocs=1841 srcBlocks=12288 quarantineBlocks=4194304
+=== NAME  TestMA3438OwnerQuarantinePrice
+    audit_prefetch_scratch_test.go:112: MA3438 exact: restored visibility, all object bodies and same quarantine bytes
+--- PASS: TestMA3438OwnerQuarantinePrice (0.99s)
+    --- PASS: TestMA3438OwnerQuarantinePrice/4096/0/0 (0.11s)
+    --- PASS: TestMA3438OwnerQuarantinePrice/4096/0/1 (0.14s)
+    --- PASS: TestMA3438OwnerQuarantinePrice/1048576/0/0 (0.12s)
+    --- PASS: TestMA3438OwnerQuarantinePrice/1048576/0/1 (0.12s)
+    --- PASS: TestMA3438OwnerQuarantinePrice/4194304/0/0 (0.13s)
+    --- PASS: TestMA3438OwnerQuarantinePrice/4194304/0/1 (0.12s)
+=== RUN   TestMA3438CopyReadFailure
+    audit_prefetch_scratch_test.go:127: MA3438 exact: short read failure does not publish the partial stage
+--- PASS: TestMA3438CopyReadFailure (0.00s)
+PASS
+ok  	zeros3	2.041s

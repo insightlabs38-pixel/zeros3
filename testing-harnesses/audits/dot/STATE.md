@@ -484,3 +484,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - [MA3437](ma3437/README.md) passes all 11 actual import process cuts in both lanes against the exact sealed MA3433 redo engine, not a power-loss test.
 
 - [MA3431](ma3431/README.md) sealed exact bulk binary identity/scratch. Architecture retry reused stamp, normal and race receipts, then both Linux builds passed; [MA3427](ma3427/README.md) separate signed allocation evidence.
+
+- [MA3438](ma3438/README.md) real owner repair of a 32 MiB old tail fell from 36.08 to 2.54 MB allocations with exact quarantine and recovered bytes; physical output was still dense. [MA3442](ma3442/PLAN.md) sparse lab and [MA3443](ma3443/PLAN.md) exact standalone crash gate.
