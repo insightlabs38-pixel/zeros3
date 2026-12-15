@@ -848,3 +848,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3860 stages a controlled loopback request with 1 versus 4 origin slots, exact wire and demand completion before speculative drain. It keeps correct and incorrect tail predictions, holding the general policy until overlap is actually measured.
 
 - MA3832 completed all three exact replay tests normally and under race. The focus runner misspelled the producer selection; MA3862 adds a standalone exact producer assertion and reuses the existing replay receipts before both builds and inversion.
+
+- LR945 read WaRP, ACOS 2.0 and ByteTier primary material; exact legal-partition comparison over 1,344 shared-egress model cells found the range planner can pick 36% more completion time and more bytes at two slots. A six-plan shortlist helped but is not a remote measurement or an integration recommendation.
