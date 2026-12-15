@@ -6,3 +6,10 @@ check still occurs before slicing. Gate exact signed small and
 near-limit bodies, dishonest-response refusal, malformed/over-budget
 frames, partial repair/retry, race, both Linux builds and inverse.
 Alternative to MA3431, not additive. Native-stream sizing is separate.
+
+The existing short-suite selector intentionally includes the native
+64 MiB limit sentinel. It skips under -short, so the short pass-count
+gate is eight ordinary/seven runtime race plus that specifically
+named skip. Separately MA3469 runs the exact same expected test
+without -short, against the final stamped source, adding the
+two real configured byte-limit receipts.
