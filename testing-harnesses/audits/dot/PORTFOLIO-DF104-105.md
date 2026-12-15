@@ -90,3 +90,7 @@ multipart-expiry patch. [MA3533](ma3533/README.md) has actual
 process cuts, [MA3530](ma3530/README.md) foreground/cancellation
 and [MA3540](ma3540/README.md) matched loose chunk reclamation.
 Do not infer a universal fast-storage improvement.
+[MA3552](ma3552/README.md) qualifies bounded oldest expiry as
+a distinct alternative. Keep the one-row probe cheap and the
+unselected part pointers cleared. [MA3554](ma3554/PLAN.md)
+tests composition; don't stack or sum savings before it qualifies.
