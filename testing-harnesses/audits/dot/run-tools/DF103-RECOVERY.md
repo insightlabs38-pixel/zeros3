@@ -49,3 +49,12 @@ MA3382's read-only DF104/105 comparison. The owner verifier reuses
 only exact old bytes, fetching the nine changed/new compiled files
 from the immutable closure. Do not apply older sealed patches to the
 new owner and claim identical qualification.
+
+For a new clean gate, the default still uses its full selected
+suite in both normal and race. An explicit new stage may omit
+the purely static producer-identity group from race by setting
+both AUDIT_RACE_TARGETS and AUDIT_EXPECT_RACE_GROUPS while keeping
+that group in ordinary and the existing exact stamp guard.
+Keep all runtime/signed/recovery tests in race. Report the actual
+counts; do not weaken or relabel a historical gate. MA3392's
+static check alone took 24.76 s under race in its receipt.

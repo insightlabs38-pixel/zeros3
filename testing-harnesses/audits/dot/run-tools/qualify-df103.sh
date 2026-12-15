@@ -4,7 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."; r="$PWD"; d="$(dirname "$PWD")"
 stage="${1:?stage}"; slug="${2:?patch slug}"; targets="${3:?test selection}"
 expected="${4:?test groups}"; exact="${5:?new signed or exact receipts}"
-[[ "$stage" =~ ^ma[0-9]+$ && "$slug" =~ ^[a-z0-9-]+$ && "$expected" =~ ^[0-9]+$ && "$exact" =~ ^[0-9]+$ ]]
+race_targets="${AUDIT_RACE_TARGETS:-$targets}"
+race_expected="${AUDIT_EXPECT_RACE_GROUPS:-$expected}"
+[[ "$stage" =~ ^ma[0-9]+$ && "$slug" =~ ^[a-z0-9-]+$ && "$expected" =~ ^[0-9]+$ && "$race_expected" =~ ^[0-9]+$ && "$exact" =~ ^[0-9]+$ ]]
+# A caller that narrows race must declare its exact group count.
+if [[ "$race_targets" != "$targets" ]];then
+    test -n "${AUDIT_EXPECT_RACE_GROUPS:-}"
+fi
 exec 9>native-stage-0329.lock; flock -w 7200 9
 test ! -f "$stage/run.exit" || exit 0
 . ./run-tools/run_phase.sh
@@ -49,9 +55,10 @@ printf '%s exact forward and inverse\n' "$stage" >"$stage/raw/reapply.log"
 cd "$stage/src"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../$base/owner-root.json zeros3.go audit_clean_current_test.go);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -short -v -run "$targets" -count=1 -timeout=320s
-run_phase race ../raw/race.log go test -short -race -v -run "$targets" -count=1 -timeout=380s
+run_phase race ../raw/race.log go test -short -race -v -run "$race_targets" -count=1 -timeout=380s
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = "$expected"
+test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = "$race_expected"
 for p in focus race;do
- test "$(grep -c '^--- PASS: Test' "../raw/$p.log")" = "$expected"
  test "$(grep -ci -- "${AUDIT_RECEIPT_PATTERN:-$stage exact}" "../raw/$p.log")" = "$exact"
 done
 for arch in amd64 arm64;do
