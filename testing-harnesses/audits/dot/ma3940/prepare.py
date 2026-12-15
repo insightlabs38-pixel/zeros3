@@ -14,6 +14,9 @@ s=s.replace(x,'''size:=[10]int{26,26,26,26,26,26,84,124,176,210}[i]
   blocks:=repTestBlocks(18,size<<10,3914+int64(i/2))''')
 x='[][]int{{0,1},{0,2},{0,2,4}}'
 assert s.count(x)==1
-s=s.replace(x,'[][]int{{0,2,4},{0,2,4,6},{0,4,7,8},{0,2,4,7,9}}')
+s=s.replace(x,'[][]int{{0,2,4},{0,2,4,6},{0,4,7,8},{0,2,7,9}}')
+x='at:=2048+(i%4)*128+frame*113'
+assert s.count(x)==1
+s=s.replace(x,x+'\n        if offset==3 && j==0 && frame%2==1 {at+=80<<10}')
 s=s.replace('[]int{0,3,4,5,6,7}','[]int{0,4,7,8}')
 b.write_text(s)
