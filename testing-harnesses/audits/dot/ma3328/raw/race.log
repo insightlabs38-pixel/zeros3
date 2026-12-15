@@ -1,0 +1,43 @@
+=== RUN   TestMA3328ActiveUnitScan
+    audit_active_unit_scan_test.go:68: MA3328 sample round=0 arm=0 rows=435 units=66 prefix_reads=433 alloc=697216 ns=2802797
+    audit_active_unit_scan_test.go:68: MA3328 sample round=0 arm=1 rows=435 units=66 prefix_reads=0 alloc=699328 ns=2477336
+    audit_active_unit_scan_test.go:68: MA3328 sample round=0 arm=2 rows=435 units=66 prefix_reads=433 alloc=697216 ns=2673522
+    audit_active_unit_scan_test.go:68: MA3328 sample round=1 arm=0 rows=435 units=66 prefix_reads=433 alloc=172904 ns=2235531
+    audit_active_unit_scan_test.go:68: MA3328 sample round=1 arm=1 rows=435 units=66 prefix_reads=0 alloc=174952 ns=1980416
+    audit_active_unit_scan_test.go:68: MA3328 sample round=1 arm=2 rows=435 units=66 prefix_reads=433 alloc=697216 ns=2495493
+    audit_active_unit_scan_test.go:68: MA3328 sample round=2 arm=0 rows=435 units=66 prefix_reads=433 alloc=697216 ns=2728003
+    audit_active_unit_scan_test.go:68: MA3328 sample round=2 arm=1 rows=435 units=66 prefix_reads=0 alloc=699264 ns=2345507
+    audit_active_unit_scan_test.go:68: MA3328 sample round=2 arm=2 rows=435 units=66 prefix_reads=433 alloc=172904 ns=2119697
+    audit_active_unit_scan_test.go:68: MA3328 sample round=3 arm=0 rows=435 units=66 prefix_reads=433 alloc=697264 ns=2623216
+    audit_active_unit_scan_test.go:68: MA3328 sample round=3 arm=1 rows=435 units=66 prefix_reads=0 alloc=174952 ns=1878112
+    audit_active_unit_scan_test.go:68: MA3328 sample round=3 arm=2 rows=435 units=66 prefix_reads=433 alloc=697264 ns=2500049
+    audit_active_unit_scan_test.go:75: MA3328 exact validated units=66 original 4-byte reads max=433
+--- PASS: TestMA3328ActiveUnitScan (0.32s)
+=== RUN   TestMA3328NativeRecovery
+=== RUN   TestMA3328NativeRecovery/disk
+=== RUN   TestMA3328NativeRecovery/disk/torn
+2026/12/15 00:34:11 zeros3: restored 44 publication unit(s) into the journal
+=== RUN   TestMA3328NativeRecovery/disk/zeros
+2026/12/15 00:34:12 zeros3: restored 83 publication unit(s) into the journal
+=== RUN   TestMA3328NativeRecovery/disk/holes
+2026/12/15 00:34:12 zeros3: restored 83 publication unit(s) into the journal
+=== RUN   TestMA3328NativeRecovery/disk/intact
+=== RUN   TestMA3328NativeRecovery/disk/lost
+2026/12/15 00:34:12 zeros3: restored 83 publication unit(s) into the journal
+=== RUN   TestMA3328NativeRecovery/peer
+=== RUN   TestMA3328NativeRecovery/peer/same-boot
+=== RUN   TestMA3328NativeRecovery/peer/unproven
+=== NAME  TestMA3328NativeRecovery
+    audit_active_unit_scan_test.go:82: MA3328 exact owner redo across suffix losses and shared-reader prefix
+--- PASS: TestMA3328NativeRecovery (1.09s)
+    --- PASS: TestMA3328NativeRecovery/disk (1.08s)
+        --- PASS: TestMA3328NativeRecovery/disk/torn (0.19s)
+        --- PASS: TestMA3328NativeRecovery/disk/zeros (0.17s)
+        --- PASS: TestMA3328NativeRecovery/disk/holes (0.17s)
+        --- PASS: TestMA3328NativeRecovery/disk/intact (0.17s)
+        --- PASS: TestMA3328NativeRecovery/disk/lost (0.16s)
+    --- PASS: TestMA3328NativeRecovery/peer (0.01s)
+        --- PASS: TestMA3328NativeRecovery/peer/same-boot (0.00s)
+        --- PASS: TestMA3328NativeRecovery/peer/unproven (0.01s)
+PASS
+ok  	zeros3	2.445s
