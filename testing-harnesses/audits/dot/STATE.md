@@ -769,3 +769,5 @@ See [the preserved checkpoint history](STATE-HISTORY-BEFORE-DF91.md). Use the cu
 - MA3804 stages native Git compressed replay allocation controls: single exact stream borrow, bounded header/OFS scratch, independent composition, each preserving original full digest/size; raw output comparison for strict Git-generated old/full assets and all eight prior Git recipe fixtures. No change to decoder validation or persistent bytes.
 
 - MA3806 CAR1/2 range geometry separates delayed derived-index build from amortized sparse fences and checked header-sizing geometry. Small input keeps old lookup; wide warm/metadata-cold compare whole, edges, tail, cross-index and index-only with exact native bytes, and engine cache charge includes new fences.
+
+- Future fixture stages use a stable test command path and hash the generated compiler/test launchers, rather than hashing a freshly allocated temporary pathname. Successful focus or race receipts remain reusable after interruption. MA3782's corrected receipts have seven ordinary and six race passes, no skips; executable lifecycle completed under race without changing the tagged source.

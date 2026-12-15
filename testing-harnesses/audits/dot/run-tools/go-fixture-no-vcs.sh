@@ -23,5 +23,6 @@ export PATH="$(dirname "$0"):$PATH"
 exec "$@"
 SH
     chmod 700 "$wrapper_dir/go" "$wrapper_dir/audit-test-exec"
+    export AUDIT_GO_FIXTURE_EXEC="$wrapper_dir/audit-test-exec"
     export PATH="$wrapper_dir:$PATH"
 }
