@@ -1,0 +1,32 @@
+=== RUN   TestMA3838CarPublicHoldout
+=== RUN   TestMA3838CarPublicHoldout/sample-v1.car
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-v1.car ns=83191629 alloc=55110584 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-v1.car ns=4293256 alloc=1514392 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:84: MA3838 exact: sample-v1.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-wrapped-v2.car
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-wrapped-v2.car ns=138657405 alloc=59778192 warm=false mode=1 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-wrapped-v2.car ns=17523012 alloc=3090192 warm=true mode=1 refs=1049 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:84: MA3838 exact: sample-wrapped-v2.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-v2-indexless.car
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-v2-indexless.car ns=95016480 alloc=56263624 warm=false mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-v2-indexless.car ns=11194731 alloc=2664152 warm=true mode=1 refs=1049 indexmode=0 windows=68
+    audit_history_prune_typed_test.go:84: MA3838 exact: sample-v2-indexless.car public archive ranges and complete replay
+=== RUN   TestMA3838CarPublicHoldout/sample-rw-bs-v2.car
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-rw-bs-v2.car ns=2159628 alloc=992888 warm=false mode=1 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:81: MA3838 holdout name=sample-rw-bs-v2.car ns=641928 alloc=351856 warm=true mode=1 refs=3 indexmode=1 windows=69
+    audit_history_prune_typed_test.go:84: MA3838 exact: sample-rw-bs-v2.car public archive ranges and complete replay
+--- PASS: TestMA3838CarPublicHoldout (0.46s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-v1.car (0.12s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-wrapped-v2.car (0.20s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-v2-indexless.car (0.14s)
+    --- PASS: TestMA3838CarPublicHoldout/sample-rw-bs-v2.car (0.00s)
+=== RUN   TestMA3838SignedPublicCAR
+=== RUN   TestMA3838SignedPublicCAR/sample-v1.car
+=== RUN   TestMA3838SignedPublicCAR/sample-wrapped-v2.car
+=== RUN   TestMA3838SignedPublicCAR/sample-v2-indexless.car
+--- PASS: TestMA3838SignedPublicCAR (0.81s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-v1.car (0.25s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-wrapped-v2.car (0.30s)
+    --- PASS: TestMA3838SignedPublicCAR/sample-v2-indexless.car (0.27s)
+PASS
+ok  	zeros3	2.306s
