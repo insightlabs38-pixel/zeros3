@@ -1,0 +1,30 @@
+=== RUN   TestMA3426PriceFullNamespace
+=== RUN   TestMA3426PriceFullNamespace/round=0/follow=false
+    audit_prefetch_scratch_test.go:106: MA3426 follow=false cycles=18574 checkpoints=1 checkpointBytes=306925 journal=34081330 suffix=17259080
+    audit_prefetch_scratch_test.go:121: MA3426 price round=0 follow=false rows=4096 checkpointBytes=306925 settleNS=99951 opens=8 openNS=559948643 openAlloc=281695488 suffix=17259080
+=== RUN   TestMA3426PriceFullNamespace/round=0/follow=true
+    audit_prefetch_scratch_test.go:106: MA3426 follow=true cycles=18574 checkpoints=2 checkpointBytes=305346 journal=34081236 suffix=0
+    audit_prefetch_scratch_test.go:121: MA3426 price round=0 follow=true rows=4096 checkpointBytes=305346 settleNS=14921776 opens=8 openNS=172166029 openAlloc=101844488 suffix=0
+=== RUN   TestMA3426PriceFullNamespace/round=1/follow=true
+    audit_prefetch_scratch_test.go:106: MA3426 follow=true cycles=18574 checkpoints=2 checkpointBytes=305337 journal=34081422 suffix=0
+    audit_prefetch_scratch_test.go:121: MA3426 price round=1 follow=true rows=4096 checkpointBytes=305337 settleNS=18976486 opens=8 openNS=814555316 openAlloc=102411760 suffix=0
+=== RUN   TestMA3426PriceFullNamespace/round=1/follow=false
+    audit_prefetch_scratch_test.go:106: MA3426 follow=false cycles=18574 checkpoints=1 checkpointBytes=305298 journal=34081269 suffix=17299378
+    audit_prefetch_scratch_test.go:121: MA3426 price round=1 follow=false rows=4096 checkpointBytes=305298 settleNS=106320 opens=8 openNS=553430628 openAlloc=282592120 suffix=17299378
+=== RUN   TestMA3426PriceFullNamespace/round=2/follow=false
+    audit_prefetch_scratch_test.go:106: MA3426 follow=false cycles=18574 checkpoints=1 checkpointBytes=305292 journal=34081214 suffix=17277304
+    audit_prefetch_scratch_test.go:121: MA3426 price round=2 follow=false rows=4096 checkpointBytes=305292 settleNS=129846 opens=8 openNS=1073870686 openAlloc=282917736 suffix=17277304
+=== RUN   TestMA3426PriceFullNamespace/round=2/follow=true
+    audit_prefetch_scratch_test.go:106: MA3426 follow=true cycles=18574 checkpoints=2 checkpointBytes=305341 journal=34081254 suffix=0
+    audit_prefetch_scratch_test.go:121: MA3426 price round=2 follow=true rows=4096 checkpointBytes=305341 settleNS=17058361 opens=8 openNS=194857432 openAlloc=103983968 suffix=0
+=== NAME  TestMA3426PriceFullNamespace
+    audit_prefetch_scratch_test.go:155: MA3426 exact: production-floor busy debt, existing checkpoint, retained part and deep verify
+--- PASS: TestMA3426PriceFullNamespace (6.42s)
+    --- PASS: TestMA3426PriceFullNamespace/round=0/follow=false (1.45s)
+    --- PASS: TestMA3426PriceFullNamespace/round=0/follow=true (0.53s)
+    --- PASS: TestMA3426PriceFullNamespace/round=1/follow=true (1.20s)
+    --- PASS: TestMA3426PriceFullNamespace/round=1/follow=false (1.05s)
+    --- PASS: TestMA3426PriceFullNamespace/round=2/follow=false (1.56s)
+    --- PASS: TestMA3426PriceFullNamespace/round=2/follow=true (0.62s)
+PASS
+ok  	zeros3	6.532s
