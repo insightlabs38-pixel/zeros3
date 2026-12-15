@@ -1,0 +1,72 @@
+=== RUN   TestMA3362PublishedPlans
+    audit_clean_current_test.go:50: MA3362 exact published protected, mixed, dense and single-key plans
+--- PASS: TestMA3362PublishedPlans (0.03s)
+=== RUN   TestMA3362PinnedCounts
+    audit_clean_current_test.go:111: MA3362 exact old count-only snapshot and live counts after concurrent generation swap
+--- PASS: TestMA3362PinnedCounts (0.00s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: R: 66 declarations, digest cdb47d8de3fab501, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 9712333a659eed8b, escapes []
+    zeros3_df45_test.go:152: L: 3607 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4153 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 563 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest afaed9643a9681cd, escapes []
+    zeros3_df45_test.go:152: N: 3620 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3607 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 564 declarations, digest 9a836d24f8972e6c, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 156 declarations, digest d03d759bbeca9479, escapes []
+    zeros3_df45_test.go:152: D: 156 declarations, digest d03d759bbeca9479, escapes []
+--- PASS: TestDF45ProducerIdentity (4.09s)
+=== RUN   TestPrune_SelectTable
+=== RUN   TestPrune_SelectTable/empty
+=== RUN   TestPrune_SelectTable/one,_keep_0
+=== RUN   TestPrune_SelectTable/one,_keep_1
+=== RUN   TestPrune_SelectTable/several,_keep_0
+=== RUN   TestPrune_SelectTable/several,_keep_1
+=== RUN   TestPrune_SelectTable/keep_==_len
+=== RUN   TestPrune_SelectTable/keep_>_len
+=== RUN   TestPrune_SelectTable/age_none_eligible
+=== RUN   TestPrune_SelectTable/age_all_eligible
+=== RUN   TestPrune_SelectTable/age_exact_boundary_is_protected
+=== RUN   TestPrune_SelectTable/age_one_ns_past_boundary
+=== RUN   TestPrune_SelectTable/combined:_keep_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_age_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_both_protect
+--- PASS: TestPrune_SelectTable (0.00s)
+    --- PASS: TestPrune_SelectTable/empty (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_==_len (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_>_len (0.00s)
+    --- PASS: TestPrune_SelectTable/age_none_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_all_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_exact_boundary_is_protected (0.00s)
+    --- PASS: TestPrune_SelectTable/age_one_ns_past_boundary (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_keep_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_age_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_both_protect (0.00s)
+=== RUN   TestPrune_PlanScopeAndValidation
+--- PASS: TestPrune_PlanScopeAndValidation (0.00s)
+=== RUN   TestPrune_DeletedBucketHistoryIsPruneable
+--- PASS: TestPrune_DeletedBucketHistoryIsPruneable (0.00s)
+=== RUN   TestPrune_DryRunMakesNoChange
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_DryRunMakesNoChange (0.00s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.00s)
+=== RUN   TestPrune_SnapshotSurvivesPruneThenGC
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 01:36:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.01s)
+PASS
+ok  	zeros3	4.177s
