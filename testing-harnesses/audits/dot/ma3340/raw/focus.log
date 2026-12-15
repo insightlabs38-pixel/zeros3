@@ -1,0 +1,58 @@
+=== RUN   TestMA3340ExactFixedTables
+    audit_fixed_tables_test.go:97: MA3340 exact forced/natural mixed dictionary records comparisons=2304 fixed=575 dynamic=577
+--- PASS: TestMA3340ExactFixedTables (0.28s)
+=== RUN   TestMA3340FixedScratchPrice
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=0 arm=0 outputs=3072 bytes=1318776 fixed=1400 ns=51859374 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=0 arm=1 outputs=3072 bytes=1318776 fixed=1400 ns=50204168 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=0 arm=2 outputs=3072 bytes=1318776 fixed=1400 ns=49141326 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=0 arm=3 outputs=3072 bytes=1318776 fixed=1400 ns=52701723 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=1 arm=0 outputs=3072 bytes=1318776 fixed=1400 ns=52386570 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=1 arm=1 outputs=3072 bytes=1318776 fixed=1400 ns=48618237 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=1 arm=2 outputs=3072 bytes=1318776 fixed=1400 ns=49422681 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=1 arm=3 outputs=3072 bytes=1318776 fixed=1400 ns=50749059 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=2 arm=0 outputs=3072 bytes=1318776 fixed=1400 ns=50901871 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=2 arm=1 outputs=3072 bytes=1318776 fixed=1400 ns=47774405 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=2 arm=2 outputs=3072 bytes=1318776 fixed=1400 ns=49178041 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=2 arm=3 outputs=3072 bytes=1318776 fixed=1400 ns=49514308 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=3 arm=0 outputs=3072 bytes=1318776 fixed=1400 ns=50742320 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=3 arm=1 outputs=3072 bytes=1318776 fixed=1400 ns=49245353 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=3 arm=2 outputs=3072 bytes=1318776 fixed=1400 ns=50460696 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=native round=3 arm=3 outputs=3072 bytes=1318776 fixed=1400 ns=50805044 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=0 arm=0 outputs=3072 bytes=1465688 fixed=3072 ns=49375700 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=0 arm=1 outputs=3072 bytes=1465688 fixed=3072 ns=45840149 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=0 arm=2 outputs=3072 bytes=1465688 fixed=3072 ns=45500637 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=0 arm=3 outputs=3072 bytes=1465688 fixed=3072 ns=50544391 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=1 arm=0 outputs=3072 bytes=1465688 fixed=3072 ns=49244762 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=1 arm=1 outputs=3072 bytes=1465688 fixed=3072 ns=47178367 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=1 arm=2 outputs=3072 bytes=1465688 fixed=3072 ns=47710980 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=1 arm=3 outputs=3072 bytes=1465688 fixed=3072 ns=50694638 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=2 arm=0 outputs=3072 bytes=1465688 fixed=3072 ns=49087775 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=2 arm=1 outputs=3072 bytes=1465688 fixed=3072 ns=45887931 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=2 arm=2 outputs=3072 bytes=1465688 fixed=3072 ns=45309389 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=2 arm=3 outputs=3072 bytes=1465688 fixed=3072 ns=49775111 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=3 arm=0 outputs=3072 bytes=1465688 fixed=3072 ns=49268508 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=3 arm=1 outputs=3072 bytes=1465688 fixed=3072 ns=45814170 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=3 arm=2 outputs=3072 bytes=1465688 fixed=3072 ns=45663994 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=fixed round=3 arm=3 outputs=3072 bytes=1465688 fixed=3072 ns=49108156 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=0 arm=0 outputs=3072 bytes=1340720 fixed=0 ns=49833711 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=0 arm=1 outputs=3072 bytes=1340720 fixed=0 ns=50080712 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=0 arm=2 outputs=3072 bytes=1340720 fixed=0 ns=49954482 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=0 arm=3 outputs=3072 bytes=1340720 fixed=0 ns=62943314 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=1 arm=0 outputs=3072 bytes=1340720 fixed=0 ns=100695962 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=1 arm=1 outputs=3072 bytes=1340720 fixed=0 ns=74068147 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=1 arm=2 outputs=3072 bytes=1340720 fixed=0 ns=51312169 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=1 arm=3 outputs=3072 bytes=1340720 fixed=0 ns=52230574 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=2 arm=0 outputs=3072 bytes=1340720 fixed=0 ns=50305140 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=2 arm=1 outputs=3072 bytes=1340720 fixed=0 ns=52915295 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=2 arm=2 outputs=3072 bytes=1340720 fixed=0 ns=51349566 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=2 arm=3 outputs=3072 bytes=1340720 fixed=0 ns=50621096 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=3 arm=0 outputs=3072 bytes=1340720 fixed=0 ns=50602149 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=3 arm=1 outputs=3072 bytes=1340720 fixed=0 ns=50341640 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=3 arm=2 outputs=3072 bytes=1340720 fixed=0 ns=52641047 alloc=0
+    audit_fixed_tables_test.go:135: MA3340 sample mode=dynamic round=3 arm=3 outputs=3072 bytes=1340720 fixed=0 ns=57513162 alloc=0
+--- PASS: TestMA3340FixedScratchPrice (2.88s)
+=== RUN   TestDF102FixedBlockOnByteTie
+    zeros3_df102_test.go:107: 3000 records coded, 20 byte ties
+--- PASS: TestDF102FixedBlockOnByteTie (0.96s)
+PASS
+ok  	zeros3	4.132s
