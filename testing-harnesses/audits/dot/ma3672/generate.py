@@ -25,7 +25,8 @@ j=s.index('// 16e4. Grouped',i)
 p=s[i:j]
 x='''		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {'''
 assert p.count(x)==1
-p=p.replace(x,'''		if ma3672Mode&1!=0 && hi-lo==1 {
+p=p.replace(x,'''		if seg:=&segs[lo]; ma3672Mode&1!=0 && hi-lo==1 && seg.kind==zipSegStored &&
+			min(end,seg.out+seg.outLen)-max(off,seg.out)>=zipAheadBytes {
 			if err:=clip(c,lo,w);err!=nil{return err}
 			lo=hi
 			continue

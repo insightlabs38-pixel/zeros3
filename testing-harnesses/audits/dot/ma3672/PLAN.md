@@ -13,3 +13,8 @@ format, authentication or ordering. Price actual ZeroS3
 reconstruction of a mixed archive with an authentic wheel
 bundle stored verbatim, plus small and direct short-read
 controls; race the same byte oracles.
+
+The direct writer arm is limited to STORED singleton spans
+at least 16 MiB. DEFLATE singletons still get the original
+per-worker decoder context and ordering; no change to its
+scratch, accounting or proof ownership is implied.
