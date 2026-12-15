@@ -40,4 +40,10 @@ s=s.replace(x,'''var after int64
             }''')
 s=s.replace('MA3918 price fixture=%d','MA3918 price scale=%d fixture=%d').replace('physical-write=%d",fixture,budget,arm,source,stage,net,oldBytes,after,rep.BytesWritten)','physical-write=%d blocks=%d selector-median-ns=%d",scale,fixture,budget,arm,source,stage,net,oldBytes,after,rep.BytesWritten,blocks,timing[len(timing)/2])')
 s=s.rstrip()+'\n}\n'
+# Candidate count grows with physical packing. Wide cases must take the stock fallback.
+s=s.replace('len(cand) > 16','len(cand) > 64').replace('6..16 actual candidates','6..64 actual candidates')
+s=s.replace('net,after int64','net,after,blocks,n int64')
+s=s.replace('source,stage,net,after}', 'source,stage,net,after,blocks,int64(len(cand))}')
+s=s.replace('if pair[1].stage>', 'if pair[0].n > 12 && pair[0] != pair[1] { t.Fatalf("wide fallback changed selection or footprint: %+v", pair) }; if pair[1].stage>')
+assert 'pair[0].n > 12' in s and 'blocks,int64(len(cand))}' in s
 b.write_text(s)
