@@ -2,7 +2,7 @@
 
 ## Active audit: DF104/105 native owner
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T13:40:17+00:00; expires 2026-12-15T14:25:17+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-15T14:20:27+00:00; expires 2026-12-15T15:05:27+00:00.
 - Pinned integration owner (read-only): `b82b981af56f90bbc8201e3eb055948b738b2ffa`, engine `379e2843c58b26c3a97af3799f458a923bb302ab`. Audit publication goes only to `audit/dot`.
 - Resume this owner with the exact-commit overlay and `--df104105-only` recovery, then the serial launcher with `--run --df104105`. MA3538 checked the actual over-cap profile at f80bbc67: two deterministic shards, 516 plus 515 exact blobs, no downloads or repeated tests. Plan against the latest immutable overlay, validate every shard, then launch.
 - Follow-ups: actual bytes near the bulk limit (MA3469), clean decoded reuse (MA3475), balanced planner allocations/timing (MA3476), LZRC matcher and weighted apply (MA3478/MA3479), count-only pricing (MA3481). Keep experiments separate from qualified production patches.
