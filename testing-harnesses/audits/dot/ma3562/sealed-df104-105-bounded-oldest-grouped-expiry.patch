@@ -1,0 +1,185 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    42821    Pack reclamation and repacking (`zeros3 repack`)
+ //    44928    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    45388    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49193    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49705    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50218    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51430    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59204    Delta sync client, credentials, and parallel transfer
+-//    62848    Bulk logical-chunk transport (v2)
+-//    63762    Recursive directory sync
+-//    64692    Remote replication (`zeros3 replicate`)
+-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66764    Namespace (prefix/bucket) replication
+-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69548    Snapshots and restore
+-//    71821    Structural diff and inspect (introspection)
+-//    74472    Portable snapshot bundles (`zeros3 bundle`)
+-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120331    Verified decoded-window cache (B9)
+-//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123907    Windowed and estimated similarity deltas (extracted dcore)
+-//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140559    CLI dispatch, HTTP server/startup, and main
++//    49255    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49767    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50280    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51492    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55774    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58297    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59266    Delta sync client, credentials, and parallel transfer
++//    62910    Bulk logical-chunk transport (v2)
++//    63824    Recursive directory sync
++//    64754    Remote replication (`zeros3 replicate`)
++//    66124    Peer-assisted corruption repair (`zeros3 repair`)
++//    66826    Namespace (prefix/bucket) replication
++//    69402    Copy-on-write namespace fork (`zeros3 fork`)
++//    69610    Snapshots and restore
++//    71883    Structural diff and inspect (introspection)
++//    74534    Portable snapshot bundles (`zeros3 bundle`)
++//    76356    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77236    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96609    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108644    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115997    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117083    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118217    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119449    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120393    Verified decoded-window cache (B9)
++//   122679    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123969    Windowed and estimated similarity deltas (extracted dcore)
++//   126228    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134349    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140621    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -46379,34 +46379,96 @@
+ 	cutoff := now.UTC().Truncate(24*time.Hour).AddDate(0, 0, -rule.Days)
+ 	var eligible []*multipartUpload
+ 	s.mu.Lock()
+-	defer s.mu.Unlock()
++	// A one-row maintenance idle probe is not an expiry batch.
++	prioritize := limit == maxMultipartExpiryPerPass && len(s.uploads) <= 4096
+ 	for _, up := range s.uploads {
+ 		if up.bucket == rule.Bucket && strings.HasPrefix(up.key, rule.Prefix) && up.createdAt.Before(cutoff) {
+ 			eligible = append(eligible, up)
+-			if len(eligible) == limit {
++			if len(eligible) == limit && !prioritize {
+ 				break
+ 			}
+ 		}
+ 	}
++	s.mu.Unlock()
++	if prioritize && len(eligible) > limit {
++		return oldestMultipartExpiry(eligible, limit)
++	}
+ 	return eligible
+ }
+ 
++func oldestMultipartExpiry(eligible []*multipartUpload, limit int) []*multipartUpload {
++	slices.SortFunc(eligible, func(a, b *multipartUpload) int {
++		if a.createdAt.Before(b.createdAt) {
++			return -1
++		}
++		if a.createdAt.After(b.createdAt) {
++			return 1
++		}
++		return strings.Compare(a.uploadID, b.uploadID)
++	})
++	// Do not pin the unchosen but potentially large part graphs for
++	// the rest of the expiry pass through the slice's backing array.
++	clear(eligible[limit:])
++	return eligible[:limit:limit]
++}
++
++const multipartExpiryCommitGroup = 16
++
++// expireMultipart rechecks captured candidates before each durable group.
+ func (s *Store) expireMultipart(ctx context.Context, rule *multipartExpiryRule, now time.Time) (int, error) {
++	const width = multipartExpiryCommitGroup
++	pending := s.eligibleMultipartExpiry(rule, now, maxMultipartExpiryPerPass)
+ 	expired := 0
+-	for _, up := range s.eligibleMultipartExpiry(rule, now, maxMultipartExpiryPerPass) {
++	for start := 0; start < len(pending); start += width {
+ 		if err := ctx.Err(); err != nil {
+ 			return expired, err
+ 		}
+-		// ID, key, bucket and initiation time are immutable. The ordered
+-		// abort rechecks that this exact session is still open.
+-		err := s.AbortMultipartUpload(up.bucket, up.key, up.uploadID)
+-		if errors.Is(err, errNoSuchUpload) {
+-			continue
+-		}
++		selected := pending[start:min(len(pending), start+width)]
++		err := s.submitSerialMutation(func() error {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			s.commitMu.Lock()
++			defer s.commitMu.Unlock()
++			s.mu.Lock()
++			defer s.mu.Unlock()
++			frames := make([]journalFrameIn, 0, len(selected))
++			ids := make([]string, 0, len(selected))
++			for _, up := range selected {
++				if _, err := s.lookupUploadLocked(up.bucket, up.key, up.uploadID); err != nil {
++					if errors.Is(err, errNoSuchUpload) {
++						continue
++					}
++					return err
++				}
++				payload, err := json.Marshal(journalAbortMultipartPayload{UploadID: up.uploadID})
++				if err != nil {
++					return err
++				}
++				frames = append(frames, journalFrameIn{recType: recordTypeAbortMultipartUpload, payload: payload})
++				ids = append(ids, up.uploadID)
++			}
++			if len(frames) == 0 {
++				return nil
++			}
++			appendErr := func() error {
++				s.mu.Unlock()
++				defer s.mu.Lock()
++				_, err := s.journal.appendFrames(frames)
++				return err
++			}()
++			if appendErr != nil {
++				return appendErr
++			}
++			for _, id := range ids {
++				delete(s.uploads, id)
++			}
++			expired += len(ids)
++			return nil
++		})
+ 		if err != nil {
+ 			return expired, err
+ 		}
+-		expired++
+ 	}
+ 	return expired, nil
+ }
+@@ -114259,7 +114321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
++const rgProducerSource = "efa2945ff77e586eb7eeea57727822367d571a12d5c00f3530ddde0379db3509"
+ 
+ // END rgProducerSource
+ 
