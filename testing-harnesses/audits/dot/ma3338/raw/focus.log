@@ -1,0 +1,18 @@
+=== RUN   TestMA3338ExhaustiveIndex
+    audit_frame_geometry_test.go:65: MA3338 exact immutable index model, 1118208 range/cache-set cases
+--- PASS: TestMA3338ExhaustiveIndex (0.03s)
+=== RUN   TestMA3338NativeEncoderGeometry
+    audit_frame_geometry_test.go:119: MA3338 geometry case=json-1048576 frames=9 prefetchable=9 runs=1 stock_retained_indices=128 span_retained_indices=16
+    audit_frame_geometry_test.go:119: MA3338 geometry case=json-deflate-1048576 frames=9 prefetchable=0 runs=0 stock_retained_indices=0 span_retained_indices=0
+    audit_frame_geometry_test.go:119: MA3338 geometry case=reloc-1048576 frames=9 prefetchable=8 runs=1 stock_retained_indices=64 span_retained_indices=16
+    audit_frame_geometry_test.go:119: MA3338 geometry case=random-1048576 frames=2 prefetchable=0 runs=0 stock_retained_indices=0 span_retained_indices=0
+    audit_frame_geometry_test.go:119: MA3338 geometry case=json-3145728 frames=26 prefetchable=26 runs=1 stock_retained_indices=256 span_retained_indices=16
+    audit_frame_geometry_test.go:119: MA3338 geometry case=json-deflate-3145728 frames=26 prefetchable=0 runs=0 stock_retained_indices=0 span_retained_indices=0
+    audit_frame_geometry_test.go:119: MA3338 geometry case=reloc-3145728 frames=24 prefetchable=24 runs=1 stock_retained_indices=256 span_retained_indices=16
+    audit_frame_geometry_test.go:119: MA3338 geometry case=random-3145728 frames=2 prefetchable=0 runs=0 stock_retained_indices=0 span_retained_indices=0
+    audit_frame_geometry_test.go:128: MA3338 geometry case=migrated-v1 frames=6 prefetchable=0 runs=0 stock_retained_indices=0 span_retained_indices=0
+    audit_frame_geometry_test.go:128: MA3338 geometry case=migrated-v2 frames=7 prefetchable=0 runs=0 stock_retained_indices=0 span_retained_indices=0
+    audit_frame_geometry_test.go:134: MA3338 exact actual native envelopes and served archive bytes
+--- PASS: TestMA3338NativeEncoderGeometry (7.55s)
+PASS
+ok  	zeros3	7.592s
