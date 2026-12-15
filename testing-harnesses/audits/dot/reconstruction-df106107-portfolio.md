@@ -81,3 +81,9 @@ qualifies the narrow allocation-only patch, without new persistent cache.
 both actual wheel tables but held the policy change because it caused
 more reparsing under pressure. [MA3740](ma3740/PLAN.md) separates the
 independent seeker's retained lifetime from admission accounting.
+
+[MA3714](ma3714/README.md) confirmed that the composed build retains the
+large STORED allocation/demand gains. It also found slower signed short
+medians on the separate optimized ZIP fixture, so no signed latency
+recommendation. [MA3746](ma3746/PLAN.md) tests fresh and warm metadata,
+rotated arm position, and loopback versus in-process signing.

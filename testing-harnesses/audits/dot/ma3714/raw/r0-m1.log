@@ -1,0 +1,33 @@
+=== RUN   TestMA3714StoredWhole
+=== RUN   TestMA3714StoredWhole/false
+    audit_reconstruction_composition_test.go:56: MA3714 fixture family=native-false hash=5109b1ba251f833e8215b19d71e175687b1c6c8789ab51a38a65b5945bb753fd
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-false shape=0 request=23204 ns=181664 bytes=241040 demand=18500
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-false shape=1 request=1700 ns=20331 bytes=135480 demand=1503
+    audit_reconstruction_composition_test.go:101: MA3714 exact: whole and clipped ZIP ranges match byte-for-byte
+=== RUN   TestMA3714StoredWhole/true
+    audit_reconstruction_composition_test.go:56: MA3714 fixture family=native-true hash=d746f000e919bb6478ad20a7e2026aa9deb5c6664fcefc2ce9d3a99d8908e118
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-true shape=0 request=24693306 ns=11112694 bytes=41671992 demand=41456818
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-true shape=1 request=1700 ns=101854 bytes=135480 demand=1503
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-true shape=2 request=24669802 ns=7403225 bytes=24674472 demand=24669802
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-true shape=3 request=4096 ns=70176 bytes=75760 demand=4532
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-true shape=4 request=4096 ns=12178 bytes=8360 demand=4096
+    audit_reconstruction_composition_test.go:99: MA3714 price family=native-true shape=5 request=8192 ns=3753196 bytes=17198504 demand=16785312
+    audit_reconstruction_composition_test.go:101: MA3714 exact: whole and clipped ZIP ranges match byte-for-byte
+--- PASS: TestMA3714StoredWhole (0.29s)
+    --- PASS: TestMA3714StoredWhole/false (0.01s)
+    --- PASS: TestMA3714StoredWhole/true (0.28s)
+=== RUN   TestMA3714SignedArchive
+    audit_reconstruction_composition_test.go:135: MA3714 fixture family=signed-rel/b.zip hash=ddfd9e2a1c078921810e2467030096dd7d2506580946fcdd114b22f538637d8b
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=0 request=1546065 ns=57873690 bytes=25934744 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=0 request=1546065 ns=182367753 bytes=29349600 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=1 request=4096 ns=19209721 bytes=414944 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=1 request=4096 ns=8503726 bytes=413960 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=2 request=100 ns=5193279 bytes=436568 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=2 request=100 ns=5350893 bytes=403784 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=3 request=4096 ns=15430357 bytes=934216 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=3 request=4096 ns=15988129 bytes=934392 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=4 request=4096 ns=37329047 bytes=586736 demand=-1
+    audit_reconstruction_composition_test.go:157: MA3714 price family=signed-rel/b.zip shape=4 request=4096 ns=52310417 bytes=586736 demand=-1
+    audit_reconstruction_composition_test.go:170: MA3714 exact: 10 signed whole or interior responses over 1 actual ZIP representations
+--- PASS: TestMA3714SignedArchive (3.41s)
+PASS
