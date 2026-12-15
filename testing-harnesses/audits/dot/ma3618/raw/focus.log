@@ -1,0 +1,97 @@
+=== RUN   TestMA3618ForgetPricing
+=== RUN   TestMA3618ForgetPricing/cold
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=0 ns=10748692 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=1 ns=14832 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=2 ns=421 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=3 ns=7993577 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=1 mode=3 ns=7655005 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=1 mode=2 ns=25027 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=1 mode=1 ns=5167 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=1 mode=0 ns=8063647 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=2 mode=0 ns=6487129 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=2 mode=1 ns=22434 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=2 mode=2 ns=241 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=2 mode=3 ns=7691661 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=3 mode=3 ns=6576079 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=3 mode=2 ns=361 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=3 mode=1 ns=440 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=3 mode=0 ns=7834626 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=4 mode=0 ns=6526283 alloc=16777216 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=4 mode=1 ns=200 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=4 mode=2 ns=190 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=4 mode=3 ns=8206367 alloc=16777216 reps=8
+=== RUN   TestMA3618ForgetPricing/disjoint
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=0 ns=37450675 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=1 ns=25692836 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=2 ns=9548671 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=3 ns=41296111 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=1 mode=3 ns=37975382 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=1 mode=2 ns=10495189 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=1 mode=1 ns=29690200 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=1 mode=0 ns=38406968 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=2 mode=0 ns=35357899 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=2 mode=1 ns=30301368 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=2 mode=2 ns=563237642 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=2 mode=3 ns=77711049 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=3 mode=3 ns=39809287 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=3 mode=2 ns=9096630 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=3 mode=1 ns=25004083 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=3 mode=0 ns=40574817 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=4 mode=0 ns=46055063 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=4 mode=1 ns=26164302 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=4 mode=2 ns=9372967 alloc=0 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=4 mode=3 ns=38823956 alloc=41964032 reps=8
+=== RUN   TestMA3618ForgetPricing/sparse
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=0 ns=33155106 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=1 ns=26938972 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=2 ns=26228369 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=3 ns=37863848 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=1 mode=3 ns=44430913 alloc=41964144 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=1 mode=2 ns=27252745 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=1 mode=1 ns=27045181 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=1 mode=0 ns=37855566 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=2 mode=0 ns=34394185 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=2 mode=1 ns=26152374 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=2 mode=2 ns=25918882 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=2 mode=3 ns=33363910 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=3 mode=3 ns=36045716 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=3 mode=2 ns=33479215 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=3 mode=1 ns=28742391 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=3 mode=0 ns=34753056 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=4 mode=0 ns=32525868 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=4 mode=1 ns=26573720 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=4 mode=2 ns=31809282 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=4 mode=3 ns=43031247 alloc=41964032 reps=8
+=== RUN   TestMA3618ForgetPricing/dense
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=0 ns=46453363 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=1 ns=33381522 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=2 ns=28983190 alloc=25186928 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=3 ns=39711305 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=1 mode=3 ns=45525824 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=1 mode=2 ns=33029597 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=1 mode=1 ns=31790108 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=1 mode=0 ns=44319806 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=2 mode=0 ns=43190047 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=2 mode=1 ns=36445404 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=2 mode=2 ns=30088721 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=2 mode=3 ns=43485698 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=3 mode=3 ns=40055409 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=3 mode=2 ns=33748456 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=3 mode=1 ns=34139310 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=3 mode=0 ns=39942674 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=4 mode=0 ns=460075954 alloc=41964032 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=4 mode=1 ns=39497633 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=4 mode=2 ns=38560685 alloc=25186816 reps=8
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=4 mode=3 ns=45721745 alloc=41964032 reps=8
+=== NAME  TestMA3618ForgetPricing
+    audit_history_forget_memo_test.go:94: MA3618 exact: memo selected entries and bytes unchanged across all priced variants
+--- PASS: TestMA3618ForgetPricing (3.57s)
+    --- PASS: TestMA3618ForgetPricing/cold (0.11s)
+    --- PASS: TestMA3618ForgetPricing/disjoint (1.37s)
+    --- PASS: TestMA3618ForgetPricing/sparse (0.81s)
+    --- PASS: TestMA3618ForgetPricing/dense (1.28s)
+=== RUN   TestMA3618RetryAndNativePrune
+    audit_history_forget_memo_test.go:151: MA3618 exact: memo publication retry plus native prune retention and reopen
+--- PASS: TestMA3618RetryAndNativePrune (0.01s)
+PASS
+ok  	zeros3	3.587s

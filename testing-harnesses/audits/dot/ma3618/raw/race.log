@@ -1,0 +1,33 @@
+=== RUN   TestMA3618ForgetPricing
+=== RUN   TestMA3618ForgetPricing/cold
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=0 ns=17004777 alloc=4194304 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=1 ns=10466 alloc=0 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=2 ns=16085 alloc=0 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=cold r=0 mode=3 ns=16631434 alloc=4194304 reps=2
+=== RUN   TestMA3618ForgetPricing/disjoint
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=0 ns=49135848 alloc=10491008 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=1 ns=33841079 alloc=6296704 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=2 ns=20081107 alloc=0 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=disjoint r=0 mode=3 ns=46148783 alloc=10491008 reps=2
+=== RUN   TestMA3618ForgetPricing/sparse
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=0 ns=52592592 alloc=10491008 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=1 ns=37183551 alloc=6296704 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=2 ns=32568391 alloc=6296704 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=sparse r=0 mode=3 ns=36771159 alloc=10491008 reps=2
+=== RUN   TestMA3618ForgetPricing/dense
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=0 ns=47214040 alloc=10491008 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=1 ns=53378843 alloc=6296704 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=2 ns=46592912 alloc=6296704 reps=2
+    audit_history_forget_memo_test.go:89: MA3618 price shape=dense r=0 mode=3 ns=43065067 alloc=10491008 reps=2
+=== NAME  TestMA3618ForgetPricing
+    audit_history_forget_memo_test.go:94: MA3618 exact: memo selected entries and bytes unchanged across all priced variants
+--- PASS: TestMA3618ForgetPricing (1.14s)
+    --- PASS: TestMA3618ForgetPricing/cold (0.07s)
+    --- PASS: TestMA3618ForgetPricing/disjoint (0.38s)
+    --- PASS: TestMA3618ForgetPricing/sparse (0.38s)
+    --- PASS: TestMA3618ForgetPricing/dense (0.31s)
+=== RUN   TestMA3618RetryAndNativePrune
+    audit_history_forget_memo_test.go:151: MA3618 exact: memo publication retry plus native prune retention and reopen
+--- PASS: TestMA3618RetryAndNativePrune (0.01s)
+PASS
+ok  	zeros3	2.207s
