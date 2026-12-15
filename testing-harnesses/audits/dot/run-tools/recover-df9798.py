@@ -62,7 +62,7 @@ if opts.overlay:
         'ma3305/run.exit','lr898/fixture.py','lr900/extract.py','lr900/skip.go',
         'lr900/cdc_test.go','lr901/adaptive.go','lr901/run.exit'
     }
-    selected_tools.add('run-tools/resume-df99100-current.sh')
+    selected_tools.update(('run-tools/resume-df99100-current.sh','run-tools/resume-df103-current.sh','run-tools/qualify-df103.sh'))
     def current_owner_stage(path):
         stage=path.split('/')[0]
         if not re.fullmatch(r'(ma|lr)[0-9]+',stage):

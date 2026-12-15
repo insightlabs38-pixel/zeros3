@@ -1,0 +1,115 @@
+[
+  {
+    "declaration": "(*Store).applyHistoryPrune",
+    "before": "70cabcde9298cde31f370821062b85e1bf629a354d7f40c5402e930fc8d17e3c",
+    "after": "70cabcde9298cde31f370821062b85e1bf629a354d7f40c5402e930fc8d17e3c",
+    "state": "exact"
+  },
+  {
+    "declaration": "buildPruneFrames",
+    "before": "eb785e3610c976a1e6eaeb563c971d76a0d6b7c8ca4dd8c89cd9725f48a42c0d",
+    "after": "eb785e3610c976a1e6eaeb563c971d76a0d6b7c8ca4dd8c89cd9725f48a42c0d",
+    "state": "exact"
+  },
+  {
+    "declaration": "parsePruneHistoryPayload",
+    "before": "6d80cf90ec6ad13b5fc43f75e3a8270dd481d8a66ebb817f154607a74e0dc329",
+    "after": "6d80cf90ec6ad13b5fc43f75e3a8270dd481d8a66ebb817f154607a74e0dc329",
+    "state": "exact"
+  },
+  {
+    "declaration": "(*Store).planHistoryRemoval",
+    "before": "9d3a1ebfc825401cd5943244986a9474ad05d8dfd1233c08b8e5d90356251c27",
+    "after": "9d3a1ebfc825401cd5943244986a9474ad05d8dfd1233c08b8e5d90356251c27",
+    "state": "exact"
+  },
+  {
+    "declaration": "(*Store).PlanHistoryPrune",
+    "before": "1647e0581861cdde151ced418cf0c98be55a57fbba1c5ea8e368ddef3fd509f8",
+    "after": "1647e0581861cdde151ced418cf0c98be55a57fbba1c5ea8e368ddef3fd509f8",
+    "state": "exact"
+  },
+  {
+    "declaration": "(*Store).historyRows",
+    "before": "2d658a0d86399a6c5b1d5c94047ed203c4322fbb3992ac5df090b85d7941bd29",
+    "after": "2d658a0d86399a6c5b1d5c94047ed203c4322fbb3992ac5df090b85d7941bd29",
+    "state": "exact"
+  },
+  {
+    "declaration": "(*Store).markMemoForget",
+    "before": "2965f761f85a955e0756b3b76e145c082b5a7a3fdb9700131aa387e7abfd8bc9",
+    "after": "2965f761f85a955e0756b3b76e145c082b5a7a3fdb9700131aa387e7abfd8bc9",
+    "state": "exact"
+  },
+  {
+    "declaration": "(*Journal).publishUnit",
+    "before": "8925ecd5e2a7593f21bd512d81f3951f06d6cb3efa2056c63b7ffbc5692eda74",
+    "after": "8925ecd5e2a7593f21bd512d81f3951f06d6cb3efa2056c63b7ffbc5692eda74",
+    "state": "exact"
+  },
+  {
+    "declaration": "postAuthorityImportBatch",
+    "before": "0e562f1a27440bc3684c69769e516bb6294bf3de92e003084403a2beed8b42cb",
+    "after": "0e562f1a27440bc3684c69769e516bb6294bf3de92e003084403a2beed8b42cb",
+    "state": "exact"
+  },
+  {
+    "declaration": "partitionAuthoritySources",
+    "before": "ae59b7c048c191e722497a756221d84afdc82ebaf13046981c934e07aaf08423",
+    "after": "ae59b7c048c191e722497a756221d84afdc82ebaf13046981c934e07aaf08423",
+    "state": "exact"
+  },
+  {
+    "declaration": "txnUnitsOf",
+    "before": "65a9b230ab26a1edc1c886826b868b0ea15cc42a9edc77da0259f6aff743b313",
+    "after": "65a9b230ab26a1edc1c886826b868b0ea15cc42a9edc77da0259f6aff743b313",
+    "state": "exact"
+  },
+  {
+    "declaration": "readTxnUnits",
+    "before": "7187d61746eb1bb092780895d336409d89bf345d7ebef1bc87a724a35b8a2e07",
+    "after": "7187d61746eb1bb092780895d336409d89bf345d7ebef1bc87a724a35b8a2e07",
+    "state": "exact"
+  },
+  {
+    "declaration": "scanSegmentFile",
+    "before": "d1555906c330c54310feb6f5b65794ad8370f523f6b41d3c444d642d322398c2",
+    "after": "d1555906c330c54310feb6f5b65794ad8370f523f6b41d3c444d642d322398c2",
+    "state": "exact"
+  },
+  {
+    "declaration": "scanJournalRange",
+    "before": "436eb940dbbe661ff3cf9fb6e14c73e798ec0181d54a9df0302a0b8e09ae7bc6",
+    "after": "436eb940dbbe661ff3cf9fb6e14c73e798ec0181d54a9df0302a0b8e09ae7bc6",
+    "state": "exact"
+  },
+  {
+    "declaration": "(*Store).ingestPipelinedTo",
+    "before": "a4dfc6f20dbf82508986a55640ccd4bfb874eb901e130d6305d81e38ac7c5449",
+    "after": "a4dfc6f20dbf82508986a55640ccd4bfb874eb901e130d6305d81e38ac7c5449",
+    "state": "exact"
+  },
+  {
+    "declaration": "(*Store).maintainPass",
+    "before": "26424fd9fb9597d9957613cc953d9d55ee0f65adcd4dd9ee41bfed56eb168d16",
+    "after": "f6b607a06256596b00afd9a0389f17901722bf21e3d4cb20238acd03cafbc3af",
+    "state": "changed"
+  },
+  {
+    "declaration": "(*Store).maintPackLoose",
+    "after": "fd1b495f5f07cb4f5ee5a558d7f7fb1f7de1de123892fe29b92a7988853c5694",
+    "state": "added"
+  },
+  {
+    "declaration": "(*authDeltaBody).prefetchFrames",
+    "before": "00c3d1406c0d4b8c8a1a6bf91320a4ec813afeb60a17101a083af19665122185",
+    "after": "d89f31d1259f3d9ef19e4b8cec4726c675d436074df8106f80e7ff6202144da1",
+    "state": "changed"
+  },
+  {
+    "declaration": "(*pdEncoder).write",
+    "before": "b0297b92740fa53236d8f2393aab146858b3e449ae8a927daeecf83b63128f1b",
+    "after": "c0bf8c9fdb96f37028c41fb154c4b24110323ee1f73ed9be05d0ccac3119da1d",
+    "state": "changed"
+  }
+]

@@ -1,0 +1,15 @@
+=== RUN   TestMA3335MaturePrefixWake
+=== RUN   TestMA3335MaturePrefixWake/0
+    audit_loose_due_test.go:109: MA3335 exact mode=0 persisted=false reported_offset_hours=90.1209 earlier_paid=8 delay_hours=90.1209
+=== RUN   TestMA3335MaturePrefixWake/1
+    audit_loose_due_test.go:109: MA3335 exact mode=1 persisted=false reported_offset_hours=0.0000 earlier_paid=8 delay_hours=90.1209
+=== RUN   TestMA3335MaturePrefixWake/2
+    audit_loose_due_test.go:109: MA3335 exact mode=2 persisted=true reported_offset_hours=0.0000 earlier_paid=8 delay_hours=90.1209
+--- PASS: TestMA3335MaturePrefixWake (0.06s)
+    --- PASS: TestMA3335MaturePrefixWake/0 (0.02s)
+    --- PASS: TestMA3335MaturePrefixWake/1 (0.02s)
+    --- PASS: TestMA3335MaturePrefixWake/2 (0.02s)
+=== RUN   TestDF101LooseChunksPacked
+--- PASS: TestDF101LooseChunksPacked (0.60s)
+PASS
+ok  	zeros3	1.681s
