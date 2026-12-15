@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:52 EST
+Duration: 1.60s, Total samples = 1.85s (115.46%)
+Showing nodes accounting for 1.42s, 76.76% of 1.85s total
+Showing top 25 nodes out of 279
+      flat  flat%   sum%        cum   cum%
+     0.32s 17.30% 17.30%      0.32s 17.30%  crypto/internal/fips140/sha256.blockSHANI
+     0.21s 11.35% 28.65%      0.21s 11.35%  internal/runtime/syscall/linux.Syscall6
+     0.21s 11.35% 40.00%      0.21s 11.35%  runtime.memmove
+     0.19s 10.27% 50.27%      0.19s 10.27%  runtime.memclrNoHeapPointers
+     0.05s  2.70% 52.97%      0.05s  2.70%  runtime.tryDeferToSpanScan
+     0.04s  2.16% 55.14%      0.04s  2.16%  encoding/binary.Uvarint
+     0.04s  2.16% 57.30%      0.04s  2.16%  encoding/binary.bigEndian.Uint64
+     0.04s  2.16% 59.46%      0.04s  2.16%  runtime.(*mspan).moveInlineMarks
+     0.03s  1.62% 61.08%      0.03s  1.62%  memeqbody
+     0.03s  1.62% 62.70%      0.03s  1.62%  runtime.procyieldAsm
+     0.03s  1.62% 64.32%      0.07s  3.78%  zeros3.bucketLocRecs
+     0.03s  1.62% 65.95%      0.03s  1.62%  zeros3.bucketLocRecs.func1 (inline)
+     0.02s  1.08% 67.03%      0.15s  8.11%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.02s  1.08% 68.11%      0.02s  1.08%  internal/runtime/atomic.(*UnsafePointer).Load
+     0.02s  1.08% 69.19%      0.02s  1.08%  internal/runtime/maps.(*ctrlGroup).setEmpty
+     0.02s  1.08% 70.27%      0.22s 11.89%  runtime.growslice
+     0.02s  1.08% 71.35%      0.02s  1.08%  zeros3.(*nsReader).take
+     0.02s  1.08% 72.43%      0.15s  8.11%  zeros3.(*packState).addRecords
+     0.02s  1.08% 73.51%      0.07s  3.78%  zeros3.sortLocGroup
+     0.01s  0.54% 74.05%      0.01s  0.54%  crypto/internal/fips140.RecordApproved
+     0.01s  0.54% 74.59%      0.35s 18.92%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.54% 75.14%      0.01s  0.54%  crypto/internal/fips140/subtle.ConstantTimeCompare
+     0.01s  0.54% 75.68%      0.21s 11.35%  crypto/sha256.Sum256
+     0.01s  0.54% 76.22%      0.01s  0.54%  encoding/hex.Encode
+     0.01s  0.54% 76.76%      0.01s  0.54%  internal/byteorder.BEUint32

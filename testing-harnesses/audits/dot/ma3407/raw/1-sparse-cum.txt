@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:53 EST
+Duration: 1.61s, Total samples = 1.80s (112.11%)
+Showing nodes accounting for 0.69s, 38.33% of 1.80s total
+Showing top 25 nodes out of 282
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.53s 85.00%  testing.tRunner
+         0     0%     0%      1.53s 85.00%  zeros3.TestMA3407MatchedLayoutReplay
+         0     0%     0%      1.52s 84.44%  zeros3.OpenStoreShared
+         0     0%     0%      1.52s 84.44%  zeros3.OpenStoreSharedPrefix
+         0     0%     0%      1.52s 84.44%  zeros3.openStore (inline)
+         0     0%     0%      1.52s 84.44%  zeros3.openStoreWith
+         0     0%     0%      1.52s 84.44%  zeros3.openStoreWithFeatures
+         0     0%     0%      1.52s 84.44%  zeros3.openStoreWithLocator (inline)
+         0     0%     0%      1.48s 82.22%  zeros3.openStoreLocked
+     0.01s  0.56%  0.56%      1.16s 64.44%  zeros3.(*Store).txnSharedView
+     0.02s  1.11%  1.67%      1.12s 62.22%  zeros3.txnUnitsOf
+         0     0%  1.67%      0.70s 38.89%  zeros3.(*segScanMemo).get
+         0     0%  1.67%      0.70s 38.89%  zeros3.(*segScanMemo).scan (inline)
+     0.01s  0.56%  2.22%      0.70s 38.89%  zeros3.scanSegmentFile
+     0.03s  1.67%  3.89%      0.57s 31.67%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.56%  4.44%      0.51s 28.33%  crypto/internal/fips140/sha256.block
+     0.50s 27.78% 32.22%      0.50s 27.78%  crypto/internal/fips140/sha256.blockSHANI
+     0.03s  1.67% 33.89%      0.40s 22.22%  zeros3.readTxnUnits
+     0.04s  2.22% 36.11%      0.36s 20.00%  crypto/internal/fips140/sha256.(*Digest).Sum
+         0     0% 36.11%      0.36s 20.00%  crypto/sha256.Sum256
+     0.04s  2.22% 38.33%      0.30s 16.67%  crypto/internal/fips140/sha256.(*Digest).checkSum
+         0     0% 38.33%      0.29s 16.11%  zeros3.decodeTxnUnitMAC
+         0     0% 38.33%      0.21s 11.67%  runtime.systemstack
+         0     0% 38.33%      0.18s 10.00%  runtime.mallocgc
+         0     0% 38.33%      0.17s  9.44%  sync.(*WaitGroup).Go.func1

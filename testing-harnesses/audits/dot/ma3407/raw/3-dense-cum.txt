@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:57 EST
+Duration: 1.62s, Total samples = 1.88s (116.34%)
+Showing nodes accounting for 0.59s, 31.38% of 1.88s total
+Showing top 25 nodes out of 277
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.50s 79.79%  testing.tRunner
+         0     0%     0%      1.50s 79.79%  zeros3.TestMA3407MatchedLayoutReplay
+         0     0%     0%      1.49s 79.26%  zeros3.OpenStoreShared
+         0     0%     0%      1.49s 79.26%  zeros3.OpenStoreSharedPrefix
+         0     0%     0%      1.49s 79.26%  zeros3.openStore (inline)
+         0     0%     0%      1.49s 79.26%  zeros3.openStoreLocked
+         0     0%     0%      1.49s 79.26%  zeros3.openStoreWith
+         0     0%     0%      1.49s 79.26%  zeros3.openStoreWithFeatures
+         0     0%     0%      1.49s 79.26%  zeros3.openStoreWithLocator (inline)
+         0     0%     0%      1.01s 53.72%  zeros3.(*Store).txnSharedView
+         0     0%     0%      0.96s 51.06%  zeros3.txnUnitsOf
+         0     0%     0%      0.60s 31.91%  zeros3.(*segScanMemo).get
+         0     0%     0%      0.60s 31.91%  zeros3.(*segScanMemo).scan (inline)
+     0.05s  2.66%  2.66%      0.60s 31.91%  zeros3.scanSegmentFile
+         0     0%  2.66%      0.38s 20.21%  runtime.systemstack
+     0.02s  1.06%  3.72%      0.35s 18.62%  zeros3.readTxnUnits
+         0     0%  3.72%      0.34s 18.09%  runtime.mallocgc
+     0.01s  0.53%  4.26%      0.33s 17.55%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.53%  4.79%      0.27s 14.36%  crypto/internal/fips140/sha256.block
+     0.26s 13.83% 18.62%      0.26s 13.83%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 18.62%      0.25s 13.30%  zeros3.openJournalOpts
+     0.23s 12.23% 30.85%      0.23s 12.23%  internal/runtime/syscall/linux.Syscall6
+         0     0% 30.85%      0.23s 12.23%  syscall.RawSyscall6
+         0     0% 30.85%      0.23s 12.23%  syscall.Syscall6
+     0.01s  0.53% 31.38%      0.22s 11.70%  crypto/sha256.Sum256

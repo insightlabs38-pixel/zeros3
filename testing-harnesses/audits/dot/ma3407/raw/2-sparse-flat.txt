@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:55 EST
+Duration: 1.60s, Total samples = 1.82s (113.69%)
+Showing nodes accounting for 1.44s, 79.12% of 1.82s total
+Showing top 25 nodes out of 255
+      flat  flat%   sum%        cum   cum%
+     0.40s 21.98% 21.98%      0.40s 21.98%  crypto/internal/fips140/sha256.blockSHANI
+     0.24s 13.19% 35.16%      0.24s 13.19%  runtime.memmove
+     0.17s  9.34% 44.51%      0.17s  9.34%  runtime.memclrNoHeapPointers
+     0.10s  5.49% 50.00%      0.10s  5.49%  internal/runtime/syscall/linux.Syscall6
+     0.06s  3.30% 53.30%      0.51s 28.02%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.05s  2.75% 56.04%      0.35s 19.23%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.05s  2.75% 58.79%      0.05s  2.75%  memeqbody
+     0.03s  1.65% 60.44%      0.27s 14.84%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.03s  1.65% 62.09%      0.03s  1.65%  encoding/binary.Uvarint
+     0.03s  1.65% 63.74%      0.03s  1.65%  internal/runtime/maps.memHashAES
+     0.03s  1.65% 65.38%      0.03s  1.65%  runtime.madvise
+     0.03s  1.65% 67.03%      0.04s  2.20%  runtime.tryDeferToSpanScan
+     0.03s  1.65% 68.68%      0.13s  7.14%  zeros3.(*packState).addRecords
+     0.03s  1.65% 70.33%      0.04s  2.20%  zeros3.bucketLocRecs
+     0.02s  1.10% 71.43%      0.18s  9.89%  crypto/internal/fips140/hmac.(*HMAC).Sum
+     0.02s  1.10% 72.53%      0.02s  1.10%  encoding/binary.bigEndian.Uint64 (inline)
+     0.02s  1.10% 73.63%      0.02s  1.10%  internal/runtime/maps.(*ctrlGroup).setEmpty (inline)
+     0.02s  1.10% 74.73%      0.02s  1.10%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.02s  1.10% 75.82%      0.76s 41.76%  zeros3.scanSegmentFile
+     0.01s  0.55% 76.37%      0.01s  0.55%  crypto/internal/fips140/sha256.(*Digest).Reset
+     0.01s  0.55% 76.92%      0.01s  0.55%  crypto/internal/fips140deps/byteorder.BEPutUint32 (inline)
+     0.01s  0.55% 77.47%      0.01s  0.55%  encoding/hex.Encode
+     0.01s  0.55% 78.02%      0.01s  0.55%  encoding/json/internal/jsonopts.(*Struct).Join
+     0.01s  0.55% 78.57%      0.02s  1.10%  fmt.(*pp).printArg
+     0.01s  0.55% 79.12%      0.01s  0.55%  internal/runtime/atomic.(*Bool).Load

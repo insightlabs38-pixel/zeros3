@@ -1,0 +1,10 @@
+=== RUN   TestMA3407MatchedLayoutReplay
+    audit_prefetch_scratch_test.go:100: MA3407 layout dense prefix=1453885 suffix=152064 segments={open:1 sealed:0 rows:25344 units:8448 bytes:3793913}
+    audit_prefetch_scratch_test.go:100: MA3407 layout sparse prefix=1453885 suffix=152064 segments={open:1 sealed:0 rows:25344 units:8448 bytes:3793913}
+    audit_prefetch_scratch_test.go:133: MA3407 exact sample=0 lane=dense opens=52 ns=1600966746 allocated=1225397800
+    audit_prefetch_scratch_test.go:133: MA3407 exact sample=1 lane=sparse opens=77 ns=1604097832 allocated=1637362464
+    audit_prefetch_scratch_test.go:133: MA3407 exact sample=2 lane=sparse opens=68 ns=1600159087 allocated=1439604288
+    audit_prefetch_scratch_test.go:133: MA3407 exact sample=3 lane=dense opens=48 ns=1614808369 allocated=1129883360
+--- PASS: TestMA3407MatchedLayoutReplay (6.85s)
+PASS
+ok  	zeros3	6.863s

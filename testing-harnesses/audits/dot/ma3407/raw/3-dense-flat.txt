@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:57 EST
+Duration: 1.62s, Total samples = 1.88s (116.34%)
+Showing nodes accounting for 1.46s, 77.66% of 1.88s total
+Showing top 25 nodes out of 277
+      flat  flat%   sum%        cum   cum%
+     0.26s 13.83% 13.83%      0.26s 13.83%  crypto/internal/fips140/sha256.blockSHANI
+     0.23s 12.23% 26.06%      0.23s 12.23%  internal/runtime/syscall/linux.Syscall6
+     0.22s 11.70% 37.77%      0.22s 11.70%  runtime.memclrNoHeapPointers
+     0.19s 10.11% 47.87%      0.19s 10.11%  runtime.memmove
+     0.08s  4.26% 52.13%      0.10s  5.32%  runtime.tryDeferToSpanScan
+     0.05s  2.66% 54.79%      0.05s  2.66%  runtime.madvise
+     0.05s  2.66% 57.45%      0.05s  2.66%  zeros3.bucketLocRecs
+     0.05s  2.66% 60.11%      0.60s 31.91%  zeros3.scanSegmentFile
+     0.04s  2.13% 62.23%      0.11s  5.85%  zeros3.(*packState).addRecords
+     0.03s  1.60% 63.83%      0.15s  7.98%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.03s  1.60% 65.43%      0.03s  1.60%  encoding/hex.Encode
+     0.03s  1.60% 67.02%      0.03s  1.60%  internal/runtime/gc/scan.scanSpanPackedAVX512
+     0.02s  1.06% 68.09%      0.20s 10.64%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.02s  1.06% 69.15%      0.02s  1.06%  internal/runtime/atomic.(*Uint32).Load
+     0.02s  1.06% 70.21%      0.02s  1.06%  runtime.(*spanInlineMarkBits).init
+     0.02s  1.06% 71.28%      0.03s  1.60%  runtime.mapassign
+     0.02s  1.06% 72.34%      0.02s  1.06%  runtime.typePointers.next
+     0.02s  1.06% 73.40%      0.02s  1.06%  zeros3.getU24 (inline)
+     0.02s  1.06% 74.47%      0.35s 18.62%  zeros3.readTxnUnits
+     0.01s  0.53% 75.00%      0.01s  0.53%  crypto/internal/fips140.RecordApproved
+     0.01s  0.53% 75.53%      0.33s 17.55%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.53% 76.06%      0.27s 14.36%  crypto/internal/fips140/sha256.block
+     0.01s  0.53% 76.60%      0.22s 11.70%  crypto/sha256.Sum256
+     0.01s  0.53% 77.13%      0.01s  0.53%  encoding/binary.Uvarint
+     0.01s  0.53% 77.66%      0.01s  0.53%  internal/poll.(*fdMutex).rwlock

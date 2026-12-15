@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:53 EST
+Duration: 1.61s, Total samples = 1.80s (112.11%)
+Showing nodes accounting for 1.42s, 78.89% of 1.80s total
+Showing top 25 nodes out of 282
+      flat  flat%   sum%        cum   cum%
+     0.50s 27.78% 27.78%      0.50s 27.78%  crypto/internal/fips140/sha256.blockSHANI
+     0.14s  7.78% 35.56%      0.14s  7.78%  internal/runtime/syscall/linux.Syscall6
+     0.13s  7.22% 42.78%      0.13s  7.22%  runtime.memmove
+     0.12s  6.67% 49.44%      0.12s  6.67%  runtime.memclrNoHeapPointers
+     0.05s  2.78% 52.22%      0.14s  7.78%  zeros3.(*packState).addRecords
+     0.04s  2.22% 54.44%      0.36s 20.00%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.04s  2.22% 56.67%      0.30s 16.67%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.04s  2.22% 58.89%      0.04s  2.22%  runtime.madvise
+     0.04s  2.22% 61.11%      0.04s  2.22%  zeros3.bucketLocRecs
+     0.03s  1.67% 62.78%      0.57s 31.67%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.03s  1.67% 64.44%      0.40s 22.22%  zeros3.readTxnUnits
+     0.02s  1.11% 65.56%      0.02s  1.11%  crypto/internal/fips140/sha256.New (inline)
+     0.02s  1.11% 66.67%      0.02s  1.11%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.02s  1.11% 67.78%      0.02s  1.11%  memeqbody
+     0.02s  1.11% 68.89%      0.02s  1.11%  runtime.futex
+     0.02s  1.11% 70.00%      0.07s  3.89%  runtime.mapassign
+     0.02s  1.11% 71.11%      0.03s  1.67%  runtime.memhash_varlen
+     0.02s  1.11% 72.22%      0.03s  1.67%  runtime.scanObject
+     0.02s  1.11% 73.33%      0.02s  1.11%  runtime.tgkill
+     0.02s  1.11% 74.44%      0.02s  1.11%  runtime.tryDeferToSpanScan
+     0.02s  1.11% 75.56%      0.02s  1.11%  zeros3.(*nsReader).skipRef
+     0.02s  1.11% 76.67%      0.04s  2.22%  zeros3.sortLocGroup
+     0.02s  1.11% 77.78%      1.12s 62.22%  zeros3.txnUnitsOf
+     0.01s  0.56% 78.33%      0.02s  1.11%  crypto/internal/fips140.RecordApproved
+     0.01s  0.56% 78.89%      0.01s  0.56%  crypto/internal/fips140.getIndicator

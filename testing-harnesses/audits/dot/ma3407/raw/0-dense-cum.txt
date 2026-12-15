@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:52 EST
+Duration: 1.60s, Total samples = 1.85s (115.46%)
+Showing nodes accounting for 0.60s, 32.43% of 1.85s total
+Showing top 25 nodes out of 279
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.43s 77.30%  testing.tRunner
+         0     0%     0%      1.43s 77.30%  zeros3.OpenStoreShared
+         0     0%     0%      1.43s 77.30%  zeros3.OpenStoreSharedPrefix
+         0     0%     0%      1.43s 77.30%  zeros3.TestMA3407MatchedLayoutReplay
+         0     0%     0%      1.43s 77.30%  zeros3.openStore (inline)
+         0     0%     0%      1.43s 77.30%  zeros3.openStoreLocked
+         0     0%     0%      1.43s 77.30%  zeros3.openStoreWith
+         0     0%     0%      1.43s 77.30%  zeros3.openStoreWithFeatures
+         0     0%     0%      1.43s 77.30%  zeros3.openStoreWithLocator (inline)
+         0     0%     0%      1.04s 56.22%  zeros3.(*Store).txnSharedView
+         0     0%     0%      0.99s 53.51%  zeros3.txnUnitsOf
+         0     0%     0%      0.72s 38.92%  zeros3.(*segScanMemo).get
+         0     0%     0%      0.72s 38.92%  zeros3.(*segScanMemo).scan (inline)
+     0.01s  0.54%  0.54%      0.72s 38.92%  zeros3.scanSegmentFile
+     0.01s  0.54%  1.08%      0.35s 18.92%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%  1.08%      0.32s 17.30%  crypto/internal/fips140/sha256.block
+     0.32s 17.30% 18.38%      0.32s 17.30%  crypto/internal/fips140/sha256.blockSHANI
+     0.01s  0.54% 18.92%      0.26s 14.05%  zeros3.readTxnUnits
+     0.02s  1.08% 20.00%      0.22s 11.89%  runtime.growslice
+     0.01s  0.54% 20.54%      0.22s 11.89%  runtime.mallocgc
+     0.01s  0.54% 21.08%      0.21s 11.35%  crypto/sha256.Sum256
+         0     0% 21.08%      0.21s 11.35%  internal/poll.(*FD).Pread
+         0     0% 21.08%      0.21s 11.35%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 21.08%      0.21s 11.35%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+     0.21s 11.35% 32.43%      0.21s 11.35%  internal/runtime/syscall/linux.Syscall6

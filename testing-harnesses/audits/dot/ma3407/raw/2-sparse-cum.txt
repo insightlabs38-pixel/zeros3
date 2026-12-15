@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 49e10f79f84c2fffd3844f2350b6c5ce1ce100d9
+Type: cpu
+Time: 2026-12-15 03:40:55 EST
+Duration: 1.60s, Total samples = 1.82s (113.69%)
+Showing nodes accounting for 0.81s, 44.51% of 1.82s total
+Showing top 25 nodes out of 255
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.45s 79.67%  testing.tRunner
+         0     0%     0%      1.45s 79.67%  zeros3.OpenStoreShared
+         0     0%     0%      1.45s 79.67%  zeros3.OpenStoreSharedPrefix
+         0     0%     0%      1.45s 79.67%  zeros3.TestMA3407MatchedLayoutReplay
+         0     0%     0%      1.45s 79.67%  zeros3.openStore (inline)
+         0     0%     0%      1.45s 79.67%  zeros3.openStoreLocked
+         0     0%     0%      1.45s 79.67%  zeros3.openStoreWith
+         0     0%     0%      1.45s 79.67%  zeros3.openStoreWithFeatures
+         0     0%     0%      1.45s 79.67%  zeros3.openStoreWithLocator (inline)
+         0     0%     0%      1.15s 63.19%  zeros3.(*Store).txnSharedView
+         0     0%     0%      1.12s 61.54%  zeros3.txnUnitsOf
+         0     0%     0%      0.76s 41.76%  zeros3.(*segScanMemo).get
+         0     0%     0%      0.76s 41.76%  zeros3.(*segScanMemo).scan (inline)
+     0.02s  1.10%  1.10%      0.76s 41.76%  zeros3.scanSegmentFile
+     0.06s  3.30%  4.40%      0.51s 28.02%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%  4.40%      0.40s 21.98%  crypto/internal/fips140/sha256.block
+     0.40s 21.98% 26.37%      0.40s 21.98%  crypto/internal/fips140/sha256.blockSHANI
+     0.01s  0.55% 26.92%      0.36s 19.78%  zeros3.readTxnUnits
+     0.05s  2.75% 29.67%      0.35s 19.23%  crypto/internal/fips140/sha256.(*Digest).Sum
+         0     0% 29.67%      0.32s 17.58%  crypto/sha256.Sum256
+         0     0% 29.67%      0.30s 16.48%  zeros3.decodeTxnUnitMAC
+     0.03s  1.65% 31.32%      0.27s 14.84%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.24s 13.19% 44.51%      0.24s 13.19%  runtime.memmove
+         0     0% 44.51%      0.23s 12.64%  runtime.growslice
+         0     0% 44.51%      0.20s 10.99%  runtime.systemstack
