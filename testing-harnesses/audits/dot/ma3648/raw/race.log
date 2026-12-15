@@ -1,0 +1,59 @@
+=== RUN   TestMA3648ExactRetireSides
+    audit_clean_current_test.go:45: MA3648 exact: singleton/smaller/dense sides preserve current, duplicates and zero sentinel
+--- PASS: TestMA3648ExactRetireSides (0.00s)
+=== RUN   TestDF50PrecisePurgeOnPrune
+=== RUN   TestDF50PrecisePurgeOnPrune/precise
+=== RUN   TestDF50PrecisePurgeOnPrune/wholesale
+--- PASS: TestDF50PrecisePurgeOnPrune (0.23s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/precise (0.12s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/wholesale (0.11s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.02s)
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops
+--- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent (0.03s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket (0.00s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops (0.00s)
+=== RUN   TestPrune_SnapshotSurvivesPruneThenGC
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.06s)
+=== RUN   TestPrune_SharedAndRestoredRootsStayPinned
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 09:32:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SharedAndRestoredRootsStayPinned (0.07s)
+PASS
+ok  	zeros3	1.433s

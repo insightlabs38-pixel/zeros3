@@ -47,3 +47,12 @@ MA3368 checked ordered and fully protected planning. The
 current-owner work adds reusable frame/row scratch, direct
 plan-backed warm memo handling and selected-field projection,
 rather than inheriting old results or producer stamps.
+
+[MA3648 exact smaller-side retirement](ma3648/README.md)
+preserves current/shared roots and the wholesale sentinel;
+[clean patch](ma3648/sealed-df104-105-bounded-prune-retired-digest-split.patch).
+[MA3650](ma3650/PLAN.md) now queues one whole-plan/apply/reopen
+comparison of the clean components under the same immutable
+seeds rather than treating their stand-alone percentages
+as additive. Read-only all-protected and warm/cold controls
+test routing separately.
