@@ -1,0 +1,42 @@
+=== RUN   TestMA3403NegotiationWire
+    audit_clean_current_test.go:58: MA3403 exact signed empty validation: cold all missing, warm none missing, one trailing byte rejected
+--- PASS: TestMA3403NegotiationWire (0.16s)
+=== RUN   TestMA3403BulkWriter
+    audit_clean_current_test.go:120: MA3403 exact: 30 binary frame and normalization controls
+--- PASS: TestMA3403BulkWriter (0.05s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.81s)
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_present
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_missing
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/mixed
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/duplicates
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_raw
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_deflate
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/loose
+--- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState (0.80s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_present (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_missing (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/mixed (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/duplicates (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_raw (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_deflate (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/loose (0.00s)
+=== RUN   TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/15 03:35:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation (0.36s)
+=== RUN   TestBulkSync_UsesBulkAndMatchesV1Stats
+--- PASS: TestBulkSync_UsesBulkAndMatchesV1Stats (0.96s)
+=== RUN   TestBulkReplicate_InterruptedTransferResumesThroughNegotiation
+--- PASS: TestBulkReplicate_InterruptedTransferResumesThroughNegotiation (1.19s)
+PASS
+ok  	zeros3	5.462s

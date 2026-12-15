@@ -1,0 +1,129 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    55712    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    58235    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    59204    Delta sync client, credentials, and parallel transfer
+-//    62848    Bulk logical-chunk transport (v2)
+-//    63762    Recursive directory sync
+-//    64692    Remote replication (`zeros3 replicate`)
+-//    66062    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66764    Namespace (prefix/bucket) replication
+-//    69340    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69548    Snapshots and restore
+-//    71821    Structural diff and inspect (introspection)
+-//    74472    Portable snapshot bundles (`zeros3 bundle`)
+-//    76294    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77174    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96547    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108582    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   115935    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   118155    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   119387    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   120331    Verified decoded-window cache (B9)
+-//   122617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   123907    Windowed and estimated similarity deltas (extracted dcore)
+-//   126166    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   134287    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   140559    CLI dispatch, HTTP server/startup, and main
++//    62858    Bulk logical-chunk transport (v2)
++//    63780    Recursive directory sync
++//    64710    Remote replication (`zeros3 replicate`)
++//    66080    Peer-assisted corruption repair (`zeros3 repair`)
++//    66782    Namespace (prefix/bucket) replication
++//    69358    Copy-on-write namespace fork (`zeros3 fork`)
++//    69566    Snapshots and restore
++//    71839    Structural diff and inspect (introspection)
++//    74490    Portable snapshot bundles (`zeros3 bundle`)
++//    76312    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77192    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96565    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108600    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   115953    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117039    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   118173    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   119405    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   120349    Verified decoded-window cache (B9)
++//   122635    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   123925    Windowed and estimated similarity deltas (extracted dcore)
++//   126184    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   134305    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   140577    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -59923,14 +59923,24 @@
+ // digest"/"invalid length" are rejected identically everywhere instead of
+ // each endpoint growing its own slightly different validation.
+ func normalizedSyncDigest(hexDigest string, length int64) ([32]byte, string, error) {
++	sum, err := validatedSyncDigestBytes(hexDigest, length)
++	if err != nil {
++		return sum, "", err
++	}
++	return sum, hex.EncodeToString(sum[:]), nil
++}
++
++// validatedSyncDigestBytes performs the same validation for binary-only
++// callers which do not use corrected hex output.
++func validatedSyncDigestBytes(hexDigest string, length int64) ([32]byte, error) {
+ 	sum, err := decodeHexSHA256(hexDigest)
+ 	if err != nil {
+-		return sum, "", fmt.Errorf("invalid chunk digest: %w", err)
++		return sum, fmt.Errorf("invalid chunk digest: %w", err)
+ 	}
+ 	if length <= 0 || length > maxSyncChunkBytes {
+-		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
++		return sum, fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
+-	return sum, hex.EncodeToString(sum[:]), nil
++	return sum, nil
+ }
+ 
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+@@ -62972,7 +62982,7 @@
+ func encodeBulkDescriptors(kind byte, descs []syncChunkDescriptor) ([]byte, error) {
+ 	b := appendBulkHeader(make([]byte, 0, bulkFrameSize(kind, descs)), kind, len(descs), bulkDescriptorBytes(descs))
+ 	for _, d := range descs {
+-		sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
++		sum, err := validatedSyncDigestBytes(d.SHA256, d.Length)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -63508,15 +63518,23 @@
+ 			if resp.StatusCode != http.StatusOK {
+ 				return bulkStatusError("bulk negotiate", resp)
+ 			}
+-			want := make(map[string]int64, len(batch))
+-			for _, d := range batch {
+-				want[strings.ToLower(d.SHA256)] = d.Length
+-			}
+ 			br, err := newBulkReader(io.LimitReader(resp.Body, bulkFrameSize(bulkKindMissing, batch)+1), bulkKindMissing,
+ 				bulkLimits{maxRecords: len(batch), allowEmpty: true})
+ 			if err != nil {
+ 				return fmt.Errorf("bulk negotiate response: %w", err)
+ 			}
++			if br.left == 0 {
++				// Nothing requires membership lookup, but the same frame/tail
++				// validation still applies to an empty response.
++				if err := br.finish(); err != nil {
++					return fmt.Errorf("bulk negotiate response: %w", err)
++				}
++				return nil
++			}
++			want := make(map[string]int64, len(batch))
++			for _, d := range batch {
++				want[strings.ToLower(d.SHA256)] = d.Length
++			}
+ 			for {
+ 				rec, err := br.next(nil)
+ 				if err == io.EOF {
+@@ -114259,7 +114277,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a3c93b5a79dad74f5bb43fdba3eccb5abe06442a2dcafbe4bf6ba4158f051e00"
++const rgProducerSource = "da3ef43e1cbc976ae6e43c50a7630910607449a1e73e36053bc4f4e47154b339"
+ 
+ // END rgProducerSource
+ 
