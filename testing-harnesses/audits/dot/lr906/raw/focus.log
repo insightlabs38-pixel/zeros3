@@ -1,0 +1,21 @@
+=== RUN   TestLR906NativeReplay
+    audit_peek_replay_test.go:89: LR906 exact 12 complete/truncated extents and genuine 4 KiB buffer crossing
+    audit_peek_replay_test.go:106: LR906 sample arm=0 round=0 bytes=418260 repeats=28 peeked=0 ns=7399980 allocated=11946144
+    audit_peek_replay_test.go:106: LR906 sample arm=1 round=0 bytes=418260 repeats=28 peeked=64540 ns=5633240 allocated=11933712
+    audit_peek_replay_test.go:106: LR906 sample arm=2 round=0 bytes=418260 repeats=28 peeked=0 ns=7977766 allocated=11946144
+    audit_peek_replay_test.go:106: LR906 sample arm=0 round=1 bytes=418260 repeats=28 peeked=0 ns=7880539 allocated=11946256
+    audit_peek_replay_test.go:106: LR906 sample arm=1 round=1 bytes=418260 repeats=28 peeked=64540 ns=5353478 allocated=11933600
+    audit_peek_replay_test.go:106: LR906 sample arm=2 round=1 bytes=418260 repeats=28 peeked=0 ns=8271213 allocated=11946144
+    audit_peek_replay_test.go:106: LR906 sample arm=0 round=2 bytes=418260 repeats=28 peeked=0 ns=5520044 allocated=11946144
+    audit_peek_replay_test.go:106: LR906 sample arm=1 round=2 bytes=418260 repeats=28 peeked=64540 ns=5924244 allocated=11933712
+    audit_peek_replay_test.go:106: LR906 sample arm=2 round=2 bytes=418260 repeats=28 peeked=0 ns=6482106 allocated=11946256
+    audit_peek_replay_test.go:106: LR906 sample arm=0 round=3 bytes=418260 repeats=28 peeked=0 ns=8914504 allocated=11946256
+    audit_peek_replay_test.go:106: LR906 sample arm=1 round=3 bytes=418260 repeats=28 peeked=64540 ns=5668884 allocated=11933600
+    audit_peek_replay_test.go:106: LR906 sample arm=2 round=3 bytes=418260 repeats=28 peeked=0 ns=6315234 allocated=11946144
+    audit_peek_replay_test.go:106: LR906 sample arm=0 round=4 bytes=418260 repeats=28 peeked=0 ns=6890876 allocated=11946144
+    audit_peek_replay_test.go:106: LR906 sample arm=1 round=4 bytes=418260 repeats=28 peeked=64540 ns=6585030 allocated=11933600
+    audit_peek_replay_test.go:106: LR906 sample arm=2 round=4 bytes=418260 repeats=28 peeked=0 ns=6648832 allocated=11946144
+    audit_peek_replay_test.go:124: LR906 exact real owner full reopen history at 2305 borrowed frames
+--- PASS: TestLR906NativeReplay (0.22s)
+PASS
+ok  	zeros3	0.224s

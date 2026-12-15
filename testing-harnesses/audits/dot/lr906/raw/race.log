@@ -1,0 +1,9 @@
+=== RUN   TestLR906NativeReplay
+    audit_peek_replay_test.go:89: LR906 exact 12 complete/truncated extents and genuine 4 KiB buffer crossing
+    audit_peek_replay_test.go:106: LR906 sample arm=0 round=0 bytes=69460 repeats=2 peeked=0 ns=773358 allocated=148784
+    audit_peek_replay_test.go:106: LR906 sample arm=1 round=0 bytes=69460 repeats=2 peeked=770 ns=659306 allocated=147888
+    audit_peek_replay_test.go:106: LR906 sample arm=2 round=0 bytes=69460 repeats=2 peeked=0 ns=751555 allocated=148784
+    audit_peek_replay_test.go:124: LR906 exact real owner full reopen history at 385 borrowed frames
+--- PASS: TestLR906NativeReplay (0.12s)
+PASS
+ok  	zeros3	1.154s
