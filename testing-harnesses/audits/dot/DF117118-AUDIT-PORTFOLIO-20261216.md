@@ -14,9 +14,9 @@ don't stack them by applying the generated stamp hunks multiple times.
 | [MA4386 native-reuse accounting](ma4386/README.md) | Cold and already-present signed sessions exact; isolated duplicate accounting 241,056→120,528 B. | No transfer/whole-session speed claim. |
 
 [MA4416](ma4416/README.md) proves quiet, append and policy-change class
-equality on real stored packs; [MA4422](ma4422/PLAN.md) is the clean
+equality on real stored packs; [MA4422](ma4422/README.md) is the sealed clean
 qualification. [MA4420](ma4420/README.md) prices preordering alone;
-[MA4426](ma4426/PLAN.md) and [MA4428](ma4428/PLAN.md) test actual packs.
+[MA4426](ma4426/README.md) and [MA4428](ma4428/PLAN.md) test actual packs.
 
 Not selected: [MA4388](ma4388/README.md) scratch-map tiny/oversize reversal;
 [MA4408](ma4408/README.md) grouping expansion hurts sparse and singleton
