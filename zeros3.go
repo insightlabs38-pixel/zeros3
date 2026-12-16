@@ -54211,6 +54211,14 @@ func remoteRetireStub(path string) {
 	}
 	unregisterRemoteBody(path)
 	side := remoteSidecarPath(path)
+	// Collect measures the grace from the retired sidecar's mtime, and a
+	// rename keeps the offload's: stamp the retirement first (DF118). A crash
+	// between the two leaves a live sidecar with a newer mtime, which nothing
+	// reads; a failed stamp leaves a stub-less sidecar, which collect retires
+	// with its own stamp.
+	if now := time.Now(); os.Chtimes(side, now, now) != nil {
+		return
+	}
 	if err := os.Rename(side, strings.TrimSuffix(side, remoteSidecarSuffix)+remoteRetiredSuffix); err != nil && !os.IsNotExist(err) {
 		log.Printf("zeros3: retiring remote sidecar %s: %v", filepath.Base(side), err)
 		return
@@ -55528,6 +55536,9 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 			path := filepath.Join(dir, name)
 			if apply {
 				to := strings.TrimSuffix(path, remoteSidecarSuffix) + remoteRetiredSuffix
+				if err := os.Chtimes(path, now, now); err != nil { // the rename keeps the mtime (DF118)
+					return rep, err
+				}
 				if err := os.Rename(path, to); err != nil {
 					return rep, err
 				}
