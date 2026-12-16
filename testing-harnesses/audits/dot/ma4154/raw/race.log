@@ -1,0 +1,31 @@
+=== RUN   TestMA4154AdaptiveModelFrameWidth
+=== RUN   TestMA4154AdaptiveModelFrameWidth/olmo
+    adapt_test.go:249: MA4154 frontier family=olmo arm=fixed16 allocated=1318912 shares=map[16384:96] scatter=[369310 27] wide=[10848513 792] cluster=[395834 29]
+    adapt_test.go:249: MA4154 frontier family=olmo arm=fixed64 allocated=1318912 shares=map[65536:24] scatter=[1319575 24] wide=[11870950 216] cluster=[1308711 24]
+    adapt_test.go:249: MA4154 frontier family=olmo arm=fixed256 allocated=1318912 shares=map[262144:6] scatter=[5284978 24] wide=[15852897 72] cluster=[5236320 24]
+    adapt_test.go:249: MA4154 frontier family=olmo arm=adaptive-space allocated=1314816 shares=map[16384:12 65536:5 262144:4] scatter=[3231790 24] wide=[13412492 243] cluster=[5236320 24]
+    adapt_test.go:249: MA4154 frontier family=olmo arm=adaptive-mixed allocated=1314816 shares=map[16384:20 49152:1 65536:17 81920:1] scatter=[1009822 26] wide=[11574037 366] cluster=[1418118 26]
+    adapt_test.go:249: MA4154 frontier family=olmo arm=adaptive-open allocated=1314816 shares=map[16384:16 49152:1 65536:18 81920:1] scatter=[1078138 25] wide=[11574121 330] cluster=[1418118 26]
+    adapt_test.go:251: MA4154 exact: native standalone weighted frame plan and held read bytes
+=== RUN   TestMA4154AdaptiveModelFrameWidth/pythia
+    adapt_test.go:249: MA4154 frontier family=pythia arm=fixed16 allocated=770048 shares=map[16384:96] scatter=[215166 27] wide=[6312731 792] cluster=[230858 29]
+    adapt_test.go:249: MA4154 frontier family=pythia arm=fixed64 allocated=757760 shares=map[65536:24] scatter=[754343 24] wide=[6786090 216] cluster=[752025 24]
+    adapt_test.go:249: MA4154 frontier family=pythia arm=fixed256 allocated=708608 shares=map[262144:6] scatter=[2819998 24] wide=[8464138 72] cluster=[2818128 24]
+    adapt_test.go:249: MA4154 frontier family=pythia arm=adaptive-space allocated=708608 shares=map[262144:6] scatter=[2819998 24] wide=[8464138 72] cluster=[2818128 24]
+    adapt_test.go:249: MA4154 frontier family=pythia arm=adaptive-mixed allocated=708608 shares=map[262144:6] scatter=[2819998 24] wide=[8464138 72] cluster=[2818128 24]
+    adapt_test.go:249: MA4154 frontier family=pythia arm=adaptive-open allocated=708608 shares=map[262144:6] scatter=[2819998 24] wide=[8464138 72] cluster=[2818128 24]
+    adapt_test.go:251: MA4154 exact: native standalone weighted frame plan and held read bytes
+=== RUN   TestMA4154AdaptiveModelFrameWidth/smol
+    adapt_test.go:249: MA4154 frontier family=smol arm=fixed16 allocated=1064960 shares=map[14336:1 16256:2 16384:93] scatter=[309020 28] wide=[8778126 792] cluster=[317481 29]
+    adapt_test.go:249: MA4154 frontier family=smol arm=fixed64 allocated=1060864 shares=map[63488:1 65408:2 65536:21] scatter=[1105188 25] wide=[9557052 216] cluster=[1048908 24]
+    adapt_test.go:249: MA4154 frontier family=smol arm=fixed256 allocated=1056768 shares=map[260096:1 262016:2 262144:3] scatter=[4426220 25] wide=[12749482 72] cluster=[4194840 24]
+    adapt_test.go:249: MA4154 frontier family=smol arm=adaptive-space allocated=1056768 shares=map[260096:1 262016:2 262144:3] scatter=[4426220 25] wide=[12749482 72] cluster=[4194840 24]
+    adapt_test.go:249: MA4154 frontier family=smol arm=adaptive-mixed allocated=1060864 shares=map[16384:9 49024:1 65536:18 81792:1 112640:1] scatter=[1091566 28] wide=[9404760 263] cluster=[1136068 26]
+    adapt_test.go:249: MA4154 frontier family=smol arm=adaptive-open allocated=1060864 shares=map[16384:9 49024:1 65536:18 81792:1 112640:1] scatter=[1091566 28] wide=[9404760 263] cluster=[1136068 26]
+    adapt_test.go:251: MA4154 exact: native standalone weighted frame plan and held read bytes
+--- PASS: TestMA4154AdaptiveModelFrameWidth (71.57s)
+    --- PASS: TestMA4154AdaptiveModelFrameWidth/olmo (15.93s)
+    --- PASS: TestMA4154AdaptiveModelFrameWidth/pythia (33.63s)
+    --- PASS: TestMA4154AdaptiveModelFrameWidth/smol (22.01s)
+PASS
+ok  	command-line-arguments	72.592s
