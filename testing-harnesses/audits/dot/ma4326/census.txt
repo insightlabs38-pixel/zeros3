@@ -1,0 +1,72 @@
+
+type ma4326Extent struct{pack int32; start,end,logical int64}
+
+func TestMA4326PublicRepoListing(t *testing.T){
+ useProductionLayout(t)
+ for id,c:=range []struct{name,path,prefix string}{
+   {"curl","ma3349/inputs/curl-8.24.0.tar.gz","tests/"},
+   {"nginx","lr621/corpus/nginx-1.28.3.tar.gz","src/"},
+ } {
+  data:=ma4326Archive(t,c.path)
+  for order:=range 2{
+   files:=append([]ma4326File(nil),data...)
+   if order==1{
+    r:=rand.New(rand.NewSource(int64(4318+id)))
+    r.Shuffle(len(files),func(i,j int){files[i],files[j]=files[j],files[i]})
+   }
+   t.Run(fmt.Sprintf("%s-order-%d",c.name,order),func(t *testing.T){
+    e:=p2New(t)
+    for _,f:=range files{_,err:=e.s.PutObject("b",f.key,f.data,"application/octet-stream",nil);mustOK(t,err)}
+    e.s.sealSegments()
+    s:=e.s;st:=s.packSnap()
+    for _,pref:=range []string{"",c.prefix}{
+     pg,err:=s.ListObjectsV2("b",pref,"","",512);mustOK(t,err)
+     if len(pg.contents)<128{t.Fatal("page too small")}
+     if s.packSnap()!=st{t.Fatal("changed pack snapshot")}
+     windows:=make([][]ma4326Extent,0,(len(pg.contents)+63)/64)
+     located:=0
+     var gaps []int64
+     for i:=0;i<len(pg.contents);i+=64{
+      var rows []ma4326Extent
+      for _,v:=range pg.contents[i:min(i+64,len(pg.contents))]{
+       sum:=v.entry.manifestSHA256
+       loc,ok:=packPrimary(s,st,nil,sum,-1)
+       if !ok||loc.tier!=tierHot||st.packs[loc.pack].open||st.isGone(uint32(loc.pack))||s.chunkRetired(sum){continue}
+       from,to:=int64(loc.off)-st.locEntry(sum,loc).recHdr(),int64(loc.off)+int64(loc.stored)
+       if from>=0&&to>from&&to-from<=64<<10 {rows=append(rows,ma4326Extent{loc.pack,from,to,int64(loc.logical)})}
+      }
+      located+=len(rows)
+      sort.Slice(rows,func(i,j int)bool{if rows[i].pack!=rows[j].pack{return rows[i].pack<rows[j].pack};return rows[i].start<rows[j].start})
+      for j:=1;j<len(rows);j++{if rows[j-1].pack==rows[j].pack&&rows[j].start>=rows[j-1].end{gaps=append(gaps,rows[j].start-rows[j-1].end)}}
+      windows=append(windows,rows)
+     }
+     sort.Slice(gaps,func(i,j int)bool{return gaps[i]<gaps[j]})
+     p50,p95:=int64(-1),int64(-1)
+     if len(gaps)!=0{p50,p95=gaps[len(gaps)/2],gaps[(len(gaps)-1)*95/100]}
+     for _,limit:=range []int64{0,256,512,1024,4096,16384}{
+      covered,calls:=0,0
+      var extra,useful int64
+      for _,w:=range windows{
+       for i:=0;i<len(w);{
+        first:=w[i];end,added,logical:=first.end,int64(0),first.logical
+        j:=i+1
+        for ;j<len(w);j++{
+         cur:=w[j];gap:=cur.start-end
+         if cur.pack!=first.pack||gap<0||gap>limit||cur.end-first.start>64<<10||extra+added+gap>128<<10||logical+cur.logical>int64(packRunMaxLogical){break}
+         end=cur.end;added+=gap;logical+=cur.logical
+        }
+        if j-i>=4 {
+         covered+=j-i; calls++;extra+=added;useful+=end-first.start-added
+        }
+        i=j
+       }
+      }
+      if limit==256&&covered!=0{t.Fatal("modeled current shape contradicts measured holdout",c.name,pref,covered)}
+      t.Logf("MA4326 gap corpus=%s order=%d prefix=%q rows=%d located=%d gaps=%d p50=%d p95=%d cap=%d covered=%d calls=%d extra=%d useful=%d",c.name,order,pref,len(pg.contents),located,len(gaps),p50,p95,limit,covered,calls,extra,useful)
+     }
+    }
+   })
+  }
+ }
+ t.Log("MA4326 holdout locator census complete")
+}

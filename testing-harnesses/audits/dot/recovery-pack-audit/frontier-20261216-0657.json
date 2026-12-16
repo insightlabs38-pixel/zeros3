@@ -1,0 +1,1081 @@
+{
+  "schema": 1,
+  "root": "testing-harnesses/audits/dot/",
+  "snapshot": "3e2cefaf0ac58fdeeef59387f95123f16efc2d47",
+  "owner": "aad58753eed8bee18da5e77d9fccb7a55d18a853",
+  "engine": "f5d66b7ca7c1fbc9c8c08b4dd808d8e2d145e62e",
+  "stages": [
+    {
+      "name": "ma4294",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4294/PLAN.md",
+          "blob": "c2f7c3b095b1491947ce2e1cfef8b6a96715ae70",
+          "size": 941
+        },
+        {
+          "path": "ma4294/README.md",
+          "blob": "c1ce765254308f68f323662b280e614d0483a3e3",
+          "size": 1254
+        },
+        {
+          "path": "ma4294/candidate-opaque-parquet-verified-view-and-clip.patch",
+          "blob": "3c0b64599066e0270d9ee0c7c8e47e173f212400",
+          "size": 5730
+        },
+        {
+          "path": "ma4294/combined_test.go",
+          "blob": "16009e95331bd3a11834dc07313ae7938bafe8de",
+          "size": 3866
+        },
+        {
+          "path": "ma4294/generate.py",
+          "blob": "303bd6716cbc08087eef5a9eed4d8ea080445ffd",
+          "size": 1350
+        },
+        {
+          "path": "ma4294/raw/build-patches.sha256",
+          "blob": "94f1eb8e87368d43b241228570312052b8513df4",
+          "size": 414
+        },
+        {
+          "path": "ma4294/raw/engine.blob",
+          "blob": "b7056d43c828731309111cdfe9116dbe7c0580cc",
+          "size": 41
+        },
+        {
+          "path": "ma4294/raw/focus.log",
+          "blob": "5e1e61110b557b548ea87dc24e2ac8b568e1ee47",
+          "size": 12566
+        },
+        {
+          "path": "ma4294/raw/focus.log.focus.sha256",
+          "blob": "b7ebdc9537791661f36e1f6f294e4a5ffa60dc8e",
+          "size": 130
+        },
+        {
+          "path": "ma4294/raw/linux-amd64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4294/raw/linux-amd64.log.linux-amd64.sha256",
+          "blob": "0defab259fc47cbd912cb0b28b0615920f377df6",
+          "size": 130
+        },
+        {
+          "path": "ma4294/raw/linux-arm64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4294/raw/linux-arm64.log.linux-arm64.sha256",
+          "blob": "d3af577c01bd902f43135c6513140b4c2e6827f3",
+          "size": 130
+        },
+        {
+          "path": "ma4294/raw/race.log",
+          "blob": "21581e51248fce5b53d21d750891439bd87a4800",
+          "size": 4735
+        },
+        {
+          "path": "ma4294/raw/race.log.race.sha256",
+          "blob": "ec73c48529c978c4091754bf0fc99c501477d079",
+          "size": 130
+        },
+        {
+          "path": "ma4294/raw/stamp.log",
+          "blob": "a293feeeb5ae15b3197453a5ab4cbdc26f385344",
+          "size": 7937
+        },
+        {
+          "path": "ma4294/reverse-opaque-parquet-verified-view-and-clip.patch",
+          "blob": "0a8c25646ef26045d3a8009bb8226e1f01505b2d",
+          "size": 5730
+        },
+        {
+          "path": "ma4294/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4294/run.sh",
+          "blob": "3bd47766eccf81f6dc0cfad2d66053533f1248dd",
+          "size": 3531
+        }
+      ]
+    },
+    {
+      "name": "ma4296",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4296/PLAN.md",
+          "blob": "de663421b5a6dd427b0f18cd4f8e4dc1020ec1a4",
+          "size": 866
+        },
+        {
+          "path": "ma4296/README.md",
+          "blob": "03f6e0a96f65c4c695c8dcf40e0a8cf81e1d07dc",
+          "size": 1080
+        },
+        {
+          "path": "ma4296/candidate-exact-width-nrc-direct-reconstruction.patch",
+          "blob": "af756c2ed00810a86c7ea5d205da3288383d78c5",
+          "size": 2784
+        },
+        {
+          "path": "ma4296/generate.py",
+          "blob": "c92382be2cb879a245c42a35c806df2d2dd12c0e",
+          "size": 1766
+        },
+        {
+          "path": "ma4296/raw/build-patches.sha256",
+          "blob": "ae9fdee070e0f11fe62d329e380bc1e45e8b9d1b",
+          "size": 414
+        },
+        {
+          "path": "ma4296/raw/engine.blob",
+          "blob": "d4b473ead659f4e68acc255e45aef6037171d7c9",
+          "size": 41
+        },
+        {
+          "path": "ma4296/raw/focus.log",
+          "blob": "dd9da79b59c0bf9e994833122c76e8c9e8118692",
+          "size": 23395
+        },
+        {
+          "path": "ma4296/raw/focus.log.focus.sha256",
+          "blob": "7547e65b57d8cf0c01ca37d4a6520cf8007a24ec",
+          "size": 130
+        },
+        {
+          "path": "ma4296/raw/linux-amd64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4296/raw/linux-amd64.log.linux-amd64.sha256",
+          "blob": "5fa009d678edc928a7ff4f4a8b8942383b966144",
+          "size": 130
+        },
+        {
+          "path": "ma4296/raw/linux-arm64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4296/raw/linux-arm64.log.linux-arm64.sha256",
+          "blob": "6a5c59e8a3de7ed4f43f8653ab044aab3a84b7c6",
+          "size": 130
+        },
+        {
+          "path": "ma4296/raw/race.log",
+          "blob": "b56d3f0c2b8e9015fddc9ed6bc874a2ea87d3348",
+          "size": 14251
+        },
+        {
+          "path": "ma4296/raw/race.log.race.sha256",
+          "blob": "62371a81a630858fbe8a1c4c61d5e04fdf64f4b1",
+          "size": 130
+        },
+        {
+          "path": "ma4296/raw/stamp.log",
+          "blob": "84cd1b4a375b6a4a703acb8c2917712a86ec2710",
+          "size": 7937
+        },
+        {
+          "path": "ma4296/reverse-exact-width-nrc-direct-reconstruction.patch",
+          "blob": "148fbdd40eded6a706a15e337c36a49521092dc4",
+          "size": 2784
+        },
+        {
+          "path": "ma4296/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4296/run.sh",
+          "blob": "2d456300b39a1d341bd9d5794f8358c58d7497fa",
+          "size": 3393
+        },
+        {
+          "path": "ma4296/tests.py",
+          "blob": "8e277531605723eb016d1f9b65f3b9d6851c78de",
+          "size": 1790
+        }
+      ]
+    },
+    {
+      "name": "ma4298",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4298/PLAN.md",
+          "blob": "01db7fab4f8fc1128eb0da7cc52f6bc663fad7e1",
+          "size": 1207
+        },
+        {
+          "path": "ma4298/README.md",
+          "blob": "2e11dc728918a423c5b88f11a297a0c890247d07",
+          "size": 1446
+        },
+        {
+          "path": "ma4298/heap.log",
+          "blob": "2ef2991a873a71a1f2e9488e5b5a3b6d0f3c466f",
+          "size": 761
+        },
+        {
+          "path": "ma4298/heap_test.go",
+          "blob": "a917b157aabb2106bcc923882be5e8306a34790e",
+          "size": 4358
+        },
+        {
+          "path": "ma4298/raw/focus.log",
+          "blob": "9059db41ddc98a3f27a173613280dbc7b038e090",
+          "size": 11563
+        },
+        {
+          "path": "ma4298/raw/focus.log.focus.sha256",
+          "blob": "9cf70ebe53b9d50c28321151a2756afc44bd51b5",
+          "size": 130
+        },
+        {
+          "path": "ma4298/raw/race.log",
+          "blob": "a90d1717a0fdc92073f19a266f4de299583c85ca",
+          "size": 3379
+        },
+        {
+          "path": "ma4298/raw/race.log.race.sha256",
+          "blob": "ec90866076d41eed81a554829f7dffb5a535dfd2",
+          "size": 130
+        },
+        {
+          "path": "ma4298/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4298/run.sh",
+          "blob": "0d77c0aebae2abb9b43bd9404586ff17e31497b2",
+          "size": 2048
+        },
+        {
+          "path": "ma4298/summarize.py",
+          "blob": "ba4aab7ae22319f8ced446fbda90f5bf9685110f",
+          "size": 776
+        }
+      ]
+    },
+    {
+      "name": "ma4300",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4300/PLAN.md",
+          "blob": "2d2c5f5f4d9c2ffd0ecbb2abaa298ace00bce5b9",
+          "size": 963
+        },
+        {
+          "path": "ma4300/README.md",
+          "blob": "546598d2f081f6856d50febd0d26f487145fc8a4",
+          "size": 1080
+        },
+        {
+          "path": "ma4300/candidate-bounded-list-manifest-scratch.patch",
+          "blob": "5f88730c0b8140389667cacc5bc43c80fb2e92e9",
+          "size": 8337
+        },
+        {
+          "path": "ma4300/generate.py",
+          "blob": "7fc4d5b1cdd557b8214a2a946e29542d8c5c577a",
+          "size": 1480
+        },
+        {
+          "path": "ma4300/raw/build-patches.sha256",
+          "blob": "bb09ac2a141b80f418013c8fc54df329d07611c3",
+          "size": 398
+        },
+        {
+          "path": "ma4300/raw/engine.blob",
+          "blob": "a1909d203478caa69f4c897db7875768e4246e49",
+          "size": 41
+        },
+        {
+          "path": "ma4300/raw/focus.log",
+          "blob": "b8bdd2c688429f4c7a4c3ce7af0b9ea727e2bc17",
+          "size": 8211
+        },
+        {
+          "path": "ma4300/raw/focus.log.focus.sha256",
+          "blob": "92bcb1d0e27cae932e7d0760a4feddc8938ad1af",
+          "size": 130
+        },
+        {
+          "path": "ma4300/raw/linux-amd64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4300/raw/linux-amd64.log.linux-amd64.sha256",
+          "blob": "f2b948ade088c88d64a3a3e31ccbe80c07cfe623",
+          "size": 130
+        },
+        {
+          "path": "ma4300/raw/linux-arm64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4300/raw/linux-arm64.log.linux-arm64.sha256",
+          "blob": "ced0ddd7c9df3bfbdc1cb2c2a56313dfd209c610",
+          "size": 130
+        },
+        {
+          "path": "ma4300/raw/race.log",
+          "blob": "e4d3008044fe7244cc1782c57a252f37e3ee0ed4",
+          "size": 352
+        },
+        {
+          "path": "ma4300/raw/race.log.race.sha256",
+          "blob": "0b332a54236b9ea730798397d6a91cb8b6ef2645",
+          "size": 130
+        },
+        {
+          "path": "ma4300/raw/stamp.log",
+          "blob": "484f4e818cca876f2752061a92ed298fa8501bdd",
+          "size": 7937
+        },
+        {
+          "path": "ma4300/reverse-bounded-list-manifest-scratch.patch",
+          "blob": "e067b86164e37c15efc2ede3b54b1852733093dc",
+          "size": 8337
+        },
+        {
+          "path": "ma4300/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4300/run.sh",
+          "blob": "cac7d2833e09faad7b5421d663eb9c96dfea8919",
+          "size": 2955
+        },
+        {
+          "path": "ma4300/scratch_test.go",
+          "blob": "916458d2274d8f3e51b264afa2b9778d386194ce",
+          "size": 3029
+        }
+      ]
+    },
+    {
+      "name": "ma4302",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4302/NEXT.md",
+          "blob": "9fe7585ce69b3158365788f3fa37a52c1a81036b",
+          "size": 1138
+        },
+        {
+          "path": "ma4302/PLAN.md",
+          "blob": "f0c0563e601a547d30b4ce38282636b2f5c95fe2",
+          "size": 958
+        },
+        {
+          "path": "ma4302/README.md",
+          "blob": "5e9f4046cbf03e279bd303b6f40903ab7ca85190",
+          "size": 1288
+        },
+        {
+          "path": "ma4302/locality_test.go",
+          "blob": "1bca69b97181f964d8465ca6156a408a1bb05a79",
+          "size": 4379
+        },
+        {
+          "path": "ma4302/raw/focus.log",
+          "blob": "a04455a822f9ec22ef920e579c1ddd6db8d6fee6",
+          "size": 17048
+        },
+        {
+          "path": "ma4302/raw/focus.log.focus.sha256",
+          "blob": "fea71bd3073b2a0abbf0d00ab49b9350b150875b",
+          "size": 130
+        },
+        {
+          "path": "ma4302/raw/race.log",
+          "blob": "c1828dab55467a1aaf462a38a5088258aeead5f2",
+          "size": 17048
+        },
+        {
+          "path": "ma4302/raw/race.log.race.sha256",
+          "blob": "5ceeb71f7774744b5df6af036d1464e63307b04a",
+          "size": 130
+        },
+        {
+          "path": "ma4302/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4302/run.sh",
+          "blob": "39e74ac27b9c01c1366e285cdef7f761bbfa4a77",
+          "size": 1691
+        }
+      ]
+    },
+    {
+      "name": "ma4304",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4304/PLAN.md",
+          "blob": "4c084f140d000fb5be53d6d7a991346a5fd0a32d",
+          "size": 951
+        },
+        {
+          "path": "ma4304/README.md",
+          "blob": "c01ffaba63254a0786c67381b42509265e2ac1b9",
+          "size": 1268
+        },
+        {
+          "path": "ma4304/candidate-scoped-parquet-and-verified-opaque.patch",
+          "blob": "d721b6dc351aef222529ce0b7865d0969250e630",
+          "size": 12788
+        },
+        {
+          "path": "ma4304/fixture.json",
+          "blob": "156f85542b3abe13968b1c964fc03dc0a3866194",
+          "size": 96
+        },
+        {
+          "path": "ma4304/generate.py",
+          "blob": "1403c420b96012f2574b2fabfa58cd9fe4a0a6f1",
+          "size": 1118
+        },
+        {
+          "path": "ma4304/make-fixtures.py",
+          "blob": "08c36e04dd79bf585b008f8650837e989c3ce1ff",
+          "size": 2326
+        },
+        {
+          "path": "ma4304/mixed_test.go",
+          "blob": "cbc3419846a30383ba292b9a4b910ce35de690be",
+          "size": 3201
+        },
+        {
+          "path": "ma4304/raw/build-patches.sha256",
+          "blob": "94a40d395f136b08d27b53b804aa68526c628006",
+          "size": 408
+        },
+        {
+          "path": "ma4304/raw/engine.blob",
+          "blob": "561defbb312c3ee53477391887580c7239913485",
+          "size": 41
+        },
+        {
+          "path": "ma4304/raw/focus.log",
+          "blob": "b80b9fe31f9fe2f528e5dc0756f1aead9e79e987",
+          "size": 20561
+        },
+        {
+          "path": "ma4304/raw/focus.log.focus.sha256",
+          "blob": "33fec67a7998499d49ac8f09d147e37c176ed840",
+          "size": 130
+        },
+        {
+          "path": "ma4304/raw/linux-amd64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4304/raw/linux-amd64.log.linux-amd64.sha256",
+          "blob": "278995337034fe7a721d0144d583967e158574fe",
+          "size": 130
+        },
+        {
+          "path": "ma4304/raw/linux-arm64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4304/raw/linux-arm64.log.linux-arm64.sha256",
+          "blob": "f6a217c64d48bf0631eb6d64a8c3a623bce3a9b1",
+          "size": 130
+        },
+        {
+          "path": "ma4304/raw/race.log",
+          "blob": "abbe2692ddd1a2b683e1e560ce66d9563a9e0e59",
+          "size": 12733
+        },
+        {
+          "path": "ma4304/raw/race.log.race.sha256",
+          "blob": "1e9f7c039e402c3f26df2be2116da8c1ae263573",
+          "size": 130
+        },
+        {
+          "path": "ma4304/raw/stamp.log",
+          "blob": "57470886e110ce0dcca2bb428da23590a501abc5",
+          "size": 7937
+        },
+        {
+          "path": "ma4304/reverse-scoped-parquet-and-verified-opaque.patch",
+          "blob": "a6a0104b5b7b506b414890cb322832099a4abd80",
+          "size": 12788
+        },
+        {
+          "path": "ma4304/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4304/run.sh",
+          "blob": "64b16c07ab5e87a4aa5a88dd464cedbf70cb1595",
+          "size": 4038
+        }
+      ]
+    },
+    {
+      "name": "ma4306",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4306/PLAN.md",
+          "blob": "b52d9ab311723070bf008bababa7091c1985be04",
+          "size": 925
+        },
+        {
+          "path": "ma4306/README.md",
+          "blob": "69ffb2f9dd2d60986321bd5311bc6819b36b25b3",
+          "size": 1191
+        },
+        {
+          "path": "ma4306/generate.py",
+          "blob": "fd86dfb01a9abc8081dc0de94e71221b4546ad8c",
+          "size": 3175
+        },
+        {
+          "path": "ma4306/paired.log",
+          "blob": "c18137ff3a9289c4cfc5c269b41798656ba20ab9",
+          "size": 478
+        },
+        {
+          "path": "ma4306/raw/focus.log",
+          "blob": "bd7c971151267895665e300c341c23e5478b7728",
+          "size": 6127
+        },
+        {
+          "path": "ma4306/raw/focus.log.focus.sha256",
+          "blob": "7f3481072f7260e260cfbcda6d14371e9e5123b6",
+          "size": 130
+        },
+        {
+          "path": "ma4306/raw/race.log",
+          "blob": "a931f0e3343f2a6c836b02d645aaddf760d61b21",
+          "size": 2096
+        },
+        {
+          "path": "ma4306/raw/race.log.race.sha256",
+          "blob": "49ddfbb3cb48750f8462fe2928c4392ee680a271",
+          "size": 130
+        },
+        {
+          "path": "ma4306/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4306/run.sh",
+          "blob": "a99721e882eb5b9ad3989f5728ddc6690160db7a",
+          "size": 2241
+        },
+        {
+          "path": "ma4306/summarize.py",
+          "blob": "a244cdbaf32cc12f34fe50f5acc05fef0c0997d0",
+          "size": 1185
+        },
+        {
+          "path": "ma4306/whole_test.go",
+          "blob": "71cb57d1bc3bb6cbba703dc7fe24943ff95c96bf",
+          "size": 8025
+        }
+      ]
+    },
+    {
+      "name": "ma4308",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4308/PLAN.md",
+          "blob": "890d57d7ef12ac42d3a5d4de326071f83adc8b1f",
+          "size": 1033
+        },
+        {
+          "path": "ma4308/README.md",
+          "blob": "509c23d915bb8762510a23986e6a5392ad3c378c",
+          "size": 1269
+        },
+        {
+          "path": "ma4308/generate.py",
+          "blob": "ce5a193f1af733a22c6327b39bddf16f8dda164e",
+          "size": 1495
+        },
+        {
+          "path": "ma4308/physical.log",
+          "blob": "a2449daebd718c14ae1eb2e40c2a10478e779ab9",
+          "size": 953
+        },
+        {
+          "path": "ma4308/physical_test.go",
+          "blob": "d5b93d1b338be4f05cc10014d228f724fa4bde09",
+          "size": 3700
+        },
+        {
+          "path": "ma4308/raw/focus.log",
+          "blob": "9c6fa9797bb53e86c0982343d9d219af6af9c216",
+          "size": 22879
+        },
+        {
+          "path": "ma4308/raw/focus.log.focus.sha256",
+          "blob": "51ad84e15630109437955b7443c0791979f15ddc",
+          "size": 130
+        },
+        {
+          "path": "ma4308/raw/race.log",
+          "blob": "e10bd6ce8737477d0d1d8ab3026ac6bc2e19552e",
+          "size": 4043
+        },
+        {
+          "path": "ma4308/raw/race.log.race.sha256",
+          "blob": "57c4b676834320f59f85456af672957a881e3b2b",
+          "size": 130
+        },
+        {
+          "path": "ma4308/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4308/run.sh",
+          "blob": "5d4323b4e171572093bef12ef08958bca406976b",
+          "size": 1906
+        },
+        {
+          "path": "ma4308/summarize.py",
+          "blob": "80abeffd41e7ed90c4f8c7172e217a08a54fec24",
+          "size": 822
+        },
+        {
+          "path": "ma4308/tests.py",
+          "blob": "a20943509359d13a2474ed0446a7af5733be5fa2",
+          "size": 431
+        }
+      ]
+    },
+    {
+      "name": "ma4310",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4310/PLAN.md",
+          "blob": "5a704ee410610184a2105ae5925101f20b0b979a",
+          "size": 788
+        },
+        {
+          "path": "ma4310/README.md",
+          "blob": "45cc91f170eedf3731a4f997d9ff62bbff04d2fc",
+          "size": 818
+        },
+        {
+          "path": "ma4310/candidate-bounded-raw-sampler-index-scratch.patch",
+          "blob": "973b25e595ea607a95b45414e0e0e7f7ece4d5cb",
+          "size": 11914
+        },
+        {
+          "path": "ma4310/generate.py",
+          "blob": "066ceb14a39ad764a77726dec172169222b8c5d3",
+          "size": 460
+        },
+        {
+          "path": "ma4310/raw/build-patches.sha256",
+          "blob": "ad5e990f716d5030dc7b0fd29d0dd68275de41aa",
+          "size": 406
+        },
+        {
+          "path": "ma4310/raw/engine.blob",
+          "blob": "dc6e01c79df362ab990e10e593db9c1bcebf4df1",
+          "size": 41
+        },
+        {
+          "path": "ma4310/raw/engine.blob.stamp-input.sha256",
+          "blob": "c5769f3c23541e046965816208fdfaf9f82b76b7",
+          "size": 65
+        },
+        {
+          "path": "ma4310/raw/focus.log",
+          "blob": "12b00affa4601ed1cad7faa85df456cea0f498bf",
+          "size": 8065
+        },
+        {
+          "path": "ma4310/raw/focus.log.focus.sha256",
+          "blob": "e162fa99232e4db75ec590e76b825565525ff506",
+          "size": 130
+        },
+        {
+          "path": "ma4310/raw/linux-amd64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4310/raw/linux-amd64.log.linux-amd64-artifact.sha256",
+          "blob": "e404dc6b35aea08699d103a9c2aeb903ed722176",
+          "size": 65
+        },
+        {
+          "path": "ma4310/raw/linux-amd64.log.linux-amd64.sha256",
+          "blob": "7b8f4225cd1883fa72f67a231b98de5eaf65ccea",
+          "size": 130
+        },
+        {
+          "path": "ma4310/raw/linux-arm64.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "ma4310/raw/linux-arm64.log.linux-arm64-artifact.sha256",
+          "blob": "d996b093a90a3d26789a8297c2f6d959b74b45c0",
+          "size": 65
+        },
+        {
+          "path": "ma4310/raw/linux-arm64.log.linux-arm64.sha256",
+          "blob": "4b1c86d08e57f2b12105922d05ec9ecacb8e13e9",
+          "size": 130
+        },
+        {
+          "path": "ma4310/raw/race.log",
+          "blob": "fa1da083e5f845701375422f7e6f187d5d7d04ed",
+          "size": 208
+        },
+        {
+          "path": "ma4310/raw/race.log.race.sha256",
+          "blob": "052d530587575c9abf7760eaffd560eb43cd42f5",
+          "size": 130
+        },
+        {
+          "path": "ma4310/raw/stamp.log",
+          "blob": "fb0c783e65fc3673a436725565ab7dd3e205d34b",
+          "size": 7937
+        },
+        {
+          "path": "ma4310/raw/stamp.log.stamp.sha256",
+          "blob": "a0672705f71e3e23d290c6d4c7659616b83c1ebe",
+          "size": 130
+        },
+        {
+          "path": "ma4310/reverse-bounded-raw-sampler-index-scratch.patch",
+          "blob": "067489a225af896ac55f78e21c8cad16f58c2f6b",
+          "size": 11914
+        },
+        {
+          "path": "ma4310/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4310/run.sh",
+          "blob": "eca022399edb708599f640dac22038212a78ef5c",
+          "size": 3063
+        },
+        {
+          "path": "ma4310/tests.py",
+          "blob": "c8a2492f41bf110accdb9efb5b9c90167a15a325",
+          "size": 2749
+        }
+      ]
+    },
+    {
+      "name": "ma4312",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4312/PLAN.md",
+          "blob": "106c00e54eaf60730eb037ed71407033462db87e",
+          "size": 1087
+        },
+        {
+          "path": "ma4312/README.md",
+          "blob": "9163eb14a7d0cbb67dbd283dbc4274f78f09e635",
+          "size": 1028
+        },
+        {
+          "path": "ma4312/generate.py",
+          "blob": "ba4f8fdc70d4f64ea6952751b89bd6f84342d489",
+          "size": 1734
+        },
+        {
+          "path": "ma4312/helper.txt",
+          "blob": "9c5d92de12e923d4dc26ea384177fa39e8dbd684",
+          "size": 2698
+        },
+        {
+          "path": "ma4312/raw/focus.log",
+          "blob": "dd8e9d78975e283ceea37a5f06f2d0e3adf846b4",
+          "size": 27286
+        },
+        {
+          "path": "ma4312/raw/focus.log.focus.sha256",
+          "blob": "8c34c06a4ec64c625bcb131f2510b7aaabf672f4",
+          "size": 130
+        },
+        {
+          "path": "ma4312/raw/race.log",
+          "blob": "a28c084e1d920efea9175e11a86388a6c4911b6d",
+          "size": 4833
+        },
+        {
+          "path": "ma4312/raw/race.log.race.sha256",
+          "blob": "6a95ada91cb28829c345205f4fe7e9528f57355c",
+          "size": 130
+        },
+        {
+          "path": "ma4312/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4312/run.sh",
+          "blob": "bf976e865c92423e063efda68d2caf8e631a026b",
+          "size": 2007
+        },
+        {
+          "path": "ma4312/signed_test.go.template",
+          "blob": "8b18cddd92626177b175d9a559ebccf1068e5f45",
+          "size": 3691
+        },
+        {
+          "path": "ma4312/summary.py",
+          "blob": "438d79dded4a6d6606cb55e6d08e939d71fb9541",
+          "size": 568
+        },
+        {
+          "path": "ma4312/tests.py",
+          "blob": "6823c009a0771a643d82dd56a6771cd9ebafb498",
+          "size": 284
+        }
+      ]
+    },
+    {
+      "name": "ma4314",
+      "qualified": true,
+      "state": "sealed",
+      "files": [
+        {
+          "path": "ma4314/PLAN.md",
+          "blob": "12d67279e98a195d5817bbe5f3950fc7559eef45",
+          "size": 454
+        },
+        {
+          "path": "ma4314/README.md",
+          "blob": "80594388e644857a318f2596b9d1dfd793f6515e",
+          "size": 1164
+        },
+        {
+          "path": "ma4314/generate.py",
+          "blob": "f06ebdd78f53a2124d2158b0b9ef97b97d44bbdd",
+          "size": 1734
+        },
+        {
+          "path": "ma4314/helper.txt",
+          "blob": "198f38fb392365e6655f57c0dff9b1cb8675691a",
+          "size": 2969
+        },
+        {
+          "path": "ma4314/raw/focus.log",
+          "blob": "6e659c94675f08a781aa84c23d105f55a719deee",
+          "size": 54777
+        },
+        {
+          "path": "ma4314/raw/focus.log.focus.sha256",
+          "blob": "4a830538fe551c5bd6668a78cc9befb2b47bb080",
+          "size": 130
+        },
+        {
+          "path": "ma4314/raw/race.log",
+          "blob": "f1c05052cb7acc0ee0f121ae2231e6cb8b748e39",
+          "size": 9373
+        },
+        {
+          "path": "ma4314/raw/race.log.race.sha256",
+          "blob": "ed72ed5d22b9ceff59984202e73ff53f69fe191b",
+          "size": 130
+        },
+        {
+          "path": "ma4314/run.exit",
+          "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+          "size": 2
+        },
+        {
+          "path": "ma4314/run.sh",
+          "blob": "5034460ac361b2bb644fcd1c8faff66da5d2a8e1",
+          "size": 2007
+        },
+        {
+          "path": "ma4314/signed_test.go.template",
+          "blob": "6d69137616ba3b7f8acaec66323f9cfcf48359b7",
+          "size": 4415
+        },
+        {
+          "path": "ma4314/summary.py",
+          "blob": "405e71092ec802544c047441d7142aa67423482d",
+          "size": 671
+        },
+        {
+          "path": "ma4314/tests.py",
+          "blob": "6823c009a0771a643d82dd56a6771cd9ebafb498",
+          "size": 284
+        }
+      ]
+    },
+    {
+      "name": "ma4316",
+      "qualified": false,
+      "state": "staged",
+      "files": [
+        {
+          "path": "ma4316/PLAN.md",
+          "blob": "f3a14b899ace2074443017460e54d3f030078e88",
+          "size": 556
+        },
+        {
+          "path": "ma4316/generate.py",
+          "blob": "f13764c224d4f312f4d1ccd35c3b6a56626f932e",
+          "size": 1517
+        },
+        {
+          "path": "ma4316/run.sh",
+          "blob": "ee57c65fea3eb25d283bc49ce8c4b7f215877d20",
+          "size": 1815
+        },
+        {
+          "path": "ma4316/url-list.go.template",
+          "blob": "b9b795e99e542ec781e27c4357eae16ea1fee8f4",
+          "size": 2810
+        }
+      ]
+    },
+    {
+      "name": "ma4318",
+      "qualified": false,
+      "state": "staged",
+      "files": [
+        {
+          "path": "ma4318/PLAN.md",
+          "blob": "5235eb7c034e6c2ddc7a4eebe82781b3a3ad55de",
+          "size": 912
+        },
+        {
+          "path": "ma4318/inputs.sha256",
+          "blob": "8dc84a39ab13a74b200abd3fa7711112972ccb1a",
+          "size": 198
+        },
+        {
+          "path": "ma4318/public-list.go.template",
+          "blob": "982d4680443088231480c6b272304ea98bc817b0",
+          "size": 4240
+        },
+        {
+          "path": "ma4318/run.sh",
+          "blob": "97af9498f3fefc9d6a2984edc77549092aa0c645",
+          "size": 1982
+        }
+      ]
+    },
+    {
+      "name": "ma4320",
+      "qualified": false,
+      "state": "staged",
+      "files": [
+        {
+          "path": "ma4320/PLAN.md",
+          "blob": "a177dc05858047e26d88d66d229db81986f301d1",
+          "size": 636
+        },
+        {
+          "path": "ma4320/delimiter.go.template",
+          "blob": "4c5ffc8b97e301d9550abc66c7c3e270518fc9c5",
+          "size": 2664
+        },
+        {
+          "path": "ma4320/generate.py",
+          "blob": "5c16eb661a318678d64e5da4837bc8ab9bb72784",
+          "size": 2075
+        },
+        {
+          "path": "ma4320/run.sh",
+          "blob": "e83af43b8bcbdf3d221ff88c036e9c2255793451",
+          "size": 1859
+        }
+      ]
+    },
+    {
+      "name": "ma4322",
+      "qualified": false,
+      "state": "staged",
+      "files": [
+        {
+          "path": "ma4322/PLAN.md",
+          "blob": "65ca4b4f1db466cb023a570acba3d1deff43b529",
+          "size": 548
+        },
+        {
+          "path": "ma4322/generate.py",
+          "blob": "ebcf1d80ad0722b9189a8d4f02c886e57ad1a249",
+          "size": 1816
+        },
+        {
+          "path": "ma4322/run.sh",
+          "blob": "5e29757d5afffa663ce9858d69a62006533e02b6",
+          "size": 1814
+        },
+        {
+          "path": "ma4322/url-list.go.template",
+          "blob": "a52193ce8fc856698c330119e9b2ef62d0d7de02",
+          "size": 2897
+        }
+      ]
+    },
+    {
+      "name": "lr1042",
+      "qualified": false,
+      "state": "evidence",
+      "files": [
+        {
+          "path": "lr1042/README.md",
+          "blob": "0906e0203981e32898c7fd2b9b11a73705479cdd",
+          "size": 1770
+        },
+        {
+          "path": "lr1042/probe.py",
+          "blob": "144186b3e4577ceac0a95bcc094c1c9b0bc1d24e",
+          "size": 1638
+        },
+        {
+          "path": "lr1042/result.log",
+          "blob": "8f76ec4727828bc98b0fe5108efdad433feda7b6",
+          "size": 3422
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+package main
+
+import(
+ "bytes"
+ "encoding/xml"
+ "fmt"
+ "net/http"
+ "net/http/httptest"
+ "net/url"
+ "runtime"
+ "strings"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4324Mode atomic.Uint32
+func ma4324CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+func TestMA4324SignedCursor(t *testing.T){
+ useProductionLayout(t)
+ defer ma4324Mode.Store(0)
+ raw:=make([]byte,2052)
+ for i:=range raw{raw[i]=byte(i)}
+ for size:=0;size<=2048;size++{
+  for offset:=0;offset<4;offset++{
+   k:=string(raw[offset:offset+size]);dst:=[]byte("prefix")
+   if got:=string(ma4324AppendToken(dst,k));got!="prefix"+encodeContinuationToken(k){t.Fatal("different token bytes",size,offset)}
+  }
+ }
+ e:=p2New(t)
+ for _,p:=range []struct{prefix,suffix string}{{"short",strings.Repeat("u",12)},{"long",strings.Repeat("abcdef語&",82)}}{
+  for i:=range 48{
+   _,err:=e.s.PutObject("b",fmt.Sprintf("%s/k-%03d-%s",p.prefix,i,p.suffix),[]byte("content"),"text/plain",nil);mustOK(t,err)
+  }
+ }
+ for _,panel:=range []struct{prefix string; max int}{{"short",1},{"long",1},{"long",24},{"long",512}}{
+  do:=func(token string)[]byte{
+   q:=url.Values{"list-type":{"2"},"max-keys":{fmt.Sprint(panel.max)},"prefix":{panel.prefix+"/"}}
+   if token!=""{q.Set("continuation-token",token)}
+   r:=mustSignedRequest(t,e.signer,http.MethodGet,"http://test.invalid/b?"+q.Encode(),nil)
+   r.RequestURI=r.URL.RequestURI()
+   w:=httptest.NewRecorder();e.srv.ServeHTTP(w,r)
+   if w.Code!=200{t.Fatal("wrong signed status",w.Code)}
+   return w.Body.Bytes()
+  }
+  ma4324Mode.Store(0);first:=do("")
+  var info listBucketResult;mustOK(t,xml.Unmarshal(first,&info))
+  if info.IsTruncated!=(panel.max<48){t.Fatal("unexpected truncation")}
+  var second []byte
+  if info.IsTruncated{second=do(info.NextContinuationToken)}
+  rounds:=6;if testRace{rounds=1}
+  for i:=range rounds{
+   for j:=range 4{
+    mode:=(i+j)&3;ma4324Mode.Store(uint32(mode))
+    var a,b runtime.MemStats;runtime.ReadMemStats(&a);n,now:=ma4324CPU(t),time.Now()
+    for range 16{if !bytes.Equal(first,do("")){t.Fatal("XML changed",panel.prefix,panel.max,mode)}}
+    ns,cpu:=time.Since(now).Nanoseconds(),ma4324CPU(t)-n;runtime.ReadMemStats(&b)
+    if info.IsTruncated&&!bytes.Equal(second,do(info.NextContinuationToken)){t.Fatal("next page changed")}
+    t.Logf("MA4324 cursor prefix=%s max=%d round=%d arm=%d cpu_ns=%d wall_ns=%d alloc=%d token=%d",panel.prefix,panel.max,i,mode,cpu,ns,b.TotalAlloc-a.TotalAlloc,len(info.NextContinuationToken))
+   }
+  }
+ }
+ t.Log("MA4324 exact current encoder and signed root cursor")
+}
