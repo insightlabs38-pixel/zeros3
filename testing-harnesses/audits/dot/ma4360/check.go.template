@@ -1,0 +1,36 @@
+package main
+
+import(
+ "encoding/json"
+ "fmt"
+ "strings"
+ "testing"
+)
+
+func TestMA4360CommitSizeBudget(t *testing.T){
+ a:=make([]syncCommitRequest,0,128)
+ check:=func(w []syncCommitRequest)int{
+  t.Helper()
+  n,err:=nativeCommitEnvelopeSize(w);mustOK(t,err)
+  ref,err:=json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version:nativeBatchVersion,Items:w});mustOK(t,err)
+  if n!=len(ref){t.Fatal("got another wire budget",n,len(ref))}
+  return n
+ }
+ check(nil)
+ check(a)
+ for i:=range 128{
+  w:=syncCommitRequest{Bucket:"b",Key:fmt.Sprintf("k-%02d-\x00-é<&",i),Metadata:map[string]string{"escaped":"<\u2028é>&\n\r","quote":"\""},ContentType:"text/plain"}
+  for j:=range i%33{w.Chunks=append(w.Chunks,syncChunkDescriptor{SHA256:fmt.Sprintf("%064x",j),Length:int64(j+5)})}
+  if i%2==0{w.IfUnchanged=true;w.ExpectedETag=fmt.Sprintf("%032x",i)}
+  if i%3==0{w.WitnessSnapshot="x";w.WitnessSession="fixture"}
+  a=append(a,w);check(a)
+ }
+ seed:=[]syncCommitRequest{{Key:"one",Bucket:"b"}}
+ base:=check(seed)
+ for off:=-1;off<=1;off++{
+  seed[0].ContentType=strings.Repeat("A",maxNativeBatchBytes-base+off)
+  got:=check(seed)
+  if got!=maxNativeBatchBytes+off{t.Fatal("different edge size",got,off)}
+ }
+ t.Log("MA4360 exact generated JSON commit sizes and byte-cap edges")
+}

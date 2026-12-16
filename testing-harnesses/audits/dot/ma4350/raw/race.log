@@ -1,0 +1,17 @@
+=== RUN   TestMA4350ExactCommitSizeAndWire
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=0 round=0 arm=0 wire=24 alloc=2656 cpu_ns=96000 wall_ns=81243
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=0 round=0 arm=1 wire=24 alloc=2944 cpu_ns=95000 wall_ns=91959
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=0 round=0 arm=2 wire=24 alloc=3904 cpu_ns=76000 wall_ns=73521
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=1 round=0 arm=0 wire=6101 alloc=336496 cpu_ns=7819000 wall_ns=6958619
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=1 round=0 arm=1 wire=6101 alloc=255304 cpu_ns=6101000 wall_ns=6019762
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=1 round=0 arm=2 wire=6101 alloc=252776 cpu_ns=3193000 wall_ns=3186358
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=4 round=0 arm=0 wire=24335 alloc=912728 cpu_ns=28374000 wall_ns=26182051
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=4 round=0 arm=1 wire=24335 alloc=976208 cpu_ns=23347000 wall_ns=23215506
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=4 round=0 arm=2 wire=24335 alloc=627760 cpu_ns=12006000 wall_ns=11942929
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=32 round=0 arm=0 wire=194519 alloc=16370336 cpu_ns=215219000 wall_ns=212082053
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=32 round=0 arm=1 wire=194519 alloc=5045304 cpu_ns=198827000 wall_ns=197968761
+    zeros3_ma4350_control_test.go:93: MA4350 encode size=32 round=0 arm=2 wire=194519 alloc=11826840 cpu_ns=231370000 wall_ns=216650562
+    zeros3_ma4350_control_test.go:153: MA4350 exact native commit wire cap and signed reads
+--- PASS: TestMA4350ExactCommitSizeAndWire (4.40s)
+PASS
+ok  	zeros3	5.449s
