@@ -1,0 +1,78 @@
+=== RUN   TestMA4282SignedPaths
+=== RUN   TestMA4282SignedPaths/duckdb-late-metadata-192.parquet
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=192 group=metadata round=0 arm=0 n=2 cpu_ns=39958000 wall_ns=38926521 alloc=5841768 calls=20437
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=192 group=metadata round=0 arm=1 n=2 cpu_ns=24181000 wall_ns=23451512 alloc=2805344 calls=8146
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=192 group=column round=0 arm=0 n=2 cpu_ns=38339000 wall_ns=37176050 alloc=5841440 calls=20434
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=192 group=column round=0 arm=1 n=2 cpu_ns=20542000 wall_ns=20506890 alloc=2807328 calls=8154
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=192 group=wide round=0 arm=0 n=2 cpu_ns=36677000 wall_ns=35623217 alloc=5841440 calls=20434
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=192 group=wide round=0 arm=1 n=2 cpu_ns=22465000 wall_ns=22429550 alloc=3247040 calls=9930
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=metadata workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=52953000 wall_ns=49159566 alloc=8795040 calls=20801
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=metadata workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=34913000 wall_ns=30921488 alloc=7069664 calls=8514
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=metadata workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=416883000 wall_ns=213483587 alloc=48755360 calls=93617
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=metadata workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=266405000 wall_ns=135649378 alloc=33777864 calls=38293
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=column workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=52300000 wall_ns=47998850 alloc=8499584 calls=21315
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=column workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=29996000 wall_ns=28937711 alloc=5465112 calls=9027
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=column workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=360214000 wall_ns=188567800 alloc=48931184 calls=95675
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=column workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=276004000 wall_ns=144694560 alloc=35272376 calls=40401
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=mixed workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=347036000 wall_ns=330458666 alloc=42876528 calls=76878
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=mixed workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=316094000 wall_ns=308150888 alloc=37440488 calls=65482
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=mixed workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=969094000 wall_ns=501715560 alloc=111802232 calls=206430
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=mixed workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=835872000 wall_ns=426687356 alloc=97269888 calls=152907
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=whole workers=1 round=0 arm=0 n=2 typed=0 cpu_ns=5190000 wall_ns=5177592 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=0 group=whole workers=1 round=0 arm=1 n=2 typed=0 cpu_ns=7009000 wall_ns=6677756 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=metadata workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=41248000 wall_ns=40151619 alloc=7012520 calls=20655
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=metadata workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=26823000 wall_ns=25739975 alloc=4246280 calls=8364
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=metadata workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=293078000 wall_ns=151513549 alloc=32637624 calls=92951
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=metadata workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=208594000 wall_ns=106591571 alloc=18702728 calls=37641
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=column workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=43222000 wall_ns=42072758 alloc=6716584 calls=21165
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=column workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=27495000 wall_ns=26364548 alloc=3954184 calls=8898
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=column workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=286205000 wall_ns=145092150 alloc=31501504 calls=95023
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=column workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=185707000 wall_ns=93263472 alloc=18117032 calls=39748
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=mixed workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=328919000 wall_ns=321828353 alloc=38742968 calls=76731
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=mixed workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=294286000 wall_ns=286969499 alloc=35658536 calls=65342
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=mixed workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=858288000 wall_ns=433597536 alloc=94917504 calls=205776
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=mixed workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=811933000 wall_ns=414111822 alloc=81966568 calls=152260
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=whole workers=1 round=0 arm=0 n=2 typed=0 cpu_ns=7961000 wall_ns=6866229 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=192 cache=100663296 group=whole workers=1 round=0 arm=1 n=2 typed=0 cpu_ns=6123000 wall_ns=6111591 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:235: MA4282 exact fixture=duckdb-late-metadata-192.parquet
+=== RUN   TestMA4282SignedPaths/duckdb-late-metadata-768.parquet
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=768 group=metadata round=0 arm=0 n=2 cpu_ns=45297000 wall_ns=44157711 alloc=7012584 calls=26205
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=768 group=metadata round=0 arm=1 n=2 cpu_ns=27514000 wall_ns=26377926 alloc=3977120 calls=13914
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=768 group=column round=0 arm=0 n=2 cpu_ns=42218000 wall_ns=41020818 alloc=7012256 calls=26202
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=768 group=column round=0 arm=1 n=2 cpu_ns=27405000 wall_ns=26301983 alloc=3979040 calls=13922
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=768 group=wide round=0 arm=0 n=2 cpu_ns=42610000 wall_ns=41428424 alloc=7012256 calls=26202
+    zeros3_ma4282_signed_test.go:150: MA4282 direct cols=768 group=wide round=0 arm=1 n=2 cpu_ns=27722000 wall_ns=27516534 alloc=4367328 calls=15498
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=metadata workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=58080000 wall_ns=53205642 alloc=11042880 calls=26603
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=metadata workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=37043000 wall_ns=35831940 alloc=8007208 calls=14311
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=metadata workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=464744000 wall_ns=242959640 alloc=60177704 calls=119726
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=metadata workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=356933000 wall_ns=183766001 alloc=43897712 calls=64424
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=column workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=56370000 wall_ns=54299727 alloc=10536680 calls=26970
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=column workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=36282000 wall_ns=35167848 alloc=7502224 calls=14682
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=column workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=418306000 wall_ns=228974045 alloc=56529280 calls=121592
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=column workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=820550000 wall_ns=421515866 alloc=38944024 calls=66311
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=mixed workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=180583000 wall_ns=167837728 alloc=30072368 calls=107369
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=mixed workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=165304000 wall_ns=156938935 alloc=27036960 calls=95079
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=mixed workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=810358000 wall_ns=462268750 alloc=100658624 calls=256526
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=mixed workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=688667000 wall_ns=393706979 alloc=87195840 calls=202016
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=whole workers=1 round=0 arm=0 n=2 typed=0 cpu_ns=5447000 wall_ns=5434329 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=0 group=whole workers=1 round=0 arm=1 n=2 typed=0 cpu_ns=8386000 wall_ns=7351221 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=metadata workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=47195000 wall_ns=46106631 alloc=8857432 calls=26440
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=metadata workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=30207000 wall_ns=29154045 alloc=5821576 calls=14144
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=metadata workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=341553000 wall_ns=180919455 alloc=40263048 calls=118946
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=metadata workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=256433000 wall_ns=131664224 alloc=25795728 calls=63644
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=column workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=56093000 wall_ns=54925417 alloc=8350272 calls=26795
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=column workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=37343000 wall_ns=36070761 alloc=5045776 calls=14506
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=column workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=344436000 wall_ns=190143737 alloc=37380776 calls=120797
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=column workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=257516000 wall_ns=133454714 alloc=23998368 calls=65524
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=mixed workers=1 round=0 arm=0 n=2 typed=2 cpu_ns=153150000 wall_ns=146221516 alloc=26846352 calls=107202
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=mixed workers=1 round=0 arm=1 n=2 typed=2 cpu_ns=140907000 wall_ns=136648918 alloc=23270304 calls=94908
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=mixed workers=8 round=0 arm=0 n=9 typed=9 cpu_ns=730442000 wall_ns=424794493 alloc=81781584 calls=255740
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=mixed workers=8 round=0 arm=1 n=9 typed=9 cpu_ns=592622000 wall_ns=340342487 alloc=68048048 calls=201227
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=whole workers=1 round=0 arm=0 n=2 typed=0 cpu_ns=8112000 wall_ns=7059769 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:229: MA4282 signed cols=768 cache=100663296 group=whole workers=1 round=0 arm=1 n=2 typed=0 cpu_ns=6628000 wall_ns=6618342 alloc=4400 calls=28
+    zeros3_ma4282_signed_test.go:235: MA4282 exact fixture=duckdb-late-metadata-768.parquet
+--- PASS: TestMA4282SignedPaths (37.31s)
+    --- PASS: TestMA4282SignedPaths/duckdb-late-metadata-192.parquet (19.66s)
+    --- PASS: TestMA4282SignedPaths/duckdb-late-metadata-768.parquet (17.64s)
+PASS
+ok  	zeros3	38.341s
