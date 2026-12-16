@@ -1,0 +1,19 @@
+=== RUN   TestMA4532RetainedRootQueueMemory
+    shape_test.go:50: MA4532 trial=0 mode=0 live=0 queued=65536 cap=76361 charged=0 retained_heap=6373816 kernel_ns=25720052
+    shape_test.go:50: MA4532 trial=0 mode=1 live=1 queued=65536 cap=76361 charged=992 retained_heap=4276456 kernel_ns=19263159
+    shape_test.go:50: MA4532 trial=0 mode=2 live=2048 queued=67584 cap=76361 charged=2031616 retained_heap=6357696 kernel_ns=31357555
+    shape_test.go:50: MA4532 trial=1 mode=0 live=0 queued=65536 cap=76361 charged=0 retained_heap=6374000 kernel_ns=26435148
+    shape_test.go:50: MA4532 trial=1 mode=1 live=1 queued=65536 cap=76361 charged=992 retained_heap=4276456 kernel_ns=17827723
+    shape_test.go:50: MA4532 trial=1 mode=2 live=2048 queued=67584 cap=76361 charged=2031616 retained_heap=6357680 kernel_ns=31221064
+    shape_test.go:50: MA4532 trial=2 mode=0 live=0 queued=65536 cap=76361 charged=0 retained_heap=6373888 kernel_ns=22924875
+    shape_test.go:50: MA4532 trial=2 mode=1 live=1 queued=65536 cap=76361 charged=992 retained_heap=4276392 kernel_ns=17360348
+    shape_test.go:50: MA4532 trial=2 mode=2 live=2048 queued=67584 cap=76361 charged=2031616 retained_heap=6357280 kernel_ns=27016899
+    shape_test.go:50: MA4532 trial=3 mode=0 live=0 queued=65536 cap=76361 charged=0 retained_heap=6374112 kernel_ns=24954187
+    shape_test.go:50: MA4532 trial=3 mode=1 live=1 queued=65536 cap=76361 charged=992 retained_heap=4276392 kernel_ns=20285192
+    shape_test.go:50: MA4532 trial=3 mode=2 live=2048 queued=67584 cap=76361 charged=2031616 retained_heap=6357600 kernel_ns=31364901
+    shape_test.go:50: MA4532 trial=4 mode=0 live=0 queued=65536 cap=76361 charged=0 retained_heap=6374000 kernel_ns=22754928
+    shape_test.go:50: MA4532 trial=4 mode=1 live=1 queued=65536 cap=76361 charged=992 retained_heap=4276456 kernel_ns=16095798
+    shape_test.go:50: MA4532 trial=4 mode=2 live=2048 queued=67584 cap=76361 charged=2031616 retained_heap=6357408 kernel_ns=34643779
+--- PASS: TestMA4532RetainedRootQueueMemory (0.39s)
+PASS
+ok  	command-line-arguments	0.400s

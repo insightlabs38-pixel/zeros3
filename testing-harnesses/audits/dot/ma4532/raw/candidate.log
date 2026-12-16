@@ -1,0 +1,19 @@
+=== RUN   TestMA4532RetainedRootQueueMemory
+    shape_test.go:50: MA4532 trial=0 mode=0 live=0 queued=0 cap=146 charged=0 retained_heap=8728 kernel_ns=17260142
+    shape_test.go:50: MA4532 trial=0 mode=1 live=1 queued=1 cap=1 charged=992 retained_heap=328 kernel_ns=1008952
+    shape_test.go:50: MA4532 trial=0 mode=2 live=2048 queued=2048 cap=4242 charged=2031616 retained_heap=778560 kernel_ns=27355226
+    shape_test.go:50: MA4532 trial=1 mode=0 live=0 queued=0 cap=146 charged=0 retained_heap=9248 kernel_ns=17010569
+    shape_test.go:50: MA4532 trial=1 mode=1 live=1 queued=1 cap=1 charged=992 retained_heap=344 kernel_ns=910915
+    shape_test.go:50: MA4532 trial=1 mode=2 live=2048 queued=2048 cap=4242 charged=2031616 retained_heap=778768 kernel_ns=24796569
+    shape_test.go:50: MA4532 trial=2 mode=0 live=0 queued=0 cap=146 charged=0 retained_heap=14600 kernel_ns=15738150
+    shape_test.go:50: MA4532 trial=2 mode=1 live=1 queued=1 cap=1 charged=992 retained_heap=408 kernel_ns=1225369
+    shape_test.go:50: MA4532 trial=2 mode=2 live=2048 queued=2048 cap=4242 charged=2031616 retained_heap=778672 kernel_ns=22015893
+    shape_test.go:50: MA4532 trial=3 mode=0 live=0 queued=0 cap=146 charged=0 retained_heap=9216 kernel_ns=15241851
+    shape_test.go:50: MA4532 trial=3 mode=1 live=1 queued=1 cap=1 charged=992 retained_heap=344 kernel_ns=1380403
+    shape_test.go:50: MA4532 trial=3 mode=2 live=2048 queued=2048 cap=4242 charged=2031616 retained_heap=778560 kernel_ns=21621979
+    shape_test.go:50: MA4532 trial=4 mode=0 live=0 queued=0 cap=146 charged=0 retained_heap=8816 kernel_ns=15272973
+    shape_test.go:50: MA4532 trial=4 mode=1 live=1 queued=1 cap=1 charged=992 retained_heap=408 kernel_ns=1337999
+    shape_test.go:50: MA4532 trial=4 mode=2 live=2048 queued=2048 cap=4242 charged=2031616 retained_heap=778768 kernel_ns=22082728
+--- PASS: TestMA4532RetainedRootQueueMemory (0.22s)
+PASS
+ok  	command-line-arguments	0.226s

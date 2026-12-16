@@ -34,4 +34,5 @@ s=s[:i]+'''const workers=4
     if q>132||r>1||charge>cache.max||stale<0||stale>q{t.Fatal("concurrent bounded state",q,r,charge,stale)}
     t.Logf("MA4530 signed_exact=%d native=%d publications=96 queued=%d stale=%d charged=%d",workers*reads,now,q,stale,charge)
     '''+s[j:]
+s="\n".join(line for line in s.split("\n") if 't.Logf("MA4528 published=' not in line)
 b.write_text(s)

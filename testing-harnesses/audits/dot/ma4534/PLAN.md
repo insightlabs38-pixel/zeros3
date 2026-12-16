@@ -1,0 +1,2 @@
+# MA4534: exercise mixed-cache FIFO chronology against an independent model
+Run realistic root generations, same-sig updates, deletes, purges, parsed representation and derived admissions against a test reference that eagerly removes stale positions. Check each actual cache state, order, charge and bounded queue invariants across 216,000 deterministic transitions. Use MA4528 exact candidate source; no new production patch. Never substitute this synthetic property test for the actual signed root-replacement proof.

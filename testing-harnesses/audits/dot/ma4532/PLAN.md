@@ -1,0 +1,2 @@
+# MA4532: quantify bounded bookkeeping memory, not just queue slots
+Independent isolated stock/candidate process comparisons for 65,536 actual cache calls (put then drop unique roots; same-signature root loaded repeatedly; or churn alongside 2,048 live roots). Measure post-GC retained heap, queue capacity, charged cost and kernel time across five repetitions. No claim about process RSS, live deployment frequency, or externally observed latency. Reuse MA4528 native signed evidence; do not repeat file replacement tests.
