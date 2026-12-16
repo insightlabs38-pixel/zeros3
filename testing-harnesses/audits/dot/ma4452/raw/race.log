@@ -1,0 +1,53 @@
+=== RUN   TestMA4430PlacementOrdering
+    shape_test.go:123: MA4430 first roster=280 classified=263 selected=64
+    shape_test.go:123: MA4430 prime roster=280 classified=263 selected=64
+    shape_test.go:123: MA4430 quiet roster=280 classified=0 selected=64
+    shape_test.go:123: MA4430 quiet roster=280 classified=0 selected=64
+    shape_test.go:123: MA4430 append roster=281 classified=1 selected=64
+    shape_test.go:123: MA4430 policy-change roster=281 classified=264 selected=64
+    shape_test.go:123: MA4430 prime roster=281 classified=264 selected=64
+    shape_test.go:123: MA4430 quiet roster=281 classified=0 selected=64
+--- PASS: TestMA4430PlacementOrdering (2.18s)
+=== RUN   TestMA4432StablePlacementDelta
+    dirty_test.go:68: MA4432 same snapshot active=true redo=6
+    dirty_test.go:68: MA4432 different pointer same snapshot inputs active=true redo=6
+    dirty_test.go:68: MA4432 retired active=false redo=0
+    dirty_test.go:68: MA4432 appended active=true redo=21
+    dirty_test.go:110: MA4432 arm_stock=true round=0 alloc=4096 wall_ns=47600321 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=false round=0 alloc=4096 wall_ns=262086 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=false round=1 alloc=4096 wall_ns=209847 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=true round=1 alloc=4096 wall_ns=41084495 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=true round=2 alloc=4096 wall_ns=41465711 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=false round=2 alloc=4096 wall_ns=215175 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=false round=3 alloc=4096 wall_ns=251530 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=true round=3 alloc=4096 wall_ns=40906737 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=true round=4 alloc=4096 wall_ns=40768168 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=false round=4 alloc=4096 wall_ns=238830 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=false round=5 alloc=4096 wall_ns=212160 redo_count=192
+    dirty_test.go:110: MA4432 arm_stock=true round=5 alloc=4096 wall_ns=41190946 redo_count=192
+--- PASS: TestMA4432StablePlacementDelta (0.39s)
+=== RUN   TestMA4446QuietAppendInvalidation
+    append_test.go:135: MA4446 redundant append stock_redo=25 narrow_redo=0 classified=1
+    append_test.go:135: MA4446 target becomes available stock_redo=26 narrow_redo=2 classified=3
+    append_test.go:179: MA4446 arm=0 round=0 class_calls=500 wall_ns=16806925 alloc=2879200
+    append_test.go:179: MA4446 arm=1 round=0 class_calls=20 wall_ns=1942202 alloc=364480
+    append_test.go:179: MA4446 arm=1 round=1 class_calls=20 wall_ns=1874160 alloc=364480
+    append_test.go:179: MA4446 arm=0 round=1 class_calls=500 wall_ns=16118661 alloc=2879200
+    append_test.go:179: MA4446 arm=0 round=2 class_calls=500 wall_ns=15702161 alloc=2879200
+    append_test.go:179: MA4446 arm=1 round=2 class_calls=20 wall_ns=2115804 alloc=364480
+    append_test.go:179: MA4446 arm=1 round=3 class_calls=20 wall_ns=3133099 alloc=364480
+    append_test.go:179: MA4446 arm=0 round=3 class_calls=500 wall_ns=14982271 alloc=2879200
+    append_test.go:179: MA4446 arm=0 round=4 class_calls=500 wall_ns=14911122 alloc=2879200
+    append_test.go:179: MA4446 arm=1 round=4 class_calls=20 wall_ns=2256857 alloc=364480
+--- PASS: TestMA4446QuietAppendInvalidation (0.11s)
+=== RUN   TestMA4440PlacementTargetFlags
+    flags_test.go:127: MA4440 append redundant warm potential_classifications=1 alive=25
+    flags_test.go:127: MA4440 retire trailing target potential_classifications=0 alive=23
+    flags_test.go:127: MA4440 retire owner with replacement potential_classifications=1 alive=23
+    flags_test.go:127: MA4440 lose target tier entirely potential_classifications=16 alive=16
+    flags_test.go:127: MA4440 target tier changes potential_classifications=24 alive=24
+    flags_test.go:127: MA4440 roots removed potential_classifications=24 alive=24
+    flags_test.go:197: MA4440 exact genuine disk-tag locator fallback: 25 packs
+--- PASS: TestMA4440PlacementTargetFlags (0.05s)
+PASS
+ok  	command-line-arguments	3.756s

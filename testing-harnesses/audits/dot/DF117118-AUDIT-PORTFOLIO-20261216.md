@@ -18,6 +18,8 @@ equality on real stored packs; [MA4422](ma4422/README.md) is the sealed clean
 qualification. [MA4420](ma4420/README.md) prices preordering alone;
 [MA4426](ma4426/README.md) and [MA4428](ma4428/PLAN.md) test actual packs.
 
+[MA4452](ma4452/README.md) is the single-stamp placement combination; standalone controls remain independent.
+
 Not selected: [MA4388](ma4388/README.md) scratch-map tiny/oversize reversal;
 [MA4408](ma4408/README.md) grouping expansion hurts sparse and singleton
 rosters; [LR1054](lr1054/README.md) tier-mask DAG model is not an observer
