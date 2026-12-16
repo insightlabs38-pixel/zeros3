@@ -231,7 +231,7 @@ func TestDF120RepairEachLostPack(t *testing.T) {
 			withManifests++
 		}
 	}
-	if withManifests == 0 {
+	if withManifests == 0 || l.repairExact(t, l.clone(t), l.peer).Scan != "deep" {
 		t.Fatal("no pack held manifest records: the fixture does not exercise manifest repair")
 	}
 	// every pack at once
@@ -455,7 +455,7 @@ func TestDF120RepairManifestInterrupted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, _, unread, err := s2.repairScan(false)
+	_, _, unread, err := s2.repairScan(false, false)
 	if err != nil || len(unread) == 0 {
 		t.Fatalf("scan: %v %d", err, len(unread))
 	}
@@ -503,5 +503,163 @@ func TestDF120RepairedStoreUnchangedFormat(t *testing.T) {
 		if out, err := exec.Command("cp", "-a", d+"/.", keep).CombinedOutput(); err != nil {
 			t.Fatalf("cp: %v %s", err, out)
 		}
+	}
+}
+
+// TestDF120RepairManifestAuthorityClosure: on a store whose contents are served by authoritative bodies
+// (deltas and pins over shared components), losing manifests and one component at once is repaired in
+// dependency order: manifests by digest first, then the closure the restored roots name.
+func TestDF120RepairManifestAuthorityClosure(t *testing.T) {
+	l := authMigratedLab(t)
+	l.reclaim()
+	l.close()
+	peer := df120Peer(t, l.dir, nil)
+	l.open()
+	damaged := 0
+	var victim string
+	for key := range l.want {
+		_, m := repManifestOf(t, l.s, "b", key)
+		cur, err := l.s.snapshotNamespace()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range cur {
+			if o.key != key || o.entry.manifestUUID != m.ManifestUUID {
+				continue
+			}
+			sha := o.entry.manifestSHA256
+			if _, ok := l.s.packLookup(sha); ok {
+				corruptPackedChunk(t, l.s, hex.EncodeToString(sha[:]))
+			} else if err := os.Remove(filepath.Join(l.dir, "manifests", m.ManifestUUID+".json")); err != nil {
+				t.Fatal(err)
+			}
+			damaged++
+		}
+		if victim == "" {
+			if osha, err := decodeHexSHA256(m.ObjectSHA256); err == nil {
+				if rec, _ := l.s.authLoad(osha); rec != nil && rec.Form == authFormDelta && len(rec.Pieces) > 0 {
+					victim = hex.EncodeToString(rec.Pieces[0].SHA[:])
+				}
+			}
+		}
+	}
+	if damaged == 0 || victim == "" {
+		t.Fatalf("fixture: %d manifests damaged, component %q", damaged, victim)
+	}
+	l.close()
+	vsum, _ := decodeHexSHA256(victim)
+	{
+		s, err := OpenStore(l.dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := s.packLookup(vsum); ok {
+			corruptPackedChunk(t, s, victim)
+		} else if err := os.Remove(s.chunkPath(vsum)); err != nil {
+			t.Fatal(err)
+		}
+		s.Close()
+	}
+	l.open()
+	st, err := l.s.repairFromPeer(repairConfig{Peer: peer})
+	if err != nil || st.BadManifests != damaged || st.ManifestsRepaired != damaged || st.BadChunks == 0 || st.Unresolved != 0 || !st.PostRepairOK {
+		t.Fatalf("repair: %+v err=%v", st, err)
+	}
+	t.Logf("manifests %d chunks %d repaired %d objects %d", st.BadManifests, st.BadChunks, st.Repaired, st.ObjectsRepaired)
+	l.exact("manifests-and-component-repaired")
+	l.verifyOK("manifests-and-component-repaired")
+}
+
+// TestDF120RepairPackIndexLost: a pack whose footer index is cut off is unreadable as a whole, records and
+// manifests alike; repair restores every root without trusting it. The damaged pack itself stays (nothing
+// removes an unopenable pack) and is the only issue the post-repair verify still reports.
+func TestDF120RepairPackIndexLost(t *testing.T) {
+	l := newDF120Lab(t, 32, true)
+	for _, p := range df120Packs(t, l.dir) {
+		d := l.clone(t)
+		path := filepath.Join(d, p)
+		fi, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Truncate(path, fi.Size()-min(fi.Size()/4, 4096)); err != nil {
+			t.Fatal(err)
+		}
+		s, err := OpenStoreShared(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		st, err := s.repairFromPeer(repairConfig{Peer: l.peer})
+		if err != nil || st.ManifestsRepaired != st.BadManifests || st.Unresolved != 0 || st.BadChunks == 0 {
+			t.Fatalf("%s: %+v %v", p, st, err)
+		}
+		if bad := l.unreadable(s); bad != 0 {
+			t.Fatalf("%s: %d roots unreadable", p, bad)
+		}
+		is := st.PostRepairResult.Issues
+		if len(is) != 1 || !strings.HasPrefix(is[0].Subject, "pack ") {
+			t.Fatalf("%s: post-repair issues %v", p, is)
+		}
+		s.Close()
+	}
+}
+
+// TestDF120RepairPresenceThenDeep: damage is located by a presence scan first. Silent corruption alone is
+// invisible to it, so the deep scan runs as before; lost packs together with silent corruption elsewhere
+// are repaired in two rounds, the second from the post-repair deep verify's own findings. Either way success
+// means a full deep verify passed after the last write.
+func TestDF120RepairPresenceThenDeep(t *testing.T) {
+	l := newDF120Lab(t, 40, true)
+	packs := df120Packs(t, l.dir)
+	corruptData := func(d string, skipPack string) int {
+		s, err := OpenStoreShared(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		man := map[[32]byte]bool{}
+		for _, r := range l.roots {
+			man[r.sha] = true
+		}
+		n := 0
+		for _, r := range l.roots {
+			m, err := s.readVerifiedManifest(r.uuid, r.sha)
+			if err != nil {
+				continue
+			}
+			for _, c := range m.Chunks {
+				sum, _ := decodeHexSHA256(c.SHA256)
+				loc, ok := s.packLookup(sum)
+				if !ok || man[sum] || strings.Contains(s.packSnap().packs[loc.pack].path, skipPack) {
+					continue
+				}
+				corruptPackedChunk(t, s, c.SHA256)
+				n++
+				break
+			}
+			if n == 2 {
+				break
+			}
+		}
+		return n
+	}
+	// corruption only
+	d := l.clone(t)
+	if n := corruptData(d, "\x00"); n == 0 {
+		t.Fatal("no packed data chunk to corrupt")
+	}
+	if st := l.repairExact(t, d, l.peer); st.BadChunks == 0 || st.BadManifests != 0 || st.Scan != "deep" {
+		t.Fatalf("corrupt only: %+v", st)
+	}
+	// a lost pack plus corruption in another pack
+	d = l.clone(t)
+	lost := packs[0]
+	if n := corruptData(d, filepath.Base(lost)); n == 0 {
+		t.Fatal("no packed data chunk outside the lost pack")
+	}
+	os.Remove(filepath.Join(d, lost))
+	st := l.repairExact(t, d, l.peer)
+	if st.BadChunks < 2 || st.Scan != "presence+verify" {
+		t.Fatalf("mixed: %+v", st)
 	}
 }

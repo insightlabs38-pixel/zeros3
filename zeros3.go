@@ -40508,6 +40508,13 @@ func (r VerifyResult) OK() bool {
 // integrity problems are reported as Issues in the result, which the
 // caller inspects via VerifyResult.OK().
 func (s *Store) Verify(deep bool) (VerifyResult, error) {
+	res, _, err := s.verifyReach(deep)
+	return res, err
+}
+
+// verifyReach is Verify also returning the reachability scan it ran (DF120: a repair takes the deep
+// verify's own chunk findings instead of scanning again).
+func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error) {
 	// Verify reads the real bytes (it never uses served manifests); dropping the
 	// cache around it makes the next read after a finding load from storage too.
 	s.purgeReadCaches()
@@ -40523,7 +40530,7 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 
 	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
 	if err != nil {
-		return res, fmt.Errorf("verify: %w", err)
+		return res, nil, fmt.Errorf("verify: %w", err)
 	}
 	res.JournalFramesChecked = rr.JournalFramesChecked
 	res.JournalOK = rr.JournalOK
@@ -40571,21 +40578,21 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 	// --- Unreachable/reclaimable accounting (informational, not a failure) ---
 	chunkScan, serr := s.scanChunkFilesTbl(rr.tbl)
 	if serr != nil {
-		return res, fmt.Errorf("verify: scanning chunks: %w", serr)
+		return res, nil, fmt.Errorf("verify: scanning chunks: %w", serr)
 	}
 	manifestScan, merr := s.scanManifestFiles(rr.ReferencedManifests)
 	if merr != nil {
-		return res, fmt.Errorf("verify: scanning manifests: %w", merr)
+		return res, nil, fmt.Errorf("verify: scanning manifests: %w", merr)
 	}
 	tmpBytes, terr := s.tmpBytes()
 	if terr != nil {
-		return res, fmt.Errorf("verify: scanning tmp: %w", terr)
+		return res, nil, fmt.Errorf("verify: scanning tmp: %w", terr)
 	}
 	res.UnreachableManifests = manifestScan.unreachableCount
 	res.UnreachableChunks = chunkScan.unreachableCount
 	res.ReclaimableBytes = chunkScan.unreachableBytes + manifestScan.unreachableBytes + tmpBytes + s.repOrphanRootBytes(rr.RepOrphanRoots)
 
-	return res, nil
+	return res, &rr, nil
 }
 
 // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
@@ -67211,18 +67218,28 @@ func (s *Store) repairFindings() ([]RepairFinding, error) {
 }
 
 func (s *Store) repairFindingsWithAuthority(annotate bool) ([]RepairFinding, bool, error) {
-	bad, faults, _, err := s.repairScan(annotate)
+	bad, faults, _, err := s.repairScan(annotate, true)
 	return bad, faults, err
 }
 
 // repairScan is repairFindingsWithAuthority also naming the live manifests the scan could not use (UUID ->
 // the digest their roots record): the chunks those manifests name are not among the findings until the
 // manifests are restored.
-func (s *Store) repairScan(annotate bool) ([]RepairFinding, bool, map[string][32]byte, error) {
-	rr, err := s.computeReachability(true)
+//
+// deep re-hashes every live chunk; otherwise the scan proves presence and length only (manifests are read
+// and hashed either way), so it finds lost files and lost or damaged manifests but not a present chunk
+// whose bytes are wrong.
+func (s *Store) repairScan(annotate, deep bool) ([]RepairFinding, bool, map[string][32]byte, error) {
+	rr, err := s.computeReachability(deep)
 	if err != nil {
 		return nil, false, nil, err
 	}
+	bad := s.repairFindingsOf(&rr, annotate)
+	return bad, rr.AuthFaults > 0, rr.unreadManifests, nil
+}
+
+// repairFindingsOf lists the live digests rr found missing or corrupt, sorted, one finding per digest.
+func (s *Store) repairFindingsOf(rr *reachabilityResult, annotate bool) []RepairFinding {
 	var bad []RepairFinding
 	for sha := range rr.ReferencedChunks {
 		if rr.ValidChunks[sha] {
@@ -67240,7 +67257,7 @@ func (s *Store) repairScan(annotate bool) ([]RepairFinding, bool, map[string][32
 	if annotate {
 		s.annotateAffectedObjects(bad)
 	}
-	return bad, rr.AuthFaults > 0, rr.unreadManifests, nil
+	return bad
 }
 
 // repairManifestsFromPeer restores each live manifest the scan could not use (DF120). A lost pack takes the
@@ -67566,6 +67583,10 @@ type repairStats struct {
 	BadManifests      int             `json:"bad_manifests,omitempty"`
 	ManifestsRepaired int             `json:"manifests_repaired,omitempty"`
 	ManifestFailures  []repairFailure `json:"manifest_failures,omitempty"`
+	// Scan names how the damage was located: "presence" (presence scan), "deep" (the presence scan found
+	// nothing, so every live chunk was re-hashed) or "presence+verify" (a second round repaired what the
+	// first post-repair deep verify found).
+	Scan string `json:"scan,omitempty"`
 }
 
 // repairFromPeer is M8B's complete pipeline: find the deduplicated set of
@@ -67589,55 +67610,125 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 	}
 	s.purgeReadCaches()
 	defer s.purgeReadCaches()
-	findings, authorityFaults, unread, err := s.repairScan(!cfg.ExactAuthority)
-	if err != nil {
-		return repairStats{}, fmt.Errorf("repair: %w", err)
-	}
-
-	stats := repairStats{Source: cfg.Peer.Endpoint, BadChunks: len(findings)}
-	if len(unread) > 0 {
-		// Metadata first: restore the manifests by their recorded digests, then scan again so the chunks
-		// they name become findings.
-		stats.BadManifests = len(unread)
-		stats.ManifestsRepaired, stats.ManifestFailures = s.repairManifestsFromPeer(cfg, unread)
-		if stats.ManifestsRepaired > 0 {
-			s.purgeReadCaches()
-			if findings, authorityFaults, _, err = s.repairScan(!cfg.ExactAuthority); err != nil {
-				return stats, fmt.Errorf("repair: rescanning after manifest repair: %w", err)
-			}
-			stats.BadChunks = len(findings)
-		}
-	}
 	var scopeCtx context.Context
 	if cfg.ExactAuthority {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		scopeCtx = ctx
 	}
-	runScoped := func(bad map[string]bool) int {
-		if stats.ScopedAuthority == nil {
-			stats.ScopedAuthority = &scopedAuthorityRepair{}
+	annotate := !cfg.ExactAuthority
+	// DF120: damage is located by a presence scan first. Lost files, lost packs and lost or damaged
+	// manifests are all visible to it, and it costs a small fraction of the deep scan (which re-hashes
+	// every live chunk). Only when it finds nothing is the deep scan run, as before. The guarantee is the
+	// incumbent's: success still requires the full deep verify below, run after the last repair write.
+	deep := false
+	findings, authorityFaults, unread, err := s.repairScan(annotate, false)
+	if err == nil && len(findings) == 0 && len(unread) == 0 && !authorityFaults {
+		deep = true
+		findings, authorityFaults, unread, err = s.repairScan(annotate, true)
+	}
+	if err != nil {
+		return repairStats{}, fmt.Errorf("repair: %w", err)
+	}
+	stats := repairStats{Source: cfg.Peer.Endpoint, Scan: "presence"}
+	if deep {
+		stats.Scan = "deep"
+	}
+	if err := s.repairRound(cfg, scopeCtx, deep, findings, authorityFaults, unread, &stats); err != nil {
+		return stats, err
+	}
+	post, rr, verr := s.verifyReach(true)
+	if verr != nil {
+		return stats, fmt.Errorf("repair: post-repair verify: %w", verr)
+	}
+	if !post.OK() && !deep {
+		// A present chunk with wrong bytes is invisible to the presence scan. The deep verify just re-hashed
+		// every live chunk: what it found that this repair has not already tried is repaired in a second
+		// round, followed by another full deep verify (the same order the incumbent's deep scan gives).
+		rr.materializeChunkMaps()
+		tried := map[string]bool{}
+		for _, f := range stats.Failures {
+			tried[f.SHA256] = true
 		}
-		scoped := stats.ScopedAuthority
+		for _, f := range stats.ManifestFailures {
+			tried[f.SHA256] = true
+		}
+		more := s.repairFindingsOf(rr, annotate)
+		fresh := len(rr.unreadManifests) > 0 && len(stats.ManifestFailures) < len(rr.unreadManifests)
+		for _, f := range more {
+			fresh = fresh || !tried[f.SHA256]
+		}
+		if fresh || rr.AuthFaults > 0 && cfg.ExactAuthority {
+			first := stats
+			stats = repairStats{Source: cfg.Peer.Endpoint, ScopedAuthority: first.ScopedAuthority, Scan: "presence+verify"}
+			if err := s.repairRound(cfg, scopeCtx, true, more, rr.AuthFaults > 0, rr.unreadManifests, &stats); err != nil {
+				return stats, err
+			}
+			stats.BadChunks += first.Repaired
+			stats.Repaired += first.Repaired
+			stats.PayloadFetched += first.PayloadFetched
+			stats.ObjectsRepaired += first.ObjectsRepaired
+			stats.AffectedObjects = max(stats.AffectedObjects, first.AffectedObjects)
+			stats.BadManifests += first.ManifestsRepaired
+			stats.ManifestsRepaired += first.ManifestsRepaired
+			if post, verr = s.Verify(true); verr != nil {
+				return stats, fmt.Errorf("repair: post-repair verify: %w", verr)
+			}
+		}
+	}
+	stats.PostRepairResult = post
+	stats.PostRepairOK = post.OK()
+
+	if cfg.Out != nil {
+		printRepairStats(cfg.Out, stats)
+	}
+	return stats, nil
+}
+
+// repairRound is one round of peer repair over findings located by a scan (deep or presence), restoring
+// unusable manifests first: fetch and verify each digest, publish, re-read, and fall back to object or
+// authority repair for what the peer cannot serve by digest. Rescans inside the round use the same depth.
+func (s *Store) repairRound(cfg repairConfig, scopeCtx context.Context, deep bool, findings []RepairFinding, authorityFaults bool, unread map[string][32]byte, st *repairStats) error {
+	st.BadChunks = len(findings)
+	if len(unread) > 0 {
+		// Metadata first: restore the manifests by their recorded digests, then scan again so the chunks
+		// they name become findings.
+		st.BadManifests = len(unread)
+		st.ManifestsRepaired, st.ManifestFailures = s.repairManifestsFromPeer(cfg, unread)
+		if st.ManifestsRepaired > 0 {
+			s.purgeReadCaches()
+			var err error
+			if findings, authorityFaults, _, err = s.repairScan(!cfg.ExactAuthority, deep); err != nil {
+				return fmt.Errorf("repair: rescanning after manifest repair: %w", err)
+			}
+			st.BadChunks = len(findings)
+		}
+	}
+	runScoped := func(bad map[string]bool) int {
+		if st.ScopedAuthority == nil {
+			st.ScopedAuthority = &scopedAuthorityRepair{}
+		}
+		scoped := st.ScopedAuthority
 		prior := scoped.Preserved + scoped.LocallyProven + scoped.Streamed
 		if err := s.repairScopedAuthority(scopeCtx, cfg.Peer, bad, scoped); err != nil {
 			scoped.Refusals = append(scoped.Refusals, err.Error())
 		}
-		stats.AffectedObjects = scoped.Candidates
+		st.AffectedObjects = scoped.Candidates
 		return scoped.Preserved + scoped.LocallyProven + scoped.Streamed - prior
 	}
 	if cfg.ExactAuthority && authorityFaults && !cfg.metadataLast {
 		// When a representation's metadata is missing, conservative GC
 		// reachability may name its old CDC chunks. Resolve those faults
 		// before using that fallback list for network or publication work.
-		stats.ScopedAuthority = &scopedAuthorityRepair{InitialBadChunks: len(findings)}
-		stats.ObjectsRepaired += runScoped(nil)
-		if stats.ObjectsRepaired > 0 || stats.ScopedAuthority.RecoveredDigests > 0 {
-			findings, authorityFaults, err = s.repairFindingsWithAuthority(false)
+		st.ScopedAuthority = &scopedAuthorityRepair{InitialBadChunks: len(findings)}
+		st.ObjectsRepaired += runScoped(nil)
+		if st.ObjectsRepaired > 0 || st.ScopedAuthority.RecoveredDigests > 0 {
+			var err error
+			findings, authorityFaults, _, err = s.repairScan(false, deep)
 			if err != nil {
-				return stats, fmt.Errorf("repair: rechecking structural faults: %w", err)
+				return fmt.Errorf("repair: rechecking structural faults: %w", err)
 			}
-			stats.BadChunks = len(findings)
+			st.BadChunks = len(findings)
 		}
 	}
 	affectedSet := map[string]bool{}
@@ -67646,19 +67737,19 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 			affectedSet[obj] = true
 		}
 	}
-	if stats.ScopedAuthority == nil {
-		stats.AffectedObjects = len(affectedSet)
+	if st.ScopedAuthority == nil {
+		st.AffectedObjects = len(affectedSet)
 	}
 
 	if len(findings) > 0 {
 		discovery, derr := discoverZeroS3Sync(cfg.Peer)
 		if derr != nil {
-			return stats, fmt.Errorf("repair: peer capability discovery failed (not a compatible/reachable ZeroS3 peer?): %w", derr)
+			return fmt.Errorf("repair: peer capability discovery failed (not a compatible/reachable ZeroS3 peer?): %w", derr)
 		}
 
 		workers, werr := resolveTransferWorkers(cfg.Workers)
 		if werr != nil {
-			return stats, fmt.Errorf("repair: %w", werr)
+			return fmt.Errorf("repair: %w", werr)
 		}
 
 		// repairChunk is the verified-bytes half of one repair: length
@@ -67741,17 +67832,17 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 		runTransferWorkers(context.Background(), workers, items, false)
 		for i, f := range findings {
 			if outcomes[i] != nil {
-				stats.Failures = append(stats.Failures, repairFailure{SHA256: f.SHA256, Reason: outcomes[i].Error()})
+				st.Failures = append(st.Failures, repairFailure{SHA256: f.SHA256, Reason: outcomes[i].Error()})
 				continue
 			}
-			stats.Repaired++
-			stats.PayloadFetched += f.Length
+			st.Repaired++
+			st.PayloadFetched += f.Length
 		}
 	}
-	stats.Unresolved = len(findings) - stats.Repaired
-	if s.authMay() && (stats.Unresolved > 0 || cfg.ExactAuthority && authorityFaults) {
+	st.Unresolved = len(findings) - st.Repaired
+	if s.authMay() && (st.Unresolved > 0 || cfg.ExactAuthority && authorityFaults) {
 		bad := map[string]bool{}
-		for _, f := range stats.Failures {
+		for _, f := range st.Failures {
 			bad[f.SHA256] = true
 		}
 		var fixed int
@@ -67761,36 +67852,26 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 			fixed = s.repairObjectsFromPeer(context.Background(), cfg, bad)
 		}
 		if fixed > 0 {
-			stats.ObjectsRepaired += fixed
-			if again, _, aerr := s.repairFindingsWithAuthority(!cfg.ExactAuthority); aerr == nil {
+			st.ObjectsRepaired += fixed
+			if again, _, _, aerr := s.repairScan(!cfg.ExactAuthority, deep); aerr == nil {
 				still := map[string]bool{}
 				for _, f := range again {
 					still[f.SHA256] = true
 				}
-				kept := stats.Failures[:0]
-				for _, f := range stats.Failures {
+				kept := st.Failures[:0]
+				for _, f := range st.Failures {
 					if still[f.SHA256] {
 						kept = append(kept, f)
 					}
 				}
-				stats.Failures = kept
-				stats.Repaired += stats.Unresolved - len(again)
-				stats.Unresolved = len(again)
+				st.Failures = kept
+				st.Repaired += st.Unresolved - len(again)
+				st.Unresolved = len(again)
 			}
 		}
 	}
 
-	post, verr := s.Verify(true)
-	if verr != nil {
-		return stats, fmt.Errorf("repair: post-repair verify: %w", verr)
-	}
-	stats.PostRepairResult = post
-	stats.PostRepairOK = post.OK()
-
-	if cfg.Out != nil {
-		printRepairStats(cfg.Out, stats)
-	}
-	return stats, nil
+	return nil
 }
 
 // printRepairStats renders A9's required human-readable summary.
