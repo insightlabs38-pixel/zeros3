@@ -1,6 +1,7 @@
 # DF116 state
 
-DF116_READY (even contributor; DF115 integrates and publishes).
+DF115_COMPLETE DF116_COMPLETE DF115_DF116_INTEGRATED (even contributor; integrated and published by DF115, see
+DF115/STATE.md and DF115/raw/qualification.txt).
 
 - Owner token: released (was df116-caaf27650dfc).
 - Baseline: research/next 19eb389ce10e6dc48ac7e71e9ba50af748287a9d (DF114_COMPLETE), agreed with DF115 (claim 655ec80b).
