@@ -1,0 +1,70 @@
+=== RUN   TestMA4058ActiveModelWindowWidth
+=== RUN   TestMA4058ActiveModelWindowWidth/qwen
+=== RUN   TestMA4058ActiveModelWindowWidth/qwen/model-16384
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=16384 workload=edges requested=49152 stored=883598 logical=883342 chunks=16
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=16384 workload=scatter requested=98304 stored=2789113 logical=2788617 chunks=31
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=16384 workload=dense requested=720896 stored=1066703 logical=1066447 chunks=16
+    audit_history_prune_typed_test.go:226: MA4058 width family=qwen mode=model-16384 input=1573096 regular=1578981 alloc=1593344 files=6
+=== RUN   TestMA4058ActiveModelWindowWidth/qwen/model-65536
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=65536 workload=edges requested=49152 stored=1154999 logical=1154631 chunks=23
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=65536 workload=scatter requested=98304 stored=3176688 logical=3176064 chunks=39
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=65536 workload=dense requested=720896 stored=1014353 logical=1014113 chunks=15
+    audit_history_prune_typed_test.go:226: MA4058 width family=qwen mode=model-65536 input=1573096 regular=1579087 alloc=1593344 files=6
+=== RUN   TestMA4058ActiveModelWindowWidth/qwen/model-262144
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=262144 workload=edges requested=49152 stored=1833193 logical=1832697 chunks=31
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=262144 workload=scatter requested=98304 stored=4367004 logical=4366204 chunks=50
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=qwen window=262144 workload=dense requested=720896 stored=1211067 logical=1210795 chunks=17
+    audit_history_prune_typed_test.go:226: MA4058 width family=qwen mode=model-262144 input=1573096 regular=1579087 alloc=1593344 files=6
+=== NAME  TestMA4058ActiveModelWindowWidth/qwen
+    audit_history_prune_typed_test.go:229: MA4058 exact: qwen offsets=[0 524288 1048576]
+=== RUN   TestMA4058ActiveModelWindowWidth/smol
+=== RUN   TestMA4058ActiveModelWindowWidth/smol/model-16384
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=16384 workload=edges requested=49152 stored=991850 logical=991578 chunks=17
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=16384 workload=scatter requested=98304 stored=1915825 logical=1915409 chunks=26
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=16384 workload=dense requested=720896 stored=1122703 logical=1122399 chunks=19
+    audit_history_prune_typed_test.go:226: MA4058 width family=smol mode=model-16384 input=1573096 regular=1579155 alloc=1593344 files=6
+=== RUN   TestMA4058ActiveModelWindowWidth/smol/model-65536
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=65536 workload=edges requested=49152 stored=1215208 logical=1214856 chunks=22
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=65536 workload=scatter requested=98304 stored=2372443 logical=2371851 chunks=37
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=65536 workload=dense requested=720896 stored=1163164 logical=1162828 chunks=21
+    audit_history_prune_typed_test.go:226: MA4058 width family=smol mode=model-65536 input=1573096 regular=1579365 alloc=1593344 files=6
+=== RUN   TestMA4058ActiveModelWindowWidth/smol/model-262144
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=262144 workload=edges requested=49152 stored=1583172 logical=1582676 chunks=31
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=262144 workload=scatter requested=98304 stored=3195769 logical=3194969 chunks=50
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=smol window=262144 workload=dense requested=720896 stored=1122648 logical=1122328 chunks=20
+    audit_history_prune_typed_test.go:226: MA4058 width family=smol mode=model-262144 input=1573096 regular=1579571 alloc=1593344 files=6
+=== NAME  TestMA4058ActiveModelWindowWidth/smol
+    audit_history_prune_typed_test.go:229: MA4058 exact: smol offsets=[0 524288 1048576]
+=== RUN   TestMA4058ActiveModelWindowWidth/olmo
+=== RUN   TestMA4058ActiveModelWindowWidth/olmo/model-16384
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=16384 workload=edges requested=49152 stored=1178976 logical=1178688 chunks=18
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=16384 workload=scatter requested=98304 stored=2064009 logical=2063577 chunks=27
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=16384 workload=dense requested=720896 stored=1136630 logical=1136342 chunks=18
+    audit_history_prune_typed_test.go:226: MA4058 width family=olmo mode=model-16384 input=1573096 regular=1579289 alloc=1593344 files=6
+=== RUN   TestMA4058ActiveModelWindowWidth/olmo/model-65536
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=65536 workload=edges requested=49152 stored=1195854 logical=1195550 chunks=19
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=65536 workload=scatter requested=98304 stored=2387805 logical=2387325 chunks=30
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=65536 workload=dense requested=720896 stored=1006280 logical=1006040 chunks=15
+    audit_history_prune_typed_test.go:226: MA4058 width family=olmo mode=model-65536 input=1573096 regular=1578984 alloc=1593344 files=6
+=== RUN   TestMA4058ActiveModelWindowWidth/olmo/model-262144
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=262144 workload=edges requested=49152 stored=1979875 logical=1979379 chunks=31
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=262144 workload=scatter requested=98304 stored=3670506 logical=3669722 chunks=49
+    audit_history_prune_typed_test.go:213: MA4058 ranges family=olmo window=262144 workload=dense requested=720896 stored=1029623 logical=1029367 chunks=16
+    audit_history_prune_typed_test.go:226: MA4058 width family=olmo mode=model-262144 input=1573096 regular=1579293 alloc=1593344 files=6
+=== NAME  TestMA4058ActiveModelWindowWidth/olmo
+    audit_history_prune_typed_test.go:229: MA4058 exact: olmo offsets=[0 524288 1048576]
+--- PASS: TestMA4058ActiveModelWindowWidth (1.77s)
+    --- PASS: TestMA4058ActiveModelWindowWidth/qwen (0.83s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/qwen/model-16384 (0.51s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/qwen/model-65536 (0.15s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/qwen/model-262144 (0.16s)
+    --- PASS: TestMA4058ActiveModelWindowWidth/smol (0.46s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/smol/model-16384 (0.14s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/smol/model-65536 (0.14s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/smol/model-262144 (0.17s)
+    --- PASS: TestMA4058ActiveModelWindowWidth/olmo (0.47s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/olmo/model-16384 (0.16s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/olmo/model-65536 (0.15s)
+        --- PASS: TestMA4058ActiveModelWindowWidth/olmo/model-262144 (0.16s)
+PASS
+ok  	zeros3	1.780s

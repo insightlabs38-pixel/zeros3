@@ -1,0 +1,104 @@
+[
+  {
+    "family": "pythia",
+    "role": "embedding",
+    "file": "pythia-embedding-long.raw",
+    "dtype": "F32",
+    "revision": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852/model.safetensors",
+    "size": 2097152,
+    "offset": 153493992,
+    "shape": [
+      50304,
+      512
+    ],
+    "source_size": 281715176,
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2",
+    "sha256": "072952aa208eb90fce81569eeace48ae76b105da2f6b6035fa19665745a0007c"
+  },
+  {
+    "family": "pythia",
+    "role": "mlp",
+    "file": "pythia-mlp-long.raw",
+    "dtype": "F32",
+    "revision": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852/model.safetensors",
+    "size": 2097152,
+    "offset": 249143784,
+    "shape": [
+      512,
+      2048
+    ],
+    "source_size": 281715176,
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2",
+    "sha256": "f33a8a46a5ea173d88481f333590ab682434b1603c1b4ae6b655c54c02712c39"
+  },
+  {
+    "family": "olmo",
+    "role": "embedding",
+    "file": "olmo-embedding-long.raw",
+    "dtype": "F32",
+    "revision": "51ba6598a9e4e0368d8134d79839aa7e895a1e68",
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/51ba6598a9e4e0368d8134d79839aa7e895a1e68/model-00001-of-00002.safetensors",
+    "size": 2097152,
+    "offset": 410013152,
+    "shape": [
+      100352,
+      2048
+    ],
+    "source_size": 4983360992,
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2",
+    "sha256": "6887189f7ea301c169c1b8844ee27979f6de2e6b4db77951d1fa03b756b032c5"
+  },
+  {
+    "family": "olmo",
+    "role": "mlp",
+    "file": "olmo-mlp-long.raw",
+    "dtype": "F32",
+    "revision": "51ba6598a9e4e0368d8134d79839aa7e895a1e68",
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/51ba6598a9e4e0368d8134d79839aa7e895a1e68/model-00001-of-00002.safetensors",
+    "size": 2097152,
+    "offset": 3673525728,
+    "shape": [
+      2048,
+      8192
+    ],
+    "source_size": 4983360992,
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2",
+    "sha256": "bcfa2f6bb4612b3e308d3a41b0b8af4d6d4d54291c66ce66c17f4b6839d9ad1d"
+  },
+  {
+    "family": "olmo-instruct",
+    "role": "embedding",
+    "file": "olmo-instruct-embedding-long.raw",
+    "dtype": "BF16",
+    "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B-Instruct/resolve/48d788eca847d4d7548f375ad03d3c9312f6139e/model.safetensors",
+    "size": 2097152,
+    "offset": 615534864,
+    "shape": [
+      100352,
+      2048
+    ],
+    "source_size": 2969854224,
+    "header_sha256": "2ee06ae82502005f6b4e9b9008436994878ca0eaa4755cde4e9c607b7b227b04",
+    "sha256": "0474146ed3a65b674f023e95efb5cecfc6edd8fc48e08bbe189b60303aaf83bd"
+  },
+  {
+    "family": "olmo-instruct",
+    "role": "mlp",
+    "file": "olmo-instruct-mlp-long.raw",
+    "dtype": "BF16",
+    "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B-Instruct/resolve/48d788eca847d4d7548f375ad03d3c9312f6139e/model.safetensors",
+    "size": 2097152,
+    "offset": 2314408208,
+    "shape": [
+      2048,
+      8192
+    ],
+    "source_size": 2969854224,
+    "header_sha256": "2ee06ae82502005f6b4e9b9008436994878ca0eaa4755cde4e9c607b7b227b04",
+    "sha256": "5e3fe45df2206c390713488731b038754ee47f2d4e1fad397cebc96e02562d18"
+  }
+]

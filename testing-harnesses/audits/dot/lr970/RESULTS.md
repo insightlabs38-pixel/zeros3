@@ -1,7 +1,7 @@
 # LR970: ordered checkpoint deltas compete; exponent conditioning is narrow
 
 Three actual training trajectories, on 27 pinned 256 KiB slices.
-SmolLM2 and OLMo are BF16, Pythia is F32 (not a float16 recast).
+SmolLM2 slices are BF16. This OLMo base trajectory and Pythia are F32 (not a float16 recast).
 The exact byte and digest comparisons passed in 2,268 frame cases x eight
 encodings, plus special bit-pattern controls. The unchanged positions are
 sparse: the near OLMo pair has four exact words across the three windows.
