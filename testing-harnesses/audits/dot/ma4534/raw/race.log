@@ -1,0 +1,8 @@
+=== RUN   TestMA4534ReferenceMixedFIFO
+    shape_test.go:136: MA4534 exact_reference_transitions=216000 independent_seeds=18
+--- PASS: TestMA4534ReferenceMixedFIFO (3.37s)
+=== RUN   TestMA4534MixedEvictionBound
+    shape_test.go:175: MA4534 pressure_live=15 pressure_stale=200 charged=8388608
+--- PASS: TestMA4534MixedEvictionBound (0.00s)
+PASS
+ok  	command-line-arguments	4.396s

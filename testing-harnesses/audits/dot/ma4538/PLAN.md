@@ -1,0 +1,2 @@
+# MA4538: count simultaneous cold dictionary reads on real native packs
+Use two exact LZRC native dictionary packs and 32 normal concurrent local reads. Supply a test-only counter at the cold source entry, plus an explicit 3 ms delayed-source control to exercise overlap. All dictionary bytes, model presence and digest must match actual verified records. Measure duplicate source calls separately from any latency claim; do not change defaults until the native source replay confirms more than a theoretical defect.

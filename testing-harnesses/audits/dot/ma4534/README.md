@@ -1,0 +1,4 @@
+# MA4534: FIFO ages are correct, but mixed eviction can leave excess stale positions
+Compare MA4528 with a reference containing only live FIFO entries. Across 216,000 seeded transitions (put/drop/replace/purge and parsed+derived admissions) the candidate's live entries, clocks, charge and eviction order match ordinary and race. This closes the replacement-age correctness check.
+
+A separate mixed-pressure witness leaves 200 obsolete root positions beside 15 live entries at a correctly charged 8 MiB, even after proper root-side cleanup. A later non-root admission evicted most of an older live-only prefix without performing another proportional tombstone check. The live-cache bound still holds; this is residual metadata bookkeeping, not byte or authentication corruption. MA4536 calls the same proportional check at the common pressure boundary; discovery did not assume a production failure frequency.
