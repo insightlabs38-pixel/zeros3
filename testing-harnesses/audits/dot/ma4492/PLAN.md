@@ -1,0 +1,2 @@
+# MA4492: compose indexed Bloom frame dispatch and page memo eligibility once
+Generate both semantic changes from pristine DF117/118 and seal a single producer source stamp. Neither wire kind nor read-cache policy changes. Preserve actual transformed three-gap recipe SHA, and retain exact warm hard-codec replay and signed/whole output across real Zstd, Brotli and LZ4 witnesses. Ordinary/race, two Linux builds, and exact forward/inverse. Do not quote per-stage microbenchmarks as aggregate end-to-end speed or merge into production.

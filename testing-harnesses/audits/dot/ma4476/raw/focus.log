@@ -1,0 +1,12 @@
+=== RUN   TestMA4476WarmAndWholeBloom
+=== RUN   TestMA4476WarmAndWholeBloom/control-focus
+    shape_test.go:90: MA4476 arm=control-focus key=wide-dispersed.parquet warm_header_bytes=20997760 warm_header_reads=40 whole_source_bytes=30697446 whole_source_reads=7397
+    shape_test.go:90: MA4476 arm=control-focus key=wide-clustered.parquet warm_header_bytes=11986280 warm_header_reads=40 whole_source_bytes=42884593 whole_source_reads=10126
+=== RUN   TestMA4476WarmAndWholeBloom/write-focus
+    shape_test.go:90: MA4476 arm=write-focus key=wide-dispersed.parquet warm_header_bytes=524944 warm_header_reads=40 whole_source_bytes=30697446 whole_source_reads=7436
+    shape_test.go:90: MA4476 arm=write-focus key=wide-clustered.parquet warm_header_bytes=299657 warm_header_reads=40 whole_source_bytes=42884593 whole_source_reads=10165
+--- PASS: TestMA4476WarmAndWholeBloom (1.57s)
+    --- PASS: TestMA4476WarmAndWholeBloom/control-focus (0.71s)
+    --- PASS: TestMA4476WarmAndWholeBloom/write-focus (0.86s)
+PASS
+ok  	command-line-arguments	1.573s
