@@ -1,0 +1,62 @@
+=== RUN   TestMA4326PublicRepoListing
+=== RUN   TestMA4326PublicRepoListing/curl-order-0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="" rows=512 located=512 gaps=504 p50=1621 p95=15704 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="" rows=512 located=512 gaps=504 p50=1621 p95=15704 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="" rows=512 located=512 gaps=504 p50=1621 p95=15704 cap=512 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="" rows=512 located=512 gaps=504 p50=1621 p95=15704 cap=1024 covered=106 calls=21 extra=70464 useful=10706
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="" rows=512 located=512 gaps=504 p50=1621 p95=15704 cap=4096 covered=112 calls=9 extra=130339 useful=11312
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="" rows=512 located=512 gaps=504 p50=1621 p95=15704 cap=16384 covered=33 calls=3 extra=130054 useful=3333
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="tests/" rows=512 located=512 gaps=504 p50=1198 p95=2878 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="tests/" rows=512 located=512 gaps=504 p50=1198 p95=2878 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="tests/" rows=512 located=512 gaps=504 p50=1198 p95=2878 cap=512 covered=11 calls=2 extra=4249 useful=1111
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="tests/" rows=512 located=512 gaps=504 p50=1198 p95=2878 cap=1024 covered=122 calls=22 extra=76593 useful=12322
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="tests/" rows=512 located=512 gaps=504 p50=1198 p95=2878 cap=4096 covered=100 calls=6 extra=129834 useful=10100
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=0 prefix="tests/" rows=512 located=512 gaps=504 p50=1198 p95=2878 cap=16384 covered=75 calls=4 extra=130741 useful=7575
+=== RUN   TestMA4326PublicRepoListing/curl-order-1
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="" rows=512 located=512 gaps=504 p50=229804 p95=1175347 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="" rows=512 located=512 gaps=504 p50=229804 p95=1175347 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="" rows=512 located=512 gaps=504 p50=229804 p95=1175347 cap=512 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="" rows=512 located=512 gaps=504 p50=229804 p95=1175347 cap=1024 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="" rows=512 located=512 gaps=504 p50=229804 p95=1175347 cap=4096 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="" rows=512 located=512 gaps=504 p50=229804 p95=1175347 cap=16384 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="tests/" rows=512 located=512 gaps=504 p50=227842 p95=1095247 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="tests/" rows=512 located=512 gaps=504 p50=227842 p95=1095247 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="tests/" rows=512 located=512 gaps=504 p50=227842 p95=1095247 cap=512 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="tests/" rows=512 located=512 gaps=504 p50=227842 p95=1095247 cap=1024 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="tests/" rows=512 located=512 gaps=504 p50=227842 p95=1095247 cap=4096 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=curl order=1 prefix="tests/" rows=512 located=512 gaps=504 p50=227842 p95=1095247 cap=16384 covered=0 calls=0 extra=0 useful=0
+=== RUN   TestMA4326PublicRepoListing/nginx-order-0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="" rows=500 located=500 gaps=492 p50=8485 p95=120083 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="" rows=500 located=500 gaps=492 p50=8485 p95=120083 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="" rows=500 located=500 gaps=492 p50=8485 p95=120083 cap=512 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="" rows=500 located=500 gaps=492 p50=8485 p95=120083 cap=1024 covered=6 calls=1 extra=2945 useful=674
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="" rows=500 located=500 gaps=492 p50=8485 p95=120083 cap=4096 covered=91 calls=15 extra=130989 useful=9259
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="" rows=500 located=500 gaps=492 p50=8485 p95=120083 cap=16384 covered=54 calls=4 extra=130423 useful=5594
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="src/" rows=407 located=407 gaps=400 p50=9555 p95=113500 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="src/" rows=407 located=407 gaps=400 p50=9555 p95=113500 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="src/" rows=407 located=407 gaps=400 p50=9555 p95=113500 cap=512 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="src/" rows=407 located=407 gaps=400 p50=9555 p95=113500 cap=1024 covered=4 calls=1 extra=1769 useful=404
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="src/" rows=407 located=407 gaps=400 p50=9555 p95=113500 cap=4096 covered=61 calls=12 extra=93165 useful=6161
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=0 prefix="src/" rows=407 located=407 gaps=400 p50=9555 p95=113500 cap=16384 covered=38 calls=7 extra=129641 useful=3906
+=== RUN   TestMA4326PublicRepoListing/nginx-order-1
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="" rows=500 located=500 gaps=492 p50=75379 p95=385430 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="" rows=500 located=500 gaps=492 p50=75379 p95=385430 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="" rows=500 located=500 gaps=492 p50=75379 p95=385430 cap=512 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="" rows=500 located=500 gaps=492 p50=75379 p95=385430 cap=1024 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="" rows=500 located=500 gaps=492 p50=75379 p95=385430 cap=4096 covered=4 calls=1 extra=4564 useful=404
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="" rows=500 located=500 gaps=492 p50=75379 p95=385430 cap=16384 covered=12 calls=3 extra=54662 useful=1212
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="src/" rows=407 located=407 gaps=400 p50=80617 p95=407766 cap=0 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="src/" rows=407 located=407 gaps=400 p50=80617 p95=407766 cap=256 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="src/" rows=407 located=407 gaps=400 p50=80617 p95=407766 cap=512 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="src/" rows=407 located=407 gaps=400 p50=80617 p95=407766 cap=1024 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="src/" rows=407 located=407 gaps=400 p50=80617 p95=407766 cap=4096 covered=0 calls=0 extra=0 useful=0
+    zeros3_ma4326_public_test.go:164: MA4326 gap corpus=nginx order=1 prefix="src/" rows=407 located=407 gaps=400 p50=80617 p95=407766 cap=16384 covered=4 calls=1 extra=22243 useful=404
+=== NAME  TestMA4326PublicRepoListing
+    zeros3_ma4326_public_test.go:170: MA4326 holdout locator census complete
+--- PASS: TestMA4326PublicRepoListing (0.55s)
+    --- PASS: TestMA4326PublicRepoListing/curl-order-0 (0.17s)
+    --- PASS: TestMA4326PublicRepoListing/curl-order-1 (0.16s)
+    --- PASS: TestMA4326PublicRepoListing/nginx-order-0 (0.04s)
+    --- PASS: TestMA4326PublicRepoListing/nginx-order-1 (0.04s)
+PASS
+ok  	zeros3	0.558s
