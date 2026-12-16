@@ -14,6 +14,8 @@ DF110/111 baseline; do not substitute an upstream tree.
   SQLite node entries without changing wire format.
 - [MA4370](ma4370/PLAN.md): test the all-present replica credit case
   that regressed in the [isolated accounting trial](ma4358/README.md).
+- [MA4372](ma4372/PLAN.md): cold, single-node roster lookup; check
+  repeated calls and exact duplicate declared-size behavior.
 - [LR1052](lr1052/README.md): bound the tradeoff between block
   manifest size and whole-block input with equal cache memory.
 
