@@ -9,13 +9,14 @@ def put(x,y):
     s=s.replace(x,y)
 put('"path/filepath"','"path/filepath"\n"strings"')
 put('[]string{"smol","pythia","olmo"}','[]string{"smol","pythia","olmo"}')
-put('[]string{"cdc","stock-no-zn7","stock"}','[]string{"cdc","mixed","archive","mixed-no-rep","mixed-no-delta"}')
+put('[]string{"cdc","stock-no-zn7","stock"}','[]string{"cdc","mixed","archive","mixed-joint","mixed-no-rep","mixed-no-delta"}')
 put('l.reclaim()\n\t\t\t\t\tvar rep OptimizeReport',
     'l.reclaim()\n                    ma4104Layout(t,d,"before")\n\t\t\t\t\tvar rep OptimizeReport')
 put('p:=df110ZN7Policy(mode=="stock-no-zn7")',
     '''p:=df110ZN7Policy(false)
                         switch mode{
                         case "archive":p.Profile="archive"
+                        case "mixed-joint":p.JointPlacement=true
                         case "mixed-no-rep":p.AllowRep=false
                         case "mixed-no-delta":p.AllowDelta=false
                         }''')
