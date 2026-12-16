@@ -36,7 +36,7 @@ func ma4302Census(spans []ma4302Span, batch int, gap int64, physicalOrder bool) 
 			j := k + 1
 			for ; j < len(seq) && j-k < packRunMaxRecords; j++ {
 				next := seq[j]
-				if next.pack != seq[k].pack || next.a < end || next.a-end > gap || next.z-left > packRunMaxStored || logical+next.logical > packRunMaxLogical {
+				if next.pack != seq[k].pack || next.a < end || next.a-end > gap || next.z-left > int64(packRunMaxStored) || logical+next.logical > int64(packRunMaxLogical) {
 					break
 				}
 				end = next.z
