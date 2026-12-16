@@ -52,7 +52,7 @@ Tradeoffs and limits:
 - First verified read after a reader restore: 0.035 s (FR4, 240 MB). RTO is the restore itself; serving straight
   from the artifact would still need the full hash pass the proof requires (≈ the remaining single-pass cost),
   saving only the write. Not built: it also needs a read-only store open mode.
-- Remote proofs: no freshness or provider-trust mode was added. The GET-per-object cost in create/verify/restore
+- Remote proofs (details below): no freshness or provider-trust mode was added. The GET-per-object cost in create/verify/restore
   is the DF38 contract; F36's LastModified/multipart counterexamples and ETag≠SHA-256 mean any freshness proof is a
   different, weaker contract. Redundant *local* verification was removed instead.
 - Appended-file block reuse: not material here. Between generations the changed local files are new packs
@@ -60,6 +60,26 @@ Tradeoffs and limits:
 - Restore lock fix found in self-review: the lock is created after the destination's parent (tested).
 - Untouched-step note: G0 ingest+offload on the 240 MB case measured 3.07 s (baseline binary) vs 2.64 s (DF119
   binary) in both rotations; DF119 changes nothing on that path and claims nothing for it.
+
+## Remote proofs, sampling and rolling refresh (B)
+- Measured (raw/sampling-model.txt from lab-full): every create, verify and restore reads each remote object the
+  artifact names exactly once (GET bytes / object bytes 1.0001–1.0002; the rest is registry and root manifest).
+  Within one operation there is no redundant remote read left to remove at the same contract; the only repeat is
+  across operations (B1 quiet re-reads the 11.1 MB B0 read), which only a freshness contract could skip.
+- TestDF119RemoteProofFaults (restore's proof now runs on the verified copy, so it is pinned there): skewed and
+  multipart-style Last-Modified/ETag on every payload response and a refused LIST still verify and restore
+  exactly; a same-size change, a provider-side replacement served with its old ETag/Last-Modified/length and a
+  missing object fail verify, reader and local restore with no destination, no staging and an unchanged artifact;
+  a released backup fails verify and reader restore. A skip-remote-verify mutant fails it.
+- Spot sampling vs rolling refresh (model, code/sampling_model.py; restic `check --read-data-subset` offers both:
+  `n/t` parts and random `x%`): a random fraction f detects one damaged object with probability f per cycle
+  (f=0.1: 35 % still missed after 10 cycles) and proves nothing about any unread object; oldest-first rolling
+  bounds detection to ⌈1/f⌉ cycles at the same bytes as one full pass per 1/f cycles. Neither is a full verify; no
+  mode was added, and full verification stays the default and only proof.
+- Memory and temporary space (from the code, not measured): capture and restore stream the inventory; at most 256
+  written files stay open per batch; a resumed restore keeps the set of inventory paths in memory for its stray-
+  entry scan. Restore's staging is the only extra space (one copy, renamed into place); after a crash it is kept
+  for resume until rerun or removed.
 
 ## Correctness evidence
 TestDF119BaseCapture (link sharing, refusals before any write: dest, missing, staging, foreign repository,
