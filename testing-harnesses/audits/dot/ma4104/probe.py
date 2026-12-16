@@ -23,10 +23,10 @@ put('p:=df110ZN7Policy(mode=="stock-no-zn7")',
 put('l.verifyOK("fresh reopened training holdout")',
     '''l.verifyOK("fresh reopened training holdout")
                     ma4104Layout(t,d,"after")
-                    t.Logf("MA4104 price family=%s lane=%s cdc=%d current=%d planned=%d layout=%d writes=%d read_weight=%v whole_weight=%v desired_reps=%d desired_deltas=%d current_sparse=%v planned_sparse=%v current_whole=%v planned_whole=%v",
+                    t.Logf("MA4104 price family=%s lane=%s cdc=%d current=%d planned=%d layout=%d writes=%d read_weight=%v whole_weight=%v desired_reps=%d desired_deltas=%d current_sparse=%v planned_sparse=%v current_whole=%v planned_whole=%v current_objective=%v planned_objective=%v",
                         family,mode,rep.CDCOnly.Bytes,rep.Current.Bytes,rep.Planned.Bytes,rep.Planned.LayoutBytes,
                         rep.Written,rep.ReadWeight,rep.WholeWeight,rep.Planned.Reps,rep.Planned.Deltas,
-                        rep.Current.SparseUS,rep.Planned.SparseUS,rep.Current.WholeUS,rep.Planned.WholeUS)
+                        rep.Current.SparseUS,rep.Planned.SparseUS,rep.Current.WholeUS,rep.Planned.WholeUS,rep.Current.Objective,rep.Planned.Objective)
                     for _,ch:=range rep.Changes{
                         t.Logf("MA4104 change family=%s lane=%s from=%s to=%s depth=%d state=%s bases=%d",
                         family,mode,ch.From,ch.To,ch.Depth,ch.Status,len(ch.Bases))
