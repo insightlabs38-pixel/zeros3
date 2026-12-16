@@ -29,9 +29,10 @@ python3 ma4196/acquire.py >&2
 export ZEROS3_MA4196_DIR="$PWD/ma4196"
 mkdir -p ma4196/tmp/stores
 export ZEROS3_AUDIT_EXT4_TMP="$PWD/ma4196/tmp/stores"
+cp ma4196/shadow_test.go ma4196/src/zeros3_ma4196_shadow_test.go
 cd ma4196/src
-gofmt -w zeros3.go audit_history_prune_typed_test.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json ../manifest.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
+gofmt -w zeros3.go audit_history_prune_typed_test.go zeros3_ma4196_shadow_test.go
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json ../manifest.json zeros3.go audit_history_prune_typed_test.go zeros3_ma4196_shadow_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
 targets='^(TestMA4196(Cold|Warm))$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log env MA4106_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=460s
