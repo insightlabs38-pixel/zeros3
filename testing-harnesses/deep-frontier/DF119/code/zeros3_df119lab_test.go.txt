@@ -156,6 +156,9 @@ func df119Tree(t *testing.T, root string) map[string][]byte {
 	out := map[string][]byte{}
 	py := os.Getenv("DF119_FAMILY") == "py"
 	sub := []string{"crypto", "net", "go", "cmd/compile"}
+	if os.Getenv("DF119_SCALE") == "full" {
+		sub = []string{""}
+	}
 	if py {
 		sub = []string{""}
 	}
@@ -333,6 +336,22 @@ func TestDF119LabLifecycle(t *testing.T) {
 			rep, err := RemoteBackupRestore(RemoteRestoreOptions{Artifact: made[4], Dest: filepath.Join(work, "rr"), Mode: remoteRoleReader})
 			mustOK(t, err)
 			return map[string]any{"verified_bytes": rep.VerifiedBytes, "bytes": rep.Bytes}
+		}},
+		{"FR4", func() map[string]any { // first verified read from the reader restore
+			rr := filepath.Join(work, "rr")
+			closeRemoteStore(rr)
+			s, err := OpenStore(rr)
+			mustOK(t, err)
+			defer func() { s.Close(); closeRemoteStore(rr) }()
+			k := slices.Sorted(func(y func(string) bool) {
+				for k := range cur {
+					if !y(k) {
+						return
+					}
+				}
+			})[len(cur)/2]
+			df22ReadAll(t, s, map[string][]byte{k: cur[k]})
+			return map[string]any{"key": k}
 		}},
 		{"RL4", func() map[string]any {
 			rep, err := RemoteBackupRestore(RemoteRestoreOptions{Artifact: made[4], Dest: filepath.Join(work, "rl"), Mode: "local"})

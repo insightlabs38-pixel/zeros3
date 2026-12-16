@@ -57796,7 +57796,7 @@ func (managedDirEntry) Type() fs.FileMode          { return 0 }
 func (managedDirEntry) Info() (fs.FileInfo, error) { return nil, errors.New("synthetic entry") }
 
 type captureStats struct {
-	Files, Bytes, Allocated            int64
+	Files, Bytes, Allocated             int64
 	Linked, LinkedBytes, BaseMismatches int64
 }
 
