@@ -1,0 +1,170 @@
+[
+  {
+    "release": "BurntSushi/ripgrep",
+    "section": ".rodata",
+    "target_bytes": 920948,
+    "literals": 94797,
+    "ops": 3791,
+    "copies": 2573,
+    "modes": [
+      {
+        "arm": 0,
+        "active": false,
+        "median_ns": 7120522,
+        "median_alloc": 6361016,
+        "median_alloc_calls": 1345,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 1,
+        "active": true,
+        "median_ns": 6455450,
+        "median_alloc": 6044672,
+        "median_alloc_calls": 1288,
+        "paired_elapsed_wins": 4
+      },
+      {
+        "arm": 2,
+        "active": false,
+        "median_ns": 6710593,
+        "median_alloc": 6360752,
+        "median_alloc_calls": 1343,
+        "paired_elapsed_wins": 4
+      },
+      {
+        "arm": 3,
+        "active": false,
+        "median_ns": 8060761,
+        "median_alloc": 6361016,
+        "median_alloc_calls": 1345,
+        "paired_elapsed_wins": 2
+      }
+    ]
+  },
+  {
+    "release": "BurntSushi/ripgrep",
+    "section": ".text",
+    "target_bytes": 4176114,
+    "literals": 2684798,
+    "ops": 69227,
+    "copies": 35710,
+    "modes": [
+      {
+        "arm": 0,
+        "active": false,
+        "median_ns": 228599711,
+        "median_alloc": 177609824,
+        "median_alloc_calls": 31324,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 1,
+        "active": true,
+        "median_ns": 226602896,
+        "median_alloc": 167128336,
+        "median_alloc_calls": 30967,
+        "paired_elapsed_wins": 4
+      },
+      {
+        "arm": 2,
+        "active": true,
+        "median_ns": 237707224,
+        "median_alloc": 168204208,
+        "median_alloc_calls": 30980,
+        "paired_elapsed_wins": 3
+      },
+      {
+        "arm": 3,
+        "active": false,
+        "median_ns": 222160820,
+        "median_alloc": 177609560,
+        "median_alloc_calls": 31322,
+        "paired_elapsed_wins": 4
+      }
+    ]
+  },
+  {
+    "release": "jqlang/jq",
+    "section": ".rodata",
+    "target_bytes": 704828,
+    "literals": 65848,
+    "ops": 4236,
+    "copies": 2637,
+    "modes": [
+      {
+        "arm": 0,
+        "active": false,
+        "median_ns": 7786057,
+        "median_alloc": 7522216,
+        "median_alloc_calls": 2015,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 1,
+        "active": true,
+        "median_ns": 7937230,
+        "median_alloc": 6158440,
+        "median_alloc_calls": 1954,
+        "paired_elapsed_wins": 3
+      },
+      {
+        "arm": 2,
+        "active": false,
+        "median_ns": 8237408,
+        "median_alloc": 6446472,
+        "median_alloc_calls": 2003,
+        "paired_elapsed_wins": 1
+      },
+      {
+        "arm": 3,
+        "active": false,
+        "median_ns": 7626146,
+        "median_alloc": 6446376,
+        "median_alloc_calls": 2002,
+        "paired_elapsed_wins": 3
+      }
+    ]
+  },
+  {
+    "release": "jqlang/jq",
+    "section": ".text",
+    "target_bytes": 1361984,
+    "literals": 1087925,
+    "ops": 16606,
+    "copies": 8620,
+    "modes": [
+      {
+        "arm": 0,
+        "active": false,
+        "median_ns": 93567014,
+        "median_alloc": 56860384,
+        "median_alloc_calls": 7305,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 1,
+        "active": true,
+        "median_ns": 95064619,
+        "median_alloc": 51695768,
+        "median_alloc_calls": 7162,
+        "paired_elapsed_wins": 2
+      },
+      {
+        "arm": 2,
+        "active": true,
+        "median_ns": 96939547,
+        "median_alloc": 51695784,
+        "median_alloc_calls": 7162,
+        "paired_elapsed_wins": 2
+      },
+      {
+        "arm": 3,
+        "active": false,
+        "median_ns": 92454035,
+        "median_alloc": 56860344,
+        "median_alloc_calls": 7305,
+        "paired_elapsed_wins": 3
+      }
+    ]
+  }
+]

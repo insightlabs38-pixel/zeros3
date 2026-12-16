@@ -1,0 +1,36 @@
+=== RUN   TestMA4120ActualFragmentedELF
+=== RUN   TestMA4120ActualFragmentedELF/ripgrep
+=== RUN   TestMA4120ActualFragmentedELF/ripgrep/.text
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=0 target=4176114 literals=2684798 ops=69227 copies=35710 ns=3884526212 alloc=214301760 calls=32224
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=1 target=4176114 literals=2684798 ops=69227 copies=35710 ns=3837352720 alloc=198440960 calls=31803
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=2 target=4176114 literals=2684798 ops=69227 copies=35710 ns=4185905883 alloc=204896128 calls=31882
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=3 target=4176114 literals=2684798 ops=69227 copies=35710 ns=3723655205 alloc=205694776 calls=32118
+    audit_history_prune_typed_test.go:119: MA4120 exact: BurntSushi/ripgrep .text original bytes, refs and copies
+=== RUN   TestMA4120ActualFragmentedELF/ripgrep/.rodata
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=0 target=920948 literals=94797 ops=3791 copies=2573 ns=112260473 alloc=11104432 calls=1515
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=1 target=920948 literals=94797 ops=3791 copies=2573 ns=121968265 alloc=10788328 calls=1461
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=2 target=920948 literals=94797 ops=3791 copies=2573 ns=112424605 alloc=13256120 calls=1542
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=3 target=920948 literals=94797 ops=3791 copies=2573 ns=111238199 alloc=11104176 calls=1514
+    audit_history_prune_typed_test.go:119: MA4120 exact: BurntSushi/ripgrep .rodata original bytes, refs and copies
+=== RUN   TestMA4120ActualFragmentedELF/jq
+=== RUN   TestMA4120ActualFragmentedELF/jq/.text
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=0 target=1361984 literals=1087925 ops=16606 copies=8620 ns=1580896553 alloc=70988296 calls=7661
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=1 target=1361984 literals=1087925 ops=16606 copies=8620 ns=1625336887 alloc=63671704 calls=7490
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=2 target=1361984 literals=1087925 ops=16606 copies=8620 ns=1626236181 alloc=62595864 calls=7477
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=3 target=1361984 literals=1087925 ops=16606 copies=8620 ns=1421893138 alloc=70988032 calls=7659
+    audit_history_prune_typed_test.go:119: MA4120 exact: jqlang/jq .text original bytes, refs and copies
+=== RUN   TestMA4120ActualFragmentedELF/jq/.rodata
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=0 target=704828 literals=65848 ops=4236 copies=2637 ns=118883672 alloc=12288888 calls=2169
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=1 target=704828 literals=65848 ops=4236 copies=2637 ns=118834848 alloc=9849256 calls=2095
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=2 target=704828 literals=65848 ops=4236 copies=2637 ns=111079792 alloc=7985528 calls=2117
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=3 target=704828 literals=65848 ops=4236 copies=2637 ns=116921060 alloc=9061368 calls=2130
+    audit_history_prune_typed_test.go:119: MA4120 exact: jqlang/jq .rodata original bytes, refs and copies
+--- PASS: TestMA4120ActualFragmentedELF (28.16s)
+    --- PASS: TestMA4120ActualFragmentedELF/ripgrep (19.93s)
+        --- PASS: TestMA4120ActualFragmentedELF/ripgrep/.text (19.11s)
+        --- PASS: TestMA4120ActualFragmentedELF/ripgrep/.rodata (0.79s)
+    --- PASS: TestMA4120ActualFragmentedELF/jq (8.23s)
+        --- PASS: TestMA4120ActualFragmentedELF/jq/.text (7.16s)
+        --- PASS: TestMA4120ActualFragmentedELF/jq/.rodata (1.02s)
+PASS
+ok  	zeros3	29.196s

@@ -1,0 +1,100 @@
+=== RUN   TestMA4120ActualFragmentedELF
+=== RUN   TestMA4120ActualFragmentedELF/ripgrep
+=== RUN   TestMA4120ActualFragmentedELF/ripgrep/.text
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=0 target=4176114 literals=2684798 ops=69227 copies=35710 ns=588155416 alloc=179761288 calls=31348
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=1 target=4176114 literals=2684798 ops=69227 copies=35710 ns=228880608 alloc=167128368 calls=30967
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=2 target=4176114 literals=2684798 ops=69227 copies=35710 ns=227724458 alloc=166052496 calls=30954
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=0 mode=3 target=4176114 literals=2684798 ops=69227 copies=35710 ns=230133213 alloc=177609840 calls=31325
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=1 mode=1 target=4176114 literals=2684798 ops=69227 copies=35710 ns=226602896 alloc=167128368 calls=30967
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=1 mode=2 target=4176114 literals=2684798 ops=69227 copies=35710 ns=237707224 alloc=168204216 calls=30980
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=1 mode=3 target=4176114 literals=2684798 ops=69227 copies=35710 ns=237434372 alloc=178685664 calls=31337
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=1 mode=0 target=4176114 literals=2684798 ops=69227 copies=35710 ns=240176474 alloc=176534000 calls=31311
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=2 mode=2 target=4176114 literals=2684798 ops=69227 copies=35710 ns=688847025 alloc=166052656 calls=30956
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=2 mode=3 target=4176114 literals=2684798 ops=69227 copies=35710 ns=218563272 alloc=176533720 calls=31309
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=2 mode=0 target=4176114 literals=2684798 ops=69227 copies=35710 ns=226604374 alloc=177609560 calls=31322
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=2 mode=1 target=4176114 literals=2684798 ops=69227 copies=35710 ns=222439616 alloc=167128320 calls=30967
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=3 mode=3 target=4176114 literals=2684798 ops=69227 copies=35710 ns=222160820 alloc=177609560 calls=31322
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=3 mode=0 target=4176114 literals=2684798 ops=69227 copies=35710 ns=221335976 alloc=178685432 calls=31335
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=3 mode=1 target=4176114 literals=2684798 ops=69227 copies=35710 ns=228852450 alloc=167128336 calls=30967
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=3 mode=2 target=4176114 literals=2684798 ops=69227 copies=35710 ns=594998033 alloc=168204208 calls=30980
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=4 mode=0 target=4176114 literals=2684798 ops=69227 copies=35710 ns=228599711 alloc=177609824 calls=31324
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=4 mode=1 target=4176114 literals=2684798 ops=69227 copies=35710 ns=221253353 alloc=167128336 calls=30967
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=4 mode=2 target=4176114 literals=2684798 ops=69227 copies=35710 ns=224081244 alloc=168204328 calls=30981
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.text round=4 mode=3 target=4176114 literals=2684798 ops=69227 copies=35710 ns=220856645 alloc=177609544 calls=31322
+    audit_history_prune_typed_test.go:119: MA4120 exact: BurntSushi/ripgrep .text original bytes, refs and copies
+=== RUN   TestMA4120ActualFragmentedELF/ripgrep/.rodata
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=0 target=920948 literals=94797 ops=3791 copies=2573 ns=6727369 alloc=7436856 calls=1358
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=1 target=920948 literals=94797 ops=3791 copies=2573 ns=6621129 alloc=6044672 calls=1288
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=2 target=920948 literals=94797 ops=3791 copies=2573 ns=6671165 alloc=6360752 calls=1343
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=0 mode=3 target=920948 literals=94797 ops=3791 copies=2573 ns=8925776 alloc=6361016 calls=1345
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=1 mode=1 target=920948 literals=94797 ops=3791 copies=2573 ns=6455450 alloc=6044672 calls=1288
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=1 mode=2 target=920948 literals=94797 ops=3791 copies=2573 ns=6710593 alloc=6360752 calls=1343
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=1 mode=3 target=920948 literals=94797 ops=3791 copies=2573 ns=8432763 alloc=6361032 calls=1345
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=1 mode=0 target=920948 literals=94797 ops=3791 copies=2573 ns=7120522 alloc=6360752 calls=1343
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=2 mode=2 target=920948 literals=94797 ops=3791 copies=2573 ns=8030375 alloc=6361128 calls=1346
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=2 mode=3 target=920948 literals=94797 ops=3791 copies=2573 ns=6974031 alloc=6360752 calls=1343
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=2 mode=0 target=920948 literals=94797 ops=3791 copies=2573 ns=8413644 alloc=6361016 calls=1345
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=2 mode=1 target=920948 literals=94797 ops=3791 copies=2573 ns=6307937 alloc=6044672 calls=1288
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=3 mode=3 target=920948 literals=94797 ops=3791 copies=2573 ns=8060761 alloc=6361016 calls=1345
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=3 mode=0 target=920948 literals=94797 ops=3791 copies=2573 ns=6118020 alloc=6360752 calls=1343
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=3 mode=1 target=920948 literals=94797 ops=3791 copies=2573 ns=6958087 alloc=6044936 calls=1290
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=3 mode=2 target=920948 literals=94797 ops=3791 copies=2573 ns=6497593 alloc=6360752 calls=1343
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=4 mode=0 target=920948 literals=94797 ops=3791 copies=2573 ns=8187432 alloc=6361032 calls=1345
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=4 mode=1 target=920948 literals=94797 ops=3791 copies=2573 ns=6275338 alloc=6044672 calls=1288
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=4 mode=2 target=920948 literals=94797 ops=3791 copies=2573 ns=8155359 alloc=6361016 calls=1345
+    audit_history_prune_typed_test.go:115: MA4120 repo=BurntSushi/ripgrep section=.rodata round=4 mode=3 target=920948 literals=94797 ops=3791 copies=2573 ns=6198141 alloc=6360752 calls=1343
+    audit_history_prune_typed_test.go:119: MA4120 exact: BurntSushi/ripgrep .rodata original bytes, refs and copies
+=== RUN   TestMA4120ActualFragmentedELF/jq
+=== RUN   TestMA4120ActualFragmentedELF/jq/.text
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=0 target=1361984 literals=1087925 ops=16606 copies=8620 ns=93567014 alloc=55784528 calls=7292
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=1 target=1361984 literals=1087925 ops=16606 copies=8620 ns=112714262 alloc=51695768 calls=7162
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=2 target=1361984 literals=1087925 ops=16606 copies=8620 ns=93258775 alloc=53847480 calls=7188
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=0 mode=3 target=1361984 literals=1087925 ops=16606 copies=8620 ns=92051974 alloc=55784528 calls=7292
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=1 mode=1 target=1361984 literals=1087925 ops=16606 copies=8620 ns=101432380 alloc=54923416 calls=7202
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=1 mode=2 target=1361984 literals=1087925 ops=16606 copies=8620 ns=354308402 alloc=51695784 calls=7162
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=1 mode=3 target=1361984 literals=1087925 ops=16606 copies=8620 ns=117660273 alloc=56860136 calls=7303
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=1 mode=0 target=1361984 literals=1087925 ops=16606 copies=8620 ns=91288662 alloc=57936192 calls=7318
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=2 mode=2 target=1361984 literals=1087925 ops=16606 copies=8620 ns=95160368 alloc=53847432 calls=7188
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=2 mode=3 target=1361984 literals=1087925 ops=16606 copies=8620 ns=89530144 alloc=56860344 calls=7305
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=2 mode=0 target=1361984 literals=1087925 ops=16606 copies=8620 ns=90644484 alloc=55784560 calls=7292
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=2 mode=1 target=1361984 literals=1087925 ops=16606 copies=8620 ns=92530320 alloc=51695488 calls=7160
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=3 mode=3 target=1361984 literals=1087925 ops=16606 copies=8620 ns=118633702 alloc=57936208 calls=7318
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=3 mode=0 target=1361984 literals=1087925 ops=16606 copies=8620 ns=97730125 alloc=56860384 calls=7305
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=3 mode=1 target=1361984 literals=1087925 ops=16606 copies=8620 ns=95064619 alloc=52771592 calls=7175
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=3 mode=2 target=1361984 literals=1087925 ops=16606 copies=8620 ns=101744651 alloc=50619944 calls=7149
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=4 mode=0 target=1361984 literals=1087925 ops=16606 copies=8620 ns=97427183 alloc=59012048 calls=7331
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=4 mode=1 target=1361984 literals=1087925 ops=16606 copies=8620 ns=92763101 alloc=51695752 calls=7162
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=4 mode=2 target=1361984 literals=1087925 ops=16606 copies=8620 ns=96939547 alloc=51695768 calls=7162
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.text round=4 mode=3 target=1361984 literals=1087925 ops=16606 copies=8620 ns=92454035 alloc=57936240 calls=7318
+    audit_history_prune_typed_test.go:119: MA4120 exact: jqlang/jq .text original bytes, refs and copies
+=== RUN   TestMA4120ActualFragmentedELF/jq/.rodata
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=0 target=704828 literals=65848 ops=4236 copies=2637 ns=7073101 alloc=7522216 calls=2015
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=1 target=704828 literals=65848 ops=4236 copies=2637 ns=6681410 alloc=6158160 calls=1952
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=2 target=704828 literals=65848 ops=4236 copies=2637 ns=9298649 alloc=6446376 calls=2002
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=0 mode=3 target=704828 literals=65848 ops=4236 copies=2637 ns=7419184 alloc=7522200 calls=2015
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=1 mode=1 target=704828 literals=65848 ops=4236 copies=2637 ns=10164339 alloc=6158440 calls=1954
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=1 mode=2 target=704828 literals=65848 ops=4236 copies=2637 ns=8176271 alloc=6446376 calls=2002
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=1 mode=3 target=704828 literals=65848 ops=4236 copies=2637 ns=7694358 alloc=6446360 calls=2002
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=1 mode=0 target=704828 literals=65848 ops=4236 copies=2637 ns=7786057 alloc=6446472 calls=2003
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=2 mode=2 target=704828 literals=65848 ops=4236 copies=2637 ns=8237408 alloc=6446472 calls=2003
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=2 mode=3 target=704828 literals=65848 ops=4236 copies=2637 ns=7626146 alloc=6446376 calls=2002
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=2 mode=0 target=704828 literals=65848 ops=4236 copies=2637 ns=7761835 alloc=7522216 calls=2015
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=2 mode=1 target=704828 literals=65848 ops=4236 copies=2637 ns=7080438 alloc=6158440 calls=1954
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=3 mode=3 target=704828 literals=65848 ops=4236 copies=2637 ns=8174793 alloc=6446360 calls=2002
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=3 mode=0 target=704828 literals=65848 ops=4236 copies=2637 ns=7960524 alloc=7522200 calls=2015
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=3 mode=1 target=704828 literals=65848 ops=4236 copies=2637 ns=8534802 alloc=7234280 calls=1967
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=3 mode=2 target=704828 literals=65848 ops=4236 copies=2637 ns=7851230 alloc=7522200 calls=2015
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=4 mode=0 target=704828 literals=65848 ops=4236 copies=2637 ns=8027171 alloc=7522216 calls=2015
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=4 mode=1 target=704828 literals=65848 ops=4236 copies=2637 ns=7937230 alloc=6158424 calls=1954
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=4 mode=2 target=704828 literals=65848 ops=4236 copies=2637 ns=8963108 alloc=7522200 calls=2015
+    audit_history_prune_typed_test.go:115: MA4120 repo=jqlang/jq section=.rodata round=4 mode=3 target=704828 literals=65848 ops=4236 copies=2637 ns=7111599 alloc=6446384 calls=2002
+    audit_history_prune_typed_test.go:119: MA4120 exact: jqlang/jq .rodata original bytes, refs and copies
+--- PASS: TestMA4120ActualFragmentedELF (9.25s)
+    --- PASS: TestMA4120ActualFragmentedELF/ripgrep (6.58s)
+        --- PASS: TestMA4120ActualFragmentedELF/ripgrep/.text (6.33s)
+        --- PASS: TestMA4120ActualFragmentedELF/ripgrep/.rodata (0.24s)
+    --- PASS: TestMA4120ActualFragmentedELF/jq (2.66s)
+        --- PASS: TestMA4120ActualFragmentedELF/jq/.text (2.43s)
+        --- PASS: TestMA4120ActualFragmentedELF/jq/.rodata (0.23s)
+PASS
+ok  	zeros3	9.263s
