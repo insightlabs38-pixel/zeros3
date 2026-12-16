@@ -1,0 +1,65 @@
+=== RUN   TestWideDirectoryProjection
+    directory_test.go:144: MA4348 scan size=128 round=0 arm=0 alloc=25720 retained=14848 cpu_ns=469000 wall_ns=276508
+    directory_test.go:144: MA4348 scan size=128 round=0 arm=1 alloc=33184 retained=8240 cpu_ns=401000 wall_ns=334835
+    directory_test.go:144: MA4348 scan size=128 round=0 arm=2 alloc=41432 retained=8240 cpu_ns=224000 wall_ns=196106
+    directory_test.go:144: MA4348 scan size=128 round=0 arm=3 alloc=41432 retained=8240 cpu_ns=341000 wall_ns=232041
+    directory_test.go:144: MA4348 scan size=128 round=1 arm=1 alloc=33184 retained=8240 cpu_ns=196000 wall_ns=180332
+    directory_test.go:144: MA4348 scan size=128 round=1 arm=2 alloc=33216 retained=8240 cpu_ns=256000 wall_ns=219551
+    directory_test.go:144: MA4348 scan size=128 round=1 arm=3 alloc=41432 retained=8240 cpu_ns=370000 wall_ns=244219
+    directory_test.go:144: MA4348 scan size=128 round=1 arm=0 alloc=25688 retained=14832 cpu_ns=202000 wall_ns=175214
+    directory_test.go:144: MA4348 scan size=128 round=2 arm=2 alloc=41432 retained=8240 cpu_ns=352000 wall_ns=255405
+    directory_test.go:144: MA4348 scan size=128 round=2 arm=3 alloc=33216 retained=8240 cpu_ns=234000 wall_ns=217998
+    directory_test.go:144: MA4348 scan size=128 round=2 arm=0 alloc=25688 retained=14832 cpu_ns=204000 wall_ns=185910
+    directory_test.go:144: MA4348 scan size=128 round=2 arm=1 alloc=33184 retained=8240 cpu_ns=268000 wall_ns=233552
+    directory_test.go:144: MA4348 scan size=128 round=3 arm=3 alloc=33216 retained=8240 cpu_ns=274000 wall_ns=217428
+    directory_test.go:144: MA4348 scan size=128 round=3 arm=0 alloc=25688 retained=14832 cpu_ns=228000 wall_ns=211348
+    directory_test.go:144: MA4348 scan size=128 round=3 arm=1 alloc=33184 retained=8240 cpu_ns=381000 wall_ns=285871
+    directory_test.go:144: MA4348 scan size=128 round=3 arm=2 alloc=33216 retained=8240 cpu_ns=262000 wall_ns=210037
+    directory_test.go:144: MA4348 scan size=128 round=4 arm=0 alloc=25688 retained=14832 cpu_ns=231000 wall_ns=194974
+    directory_test.go:144: MA4348 scan size=128 round=4 arm=1 alloc=33184 retained=8240 cpu_ns=208000 wall_ns=191629
+    directory_test.go:144: MA4348 scan size=128 round=4 arm=2 alloc=41432 retained=8240 cpu_ns=211000 wall_ns=194624
+    directory_test.go:144: MA4348 scan size=128 round=4 arm=3 alloc=33216 retained=8240 cpu_ns=383000 wall_ns=282827
+    directory_test.go:144: MA4348 scan size=4096 round=0 arm=0 alloc=642136 retained=475376 cpu_ns=5541000 wall_ns=4951391
+    directory_test.go:144: MA4348 scan size=4096 round=0 arm=1 alloc=894784 retained=245808 cpu_ns=5539000 wall_ns=5407328
+    directory_test.go:144: MA4348 scan size=4096 round=0 arm=2 alloc=915160 retained=245808 cpu_ns=5157000 wall_ns=5158373
+    directory_test.go:144: MA4348 scan size=4096 round=0 arm=3 alloc=996528 retained=245808 cpu_ns=4922000 wall_ns=4924079
+    directory_test.go:144: MA4348 scan size=4096 round=1 arm=1 alloc=903000 retained=245808 cpu_ns=5246000 wall_ns=5126505
+    directory_test.go:144: MA4348 scan size=4096 round=1 arm=2 alloc=906944 retained=245808 cpu_ns=5157000 wall_ns=5156289
+    directory_test.go:144: MA4348 scan size=4096 round=1 arm=3 alloc=996528 retained=245808 cpu_ns=4758000 wall_ns=4759090
+    directory_test.go:144: MA4348 scan size=4096 round=1 arm=0 alloc=642136 retained=475376 cpu_ns=4947000 wall_ns=4778420
+    directory_test.go:144: MA4348 scan size=4096 round=2 arm=2 alloc=906944 retained=245808 cpu_ns=4560000 wall_ns=4562414
+    directory_test.go:144: MA4348 scan size=4096 round=2 arm=3 alloc=1004744 retained=245808 cpu_ns=4851000 wall_ns=4853253
+    directory_test.go:144: MA4348 scan size=4096 round=2 arm=0 alloc=642136 retained=475376 cpu_ns=4790000 wall_ns=4678599
+    directory_test.go:144: MA4348 scan size=4096 round=2 arm=1 alloc=894784 retained=245808 cpu_ns=4783000 wall_ns=4784159
+    directory_test.go:144: MA4348 scan size=4096 round=3 arm=3 alloc=1004744 retained=245808 cpu_ns=5689000 wall_ns=4971992
+    directory_test.go:144: MA4348 scan size=4096 round=3 arm=0 alloc=642136 retained=475376 cpu_ns=4948000 wall_ns=4558618
+    directory_test.go:144: MA4348 scan size=4096 round=3 arm=1 alloc=894784 retained=245808 cpu_ns=6058000 wall_ns=5232925
+    directory_test.go:144: MA4348 scan size=4096 round=3 arm=2 alloc=906944 retained=245808 cpu_ns=4688000 wall_ns=4632058
+    directory_test.go:144: MA4348 scan size=4096 round=4 arm=0 alloc=642136 retained=475376 cpu_ns=7221000 wall_ns=6347681
+    directory_test.go:144: MA4348 scan size=4096 round=4 arm=1 alloc=894784 retained=245808 cpu_ns=5015000 wall_ns=4968416
+    directory_test.go:144: MA4348 scan size=4096 round=4 arm=2 alloc=915160 retained=245808 cpu_ns=5739000 wall_ns=5738148
+    directory_test.go:144: MA4348 scan size=4096 round=4 arm=3 alloc=996528 retained=245808 cpu_ns=5318000 wall_ns=5318364
+    directory_test.go:144: MA4348 scan size=32768 round=0 arm=0 alloc=5794904 retained=3743984 cpu_ns=47664000 wall_ns=42299585
+    directory_test.go:144: MA4348 scan size=32768 round=0 arm=1 alloc=8096952 retained=1917088 cpu_ns=47307000 wall_ns=43346190
+    directory_test.go:144: MA4348 scan size=32768 round=0 arm=2 alloc=8202336 retained=1916976 cpu_ns=46050000 wall_ns=43046538
+    directory_test.go:144: MA4348 scan size=32768 round=0 arm=3 alloc=8910792 retained=1916976 cpu_ns=48340000 wall_ns=42810591
+    directory_test.go:144: MA4348 scan size=32768 round=1 arm=1 alloc=8096840 retained=1916976 cpu_ns=42781000 wall_ns=39277757
+    directory_test.go:144: MA4348 scan size=32768 round=1 arm=2 alloc=8202336 retained=1916976 cpu_ns=40988000 wall_ns=38448906
+    directory_test.go:144: MA4348 scan size=32768 round=1 arm=3 alloc=8910792 retained=1916976 cpu_ns=43199000 wall_ns=40348618
+    directory_test.go:144: MA4348 scan size=32768 round=1 arm=0 alloc=5795168 retained=3743984 cpu_ns=40968000 wall_ns=39380120
+    directory_test.go:144: MA4348 scan size=32768 round=2 arm=2 alloc=8202336 retained=1916976 cpu_ns=45355000 wall_ns=41223433
+    directory_test.go:144: MA4348 scan size=32768 round=2 arm=3 alloc=8910792 retained=1916976 cpu_ns=45946000 wall_ns=41031202
+    directory_test.go:144: MA4348 scan size=32768 round=2 arm=0 alloc=5795168 retained=3743984 cpu_ns=39279000 wall_ns=37777769
+    directory_test.go:144: MA4348 scan size=32768 round=2 arm=1 alloc=8096840 retained=1916976 cpu_ns=42823000 wall_ns=39690019
+    directory_test.go:144: MA4348 scan size=32768 round=3 arm=3 alloc=8910792 retained=1916976 cpu_ns=51315000 wall_ns=45071863
+    directory_test.go:144: MA4348 scan size=32768 round=3 arm=0 alloc=5795168 retained=3743984 cpu_ns=41290000 wall_ns=39081429
+    directory_test.go:144: MA4348 scan size=32768 round=3 arm=1 alloc=8096840 retained=1916976 cpu_ns=45656000 wall_ns=42252275
+    directory_test.go:144: MA4348 scan size=32768 round=3 arm=2 alloc=8194120 retained=1916976 cpu_ns=50661000 wall_ns=47205947
+    directory_test.go:144: MA4348 scan size=32768 round=4 arm=0 alloc=5795168 retained=3743984 cpu_ns=42401000 wall_ns=40310188
+    directory_test.go:144: MA4348 scan size=32768 round=4 arm=1 alloc=8105056 retained=1916976 cpu_ns=50573000 wall_ns=46053796
+    directory_test.go:144: MA4348 scan size=32768 round=4 arm=2 alloc=8194120 retained=1916976 cpu_ns=45791000 wall_ns=41574966
+    directory_test.go:144: MA4348 scan size=32768 round=4 arm=3 alloc=8919008 retained=1917088 cpu_ns=47125000 wall_ns=41709476
+    directory_test.go:148: MA4348 exact directory entry names types and ordering
+--- PASS: TestWideDirectoryProjection (1.95s)
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma4348/src	2.970s
