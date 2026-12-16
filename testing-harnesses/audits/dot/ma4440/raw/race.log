@@ -1,0 +1,11 @@
+=== RUN   TestMA4440PlacementTargetFlags
+    shape_test.go:127: MA4440 append redundant warm potential_classifications=1 alive=25
+    shape_test.go:127: MA4440 retire trailing target potential_classifications=0 alive=23
+    shape_test.go:127: MA4440 retire owner with replacement potential_classifications=1 alive=23
+    shape_test.go:127: MA4440 lose target tier entirely potential_classifications=16 alive=16
+    shape_test.go:127: MA4440 target tier changes potential_classifications=24 alive=24
+    shape_test.go:127: MA4440 roots removed potential_classifications=24 alive=24
+    shape_test.go:197: MA4440 exact genuine disk-tag locator fallback: 25 packs
+--- PASS: TestMA4440PlacementTargetFlags (0.06s)
+PASS
+ok  	command-line-arguments	1.077s

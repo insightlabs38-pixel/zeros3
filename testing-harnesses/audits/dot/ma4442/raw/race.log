@@ -1,0 +1,9 @@
+=== RUN   TestMA4442TraceGeometryNative
+    shape_test.go:93: MA4442 verified actual remote offload packs=2 bytes=77407484
+    shape_test.go:134: MA4442 round=0 arm=0 logical=134064896 remote_bytes=102980244 gets=79 pref_pages=34 hits=2077
+    shape_test.go:134: MA4442 round=0 arm=1 logical=134064896 remote_bytes=111797500 gets=63 pref_pages=6778 hits=6427
+    shape_test.go:134: MA4442 round=1 arm=1 logical=134064896 remote_bytes=111731964 gets=63 pref_pages=6774 hits=6455
+    shape_test.go:134: MA4442 round=1 arm=0 logical=134064896 remote_bytes=102980244 gets=79 pref_pages=34 hits=2077
+--- PASS: TestMA4442TraceGeometryNative (12.23s)
+PASS
+ok  	command-line-arguments	13.285s

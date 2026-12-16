@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -120,33 +120,33 @@
+ //    50064    Optimization scheduling: dirty families, bounded slices (DF27)
+ //    50576    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52361    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    56788    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59311    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60280    Delta sync client, credentials, and parallel transfer
+-//    63924    Bulk logical-chunk transport (v2)
+-//    64838    Recursive directory sync
+-//    65768    Remote replication (`zeros3 replicate`)
+-//    67138    Peer-assisted corruption repair (`zeros3 repair`)
+-//    67840    Namespace (prefix/bucket) replication
+-//    70416    Copy-on-write namespace fork (`zeros3 fork`)
+-//    70624    Snapshots and restore
+-//    72897    Structural diff and inspect (introspection)
+-//    75548    Portable snapshot bundles (`zeros3 bundle`)
+-//    77370    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    78250    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97819    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110210    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118110    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119196    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120552    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121784    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123236    Verified decoded-window cache (B9)
+-//   125522    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126878    Windowed and estimated similarity deltas (extracted dcore)
+-//   129137    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137264    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143536    CLI dispatch, HTTP server/startup, and main
++//    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    59272    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60241    Delta sync client, credentials, and parallel transfer
++//    63885    Bulk logical-chunk transport (v2)
++//    64799    Recursive directory sync
++//    65729    Remote replication (`zeros3 replicate`)
++//    67099    Peer-assisted corruption repair (`zeros3 repair`)
++//    67801    Namespace (prefix/bucket) replication
++//    70377    Copy-on-write namespace fork (`zeros3 fork`)
++//    70585    Snapshots and restore
++//    72858    Structural diff and inspect (introspection)
++//    75509    Portable snapshot bundles (`zeros3 bundle`)
++//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123197    Verified decoded-window cache (B9)
++//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126839    Windowed and estimated similarity deltas (extracted dcore)
++//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143497    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -51624,7 +51624,6 @@
+ 		return live && (meta == nil || !meta(sum))
+ 	})
+ 	var locs [4]packLoc
+-	resident := !slices.ContainsFunc(st.levels, func(ix *locIndex) bool { return ix.run != nil || ix.disk != nil })
+ 	for _, e := range entries {
+ 		w, live := tg.of(e.sha)
+ 		if !live {
+@@ -51635,21 +51634,16 @@
+ 		// One locator walk serves both tests (Dot MA19-002): other copies in
+ 		// the target tier, and whether this pack holds the first of them
+ 		// (st.designated when the target is the pack's own tier).
+-		var firstTarget, other bool
+-		if resident {
+-			firstTarget, other = st.placementFlagsRAM(e.sha, idx, w.t)
+-		} else {
+-			haveTarget := false
+-			for _, loc := range st.appendLocs(locs[:0], e.sha) {
+-				if loc.tier != w.t {
+-					continue
+-				}
+-				if !haveTarget {
+-					firstTarget, haveTarget = loc.pack == idx, true
+-				}
+-				if loc.pack != idx {
+-					other = true
+-				}
++		other, haveTarget, firstTarget := false, false, false
++		for _, loc := range st.appendLocs(locs[:0], e.sha) {
++			if loc.tier != w.t {
++				continue
++			}
++			if !haveTarget {
++				firstTarget, haveTarget = loc.pack == idx, true
++			}
++			if loc.pack != idx {
++				other = true
+ 			}
+ 		}
+ 		_, isLoose := loose[e.sha]
+@@ -51670,39 +51664,6 @@
+ 	return c, lead, nil
+ }
+ 
+-// placementFlagsRAM reads only the immutable resident locator levels.
+-func (st *packState) placementFlagsRAM(sum [32]byte, idx int32, target tier) (first, other bool) {
+-	seen := false
+-	step := func(r *locRec) bool {
+-		if r.tier() != target || !st.recLive(r) {
+-			return false
+-		}
+-		which := int32(r.packIdx())
+-		if !seen {
+-			first = which == idx
+-			seen = true
+-		}
+-		if which != idx {
+-			other = true
+-			return true
+-		}
+-		return false
+-	}
+-	for _, ix := range st.levels {
+-		if r := ix.find(&sum); r != nil {
+-			if step(r) {
+-				return
+-			}
+-			for _, d := range ix.dupsOf(&sum) {
+-				if step(&d) {
+-					return
+-				}
+-			}
+-		}
+-	}
+-	return
+-}
+-
+ // designated reports whether pack idx holds the first indexed copy of a chunk
+ // within its own tier; other same-tier copies are redundant.
+ func (st *packState) designated(sum [32]byte, idx int32) bool {
+@@ -116394,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b491c2de02f4fe6adbafa7f9de950535d4072dd2bf0d4d55b22422e2f5d2cd48"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 

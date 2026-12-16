@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 test "$(git hash-object owner-df117118/upstream/zeros3.go)" = b63eed58c66386e6246ed503663f5459e3a4c486
 (( $# > 0 ))
 for s in "$@";do
- case "$s" in ma4364|ma4366|ma4368|ma4370|ma4372|ma4374|ma4376|ma4378|ma4380|ma4382|ma4384|ma4386|ma4388|ma4390|ma4392|ma4394|ma4396|ma4398|ma4400|ma4402|ma4404|ma4406|ma4408|ma4410|ma4412|ma4414|ma4416|ma4418|ma4420|ma4422|ma4424|ma4426|ma4428|ma4430|ma4432|ma4434|ma4436|ma4438|ma4440|ma4442) ;; *) printf 'Unexpected stage: %s\n' "$s" >&2;exit 2;; esac
+ case "$s" in ma4364|ma4366|ma4368|ma4370|ma4372|ma4374|ma4376|ma4378|ma4380|ma4382|ma4384|ma4386|ma4388|ma4390|ma4392|ma4394|ma4396|ma4398|ma4400|ma4402|ma4404|ma4406|ma4408|ma4410|ma4412|ma4414|ma4416|ma4418|ma4420|ma4422|ma4424|ma4426|ma4428|ma4430|ma4432|ma4434|ma4436|ma4438|ma4440|ma4442|ma4444) ;; *) printf 'Unexpected stage: %s\n' "$s" >&2;exit 2;; esac
  test -f "$s/run.sh" && test ! -L "$s/run.sh"
 done
 exec 8>resume-df103-current.lock
