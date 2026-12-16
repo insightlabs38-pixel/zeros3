@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"math/rand"
 	"os"
+	"slices"
 	"sync"
 	"testing"
 )
@@ -367,5 +368,68 @@ func TestDF112DeltaOverDeltaKeepsRevisitedFrames(t *testing.T) {
 		if !bytes.Equal(q, top[off:off+n]) {
 			t.Fatalf("served ranged read [%d,+%d): wrong bytes", off, n)
 		}
+	}
+}
+
+// TestDF112SSTRepReadPricing: the read model prices an SST rep by what its reads measure (DF112, cold F38 SST
+// histories): a whole read pays its members at rgSSTMemberWholeUS each and its exact block replay per byte, not
+// the B6 whole-read record cost per member; a sparse read pays the replay restart (the recipe a cold read fetches).
+func TestDF112SSTRepReadPricing(t *testing.T) {
+	raw, err := os.ReadFile("testing-harnesses/z4/testdata/a3-structured/lab-structured.json")
+	mustOK(t, err)
+	var fs []repLabCodecFixture
+	mustOK(t, json.Unmarshal(raw, &fs))
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	for _, f := range fs {
+		_, err := s.PutObject("b", f.Name, f.Input, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	pol := defaultServeOptimizePolicy().norm()
+	g, err := s.rgBuild(t.Context(), pol)
+	mustOK(t, err)
+	defer g.close()
+	mustOK(t, g.generate(t.Context()))
+	g.markSurvivors()
+	g.partition()
+	cdc := g.currentSel()
+	for i, nd := range g.nodes {
+		for o, opt := range nd.opts {
+			if opt.kind == rgCDC {
+				cdc[i] = int32(o)
+			}
+		}
+	}
+	found := 0
+	for i, nd := range g.nodes {
+		for o, opt := range nd.opts {
+			if opt.kind != rgRep || opt.rep == nil || opt.rep.kind != repKindSST {
+				continue
+			}
+			found++
+			if opt.replay != rgReplaySST {
+				t.Fatalf("node %d: SST rep priced with replay %d", i, opt.replay)
+			}
+			for _, c := range opt.comps {
+				if !g.sstMember[c] {
+					t.Fatalf("node %d: component %d of the SST rep is not priced as a member", i, c)
+				}
+			}
+			sel := slices.Clone(cdc)
+			sel[i] = int32(o)
+			e := newRGEval(g, sel)
+			whole := g.wholeCost(e, int32(i))
+			members := float64(len(opt.comps))
+			lo := g.model.Fixed + members*rgSSTMemberWholeUS + rgReplayCost[rgReplaySST].Whole*float64(nd.size)
+			if whole < lo || whole >= g.model.Fixed+members*g.model.WRec+rgReplayCost[rgReplaySST].Whole*float64(nd.size) {
+				t.Fatalf("node %d: whole read modeled %.0f µs for %d members of %d bytes (floor %.0f)", i, whole, len(opt.comps), nd.size, lo)
+			}
+			if sp := e.readCost(int32(i)); sp < rgReplayCost[rgReplaySST].Fixed {
+				t.Fatalf("node %d: sparse read modeled %.0f µs, under the replay restart", i, sp)
+			}
+		}
+	}
+	if found == 0 {
+		t.Fatal("no SST rep option among the fixtures")
 	}
 }

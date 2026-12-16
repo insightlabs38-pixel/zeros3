@@ -109441,6 +109441,8 @@ type rgGraph struct {
 	deferred    int                    // DF24: analysis units the work budget deferred
 	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
 	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
+	// DF112: components of SST rep options (a whole read prices them at rgSSTMemberWholeUS each)
+	sstMember map[int32]bool
 }
 
 // rgReadTab persists modeled read costs across passes, keyed by a closure's identity: in depth-first
@@ -109462,7 +109464,7 @@ func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, *[16]byt
 		return rgReadCosts{}, nil, false
 	}
 	if g.rtab == nil {
-		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d|%v", g.model, g.block, rgReplayCost)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d|%v|%v", g.model, g.block, rgReplayCost, rgSSTMemberWholeUS)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
 		if b := g.pc.get('R', g.rtab.k); b != nil {
 			r := rgPR{b: b}
 			for range r.n(18) {
@@ -110329,6 +110331,9 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 				t.mark(p, ^uint64(0), depth)
 			}
 			t.replay += g.model.Copy * float64(g.nodes[v].size)
+			if o.replay != rgReplayNone {
+				t.replay += g.replayUS(o, 0, g.nodes[v].size, true) // the base's codec replay (DF112)
+			}
 		}
 		return
 	}
@@ -110516,14 +110521,19 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 	t.whole = true
 	g.touch(e, v, 0, nd.size, t, 0)
 	t.whole = false
-	var recs, dec int64
+	var dec int64
+	var recUS float64
 	for _, c := range t.keys {
-		recs++
+		if g.sstMember[c] {
+			recUS += rgSSTMemberWholeUS
+		} else {
+			recUS += g.model.WRec
+		}
 		if !g.craw[c] {
 			dec += g.clen[c]
 		}
 	}
-	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + t.replay
+	return g.model.Fixed + recUS + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + t.replay
 }
 
 // rgReadStats is the modeled physical work of a read.
@@ -112928,6 +112938,9 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 			o.replay = rgReplayOf(canonKind(ra, nd.size))
 			ra.close()
 		}
+		if rc.kind == repKindSST {
+			o.replay = rgReplaySST // DF112: measured block replay and members
+		}
 		rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Root: rc.root, Sketch: make([]uint64, 16)}
 		if b, err := rec.marshal(); err == nil {
 			o.meta = g.roundMeta(int64(len(b)))
@@ -112944,6 +112957,12 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 			if !seen[id] {
 				seen[id] = true
 				o.comps = append(o.comps, id)
+				if rc.kind == repKindSST {
+					if g.sstMember == nil {
+						g.sstMember = map[int32]bool{}
+					}
+					g.sstMember[id] = true
+				}
 				if n, err := g.s.casStat(sum); err != nil || n != c.Length {
 					o.write += g.cphys[id] // B7: components a transition must still write (staged ones were free)
 				}
@@ -115027,8 +115046,8 @@ var rgProducerSums = map[byte]string{
 	'N': "",
 	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
 	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
-	'R': "ccd1034884875d6c7542cecedc1804158dd9cd0a5bb9833472e85686322997bd",
-	'S': "b2168ee4e21c9061b9e6d51c0ef78d1779ef45259e3e042ce2e20085aadcdfdc",
+	'R': "b2a775a3928be1bdc0e6d6e03b3fde343326fc2b148ada232a21dac83ea5829d",
+	'S': "144a90a55db5f396fa8efff7d90aa161a213c8a21687b3502190c66e0ee711a8",
 	'Z': "",
 }
 
@@ -115038,7 +115057,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "7385bfc1c3b4c4330677e80f394cf404388e2541f69595d765c63d755b67489d"
+const rgProducerSource = "b1a07ac5a9fa645037398ab97da87759e03224ede1d75120e9c6d2704f1efa28"
 
 // END rgProducerSource
 
@@ -117891,7 +117910,17 @@ var rgReplayCost = [...]struct {
 	// DF110 ZN7 (pythia-14m fp16 steps, 4 vCPU, raw/zn7-reads): a ranged read decodes its windows (4 KiB 2.0 ms,
 	// 64 KiB 2.7 ms, 1 MiB 24 ms CPU), a whole read 12.5 ns/B CPU including the base and container fetches.
 	{1500, 0.02, 0.006, 0},
-	{0, 0, rgManagedDecodeUS, 0}} // DF111 managed stream
+	{0, 0, rgManagedDecodeUS, 0}, // DF111 managed stream
+	// DF112 SST rep (FormUKV groups, F38 SST histories, cold, raw/cold-sst.tsv): whole reads 108-134 ms per 6 MB
+	// table of 1,940-2,000 members with snappy or zstd blocks (their exact re-encode about 11 ns/B; 62 ms for
+	// uncompressed blocks), 4 KiB reads 2.0-4.5 ms and 64 KiB 3.3-7.5 ms (a cold read fetches and parses the
+	// recipe). Members are priced at rgSSTMemberWholeUS each in whole reads.
+	{1000, 0.011, 0.011, 0}}
+
+// rgSSTMemberWholeUS is a whole read's cost per SST group member (DF112): members are small records (4-64 KiB
+// groups, about 3 KiB stored) fetched in pack order, not the B6 whole-read record (WRec) the model otherwise
+// charges; 1,940-2,000 members of an uncompressed 8 MB table read whole in 62 ms cold.
+const rgSSTMemberWholeUS = 27
 
 // rgManagedDecodeUS is the measured decode of a managed stream per output byte (DF111: 0.05-0.14 µs on genuine
 // DEX and CLR files); every read of it, sparse or whole, decodes the whole file (rfix carries the sparse case).
@@ -124116,6 +124145,9 @@ const (
 	rgReplayManaged         = rgReplayZN7 + 1    // DF111: a managed stream decodes whole for any read
 	pqPageDataV2            = 3
 )
+
+// rgReplaySST is an SST rep, which re-encodes its blocks exactly (DF112).
+const rgReplaySST = rgReplayManaged + 1
 
 var errSplice = fmt.Errorf("%w: splice", errRepCorrupt)
 

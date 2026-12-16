@@ -1084,3 +1084,109 @@ func TestDF112DeltaProbe(t *testing.T) {
 		}
 	}
 }
+
+// TestDF112ChunkRetention: for every current object in F38_KEEP, its manifest's CDC chunks: how many are stored,
+// how many other objects' manifests also list, and its authority form, so retained chunks of re-encoded
+// objects can be told apart from shared ones.
+func TestDF112ChunkRetention(t *testing.T) {
+	dir := os.Getenv("F38_KEEP")
+	if dir == "" {
+		t.Skip("set F38_KEEP")
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	raw, err := os.ReadFile(os.Getenv("F38_MANIFEST"))
+	mustOK(t, err)
+	keys := map[string]bool{}
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		keys[strings.Split(l, "\t")[0]] = true
+	}
+	type obj struct {
+		key    string
+		form   int
+		chunks []chunkRef
+	}
+	var objs []obj
+	users := map[string]int{}
+	for _, key := range slices.Sorted(maps.Keys(keys)) {
+		_, m, err := s.HeadObject("b", key)
+		mustOK(t, err)
+		sha, _ := decodeHexSHA256(m.ObjectSHA256)
+		form := -1
+		if rec, err := s.authLoad(sha); err == nil && rec != nil {
+			form = int(rec.Form)
+		}
+		objs = append(objs, obj{key, form, m.Chunks})
+		seen := map[string]bool{}
+		for _, c := range m.Chunks {
+			if !seen[c.SHA256] {
+				seen[c.SHA256] = true
+				users[c.SHA256]++
+			}
+		}
+	}
+	rr, err := s.computeReachability(false)
+	mustOK(t, err)
+	fmt.Printf("DF112RETAINRR\tauth_manifests=%d\treps=%d\tfaults=%v\trepfaults=%v\n", rr.AuthManifests, rr.AuthReps, rr.AuthFaults, rr.RepFaults)
+	for _, o := range objs {
+		var stored, shared, storedOnly, refd int64
+		for _, c := range o.chunks {
+			if rr.ReferencedChunks[c.SHA256] {
+				refd += c.Length
+			}
+			sum, _ := decodeHexSHA256(c.SHA256)
+			n, err := s.casStat(sum)
+			in := err == nil && n == c.Length
+			if in {
+				stored += c.Length
+				if users[c.SHA256] == 1 {
+					storedOnly += c.Length
+				}
+			}
+			if users[c.SHA256] > 1 {
+				shared += c.Length
+			}
+		}
+		fmt.Printf("DF112RETAIN\t%s\tform=%d\tchunks=%d\tstored=%d\tshared=%d\tstored_unshared=%d\treferenced=%d\n", o.key, o.form, len(o.chunks), stored, shared, storedOnly, refd)
+	}
+}
+
+// TestDF112SSTSupport: whether every distinct table version in F38_MANIFEST encodes as an SST rep (the
+// planner's FormUKV hash cutter), and if not, why; with block codec counts, explicit/predicted recipes and
+// recipe/component sizes when it does.
+func TestDF112SSTSupport(t *testing.T) {
+	raw, err := os.ReadFile(os.Getenv("F38_MANIFEST"))
+	mustOK(t, err)
+	seen := map[string]bool{}
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		if seen[f[3]] {
+			continue
+		}
+		seen[f[3]] = true
+		b, err := os.ReadFile(f[5])
+		mustOK(t, err)
+		var comps, cbytes int64
+		ids := map[repSSID][]byte{}
+		emit := func(class string, id repSSID, data []byte) error {
+			if ids[id] == nil {
+				ids[id] = append([]byte{}, data...)
+				comps++
+				cbytes += int64(len(data))
+			}
+			return nil
+		}
+		rec, sz, st, err := repSSEncode(bytes.NewReader(b), int64(len(b)), repSSOptions{Form: repSSFormUKV, Cutter: &repSSHashCutter{Target: 4096, Max: 64 << 10}, Limits: repStructuredSSTLimits()}, emit)
+		if err != nil {
+			fmt.Printf("DF112SST\t%s\t%s\tsize=%d\terr=%v\n", f[0], f[2], len(b), err)
+			continue
+		}
+		var out bytes.Buffer
+		if err := repSSDecode(&out, rec, func(id repSSID) ([]byte, error) { return ids[id], nil }, repStructuredSSTLimits()); err != nil || !bytes.Equal(out.Bytes(), b) {
+			t.Fatalf("%s %s: decode differs (%v)", f[0], f[2], err)
+		}
+		fmt.Printf("DF112SST\t%s\t%s\tsize=%d\tok\trecipe=%d\tcomps=%d\tcompbytes=%d\tblocks=%d\texplicit=%d\tcodecs=%v\tlz4=%v\tpred=%v\tsizes=%+v\n",
+			f[0], f[2], len(b), len(rec), comps, cbytes, st.Blocks, st.ExplicitBlocks, st.CompBlocks, st.LZ4Kinds, st.PredBlocks, sz)
+	}
+}
