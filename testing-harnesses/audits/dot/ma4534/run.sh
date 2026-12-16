@@ -16,6 +16,6 @@ cd ma4534/src
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go shape_test.go)"
 for p in focus race;do
  args=();if [[ "$p" == race ]];then args+=(-race);fi
- run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run '^TestMA4534ReferenceMixedFIFO$' zeros3.go shape_test.go
+ run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run '^TestMA4534(ReferenceMixedFIFO|MixedEvictionBound)$' zeros3.go shape_test.go
 done
 printf '0\n' >../run.exit

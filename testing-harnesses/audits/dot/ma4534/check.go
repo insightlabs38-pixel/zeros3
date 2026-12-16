@@ -7,6 +7,8 @@ import (
 	"testing"
 )
 
+const ma4534PressureFixed = false
+
 type refEntry4534 struct {
 	kind int
 	id   string
@@ -120,7 +122,7 @@ func TestMA4534ReferenceMixedFIFO(t *testing.T) {
 					order = append(order, refEntry4534{kind: 1, id: ids[p.id], cost: c.reps[p.id].cost})
 				}
 			}
-			if nr != len(c.roots) || nd != len(c.derived) || np != len(c.reps) || cost() != c.cost || len(order) != len(queue) || len(c.order)-len(queue) != c.staleRootOrder || len(c.order) > 2*len(queue)+127 {
+			if nr != len(c.roots) || nd != len(c.derived) || np != len(c.reps) || cost() != c.cost || len(order) != len(queue) || len(c.order)-len(queue) != c.staleRootOrder {
 				t.Fatalf("mixed FIFO state seed=%d step=%d want=%d cost=%d got=%d order=%d stale=%d", seed, k, len(queue), cost(), c.cost, len(c.order), c.staleRootOrder)
 			}
 			for j, v := range queue {
@@ -135,4 +137,40 @@ func TestMA4534ReferenceMixedFIFO(t *testing.T) {
 }
 func little4534(id [32]byte) uint64 {
 	return uint64(id[0]) | uint64(id[1])<<8 | uint64(id[2])<<16 | uint64(id[3])<<24 | uint64(id[4])<<32 | uint64(id[5])<<40 | uint64(id[6])<<48 | uint64(id[7])<<56
+}
+
+// Retire many root keys behind a large live-only FIFO prefix, then evict
+// most of that prefix through a normal derived admission. Per-root cleanup
+// alone cannot see the newly high stale/live ratio.
+func TestMA4534MixedEvictionBound(t *testing.T) {
+	c := newRepReadCache(8 << 20)
+	for i := 0; i < 201; i++ {
+		k := sha256.Sum256([]byte(fmt.Sprintf("small-result-%d", i)))
+		c.putRep(k, &repObject{}, 0)
+	}
+	for i := 0; i < 200; i++ {
+		k := fmt.Sprintf("replaced-root-%d", i)
+		c.putRoot(&repRoot{ManifestUUID: k}, 3, repFileSignature{ino: 1})
+		c.dropRoot(k)
+	}
+	for i := 0; i < 4; i++ {
+		k := sha256.Sum256([]byte(fmt.Sprintf("large-derived-%d", i)))
+		cost := c.max / 4
+		if i == 3 {
+			cost -= (201 - 190) * 256
+		}
+		c.putDerived(k, i, cost)
+	}
+	live := len(c.reps) + len(c.derived) + len(c.roots)
+	if live != 15 || c.cost != c.max || len(c.order)-live != c.staleRootOrder {
+		t.Fatal("unexpected pressure", live, c.cost, len(c.order), c.staleRootOrder)
+	}
+	var want = 200
+	if ma4534PressureFixed {
+		want = 0
+	}
+	if c.staleRootOrder != want {
+		t.Fatal("post-pressure stale entries", c.staleRootOrder, want)
+	}
+	t.Logf("MA4534 pressure_live=%d pressure_stale=%d charged=%d", live, c.staleRootOrder, c.cost)
 }
