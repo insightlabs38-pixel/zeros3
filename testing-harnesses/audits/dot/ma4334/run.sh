@@ -21,6 +21,6 @@ targets='^Test(MA4334NativeNamespacePartition|DF99AuthorityBatchEquivalent)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=480s
 run_phase race ../raw/race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=550s
 for p in focus race;do grep -q 'MA4334 exact signed source partition' "../raw/$p.log";done
-test "$(grep -c 'MA4334 partition' ../raw/focus.log)" = 64
-test "$(grep -c 'MA4334 partition' ../raw/race.log)" = 16
+test "$(grep -c 'MA4334 partition' ../raw/focus.log)" = 96
+test "$(grep -c 'MA4334 partition' ../raw/race.log)" = 24
 printf '0\n' >../run.exit

@@ -1,0 +1,25 @@
+=== RUN   TestMA4324SignedCursor
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=short max=1 round=0 arm=0 cpu_ns=2432000 wall_ns=2425440 alloc=212104 token=42
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=short max=1 round=0 arm=1 cpu_ns=2316000 wall_ns=2310907 alloc=211680 token=42
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=short max=1 round=0 arm=2 cpu_ns=3479000 wall_ns=2451058 alloc=208408 token=42
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=short max=1 round=0 arm=3 cpu_ns=1882000 wall_ns=1780917 alloc=210832 token=42
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=1 round=0 arm=0 cpu_ns=3602000 wall_ns=3595043 alloc=498448 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=1 round=0 arm=1 cpu_ns=3289000 wall_ns=3226628 alloc=434128 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=1 round=0 arm=2 cpu_ns=2924000 wall_ns=2918002 alloc=448464 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=1 round=0 arm=3 cpu_ns=3223000 wall_ns=3217254 alloc=382256 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=24 round=0 arm=0 cpu_ns=20501000 wall_ns=18829047 alloc=3195000 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=24 round=0 arm=1 cpu_ns=17606000 wall_ns=16795369 alloc=3264488 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=24 round=0 arm=2 cpu_ns=19504000 wall_ns=17990882 alloc=3146288 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=24 round=0 arm=3 cpu_ns=17497000 wall_ns=16689129 alloc=3211864 token=1118
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=512 round=0 arm=0 cpu_ns=38540000 wall_ns=36801522 alloc=5425616 token=0
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=512 round=0 arm=1 cpu_ns=32697000 wall_ns=30949293 alloc=5428096 token=0
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=512 round=0 arm=2 cpu_ns=34569000 wall_ns=32601896 alloc=5424352 token=0
+    zeros3_ma4324_cursor_test.go:99: MA4324 cursor prefix=long max=512 round=0 arm=3 cpu_ns=34060000 wall_ns=32417188 alloc=5425136 token=0
+    zeros3_ma4324_cursor_test.go:103: MA4324 exact current encoder and signed root cursor
+--- PASS: TestMA4324SignedCursor (1.40s)
+=== RUN   TestListObjectsV2_InvalidContinuationToken
+--- PASS: TestListObjectsV2_InvalidContinuationToken (0.01s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.01s)
+PASS
+ok  	zeros3	2.449s

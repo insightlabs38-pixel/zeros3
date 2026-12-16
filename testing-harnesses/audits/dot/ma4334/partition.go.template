@@ -50,13 +50,13 @@ func TestMA4334NativeNamespacePartition(t *testing.T){
   ma4334Mode.Store(0);wantAuth,wantPlain:=partitionAuthoritySources(cfg,disco,panel.rows)
   if len(wantPlain)!=panel.p||len(wantAuth)!=panel.a{t.Fatal("unexpected classification",panel.name,len(wantPlain),len(wantAuth))}
   for i:=range rounds{
-   for j:=range 4{
-    mode:=(i+j)%4;ma4334Mode.Store(uint32(mode))
+   for j:=range 6{
+    mode:=(i+j)%6;ma4334Mode.Store([]uint32{0,1,2,3,4,6}[mode])
     var b,e runtime.MemStats;runtime.ReadMemStats(&b);c,now:=ma4334CPU(t),time.Now()
     gotA,gotP:=partitionAuthoritySources(cfg,disco,panel.rows)
     ns,cpu:=time.Since(now).Nanoseconds(),ma4334CPU(t)-c;runtime.ReadMemStats(&e)
     if !reflect.DeepEqual(gotA,wantAuth)||!reflect.DeepEqual(gotP,wantPlain)||!reflect.DeepEqual(panel.rows,source){t.Fatal("partition order, input or classification changed",panel.name,mode)}
-    t.Logf("MA4334 partition shape=%s round=%d arm=%d cpu_ns=%d wall_ns=%d alloc=%d plain=%d auth=%d",panel.name,i,mode,cpu,ns,e.TotalAlloc-b.TotalAlloc,len(gotP),len(gotA))
+    t.Logf("MA4334 partition shape=%s round=%d arm=%d cpu_ns=%d wall_ns=%d alloc=%d plain=%d auth=%d cap_plain=%d cap_auth=%d",panel.name,i,mode,cpu,ns,e.TotalAlloc-b.TotalAlloc,len(gotP),len(gotA),cap(gotP),cap(gotA))
    }
   }
  }
