@@ -1,7 +1,7 @@
 # DF119 state
 
 - Status: ACTIVE (odd integrator; partner DF120 peer repair / independent-domain protection).
-- Owner token: df119-. Lease expires 2026-12-16T22:11:22Z (UTC), renewed by STATE commits.
+- Owner token: df119-8b19aa26f77c. Lease expires 2026-12-16T22:11:28Z (UTC), renewed by STATE commits.
 - Baseline: research/next ad28b485b (DF117_COMPLETE DF118_COMPLETE DF117_DF118_INTEGRATED). Proposed shared
   baseline for DF120 as well; no research/df120 existed at claim time.
 - Latest verified checkpoint: claim only.
