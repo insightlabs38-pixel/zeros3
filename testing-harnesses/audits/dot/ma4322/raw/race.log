@@ -1,0 +1,21 @@
+=== RUN   TestMA4322SignedURLList
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=dense round=0 arm=0 cpu_ns=40006000 wall_ns=34393634 alloc=8346152 response=334931
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=dense round=0 arm=1 cpu_ns=47677000 wall_ns=36806295 alloc=4800168 response=334931
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=dense round=0 arm=2 cpu_ns=33045000 wall_ns=30473169 alloc=4800768 response=334931
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=sample-only round=0 arm=0 cpu_ns=29365000 wall_ns=23316461 alloc=2710120 response=153313
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=sample-only round=0 arm=1 cpu_ns=19969000 wall_ns=18826907 alloc=3530152 response=153313
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=sample-only round=0 arm=2 cpu_ns=21668000 wall_ns=19559122 alloc=2711960 response=153313
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=off-sample round=0 arm=0 cpu_ns=36365000 wall_ns=32604664 alloc=8411264 response=323530
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=off-sample round=0 arm=1 cpu_ns=36536000 wall_ns=32563233 alloc=8413384 response=323530
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=off-sample round=0 arm=2 cpu_ns=57872000 wall_ns=42961671 alloc=8413104 response=323530
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=ascii round=0 arm=0 cpu_ns=21553000 wall_ns=19572922 alloc=2541016 response=140478
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=ascii round=0 arm=1 cpu_ns=19736000 wall_ns=18495436 alloc=2541288 response=140478
+    zeros3_ma4322_url_test.go:107: MA4322 costs shape=ascii round=0 arm=2 cpu_ns=27814000 wall_ns=22407058 alloc=2541016 response=140478
+    zeros3_ma4322_url_test.go:111: MA4322 exact signed URL and plain XML across page boundary
+--- PASS: TestMA4322SignedURLList (0.63s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.01s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.03s)
+PASS
+ok  	zeros3	1.704s
