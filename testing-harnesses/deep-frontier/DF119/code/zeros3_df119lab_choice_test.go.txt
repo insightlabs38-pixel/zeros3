@@ -1,0 +1,14 @@
+//go:build df119lab
+
+package main
+
+import "os"
+
+var df119LabArm = "new"
+
+func df119LabBase(opt *RemoteBackupOptions, prev string) {
+	if os.Getenv("DF119_BASE") != "" {
+		opt.Base = prev
+		df119LabArm = "new+base"
+	}
+}

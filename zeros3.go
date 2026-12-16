@@ -57759,13 +57759,18 @@ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
 				}
 				return err
 			}
-			if _, err := dst.WriteAt(buf[:n], p); err != nil {
-				return err
+			if dst != nil {
+				if _, err := dst.WriteAt(buf[:n], p); err != nil {
+					return err
+				}
 			}
 			h.Write(buf[:n])
 			p += int64(n)
 		}
 		off = hole
+	}
+	if dst == nil {
+		return nil
 	}
 	return dst.Truncate(size)
 }
@@ -57791,7 +57796,8 @@ func (managedDirEntry) Type() fs.FileMode          { return 0 }
 func (managedDirEntry) Info() (fs.FileInfo, error) { return nil, errors.New("synthetic entry") }
 
 type captureStats struct {
-	Files, Bytes, Allocated int64
+	Files, Bytes, Allocated            int64
+	Linked, LinkedBytes, BaseMismatches int64
 }
 
 // captureStore copies the stopped store at src into dst (a new directory),
@@ -57799,8 +57805,10 @@ type captureStats struct {
 // REMOTE-MANAGED.json with managed (nil: copied as is). Tier roots may be
 // symbolic links to other mounts; they are copied as directories. Any other
 // link or special file refuses the capture.
-func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats, error) {
+func captureStore(src, dst string, inv io.Writer, managed []byte, base *backupBase) (captureStats, error) {
 	var st captureStats
+	batch := &durableBatch{}
+	defer batch.close()
 	var walk func(srcDir, rel, dstDir string) error
 	walk = func(srcDir, rel, dstDir string) error {
 		ents, err := os.ReadDir(srcDir)
@@ -57858,9 +57866,18 @@ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats,
 					}
 					h.Write(managed)
 					size = int64(len(managed))
+				} else if n, sum, linked, err := base.link(r, sp, dp); err != nil {
+					return fmt.Errorf("backup: %s: %w", r, err)
+				} else if linked {
+					size, h = n, fixedHash(sum[:])
+					st.Linked++
+					st.LinkedBytes += n
 				} else {
+					if n < 0 {
+						st.BaseMismatches++
+					}
 					var err error
-					if size, err = copyFileSparse(sp, dp, h); err != nil {
+					if size, err = copyFileBatched(sp, dp, h, batch); err != nil {
 						return fmt.Errorf("backup: copying %s: %w", r, err)
 					}
 				}
@@ -57877,7 +57894,106 @@ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats,
 		return syncDir(dstDir)
 	}
 	err := walk(src, "", dst)
+	if ferr := batch.flush(); err == nil && ferr != nil {
+		err = fmt.Errorf("backup: %w", ferr)
+	}
 	return st, err
+}
+
+// durableBatch defers the fsync of copied files: up to durableBatchFiles stay
+// open and are then fsynced by durableBatchWorkers in parallel, each on the
+// descriptor that wrote it (so a writeback error is reported to it), before
+// being closed. The first error is sticky. flush must succeed before
+// anything that relies on the files is published or acknowledged; close
+// releases what an error left open.
+type durableBatch struct {
+	files []*os.File
+	err   error
+	after func() error // run after each successful flush (a checkpoint)
+}
+
+var durableBatchFiles, durableBatchWorkers = 256, 4
+
+func (b *durableBatch) add(f *os.File) error {
+	b.files = append(b.files, f)
+	if len(b.files) >= durableBatchFiles {
+		return b.flush()
+	}
+	return nil
+}
+
+func (b *durableBatch) flush() error {
+	files := b.files
+	b.files = nil
+	if b.err != nil {
+		for _, f := range files {
+			f.Close()
+		}
+		return b.err
+	}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	next := make(chan *os.File)
+	for range min(durableBatchWorkers, len(files)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for f := range next {
+				err := f.Sync()
+				if cerr := f.Close(); err == nil {
+					err = cerr
+				}
+				if err != nil {
+					mu.Lock()
+					if b.err == nil {
+						b.err = fmt.Errorf("%s: %w", f.Name(), err)
+					}
+					mu.Unlock()
+				}
+			}
+		}()
+	}
+	for _, f := range files {
+		next <- f
+	}
+	close(next)
+	wg.Wait()
+	if b.err == nil && len(files) > 0 && b.after != nil {
+		b.err = b.after()
+	}
+	return b.err
+}
+
+func (b *durableBatch) close() {
+	for _, f := range b.files {
+		f.Close()
+	}
+	b.files = nil
+}
+
+// copyFileBatched is copyFileSparse whose fsync and close are left to batch.
+func copyFileBatched(src, dst string, h hash.Hash, batch *durableBatch) (int64, error) {
+	if batch.err != nil {
+		return 0, batch.err
+	}
+	in, err := os.Open(src)
+	if err != nil {
+		return 0, err
+	}
+	defer in.Close()
+	fi, err := in.Stat()
+	if err != nil {
+		return 0, err
+	}
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_EXCL, fi.Mode().Perm()|0o600)
+	if err != nil {
+		return 0, err
+	}
+	if err := copySparse(out, in, fi.Size(), h); err != nil {
+		out.Close()
+		return 0, err
+	}
+	return fi.Size(), batch.add(out)
 }
 
 func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
@@ -57902,6 +58018,136 @@ func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
 		err = cerr
 	}
 	return fi.Size(), err
+}
+
+// fixedHash reports a digest computed elsewhere (a linked file's).
+type fixedHash []byte
+
+func (f fixedHash) Write(p []byte) (int, error) { return len(p), nil }
+func (f fixedHash) Sum(b []byte) []byte         { return append(b, f...) }
+func (f fixedHash) Reset()                      {}
+func (f fixedHash) Size() int                   { return len(f) }
+func (f fixedHash) BlockSize() int              { return sha256.BlockSize }
+
+// backupBase is an earlier artifact a capture may link unchanged files from.
+// Its inventory is walked in capture order (both are in backupPathCompare
+// order), so a lookup needs no map of every path.
+type backupBase struct {
+	image string
+	next  func() (backupInventoryLine, bool)
+	stop  func()
+	cur   backupInventoryLine
+	ok    bool
+}
+
+// openBackupBase accepts only a completed artifact of this repository that
+// the registry lists with the same root and inventory, whose inventory still
+// has its recorded digest, and which is not dest. Its files are trusted for
+// nothing: each one is hashed before it is linked.
+func openBackupBase(dir, dest string, g *remoteRegistry) (*backupBase, error) {
+	dir = filepath.Clean(dir)
+	if dir == dest {
+		return nil, errors.New("the base is the destination")
+	}
+	if a, err := os.Stat(dir); err == nil {
+		if b, err := os.Stat(dest); err == nil && os.SameFile(a, b) {
+			return nil, errors.New("the base is the destination")
+		}
+	}
+	rec, err := readBackupRecord(dir)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := os.Stat(filepath.Join(dir, backupStagingName)); err == nil {
+		return nil, fmt.Errorf("%s is an unfinished backup", dir)
+	}
+	ref, ok := g.root(rec.Backup)
+	if !ok || rec.Repository != g.Repository || rec.StoreID != g.StoreID || ref.ManifestSHA256 != rec.ManifestSHA256 || ref.InventorySHA256 != rec.InventorySHA256 {
+		return nil, fmt.Errorf("%s is not a backup this repository lists (released, foreign or altered)", dir)
+	}
+	inv := filepath.Join(dir, backupInventoryName)
+	sum, size, err := readBackupInventory(inv, func(backupInventoryLine) error { return nil })
+	if err != nil {
+		return nil, err
+	}
+	if hex.EncodeToString(sum[:]) != rec.InventorySHA256 || size != rec.InventoryBytes {
+		return nil, errors.New("the base inventory differs from its BACKUP.json")
+	}
+	b := &backupBase{image: filepath.Join(dir, backupImageDir)}
+	errStop := errors.New("stop")
+	b.next, b.stop = iter.Pull(func(yield func(backupInventoryLine) bool) {
+		readBackupInventory(inv, func(l backupInventoryLine) error {
+			if !yield(l) {
+				return errStop
+			}
+			return nil
+		})
+	})
+	b.cur, b.ok = b.next()
+	return b, nil
+}
+
+func (b *backupBase) close() {
+	if b != nil {
+		b.stop()
+	}
+}
+
+// link hard-links the base's copy of rel to dst when the source file and
+// the linked file both hash to the base's inventory line for rel, and returns
+// its size and digest. n < 0 marks a same-size candidate whose bytes
+// differed; the caller then copies. An error is returned only for a failure
+// that a copy would hit too (the source cannot be read).
+func (b *backupBase) link(rel, src, dst string) (n int64, sum [32]byte, linked bool, err error) {
+	if b == nil || rel == remoteManagedName {
+		return 0, sum, false, nil
+	}
+	for b.ok && backupPathCompare(b.cur.path, rel) < 0 {
+		b.cur, b.ok = b.next()
+	}
+	if !b.ok || b.cur.path != rel || b.cur.dir {
+		return 0, sum, false, nil
+	}
+	l := b.cur
+	hashOf := func(p string) ([32]byte, bool, error) {
+		var out [32]byte
+		f, err := os.Open(p)
+		if err != nil {
+			return out, false, err
+		}
+		defer f.Close()
+		fi, err := f.Stat()
+		if err != nil || !fi.Mode().IsRegular() || fi.Size() != l.size {
+			return out, false, err
+		}
+		h := sha256.New()
+		if err := copySparse(nil, f, l.size, h); err != nil {
+			return out, false, err
+		}
+		copy(out[:], h.Sum(nil))
+		return out, true, nil
+	}
+	s, same, err := hashOf(src)
+	if err != nil {
+		return 0, sum, false, err
+	}
+	if !same {
+		return 0, sum, false, nil // another size: no candidate
+	}
+	if s != l.sum {
+		return -1, sum, false, nil
+	}
+	if err := os.Link(filepath.Join(b.image, filepath.FromSlash(rel)), dst); err != nil {
+		return -1, sum, false, nil // missing, another filesystem, or links refused: copy
+	}
+	// The link, not the base path, is hashed: what was linked is what is checked.
+	if s, same, err := hashOf(dst); err != nil || !same || s != l.sum {
+		if err := os.Remove(dst); err != nil {
+			return 0, sum, false, err
+		}
+		return -1, sum, false, nil // the base's copy is damaged: copy
+	}
+	return l.size, l.sum, true, nil
 }
 
 type backupInventoryLine struct {
@@ -58396,9 +58642,20 @@ func remoteTakeover(ctx context.Context, root string, cfg remoteConfig, rs *remo
 
 type RemoteBackupOptions struct {
 	Dest, From string
+	// Base: an earlier completed artifact of this repository on the same
+	// filesystem. A captured file whose bytes equal the base's copy (both
+	// hashed against the base's registered inventory) is hard-linked from
+	// it instead of written again (DF119). Linked generations share inodes:
+	// they are one local copy, never independent of each other.
+	Base string
 }
 
 type RemoteBackupReport struct {
+	// LinkedFiles/LinkedBytes: files taken from Base by hard link (shared
+	// with it); BaseMismatches: same-size candidates whose bytes differed.
+	LinkedFiles    int64               `json:"linked_files,omitempty"`
+	LinkedBytes    int64               `json:"linked_bytes,omitempty"`
+	BaseMismatches int64               `json:"base_mismatches,omitempty"`
 	Backup         string              `json:"backup_id"`
 	Repository     string              `json:"repository_id"`
 	Generation     uint64              `json:"registry_generation"`
@@ -58455,6 +58712,13 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
 	dest := filepath.Clean(opt.Dest)
 	if done, err := resumeBackup(dest, g, &rep); done || err != nil {
 		return rep, err
+	}
+	var base *backupBase
+	if opt.Base != "" { // checked before anything is written
+		if base, err = openBackupBase(opt.Base, dest, g); err != nil {
+			return rep, fmt.Errorf("backup create: -base: %w; nothing captured", err)
+		}
+		defer base.close()
 	}
 	src, srcLabel := root, "store"
 	if opt.From != "" {
@@ -58516,7 +58780,7 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
 	}
 	bw := bufio.NewWriterSize(invFile, 256<<10)
 	bw.WriteString(backupInventoryHeader)
-	st, err := captureStore(src, filepath.Join(dest, backupImageDir), bw, artData)
+	st, err := captureStore(src, filepath.Join(dest, backupImageDir), bw, artData, base)
 	if err == nil {
 		err = bw.Flush()
 	}
@@ -58531,6 +58795,7 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
 	}
 	fireTestHook(hookBackupCaptured)
 	rep.Files, rep.Bytes, rep.Allocated = st.Files, st.Bytes, st.Allocated
+	rep.LinkedFiles, rep.LinkedBytes, rep.BaseMismatches = st.Linked, st.LinkedBytes, st.BaseMismatches
 	invSum, invSize, err := readBackupInventory(filepath.Join(dest, backupInventoryName), func(backupInventoryLine) error { return nil })
 	if err != nil {
 		return rep, err
@@ -58721,22 +58986,60 @@ type RemoteBackupVerifyReport struct {
 	RemoteChecked bool   `json:"remote_checked"`
 }
 
+// artifactHead checks an artifact's BACKUP.json, the inventory's digest and
+// form, and ROOT.zbr against both.
+func artifactHead(artifact string) (*backupRecord, *remoteRootManifest, error) {
+	rec, err := readBackupRecord(artifact)
+	if err != nil {
+		return nil, nil, err
+	}
+	invSum, invSize, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(backupInventoryLine) error { return nil })
+	if err != nil {
+		return nil, nil, err
+	}
+	if hex.EncodeToString(invSum[:]) != rec.InventorySHA256 || invSize != rec.InventoryBytes {
+		return nil, nil, errors.New("backup verify: the inventory differs from BACKUP.json")
+	}
+	body, msum, err := fileSHA256(filepath.Join(artifact, backupRootName), remoteRootMaxBytes)
+	if err != nil {
+		return nil, nil, err
+	}
+	if hex.EncodeToString(msum[:]) != rec.ManifestSHA256 || int64(len(body)) != rec.ManifestBytes {
+		return nil, nil, errors.New("backup verify: ROOT.zbr differs from BACKUP.json")
+	}
+	man, err := decodeRemoteRootManifest(body)
+	if err != nil {
+		return nil, nil, err
+	}
+	if man.Backup != rec.Backup || man.Repository != rec.Repository || man.InventorySHA256 != invSum {
+		return nil, nil, errors.New("backup verify: ROOT.zbr is bound to another backup")
+	}
+	return rec, man, nil
+}
+
+// checkImageObjects requires the objects an image's stubs name to be
+// exactly the root's.
+func checkImageObjects(objs map[string]*imageObject, man *remoteRootManifest) error {
+	if len(objs) != len(man.Entries) {
+		return fmt.Errorf("backup verify: the image's stubs name %d objects, the root %d", len(objs), len(man.Entries))
+	}
+	for _, e := range man.Entries {
+		if o := objs[e.key()]; o == nil || o.entry != e {
+			return fmt.Errorf("backup verify: root object %s is not what the image's stubs name", e.key())
+		}
+	}
+	return nil
+}
+
 // artifactCheck validates an artifact locally: BACKUP.json, the inventory
 // digest, every file, and the root manifest against the image's stubs.
 func artifactCheck(artifact string) (*backupRecord, *remoteRootManifest, map[string]*imageObject, RemoteBackupVerifyReport, error) {
 	var rep RemoteBackupVerifyReport
-	rec, err := readBackupRecord(artifact)
+	rec, man, err := artifactHead(artifact)
 	if err != nil {
 		return nil, nil, nil, rep, err
 	}
 	rep.Backup = rec.Backup
-	invSum, invSize, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(backupInventoryLine) error { return nil })
-	if err != nil {
-		return nil, nil, nil, rep, err
-	}
-	if hex.EncodeToString(invSum[:]) != rec.InventorySHA256 || invSize != rec.InventoryBytes {
-		return nil, nil, nil, rep, errors.New("backup verify: the inventory differs from BACKUP.json")
-	}
 	if err := checkBackupImage(artifact, func(l backupInventoryLine) {
 		if !l.dir {
 			rep.Files++
@@ -58745,31 +59048,16 @@ func artifactCheck(artifact string) (*backupRecord, *remoteRootManifest, map[str
 	}); err != nil {
 		return nil, nil, nil, rep, fmt.Errorf("backup verify: %w", err)
 	}
-	body, msum, err := fileSHA256(filepath.Join(artifact, backupRootName), remoteRootMaxBytes)
-	if err != nil {
+	// The inventory was read again: it must still be the recorded one.
+	if _, _, err := artifactHead(artifact); err != nil {
 		return nil, nil, nil, rep, err
-	}
-	if hex.EncodeToString(msum[:]) != rec.ManifestSHA256 || int64(len(body)) != rec.ManifestBytes {
-		return nil, nil, nil, rep, errors.New("backup verify: ROOT.zbr differs from BACKUP.json")
-	}
-	man, err := decodeRemoteRootManifest(body)
-	if err != nil {
-		return nil, nil, nil, rep, err
-	}
-	if man.Backup != rec.Backup || man.Repository != rec.Repository || man.InventorySHA256 != invSum {
-		return nil, nil, nil, rep, errors.New("backup verify: ROOT.zbr is bound to another backup")
 	}
 	objs, err := imageRemoteInventory(filepath.Join(artifact, backupImageDir))
 	if err != nil {
 		return nil, nil, nil, rep, err
 	}
-	if len(objs) != len(man.Entries) {
-		return nil, nil, nil, rep, fmt.Errorf("backup verify: the image's stubs name %d objects, the root %d", len(objs), len(man.Entries))
-	}
-	for _, e := range man.Entries {
-		if o := objs[e.key()]; o == nil || o.entry != e {
-			return nil, nil, nil, rep, fmt.Errorf("backup verify: root object %s is not what the image's stubs name", e.key())
-		}
+	if err := checkImageObjects(objs, man); err != nil {
+		return nil, nil, nil, rep, err
 	}
 	rep.Objects = int64(len(man.Entries))
 	return rec, man, objs, rep, nil
@@ -58783,35 +59071,49 @@ func RemoteBackupVerify(artifact string, remote bool) (RemoteBackupVerifyReport,
 	if err != nil || !remote {
 		return rep, err
 	}
-	rs, err := remoteStoreFor(filepath.Join(artifact, backupImageDir))
-	if err != nil {
-		return rep, err
+	gen, n, err := verifyArtifactRemote(filepath.Join(artifact, backupImageDir), rec, objs)
+	if gen != 0 {
+		rep.Registered, rep.Generation, rep.RemoteChecked = true, gen, true
 	}
+	rep.VerifiedBytes = n
+	return rep, err
+}
+
+// verifyArtifactRemote checks, for a verified image (an artifact's, or its
+// verified copy), that the registry still lists the backup with the same
+// root and reads every object its stubs name back whole. It uses a client of
+// its own without caches, so it writes nothing under image.
+func verifyArtifactRemote(image string, rec *backupRecord, objs map[string]*imageObject) (gen uint64, verified int64, err error) {
+	cfg, err := readRemoteConfig(image)
+	if err != nil {
+		return 0, 0, fmt.Errorf("backup verify: %w", err)
+	}
+	rs := newRemoteStore(cfg)
+	defer rs.close()
 	ctx := context.Background()
 	data, _, err := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
 	if err != nil {
-		return rep, fmt.Errorf("backup verify: registry: %w", err)
+		return 0, 0, fmt.Errorf("backup verify: registry: %w", err)
 	}
 	g, err := decodeRemoteRegistry(data)
 	if err != nil {
-		return rep, err
+		return 0, 0, err
 	}
 	if err := g.bound(rs.cfg, rec.Repository); err != nil {
-		return rep, err
+		return 0, 0, err
 	}
 	ref, ok := g.root(rec.Backup)
 	if !ok {
-		return rep, fmt.Errorf("backup verify: the repository no longer lists backup %s (released?); its remote bodies are unprotected", rec.Backup)
+		return 0, 0, fmt.Errorf("backup verify: the repository no longer lists backup %s (released?); its remote bodies are unprotected", rec.Backup)
 	}
 	if ref.ManifestSHA256 != rec.ManifestSHA256 || ref.InventorySHA256 != rec.InventorySHA256 {
-		return rep, fmt.Errorf("backup verify: the registered root %s differs from this artifact", rec.Backup)
+		return 0, 0, fmt.Errorf("backup verify: the registered root %s differs from this artifact", rec.Backup)
 	}
 	if _, err := loadRoot(ctx, rs, g, ref); err != nil {
-		return rep, fmt.Errorf("backup verify: %w", err)
+		return 0, 0, fmt.Errorf("backup verify: %w", err)
 	}
-	rep.Registered, rep.Generation, rep.RemoteChecked = true, g.Generation, true
-	rep.VerifiedBytes, err = verifyRemoteObjects(ctx, rs, objs)
-	return rep, err
+	verified, err = verifyRemoteObjects(ctx, rs, objs)
+	return g.Generation, verified, err
 }
 
 type RemoteBackupListEntry struct {
@@ -58976,6 +59278,11 @@ type RemoteRestoreReport struct {
 	RecalledBytes int64  `json:"recalled_bytes"`
 	OwnerEpoch    uint64 `json:"owner_epoch,omitempty"`
 	Generation    uint64 `json:"registry_generation,omitempty"`
+	// Resumed: an interrupted restore of this artifact was continued; its
+	// files below the checkpoint were re-hashed and kept (Reused*).
+	Resumed     bool  `json:"resumed,omitempty"`
+	ReusedFiles int64 `json:"reused_files,omitempty"`
+	ReusedBytes int64 `json:"reused_bytes,omitempty"`
 }
 
 // RemoteBackupRestore restores an artifact into a new directory. reader:
@@ -58998,51 +59305,45 @@ func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error) 
 	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
 		return rep, fmt.Errorf("backup restore: %s already exists", dest)
 	}
-	rec, _, objs, vr, err := artifactCheck(opt.Artifact)
+	// One pass over the image: every file is copied and hashed against the
+	// inventory (DF119; artifactCheck read and hashed it twice more first).
+	// The copy is then checked as artifactCheck checks an artifact, and the
+	// remote objects its (verified) stubs name are read back from it.
+	rec, man, err := artifactHead(opt.Artifact)
 	if err != nil {
 		return rep, err
 	}
-	rep.Backup, rep.Objects = rec.Backup, vr.Objects
-	if !opt.SkipRemoteVerify && opt.Mode != "local" {
-		v, err := RemoteBackupVerify(opt.Artifact, true)
-		if err != nil {
-			return rep, err
-		}
-		rep.VerifiedBytes = v.VerifiedBytes
-	}
-	tmp := dest + ".restoring-" + randomHex(4)
-	if err := os.MkdirAll(tmp, 0o755); err != nil {
+	rep.Backup = rec.Backup
+	tmp := dest + ".restoring-" + rec.Backup
+	unlock, err := lockRestore(tmp)
+	if err != nil {
 		return rep, err
 	}
+	defer unlock()
 	keep := false
 	defer func() {
+		if r := recover(); r != nil {
+			panic(r) // a crash leaves the staging directory, as a dead process would
+		}
 		if !keep {
 			os.RemoveAll(tmp)
 		}
 	}()
-	image := filepath.Join(opt.Artifact, backupImageDir)
-	_, _, err = readBackupInventory(filepath.Join(opt.Artifact, backupInventoryName), func(l backupInventoryLine) error {
-		to := filepath.Join(tmp, filepath.FromSlash(l.path))
-		if l.dir {
-			return os.MkdirAll(to, 0o755)
-		}
-		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
-			return err
-		}
-		h := sha256.New()
-		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h)
-		if err != nil {
-			return err
-		}
-		if n != l.size || !bytes.Equal(h.Sum(nil), l.sum[:]) {
-			return fmt.Errorf("backup restore: %s changed while it was copied", l.path)
-		}
-		rep.Files++
-		rep.Bytes += n
-		return nil
-	})
-	if err != nil {
+	if err := restoreCopy(opt.Artifact, tmp, rec, &rep); err != nil {
 		return rep, err
+	}
+	objs, err := imageRemoteInventory(tmp)
+	if err == nil {
+		err = checkImageObjects(objs, man)
+	}
+	if err != nil {
+		return rep, fmt.Errorf("backup restore: %w", err)
+	}
+	rep.Objects = int64(len(man.Entries))
+	if !opt.SkipRemoteVerify && opt.Mode != "local" {
+		if _, rep.VerifiedBytes, err = verifyArtifactRemote(tmp, rec, objs); err != nil {
+			return rep, err
+		}
 	}
 	if err := syncTree(tmp); err != nil {
 		return rep, err
@@ -59088,8 +59389,196 @@ func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error) 
 		}
 		rep.OwnerEpoch, rep.Generation = m.OwnerEpoch, m.Generation
 	}
-	_ = objs
 	return rep, nil
+}
+
+// restoreProgressName is the copy checkpoint inside a restore's staging
+// directory: the artifact it belongs to and how many inventory lines are
+// copied, hashed and fsynced (by the descriptor that wrote them). It is
+// removed before the staging directory becomes a store.
+const restoreProgressName = "RESTORE-PROGRESS.json"
+
+type restoreProgress struct {
+	Format    int    `json:"format"`
+	Backup    string `json:"backup_id"`
+	Record    string `json:"record_sha256"`
+	Inventory string `json:"inventory_sha256"`
+	Lines     int64  `json:"lines"`
+	Sum       string `json:"sha256"`
+}
+
+func readRestoreProgress(tmp string, rec *backupRecord) int64 {
+	data, err := readBoundedFile(filepath.Join(tmp, restoreProgressName), 4<<10)
+	if err != nil {
+		return 0
+	}
+	var p restoreProgress
+	if openJSON(data, &p, &p.Sum) != nil || p.Format != 1 || p.Backup != rec.Backup || p.Record != rec.Sum || p.Inventory != rec.InventorySHA256 || p.Lines < 0 {
+		return 0
+	}
+	return p.Lines
+}
+
+// lockRestore holds an exclusive lock beside a restore's staging directory,
+// so two restores never write the same one.
+func lockRestore(tmp string) (func(), error) {
+	name := tmp + ".lock"
+	f, err := os.OpenFile(name, os.O_RDWR|os.O_CREATE, 0o644)
+	if err != nil {
+		return nil, err
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		f.Close()
+		return nil, fmt.Errorf("backup restore: another restore is writing %s", tmp)
+	}
+	a, err1 := f.Stat()
+	b, err2 := os.Stat(name)
+	if err1 != nil || err2 != nil || !os.SameFile(a, b) {
+		f.Close()
+		return nil, fmt.Errorf("backup restore: the lock %s was replaced; retry", name)
+	}
+	return func() {
+		os.Remove(name)
+		f.Close()
+	}, nil
+}
+
+// restoreCopy copies and hashes every inventoried file of an artifact's image
+// into tmp in inventory order, fsyncing in batches; each completed batch
+// advances the checkpoint. A staging directory left by an interrupted restore
+// of the same artifact is resumed: files below the checkpoint are re-hashed
+// and kept when they match (anything else is copied again), and entries the
+// inventory does not name are removed. A staging directory without a valid
+// checkpoint is discarded.
+func restoreCopy(artifact, tmp string, rec *backupRecord, rep *RemoteRestoreReport) error {
+	done := int64(0)
+	if _, err := os.Lstat(tmp); err == nil {
+		if done = readRestoreProgress(tmp, rec); done == 0 {
+			if err := os.RemoveAll(tmp); err != nil {
+				return err
+			}
+		} else {
+			rep.Resumed = true
+		}
+	}
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return err
+	}
+	image := filepath.Join(artifact, backupImageDir)
+	var line int64
+	var named map[string]bool
+	if done > 0 {
+		named = map[string]bool{restoreProgressName: true}
+	}
+	batch := &durableBatch{}
+	defer batch.close()
+	batch.after = func() error {
+		p := &restoreProgress{Format: 1, Backup: rec.Backup, Record: rec.Sum, Inventory: rec.InventorySHA256, Lines: line}
+		data, err := sealJSON(p, &p.Sum)
+		if err != nil {
+			return err
+		}
+		if err := writeFileDurable(tmp, filepath.Join(tmp, restoreProgressName), data); err != nil {
+			return err
+		}
+		fireTestHook(hookRestoreCheckpoint)
+		return nil
+	}
+	invSum, _, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(l backupInventoryLine) error {
+		i := line
+		line++
+		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+		if named != nil {
+			named[l.path] = true
+		}
+		if l.dir {
+			if fi, err := os.Lstat(to); err == nil && !fi.IsDir() {
+				if err := os.RemoveAll(to); err != nil {
+					return err
+				}
+			}
+			return os.MkdirAll(to, 0o755)
+		}
+		if i < done && restoreHas(to, l) {
+			rep.Files++
+			rep.Bytes += l.size
+			rep.ReusedFiles++
+			rep.ReusedBytes += l.size
+			return nil
+		}
+		if done > 0 {
+			if err := os.RemoveAll(to); err != nil {
+				return err
+			}
+		}
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			return err
+		}
+		h := sha256.New()
+		n, err := copyFileBatched(filepath.Join(image, filepath.FromSlash(l.path)), to, h, batch)
+		if err != nil {
+			return err
+		}
+		if n != l.size || !bytes.Equal(h.Sum(nil), l.sum[:]) {
+			return fmt.Errorf("backup restore: %s changed while it was copied", l.path)
+		}
+		rep.Files++
+		rep.Bytes += n
+		return nil
+	})
+	if err == nil {
+		err = batch.flush()
+	}
+	if err != nil {
+		return err
+	}
+	if hex.EncodeToString(invSum[:]) != rec.InventorySHA256 {
+		return errors.New("backup restore: the inventory changed while it was read")
+	}
+	if named != nil {
+		// A resumed directory holds nothing the inventory does not name.
+		err := filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || p == tmp {
+				return err
+			}
+			rel, _ := filepath.Rel(tmp, p)
+			if named[filepath.ToSlash(rel)] {
+				return nil
+			}
+			if err := os.RemoveAll(p); err != nil {
+				return err
+			}
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+	}
+	if err := os.Remove(filepath.Join(tmp, restoreProgressName)); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return syncDir(tmp)
+}
+
+// restoreHas reports whether to is a regular file with l's size and digest.
+func restoreHas(to string, l backupInventoryLine) bool {
+	f, err := os.Open(to)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil || !fi.Mode().IsRegular() || fi.Size() != l.size {
+		return false
+	}
+	h := sha256.New()
+	if copySparse(nil, f, l.size, h) != nil {
+		return false
+	}
+	return bytes.Equal(h.Sum(nil), l.sum[:])
 }
 
 // restoreLocal turns a restored image into an independent local store:
@@ -59207,6 +59696,7 @@ const (
 	hookBackupManifest      = "backup-manifest"
 	hookBackupCommitted     = "backup-committed"
 	hookBackupReleased      = "backup-released"
+	hookRestoreCheckpoint   = "restore-checkpoint"
 	hookCollectBeforeDelete = "collect-before-delete"
 )
 
@@ -59223,6 +59713,7 @@ func runRemoteManaged(cmd string, args []string) {
 	stopped := fs.Bool("previous-owner-stopped", false, "state that the previous owner directory will never act again")
 	dest := fs.String("dest", "", "backup create/restore: new directory")
 	from := fs.String("from", "", "backup create: adopt this stopped unmanaged copy of the store instead of capturing the store")
+	base := fs.String("base", "", "backup create: an earlier artifact of this repository; files whose bytes are unchanged are hard-linked from it (shared local copy, not an independent one)")
 	artifact := fs.String("artifact", "", "backup verify/restore: a backup directory made by `backup create`")
 	id := fs.String("id", "", "backup release: backup id")
 	mode := fs.String("mode", remoteRoleReader, "backup restore: reader (protected, read-only), local (recall everything; independent) or owner (take over the repository)")
@@ -59256,7 +59747,7 @@ func runRemoteManaged(cmd string, args []string) {
 	case "manage":
 		emit(RemoteManage(*storeDir, RemoteManageOptions{Init: *initF, Takeover: *takeover, ReleaseHold: *releaseHold, ConfirmNoCopies: *confirm, PreviousOwnerStopped: *stopped, Apply: *apply}))
 	case "create":
-		emit(RemoteBackupCreate(*storeDir, RemoteBackupOptions{Dest: *dest, From: *from}))
+		emit(RemoteBackupCreate(*storeDir, RemoteBackupOptions{Dest: *dest, From: *from, Base: *base}))
 	case "list":
 		emit(RemoteBackupList(*storeDir))
 	case "verify":
