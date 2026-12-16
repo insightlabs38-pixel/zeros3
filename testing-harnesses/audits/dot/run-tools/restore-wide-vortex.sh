@@ -6,7 +6,9 @@ test "$(git hash-object owner-df117118/upstream/zeros3.go)" = b63eed58c66386e624
 want=0b2e999526c229dd6f7b268fbac60e11d9d175c20cf8055a8159bd1c458b16c7
 verify512(){ printf '%s  %s\n' "$want" lr1080/fixtures/wide-512.vortex|sha256sum -c - >/dev/null 2>&1; }
 valid_history(){ python3 ma4490/manifest.py lr1086/raw/files.jsonl lr1086/fixtures >/dev/null 2>&1; }
-if verify512 && valid_history;then printf '%s\n' 'Vortex/Parquet fixtures match pinned inputs; no reconstruction.';exit 0;fi
+want_tail=b41555a3a48272e5dee0c3e6711e9aab0e31463dde1c4fc130f832550170ed87
+verify_tail(){ printf '%s  %s\n' "$want_tail" lr1098/fixtures/tail.vortex|sha256sum -c - >/dev/null 2>&1; }
+if verify512 && valid_history && verify_tail;then printf '%s\n' 'Vortex/Parquet fixtures match pinned inputs; no reconstruction.';exit 0;fi
 cache="${ZS_VX_RESTORE_CACHE:-/tmp/zs-vortex-restore}"
 mkdir -p "$cache"/{wheels,vendor,stage}
 manifest="$PWD/lr1080/raw"
@@ -31,4 +33,11 @@ if ! valid_history;then
  cmp "$cache/stage/history.jsonl" lr1086/raw/files.jsonl
  cp -n "$cache/stage/history/"*.{vortex,parquet} lr1086/fixtures/
  valid_history
+fi
+if ! verify_tail;then
+ mkdir -p lr1098/fixtures
+ env LR1098_MATERIALIZE_ONLY=1 python3 lr1098/run.py lr1086/fixtures "$cache/stage"
+ echo "$want_tail  $cache/stage/tail.vortex"|sha256sum -c -
+ cp -n "$cache/stage/tail.vortex" lr1098/fixtures/
+ verify_tail
 fi

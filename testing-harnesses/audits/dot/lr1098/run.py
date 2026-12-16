@@ -4,7 +4,7 @@ from collections import defaultdict
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import json,re,sys,threading
+import json,re,sys,threading,os
 import pyarrow as pa
 import vortex as vx
 
@@ -16,6 +16,8 @@ tail=whole.slice(len(base))
 assert pa.concat_tables([base,tail]).equals(whole) and len(tail)==256
 path=out/"tail.vortex";vx.io.write(tail,str(path))
 assert vx.open(str(path)).to_arrow().read_all().equals(tail)
+if os.environ.get("LR1098_MATERIALIZE_ONLY"):
+    raise SystemExit(0)
 bds={"base":(root/"base.vortex").read_bytes(),"tail":path.read_bytes(),"monolith":(root/"append-tail.vortex").read_bytes()}
 stats=defaultdict(list)
 lock=threading.Lock()
