@@ -21,6 +21,8 @@ import (
 	"maps"
 	"math/rand"
 	"os"
+	"io/fs"
+	"path/filepath"
 	"os/exec"
 	"runtime"
 	"runtime/pprof"
@@ -206,9 +208,10 @@ func TestDF116Lab(t *testing.T) {
 			df116Stage("forcerep", c0, w0, io0, fmt.Sprintf("\tforms=%v", forms))
 		case 'g':
 			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
-			for range 4 {
-				_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+			for range f34Env("DF116_MAINT_PASSES", 4) {
+				mr, err := s.maintainOnline(t.Context(), defaultMaintOptions())
 				mustOK(t, err)
+				fmt.Printf("DF116MAINT\traw_candidate=%d\traw_declined=%d\tdeferred=%d\tdeferred_bytes=%d\tcandidates=%d\trewritten=%d\n", mr.RawCandidateBytes, mr.RawDeclined, mr.PacksDeferred, mr.DeferredSourceBytes, mr.CandidatePacks, mr.RewriteSourceBytes)
 			}
 			df116Stage("maint", c0, w0, io0, "")
 		case 'k':
@@ -587,3 +590,116 @@ func f34Or(a, b string) string {
 // TestDF116Opts (DF116_MANIFEST, DF116_POLICY) PUTs the history and dumps every node's options: label, record
 // meta, distinct component bytes, component bytes no other node's CDC option holds, read and whole cost when
 // selected alone (the others CDC), and the plans' total store bytes with all-CDC, all-rep and the solved plan.
+
+// TestDF116Dissect (DF116_STORE): every pack record of a store, by codec and logical size class: count, logical,
+// stored and the planner's price of the same bytes (packPriceLen), the physical-vs-priced gap of what is stored.
+func TestDF116Dissect(t *testing.T) {
+	dir := os.Getenv("DF116_STORE")
+	if dir == "" {
+		t.Skip("set DF116_STORE")
+	}
+	type agg struct{ n, logical, stored, price int64 }
+	by := map[string]*agg{}
+	var packs []string
+	filepath.WalkDir(filepath.Join(dir, "packs"), func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".pack") {
+			packs = append(packs, p)
+		}
+		return nil
+	})
+	for _, p := range packs {
+		_, _, err := verifyPackFileWhile(p, func(e packEntry, logical, stored []byte) bool {
+			cls := "<64K"
+			switch {
+			case e.logical >= 1<<20:
+				cls = ">=1M"
+			case e.logical >= 64<<10:
+				cls = "64K-1M"
+			}
+			k := fmt.Sprintf("codec=%d\t%s", e.codec, cls)
+			a := by[k]
+			if a == nil {
+				a = &agg{}
+				by[k] = a
+			}
+			a.n++
+			a.logical += int64(e.logical)
+			a.stored += int64(e.stored)
+			a.price += packPriceLen(logical)
+			return true
+		})
+		mustOK(t, err)
+	}
+	for _, k := range slices.Sorted(maps.Keys(by)) {
+		a := by[k]
+		fmt.Printf("DF116DISSECT\t%s\tn=%d\tlogical=%d\tstored=%d\tprice=%d\n", k, a.n, a.logical, a.stored, a.price)
+	}
+}
+
+// TestDF116RawSample (DF116_STORE): for every fully raw pack, the compression saving of its records coded one by
+// one (true) against the maintenance screen's estimate, slice sampling (DF116) and whole-record sampling (DF72),
+// and the screen's decision (archiveMinBenefit) under each.
+func TestDF116RawSample(t *testing.T) {
+	dir := os.Getenv("DF116_STORE")
+	if dir == "" {
+		t.Skip("set DF116_STORE")
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	st := s.packSnap()
+	all := map[string]bool{}
+	for _, pk := range st.packs {
+		if pk.open {
+			continue
+		}
+		_, es, err := loadPackFile(pk.path)
+		mustOK(t, err)
+		for _, e := range es {
+			all[fmt.Sprintf("%x", e.sha)] = true
+		}
+	}
+	live := liveSetFromMap(all)
+	var agree, n int
+	for _, u := range s.packUsagesLive(live) {
+		if !u.rawCandidate() || st.packs[u.idx].open {
+			continue
+		}
+		_, es, err := loadPackFile(st.packs[u.idx].path)
+		mustOK(t, err)
+		r := newRawSampler(st, live, 0)
+		var logical, saved int64
+		for _, e := range es {
+			if isPackDict(e.codec) {
+				continue
+			}
+			data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, &r.handles)
+			mustOK(t, err)
+			logical += int64(len(data))
+			if out, codec := r.comp.encode(data); codec != packCodecRaw {
+				saved += int64(len(data) - len(out))
+			}
+		}
+		est := func(whole bool) (float64, int64) {
+			rawSampleWhole = whole
+			defer func() { rawSampleWhole = false }()
+			rr := newRawSampler(st, live, 0)
+			defer rr.close()
+			f, err := rr.saving(u, rawPassSampleBytes)
+			mustOK(t, err)
+			return f, rr.read
+		}
+		fs, rs := est(false)
+		fw, rw := est(true)
+		truth := float64(saved) / float64(max(logical, 1))
+		dec := func(f float64) bool { return float64(u.gainOf(f)) >= archiveMinBenefit*float64(u.Size) }
+		n++
+		if dec(fs) == dec(truth) {
+			agree++
+		}
+		fmt.Printf("DF116RAW\t%s\tsize=%d\trecords=%d\ttrue=%.3f\tslice=%.3f\tread=%d\twhole=%.3f\tread=%d\tdecide_true=%v\tslice=%v\twhole=%v\n",
+			u.ID, u.Size, len(es), truth, fs, rs, fw, rw, dec(truth), dec(fs), dec(fw))
+		r.close()
+	}
+	fmt.Printf("DF116RAWSUM\tpacks=%d\tslice_agrees=%d\n", n, agree)
+}
