@@ -212,6 +212,11 @@ func TestDF119RestoreResume(t *testing.T) {
 	}
 	df38Read(t, dest, bodies)
 
+	// A destination whose parent does not exist yet.
+	nested := filepath.Join(root, "new", "parent", "r")
+	df38Restore(t, art, nested, remoteRoleReader)
+	df38Read(t, nested, bodies)
+
 	// A damaged checkpoint means nothing is kept.
 	dest = filepath.Join(root, "r-ckpt")
 	df22Crash(t, hookRestoreCheckpoint, 3, func() {

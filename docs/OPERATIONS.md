@@ -332,6 +332,21 @@ restore -artifact DIR -dest NEWDIR -mode MODE`:
   `-previous-owner-stopped`). The previous owner directory then refuses
   remote writes and deletes.
 
+Restore reads and hashes the artifact once, while copying it, and checks the
+copy before it is renamed into place. An interrupted restore leaves
+`NEWDIR.restoring-ID`; rerunning the same restore continues it, re-hashing
+the files its durable checkpoint names and copying the rest.
+
+`backup create -base EARLIER_ARTIFACT` hard-links each file whose bytes equal
+the earlier artifact's registered copy (the store's file and the link are both
+hashed) and copies everything else; remote objects are still read back in
+full. The base must be a completed artifact that the repository still lists,
+on the same filesystem. Linked generations share inodes: they are one local
+copy, damage to a shared file damages each of them, and they must never be
+edited in place. Neither a linked generation nor any managed backup is an
+independent copy of the remote objects; only a bundle or a replica in
+another failure domain is.
+
 A copied or moved owner directory refuses destructive remote work until
 `remote manage -takeover -previous-owner-stopped -apply`. Releasing a root
 lets the next collection (after the grace period) reclaim objects no other
