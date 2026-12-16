@@ -1,0 +1,48 @@
+=== RUN   TestMA4086PlaneWriter
+=== RUN   TestMA4086PlaneWriter/real-bf16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=0 ns=10631669 alloc=1048624 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=1 ns=10032014 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=2 ns=9948228 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=3 ns=9660934 alloc=524336 calls=4
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=0 ns=23426971 alloc=2097808 calls=18
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=1 ns=23045516 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=2 ns=24801185 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=3 ns=22405220 alloc=1573232 calls=15
+    audit_history_prune_typed_test.go:109: MA4086 exact: real-bf16 plane bytes, base XOR, short tail, and source windows
+=== RUN   TestMA4086PlaneWriter/wide-tail
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=0 ns=94170527 alloc=10486928 calls=48
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=1 ns=90267404 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=2 ns=93059256 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=3 ns=119753005 alloc=525296 calls=8
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=0 ns=229137253 alloc=20976192 calls=155
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=1 ns=681298397 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=2 ns=265795780 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=3 ns=223441340 alloc=11014272 calls=114
+    audit_history_prune_typed_test.go:109: MA4086 exact: wide-tail plane bytes, base XOR, short tail, and source windows
+=== RUN   TestMA4086PlaneWriter/byte-tail
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=0 ns=5732718 alloc=2097424 calls=14
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=1 ns=4358395 alloc=1311008 calls=11
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=2 ns=3774694 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=3 ns=2998724 alloc=524528 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=0 ns=32443323 alloc=4195648 calls=41
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=1 ns=29506552 alloc=3408912 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=2 ns=34202978 alloc=3408912 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=3 ns=28635999 alloc=2622464 calls=32
+    audit_history_prune_typed_test.go:109: MA4086 exact: byte-tail plane bytes, base XOR, short tail, and source windows
+=== RUN   TestMA4086PlaneWriter/tiny
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=0 ns=8613 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=1 ns=6209 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=2 ns=5288 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=3 ns=4808 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=0 ns=16705 alloc=864 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=1 ns=13841 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=2 ns=9864 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=3 ns=12509 alloc=576 calls=9
+    audit_history_prune_typed_test.go:109: MA4086 exact: tiny plane bytes, base XOR, short tail, and source windows
+--- PASS: TestMA4086PlaneWriter (2.51s)
+    --- PASS: TestMA4086PlaneWriter/real-bf16 (0.14s)
+    --- PASS: TestMA4086PlaneWriter/wide-tail (2.15s)
+    --- PASS: TestMA4086PlaneWriter/byte-tail (0.21s)
+    --- PASS: TestMA4086PlaneWriter/tiny (0.00s)
+PASS
+ok  	zeros3	3.538s

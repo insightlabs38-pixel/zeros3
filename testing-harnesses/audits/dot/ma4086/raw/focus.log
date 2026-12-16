@@ -1,0 +1,176 @@
+=== RUN   TestMA4086PlaneWriter
+=== RUN   TestMA4086PlaneWriter/real-bf16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=0 ns=1494345 alloc=1048624 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=1 ns=1206150 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=2 ns=1135413 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=0 arm=3 ns=1113269 alloc=524336 calls=4
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=1 arm=1 ns=1176405 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=1 arm=2 ns=1885344 alloc=786592 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=1 arm=3 ns=1039418 alloc=524336 calls=4
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=1 arm=0 ns=1617240 alloc=1048624 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=2 arm=2 ns=1012487 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=2 arm=3 ns=928881 alloc=524336 calls=4
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=2 arm=0 ns=1085909 alloc=1048624 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=2 arm=1 ns=1109714 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=3 arm=3 ns=1032989 alloc=524336 calls=4
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=3 arm=0 ns=1149093 alloc=1048624 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=3 arm=1 ns=1112999 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=3 arm=2 ns=1079869 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=4 arm=0 ns=1409671 alloc=1048624 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=4 arm=1 ns=1022212 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=4 arm=2 ns=960549 alloc=786480 calls=5
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=false round=4 arm=3 ns=1004725 alloc=524336 calls=4
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=0 ns=1433993 alloc=2097808 calls=18
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=1 ns=1329045 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=2 ns=1588171 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=0 arm=3 ns=1297407 alloc=1573232 calls=15
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=1 arm=1 ns=1275454 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=1 arm=2 ns=1292190 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=1 arm=3 ns=1245769 alloc=1573232 calls=15
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=1 arm=0 ns=1668392 alloc=2097632 calls=18
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=2 arm=2 ns=1291909 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=2 arm=3 ns=1262124 alloc=1573232 calls=15
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=2 arm=0 ns=1317948 alloc=2097520 calls=17
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=2 arm=1 ns=1250346 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=3 arm=3 ns=2222788 alloc=1573232 calls=15
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=3 arm=0 ns=1310206 alloc=2097520 calls=17
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=3 arm=1 ns=1280702 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=3 arm=2 ns=1257186 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=4 arm=0 ns=1250606 alloc=2097520 calls=17
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=4 arm=1 ns=1445957 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=4 arm=2 ns=1259129 alloc=1835376 calls=16
+    audit_history_prune_typed_test.go:105: MA4086 real-bf16 base=true round=4 arm=3 ns=1267152 alloc=1573232 calls=15
+    audit_history_prune_typed_test.go:109: MA4086 exact: real-bf16 plane bytes, base XOR, short tail, and source windows
+=== RUN   TestMA4086PlaneWriter/wide-tail
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=0 ns=10730763 alloc=10486928 calls=48
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=1 ns=9995409 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=2 ns=9830460 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=0 arm=3 ns=9256083 alloc=525296 calls=8
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=1 arm=1 ns=9539661 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=1 arm=2 ns=9720564 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=1 arm=3 ns=9113057 alloc=525296 calls=8
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=1 arm=0 ns=10155950 alloc=10486928 calls=48
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=2 arm=2 ns=10097111 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=2 arm=3 ns=9426279 alloc=525296 calls=8
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=2 arm=0 ns=10084213 alloc=10486928 calls=48
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=2 arm=1 ns=9394572 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=3 arm=3 ns=9308762 alloc=525296 calls=8
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=3 arm=0 ns=9909940 alloc=10486928 calls=48
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=3 arm=1 ns=9503136 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=3 arm=2 ns=9834245 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=4 arm=0 ns=9766182 alloc=10486928 calls=48
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=4 arm=1 ns=9712653 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=4 arm=2 ns=9671720 alloc=5506112 calls=28
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=false round=4 arm=3 ns=9825282 alloc=525296 calls=8
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=0 ns=14643881 alloc=20976304 calls=156
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=1 ns=18279075 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=2 ns=13872617 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=0 arm=3 ns=13673617 alloc=11014272 calls=114
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=1 arm=1 ns=13601147 alloc=15995200 calls=135
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=1 arm=2 ns=14065608 alloc=15995200 calls=135
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=1 arm=3 ns=15148693 alloc=11014272 calls=114
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=1 arm=0 ns=16072947 alloc=20975904 calls=154
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=2 arm=2 ns=14488175 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=2 arm=3 ns=14917483 alloc=11014272 calls=114
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=2 arm=0 ns=15849419 alloc=20975904 calls=154
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=2 arm=1 ns=21950808 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=3 arm=3 ns=13712726 alloc=11014272 calls=114
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=3 arm=0 ns=15516217 alloc=20975904 calls=154
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=3 arm=1 ns=13954821 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=3 arm=2 ns=13784429 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=4 arm=0 ns=14750461 alloc=20975904 calls=154
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=4 arm=1 ns=13709001 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=4 arm=2 ns=14875264 alloc=15995088 calls=134
+    audit_history_prune_typed_test.go:105: MA4086 wide-tail base=true round=4 arm=3 ns=13161905 alloc=11014272 calls=114
+    audit_history_prune_typed_test.go:109: MA4086 exact: wide-tail plane bytes, base XOR, short tail, and source windows
+=== RUN   TestMA4086PlaneWriter/byte-tail
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=0 ns=1517108 alloc=2097408 calls=14
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=1 ns=1832595 alloc=1310992 calls=11
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=2 ns=1390758 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=0 arm=3 ns=1290817 alloc=524528 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=1 arm=1 ns=1350878 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=1 arm=2 ns=1314593 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=1 arm=3 ns=1834147 alloc=524528 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=1 arm=0 ns=1353623 alloc=2097408 calls=14
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=2 arm=2 ns=1331268 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=2 arm=3 ns=1266120 alloc=524528 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=2 arm=0 ns=1361193 alloc=2097408 calls=14
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=2 arm=1 ns=1676679 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=3 arm=3 ns=1272129 alloc=524528 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=3 arm=0 ns=2126663 alloc=2097408 calls=14
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=3 arm=1 ns=1315995 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=3 arm=2 ns=1362315 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=4 arm=0 ns=1359721 alloc=2097408 calls=14
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=4 arm=1 ns=1333241 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=4 arm=2 ns=1307723 alloc=1310976 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=false round=4 arm=3 ns=1586083 alloc=524528 calls=6
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=0 ns=2246929 alloc=4195632 calls=42
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=1 ns=2085015 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=2 ns=2520567 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=0 arm=3 ns=2095150 alloc=2622448 calls=32
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=1 arm=1 ns=2128401 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=1 arm=2 ns=2204075 alloc=3408992 calls=37
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=1 arm=3 ns=2042081 alloc=2622448 calls=32
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=1 arm=0 ns=2512490 alloc=4195424 calls=41
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=2 arm=2 ns=2012045 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=2 arm=3 ns=2012126 alloc=2622448 calls=32
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=2 arm=0 ns=2457713 alloc=4195312 calls=40
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=2 arm=1 ns=1975050 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=3 arm=3 ns=2451468 alloc=2622448 calls=32
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=3 arm=0 ns=2047719 alloc=4195312 calls=40
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=3 arm=1 ns=2384482 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=3 arm=2 ns=1998785 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=4 arm=0 ns=2070784 alloc=4195312 calls=40
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=4 arm=1 ns=2458845 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=4 arm=2 ns=1979916 alloc=3408880 calls=36
+    audit_history_prune_typed_test.go:105: MA4086 byte-tail base=true round=4 arm=3 ns=2447893 alloc=2622448 calls=32
+    audit_history_prune_typed_test.go:109: MA4086 exact: byte-tail plane bytes, base XOR, short tail, and source windows
+=== RUN   TestMA4086PlaneWriter/tiny
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=0 ns=2554 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=1 ns=1553 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=2 ns=1212 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=0 arm=3 ns=1252 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=1 arm=1 ns=891 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=1 arm=2 ns=1212 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=1 arm=3 ns=1092 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=1 arm=0 ns=931 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=2 arm=2 ns=961 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=2 arm=3 ns=1092 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=2 arm=0 ns=1252 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=2 arm=1 ns=1021 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=3 arm=3 ns=1101 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=3 arm=0 ns=1262 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=3 arm=1 ns=961 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=3 arm=2 ns=1112 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=4 arm=0 ns=1192 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=4 arm=1 ns=941 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=4 arm=2 ns=1001 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=false round=4 arm=3 ns=921 alloc=208 calls=3
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=0 ns=4286 alloc=864 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=1 ns=1933 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=2 ns=3125 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=0 arm=3 ns=2684 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=1 arm=1 ns=2033 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=1 arm=2 ns=2054 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=1 arm=3 ns=2303 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=1 arm=0 ns=2333 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=2 arm=2 ns=20541 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=2 arm=3 ns=2093 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=2 arm=0 ns=2003 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=2 arm=1 ns=5398 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=3 arm=3 ns=7312 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=3 arm=0 ns=4006 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=3 arm=1 ns=4147 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=3 arm=2 ns=3976 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=4 arm=0 ns=4166 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=4 arm=1 ns=4106 alloc=576 calls=9
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=4 arm=2 ns=31147 alloc=624 calls=10
+    audit_history_prune_typed_test.go:105: MA4086 tiny base=true round=4 arm=3 ns=4767 alloc=576 calls=9
+    audit_history_prune_typed_test.go:109: MA4086 exact: tiny plane bytes, base XOR, short tail, and source windows
+--- PASS: TestMA4086PlaneWriter (0.83s)
+    --- PASS: TestMA4086PlaneWriter/real-bf16 (0.07s)
+    --- PASS: TestMA4086PlaneWriter/wide-tail (0.66s)
+    --- PASS: TestMA4086PlaneWriter/byte-tail (0.11s)
+    --- PASS: TestMA4086PlaneWriter/tiny (0.00s)
+PASS
+ok  	zeros3	0.842s
