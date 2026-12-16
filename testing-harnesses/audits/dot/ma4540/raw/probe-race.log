@@ -1,0 +1,7 @@
+=== RUN   TestMA4540VerifiedColdDictionarySource
+    shape_test.go:115: MA4540 delayed=false clients=32 identities=2 cold_source_calls=2 warm_source_calls=0
+    shape_test.go:115: MA4540 delayed=true clients=32 identities=2 cold_source_calls=2 warm_source_calls=0
+    shape_test.go:192: MA4540 unrelated_key_unblocked=true transient_leader_error_preserved=true follower_verified_retry=true
+--- PASS: TestMA4540VerifiedColdDictionarySource (0.04s)
+PASS
+ok  	command-line-arguments	1.064s

@@ -1,0 +1,281 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96,57 +96,57 @@
+ //      623    Content-defined chunking (CDC)
+ //      900    Content-addressed chunk storage (CAS)
+ //     3003    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11544    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14840    Small-object segments (inline manifests, store level 11)
+-//    16550    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    17324    Manifests (immutable, JSON)
+-//    19053    Visibility journal (append-only, checksummed)
+-//    21621    Store: format, namespace, and object CRUD
+-//    22486    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28894    Version history/restore, history pruning, ListObjectsV2
+-//    29567    SigV4 authentication (header and presigned-URL)
+-//    30808    Request payload checksums and S3-shaped XML error/response types
+-//    31533    HTTP routing and S3 operation handlers
+-//    32398    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33660    CopyObject
+-//    33946    Multipart upload
+-//    35867    Stats and reachability scanning
+-//    40423    Verify
+-//    41295    Store locking and safe offline GC
+-//    41627    Offline compaction (`zeros3 compact`)
+-//    43287    Pack reclamation and repacking (`zeros3 repack`)
+-//    45432    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45892    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50064    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    50576    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59272    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60241    Delta sync client, credentials, and parallel transfer
+-//    63885    Bulk logical-chunk transport (v2)
+-//    64799    Recursive directory sync
+-//    65729    Remote replication (`zeros3 replicate`)
+-//    67099    Peer-assisted corruption repair (`zeros3 repair`)
+-//    67801    Namespace (prefix/bucket) replication
+-//    70377    Copy-on-write namespace fork (`zeros3 fork`)
+-//    70585    Snapshots and restore
+-//    72858    Structural diff and inspect (introspection)
+-//    75509    Portable snapshot bundles (`zeros3 bundle`)
+-//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123197    Verified decoded-window cache (B9)
+-//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126839    Windowed and estimated similarity deltas (extracted dcore)
+-//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143497    CLI dispatch, HTTP server/startup, and main
++//    11603    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    14899    Small-object segments (inline manifests, store level 11)
++//    16609    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    17383    Manifests (immutable, JSON)
++//    19112    Visibility journal (append-only, checksummed)
++//    21680    Store: format, namespace, and object CRUD
++//    22545    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28953    Version history/restore, history pruning, ListObjectsV2
++//    29626    SigV4 authentication (header and presigned-URL)
++//    30867    Request payload checksums and S3-shaped XML error/response types
++//    31592    HTTP routing and S3 operation handlers
++//    32457    Conditional operations (PUT/GET/HEAD preconditions)
++//    33719    CopyObject
++//    34005    Multipart upload
++//    35926    Stats and reachability scanning
++//    40482    Verify
++//    41354    Store locking and safe offline GC
++//    41686    Offline compaction (`zeros3 compact`)
++//    43346    Pack reclamation and repacking (`zeros3 repack`)
++//    45491    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45951    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50123    Optimization scheduling: dirty families, bounded slices (DF27)
++//    50635    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51148    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52381    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    56808    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    59331    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60300    Delta sync client, credentials, and parallel transfer
++//    63944    Bulk logical-chunk transport (v2)
++//    64858    Recursive directory sync
++//    65788    Remote replication (`zeros3 replicate`)
++//    67158    Peer-assisted corruption repair (`zeros3 repair`)
++//    67860    Namespace (prefix/bucket) replication
++//    70436    Copy-on-write namespace fork (`zeros3 fork`)
++//    70644    Snapshots and restore
++//    72917    Structural diff and inspect (introspection)
++//    75568    Portable snapshot bundles (`zeros3 bundle`)
++//    77390    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    78270    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    97839    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110230    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118130    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119216    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120572    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121804    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123256    Verified decoded-window cache (B9)
++//   125542    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126898    Windowed and estimated similarity deltas (extracted dcore)
++//   129157    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137284    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143556    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -10403,8 +10403,9 @@
+ // 256 KiB since DF33, with their model and window pool) by pack file and digest.
+ var packDicts = struct {
+ 	sync.Mutex
+-	m     map[packDictKey]packDictValue
+-	order []packDictKey
++	m      map[packDictKey]packDictValue
++	order  []packDictKey
++	active map[packDictKey]*packDictFlight
+ }{m: map[packDictKey]packDictValue{}}
+ 
+ type packDictKey struct {
+@@ -10416,6 +10417,23 @@
+ 
+ // dictFor resolves dictionary records of pack i: a dictionary record of that
+ // same pack (codec 3, or codec 7 with its model), verified by its digest.
++type packDictFlight struct {
++	done  chan struct{}
++	value packDictValue
++}
++
++func cachePackDictLocked(k packDictKey, d packDictValue) {
++	if _, ok := packDicts.m[k]; ok {
++		return
++	}
++	if len(packDicts.order) >= packDictCacheEntries {
++		delete(packDicts.m, packDicts.order[0])
++		packDicts.order[0] = packDictKey{}
++		packDicts.order = packDicts.order[1:]
++	}
++	packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
++}
++
+ func (st *packState) dictFor(i int32) packDictFunc {
+ 	return func(sha [32]byte) (packDictValue, error) {
+ 		if int(i) >= len(st.packs) {
+@@ -10423,48 +10441,89 @@
+ 		}
+ 		k := packDictKey{st.packs[i].path, sha}
+ 		packDicts.Lock()
+-		d, ok := packDicts.m[k]
+-		packDicts.Unlock()
+-		if ok {
++		if d, ok := packDicts.m[k]; ok {
++			packDicts.Unlock()
+ 			return d, nil
+ 		}
+-		var err error
+-		if st.packs[i].presetDict {
+-			d, err = packDictCopy(st.packs[i].path, sha)
+-		} else {
+-			var locs [4]packLoc
+-			for _, loc := range st.appendLocs(locs[:0], sha) {
+-				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > uint32(nativeDictMaxBytes) {
+-					continue
+-				}
+-				if loc.codec == packCodecNativeDict {
+-					d, err = st.readNativeDict(sha, loc)
+-				} else {
+-					d.data, err = st.readPackedT(sha, loc, nil, nil)
+-				}
+-				if err != nil {
+-					d, err = packDictCopy(st.packs[i].path, sha)
+-				}
+-				break
+-			}
+-		}
+-		if err != nil {
+-			return packDictValue{}, err
+-		}
+-		if d.data == nil {
+-			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++		if f := packDicts.active[k]; f != nil {
++			packDicts.Unlock()
++			<-f.done
++			if f.value.data != nil {
++				return f.value, nil
++			}
++			// Verification or I/O failed for the leader. Keep the old ability
++			// for this caller to try its own read instead of caching a failure.
++			return st.loadAndCachePackDict(i, k)
++		}
++		// Bound temporary coordination independently of retained entries.
++		if len(packDicts.active) >= packDictCacheEntries {
++			packDicts.Unlock()
++			return st.loadAndCachePackDict(i, k)
++		}
++		f := &packDictFlight{done: make(chan struct{})}
++		if packDicts.active == nil {
++			packDicts.active = make(map[packDictKey]*packDictFlight)
+ 		}
++		packDicts.active[k] = f
++		packDicts.Unlock()
++		var d packDictValue
++		var e error
++		defer func() {
++			packDicts.Lock()
++			if e == nil && d.data != nil {
++				f.value = d
++				cachePackDictLocked(k, d)
++			}
++			delete(packDicts.active, k)
++			close(f.done)
++			packDicts.Unlock()
++		}()
++		d, e = st.readPackDict(i, k)
++		return d, e
++	}
++}
++
++func (st *packState) loadAndCachePackDict(i int32, k packDictKey) (packDictValue, error) {
++	d, e := st.readPackDict(i, k)
++	if e == nil {
+ 		packDicts.Lock()
+-		if _, ok := packDicts.m[k]; !ok {
+-			if len(packDicts.order) >= packDictCacheEntries {
+-				delete(packDicts.m, packDicts.order[0])
+-				packDicts.order = packDicts.order[1:]
++		cachePackDictLocked(k, d)
++		packDicts.Unlock()
++	}
++	return d, e
++}
++
++func (st *packState) readPackDict(i int32, k packDictKey) (packDictValue, error) {
++	sha := k.sha
++	var d packDictValue
++	var err error
++	if st.packs[i].presetDict {
++		d, err = packDictCopy(st.packs[i].path, sha)
++	} else {
++		var locs [4]packLoc
++		for _, loc := range st.appendLocs(locs[:0], sha) {
++			if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > uint32(nativeDictMaxBytes) {
++				continue
+ 			}
+-			packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
++			if loc.codec == packCodecNativeDict {
++				d, err = st.readNativeDict(sha, loc)
++			} else {
++				d.data, err = st.readPackedT(sha, loc, nil, nil)
++			}
++			if err != nil {
++				d, err = packDictCopy(st.packs[i].path, sha)
++			}
++			break
+ 		}
+-		packDicts.Unlock()
+-		return d, nil
+ 	}
++	if err != nil {
++		return packDictValue{}, err
++	}
++	if d.data == nil {
++		return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++	}
++
++	return d, nil
+ }
+ 
+ // readNativeDict reads and decodes the LZRC dictionary record at loc. A remote
+@@ -116355,7 +116414,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
++const rgProducerSource = "1d9ef04370f8fc00ecf8eea5442d3c328c5c37660205519db8f11a91c43d9881"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,2 @@
+# MA4544: verify overlapping cold read-index work on a genuine packed witness
+Build and hash-verify a real native pack, generate the actual offload read-index metadata and install its local stub prefix. Use a probe-only count at actual cold loading and verify deep entry equality; compare ordinary/unpaced and 4 ms deliberate overlap at 24 readers as well as warm control, normal/race. Audit how much the owned entry-slice metadata adds beyond counted wire bytes, without proposing a default cache-size change or assuming all bytes cross a network.
