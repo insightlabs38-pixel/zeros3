@@ -1,0 +1,44 @@
+=== RUN   TestMA4090ReferenceRetirement
+=== RUN   TestMA4090ReferenceRetirement/olmo
+=== RUN   TestMA4090ReferenceRetirement/olmo/false
+    audit_history_prune_typed_test.go:245: MA4090 family=olmo shallower=false tensors=3 depth=3 initial=20480 all=4755456 retained=2846720 source_bytes=4110582
+=== RUN   TestMA4090ReferenceRetirement/olmo/true
+    audit_history_prune_typed_test.go:245: MA4090 family=olmo shallower=true tensors=3 depth=2 initial=20480 all=4755456 retained=2236416 source_bytes=2923359
+=== NAME  TestMA4090ReferenceRetirement/olmo
+    audit_history_prune_typed_test.go:248: MA4090 exact: olmo signed head and verified retained model
+=== RUN   TestMA4090ReferenceRetirement/pythia
+=== RUN   TestMA4090ReferenceRetirement/pythia/false
+    audit_history_prune_typed_test.go:245: MA4090 family=pythia shallower=false tensors=3 depth=3 initial=20480 all=4755456 retained=1990656 source_bytes=2965279
+=== RUN   TestMA4090ReferenceRetirement/pythia/true
+    audit_history_prune_typed_test.go:245: MA4090 family=pythia shallower=true tensors=3 depth=2 initial=20480 all=4755456 retained=1658880 source_bytes=2314897
+=== NAME  TestMA4090ReferenceRetirement/pythia
+    audit_history_prune_typed_test.go:248: MA4090 exact: pythia signed head and verified retained model
+=== RUN   TestMA4090ReferenceRetirement/smol
+=== RUN   TestMA4090ReferenceRetirement/smol/false
+    audit_history_prune_typed_test.go:245: MA4090 family=smol shallower=false tensors=3 depth=3 initial=20480 all=4755456 retained=2560000 source_bytes=3829504
+=== RUN   TestMA4090ReferenceRetirement/smol/true
+    audit_history_prune_typed_test.go:245: MA4090 family=smol shallower=true tensors=3 depth=2 initial=20480 all=4755456 retained=1998848 source_bytes=2700835
+=== NAME  TestMA4090ReferenceRetirement/smol
+    audit_history_prune_typed_test.go:248: MA4090 exact: smol signed head and verified retained model
+=== RUN   TestMA4090ReferenceRetirement/synthetic-admission-control
+=== RUN   TestMA4090ReferenceRetirement/synthetic-admission-control/false
+    audit_history_prune_typed_test.go:245: MA4090 family=synthetic-admission-control shallower=false tensors=1 depth=3 initial=20480 all=1609728 retained=282624 source_bytes=1315898
+=== RUN   TestMA4090ReferenceRetirement/synthetic-admission-control/true
+    audit_history_prune_typed_test.go:245: MA4090 family=synthetic-admission-control shallower=true tensors=1 depth=2 initial=20480 all=1609728 retained=282624 source_bytes=1313328
+=== NAME  TestMA4090ReferenceRetirement/synthetic-admission-control
+    audit_history_prune_typed_test.go:248: MA4090 exact: synthetic-admission-control signed head and verified retained model
+--- PASS: TestMA4090ReferenceRetirement (16.58s)
+    --- PASS: TestMA4090ReferenceRetirement/olmo (4.10s)
+        --- PASS: TestMA4090ReferenceRetirement/olmo/false (2.26s)
+        --- PASS: TestMA4090ReferenceRetirement/olmo/true (1.81s)
+    --- PASS: TestMA4090ReferenceRetirement/pythia (5.82s)
+        --- PASS: TestMA4090ReferenceRetirement/pythia/false (3.21s)
+        --- PASS: TestMA4090ReferenceRetirement/pythia/true (2.54s)
+    --- PASS: TestMA4090ReferenceRetirement/smol (5.05s)
+        --- PASS: TestMA4090ReferenceRetirement/smol/false (2.85s)
+        --- PASS: TestMA4090ReferenceRetirement/smol/true (2.15s)
+    --- PASS: TestMA4090ReferenceRetirement/synthetic-admission-control (1.62s)
+        --- PASS: TestMA4090ReferenceRetirement/synthetic-admission-control/false (1.05s)
+        --- PASS: TestMA4090ReferenceRetirement/synthetic-admission-control/true (0.56s)
+PASS
+ok  	zeros3	17.610s

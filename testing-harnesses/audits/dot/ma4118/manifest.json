@@ -1,0 +1,209 @@
+[
+  {
+    "family": "smol",
+    "role": "embedding",
+    "file": "smol-1200000-embedding-rows.raw",
+    "dtype": "BF16",
+    "step": 1200000,
+    "shape": [
+      455,
+      576
+    ],
+    "count": 524160,
+    "original_shape": [
+      49152,
+      576
+    ],
+    "row_start": 16232,
+    "revision": "365e069c459ebfd503fa6e1b7a491ca23a0e1d2b",
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/365e069c459ebfd503fa6e1b7a491ca23a0e1d2b/model.safetensors",
+    "offset": 18729800,
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49",
+    "total": 269060552,
+    "sha256": "5cefb2d172c9e26efeba67e4262689f3576cb6c4bc1241785d4b9c0dad2d5d64"
+  },
+  {
+    "family": "smol",
+    "role": "attention",
+    "file": "smol-1200000-attention-rows.raw",
+    "dtype": "BF16",
+    "step": 1200000,
+    "shape": [
+      455,
+      576
+    ],
+    "count": 524160,
+    "original_shape": [
+      576,
+      576
+    ],
+    "row_start": 40,
+    "revision": "365e069c459ebfd503fa6e1b7a491ca23a0e1d2b",
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/365e069c459ebfd503fa6e1b7a491ca23a0e1d2b/model.safetensors",
+    "offset": 62895176,
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49",
+    "total": 269060552,
+    "sha256": "b23b86dc1e0c6b90d9db2ad9df80446bb22354084b875f3139844c89671d8be3"
+  },
+  {
+    "family": "smol",
+    "role": "mlp",
+    "file": "smol-1200000-mlp-rows.raw",
+    "dtype": "BF16",
+    "step": 1200000,
+    "shape": [
+      170,
+      1536
+    ],
+    "count": 522240,
+    "original_shape": [
+      576,
+      1536
+    ],
+    "row_start": 135,
+    "revision": "365e069c459ebfd503fa6e1b7a491ca23a0e1d2b",
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints/resolve/365e069c459ebfd503fa6e1b7a491ca23a0e1d2b/model.safetensors",
+    "offset": 234074312,
+    "header_sha256": "8df07d8c3eecdbd18af25d05f43a6768a859d98afd2ae459228bd8f4d39a3c49",
+    "total": 269060552,
+    "sha256": "602219ba2b59995693e05990b9676c4e23b796f357d138f7923a576684ff5b32"
+  },
+  {
+    "family": "pythia",
+    "role": "embedding",
+    "file": "pythia-141000-embedding-rows.raw",
+    "dtype": "F32",
+    "step": 141000,
+    "shape": [
+      256,
+      512
+    ],
+    "count": 524288,
+    "original_shape": [
+      50304,
+      512
+    ],
+    "row_start": 16682,
+    "revision": "3235dc7ddba743420f14030f22dbe2d360806993",
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/3235dc7ddba743420f14030f22dbe2d360806993/model.safetensors",
+    "offset": 137196008,
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2",
+    "total": 281715176,
+    "sha256": "ae746e94cb24f3c0fd9397d3e7d363354f35d5d0b22dc0099cbaf2fbec6efcd6"
+  },
+  {
+    "family": "pythia",
+    "role": "attention",
+    "file": "pythia-141000-attention-rows.raw",
+    "dtype": "F32",
+    "step": 141000,
+    "shape": [
+      256,
+      512
+    ],
+    "count": 524288,
+    "original_shape": [
+      1536,
+      512
+    ],
+    "row_start": 426,
+    "revision": "3235dc7ddba743420f14030f22dbe2d360806993",
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/3235dc7ddba743420f14030f22dbe2d360806993/model.safetensors",
+    "offset": 207987176,
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2",
+    "total": 281715176,
+    "sha256": "1f205e0c8e304b8d29d0b2b09a0c2760a770a8b999cebf3189c5ba8188db447a"
+  },
+  {
+    "family": "pythia",
+    "role": "mlp",
+    "file": "pythia-141000-mlp-rows.raw",
+    "dtype": "F32",
+    "step": 141000,
+    "shape": [
+      64,
+      2048
+    ],
+    "count": 524288,
+    "original_shape": [
+      512,
+      2048
+    ],
+    "row_start": 149,
+    "revision": "3235dc7ddba743420f14030f22dbe2d360806993",
+    "source": "https://huggingface.co/EleutherAI/pythia-70m/resolve/3235dc7ddba743420f14030f22dbe2d360806993/model.safetensors",
+    "offset": 249315816,
+    "header_sha256": "b471ad67d855fdca7c8210357a5a67f5c18a48426e334c7214f63d67aefd9ce2",
+    "total": 281715176,
+    "sha256": "6c899491dec26a72c3ba063b370394f4af37ce6a1e378a18c64e55fe25b53756"
+  },
+  {
+    "family": "olmo",
+    "role": "embedding",
+    "file": "olmo-21000-embedding-rows.raw",
+    "dtype": "F32",
+    "step": 21000,
+    "shape": [
+      64,
+      2048
+    ],
+    "count": 524288,
+    "original_shape": [
+      100352,
+      2048
+    ],
+    "row_start": 33429,
+    "revision": "47b1dc0a091805981dd8baf814b45bfcc83bd1f8",
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/47b1dc0a091805981dd8baf814b45bfcc83bd1f8/model-00001-of-00002.safetensors",
+    "offset": 273870304,
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2",
+    "total": 4983360992,
+    "sha256": "a05af30bcb4c1ae4c602071ef598cb7a15c6280c3eb1c0f558efb4442b81c7d7"
+  },
+  {
+    "family": "olmo",
+    "role": "attention",
+    "file": "olmo-21000-attention-rows.raw",
+    "dtype": "F32",
+    "step": 21000,
+    "shape": [
+      64,
+      2048
+    ],
+    "count": 524288,
+    "original_shape": [
+      2048,
+      2048
+    ],
+    "row_start": 661,
+    "revision": "47b1dc0a091805981dd8baf814b45bfcc83bd1f8",
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/47b1dc0a091805981dd8baf814b45bfcc83bd1f8/model-00001-of-00002.safetensors",
+    "offset": 1062432224,
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2",
+    "total": 4983360992,
+    "sha256": "8d67b875e50eff98fe27a8245c1a8fd07307a32b2f9cfcf6a07f86371111cb08"
+  },
+  {
+    "family": "olmo",
+    "role": "mlp",
+    "file": "olmo-21000-mlp-rows.raw",
+    "dtype": "F32",
+    "step": 21000,
+    "shape": [
+      16,
+      8192
+    ],
+    "count": 524288,
+    "original_shape": [
+      2048,
+      8192
+    ],
+    "row_start": 677,
+    "revision": "47b1dc0a091805981dd8baf814b45bfcc83bd1f8",
+    "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/resolve/47b1dc0a091805981dd8baf814b45bfcc83bd1f8/model-00001-of-00002.safetensors",
+    "offset": 3663203808,
+    "header_sha256": "b2de55cc64794a56073aa684c144998d2f57772d4c01c89f4f7c791b21d9b4c2",
+    "total": 4983360992,
+    "sha256": "df7e7a209654688ce4f6097c5cd8f8a952603d0d8160679ad8903b694e3eee9f"
+  }
+]
