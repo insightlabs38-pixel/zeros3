@@ -94,6 +94,7 @@ No full gates (contributor).
 
 Loopback endpoint only; histories are small (≤ 8 MB remote). Ages come from file times (stub mtime,
 pack mtime): restoring a store copy resets them to the copy's time, which only makes the rule more
-cautious. The cleaner carry is priced as a download even when DF23's disk cache holds the pages
-(conservative). Server-side copy, range proofs and rolling proof refresh are not built (F36: not material
+cautious. Carries already read through DF23's disk cache when its pages are local (Cumulus-style reuse
+without assuming the bytes exist); the rule still prices a full download (conservative), since cache
+residency at cleaning time is not predictable. Server-side copy, range proofs and rolling proof refresh are not built (F36: not material
 or provider-dependent); see IDEAS.md.
