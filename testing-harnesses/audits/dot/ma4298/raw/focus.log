@@ -1,0 +1,78 @@
+=== RUN   TestMA4298RootCacheHeap
+=== RUN   TestMA4298RootCacheHeap/real-opaque
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=0 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=-5643888
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=0 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=1 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147648
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=1 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=2 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=2 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=3 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=100663296 round=3 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=0 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=0 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=1 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=1 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=2 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=2 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=3 arm=1 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=real-opaque budget=1073741824 round=3 arm=0 roots=72 hits=72 charge=496080 nominal_offsets=15552 retained=147632
+=== RUN   TestMA4298RootCacheHeap/modeled-small
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=0 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431176
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=0 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=1 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=1 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431536
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=2 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431536
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=2 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=3 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=100663296 round=3 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431536
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=0 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431536
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=0 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=1 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=1 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431536
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=2 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431536
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=2 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=3 arm=1 roots=64 hits=64 charge=1852544 nominal_offsets=34816 retained=394672
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-small budget=1073741824 round=3 arm=0 roots=64 hits=64 charge=1852544 nominal_offsets=67584 retained=431536
+=== RUN   TestMA4298RootCacheHeap/modeled-mid
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=0 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804272
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=0 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=1 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=1 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804384
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=2 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804384
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=2 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=3 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=100663296 round=3 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804400
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=0 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804400
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=0 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=1 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=1 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804400
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=2 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804400
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=2 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=3 arm=1 roots=48 hits=48 charge=31067232 nominal_offsets=591360 retained=6165424
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-mid budget=1073741824 round=3 arm=0 roots=48 hits=48 charge=31067232 nominal_offsets=1181184 retained=6804400
+=== RUN   TestMA4298RootCacheHeap/modeled-large
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=0 arm=0 roots=14 hits=14 charge=96367852 nominal_offsets=3670464 retained=20659224
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=0 arm=1 roots=14 hits=14 charge=96367852 nominal_offsets=1835456 retained=18823552
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=1 arm=1 roots=14 hits=14 charge=96367852 nominal_offsets=1835456 retained=18823552
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=1 arm=0 roots=14 hits=14 charge=96367852 nominal_offsets=3670464 retained=20658576
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=2 arm=0 roots=14 hits=14 charge=96367852 nominal_offsets=3670464 retained=20658576
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=2 arm=1 roots=14 hits=14 charge=96367852 nominal_offsets=1835456 retained=18823568
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=3 arm=1 roots=14 hits=14 charge=96367852 nominal_offsets=1835456 retained=18823568
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=100663296 round=3 arm=0 roots=14 hits=14 charge=96367852 nominal_offsets=3670464 retained=20658576
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=0 arm=0 roots=24 hits=24 charge=165202032 nominal_offsets=6292224 retained=35412144
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=0 arm=1 roots=24 hits=24 charge=165202032 nominal_offsets=3146496 retained=32266416
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=1 arm=1 roots=24 hits=24 charge=165202032 nominal_offsets=3146496 retained=32266416
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=1 arm=0 roots=24 hits=24 charge=165202032 nominal_offsets=6292224 retained=35412144
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=2 arm=0 roots=24 hits=24 charge=165202032 nominal_offsets=6292224 retained=35412144
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=2 arm=1 roots=24 hits=24 charge=165202032 nominal_offsets=3146496 retained=32266416
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=3 arm=1 roots=24 hits=24 charge=165202032 nominal_offsets=3146496 retained=32266416
+    zeros3_ma4298_heap_test.go:136: MA4298 heap shape=modeled-large budget=1073741824 round=3 arm=0 roots=24 hits=24 charge=165202032 nominal_offsets=6292224 retained=35412144
+=== NAME  TestMA4298RootCacheHeap
+    zeros3_ma4298_heap_test.go:147: MA4298 exact packed and dense signature/cache controls
+--- PASS: TestMA4298RootCacheHeap (0.54s)
+    --- PASS: TestMA4298RootCacheHeap/real-opaque (0.02s)
+    --- PASS: TestMA4298RootCacheHeap/modeled-small (0.02s)
+    --- PASS: TestMA4298RootCacheHeap/modeled-mid (0.08s)
+    --- PASS: TestMA4298RootCacheHeap/modeled-large (0.40s)
+PASS
+ok  	zeros3	0.552s
