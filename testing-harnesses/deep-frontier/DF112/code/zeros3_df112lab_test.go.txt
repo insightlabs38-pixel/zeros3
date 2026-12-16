@@ -853,3 +853,101 @@ func TestDF112Reads(t *testing.T) {
 	}
 	f38Reads(t, dir, hist)
 }
+
+// TestDF112Cold (F38_MANIFEST, F38_KEEP; root): cold reads as B6 fitted the read model: before every read the
+// page cache is dropped and the store reopened (every in-process cache empty). Per live version: DF112_COLDN 4 KiB
+// and 64 KiB probes at the model's probe offsets, and one whole read; each checked byte for byte.
+func TestDF112Cold(t *testing.T) {
+	mf, dir := os.Getenv("F38_MANIFEST"), os.Getenv("F38_KEEP")
+	if mf == "" || dir == "" {
+		t.Skip("set F38_MANIFEST and F38_KEEP")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var rows []f38Row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, f38Row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b f38Row) int { return a.vi - b.vi })
+	hist := map[string][][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if h := hist[r.key]; len(h) > 0 && bytes.Equal(h[len(h)-1], b) {
+			continue
+		}
+		hist[r.key] = append(hist[r.key], b)
+	}
+	warm := os.Getenv("DF112_WARM") == "1" // control: the same reads, page cache kept (in-process caches still empty)
+	drop := func() {
+		if warm {
+			return
+		}
+		syscall.Sync()
+		mustOK(t, os.WriteFile("/proc/sys/vm/drop_caches", []byte("3"), 0))
+	}
+	type tgt struct {
+		key string
+		vi  int
+	}
+	var tg []tgt
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for i := range hist[k] {
+			tg = append(tg, tgt{k, i})
+		}
+	}
+	read := func(x tgt, off, end int64) float64 {
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		defer s.Close()
+		var m manifestV1
+		vs := hist[x.key]
+		if x.vi == len(vs)-1 {
+			_, m, err = s.HeadObject("b", x.key)
+			mustOK(t, err)
+		} else {
+			old, _, err := s.ListVersions("b", x.key)
+			mustOK(t, err)
+			m, err = s.readVerifiedManifest(old[x.vi].manifestUUID, old[x.vi].manifestSHA256)
+			mustOK(t, err)
+		}
+		drop()
+		t0, c0 := time.Now(), f38CPU()
+		b, err := s.readManifestRange(m, byteRange{off, end})
+		us := float64(time.Since(t0).Microseconds())
+		if off == 0 && end == int64(len(vs[x.vi]))-1 {
+			fmt.Printf("DF112WHOLE\t%s\tv%d\twall_us=%.0f\tcpu_us=%d\n", x.key, x.vi, us, (f38CPU() - c0).Microseconds())
+		}
+		mustOK(t, err)
+		if !bytes.Equal(b, vs[x.vi][off:end+1]) {
+			t.Fatalf("%s v%d [%d,%d]: differs", x.key, x.vi, off, end)
+		}
+		return us
+	}
+	np := 4
+	if v, err := strconv.Atoi(os.Getenv("DF112_COLDN")); err == nil && v > 0 {
+		np = v
+	}
+	for _, x := range tg {
+		size := int64(len(hist[x.key][x.vi]))
+		var c4, c64 []float64
+		for k := 0; k < np; k++ {
+			for _, l := range []int64{4 << 10, 64 << 10} {
+				l = min(l, size)
+				off := (int64(2*k+1) * (size - l)) / int64(2*np)
+				us := read(x, off, off+l-1)
+				if l == min(4<<10, size) {
+					c4 = append(c4, us)
+				} else {
+					c64 = append(c64, us)
+				}
+			}
+		}
+		w := read(x, 0, size-1)
+		slices.Sort(c4)
+		slices.Sort(c64)
+		fmt.Printf("DF112COLD\t%s\tv%d\tsize=%d\tc4k_p50=%.0f\tc64k_p50=%.0f\twhole=%.0f\n", x.key, x.vi, size, c4[len(c4)/2], c64[len(c64)/2], w)
+	}
+}
