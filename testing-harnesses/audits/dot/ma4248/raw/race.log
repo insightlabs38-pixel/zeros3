@@ -1,0 +1,38 @@
+=== RUN   TestMA4248Admission
+=== RUN   TestMA4248Admission/65407
+    zeros3_ma4248_cache_test.go:69: MA4248 offer exact: bytes=65407 incumbent_alloc=66024 candidate_alloc=66024
+=== RUN   TestMA4248Admission/65408
+    zeros3_ma4248_cache_test.go:69: MA4248 offer exact: bytes=65408 incumbent_alloc=66024 candidate_alloc=66024
+=== RUN   TestMA4248Admission/65409
+    zeros3_ma4248_cache_test.go:69: MA4248 offer exact: bytes=65409 incumbent_alloc=16779488 candidate_alloc=0
+=== RUN   TestMA4248Admission/262144
+    zeros3_ma4248_cache_test.go:69: MA4248 offer exact: bytes=262144 incumbent_alloc=67108976 candidate_alloc=0
+--- PASS: TestMA4248Admission (0.21s)
+    --- PASS: TestMA4248Admission/65407 (0.00s)
+    --- PASS: TestMA4248Admission/65408 (0.00s)
+    --- PASS: TestMA4248Admission/65409 (0.02s)
+    --- PASS: TestMA4248Admission/262144 (0.19s)
+=== RUN   TestMA4248SignedReal
+=== RUN   TestMA4248SignedReal/loose
+2026/12/16 00:05:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4248_cache_test.go:103: MA4248 signed exact layout=loose record_bytes=92549
+=== RUN   TestMA4248SignedReal/sealed
+    zeros3_ma4248_cache_test.go:103: MA4248 signed exact layout=sealed record_bytes=92549
+--- PASS: TestMA4248SignedReal (0.17s)
+    --- PASS: TestMA4248SignedReal/loose (0.08s)
+    --- PASS: TestMA4248SignedReal/sealed (0.09s)
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/loose
+2026/12/16 00:05:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/segments-and-packs
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/sealed
+--- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics (0.14s)
+    --- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/loose (0.03s)
+    --- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/segments-and-packs (0.05s)
+    --- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/sealed (0.06s)
+=== RUN   TestP2_ChunkCacheBoundedAndScanResistant
+--- PASS: TestP2_ChunkCacheBoundedAndScanResistant (0.03s)
+=== RUN   TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet
+--- PASS: TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet (1.76s)
+PASS
+ok  	zeros3	3.360s
