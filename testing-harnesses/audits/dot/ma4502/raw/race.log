@@ -1,0 +1,10 @@
+=== RUN   TestMA4502PhysicalTailLayout
+=== RUN   TestMA4502PhysicalTailLayout/append/monolith
+    shape_test.go:142: MA4502 fs=0xef53 changed=1 supplied=1877348 base=1667236/1695744 retained=3547872/3579904 after_prune_gc=1886165/1912832
+=== RUN   TestMA4502PhysicalTailLayout/append/sealed-plus-tail
+    shape_test.go:142: MA4502 fs=0xef53 changed=1 supplied=209512 base=1667236/1695744 retained=1877790/1908736 after_prune_gc=1877790/1908736
+--- PASS: TestMA4502PhysicalTailLayout (0.67s)
+    --- PASS: TestMA4502PhysicalTailLayout/append/monolith (0.18s)
+    --- PASS: TestMA4502PhysicalTailLayout/append/sealed-plus-tail (0.49s)
+PASS
+ok  	command-line-arguments	1.687s
