@@ -1,0 +1,38 @@
+=== RUN   TestMA4318PublicRepoListing
+=== RUN   TestMA4318PublicRepoListing/curl-order-0
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=0 prefix="" round=0 arm=0 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=42783000 wall_ns=42642723
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=0 prefix="" round=0 arm=1 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=51696000 wall_ns=51460868
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=0 prefix="" round=0 arm=2 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=45287000 wall_ns=45145569
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=0 prefix="tests/" round=0 arm=0 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=46713000 wall_ns=41112303
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=0 prefix="tests/" round=0 arm=1 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=46946000 wall_ns=46374734
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=0 prefix="tests/" round=0 arm=2 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=41527000 wall_ns=41391554
+=== RUN   TestMA4318PublicRepoListing/curl-order-1
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=1 prefix="" round=0 arm=0 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=47178000 wall_ns=47044913
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=1 prefix="" round=0 arm=1 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=58808000 wall_ns=58612015
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=1 prefix="" round=0 arm=2 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=59145000 wall_ns=52528702
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=1 prefix="tests/" round=0 arm=0 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=41955000 wall_ns=41667048
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=1 prefix="tests/" round=0 arm=1 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=48627000 wall_ns=48459627
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=curl order=1 prefix="tests/" round=0 arm=2 total_files=4574 first_keys=512 packs=2 batched=0 scalar=3072 batch_reads=0 batch_bytes=0 cpu_ns=42442000 wall_ns=42261285
+=== RUN   TestMA4318PublicRepoListing/nginx-order-0
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=0 prefix="" round=0 arm=0 total_files=500 first_keys=500 packs=1 batched=0 scalar=1500 batch_reads=0 batch_bytes=0 cpu_ns=24622000 wall_ns=22457855
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=0 prefix="" round=0 arm=1 total_files=500 first_keys=500 packs=1 batched=0 scalar=1500 batch_reads=0 batch_bytes=0 cpu_ns=25566000 wall_ns=25475788
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=0 prefix="" round=0 arm=2 total_files=500 first_keys=500 packs=1 batched=0 scalar=1500 batch_reads=0 batch_bytes=0 cpu_ns=26094000 wall_ns=25865307
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=0 prefix="src/" round=0 arm=0 total_files=500 first_keys=407 packs=1 batched=0 scalar=1221 batch_reads=0 batch_bytes=0 cpu_ns=19583000 wall_ns=19511790
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=0 prefix="src/" round=0 arm=1 total_files=500 first_keys=407 packs=1 batched=0 scalar=1221 batch_reads=0 batch_bytes=0 cpu_ns=21869000 wall_ns=21802607
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=0 prefix="src/" round=0 arm=2 total_files=500 first_keys=407 packs=1 batched=0 scalar=1221 batch_reads=0 batch_bytes=0 cpu_ns=21929000 wall_ns=21851160
+=== RUN   TestMA4318PublicRepoListing/nginx-order-1
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=1 prefix="" round=0 arm=0 total_files=500 first_keys=500 packs=1 batched=0 scalar=1500 batch_reads=0 batch_bytes=0 cpu_ns=23056000 wall_ns=22984680
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=1 prefix="" round=0 arm=1 total_files=500 first_keys=500 packs=1 batched=0 scalar=1500 batch_reads=0 batch_bytes=0 cpu_ns=31903000 wall_ns=31762389
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=1 prefix="" round=0 arm=2 total_files=500 first_keys=500 packs=1 batched=0 scalar=1500 batch_reads=0 batch_bytes=0 cpu_ns=23564000 wall_ns=23462547
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=1 prefix="src/" round=0 arm=0 total_files=500 first_keys=407 packs=1 batched=0 scalar=1221 batch_reads=0 batch_bytes=0 cpu_ns=18889000 wall_ns=18828139
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=1 prefix="src/" round=0 arm=1 total_files=500 first_keys=407 packs=1 batched=0 scalar=1221 batch_reads=0 batch_bytes=0 cpu_ns=25280000 wall_ns=22019393
+    zeros3_ma4318_public_test.go:157: MA4318 public corpus=nginx order=1 prefix="src/" round=0 arm=2 total_files=500 first_keys=407 packs=1 batched=0 scalar=1221 batch_reads=0 batch_bytes=0 cpu_ns=18164000 wall_ns=18117927
+=== NAME  TestMA4318PublicRepoListing
+    zeros3_ma4318_public_test.go:164: MA4318 exact public archive signed listings
+--- PASS: TestMA4318PublicRepoListing (6.50s)
+    --- PASS: TestMA4318PublicRepoListing/curl-order-0 (1.41s)
+    --- PASS: TestMA4318PublicRepoListing/curl-order-1 (1.86s)
+    --- PASS: TestMA4318PublicRepoListing/nginx-order-0 (0.41s)
+    --- PASS: TestMA4318PublicRepoListing/nginx-order-1 (0.83s)
+PASS
+ok  	zeros3	7.540s
