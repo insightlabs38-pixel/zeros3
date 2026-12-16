@@ -1,0 +1,132 @@
+=== RUN   TestMA4198FullPackSampler
+=== RUN   TestMA4198FullPackSampler/512
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=0 round=0 arm=0 alloc=4112 ns=177247 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=0 round=0 arm=1 alloc=4112 ns=592143 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=0 round=1 arm=1 alloc=4112 ns=136326 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=0 round=1 arm=0 alloc=4112 ns=139591 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=1024 round=0 arm=0 alloc=33064 ns=777192 sampled=910 float=4604757926289845757 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=1024 round=0 arm=1 alloc=33064 ns=670321 sampled=910 float=4604757926289845757 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=1024 round=1 arm=1 alloc=33064 ns=631322 sampled=910 float=4604757926289845757 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=1024 round=1 arm=0 alloc=33064 ns=711974 sampled=910 float=4604757926289845757 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=9223372036854775807 round=0 arm=0 alloc=36304 ns=1522846 sampled=2658 float=4604947622064683655 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=9223372036854775807 round=0 arm=1 alloc=36304 ns=1417187 sampled=2658 float=4604947622064683655 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=9223372036854775807 round=1 arm=1 alloc=36304 ns=1421174 sampled=2658 float=4604947622064683655 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=all limit=9223372036854775807 round=1 arm=0 alloc=36304 ns=1515606 sampled=2658 float=4604947622064683655 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=512 coverage=all stock vs sorted sampler
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=0 round=0 arm=0 alloc=2064 ns=129405 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=0 round=0 arm=1 alloc=2064 ns=137888 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=0 round=1 arm=1 alloc=2064 ns=135214 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=0 round=1 arm=0 alloc=2064 ns=135324 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=1024 round=0 arm=0 alloc=29688 ns=969933 sampled=906 float=4604752406920494460 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=1024 round=0 arm=1 alloc=29688 ns=925626 sampled=906 float=4604752406920494460 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=1024 round=1 arm=1 alloc=29688 ns=859987 sampled=906 float=4604752406920494460 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=1024 round=1 arm=0 alloc=29688 ns=896953 sampled=906 float=4604752406920494460 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=9223372036854775807 round=0 arm=0 alloc=34624 ns=1444468 sampled=2634 float=4604932410658980482 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=9223372036854775807 round=0 arm=1 alloc=34624 ns=1484979 sampled=2634 float=4604932410658980482 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=9223372036854775807 round=1 arm=1 alloc=34624 ns=1370657 sampled=2634 float=4604932410658980482 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=512 live=half limit=9223372036854775807 round=1 arm=0 alloc=34624 ns=1506241 sampled=2634 float=4604932410658980482 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=512 coverage=half stock vs sorted sampler
+=== RUN   TestMA4198FullPackSampler/16383
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=0 round=0 arm=0 alloc=131088 ns=3654712 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=0 round=0 arm=1 alloc=131088 ns=3731447 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=0 round=1 arm=1 alloc=131088 ns=3938674 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=0 round=1 arm=0 alloc=131088 ns=3640450 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=1024 round=0 arm=0 alloc=160968 ns=4398282 sampled=998 float=4604962927223186837 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=1024 round=0 arm=1 alloc=160968 ns=4585429 sampled=998 float=4604962927223186837 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=1024 round=1 arm=1 alloc=160968 ns=4226663 sampled=998 float=4604962927223186837 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=1024 round=1 arm=0 alloc=160968 ns=4131761 sampled=998 float=4604962927223186837 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=9223372036854775807 round=0 arm=0 alloc=164160 ns=4948252 sampled=2677 float=4604960451320183233 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=9223372036854775807 round=0 arm=1 alloc=164160 ns=5643710 sampled=2677 float=4604960451320183233 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=9223372036854775807 round=1 arm=1 alloc=164160 ns=5485421 sampled=2677 float=4604960451320183233 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=all limit=9223372036854775807 round=1 arm=0 alloc=164160 ns=5006054 sampled=2677 float=4604960451320183233 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=16383 coverage=all stock vs sorted sampler
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=0 round=0 arm=0 alloc=65552 ns=3792580 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=0 round=0 arm=1 alloc=65552 ns=4242242 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=0 round=1 arm=1 alloc=65552 ns=4244279 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=0 round=1 arm=0 alloc=65552 ns=4100803 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=1024 round=0 arm=0 alloc=93512 ns=4869433 sampled=864 float=4605021081996810018 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=1024 round=0 arm=1 alloc=93512 ns=5149715 sampled=864 float=4605021081996810018 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=1024 round=1 arm=1 alloc=93512 ns=4806208 sampled=864 float=4605021081996810018 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=1024 round=1 arm=0 alloc=93512 ns=4754950 sampled=864 float=4605021081996810018 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=9223372036854775807 round=0 arm=0 alloc=98576 ns=5414023 sampled=2684 float=4604957090101419897 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=9223372036854775807 round=0 arm=1 alloc=98576 ns=5960408 sampled=2684 float=4604957090101419897 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=9223372036854775807 round=1 arm=1 alloc=98576 ns=5533604 sampled=2684 float=4604957090101419897 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16383 live=half limit=9223372036854775807 round=1 arm=0 alloc=98576 ns=5572112 sampled=2684 float=4604957090101419897 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=16383 coverage=half stock vs sorted sampler
+=== RUN   TestMA4198FullPackSampler/16384
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=0 round=0 arm=0 alloc=131088 ns=3861793 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=0 round=0 arm=1 alloc=16 ns=3714992 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=0 round=1 arm=1 alloc=16 ns=3793210 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=0 round=1 arm=0 alloc=131088 ns=3928483 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=1024 round=0 arm=0 alloc=157576 ns=6922268 sampled=944 float=4604810241177471095 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=1024 round=0 arm=1 alloc=26504 ns=4890875 sampled=944 float=4604810241177471095 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=1024 round=1 arm=1 alloc=26504 ns=4301517 sampled=944 float=4604810241177471095 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=1024 round=1 arm=0 alloc=157576 ns=4519756 sampled=944 float=4604810241177471095 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=9223372036854775807 round=0 arm=0 alloc=162384 ns=6141321 sampled=2532 float=4604817608765675590 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=9223372036854775807 round=0 arm=1 alloc=30376 ns=5300252 sampled=2532 float=4604817608765675590 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=9223372036854775807 round=1 arm=1 alloc=30376 ns=5578833 sampled=2532 float=4604817608765675590 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=all limit=9223372036854775807 round=1 arm=0 alloc=162384 ns=5226732 sampled=2532 float=4604817608765675590 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=16384 coverage=all stock vs sorted sampler
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=0 round=0 arm=0 alloc=65552 ns=4151631 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=0 round=0 arm=1 alloc=65552 ns=4333424 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=0 round=1 arm=1 alloc=65552 ns=4249388 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=0 round=1 arm=0 alloc=65552 ns=4327577 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=1024 round=0 arm=0 alloc=93288 ns=4786307 sampled=1020 float=4604998941550348195 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=1024 round=0 arm=1 alloc=93288 ns=4778546 sampled=1020 float=4604998941550348195 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=1024 round=1 arm=1 alloc=93288 ns=4814160 sampled=1020 float=4604998941550348195 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=1024 round=1 arm=0 alloc=93288 ns=4785916 sampled=1020 float=4604998941550348195 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=9223372036854775807 round=0 arm=0 alloc=98112 ns=5487666 sampled=2608 float=4604916958950823843 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=9223372036854775807 round=0 arm=1 alloc=98112 ns=5581907 sampled=2608 float=4604916958950823843 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=9223372036854775807 round=1 arm=1 alloc=98112 ns=5552883 sampled=2608 float=4604916958950823843 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=16384 live=half limit=9223372036854775807 round=1 arm=0 alloc=98112 ns=5537981 sampled=2608 float=4604916958950823843 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=16384 coverage=half stock vs sorted sampler
+=== RUN   TestMA4198FullPackSampler/65536
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=0 round=0 arm=0 alloc=524304 ns=61632627 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=0 round=0 arm=1 alloc=16 ns=64596987 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=0 round=1 arm=1 alloc=16 ns=17600791 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=0 round=1 arm=0 alloc=524304 ns=18787711 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=1024 round=0 arm=0 alloc=552696 ns=20838593 sampled=981 float=4604902187037464568 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=1024 round=0 arm=1 alloc=28408 ns=17676164 sampled=981 float=4604902187037464568 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=1024 round=1 arm=1 alloc=28408 ns=18841181 sampled=981 float=4604902187037464568 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=1024 round=1 arm=0 alloc=552696 ns=18524263 sampled=981 float=4604902187037464568 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=9223372036854775807 round=0 arm=0 alloc=555824 ns=21917389 sampled=2619 float=4604889253718070370 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=9223372036854775807 round=0 arm=1 alloc=30600 ns=18671515 sampled=2619 float=4604889253718070370 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=9223372036854775807 round=1 arm=1 alloc=30600 ns=19038618 sampled=2619 float=4604889253718070370 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=all limit=9223372036854775807 round=1 arm=0 alloc=555824 ns=20525701 sampled=2619 float=4604889253718070370 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=65536 coverage=all stock vs sorted sampler
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=0 round=0 arm=0 alloc=262160 ns=21286749 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=0 round=0 arm=1 alloc=262160 ns=18525345 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=0 round=1 arm=1 alloc=262160 ns=18296589 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=0 round=1 arm=0 alloc=262160 ns=17421500 sampled=0 float=0 error="raw sample budget exhausted"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=1024 round=0 arm=0 alloc=290184 ns=19295497 sampled=908 float=4604727627545364459 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=1024 round=0 arm=1 alloc=290184 ns=19004768 sampled=908 float=4604727627545364459 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=1024 round=1 arm=1 alloc=290184 ns=20143164 sampled=908 float=4604727627545364459 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=1024 round=1 arm=0 alloc=290184 ns=19789552 sampled=908 float=4604727627545364459 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=9223372036854775807 round=0 arm=0 alloc=295104 ns=20287211 sampled=2566 float=4604851604476516574 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=9223372036854775807 round=0 arm=1 alloc=295104 ns=21610828 sampled=2566 float=4604851604476516574 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=9223372036854775807 round=1 arm=1 alloc=295104 ns=20651431 sampled=2566 float=4604851604476516574 error="<nil>"
+    audit_history_prune_typed_test.go:100: MA4198 trial size=65536 live=half limit=9223372036854775807 round=1 arm=0 alloc=295104 ns=18842082 sampled=2566 float=4604851604476516574 error="<nil>"
+    audit_history_prune_typed_test.go:107: MA4198 exact: size=65536 coverage=half stock vs sorted sampler
+--- PASS: TestMA4198FullPackSampler (2.50s)
+    --- PASS: TestMA4198FullPackSampler/512 (0.09s)
+    --- PASS: TestMA4198FullPackSampler/16383 (0.36s)
+    --- PASS: TestMA4198FullPackSampler/16384 (0.35s)
+    --- PASS: TestMA4198FullPackSampler/65536 (1.71s)
+=== RUN   TestMA4198RepackControls
+=== RUN   TestMA4198RepackControls/default
+=== RUN   TestMA4198RepackControls/selective
+=== RUN   TestMA4198RepackControls/selective/text
+=== RUN   TestMA4198RepackControls/selective/text-off
+=== RUN   TestMA4198RepackControls/selective/entropy
+=== RUN   TestMA4198RepackControls/quiet
+=== NAME  TestMA4198RepackControls
+    audit_history_prune_typed_test.go:117: MA4198 exact: established default and maintenance repack controls
+--- PASS: TestMA4198RepackControls (1.87s)
+    --- PASS: TestMA4198RepackControls/default (0.59s)
+    --- PASS: TestMA4198RepackControls/selective (0.99s)
+        --- PASS: TestMA4198RepackControls/selective/text (0.60s)
+        --- PASS: TestMA4198RepackControls/selective/text-off (0.10s)
+        --- PASS: TestMA4198RepackControls/selective/entropy (0.29s)
+    --- PASS: TestMA4198RepackControls/quiet (0.29s)
+PASS
+ok  	zeros3	5.399s
