@@ -1,0 +1,22 @@
+=== RUN   TestMA4490CrossFormatActualRetention
+=== RUN   TestMA4490CrossFormatActualRetention/update-single/parquet
+    shape_test.go:142: MA4490 fs=0xef53 changed=1 supplied=3552248 base=3562937/3592192 retained=3757749/3788800 after_prune_gc=3755733/3784704
+=== RUN   TestMA4490CrossFormatActualRetention/update-single/vortex
+    shape_test.go:142: MA4490 fs=0xef53 changed=1 supplied=1658944 base=1667236/1695744 retained=1773611/1806336 after_prune_gc=1772424/1802240
+=== RUN   TestMA4490CrossFormatActualRetention/update-scattered/parquet
+    shape_test.go:142: MA4490 fs=0xef53 changed=1 supplied=3552277 base=3562937/3592192 retained=4589224/4620288 after_prune_gc=4587208/4616192
+=== RUN   TestMA4490CrossFormatActualRetention/update-scattered/vortex
+    shape_test.go:142: MA4490 fs=0xef53 changed=1 supplied=1658944 base=1667235/1695744 retained=3278738/3313664 after_prune_gc=3277551/3309568
+=== RUN   TestMA4490CrossFormatActualRetention/append-tail/parquet
+    shape_test.go:142: MA4490 fs=0xef53 changed=1 supplied=3692220 base=3562937/3592192 retained=3773286/3805184 after_prune_gc=3771270/3801088
+=== RUN   TestMA4490CrossFormatActualRetention/append-tail/vortex
+    shape_test.go:142: MA4490 fs=0xef53 changed=1 supplied=1877348 base=1667235/1695744 retained=3547871/3579904 after_prune_gc=1886164/1912832
+--- PASS: TestMA4490CrossFormatActualRetention (1.93s)
+    --- PASS: TestMA4490CrossFormatActualRetention/update-single/parquet (0.32s)
+    --- PASS: TestMA4490CrossFormatActualRetention/update-single/vortex (0.19s)
+    --- PASS: TestMA4490CrossFormatActualRetention/update-scattered/parquet (0.31s)
+    --- PASS: TestMA4490CrossFormatActualRetention/update-scattered/vortex (0.52s)
+    --- PASS: TestMA4490CrossFormatActualRetention/append-tail/parquet (0.37s)
+    --- PASS: TestMA4490CrossFormatActualRetention/append-tail/vortex (0.22s)
+PASS
+ok  	command-line-arguments	2.950s

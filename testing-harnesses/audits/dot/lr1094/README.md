@@ -1,0 +1,6 @@
+# LR1094: a small plain-v1 Vortex footer locator matches real field ranges
+Dependency-free read-only Python scout based on the [Vortex file specification](https://docs.vortex.dev/specs/file-format). It reads only the leading marker, tail, bounded postscript, and registered plain footer; it neither decodes data/layouts nor executes codec metadata. Unsupported wrappers, ambiguous extents and unknown versions refuse. Physical data/padding are not altered.
+
+Four real LR1086 history files each expose 256 registered segments from 5,508 source bytes. Every one of 512 independently observed single-field HTTP ranges equals one segment, not an inferred boundary. The wider 512-field fixture exposes 1,024 segments from 17,796 bytes. Refusal tests cover truncation, bad magic, a future version and invalid top-level offset bounds. The writer can place the 256-row append's footer at a non-8-byte file position even when read buffers require 8-byte alignment; don't falsely reject this file based on absolute offset alignment.
+
+This is lookup geometry for a possible dependency-free future hint producer, not a replacement Vortex reader or deployment parser. A complete production implementation would need an explicit version/fallback policy and broader official writer/control coverage. It must not modify the file being served.
