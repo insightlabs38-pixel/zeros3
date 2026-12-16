@@ -1,0 +1,32 @@
+Original failed attempt SHA-256: 242856b3642766700f174cf327f319b5aefd73991c83b9c0ff4c336b0c708b84
+Race warning count: 4
+Original race exit: failed; both fixture byte comparisons completed.
+First race read/write stacks (functions and source basenames):
+Read by goroutine 42:
+zeros3.(*storeRepSource).close()
+zeros3.(*repStreamReader).close()
+zeros3.(*primedReader).close()
+zeros3.(*Server).streamObject.deferwrap1()
+runtime.deferreturn()
+zeros3.(*Server).handleGetObject()
+zeros3.(*Server).ServeHTTP()
+net/http.serverHandler.ServeHTTP()
+net/http.(*conn).serve()
+context.withCancel()
+context.WithCancel()
+net/http.(*conn).serve()
+net/http.(*Server).Serve.gowrap3()
+Previous write by goroutine 13:
+zeros3.ma4230Paired.func1()
+zeros3.ma4230Paired()
+zeros3.TestMA4230ParquetFooterComponents.func1.1()
+testing.tRunner()
+testing.(*T).Run.gowrap1()
+
+Cross-check against ordinary measurements:
+192 columns / unsplit / 1.4.2 / parsed on: first native source
+400,880 B ordinary vs 801,760 B failed race; second 136,141 B exact.
+192 columns / inline trailer / 1.4.2 / parsed on: first source
+400,882 B ordinary vs 801,764 B failed race; second 136,133 B exact.
+Both extra counts exactly equal one first-range source event.
+These two samples from the failed run are excluded, not averaged in.

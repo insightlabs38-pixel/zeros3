@@ -43,3 +43,16 @@ for fixture,width in sorted(ext4):
         continue
     a,b=ext4[fixture,-64],ext4[fixture,-80]
     print(fixture,a[2],b[2],a[4],b[4])
+if len(sys.argv)==4:
+    old={}
+    for l in Path(sys.argv[3]).read_text().splitlines():
+        if "MA4222 pair " not in l:
+            continue
+        d=dict(x.split("=",1) for x in l.split("MA4222 pair ",1)[1].split())
+        if d["first"]!="16384":
+            continue
+        k=d["fixture"],int(d["width"]),"1.4.2",int(d["parsed_cache"])
+        assert k not in old
+        old[k]=tuple(int(d[f]) for f in ("part1","part2","sum"))
+    assert old=={k:v for k,v in trials.items() if k[2]=="1.4.2"}
+    print("MA4222 cross-check: 16 older client rows exactly reproduced")

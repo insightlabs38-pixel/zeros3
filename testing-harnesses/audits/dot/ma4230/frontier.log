@@ -1,0 +1,17 @@
+fixture client budget End64_bytes tail16_bytes saving
+duckdb-late-metadata-192.parquet 1.4.2 0 731379 665827 65552
+duckdb-late-metadata-192.parquet 1.4.2 100663296 466548 400996 65552
+duckdb-late-metadata-192.parquet 2.0.1 0 731379 682219 49160
+duckdb-late-metadata-192.parquet 2.0.1 100663296 466548 417388 49160
+duckdb-late-metadata-192.parquet prefetch-off 0 665827 665827 0
+duckdb-late-metadata-192.parquet prefetch-off 100663296 400996 400996 0
+duckdb-late-metadata-768.parquet 1.4.2 0 861878 796422 65456
+duckdb-late-metadata-768.parquet 1.4.2 100663296 553109 487613 65496
+duckdb-late-metadata-768.parquet 2.0.1 0 861878 812814 49064
+duckdb-late-metadata-768.parquet 2.0.1 100663296 553109 504005 49104
+duckdb-late-metadata-768.parquet prefetch-off 0 796326 796422 -96
+duckdb-late-metadata-768.parquet prefetch-off 100663296 487557 487613 -56
+fixture End64_external tail16_external End64_ext4 tail16_ext4
+duckdb-late-metadata-192.parquet 3 3 11313152 11313152
+duckdb-late-metadata-768.parquet 3 4 13623296 13627392
+MA4222 cross-check: 16 older client rows exactly reproduced
