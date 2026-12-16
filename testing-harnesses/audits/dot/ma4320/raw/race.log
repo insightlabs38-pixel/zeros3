@@ -1,0 +1,41 @@
+=== RUN   TestMA4320SignedDelimiter
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=4 round=0 arm=0 cpu_ns=11948000 wall_ns=10689590 alloc=870776
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=4 round=0 arm=1 cpu_ns=10944000 wall_ns=10595929 alloc=870416
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=4 round=0 arm=2 cpu_ns=9697000 wall_ns=9667968 alloc=872016
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=4 round=0 arm=3 cpu_ns=11271000 wall_ns=11218453 alloc=869728
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=9 round=0 arm=0 cpu_ns=15102000 wall_ns=15064903 alloc=1039856
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=9 round=0 arm=1 cpu_ns=16275000 wall_ns=16201987 alloc=1035504
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=9 round=0 arm=2 cpu_ns=13958000 wall_ns=13507802 alloc=984560
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=9 round=0 arm=3 cpu_ns=29791000 wall_ns=23891211 alloc=980744
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=19 round=0 arm=0 cpu_ns=16247000 wall_ns=16075056 alloc=1037872
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=19 round=0 arm=1 cpu_ns=17434000 wall_ns=17357471 alloc=1034816
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=19 round=0 arm=2 cpu_ns=15645000 wall_ns=15483248 alloc=984304
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=19 round=0 arm=3 cpu_ns=15051000 wall_ns=15024592 alloc=980432
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=128 round=0 arm=0 cpu_ns=14000000 wall_ns=13938472 alloc=1038096
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=128 round=0 arm=1 cpu_ns=14664000 wall_ns=14639500 alloc=1034816
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=128 round=0 arm=2 cpu_ns=15499000 wall_ns=15424520 alloc=981648
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=false group=128 round=0 arm=3 cpu_ns=16129000 wall_ns=16045472 alloc=979216
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=4 round=0 arm=0 cpu_ns=9369000 wall_ns=9252451 alloc=941232
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=4 round=0 arm=1 cpu_ns=9981000 wall_ns=9946539 alloc=937184
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=4 round=0 arm=2 cpu_ns=9060000 wall_ns=8998854 alloc=942496
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=4 round=0 arm=3 cpu_ns=10027000 wall_ns=10010365 alloc=938640
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=9 round=0 arm=0 cpu_ns=14776000 wall_ns=14712740 alloc=1105952
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=9 round=0 arm=1 cpu_ns=16900000 wall_ns=16989617 alloc=1100944
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=9 round=0 arm=2 cpu_ns=10358000 wall_ns=10316837 alloc=1010752
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=9 round=0 arm=3 cpu_ns=14075000 wall_ns=13997851 alloc=1009024
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=19 round=0 arm=0 cpu_ns=17436000 wall_ns=17353175 alloc=1149824
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=19 round=0 arm=1 cpu_ns=24027000 wall_ns=20716174 alloc=1148568
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=19 round=0 arm=2 cpu_ns=18822000 wall_ns=17807160 alloc=1054512
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=19 round=0 arm=3 cpu_ns=19697000 wall_ns=19522429 alloc=1053568
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=128 round=0 arm=0 cpu_ns=17265000 wall_ns=17177384 alloc=1149056
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=128 round=0 arm=1 cpu_ns=20641000 wall_ns=18976149 alloc=1146304
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=128 round=0 arm=2 cpu_ns=18276000 wall_ns=17060643 alloc=1105632
+    zeros3_ma4320_delimiter_test.go:95: MA4320 enum checkpoint=true group=128 round=0 arm=3 cpu_ns=18898000 wall_ns=18832367 alloc=1105792
+    zeros3_ma4320_delimiter_test.go:100: MA4320 exact signed delimiter and cursor
+--- PASS: TestMA4320SignedDelimiter (4.63s)
+=== RUN   TestListObjectsV2_PrefixDelimiterCommonPrefixes
+--- PASS: TestListObjectsV2_PrefixDelimiterCommonPrefixes (0.01s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.01s)
+PASS
+ok  	zeros3	5.694s

@@ -1,0 +1,33 @@
+package main
+
+import(
+ "bytes"
+ "math/rand"
+ "strings"
+ "testing"
+)
+
+func TestMA4328URLRunExactness(t *testing.T){
+ var raw [2048]byte
+ for i:=range raw{raw[i]=byte(i)}
+ check:=func(key string){
+  t.Helper()
+  a:=xmlAppendListURLEncodedRuns([]byte("<Key>"),key)
+  b:=sigv4AppendEncoded([]byte("<Key>"),key)
+  if !bytes.Equal(a,b){t.Fatal("URL run difference",len(key))}
+  want:=append(b,"</Key>"...)
+  if !bytes.Equal(xmlAppendListKey(nil,"Key",key,true),want){t.Fatal("URL wrapper difference",len(key))}
+ }
+ for _,width:=range []int{0,1,2,3,4,23,62,63,64,65,66,127,128,129,255,256,257,1023,1024}{
+  for j:=range 256{check(string(raw[j:j+width]))}
+  for _,k:=range []string{"A","%","\x00","&","語","é","-","~"}{check(strings.Repeat(k,width))}
+ }
+ rng:=rand.New(rand.NewSource(4328))
+ for i:=range 2000{
+  n:=rng.Intn(1025)
+  for j:=range n{raw[j]=byte(rng.Intn(256))}
+  if i%2==0{copy(raw[n/2:],strings.Repeat("a",n-n/2))}
+  check(string(raw[:n]))
+ }
+ t.Log("MA4328 exact percent-byte runs and wrapper")
+}
