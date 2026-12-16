@@ -43,5 +43,5 @@ diff -u --label a/zeros3.go --label b/zeros3.go zeros3.go "$src" >../reverse-sql
 patch --batch -o "$tmp/forward" "$src" ../candidate-sqlite-scoped-body-clipping.patch
 patch --batch -o "$tmp/inverse" zeros3.go ../reverse-sqlite-scoped-body-clipping.patch
 cmp "$tmp/forward" zeros3.go;cmp "$tmp/inverse" "$src"
-sha256sum ../tmp/build-{amd64,arm64} ../{candidate,reverse}-sqlite-split-page-clipping.patch >../raw/build-patches.sha256
+sha256sum ../tmp/build-{amd64,arm64} ../{candidate,reverse}-sqlite-scoped-body-clipping.patch >../raw/build-patches.sha256
 printf '0\n' >../run.exit
