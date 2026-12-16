@@ -1,0 +1,18 @@
+=== RUN   TestMA4070FramePlanner
+=== RUN   TestMA4070FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=0 arm=0 ns=19258490606 alloc=1719547936 calls=243801 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=0 arm=1 ns=21725385894 alloc=1664395712 calls=241442 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:115: MA4070 exact: tensor-history
+=== RUN   TestMA4070FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=0 arm=0 ns=3985937038 alloc=229232856 calls=10842 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=0 arm=1 ns=3657517876 alloc=222560648 calls=10711 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:115: MA4070 exact: mixed-record-history
+--- PASS: TestMA4070FramePlanner (50.95s)
+    --- PASS: TestMA4070FramePlanner/tensor-history (42.14s)
+    --- PASS: TestMA4070FramePlanner/mixed-record-history (8.81s)
+=== RUN   TestMA4070FrameWire
+    audit_history_prune_typed_test.go:149: MA4070 exact: 307200-byte framed wire and output
+    audit_history_prune_typed_test.go:149: MA4070 exact: 2097152-byte framed wire and output
+--- PASS: TestMA4070FrameWire (7.11s)
+PASS
+ok  	zeros3	59.102s

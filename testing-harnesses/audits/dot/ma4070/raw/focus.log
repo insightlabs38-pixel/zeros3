@@ -1,0 +1,30 @@
+=== RUN   TestMA4070FramePlanner
+=== RUN   TestMA4070FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=0 arm=0 ns=1553374477 alloc=1012108344 calls=236765 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=0 arm=1 ns=1405028359 alloc=963458752 calls=234449 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=1 arm=1 ns=1560823931 alloc=954997144 calls=234021 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=1 arm=0 ns=1276679247 alloc=1021812640 calls=236564 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=2 arm=0 ns=1722428960 alloc=1016575048 calls=236840 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=2 arm=1 ns=1654849727 alloc=960727856 calls=234253 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=3 arm=1 ns=1261251462 alloc=955007024 calls=233988 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=tensor-history round=3 arm=0 ns=1719267855 alloc=1024738536 calls=236753 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:115: MA4070 exact: tensor-history
+=== RUN   TestMA4070FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=0 arm=0 ns=407621880 alloc=147307200 calls=8287 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=0 arm=1 ns=389923915 alloc=142646088 calls=8181 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=1 arm=1 ns=674736542 alloc=147252984 calls=8239 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=1 arm=0 ns=308265386 alloc=140024824 calls=8197 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=2 arm=0 ns=300463734 alloc=146176840 calls=8240 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=2 arm=1 ns=294616681 alloc=143454280 calls=8205 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=3 arm=1 ns=306584571 alloc=145102616 calls=8215 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4070 planner shape=mixed-record-history round=3 arm=0 ns=306383990 alloc=143759544 calls=8230 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:115: MA4070 exact: mixed-record-history
+--- PASS: TestMA4070FramePlanner (15.39s)
+    --- PASS: TestMA4070FramePlanner/tensor-history (12.29s)
+    --- PASS: TestMA4070FramePlanner/mixed-record-history (3.10s)
+=== RUN   TestMA4070FrameWire
+    audit_history_prune_typed_test.go:149: MA4070 exact: 307200-byte framed wire and output
+    audit_history_prune_typed_test.go:149: MA4070 exact: 2097152-byte framed wire and output
+--- PASS: TestMA4070FrameWire (0.99s)
+PASS
+ok  	zeros3	16.401s
