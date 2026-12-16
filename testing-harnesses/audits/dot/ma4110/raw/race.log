@@ -1,0 +1,45 @@
+=== RUN   TestMA4110StructuredRangeRecipe
+=== RUN   TestMA4110StructuredRangeRecipe/pa_brotli.parquet
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=0 ns=676251112 alloc=214757072 calls=59961
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=1 ns=1137516264 alloc=248387512 calls=59962
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=2 ns=721338534 alloc=315617256 calls=59128
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=3 ns=698993957 alloc=332404040 calls=59130
+    audit_history_prune_typed_test.go:138: MA4110 exact: pa_brotli.parquet original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/pa_lz4_raw.parquet
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=0 ns=47588551 alloc=10961920 calls=54436
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=1 ns=44408664 alloc=10906144 calls=54426
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=2 ns=46114150 alloc=10838440 calls=53589
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=3 ns=40785489 alloc=10487968 calls=53574
+    audit_history_prune_typed_test.go:138: MA4110 exact: pa_lz4_raw.parquet original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/rocksdb_lz4_small.sst
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=0 ns=27260473 alloc=4600936 calls=1881
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=1 ns=27870700 alloc=4655080 calls=1873
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=2 ns=26840760 alloc=4311208 calls=1798
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=3 ns=24370812 alloc=4291624 calls=1789
+    audit_history_prune_typed_test.go:138: MA4110 exact: rocksdb_lz4_small.sst original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/rocksdb-zstd.sst
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=0 ns=23702792 alloc=30584176 calls=2409
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=1 ns=19499256 alloc=30562288 calls=2400
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=2 ns=24357751 alloc=30574960 calls=2346
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=3 ns=24178591 alloc=30553072 calls=2337
+    audit_history_prune_typed_test.go:138: MA4110 exact: rocksdb-zstd.sst original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/pebble-v7.sst
+    audit_history_prune_typed_test.go:57: MA4110 clean fallback file=pebble-v7.sst err=sstz3: unsupported table: footer: pebble table format 7; footer layout unknown
+=== RUN   TestMA4110StructuredRangeRecipe/pa_gzip.parquet
+    audit_history_prune_typed_test.go:57: MA4110 clean fallback file=pa_gzip.parquet err=parquetz3: unsupported feature: no column chunk is logically decodable
+=== RUN   TestMA4110StructuredRangeRecipe/pa_nested.parquet
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=0 ns=2798185 alloc=600608 calls=3804
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=1 ns=3272882 alloc=589088 calls=3795
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=2 ns=2255856 alloc=571664 calls=3651
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=3 ns=2668439 alloc=560144 calls=3642
+    audit_history_prune_typed_test.go:138: MA4110 exact: pa_nested.parquet original range and whole bytes
+--- PASS: TestMA4110StructuredRangeRecipe (8.24s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_brotli.parquet (7.15s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_lz4_raw.parquet (0.68s)
+    --- PASS: TestMA4110StructuredRangeRecipe/rocksdb_lz4_small.sst (0.21s)
+    --- PASS: TestMA4110StructuredRangeRecipe/rocksdb-zstd.sst (0.17s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pebble-v7.sst (0.00s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_gzip.parquet (0.00s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_nested.parquet (0.02s)
+PASS
+ok  	zeros3	9.269s

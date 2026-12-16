@@ -1,0 +1,125 @@
+=== RUN   TestMA4110StructuredRangeRecipe
+=== RUN   TestMA4110StructuredRangeRecipe/pa_brotli.parquet
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=0 ns=27157771 alloc=16622080 calls=81174
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=1 ns=30011721 alloc=16437800 calls=81141
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=2 ns=28309519 alloc=15961688 calls=78506
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=0 arm=3 ns=25159423 alloc=15775344 calls=78474
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=1 arm=1 ns=24396642 alloc=16435864 calls=81137
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=1 arm=2 ns=21327116 alloc=15957768 calls=78497
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=1 arm=3 ns=30226055 alloc=15773888 calls=78471
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=1 arm=0 ns=28075837 alloc=16620168 calls=81167
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=2 arm=2 ns=28090049 alloc=15957752 calls=78497
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=2 arm=3 ns=29280515 alloc=15773920 calls=78471
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=2 arm=0 ns=26928756 alloc=16620168 calls=81167
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=2 arm=1 ns=26701121 alloc=16435848 calls=81137
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=3 arm=3 ns=28612598 alloc=15777568 calls=78477
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=3 arm=0 ns=28039902 alloc=16620168 calls=81167
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=3 arm=1 ns=28250561 alloc=16435848 calls=81137
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=3 arm=2 ns=29073443 alloc=15958208 calls=78501
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=4 arm=0 ns=27651327 alloc=16622584 calls=81172
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=4 arm=1 ns=25405410 alloc=16436128 calls=81140
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=4 arm=2 ns=21568120 alloc=15957768 calls=78497
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_brotli.parquet round=4 arm=3 ns=23623649 alloc=32618432 calls=78476
+    audit_history_prune_typed_test.go:138: MA4110 exact: pa_brotli.parquet original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/pa_lz4_raw.parquet
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=0 ns=7745546 alloc=12124960 calls=73897
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=1 ns=7320299 alloc=11866520 calls=73863
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=2 ns=6152521 alloc=11389880 calls=71226
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=0 arm=3 ns=8767774 alloc=11352560 calls=71203
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=1 arm=1 ns=13914903 alloc=12163728 calls=73885
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=1 arm=2 ns=10748501 alloc=11759080 calls=71244
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=1 arm=3 ns=9108674 alloc=11501392 calls=71216
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=1 arm=0 ns=9343530 alloc=12283216 calls=73932
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=2 arm=2 ns=8161294 alloc=11537528 calls=71237
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=2 arm=3 ns=8345834 alloc=11353440 calls=71209
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=2 arm=0 ns=9001959 alloc=12274304 calls=73914
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=2 arm=1 ns=9229272 alloc=12163840 calls=73887
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=3 arm=3 ns=8737339 alloc=11427184 calls=71210
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=3 arm=0 ns=9150823 alloc=12348288 calls=73918
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=3 arm=1 ns=9690814 alloc=11942512 calls=73882
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=3 arm=2 ns=11846780 alloc=11611872 calls=71244
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=4 arm=0 ns=13173523 alloc=12348160 calls=73917
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=4 arm=1 ns=13264841 alloc=12090040 calls=73884
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=4 arm=2 ns=11938689 alloc=11537512 calls=71237
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_lz4_raw.parquet round=4 arm=3 ns=12426796 alloc=11279744 calls=71208
+    audit_history_prune_typed_test.go:138: MA4110 exact: pa_lz4_raw.parquet original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/rocksdb_lz4_small.sst
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=0 ns=3580978 alloc=3623848 calls=3483
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=1 ns=2848341 alloc=3558568 calls=3453
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=2 ns=2262006 alloc=3223328 calls=3212
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=0 arm=3 ns=3013059 alloc=3084584 calls=3183
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=1 arm=1 ns=15229458 alloc=3632296 calls=3454
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=1 arm=2 ns=2198791 alloc=3223592 calls=3214
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=1 arm=3 ns=2210588 alloc=3158312 calls=3184
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=1 arm=0 ns=4342899 alloc=3623848 calls=3483
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=2 arm=2 ns=3450221 alloc=3149600 calls=3211
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=2 arm=3 ns=2270333 alloc=3084584 calls=3183
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=2 arm=0 ns=4999339 alloc=3623864 calls=3483
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=2 arm=1 ns=3470941 alloc=3558568 calls=3453
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=3 arm=3 ns=1711133 alloc=3084320 calls=3181
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=3 arm=0 ns=2146021 alloc=3624120 calls=3485
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=3 arm=1 ns=2047943 alloc=3558304 calls=3451
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=3 arm=2 ns=1788190 alloc=3149872 calls=3213
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=4 arm=0 ns=2172311 alloc=3624088 calls=3485
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=4 arm=1 ns=2231039 alloc=3558792 calls=3455
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=4 arm=2 ns=4174453 alloc=3223704 calls=3215
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb_lz4_small.sst round=4 arm=3 ns=6386373 alloc=3158408 calls=3185
+    audit_history_prune_typed_test.go:138: MA4110 exact: rocksdb_lz4_small.sst original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/rocksdb-zstd.sst
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=0 ns=214177037 alloc=80546784 calls=6387
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=1 ns=18687134 alloc=80473712 calls=6356
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=2 ns=23892935 alloc=80529904 calls=6179
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=0 arm=3 ns=30278729 alloc=80443216 calls=6146
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=1 arm=1 ns=23088626 alloc=80473696 calls=6356
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=1 arm=2 ns=26432215 alloc=80516192 calls=6176
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=1 arm=3 ns=20185973 alloc=80443216 calls=6146
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=1 arm=0 ns=20193414 alloc=80546784 calls=6387
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=2 arm=2 ns=32774773 alloc=80516208 calls=6176
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=2 arm=3 ns=24197480 alloc=80443232 calls=6146
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=2 arm=0 ns=15219784 alloc=80546784 calls=6387
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=2 arm=1 ns=18542430 alloc=80473712 calls=6356
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=3 arm=3 ns=24086964 alloc=80443344 calls=6147
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=3 arm=0 ns=17783911 alloc=80546784 calls=6387
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=3 arm=1 ns=19436747 alloc=80473712 calls=6356
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=3 arm=2 ns=20096528 alloc=80516208 calls=6176
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=4 arm=0 ns=18579501 alloc=80546656 calls=6386
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=4 arm=1 ns=22165708 alloc=80473696 calls=6356
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=4 arm=2 ns=19341758 alloc=80516176 calls=6176
+    audit_history_prune_typed_test.go:127: MA4110 file=rocksdb-zstd.sst round=4 arm=3 ns=15127844 alloc=80443168 calls=6146
+    audit_history_prune_typed_test.go:138: MA4110 exact: rocksdb-zstd.sst original range and whole bytes
+=== RUN   TestMA4110StructuredRangeRecipe/pebble-v7.sst
+    audit_history_prune_typed_test.go:57: MA4110 clean fallback file=pebble-v7.sst err=sstz3: unsupported table: footer: pebble table format 7; footer layout unknown
+=== RUN   TestMA4110StructuredRangeRecipe/pa_gzip.parquet
+    audit_history_prune_typed_test.go:57: MA4110 clean fallback file=pa_gzip.parquet err=parquetz3: unsupported feature: no column chunk is logically decodable
+=== RUN   TestMA4110StructuredRangeRecipe/pa_nested.parquet
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=0 ns=2102484 alloc=1276560 calls=8005
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=1 ns=914291 alloc=1238144 calls=7975
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=2 ns=1262327 alloc=1182000 calls=7615
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=0 arm=3 ns=871676 alloc=1143600 calls=7585
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=1 arm=1 ns=742571 alloc=1238144 calls=7975
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=1 arm=2 ns=1149125 alloc=1182000 calls=7615
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=1 arm=3 ns=577091 alloc=1143584 calls=7585
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=1 arm=0 ns=1178140 alloc=1276544 calls=8005
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=2 arm=2 ns=641338 alloc=1181984 calls=7615
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=2 arm=3 ns=1314966 alloc=1143600 calls=7585
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=2 arm=0 ns=1287664 alloc=1276768 calls=8007
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=2 arm=1 ns=791375 alloc=1238144 calls=7975
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=3 arm=3 ns=1360794 alloc=1143600 calls=7585
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=3 arm=0 ns=873088 alloc=1276544 calls=8005
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=3 arm=1 ns=1225481 alloc=1238160 calls=7975
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=3 arm=2 ns=1165370 alloc=1182000 calls=7615
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=4 arm=0 ns=1231129 alloc=1276544 calls=8005
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=4 arm=1 ns=1339132 alloc=1238144 calls=7975
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=4 arm=2 ns=1177518 alloc=1181984 calls=7615
+    audit_history_prune_typed_test.go:127: MA4110 file=pa_nested.parquet round=4 arm=3 ns=1395728 alloc=1143600 calls=7585
+    audit_history_prune_typed_test.go:138: MA4110 exact: pa_nested.parquet original range and whole bytes
+--- PASS: TestMA4110StructuredRangeRecipe (1.77s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_brotli.parquet (0.69s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_lz4_raw.parquet (0.23s)
+    --- PASS: TestMA4110StructuredRangeRecipe/rocksdb_lz4_small.sst (0.09s)
+    --- PASS: TestMA4110StructuredRangeRecipe/rocksdb-zstd.sst (0.73s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pebble-v7.sst (0.00s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_gzip.parquet (0.00s)
+    --- PASS: TestMA4110StructuredRangeRecipe/pa_nested.parquet (0.03s)
+PASS
+ok  	zeros3	1.786s
