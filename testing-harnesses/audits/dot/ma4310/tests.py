@@ -5,7 +5,7 @@ s=p.read_text().replace('ma4306','ma4310').replace('MA4306','MA4310')
 a=s.index('func TestMA4310WholeRepack')
 s=s[:a]
 s=s.replace('var ma4310Scratch bool\n','').replace('var ma4310Calls int\n','')
-s=s.replace('"os/exec"\n','').replace('"runtime"\n','').replace('"reflect"\n','')
+s=s.replace('"os/exec"\n','').replace('"runtime"\n','').replace('"reflect"\n','').replace('"path/filepath"\n','')
 s=s.replace('"fmt"','"fmt"\n"math"')
 s+='''
 func TestMA4310ScratchAndApply(t *testing.T) {

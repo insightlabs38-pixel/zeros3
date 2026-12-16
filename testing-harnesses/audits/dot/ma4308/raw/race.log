@@ -1,0 +1,29 @@
+=== RUN   TestMA4308ListPlacementPhysical
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=false arm=0 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=2302295 alloc=291200
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=false arm=1 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=2552983 alloc=20600
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=false arm=2 round=0 refs=512 calls=8 bytes=172672 temp=262188 ns=1573915 alloc=23672
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=false arm=3 round=0 refs=512 calls=8 bytes=172672 temp=262188 ns=1513544 alloc=23672
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=false arm=0 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=15885877 alloc=29526656
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=false arm=1 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=5002631 alloc=6245696
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=false arm=2 round=0 refs=512 calls=96 bytes=153216 temp=262188 ns=5050002 alloc=8679496
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=false arm=3 round=0 refs=512 calls=96 bytes=153216 temp=262188 ns=3778153 alloc=6516544
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=false arm=0 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=2708899 alloc=291200
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=false arm=1 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=3154731 alloc=290936
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=false arm=2 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=2645512 alloc=290936
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=false arm=3 round=0 refs=512 calls=512 bytes=51712 temp=262188 ns=2472992 alloc=290936
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=true arm=0 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=2039789 alloc=288640
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=true arm=1 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=2011967 alloc=18040
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=true arm=2 round=0 refs=448 calls=7 bytes=151088 temp=262188 ns=1214774 alloc=20728
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=dense warm=true arm=3 round=0 refs=448 calls=7 bytes=151088 temp=262188 ns=1187332 alloc=20728
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=true arm=0 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=12277846 alloc=36548752
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=true arm=1 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=3939881 alloc=6512608
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=true arm=2 round=0 refs=448 calls=84 bytes=134064 temp=262188 ns=2778312 alloc=4350368
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=spread warm=true arm=3 round=0 refs=448 calls=84 bytes=134064 temp=262188 ns=3141201 alloc=6242720
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=true arm=0 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=2009623 alloc=18304
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=true arm=1 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=2077606 alloc=18040
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=true arm=2 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=1973178 alloc=18040
+    zeros3_ma4308_fixture_test.go:130: MA4308 physical layout=gaps warm=true arm=3 round=0 refs=448 calls=448 bytes=45248 temp=262188 ns=2142814 alloc=18040
+    zeros3_ma4308_fixture_test.go:134: MA4308 exact signed page and verified native physical batches
+--- PASS: TestMA4308ListPlacementPhysical (0.60s)
+PASS
+ok  	zeros3	1.685s
