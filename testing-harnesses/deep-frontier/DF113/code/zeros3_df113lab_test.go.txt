@@ -218,7 +218,11 @@ func TestDF113Lab(t *testing.T) {
 		case 'k':
 			mustOK(t, s.Close())
 			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
-			_, err := compactStore(dir, defaultCompactOptions())
+			co := defaultCompactOptions()
+			if v, err := strconv.Atoi(os.Getenv("DF113_PACKMIN_KIB")); err == nil && v > 0 {
+				co.MinBytes = int64(v) << 10 // small-store variant: pack loose components below the 8 MiB batch floor
+			}
+			_, err := compactStore(dir, co)
 			mustOK(t, err)
 			df113Stage("compact", c0, w0, io0, "")
 			s, err = openStoreWith(dir, true, true, true)
