@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "417f3bee1d7ea71d3e85513e7defe922cf98da99f669aa5ed9a50b6e67fcc838"
+ 
+ // END rgProducerSource
+ 
+@@ -156899,7 +156899,15 @@
+ 	}
+ 
+ 	// ---- L: layout state ------------------------------------------------------------------
+-	var ls []repCLlent
++	// All blob entries and the string-position marker are known;
++	// keep precisely the table slots that feed the layout stream.
++	layoutCount := len(c.Blobs) + 1
++	for _, slot := range slots {
++		if slot.Sp == repCLSpLayout || slot.Self >= 0 && slot.Sp == repCLSpRow {
++			layoutCount++
++		}
++	}
++	ls := make([]repCLlent, 0, layoutCount)
+ 	for i := range slots {
+ 		s := &slots[i]
+ 		if s.Sp == repCLSpLayout {
