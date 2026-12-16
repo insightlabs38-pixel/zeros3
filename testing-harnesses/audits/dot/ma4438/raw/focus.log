@@ -1,0 +1,46 @@
+=== RUN   TestMA4438ResidentTargetFlags
+    shape_test.go:129: MA4438 append redundant warm potential_classifications=1 alive=25
+    shape_test.go:129: MA4438 retire trailing target potential_classifications=0 alive=23
+    shape_test.go:129: MA4438 retire owner with replacement potential_classifications=1 alive=23
+    shape_test.go:129: MA4438 lose target tier entirely potential_classifications=16 alive=16
+    shape_test.go:129: MA4438 target tier changes potential_classifications=24 alive=24
+    shape_test.go:129: MA4438 roots removed potential_classifications=24 alive=24
+    shape_test.go:205: MA4438 shape=duplicates stock=true round=0 alloc=11010048 wall_ns=11674838
+    shape_test.go:205: MA4438 shape=duplicates stock=false round=0 alloc=0 wall_ns=1364719
+    shape_test.go:205: MA4438 shape=duplicates stock=false round=1 alloc=0 wall_ns=1325900
+    shape_test.go:205: MA4438 shape=duplicates stock=true round=1 alloc=11010048 wall_ns=10756518
+    shape_test.go:205: MA4438 shape=duplicates stock=true round=2 alloc=11010048 wall_ns=10038673
+    shape_test.go:205: MA4438 shape=duplicates stock=false round=2 alloc=0 wall_ns=1322796
+    shape_test.go:205: MA4438 shape=duplicates stock=false round=3 alloc=0 wall_ns=1335335
+    shape_test.go:205: MA4438 shape=duplicates stock=true round=3 alloc=11010048 wall_ns=10671214
+    shape_test.go:205: MA4438 shape=duplicates stock=true round=4 alloc=11010048 wall_ns=12822330
+    shape_test.go:205: MA4438 shape=duplicates stock=false round=4 alloc=0 wall_ns=1745895
+    shape_test.go:205: MA4438 shape=duplicates stock=false round=5 alloc=0 wall_ns=1451956
+    shape_test.go:205: MA4438 shape=duplicates stock=true round=5 alloc=11010048 wall_ns=11104147
+    shape_test.go:205: MA4438 shape=singleton stock=true round=0 alloc=0 wall_ns=823343
+    shape_test.go:205: MA4438 shape=singleton stock=false round=0 alloc=0 wall_ns=202465
+    shape_test.go:205: MA4438 shape=singleton stock=false round=1 alloc=0 wall_ns=195625
+    shape_test.go:205: MA4438 shape=singleton stock=true round=1 alloc=0 wall_ns=805015
+    shape_test.go:205: MA4438 shape=singleton stock=true round=2 alloc=0 wall_ns=816662
+    shape_test.go:205: MA4438 shape=singleton stock=false round=2 alloc=0 wall_ns=186542
+    shape_test.go:205: MA4438 shape=singleton stock=false round=3 alloc=0 wall_ns=199051
+    shape_test.go:205: MA4438 shape=singleton stock=true round=3 alloc=0 wall_ns=817073
+    shape_test.go:205: MA4438 shape=singleton stock=true round=4 alloc=0 wall_ns=831084
+    shape_test.go:205: MA4438 shape=singleton stock=false round=4 alloc=0 wall_ns=200713
+    shape_test.go:205: MA4438 shape=singleton stock=false round=5 alloc=0 wall_ns=180112
+    shape_test.go:205: MA4438 shape=singleton stock=true round=5 alloc=0 wall_ns=818375
+    shape_test.go:205: MA4438 shape=missing stock=true round=0 alloc=0 wall_ns=195956
+    shape_test.go:205: MA4438 shape=missing stock=false round=0 alloc=0 wall_ns=162786
+    shape_test.go:205: MA4438 shape=missing stock=false round=1 alloc=0 wall_ns=164068
+    shape_test.go:205: MA4438 shape=missing stock=true round=1 alloc=0 wall_ns=292141
+    shape_test.go:205: MA4438 shape=missing stock=true round=2 alloc=0 wall_ns=195545
+    shape_test.go:205: MA4438 shape=missing stock=false round=2 alloc=0 wall_ns=164028
+    shape_test.go:205: MA4438 shape=missing stock=false round=3 alloc=0 wall_ns=163056
+    shape_test.go:205: MA4438 shape=missing stock=true round=3 alloc=0 wall_ns=196837
+    shape_test.go:205: MA4438 shape=missing stock=true round=4 alloc=0 wall_ns=211449
+    shape_test.go:205: MA4438 shape=missing stock=false round=4 alloc=0 wall_ns=162325
+    shape_test.go:205: MA4438 shape=missing stock=false round=5 alloc=0 wall_ns=164097
+    shape_test.go:205: MA4438 shape=missing stock=true round=5 alloc=0 wall_ns=212180
+--- PASS: TestMA4438ResidentTargetFlags (0.10s)
+PASS
+ok  	command-line-arguments	0.101s

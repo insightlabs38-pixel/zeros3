@@ -1,0 +1,20 @@
+=== RUN   TestMA4432StablePlacementDelta
+    shape_test.go:68: MA4432 same snapshot active=true redo=7
+    shape_test.go:68: MA4432 different pointer same snapshot inputs active=true redo=7
+    shape_test.go:68: MA4432 retired active=false redo=0
+    shape_test.go:68: MA4432 appended active=true redo=21
+    shape_test.go:110: MA4432 arm_stock=true round=0 alloc=4096 wall_ns=3666042 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=false round=0 alloc=4096 wall_ns=35404 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=false round=1 alloc=4096 wall_ns=29023 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=true round=1 alloc=4096 wall_ns=3670849 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=true round=2 alloc=4096 wall_ns=3753064 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=false round=2 alloc=4096 wall_ns=28193 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=false round=3 alloc=4096 wall_ns=26249 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=true round=3 alloc=4096 wall_ns=4633933 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=true round=4 alloc=4096 wall_ns=7124081 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=false round=4 alloc=4096 wall_ns=26700 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=false round=5 alloc=4096 wall_ns=250888 redo_count=224
+    shape_test.go:110: MA4432 arm_stock=true round=5 alloc=4096 wall_ns=5995387 redo_count=224
+--- PASS: TestMA4432StablePlacementDelta (0.07s)
+PASS
+ok  	command-line-arguments	0.079s

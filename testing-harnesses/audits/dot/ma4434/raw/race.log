@@ -1,0 +1,10 @@
+=== RUN   TestMA4434PhysicalInvalidation
+    shape_test.go:122: MA4434 append redundant warm potential_classifications=1 alive=25
+    shape_test.go:122: MA4434 retire trailing target potential_classifications=0 alive=23
+    shape_test.go:122: MA4434 retire owner with replacement potential_classifications=1 alive=23
+    shape_test.go:122: MA4434 lose target tier entirely potential_classifications=16 alive=16
+    shape_test.go:122: MA4434 target tier changes potential_classifications=24 alive=24
+    shape_test.go:122: MA4434 roots removed potential_classifications=24 alive=24
+--- PASS: TestMA4434PhysicalInvalidation (0.04s)
+PASS
+ok  	command-line-arguments	1.060s
