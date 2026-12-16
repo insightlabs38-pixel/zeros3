@@ -1,0 +1,140 @@
+=== RUN   TestMA4104RealHistory
+=== RUN   TestMA4104RealHistory/smol
+=== RUN   TestMA4104RealHistory/smol/cdc
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5308,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5308,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=smol lane=cdc cdc=0 current=0 planned=0 layout=0 writes=0 read_weight=0 whole_weight=0 desired_reps=0 desired_deltas=0 current_sparse=0 planned_sparse=0 current_whole=0 planned_whole=0 current_objective=0 planned_objective=0
+    audit_history_prune_typed_test.go:234: MA4104 family=smol mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=1883234 alloc=1892352 files=4
+=== RUN   TestMA4104RealHistory/smol/mixed
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=smol lane=mixed cdc=1881559 current=1881559 planned=1881559 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=1095.9993333333334 planned_sparse=1095.9993333333334 current_whole=5999.9898 planned_whole=5999.9898 current_objective=1.9653189294e+06 planned_objective=1.9653189294000003e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=smol mode=mixed nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=1883236 alloc=1892352 files=4
+=== RUN   TestMA4104RealHistory/smol/archive
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=smol lane=archive cdc=1881559 current=1881559 planned=1881559 layout=0 writes=0 read_weight=0 whole_weight=0 desired_reps=0 desired_deltas=0 current_sparse=1095.9993333333334 planned_sparse=1095.9993333333334 current_whole=5999.9898 planned_whole=5999.9898 current_objective=1.881559e+06 planned_objective=1.881559e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=smol mode=archive nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=1883236 alloc=1892352 files=4
+=== RUN   TestMA4104RealHistory/smol/mixed-joint
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5308,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5308,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=smol lane=mixed-joint cdc=1881559 current=1881559 planned=1881559 layout=1884160 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=1095.9993333333334 planned_sparse=1095.9993333333334 current_whole=5999.9898 planned_whole=5999.9898 current_objective=2.1563359294e+06 planned_objective=2.1563359294e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=smol mode=mixed-joint nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=1883234 alloc=1892352 files=4
+=== RUN   TestMA4104RealHistory/smol/mixed-no-rep
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=smol lane=mixed-no-rep cdc=1881559 current=1881559 planned=1881559 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=1095.9993333333334 planned_sparse=1095.9993333333334 current_whole=5999.9898 planned_whole=5999.9898 current_objective=1.9653189294e+06 planned_objective=1.9653189294e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=smol mode=mixed-no-rep nodes=3 options=5 applied=0 zn7_options=0 zn7_containers=0 logical=1883236 alloc=1892352 files=4
+=== RUN   TestMA4104RealHistory/smol/mixed-no-delta
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[1882398,1884160,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=smol lane=mixed-no-delta cdc=1881559 current=1881559 planned=1881559 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=1095.9993333333334 planned_sparse=1095.9993333333334 current_whole=5999.9898 planned_whole=5999.9898 current_objective=1.9653189294e+06 planned_objective=1.9653189294e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=smol mode=mixed-no-delta nodes=3 options=6 applied=0 zn7_options=0 zn7_containers=0 logical=1883236 alloc=1892352 files=4
+=== NAME  TestMA4104RealHistory/smol
+    audit_history_prune_typed_test.go:237: MA4104 exact: smol: all three signed current and direct archived controls
+=== RUN   TestMA4104RealHistory/pythia
+=== RUN   TestMA4104RealHistory/pythia/cdc
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=pythia lane=cdc cdc=0 current=0 planned=0 layout=0 writes=0 read_weight=0 whole_weight=0 desired_reps=0 desired_deltas=0 current_sparse=0 planned_sparse=0 current_whole=0 planned_whole=0 current_objective=0 planned_objective=0
+    audit_history_prune_typed_test.go:234: MA4104 family=pythia mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=1438281 alloc=1445888 files=4
+=== RUN   TestMA4104RealHistory/pythia/mixed
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"bodies":[628,4096,1],"journal":[5310,16384,3],"packs":[2058395,2064384,3],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=pythia lane=mixed cdc=1436700 current=1436700 planned=1227251 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=2 desired_deltas=0 current_sparse=1301.9037333333335 planned_sparse=1889.8508000000002 current_whole=4639.979 planned_whole=4979.979 current_objective=1.5287341609999998e+06 planned_objective=1.4302653849999998e+06
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=mixed from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=mixed from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=mixed form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=mixed form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:234: MA4104 family=pythia mode=mixed nodes=3 options=8 applied=2 zn7_options=0 zn7_containers=0 logical=2059901 alloc=2076672 files=7
+=== RUN   TestMA4104RealHistory/pythia/archive
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"bodies":[628,4096,1],"journal":[5310,16384,3],"packs":[2058395,2064384,3],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=pythia lane=archive cdc=1436700 current=1436700 planned=1227251 layout=0 writes=0 read_weight=0 whole_weight=0 desired_reps=2 desired_deltas=0 current_sparse=1301.9037333333335 planned_sparse=1889.8508000000002 current_whole=4639.979 planned_whole=4979.979 current_objective=1.4367e+06 planned_objective=1.3019344e+06
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=archive from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=archive from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=archive form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=archive form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:234: MA4104 family=pythia mode=archive nodes=3 options=8 applied=2 zn7_options=0 zn7_containers=0 logical=2059901 alloc=2076672 files=7
+=== RUN   TestMA4104RealHistory/pythia/mixed-joint
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"bodies":[628,4096,1],"journal":[5310,16384,3],"packs":[2058395,2064384,3],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=pythia lane=mixed-joint cdc=1436700 current=1436700 planned=1227251 layout=1233584 writes=0 read_weight=20 whole_weight=1 desired_reps=2 desired_deltas=0 current_sparse=1301.9037333333335 planned_sparse=1889.8508000000002 current_whole=4639.979 planned_whole=4979.979 current_objective=1.673499761e+06 planned_objective=1.5598879849999999e+06
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=mixed-joint from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=mixed-joint from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=mixed-joint form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=mixed-joint form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:234: MA4104 family=pythia mode=mixed-joint nodes=3 options=8 applied=2 zn7_options=0 zn7_containers=0 logical=2059901 alloc=2076672 files=7
+=== RUN   TestMA4104RealHistory/pythia/mixed-no-rep
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=pythia lane=mixed-no-rep cdc=1436700 current=1436700 planned=1436700 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=1301.9037333333335 planned_sparse=1301.9037333333335 current_whole=4639.979 planned_whole=4639.979 current_objective=1.5287341609999998e+06 planned_objective=1.5287341609999998e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=pythia mode=mixed-no-rep nodes=3 options=5 applied=0 zn7_options=0 zn7_containers=0 logical=1438281 alloc=1445888 files=4
+=== RUN   TestMA4104RealHistory/pythia/mixed-no-delta
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5308,16384,3],"packs":[1437443,1437696,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"bodies":[628,4096,1],"journal":[5308,16384,3],"packs":[2058395,2064384,3],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=pythia lane=mixed-no-delta cdc=1436700 current=1436700 planned=1227251 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=2 desired_deltas=0 current_sparse=1301.9037333333335 planned_sparse=1889.8508000000002 current_whole=4639.979 planned_whole=4979.979 current_objective=1.5287341609999998e+06 planned_objective=1.4302653849999998e+06
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=mixed-no-delta from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:169: MA4104 change family=pythia lane=mixed-no-delta from=cdc to=rep-model depth=0 state=done bases=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=mixed-no-delta form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:182: MA4104 durable family=pythia lane=mixed-no-delta form=2 codec=8 pieces=0
+    audit_history_prune_typed_test.go:234: MA4104 family=pythia mode=mixed-no-delta nodes=3 options=6 applied=2 zn7_options=0 zn7_containers=0 logical=2059899 alloc=2076672 files=7
+=== NAME  TestMA4104RealHistory/pythia
+    audit_history_prune_typed_test.go:237: MA4104 exact: pythia: all three signed current and direct archived controls
+=== RUN   TestMA4104RealHistory/olmo
+=== RUN   TestMA4104RealHistory/olmo/cdc
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=olmo lane=cdc cdc=0 current=0 planned=0 layout=0 writes=0 read_weight=0 whole_weight=0 desired_reps=0 desired_deltas=0 current_sparse=0 planned_sparse=0 current_whole=0 planned_whole=0 current_objective=0 planned_objective=0
+    audit_history_prune_typed_test.go:234: MA4104 family=olmo mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=2254743 alloc=2265088 files=4
+=== RUN   TestMA4104RealHistory/olmo/mixed
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5308,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5308,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=olmo lane=mixed cdc=2253058 current=2253058 planned=2253058 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=941.4478250000001 planned_sparse=941.4478250000001 current_whole=5603.579933333333 planned_whole=5603.579933333333 current_objective=2.3263556093e+06 planned_objective=2.3263556093e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=olmo mode=mixed nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=2254741 alloc=2265088 files=4
+=== RUN   TestMA4104RealHistory/olmo/archive
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5308,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5308,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=olmo lane=archive cdc=2253058 current=2253058 planned=2253058 layout=0 writes=0 read_weight=0 whole_weight=0 desired_reps=0 desired_deltas=0 current_sparse=941.4478250000001 planned_sparse=941.4478250000001 current_whole=5603.579933333333 planned_whole=5603.579933333333 current_objective=2.253058e+06 planned_objective=2.253058e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=olmo mode=archive nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=2254741 alloc=2265088 files=4
+=== RUN   TestMA4104RealHistory/olmo/mixed-joint
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=olmo lane=mixed-joint cdc=2253058 current=2253058 planned=2253058 layout=2256896 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=941.4478250000001 planned_sparse=941.4478250000001 current_whole=5603.579933333333 planned_whole=5603.579933333333 current_objective=2.5558832093e+06 planned_objective=2.5558832093e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=olmo mode=mixed-joint nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=2254743 alloc=2265088 files=4
+=== RUN   TestMA4104RealHistory/olmo/mixed-no-rep
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=olmo lane=mixed-no-rep cdc=2253058 current=2253058 planned=2253058 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=941.4478250000001 planned_sparse=941.4478250000001 current_whole=5603.579933333333 planned_whole=5603.579933333333 current_objective=2.3263556093e+06 planned_objective=2.3263556093e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=olmo mode=mixed-no-rep nodes=3 options=5 applied=0 zn7_options=0 zn7_containers=0 logical=2254743 alloc=2265088 files=4
+=== RUN   TestMA4104RealHistory/olmo/mixed-no-delta
+    audit_history_prune_typed_test.go:137: MA4104 block breakdown phase=before {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:163: MA4104 block breakdown phase=after {"journal":[5310,16384,3],"packs":[2253905,2256896,1],"root:FORMAT.json":[366,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:164: MA4104 price family=olmo lane=mixed-no-delta cdc=2253058 current=2253058 planned=2253058 layout=0 writes=0 read_weight=20 whole_weight=1 desired_reps=0 desired_deltas=0 current_sparse=941.4478250000001 planned_sparse=941.4478250000001 current_whole=5603.579933333333 planned_whole=5603.579933333333 current_objective=2.3263556093e+06 planned_objective=2.3263556093e+06
+    audit_history_prune_typed_test.go:234: MA4104 family=olmo mode=mixed-no-delta nodes=3 options=6 applied=0 zn7_options=0 zn7_containers=0 logical=2254743 alloc=2265088 files=4
+=== NAME  TestMA4104RealHistory/olmo
+    audit_history_prune_typed_test.go:237: MA4104 exact: olmo: all three signed current and direct archived controls
+--- PASS: TestMA4104RealHistory (56.74s)
+    --- PASS: TestMA4104RealHistory/smol (16.21s)
+        --- PASS: TestMA4104RealHistory/smol/cdc (1.39s)
+        --- PASS: TestMA4104RealHistory/smol/mixed (3.30s)
+        --- PASS: TestMA4104RealHistory/smol/archive (3.40s)
+        --- PASS: TestMA4104RealHistory/smol/mixed-joint (3.24s)
+        --- PASS: TestMA4104RealHistory/smol/mixed-no-rep (2.93s)
+        --- PASS: TestMA4104RealHistory/smol/mixed-no-delta (1.92s)
+    --- PASS: TestMA4104RealHistory/pythia (27.06s)
+        --- PASS: TestMA4104RealHistory/pythia/cdc (2.17s)
+        --- PASS: TestMA4104RealHistory/pythia/mixed (5.81s)
+        --- PASS: TestMA4104RealHistory/pythia/archive (5.62s)
+        --- PASS: TestMA4104RealHistory/pythia/mixed-joint (5.73s)
+        --- PASS: TestMA4104RealHistory/pythia/mixed-no-rep (4.45s)
+        --- PASS: TestMA4104RealHistory/pythia/mixed-no-delta (3.25s)
+    --- PASS: TestMA4104RealHistory/olmo (13.47s)
+        --- PASS: TestMA4104RealHistory/olmo/cdc (0.76s)
+        --- PASS: TestMA4104RealHistory/olmo/mixed (2.91s)
+        --- PASS: TestMA4104RealHistory/olmo/archive (2.84s)
+        --- PASS: TestMA4104RealHistory/olmo/mixed-joint (2.90s)
+        --- PASS: TestMA4104RealHistory/olmo/mixed-no-rep (2.53s)
+        --- PASS: TestMA4104RealHistory/olmo/mixed-no-delta (1.49s)
+PASS
+ok  	zeros3	57.804s
