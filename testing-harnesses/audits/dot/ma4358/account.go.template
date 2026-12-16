@@ -1,0 +1,93 @@
+package main
+
+import(
+ "bytes"
+ "fmt"
+ "math/rand"
+ "net/http"
+ "net/http/httptest"
+ "reflect"
+ "runtime"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4358On atomic.Bool
+func ma4358CPU(t *testing.T)int64{t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r));return r.Utime.Nano()+r.Stime.Nano()}
+
+func TestMA4358ChunkOwnershipAccounting(t *testing.T){
+ rng:=rand.New(rand.NewSource(4358))
+ for n:=range 4096{
+  a:=map[string]bool{};b:=map[string]int{};m:=map[string]bool{}
+  for i:=range 32{if rng.Intn(2)==0{m[fmt.Sprintf("%d",i)]=true}}
+  var sa,sb syncStats
+  for row:=0;row<n%31;row++{
+   if rng.Intn(7)==0{continue}
+   var c []syncChunkDescriptor
+   for i:=0;i<(n+row)%79;i++{k:=rng.Intn(32);c=append(c,syncChunkDescriptor{SHA256:fmt.Sprint(k),Length:int64(k+1)})}
+   ma4358CreditLegacy(a,m,c,&sa);ma4358CreditIndexed(b,row+1,m,c,&sb)
+   if !reflect.DeepEqual(sa,sb){t.Fatal("accounting differs mid-run",n,row,sa,sb)}
+  }
+ }
+ for _,shape:=range []string{"all-distinct","repeated","all-present"}{
+  var r [][]syncChunkDescriptor
+  m:=map[string]bool{}
+  for i:=range 128{
+   var o []syncChunkDescriptor
+   for j:=range 1024{
+    id:=i*768+j
+    if shape=="repeated"{id=(i*24+j/2)%1024}
+    k:=fmt.Sprintf("%064x",id)
+    o=append(o,syncChunkDescriptor{SHA256:k,Length:4096})
+    if shape!="all-present"{m[k]=true}
+   }
+   r=append(r,o)
+  }
+  count:=5;if testRace {count=1}
+  for round:=range count{
+   for j:=range 2{
+    arm:=(round+j)%2
+    var x,y runtime.MemStats;runtime.ReadMemStats(&x);c,now:=ma4358CPU(t),time.Now()
+    var s syncStats
+    if arm==0{a:=map[string]bool{};for _,row:=range r{ma4358CreditLegacy(a,m,row,&s)}}else{a:=map[string]int{};for i,row:=range r{ma4358CreditIndexed(a,i+1,m,row,&s)}}
+    ns,cpu:=time.Since(now).Nanoseconds(),ma4358CPU(t)-c;runtime.ReadMemStats(&y)
+    t.Logf("MA4358 accounting shape=%s round=%d arm=%d bytes=%d cpu_ns=%d wall_ns=%d occurrences=%d uploaded=%d reused=%d",shape,round,arm,y.TotalAlloc-x.TotalAlloc,cpu,ns,s.MissingChunkOccur,s.UniqueChunksUploaded,s.ChunksReused)
+   }
+  }
+ }
+}
+func TestMA4358SignedNativeSharedStats(t *testing.T){
+ useProductionLayout(t)
+ defer ma4358On.Store(false)
+ src:=p2New(t)
+ var values [][]byte
+ for i:=range 16{
+  var v []byte
+  if i%4<2{v=bytes.Repeat(genRandomBytes(4358,1<<16),12)}else{v=bytes.Repeat(genRandomBytes(int64(4358+i),1<<16),8)}
+  values=append(values,v)
+  _,err:=src.s.PutObject("b",fmt.Sprintf("case-%02d",i),v,"application/octet-stream",nil);mustOK(t,err)
+ }
+ creds:=Credentials{AccessKeyID:src.signer.accessKey,SecretAccessKey:src.signer.secretKey}
+ var first syncStats
+ for i:=range 2{
+  ma4358On.Store(i==1);dst:=p2New(t)
+  var commits atomic.Int64
+  server:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+   if r.URL.Path==nativeBatchCommit{commits.Add(1)}
+   dst.srv.ServeHTTP(w,r)
+  }))
+  res,err:=replicateNamespace(namespaceReplicateConfig{NativeBatch:true,Workers:2,
+   Source:syncClientConfig{Endpoint:src.ts.URL,Bucket:"b",Creds:creds,Region:src.signer.region,HTTPClient:src.client},
+   Dest:syncClientConfig{Endpoint:server.URL,Bucket:"b",Creds:creds,Region:src.signer.region,HTTPClient:server.Client()},
+  });server.Close();mustOK(t,err)
+  if !res.OK()||res.Replicated!=len(values)||commits.Load()==0{t.Fatal("native signed commit not used",res,commits.Load())}
+  if i==0{first=res.Stats}else if !reflect.DeepEqual(first,res.Stats){t.Fatal("signed accounting changed",first,res.Stats)}
+  for j,want:=range values{
+   status,_,got:=dst.do(http.MethodGet,fmt.Sprintf("case-%02d",j),nil)
+   if status!=200||!bytes.Equal(want,got){t.Fatal("signed replicated payload changed",i,j,status)}
+  }
+ }
+ t.Log("MA4358 exact signed shared digest accounting")
+}
