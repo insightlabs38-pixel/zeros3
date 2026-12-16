@@ -1,0 +1,2 @@
+# MA4484: skip derived-cache lookup and SHA-256 for noncacheable Parquet segments
+Go evaluates the if-init before checking hard-codec eligibility. The SHA-256 and mutex acquisition therefore run even for normal Zstd pages and frame segments in shared-cache reads. Do not touch hard page hit/admission logic or serialized formats. Compare actual count, real signed range and whole-file parity on both wide Zstd and genuine hard Brotli/LZ4 public fixture shapes; disclose isolated lookup savings, not overall speed unless measured.

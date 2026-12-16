@@ -35,7 +35,15 @@ func open4474(t *testing.T, path string) *store4474 {
 	web := httptest.NewServer(NewServer(s, creds, "us-east-1"))
 	return &store4474{s, web, syncClientConfig{Endpoint: web.URL, Bucket: "b", Creds: creds, Region: "us-east-1", HTTPClient: web.Client()}}
 }
-func (x *store4474) close(t *testing.T) { x.http.Close(); ok4474(t, x.s.Close()) }
+func (x *store4474) close(t *testing.T) {
+	if x.s == nil {
+		return
+	}
+	x.http.Close()
+	e := x.s.Close()
+	x.s = nil
+	ok4474(t, e)
+}
 func (x *store4474) put(t *testing.T, key string, raw []byte) {
 	r, b, e := x.c.signAndDo(t.Context(), http.MethodPut, "/b/"+key, raw, map[string]string{"Content-Type": "application/vnd.apache.parquet"})
 	ok4474(t, e)

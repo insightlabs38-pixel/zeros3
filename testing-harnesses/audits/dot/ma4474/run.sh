@@ -20,13 +20,19 @@ cp "$tmp/small/arrival-bloom-0-0.parquet" "$MA4474_FIXTURES/small.parquet"
 cp owner-df117118/upstream/zeros3.go ma4474/old/zeros3.go
 cp ma4472/src/zeros3.go ma4474/new/zeros3.go
 test "$(git hash-object ma4474/new/zeros3.go)" = "$(cat ma4472/raw/engine.blob)"
-cp ma4474/check.go ma4474/new/shape_test.go
+cp ma4474/producer.go ma4474/new/shape_test.go
 cp ma4474/check.go ma4474/old/shape_test.go
-export AUDIT_INPUT_KEY="$(go version);$(git hash-object ma4474/{old,new}/zeros3.go ma4474/check.go);$(cd "$MA4474_FIXTURES";sha256sum *.parquet)"
+fixturesKey="$(go version);$(git hash-object ma4474/{old,new}/zeros3.go)"
+fixturesEnd="$(cd "$MA4474_FIXTURES";sha256sum *.parquet)"
+baseProducerKey="$fixturesKey
+$(git hash-object ma4474/producer.go);$fixturesEnd"
+baseReaderKey="$fixturesKey
+$(git hash-object ma4474/check.go);$fixturesEnd"
 for p in focus race;do
  args=();if [[ "$p" == race ]];then args+=(-race);fi
  export MA4474_WRITER="$physical/write-$p" MA4474_BASE="$physical/control-$p"
  mkdir -p "$MA4474_WRITER" "$MA4474_BASE"
+ export AUDIT_INPUT_KEY="$baseProducerKey"
  cd "$root/ma4474/new"
  marker="../raw/producer-$p.log.producer-$p.sha256"
  if ! test -s "$MA4474_WRITER/FORMAT.json"; then
@@ -39,6 +45,7 @@ for p in focus race;do
   mkdir -p "$MA4474_WRITER"
  fi
  run_phase "producer-$p" "../raw/producer-$p.log" go test "${args[@]}" -count=1 -run '^TestMA4474Producer$' -v zeros3.go shape_test.go
+ export AUDIT_INPUT_KEY="$baseReaderKey"
  cd "$root/ma4474/old"
  # Immutable input from the completed producer survives reader retries.
  if ! test -f "../raw/$p.log.$p.sha256" && test -f "$MA4474_BASE/FORMAT.json";then

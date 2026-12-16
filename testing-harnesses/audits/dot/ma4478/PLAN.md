@@ -1,0 +1,5 @@
+# MA4478: quantify authenticated SST trailer reads
+Baseline: DF117/118 engine b63eed58c66386e6246ed503663f5459e3a4c486. No engine changes.
+Use RocksDB SstFileWriter through pinned rocksdict 0.3.29 to create format-5, CRC32C, LZ4 tables: small/full filter, larger full filter, two-level index, partitioned-filter control, and a larger data-block/two-level index control. Reuse each generated file byte-for-byte across ordinary and race; RocksDB may embed a changing session ID across regeneration.
+For each admitted representation verify signed exact footer, metaindex, index, Bloom, properties and middle data ranges as available. With a warm parsed recipe, count component bytes/calls and verify exact results again. Require the partitioned-filter fixture to take an exact fallback. The file-interface counters are not S3 requests, aggregate disk I/O or wall time.
+No new recipe version or default. Older readers expect one tail digest. If meaningful, next compare bounded verified tail reuse under root-cache pressure with an explicit cache residency budget.
