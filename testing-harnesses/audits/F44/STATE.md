@@ -2,7 +2,7 @@
 
 Status: active
 Owner token: 04c0d750405e6f7c2263f2c658a61c05
-Lease: expires 2026-12-16T09:28:25Z (renewed every <=40 min)
+Lease: expires 2026-12-16T10:08:36Z (renewed every <=40 min)
 Branch: audit/f44-persistent-llm-kv-cache-storage, directory testing-harnesses/audits/F44 only. Branch base 71678f1da (audit base used by F31-F43).
 Engine pin: research/next 748c359bbc78c0099baef4b1df999547d66243c1 (DF112_COMPLETE DF113_COMPLETE DF112_DF113_INTEGRATED; tested tree 871b634a3,
 validate.sh fast PASS and authority PASS, receipt DF113/raw/qualification.txt; later commits change only DF112/DF113 state/report files).
