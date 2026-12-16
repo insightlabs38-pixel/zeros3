@@ -91093,8 +91093,11 @@ func init() {
 			panic("zstdz3: predefined table: " + err.Error())
 		}
 		// Predefined tables are shared across concurrent parser/replay calls.
-		// Publish their encoding indexes fully initialized.
+		// Publish their encoding indexes fully initialized, the dense inverse
+		// included: prev builds it lazily (a call count, then initInv), which
+		// on a shared table raced between concurrent replays (F38, DF112).
 		t.initEnc()
+		t.initInv()
 		repZSpredTables[i] = t
 	}
 }
