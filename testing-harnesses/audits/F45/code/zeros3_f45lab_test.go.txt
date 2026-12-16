@@ -18,6 +18,7 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"bytes"
+	"cmp"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
@@ -27,6 +28,7 @@ import (
 	"maps"
 	"math/rand"
 	"os"
+	"path/filepath"
 	"runtime"
 	"runtime/pprof"
 	"slices"
@@ -765,4 +767,212 @@ func TestF39Delete(t *testing.T) {
 	}
 	mustOK(t, s.Close())
 	fmt.Printf("F39DELETE\tdeleted=%s\treads=%d\texact=%d\tverify_deep=ok\tdisk_before=%d\tdisk_after=%d\n", del, n, n, d0, f39Du(dir))
+}
+
+// ---- F45 lifecycle (code/life.sh) --------------------------------------------------------------------------
+
+// TestF45Life: on a built F39_KEEP store, reopen and read every version whole; export each newest version's
+// authority closure twice into F45_XFER_OUT (for a peer that lacks the "zlepage" feature, and full); then a partial
+// upload (multipart with one part, aborted) and a one-part completion of a truncated first object, both followed by
+// online maintenance, exact reads and verify -deep.
+func TestF45Life(t *testing.T) {
+	dir, out := os.Getenv("F39_KEEP"), os.Getenv("F45_XFER_OUT")
+	if os.Getenv("F39_MANIFEST") == "" || dir == "" || out == "" {
+		t.Skip("set F39_MANIFEST, F39_KEEP and F45_XFER_OUT")
+	}
+	hist, _ := f39Load(t)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	n := 0
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for vi, want := range hist[k] {
+			m := f39Man(t, s, k, vi, len(hist[k]))
+			b, err := s.readManifestRange(m, byteRange{0, m.TotalLength - 1})
+			mustOK(t, err)
+			if !bytes.Equal(b, want) {
+				t.Fatalf("%s v%d: reopen readback differs", k, vi)
+			}
+			n++
+		}
+	}
+	fmt.Printf("F45LIFE\treopen\treads=%d\texact=%d\n", n, n)
+	mustOK(t, os.MkdirAll(out, 0o755))
+	caps := s.AuthorityCaps()
+	peer := caps
+	peer.Features = slices.DeleteFunc(slices.Clone(caps.Features), func(f string) bool { return f == "zlepage" })
+	for i, k := range slices.Sorted(maps.Keys(hist)) {
+		if i >= 6 {
+			break
+		}
+		m := f39Man(t, s, k, len(hist[k])-1, len(hist[k]))
+		sha, err := decodeHexSHA256(m.ObjectSHA256)
+		mustOK(t, err)
+		for _, v := range []struct {
+			name string
+			dst  AuthCaps
+		}{{"peer", peer}, {"full", caps}} {
+			var buf bytes.Buffer
+			err := s.ExportAuthorityClosureFor(sha, v.dst, nil, &buf)
+			fmt.Printf("F45LIFE\texport\t%s\t%s\tbytes=%d\terr=%v\n", k, v.name, buf.Len(), err)
+			if err == nil {
+				mustOK(t, os.WriteFile(fmt.Sprintf("%s/%02d.%s", out, i, v.name), buf.Bytes(), 0o644))
+				mustOK(t, os.WriteFile(fmt.Sprintf("%s/%02d.sha", out, i), []byte(m.ObjectSHA256), 0o644))
+			}
+		}
+	}
+	// partial upload: one part of the first object, then abort; a one-part completion of the same truncated bytes
+	k0 := slices.Sorted(maps.Keys(hist))[0]
+	src := hist[k0][0]
+	half := src[:len(src)/2]
+	d0 := f39Du(dir)
+	up, err := s.CreateMultipartUpload("b", "partial-abort", "application/octet-stream", nil)
+	mustOK(t, err)
+	_, err = s.UploadPart("b", "partial-abort", up, 1, half)
+	mustOK(t, err)
+	mustOK(t, s.AbortMultipartUpload("b", "partial-abort", up))
+	up2, err := s.CreateMultipartUpload("b", "partial-done", "application/octet-stream", nil)
+	mustOK(t, err)
+	et, err := s.UploadPart("b", "partial-done", up2, 1, half)
+	mustOK(t, err)
+	_, _, err = s.CompleteMultipartUpload("b", "partial-done", up2, []completedPart{{PartNumber: 1, ETag: et}})
+	mustOK(t, err)
+	for i := 0; i < 8; i++ {
+		_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+		mustOK(t, err)
+	}
+	if _, _, err := s.HeadObject("b", "partial-abort"); err == nil {
+		t.Fatal("aborted upload is visible")
+	}
+	_, m, err := s.HeadObject("b", "partial-done")
+	mustOK(t, err)
+	b, err := s.readManifestRange(m, byteRange{0, m.TotalLength - 1})
+	mustOK(t, err)
+	if !bytes.Equal(b, half) {
+		t.Fatal("truncated one-part object differs")
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep after partial uploads: %+v", v.Issues)
+	}
+	mustOK(t, s.Close())
+	fmt.Printf("F45LIFE\tpartial\tabort_invisible=ok\tone_part_exact=ok\tverify_deep=ok\tdisk_before=%d\tdisk_after=%d\n", d0, f39Du(dir))
+}
+
+// TestF45Import: imports every NN.peer (or NN.F45_IMPORT_KIND) closure from F45_XFER_IN into a fresh F39_KEEP store
+// and proves the object bytes against NN.sha; prints the outcome per file (refusals included) and verify -deep.
+func TestF45Import(t *testing.T) {
+	in, dir := os.Getenv("F45_XFER_IN"), os.Getenv("F39_KEEP")
+	if in == "" || dir == "" {
+		t.Skip("set F45_XFER_IN and F39_KEEP")
+	}
+	kind := cmp.Or(os.Getenv("F45_IMPORT_KIND"), "peer")
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	files, _ := filepath.Glob(in + "/*." + kind)
+	slices.Sort(files)
+	for _, f := range files {
+		w, err := os.ReadFile(f)
+		mustOK(t, err)
+		hx, err := os.ReadFile(strings.TrimSuffix(f, "."+kind) + ".sha")
+		mustOK(t, err)
+		sha, err := decodeHexSHA256(string(hx))
+		mustOK(t, err)
+		err = s.ImportAuthorityClosure(bytes.NewReader(w))
+		res := "imported"
+		if err != nil {
+			res = "refused: " + err.Error()
+		} else {
+			rec, err := s.authLoad(sha)
+			mustOK(t, err)
+			got, _, err := s.authProve(rec, 0)
+			mustOK(t, err)
+			if sha256.Sum256(got) != sha {
+				t.Fatalf("%s: imported closure proves different bytes", f)
+			}
+			res = "imported proved"
+		}
+		fmt.Printf("F45IMPORT\t%s\tbytes=%d\t%s\n", filepath.Base(f), len(w), res)
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	fmt.Printf("F45IMPORT\tverify_deep_ok=%v\tissues=%d\n", v.OK(), len(v.Issues))
+	mustOK(t, s.Close())
+}
+
+// TestF45Snap: multi-object capture and restore under the current snapshot semantics. Puts version 0 of every key
+// of F39_MANIFEST into a fresh F39_KEEP store, captures and publishes a snapshot of the bucket, then puts every later
+// version, deletes every other key, optimizes (F39_POLICY, F45_MW), runs online maintenance and an offline compact,
+// and reads every snapshot entry back through its captured manifest (the restore source), comparing it with version 0;
+// verify -deep must pass.
+func TestF45Snap(t *testing.T) {
+	dir := os.Getenv("F39_KEEP")
+	if os.Getenv("F39_MANIFEST") == "" || dir == "" {
+		t.Skip("set F39_MANIFEST and F39_KEEP")
+	}
+	hist, _ := f39Load(t)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	keys := slices.Sorted(maps.Keys(hist))
+	for _, k := range keys {
+		_, err := s.PutObject("b", k, hist[k][0], "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	ents, err := s.captureSnapshotEntries("b", "")
+	mustOK(t, err)
+	desc := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
+		SourceBucket: "b", Entries: ents}
+	mustOK(t, s.publishSnapshot(desc))
+	for _, k := range keys {
+		for _, b := range hist[k][1:] {
+			_, err := s.PutObject("b", k, b, "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+	}
+	for i, k := range keys {
+		if i%2 == 1 {
+			mustOK(t, s.DeleteObject("b", k))
+		}
+	}
+	rep, err := s.AuthorityOptimize(t.Context(), f39Policy(os.Getenv("F39_POLICY")))
+	mustOK(t, err)
+	for i := 0; i < 8; i++ {
+		_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	_, err = compactStore(dir, defaultCompactOptions())
+	mustOK(t, err)
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	d, err := s.readSnapshot(desc.SnapshotID)
+	mustOK(t, err)
+	n := 0
+	for _, e := range d.Entries {
+		m, err := s.readVerifiedManifest(e.ManifestUUID, e.ManifestSHA256)
+		mustOK(t, err)
+		b, err := s.readManifestRange(m, byteRange{0, m.TotalLength - 1})
+		mustOK(t, err)
+		if !bytes.Equal(b, hist[e.Key][0]) {
+			t.Fatalf("snapshot entry %s differs", e.Key)
+		}
+		n++
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep after snapshot lifecycle: %+v", v.Issues)
+	}
+	mustOK(t, s.Close())
+	fmt.Printf("F45SNAP\tkeys=%d\tentries=%d\texact=%d\tapplied=%d\tverify_deep=ok\tdisk=%d\n", len(keys), len(d.Entries), n, rep.Applied, f39Du(dir))
 }
