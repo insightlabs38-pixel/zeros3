@@ -21,28 +21,28 @@ func TestMA4248Admission(t *testing.T) {
 			for _, c := range []*chunkCache{a, b} {
 				c.retired.note(tag)
 			}
-			call := []func(*chunkCache, [32]byte, []byte, uint64, [32]byte, uint64){(*chunkCache).ma4248Incumbent, (*chunkCache).offerAs}
+			call := []func(*chunkCache, *[32]byte, []byte, uint64, [32]byte, uint64){(*chunkCache).ma4248Incumbent, (*chunkCache).offerAs}
 			var alloc [2]uint64
 			for arm, c := range []*chunkCache{a, b} {
 				f := call[arm]
-				f(c, k, data, 0, tag, 7)
-				f(c, k, data, 0, tag, 7)
+				f(c, &k, data, 0, tag, 7)
+				f(c, &k, data, 0, tag, 7)
 				if c.retired.st.refused.Load() != 1 || c.stats().Entries != 0 {
 					t.Fatal("retired tag not refused", arm)
 				}
 				c.purge()
-				f(c, k, data, 0, [32]byte{}, 8)
-				f(c, k, data, 0, [32]byte{}, 8)
+				f(c, &k, data, 0, [32]byte{}, 8)
+				f(c, &k, data, 0, [32]byte{}, 8)
 				if c.stats().StaleDrop != 1 || c.stats().Entries != 0 {
 					t.Fatal("stale epoch changed", arm)
 				}
 				c.purge()
 				epoch := c.epoch.Load()
-				f(c, k, data, epoch, [32]byte{}, 8)
+				f(c, &k, data, epoch, [32]byte{}, 8)
 				var x, y runtime.MemStats
 				runtime.ReadMemStats(&x)
 				for range tries {
-					f(c, k, data, epoch, [32]byte{}, 8)
+					f(c, &k, data, epoch, [32]byte{}, 8)
 				}
 				runtime.ReadMemStats(&y)
 				alloc[arm] = y.TotalAlloc - x.TotalAlloc

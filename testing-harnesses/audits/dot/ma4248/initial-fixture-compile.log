@@ -1,0 +1,4 @@
+# zeros3 [zeros3.test]
+./zeros3_ma4248_cache_test.go:24:76: cannot use (*chunkCache).ma4248Incumbent (value of type func(c *chunkCache, sum *[32]byte, data []byte, epoch uint64, tag [32]byte, agen uint64)) as func(*chunkCache, [32]byte, []byte, uint64, [32]byte, uint64) value in array or slice literal
+./zeros3_ma4248_cache_test.go:24:107: cannot use (*chunkCache).offerAs (value of type func(c *chunkCache, sum *[32]byte, data []byte, epoch uint64, tag [32]byte, agen uint64)) as func(*chunkCache, [32]byte, []byte, uint64, [32]byte, uint64) value in array or slice literal
+FAIL	zeros3 [build failed]
